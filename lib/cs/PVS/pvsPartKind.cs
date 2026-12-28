@@ -23,4 +23,11 @@ public enum pvsPartKind : byte
   ROCKER = 11,
   /// The smaller arm, pivoted on the rocker.
   BOGIE = 12,
+  /// It turns to the side and carries a weapon.
+  TURRET = 13,
+  /// The barrel of a weapon, raised and lowered on its turret or mount.
+  BARREL = 14,
+  /// The track on the left and on the right side of a tracked vehicle.
+  TRACK_LEFT = 15,
+  TRACK_RIGHT = 16,
 };

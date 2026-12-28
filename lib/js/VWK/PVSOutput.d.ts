@@ -5,7 +5,9 @@ import { PVSEngine, PVSEngineT } from './PVSEngine.js';
 import { PVSInstruments, PVSInstrumentsT } from './PVSInstruments.js';
 import { PVSPart, PVSPartT } from './PVSPart.js';
 import { PVSQuaternion, PVSQuaternionT } from './PVSQuaternion.js';
+import { PVSShot, PVSShotT } from './PVSShot.js';
 import { PVSVector, PVSVectorT } from './PVSVector.js';
+import { PVSWeaponState, PVSWeaponStateT } from './PVSWeaponState.js';
 import { PVSWheel, PVSWheelT } from './PVSWheel.js';
 import { pvsAirBasis } from './pvsAirBasis.js';
 import { pvsPhase } from './pvsPhase.js';
@@ -101,6 +103,13 @@ export declare class PVSOutput implements flatbuffers.IUnpackableObject<PVSOutpu
     CHECKPOINT(index: number): number | null;
     checkpointLength(): number;
     checkpointArray(): Uint8Array | null;
+    WEAPONS(index: number, obj?: PVSWeaponState): PVSWeaponState | null;
+    weaponsLength(): number;
+    /**
+     * Every shot fired during this call. Empty is none.
+     */
+    SHOTS(index: number, obj?: PVSShot): PVSShot | null;
+    shotsLength(): number;
     static startPVSOutput(builder: flatbuffers.Builder): void;
     static addSimTimeS(builder: flatbuffers.Builder, SIM_TIME_S: number): void;
     static addEpochTaiS(builder: flatbuffers.Builder, EPOCH_TAI_S: number): void;
@@ -137,6 +146,12 @@ export declare class PVSOutput implements flatbuffers.IUnpackableObject<PVSOutpu
     static addCheckpoint(builder: flatbuffers.Builder, CHECKPOINTOffset: flatbuffers.Offset): void;
     static createCheckpointVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startCheckpointVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addWeapons(builder: flatbuffers.Builder, WEAPONSOffset: flatbuffers.Offset): void;
+    static createWeaponsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startWeaponsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addShots(builder: flatbuffers.Builder, SHOTSOffset: flatbuffers.Offset): void;
+    static createShotsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startShotsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endPVSOutput(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): PVSOutputT;
     unpackTo(_o: PVSOutputT): void;
@@ -167,7 +182,9 @@ export declare class PVSOutputT implements flatbuffers.IGeneratedObject {
     AIR_BASIS: pvsAirBasis;
     GROUND_PATCH_ID: number;
     CHECKPOINT: (number)[];
-    constructor(SIM_TIME_S?: number, EPOCH_TAI_S?: number, CENTER_NAIF_ID?: number, FIXED_FRAME?: CelestialFrame, INERTIAL_FRAME?: CelestialFrame, POSITION_FIXED_M?: PVSVectorT | null, VELOCITY_FIXED_M_S?: PVSVectorT | null, POSITION_INERTIAL_M?: PVSVectorT | null, VELOCITY_INERTIAL_M_S?: PVSVectorT | null, BODY_TO_FIXED?: PVSQuaternionT | null, BODY_TO_INERTIAL?: PVSQuaternionT | null, BODY_RATES_RAD_S?: PVSVectorT | null, ACCELERATION_INERTIAL_M_S2?: PVSVectorT | null, SPECIFIC_FORCE_BODY_M_S2?: PVSVectorT | null, PHASE?: pvsPhase, INSTRUMENTS?: PVSInstrumentsT | null, ENGINES?: (PVSEngineT)[], WHEELS?: (PVSWheelT)[], PARTS?: (PVSPartT)[], WARNINGS?: (pvsWarning)[], CONTROLS?: PVSControlsT | null, TRANSFER_PHASE?: pvsTransferPhase, AIR_BASIS?: pvsAirBasis, GROUND_PATCH_ID?: number, CHECKPOINT?: (number)[]);
+    WEAPONS: (PVSWeaponStateT)[];
+    SHOTS: (PVSShotT)[];
+    constructor(SIM_TIME_S?: number, EPOCH_TAI_S?: number, CENTER_NAIF_ID?: number, FIXED_FRAME?: CelestialFrame, INERTIAL_FRAME?: CelestialFrame, POSITION_FIXED_M?: PVSVectorT | null, VELOCITY_FIXED_M_S?: PVSVectorT | null, POSITION_INERTIAL_M?: PVSVectorT | null, VELOCITY_INERTIAL_M_S?: PVSVectorT | null, BODY_TO_FIXED?: PVSQuaternionT | null, BODY_TO_INERTIAL?: PVSQuaternionT | null, BODY_RATES_RAD_S?: PVSVectorT | null, ACCELERATION_INERTIAL_M_S2?: PVSVectorT | null, SPECIFIC_FORCE_BODY_M_S2?: PVSVectorT | null, PHASE?: pvsPhase, INSTRUMENTS?: PVSInstrumentsT | null, ENGINES?: (PVSEngineT)[], WHEELS?: (PVSWheelT)[], PARTS?: (PVSPartT)[], WARNINGS?: (pvsWarning)[], CONTROLS?: PVSControlsT | null, TRANSFER_PHASE?: pvsTransferPhase, AIR_BASIS?: pvsAirBasis, GROUND_PATCH_ID?: number, CHECKPOINT?: (number)[], WEAPONS?: (PVSWeaponStateT)[], SHOTS?: (PVSShotT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PVSOutput.d.ts.map

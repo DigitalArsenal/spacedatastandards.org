@@ -4,6 +4,7 @@ package PVD
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// The pilot's controls, held over the whole call. The table is sent as a whole:
@@ -458,8 +459,138 @@ func (rcv *PVSControls) MutateTargetNaifId(n int32) bool {
 	return rcv.MutateTARGET_NAIF_ID(n)
 }
 
+/// -1 to 1 of the fastest the turret turns; positive turns it right.
+func (rcv *PVSControls) TURRET_YAW_RATE() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *PVSControls) TurretYawRate() float32 {
+	return rcv.TURRET_YAW_RATE()
+}
+
+/// -1 to 1 of the fastest the turret turns; positive turns it right.
+func (rcv *PVSControls) MutateTURRET_YAW_RATE(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(40, n)
+}
+
+func (rcv *PVSControls) MutateTurretYawRate(n float32) bool {
+	return rcv.MutateTURRET_YAW_RATE(n)
+}
+
+/// -1 to 1 of the fastest the barrel moves; positive raises it.
+func (rcv *PVSControls) TURRET_PITCH_RATE() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *PVSControls) TurretPitchRate() float32 {
+	return rcv.TURRET_PITCH_RATE()
+}
+
+/// -1 to 1 of the fastest the barrel moves; positive raises it.
+func (rcv *PVSControls) MutateTURRET_PITCH_RATE(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(42, n)
+}
+
+func (rcv *PVSControls) MutateTurretPitchRate(n float32) bool {
+	return rcv.MutateTURRET_PITCH_RATE(n)
+}
+
+/// Where to aim, in body axes, rad: the turret from the nose, positive to the
+/// right, and the barrel from level with the vehicle, positive up.
+func (rcv *PVSControls) TURRET_YAW_RAD() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *PVSControls) TurretYawRad() float32 {
+	return rcv.TURRET_YAW_RAD()
+}
+
+/// Where to aim, in body axes, rad: the turret from the nose, positive to the
+/// right, and the barrel from level with the vehicle, positive up.
+func (rcv *PVSControls) MutateTURRET_YAW_RAD(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(44, n)
+}
+
+func (rcv *PVSControls) MutateTurretYawRad(n float32) bool {
+	return rcv.MutateTURRET_YAW_RAD(n)
+}
+
+func (rcv *PVSControls) TURRET_PITCH_RAD() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *PVSControls) TurretPitchRad() float32 {
+	return rcv.TURRET_PITCH_RAD()
+}
+
+func (rcv *PVSControls) MutateTURRET_PITCH_RAD(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(46, n)
+}
+
+func (rcv *PVSControls) MutateTurretPitchRad(n float32) bool {
+	return rcv.MutateTURRET_PITCH_RAD(n)
+}
+
+/// True fires the main weapon, or the secondary one, whenever it is ready.
+func (rcv *PVSControls) FIRE_PRIMARY() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *PVSControls) FirePrimary() bool {
+	return rcv.FIRE_PRIMARY()
+}
+
+/// True fires the main weapon, or the secondary one, whenever it is ready.
+func (rcv *PVSControls) MutateFIRE_PRIMARY(n bool) bool {
+	return rcv._tab.MutateBoolSlot(48, n)
+}
+
+func (rcv *PVSControls) MutateFirePrimary(n bool) bool {
+	return rcv.MutateFIRE_PRIMARY(n)
+}
+
+func (rcv *PVSControls) FIRE_SECONDARY() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *PVSControls) FireSecondary() bool {
+	return rcv.FIRE_SECONDARY()
+}
+
+func (rcv *PVSControls) MutateFIRE_SECONDARY(n bool) bool {
+	return rcv._tab.MutateBoolSlot(50, n)
+}
+
+func (rcv *PVSControls) MutateFireSecondary(n bool) bool {
+	return rcv.MutateFIRE_SECONDARY(n)
+}
+
 func PVSControlsStart(builder *flatbuffers.Builder) {
-	builder.StartObject(18)
+	builder.StartObject(24)
 }
 func PVSControlsAddPITCH(builder *flatbuffers.Builder, PITCH float32) {
 	builder.PrependFloat32Slot(0, PITCH, 0.0)
@@ -574,6 +705,42 @@ func PVSControlsAddTARGET_NAIF_ID(builder *flatbuffers.Builder, TARGET_NAIF_ID i
 }
 func PVSControlsAddTargetNaifId(builder *flatbuffers.Builder, TARGET_NAIF_ID int32) {
 	PVSControlsAddTARGET_NAIF_ID(builder, TARGET_NAIF_ID)
+}
+func PVSControlsAddTURRET_YAW_RATE(builder *flatbuffers.Builder, TURRET_YAW_RATE float32) {
+	builder.PrependFloat32Slot(18, TURRET_YAW_RATE, float32(math.NaN()))
+}
+func PVSControlsAddTurretYawRate(builder *flatbuffers.Builder, TURRET_YAW_RATE float32) {
+	PVSControlsAddTURRET_YAW_RATE(builder, TURRET_YAW_RATE)
+}
+func PVSControlsAddTURRET_PITCH_RATE(builder *flatbuffers.Builder, TURRET_PITCH_RATE float32) {
+	builder.PrependFloat32Slot(19, TURRET_PITCH_RATE, float32(math.NaN()))
+}
+func PVSControlsAddTurretPitchRate(builder *flatbuffers.Builder, TURRET_PITCH_RATE float32) {
+	PVSControlsAddTURRET_PITCH_RATE(builder, TURRET_PITCH_RATE)
+}
+func PVSControlsAddTURRET_YAW_RAD(builder *flatbuffers.Builder, TURRET_YAW_RAD float32) {
+	builder.PrependFloat32Slot(20, TURRET_YAW_RAD, float32(math.NaN()))
+}
+func PVSControlsAddTurretYawRad(builder *flatbuffers.Builder, TURRET_YAW_RAD float32) {
+	PVSControlsAddTURRET_YAW_RAD(builder, TURRET_YAW_RAD)
+}
+func PVSControlsAddTURRET_PITCH_RAD(builder *flatbuffers.Builder, TURRET_PITCH_RAD float32) {
+	builder.PrependFloat32Slot(21, TURRET_PITCH_RAD, float32(math.NaN()))
+}
+func PVSControlsAddTurretPitchRad(builder *flatbuffers.Builder, TURRET_PITCH_RAD float32) {
+	PVSControlsAddTURRET_PITCH_RAD(builder, TURRET_PITCH_RAD)
+}
+func PVSControlsAddFIRE_PRIMARY(builder *flatbuffers.Builder, FIRE_PRIMARY bool) {
+	builder.PrependBoolSlot(22, FIRE_PRIMARY, false)
+}
+func PVSControlsAddFirePrimary(builder *flatbuffers.Builder, FIRE_PRIMARY bool) {
+	PVSControlsAddFIRE_PRIMARY(builder, FIRE_PRIMARY)
+}
+func PVSControlsAddFIRE_SECONDARY(builder *flatbuffers.Builder, FIRE_SECONDARY bool) {
+	builder.PrependBoolSlot(23, FIRE_SECONDARY, false)
+}
+func PVSControlsAddFireSecondary(builder *flatbuffers.Builder, FIRE_SECONDARY bool) {
+	PVSControlsAddFIRE_SECONDARY(builder, FIRE_SECONDARY)
 }
 func PVSControlsEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

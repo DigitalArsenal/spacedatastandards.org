@@ -25,7 +25,8 @@ enum pvdVehicleKind {
   UNSPECIFIED(0),
   AIRCRAFT(1),
   ROVER(2),
-  SPACECRAFT(3);
+  SPACECRAFT(3),
+  ARMORED(4);
 
   final int value;
   const pvdVehicleKind(this.value);
@@ -36,6 +37,7 @@ enum pvdVehicleKind {
       case 1: return pvdVehicleKind.AIRCRAFT;
       case 2: return pvdVehicleKind.ROVER;
       case 3: return pvdVehicleKind.SPACECRAFT;
+      case 4: return pvdVehicleKind.ARMORED;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -44,7 +46,7 @@ enum pvdVehicleKind {
       value == null ? null : pvdVehicleKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 3;
+  static const int maxValue = 4;
   static const fb.Reader<pvdVehicleKind> reader = _pvdVehicleKindReader();
 }
 
@@ -135,6 +137,50 @@ class _pvdRealityReader extends fb.Reader<pvdReality> {
   @override
   pvdReality read(fb.BufferContext bc, int offset) =>
       pvdReality.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  What a weapon is. Append new values only; never reorder or reuse existing
+///  values.
+enum pvdWeaponKind {
+  UNSPECIFIED(0),
+  CANNON(1),
+  AUTOCANNON(2),
+  MACHINE_GUN(3),
+  LASER(4),
+  MISSILE(5);
+
+  final int value;
+  const pvdWeaponKind(this.value);
+
+  factory pvdWeaponKind.fromValue(int value) {
+    switch (value) {
+      case 0: return pvdWeaponKind.UNSPECIFIED;
+      case 1: return pvdWeaponKind.CANNON;
+      case 2: return pvdWeaponKind.AUTOCANNON;
+      case 3: return pvdWeaponKind.MACHINE_GUN;
+      case 4: return pvdWeaponKind.LASER;
+      case 5: return pvdWeaponKind.MISSILE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static pvdWeaponKind? _createOrNull(int? value) =>
+      value == null ? null : pvdWeaponKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<pvdWeaponKind> reader = _pvdWeaponKindReader();
+}
+
+class _pvdWeaponKindReader extends fb.Reader<pvdWeaponKind> {
+  const _pvdWeaponKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  pvdWeaponKind read(fb.BufferContext bc, int offset) =>
+      pvdWeaponKind.fromValue(const fb.Uint8Reader().read(bc, offset));
 }
 
 ///  Where the vehicle's figures come from.
@@ -347,6 +393,185 @@ class PVDWheelObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One weapon the vehicle carries.
+class PVDWeapon {
+  PVDWeapon._(this._bc, this._bcOffset);
+  factory PVDWeapon(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PVDWeapon> reader = _PVDWeaponReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  As a menu shows it.
+  String? get NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  pvdWeaponKind get KIND => pvdWeaponKind.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  ///  Bore of the barrel, mm.
+  double get CALIBER_MM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get caliberMm => CALIBER_MM;
+  ///  Speed of the projectile as it leaves the barrel, m/s.
+  double get MUZZLE_SPEED_M_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get muzzleSpeedMS => MUZZLE_SPEED_M_S;
+  ///  Rounds per minute.
+  double get RATE_OF_FIRE_RPM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get rateOfFireRpm => RATE_OF_FIRE_RPM;
+  ///  From one shot until the next is ready, s.
+  double get RELOAD_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get reloadS => RELOAD_S;
+  ///  Rounds on board with a full load.
+  int get AMMO_CAPACITY => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 16, -1);
+  int get ammoCapacity => AMMO_CAPACITY;
+  ///  Lowest and highest the barrel points, degrees; positive is up.
+  double get ELEVATION_MIN_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get elevationMinDeg => ELEVATION_MIN_DEG;
+  double get ELEVATION_MAX_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get elevationMaxDeg => ELEVATION_MAX_DEG;
+  ///  Fastest the weapon turns to the side, degrees per second.
+  double get TRAVERSE_RATE_DEG_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get traverseRateDegS => TRAVERSE_RATE_DEG_S;
+
+  @override
+  String toString() {
+    return 'PVDWeapon{NAME: ${NAME}, KIND: ${KIND}, caliberMm: ${caliberMm}, muzzleSpeedMS: ${muzzleSpeedMS}, rateOfFireRpm: ${rateOfFireRpm}, reloadS: ${reloadS}, ammoCapacity: ${ammoCapacity}, elevationMinDeg: ${elevationMinDeg}, elevationMaxDeg: ${elevationMaxDeg}, traverseRateDegS: ${traverseRateDegS}}';
+  }
+}
+
+class _PVDWeaponReader extends fb.TableReader<PVDWeapon> {
+  const _PVDWeaponReader();
+
+  @override
+  PVDWeapon createObject(fb.BufferContext bc, int offset) =>
+    PVDWeapon._(bc, offset);
+}
+
+class PVDWeaponBuilder {
+  PVDWeaponBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(10);
+  }
+
+  int addNameOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addKind(pvdWeaponKind? KIND) {
+    fbBuilder.addUint8(1, KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addCaliberMm(double? CALIBER_MM) {
+    fbBuilder.addFloat64(2, CALIBER_MM);
+    return fbBuilder.offset;
+  }
+  int addMuzzleSpeedMS(double? MUZZLE_SPEED_M_S) {
+    fbBuilder.addFloat64(3, MUZZLE_SPEED_M_S);
+    return fbBuilder.offset;
+  }
+  int addRateOfFireRpm(double? RATE_OF_FIRE_RPM) {
+    fbBuilder.addFloat64(4, RATE_OF_FIRE_RPM);
+    return fbBuilder.offset;
+  }
+  int addReloadS(double? RELOAD_S) {
+    fbBuilder.addFloat64(5, RELOAD_S);
+    return fbBuilder.offset;
+  }
+  int addAmmoCapacity(int? AMMO_CAPACITY) {
+    fbBuilder.addInt32(6, AMMO_CAPACITY);
+    return fbBuilder.offset;
+  }
+  int addElevationMinDeg(double? ELEVATION_MIN_DEG) {
+    fbBuilder.addFloat64(7, ELEVATION_MIN_DEG);
+    return fbBuilder.offset;
+  }
+  int addElevationMaxDeg(double? ELEVATION_MAX_DEG) {
+    fbBuilder.addFloat64(8, ELEVATION_MAX_DEG);
+    return fbBuilder.offset;
+  }
+  int addTraverseRateDegS(double? TRAVERSE_RATE_DEG_S) {
+    fbBuilder.addFloat64(9, TRAVERSE_RATE_DEG_S);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PVDWeaponObjectBuilder extends fb.ObjectBuilder {
+  final String? _NAME;
+  final pvdWeaponKind? _KIND;
+  final double? _CALIBER_MM;
+  final double? _MUZZLE_SPEED_M_S;
+  final double? _RATE_OF_FIRE_RPM;
+  final double? _RELOAD_S;
+  final int? _AMMO_CAPACITY;
+  final double? _ELEVATION_MIN_DEG;
+  final double? _ELEVATION_MAX_DEG;
+  final double? _TRAVERSE_RATE_DEG_S;
+
+  PVDWeaponObjectBuilder({
+    String? NAME,
+    pvdWeaponKind? KIND,
+    double? CALIBER_MM,
+    double? caliberMm,
+    double? MUZZLE_SPEED_M_S,
+    double? muzzleSpeedMS,
+    double? RATE_OF_FIRE_RPM,
+    double? rateOfFireRpm,
+    double? RELOAD_S,
+    double? reloadS,
+    int? AMMO_CAPACITY,
+    int? ammoCapacity,
+    double? ELEVATION_MIN_DEG,
+    double? elevationMinDeg,
+    double? ELEVATION_MAX_DEG,
+    double? elevationMaxDeg,
+    double? TRAVERSE_RATE_DEG_S,
+    double? traverseRateDegS,
+  })
+      : _NAME = NAME,
+        _KIND = KIND,
+        _CALIBER_MM = caliberMm ?? CALIBER_MM,
+        _MUZZLE_SPEED_M_S = muzzleSpeedMS ?? MUZZLE_SPEED_M_S,
+        _RATE_OF_FIRE_RPM = rateOfFireRpm ?? RATE_OF_FIRE_RPM,
+        _RELOAD_S = reloadS ?? RELOAD_S,
+        _AMMO_CAPACITY = ammoCapacity ?? AMMO_CAPACITY,
+        _ELEVATION_MIN_DEG = elevationMinDeg ?? ELEVATION_MIN_DEG,
+        _ELEVATION_MAX_DEG = elevationMaxDeg ?? ELEVATION_MAX_DEG,
+        _TRAVERSE_RATE_DEG_S = traverseRateDegS ?? TRAVERSE_RATE_DEG_S;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? NAMEOffset = _NAME == null ? null
+        : fbBuilder.writeString(_NAME!);
+    fbBuilder.startTable(10);
+    fbBuilder.addOffset(0, NAMEOffset);
+    fbBuilder.addUint8(1, _KIND?.value);
+    fbBuilder.addFloat64(2, _CALIBER_MM);
+    fbBuilder.addFloat64(3, _MUZZLE_SPEED_M_S);
+    fbBuilder.addFloat64(4, _RATE_OF_FIRE_RPM);
+    fbBuilder.addFloat64(5, _RELOAD_S);
+    fbBuilder.addInt32(6, _AMMO_CAPACITY);
+    fbBuilder.addFloat64(7, _ELEVATION_MIN_DEG);
+    fbBuilder.addFloat64(8, _ELEVATION_MAX_DEG);
+    fbBuilder.addFloat64(9, _TRAVERSE_RATE_DEG_S);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Piloted Vehicle Description
 class PVD {
   PVD._(this._bc, this._bcOffset);
@@ -448,10 +673,32 @@ class PVD {
   ///  One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
   ///  the module does not know their size.
   List<PVDWheel>? get WHEELS => const fb.ListReader<PVDWheel>(PVDWheel.reader).vTableGetNullable(_bc, _bcOffset, 70);
+  ///  Highest speed in level motion, m/s.
+  double get TOP_SPEED_M_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 72, double.nan);
+  double get topSpeedMS => TOP_SPEED_M_S;
+  ///  Rated power of all engines and motors together, W.
+  double get POWER_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 74, double.nan);
+  double get powerW => POWER_W;
+  ///  Thickness of the armor as the source gives it, mm.
+  double get ARMOR_MM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 76, double.nan);
+  double get armorMm => ARMOR_MM;
+  ///  People it takes to operate it.
+  int get CREW_COUNT => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 78, -1);
+  int get crewCount => CREW_COUNT;
+  ///  What moves it over the ground, e.g. "tracked" or "6x6".
+  String? get DRIVE_KIND => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 80);
+  String? get driveKind => DRIVE_KIND;
+  ///  What it is for, as a menu shows it, e.g. "Main battle tank".
+  String? get ROLE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 82);
+  ///  WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0.
+  List<PVDWeapon>? get WEAPONS => const fb.ListReader<PVDWeapon>(PVDWeapon.reader).vTableGetNullable(_bc, _bcOffset, 84);
+  ///  A still picture for a menu, by its $VAM. Absent when there is none yet.
+  OPPAssetRef? get PREVIEW_IMAGE => OPPAssetRef.reader.vTableGetNullable(_bc, _bcOffset, 86);
+  OPPAssetRef? get previewImage => PREVIEW_IMAGE;
 
   @override
   String toString() {
-    return 'PVD{vehicleId: ${vehicleId}, moduleId: ${moduleId}, moduleVersion: ${moduleVersion}, NAME: ${NAME}, KIND: ${KIND}, SUMMARY: ${SUMMARY}, MANUFACTURER: ${MANUFACTURER}, REALITY: ${REALITY}, ASSUMPTIONS: ${ASSUMPTIONS}, SOURCES: ${SOURCES}, bodyRule: ${bodyRule}, bodyNaifIds: ${bodyNaifIds}, MODEL: ${MODEL}, modelOriginM: ${modelOriginM}, modelToBody: ${modelToBody}, eyePointM: ${eyePointM}, emptyMassKg: ${emptyMassKg}, maximumMassKg: ${maximumMassKg}, fuelCapacityKg: ${fuelCapacityKg}, fuelUnlimited: ${fuelUnlimited}, thrustN: ${thrustN}, boostThrustN: ${boostThrustN}, exhaustSpeedMS: ${exhaustSpeedMS}, lengthM: ${lengthM}, widthM: ${widthM}, heightM: ${heightM}, engineCount: ${engineCount}, wheelCount: ${wheelCount}, recommendedStepS: ${recommendedStepS}, longestStepS: ${longestStepS}, startHeightM: ${startHeightM}, startSpeedMS: ${startSpeedMS}, runwayLengthM: ${runwayLengthM}, WHEELS: ${WHEELS}}';
+    return 'PVD{vehicleId: ${vehicleId}, moduleId: ${moduleId}, moduleVersion: ${moduleVersion}, NAME: ${NAME}, KIND: ${KIND}, SUMMARY: ${SUMMARY}, MANUFACTURER: ${MANUFACTURER}, REALITY: ${REALITY}, ASSUMPTIONS: ${ASSUMPTIONS}, SOURCES: ${SOURCES}, bodyRule: ${bodyRule}, bodyNaifIds: ${bodyNaifIds}, MODEL: ${MODEL}, modelOriginM: ${modelOriginM}, modelToBody: ${modelToBody}, eyePointM: ${eyePointM}, emptyMassKg: ${emptyMassKg}, maximumMassKg: ${maximumMassKg}, fuelCapacityKg: ${fuelCapacityKg}, fuelUnlimited: ${fuelUnlimited}, thrustN: ${thrustN}, boostThrustN: ${boostThrustN}, exhaustSpeedMS: ${exhaustSpeedMS}, lengthM: ${lengthM}, widthM: ${widthM}, heightM: ${heightM}, engineCount: ${engineCount}, wheelCount: ${wheelCount}, recommendedStepS: ${recommendedStepS}, longestStepS: ${longestStepS}, startHeightM: ${startHeightM}, startSpeedMS: ${startSpeedMS}, runwayLengthM: ${runwayLengthM}, WHEELS: ${WHEELS}, topSpeedMS: ${topSpeedMS}, powerW: ${powerW}, armorMm: ${armorMm}, crewCount: ${crewCount}, driveKind: ${driveKind}, ROLE: ${ROLE}, WEAPONS: ${WEAPONS}, previewImage: ${previewImage}}';
   }
 }
 
@@ -469,7 +716,7 @@ class PVDBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(34);
+    fbBuilder.startTable(42);
   }
 
   int addVehicleIdOffset(int? offset) {
@@ -608,6 +855,38 @@ class PVDBuilder {
     fbBuilder.addOffset(33, offset);
     return fbBuilder.offset;
   }
+  int addTopSpeedMS(double? TOP_SPEED_M_S) {
+    fbBuilder.addFloat64(34, TOP_SPEED_M_S);
+    return fbBuilder.offset;
+  }
+  int addPowerW(double? POWER_W) {
+    fbBuilder.addFloat64(35, POWER_W);
+    return fbBuilder.offset;
+  }
+  int addArmorMm(double? ARMOR_MM) {
+    fbBuilder.addFloat64(36, ARMOR_MM);
+    return fbBuilder.offset;
+  }
+  int addCrewCount(int? CREW_COUNT) {
+    fbBuilder.addInt32(37, CREW_COUNT);
+    return fbBuilder.offset;
+  }
+  int addDriveKindOffset(int? offset) {
+    fbBuilder.addOffset(38, offset);
+    return fbBuilder.offset;
+  }
+  int addRoleOffset(int? offset) {
+    fbBuilder.addOffset(39, offset);
+    return fbBuilder.offset;
+  }
+  int addWeaponsOffset(int? offset) {
+    fbBuilder.addOffset(40, offset);
+    return fbBuilder.offset;
+  }
+  int addPreviewImageOffset(int? offset) {
+    fbBuilder.addOffset(41, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -649,6 +928,14 @@ class PVDObjectBuilder extends fb.ObjectBuilder {
   final double? _START_SPEED_M_S;
   final double? _RUNWAY_LENGTH_M;
   final List<PVDWheelObjectBuilder>? _WHEELS;
+  final double? _TOP_SPEED_M_S;
+  final double? _POWER_W;
+  final double? _ARMOR_MM;
+  final int? _CREW_COUNT;
+  final String? _DRIVE_KIND;
+  final String? _ROLE;
+  final List<PVDWeaponObjectBuilder>? _WEAPONS;
+  final OPPAssetRefObjectBuilder? _PREVIEW_IMAGE;
 
   PVDObjectBuilder({
     String? VEHICLE_ID,
@@ -710,6 +997,20 @@ class PVDObjectBuilder extends fb.ObjectBuilder {
     double? RUNWAY_LENGTH_M,
     double? runwayLengthM,
     List<PVDWheelObjectBuilder>? WHEELS,
+    double? TOP_SPEED_M_S,
+    double? topSpeedMS,
+    double? POWER_W,
+    double? powerW,
+    double? ARMOR_MM,
+    double? armorMm,
+    int? CREW_COUNT,
+    int? crewCount,
+    String? DRIVE_KIND,
+    String? driveKind,
+    String? ROLE,
+    List<PVDWeaponObjectBuilder>? WEAPONS,
+    OPPAssetRefObjectBuilder? PREVIEW_IMAGE,
+    OPPAssetRefObjectBuilder? previewImage,
   })
       : _VEHICLE_ID = vehicleId ?? VEHICLE_ID,
         _MODULE_ID = moduleId ?? MODULE_ID,
@@ -744,7 +1045,15 @@ class PVDObjectBuilder extends fb.ObjectBuilder {
         _START_HEIGHT_M = startHeightM ?? START_HEIGHT_M,
         _START_SPEED_M_S = startSpeedMS ?? START_SPEED_M_S,
         _RUNWAY_LENGTH_M = runwayLengthM ?? RUNWAY_LENGTH_M,
-        _WHEELS = WHEELS;
+        _WHEELS = WHEELS,
+        _TOP_SPEED_M_S = topSpeedMS ?? TOP_SPEED_M_S,
+        _POWER_W = powerW ?? POWER_W,
+        _ARMOR_MM = armorMm ?? ARMOR_MM,
+        _CREW_COUNT = crewCount ?? CREW_COUNT,
+        _DRIVE_KIND = driveKind ?? DRIVE_KIND,
+        _ROLE = ROLE,
+        _WEAPONS = WEAPONS,
+        _PREVIEW_IMAGE = previewImage ?? PREVIEW_IMAGE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -770,7 +1079,14 @@ class PVDObjectBuilder extends fb.ObjectBuilder {
     final int? MODELOffset = _MODEL?.getOrCreateOffset(fbBuilder);
     final int? WHEELSOffset = _WHEELS == null ? null
         : fbBuilder.writeList(_WHEELS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(34);
+    final int? DRIVE_KINDOffset = _DRIVE_KIND == null ? null
+        : fbBuilder.writeString(_DRIVE_KIND!);
+    final int? ROLEOffset = _ROLE == null ? null
+        : fbBuilder.writeString(_ROLE!);
+    final int? WEAPONSOffset = _WEAPONS == null ? null
+        : fbBuilder.writeList(_WEAPONS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? PREVIEW_IMAGEOffset = _PREVIEW_IMAGE?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(42);
     fbBuilder.addOffset(0, VEHICLE_IDOffset);
     fbBuilder.addOffset(1, MODULE_IDOffset);
     fbBuilder.addOffset(2, MODULE_VERSIONOffset);
@@ -811,6 +1127,14 @@ class PVDObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(31, _START_SPEED_M_S);
     fbBuilder.addFloat64(32, _RUNWAY_LENGTH_M);
     fbBuilder.addOffset(33, WHEELSOffset);
+    fbBuilder.addFloat64(34, _TOP_SPEED_M_S);
+    fbBuilder.addFloat64(35, _POWER_W);
+    fbBuilder.addFloat64(36, _ARMOR_MM);
+    fbBuilder.addInt32(37, _CREW_COUNT);
+    fbBuilder.addOffset(38, DRIVE_KINDOffset);
+    fbBuilder.addOffset(39, ROLEOffset);
+    fbBuilder.addOffset(40, WEAPONSOffset);
+    fbBuilder.addOffset(41, PREVIEW_IMAGEOffset);
     return fbBuilder.endTable();
   }
 

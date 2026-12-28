@@ -22,6 +22,13 @@ class pvsPartKind
     const ROCKER = 11;
     /// The smaller arm, pivoted on the rocker.
     const BOGIE = 12;
+    /// It turns to the side and carries a weapon.
+    const TURRET = 13;
+    /// The barrel of a weapon, raised and lowered on its turret or mount.
+    const BARREL = 14;
+    /// The track on the left and on the right side of a tracked vehicle.
+    const TRACK_LEFT = 15;
+    const TRACK_RIGHT = 16;
 
     private static $names = array(
         pvsPartKind::UNSPECIFIED=>"UNSPECIFIED",
@@ -37,6 +44,10 @@ class pvsPartKind
         pvsPartKind::NOZZLE=>"NOZZLE",
         pvsPartKind::ROCKER=>"ROCKER",
         pvsPartKind::BOGIE=>"BOGIE",
+        pvsPartKind::TURRET=>"TURRET",
+        pvsPartKind::BARREL=>"BARREL",
+        pvsPartKind::TRACK_LEFT=>"TRACK_LEFT",
+        pvsPartKind::TRACK_RIGHT=>"TRACK_RIGHT",
     );
 
     public static function Name($e)

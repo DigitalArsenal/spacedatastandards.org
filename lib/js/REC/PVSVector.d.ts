@@ -3,10 +3,10 @@ import * as flatbuffers from 'flatbuffers';
  * Piloted Vehicle Step (PVS)
  * Description
  * One call to a module that simulates a vehicle somebody steers: an aircraft,
- * a rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second
+ * a rover, an armored vehicle or a spacecraft. The caller sends an INPUT 60 to 120 times a second
  * (the controls, the surroundings and a time step) and gets an OUTPUT back
  * (the state, the instruments, the wheels and the moving parts). The same
- * record serves all three kinds; a vehicle leaves out what it does not have.
+ * record serves every kind; a vehicle leaves out what it does not have.
  * $PVD describes the vehicles a module offers.
  *
  * Exactly one of INPUT and OUTPUT is set.

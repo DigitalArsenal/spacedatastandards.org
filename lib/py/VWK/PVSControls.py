@@ -200,8 +200,55 @@ class PVSControls(object):
             return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
         return 0
 
+    # -1 to 1 of the fastest the turret turns; positive turns it right.
+    # PVSControls
+    def TURRET_YAW_RATE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # -1 to 1 of the fastest the barrel moves; positive raises it.
+    # PVSControls
+    def TURRET_PITCH_RATE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Where to aim, in body axes, rad: the turret from the nose, positive to the
+    # right, and the barrel from level with the vehicle, positive up.
+    # PVSControls
+    def TURRET_YAW_RAD(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # PVSControls
+    def TURRET_PITCH_RAD(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # True fires the main weapon, or the secondary one, whenever it is ready.
+    # PVSControls
+    def FIRE_PRIMARY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # PVSControls
+    def FIRE_SECONDARY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def PVSControlsStart(builder):
-    builder.StartObject(18)
+    builder.StartObject(24)
 
 def Start(builder):
     PVSControlsStart(builder)
@@ -330,6 +377,42 @@ def PVSControlsAddTARGET_NAIF_ID(builder, TARGET_NAIF_ID):
 def AddTARGET_NAIF_ID(builder, TARGET_NAIF_ID):
     PVSControlsAddTARGET_NAIF_ID(builder, TARGET_NAIF_ID)
 
+def PVSControlsAddTURRET_YAW_RATE(builder, TURRET_YAW_RATE):
+    builder.PrependFloat32Slot(18, TURRET_YAW_RATE, float('nan'))
+
+def AddTURRET_YAW_RATE(builder, TURRET_YAW_RATE):
+    PVSControlsAddTURRET_YAW_RATE(builder, TURRET_YAW_RATE)
+
+def PVSControlsAddTURRET_PITCH_RATE(builder, TURRET_PITCH_RATE):
+    builder.PrependFloat32Slot(19, TURRET_PITCH_RATE, float('nan'))
+
+def AddTURRET_PITCH_RATE(builder, TURRET_PITCH_RATE):
+    PVSControlsAddTURRET_PITCH_RATE(builder, TURRET_PITCH_RATE)
+
+def PVSControlsAddTURRET_YAW_RAD(builder, TURRET_YAW_RAD):
+    builder.PrependFloat32Slot(20, TURRET_YAW_RAD, float('nan'))
+
+def AddTURRET_YAW_RAD(builder, TURRET_YAW_RAD):
+    PVSControlsAddTURRET_YAW_RAD(builder, TURRET_YAW_RAD)
+
+def PVSControlsAddTURRET_PITCH_RAD(builder, TURRET_PITCH_RAD):
+    builder.PrependFloat32Slot(21, TURRET_PITCH_RAD, float('nan'))
+
+def AddTURRET_PITCH_RAD(builder, TURRET_PITCH_RAD):
+    PVSControlsAddTURRET_PITCH_RAD(builder, TURRET_PITCH_RAD)
+
+def PVSControlsAddFIRE_PRIMARY(builder, FIRE_PRIMARY):
+    builder.PrependBoolSlot(22, FIRE_PRIMARY, 0)
+
+def AddFIRE_PRIMARY(builder, FIRE_PRIMARY):
+    PVSControlsAddFIRE_PRIMARY(builder, FIRE_PRIMARY)
+
+def PVSControlsAddFIRE_SECONDARY(builder, FIRE_SECONDARY):
+    builder.PrependBoolSlot(23, FIRE_SECONDARY, 0)
+
+def AddFIRE_SECONDARY(builder, FIRE_SECONDARY):
+    PVSControlsAddFIRE_SECONDARY(builder, FIRE_SECONDARY)
+
 def PVSControlsEnd(builder):
     return builder.EndObject()
 
@@ -365,6 +448,12 @@ class PVSControlsT(object):
         TRANSLATION = None,
         ASSIST = 0,
         TARGET_NAIF_ID = 0,
+        TURRET_YAW_RATE = float('nan'),
+        TURRET_PITCH_RATE = float('nan'),
+        TURRET_YAW_RAD = float('nan'),
+        TURRET_PITCH_RAD = float('nan'),
+        FIRE_PRIMARY = False,
+        FIRE_SECONDARY = False,
     ):
         self.PITCH = PITCH  # type: float
         self.ROLL = ROLL  # type: float
@@ -384,6 +473,12 @@ class PVSControlsT(object):
         self.TRANSLATION = TRANSLATION  # type: Optional[PVSVector.PVSVectorT]
         self.ASSIST = ASSIST  # type: int
         self.TARGET_NAIF_ID = TARGET_NAIF_ID  # type: int
+        self.TURRET_YAW_RATE = TURRET_YAW_RATE  # type: float
+        self.TURRET_PITCH_RATE = TURRET_PITCH_RATE  # type: float
+        self.TURRET_YAW_RAD = TURRET_YAW_RAD  # type: float
+        self.TURRET_PITCH_RAD = TURRET_PITCH_RAD  # type: float
+        self.FIRE_PRIMARY = FIRE_PRIMARY  # type: bool
+        self.FIRE_SECONDARY = FIRE_SECONDARY  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -431,6 +526,12 @@ class PVSControlsT(object):
             self.TRANSLATION = PVSVector.PVSVectorT.InitFromObj(PVSControls.TRANSLATION())
         self.ASSIST = PVSControls.ASSIST()
         self.TARGET_NAIF_ID = PVSControls.TARGET_NAIF_ID()
+        self.TURRET_YAW_RATE = PVSControls.TURRET_YAW_RATE()
+        self.TURRET_PITCH_RATE = PVSControls.TURRET_PITCH_RATE()
+        self.TURRET_YAW_RAD = PVSControls.TURRET_YAW_RAD()
+        self.TURRET_PITCH_RAD = PVSControls.TURRET_PITCH_RAD()
+        self.FIRE_PRIMARY = PVSControls.FIRE_PRIMARY()
+        self.FIRE_SECONDARY = PVSControls.FIRE_SECONDARY()
 
     # PVSControlsT
     def Pack(self, builder):
@@ -464,5 +565,11 @@ class PVSControlsT(object):
             PVSControlsAddTRANSLATION(builder, TRANSLATION)
         PVSControlsAddASSIST(builder, self.ASSIST)
         PVSControlsAddTARGET_NAIF_ID(builder, self.TARGET_NAIF_ID)
+        PVSControlsAddTURRET_YAW_RATE(builder, self.TURRET_YAW_RATE)
+        PVSControlsAddTURRET_PITCH_RATE(builder, self.TURRET_PITCH_RATE)
+        PVSControlsAddTURRET_YAW_RAD(builder, self.TURRET_YAW_RAD)
+        PVSControlsAddTURRET_PITCH_RAD(builder, self.TURRET_PITCH_RAD)
+        PVSControlsAddFIRE_PRIMARY(builder, self.FIRE_PRIMARY)
+        PVSControlsAddFIRE_SECONDARY(builder, self.FIRE_SECONDARY)
         PVSControls = PVSControlsEnd(builder)
         return PVSControls

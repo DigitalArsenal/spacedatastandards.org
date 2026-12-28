@@ -1012,11 +1012,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for pvsWarning {}
 pub const ENUM_MIN_PVS_PART_KIND: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PVS_PART_KIND: u8 = 12;
+pub const ENUM_MAX_PVS_PART_KIND: u8 = 16;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PVS_PART_KIND: [pvsPartKind; 13] = [
+pub const ENUM_VALUES_PVS_PART_KIND: [pvsPartKind; 17] = [
     pvsPartKind::UNSPECIFIED,
     pvsPartKind::ELEVATOR,
     pvsPartKind::AILERON,
@@ -1030,6 +1030,10 @@ pub const ENUM_VALUES_PVS_PART_KIND: [pvsPartKind; 13] = [
     pvsPartKind::NOZZLE,
     pvsPartKind::ROCKER,
     pvsPartKind::BOGIE,
+    pvsPartKind::TURRET,
+    pvsPartKind::BARREL,
+    pvsPartKind::TRACK_LEFT,
+    pvsPartKind::TRACK_RIGHT,
 ];
 
 /// What a moving part is. Append new values only; never reorder or reuse
@@ -1057,9 +1061,16 @@ impl pvsPartKind {
     pub const ROCKER: Self = Self(11);
     /// The smaller arm, pivoted on the rocker.
     pub const BOGIE: Self = Self(12);
+    /// It turns to the side and carries a weapon.
+    pub const TURRET: Self = Self(13);
+    /// The barrel of a weapon, raised and lowered on its turret or mount.
+    pub const BARREL: Self = Self(14);
+    /// The track on the left and on the right side of a tracked vehicle.
+    pub const TRACK_LEFT: Self = Self(15);
+    pub const TRACK_RIGHT: Self = Self(16);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 12;
+    pub const ENUM_MAX: u8 = 16;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::ELEVATOR,
@@ -1074,6 +1085,10 @@ impl pvsPartKind {
         Self::NOZZLE,
         Self::ROCKER,
         Self::BOGIE,
+        Self::TURRET,
+        Self::BARREL,
+        Self::TRACK_LEFT,
+        Self::TRACK_RIGHT,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -1092,6 +1107,10 @@ impl pvsPartKind {
             Self::NOZZLE => Some("NOZZLE"),
             Self::ROCKER => Some("ROCKER"),
             Self::BOGIE => Some("BOGIE"),
+            Self::TURRET => Some("TURRET"),
+            Self::BARREL => Some("BARREL"),
+            Self::TRACK_LEFT => Some("TRACK_LEFT"),
+            Self::TRACK_RIGHT => Some("TRACK_RIGHT"),
             _ => None,
         }
     }
@@ -1254,13 +1273,128 @@ impl<'a> ::flatbuffers::Verifiable for pvsSide {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for pvsSide {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_PVS_PROJECTILE_KIND: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_PVS_PROJECTILE_KIND: u8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_PVS_PROJECTILE_KIND: [pvsProjectileKind; 6] = [
+    pvsProjectileKind::UNSPECIFIED,
+    pvsProjectileKind::SHELL_AP,
+    pvsProjectileKind::SHELL_HE,
+    pvsProjectileKind::AUTOCANNON,
+    pvsProjectileKind::MACHINE_GUN,
+    pvsProjectileKind::LASER,
+];
+
+/// What a weapon fired. Append new values only; never reorder or reuse existing
+/// values.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct pvsProjectileKind(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl pvsProjectileKind {
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Armor-piercing shell.
+    pub const SHELL_AP: Self = Self(1);
+    /// High-explosive shell.
+    pub const SHELL_HE: Self = Self(2);
+    pub const AUTOCANNON: Self = Self(3);
+    pub const MACHINE_GUN: Self = Self(4);
+    pub const LASER: Self = Self(5);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::SHELL_AP,
+        Self::SHELL_HE,
+        Self::AUTOCANNON,
+        Self::MACHINE_GUN,
+        Self::LASER,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::SHELL_AP => Some("SHELL_AP"),
+            Self::SHELL_HE => Some("SHELL_HE"),
+            Self::AUTOCANNON => Some("AUTOCANNON"),
+            Self::MACHINE_GUN => Some("MACHINE_GUN"),
+            Self::LASER => Some("LASER"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for pvsProjectileKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for pvsProjectileKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for pvsProjectileKind {
+    type Output = pvsProjectileKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for pvsProjectileKind {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for pvsProjectileKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for pvsProjectileKind {}
+
 /// Piloted Vehicle Step (PVS)
 /// Description
 /// One call to a module that simulates a vehicle somebody steers: an aircraft,
-/// a rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second
+/// a rover, an armored vehicle or a spacecraft. The caller sends an INPUT 60 to 120 times a second
 /// (the controls, the surroundings and a time step) and gets an OUTPUT back
 /// (the state, the instruments, the wheels and the moving parts). The same
-/// record serves all three kinds; a vehicle leaves out what it does not have.
+/// record serves every kind; a vehicle leaves out what it does not have.
 /// $PVD describes the vehicles a module offers.
 ///
 /// Exactly one of INPUT and OUTPUT is set.
@@ -2254,6 +2388,12 @@ impl<'a> PVSControls<'a> {
     pub const VT_TRANSLATION: ::flatbuffers::VOffsetT = 34;
     pub const VT_ASSIST: ::flatbuffers::VOffsetT = 36;
     pub const VT_TARGET_NAIF_ID: ::flatbuffers::VOffsetT = 38;
+    pub const VT_TURRET_YAW_RATE: ::flatbuffers::VOffsetT = 40;
+    pub const VT_TURRET_PITCH_RATE: ::flatbuffers::VOffsetT = 42;
+    pub const VT_TURRET_YAW_RAD: ::flatbuffers::VOffsetT = 44;
+    pub const VT_TURRET_PITCH_RAD: ::flatbuffers::VOffsetT = 46;
+    pub const VT_FIRE_PRIMARY: ::flatbuffers::VOffsetT = 48;
+    pub const VT_FIRE_SECONDARY: ::flatbuffers::VOffsetT = 50;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2266,6 +2406,10 @@ impl<'a> PVSControls<'a> {
         args: &'args PVSControlsArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PVSControls<'bldr>> {
         let mut builder = PVSControlsBuilder::new(_fbb);
+        builder.add_TURRET_PITCH_RAD(args.TURRET_PITCH_RAD);
+        builder.add_TURRET_YAW_RAD(args.TURRET_YAW_RAD);
+        builder.add_TURRET_PITCH_RATE(args.TURRET_PITCH_RATE);
+        builder.add_TURRET_YAW_RATE(args.TURRET_YAW_RATE);
         builder.add_TARGET_NAIF_ID(args.TARGET_NAIF_ID);
         if let Some(x) = args.TRANSLATION { builder.add_TRANSLATION(x); }
         builder.add_SPEED_BRAKE(args.SPEED_BRAKE);
@@ -2280,6 +2424,8 @@ impl<'a> PVSControls<'a> {
         builder.add_YAW(args.YAW);
         builder.add_ROLL(args.ROLL);
         builder.add_PITCH(args.PITCH);
+        builder.add_FIRE_SECONDARY(args.FIRE_SECONDARY);
+        builder.add_FIRE_PRIMARY(args.FIRE_PRIMARY);
         builder.add_ASSIST(args.ASSIST);
         builder.add_GEAR_DOWN(args.GEAR_DOWN);
         builder.add_PARKING_BRAKE(args.PARKING_BRAKE);
@@ -2310,6 +2456,12 @@ impl<'a> PVSControls<'a> {
         });
         let ASSIST = self.ASSIST();
         let TARGET_NAIF_ID = self.TARGET_NAIF_ID();
+        let TURRET_YAW_RATE = self.TURRET_YAW_RATE();
+        let TURRET_PITCH_RATE = self.TURRET_PITCH_RATE();
+        let TURRET_YAW_RAD = self.TURRET_YAW_RAD();
+        let TURRET_PITCH_RAD = self.TURRET_PITCH_RAD();
+        let FIRE_PRIMARY = self.FIRE_PRIMARY();
+        let FIRE_SECONDARY = self.FIRE_SECONDARY();
         PVSControlsT {
             PITCH,
             ROLL,
@@ -2329,6 +2481,12 @@ impl<'a> PVSControls<'a> {
             TRANSLATION,
             ASSIST,
             TARGET_NAIF_ID,
+            TURRET_YAW_RATE,
+            TURRET_PITCH_RATE,
+            TURRET_YAW_RAD,
+            TURRET_PITCH_RAD,
+            FIRE_PRIMARY,
+            FIRE_SECONDARY,
         }
     }
 
@@ -2495,6 +2653,59 @@ impl<'a> PVSControls<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<i32>(PVSControls::VT_TARGET_NAIF_ID, Some(0)).unwrap()}
     }
+
+    /// -1 to 1 of the fastest the turret turns; positive turns it right.
+    #[inline]
+    pub fn TURRET_YAW_RATE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSControls::VT_TURRET_YAW_RATE, Some(f32::NAN)).unwrap()}
+    }
+
+    /// -1 to 1 of the fastest the barrel moves; positive raises it.
+    #[inline]
+    pub fn TURRET_PITCH_RATE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSControls::VT_TURRET_PITCH_RATE, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Where to aim, in body axes, rad: the turret from the nose, positive to the
+    /// right, and the barrel from level with the vehicle, positive up.
+    #[inline]
+    pub fn TURRET_YAW_RAD(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSControls::VT_TURRET_YAW_RAD, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn TURRET_PITCH_RAD(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSControls::VT_TURRET_PITCH_RAD, Some(f32::NAN)).unwrap()}
+    }
+
+    /// True fires the main weapon, or the secondary one, whenever it is ready.
+    #[inline]
+    pub fn FIRE_PRIMARY(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVSControls::VT_FIRE_PRIMARY, Some(false)).unwrap()}
+    }
+
+    #[inline]
+    pub fn FIRE_SECONDARY(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVSControls::VT_FIRE_SECONDARY, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PVSControls<'_> {
@@ -2521,6 +2732,12 @@ impl ::flatbuffers::Verifiable for PVSControls<'_> {
             .visit_field::<PVSVector>("TRANSLATION", Self::VT_TRANSLATION, false)?
             .visit_field::<pvsAssist>("ASSIST", Self::VT_ASSIST, false)?
             .visit_field::<i32>("TARGET_NAIF_ID", Self::VT_TARGET_NAIF_ID, false)?
+            .visit_field::<f32>("TURRET_YAW_RATE", Self::VT_TURRET_YAW_RATE, false)?
+            .visit_field::<f32>("TURRET_PITCH_RATE", Self::VT_TURRET_PITCH_RATE, false)?
+            .visit_field::<f32>("TURRET_YAW_RAD", Self::VT_TURRET_YAW_RAD, false)?
+            .visit_field::<f32>("TURRET_PITCH_RAD", Self::VT_TURRET_PITCH_RAD, false)?
+            .visit_field::<bool>("FIRE_PRIMARY", Self::VT_FIRE_PRIMARY, false)?
+            .visit_field::<bool>("FIRE_SECONDARY", Self::VT_FIRE_SECONDARY, false)?
             .finish();
         Ok(())
     }
@@ -2545,6 +2762,12 @@ pub struct PVSControlsArgs<'a> {
     pub TRANSLATION: Option<&'a PVSVector>,
     pub ASSIST: pvsAssist,
     pub TARGET_NAIF_ID: i32,
+    pub TURRET_YAW_RATE: f32,
+    pub TURRET_PITCH_RATE: f32,
+    pub TURRET_YAW_RAD: f32,
+    pub TURRET_PITCH_RAD: f32,
+    pub FIRE_PRIMARY: bool,
+    pub FIRE_SECONDARY: bool,
 }
 
 impl<'a> Default for PVSControlsArgs<'a> {
@@ -2569,6 +2792,12 @@ impl<'a> Default for PVSControlsArgs<'a> {
             TRANSLATION: None,
             ASSIST: pvsAssist::UNSPECIFIED,
             TARGET_NAIF_ID: 0,
+            TURRET_YAW_RATE: f32::NAN,
+            TURRET_PITCH_RATE: f32::NAN,
+            TURRET_YAW_RAD: f32::NAN,
+            TURRET_PITCH_RAD: f32::NAN,
+            FIRE_PRIMARY: false,
+            FIRE_SECONDARY: false,
         }
     }
 }
@@ -2670,6 +2899,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSControlsBuilder<'a, 'b, A>
     }
 
     #[inline]
+    pub fn add_TURRET_YAW_RATE(&mut self, TURRET_YAW_RATE: f32) {
+        self.fbb_.push_slot::<f32>(PVSControls::VT_TURRET_YAW_RATE, TURRET_YAW_RATE, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_TURRET_PITCH_RATE(&mut self, TURRET_PITCH_RATE: f32) {
+        self.fbb_.push_slot::<f32>(PVSControls::VT_TURRET_PITCH_RATE, TURRET_PITCH_RATE, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_TURRET_YAW_RAD(&mut self, TURRET_YAW_RAD: f32) {
+        self.fbb_.push_slot::<f32>(PVSControls::VT_TURRET_YAW_RAD, TURRET_YAW_RAD, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_TURRET_PITCH_RAD(&mut self, TURRET_PITCH_RAD: f32) {
+        self.fbb_.push_slot::<f32>(PVSControls::VT_TURRET_PITCH_RAD, TURRET_PITCH_RAD, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_FIRE_PRIMARY(&mut self, FIRE_PRIMARY: bool) {
+        self.fbb_.push_slot::<bool>(PVSControls::VT_FIRE_PRIMARY, FIRE_PRIMARY, false);
+    }
+
+    #[inline]
+    pub fn add_FIRE_SECONDARY(&mut self, FIRE_SECONDARY: bool) {
+        self.fbb_.push_slot::<bool>(PVSControls::VT_FIRE_SECONDARY, FIRE_SECONDARY, false);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSControlsBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PVSControlsBuilder {
@@ -2706,6 +2965,12 @@ impl ::core::fmt::Debug for PVSControls<'_> {
         ds.field("TRANSLATION", &self.TRANSLATION());
         ds.field("ASSIST", &self.ASSIST());
         ds.field("TARGET_NAIF_ID", &self.TARGET_NAIF_ID());
+        ds.field("TURRET_YAW_RATE", &self.TURRET_YAW_RATE());
+        ds.field("TURRET_PITCH_RATE", &self.TURRET_PITCH_RATE());
+        ds.field("TURRET_YAW_RAD", &self.TURRET_YAW_RAD());
+        ds.field("TURRET_PITCH_RAD", &self.TURRET_PITCH_RAD());
+        ds.field("FIRE_PRIMARY", &self.FIRE_PRIMARY());
+        ds.field("FIRE_SECONDARY", &self.FIRE_SECONDARY());
         ds.finish()
     }
 }
@@ -2731,6 +2996,12 @@ pub struct PVSControlsT {
     pub TRANSLATION: Option<PVSVectorT>,
     pub ASSIST: pvsAssist,
     pub TARGET_NAIF_ID: i32,
+    pub TURRET_YAW_RATE: f32,
+    pub TURRET_PITCH_RATE: f32,
+    pub TURRET_YAW_RAD: f32,
+    pub TURRET_PITCH_RAD: f32,
+    pub FIRE_PRIMARY: bool,
+    pub FIRE_SECONDARY: bool,
 }
 
 impl Default for PVSControlsT {
@@ -2754,6 +3025,12 @@ impl Default for PVSControlsT {
             TRANSLATION: None,
             ASSIST: pvsAssist::UNSPECIFIED,
             TARGET_NAIF_ID: 0,
+            TURRET_YAW_RATE: f32::NAN,
+            TURRET_PITCH_RATE: f32::NAN,
+            TURRET_YAW_RAD: f32::NAN,
+            TURRET_PITCH_RAD: f32::NAN,
+            FIRE_PRIMARY: false,
+            FIRE_SECONDARY: false,
         }
     }
 }
@@ -2784,6 +3061,12 @@ impl PVSControlsT {
         let TRANSLATION = TRANSLATION_tmp.as_ref();
         let ASSIST = self.ASSIST;
         let TARGET_NAIF_ID = self.TARGET_NAIF_ID;
+        let TURRET_YAW_RATE = self.TURRET_YAW_RATE;
+        let TURRET_PITCH_RATE = self.TURRET_PITCH_RATE;
+        let TURRET_YAW_RAD = self.TURRET_YAW_RAD;
+        let TURRET_PITCH_RAD = self.TURRET_PITCH_RAD;
+        let FIRE_PRIMARY = self.FIRE_PRIMARY;
+        let FIRE_SECONDARY = self.FIRE_SECONDARY;
         PVSControls::create(_fbb, &PVSControlsArgs{
             PITCH,
             ROLL,
@@ -2803,6 +3086,12 @@ impl PVSControlsT {
             TRANSLATION,
             ASSIST,
             TARGET_NAIF_ID,
+            TURRET_YAW_RATE,
+            TURRET_PITCH_RATE,
+            TURRET_YAW_RAD,
+            TURRET_PITCH_RAD,
+            FIRE_PRIMARY,
+            FIRE_SECONDARY,
         })
     }
 }
@@ -6333,7 +6622,8 @@ impl<'a> PVSPart<'a> {
     /// Deflection from neutral, rad. A surface hinged across the vehicle: trailing
     /// edge down is positive, on either side; a slat: leading edge down. A rudder:
     /// trailing edge left. A nozzle: exhaust turned down. A rocker or bogie:
-    /// front end up. A spoiler or speed brake: open.
+    /// front end up. A spoiler or speed brake: open. A turret: turned right. A
+    /// barrel: muzzle up.
     #[inline]
     pub fn ANGLE_RAD(&self) -> f32 {
         // Safety:
@@ -6490,6 +6780,495 @@ impl PVSPartT {
     }
 }
 
+pub enum PVSShotOffset {}
+
+/// One shot that left a weapon during the call.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PVSShot<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PVSShot<'a> {
+    type Inner = PVSShot<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PVSShot<'a> {
+    pub const VT_WEAPON_INDEX: ::flatbuffers::VOffsetT = 4;
+    pub const VT_KIND: ::flatbuffers::VOffsetT = 6;
+    pub const VT_CALIBER_MM: ::flatbuffers::VOffsetT = 8;
+    pub const VT_MUZZLE_POSITION_BODY_M: ::flatbuffers::VOffsetT = 10;
+    pub const VT_MUZZLE_VELOCITY_BODY_M_S: ::flatbuffers::VOffsetT = 12;
+    pub const VT_RECOIL_IMPULSE_NS: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PVSShot { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PVSShotArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<PVSShot<'bldr>> {
+        let mut builder = PVSShotBuilder::new(_fbb);
+        builder.add_RECOIL_IMPULSE_NS(args.RECOIL_IMPULSE_NS);
+        if let Some(x) = args.MUZZLE_VELOCITY_BODY_M_S { builder.add_MUZZLE_VELOCITY_BODY_M_S(x); }
+        if let Some(x) = args.MUZZLE_POSITION_BODY_M { builder.add_MUZZLE_POSITION_BODY_M(x); }
+        builder.add_CALIBER_MM(args.CALIBER_MM);
+        builder.add_KIND(args.KIND);
+        builder.add_WEAPON_INDEX(args.WEAPON_INDEX);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PVSShotT {
+        let WEAPON_INDEX = self.WEAPON_INDEX();
+        let KIND = self.KIND();
+        let CALIBER_MM = self.CALIBER_MM();
+        let MUZZLE_POSITION_BODY_M = self.MUZZLE_POSITION_BODY_M().map(|x| {
+            x.unpack()
+        });
+        let MUZZLE_VELOCITY_BODY_M_S = self.MUZZLE_VELOCITY_BODY_M_S().map(|x| {
+            x.unpack()
+        });
+        let RECOIL_IMPULSE_NS = self.RECOIL_IMPULSE_NS();
+        PVSShotT {
+            WEAPON_INDEX,
+            KIND,
+            CALIBER_MM,
+            MUZZLE_POSITION_BODY_M,
+            MUZZLE_VELOCITY_BODY_M_S,
+            RECOIL_IMPULSE_NS,
+        }
+    }
+
+    /// The weapon's place in PVD.WEAPONS, from 0.
+    #[inline]
+    pub fn WEAPON_INDEX(&self) -> u8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u8>(PVSShot::VT_WEAPON_INDEX, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn KIND(&self) -> pvsProjectileKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<pvsProjectileKind>(PVSShot::VT_KIND, Some(pvsProjectileKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// mm.
+    #[inline]
+    pub fn CALIBER_MM(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSShot::VT_CALIBER_MM, Some(f32::NAN)).unwrap()}
+    }
+
+    /// The muzzle in body axes as it fired, m.
+    #[inline]
+    pub fn MUZZLE_POSITION_BODY_M(&self) -> Option<&'a PVSVector> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSVector>(PVSShot::VT_MUZZLE_POSITION_BODY_M, None)}
+    }
+
+    /// Of the projectile relative to the vehicle, along body axes, m/s.
+    #[inline]
+    pub fn MUZZLE_VELOCITY_BODY_M_S(&self) -> Option<&'a PVSVector> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSVector>(PVSShot::VT_MUZZLE_VELOCITY_BODY_M_S, None)}
+    }
+
+    /// Size of the impulse the shot gave the vehicle, N s.
+    #[inline]
+    pub fn RECOIL_IMPULSE_NS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVSShot::VT_RECOIL_IMPULSE_NS, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PVSShot<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<u8>("WEAPON_INDEX", Self::VT_WEAPON_INDEX, false)?
+            .visit_field::<pvsProjectileKind>("KIND", Self::VT_KIND, false)?
+            .visit_field::<f32>("CALIBER_MM", Self::VT_CALIBER_MM, false)?
+            .visit_field::<PVSVector>("MUZZLE_POSITION_BODY_M", Self::VT_MUZZLE_POSITION_BODY_M, false)?
+            .visit_field::<PVSVector>("MUZZLE_VELOCITY_BODY_M_S", Self::VT_MUZZLE_VELOCITY_BODY_M_S, false)?
+            .visit_field::<f64>("RECOIL_IMPULSE_NS", Self::VT_RECOIL_IMPULSE_NS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PVSShotArgs<'a> {
+    pub WEAPON_INDEX: u8,
+    pub KIND: pvsProjectileKind,
+    pub CALIBER_MM: f32,
+    pub MUZZLE_POSITION_BODY_M: Option<&'a PVSVector>,
+    pub MUZZLE_VELOCITY_BODY_M_S: Option<&'a PVSVector>,
+    pub RECOIL_IMPULSE_NS: f64,
+}
+
+impl<'a> Default for PVSShotArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        PVSShotArgs {
+            WEAPON_INDEX: 0,
+            KIND: pvsProjectileKind::UNSPECIFIED,
+            CALIBER_MM: f32::NAN,
+            MUZZLE_POSITION_BODY_M: None,
+            MUZZLE_VELOCITY_BODY_M_S: None,
+            RECOIL_IMPULSE_NS: f64::NAN,
+        }
+    }
+}
+
+pub struct PVSShotBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSShotBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_WEAPON_INDEX(&mut self, WEAPON_INDEX: u8) {
+        self.fbb_.push_slot::<u8>(PVSShot::VT_WEAPON_INDEX, WEAPON_INDEX, 0);
+    }
+
+    #[inline]
+    pub fn add_KIND(&mut self, KIND: pvsProjectileKind) {
+        self.fbb_.push_slot::<pvsProjectileKind>(PVSShot::VT_KIND, KIND, pvsProjectileKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_CALIBER_MM(&mut self, CALIBER_MM: f32) {
+        self.fbb_.push_slot::<f32>(PVSShot::VT_CALIBER_MM, CALIBER_MM, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_MUZZLE_POSITION_BODY_M(&mut self, MUZZLE_POSITION_BODY_M: &PVSVector) {
+        self.fbb_.push_slot_always::<&PVSVector>(PVSShot::VT_MUZZLE_POSITION_BODY_M, MUZZLE_POSITION_BODY_M);
+    }
+
+    #[inline]
+    pub fn add_MUZZLE_VELOCITY_BODY_M_S(&mut self, MUZZLE_VELOCITY_BODY_M_S: &PVSVector) {
+        self.fbb_.push_slot_always::<&PVSVector>(PVSShot::VT_MUZZLE_VELOCITY_BODY_M_S, MUZZLE_VELOCITY_BODY_M_S);
+    }
+
+    #[inline]
+    pub fn add_RECOIL_IMPULSE_NS(&mut self, RECOIL_IMPULSE_NS: f64) {
+        self.fbb_.push_slot::<f64>(PVSShot::VT_RECOIL_IMPULSE_NS, RECOIL_IMPULSE_NS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSShotBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PVSShotBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PVSShot<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PVSShot<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PVSShot");
+        ds.field("WEAPON_INDEX", &self.WEAPON_INDEX());
+        ds.field("KIND", &self.KIND());
+        ds.field("CALIBER_MM", &self.CALIBER_MM());
+        ds.field("MUZZLE_POSITION_BODY_M", &self.MUZZLE_POSITION_BODY_M());
+        ds.field("MUZZLE_VELOCITY_BODY_M_S", &self.MUZZLE_VELOCITY_BODY_M_S());
+        ds.field("RECOIL_IMPULSE_NS", &self.RECOIL_IMPULSE_NS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PVSShotT {
+    pub WEAPON_INDEX: u8,
+    pub KIND: pvsProjectileKind,
+    pub CALIBER_MM: f32,
+    pub MUZZLE_POSITION_BODY_M: Option<PVSVectorT>,
+    pub MUZZLE_VELOCITY_BODY_M_S: Option<PVSVectorT>,
+    pub RECOIL_IMPULSE_NS: f64,
+}
+
+impl Default for PVSShotT {
+    fn default() -> Self {
+        Self {
+            WEAPON_INDEX: 0,
+            KIND: pvsProjectileKind::UNSPECIFIED,
+            CALIBER_MM: f32::NAN,
+            MUZZLE_POSITION_BODY_M: None,
+            MUZZLE_VELOCITY_BODY_M_S: None,
+            RECOIL_IMPULSE_NS: f64::NAN,
+        }
+    }
+}
+
+impl PVSShotT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PVSShot<'b>> {
+        let WEAPON_INDEX = self.WEAPON_INDEX;
+        let KIND = self.KIND;
+        let CALIBER_MM = self.CALIBER_MM;
+        let MUZZLE_POSITION_BODY_M_tmp = self.MUZZLE_POSITION_BODY_M.as_ref().map(|x| x.pack());
+        let MUZZLE_POSITION_BODY_M = MUZZLE_POSITION_BODY_M_tmp.as_ref();
+        let MUZZLE_VELOCITY_BODY_M_S_tmp = self.MUZZLE_VELOCITY_BODY_M_S.as_ref().map(|x| x.pack());
+        let MUZZLE_VELOCITY_BODY_M_S = MUZZLE_VELOCITY_BODY_M_S_tmp.as_ref();
+        let RECOIL_IMPULSE_NS = self.RECOIL_IMPULSE_NS;
+        PVSShot::create(_fbb, &PVSShotArgs{
+            WEAPON_INDEX,
+            KIND,
+            CALIBER_MM,
+            MUZZLE_POSITION_BODY_M,
+            MUZZLE_VELOCITY_BODY_M_S,
+            RECOIL_IMPULSE_NS,
+        })
+    }
+}
+
+pub enum PVSWeaponStateOffset {}
+
+/// One weapon as it is now.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PVSWeaponState<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PVSWeaponState<'a> {
+    type Inner = PVSWeaponState<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PVSWeaponState<'a> {
+    pub const VT_WEAPON_INDEX: ::flatbuffers::VOffsetT = 4;
+    pub const VT_RELOAD_REMAINING_S: ::flatbuffers::VOffsetT = 6;
+    pub const VT_AMMO_REMAINING: ::flatbuffers::VOffsetT = 8;
+    pub const VT_READY: ::flatbuffers::VOffsetT = 10;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PVSWeaponState { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PVSWeaponStateArgs
+    ) -> ::flatbuffers::WIPOffset<PVSWeaponState<'bldr>> {
+        let mut builder = PVSWeaponStateBuilder::new(_fbb);
+        builder.add_AMMO_REMAINING(args.AMMO_REMAINING);
+        builder.add_RELOAD_REMAINING_S(args.RELOAD_REMAINING_S);
+        builder.add_READY(args.READY);
+        builder.add_WEAPON_INDEX(args.WEAPON_INDEX);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PVSWeaponStateT {
+        let WEAPON_INDEX = self.WEAPON_INDEX();
+        let RELOAD_REMAINING_S = self.RELOAD_REMAINING_S();
+        let AMMO_REMAINING = self.AMMO_REMAINING();
+        let READY = self.READY();
+        PVSWeaponStateT {
+            WEAPON_INDEX,
+            RELOAD_REMAINING_S,
+            AMMO_REMAINING,
+            READY,
+        }
+    }
+
+    /// The weapon's place in PVD.WEAPONS, from 0.
+    #[inline]
+    pub fn WEAPON_INDEX(&self) -> u8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u8>(PVSWeaponState::VT_WEAPON_INDEX, Some(0)).unwrap()}
+    }
+
+    /// Until it can fire again, s.
+    #[inline]
+    pub fn RELOAD_REMAINING_S(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSWeaponState::VT_RELOAD_REMAINING_S, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Rounds left; -1 is not stated.
+    #[inline]
+    pub fn AMMO_REMAINING(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(PVSWeaponState::VT_AMMO_REMAINING, Some(-1)).unwrap()}
+    }
+
+    /// False while it cannot fire.
+    #[inline]
+    pub fn READY(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVSWeaponState::VT_READY, Some(true)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PVSWeaponState<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<u8>("WEAPON_INDEX", Self::VT_WEAPON_INDEX, false)?
+            .visit_field::<f32>("RELOAD_REMAINING_S", Self::VT_RELOAD_REMAINING_S, false)?
+            .visit_field::<i32>("AMMO_REMAINING", Self::VT_AMMO_REMAINING, false)?
+            .visit_field::<bool>("READY", Self::VT_READY, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PVSWeaponStateArgs {
+    pub WEAPON_INDEX: u8,
+    pub RELOAD_REMAINING_S: f32,
+    pub AMMO_REMAINING: i32,
+    pub READY: bool,
+}
+
+impl<'a> Default for PVSWeaponStateArgs {
+    #[inline]
+    fn default() -> Self {
+        PVSWeaponStateArgs {
+            WEAPON_INDEX: 0,
+            RELOAD_REMAINING_S: f32::NAN,
+            AMMO_REMAINING: -1,
+            READY: true,
+        }
+    }
+}
+
+pub struct PVSWeaponStateBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSWeaponStateBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_WEAPON_INDEX(&mut self, WEAPON_INDEX: u8) {
+        self.fbb_.push_slot::<u8>(PVSWeaponState::VT_WEAPON_INDEX, WEAPON_INDEX, 0);
+    }
+
+    #[inline]
+    pub fn add_RELOAD_REMAINING_S(&mut self, RELOAD_REMAINING_S: f32) {
+        self.fbb_.push_slot::<f32>(PVSWeaponState::VT_RELOAD_REMAINING_S, RELOAD_REMAINING_S, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_AMMO_REMAINING(&mut self, AMMO_REMAINING: i32) {
+        self.fbb_.push_slot::<i32>(PVSWeaponState::VT_AMMO_REMAINING, AMMO_REMAINING, -1);
+    }
+
+    #[inline]
+    pub fn add_READY(&mut self, READY: bool) {
+        self.fbb_.push_slot::<bool>(PVSWeaponState::VT_READY, READY, true);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSWeaponStateBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PVSWeaponStateBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PVSWeaponState<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PVSWeaponState<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PVSWeaponState");
+        ds.field("WEAPON_INDEX", &self.WEAPON_INDEX());
+        ds.field("RELOAD_REMAINING_S", &self.RELOAD_REMAINING_S());
+        ds.field("AMMO_REMAINING", &self.AMMO_REMAINING());
+        ds.field("READY", &self.READY());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PVSWeaponStateT {
+    pub WEAPON_INDEX: u8,
+    pub RELOAD_REMAINING_S: f32,
+    pub AMMO_REMAINING: i32,
+    pub READY: bool,
+}
+
+impl Default for PVSWeaponStateT {
+    fn default() -> Self {
+        Self {
+            WEAPON_INDEX: 0,
+            RELOAD_REMAINING_S: f32::NAN,
+            AMMO_REMAINING: -1,
+            READY: true,
+        }
+    }
+}
+
+impl PVSWeaponStateT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PVSWeaponState<'b>> {
+        let WEAPON_INDEX = self.WEAPON_INDEX;
+        let RELOAD_REMAINING_S = self.RELOAD_REMAINING_S;
+        let AMMO_REMAINING = self.AMMO_REMAINING;
+        let READY = self.READY;
+        PVSWeaponState::create(_fbb, &PVSWeaponStateArgs{
+            WEAPON_INDEX,
+            RELOAD_REMAINING_S,
+            AMMO_REMAINING,
+            READY,
+        })
+    }
+}
+
 pub enum PVSOutputOffset {}
 
 /// What the module answers: the state at SIM_TIME_S.
@@ -6533,6 +7312,8 @@ impl<'a> PVSOutput<'a> {
     pub const VT_AIR_BASIS: ::flatbuffers::VOffsetT = 48;
     pub const VT_GROUND_PATCH_ID: ::flatbuffers::VOffsetT = 50;
     pub const VT_CHECKPOINT: ::flatbuffers::VOffsetT = 52;
+    pub const VT_WEAPONS: ::flatbuffers::VOffsetT = 54;
+    pub const VT_SHOTS: ::flatbuffers::VOffsetT = 56;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -6547,6 +7328,8 @@ impl<'a> PVSOutput<'a> {
         let mut builder = PVSOutputBuilder::new(_fbb);
         builder.add_EPOCH_TAI_S(args.EPOCH_TAI_S);
         builder.add_SIM_TIME_S(args.SIM_TIME_S);
+        if let Some(x) = args.SHOTS { builder.add_SHOTS(x); }
+        if let Some(x) = args.WEAPONS { builder.add_WEAPONS(x); }
         if let Some(x) = args.CHECKPOINT { builder.add_CHECKPOINT(x); }
         builder.add_GROUND_PATCH_ID(args.GROUND_PATCH_ID);
         if let Some(x) = args.CONTROLS { builder.add_CONTROLS(x); }
@@ -6631,6 +7414,12 @@ impl<'a> PVSOutput<'a> {
         let CHECKPOINT = self.CHECKPOINT().map(|x| {
             x.into_iter().collect()
         });
+        let WEAPONS = self.WEAPONS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let SHOTS = self.SHOTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         PVSOutputT {
             SIM_TIME_S,
             EPOCH_TAI_S,
@@ -6657,6 +7446,8 @@ impl<'a> PVSOutput<'a> {
             AIR_BASIS,
             GROUND_PATCH_ID,
             CHECKPOINT,
+            WEAPONS,
+            SHOTS,
         }
     }
 
@@ -6880,6 +7671,23 @@ impl<'a> PVSOutput<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(PVSOutput::VT_CHECKPOINT, None)}
     }
+
+    #[inline]
+    pub fn WEAPONS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSWeaponState<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSWeaponState>>>>(PVSOutput::VT_WEAPONS, None)}
+    }
+
+    /// Every shot fired during this call. Empty is none.
+    #[inline]
+    pub fn SHOTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSShot<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSShot>>>>(PVSOutput::VT_SHOTS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PVSOutput<'_> {
@@ -6913,6 +7721,8 @@ impl ::flatbuffers::Verifiable for PVSOutput<'_> {
             .visit_field::<pvsAirBasis>("AIR_BASIS", Self::VT_AIR_BASIS, false)?
             .visit_field::<u32>("GROUND_PATCH_ID", Self::VT_GROUND_PATCH_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("CHECKPOINT", Self::VT_CHECKPOINT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PVSWeaponState>>>>("WEAPONS", Self::VT_WEAPONS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PVSShot>>>>("SHOTS", Self::VT_SHOTS, false)?
             .finish();
         Ok(())
     }
@@ -6944,6 +7754,8 @@ pub struct PVSOutputArgs<'a> {
     pub AIR_BASIS: pvsAirBasis,
     pub GROUND_PATCH_ID: u32,
     pub CHECKPOINT: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub WEAPONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSWeaponState<'a>>>>>,
+    pub SHOTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSShot<'a>>>>>,
 }
 
 impl<'a> Default for PVSOutputArgs<'a> {
@@ -6975,6 +7787,8 @@ impl<'a> Default for PVSOutputArgs<'a> {
             AIR_BASIS: pvsAirBasis::UNSPECIFIED,
             GROUND_PATCH_ID: 0,
             CHECKPOINT: None,
+            WEAPONS: None,
+            SHOTS: None,
         }
     }
 }
@@ -7111,6 +7925,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSOutputBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_WEAPONS(&mut self, WEAPONS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<PVSWeaponState<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVSOutput::VT_WEAPONS, WEAPONS);
+    }
+
+    #[inline]
+    pub fn add_SHOTS(&mut self, SHOTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<PVSShot<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVSOutput::VT_SHOTS, SHOTS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSOutputBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PVSOutputBuilder {
@@ -7154,6 +7978,8 @@ impl ::core::fmt::Debug for PVSOutput<'_> {
         ds.field("AIR_BASIS", &self.AIR_BASIS());
         ds.field("GROUND_PATCH_ID", &self.GROUND_PATCH_ID());
         ds.field("CHECKPOINT", &self.CHECKPOINT());
+        ds.field("WEAPONS", &self.WEAPONS());
+        ds.field("SHOTS", &self.SHOTS());
         ds.finish()
     }
 }
@@ -7186,6 +8012,8 @@ pub struct PVSOutputT {
     pub AIR_BASIS: pvsAirBasis,
     pub GROUND_PATCH_ID: u32,
     pub CHECKPOINT: Option<alloc::vec::Vec<u8>>,
+    pub WEAPONS: Option<alloc::vec::Vec<PVSWeaponStateT>>,
+    pub SHOTS: Option<alloc::vec::Vec<PVSShotT>>,
 }
 
 impl Default for PVSOutputT {
@@ -7216,6 +8044,8 @@ impl Default for PVSOutputT {
             AIR_BASIS: pvsAirBasis::UNSPECIFIED,
             GROUND_PATCH_ID: 0,
             CHECKPOINT: None,
+            WEAPONS: None,
+            SHOTS: None,
         }
     }
 }
@@ -7273,6 +8103,12 @@ impl PVSOutputT {
         let CHECKPOINT = self.CHECKPOINT.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let WEAPONS = self.WEAPONS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let SHOTS = self.SHOTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         PVSOutput::create(_fbb, &PVSOutputArgs{
             SIM_TIME_S,
             EPOCH_TAI_S,
@@ -7299,6 +8135,8 @@ impl PVSOutputT {
             AIR_BASIS,
             GROUND_PATCH_ID,
             CHECKPOINT,
+            WEAPONS,
+            SHOTS,
         })
     }
 }

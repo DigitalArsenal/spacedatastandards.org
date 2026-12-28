@@ -245,8 +245,15 @@ public enum pvsPartKind: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable
   case rocker = 11
   ///  The smaller arm, pivoted on the rocker.
   case bogie = 12
+  ///  It turns to the side and carries a weapon.
+  case turret = 13
+  ///  The barrel of a weapon, raised and lowered on its turret or mount.
+  case barrel = 14
+  ///  The track on the left and on the right side of a tracked vehicle.
+  case trackLeft = 15
+  case trackRight = 16
 
-  public static var max: pvsPartKind { return .bogie }
+  public static var max: pvsPartKind { return .trackRight }
   public static var min: pvsPartKind { return .unspecified }
 }
 
@@ -266,13 +273,33 @@ public enum pvsSide: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
 }
 
 
+///  What a weapon fired. Append new values only; never reorder or reuse existing
+///  values.
+public enum pvsProjectileKind: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  case unspecified = 0
+  ///  Armor-piercing shell.
+  case shellAp = 1
+  ///  High-explosive shell.
+  case shellHe = 2
+  case autocannon = 3
+  case machineGun = 4
+  case laser = 5
+
+  public static var max: pvsProjectileKind { return .laser }
+  public static var min: pvsProjectileKind { return .unspecified }
+}
+
+
 ///  Piloted Vehicle Step (PVS)
 ///  Description
 ///  One call to a module that simulates a vehicle somebody steers: an aircraft,
-///  a rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second
+///  a rover, an armored vehicle or a spacecraft. The caller sends an INPUT 60 to 120 times a second
 ///  (the controls, the surroundings and a time step) and gets an OUTPUT back
 ///  (the state, the instruments, the wheels and the moving parts). The same
-///  record serves all three kinds; a vehicle leaves out what it does not have.
+///  record serves every kind; a vehicle leaves out what it does not have.
 ///  $PVD describes the vehicles a module offers.
 ///
 ///  Exactly one of INPUT and OUTPUT is set.
@@ -348,10 +375,10 @@ public struct PVSVector: NativeStruct, FlatbuffersVectorInitializable, Verifiabl
 ///  Piloted Vehicle Step (PVS)
 ///  Description
 ///  One call to a module that simulates a vehicle somebody steers: an aircraft,
-///  a rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second
+///  a rover, an armored vehicle or a spacecraft. The caller sends an INPUT 60 to 120 times a second
 ///  (the controls, the surroundings and a time step) and gets an OUTPUT back
 ///  (the state, the instruments, the wheels and the moving parts). The same
-///  record serves all three kinds; a vehicle leaves out what it does not have.
+///  record serves every kind; a vehicle leaves out what it does not have.
 ///  $PVD describes the vehicles a module offers.
 ///
 ///  Exactly one of INPUT and OUTPUT is set.
@@ -620,6 +647,12 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     static let TRANSLATION: VOffset = 34
     static let ASSIST: VOffset = 36
     static let TARGET_NAIF_ID: VOffset = 38
+    static let TURRET_YAW_RATE: VOffset = 40
+    static let TURRET_PITCH_RATE: VOffset = 42
+    static let TURRET_YAW_RAD: VOffset = 44
+    static let TURRET_PITCH_RAD: VOffset = 46
+    static let FIRE_PRIMARY: VOffset = 48
+    static let FIRE_SECONDARY: VOffset = 50
   }
 
   ///  -1 to 1; positive raises the nose.
@@ -662,7 +695,18 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   ///  NAIF ID of the body that POINT_TO_TARGET and TRANSFER_TO_TARGET go by, one
   ///  of BODIES; 0 is none.
   public var TARGET_NAIF_ID: Int32 { let o = _accessor.offset(VT.TARGET_NAIF_ID); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
-  public static func startPVSControls(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 18) }
+  ///  -1 to 1 of the fastest the turret turns; positive turns it right.
+  public var TURRET_YAW_RATE: Float32 { let o = _accessor.offset(VT.TURRET_YAW_RATE); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  -1 to 1 of the fastest the barrel moves; positive raises it.
+  public var TURRET_PITCH_RATE: Float32 { let o = _accessor.offset(VT.TURRET_PITCH_RATE); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Where to aim, in body axes, rad: the turret from the nose, positive to the
+  ///  right, and the barrel from level with the vehicle, positive up.
+  public var TURRET_YAW_RAD: Float32 { let o = _accessor.offset(VT.TURRET_YAW_RAD); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var TURRET_PITCH_RAD: Float32 { let o = _accessor.offset(VT.TURRET_PITCH_RAD); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  True fires the main weapon, or the secondary one, whenever it is ready.
+  public var FIRE_PRIMARY: Bool { let o = _accessor.offset(VT.FIRE_PRIMARY); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public var FIRE_SECONDARY: Bool { let o = _accessor.offset(VT.FIRE_SECONDARY); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startPVSControls(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
   public static func add(PITCH: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PITCH, def: 0.0, at: VT.PITCH) }
   public static func add(ROLL: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROLL, def: 0.0, at: VT.ROLL) }
   public static func add(YAW: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: YAW, def: 0.0, at: VT.YAW) }
@@ -684,6 +728,14 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   public static func add(TRANSLATION: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let TRANSLATION = TRANSLATION else { return }; fbb.create(struct: TRANSLATION, position: VT.TRANSLATION) }
   public static func add(ASSIST: pvsAssist, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ASSIST.rawValue, def: 0, at: VT.ASSIST) }
   public static func add(TARGET_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TARGET_NAIF_ID, def: 0, at: VT.TARGET_NAIF_ID) }
+  public static func add(TURRET_YAW_RATE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TURRET_YAW_RATE, def: .nan, at: VT.TURRET_YAW_RATE) }
+  public static func add(TURRET_PITCH_RATE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TURRET_PITCH_RATE, def: .nan, at: VT.TURRET_PITCH_RATE) }
+  public static func add(TURRET_YAW_RAD: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TURRET_YAW_RAD, def: .nan, at: VT.TURRET_YAW_RAD) }
+  public static func add(TURRET_PITCH_RAD: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TURRET_PITCH_RAD, def: .nan, at: VT.TURRET_PITCH_RAD) }
+  public static func add(FIRE_PRIMARY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIRE_PRIMARY, def: false,
+   at: VT.FIRE_PRIMARY) }
+  public static func add(FIRE_SECONDARY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIRE_SECONDARY, def: false,
+   at: VT.FIRE_SECONDARY) }
   public static func endPVSControls(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPVSControls(
     _ fbb: inout FlatBufferBuilder,
@@ -704,7 +756,13 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     SPEED_BRAKE: Float32 = 0.0,
     TRANSLATION: PVSVector? = nil,
     ASSIST: pvsAssist = .unspecified,
-    TARGET_NAIF_ID: Int32 = 0
+    TARGET_NAIF_ID: Int32 = 0,
+    TURRET_YAW_RATE: Float32 = .nan,
+    TURRET_PITCH_RATE: Float32 = .nan,
+    TURRET_YAW_RAD: Float32 = .nan,
+    TURRET_PITCH_RAD: Float32 = .nan,
+    FIRE_PRIMARY: Bool = false,
+    FIRE_SECONDARY: Bool = false
   ) -> Offset {
     let __start = PVSControls.startPVSControls(&fbb)
     PVSControls.add(PITCH: PITCH, &fbb)
@@ -725,6 +783,12 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     PVSControls.add(TRANSLATION: TRANSLATION, &fbb)
     PVSControls.add(ASSIST: ASSIST, &fbb)
     PVSControls.add(TARGET_NAIF_ID: TARGET_NAIF_ID, &fbb)
+    PVSControls.add(TURRET_YAW_RATE: TURRET_YAW_RATE, &fbb)
+    PVSControls.add(TURRET_PITCH_RATE: TURRET_PITCH_RATE, &fbb)
+    PVSControls.add(TURRET_YAW_RAD: TURRET_YAW_RAD, &fbb)
+    PVSControls.add(TURRET_PITCH_RAD: TURRET_PITCH_RAD, &fbb)
+    PVSControls.add(FIRE_PRIMARY: FIRE_PRIMARY, &fbb)
+    PVSControls.add(FIRE_SECONDARY: FIRE_SECONDARY, &fbb)
     return PVSControls.endPVSControls(&fbb, start: __start)
   }
 
@@ -748,6 +812,12 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     try _v.visit(field: VT.TRANSLATION, fieldName: "TRANSLATION", required: false, type: PVSVector.self)
     try _v.visit(field: VT.ASSIST, fieldName: "ASSIST", required: false, type: pvsAssist.self)
     try _v.visit(field: VT.TARGET_NAIF_ID, fieldName: "TARGET_NAIF_ID", required: false, type: Int32.self)
+    try _v.visit(field: VT.TURRET_YAW_RATE, fieldName: "TURRET_YAW_RATE", required: false, type: Float32.self)
+    try _v.visit(field: VT.TURRET_PITCH_RATE, fieldName: "TURRET_PITCH_RATE", required: false, type: Float32.self)
+    try _v.visit(field: VT.TURRET_YAW_RAD, fieldName: "TURRET_YAW_RAD", required: false, type: Float32.self)
+    try _v.visit(field: VT.TURRET_PITCH_RAD, fieldName: "TURRET_PITCH_RAD", required: false, type: Float32.self)
+    try _v.visit(field: VT.FIRE_PRIMARY, fieldName: "FIRE_PRIMARY", required: false, type: Bool.self)
+    try _v.visit(field: VT.FIRE_SECONDARY, fieldName: "FIRE_SECONDARY", required: false, type: Bool.self)
     _v.finish()
   }
 }
@@ -1711,7 +1781,8 @@ public struct PVSPart: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   ///  Deflection from neutral, rad. A surface hinged across the vehicle: trailing
   ///  edge down is positive, on either side; a slat: leading edge down. A rudder:
   ///  trailing edge left. A nozzle: exhaust turned down. A rocker or bogie:
-  ///  front end up. A spoiler or speed brake: open.
+  ///  front end up. A spoiler or speed brake: open. A turret: turned right. A
+  ///  barrel: muzzle up.
   public var ANGLE_RAD: Float32 { let o = _accessor.offset(VT.ANGLE_RAD); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
   ///  How far a part that extends is out: 0 stowed to 1 out and locked.
   public var EXTENSION: Float32 { let o = _accessor.offset(VT.EXTENSION); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
@@ -1746,6 +1817,138 @@ public struct PVSPart: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     try _v.visit(field: VT.INDEX, fieldName: "INDEX", required: false, type: UInt8.self)
     try _v.visit(field: VT.ANGLE_RAD, fieldName: "ANGLE_RAD", required: false, type: Float32.self)
     try _v.visit(field: VT.EXTENSION, fieldName: "EXTENSION", required: false, type: Float32.self)
+    _v.finish()
+  }
+}
+
+///  One shot that left a weapon during the call.
+public struct PVSShot: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PVS" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PVSShot.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let WEAPON_INDEX: VOffset = 4
+    static let KIND: VOffset = 6
+    static let CALIBER_MM: VOffset = 8
+    static let MUZZLE_POSITION_BODY_M: VOffset = 10
+    static let MUZZLE_VELOCITY_BODY_M_S: VOffset = 12
+    static let RECOIL_IMPULSE_NS: VOffset = 14
+  }
+
+  ///  The weapon's place in PVD.WEAPONS, from 0.
+  public var WEAPON_INDEX: UInt8 { let o = _accessor.offset(VT.WEAPON_INDEX); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  public var KIND: pvsProjectileKind { let o = _accessor.offset(VT.KIND); return o == 0 ? .unspecified : pvsProjectileKind(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  ///  mm.
+  public var CALIBER_MM: Float32 { let o = _accessor.offset(VT.CALIBER_MM); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  The muzzle in body axes as it fired, m.
+  public var MUZZLE_POSITION_BODY_M: PVSVector? { let o = _accessor.offset(VT.MUZZLE_POSITION_BODY_M); return o == 0 ? nil : _accessor.readBuffer(of: PVSVector.self, at: o) }
+  public var mutableMuzzlePositionBodyM: PVSVector_Mutable? { let o = _accessor.offset(VT.MUZZLE_POSITION_BODY_M); return o == 0 ? nil : PVSVector_Mutable(_accessor.bb, o: o + _accessor.position) }
+  ///  Of the projectile relative to the vehicle, along body axes, m/s.
+  public var MUZZLE_VELOCITY_BODY_M_S: PVSVector? { let o = _accessor.offset(VT.MUZZLE_VELOCITY_BODY_M_S); return o == 0 ? nil : _accessor.readBuffer(of: PVSVector.self, at: o) }
+  public var mutableMuzzleVelocityBodyMS: PVSVector_Mutable? { let o = _accessor.offset(VT.MUZZLE_VELOCITY_BODY_M_S); return o == 0 ? nil : PVSVector_Mutable(_accessor.bb, o: o + _accessor.position) }
+  ///  Size of the impulse the shot gave the vehicle, N s.
+  public var RECOIL_IMPULSE_NS: Double { let o = _accessor.offset(VT.RECOIL_IMPULSE_NS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startPVSShot(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(WEAPON_INDEX: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WEAPON_INDEX, def: 0, at: VT.WEAPON_INDEX) }
+  public static func add(KIND: pvsProjectileKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
+  public static func add(CALIBER_MM: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CALIBER_MM, def: .nan, at: VT.CALIBER_MM) }
+  public static func add(MUZZLE_POSITION_BODY_M: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let MUZZLE_POSITION_BODY_M = MUZZLE_POSITION_BODY_M else { return }; fbb.create(struct: MUZZLE_POSITION_BODY_M, position: VT.MUZZLE_POSITION_BODY_M) }
+  public static func add(MUZZLE_VELOCITY_BODY_M_S: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let MUZZLE_VELOCITY_BODY_M_S = MUZZLE_VELOCITY_BODY_M_S else { return }; fbb.create(struct: MUZZLE_VELOCITY_BODY_M_S, position: VT.MUZZLE_VELOCITY_BODY_M_S) }
+  public static func add(RECOIL_IMPULSE_NS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECOIL_IMPULSE_NS, def: .nan, at: VT.RECOIL_IMPULSE_NS) }
+  public static func endPVSShot(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createPVSShot(
+    _ fbb: inout FlatBufferBuilder,
+    WEAPON_INDEX: UInt8 = 0,
+    KIND: pvsProjectileKind = .unspecified,
+    CALIBER_MM: Float32 = .nan,
+    MUZZLE_POSITION_BODY_M: PVSVector? = nil,
+    MUZZLE_VELOCITY_BODY_M_S: PVSVector? = nil,
+    RECOIL_IMPULSE_NS: Double = .nan
+  ) -> Offset {
+    let __start = PVSShot.startPVSShot(&fbb)
+    PVSShot.add(WEAPON_INDEX: WEAPON_INDEX, &fbb)
+    PVSShot.add(KIND: KIND, &fbb)
+    PVSShot.add(CALIBER_MM: CALIBER_MM, &fbb)
+    PVSShot.add(MUZZLE_POSITION_BODY_M: MUZZLE_POSITION_BODY_M, &fbb)
+    PVSShot.add(MUZZLE_VELOCITY_BODY_M_S: MUZZLE_VELOCITY_BODY_M_S, &fbb)
+    PVSShot.add(RECOIL_IMPULSE_NS: RECOIL_IMPULSE_NS, &fbb)
+    return PVSShot.endPVSShot(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.WEAPON_INDEX, fieldName: "WEAPON_INDEX", required: false, type: UInt8.self)
+    try _v.visit(field: VT.KIND, fieldName: "KIND", required: false, type: pvsProjectileKind.self)
+    try _v.visit(field: VT.CALIBER_MM, fieldName: "CALIBER_MM", required: false, type: Float32.self)
+    try _v.visit(field: VT.MUZZLE_POSITION_BODY_M, fieldName: "MUZZLE_POSITION_BODY_M", required: false, type: PVSVector.self)
+    try _v.visit(field: VT.MUZZLE_VELOCITY_BODY_M_S, fieldName: "MUZZLE_VELOCITY_BODY_M_S", required: false, type: PVSVector.self)
+    try _v.visit(field: VT.RECOIL_IMPULSE_NS, fieldName: "RECOIL_IMPULSE_NS", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  One weapon as it is now.
+public struct PVSWeaponState: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PVS" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PVSWeaponState.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let WEAPON_INDEX: VOffset = 4
+    static let RELOAD_REMAINING_S: VOffset = 6
+    static let AMMO_REMAINING: VOffset = 8
+    static let READY: VOffset = 10
+  }
+
+  ///  The weapon's place in PVD.WEAPONS, from 0.
+  public var WEAPON_INDEX: UInt8 { let o = _accessor.offset(VT.WEAPON_INDEX); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  ///  Until it can fire again, s.
+  public var RELOAD_REMAINING_S: Float32 { let o = _accessor.offset(VT.RELOAD_REMAINING_S); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Rounds left; -1 is not stated.
+  public var AMMO_REMAINING: Int32 { let o = _accessor.offset(VT.AMMO_REMAINING); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  ///  False while it cannot fire.
+  public var READY: Bool { let o = _accessor.offset(VT.READY); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startPVSWeaponState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  public static func add(WEAPON_INDEX: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WEAPON_INDEX, def: 0, at: VT.WEAPON_INDEX) }
+  public static func add(RELOAD_REMAINING_S: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RELOAD_REMAINING_S, def: .nan, at: VT.RELOAD_REMAINING_S) }
+  public static func add(AMMO_REMAINING: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AMMO_REMAINING, def: -1, at: VT.AMMO_REMAINING) }
+  public static func add(READY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: READY, def: true,
+   at: VT.READY) }
+  public static func endPVSWeaponState(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createPVSWeaponState(
+    _ fbb: inout FlatBufferBuilder,
+    WEAPON_INDEX: UInt8 = 0,
+    RELOAD_REMAINING_S: Float32 = .nan,
+    AMMO_REMAINING: Int32 = -1,
+    READY: Bool = true
+  ) -> Offset {
+    let __start = PVSWeaponState.startPVSWeaponState(&fbb)
+    PVSWeaponState.add(WEAPON_INDEX: WEAPON_INDEX, &fbb)
+    PVSWeaponState.add(RELOAD_REMAINING_S: RELOAD_REMAINING_S, &fbb)
+    PVSWeaponState.add(AMMO_REMAINING: AMMO_REMAINING, &fbb)
+    PVSWeaponState.add(READY: READY, &fbb)
+    return PVSWeaponState.endPVSWeaponState(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.WEAPON_INDEX, fieldName: "WEAPON_INDEX", required: false, type: UInt8.self)
+    try _v.visit(field: VT.RELOAD_REMAINING_S, fieldName: "RELOAD_REMAINING_S", required: false, type: Float32.self)
+    try _v.visit(field: VT.AMMO_REMAINING, fieldName: "AMMO_REMAINING", required: false, type: Int32.self)
+    try _v.visit(field: VT.READY, fieldName: "READY", required: false, type: Bool.self)
     _v.finish()
   }
 }
@@ -1788,6 +1991,8 @@ public struct PVSOutput: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     static let AIR_BASIS: VOffset = 48
     static let GROUND_PATCH_ID: VOffset = 50
     static let CHECKPOINT: VOffset = 52
+    static let WEAPONS: VOffset = 54
+    static let SHOTS: VOffset = 56
   }
 
   public var SIM_TIME_S: Double { let o = _accessor.offset(VT.SIM_TIME_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
@@ -1846,7 +2051,10 @@ public struct PVSOutput: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   ///  WANT_CHECKPOINT was set.
   public var CHECKPOINT: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.CHECKPOINT, byteSize: 1) }
   public func withUnsafePointerToCheckpoint<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.CHECKPOINT, body: body) }
-  public static func startPVSOutput(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 25) }
+  public var WEAPONS: FlatbufferVector<PVSWeaponState> { return _accessor.vector(at: VT.WEAPONS, byteSize: 4) }
+  ///  Every shot fired during this call. Empty is none.
+  public var SHOTS: FlatbufferVector<PVSShot> { return _accessor.vector(at: VT.SHOTS, byteSize: 4) }
+  public static func startPVSOutput(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 27) }
   public static func add(SIM_TIME_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIM_TIME_S, def: 0.0, at: VT.SIM_TIME_S) }
   public static func add(EPOCH_TAI_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EPOCH_TAI_S, def: .nan, at: VT.EPOCH_TAI_S) }
   public static func add(CENTER_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_NAIF_ID, def: 0, at: VT.CENTER_NAIF_ID) }
@@ -1872,6 +2080,8 @@ public struct PVSOutput: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   public static func add(AIR_BASIS: pvsAirBasis, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AIR_BASIS.rawValue, def: 0, at: VT.AIR_BASIS) }
   public static func add(GROUND_PATCH_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GROUND_PATCH_ID, def: 0, at: VT.GROUND_PATCH_ID) }
   public static func addVectorOf(CHECKPOINT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CHECKPOINT, at: VT.CHECKPOINT) }
+  public static func addVectorOf(WEAPONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WEAPONS, at: VT.WEAPONS) }
+  public static func addVectorOf(SHOTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SHOTS, at: VT.SHOTS) }
   public static func endPVSOutput(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPVSOutput(
     _ fbb: inout FlatBufferBuilder,
@@ -1899,7 +2109,9 @@ public struct PVSOutput: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     TRANSFER_PHASE: pvsTransferPhase = .none_,
     AIR_BASIS: pvsAirBasis = .unspecified,
     GROUND_PATCH_ID: UInt32 = 0,
-    CHECKPOINTVectorOffset CHECKPOINT: Offset = Offset()
+    CHECKPOINTVectorOffset CHECKPOINT: Offset = Offset(),
+    WEAPONSVectorOffset WEAPONS: Offset = Offset(),
+    SHOTSVectorOffset SHOTS: Offset = Offset()
   ) -> Offset {
     let __start = PVSOutput.startPVSOutput(&fbb)
     PVSOutput.add(SIM_TIME_S: SIM_TIME_S, &fbb)
@@ -1927,6 +2139,8 @@ public struct PVSOutput: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     PVSOutput.add(AIR_BASIS: AIR_BASIS, &fbb)
     PVSOutput.add(GROUND_PATCH_ID: GROUND_PATCH_ID, &fbb)
     PVSOutput.addVectorOf(CHECKPOINT: CHECKPOINT, &fbb)
+    PVSOutput.addVectorOf(WEAPONS: WEAPONS, &fbb)
+    PVSOutput.addVectorOf(SHOTS: SHOTS, &fbb)
     return PVSOutput.endPVSOutput(&fbb, start: __start)
   }
 
@@ -1957,6 +2171,8 @@ public struct PVSOutput: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     try _v.visit(field: VT.AIR_BASIS, fieldName: "AIR_BASIS", required: false, type: pvsAirBasis.self)
     try _v.visit(field: VT.GROUND_PATCH_ID, fieldName: "GROUND_PATCH_ID", required: false, type: UInt32.self)
     try _v.visit(field: VT.CHECKPOINT, fieldName: "CHECKPOINT", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.WEAPONS, fieldName: "WEAPONS", required: false, type: ForwardOffset<Vector<ForwardOffset<PVSWeaponState>, PVSWeaponState>>.self)
+    try _v.visit(field: VT.SHOTS, fieldName: "SHOTS", required: false, type: ForwardOffset<Vector<ForwardOffset<PVSShot>, PVSShot>>.self)
     _v.finish()
   }
 }

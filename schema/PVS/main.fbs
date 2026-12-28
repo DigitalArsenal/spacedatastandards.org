@@ -1,5 +1,5 @@
-// Hash: b81a6d8f23178fb3e1447b4991fa77af4799e6e43018c4a55c623f01734b2a56
-// Version: 1.381.0
+// Hash: f49bb8f7a3ec449378c7e56faede8ddffb8f7ed75aa96f0a1fe0c2c837a5cf0b
+// Version: 1.381.1
 // -----------------------------------END_HEADER
 include "../RFM/main.fbs";
 include "../SHC/main.fbs";
@@ -7,10 +7,10 @@ include "../SHC/main.fbs";
 /// Piloted Vehicle Step (PVS)
 /// Description
 /// One call to a module that simulates a vehicle somebody steers: an aircraft,
-/// a rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second
+/// a rover, an armored vehicle or a spacecraft. The caller sends an INPUT 60 to 120 times a second
 /// (the controls, the surroundings and a time step) and gets an OUTPUT back
 /// (the state, the instruments, the wheels and the moving parts). The same
-/// record serves all three kinds; a vehicle leaves out what it does not have.
+/// record serves every kind; a vehicle leaves out what it does not have.
 /// $PVD describes the vehicles a module offers.
 ///
 /// Exactly one of INPUT and OUTPUT is set.
@@ -242,7 +242,14 @@ enum pvsPartKind : ubyte {
   /// The larger arm of a rocker-bogie suspension.
   ROCKER,
   /// The smaller arm, pivoted on the rocker.
-  BOGIE
+  BOGIE,
+  /// It turns to the side and carries a weapon.
+  TURRET,
+  /// The barrel of a weapon, raised and lowered on its turret or mount.
+  BARREL,
+  /// The track on the left and on the right side of a tracked vehicle.
+  TRACK_LEFT,
+  TRACK_RIGHT
 }
 
 /// Which side of the vehicle a part is on. Append new values only; never
@@ -251,6 +258,19 @@ enum pvsSide : ubyte {
   CENTER,
   LEFT,
   RIGHT
+}
+
+/// What a weapon fired. Append new values only; never reorder or reuse existing
+/// values.
+enum pvsProjectileKind : ubyte {
+  UNSPECIFIED,
+  /// Armor-piercing shell.
+  SHELL_AP,
+  /// High-explosive shell.
+  SHELL_HE,
+  AUTOCANNON,
+  MACHINE_GUN,
+  LASER
 }
 
 /// Starts a session, or starts it over.
@@ -326,6 +346,17 @@ table PVSControls {
   /// NAIF ID of the body that POINT_TO_TARGET and TRANSFER_TO_TARGET go by, one
   /// of BODIES; 0 is none.
   TARGET_NAIF_ID: int;
+  /// -1 to 1 of the fastest the turret turns; positive turns it right.
+  TURRET_YAW_RATE: float = nan;
+  /// -1 to 1 of the fastest the barrel moves; positive raises it.
+  TURRET_PITCH_RATE: float = nan;
+  /// Where to aim, in body axes, rad: the turret from the nose, positive to the
+  /// right, and the barrel from level with the vehicle, positive up.
+  TURRET_YAW_RAD: float = nan;
+  TURRET_PITCH_RAD: float = nan;
+  /// True fires the main weapon, or the secondary one, whenever it is ready.
+  FIRE_PRIMARY: bool = false;
+  FIRE_SECONDARY: bool = false;
 }
 
 /// A body that attracts the vehicle, at the start of the call it is sent on. From
@@ -571,10 +602,38 @@ table PVSPart {
   /// Deflection from neutral, rad. A surface hinged across the vehicle: trailing
   /// edge down is positive, on either side; a slat: leading edge down. A rudder:
   /// trailing edge left. A nozzle: exhaust turned down. A rocker or bogie:
-  /// front end up. A spoiler or speed brake: open.
+  /// front end up. A spoiler or speed brake: open. A turret: turned right. A
+  /// barrel: muzzle up.
   ANGLE_RAD: float = nan;
   /// How far a part that extends is out: 0 stowed to 1 out and locked.
   EXTENSION: float = nan;
+}
+
+/// One shot that left a weapon during the call.
+table PVSShot {
+  /// The weapon's place in PVD.WEAPONS, from 0.
+  WEAPON_INDEX: ubyte = 0;
+  KIND: pvsProjectileKind = UNSPECIFIED;
+  /// mm.
+  CALIBER_MM: float = nan;
+  /// The muzzle in body axes as it fired, m.
+  MUZZLE_POSITION_BODY_M: PVSVector;
+  /// Of the projectile relative to the vehicle, along body axes, m/s.
+  MUZZLE_VELOCITY_BODY_M_S: PVSVector;
+  /// Size of the impulse the shot gave the vehicle, N s.
+  RECOIL_IMPULSE_NS: double = nan;
+}
+
+/// One weapon as it is now.
+table PVSWeaponState {
+  /// The weapon's place in PVD.WEAPONS, from 0.
+  WEAPON_INDEX: ubyte = 0;
+  /// Until it can fire again, s.
+  RELOAD_REMAINING_S: float = nan;
+  /// Rounds left; -1 is not stated.
+  AMMO_REMAINING: int = -1;
+  /// False while it cannot fire.
+  READY: bool = true;
 }
 
 /// What the module answers: the state at SIM_TIME_S.
@@ -625,6 +684,9 @@ table PVSOutput {
   /// Everything the module needs to go on from here, in its own form. Only when
   /// WANT_CHECKPOINT was set.
   CHECKPOINT: [ubyte];
+  WEAPONS: [PVSWeaponState];
+  /// Every shot fired during this call. Empty is none.
+  SHOTS: [PVSShot];
 }
 
 /// Piloted Vehicle Step

@@ -134,8 +134,21 @@ public final class PVSOutput extends com.google.flatbuffers.Table {
   public ByteVector checkpointVector(ByteVector obj) { int o = __offset(52); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer CHECKPOINTAsByteBuffer() { return __vector_as_bytebuffer(52, 1); }
   public ByteBuffer CHECKPOINTInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 52, 1); }
+  public PVSWeaponState WEAPONS(int j) { return WEAPONS(new PVSWeaponState(), j); }
+  public PVSWeaponState WEAPONS(PVSWeaponState obj, int j) { int o = __offset(54); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int WEAPONSLength() { int o = __offset(54); return o != 0 ? __vector_len(o) : 0; }
+  public PVSWeaponState.Vector weaponsVector() { return weaponsVector(new PVSWeaponState.Vector()); }
+  public PVSWeaponState.Vector weaponsVector(PVSWeaponState.Vector obj) { int o = __offset(54); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Every shot fired during this call. Empty is none.
+   */
+  public PVSShot SHOTS(int j) { return SHOTS(new PVSShot(), j); }
+  public PVSShot SHOTS(PVSShot obj, int j) { int o = __offset(56); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int SHOTSLength() { int o = __offset(56); return o != 0 ? __vector_len(o) : 0; }
+  public PVSShot.Vector shotsVector() { return shotsVector(new PVSShot.Vector()); }
+  public PVSShot.Vector shotsVector(PVSShot.Vector obj) { int o = __offset(56); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
-  public static void startPVSOutput(FlatBufferBuilder builder) { builder.startTable(25); }
+  public static void startPVSOutput(FlatBufferBuilder builder) { builder.startTable(27); }
   public static void addSimTimeS(FlatBufferBuilder builder, double SIM_TIME_S) { builder.addDouble(0, SIM_TIME_S, 0.0); }
   public static void addEpochTaiS(FlatBufferBuilder builder, double EPOCH_TAI_S) { builder.addDouble(1, EPOCH_TAI_S, Double.NaN); }
   public static void addCenterNaifId(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.addInt(2, CENTER_NAIF_ID, 0); }
@@ -173,6 +186,12 @@ public final class PVSOutput extends com.google.flatbuffers.Table {
   public static int createCheckpointVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createCheckpointVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startCheckpointVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addWeapons(FlatBufferBuilder builder, int WEAPONSOffset) { builder.addOffset(25, WEAPONSOffset, 0); }
+  public static int createWeaponsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startWeaponsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addShots(FlatBufferBuilder builder, int SHOTSOffset) { builder.addOffset(26, SHOTSOffset, 0); }
+  public static int createShotsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startShotsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endPVSOutput(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

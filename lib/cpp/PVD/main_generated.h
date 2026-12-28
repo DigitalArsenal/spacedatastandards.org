@@ -22,6 +22,9 @@ struct PVDSourceBuilder;
 struct PVDWheel;
 struct PVDWheelBuilder;
 
+struct PVDWeapon;
+struct PVDWeaponBuilder;
+
 struct PVD;
 struct PVDBuilder;
 
@@ -41,33 +44,37 @@ enum pvdVehicleKind : uint8_t {
   pvdVehicleKind_AIRCRAFT = 1,
   pvdVehicleKind_ROVER = 2,
   pvdVehicleKind_SPACECRAFT = 3,
+  /// An armored ground vehicle, such as a tank.
+  pvdVehicleKind_ARMORED = 4,
   pvdVehicleKind_MIN = pvdVehicleKind_UNSPECIFIED,
-  pvdVehicleKind_MAX = pvdVehicleKind_SPACECRAFT
+  pvdVehicleKind_MAX = pvdVehicleKind_ARMORED
 };
 
-inline const pvdVehicleKind (&EnumValuespvdVehicleKind())[4] {
+inline const pvdVehicleKind (&EnumValuespvdVehicleKind())[5] {
   static const pvdVehicleKind values[] = {
     pvdVehicleKind_UNSPECIFIED,
     pvdVehicleKind_AIRCRAFT,
     pvdVehicleKind_ROVER,
-    pvdVehicleKind_SPACECRAFT
+    pvdVehicleKind_SPACECRAFT,
+    pvdVehicleKind_ARMORED
   };
   return values;
 }
 
 inline const char * const *EnumNamespvdVehicleKind() {
-  static const char * const names[5] = {
+  static const char * const names[6] = {
     "UNSPECIFIED",
     "AIRCRAFT",
     "ROVER",
     "SPACECRAFT",
+    "ARMORED",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamepvdVehicleKind(pvdVehicleKind e) {
-  if (::flatbuffers::IsOutRange(e, pvdVehicleKind_UNSPECIFIED, pvdVehicleKind_SPACECRAFT)) return "";
+  if (::flatbuffers::IsOutRange(e, pvdVehicleKind_UNSPECIFIED, pvdVehicleKind_ARMORED)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespvdVehicleKind()[index];
 }
@@ -149,6 +156,50 @@ inline const char *EnumNamepvdReality(pvdReality e) {
   if (::flatbuffers::IsOutRange(e, pvdReality_UNSPECIFIED, pvdReality_FICTIONAL)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespvdReality()[index];
+}
+
+/// What a weapon is. Append new values only; never reorder or reuse existing
+/// values.
+enum pvdWeaponKind : uint8_t {
+  pvdWeaponKind_UNSPECIFIED = 0,
+  pvdWeaponKind_CANNON = 1,
+  pvdWeaponKind_AUTOCANNON = 2,
+  pvdWeaponKind_MACHINE_GUN = 3,
+  pvdWeaponKind_LASER = 4,
+  pvdWeaponKind_MISSILE = 5,
+  pvdWeaponKind_MIN = pvdWeaponKind_UNSPECIFIED,
+  pvdWeaponKind_MAX = pvdWeaponKind_MISSILE
+};
+
+inline const pvdWeaponKind (&EnumValuespvdWeaponKind())[6] {
+  static const pvdWeaponKind values[] = {
+    pvdWeaponKind_UNSPECIFIED,
+    pvdWeaponKind_CANNON,
+    pvdWeaponKind_AUTOCANNON,
+    pvdWeaponKind_MACHINE_GUN,
+    pvdWeaponKind_LASER,
+    pvdWeaponKind_MISSILE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamespvdWeaponKind() {
+  static const char * const names[7] = {
+    "UNSPECIFIED",
+    "CANNON",
+    "AUTOCANNON",
+    "MACHINE_GUN",
+    "LASER",
+    "MISSILE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamepvdWeaponKind(pvdWeaponKind e) {
+  if (::flatbuffers::IsOutRange(e, pvdWeaponKind_UNSPECIFIED, pvdWeaponKind_MISSILE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamespvdWeaponKind()[index];
 }
 
 /// Where the vehicle's figures come from.
@@ -322,6 +373,176 @@ inline ::flatbuffers::Offset<PVDWheel> CreatePVDWheel(
   return builder_.Finish();
 }
 
+/// One weapon the vehicle carries.
+struct PVDWeapon FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PVDWeaponBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_NAME = 4,
+    VT_KIND = 6,
+    VT_CALIBER_MM = 8,
+    VT_MUZZLE_SPEED_M_S = 10,
+    VT_RATE_OF_FIRE_RPM = 12,
+    VT_RELOAD_S = 14,
+    VT_AMMO_CAPACITY = 16,
+    VT_ELEVATION_MIN_DEG = 18,
+    VT_ELEVATION_MAX_DEG = 20,
+    VT_TRAVERSE_RATE_DEG_S = 22
+  };
+  /// As a menu shows it.
+  const ::flatbuffers::String *NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NAME);
+  }
+  pvdWeaponKind KIND() const {
+    return static_cast<pvdWeaponKind>(GetField<uint8_t>(VT_KIND, 0));
+  }
+  /// Bore of the barrel, mm.
+  double CALIBER_MM() const {
+    return GetField<double>(VT_CALIBER_MM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Speed of the projectile as it leaves the barrel, m/s.
+  double MUZZLE_SPEED_M_S() const {
+    return GetField<double>(VT_MUZZLE_SPEED_M_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Rounds per minute.
+  double RATE_OF_FIRE_RPM() const {
+    return GetField<double>(VT_RATE_OF_FIRE_RPM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// From one shot until the next is ready, s.
+  double RELOAD_S() const {
+    return GetField<double>(VT_RELOAD_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Rounds on board with a full load.
+  int32_t AMMO_CAPACITY() const {
+    return GetField<int32_t>(VT_AMMO_CAPACITY, -1);
+  }
+  /// Lowest and highest the barrel points, degrees; positive is up.
+  double ELEVATION_MIN_DEG() const {
+    return GetField<double>(VT_ELEVATION_MIN_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  double ELEVATION_MAX_DEG() const {
+    return GetField<double>(VT_ELEVATION_MAX_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Fastest the weapon turns to the side, degrees per second.
+  double TRAVERSE_RATE_DEG_S() const {
+    return GetField<double>(VT_TRAVERSE_RATE_DEG_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_NAME) &&
+           verifier.VerifyString(NAME()) &&
+           VerifyField<uint8_t>(verifier, VT_KIND, 1) &&
+           VerifyField<double>(verifier, VT_CALIBER_MM, 8) &&
+           VerifyField<double>(verifier, VT_MUZZLE_SPEED_M_S, 8) &&
+           VerifyField<double>(verifier, VT_RATE_OF_FIRE_RPM, 8) &&
+           VerifyField<double>(verifier, VT_RELOAD_S, 8) &&
+           VerifyField<int32_t>(verifier, VT_AMMO_CAPACITY, 4) &&
+           VerifyField<double>(verifier, VT_ELEVATION_MIN_DEG, 8) &&
+           VerifyField<double>(verifier, VT_ELEVATION_MAX_DEG, 8) &&
+           VerifyField<double>(verifier, VT_TRAVERSE_RATE_DEG_S, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct PVDWeaponBuilder {
+  typedef PVDWeapon Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_NAME(::flatbuffers::Offset<::flatbuffers::String> NAME) {
+    fbb_.AddOffset(PVDWeapon::VT_NAME, NAME);
+  }
+  void add_KIND(pvdWeaponKind KIND) {
+    fbb_.AddElement<uint8_t>(PVDWeapon::VT_KIND, static_cast<uint8_t>(KIND), 0);
+  }
+  void add_CALIBER_MM(double CALIBER_MM) {
+    fbb_.AddElement<double>(PVDWeapon::VT_CALIBER_MM, CALIBER_MM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MUZZLE_SPEED_M_S(double MUZZLE_SPEED_M_S) {
+    fbb_.AddElement<double>(PVDWeapon::VT_MUZZLE_SPEED_M_S, MUZZLE_SPEED_M_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RATE_OF_FIRE_RPM(double RATE_OF_FIRE_RPM) {
+    fbb_.AddElement<double>(PVDWeapon::VT_RATE_OF_FIRE_RPM, RATE_OF_FIRE_RPM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RELOAD_S(double RELOAD_S) {
+    fbb_.AddElement<double>(PVDWeapon::VT_RELOAD_S, RELOAD_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_AMMO_CAPACITY(int32_t AMMO_CAPACITY) {
+    fbb_.AddElement<int32_t>(PVDWeapon::VT_AMMO_CAPACITY, AMMO_CAPACITY, -1);
+  }
+  void add_ELEVATION_MIN_DEG(double ELEVATION_MIN_DEG) {
+    fbb_.AddElement<double>(PVDWeapon::VT_ELEVATION_MIN_DEG, ELEVATION_MIN_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ELEVATION_MAX_DEG(double ELEVATION_MAX_DEG) {
+    fbb_.AddElement<double>(PVDWeapon::VT_ELEVATION_MAX_DEG, ELEVATION_MAX_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TRAVERSE_RATE_DEG_S(double TRAVERSE_RATE_DEG_S) {
+    fbb_.AddElement<double>(PVDWeapon::VT_TRAVERSE_RATE_DEG_S, TRAVERSE_RATE_DEG_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit PVDWeaponBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<PVDWeapon> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<PVDWeapon>(end);
+    fbb_.Required(o, PVDWeapon::VT_NAME);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<PVDWeapon> CreatePVDWeapon(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> NAME = 0,
+    pvdWeaponKind KIND = pvdWeaponKind_UNSPECIFIED,
+    double CALIBER_MM = std::numeric_limits<double>::quiet_NaN(),
+    double MUZZLE_SPEED_M_S = std::numeric_limits<double>::quiet_NaN(),
+    double RATE_OF_FIRE_RPM = std::numeric_limits<double>::quiet_NaN(),
+    double RELOAD_S = std::numeric_limits<double>::quiet_NaN(),
+    int32_t AMMO_CAPACITY = -1,
+    double ELEVATION_MIN_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ELEVATION_MAX_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double TRAVERSE_RATE_DEG_S = std::numeric_limits<double>::quiet_NaN()) {
+  PVDWeaponBuilder builder_(_fbb);
+  builder_.add_TRAVERSE_RATE_DEG_S(TRAVERSE_RATE_DEG_S);
+  builder_.add_ELEVATION_MAX_DEG(ELEVATION_MAX_DEG);
+  builder_.add_ELEVATION_MIN_DEG(ELEVATION_MIN_DEG);
+  builder_.add_RELOAD_S(RELOAD_S);
+  builder_.add_RATE_OF_FIRE_RPM(RATE_OF_FIRE_RPM);
+  builder_.add_MUZZLE_SPEED_M_S(MUZZLE_SPEED_M_S);
+  builder_.add_CALIBER_MM(CALIBER_MM);
+  builder_.add_AMMO_CAPACITY(AMMO_CAPACITY);
+  builder_.add_NAME(NAME);
+  builder_.add_KIND(KIND);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<PVDWeapon> CreatePVDWeaponDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *NAME = nullptr,
+    pvdWeaponKind KIND = pvdWeaponKind_UNSPECIFIED,
+    double CALIBER_MM = std::numeric_limits<double>::quiet_NaN(),
+    double MUZZLE_SPEED_M_S = std::numeric_limits<double>::quiet_NaN(),
+    double RATE_OF_FIRE_RPM = std::numeric_limits<double>::quiet_NaN(),
+    double RELOAD_S = std::numeric_limits<double>::quiet_NaN(),
+    int32_t AMMO_CAPACITY = -1,
+    double ELEVATION_MIN_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ELEVATION_MAX_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double TRAVERSE_RATE_DEG_S = std::numeric_limits<double>::quiet_NaN()) {
+  auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
+  return CreatePVDWeapon(
+      _fbb,
+      NAME__,
+      KIND,
+      CALIBER_MM,
+      MUZZLE_SPEED_M_S,
+      RATE_OF_FIRE_RPM,
+      RELOAD_S,
+      AMMO_CAPACITY,
+      ELEVATION_MIN_DEG,
+      ELEVATION_MAX_DEG,
+      TRAVERSE_RATE_DEG_S);
+}
+
 /// Piloted Vehicle Description
 struct PVD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef PVDBuilder Builder;
@@ -359,7 +580,15 @@ struct PVD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_START_HEIGHT_M = 64,
     VT_START_SPEED_M_S = 66,
     VT_RUNWAY_LENGTH_M = 68,
-    VT_WHEELS = 70
+    VT_WHEELS = 70,
+    VT_TOP_SPEED_M_S = 72,
+    VT_POWER_W = 74,
+    VT_ARMOR_MM = 76,
+    VT_CREW_COUNT = 78,
+    VT_DRIVE_KIND = 80,
+    VT_ROLE = 82,
+    VT_WEAPONS = 84,
+    VT_PREVIEW_IMAGE = 86
   };
   /// Unique within the module; PVSStartState.VEHICLE_ID names it.
   const ::flatbuffers::String *VEHICLE_ID() const {
@@ -492,6 +721,38 @@ struct PVD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<PVDWheel>> *WHEELS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PVDWheel>> *>(VT_WHEELS);
   }
+  /// Highest speed in level motion, m/s.
+  double TOP_SPEED_M_S() const {
+    return GetField<double>(VT_TOP_SPEED_M_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Rated power of all engines and motors together, W.
+  double POWER_W() const {
+    return GetField<double>(VT_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Thickness of the armor as the source gives it, mm.
+  double ARMOR_MM() const {
+    return GetField<double>(VT_ARMOR_MM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// People it takes to operate it.
+  int32_t CREW_COUNT() const {
+    return GetField<int32_t>(VT_CREW_COUNT, -1);
+  }
+  /// What moves it over the ground, e.g. "tracked" or "6x6".
+  const ::flatbuffers::String *DRIVE_KIND() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DRIVE_KIND);
+  }
+  /// What it is for, as a menu shows it, e.g. "Main battle tank".
+  const ::flatbuffers::String *ROLE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ROLE);
+  }
+  /// WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<PVDWeapon>> *WEAPONS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PVDWeapon>> *>(VT_WEAPONS);
+  }
+  /// A still picture for a menu, by its $VAM. Absent when there is none yet.
+  const OPPAssetRef *PREVIEW_IMAGE() const {
+    return GetPointer<const OPPAssetRef *>(VT_PREVIEW_IMAGE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -543,6 +804,19 @@ struct PVD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_WHEELS) &&
            verifier.VerifyVector(WHEELS()) &&
            verifier.VerifyVectorOfTables(WHEELS()) &&
+           VerifyField<double>(verifier, VT_TOP_SPEED_M_S, 8) &&
+           VerifyField<double>(verifier, VT_POWER_W, 8) &&
+           VerifyField<double>(verifier, VT_ARMOR_MM, 8) &&
+           VerifyField<int32_t>(verifier, VT_CREW_COUNT, 4) &&
+           VerifyOffset(verifier, VT_DRIVE_KIND) &&
+           verifier.VerifyString(DRIVE_KIND()) &&
+           VerifyOffset(verifier, VT_ROLE) &&
+           verifier.VerifyString(ROLE()) &&
+           VerifyOffset(verifier, VT_WEAPONS) &&
+           verifier.VerifyVector(WEAPONS()) &&
+           verifier.VerifyVectorOfTables(WEAPONS()) &&
+           VerifyOffset(verifier, VT_PREVIEW_IMAGE) &&
+           verifier.VerifyTable(PREVIEW_IMAGE()) &&
            verifier.EndTable();
   }
 };
@@ -653,6 +927,30 @@ struct PVDBuilder {
   void add_WHEELS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVDWheel>>> WHEELS) {
     fbb_.AddOffset(PVD::VT_WHEELS, WHEELS);
   }
+  void add_TOP_SPEED_M_S(double TOP_SPEED_M_S) {
+    fbb_.AddElement<double>(PVD::VT_TOP_SPEED_M_S, TOP_SPEED_M_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_POWER_W(double POWER_W) {
+    fbb_.AddElement<double>(PVD::VT_POWER_W, POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ARMOR_MM(double ARMOR_MM) {
+    fbb_.AddElement<double>(PVD::VT_ARMOR_MM, ARMOR_MM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CREW_COUNT(int32_t CREW_COUNT) {
+    fbb_.AddElement<int32_t>(PVD::VT_CREW_COUNT, CREW_COUNT, -1);
+  }
+  void add_DRIVE_KIND(::flatbuffers::Offset<::flatbuffers::String> DRIVE_KIND) {
+    fbb_.AddOffset(PVD::VT_DRIVE_KIND, DRIVE_KIND);
+  }
+  void add_ROLE(::flatbuffers::Offset<::flatbuffers::String> ROLE) {
+    fbb_.AddOffset(PVD::VT_ROLE, ROLE);
+  }
+  void add_WEAPONS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVDWeapon>>> WEAPONS) {
+    fbb_.AddOffset(PVD::VT_WEAPONS, WEAPONS);
+  }
+  void add_PREVIEW_IMAGE(::flatbuffers::Offset<OPPAssetRef> PREVIEW_IMAGE) {
+    fbb_.AddOffset(PVD::VT_PREVIEW_IMAGE, PREVIEW_IMAGE);
+  }
   explicit PVDBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -701,8 +999,19 @@ inline ::flatbuffers::Offset<PVD> CreatePVD(
     double START_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
     double START_SPEED_M_S = std::numeric_limits<double>::quiet_NaN(),
     double RUNWAY_LENGTH_M = std::numeric_limits<double>::quiet_NaN(),
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVDWheel>>> WHEELS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVDWheel>>> WHEELS = 0,
+    double TOP_SPEED_M_S = std::numeric_limits<double>::quiet_NaN(),
+    double POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    double ARMOR_MM = std::numeric_limits<double>::quiet_NaN(),
+    int32_t CREW_COUNT = -1,
+    ::flatbuffers::Offset<::flatbuffers::String> DRIVE_KIND = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ROLE = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVDWeapon>>> WEAPONS = 0,
+    ::flatbuffers::Offset<OPPAssetRef> PREVIEW_IMAGE = 0) {
   PVDBuilder builder_(_fbb);
+  builder_.add_ARMOR_MM(ARMOR_MM);
+  builder_.add_POWER_W(POWER_W);
+  builder_.add_TOP_SPEED_M_S(TOP_SPEED_M_S);
   builder_.add_RUNWAY_LENGTH_M(RUNWAY_LENGTH_M);
   builder_.add_START_SPEED_M_S(START_SPEED_M_S);
   builder_.add_START_HEIGHT_M(START_HEIGHT_M);
@@ -717,6 +1026,11 @@ inline ::flatbuffers::Offset<PVD> CreatePVD(
   builder_.add_FUEL_CAPACITY_KG(FUEL_CAPACITY_KG);
   builder_.add_MAXIMUM_MASS_KG(MAXIMUM_MASS_KG);
   builder_.add_EMPTY_MASS_KG(EMPTY_MASS_KG);
+  builder_.add_PREVIEW_IMAGE(PREVIEW_IMAGE);
+  builder_.add_WEAPONS(WEAPONS);
+  builder_.add_ROLE(ROLE);
+  builder_.add_DRIVE_KIND(DRIVE_KIND);
+  builder_.add_CREW_COUNT(CREW_COUNT);
   builder_.add_WHEELS(WHEELS);
   builder_.add_WHEEL_COUNT(WHEEL_COUNT);
   builder_.add_ENGINE_COUNT(ENGINE_COUNT);
@@ -775,7 +1089,15 @@ inline ::flatbuffers::Offset<PVD> CreatePVDDirect(
     double START_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
     double START_SPEED_M_S = std::numeric_limits<double>::quiet_NaN(),
     double RUNWAY_LENGTH_M = std::numeric_limits<double>::quiet_NaN(),
-    const std::vector<::flatbuffers::Offset<PVDWheel>> *WHEELS = nullptr) {
+    const std::vector<::flatbuffers::Offset<PVDWheel>> *WHEELS = nullptr,
+    double TOP_SPEED_M_S = std::numeric_limits<double>::quiet_NaN(),
+    double POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    double ARMOR_MM = std::numeric_limits<double>::quiet_NaN(),
+    int32_t CREW_COUNT = -1,
+    const char *DRIVE_KIND = nullptr,
+    const char *ROLE = nullptr,
+    const std::vector<::flatbuffers::Offset<PVDWeapon>> *WEAPONS = nullptr,
+    ::flatbuffers::Offset<OPPAssetRef> PREVIEW_IMAGE = 0) {
   auto VEHICLE_ID__ = VEHICLE_ID ? _fbb.CreateString(VEHICLE_ID) : 0;
   auto MODULE_ID__ = MODULE_ID ? _fbb.CreateString(MODULE_ID) : 0;
   auto MODULE_VERSION__ = MODULE_VERSION ? _fbb.CreateString(MODULE_VERSION) : 0;
@@ -786,6 +1108,9 @@ inline ::flatbuffers::Offset<PVD> CreatePVDDirect(
   auto SOURCES__ = SOURCES ? _fbb.CreateVector<::flatbuffers::Offset<PVDSource>>(*SOURCES) : 0;
   auto BODY_NAIF_IDS__ = BODY_NAIF_IDS ? _fbb.CreateVector<int32_t>(*BODY_NAIF_IDS) : 0;
   auto WHEELS__ = WHEELS ? _fbb.CreateVector<::flatbuffers::Offset<PVDWheel>>(*WHEELS) : 0;
+  auto DRIVE_KIND__ = DRIVE_KIND ? _fbb.CreateString(DRIVE_KIND) : 0;
+  auto ROLE__ = ROLE ? _fbb.CreateString(ROLE) : 0;
+  auto WEAPONS__ = WEAPONS ? _fbb.CreateVector<::flatbuffers::Offset<PVDWeapon>>(*WEAPONS) : 0;
   return CreatePVD(
       _fbb,
       VEHICLE_ID__,
@@ -821,7 +1146,15 @@ inline ::flatbuffers::Offset<PVD> CreatePVDDirect(
       START_HEIGHT_M,
       START_SPEED_M_S,
       RUNWAY_LENGTH_M,
-      WHEELS__);
+      WHEELS__,
+      TOP_SPEED_M_S,
+      POWER_W,
+      ARMOR_MM,
+      CREW_COUNT,
+      DRIVE_KIND__,
+      ROLE__,
+      WEAPONS__,
+      PREVIEW_IMAGE);
 }
 
 inline const PVD *GetPVD(const void *buf) {

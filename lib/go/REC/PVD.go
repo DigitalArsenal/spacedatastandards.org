@@ -778,8 +778,176 @@ func (rcv *PVD) WheelsLength() int {
 
 /// One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
 /// the module does not know their size.
+/// Highest speed in level motion, m/s.
+func (rcv *PVD) TOP_SPEED_M_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PVD) TopSpeedMS() float64 {
+	return rcv.TOP_SPEED_M_S()
+}
+
+/// Highest speed in level motion, m/s.
+func (rcv *PVD) MutateTOP_SPEED_M_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(72, n)
+}
+
+func (rcv *PVD) MutateTopSpeedMS(n float64) bool {
+	return rcv.MutateTOP_SPEED_M_S(n)
+}
+
+/// Rated power of all engines and motors together, W.
+func (rcv *PVD) POWER_W() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PVD) PowerW() float64 {
+	return rcv.POWER_W()
+}
+
+/// Rated power of all engines and motors together, W.
+func (rcv *PVD) MutatePOWER_W(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(74, n)
+}
+
+func (rcv *PVD) MutatePowerW(n float64) bool {
+	return rcv.MutatePOWER_W(n)
+}
+
+/// Thickness of the armor as the source gives it, mm.
+func (rcv *PVD) ARMOR_MM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PVD) ArmorMm() float64 {
+	return rcv.ARMOR_MM()
+}
+
+/// Thickness of the armor as the source gives it, mm.
+func (rcv *PVD) MutateARMOR_MM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(76, n)
+}
+
+func (rcv *PVD) MutateArmorMm(n float64) bool {
+	return rcv.MutateARMOR_MM(n)
+}
+
+/// People it takes to operate it.
+func (rcv *PVD) CREW_COUNT() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *PVD) CrewCount() int32 {
+	return rcv.CREW_COUNT()
+}
+
+/// People it takes to operate it.
+func (rcv *PVD) MutateCREW_COUNT(n int32) bool {
+	return rcv._tab.MutateInt32Slot(78, n)
+}
+
+func (rcv *PVD) MutateCrewCount(n int32) bool {
+	return rcv.MutateCREW_COUNT(n)
+}
+
+/// What moves it over the ground, e.g. "tracked" or "6x6".
+func (rcv *PVD) DRIVE_KIND() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PVD) DriveKind() []byte {
+	return rcv.DRIVE_KIND()
+}
+
+/// What moves it over the ground, e.g. "tracked" or "6x6".
+/// What it is for, as a menu shows it, e.g. "Main battle tank".
+func (rcv *PVD) ROLE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(82))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PVD) Role() []byte {
+	return rcv.ROLE()
+}
+
+/// What it is for, as a menu shows it, e.g. "Main battle tank".
+/// WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0.
+func (rcv *PVD) WEAPONS(obj *PVDWeapon, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(PVDWeapon)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *PVD) Weapons(obj *PVDWeapon, j int) bool {
+	return rcv.WEAPONS(obj, j)
+}
+
+func (rcv *PVD) WEAPONSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PVD) WeaponsLength() int {
+	return rcv.WEAPONSLength()
+}
+
+/// WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0.
+/// A still picture for a menu, by its $VAM. Absent when there is none yet.
+func (rcv *PVD) PREVIEW_IMAGE(obj *OPPAssetRef) *OPPAssetRef {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(OPPAssetRef)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *PVD) PreviewImage(obj *OPPAssetRef) *OPPAssetRef {
+	return rcv.PREVIEW_IMAGE(obj)
+}
+
+/// A still picture for a menu, by its $VAM. Absent when there is none yet.
 func PVDStart(builder *flatbuffers.Builder) {
-	builder.StartObject(34)
+	builder.StartObject(42)
 }
 func PVDAddVEHICLE_ID(builder *flatbuffers.Builder, VEHICLE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(VEHICLE_ID), 0)
@@ -1008,6 +1176,60 @@ func PVDStartWHEELSVector(builder *flatbuffers.Builder, numElems int) flatbuffer
 }
 func PVDStartWheelsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return PVDStartWHEELSVector(builder, numElems)
+}
+func PVDAddTOP_SPEED_M_S(builder *flatbuffers.Builder, TOP_SPEED_M_S float64) {
+	builder.PrependFloat64Slot(34, TOP_SPEED_M_S, float64(math.NaN()))
+}
+func PVDAddTopSpeedMS(builder *flatbuffers.Builder, TOP_SPEED_M_S float64) {
+	PVDAddTOP_SPEED_M_S(builder, TOP_SPEED_M_S)
+}
+func PVDAddPOWER_W(builder *flatbuffers.Builder, POWER_W float64) {
+	builder.PrependFloat64Slot(35, POWER_W, float64(math.NaN()))
+}
+func PVDAddPowerW(builder *flatbuffers.Builder, POWER_W float64) {
+	PVDAddPOWER_W(builder, POWER_W)
+}
+func PVDAddARMOR_MM(builder *flatbuffers.Builder, ARMOR_MM float64) {
+	builder.PrependFloat64Slot(36, ARMOR_MM, float64(math.NaN()))
+}
+func PVDAddArmorMm(builder *flatbuffers.Builder, ARMOR_MM float64) {
+	PVDAddARMOR_MM(builder, ARMOR_MM)
+}
+func PVDAddCREW_COUNT(builder *flatbuffers.Builder, CREW_COUNT int32) {
+	builder.PrependInt32Slot(37, CREW_COUNT, -1)
+}
+func PVDAddCrewCount(builder *flatbuffers.Builder, CREW_COUNT int32) {
+	PVDAddCREW_COUNT(builder, CREW_COUNT)
+}
+func PVDAddDRIVE_KIND(builder *flatbuffers.Builder, DRIVE_KIND flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(38, flatbuffers.UOffsetT(DRIVE_KIND), 0)
+}
+func PVDAddDriveKind(builder *flatbuffers.Builder, DRIVE_KIND flatbuffers.UOffsetT) {
+	PVDAddDRIVE_KIND(builder, DRIVE_KIND)
+}
+func PVDAddROLE(builder *flatbuffers.Builder, ROLE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(39, flatbuffers.UOffsetT(ROLE), 0)
+}
+func PVDAddRole(builder *flatbuffers.Builder, ROLE flatbuffers.UOffsetT) {
+	PVDAddROLE(builder, ROLE)
+}
+func PVDAddWEAPONS(builder *flatbuffers.Builder, WEAPONS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(40, flatbuffers.UOffsetT(WEAPONS), 0)
+}
+func PVDAddWeapons(builder *flatbuffers.Builder, WEAPONS flatbuffers.UOffsetT) {
+	PVDAddWEAPONS(builder, WEAPONS)
+}
+func PVDStartWEAPONSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func PVDStartWeaponsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PVDStartWEAPONSVector(builder, numElems)
+}
+func PVDAddPREVIEW_IMAGE(builder *flatbuffers.Builder, PREVIEW_IMAGE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(41, flatbuffers.UOffsetT(PREVIEW_IMAGE), 0)
+}
+func PVDAddPreviewImage(builder *flatbuffers.Builder, PREVIEW_IMAGE flatbuffers.UOffsetT) {
+	PVDAddPREVIEW_IMAGE(builder, PREVIEW_IMAGE)
 }
 func PVDEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

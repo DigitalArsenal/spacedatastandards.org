@@ -363,8 +363,59 @@ class PVSOutput(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
         return o == 0
 
+    # PVSOutput
+    def WEAPONS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from PVSWeaponState import PVSWeaponState
+            obj = PVSWeaponState()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # PVSOutput
+    def WEAPONSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PVSOutput
+    def WEAPONSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        return o == 0
+
+    # Every shot fired during this call. Empty is none.
+    # PVSOutput
+    def SHOTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from PVSShot import PVSShot
+            obj = PVSShot()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # PVSOutput
+    def SHOTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PVSOutput
+    def SHOTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        return o == 0
+
 def PVSOutputStart(builder):
-    builder.StartObject(25)
+    builder.StartObject(27)
 
 def Start(builder):
     PVSOutputStart(builder)
@@ -587,6 +638,42 @@ def PVSOutputCreateCHECKPOINTVector(builder, data):
 def CreateCHECKPOINTVector(builder, data):
     return PVSOutputCreateCHECKPOINTVector(builder, data)
 
+def PVSOutputAddWEAPONS(builder, WEAPONS):
+    builder.PrependUOffsetTRelativeSlot(25, flatbuffers.number_types.UOffsetTFlags.py_type(WEAPONS), 0)
+
+def AddWEAPONS(builder, WEAPONS):
+    PVSOutputAddWEAPONS(builder, WEAPONS)
+
+def PVSOutputStartWEAPONSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartWEAPONSVector(builder, numElems):
+    return PVSOutputStartWEAPONSVector(builder, numElems)
+
+def PVSOutputCreateWEAPONSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateWEAPONSVector(builder, data):
+    return PVSOutputCreateWEAPONSVector(builder, data)
+
+def PVSOutputAddSHOTS(builder, SHOTS):
+    builder.PrependUOffsetTRelativeSlot(26, flatbuffers.number_types.UOffsetTFlags.py_type(SHOTS), 0)
+
+def AddSHOTS(builder, SHOTS):
+    PVSOutputAddSHOTS(builder, SHOTS)
+
+def PVSOutputStartSHOTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartSHOTSVector(builder, numElems):
+    return PVSOutputStartSHOTSVector(builder, numElems)
+
+def PVSOutputCreateSHOTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateSHOTSVector(builder, data):
+    return PVSOutputCreateSHOTSVector(builder, data)
+
 def PVSOutputEnd(builder):
     return builder.EndObject()
 
@@ -598,7 +685,9 @@ import PVSEngine
 import PVSInstruments
 import PVSPart
 import PVSQuaternion
+import PVSShot
 import PVSVector
+import PVSWeaponState
 import PVSWheel
 try:
     from typing import List, Optional
@@ -635,6 +724,8 @@ class PVSOutputT(object):
         AIR_BASIS = 0,
         GROUND_PATCH_ID = 0,
         CHECKPOINT = None,
+        WEAPONS = None,
+        SHOTS = None,
     ):
         self.SIM_TIME_S = SIM_TIME_S  # type: float
         self.EPOCH_TAI_S = EPOCH_TAI_S  # type: float
@@ -661,6 +752,8 @@ class PVSOutputT(object):
         self.AIR_BASIS = AIR_BASIS  # type: int
         self.GROUND_PATCH_ID = GROUND_PATCH_ID  # type: int
         self.CHECKPOINT = CHECKPOINT  # type: Optional[List[int]]
+        self.WEAPONS = WEAPONS  # type: Optional[List[PVSWeaponState.PVSWeaponStateT]]
+        self.SHOTS = SHOTS  # type: Optional[List[PVSShot.PVSShotT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -752,6 +845,22 @@ class PVSOutputT(object):
                     self.CHECKPOINT.append(PVSOutput.CHECKPOINT(i))
             else:
                 self.CHECKPOINT = PVSOutput.CHECKPOINTAsNumpy()
+        if not PVSOutput.WEAPONSIsNone():
+            self.WEAPONS = []
+            for i in range(PVSOutput.WEAPONSLength()):
+                if PVSOutput.WEAPONS(i) is None:
+                    self.WEAPONS.append(None)
+                else:
+                    pVSWeaponState_ = PVSWeaponState.PVSWeaponStateT.InitFromObj(PVSOutput.WEAPONS(i))
+                    self.WEAPONS.append(pVSWeaponState_)
+        if not PVSOutput.SHOTSIsNone():
+            self.SHOTS = []
+            for i in range(PVSOutput.SHOTSLength()):
+                if PVSOutput.SHOTS(i) is None:
+                    self.SHOTS.append(None)
+                else:
+                    pVSShot_ = PVSShot.PVSShotT.InitFromObj(PVSOutput.SHOTS(i))
+                    self.SHOTS.append(pVSShot_)
 
     # PVSOutputT
     def Pack(self, builder):
@@ -799,6 +908,22 @@ class PVSOutputT(object):
                 for i in reversed(range(len(self.CHECKPOINT))):
                     builder.PrependUint8(self.CHECKPOINT[i])
                 CHECKPOINT = builder.EndVector()
+        if self.WEAPONS is not None:
+            WEAPONSlist = []
+            for i in range(len(self.WEAPONS)):
+                WEAPONSlist.append(self.WEAPONS[i].Pack(builder))
+            PVSOutputStartWEAPONSVector(builder, len(self.WEAPONS))
+            for i in reversed(range(len(self.WEAPONS))):
+                builder.PrependUOffsetTRelative(WEAPONSlist[i])
+            WEAPONS = builder.EndVector()
+        if self.SHOTS is not None:
+            SHOTSlist = []
+            for i in range(len(self.SHOTS)):
+                SHOTSlist.append(self.SHOTS[i].Pack(builder))
+            PVSOutputStartSHOTSVector(builder, len(self.SHOTS))
+            for i in reversed(range(len(self.SHOTS))):
+                builder.PrependUOffsetTRelative(SHOTSlist[i])
+            SHOTS = builder.EndVector()
         PVSOutputStart(builder)
         PVSOutputAddSIM_TIME_S(builder, self.SIM_TIME_S)
         PVSOutputAddEPOCH_TAI_S(builder, self.EPOCH_TAI_S)
@@ -850,5 +975,9 @@ class PVSOutputT(object):
         PVSOutputAddGROUND_PATCH_ID(builder, self.GROUND_PATCH_ID)
         if self.CHECKPOINT is not None:
             PVSOutputAddCHECKPOINT(builder, CHECKPOINT)
+        if self.WEAPONS is not None:
+            PVSOutputAddWEAPONS(builder, WEAPONS)
+        if self.SHOTS is not None:
+            PVSOutputAddSHOTS(builder, SHOTS)
         PVSOutput = PVSOutputEnd(builder)
         return PVSOutput

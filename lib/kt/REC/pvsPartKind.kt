@@ -32,5 +32,18 @@ class pvsPartKind private constructor() {
          * The smaller arm, pivoted on the rocker.
          */
         const val BOGIE: UByte = 12u
+        /**
+         * It turns to the side and carries a weapon.
+         */
+        const val TURRET: UByte = 13u
+        /**
+         * The barrel of a weapon, raised and lowered on its turret or mount.
+         */
+        const val BARREL: UByte = 14u
+        /**
+         * The track on the left and on the right side of a tracked vehicle.
+         */
+        const val TRACK_LEFT: UByte = 15u
+        const val TRACK_RIGHT: UByte = 16u
     }
 }

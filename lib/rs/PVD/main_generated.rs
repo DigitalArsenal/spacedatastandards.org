@@ -10,15 +10,16 @@ extern crate alloc;
 pub const ENUM_MIN_PVD_VEHICLE_KIND: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PVD_VEHICLE_KIND: u8 = 3;
+pub const ENUM_MAX_PVD_VEHICLE_KIND: u8 = 4;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PVD_VEHICLE_KIND: [pvdVehicleKind; 4] = [
+pub const ENUM_VALUES_PVD_VEHICLE_KIND: [pvdVehicleKind; 5] = [
     pvdVehicleKind::UNSPECIFIED,
     pvdVehicleKind::AIRCRAFT,
     pvdVehicleKind::ROVER,
     pvdVehicleKind::SPACECRAFT,
+    pvdVehicleKind::ARMORED,
 ];
 
 /// Piloted Vehicle Description (PVD)
@@ -42,14 +43,17 @@ impl pvdVehicleKind {
     pub const AIRCRAFT: Self = Self(1);
     pub const ROVER: Self = Self(2);
     pub const SPACECRAFT: Self = Self(3);
+    /// An armored ground vehicle, such as a tank.
+    pub const ARMORED: Self = Self(4);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 3;
+    pub const ENUM_MAX: u8 = 4;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::AIRCRAFT,
         Self::ROVER,
         Self::SPACECRAFT,
+        Self::ARMORED,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -59,6 +63,7 @@ impl pvdVehicleKind {
             Self::AIRCRAFT => Some("AIRCRAFT"),
             Self::ROVER => Some("ROVER"),
             Self::SPACECRAFT => Some("SPACECRAFT"),
+            Self::ARMORED => Some("ARMORED"),
             _ => None,
         }
     }
@@ -331,6 +336,119 @@ impl<'a> ::flatbuffers::Verifiable for pvdReality {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for pvdReality {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_PVD_WEAPON_KIND: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_PVD_WEAPON_KIND: u8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_PVD_WEAPON_KIND: [pvdWeaponKind; 6] = [
+    pvdWeaponKind::UNSPECIFIED,
+    pvdWeaponKind::CANNON,
+    pvdWeaponKind::AUTOCANNON,
+    pvdWeaponKind::MACHINE_GUN,
+    pvdWeaponKind::LASER,
+    pvdWeaponKind::MISSILE,
+];
+
+/// What a weapon is. Append new values only; never reorder or reuse existing
+/// values.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct pvdWeaponKind(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl pvdWeaponKind {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const CANNON: Self = Self(1);
+    pub const AUTOCANNON: Self = Self(2);
+    pub const MACHINE_GUN: Self = Self(3);
+    pub const LASER: Self = Self(4);
+    pub const MISSILE: Self = Self(5);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::CANNON,
+        Self::AUTOCANNON,
+        Self::MACHINE_GUN,
+        Self::LASER,
+        Self::MISSILE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::CANNON => Some("CANNON"),
+            Self::AUTOCANNON => Some("AUTOCANNON"),
+            Self::MACHINE_GUN => Some("MACHINE_GUN"),
+            Self::LASER => Some("LASER"),
+            Self::MISSILE => Some("MISSILE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for pvdWeaponKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for pvdWeaponKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for pvdWeaponKind {
+    type Output = pvdWeaponKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for pvdWeaponKind {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for pvdWeaponKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for pvdWeaponKind {}
 
 pub enum PVDSourceOffset {}
 
@@ -761,6 +879,383 @@ impl PVDWheelT {
     }
 }
 
+pub enum PVDWeaponOffset {}
+
+/// One weapon the vehicle carries.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PVDWeapon<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PVDWeapon<'a> {
+    type Inner = PVDWeapon<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PVDWeapon<'a> {
+    pub const VT_NAME: ::flatbuffers::VOffsetT = 4;
+    pub const VT_KIND: ::flatbuffers::VOffsetT = 6;
+    pub const VT_CALIBER_MM: ::flatbuffers::VOffsetT = 8;
+    pub const VT_MUZZLE_SPEED_M_S: ::flatbuffers::VOffsetT = 10;
+    pub const VT_RATE_OF_FIRE_RPM: ::flatbuffers::VOffsetT = 12;
+    pub const VT_RELOAD_S: ::flatbuffers::VOffsetT = 14;
+    pub const VT_AMMO_CAPACITY: ::flatbuffers::VOffsetT = 16;
+    pub const VT_ELEVATION_MIN_DEG: ::flatbuffers::VOffsetT = 18;
+    pub const VT_ELEVATION_MAX_DEG: ::flatbuffers::VOffsetT = 20;
+    pub const VT_TRAVERSE_RATE_DEG_S: ::flatbuffers::VOffsetT = 22;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PVDWeapon { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PVDWeaponArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<PVDWeapon<'bldr>> {
+        let mut builder = PVDWeaponBuilder::new(_fbb);
+        builder.add_TRAVERSE_RATE_DEG_S(args.TRAVERSE_RATE_DEG_S);
+        builder.add_ELEVATION_MAX_DEG(args.ELEVATION_MAX_DEG);
+        builder.add_ELEVATION_MIN_DEG(args.ELEVATION_MIN_DEG);
+        builder.add_RELOAD_S(args.RELOAD_S);
+        builder.add_RATE_OF_FIRE_RPM(args.RATE_OF_FIRE_RPM);
+        builder.add_MUZZLE_SPEED_M_S(args.MUZZLE_SPEED_M_S);
+        builder.add_CALIBER_MM(args.CALIBER_MM);
+        builder.add_AMMO_CAPACITY(args.AMMO_CAPACITY);
+        if let Some(x) = args.NAME { builder.add_NAME(x); }
+        builder.add_KIND(args.KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PVDWeaponT {
+        let NAME = {
+            let x = self.NAME();
+            alloc::string::ToString::to_string(x)
+        };
+        let KIND = self.KIND();
+        let CALIBER_MM = self.CALIBER_MM();
+        let MUZZLE_SPEED_M_S = self.MUZZLE_SPEED_M_S();
+        let RATE_OF_FIRE_RPM = self.RATE_OF_FIRE_RPM();
+        let RELOAD_S = self.RELOAD_S();
+        let AMMO_CAPACITY = self.AMMO_CAPACITY();
+        let ELEVATION_MIN_DEG = self.ELEVATION_MIN_DEG();
+        let ELEVATION_MAX_DEG = self.ELEVATION_MAX_DEG();
+        let TRAVERSE_RATE_DEG_S = self.TRAVERSE_RATE_DEG_S();
+        PVDWeaponT {
+            NAME,
+            KIND,
+            CALIBER_MM,
+            MUZZLE_SPEED_M_S,
+            RATE_OF_FIRE_RPM,
+            RELOAD_S,
+            AMMO_CAPACITY,
+            ELEVATION_MIN_DEG,
+            ELEVATION_MAX_DEG,
+            TRAVERSE_RATE_DEG_S,
+        }
+    }
+
+    /// As a menu shows it.
+    #[inline]
+    pub fn NAME(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PVDWeapon::VT_NAME, None).unwrap()}
+    }
+
+    #[inline]
+    pub fn KIND(&self) -> pvdWeaponKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<pvdWeaponKind>(PVDWeapon::VT_KIND, Some(pvdWeaponKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Bore of the barrel, mm.
+    #[inline]
+    pub fn CALIBER_MM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVDWeapon::VT_CALIBER_MM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Speed of the projectile as it leaves the barrel, m/s.
+    #[inline]
+    pub fn MUZZLE_SPEED_M_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVDWeapon::VT_MUZZLE_SPEED_M_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Rounds per minute.
+    #[inline]
+    pub fn RATE_OF_FIRE_RPM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVDWeapon::VT_RATE_OF_FIRE_RPM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// From one shot until the next is ready, s.
+    #[inline]
+    pub fn RELOAD_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVDWeapon::VT_RELOAD_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Rounds on board with a full load.
+    #[inline]
+    pub fn AMMO_CAPACITY(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(PVDWeapon::VT_AMMO_CAPACITY, Some(-1)).unwrap()}
+    }
+
+    /// Lowest and highest the barrel points, degrees; positive is up.
+    #[inline]
+    pub fn ELEVATION_MIN_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVDWeapon::VT_ELEVATION_MIN_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn ELEVATION_MAX_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVDWeapon::VT_ELEVATION_MAX_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Fastest the weapon turns to the side, degrees per second.
+    #[inline]
+    pub fn TRAVERSE_RATE_DEG_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVDWeapon::VT_TRAVERSE_RATE_DEG_S, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PVDWeapon<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NAME", Self::VT_NAME, true)?
+            .visit_field::<pvdWeaponKind>("KIND", Self::VT_KIND, false)?
+            .visit_field::<f64>("CALIBER_MM", Self::VT_CALIBER_MM, false)?
+            .visit_field::<f64>("MUZZLE_SPEED_M_S", Self::VT_MUZZLE_SPEED_M_S, false)?
+            .visit_field::<f64>("RATE_OF_FIRE_RPM", Self::VT_RATE_OF_FIRE_RPM, false)?
+            .visit_field::<f64>("RELOAD_S", Self::VT_RELOAD_S, false)?
+            .visit_field::<i32>("AMMO_CAPACITY", Self::VT_AMMO_CAPACITY, false)?
+            .visit_field::<f64>("ELEVATION_MIN_DEG", Self::VT_ELEVATION_MIN_DEG, false)?
+            .visit_field::<f64>("ELEVATION_MAX_DEG", Self::VT_ELEVATION_MAX_DEG, false)?
+            .visit_field::<f64>("TRAVERSE_RATE_DEG_S", Self::VT_TRAVERSE_RATE_DEG_S, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PVDWeaponArgs<'a> {
+    pub NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub KIND: pvdWeaponKind,
+    pub CALIBER_MM: f64,
+    pub MUZZLE_SPEED_M_S: f64,
+    pub RATE_OF_FIRE_RPM: f64,
+    pub RELOAD_S: f64,
+    pub AMMO_CAPACITY: i32,
+    pub ELEVATION_MIN_DEG: f64,
+    pub ELEVATION_MAX_DEG: f64,
+    pub TRAVERSE_RATE_DEG_S: f64,
+}
+
+impl<'a> Default for PVDWeaponArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        PVDWeaponArgs {
+            NAME: None, // required field
+            KIND: pvdWeaponKind::UNSPECIFIED,
+            CALIBER_MM: f64::NAN,
+            MUZZLE_SPEED_M_S: f64::NAN,
+            RATE_OF_FIRE_RPM: f64::NAN,
+            RELOAD_S: f64::NAN,
+            AMMO_CAPACITY: -1,
+            ELEVATION_MIN_DEG: f64::NAN,
+            ELEVATION_MAX_DEG: f64::NAN,
+            TRAVERSE_RATE_DEG_S: f64::NAN,
+        }
+    }
+}
+
+pub struct PVDWeaponBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVDWeaponBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_NAME(&mut self, NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVDWeapon::VT_NAME, NAME);
+    }
+
+    #[inline]
+    pub fn add_KIND(&mut self, KIND: pvdWeaponKind) {
+        self.fbb_.push_slot::<pvdWeaponKind>(PVDWeapon::VT_KIND, KIND, pvdWeaponKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_CALIBER_MM(&mut self, CALIBER_MM: f64) {
+        self.fbb_.push_slot::<f64>(PVDWeapon::VT_CALIBER_MM, CALIBER_MM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MUZZLE_SPEED_M_S(&mut self, MUZZLE_SPEED_M_S: f64) {
+        self.fbb_.push_slot::<f64>(PVDWeapon::VT_MUZZLE_SPEED_M_S, MUZZLE_SPEED_M_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RATE_OF_FIRE_RPM(&mut self, RATE_OF_FIRE_RPM: f64) {
+        self.fbb_.push_slot::<f64>(PVDWeapon::VT_RATE_OF_FIRE_RPM, RATE_OF_FIRE_RPM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RELOAD_S(&mut self, RELOAD_S: f64) {
+        self.fbb_.push_slot::<f64>(PVDWeapon::VT_RELOAD_S, RELOAD_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_AMMO_CAPACITY(&mut self, AMMO_CAPACITY: i32) {
+        self.fbb_.push_slot::<i32>(PVDWeapon::VT_AMMO_CAPACITY, AMMO_CAPACITY, -1);
+    }
+
+    #[inline]
+    pub fn add_ELEVATION_MIN_DEG(&mut self, ELEVATION_MIN_DEG: f64) {
+        self.fbb_.push_slot::<f64>(PVDWeapon::VT_ELEVATION_MIN_DEG, ELEVATION_MIN_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ELEVATION_MAX_DEG(&mut self, ELEVATION_MAX_DEG: f64) {
+        self.fbb_.push_slot::<f64>(PVDWeapon::VT_ELEVATION_MAX_DEG, ELEVATION_MAX_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TRAVERSE_RATE_DEG_S(&mut self, TRAVERSE_RATE_DEG_S: f64) {
+        self.fbb_.push_slot::<f64>(PVDWeapon::VT_TRAVERSE_RATE_DEG_S, TRAVERSE_RATE_DEG_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVDWeaponBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PVDWeaponBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PVDWeapon<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, PVDWeapon::VT_NAME,"NAME");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PVDWeapon<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PVDWeapon");
+        ds.field("NAME", &self.NAME());
+        ds.field("KIND", &self.KIND());
+        ds.field("CALIBER_MM", &self.CALIBER_MM());
+        ds.field("MUZZLE_SPEED_M_S", &self.MUZZLE_SPEED_M_S());
+        ds.field("RATE_OF_FIRE_RPM", &self.RATE_OF_FIRE_RPM());
+        ds.field("RELOAD_S", &self.RELOAD_S());
+        ds.field("AMMO_CAPACITY", &self.AMMO_CAPACITY());
+        ds.field("ELEVATION_MIN_DEG", &self.ELEVATION_MIN_DEG());
+        ds.field("ELEVATION_MAX_DEG", &self.ELEVATION_MAX_DEG());
+        ds.field("TRAVERSE_RATE_DEG_S", &self.TRAVERSE_RATE_DEG_S());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PVDWeaponT {
+    pub NAME: alloc::string::String,
+    pub KIND: pvdWeaponKind,
+    pub CALIBER_MM: f64,
+    pub MUZZLE_SPEED_M_S: f64,
+    pub RATE_OF_FIRE_RPM: f64,
+    pub RELOAD_S: f64,
+    pub AMMO_CAPACITY: i32,
+    pub ELEVATION_MIN_DEG: f64,
+    pub ELEVATION_MAX_DEG: f64,
+    pub TRAVERSE_RATE_DEG_S: f64,
+}
+
+impl Default for PVDWeaponT {
+    fn default() -> Self {
+        Self {
+            NAME: alloc::string::ToString::to_string(""),
+            KIND: pvdWeaponKind::UNSPECIFIED,
+            CALIBER_MM: f64::NAN,
+            MUZZLE_SPEED_M_S: f64::NAN,
+            RATE_OF_FIRE_RPM: f64::NAN,
+            RELOAD_S: f64::NAN,
+            AMMO_CAPACITY: -1,
+            ELEVATION_MIN_DEG: f64::NAN,
+            ELEVATION_MAX_DEG: f64::NAN,
+            TRAVERSE_RATE_DEG_S: f64::NAN,
+        }
+    }
+}
+
+impl PVDWeaponT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PVDWeapon<'b>> {
+        let NAME = Some({
+            let x = &self.NAME;
+            _fbb.create_string(x)
+        });
+        let KIND = self.KIND;
+        let CALIBER_MM = self.CALIBER_MM;
+        let MUZZLE_SPEED_M_S = self.MUZZLE_SPEED_M_S;
+        let RATE_OF_FIRE_RPM = self.RATE_OF_FIRE_RPM;
+        let RELOAD_S = self.RELOAD_S;
+        let AMMO_CAPACITY = self.AMMO_CAPACITY;
+        let ELEVATION_MIN_DEG = self.ELEVATION_MIN_DEG;
+        let ELEVATION_MAX_DEG = self.ELEVATION_MAX_DEG;
+        let TRAVERSE_RATE_DEG_S = self.TRAVERSE_RATE_DEG_S;
+        PVDWeapon::create(_fbb, &PVDWeaponArgs{
+            NAME,
+            KIND,
+            CALIBER_MM,
+            MUZZLE_SPEED_M_S,
+            RATE_OF_FIRE_RPM,
+            RELOAD_S,
+            AMMO_CAPACITY,
+            ELEVATION_MIN_DEG,
+            ELEVATION_MAX_DEG,
+            TRAVERSE_RATE_DEG_S,
+        })
+    }
+}
+
 pub enum PVDOffset {}
 
 /// Piloted Vehicle Description
@@ -813,6 +1308,14 @@ impl<'a> PVD<'a> {
     pub const VT_START_SPEED_M_S: ::flatbuffers::VOffsetT = 66;
     pub const VT_RUNWAY_LENGTH_M: ::flatbuffers::VOffsetT = 68;
     pub const VT_WHEELS: ::flatbuffers::VOffsetT = 70;
+    pub const VT_TOP_SPEED_M_S: ::flatbuffers::VOffsetT = 72;
+    pub const VT_POWER_W: ::flatbuffers::VOffsetT = 74;
+    pub const VT_ARMOR_MM: ::flatbuffers::VOffsetT = 76;
+    pub const VT_CREW_COUNT: ::flatbuffers::VOffsetT = 78;
+    pub const VT_DRIVE_KIND: ::flatbuffers::VOffsetT = 80;
+    pub const VT_ROLE: ::flatbuffers::VOffsetT = 82;
+    pub const VT_WEAPONS: ::flatbuffers::VOffsetT = 84;
+    pub const VT_PREVIEW_IMAGE: ::flatbuffers::VOffsetT = 86;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -825,6 +1328,9 @@ impl<'a> PVD<'a> {
         args: &'args PVDArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PVD<'bldr>> {
         let mut builder = PVDBuilder::new(_fbb);
+        builder.add_ARMOR_MM(args.ARMOR_MM);
+        builder.add_POWER_W(args.POWER_W);
+        builder.add_TOP_SPEED_M_S(args.TOP_SPEED_M_S);
         builder.add_RUNWAY_LENGTH_M(args.RUNWAY_LENGTH_M);
         builder.add_START_SPEED_M_S(args.START_SPEED_M_S);
         builder.add_START_HEIGHT_M(args.START_HEIGHT_M);
@@ -839,6 +1345,11 @@ impl<'a> PVD<'a> {
         builder.add_FUEL_CAPACITY_KG(args.FUEL_CAPACITY_KG);
         builder.add_MAXIMUM_MASS_KG(args.MAXIMUM_MASS_KG);
         builder.add_EMPTY_MASS_KG(args.EMPTY_MASS_KG);
+        if let Some(x) = args.PREVIEW_IMAGE { builder.add_PREVIEW_IMAGE(x); }
+        if let Some(x) = args.WEAPONS { builder.add_WEAPONS(x); }
+        if let Some(x) = args.ROLE { builder.add_ROLE(x); }
+        if let Some(x) = args.DRIVE_KIND { builder.add_DRIVE_KIND(x); }
+        builder.add_CREW_COUNT(args.CREW_COUNT);
         if let Some(x) = args.WHEELS { builder.add_WHEELS(x); }
         builder.add_WHEEL_COUNT(args.WHEEL_COUNT);
         builder.add_ENGINE_COUNT(args.ENGINE_COUNT);
@@ -927,6 +1438,22 @@ impl<'a> PVD<'a> {
         let WHEELS = self.WHEELS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let TOP_SPEED_M_S = self.TOP_SPEED_M_S();
+        let POWER_W = self.POWER_W();
+        let ARMOR_MM = self.ARMOR_MM();
+        let CREW_COUNT = self.CREW_COUNT();
+        let DRIVE_KIND = self.DRIVE_KIND().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ROLE = self.ROLE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let WEAPONS = self.WEAPONS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let PREVIEW_IMAGE = self.PREVIEW_IMAGE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         PVDT {
             VEHICLE_ID,
             MODULE_ID,
@@ -962,6 +1489,14 @@ impl<'a> PVD<'a> {
             START_SPEED_M_S,
             RUNWAY_LENGTH_M,
             WHEELS,
+            TOP_SPEED_M_S,
+            POWER_W,
+            ARMOR_MM,
+            CREW_COUNT,
+            DRIVE_KIND,
+            ROLE,
+            WEAPONS,
+            PREVIEW_IMAGE,
         }
     }
 
@@ -1265,6 +1800,78 @@ impl<'a> PVD<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVDWheel>>>>(PVD::VT_WHEELS, None)}
     }
+
+    /// Highest speed in level motion, m/s.
+    #[inline]
+    pub fn TOP_SPEED_M_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVD::VT_TOP_SPEED_M_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Rated power of all engines and motors together, W.
+    #[inline]
+    pub fn POWER_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVD::VT_POWER_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Thickness of the armor as the source gives it, mm.
+    #[inline]
+    pub fn ARMOR_MM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVD::VT_ARMOR_MM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// People it takes to operate it.
+    #[inline]
+    pub fn CREW_COUNT(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(PVD::VT_CREW_COUNT, Some(-1)).unwrap()}
+    }
+
+    /// What moves it over the ground, e.g. "tracked" or "6x6".
+    #[inline]
+    pub fn DRIVE_KIND(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PVD::VT_DRIVE_KIND, None)}
+    }
+
+    /// What it is for, as a menu shows it, e.g. "Main battle tank".
+    #[inline]
+    pub fn ROLE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PVD::VT_ROLE, None)}
+    }
+
+    /// WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0.
+    #[inline]
+    pub fn WEAPONS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVDWeapon<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVDWeapon>>>>(PVD::VT_WEAPONS, None)}
+    }
+
+    /// A still picture for a menu, by its $VAM. Absent when there is none yet.
+    #[inline]
+    pub fn PREVIEW_IMAGE(&self) -> Option<OPPAssetRef<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<OPPAssetRef>>(PVD::VT_PREVIEW_IMAGE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PVD<'_> {
@@ -1307,6 +1914,14 @@ impl ::flatbuffers::Verifiable for PVD<'_> {
             .visit_field::<f64>("START_SPEED_M_S", Self::VT_START_SPEED_M_S, false)?
             .visit_field::<f64>("RUNWAY_LENGTH_M", Self::VT_RUNWAY_LENGTH_M, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PVDWheel>>>>("WHEELS", Self::VT_WHEELS, false)?
+            .visit_field::<f64>("TOP_SPEED_M_S", Self::VT_TOP_SPEED_M_S, false)?
+            .visit_field::<f64>("POWER_W", Self::VT_POWER_W, false)?
+            .visit_field::<f64>("ARMOR_MM", Self::VT_ARMOR_MM, false)?
+            .visit_field::<i32>("CREW_COUNT", Self::VT_CREW_COUNT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DRIVE_KIND", Self::VT_DRIVE_KIND, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ROLE", Self::VT_ROLE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PVDWeapon>>>>("WEAPONS", Self::VT_WEAPONS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<OPPAssetRef>>("PREVIEW_IMAGE", Self::VT_PREVIEW_IMAGE, false)?
             .finish();
         Ok(())
     }
@@ -1347,6 +1962,14 @@ pub struct PVDArgs<'a> {
     pub START_SPEED_M_S: f64,
     pub RUNWAY_LENGTH_M: f64,
     pub WHEELS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVDWheel<'a>>>>>,
+    pub TOP_SPEED_M_S: f64,
+    pub POWER_W: f64,
+    pub ARMOR_MM: f64,
+    pub CREW_COUNT: i32,
+    pub DRIVE_KIND: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ROLE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub WEAPONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVDWeapon<'a>>>>>,
+    pub PREVIEW_IMAGE: Option<::flatbuffers::WIPOffset<OPPAssetRef<'a>>>,
 }
 
 impl<'a> Default for PVDArgs<'a> {
@@ -1387,6 +2010,14 @@ impl<'a> Default for PVDArgs<'a> {
             START_SPEED_M_S: f64::NAN,
             RUNWAY_LENGTH_M: f64::NAN,
             WHEELS: None,
+            TOP_SPEED_M_S: f64::NAN,
+            POWER_W: f64::NAN,
+            ARMOR_MM: f64::NAN,
+            CREW_COUNT: -1,
+            DRIVE_KIND: None,
+            ROLE: None,
+            WEAPONS: None,
+            PREVIEW_IMAGE: None,
         }
     }
 }
@@ -1568,6 +2199,46 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVDBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_TOP_SPEED_M_S(&mut self, TOP_SPEED_M_S: f64) {
+        self.fbb_.push_slot::<f64>(PVD::VT_TOP_SPEED_M_S, TOP_SPEED_M_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_POWER_W(&mut self, POWER_W: f64) {
+        self.fbb_.push_slot::<f64>(PVD::VT_POWER_W, POWER_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ARMOR_MM(&mut self, ARMOR_MM: f64) {
+        self.fbb_.push_slot::<f64>(PVD::VT_ARMOR_MM, ARMOR_MM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CREW_COUNT(&mut self, CREW_COUNT: i32) {
+        self.fbb_.push_slot::<i32>(PVD::VT_CREW_COUNT, CREW_COUNT, -1);
+    }
+
+    #[inline]
+    pub fn add_DRIVE_KIND(&mut self, DRIVE_KIND: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVD::VT_DRIVE_KIND, DRIVE_KIND);
+    }
+
+    #[inline]
+    pub fn add_ROLE(&mut self, ROLE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVD::VT_ROLE, ROLE);
+    }
+
+    #[inline]
+    pub fn add_WEAPONS(&mut self, WEAPONS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<PVDWeapon<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVD::VT_WEAPONS, WEAPONS);
+    }
+
+    #[inline]
+    pub fn add_PREVIEW_IMAGE(&mut self, PREVIEW_IMAGE: ::flatbuffers::WIPOffset<OPPAssetRef<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<OPPAssetRef>>(PVD::VT_PREVIEW_IMAGE, PREVIEW_IMAGE);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVDBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PVDBuilder {
@@ -1622,6 +2293,14 @@ impl ::core::fmt::Debug for PVD<'_> {
         ds.field("START_SPEED_M_S", &self.START_SPEED_M_S());
         ds.field("RUNWAY_LENGTH_M", &self.RUNWAY_LENGTH_M());
         ds.field("WHEELS", &self.WHEELS());
+        ds.field("TOP_SPEED_M_S", &self.TOP_SPEED_M_S());
+        ds.field("POWER_W", &self.POWER_W());
+        ds.field("ARMOR_MM", &self.ARMOR_MM());
+        ds.field("CREW_COUNT", &self.CREW_COUNT());
+        ds.field("DRIVE_KIND", &self.DRIVE_KIND());
+        ds.field("ROLE", &self.ROLE());
+        ds.field("WEAPONS", &self.WEAPONS());
+        ds.field("PREVIEW_IMAGE", &self.PREVIEW_IMAGE());
         ds.finish()
     }
 }
@@ -1663,6 +2342,14 @@ pub struct PVDT {
     pub START_SPEED_M_S: f64,
     pub RUNWAY_LENGTH_M: f64,
     pub WHEELS: Option<alloc::vec::Vec<PVDWheelT>>,
+    pub TOP_SPEED_M_S: f64,
+    pub POWER_W: f64,
+    pub ARMOR_MM: f64,
+    pub CREW_COUNT: i32,
+    pub DRIVE_KIND: Option<alloc::string::String>,
+    pub ROLE: Option<alloc::string::String>,
+    pub WEAPONS: Option<alloc::vec::Vec<PVDWeaponT>>,
+    pub PREVIEW_IMAGE: Option<alloc::boxed::Box<OPPAssetRefT>>,
 }
 
 impl Default for PVDT {
@@ -1702,6 +2389,14 @@ impl Default for PVDT {
             START_SPEED_M_S: f64::NAN,
             RUNWAY_LENGTH_M: f64::NAN,
             WHEELS: None,
+            TOP_SPEED_M_S: f64::NAN,
+            POWER_W: f64::NAN,
+            ARMOR_MM: f64::NAN,
+            CREW_COUNT: -1,
+            DRIVE_KIND: None,
+            ROLE: None,
+            WEAPONS: None,
+            PREVIEW_IMAGE: None,
         }
     }
 }
@@ -1772,6 +2467,22 @@ impl PVDT {
         let WHEELS = self.WHEELS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let TOP_SPEED_M_S = self.TOP_SPEED_M_S;
+        let POWER_W = self.POWER_W;
+        let ARMOR_MM = self.ARMOR_MM;
+        let CREW_COUNT = self.CREW_COUNT;
+        let DRIVE_KIND = self.DRIVE_KIND.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ROLE = self.ROLE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let WEAPONS = self.WEAPONS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let PREVIEW_IMAGE = self.PREVIEW_IMAGE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         PVD::create(_fbb, &PVDArgs{
             VEHICLE_ID,
             MODULE_ID,
@@ -1807,6 +2518,14 @@ impl PVDT {
             START_SPEED_M_S,
             RUNWAY_LENGTH_M,
             WHEELS,
+            TOP_SPEED_M_S,
+            POWER_W,
+            ARMOR_MM,
+            CREW_COUNT,
+            DRIVE_KIND,
+            ROLE,
+            WEAPONS,
+            PREVIEW_IMAGE,
         })
     }
 }

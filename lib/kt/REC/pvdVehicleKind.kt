@@ -20,5 +20,9 @@ class pvdVehicleKind private constructor() {
         const val AIRCRAFT: UByte = 1u
         const val ROVER: UByte = 2u
         const val SPACECRAFT: UByte = 3u
+        /**
+         * An armored ground vehicle, such as a tank.
+         */
+        const val ARMORED: UByte = 4u
     }
 }

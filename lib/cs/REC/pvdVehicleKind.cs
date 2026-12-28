@@ -19,4 +19,6 @@ public enum pvdVehicleKind : byte
   AIRCRAFT = 1,
   ROVER = 2,
   SPACECRAFT = 3,
+  /// An armored ground vehicle, such as a tank.
+  ARMORED = 4,
 };

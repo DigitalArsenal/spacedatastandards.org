@@ -24,7 +24,8 @@ public struct PVSPart : IFlatbufferObject
   /// Deflection from neutral, rad. A surface hinged across the vehicle: trailing
   /// edge down is positive, on either side; a slat: leading edge down. A rudder:
   /// trailing edge left. A nozzle: exhaust turned down. A rocker or bogie:
-  /// front end up. A spoiler or speed brake: open.
+  /// front end up. A spoiler or speed brake: open. A turret: turned right. A
+  /// barrel: muzzle up.
   public float ANGLE_RAD { get { int o = __p.__offset(10); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
   /// How far a part that extends is out: 0 stowed to 1 out and locked.
   public float EXTENSION { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }

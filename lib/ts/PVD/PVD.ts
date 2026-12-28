@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { OPPAssetRef, OPPAssetRefT } from './OPPAssetRef.js';
 import { PVDSource, PVDSourceT } from './PVDSource.js';
+import { PVDWeapon, PVDWeaponT } from './PVDWeapon.js';
 import { PVDWheel, PVDWheelT } from './PVDWheel.js';
 import { PVSQuaternion, PVSQuaternionT } from './PVSQuaternion.js';
 import { PVSVector, PVSVectorT } from './PVSVector.js';
@@ -323,8 +324,81 @@ wheelsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Highest speed in level motion, m/s.
+ */
+TOP_SPEED_M_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Rated power of all engines and motors together, W.
+ */
+POWER_W():number {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Thickness of the armor as the source gives it, mm.
+ */
+ARMOR_MM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * People it takes to operate it.
+ */
+CREW_COUNT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : -1;
+}
+
+/**
+ * What moves it over the ground, e.g. "tracked" or "6x6".
+ */
+DRIVE_KIND():string|null
+DRIVE_KIND(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+DRIVE_KIND(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * What it is for, as a menu shows it, e.g. "Main battle tank".
+ */
+ROLE():string|null
+ROLE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ROLE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 82);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0.
+ */
+WEAPONS(index: number, obj?:PVDWeapon):PVDWeapon|null {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? (obj || new PVDWeapon()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+weaponsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * A still picture for a menu, by its $VAM. Absent when there is none yet.
+ */
+PREVIEW_IMAGE(obj?:OPPAssetRef):OPPAssetRef|null {
+  const offset = this.bb!.__offset(this.bb_pos, 86);
+  return offset ? (obj || new OPPAssetRef()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startPVD(builder:flatbuffers.Builder) {
-  builder.startObject(34);
+  builder.startObject(42);
 }
 
 static addVehicleId(builder:flatbuffers.Builder, VEHICLE_IDOffset:flatbuffers.Offset) {
@@ -516,6 +590,50 @@ static startWheelsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addTopSpeedMS(builder:flatbuffers.Builder, TOP_SPEED_M_S:number) {
+  builder.addFieldFloat64(34, TOP_SPEED_M_S, NaN);
+}
+
+static addPowerW(builder:flatbuffers.Builder, POWER_W:number) {
+  builder.addFieldFloat64(35, POWER_W, NaN);
+}
+
+static addArmorMm(builder:flatbuffers.Builder, ARMOR_MM:number) {
+  builder.addFieldFloat64(36, ARMOR_MM, NaN);
+}
+
+static addCrewCount(builder:flatbuffers.Builder, CREW_COUNT:number) {
+  builder.addFieldInt32(37, CREW_COUNT, -1);
+}
+
+static addDriveKind(builder:flatbuffers.Builder, DRIVE_KINDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(38, DRIVE_KINDOffset, 0);
+}
+
+static addRole(builder:flatbuffers.Builder, ROLEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(39, ROLEOffset, 0);
+}
+
+static addWeapons(builder:flatbuffers.Builder, WEAPONSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(40, WEAPONSOffset, 0);
+}
+
+static createWeaponsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startWeaponsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addPreviewImage(builder:flatbuffers.Builder, PREVIEW_IMAGEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(41, PREVIEW_IMAGEOffset, 0);
+}
+
 static endPVD(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // VEHICLE_ID
@@ -567,7 +685,15 @@ unpack(): PVDT {
     this.START_HEIGHT_M(),
     this.START_SPEED_M_S(),
     this.RUNWAY_LENGTH_M(),
-    this.bb!.createObjList<PVDWheel, PVDWheelT>(this.WHEELS.bind(this), this.wheelsLength())
+    this.bb!.createObjList<PVDWheel, PVDWheelT>(this.WHEELS.bind(this), this.wheelsLength()),
+    this.TOP_SPEED_M_S(),
+    this.POWER_W(),
+    this.ARMOR_MM(),
+    this.CREW_COUNT(),
+    this.DRIVE_KIND(),
+    this.ROLE(),
+    this.bb!.createObjList<PVDWeapon, PVDWeaponT>(this.WEAPONS.bind(this), this.weaponsLength()),
+    (this.PREVIEW_IMAGE() !== null ? this.PREVIEW_IMAGE()!.unpack() : null)
   );
 }
 
@@ -607,6 +733,14 @@ unpackTo(_o: PVDT): void {
   _o.START_SPEED_M_S = this.START_SPEED_M_S();
   _o.RUNWAY_LENGTH_M = this.RUNWAY_LENGTH_M();
   _o.WHEELS = this.bb!.createObjList<PVDWheel, PVDWheelT>(this.WHEELS.bind(this), this.wheelsLength());
+  _o.TOP_SPEED_M_S = this.TOP_SPEED_M_S();
+  _o.POWER_W = this.POWER_W();
+  _o.ARMOR_MM = this.ARMOR_MM();
+  _o.CREW_COUNT = this.CREW_COUNT();
+  _o.DRIVE_KIND = this.DRIVE_KIND();
+  _o.ROLE = this.ROLE();
+  _o.WEAPONS = this.bb!.createObjList<PVDWeapon, PVDWeaponT>(this.WEAPONS.bind(this), this.weaponsLength());
+  _o.PREVIEW_IMAGE = (this.PREVIEW_IMAGE() !== null ? this.PREVIEW_IMAGE()!.unpack() : null);
 }
 }
 
@@ -645,7 +779,15 @@ constructor(
   public START_HEIGHT_M: number = NaN,
   public START_SPEED_M_S: number = NaN,
   public RUNWAY_LENGTH_M: number = NaN,
-  public WHEELS: (PVDWheelT)[] = []
+  public WHEELS: (PVDWheelT)[] = [],
+  public TOP_SPEED_M_S: number = NaN,
+  public POWER_W: number = NaN,
+  public ARMOR_MM: number = NaN,
+  public CREW_COUNT: number = -1,
+  public DRIVE_KIND: string|Uint8Array|null = null,
+  public ROLE: string|Uint8Array|null = null,
+  public WEAPONS: (PVDWeaponT)[] = [],
+  public PREVIEW_IMAGE: OPPAssetRefT|null = null
 ){}
 
 
@@ -661,6 +803,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const BODY_NAIF_IDS = PVD.createBodyNaifIdsVector(builder, this.BODY_NAIF_IDS);
   const MODEL = (this.MODEL !== null ? this.MODEL!.pack(builder) : 0);
   const WHEELS = PVD.createWheelsVector(builder, builder.createObjectOffsetList(this.WHEELS));
+  const DRIVE_KIND = (this.DRIVE_KIND !== null ? builder.createString(this.DRIVE_KIND!) : 0);
+  const ROLE = (this.ROLE !== null ? builder.createString(this.ROLE!) : 0);
+  const WEAPONS = PVD.createWeaponsVector(builder, builder.createObjectOffsetList(this.WEAPONS));
+  const PREVIEW_IMAGE = (this.PREVIEW_IMAGE !== null ? this.PREVIEW_IMAGE!.pack(builder) : 0);
 
   PVD.startPVD(builder);
   PVD.addVehicleId(builder, VEHICLE_ID);
@@ -697,6 +843,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PVD.addStartSpeedMS(builder, this.START_SPEED_M_S);
   PVD.addRunwayLengthM(builder, this.RUNWAY_LENGTH_M);
   PVD.addWheels(builder, WHEELS);
+  PVD.addTopSpeedMS(builder, this.TOP_SPEED_M_S);
+  PVD.addPowerW(builder, this.POWER_W);
+  PVD.addArmorMm(builder, this.ARMOR_MM);
+  PVD.addCrewCount(builder, this.CREW_COUNT);
+  PVD.addDriveKind(builder, DRIVE_KIND);
+  PVD.addRole(builder, ROLE);
+  PVD.addWeapons(builder, WEAPONS);
+  PVD.addPreviewImage(builder, PREVIEW_IMAGE);
 
   return PVD.endPVD(builder);
 }

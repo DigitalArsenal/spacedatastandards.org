@@ -80,6 +80,11 @@ public struct PVSOutput : IFlatbufferObject
   public ArraySegment<byte>? GetCHECKPOINTBytes() { return __p.__vector_as_arraysegment(52); }
 #endif
   public byte[] GetCHECKPOINTArray() { return __p.__vector_as_array<byte>(52); }
+  public PVSWeaponState? WEAPONS(int j) { int o = __p.__offset(54); return o != 0 ? (PVSWeaponState?)(new PVSWeaponState()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int WEAPONSLength { get { int o = __p.__offset(54); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Every shot fired during this call. Empty is none.
+  public PVSShot? SHOTS(int j) { int o = __p.__offset(56); return o != 0 ? (PVSShot?)(new PVSShot()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int SHOTSLength { get { int o = __p.__offset(56); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<PVSOutput> CreatePVSOutput(FlatBufferBuilder builder,
       double SIM_TIME_S = 0.0,
@@ -106,10 +111,14 @@ public struct PVSOutput : IFlatbufferObject
       pvsTransferPhase TRANSFER_PHASE = pvsTransferPhase.NONE,
       pvsAirBasis AIR_BASIS = pvsAirBasis.UNSPECIFIED,
       uint GROUND_PATCH_ID = 0,
-      VectorOffset CHECKPOINTOffset = default(VectorOffset)) {
-    builder.StartTable(25);
+      VectorOffset CHECKPOINTOffset = default(VectorOffset),
+      VectorOffset WEAPONSOffset = default(VectorOffset),
+      VectorOffset SHOTSOffset = default(VectorOffset)) {
+    builder.StartTable(27);
     PVSOutput.AddEPOCH_TAI_S(builder, EPOCH_TAI_S);
     PVSOutput.AddSIM_TIME_S(builder, SIM_TIME_S);
+    PVSOutput.AddSHOTS(builder, SHOTSOffset);
+    PVSOutput.AddWEAPONS(builder, WEAPONSOffset);
     PVSOutput.AddCHECKPOINT(builder, CHECKPOINTOffset);
     PVSOutput.AddGROUND_PATCH_ID(builder, GROUND_PATCH_ID);
     PVSOutput.AddCONTROLS(builder, CONTROLSOffset);
@@ -136,7 +145,7 @@ public struct PVSOutput : IFlatbufferObject
     return PVSOutput.EndPVSOutput(builder);
   }
 
-  public static void StartPVSOutput(FlatBufferBuilder builder) { builder.StartTable(25); }
+  public static void StartPVSOutput(FlatBufferBuilder builder) { builder.StartTable(27); }
   public static void AddSIM_TIME_S(FlatBufferBuilder builder, double SIM_TIME_S) { builder.AddDouble(0, SIM_TIME_S, 0.0); }
   public static void AddEPOCH_TAI_S(FlatBufferBuilder builder, double EPOCH_TAI_S) { builder.AddDouble(1, EPOCH_TAI_S, Double.NaN); }
   public static void AddCENTER_NAIF_ID(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.AddInt(2, CENTER_NAIF_ID, 0); }
@@ -187,6 +196,18 @@ public struct PVSOutput : IFlatbufferObject
   public static VectorOffset CreateCHECKPOINTVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateCHECKPOINTVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartCHECKPOINTVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddWEAPONS(FlatBufferBuilder builder, VectorOffset WEAPONSOffset) { builder.AddOffset(25, WEAPONSOffset.Value, 0); }
+  public static VectorOffset CreateWEAPONSVector(FlatBufferBuilder builder, Offset<PVSWeaponState>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateWEAPONSVectorBlock(FlatBufferBuilder builder, Offset<PVSWeaponState>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateWEAPONSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PVSWeaponState>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateWEAPONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PVSWeaponState>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartWEAPONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddSHOTS(FlatBufferBuilder builder, VectorOffset SHOTSOffset) { builder.AddOffset(26, SHOTSOffset.Value, 0); }
+  public static VectorOffset CreateSHOTSVector(FlatBufferBuilder builder, Offset<PVSShot>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateSHOTSVectorBlock(FlatBufferBuilder builder, Offset<PVSShot>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSHOTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PVSShot>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSHOTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PVSShot>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSHOTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<PVSOutput> EndPVSOutput(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PVSOutput>(o);
@@ -227,6 +248,10 @@ public struct PVSOutput : IFlatbufferObject
     _o.GROUND_PATCH_ID = this.GROUND_PATCH_ID;
     _o.CHECKPOINT = new List<byte>();
     for (var _j = 0; _j < this.CHECKPOINTLength; ++_j) {_o.CHECKPOINT.Add(this.CHECKPOINT(_j));}
+    _o.WEAPONS = new List<PVSWeaponStateT>();
+    for (var _j = 0; _j < this.WEAPONSLength; ++_j) {_o.WEAPONS.Add(this.WEAPONS(_j).HasValue ? this.WEAPONS(_j).Value.UnPack() : null);}
+    _o.SHOTS = new List<PVSShotT>();
+    for (var _j = 0; _j < this.SHOTSLength; ++_j) {_o.SHOTS.Add(this.SHOTS(_j).HasValue ? this.SHOTS(_j).Value.UnPack() : null);}
   }
   public static Offset<PVSOutput> Pack(FlatBufferBuilder builder, PVSOutputT _o) {
     if (_o == null) return default(Offset<PVSOutput>);
@@ -260,6 +285,18 @@ public struct PVSOutput : IFlatbufferObject
       var __CHECKPOINT = _o.CHECKPOINT.ToArray();
       _CHECKPOINT = CreateCHECKPOINTVector(builder, __CHECKPOINT);
     }
+    var _WEAPONS = default(VectorOffset);
+    if (_o.WEAPONS != null) {
+      var __WEAPONS = new Offset<PVSWeaponState>[_o.WEAPONS.Count];
+      for (var _j = 0; _j < __WEAPONS.Length; ++_j) { __WEAPONS[_j] = PVSWeaponState.Pack(builder, _o.WEAPONS[_j]); }
+      _WEAPONS = CreateWEAPONSVector(builder, __WEAPONS);
+    }
+    var _SHOTS = default(VectorOffset);
+    if (_o.SHOTS != null) {
+      var __SHOTS = new Offset<PVSShot>[_o.SHOTS.Count];
+      for (var _j = 0; _j < __SHOTS.Length; ++_j) { __SHOTS[_j] = PVSShot.Pack(builder, _o.SHOTS[_j]); }
+      _SHOTS = CreateSHOTSVector(builder, __SHOTS);
+    }
     return CreatePVSOutput(
       builder,
       _o.SIM_TIME_S,
@@ -286,7 +323,9 @@ public struct PVSOutput : IFlatbufferObject
       _o.TRANSFER_PHASE,
       _o.AIR_BASIS,
       _o.GROUND_PATCH_ID,
-      _CHECKPOINT);
+      _CHECKPOINT,
+      _WEAPONS,
+      _SHOTS);
   }
 }
 
@@ -317,6 +356,8 @@ public class PVSOutputT
   public pvsAirBasis AIR_BASIS { get; set; }
   public uint GROUND_PATCH_ID { get; set; }
   public List<byte> CHECKPOINT { get; set; }
+  public List<PVSWeaponStateT> WEAPONS { get; set; }
+  public List<PVSShotT> SHOTS { get; set; }
 
   public PVSOutputT() {
     this.SIM_TIME_S = 0.0;
@@ -344,6 +385,8 @@ public class PVSOutputT
     this.AIR_BASIS = pvsAirBasis.UNSPECIFIED;
     this.GROUND_PATCH_ID = 0;
     this.CHECKPOINT = null;
+    this.WEAPONS = null;
+    this.SHOTS = null;
   }
 }
 
@@ -378,6 +421,8 @@ static public class PVSOutputVerify
       && verifier.VerifyField(tablePos, 48 /*AIR_BASIS*/, 1 /*pvsAirBasis*/, 1, false)
       && verifier.VerifyField(tablePos, 50 /*GROUND_PATCH_ID*/, 4 /*uint*/, 4, false)
       && verifier.VerifyVectorOfData(tablePos, 52 /*CHECKPOINT*/, 1 /*byte*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 54 /*WEAPONS*/, PVSWeaponStateVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 56 /*SHOTS*/, PVSShotVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

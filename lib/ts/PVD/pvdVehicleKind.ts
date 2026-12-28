@@ -19,5 +19,10 @@ export enum pvdVehicleKind {
   UNSPECIFIED = 0,
   AIRCRAFT = 1,
   ROVER = 2,
-  SPACECRAFT = 3
+  SPACECRAFT = 3,
+
+  /**
+   * An armored ground vehicle, such as a tank.
+   */
+  ARMORED = 4
 }

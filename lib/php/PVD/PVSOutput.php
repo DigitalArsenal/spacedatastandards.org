@@ -332,21 +332,60 @@ class PVSOutput extends Table
     }
 
     /**
+     * @returnVectorOffset
+     */
+    public function getWEAPONS($j)
+    {
+        $o = $this->__offset(54);
+        $obj = new PVSWeaponState();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getWEAPONSLength()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Every shot fired during this call. Empty is none.
+    /**
+     * @returnVectorOffset
+     */
+    public function getSHOTS($j)
+    {
+        $o = $this->__offset(56);
+        $obj = new PVSShot();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSHOTSLength()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPVSOutput(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(25);
+        $builder->StartObject(27);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PVSOutput
      */
-    public static function createPVSOutput(FlatBufferBuilder $builder, $SIM_TIME_S, $EPOCH_TAI_S, $CENTER_NAIF_ID, $FIXED_FRAME, $INERTIAL_FRAME, $POSITION_FIXED_M, $VELOCITY_FIXED_M_S, $POSITION_INERTIAL_M, $VELOCITY_INERTIAL_M_S, $BODY_TO_FIXED, $BODY_TO_INERTIAL, $BODY_RATES_RAD_S, $ACCELERATION_INERTIAL_M_S2, $SPECIFIC_FORCE_BODY_M_S2, $PHASE, $INSTRUMENTS, $ENGINES, $WHEELS, $PARTS, $WARNINGS, $CONTROLS, $TRANSFER_PHASE, $AIR_BASIS, $GROUND_PATCH_ID, $CHECKPOINT)
+    public static function createPVSOutput(FlatBufferBuilder $builder, $SIM_TIME_S, $EPOCH_TAI_S, $CENTER_NAIF_ID, $FIXED_FRAME, $INERTIAL_FRAME, $POSITION_FIXED_M, $VELOCITY_FIXED_M_S, $POSITION_INERTIAL_M, $VELOCITY_INERTIAL_M_S, $BODY_TO_FIXED, $BODY_TO_INERTIAL, $BODY_RATES_RAD_S, $ACCELERATION_INERTIAL_M_S2, $SPECIFIC_FORCE_BODY_M_S2, $PHASE, $INSTRUMENTS, $ENGINES, $WHEELS, $PARTS, $WARNINGS, $CONTROLS, $TRANSFER_PHASE, $AIR_BASIS, $GROUND_PATCH_ID, $CHECKPOINT, $WEAPONS, $SHOTS)
     {
-        $builder->startObject(25);
+        $builder->startObject(27);
         self::addSIM_TIME_S($builder, $SIM_TIME_S);
         self::addEPOCH_TAI_S($builder, $EPOCH_TAI_S);
         self::addCENTER_NAIF_ID($builder, $CENTER_NAIF_ID);
@@ -372,6 +411,8 @@ class PVSOutput extends Table
         self::addAIR_BASIS($builder, $AIR_BASIS);
         self::addGROUND_PATCH_ID($builder, $GROUND_PATCH_ID);
         self::addCHECKPOINT($builder, $CHECKPOINT);
+        self::addWEAPONS($builder, $WEAPONS);
+        self::addSHOTS($builder, $SHOTS);
         $o = $builder->endObject();
         return $o;
     }
@@ -744,6 +785,74 @@ class PVSOutput extends Table
     public static function startCHECKPOINTVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addWEAPONS(FlatBufferBuilder $builder, $WEAPONS)
+    {
+        $builder->addOffsetX(25, $WEAPONS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createWEAPONSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startWEAPONSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSHOTS(FlatBufferBuilder $builder, $SHOTS)
+    {
+        $builder->addOffsetX(26, $SHOTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSHOTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSHOTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

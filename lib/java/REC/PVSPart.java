@@ -37,7 +37,8 @@ public final class PVSPart extends com.google.flatbuffers.Table {
    * Deflection from neutral, rad. A surface hinged across the vehicle: trailing
    * edge down is positive, on either side; a slat: leading edge down. A rudder:
    * trailing edge left. A nozzle: exhaust turned down. A rocker or bogie:
-   * front end up. A spoiler or speed brake: open.
+   * front end up. A spoiler or speed brake: open. A turret: turned right. A
+   * barrel: muzzle up.
    */
   public float ANGLE_RAD() { int o = __offset(10); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
   /**

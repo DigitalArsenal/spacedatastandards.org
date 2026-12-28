@@ -180,8 +180,51 @@ TARGET_NAIF_ID():number {
   return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
 }
 
+/**
+ * -1 to 1 of the fastest the turret turns; positive turns it right.
+ */
+TURRET_YAW_RATE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * -1 to 1 of the fastest the barrel moves; positive raises it.
+ */
+TURRET_PITCH_RATE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Where to aim, in body axes, rad: the turret from the nose, positive to the
+ * right, and the barrel from level with the vehicle, positive up.
+ */
+TURRET_YAW_RAD():number {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
+TURRET_PITCH_RAD():number {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * True fires the main weapon, or the secondary one, whenever it is ready.
+ */
+FIRE_PRIMARY():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+FIRE_SECONDARY():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startPVSControls(builder:flatbuffers.Builder) {
-  builder.startObject(18);
+  builder.startObject(24);
 }
 
 static addPitch(builder:flatbuffers.Builder, PITCH:number) {
@@ -273,6 +316,30 @@ static addTargetNaifId(builder:flatbuffers.Builder, TARGET_NAIF_ID:number) {
   builder.addFieldInt32(17, TARGET_NAIF_ID, 0);
 }
 
+static addTurretYawRate(builder:flatbuffers.Builder, TURRET_YAW_RATE:number) {
+  builder.addFieldFloat32(18, TURRET_YAW_RATE, NaN);
+}
+
+static addTurretPitchRate(builder:flatbuffers.Builder, TURRET_PITCH_RATE:number) {
+  builder.addFieldFloat32(19, TURRET_PITCH_RATE, NaN);
+}
+
+static addTurretYawRad(builder:flatbuffers.Builder, TURRET_YAW_RAD:number) {
+  builder.addFieldFloat32(20, TURRET_YAW_RAD, NaN);
+}
+
+static addTurretPitchRad(builder:flatbuffers.Builder, TURRET_PITCH_RAD:number) {
+  builder.addFieldFloat32(21, TURRET_PITCH_RAD, NaN);
+}
+
+static addFirePrimary(builder:flatbuffers.Builder, FIRE_PRIMARY:boolean) {
+  builder.addFieldInt8(22, +FIRE_PRIMARY, +false);
+}
+
+static addFireSecondary(builder:flatbuffers.Builder, FIRE_SECONDARY:boolean) {
+  builder.addFieldInt8(23, +FIRE_SECONDARY, +false);
+}
+
 static endPVSControls(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -298,7 +365,13 @@ unpack(): PVSControlsT {
     this.SPEED_BRAKE(),
     (this.TRANSLATION() !== null ? this.TRANSLATION()!.unpack() : null),
     this.ASSIST(),
-    this.TARGET_NAIF_ID()
+    this.TARGET_NAIF_ID(),
+    this.TURRET_YAW_RATE(),
+    this.TURRET_PITCH_RATE(),
+    this.TURRET_YAW_RAD(),
+    this.TURRET_PITCH_RAD(),
+    this.FIRE_PRIMARY(),
+    this.FIRE_SECONDARY()
   );
 }
 
@@ -322,6 +395,12 @@ unpackTo(_o: PVSControlsT): void {
   _o.TRANSLATION = (this.TRANSLATION() !== null ? this.TRANSLATION()!.unpack() : null);
   _o.ASSIST = this.ASSIST();
   _o.TARGET_NAIF_ID = this.TARGET_NAIF_ID();
+  _o.TURRET_YAW_RATE = this.TURRET_YAW_RATE();
+  _o.TURRET_PITCH_RATE = this.TURRET_PITCH_RATE();
+  _o.TURRET_YAW_RAD = this.TURRET_YAW_RAD();
+  _o.TURRET_PITCH_RAD = this.TURRET_PITCH_RAD();
+  _o.FIRE_PRIMARY = this.FIRE_PRIMARY();
+  _o.FIRE_SECONDARY = this.FIRE_SECONDARY();
 }
 }
 
@@ -344,7 +423,13 @@ constructor(
   public SPEED_BRAKE: number = 0.0,
   public TRANSLATION: PVSVectorT|null = null,
   public ASSIST: pvsAssist = pvsAssist.UNSPECIFIED,
-  public TARGET_NAIF_ID: number = 0
+  public TARGET_NAIF_ID: number = 0,
+  public TURRET_YAW_RATE: number = NaN,
+  public TURRET_PITCH_RATE: number = NaN,
+  public TURRET_YAW_RAD: number = NaN,
+  public TURRET_PITCH_RAD: number = NaN,
+  public FIRE_PRIMARY: boolean = false,
+  public FIRE_SECONDARY: boolean = false
 ){}
 
 
@@ -370,6 +455,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PVSControls.addTranslation(builder, (this.TRANSLATION !== null ? this.TRANSLATION!.pack(builder) : 0));
   PVSControls.addAssist(builder, this.ASSIST);
   PVSControls.addTargetNaifId(builder, this.TARGET_NAIF_ID);
+  PVSControls.addTurretYawRate(builder, this.TURRET_YAW_RATE);
+  PVSControls.addTurretPitchRate(builder, this.TURRET_PITCH_RATE);
+  PVSControls.addTurretYawRad(builder, this.TURRET_YAW_RAD);
+  PVSControls.addTurretPitchRad(builder, this.TURRET_PITCH_RAD);
+  PVSControls.addFirePrimary(builder, this.FIRE_PRIMARY);
+  PVSControls.addFireSecondary(builder, this.FIRE_SECONDARY);
 
   return PVSControls.endPVSControls(builder);
 }

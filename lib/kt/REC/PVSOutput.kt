@@ -289,6 +289,35 @@ class PVSOutput : Table() {
         }
     val checkpointAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(52, 1)
     fun checkpointInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 52, 1)
+    fun weapons(j: Int) : PVSWeaponState? = weapons(PVSWeaponState(), j)
+    fun weapons(obj: PVSWeaponState, j: Int) : PVSWeaponState? {
+        val o = __offset(54)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val weaponsLength : Int
+        get() {
+            val o = __offset(54); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Every shot fired during this call. Empty is none.
+     */
+    fun shots(j: Int) : PVSShot? = shots(PVSShot(), j)
+    fun shots(obj: PVSShot, j: Int) : PVSShot? {
+        val o = __offset(56)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val shotsLength : Int
+        get() {
+            val o = __offset(56); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPVSOutput(_bb: ByteBuffer): PVSOutput = getRootAsPVSOutput(_bb, PVSOutput())
@@ -296,7 +325,7 @@ class PVSOutput : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun startPVSOutput(builder: FlatBufferBuilder) = builder.startTable(25)
+        fun startPVSOutput(builder: FlatBufferBuilder) = builder.startTable(27)
         fun addSIMTIMES(builder: FlatBufferBuilder, simTimeS: Double) = builder.addDouble(0, simTimeS, 0.0)
         fun addEPOCHTAIS(builder: FlatBufferBuilder, epochTaiS: Double) = builder.addDouble(1, epochTaiS, Double.NaN)
         fun addCENTERNAIFID(builder: FlatBufferBuilder, centerNaifId: Int) = builder.addInt(2, centerNaifId, 0)
@@ -364,6 +393,24 @@ class PVSOutput : Table() {
             return builder.endVector()
         }
         fun startCheckpointVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addWEAPONS(builder: FlatBufferBuilder, weapons: Int) = builder.addOffset(25, weapons, 0)
+        fun createWeaponsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startWeaponsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addSHOTS(builder: FlatBufferBuilder, shots: Int) = builder.addOffset(26, shots, 0)
+        fun createShotsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startShotsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endPVSOutput(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

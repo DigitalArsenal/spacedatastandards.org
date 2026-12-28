@@ -53,6 +53,12 @@ struct PVSWheelBuilder;
 struct PVSPart;
 struct PVSPartBuilder;
 
+struct PVSShot;
+struct PVSShotBuilder;
+
+struct PVSWeaponState;
+struct PVSWeaponStateBuilder;
+
 struct PVSOutput;
 struct PVSOutputBuilder;
 
@@ -521,11 +527,18 @@ enum pvsPartKind : uint8_t {
   pvsPartKind_ROCKER = 11,
   /// The smaller arm, pivoted on the rocker.
   pvsPartKind_BOGIE = 12,
+  /// It turns to the side and carries a weapon.
+  pvsPartKind_TURRET = 13,
+  /// The barrel of a weapon, raised and lowered on its turret or mount.
+  pvsPartKind_BARREL = 14,
+  /// The track on the left and on the right side of a tracked vehicle.
+  pvsPartKind_TRACK_LEFT = 15,
+  pvsPartKind_TRACK_RIGHT = 16,
   pvsPartKind_MIN = pvsPartKind_UNSPECIFIED,
-  pvsPartKind_MAX = pvsPartKind_BOGIE
+  pvsPartKind_MAX = pvsPartKind_TRACK_RIGHT
 };
 
-inline const pvsPartKind (&EnumValuespvsPartKind())[13] {
+inline const pvsPartKind (&EnumValuespvsPartKind())[17] {
   static const pvsPartKind values[] = {
     pvsPartKind_UNSPECIFIED,
     pvsPartKind_ELEVATOR,
@@ -539,13 +552,17 @@ inline const pvsPartKind (&EnumValuespvsPartKind())[13] {
     pvsPartKind_LANDING_GEAR,
     pvsPartKind_NOZZLE,
     pvsPartKind_ROCKER,
-    pvsPartKind_BOGIE
+    pvsPartKind_BOGIE,
+    pvsPartKind_TURRET,
+    pvsPartKind_BARREL,
+    pvsPartKind_TRACK_LEFT,
+    pvsPartKind_TRACK_RIGHT
   };
   return values;
 }
 
 inline const char * const *EnumNamespvsPartKind() {
-  static const char * const names[14] = {
+  static const char * const names[18] = {
     "UNSPECIFIED",
     "ELEVATOR",
     "AILERON",
@@ -559,13 +576,17 @@ inline const char * const *EnumNamespvsPartKind() {
     "NOZZLE",
     "ROCKER",
     "BOGIE",
+    "TURRET",
+    "BARREL",
+    "TRACK_LEFT",
+    "TRACK_RIGHT",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamepvsPartKind(pvsPartKind e) {
-  if (::flatbuffers::IsOutRange(e, pvsPartKind_UNSPECIFIED, pvsPartKind_BOGIE)) return "";
+  if (::flatbuffers::IsOutRange(e, pvsPartKind_UNSPECIFIED, pvsPartKind_TRACK_RIGHT)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespvsPartKind()[index];
 }
@@ -605,13 +626,59 @@ inline const char *EnumNamepvsSide(pvsSide e) {
   return EnumNamespvsSide()[index];
 }
 
+/// What a weapon fired. Append new values only; never reorder or reuse existing
+/// values.
+enum pvsProjectileKind : uint8_t {
+  pvsProjectileKind_UNSPECIFIED = 0,
+  /// Armor-piercing shell.
+  pvsProjectileKind_SHELL_AP = 1,
+  /// High-explosive shell.
+  pvsProjectileKind_SHELL_HE = 2,
+  pvsProjectileKind_AUTOCANNON = 3,
+  pvsProjectileKind_MACHINE_GUN = 4,
+  pvsProjectileKind_LASER = 5,
+  pvsProjectileKind_MIN = pvsProjectileKind_UNSPECIFIED,
+  pvsProjectileKind_MAX = pvsProjectileKind_LASER
+};
+
+inline const pvsProjectileKind (&EnumValuespvsProjectileKind())[6] {
+  static const pvsProjectileKind values[] = {
+    pvsProjectileKind_UNSPECIFIED,
+    pvsProjectileKind_SHELL_AP,
+    pvsProjectileKind_SHELL_HE,
+    pvsProjectileKind_AUTOCANNON,
+    pvsProjectileKind_MACHINE_GUN,
+    pvsProjectileKind_LASER
+  };
+  return values;
+}
+
+inline const char * const *EnumNamespvsProjectileKind() {
+  static const char * const names[7] = {
+    "UNSPECIFIED",
+    "SHELL_AP",
+    "SHELL_HE",
+    "AUTOCANNON",
+    "MACHINE_GUN",
+    "LASER",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamepvsProjectileKind(pvsProjectileKind e) {
+  if (::flatbuffers::IsOutRange(e, pvsProjectileKind_UNSPECIFIED, pvsProjectileKind_LASER)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamespvsProjectileKind()[index];
+}
+
 /// Piloted Vehicle Step (PVS)
 /// Description
 /// One call to a module that simulates a vehicle somebody steers: an aircraft,
-/// a rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second
+/// a rover, an armored vehicle or a spacecraft. The caller sends an INPUT 60 to 120 times a second
 /// (the controls, the surroundings and a time step) and gets an OUTPUT back
 /// (the state, the instruments, the wheels and the moving parts). The same
-/// record serves all three kinds; a vehicle leaves out what it does not have.
+/// record serves every kind; a vehicle leaves out what it does not have.
 /// $PVD describes the vehicles a module offers.
 ///
 /// Exactly one of INPUT and OUTPUT is set.
@@ -952,7 +1019,13 @@ struct PVSControls FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SPEED_BRAKE = 32,
     VT_TRANSLATION = 34,
     VT_ASSIST = 36,
-    VT_TARGET_NAIF_ID = 38
+    VT_TARGET_NAIF_ID = 38,
+    VT_TURRET_YAW_RATE = 40,
+    VT_TURRET_PITCH_RATE = 42,
+    VT_TURRET_YAW_RAD = 44,
+    VT_TURRET_PITCH_RAD = 46,
+    VT_FIRE_PRIMARY = 48,
+    VT_FIRE_SECONDARY = 50
   };
   /// -1 to 1; positive raises the nose.
   float PITCH() const {
@@ -1028,6 +1101,29 @@ struct PVSControls FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   int32_t TARGET_NAIF_ID() const {
     return GetField<int32_t>(VT_TARGET_NAIF_ID, 0);
   }
+  /// -1 to 1 of the fastest the turret turns; positive turns it right.
+  float TURRET_YAW_RATE() const {
+    return GetField<float>(VT_TURRET_YAW_RATE, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// -1 to 1 of the fastest the barrel moves; positive raises it.
+  float TURRET_PITCH_RATE() const {
+    return GetField<float>(VT_TURRET_PITCH_RATE, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Where to aim, in body axes, rad: the turret from the nose, positive to the
+  /// right, and the barrel from level with the vehicle, positive up.
+  float TURRET_YAW_RAD() const {
+    return GetField<float>(VT_TURRET_YAW_RAD, std::numeric_limits<float>::quiet_NaN());
+  }
+  float TURRET_PITCH_RAD() const {
+    return GetField<float>(VT_TURRET_PITCH_RAD, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// True fires the main weapon, or the secondary one, whenever it is ready.
+  bool FIRE_PRIMARY() const {
+    return GetField<uint8_t>(VT_FIRE_PRIMARY, 0) != 0;
+  }
+  bool FIRE_SECONDARY() const {
+    return GetField<uint8_t>(VT_FIRE_SECONDARY, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1050,6 +1146,12 @@ struct PVSControls FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<PVSVector>(verifier, VT_TRANSLATION, 8) &&
            VerifyField<uint8_t>(verifier, VT_ASSIST, 1) &&
            VerifyField<int32_t>(verifier, VT_TARGET_NAIF_ID, 4) &&
+           VerifyField<float>(verifier, VT_TURRET_YAW_RATE, 4) &&
+           VerifyField<float>(verifier, VT_TURRET_PITCH_RATE, 4) &&
+           VerifyField<float>(verifier, VT_TURRET_YAW_RAD, 4) &&
+           VerifyField<float>(verifier, VT_TURRET_PITCH_RAD, 4) &&
+           VerifyField<uint8_t>(verifier, VT_FIRE_PRIMARY, 1) &&
+           VerifyField<uint8_t>(verifier, VT_FIRE_SECONDARY, 1) &&
            verifier.EndTable();
   }
 };
@@ -1112,6 +1214,24 @@ struct PVSControlsBuilder {
   void add_TARGET_NAIF_ID(int32_t TARGET_NAIF_ID) {
     fbb_.AddElement<int32_t>(PVSControls::VT_TARGET_NAIF_ID, TARGET_NAIF_ID, 0);
   }
+  void add_TURRET_YAW_RATE(float TURRET_YAW_RATE) {
+    fbb_.AddElement<float>(PVSControls::VT_TURRET_YAW_RATE, TURRET_YAW_RATE, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_TURRET_PITCH_RATE(float TURRET_PITCH_RATE) {
+    fbb_.AddElement<float>(PVSControls::VT_TURRET_PITCH_RATE, TURRET_PITCH_RATE, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_TURRET_YAW_RAD(float TURRET_YAW_RAD) {
+    fbb_.AddElement<float>(PVSControls::VT_TURRET_YAW_RAD, TURRET_YAW_RAD, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_TURRET_PITCH_RAD(float TURRET_PITCH_RAD) {
+    fbb_.AddElement<float>(PVSControls::VT_TURRET_PITCH_RAD, TURRET_PITCH_RAD, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_FIRE_PRIMARY(bool FIRE_PRIMARY) {
+    fbb_.AddElement<uint8_t>(PVSControls::VT_FIRE_PRIMARY, static_cast<uint8_t>(FIRE_PRIMARY), 0);
+  }
+  void add_FIRE_SECONDARY(bool FIRE_SECONDARY) {
+    fbb_.AddElement<uint8_t>(PVSControls::VT_FIRE_SECONDARY, static_cast<uint8_t>(FIRE_SECONDARY), 0);
+  }
   explicit PVSControlsBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1142,8 +1262,18 @@ inline ::flatbuffers::Offset<PVSControls> CreatePVSControls(
     float SPEED_BRAKE = 0.0f,
     const PVSVector *TRANSLATION = nullptr,
     pvsAssist ASSIST = pvsAssist_UNSPECIFIED,
-    int32_t TARGET_NAIF_ID = 0) {
+    int32_t TARGET_NAIF_ID = 0,
+    float TURRET_YAW_RATE = std::numeric_limits<float>::quiet_NaN(),
+    float TURRET_PITCH_RATE = std::numeric_limits<float>::quiet_NaN(),
+    float TURRET_YAW_RAD = std::numeric_limits<float>::quiet_NaN(),
+    float TURRET_PITCH_RAD = std::numeric_limits<float>::quiet_NaN(),
+    bool FIRE_PRIMARY = false,
+    bool FIRE_SECONDARY = false) {
   PVSControlsBuilder builder_(_fbb);
+  builder_.add_TURRET_PITCH_RAD(TURRET_PITCH_RAD);
+  builder_.add_TURRET_YAW_RAD(TURRET_YAW_RAD);
+  builder_.add_TURRET_PITCH_RATE(TURRET_PITCH_RATE);
+  builder_.add_TURRET_YAW_RATE(TURRET_YAW_RATE);
   builder_.add_TARGET_NAIF_ID(TARGET_NAIF_ID);
   builder_.add_TRANSLATION(TRANSLATION);
   builder_.add_SPEED_BRAKE(SPEED_BRAKE);
@@ -1158,6 +1288,8 @@ inline ::flatbuffers::Offset<PVSControls> CreatePVSControls(
   builder_.add_YAW(YAW);
   builder_.add_ROLL(ROLL);
   builder_.add_PITCH(PITCH);
+  builder_.add_FIRE_SECONDARY(FIRE_SECONDARY);
+  builder_.add_FIRE_PRIMARY(FIRE_PRIMARY);
   builder_.add_ASSIST(ASSIST);
   builder_.add_GEAR_DOWN(GEAR_DOWN);
   builder_.add_PARKING_BRAKE(PARKING_BRAKE);
@@ -1184,7 +1316,13 @@ inline ::flatbuffers::Offset<PVSControls> CreatePVSControlsDirect(
     float SPEED_BRAKE = 0.0f,
     const PVSVector *TRANSLATION = nullptr,
     pvsAssist ASSIST = pvsAssist_UNSPECIFIED,
-    int32_t TARGET_NAIF_ID = 0) {
+    int32_t TARGET_NAIF_ID = 0,
+    float TURRET_YAW_RATE = std::numeric_limits<float>::quiet_NaN(),
+    float TURRET_PITCH_RATE = std::numeric_limits<float>::quiet_NaN(),
+    float TURRET_YAW_RAD = std::numeric_limits<float>::quiet_NaN(),
+    float TURRET_PITCH_RAD = std::numeric_limits<float>::quiet_NaN(),
+    bool FIRE_PRIMARY = false,
+    bool FIRE_SECONDARY = false) {
   auto ENGINE_THROTTLES__ = ENGINE_THROTTLES ? _fbb.CreateVector<float>(*ENGINE_THROTTLES) : 0;
   return CreatePVSControls(
       _fbb,
@@ -1205,7 +1343,13 @@ inline ::flatbuffers::Offset<PVSControls> CreatePVSControlsDirect(
       SPEED_BRAKE,
       TRANSLATION,
       ASSIST,
-      TARGET_NAIF_ID);
+      TARGET_NAIF_ID,
+      TURRET_YAW_RATE,
+      TURRET_PITCH_RATE,
+      TURRET_YAW_RAD,
+      TURRET_PITCH_RAD,
+      FIRE_PRIMARY,
+      FIRE_SECONDARY);
 }
 
 /// A body that attracts the vehicle, at the start of the call it is sent on. From
@@ -2619,7 +2763,8 @@ struct PVSPart FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   /// Deflection from neutral, rad. A surface hinged across the vehicle: trailing
   /// edge down is positive, on either side; a slat: leading edge down. A rudder:
   /// trailing edge left. A nozzle: exhaust turned down. A rocker or bogie:
-  /// front end up. A spoiler or speed brake: open.
+  /// front end up. A spoiler or speed brake: open. A turret: turned right. A
+  /// barrel: muzzle up.
   float ANGLE_RAD() const {
     return GetField<float>(VT_ANGLE_RAD, std::numeric_limits<float>::quiet_NaN());
   }
@@ -2685,6 +2830,181 @@ inline ::flatbuffers::Offset<PVSPart> CreatePVSPart(
   return builder_.Finish();
 }
 
+/// One shot that left a weapon during the call.
+struct PVSShot FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PVSShotBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_WEAPON_INDEX = 4,
+    VT_KIND = 6,
+    VT_CALIBER_MM = 8,
+    VT_MUZZLE_POSITION_BODY_M = 10,
+    VT_MUZZLE_VELOCITY_BODY_M_S = 12,
+    VT_RECOIL_IMPULSE_NS = 14
+  };
+  /// The weapon's place in PVD.WEAPONS, from 0.
+  uint8_t WEAPON_INDEX() const {
+    return GetField<uint8_t>(VT_WEAPON_INDEX, 0);
+  }
+  pvsProjectileKind KIND() const {
+    return static_cast<pvsProjectileKind>(GetField<uint8_t>(VT_KIND, 0));
+  }
+  /// mm.
+  float CALIBER_MM() const {
+    return GetField<float>(VT_CALIBER_MM, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// The muzzle in body axes as it fired, m.
+  const PVSVector *MUZZLE_POSITION_BODY_M() const {
+    return GetStruct<const PVSVector *>(VT_MUZZLE_POSITION_BODY_M);
+  }
+  /// Of the projectile relative to the vehicle, along body axes, m/s.
+  const PVSVector *MUZZLE_VELOCITY_BODY_M_S() const {
+    return GetStruct<const PVSVector *>(VT_MUZZLE_VELOCITY_BODY_M_S);
+  }
+  /// Size of the impulse the shot gave the vehicle, N s.
+  double RECOIL_IMPULSE_NS() const {
+    return GetField<double>(VT_RECOIL_IMPULSE_NS, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint8_t>(verifier, VT_WEAPON_INDEX, 1) &&
+           VerifyField<uint8_t>(verifier, VT_KIND, 1) &&
+           VerifyField<float>(verifier, VT_CALIBER_MM, 4) &&
+           VerifyField<PVSVector>(verifier, VT_MUZZLE_POSITION_BODY_M, 8) &&
+           VerifyField<PVSVector>(verifier, VT_MUZZLE_VELOCITY_BODY_M_S, 8) &&
+           VerifyField<double>(verifier, VT_RECOIL_IMPULSE_NS, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct PVSShotBuilder {
+  typedef PVSShot Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_WEAPON_INDEX(uint8_t WEAPON_INDEX) {
+    fbb_.AddElement<uint8_t>(PVSShot::VT_WEAPON_INDEX, WEAPON_INDEX, 0);
+  }
+  void add_KIND(pvsProjectileKind KIND) {
+    fbb_.AddElement<uint8_t>(PVSShot::VT_KIND, static_cast<uint8_t>(KIND), 0);
+  }
+  void add_CALIBER_MM(float CALIBER_MM) {
+    fbb_.AddElement<float>(PVSShot::VT_CALIBER_MM, CALIBER_MM, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_MUZZLE_POSITION_BODY_M(const PVSVector *MUZZLE_POSITION_BODY_M) {
+    fbb_.AddStruct(PVSShot::VT_MUZZLE_POSITION_BODY_M, MUZZLE_POSITION_BODY_M);
+  }
+  void add_MUZZLE_VELOCITY_BODY_M_S(const PVSVector *MUZZLE_VELOCITY_BODY_M_S) {
+    fbb_.AddStruct(PVSShot::VT_MUZZLE_VELOCITY_BODY_M_S, MUZZLE_VELOCITY_BODY_M_S);
+  }
+  void add_RECOIL_IMPULSE_NS(double RECOIL_IMPULSE_NS) {
+    fbb_.AddElement<double>(PVSShot::VT_RECOIL_IMPULSE_NS, RECOIL_IMPULSE_NS, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit PVSShotBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<PVSShot> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<PVSShot>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<PVSShot> CreatePVSShot(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint8_t WEAPON_INDEX = 0,
+    pvsProjectileKind KIND = pvsProjectileKind_UNSPECIFIED,
+    float CALIBER_MM = std::numeric_limits<float>::quiet_NaN(),
+    const PVSVector *MUZZLE_POSITION_BODY_M = nullptr,
+    const PVSVector *MUZZLE_VELOCITY_BODY_M_S = nullptr,
+    double RECOIL_IMPULSE_NS = std::numeric_limits<double>::quiet_NaN()) {
+  PVSShotBuilder builder_(_fbb);
+  builder_.add_RECOIL_IMPULSE_NS(RECOIL_IMPULSE_NS);
+  builder_.add_MUZZLE_VELOCITY_BODY_M_S(MUZZLE_VELOCITY_BODY_M_S);
+  builder_.add_MUZZLE_POSITION_BODY_M(MUZZLE_POSITION_BODY_M);
+  builder_.add_CALIBER_MM(CALIBER_MM);
+  builder_.add_KIND(KIND);
+  builder_.add_WEAPON_INDEX(WEAPON_INDEX);
+  return builder_.Finish();
+}
+
+/// One weapon as it is now.
+struct PVSWeaponState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PVSWeaponStateBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_WEAPON_INDEX = 4,
+    VT_RELOAD_REMAINING_S = 6,
+    VT_AMMO_REMAINING = 8,
+    VT_READY = 10
+  };
+  /// The weapon's place in PVD.WEAPONS, from 0.
+  uint8_t WEAPON_INDEX() const {
+    return GetField<uint8_t>(VT_WEAPON_INDEX, 0);
+  }
+  /// Until it can fire again, s.
+  float RELOAD_REMAINING_S() const {
+    return GetField<float>(VT_RELOAD_REMAINING_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Rounds left; -1 is not stated.
+  int32_t AMMO_REMAINING() const {
+    return GetField<int32_t>(VT_AMMO_REMAINING, -1);
+  }
+  /// False while it cannot fire.
+  bool READY() const {
+    return GetField<uint8_t>(VT_READY, 1) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint8_t>(verifier, VT_WEAPON_INDEX, 1) &&
+           VerifyField<float>(verifier, VT_RELOAD_REMAINING_S, 4) &&
+           VerifyField<int32_t>(verifier, VT_AMMO_REMAINING, 4) &&
+           VerifyField<uint8_t>(verifier, VT_READY, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct PVSWeaponStateBuilder {
+  typedef PVSWeaponState Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_WEAPON_INDEX(uint8_t WEAPON_INDEX) {
+    fbb_.AddElement<uint8_t>(PVSWeaponState::VT_WEAPON_INDEX, WEAPON_INDEX, 0);
+  }
+  void add_RELOAD_REMAINING_S(float RELOAD_REMAINING_S) {
+    fbb_.AddElement<float>(PVSWeaponState::VT_RELOAD_REMAINING_S, RELOAD_REMAINING_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_AMMO_REMAINING(int32_t AMMO_REMAINING) {
+    fbb_.AddElement<int32_t>(PVSWeaponState::VT_AMMO_REMAINING, AMMO_REMAINING, -1);
+  }
+  void add_READY(bool READY) {
+    fbb_.AddElement<uint8_t>(PVSWeaponState::VT_READY, static_cast<uint8_t>(READY), 1);
+  }
+  explicit PVSWeaponStateBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<PVSWeaponState> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<PVSWeaponState>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<PVSWeaponState> CreatePVSWeaponState(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint8_t WEAPON_INDEX = 0,
+    float RELOAD_REMAINING_S = std::numeric_limits<float>::quiet_NaN(),
+    int32_t AMMO_REMAINING = -1,
+    bool READY = true) {
+  PVSWeaponStateBuilder builder_(_fbb);
+  builder_.add_AMMO_REMAINING(AMMO_REMAINING);
+  builder_.add_RELOAD_REMAINING_S(RELOAD_REMAINING_S);
+  builder_.add_READY(READY);
+  builder_.add_WEAPON_INDEX(WEAPON_INDEX);
+  return builder_.Finish();
+}
+
 /// What the module answers: the state at SIM_TIME_S.
 struct PVSOutput FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef PVSOutputBuilder Builder;
@@ -2713,7 +3033,9 @@ struct PVSOutput FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_TRANSFER_PHASE = 46,
     VT_AIR_BASIS = 48,
     VT_GROUND_PATCH_ID = 50,
-    VT_CHECKPOINT = 52
+    VT_CHECKPOINT = 52,
+    VT_WEAPONS = 54,
+    VT_SHOTS = 56
   };
   double SIM_TIME_S() const {
     return GetField<double>(VT_SIM_TIME_S, 0.0);
@@ -2811,6 +3133,13 @@ struct PVSOutput FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *CHECKPOINT() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_CHECKPOINT);
   }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<PVSWeaponState>> *WEAPONS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PVSWeaponState>> *>(VT_WEAPONS);
+  }
+  /// Every shot fired during this call. Empty is none.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<PVSShot>> *SHOTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PVSShot>> *>(VT_SHOTS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2849,6 +3178,12 @@ struct PVSOutput FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint32_t>(verifier, VT_GROUND_PATCH_ID, 4) &&
            VerifyOffset(verifier, VT_CHECKPOINT) &&
            verifier.VerifyVector(CHECKPOINT()) &&
+           VerifyOffset(verifier, VT_WEAPONS) &&
+           verifier.VerifyVector(WEAPONS()) &&
+           verifier.VerifyVectorOfTables(WEAPONS()) &&
+           VerifyOffset(verifier, VT_SHOTS) &&
+           verifier.VerifyVector(SHOTS()) &&
+           verifier.VerifyVectorOfTables(SHOTS()) &&
            verifier.EndTable();
   }
 };
@@ -2932,6 +3267,12 @@ struct PVSOutputBuilder {
   void add_CHECKPOINT(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CHECKPOINT) {
     fbb_.AddOffset(PVSOutput::VT_CHECKPOINT, CHECKPOINT);
   }
+  void add_WEAPONS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVSWeaponState>>> WEAPONS) {
+    fbb_.AddOffset(PVSOutput::VT_WEAPONS, WEAPONS);
+  }
+  void add_SHOTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVSShot>>> SHOTS) {
+    fbb_.AddOffset(PVSOutput::VT_SHOTS, SHOTS);
+  }
   explicit PVSOutputBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2969,10 +3310,14 @@ inline ::flatbuffers::Offset<PVSOutput> CreatePVSOutput(
     pvsTransferPhase TRANSFER_PHASE = pvsTransferPhase_NONE,
     pvsAirBasis AIR_BASIS = pvsAirBasis_UNSPECIFIED,
     uint32_t GROUND_PATCH_ID = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CHECKPOINT = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CHECKPOINT = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVSWeaponState>>> WEAPONS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVSShot>>> SHOTS = 0) {
   PVSOutputBuilder builder_(_fbb);
   builder_.add_EPOCH_TAI_S(EPOCH_TAI_S);
   builder_.add_SIM_TIME_S(SIM_TIME_S);
+  builder_.add_SHOTS(SHOTS);
+  builder_.add_WEAPONS(WEAPONS);
   builder_.add_CHECKPOINT(CHECKPOINT);
   builder_.add_GROUND_PATCH_ID(GROUND_PATCH_ID);
   builder_.add_CONTROLS(CONTROLS);
@@ -3025,12 +3370,16 @@ inline ::flatbuffers::Offset<PVSOutput> CreatePVSOutputDirect(
     pvsTransferPhase TRANSFER_PHASE = pvsTransferPhase_NONE,
     pvsAirBasis AIR_BASIS = pvsAirBasis_UNSPECIFIED,
     uint32_t GROUND_PATCH_ID = 0,
-    const std::vector<uint8_t> *CHECKPOINT = nullptr) {
+    const std::vector<uint8_t> *CHECKPOINT = nullptr,
+    const std::vector<::flatbuffers::Offset<PVSWeaponState>> *WEAPONS = nullptr,
+    const std::vector<::flatbuffers::Offset<PVSShot>> *SHOTS = nullptr) {
   auto ENGINES__ = ENGINES ? _fbb.CreateVector<::flatbuffers::Offset<PVSEngine>>(*ENGINES) : 0;
   auto WHEELS__ = WHEELS ? _fbb.CreateVector<::flatbuffers::Offset<PVSWheel>>(*WHEELS) : 0;
   auto PARTS__ = PARTS ? _fbb.CreateVector<::flatbuffers::Offset<PVSPart>>(*PARTS) : 0;
   auto WARNINGS__ = WARNINGS ? _fbb.CreateVector<uint8_t>(*WARNINGS) : 0;
   auto CHECKPOINT__ = CHECKPOINT ? _fbb.CreateVector<uint8_t>(*CHECKPOINT) : 0;
+  auto WEAPONS__ = WEAPONS ? _fbb.CreateVector<::flatbuffers::Offset<PVSWeaponState>>(*WEAPONS) : 0;
+  auto SHOTS__ = SHOTS ? _fbb.CreateVector<::flatbuffers::Offset<PVSShot>>(*SHOTS) : 0;
   return CreatePVSOutput(
       _fbb,
       SIM_TIME_S,
@@ -3057,7 +3406,9 @@ inline ::flatbuffers::Offset<PVSOutput> CreatePVSOutputDirect(
       TRANSFER_PHASE,
       AIR_BASIS,
       GROUND_PATCH_ID,
-      CHECKPOINT__);
+      CHECKPOINT__,
+      WEAPONS__,
+      SHOTS__);
 }
 
 /// Piloted Vehicle Step

@@ -232,22 +232,81 @@ class PVSControls extends Table
         return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : 0;
     }
 
+    /// -1 to 1 of the fastest the turret turns; positive turns it right.
+    /**
+     * @return float
+     */
+    public function getTURRET_YAW_RATE()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
+    /// -1 to 1 of the fastest the barrel moves; positive raises it.
+    /**
+     * @return float
+     */
+    public function getTURRET_PITCH_RATE()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
+    /// Where to aim, in body axes, rad: the turret from the nose, positive to the
+    /// right, and the barrel from level with the vehicle, positive up.
+    /**
+     * @return float
+     */
+    public function getTURRET_YAW_RAD()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return float
+     */
+    public function getTURRET_PITCH_RAD()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
+    /// True fires the main weapon, or the secondary one, whenever it is ready.
+    /**
+     * @return bool
+     */
+    public function getFIRE_PRIMARY()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /**
+     * @return bool
+     */
+    public function getFIRE_SECONDARY()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPVSControls(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(18);
+        $builder->StartObject(24);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PVSControls
      */
-    public static function createPVSControls(FlatBufferBuilder $builder, $PITCH, $ROLL, $YAW, $PITCH_TRIM, $THROTTLE, $ENGINE_THROTTLES, $BOOST, $STEERING, $DRIVE, $BRAKE_LEFT, $BRAKE_RIGHT, $PARKING_BRAKE, $FLAPS, $GEAR_DOWN, $SPEED_BRAKE, $TRANSLATION, $ASSIST, $TARGET_NAIF_ID)
+    public static function createPVSControls(FlatBufferBuilder $builder, $PITCH, $ROLL, $YAW, $PITCH_TRIM, $THROTTLE, $ENGINE_THROTTLES, $BOOST, $STEERING, $DRIVE, $BRAKE_LEFT, $BRAKE_RIGHT, $PARKING_BRAKE, $FLAPS, $GEAR_DOWN, $SPEED_BRAKE, $TRANSLATION, $ASSIST, $TARGET_NAIF_ID, $TURRET_YAW_RATE, $TURRET_PITCH_RATE, $TURRET_YAW_RAD, $TURRET_PITCH_RAD, $FIRE_PRIMARY, $FIRE_SECONDARY)
     {
-        $builder->startObject(18);
+        $builder->startObject(24);
         self::addPITCH($builder, $PITCH);
         self::addROLL($builder, $ROLL);
         self::addYAW($builder, $YAW);
@@ -266,6 +325,12 @@ class PVSControls extends Table
         self::addTRANSLATION($builder, $TRANSLATION);
         self::addASSIST($builder, $ASSIST);
         self::addTARGET_NAIF_ID($builder, $TARGET_NAIF_ID);
+        self::addTURRET_YAW_RATE($builder, $TURRET_YAW_RATE);
+        self::addTURRET_PITCH_RATE($builder, $TURRET_PITCH_RATE);
+        self::addTURRET_YAW_RAD($builder, $TURRET_YAW_RAD);
+        self::addTURRET_PITCH_RAD($builder, $TURRET_PITCH_RAD);
+        self::addFIRE_PRIMARY($builder, $FIRE_PRIMARY);
+        self::addFIRE_SECONDARY($builder, $FIRE_SECONDARY);
         $o = $builder->endObject();
         return $o;
     }
@@ -472,6 +537,66 @@ class PVSControls extends Table
     public static function addTARGET_NAIF_ID(FlatBufferBuilder $builder, $TARGET_NAIF_ID)
     {
         $builder->addIntX(17, $TARGET_NAIF_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addTURRET_YAW_RATE(FlatBufferBuilder $builder, $TURRET_YAW_RATE)
+    {
+        $builder->addFloatX(18, $TURRET_YAW_RATE, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addTURRET_PITCH_RATE(FlatBufferBuilder $builder, $TURRET_PITCH_RATE)
+    {
+        $builder->addFloatX(19, $TURRET_PITCH_RATE, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addTURRET_YAW_RAD(FlatBufferBuilder $builder, $TURRET_YAW_RAD)
+    {
+        $builder->addFloatX(20, $TURRET_YAW_RAD, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addTURRET_PITCH_RAD(FlatBufferBuilder $builder, $TURRET_PITCH_RAD)
+    {
+        $builder->addFloatX(21, $TURRET_PITCH_RAD, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addFIRE_PRIMARY(FlatBufferBuilder $builder, $FIRE_PRIMARY)
+    {
+        $builder->addBoolX(22, $FIRE_PRIMARY, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addFIRE_SECONDARY(FlatBufferBuilder $builder, $FIRE_SECONDARY)
+    {
+        $builder->addBoolX(23, $FIRE_SECONDARY, false);
     }
 
     /**

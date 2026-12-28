@@ -102,8 +102,27 @@ public final class PVSControls extends com.google.flatbuffers.Table {
    * of BODIES; 0 is none.
    */
   public int TARGET_NAIF_ID() { int o = __offset(38); return o != 0 ? bb.getInt(o + bb_pos) : 0; }
+  /**
+   * -1 to 1 of the fastest the turret turns; positive turns it right.
+   */
+  public float TURRET_YAW_RATE() { int o = __offset(40); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * -1 to 1 of the fastest the barrel moves; positive raises it.
+   */
+  public float TURRET_PITCH_RATE() { int o = __offset(42); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * Where to aim, in body axes, rad: the turret from the nose, positive to the
+   * right, and the barrel from level with the vehicle, positive up.
+   */
+  public float TURRET_YAW_RAD() { int o = __offset(44); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  public float TURRET_PITCH_RAD() { int o = __offset(46); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * True fires the main weapon, or the secondary one, whenever it is ready.
+   */
+  public boolean FIRE_PRIMARY() { int o = __offset(48); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean FIRE_SECONDARY() { int o = __offset(50); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
-  public static void startPVSControls(FlatBufferBuilder builder) { builder.startTable(18); }
+  public static void startPVSControls(FlatBufferBuilder builder) { builder.startTable(24); }
   public static void addPitch(FlatBufferBuilder builder, float PITCH) { builder.addFloat(0, PITCH, 0.0f); }
   public static void addRoll(FlatBufferBuilder builder, float ROLL) { builder.addFloat(1, ROLL, 0.0f); }
   public static void addYaw(FlatBufferBuilder builder, float YAW) { builder.addFloat(2, YAW, 0.0f); }
@@ -124,6 +143,12 @@ public final class PVSControls extends com.google.flatbuffers.Table {
   public static void addTranslation(FlatBufferBuilder builder, int TRANSLATIONOffset) { builder.addStruct(15, TRANSLATIONOffset, 0); }
   public static void addAssist(FlatBufferBuilder builder, int ASSIST) { builder.addByte(16, (byte) ASSIST, (byte) 0); }
   public static void addTargetNaifId(FlatBufferBuilder builder, int TARGET_NAIF_ID) { builder.addInt(17, TARGET_NAIF_ID, 0); }
+  public static void addTurretYawRate(FlatBufferBuilder builder, float TURRET_YAW_RATE) { builder.addFloat(18, TURRET_YAW_RATE, Float.NaN); }
+  public static void addTurretPitchRate(FlatBufferBuilder builder, float TURRET_PITCH_RATE) { builder.addFloat(19, TURRET_PITCH_RATE, Float.NaN); }
+  public static void addTurretYawRad(FlatBufferBuilder builder, float TURRET_YAW_RAD) { builder.addFloat(20, TURRET_YAW_RAD, Float.NaN); }
+  public static void addTurretPitchRad(FlatBufferBuilder builder, float TURRET_PITCH_RAD) { builder.addFloat(21, TURRET_PITCH_RAD, Float.NaN); }
+  public static void addFirePrimary(FlatBufferBuilder builder, boolean FIRE_PRIMARY) { builder.addBoolean(22, FIRE_PRIMARY, false); }
+  public static void addFireSecondary(FlatBufferBuilder builder, boolean FIRE_SECONDARY) { builder.addBoolean(23, FIRE_SECONDARY, false); }
   public static int endPVSControls(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;
