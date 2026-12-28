@@ -543,6 +543,42 @@ public final class LAM extends com.google.flatbuffers.Table {
   public int VIEWING_RECOMMENDATIONSLength() { int o = __offset(146); return o != 0 ? __vector_len(o) : 0; }
   public LaunchViewingRecommendation.Vector viewingRecommendationsVector() { return viewingRecommendationsVector(new LaunchViewingRecommendation.Vector()); }
   public LaunchViewingRecommendation.Vector viewingRecommendationsVector(LaunchViewingRecommendation.Vector obj) { int o = __offset(146); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated.
+   */
+  public double TARGET_LATITUDE_DEG() { int o = __offset(148); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated.
+   */
+  public double TARGET_LONGITUDE_DEG() { int o = __offset(150); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+   */
+  public double TARGET_ALTITUDE_M() { int o = __offset(152); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Optional primary target $SIT.ID.
+   */
+  public String TARGET_SITE_ID() { int o = __offset(154); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer TARGET_SITE_IDAsByteBuffer() { return __vector_as_bytebuffer(154, 1); }
+  public ByteBuffer TARGET_SITE_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 154, 1); }
+  /**
+   * Optional primary target entity identifier (e.g. satellite or moving track).
+   */
+  public String TARGET_ENTITY_ID() { int o = __offset(156); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer TARGET_ENTITY_IDAsByteBuffer() { return __vector_as_bytebuffer(156, 1); }
+  public ByteBuffer TARGET_ENTITY_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 156, 1); }
+  /**
+   * Optional CIDv1 of the companion $MLS mission milestones timeline record.
+   */
+  public String MILESTONES_CID() { int o = __offset(158); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer MILESTONES_CIDAsByteBuffer() { return __vector_as_bytebuffer(158, 1); }
+  public ByteBuffer MILESTONES_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 158, 1); }
+  /**
+   * Optional CIDv1 of the companion $MNV burn/maneuver plan record.
+   */
+  public String MANEUVER_PLAN_CID() { int o = __offset(160); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer MANEUVER_PLAN_CIDAsByteBuffer() { return __vector_as_bytebuffer(160, 1); }
+  public ByteBuffer MANEUVER_PLAN_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 160, 1); }
 
   public static int createLAM(FlatBufferBuilder builder,
       int MESSAGE_IDOffset,
@@ -616,8 +652,18 @@ public final class LAM extends com.google.flatbuffers.Table {
       float TRAJECTORY_CONFIDENCE,
       int PLUME_OPTICAL_STATESOffset,
       int PLUME_VISIBILITY_GRIDOffset,
-      int VIEWING_RECOMMENDATIONSOffset) {
-    builder.startTable(72);
+      int VIEWING_RECOMMENDATIONSOffset,
+      double TARGET_LATITUDE_DEG,
+      double TARGET_LONGITUDE_DEG,
+      double TARGET_ALTITUDE_M,
+      int TARGET_SITE_IDOffset,
+      int TARGET_ENTITY_IDOffset,
+      int MILESTONES_CIDOffset,
+      int MANEUVER_PLAN_CIDOffset) {
+    builder.startTable(79);
+    LAM.addTargetAltitudeM(builder, TARGET_ALTITUDE_M);
+    LAM.addTargetLongitudeDeg(builder, TARGET_LONGITUDE_DEG);
+    LAM.addTargetLatitudeDeg(builder, TARGET_LATITUDE_DEG);
     LAM.addPayloadInjectionErrorMPerS(builder, PAYLOAD_INJECTION_ERROR_M_PER_S);
     LAM.addInclinationDeg(builder, INCLINATION_DEG);
     LAM.addPeriapsisM(builder, PERIAPSIS_M);
@@ -625,6 +671,10 @@ public final class LAM extends com.google.flatbuffers.Table {
     LAM.addMaxHeatFluxWPerM2(builder, MAX_HEAT_FLUX_W_PER_M2);
     LAM.addMaxDynamicPressurePa(builder, MAX_DYNAMIC_PRESSURE_PA);
     LAM.addStepSize(builder, STEP_SIZE);
+    LAM.addManeuverPlanCid(builder, MANEUVER_PLAN_CIDOffset);
+    LAM.addMilestonesCid(builder, MILESTONES_CIDOffset);
+    LAM.addTargetEntityId(builder, TARGET_ENTITY_IDOffset);
+    LAM.addTargetSiteId(builder, TARGET_SITE_IDOffset);
     LAM.addViewingRecommendations(builder, VIEWING_RECOMMENDATIONSOffset);
     LAM.addPlumeVisibilityGrid(builder, PLUME_VISIBILITY_GRIDOffset);
     LAM.addPlumeOpticalStates(builder, PLUME_OPTICAL_STATESOffset);
@@ -693,7 +743,7 @@ public final class LAM extends com.google.flatbuffers.Table {
     return LAM.endLAM(builder);
   }
 
-  public static void startLAM(FlatBufferBuilder builder) { builder.startTable(72); }
+  public static void startLAM(FlatBufferBuilder builder) { builder.startTable(79); }
   public static void addMessageId(FlatBufferBuilder builder, int MESSAGE_IDOffset) { builder.addOffset(0, MESSAGE_IDOffset, 0); }
   public static void addCreationDate(FlatBufferBuilder builder, int CREATION_DATEOffset) { builder.addOffset(1, CREATION_DATEOffset, 0); }
   public static void addOriginator(FlatBufferBuilder builder, int ORIGINATOROffset) { builder.addOffset(2, ORIGINATOROffset, 0); }
@@ -828,6 +878,13 @@ public final class LAM extends com.google.flatbuffers.Table {
   public static void addViewingRecommendations(FlatBufferBuilder builder, int VIEWING_RECOMMENDATIONSOffset) { builder.addOffset(71, VIEWING_RECOMMENDATIONSOffset, 0); }
   public static int createViewingRecommendationsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startViewingRecommendationsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addTargetLatitudeDeg(FlatBufferBuilder builder, double TARGET_LATITUDE_DEG) { builder.addDouble(72, TARGET_LATITUDE_DEG, Double.NaN); }
+  public static void addTargetLongitudeDeg(FlatBufferBuilder builder, double TARGET_LONGITUDE_DEG) { builder.addDouble(73, TARGET_LONGITUDE_DEG, Double.NaN); }
+  public static void addTargetAltitudeM(FlatBufferBuilder builder, double TARGET_ALTITUDE_M) { builder.addDouble(74, TARGET_ALTITUDE_M, Double.NaN); }
+  public static void addTargetSiteId(FlatBufferBuilder builder, int TARGET_SITE_IDOffset) { builder.addOffset(75, TARGET_SITE_IDOffset, 0); }
+  public static void addTargetEntityId(FlatBufferBuilder builder, int TARGET_ENTITY_IDOffset) { builder.addOffset(76, TARGET_ENTITY_IDOffset, 0); }
+  public static void addMilestonesCid(FlatBufferBuilder builder, int MILESTONES_CIDOffset) { builder.addOffset(77, MILESTONES_CIDOffset, 0); }
+  public static void addManeuverPlanCid(FlatBufferBuilder builder, int MANEUVER_PLAN_CIDOffset) { builder.addOffset(78, MANEUVER_PLAN_CIDOffset, 0); }
   public static int endLAM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

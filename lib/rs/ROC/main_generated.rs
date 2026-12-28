@@ -115,17 +115,22 @@ impl ::flatbuffers::SimpleToVerifyInSlice for rocEscapeType {}
 pub const ENUM_MIN_ENGINE_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_ENGINE_TYPE: i8 = 5;
+pub const ENUM_MAX_ENGINE_TYPE: i8 = 10;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_ENGINE_TYPE: [ENGINE_TYPE; 6] = [
+pub const ENUM_VALUES_ENGINE_TYPE: [ENGINE_TYPE; 11] = [
     ENGINE_TYPE::LIQUID,
     ENGINE_TYPE::SOLID,
     ENGINE_TYPE::HYBRID,
     ENGINE_TYPE::ION,
     ENGINE_TYPE::NUCLEAR_THERMAL,
     ENGINE_TYPE::OTHER,
+    ENGINE_TYPE::TURBOJET,
+    ENGINE_TYPE::TURBOFAN,
+    ENGINE_TYPE::RAMJET,
+    ENGINE_TYPE::SCRAMJET,
+    ENGINE_TYPE::DUAL_MODE_SCRAMJET,
 ];
 
 /// Enumeration of Engine Types
@@ -141,9 +146,19 @@ impl ENGINE_TYPE {
     pub const ION: Self = Self(3);
     pub const NUCLEAR_THERMAL: Self = Self(4);
     pub const OTHER: Self = Self(5);
+    /// Air-breathing turbojet engine.
+    pub const TURBOJET: Self = Self(6);
+    /// Air-breathing turbofan engine.
+    pub const TURBOFAN: Self = Self(7);
+    /// Air-breathing ramjet engine.
+    pub const RAMJET: Self = Self(8);
+    /// Air-breathing supersonic combustion ramjet engine.
+    pub const SCRAMJET: Self = Self(9);
+    /// Dual-mode ramjet/scramjet propulsion system.
+    pub const DUAL_MODE_SCRAMJET: Self = Self(10);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_MAX: i8 = 10;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::LIQUID,
         Self::SOLID,
@@ -151,6 +166,11 @@ impl ENGINE_TYPE {
         Self::ION,
         Self::NUCLEAR_THERMAL,
         Self::OTHER,
+        Self::TURBOJET,
+        Self::TURBOFAN,
+        Self::RAMJET,
+        Self::SCRAMJET,
+        Self::DUAL_MODE_SCRAMJET,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -162,6 +182,11 @@ impl ENGINE_TYPE {
             Self::ION => Some("ION"),
             Self::NUCLEAR_THERMAL => Some("NUCLEAR_THERMAL"),
             Self::OTHER => Some("OTHER"),
+            Self::TURBOJET => Some("TURBOJET"),
+            Self::TURBOFAN => Some("TURBOFAN"),
+            Self::RAMJET => Some("RAMJET"),
+            Self::SCRAMJET => Some("SCRAMJET"),
+            Self::DUAL_MODE_SCRAMJET => Some("DUAL_MODE_SCRAMJET"),
             _ => None,
         }
     }
@@ -1367,6 +1392,249 @@ impl ROCEquipmentBayT {
     }
 }
 
+pub enum ROCAeroPolarPointOffset {}
+
+/// One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.
+/// NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ROCAeroPolarPoint<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ROCAeroPolarPoint<'a> {
+    type Inner = ROCAeroPolarPoint<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ROCAeroPolarPoint<'a> {
+    pub const VT_MACH: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ALPHA_DEG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_CD: ::flatbuffers::VOffsetT = 8;
+    pub const VT_CL: ::flatbuffers::VOffsetT = 10;
+    pub const VT_L_OVER_D: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ROCAeroPolarPoint { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ROCAeroPolarPointArgs
+    ) -> ::flatbuffers::WIPOffset<ROCAeroPolarPoint<'bldr>> {
+        let mut builder = ROCAeroPolarPointBuilder::new(_fbb);
+        builder.add_L_OVER_D(args.L_OVER_D);
+        builder.add_CL(args.CL);
+        builder.add_CD(args.CD);
+        builder.add_ALPHA_DEG(args.ALPHA_DEG);
+        builder.add_MACH(args.MACH);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ROCAeroPolarPointT {
+        let MACH = self.MACH();
+        let ALPHA_DEG = self.ALPHA_DEG();
+        let CD = self.CD();
+        let CL = self.CL();
+        let L_OVER_D = self.L_OVER_D();
+        ROCAeroPolarPointT {
+            MACH,
+            ALPHA_DEG,
+            CD,
+            CL,
+            L_OVER_D,
+        }
+    }
+
+    /// Freestream Mach number.
+    #[inline]
+    pub fn MACH(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ROCAeroPolarPoint::VT_MACH, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Angle of attack, degrees.
+    #[inline]
+    pub fn ALPHA_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ROCAeroPolarPoint::VT_ALPHA_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Drag coefficient referenced to REFERENCE_AREA_M2.
+    #[inline]
+    pub fn CD(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ROCAeroPolarPoint::VT_CD, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Lift coefficient referenced to REFERENCE_AREA_M2.
+    #[inline]
+    pub fn CL(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ROCAeroPolarPoint::VT_CL, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Lift-to-drag ratio at this flight condition.
+    #[inline]
+    pub fn L_OVER_D(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ROCAeroPolarPoint::VT_L_OVER_D, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ROCAeroPolarPoint<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("MACH", Self::VT_MACH, false)?
+            .visit_field::<f64>("ALPHA_DEG", Self::VT_ALPHA_DEG, false)?
+            .visit_field::<f64>("CD", Self::VT_CD, false)?
+            .visit_field::<f64>("CL", Self::VT_CL, false)?
+            .visit_field::<f64>("L_OVER_D", Self::VT_L_OVER_D, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ROCAeroPolarPointArgs {
+    pub MACH: f64,
+    pub ALPHA_DEG: f64,
+    pub CD: f64,
+    pub CL: f64,
+    pub L_OVER_D: f64,
+}
+
+impl<'a> Default for ROCAeroPolarPointArgs {
+    #[inline]
+    fn default() -> Self {
+        ROCAeroPolarPointArgs {
+            MACH: f64::NAN,
+            ALPHA_DEG: f64::NAN,
+            CD: f64::NAN,
+            CL: f64::NAN,
+            L_OVER_D: f64::NAN,
+        }
+    }
+}
+
+pub struct ROCAeroPolarPointBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ROCAeroPolarPointBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_MACH(&mut self, MACH: f64) {
+        self.fbb_.push_slot::<f64>(ROCAeroPolarPoint::VT_MACH, MACH, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ALPHA_DEG(&mut self, ALPHA_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ROCAeroPolarPoint::VT_ALPHA_DEG, ALPHA_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CD(&mut self, CD: f64) {
+        self.fbb_.push_slot::<f64>(ROCAeroPolarPoint::VT_CD, CD, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CL(&mut self, CL: f64) {
+        self.fbb_.push_slot::<f64>(ROCAeroPolarPoint::VT_CL, CL, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_L_OVER_D(&mut self, L_OVER_D: f64) {
+        self.fbb_.push_slot::<f64>(ROCAeroPolarPoint::VT_L_OVER_D, L_OVER_D, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ROCAeroPolarPointBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ROCAeroPolarPointBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ROCAeroPolarPoint<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ROCAeroPolarPoint<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ROCAeroPolarPoint");
+        ds.field("MACH", &self.MACH());
+        ds.field("ALPHA_DEG", &self.ALPHA_DEG());
+        ds.field("CD", &self.CD());
+        ds.field("CL", &self.CL());
+        ds.field("L_OVER_D", &self.L_OVER_D());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ROCAeroPolarPointT {
+    pub MACH: f64,
+    pub ALPHA_DEG: f64,
+    pub CD: f64,
+    pub CL: f64,
+    pub L_OVER_D: f64,
+}
+
+impl Default for ROCAeroPolarPointT {
+    fn default() -> Self {
+        Self {
+            MACH: f64::NAN,
+            ALPHA_DEG: f64::NAN,
+            CD: f64::NAN,
+            CL: f64::NAN,
+            L_OVER_D: f64::NAN,
+        }
+    }
+}
+
+impl ROCAeroPolarPointT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ROCAeroPolarPoint<'b>> {
+        let MACH = self.MACH;
+        let ALPHA_DEG = self.ALPHA_DEG;
+        let CD = self.CD;
+        let CL = self.CL;
+        let L_OVER_D = self.L_OVER_D;
+        ROCAeroPolarPoint::create(_fbb, &ROCAeroPolarPointArgs{
+            MACH,
+            ALPHA_DEG,
+            CD,
+            CL,
+            L_OVER_D,
+        })
+    }
+}
+
 pub enum ROCFigureSourceOffset {}
 
 /// The source of one or more figures of the table that carries this entry.
@@ -1666,6 +1934,14 @@ impl<'a> STAGE<'a> {
     pub const VT_MANUFACTURER_EPM_ID: ::flatbuffers::VOffsetT = 26;
     pub const VT_COMPATIBLE_PARTNER_STAGES: ::flatbuffers::VOffsetT = 28;
     pub const VT_HYPERSONIC_L_OVER_D: ::flatbuffers::VOffsetT = 30;
+    pub const VT_DIAMETER_M: ::flatbuffers::VOffsetT = 32;
+    pub const VT_LENGTH_M: ::flatbuffers::VOffsetT = 34;
+    pub const VT_REFERENCE_AREA_M2: ::flatbuffers::VOffsetT = 36;
+    pub const VT_DRAG_COEFFICIENT: ::flatbuffers::VOffsetT = 38;
+    pub const VT_IGNITION_DELAY_S: ::flatbuffers::VOffsetT = 40;
+    pub const VT_SEPARATION_OFFSET_S: ::flatbuffers::VOffsetT = 42;
+    pub const VT_DROP_ON_BURNOUT: ::flatbuffers::VOffsetT = 44;
+    pub const VT_AERO_POLAR: ::flatbuffers::VOffsetT = 46;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1678,11 +1954,18 @@ impl<'a> STAGE<'a> {
         args: &'args STAGEArgs<'args>
     ) -> ::flatbuffers::WIPOffset<STAGE<'bldr>> {
         let mut builder = STAGEBuilder::new(_fbb);
+        builder.add_SEPARATION_OFFSET_S(args.SEPARATION_OFFSET_S);
+        builder.add_IGNITION_DELAY_S(args.IGNITION_DELAY_S);
+        builder.add_DRAG_COEFFICIENT(args.DRAG_COEFFICIENT);
+        builder.add_REFERENCE_AREA_M2(args.REFERENCE_AREA_M2);
+        builder.add_LENGTH_M(args.LENGTH_M);
+        builder.add_DIAMETER_M(args.DIAMETER_M);
         builder.add_HYPERSONIC_L_OVER_D(args.HYPERSONIC_L_OVER_D);
         builder.add_DRY_MASS_KG(args.DRY_MASS_KG);
         builder.add_PROPELLANT_MASS_KG(args.PROPELLANT_MASS_KG);
         builder.add_BURN_DURATION(args.BURN_DURATION);
         builder.add_THRUST(args.THRUST);
+        if let Some(x) = args.AERO_POLAR { builder.add_AERO_POLAR(x); }
         if let Some(x) = args.COMPATIBLE_PARTNER_STAGES { builder.add_COMPATIBLE_PARTNER_STAGES(x); }
         if let Some(x) = args.MANUFACTURER_EPM_ID { builder.add_MANUFACTURER_EPM_ID(x); }
         if let Some(x) = args.FIGURE_SOURCES { builder.add_FIGURE_SOURCES(x); }
@@ -1690,6 +1973,7 @@ impl<'a> STAGE<'a> {
         if let Some(x) = args.ENGINES { builder.add_ENGINES(x); }
         builder.add_STAGE_NUMBER(args.STAGE_NUMBER);
         builder.add_RATED_REUSE_CYCLES(args.RATED_REUSE_CYCLES);
+        builder.add_DROP_ON_BURNOUT(args.DROP_ON_BURNOUT);
         builder.add_RECOVERY_MODE(args.RECOVERY_MODE);
         builder.add_REUSABLE(args.REUSABLE);
         builder.finish()
@@ -1720,6 +2004,16 @@ impl<'a> STAGE<'a> {
             x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
         });
         let HYPERSONIC_L_OVER_D = self.HYPERSONIC_L_OVER_D();
+        let DIAMETER_M = self.DIAMETER_M();
+        let LENGTH_M = self.LENGTH_M();
+        let REFERENCE_AREA_M2 = self.REFERENCE_AREA_M2();
+        let DRAG_COEFFICIENT = self.DRAG_COEFFICIENT();
+        let IGNITION_DELAY_S = self.IGNITION_DELAY_S();
+        let SEPARATION_OFFSET_S = self.SEPARATION_OFFSET_S();
+        let DROP_ON_BURNOUT = self.DROP_ON_BURNOUT();
+        let AERO_POLAR = self.AERO_POLAR().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         STAGET {
             STAGE_NUMBER,
             ENGINES,
@@ -1735,6 +2029,14 @@ impl<'a> STAGE<'a> {
             MANUFACTURER_EPM_ID,
             COMPATIBLE_PARTNER_STAGES,
             HYPERSONIC_L_OVER_D,
+            DIAMETER_M,
+            LENGTH_M,
+            REFERENCE_AREA_M2,
+            DRAG_COEFFICIENT,
+            IGNITION_DELAY_S,
+            SEPARATION_OFFSET_S,
+            DROP_ON_BURNOUT,
+            AERO_POLAR,
         }
     }
 
@@ -1870,6 +2172,78 @@ impl<'a> STAGE<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(STAGE::VT_HYPERSONIC_L_OVER_D, Some(f64::NAN)).unwrap()}
     }
+
+    /// Outer diameter of the stage, m. NaN: not stated.
+    #[inline]
+    pub fn DIAMETER_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STAGE::VT_DIAMETER_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Overall length of the stage, m. NaN: not stated.
+    #[inline]
+    pub fn LENGTH_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STAGE::VT_LENGTH_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Aerodynamic reference cross-sectional area, m^2. NaN: not stated.
+    #[inline]
+    pub fn REFERENCE_AREA_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STAGE::VT_REFERENCE_AREA_M2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.
+    #[inline]
+    pub fn DRAG_COEFFICIENT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STAGE::VT_DRAG_COEFFICIENT, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.
+    #[inline]
+    pub fn IGNITION_DELAY_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STAGE::VT_IGNITION_DELAY_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Delay after burnout before stage jettison / separation, s. NaN: not stated.
+    #[inline]
+    pub fn SEPARATION_OFFSET_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STAGE::VT_SEPARATION_OFFSET_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// True when this stage separates and drops after burnout.
+    #[inline]
+    pub fn DROP_ON_BURNOUT(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(STAGE::VT_DROP_ON_BURNOUT, Some(true)).unwrap()}
+    }
+
+    /// Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
+    #[inline]
+    pub fn AERO_POLAR(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCAeroPolarPoint<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCAeroPolarPoint>>>>(STAGE::VT_AERO_POLAR, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for STAGE<'_> {
@@ -1892,6 +2266,14 @@ impl ::flatbuffers::Verifiable for STAGE<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MANUFACTURER_EPM_ID", Self::VT_MANUFACTURER_EPM_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("COMPATIBLE_PARTNER_STAGES", Self::VT_COMPATIBLE_PARTNER_STAGES, false)?
             .visit_field::<f64>("HYPERSONIC_L_OVER_D", Self::VT_HYPERSONIC_L_OVER_D, false)?
+            .visit_field::<f64>("DIAMETER_M", Self::VT_DIAMETER_M, false)?
+            .visit_field::<f64>("LENGTH_M", Self::VT_LENGTH_M, false)?
+            .visit_field::<f64>("REFERENCE_AREA_M2", Self::VT_REFERENCE_AREA_M2, false)?
+            .visit_field::<f64>("DRAG_COEFFICIENT", Self::VT_DRAG_COEFFICIENT, false)?
+            .visit_field::<f64>("IGNITION_DELAY_S", Self::VT_IGNITION_DELAY_S, false)?
+            .visit_field::<f64>("SEPARATION_OFFSET_S", Self::VT_SEPARATION_OFFSET_S, false)?
+            .visit_field::<bool>("DROP_ON_BURNOUT", Self::VT_DROP_ON_BURNOUT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ROCAeroPolarPoint>>>>("AERO_POLAR", Self::VT_AERO_POLAR, false)?
             .finish();
         Ok(())
     }
@@ -1912,6 +2294,14 @@ pub struct STAGEArgs<'a> {
     pub MANUFACTURER_EPM_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub COMPATIBLE_PARTNER_STAGES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub HYPERSONIC_L_OVER_D: f64,
+    pub DIAMETER_M: f64,
+    pub LENGTH_M: f64,
+    pub REFERENCE_AREA_M2: f64,
+    pub DRAG_COEFFICIENT: f64,
+    pub IGNITION_DELAY_S: f64,
+    pub SEPARATION_OFFSET_S: f64,
+    pub DROP_ON_BURNOUT: bool,
+    pub AERO_POLAR: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCAeroPolarPoint<'a>>>>>,
 }
 
 impl<'a> Default for STAGEArgs<'a> {
@@ -1932,6 +2322,14 @@ impl<'a> Default for STAGEArgs<'a> {
             MANUFACTURER_EPM_ID: None,
             COMPATIBLE_PARTNER_STAGES: None,
             HYPERSONIC_L_OVER_D: f64::NAN,
+            DIAMETER_M: f64::NAN,
+            LENGTH_M: f64::NAN,
+            REFERENCE_AREA_M2: f64::NAN,
+            DRAG_COEFFICIENT: f64::NAN,
+            IGNITION_DELAY_S: f64::NAN,
+            SEPARATION_OFFSET_S: f64::NAN,
+            DROP_ON_BURNOUT: true,
+            AERO_POLAR: None,
         }
     }
 }
@@ -2013,6 +2411,46 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> STAGEBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_DIAMETER_M(&mut self, DIAMETER_M: f64) {
+        self.fbb_.push_slot::<f64>(STAGE::VT_DIAMETER_M, DIAMETER_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LENGTH_M(&mut self, LENGTH_M: f64) {
+        self.fbb_.push_slot::<f64>(STAGE::VT_LENGTH_M, LENGTH_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_REFERENCE_AREA_M2(&mut self, REFERENCE_AREA_M2: f64) {
+        self.fbb_.push_slot::<f64>(STAGE::VT_REFERENCE_AREA_M2, REFERENCE_AREA_M2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DRAG_COEFFICIENT(&mut self, DRAG_COEFFICIENT: f64) {
+        self.fbb_.push_slot::<f64>(STAGE::VT_DRAG_COEFFICIENT, DRAG_COEFFICIENT, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_IGNITION_DELAY_S(&mut self, IGNITION_DELAY_S: f64) {
+        self.fbb_.push_slot::<f64>(STAGE::VT_IGNITION_DELAY_S, IGNITION_DELAY_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SEPARATION_OFFSET_S(&mut self, SEPARATION_OFFSET_S: f64) {
+        self.fbb_.push_slot::<f64>(STAGE::VT_SEPARATION_OFFSET_S, SEPARATION_OFFSET_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DROP_ON_BURNOUT(&mut self, DROP_ON_BURNOUT: bool) {
+        self.fbb_.push_slot::<bool>(STAGE::VT_DROP_ON_BURNOUT, DROP_ON_BURNOUT, true);
+    }
+
+    #[inline]
+    pub fn add_AERO_POLAR(&mut self, AERO_POLAR: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ROCAeroPolarPoint<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(STAGE::VT_AERO_POLAR, AERO_POLAR);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> STAGEBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         STAGEBuilder {
@@ -2045,6 +2483,14 @@ impl ::core::fmt::Debug for STAGE<'_> {
         ds.field("MANUFACTURER_EPM_ID", &self.MANUFACTURER_EPM_ID());
         ds.field("COMPATIBLE_PARTNER_STAGES", &self.COMPATIBLE_PARTNER_STAGES());
         ds.field("HYPERSONIC_L_OVER_D", &self.HYPERSONIC_L_OVER_D());
+        ds.field("DIAMETER_M", &self.DIAMETER_M());
+        ds.field("LENGTH_M", &self.LENGTH_M());
+        ds.field("REFERENCE_AREA_M2", &self.REFERENCE_AREA_M2());
+        ds.field("DRAG_COEFFICIENT", &self.DRAG_COEFFICIENT());
+        ds.field("IGNITION_DELAY_S", &self.IGNITION_DELAY_S());
+        ds.field("SEPARATION_OFFSET_S", &self.SEPARATION_OFFSET_S());
+        ds.field("DROP_ON_BURNOUT", &self.DROP_ON_BURNOUT());
+        ds.field("AERO_POLAR", &self.AERO_POLAR());
         ds.finish()
     }
 }
@@ -2066,6 +2512,14 @@ pub struct STAGET {
     pub MANUFACTURER_EPM_ID: Option<alloc::string::String>,
     pub COMPATIBLE_PARTNER_STAGES: Option<alloc::vec::Vec<alloc::string::String>>,
     pub HYPERSONIC_L_OVER_D: f64,
+    pub DIAMETER_M: f64,
+    pub LENGTH_M: f64,
+    pub REFERENCE_AREA_M2: f64,
+    pub DRAG_COEFFICIENT: f64,
+    pub IGNITION_DELAY_S: f64,
+    pub SEPARATION_OFFSET_S: f64,
+    pub DROP_ON_BURNOUT: bool,
+    pub AERO_POLAR: Option<alloc::vec::Vec<ROCAeroPolarPointT>>,
 }
 
 impl Default for STAGET {
@@ -2085,6 +2539,14 @@ impl Default for STAGET {
             MANUFACTURER_EPM_ID: None,
             COMPATIBLE_PARTNER_STAGES: None,
             HYPERSONIC_L_OVER_D: f64::NAN,
+            DIAMETER_M: f64::NAN,
+            LENGTH_M: f64::NAN,
+            REFERENCE_AREA_M2: f64::NAN,
+            DRAG_COEFFICIENT: f64::NAN,
+            IGNITION_DELAY_S: f64::NAN,
+            SEPARATION_OFFSET_S: f64::NAN,
+            DROP_ON_BURNOUT: true,
+            AERO_POLAR: None,
         }
     }
 }
@@ -2118,6 +2580,16 @@ impl STAGET {
             let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
         });
         let HYPERSONIC_L_OVER_D = self.HYPERSONIC_L_OVER_D;
+        let DIAMETER_M = self.DIAMETER_M;
+        let LENGTH_M = self.LENGTH_M;
+        let REFERENCE_AREA_M2 = self.REFERENCE_AREA_M2;
+        let DRAG_COEFFICIENT = self.DRAG_COEFFICIENT;
+        let IGNITION_DELAY_S = self.IGNITION_DELAY_S;
+        let SEPARATION_OFFSET_S = self.SEPARATION_OFFSET_S;
+        let DROP_ON_BURNOUT = self.DROP_ON_BURNOUT;
+        let AERO_POLAR = self.AERO_POLAR.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         STAGE::create(_fbb, &STAGEArgs{
             STAGE_NUMBER,
             ENGINES,
@@ -2133,6 +2605,14 @@ impl STAGET {
             MANUFACTURER_EPM_ID,
             COMPATIBLE_PARTNER_STAGES,
             HYPERSONIC_L_OVER_D,
+            DIAMETER_M,
+            LENGTH_M,
+            REFERENCE_AREA_M2,
+            DRAG_COEFFICIENT,
+            IGNITION_DELAY_S,
+            SEPARATION_OFFSET_S,
+            DROP_ON_BURNOUT,
+            AERO_POLAR,
         })
     }
 }

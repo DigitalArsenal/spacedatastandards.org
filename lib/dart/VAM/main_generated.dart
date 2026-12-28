@@ -340,7 +340,8 @@ enum vamMorphologyProvenance {
   MANUFACTURER_CAD(1),
   VERIFIED_NEI(2),
   GROUND_TELESCOPE_MORPHOLOGY(3),
-  SPECULATIVE_ESTIMATE(4);
+  SPECULATIVE_ESTIMATE(4),
+  SATELLITE_IMAGERY_DERIVED(5);
 
   final int value;
   const vamMorphologyProvenance(this.value);
@@ -352,6 +353,7 @@ enum vamMorphologyProvenance {
       case 2: return vamMorphologyProvenance.VERIFIED_NEI;
       case 3: return vamMorphologyProvenance.GROUND_TELESCOPE_MORPHOLOGY;
       case 4: return vamMorphologyProvenance.SPECULATIVE_ESTIMATE;
+      case 5: return vamMorphologyProvenance.SATELLITE_IMAGERY_DERIVED;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -360,7 +362,7 @@ enum vamMorphologyProvenance {
       value == null ? null : vamMorphologyProvenance.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 4;
+  static const int maxValue = 5;
   static const fb.Reader<vamMorphologyProvenance> reader = _vamMorphologyProvenanceReader();
 }
 

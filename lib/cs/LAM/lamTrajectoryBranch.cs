@@ -77,6 +77,26 @@ public struct lamTrajectoryBranch : IFlatbufferObject
   public double[] GetALTITUDE_MArray() { return __p.__vector_as_array<double>(16); }
   /// Ephemeris of the branch.
   public OEM? TRAJECTORY_OEM { get { int o = __p.__offset(18); return o != 0 ? (OEM?)(new OEM()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Target geodetic latitude for this branch, degrees north. NaN means not stated.
+  public double TARGET_LATITUDE_DEG { get { int o = __p.__offset(20); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Target geodetic longitude for this branch, degrees east. NaN means not stated.
+  public double TARGET_LONGITUDE_DEG { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+  public double TARGET_ALTITUDE_M { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Optional target $SIT.ID for this branch.
+  public string TARGET_SITE_ID { get { int o = __p.__offset(26); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetTARGET_SITE_IDBytes() { return __p.__vector_as_span<byte>(26, 1); }
+#else
+  public ArraySegment<byte>? GetTARGET_SITE_IDBytes() { return __p.__vector_as_arraysegment(26); }
+#endif
+  public byte[] GetTARGET_SITE_IDArray() { return __p.__vector_as_array<byte>(26); }
+  /// Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.
+  public double WARHEAD_YIELD_KT { get { int o = __p.__offset(28); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.
+  public double DETONATION_HEIGHT_M { get { int o = __p.__offset(30); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.
+  public double SEPARATION_TIME_S { get { int o = __p.__offset(32); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<lamTrajectoryBranch> CreatelamTrajectoryBranch(FlatBufferBuilder builder,
       StringOffset BRANCH_IDOffset = default(StringOffset),
@@ -86,8 +106,22 @@ public struct lamTrajectoryBranch : IFlatbufferObject
       VectorOffset LATITUDE_DEGOffset = default(VectorOffset),
       VectorOffset LONGITUDE_DEGOffset = default(VectorOffset),
       VectorOffset ALTITUDE_MOffset = default(VectorOffset),
-      Offset<OEM> TRAJECTORY_OEMOffset = default(Offset<OEM>)) {
-    builder.StartTable(8);
+      Offset<OEM> TRAJECTORY_OEMOffset = default(Offset<OEM>),
+      double TARGET_LATITUDE_DEG = Double.NaN,
+      double TARGET_LONGITUDE_DEG = Double.NaN,
+      double TARGET_ALTITUDE_M = Double.NaN,
+      StringOffset TARGET_SITE_IDOffset = default(StringOffset),
+      double WARHEAD_YIELD_KT = Double.NaN,
+      double DETONATION_HEIGHT_M = Double.NaN,
+      double SEPARATION_TIME_S = Double.NaN) {
+    builder.StartTable(15);
+    lamTrajectoryBranch.AddSEPARATION_TIME_S(builder, SEPARATION_TIME_S);
+    lamTrajectoryBranch.AddDETONATION_HEIGHT_M(builder, DETONATION_HEIGHT_M);
+    lamTrajectoryBranch.AddWARHEAD_YIELD_KT(builder, WARHEAD_YIELD_KT);
+    lamTrajectoryBranch.AddTARGET_ALTITUDE_M(builder, TARGET_ALTITUDE_M);
+    lamTrajectoryBranch.AddTARGET_LONGITUDE_DEG(builder, TARGET_LONGITUDE_DEG);
+    lamTrajectoryBranch.AddTARGET_LATITUDE_DEG(builder, TARGET_LATITUDE_DEG);
+    lamTrajectoryBranch.AddTARGET_SITE_ID(builder, TARGET_SITE_IDOffset);
     lamTrajectoryBranch.AddTRAJECTORY_OEM(builder, TRAJECTORY_OEMOffset);
     lamTrajectoryBranch.AddALTITUDE_M(builder, ALTITUDE_MOffset);
     lamTrajectoryBranch.AddLONGITUDE_DEG(builder, LONGITUDE_DEGOffset);
@@ -99,7 +133,7 @@ public struct lamTrajectoryBranch : IFlatbufferObject
     return lamTrajectoryBranch.EndlamTrajectoryBranch(builder);
   }
 
-  public static void StartlamTrajectoryBranch(FlatBufferBuilder builder) { builder.StartTable(8); }
+  public static void StartlamTrajectoryBranch(FlatBufferBuilder builder) { builder.StartTable(15); }
   public static void AddBRANCH_ID(FlatBufferBuilder builder, StringOffset BRANCH_IDOffset) { builder.AddOffset(0, BRANCH_IDOffset.Value, 0); }
   public static void AddKIND(FlatBufferBuilder builder, lamBranchKind KIND) { builder.AddSbyte(1, (sbyte)KIND, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(2, NAMEOffset.Value, 0); }
@@ -128,6 +162,13 @@ public struct lamTrajectoryBranch : IFlatbufferObject
   public static VectorOffset CreateALTITUDE_MVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartALTITUDE_MVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
   public static void AddTRAJECTORY_OEM(FlatBufferBuilder builder, Offset<OEM> TRAJECTORY_OEMOffset) { builder.AddOffset(7, TRAJECTORY_OEMOffset.Value, 0); }
+  public static void AddTARGET_LATITUDE_DEG(FlatBufferBuilder builder, double TARGET_LATITUDE_DEG) { builder.AddDouble(8, TARGET_LATITUDE_DEG, Double.NaN); }
+  public static void AddTARGET_LONGITUDE_DEG(FlatBufferBuilder builder, double TARGET_LONGITUDE_DEG) { builder.AddDouble(9, TARGET_LONGITUDE_DEG, Double.NaN); }
+  public static void AddTARGET_ALTITUDE_M(FlatBufferBuilder builder, double TARGET_ALTITUDE_M) { builder.AddDouble(10, TARGET_ALTITUDE_M, Double.NaN); }
+  public static void AddTARGET_SITE_ID(FlatBufferBuilder builder, StringOffset TARGET_SITE_IDOffset) { builder.AddOffset(11, TARGET_SITE_IDOffset.Value, 0); }
+  public static void AddWARHEAD_YIELD_KT(FlatBufferBuilder builder, double WARHEAD_YIELD_KT) { builder.AddDouble(12, WARHEAD_YIELD_KT, Double.NaN); }
+  public static void AddDETONATION_HEIGHT_M(FlatBufferBuilder builder, double DETONATION_HEIGHT_M) { builder.AddDouble(13, DETONATION_HEIGHT_M, Double.NaN); }
+  public static void AddSEPARATION_TIME_S(FlatBufferBuilder builder, double SEPARATION_TIME_S) { builder.AddDouble(14, SEPARATION_TIME_S, Double.NaN); }
   public static Offset<lamTrajectoryBranch> EndlamTrajectoryBranch(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // BRANCH_ID
@@ -151,6 +192,13 @@ public struct lamTrajectoryBranch : IFlatbufferObject
     _o.ALTITUDE_M = new List<double>();
     for (var _j = 0; _j < this.ALTITUDE_MLength; ++_j) {_o.ALTITUDE_M.Add(this.ALTITUDE_M(_j));}
     _o.TRAJECTORY_OEM = this.TRAJECTORY_OEM.HasValue ? this.TRAJECTORY_OEM.Value.UnPack() : null;
+    _o.TARGET_LATITUDE_DEG = this.TARGET_LATITUDE_DEG;
+    _o.TARGET_LONGITUDE_DEG = this.TARGET_LONGITUDE_DEG;
+    _o.TARGET_ALTITUDE_M = this.TARGET_ALTITUDE_M;
+    _o.TARGET_SITE_ID = this.TARGET_SITE_ID;
+    _o.WARHEAD_YIELD_KT = this.WARHEAD_YIELD_KT;
+    _o.DETONATION_HEIGHT_M = this.DETONATION_HEIGHT_M;
+    _o.SEPARATION_TIME_S = this.SEPARATION_TIME_S;
   }
   public static Offset<lamTrajectoryBranch> Pack(FlatBufferBuilder builder, lamTrajectoryBranchT _o) {
     if (_o == null) return default(Offset<lamTrajectoryBranch>);
@@ -177,6 +225,7 @@ public struct lamTrajectoryBranch : IFlatbufferObject
       _ALTITUDE_M = CreateALTITUDE_MVector(builder, __ALTITUDE_M);
     }
     var _TRAJECTORY_OEM = _o.TRAJECTORY_OEM == null ? default(Offset<OEM>) : OEM.Pack(builder, _o.TRAJECTORY_OEM);
+    var _TARGET_SITE_ID = _o.TARGET_SITE_ID == null ? default(StringOffset) : builder.CreateString(_o.TARGET_SITE_ID);
     return CreatelamTrajectoryBranch(
       builder,
       _BRANCH_ID,
@@ -186,7 +235,14 @@ public struct lamTrajectoryBranch : IFlatbufferObject
       _LATITUDE_DEG,
       _LONGITUDE_DEG,
       _ALTITUDE_M,
-      _TRAJECTORY_OEM);
+      _TRAJECTORY_OEM,
+      _o.TARGET_LATITUDE_DEG,
+      _o.TARGET_LONGITUDE_DEG,
+      _o.TARGET_ALTITUDE_M,
+      _TARGET_SITE_ID,
+      _o.WARHEAD_YIELD_KT,
+      _o.DETONATION_HEIGHT_M,
+      _o.SEPARATION_TIME_S);
   }
 }
 
@@ -200,6 +256,13 @@ public class lamTrajectoryBranchT
   public List<double> LONGITUDE_DEG { get; set; }
   public List<double> ALTITUDE_M { get; set; }
   public OEMT TRAJECTORY_OEM { get; set; }
+  public double TARGET_LATITUDE_DEG { get; set; }
+  public double TARGET_LONGITUDE_DEG { get; set; }
+  public double TARGET_ALTITUDE_M { get; set; }
+  public string TARGET_SITE_ID { get; set; }
+  public double WARHEAD_YIELD_KT { get; set; }
+  public double DETONATION_HEIGHT_M { get; set; }
+  public double SEPARATION_TIME_S { get; set; }
 
   public lamTrajectoryBranchT() {
     this.BRANCH_ID = null;
@@ -210,6 +273,13 @@ public class lamTrajectoryBranchT
     this.LONGITUDE_DEG = null;
     this.ALTITUDE_M = null;
     this.TRAJECTORY_OEM = null;
+    this.TARGET_LATITUDE_DEG = Double.NaN;
+    this.TARGET_LONGITUDE_DEG = Double.NaN;
+    this.TARGET_ALTITUDE_M = Double.NaN;
+    this.TARGET_SITE_ID = null;
+    this.WARHEAD_YIELD_KT = Double.NaN;
+    this.DETONATION_HEIGHT_M = Double.NaN;
+    this.SEPARATION_TIME_S = Double.NaN;
   }
 }
 
@@ -227,6 +297,13 @@ static public class lamTrajectoryBranchVerify
       && verifier.VerifyVectorOfData(tablePos, 14 /*LONGITUDE_DEG*/, 8 /*double*/, false)
       && verifier.VerifyVectorOfData(tablePos, 16 /*ALTITUDE_M*/, 8 /*double*/, false)
       && verifier.VerifyTable(tablePos, 18 /*TRAJECTORY_OEM*/, OEMVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 20 /*TARGET_LATITUDE_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 22 /*TARGET_LONGITUDE_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 24 /*TARGET_ALTITUDE_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 26 /*TARGET_SITE_ID*/, false)
+      && verifier.VerifyField(tablePos, 28 /*WARHEAD_YIELD_KT*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 30 /*DETONATION_HEIGHT_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 32 /*SEPARATION_TIME_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

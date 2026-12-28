@@ -16,8 +16,19 @@ public final class lamMissionPhase {
   public static final byte ORBIT_INSERTION = 7;
   public static final byte ABORT = 8;
   public static final byte COMPLETE = 9;
+  public static final byte POWERED_GLIDE = 10;
+  public static final byte HYPERSONIC_GLIDE = 11;
+  public static final byte MIDCOURSE_COAST = 12;
+  public static final byte PBV_DEPLOYMENT = 13;
+  public static final byte MIRV_SEPARATION = 14;
+  public static final byte REENTRY = 15;
+  public static final byte TERMINAL = 16;
+  public static final byte INTERCEPT = 17;
+  public static final byte IMPACT = 18;
+  public static final byte CRUISE = 19;
+  public static final byte DETONATION = 20;
 
-  public static final String[] names = { "UNKNOWN", "PRELAUNCH", "LIFTOFF", "BOOST", "STAGE_SEPARATION", "UPPER_STAGE", "COAST", "ORBIT_INSERTION", "ABORT", "COMPLETE", };
+  public static final String[] names = { "UNKNOWN", "PRELAUNCH", "LIFTOFF", "BOOST", "STAGE_SEPARATION", "UPPER_STAGE", "COAST", "ORBIT_INSERTION", "ABORT", "COMPLETE", "POWERED_GLIDE", "HYPERSONIC_GLIDE", "MIDCOURSE_COAST", "PBV_DEPLOYMENT", "MIRV_SEPARATION", "REENTRY", "TERMINAL", "INTERCEPT", "IMPACT", "CRUISE", "DETONATION", };
 
   public static String name(int e) { return names[e]; }
 }

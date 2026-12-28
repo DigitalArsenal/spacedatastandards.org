@@ -17,5 +17,11 @@ class DestructionCause private constructor() {
         const val CYBER_BUS_TAKEOVER: Byte = 11
         const val STRUCTURAL_MEMBER_SEVERANCE: Byte = 12
         const val PIER_COLLAPSE: Byte = 13
+        const val BLAST_OVERPRESSURE: Byte = 14
+        const val THERMAL_FLASH: Byte = 15
+        const val CRATER_EXCAVATION: Byte = 16
+        const val DEBRIS_STRIKE: Byte = 17
+        const val GROUND_SHOCK: Byte = 18
+        const val EMP_DAMAGE: Byte = 19
     }
 }

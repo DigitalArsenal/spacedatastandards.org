@@ -17,8 +17,13 @@ public final class MissilePhase {
   public static final byte DIVERT_ATTITUDE_CONTROL = 11;
   public static final byte ACQUISITION = 12;
   public static final byte VIRTUAL_INTERCEPT = 13;
+  public static final byte HYPERSONIC_GLIDE = 14;
+  public static final byte POST_BOOST_DISPENSE = 15;
+  public static final byte REENTRY = 16;
+  public static final byte IMPACT = 17;
+  public static final byte DETONATION = 18;
 
-  public static final String[] names = { "CAPTIVE", "LAUNCH", "BOOST", "SUSTAIN", "COAST", "TERMINAL", "INTERCEPT", "MISS", "SELF_DESTRUCT", "SEPARATION", "MIDCOURSE_COAST", "DIVERT_ATTITUDE_CONTROL", "ACQUISITION", "VIRTUAL_INTERCEPT", };
+  public static final String[] names = { "CAPTIVE", "LAUNCH", "BOOST", "SUSTAIN", "COAST", "TERMINAL", "INTERCEPT", "MISS", "SELF_DESTRUCT", "SEPARATION", "MIDCOURSE_COAST", "DIVERT_ATTITUDE_CONTROL", "ACQUISITION", "VIRTUAL_INTERCEPT", "HYPERSONIC_GLIDE", "POST_BOOST_DISPENSE", "REENTRY", "IMPACT", "DETONATION", };
 
   public static String name(int e) { return names[e]; }
 }

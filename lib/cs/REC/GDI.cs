@@ -243,6 +243,24 @@ public struct GDI : IFlatbufferObject
   public ArraySegment<byte>? GetEPHEMERIS_REFBytes() { return __p.__vector_as_arraysegment(78); }
 #endif
   public byte[] GetEPHEMERIS_REFArray() { return __p.__vector_as_array<byte>(78); }
+  /// Full structured provenance and license metadata for this imagery product.
+  public PVN? PROVENANCE { get { int o = __p.__offset(80); return o != 0 ? (PVN?)(new PVN()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated).
+  public uint IMAGER_NORAD_CAT_ID { get { int o = __p.__offset(82); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  /// COSPAR international designator or platform identifier of the imaging satellite.
+  public string IMAGER_OBJECT_ID { get { int o = __p.__offset(84); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetIMAGER_OBJECT_IDBytes() { return __p.__vector_as_span<byte>(84, 1); }
+#else
+  public ArraySegment<byte>? GetIMAGER_OBJECT_IDBytes() { return __p.__vector_as_arraysegment(84); }
+#endif
+  public byte[] GetIMAGER_OBJECT_IDArray() { return __p.__vector_as_array<byte>(84); }
+  /// Sensor off-nadir look angle at capture time, degrees. NaN when not stated.
+  public float OFF_NADIR_DEG { get { int o = __p.__offset(86); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// Solar elevation angle above local horizon at capture time, degrees. NaN when not stated.
+  public float SUN_ELEVATION_DEG { get { int o = __p.__offset(88); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
+  public float SUN_AZIMUTH_DEG { get { int o = __p.__offset(90); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
 
   public static Offset<GDI> CreateGDI(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -282,13 +300,25 @@ public struct GDI : IFlatbufferObject
       double IMAGE_TIME_UNCERTAINTY_S = Double.NaN,
       gdiEpochMethod EPOCH_SOURCE = gdiEpochMethod.UNSPECIFIED,
       double POSE_FIT_RMS_PX = Double.NaN,
-      StringOffset EPHEMERIS_REFOffset = default(StringOffset)) {
-    builder.StartTable(38);
+      StringOffset EPHEMERIS_REFOffset = default(StringOffset),
+      Offset<PVN> PROVENANCEOffset = default(Offset<PVN>),
+      uint IMAGER_NORAD_CAT_ID = 0,
+      StringOffset IMAGER_OBJECT_IDOffset = default(StringOffset),
+      float OFF_NADIR_DEG = Single.NaN,
+      float SUN_ELEVATION_DEG = Single.NaN,
+      float SUN_AZIMUTH_DEG = Single.NaN) {
+    builder.StartTable(44);
     GDI.AddPOSE_FIT_RMS_PX(builder, POSE_FIT_RMS_PX);
     GDI.AddIMAGE_TIME_UNCERTAINTY_S(builder, IMAGE_TIME_UNCERTAINTY_S);
     GDI.AddGROUND_SAMPLE_DISTANCE_M(builder, GROUND_SAMPLE_DISTANCE_M);
     GDI.AddCLOUD_COVER_PCT(builder, CLOUD_COVER_PCT);
     GDI.AddFILESIZE(builder, FILESIZE);
+    GDI.AddSUN_AZIMUTH_DEG(builder, SUN_AZIMUTH_DEG);
+    GDI.AddSUN_ELEVATION_DEG(builder, SUN_ELEVATION_DEG);
+    GDI.AddOFF_NADIR_DEG(builder, OFF_NADIR_DEG);
+    GDI.AddIMAGER_OBJECT_ID(builder, IMAGER_OBJECT_IDOffset);
+    GDI.AddIMAGER_NORAD_CAT_ID(builder, IMAGER_NORAD_CAT_ID);
+    GDI.AddPROVENANCE(builder, PROVENANCEOffset);
     GDI.AddEPHEMERIS_REF(builder, EPHEMERIS_REFOffset);
     GDI.AddLICENSE_URL(builder, LICENSE_URLOffset);
     GDI.AddLICENSE(builder, LICENSEOffset);
@@ -325,7 +355,7 @@ public struct GDI : IFlatbufferObject
     return GDI.EndGDI(builder);
   }
 
-  public static void StartGDI(FlatBufferBuilder builder) { builder.StartTable(38); }
+  public static void StartGDI(FlatBufferBuilder builder) { builder.StartTable(44); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddID_SENSOR(FlatBufferBuilder builder, StringOffset ID_SENSOROffset) { builder.AddOffset(1, ID_SENSOROffset.Value, 0); }
   public static void AddORIG_SENSOR_ID(FlatBufferBuilder builder, StringOffset ORIG_SENSOR_IDOffset) { builder.AddOffset(2, ORIG_SENSOR_IDOffset.Value, 0); }
@@ -384,6 +414,12 @@ public struct GDI : IFlatbufferObject
   public static void AddEPOCH_SOURCE(FlatBufferBuilder builder, gdiEpochMethod EPOCH_SOURCE) { builder.AddSbyte(35, (sbyte)EPOCH_SOURCE, 0); }
   public static void AddPOSE_FIT_RMS_PX(FlatBufferBuilder builder, double POSE_FIT_RMS_PX) { builder.AddDouble(36, POSE_FIT_RMS_PX, Double.NaN); }
   public static void AddEPHEMERIS_REF(FlatBufferBuilder builder, StringOffset EPHEMERIS_REFOffset) { builder.AddOffset(37, EPHEMERIS_REFOffset.Value, 0); }
+  public static void AddPROVENANCE(FlatBufferBuilder builder, Offset<PVN> PROVENANCEOffset) { builder.AddOffset(38, PROVENANCEOffset.Value, 0); }
+  public static void AddIMAGER_NORAD_CAT_ID(FlatBufferBuilder builder, uint IMAGER_NORAD_CAT_ID) { builder.AddUint(39, IMAGER_NORAD_CAT_ID, 0); }
+  public static void AddIMAGER_OBJECT_ID(FlatBufferBuilder builder, StringOffset IMAGER_OBJECT_IDOffset) { builder.AddOffset(40, IMAGER_OBJECT_IDOffset.Value, 0); }
+  public static void AddOFF_NADIR_DEG(FlatBufferBuilder builder, float OFF_NADIR_DEG) { builder.AddFloat(41, OFF_NADIR_DEG, Single.NaN); }
+  public static void AddSUN_ELEVATION_DEG(FlatBufferBuilder builder, float SUN_ELEVATION_DEG) { builder.AddFloat(42, SUN_ELEVATION_DEG, Single.NaN); }
+  public static void AddSUN_AZIMUTH_DEG(FlatBufferBuilder builder, float SUN_AZIMUTH_DEG) { builder.AddFloat(43, SUN_AZIMUTH_DEG, Single.NaN); }
   public static Offset<GDI> EndGDI(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<GDI>(o);
@@ -438,6 +474,12 @@ public struct GDI : IFlatbufferObject
     _o.EPOCH_SOURCE = this.EPOCH_SOURCE;
     _o.POSE_FIT_RMS_PX = this.POSE_FIT_RMS_PX;
     _o.EPHEMERIS_REF = this.EPHEMERIS_REF;
+    _o.PROVENANCE = this.PROVENANCE.HasValue ? this.PROVENANCE.Value.UnPack() : null;
+    _o.IMAGER_NORAD_CAT_ID = this.IMAGER_NORAD_CAT_ID;
+    _o.IMAGER_OBJECT_ID = this.IMAGER_OBJECT_ID;
+    _o.OFF_NADIR_DEG = this.OFF_NADIR_DEG;
+    _o.SUN_ELEVATION_DEG = this.SUN_ELEVATION_DEG;
+    _o.SUN_AZIMUTH_DEG = this.SUN_AZIMUTH_DEG;
   }
   public static Offset<GDI> Pack(FlatBufferBuilder builder, GDIT _o) {
     if (_o == null) return default(Offset<GDI>);
@@ -489,6 +531,8 @@ public struct GDI : IFlatbufferObject
     var _LICENSE = _o.LICENSE == null ? default(StringOffset) : builder.CreateString(_o.LICENSE);
     var _LICENSE_URL = _o.LICENSE_URL == null ? default(StringOffset) : builder.CreateString(_o.LICENSE_URL);
     var _EPHEMERIS_REF = _o.EPHEMERIS_REF == null ? default(StringOffset) : builder.CreateString(_o.EPHEMERIS_REF);
+    var _PROVENANCE = _o.PROVENANCE == null ? default(Offset<PVN>) : PVN.Pack(builder, _o.PROVENANCE);
+    var _IMAGER_OBJECT_ID = _o.IMAGER_OBJECT_ID == null ? default(StringOffset) : builder.CreateString(_o.IMAGER_OBJECT_ID);
     return CreateGDI(
       builder,
       _ID,
@@ -528,7 +572,13 @@ public struct GDI : IFlatbufferObject
       _o.IMAGE_TIME_UNCERTAINTY_S,
       _o.EPOCH_SOURCE,
       _o.POSE_FIT_RMS_PX,
-      _EPHEMERIS_REF);
+      _EPHEMERIS_REF,
+      _PROVENANCE,
+      _o.IMAGER_NORAD_CAT_ID,
+      _IMAGER_OBJECT_ID,
+      _o.OFF_NADIR_DEG,
+      _o.SUN_ELEVATION_DEG,
+      _o.SUN_AZIMUTH_DEG);
   }
 }
 
@@ -572,6 +622,12 @@ public class GDIT
   public gdiEpochMethod EPOCH_SOURCE { get; set; }
   public double POSE_FIT_RMS_PX { get; set; }
   public string EPHEMERIS_REF { get; set; }
+  public PVNT PROVENANCE { get; set; }
+  public uint IMAGER_NORAD_CAT_ID { get; set; }
+  public string IMAGER_OBJECT_ID { get; set; }
+  public float OFF_NADIR_DEG { get; set; }
+  public float SUN_ELEVATION_DEG { get; set; }
+  public float SUN_AZIMUTH_DEG { get; set; }
 
   public GDIT() {
     this.ID = null;
@@ -612,6 +668,12 @@ public class GDIT
     this.EPOCH_SOURCE = gdiEpochMethod.UNSPECIFIED;
     this.POSE_FIT_RMS_PX = Double.NaN;
     this.EPHEMERIS_REF = null;
+    this.PROVENANCE = null;
+    this.IMAGER_NORAD_CAT_ID = 0;
+    this.IMAGER_OBJECT_ID = null;
+    this.OFF_NADIR_DEG = Single.NaN;
+    this.SUN_ELEVATION_DEG = Single.NaN;
+    this.SUN_AZIMUTH_DEG = Single.NaN;
   }
   public static GDIT DeserializeFromBinary(byte[] fbBuffer) {
     return GDI.GetRootAsGDI(new ByteBuffer(fbBuffer)).UnPack();
@@ -667,6 +729,12 @@ static public class GDIVerify
       && verifier.VerifyField(tablePos, 74 /*EPOCH_SOURCE*/, 1 /*gdiEpochMethod*/, 1, false)
       && verifier.VerifyField(tablePos, 76 /*POSE_FIT_RMS_PX*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 78 /*EPHEMERIS_REF*/, false)
+      && verifier.VerifyTable(tablePos, 80 /*PROVENANCE*/, PVNVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 82 /*IMAGER_NORAD_CAT_ID*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyString(tablePos, 84 /*IMAGER_OBJECT_ID*/, false)
+      && verifier.VerifyField(tablePos, 86 /*OFF_NADIR_DEG*/, 4 /*float*/, 4, false)
+      && verifier.VerifyField(tablePos, 88 /*SUN_ELEVATION_DEG*/, 4 /*float*/, 4, false)
+      && verifier.VerifyField(tablePos, 90 /*SUN_AZIMUTH_DEG*/, 4 /*float*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

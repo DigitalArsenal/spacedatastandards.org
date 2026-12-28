@@ -60,6 +60,20 @@ enum SiteType:
     /// makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a
     /// factory that stays in place is a MANUFACTURING_FACILITY
     SiteType_EXPEDITIONARY_MANUFACTURING_UNIT = 34
+    /// A hardened underground missile launch silo or silo complex
+    SiteType_ICBM_SILO = 35
+    /// A ballistic missile submarine homeport or strategic naval base
+    SiteType_SSBN_BASE = 36
+    /// A fixed land-based missile defense interceptor site
+    SiteType_AEGIS_ASHORE_SITE = 37
+    /// A military airbase or bomber/fighter airfield
+    SiteType_AIRBASE = 38
+    /// A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex
+    SiteType_MISSILE_GARRISON = 39
+    /// An anti-ballistic missile or strategic air-defense interceptor site
+    SiteType_ABM_DEFENSE_SITE = 40
+    /// A military naval base or surface fleet port
+    SiteType_NAVAL_BASE = 41
 
 /// Where a site stands in its life. IAEA PRIS/RRDB terms; compatible with the
 /// EU INSPIRE ConditionOfFacilityValue list. Ordinals are wire values: append only.
@@ -112,6 +126,8 @@ enum sitPartyRole:
     sitPartyRole_OWNER = 2
     /// Licenses and inspects the site
     sitPartyRole_REGULATOR = 3
+    /// Higher military command, service branch, or operational formation exercising authority over the site
+    sitPartyRole_COMMAND = 4
 
 /// What a quantity of a site measures. Ordinals are wire values: append only.
 enum sitQuantityKind:
@@ -174,6 +190,8 @@ class SITDryDockSpec
 class RectennaReceiver
 
 class OffshoreConstraints
+
+class SITAssetInventory
 
 class SIT
 
@@ -608,6 +626,86 @@ struct OffshoreConstraintsBuilder:
     def end():
         return b_.EndObject()
 
+/// One hosted armament, launch vehicle, or materiel inventory slot at a site.
+class SITAssetInventory : flatbuffers.handle
+    /// Stable slot identifier within this site record.
+    def SLOT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").
+    def ASSET_STANDARD() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Identifier of the hosted asset record in ASSET_STANDARD.
+    def ASSET_RECORD_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Optional CIDv1 pinning the exact hosted asset record bytes.
+    def ASSET_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Display name of the hosted armament, vehicle, or system.
+    def ASSET_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty).
+    def INITIAL_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 14, 0)
+    /// Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset).
+    def REMAINING_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 16, 0)
+    /// Ready-to-launch or operationally available quantity at AS_OF_EPOCH.
+    def READY_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 18, 0)
+    /// ISO 8601 UTC epoch when INITIAL_COUNT was established.
+    def BASELINE_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 20)
+    /// ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state.
+    def AS_OF_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
+    /// Provenance citation for the inventory count.
+    def CITATION() -> SITCitation?:
+        let o = flatbuffers.field_table(buf_, pos_, 24)
+        return if o: SITCitation { buf_, o } else: nil
+
+def GetRootAsSITAssetInventory(buf:string): return SITAssetInventory { buf, flatbuffers.indirect(buf, 0) }
+
+struct SITAssetInventoryBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(11)
+        return this
+    def add_SLOT_ID(SLOT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, SLOT_ID)
+        return this
+    def add_ASSET_STANDARD(ASSET_STANDARD:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, ASSET_STANDARD)
+        return this
+    def add_ASSET_RECORD_ID(ASSET_RECORD_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, ASSET_RECORD_ID)
+        return this
+    def add_ASSET_CID(ASSET_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, ASSET_CID)
+        return this
+    def add_ASSET_NAME(ASSET_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, ASSET_NAME)
+        return this
+    def add_INITIAL_COUNT(INITIAL_COUNT:int):
+        b_.PrependUint32Slot(5, INITIAL_COUNT, 0)
+        return this
+    def add_REMAINING_COUNT(REMAINING_COUNT:int):
+        b_.PrependUint32Slot(6, REMAINING_COUNT, 0)
+        return this
+    def add_READY_COUNT(READY_COUNT:int):
+        b_.PrependUint32Slot(7, READY_COUNT, 0)
+        return this
+    def add_BASELINE_EPOCH(BASELINE_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, BASELINE_EPOCH)
+        return this
+    def add_AS_OF_EPOCH(AS_OF_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, AS_OF_EPOCH)
+        return this
+    def add_CITATION(CITATION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, CITATION)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Site Information Message
 class SIT : flatbuffers.handle
     /// Unique identifier for the site, BE_NUMBER
@@ -791,13 +889,18 @@ class SIT : flatbuffers.handle
     /// not stated.
     def MAX_SUBARRAY_COUNT() -> int:
         return flatbuffers.field_uint16(buf_, pos_, 96, 0)
+    /// Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
+    def ASSET_INVENTORY(i:int) -> SITAssetInventory:
+        return SITAssetInventory { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 98) + i * 4) }
+    def ASSET_INVENTORY_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 98)
 
 def GetRootAsSIT(buf:string): return SIT { buf, flatbuffers.indirect(buf, 0) }
 
 struct SITBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(47)
+        b_.StartObject(48)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -940,6 +1043,9 @@ struct SITBuilder:
     def add_MAX_SUBARRAY_COUNT(MAX_SUBARRAY_COUNT:int):
         b_.PrependUint16Slot(46, MAX_SUBARRAY_COUNT, 0)
         return this
+    def add_ASSET_INVENTORY(ASSET_INVENTORY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(47, ASSET_INVENTORY)
+        return this
     def end():
         return b_.EndObject()
 
@@ -981,6 +1087,13 @@ def SITCreatePARTIESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
 def SITStartQUANTITIESVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def SITCreateQUANTITIESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def SITStartASSETINVENTORYVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SITCreateASSETINVENTORYVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

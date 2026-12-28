@@ -1,5 +1,5 @@
-// Hash: 6a1e77df60eb0b6133af68ceb0a0bb52d5ab50fce88d07d061c0914a77723b1c
-// Version: 0.0.4
+// Hash: c01beb782cfbb8fcc014e3b0934adbb480d01eccf8f8d0a855479bdb2b4234e3
+// Version: 0.0.5
 // -----------------------------------END_HEADER
 enum WeaponType : byte {
   MG_SMALL = 0,       // Small caliber MG (<10mm)
@@ -47,6 +47,10 @@ enum wpnWarheadKind : byte {
   KINETIC_HTK = 9,
   SUBMUNITION = 10,
   OTHER = 11,
+  NUCLEAR_FISSION = 12,
+  THERMONUCLEAR = 13,
+  ENHANCED_RADIATION = 14,
+  NUCLEAR_EMP = 15,
 }
 
 enum FuzeType : byte {
@@ -109,6 +113,20 @@ table WPNWarheadProfile {
   ESTIMATE_UNCERTAINTY_FRAC:double = nan;
   /// Source citation or public-estimate provenance note.
   PROVENANCE_NOTE:string;
+  /// Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+  YIELD_KT:double = nan;
+  /// Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  MIN_YIELD_KT:double = nan;
+  /// Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  MAX_YIELD_KT:double = nan;
+  /// Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+  MIRV_COUNT:uint16 = 0;
+  /// Number of penetration aids / decoys carried by the payload bus. 0 means none or not stated.
+  DECOY_COUNT:uint16 = 0;
+  /// Circular error probable (CEP), m. NaN means not stated.
+  CEP_M:double = nan;
+  /// Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+  NOMINAL_BURST_HEIGHT_M:double = nan;
 }
 
 /// Directed-energy weapon (HEL / HPM) engagement and emitter parameters.

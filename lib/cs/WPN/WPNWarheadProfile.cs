@@ -44,6 +44,20 @@ public struct WPNWarheadProfile : IFlatbufferObject
   public ArraySegment<byte>? GetPROVENANCE_NOTEBytes() { return __p.__vector_as_arraysegment(16); }
 #endif
   public byte[] GetPROVENANCE_NOTEArray() { return __p.__vector_as_array<byte>(16); }
+  /// Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+  public double YIELD_KT { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  public double MIN_YIELD_KT { get { int o = __p.__offset(20); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  public double MAX_YIELD_KT { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+  public ushort MIRV_COUNT { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetUshort(o + __p.bb_pos) : (ushort)0; } }
+  /// Number of penetration aids / decoys carried by the payload bus. 0 means none or not stated.
+  public ushort DECOY_COUNT { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetUshort(o + __p.bb_pos) : (ushort)0; } }
+  /// Circular error probable (CEP), m. NaN means not stated.
+  public double CEP_M { get { int o = __p.__offset(28); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+  public double NOMINAL_BURST_HEIGHT_M { get { int o = __p.__offset(30); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<WPNWarheadProfile> CreateWPNWarheadProfile(FlatBufferBuilder builder,
       wpnWarheadKind WARHEAD_TYPE = wpnWarheadKind.UNSPECIFIED,
@@ -52,19 +66,33 @@ public struct WPNWarheadProfile : IFlatbufferObject
       double NOMINAL_STANDOFF_M = Double.NaN,
       StringOffset TARGET_CLASS_COUPLINGOffset = default(StringOffset),
       double ESTIMATE_UNCERTAINTY_FRAC = Double.NaN,
-      StringOffset PROVENANCE_NOTEOffset = default(StringOffset)) {
-    builder.StartTable(7);
+      StringOffset PROVENANCE_NOTEOffset = default(StringOffset),
+      double YIELD_KT = Double.NaN,
+      double MIN_YIELD_KT = Double.NaN,
+      double MAX_YIELD_KT = Double.NaN,
+      ushort MIRV_COUNT = 0,
+      ushort DECOY_COUNT = 0,
+      double CEP_M = Double.NaN,
+      double NOMINAL_BURST_HEIGHT_M = Double.NaN) {
+    builder.StartTable(14);
+    WPNWarheadProfile.AddNOMINAL_BURST_HEIGHT_M(builder, NOMINAL_BURST_HEIGHT_M);
+    WPNWarheadProfile.AddCEP_M(builder, CEP_M);
+    WPNWarheadProfile.AddMAX_YIELD_KT(builder, MAX_YIELD_KT);
+    WPNWarheadProfile.AddMIN_YIELD_KT(builder, MIN_YIELD_KT);
+    WPNWarheadProfile.AddYIELD_KT(builder, YIELD_KT);
     WPNWarheadProfile.AddESTIMATE_UNCERTAINTY_FRAC(builder, ESTIMATE_UNCERTAINTY_FRAC);
     WPNWarheadProfile.AddNOMINAL_STANDOFF_M(builder, NOMINAL_STANDOFF_M);
     WPNWarheadProfile.AddLINER_DIAMETER_M(builder, LINER_DIAMETER_M);
     WPNWarheadProfile.AddWARHEAD_MASS_KG(builder, WARHEAD_MASS_KG);
     WPNWarheadProfile.AddPROVENANCE_NOTE(builder, PROVENANCE_NOTEOffset);
     WPNWarheadProfile.AddTARGET_CLASS_COUPLING(builder, TARGET_CLASS_COUPLINGOffset);
+    WPNWarheadProfile.AddDECOY_COUNT(builder, DECOY_COUNT);
+    WPNWarheadProfile.AddMIRV_COUNT(builder, MIRV_COUNT);
     WPNWarheadProfile.AddWARHEAD_TYPE(builder, WARHEAD_TYPE);
     return WPNWarheadProfile.EndWPNWarheadProfile(builder);
   }
 
-  public static void StartWPNWarheadProfile(FlatBufferBuilder builder) { builder.StartTable(7); }
+  public static void StartWPNWarheadProfile(FlatBufferBuilder builder) { builder.StartTable(14); }
   public static void AddWARHEAD_TYPE(FlatBufferBuilder builder, wpnWarheadKind WARHEAD_TYPE) { builder.AddSbyte(0, (sbyte)WARHEAD_TYPE, 0); }
   public static void AddWARHEAD_MASS_KG(FlatBufferBuilder builder, double WARHEAD_MASS_KG) { builder.AddDouble(1, WARHEAD_MASS_KG, Double.NaN); }
   public static void AddLINER_DIAMETER_M(FlatBufferBuilder builder, double LINER_DIAMETER_M) { builder.AddDouble(2, LINER_DIAMETER_M, Double.NaN); }
@@ -72,6 +100,13 @@ public struct WPNWarheadProfile : IFlatbufferObject
   public static void AddTARGET_CLASS_COUPLING(FlatBufferBuilder builder, StringOffset TARGET_CLASS_COUPLINGOffset) { builder.AddOffset(4, TARGET_CLASS_COUPLINGOffset.Value, 0); }
   public static void AddESTIMATE_UNCERTAINTY_FRAC(FlatBufferBuilder builder, double ESTIMATE_UNCERTAINTY_FRAC) { builder.AddDouble(5, ESTIMATE_UNCERTAINTY_FRAC, Double.NaN); }
   public static void AddPROVENANCE_NOTE(FlatBufferBuilder builder, StringOffset PROVENANCE_NOTEOffset) { builder.AddOffset(6, PROVENANCE_NOTEOffset.Value, 0); }
+  public static void AddYIELD_KT(FlatBufferBuilder builder, double YIELD_KT) { builder.AddDouble(7, YIELD_KT, Double.NaN); }
+  public static void AddMIN_YIELD_KT(FlatBufferBuilder builder, double MIN_YIELD_KT) { builder.AddDouble(8, MIN_YIELD_KT, Double.NaN); }
+  public static void AddMAX_YIELD_KT(FlatBufferBuilder builder, double MAX_YIELD_KT) { builder.AddDouble(9, MAX_YIELD_KT, Double.NaN); }
+  public static void AddMIRV_COUNT(FlatBufferBuilder builder, ushort MIRV_COUNT) { builder.AddUshort(10, MIRV_COUNT, 0); }
+  public static void AddDECOY_COUNT(FlatBufferBuilder builder, ushort DECOY_COUNT) { builder.AddUshort(11, DECOY_COUNT, 0); }
+  public static void AddCEP_M(FlatBufferBuilder builder, double CEP_M) { builder.AddDouble(12, CEP_M, Double.NaN); }
+  public static void AddNOMINAL_BURST_HEIGHT_M(FlatBufferBuilder builder, double NOMINAL_BURST_HEIGHT_M) { builder.AddDouble(13, NOMINAL_BURST_HEIGHT_M, Double.NaN); }
   public static Offset<WPNWarheadProfile> EndWPNWarheadProfile(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<WPNWarheadProfile>(o);
@@ -89,6 +124,13 @@ public struct WPNWarheadProfile : IFlatbufferObject
     _o.TARGET_CLASS_COUPLING = this.TARGET_CLASS_COUPLING;
     _o.ESTIMATE_UNCERTAINTY_FRAC = this.ESTIMATE_UNCERTAINTY_FRAC;
     _o.PROVENANCE_NOTE = this.PROVENANCE_NOTE;
+    _o.YIELD_KT = this.YIELD_KT;
+    _o.MIN_YIELD_KT = this.MIN_YIELD_KT;
+    _o.MAX_YIELD_KT = this.MAX_YIELD_KT;
+    _o.MIRV_COUNT = this.MIRV_COUNT;
+    _o.DECOY_COUNT = this.DECOY_COUNT;
+    _o.CEP_M = this.CEP_M;
+    _o.NOMINAL_BURST_HEIGHT_M = this.NOMINAL_BURST_HEIGHT_M;
   }
   public static Offset<WPNWarheadProfile> Pack(FlatBufferBuilder builder, WPNWarheadProfileT _o) {
     if (_o == null) return default(Offset<WPNWarheadProfile>);
@@ -102,7 +144,14 @@ public struct WPNWarheadProfile : IFlatbufferObject
       _o.NOMINAL_STANDOFF_M,
       _TARGET_CLASS_COUPLING,
       _o.ESTIMATE_UNCERTAINTY_FRAC,
-      _PROVENANCE_NOTE);
+      _PROVENANCE_NOTE,
+      _o.YIELD_KT,
+      _o.MIN_YIELD_KT,
+      _o.MAX_YIELD_KT,
+      _o.MIRV_COUNT,
+      _o.DECOY_COUNT,
+      _o.CEP_M,
+      _o.NOMINAL_BURST_HEIGHT_M);
   }
 }
 
@@ -115,6 +164,13 @@ public class WPNWarheadProfileT
   public string TARGET_CLASS_COUPLING { get; set; }
   public double ESTIMATE_UNCERTAINTY_FRAC { get; set; }
   public string PROVENANCE_NOTE { get; set; }
+  public double YIELD_KT { get; set; }
+  public double MIN_YIELD_KT { get; set; }
+  public double MAX_YIELD_KT { get; set; }
+  public ushort MIRV_COUNT { get; set; }
+  public ushort DECOY_COUNT { get; set; }
+  public double CEP_M { get; set; }
+  public double NOMINAL_BURST_HEIGHT_M { get; set; }
 
   public WPNWarheadProfileT() {
     this.WARHEAD_TYPE = wpnWarheadKind.UNSPECIFIED;
@@ -124,6 +180,13 @@ public class WPNWarheadProfileT
     this.TARGET_CLASS_COUPLING = null;
     this.ESTIMATE_UNCERTAINTY_FRAC = Double.NaN;
     this.PROVENANCE_NOTE = null;
+    this.YIELD_KT = Double.NaN;
+    this.MIN_YIELD_KT = Double.NaN;
+    this.MAX_YIELD_KT = Double.NaN;
+    this.MIRV_COUNT = 0;
+    this.DECOY_COUNT = 0;
+    this.CEP_M = Double.NaN;
+    this.NOMINAL_BURST_HEIGHT_M = Double.NaN;
   }
 }
 
@@ -140,6 +203,13 @@ static public class WPNWarheadProfileVerify
       && verifier.VerifyString(tablePos, 12 /*TARGET_CLASS_COUPLING*/, false)
       && verifier.VerifyField(tablePos, 14 /*ESTIMATE_UNCERTAINTY_FRAC*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 16 /*PROVENANCE_NOTE*/, false)
+      && verifier.VerifyField(tablePos, 18 /*YIELD_KT*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 20 /*MIN_YIELD_KT*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 22 /*MAX_YIELD_KT*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 24 /*MIRV_COUNT*/, 2 /*ushort*/, 2, false)
+      && verifier.VerifyField(tablePos, 26 /*DECOY_COUNT*/, 2 /*ushort*/, 2, false)
+      && verifier.VerifyField(tablePos, 28 /*CEP_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 30 /*NOMINAL_BURST_HEIGHT_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

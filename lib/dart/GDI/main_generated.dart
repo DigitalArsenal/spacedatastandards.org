@@ -5,6 +5,7 @@ import 'dart:typed_data' show Uint8List;
 import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
+import '../PVN/main_generated.dart';
 
 enum imageFormat {
   FITS(0),
@@ -662,10 +663,27 @@ class GDI {
   ///  of its record, or its publisher's identifier or URL. Absent means not stated.
   String? get EPHEMERIS_REF => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 78);
   String? get ephemerisRef => EPHEMERIS_REF;
+  ///  Full structured provenance and license metadata for this imagery product.
+  PVN? get PROVENANCE => PVN.reader.vTableGetNullable(_bc, _bcOffset, 80);
+  ///  NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated).
+  int get IMAGER_NORAD_CAT_ID => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 82, 0);
+  int get imagerNoradCatId => IMAGER_NORAD_CAT_ID;
+  ///  COSPAR international designator or platform identifier of the imaging satellite.
+  String? get IMAGER_OBJECT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 84);
+  String? get imagerObjectId => IMAGER_OBJECT_ID;
+  ///  Sensor off-nadir look angle at capture time, degrees. NaN when not stated.
+  double get OFF_NADIR_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 86, double.nan);
+  double get offNadirDeg => OFF_NADIR_DEG;
+  ///  Solar elevation angle above local horizon at capture time, degrees. NaN when not stated.
+  double get SUN_ELEVATION_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 88, double.nan);
+  double get sunElevationDeg => SUN_ELEVATION_DEG;
+  ///  Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
+  double get SUN_AZIMUTH_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 90, double.nan);
+  double get sunAzimuthDeg => SUN_AZIMUTH_DEG;
 
   @override
   String toString() {
-    return 'GDI{ID: ${ID}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, imageTime: ${imageTime}, FILENAME: ${FILENAME}, FORMAT: ${FORMAT}, FILESIZE: ${FILESIZE}, checksumValue: ${checksumValue}, regionGeoJson: ${regionGeoJson}, regionText: ${regionText}, REGION: ${REGION}, regionType: ${regionType}, regionNdims: ${regionNdims}, regionSrid: ${regionSrid}, subjectId: ${subjectId}, NAME: ${NAME}, transactionId: ${transactionId}, TAGS: ${TAGS}, KEYWORDS: ${KEYWORDS}, NOTES: ${NOTES}, STREAMS: ${STREAMS}, previewUrl: ${previewUrl}, BOUNDS: ${BOUNDS}, FOOTPRINT: ${FOOTPRINT}, validFrom: ${validFrom}, validUntil: ${validUntil}, providerId: ${providerId}, providerName: ${providerName}, MODALITY: ${MODALITY}, ATTRIBUTION: ${ATTRIBUTION}, LICENSE: ${LICENSE}, licenseUrl: ${licenseUrl}, cloudCoverPct: ${cloudCoverPct}, groundSampleDistanceM: ${groundSampleDistanceM}, imageTimeUncertaintyS: ${imageTimeUncertaintyS}, epochSource: ${epochSource}, poseFitRmsPx: ${poseFitRmsPx}, ephemerisRef: ${ephemerisRef}}';
+    return 'GDI{ID: ${ID}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, imageTime: ${imageTime}, FILENAME: ${FILENAME}, FORMAT: ${FORMAT}, FILESIZE: ${FILESIZE}, checksumValue: ${checksumValue}, regionGeoJson: ${regionGeoJson}, regionText: ${regionText}, REGION: ${REGION}, regionType: ${regionType}, regionNdims: ${regionNdims}, regionSrid: ${regionSrid}, subjectId: ${subjectId}, NAME: ${NAME}, transactionId: ${transactionId}, TAGS: ${TAGS}, KEYWORDS: ${KEYWORDS}, NOTES: ${NOTES}, STREAMS: ${STREAMS}, previewUrl: ${previewUrl}, BOUNDS: ${BOUNDS}, FOOTPRINT: ${FOOTPRINT}, validFrom: ${validFrom}, validUntil: ${validUntil}, providerId: ${providerId}, providerName: ${providerName}, MODALITY: ${MODALITY}, ATTRIBUTION: ${ATTRIBUTION}, LICENSE: ${LICENSE}, licenseUrl: ${licenseUrl}, cloudCoverPct: ${cloudCoverPct}, groundSampleDistanceM: ${groundSampleDistanceM}, imageTimeUncertaintyS: ${imageTimeUncertaintyS}, epochSource: ${epochSource}, poseFitRmsPx: ${poseFitRmsPx}, ephemerisRef: ${ephemerisRef}, PROVENANCE: ${PROVENANCE}, imagerNoradCatId: ${imagerNoradCatId}, imagerObjectId: ${imagerObjectId}, offNadirDeg: ${offNadirDeg}, sunElevationDeg: ${sunElevationDeg}, sunAzimuthDeg: ${sunAzimuthDeg}}';
   }
 }
 
@@ -683,7 +701,7 @@ class GDIBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(38);
+    fbBuilder.startTable(44);
   }
 
   int addIdOffset(int? offset) {
@@ -838,6 +856,30 @@ class GDIBuilder {
     fbBuilder.addOffset(37, offset);
     return fbBuilder.offset;
   }
+  int addProvenanceOffset(int? offset) {
+    fbBuilder.addOffset(38, offset);
+    return fbBuilder.offset;
+  }
+  int addImagerNoradCatId(int? IMAGER_NORAD_CAT_ID) {
+    fbBuilder.addUint32(39, IMAGER_NORAD_CAT_ID);
+    return fbBuilder.offset;
+  }
+  int addImagerObjectIdOffset(int? offset) {
+    fbBuilder.addOffset(40, offset);
+    return fbBuilder.offset;
+  }
+  int addOffNadirDeg(double? OFF_NADIR_DEG) {
+    fbBuilder.addFloat32(41, OFF_NADIR_DEG);
+    return fbBuilder.offset;
+  }
+  int addSunElevationDeg(double? SUN_ELEVATION_DEG) {
+    fbBuilder.addFloat32(42, SUN_ELEVATION_DEG);
+    return fbBuilder.offset;
+  }
+  int addSunAzimuthDeg(double? SUN_AZIMUTH_DEG) {
+    fbBuilder.addFloat32(43, SUN_AZIMUTH_DEG);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -883,6 +925,12 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
   final gdiEpochMethod? _EPOCH_SOURCE;
   final double? _POSE_FIT_RMS_PX;
   final String? _EPHEMERIS_REF;
+  final PVNObjectBuilder? _PROVENANCE;
+  final int? _IMAGER_NORAD_CAT_ID;
+  final String? _IMAGER_OBJECT_ID;
+  final double? _OFF_NADIR_DEG;
+  final double? _SUN_ELEVATION_DEG;
+  final double? _SUN_AZIMUTH_DEG;
 
   GDIObjectBuilder({
     String? ID,
@@ -946,6 +994,17 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
     double? poseFitRmsPx,
     String? EPHEMERIS_REF,
     String? ephemerisRef,
+    PVNObjectBuilder? PROVENANCE,
+    int? IMAGER_NORAD_CAT_ID,
+    int? imagerNoradCatId,
+    String? IMAGER_OBJECT_ID,
+    String? imagerObjectId,
+    double? OFF_NADIR_DEG,
+    double? offNadirDeg,
+    double? SUN_ELEVATION_DEG,
+    double? sunElevationDeg,
+    double? SUN_AZIMUTH_DEG,
+    double? sunAzimuthDeg,
   })
       : _ID = ID,
         _ID_SENSOR = idSensor ?? ID_SENSOR,
@@ -984,7 +1043,13 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
         _IMAGE_TIME_UNCERTAINTY_S = imageTimeUncertaintyS ?? IMAGE_TIME_UNCERTAINTY_S,
         _EPOCH_SOURCE = epochSource ?? EPOCH_SOURCE,
         _POSE_FIT_RMS_PX = poseFitRmsPx ?? POSE_FIT_RMS_PX,
-        _EPHEMERIS_REF = ephemerisRef ?? EPHEMERIS_REF;
+        _EPHEMERIS_REF = ephemerisRef ?? EPHEMERIS_REF,
+        _PROVENANCE = PROVENANCE,
+        _IMAGER_NORAD_CAT_ID = imagerNoradCatId ?? IMAGER_NORAD_CAT_ID,
+        _IMAGER_OBJECT_ID = imagerObjectId ?? IMAGER_OBJECT_ID,
+        _OFF_NADIR_DEG = offNadirDeg ?? OFF_NADIR_DEG,
+        _SUN_ELEVATION_DEG = sunElevationDeg ?? SUN_ELEVATION_DEG,
+        _SUN_AZIMUTH_DEG = sunAzimuthDeg ?? SUN_AZIMUTH_DEG;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1044,7 +1109,10 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_LICENSE_URL!);
     final int? EPHEMERIS_REFOffset = _EPHEMERIS_REF == null ? null
         : fbBuilder.writeString(_EPHEMERIS_REF!);
-    fbBuilder.startTable(38);
+    final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
+    final int? IMAGER_OBJECT_IDOffset = _IMAGER_OBJECT_ID == null ? null
+        : fbBuilder.writeString(_IMAGER_OBJECT_ID!);
+    fbBuilder.startTable(44);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, ID_SENSOROffset);
     fbBuilder.addOffset(2, ORIG_SENSOR_IDOffset);
@@ -1083,6 +1151,12 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addInt8(35, _EPOCH_SOURCE?.value);
     fbBuilder.addFloat64(36, _POSE_FIT_RMS_PX);
     fbBuilder.addOffset(37, EPHEMERIS_REFOffset);
+    fbBuilder.addOffset(38, PROVENANCEOffset);
+    fbBuilder.addUint32(39, _IMAGER_NORAD_CAT_ID);
+    fbBuilder.addOffset(40, IMAGER_OBJECT_IDOffset);
+    fbBuilder.addFloat32(41, _OFF_NADIR_DEG);
+    fbBuilder.addFloat32(42, _SUN_ELEVATION_DEG);
+    fbBuilder.addFloat32(43, _SUN_AZIMUTH_DEG);
     return fbBuilder.endTable();
   }
 

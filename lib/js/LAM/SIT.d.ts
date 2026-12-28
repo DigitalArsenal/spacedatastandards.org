@@ -5,6 +5,7 @@ import { OffshoreConstraints, OffshoreConstraintsT } from './OffshoreConstraints
 import { PVN, PVNT } from './PVN.js';
 import { RFM, RFMT } from './RFM.js';
 import { RectennaReceiver, RectennaReceiverT } from './RectennaReceiver.js';
+import { SITAssetInventory, SITAssetInventoryT } from './SITAssetInventory.js';
 import { SITCitation, SITCitationT } from './SITCitation.js';
 import { SITDryDockSpec, SITDryDockSpecT } from './SITDryDockSpec.js';
 import { SITParty, SITPartyT } from './SITParty.js';
@@ -262,6 +263,11 @@ export declare class SIT implements flatbuffers.IUnpackableObject<SITT> {
      * not stated.
      */
     MAX_SUBARRAY_COUNT(): number;
+    /**
+     * Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
+     */
+    ASSET_INVENTORY(index: number, obj?: SITAssetInventory): SITAssetInventory | null;
+    assetInventoryLength(): number;
     static startSIT(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -326,6 +332,9 @@ export declare class SIT implements flatbuffers.IUnpackableObject<SITT> {
     static addOffshoreConstraints(builder: flatbuffers.Builder, OFFSHORE_CONSTRAINTSOffset: flatbuffers.Offset): void;
     static addArrayElementCount(builder: flatbuffers.Builder, ARRAY_ELEMENT_COUNT: number): void;
     static addMaxSubarrayCount(builder: flatbuffers.Builder, MAX_SUBARRAY_COUNT: number): void;
+    static addAssetInventory(builder: flatbuffers.Builder, ASSET_INVENTORYOffset: flatbuffers.Offset): void;
+    static createAssetInventoryVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startAssetInventoryVector(builder: flatbuffers.Builder, numElems: number): void;
     static endSIT(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSITBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSITBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -380,7 +389,8 @@ export declare class SITT implements flatbuffers.IGeneratedObject {
     OFFSHORE_CONSTRAINTS: OffshoreConstraintsT | null;
     ARRAY_ELEMENT_COUNT: number;
     MAX_SUBARRAY_COUNT: number;
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, ABBREVIATION?: string | Uint8Array | null, SITE_TYPE?: SiteType, CATCODE?: string | Uint8Array | null, NETWORK?: string | Uint8Array | null, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, GEOMETRY?: GeometryT | null, CENTER_POINT_GEOMETRY?: (number)[], CLASSIFICATION?: string | Uint8Array | null, CTR_ID?: string | Uint8Array | null, CREATED_BY?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, MODEL_URL?: string | Uint8Array | null, SOURCE?: string | Uint8Array | null, TASKABLE?: boolean, OPERATIONAL_STATUS?: string | Uint8Array | null, ESTABLISHMENT_DATE?: string | Uint8Array | null, CONTACT_INFO?: string | Uint8Array | null, ENVIRONMENTAL_IMPACT?: string | Uint8Array | null, ACCESSIBILITY_INFRA?: string | Uint8Array | null, INTEGRATED_DEVICES?: (IDMT)[], LIFECYCLE_STATUS?: siteLifecycleStatus, LIFECYCLE_STATUS_DATE?: string | Uint8Array | null, STATUS_VERIFIED_AT?: string | Uint8Array | null, STATUS_EVIDENCE?: (SITStatusEvidenceT)[], SITE_KIND?: string | Uint8Array | null, DESCRIPTION_LANGUAGE?: string | Uint8Array | null, DESCRIPTION_CITATION?: SITCitationT | null, POSITION_CITATION?: SITCitationT | null, EXTERNAL_REFERENCES?: (SITReferenceT)[], PARTIES?: (SITPartyT)[], QUANTITIES?: (SITQuantityT)[], PROVENANCE?: PVNT | null, CENTER_NAME?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, MISSION?: string | Uint8Array | null, EVENT_EPOCH?: string | Uint8Array | null, DRY_DOCK_SPEC?: SITDryDockSpecT | null, INTEGRATION_BAY_COUNT?: number, RECTENNA_RECEIVER?: RectennaReceiverT | null, MOBILITY_TYPE?: SiteMobilityType, OFFSHORE_CONSTRAINTS?: OffshoreConstraintsT | null, ARRAY_ELEMENT_COUNT?: number, MAX_SUBARRAY_COUNT?: number);
+    ASSET_INVENTORY: (SITAssetInventoryT)[];
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, ABBREVIATION?: string | Uint8Array | null, SITE_TYPE?: SiteType, CATCODE?: string | Uint8Array | null, NETWORK?: string | Uint8Array | null, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, GEOMETRY?: GeometryT | null, CENTER_POINT_GEOMETRY?: (number)[], CLASSIFICATION?: string | Uint8Array | null, CTR_ID?: string | Uint8Array | null, CREATED_BY?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, MODEL_URL?: string | Uint8Array | null, SOURCE?: string | Uint8Array | null, TASKABLE?: boolean, OPERATIONAL_STATUS?: string | Uint8Array | null, ESTABLISHMENT_DATE?: string | Uint8Array | null, CONTACT_INFO?: string | Uint8Array | null, ENVIRONMENTAL_IMPACT?: string | Uint8Array | null, ACCESSIBILITY_INFRA?: string | Uint8Array | null, INTEGRATED_DEVICES?: (IDMT)[], LIFECYCLE_STATUS?: siteLifecycleStatus, LIFECYCLE_STATUS_DATE?: string | Uint8Array | null, STATUS_VERIFIED_AT?: string | Uint8Array | null, STATUS_EVIDENCE?: (SITStatusEvidenceT)[], SITE_KIND?: string | Uint8Array | null, DESCRIPTION_LANGUAGE?: string | Uint8Array | null, DESCRIPTION_CITATION?: SITCitationT | null, POSITION_CITATION?: SITCitationT | null, EXTERNAL_REFERENCES?: (SITReferenceT)[], PARTIES?: (SITPartyT)[], QUANTITIES?: (SITQuantityT)[], PROVENANCE?: PVNT | null, CENTER_NAME?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, MISSION?: string | Uint8Array | null, EVENT_EPOCH?: string | Uint8Array | null, DRY_DOCK_SPEC?: SITDryDockSpecT | null, INTEGRATION_BAY_COUNT?: number, RECTENNA_RECEIVER?: RectennaReceiverT | null, MOBILITY_TYPE?: SiteMobilityType, OFFSHORE_CONSTRAINTS?: OffshoreConstraintsT | null, ARRAY_ELEMENT_COUNT?: number, MAX_SUBARRAY_COUNT?: number, ASSET_INVENTORY?: (SITAssetInventoryT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SIT.d.ts.map

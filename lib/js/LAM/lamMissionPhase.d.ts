@@ -11,6 +11,17 @@ export declare enum lamMissionPhase {
     COAST = 6,
     ORBIT_INSERTION = 7,
     ABORT = 8,
-    COMPLETE = 9
+    COMPLETE = 9,
+    POWERED_GLIDE = 10,
+    HYPERSONIC_GLIDE = 11,
+    MIDCOURSE_COAST = 12,
+    PBV_DEPLOYMENT = 13,
+    MIRV_SEPARATION = 14,
+    REENTRY = 15,
+    TERMINAL = 16,
+    INTERCEPT = 17,
+    IMPACT = 18,
+    CRUISE = 19,
+    DETONATION = 20
 }
 //# sourceMappingURL=lamMissionPhase.d.ts.map

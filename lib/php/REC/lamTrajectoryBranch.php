@@ -157,22 +157,89 @@ class lamTrajectoryBranch extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Target geodetic latitude for this branch, degrees north. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getTARGET_LATITUDE_DEG()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Target geodetic longitude for this branch, degrees east. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getTARGET_LONGITUDE_DEG()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getTARGET_ALTITUDE_M()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Optional target $SIT.ID for this branch.
+    public function getTARGET_SITE_ID()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getWARHEAD_YIELD_KT()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getDETONATION_HEIGHT_M()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getSEPARATION_TIME_S()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startlamTrajectoryBranch(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(8);
+        $builder->StartObject(15);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return lamTrajectoryBranch
      */
-    public static function createlamTrajectoryBranch(FlatBufferBuilder $builder, $BRANCH_ID, $KIND, $NAME, $TIME_FROM_LAUNCH_S, $LATITUDE_DEG, $LONGITUDE_DEG, $ALTITUDE_M, $TRAJECTORY_OEM)
+    public static function createlamTrajectoryBranch(FlatBufferBuilder $builder, $BRANCH_ID, $KIND, $NAME, $TIME_FROM_LAUNCH_S, $LATITUDE_DEG, $LONGITUDE_DEG, $ALTITUDE_M, $TRAJECTORY_OEM, $TARGET_LATITUDE_DEG, $TARGET_LONGITUDE_DEG, $TARGET_ALTITUDE_M, $TARGET_SITE_ID, $WARHEAD_YIELD_KT, $DETONATION_HEIGHT_M, $SEPARATION_TIME_S)
     {
-        $builder->startObject(8);
+        $builder->startObject(15);
         self::addBRANCH_ID($builder, $BRANCH_ID);
         self::addKIND($builder, $KIND);
         self::addNAME($builder, $NAME);
@@ -181,6 +248,13 @@ class lamTrajectoryBranch extends Table
         self::addLONGITUDE_DEG($builder, $LONGITUDE_DEG);
         self::addALTITUDE_M($builder, $ALTITUDE_M);
         self::addTRAJECTORY_OEM($builder, $TRAJECTORY_OEM);
+        self::addTARGET_LATITUDE_DEG($builder, $TARGET_LATITUDE_DEG);
+        self::addTARGET_LONGITUDE_DEG($builder, $TARGET_LONGITUDE_DEG);
+        self::addTARGET_ALTITUDE_M($builder, $TARGET_ALTITUDE_M);
+        self::addTARGET_SITE_ID($builder, $TARGET_SITE_ID);
+        self::addWARHEAD_YIELD_KT($builder, $WARHEAD_YIELD_KT);
+        self::addDETONATION_HEIGHT_M($builder, $DETONATION_HEIGHT_M);
+        self::addSEPARATION_TIME_S($builder, $SEPARATION_TIME_S);
         $o = $builder->endObject();
         $builder->required($o, 4);  // BRANCH_ID
         return $o;
@@ -360,6 +434,76 @@ class lamTrajectoryBranch extends Table
     public static function addTRAJECTORY_OEM(FlatBufferBuilder $builder, $TRAJECTORY_OEM)
     {
         $builder->addOffsetX(7, $TRAJECTORY_OEM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTARGET_LATITUDE_DEG(FlatBufferBuilder $builder, $TARGET_LATITUDE_DEG)
+    {
+        $builder->addDoubleX(8, $TARGET_LATITUDE_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTARGET_LONGITUDE_DEG(FlatBufferBuilder $builder, $TARGET_LONGITUDE_DEG)
+    {
+        $builder->addDoubleX(9, $TARGET_LONGITUDE_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTARGET_ALTITUDE_M(FlatBufferBuilder $builder, $TARGET_ALTITUDE_M)
+    {
+        $builder->addDoubleX(10, $TARGET_ALTITUDE_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addTARGET_SITE_ID(FlatBufferBuilder $builder, $TARGET_SITE_ID)
+    {
+        $builder->addOffsetX(11, $TARGET_SITE_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addWARHEAD_YIELD_KT(FlatBufferBuilder $builder, $WARHEAD_YIELD_KT)
+    {
+        $builder->addDoubleX(12, $WARHEAD_YIELD_KT, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDETONATION_HEIGHT_M(FlatBufferBuilder $builder, $DETONATION_HEIGHT_M)
+    {
+        $builder->addDoubleX(13, $DETONATION_HEIGHT_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSEPARATION_TIME_S(FlatBufferBuilder $builder, $SEPARATION_TIME_S)
+    {
+        $builder->addDoubleX(14, $SEPARATION_TIME_S, NAN);
     }
 
     /**

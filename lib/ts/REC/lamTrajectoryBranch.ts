@@ -141,8 +141,66 @@ TRAJECTORY_OEM(obj?:OEM):OEM|null {
   return offset ? (obj || new OEM()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Target geodetic latitude for this branch, degrees north. NaN means not stated.
+ */
+TARGET_LATITUDE_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Target geodetic longitude for this branch, degrees east. NaN means not stated.
+ */
+TARGET_LONGITUDE_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+ */
+TARGET_ALTITUDE_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Optional target $SIT.ID for this branch.
+ */
+TARGET_SITE_ID():string|null
+TARGET_SITE_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+TARGET_SITE_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.
+ */
+WARHEAD_YIELD_KT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.
+ */
+DETONATION_HEIGHT_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.
+ */
+SEPARATION_TIME_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startlamTrajectoryBranch(builder:flatbuffers.Builder) {
-  builder.startObject(8);
+  builder.startObject(15);
 }
 
 static addBranchId(builder:flatbuffers.Builder, BRANCH_IDOffset:flatbuffers.Offset) {
@@ -245,6 +303,34 @@ static addTrajectoryOem(builder:flatbuffers.Builder, TRAJECTORY_OEMOffset:flatbu
   builder.addFieldOffset(7, TRAJECTORY_OEMOffset, 0);
 }
 
+static addTargetLatitudeDeg(builder:flatbuffers.Builder, TARGET_LATITUDE_DEG:number) {
+  builder.addFieldFloat64(8, TARGET_LATITUDE_DEG, NaN);
+}
+
+static addTargetLongitudeDeg(builder:flatbuffers.Builder, TARGET_LONGITUDE_DEG:number) {
+  builder.addFieldFloat64(9, TARGET_LONGITUDE_DEG, NaN);
+}
+
+static addTargetAltitudeM(builder:flatbuffers.Builder, TARGET_ALTITUDE_M:number) {
+  builder.addFieldFloat64(10, TARGET_ALTITUDE_M, NaN);
+}
+
+static addTargetSiteId(builder:flatbuffers.Builder, TARGET_SITE_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(11, TARGET_SITE_IDOffset, 0);
+}
+
+static addWarheadYieldKt(builder:flatbuffers.Builder, WARHEAD_YIELD_KT:number) {
+  builder.addFieldFloat64(12, WARHEAD_YIELD_KT, NaN);
+}
+
+static addDetonationHeightM(builder:flatbuffers.Builder, DETONATION_HEIGHT_M:number) {
+  builder.addFieldFloat64(13, DETONATION_HEIGHT_M, NaN);
+}
+
+static addSeparationTimeS(builder:flatbuffers.Builder, SEPARATION_TIME_S:number) {
+  builder.addFieldFloat64(14, SEPARATION_TIME_S, NaN);
+}
+
 static endlamTrajectoryBranch(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // BRANCH_ID
@@ -261,7 +347,14 @@ unpack(): lamTrajectoryBranchT {
     this.bb!.createScalarList<number>(this.LATITUDE_DEG.bind(this), this.latitudeDegLength()),
     this.bb!.createScalarList<number>(this.LONGITUDE_DEG.bind(this), this.longitudeDegLength()),
     this.bb!.createScalarList<number>(this.ALTITUDE_M.bind(this), this.altitudeMLength()),
-    (this.TRAJECTORY_OEM() !== null ? this.TRAJECTORY_OEM()!.unpack() : null)
+    (this.TRAJECTORY_OEM() !== null ? this.TRAJECTORY_OEM()!.unpack() : null),
+    this.TARGET_LATITUDE_DEG(),
+    this.TARGET_LONGITUDE_DEG(),
+    this.TARGET_ALTITUDE_M(),
+    this.TARGET_SITE_ID(),
+    this.WARHEAD_YIELD_KT(),
+    this.DETONATION_HEIGHT_M(),
+    this.SEPARATION_TIME_S()
   );
 }
 
@@ -275,6 +368,13 @@ unpackTo(_o: lamTrajectoryBranchT): void {
   _o.LONGITUDE_DEG = this.bb!.createScalarList<number>(this.LONGITUDE_DEG.bind(this), this.longitudeDegLength());
   _o.ALTITUDE_M = this.bb!.createScalarList<number>(this.ALTITUDE_M.bind(this), this.altitudeMLength());
   _o.TRAJECTORY_OEM = (this.TRAJECTORY_OEM() !== null ? this.TRAJECTORY_OEM()!.unpack() : null);
+  _o.TARGET_LATITUDE_DEG = this.TARGET_LATITUDE_DEG();
+  _o.TARGET_LONGITUDE_DEG = this.TARGET_LONGITUDE_DEG();
+  _o.TARGET_ALTITUDE_M = this.TARGET_ALTITUDE_M();
+  _o.TARGET_SITE_ID = this.TARGET_SITE_ID();
+  _o.WARHEAD_YIELD_KT = this.WARHEAD_YIELD_KT();
+  _o.DETONATION_HEIGHT_M = this.DETONATION_HEIGHT_M();
+  _o.SEPARATION_TIME_S = this.SEPARATION_TIME_S();
 }
 }
 
@@ -287,7 +387,14 @@ constructor(
   public LATITUDE_DEG: (number)[] = [],
   public LONGITUDE_DEG: (number)[] = [],
   public ALTITUDE_M: (number)[] = [],
-  public TRAJECTORY_OEM: OEMT|null = null
+  public TRAJECTORY_OEM: OEMT|null = null,
+  public TARGET_LATITUDE_DEG: number = NaN,
+  public TARGET_LONGITUDE_DEG: number = NaN,
+  public TARGET_ALTITUDE_M: number = NaN,
+  public TARGET_SITE_ID: string|Uint8Array|null = null,
+  public WARHEAD_YIELD_KT: number = NaN,
+  public DETONATION_HEIGHT_M: number = NaN,
+  public SEPARATION_TIME_S: number = NaN
 ){}
 
 
@@ -299,6 +406,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const LONGITUDE_DEG = lamTrajectoryBranch.createLongitudeDegVector(builder, this.LONGITUDE_DEG);
   const ALTITUDE_M = lamTrajectoryBranch.createAltitudeMVector(builder, this.ALTITUDE_M);
   const TRAJECTORY_OEM = (this.TRAJECTORY_OEM !== null ? this.TRAJECTORY_OEM!.pack(builder) : 0);
+  const TARGET_SITE_ID = (this.TARGET_SITE_ID !== null ? builder.createString(this.TARGET_SITE_ID!) : 0);
 
   lamTrajectoryBranch.startlamTrajectoryBranch(builder);
   lamTrajectoryBranch.addBranchId(builder, BRANCH_ID);
@@ -309,6 +417,13 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   lamTrajectoryBranch.addLongitudeDeg(builder, LONGITUDE_DEG);
   lamTrajectoryBranch.addAltitudeM(builder, ALTITUDE_M);
   lamTrajectoryBranch.addTrajectoryOem(builder, TRAJECTORY_OEM);
+  lamTrajectoryBranch.addTargetLatitudeDeg(builder, this.TARGET_LATITUDE_DEG);
+  lamTrajectoryBranch.addTargetLongitudeDeg(builder, this.TARGET_LONGITUDE_DEG);
+  lamTrajectoryBranch.addTargetAltitudeM(builder, this.TARGET_ALTITUDE_M);
+  lamTrajectoryBranch.addTargetSiteId(builder, TARGET_SITE_ID);
+  lamTrajectoryBranch.addWarheadYieldKt(builder, this.WARHEAD_YIELD_KT);
+  lamTrajectoryBranch.addDetonationHeightM(builder, this.DETONATION_HEIGHT_M);
+  lamTrajectoryBranch.addSeparationTimeS(builder, this.SEPARATION_TIME_S);
 
   return lamTrajectoryBranch.endlamTrajectoryBranch(builder);
 }

@@ -2,7 +2,18 @@ export * from './CrewRole.js';
 export * from './CrewState.js';
 export * from './DestructionCause.js';
 export * from './DMG.js';
+export * from './DMGBuildingDeformation.js';
+export * from './dmgStructuralDamageClass.js';
 export * from './DMGSubsystemState.js';
+export * from './GJN.js';
+export * from './GJNBoundingBox.js';
+export * from './GJNFeature.js';
+export * from './GJNGeometry.js';
+export * from './GJNGeometryType.js';
+export * from './GJNLinearRing.js';
+export * from './GJNPolygonRings.js';
+export * from './GJNPosition.js';
+export * from './GJNProperty.js';
 export * from './ModuleState.js';
 export * from './ModuleType.js';
 //# sourceMappingURL=main.d.ts.map

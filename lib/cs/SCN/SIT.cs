@@ -283,6 +283,9 @@ public struct SIT : IFlatbufferObject
   /// Highest number of independent subarrays the antennas can be split into. 0 means
   /// not stated.
   public ushort MAX_SUBARRAY_COUNT { get { int o = __p.__offset(96); return o != 0 ? __p.bb.GetUshort(o + __p.bb_pos) : (ushort)0; } }
+  /// Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
+  public SITAssetInventory? ASSET_INVENTORY(int j) { int o = __p.__offset(98); return o != 0 ? (SITAssetInventory?)(new SITAssetInventory()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int ASSET_INVENTORYLength { get { int o = __p.__offset(98); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<SIT> CreateSIT(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -331,8 +334,10 @@ public struct SIT : IFlatbufferObject
       SiteMobilityType MOBILITY_TYPE = SiteMobilityType.FIXED,
       Offset<OffshoreConstraints> OFFSHORE_CONSTRAINTSOffset = default(Offset<OffshoreConstraints>),
       uint ARRAY_ELEMENT_COUNT = 0,
-      ushort MAX_SUBARRAY_COUNT = 0) {
-    builder.StartTable(47);
+      ushort MAX_SUBARRAY_COUNT = 0,
+      VectorOffset ASSET_INVENTORYOffset = default(VectorOffset)) {
+    builder.StartTable(48);
+    SIT.AddASSET_INVENTORY(builder, ASSET_INVENTORYOffset);
     SIT.AddARRAY_ELEMENT_COUNT(builder, ARRAY_ELEMENT_COUNT);
     SIT.AddOFFSHORE_CONSTRAINTS(builder, OFFSHORE_CONSTRAINTSOffset);
     SIT.AddRECTENNA_RECEIVER(builder, RECTENNA_RECEIVEROffset);
@@ -383,7 +388,7 @@ public struct SIT : IFlatbufferObject
     return SIT.EndSIT(builder);
   }
 
-  public static void StartSIT(FlatBufferBuilder builder) { builder.StartTable(47); }
+  public static void StartSIT(FlatBufferBuilder builder) { builder.StartTable(48); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddABBREVIATION(FlatBufferBuilder builder, StringOffset ABBREVIATIONOffset) { builder.AddOffset(2, ABBREVIATIONOffset.Value, 0); }
@@ -461,6 +466,12 @@ public struct SIT : IFlatbufferObject
   public static void AddOFFSHORE_CONSTRAINTS(FlatBufferBuilder builder, Offset<OffshoreConstraints> OFFSHORE_CONSTRAINTSOffset) { builder.AddOffset(44, OFFSHORE_CONSTRAINTSOffset.Value, 0); }
   public static void AddARRAY_ELEMENT_COUNT(FlatBufferBuilder builder, uint ARRAY_ELEMENT_COUNT) { builder.AddUint(45, ARRAY_ELEMENT_COUNT, 0); }
   public static void AddMAX_SUBARRAY_COUNT(FlatBufferBuilder builder, ushort MAX_SUBARRAY_COUNT) { builder.AddUshort(46, MAX_SUBARRAY_COUNT, 0); }
+  public static void AddASSET_INVENTORY(FlatBufferBuilder builder, VectorOffset ASSET_INVENTORYOffset) { builder.AddOffset(47, ASSET_INVENTORYOffset.Value, 0); }
+  public static VectorOffset CreateASSET_INVENTORYVector(FlatBufferBuilder builder, Offset<SITAssetInventory>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateASSET_INVENTORYVectorBlock(FlatBufferBuilder builder, Offset<SITAssetInventory>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateASSET_INVENTORYVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<SITAssetInventory>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateASSET_INVENTORYVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SITAssetInventory>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartASSET_INVENTORYVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<SIT> EndSIT(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SIT>(o);
@@ -526,6 +537,8 @@ public struct SIT : IFlatbufferObject
     _o.OFFSHORE_CONSTRAINTS = this.OFFSHORE_CONSTRAINTS.HasValue ? this.OFFSHORE_CONSTRAINTS.Value.UnPack() : null;
     _o.ARRAY_ELEMENT_COUNT = this.ARRAY_ELEMENT_COUNT;
     _o.MAX_SUBARRAY_COUNT = this.MAX_SUBARRAY_COUNT;
+    _o.ASSET_INVENTORY = new List<SITAssetInventoryT>();
+    for (var _j = 0; _j < this.ASSET_INVENTORYLength; ++_j) {_o.ASSET_INVENTORY.Add(this.ASSET_INVENTORY(_j).HasValue ? this.ASSET_INVENTORY(_j).Value.UnPack() : null);}
   }
   public static Offset<SIT> Pack(FlatBufferBuilder builder, SITT _o) {
     if (_o == null) return default(Offset<SIT>);
@@ -595,6 +608,12 @@ public struct SIT : IFlatbufferObject
     var _DRY_DOCK_SPEC = _o.DRY_DOCK_SPEC == null ? default(Offset<SITDryDockSpec>) : SITDryDockSpec.Pack(builder, _o.DRY_DOCK_SPEC);
     var _RECTENNA_RECEIVER = _o.RECTENNA_RECEIVER == null ? default(Offset<RectennaReceiver>) : RectennaReceiver.Pack(builder, _o.RECTENNA_RECEIVER);
     var _OFFSHORE_CONSTRAINTS = _o.OFFSHORE_CONSTRAINTS == null ? default(Offset<OffshoreConstraints>) : OffshoreConstraints.Pack(builder, _o.OFFSHORE_CONSTRAINTS);
+    var _ASSET_INVENTORY = default(VectorOffset);
+    if (_o.ASSET_INVENTORY != null) {
+      var __ASSET_INVENTORY = new Offset<SITAssetInventory>[_o.ASSET_INVENTORY.Count];
+      for (var _j = 0; _j < __ASSET_INVENTORY.Length; ++_j) { __ASSET_INVENTORY[_j] = SITAssetInventory.Pack(builder, _o.ASSET_INVENTORY[_j]); }
+      _ASSET_INVENTORY = CreateASSET_INVENTORYVector(builder, __ASSET_INVENTORY);
+    }
     return CreateSIT(
       builder,
       _ID,
@@ -643,7 +662,8 @@ public struct SIT : IFlatbufferObject
       _o.MOBILITY_TYPE,
       _OFFSHORE_CONSTRAINTS,
       _o.ARRAY_ELEMENT_COUNT,
-      _o.MAX_SUBARRAY_COUNT);
+      _o.MAX_SUBARRAY_COUNT,
+      _ASSET_INVENTORY);
   }
 }
 
@@ -696,6 +716,7 @@ public class SITT
   public OffshoreConstraintsT OFFSHORE_CONSTRAINTS { get; set; }
   public uint ARRAY_ELEMENT_COUNT { get; set; }
   public ushort MAX_SUBARRAY_COUNT { get; set; }
+  public List<SITAssetInventoryT> ASSET_INVENTORY { get; set; }
 
   public SITT() {
     this.ID = null;
@@ -745,6 +766,7 @@ public class SITT
     this.OFFSHORE_CONSTRAINTS = null;
     this.ARRAY_ELEMENT_COUNT = 0;
     this.MAX_SUBARRAY_COUNT = 0;
+    this.ASSET_INVENTORY = null;
   }
   public static SITT DeserializeFromBinary(byte[] fbBuffer) {
     return SIT.GetRootAsSIT(new ByteBuffer(fbBuffer)).UnPack();
@@ -809,6 +831,7 @@ static public class SITVerify
       && verifier.VerifyTable(tablePos, 92 /*OFFSHORE_CONSTRAINTS*/, OffshoreConstraintsVerify.Verify, false)
       && verifier.VerifyField(tablePos, 94 /*ARRAY_ELEMENT_COUNT*/, 4 /*uint*/, 4, false)
       && verifier.VerifyField(tablePos, 96 /*MAX_SUBARRAY_COUNT*/, 2 /*ushort*/, 2, false)
+      && verifier.VerifyVectorOfTables(tablePos, 98 /*ASSET_INVENTORY*/, SITAssetInventoryVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

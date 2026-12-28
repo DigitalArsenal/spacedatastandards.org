@@ -258,22 +258,49 @@ class DMG extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Optional CIDv1 of the originating $BLT blast/detonation event record.
+    public function getBLAST_EVENT_CID()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
+    /**
+     * @returnVectorOffset
+     */
+    public function getBUILDING_DEFORMATIONS($j)
+    {
+        $o = $this->__offset(50);
+        $obj = new DMGBuildingDeformation();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getBUILDING_DEFORMATIONSLength()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startDMG(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(22);
+        $builder->StartObject(24);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return DMG
      */
-    public static function createDMG(FlatBufferBuilder $builder, $OVERALL_HEALTH, $MOBILITY, $FIREPOWER, $MODULE_COUNT, $CREW_COUNT, $FIRE_COUNT, $FLOOD_COUNT, $IS_DESTROYED, $DESTRUCTION_CAUSE, $EXTINGUISHERS, $REPAIR_ACTIVE, $RELOAD_MULTIPLIER, $ACCURACY_MULTIPLIER, $CREW_ALIVE, $CREW_WOUNDED, $RESERVED, $ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $ADJUDICATION_CID, $SUBSYSTEMS)
+    public static function createDMG(FlatBufferBuilder $builder, $OVERALL_HEALTH, $MOBILITY, $FIREPOWER, $MODULE_COUNT, $CREW_COUNT, $FIRE_COUNT, $FLOOD_COUNT, $IS_DESTROYED, $DESTRUCTION_CAUSE, $EXTINGUISHERS, $REPAIR_ACTIVE, $RELOAD_MULTIPLIER, $ACCURACY_MULTIPLIER, $CREW_ALIVE, $CREW_WOUNDED, $RESERVED, $ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $ADJUDICATION_CID, $SUBSYSTEMS, $BLAST_EVENT_CID, $BUILDING_DEFORMATIONS)
     {
-        $builder->startObject(22);
+        $builder->startObject(24);
         self::addOVERALL_HEALTH($builder, $OVERALL_HEALTH);
         self::addMOBILITY($builder, $MOBILITY);
         self::addFIREPOWER($builder, $FIREPOWER);
@@ -296,6 +323,8 @@ class DMG extends Table
         self::addFACTION_ID($builder, $FACTION_ID);
         self::addADJUDICATION_CID($builder, $ADJUDICATION_CID);
         self::addSUBSYSTEMS($builder, $SUBSYSTEMS);
+        self::addBLAST_EVENT_CID($builder, $BLAST_EVENT_CID);
+        self::addBUILDING_DEFORMATIONS($builder, $BUILDING_DEFORMATIONS);
         $o = $builder->endObject();
         return $o;
     }
@@ -564,6 +593,50 @@ class DMG extends Table
      * @return void
      */
     public static function startSUBSYSTEMSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addBLAST_EVENT_CID(FlatBufferBuilder $builder, $BLAST_EVENT_CID)
+    {
+        $builder->addOffsetX(22, $BLAST_EVENT_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addBUILDING_DEFORMATIONS(FlatBufferBuilder $builder, $BUILDING_DEFORMATIONS)
+    {
+        $builder->addOffsetX(23, $BUILDING_DEFORMATIONS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createBUILDING_DEFORMATIONSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startBUILDING_DEFORMATIONSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
     }

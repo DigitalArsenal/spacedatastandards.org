@@ -140,22 +140,46 @@ class lamAscentEvent extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event.
+    public function getEND_EPOCH()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Duration of the event or phase span in seconds. NaN means not stated or instantaneous.
+    /**
+     * @return double
+     */
+    public function getDURATION_S()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping).
+    public function getPARENT_EVENT_ID()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startlamAscentEvent(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(10);
+        $builder->StartObject(13);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return lamAscentEvent
      */
-    public static function createlamAscentEvent(FlatBufferBuilder $builder, $EVENT_ID, $EVENT_TYPE, $EPOCH, $TIME_FROM_LAUNCH_S, $PHASE, $ALTITUDE_M, $SPEED_M_PER_S, $MASS_KG, $DESCRIPTION, $VAM_PART_IDS)
+    public static function createlamAscentEvent(FlatBufferBuilder $builder, $EVENT_ID, $EVENT_TYPE, $EPOCH, $TIME_FROM_LAUNCH_S, $PHASE, $ALTITUDE_M, $SPEED_M_PER_S, $MASS_KG, $DESCRIPTION, $VAM_PART_IDS, $END_EPOCH, $DURATION_S, $PARENT_EVENT_ID)
     {
-        $builder->startObject(10);
+        $builder->startObject(13);
         self::addEVENT_ID($builder, $EVENT_ID);
         self::addEVENT_TYPE($builder, $EVENT_TYPE);
         self::addEPOCH($builder, $EPOCH);
@@ -166,6 +190,9 @@ class lamAscentEvent extends Table
         self::addMASS_KG($builder, $MASS_KG);
         self::addDESCRIPTION($builder, $DESCRIPTION);
         self::addVAM_PART_IDS($builder, $VAM_PART_IDS);
+        self::addEND_EPOCH($builder, $END_EPOCH);
+        self::addDURATION_S($builder, $DURATION_S);
+        self::addPARENT_EVENT_ID($builder, $PARENT_EVENT_ID);
         $o = $builder->endObject();
         return $o;
     }
@@ -292,6 +319,36 @@ class lamAscentEvent extends Table
     public static function startVAM_PART_IDSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addEND_EPOCH(FlatBufferBuilder $builder, $END_EPOCH)
+    {
+        $builder->addOffsetX(10, $END_EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDURATION_S(FlatBufferBuilder $builder, $DURATION_S)
+    {
+        $builder->addDoubleX(11, $DURATION_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPARENT_EVENT_ID(FlatBufferBuilder $builder, $PARENT_EVENT_ID)
+    {
+        $builder->addOffsetX(12, $PARENT_EVENT_ID, 0);
     }
 
     /**

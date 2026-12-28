@@ -218,22 +218,29 @@ class ADJEngagement extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.
+    public function getBLAST_EVENT_CID()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startADJEngagement(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(21);
+        $builder->StartObject(22);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ADJEngagement
      */
-    public static function createADJEngagement(FlatBufferBuilder $builder, $EVENT_ID, $TRIGGER_ORDER_ID, $ATTACKER_ENTITY_ID, $TARGET_ENTITY_ID, $ATTACKER_FACTION_ID, $TARGET_FACTION_ID, $PHENOMENOLOGY, $OUTCOME, $EVENT_EPOCH_TAI_MS, $MISS_DISTANCE_M, $PK_BPS, $RNG_ROLL_BPS, $JS_RATIO_DB, $HAS_JS_DB, $DEW_IRRADIANCE_WM2, $HAS_DEW_METRIC, $DAMAGE_RECORD_CID, $BREAKUP_SBM_CID, $CONSEQUENCE_CSA_CID, $RF_LINK_RFL_CID, $SUMMARY)
+    public static function createADJEngagement(FlatBufferBuilder $builder, $EVENT_ID, $TRIGGER_ORDER_ID, $ATTACKER_ENTITY_ID, $TARGET_ENTITY_ID, $ATTACKER_FACTION_ID, $TARGET_FACTION_ID, $PHENOMENOLOGY, $OUTCOME, $EVENT_EPOCH_TAI_MS, $MISS_DISTANCE_M, $PK_BPS, $RNG_ROLL_BPS, $JS_RATIO_DB, $HAS_JS_DB, $DEW_IRRADIANCE_WM2, $HAS_DEW_METRIC, $DAMAGE_RECORD_CID, $BREAKUP_SBM_CID, $CONSEQUENCE_CSA_CID, $RF_LINK_RFL_CID, $SUMMARY, $BLAST_EVENT_CID)
     {
-        $builder->startObject(21);
+        $builder->startObject(22);
         self::addEVENT_ID($builder, $EVENT_ID);
         self::addTRIGGER_ORDER_ID($builder, $TRIGGER_ORDER_ID);
         self::addATTACKER_ENTITY_ID($builder, $ATTACKER_ENTITY_ID);
@@ -255,6 +262,7 @@ class ADJEngagement extends Table
         self::addCONSEQUENCE_CSA_CID($builder, $CONSEQUENCE_CSA_CID);
         self::addRF_LINK_RFL_CID($builder, $RF_LINK_RFL_CID);
         self::addSUMMARY($builder, $SUMMARY);
+        self::addBLAST_EVENT_CID($builder, $BLAST_EVENT_CID);
         $o = $builder->endObject();
         $builder->required($o, 4);  // EVENT_ID
         $builder->required($o, 10);  // TARGET_ENTITY_ID
@@ -469,6 +477,16 @@ class ADJEngagement extends Table
     public static function addSUMMARY(FlatBufferBuilder $builder, $SUMMARY)
     {
         $builder->addOffsetX(20, $SUMMARY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addBLAST_EVENT_CID(FlatBufferBuilder $builder, $BLAST_EVENT_CID)
+    {
+        $builder->addOffsetX(21, $BLAST_EVENT_CID, 0);
     }
 
     /**

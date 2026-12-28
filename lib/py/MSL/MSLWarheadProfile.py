@@ -86,8 +86,64 @@ class MSLWarheadProfile(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+    # MSLWarheadProfile
+    def YIELD_KT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+    # MSLWarheadProfile
+    def MIN_YIELD_KT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+    # MSLWarheadProfile
+    def MAX_YIELD_KT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+    # MSLWarheadProfile
+    def MIRV_COUNT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint16Flags, o + self._tab.Pos)
+        return 0
+
+    # Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated.
+    # MSLWarheadProfile
+    def DECOY_COUNT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint16Flags, o + self._tab.Pos)
+        return 0
+
+    # Circular error probable (CEP), m. NaN means not stated.
+    # MSLWarheadProfile
+    def CEP_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+    # MSLWarheadProfile
+    def NOMINAL_BURST_HEIGHT_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def MSLWarheadProfileStart(builder):
-    builder.StartObject(7)
+    builder.StartObject(14)
 
 def Start(builder):
     MSLWarheadProfileStart(builder)
@@ -134,6 +190,48 @@ def MSLWarheadProfileAddPROVENANCE_NOTE(builder, PROVENANCE_NOTE):
 def AddPROVENANCE_NOTE(builder, PROVENANCE_NOTE):
     MSLWarheadProfileAddPROVENANCE_NOTE(builder, PROVENANCE_NOTE)
 
+def MSLWarheadProfileAddYIELD_KT(builder, YIELD_KT):
+    builder.PrependFloat64Slot(7, YIELD_KT, float('nan'))
+
+def AddYIELD_KT(builder, YIELD_KT):
+    MSLWarheadProfileAddYIELD_KT(builder, YIELD_KT)
+
+def MSLWarheadProfileAddMIN_YIELD_KT(builder, MIN_YIELD_KT):
+    builder.PrependFloat64Slot(8, MIN_YIELD_KT, float('nan'))
+
+def AddMIN_YIELD_KT(builder, MIN_YIELD_KT):
+    MSLWarheadProfileAddMIN_YIELD_KT(builder, MIN_YIELD_KT)
+
+def MSLWarheadProfileAddMAX_YIELD_KT(builder, MAX_YIELD_KT):
+    builder.PrependFloat64Slot(9, MAX_YIELD_KT, float('nan'))
+
+def AddMAX_YIELD_KT(builder, MAX_YIELD_KT):
+    MSLWarheadProfileAddMAX_YIELD_KT(builder, MAX_YIELD_KT)
+
+def MSLWarheadProfileAddMIRV_COUNT(builder, MIRV_COUNT):
+    builder.PrependUint16Slot(10, MIRV_COUNT, 0)
+
+def AddMIRV_COUNT(builder, MIRV_COUNT):
+    MSLWarheadProfileAddMIRV_COUNT(builder, MIRV_COUNT)
+
+def MSLWarheadProfileAddDECOY_COUNT(builder, DECOY_COUNT):
+    builder.PrependUint16Slot(11, DECOY_COUNT, 0)
+
+def AddDECOY_COUNT(builder, DECOY_COUNT):
+    MSLWarheadProfileAddDECOY_COUNT(builder, DECOY_COUNT)
+
+def MSLWarheadProfileAddCEP_M(builder, CEP_M):
+    builder.PrependFloat64Slot(12, CEP_M, float('nan'))
+
+def AddCEP_M(builder, CEP_M):
+    MSLWarheadProfileAddCEP_M(builder, CEP_M)
+
+def MSLWarheadProfileAddNOMINAL_BURST_HEIGHT_M(builder, NOMINAL_BURST_HEIGHT_M):
+    builder.PrependFloat64Slot(13, NOMINAL_BURST_HEIGHT_M, float('nan'))
+
+def AddNOMINAL_BURST_HEIGHT_M(builder, NOMINAL_BURST_HEIGHT_M):
+    MSLWarheadProfileAddNOMINAL_BURST_HEIGHT_M(builder, NOMINAL_BURST_HEIGHT_M)
+
 def MSLWarheadProfileEnd(builder):
     return builder.EndObject()
 
@@ -153,6 +251,13 @@ class MSLWarheadProfileT(object):
         TARGET_CLASS_COUPLING = None,
         ESTIMATE_UNCERTAINTY_FRAC = float('nan'),
         PROVENANCE_NOTE = None,
+        YIELD_KT = float('nan'),
+        MIN_YIELD_KT = float('nan'),
+        MAX_YIELD_KT = float('nan'),
+        MIRV_COUNT = 0,
+        DECOY_COUNT = 0,
+        CEP_M = float('nan'),
+        NOMINAL_BURST_HEIGHT_M = float('nan'),
     ):
         self.WARHEAD_TYPE = WARHEAD_TYPE  # type: int
         self.WARHEAD_MASS_KG = WARHEAD_MASS_KG  # type: float
@@ -161,6 +266,13 @@ class MSLWarheadProfileT(object):
         self.TARGET_CLASS_COUPLING = TARGET_CLASS_COUPLING  # type: Optional[str]
         self.ESTIMATE_UNCERTAINTY_FRAC = ESTIMATE_UNCERTAINTY_FRAC  # type: float
         self.PROVENANCE_NOTE = PROVENANCE_NOTE  # type: Optional[str]
+        self.YIELD_KT = YIELD_KT  # type: float
+        self.MIN_YIELD_KT = MIN_YIELD_KT  # type: float
+        self.MAX_YIELD_KT = MAX_YIELD_KT  # type: float
+        self.MIRV_COUNT = MIRV_COUNT  # type: int
+        self.DECOY_COUNT = DECOY_COUNT  # type: int
+        self.CEP_M = CEP_M  # type: float
+        self.NOMINAL_BURST_HEIGHT_M = NOMINAL_BURST_HEIGHT_M  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -190,6 +302,13 @@ class MSLWarheadProfileT(object):
         self.TARGET_CLASS_COUPLING = MSLWarheadProfile.TARGET_CLASS_COUPLING()
         self.ESTIMATE_UNCERTAINTY_FRAC = MSLWarheadProfile.ESTIMATE_UNCERTAINTY_FRAC()
         self.PROVENANCE_NOTE = MSLWarheadProfile.PROVENANCE_NOTE()
+        self.YIELD_KT = MSLWarheadProfile.YIELD_KT()
+        self.MIN_YIELD_KT = MSLWarheadProfile.MIN_YIELD_KT()
+        self.MAX_YIELD_KT = MSLWarheadProfile.MAX_YIELD_KT()
+        self.MIRV_COUNT = MSLWarheadProfile.MIRV_COUNT()
+        self.DECOY_COUNT = MSLWarheadProfile.DECOY_COUNT()
+        self.CEP_M = MSLWarheadProfile.CEP_M()
+        self.NOMINAL_BURST_HEIGHT_M = MSLWarheadProfile.NOMINAL_BURST_HEIGHT_M()
 
     # MSLWarheadProfileT
     def Pack(self, builder):
@@ -207,5 +326,12 @@ class MSLWarheadProfileT(object):
         MSLWarheadProfileAddESTIMATE_UNCERTAINTY_FRAC(builder, self.ESTIMATE_UNCERTAINTY_FRAC)
         if self.PROVENANCE_NOTE is not None:
             MSLWarheadProfileAddPROVENANCE_NOTE(builder, PROVENANCE_NOTE)
+        MSLWarheadProfileAddYIELD_KT(builder, self.YIELD_KT)
+        MSLWarheadProfileAddMIN_YIELD_KT(builder, self.MIN_YIELD_KT)
+        MSLWarheadProfileAddMAX_YIELD_KT(builder, self.MAX_YIELD_KT)
+        MSLWarheadProfileAddMIRV_COUNT(builder, self.MIRV_COUNT)
+        MSLWarheadProfileAddDECOY_COUNT(builder, self.DECOY_COUNT)
+        MSLWarheadProfileAddCEP_M(builder, self.CEP_M)
+        MSLWarheadProfileAddNOMINAL_BURST_HEIGHT_M(builder, self.NOMINAL_BURST_HEIGHT_M)
         MSLWarheadProfile = MSLWarheadProfileEnd(builder)
         return MSLWarheadProfile

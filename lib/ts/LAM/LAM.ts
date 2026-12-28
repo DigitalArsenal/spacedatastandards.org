@@ -922,8 +922,72 @@ viewingRecommendationsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated.
+ */
+TARGET_LATITUDE_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 148);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated.
+ */
+TARGET_LONGITUDE_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 150);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+ */
+TARGET_ALTITUDE_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 152);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Optional primary target $SIT.ID.
+ */
+TARGET_SITE_ID():string|null
+TARGET_SITE_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+TARGET_SITE_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 154);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Optional primary target entity identifier (e.g. satellite or moving track).
+ */
+TARGET_ENTITY_ID():string|null
+TARGET_ENTITY_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+TARGET_ENTITY_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 156);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Optional CIDv1 of the companion $MLS mission milestones timeline record.
+ */
+MILESTONES_CID():string|null
+MILESTONES_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+MILESTONES_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 158);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Optional CIDv1 of the companion $MNV burn/maneuver plan record.
+ */
+MANEUVER_PLAN_CID():string|null
+MANEUVER_PLAN_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+MANEUVER_PLAN_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 160);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startLAM(builder:flatbuffers.Builder) {
-  builder.startObject(72);
+  builder.startObject(79);
 }
 
 static addMessageId(builder:flatbuffers.Builder, MESSAGE_IDOffset:flatbuffers.Offset) {
@@ -1676,6 +1740,34 @@ static startViewingRecommendationsVector(builder:flatbuffers.Builder, numElems:n
   builder.startVector(4, numElems, 4);
 }
 
+static addTargetLatitudeDeg(builder:flatbuffers.Builder, TARGET_LATITUDE_DEG:number) {
+  builder.addFieldFloat64(72, TARGET_LATITUDE_DEG, NaN);
+}
+
+static addTargetLongitudeDeg(builder:flatbuffers.Builder, TARGET_LONGITUDE_DEG:number) {
+  builder.addFieldFloat64(73, TARGET_LONGITUDE_DEG, NaN);
+}
+
+static addTargetAltitudeM(builder:flatbuffers.Builder, TARGET_ALTITUDE_M:number) {
+  builder.addFieldFloat64(74, TARGET_ALTITUDE_M, NaN);
+}
+
+static addTargetSiteId(builder:flatbuffers.Builder, TARGET_SITE_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(75, TARGET_SITE_IDOffset, 0);
+}
+
+static addTargetEntityId(builder:flatbuffers.Builder, TARGET_ENTITY_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(76, TARGET_ENTITY_IDOffset, 0);
+}
+
+static addMilestonesCid(builder:flatbuffers.Builder, MILESTONES_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(77, MILESTONES_CIDOffset, 0);
+}
+
+static addManeuverPlanCid(builder:flatbuffers.Builder, MANEUVER_PLAN_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(78, MANEUVER_PLAN_CIDOffset, 0);
+}
+
 static endLAM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -1763,7 +1855,14 @@ unpack(): LAMT {
     this.TRAJECTORY_CONFIDENCE(),
     this.bb!.createObjList<PlumeOpticalState, PlumeOpticalStateT>(this.PLUME_OPTICAL_STATES.bind(this), this.plumeOpticalStatesLength()),
     this.bb!.createObjList<LaunchPlumeVisibilityCell, LaunchPlumeVisibilityCellT>(this.PLUME_VISIBILITY_GRID.bind(this), this.plumeVisibilityGridLength()),
-    this.bb!.createObjList<LaunchViewingRecommendation, LaunchViewingRecommendationT>(this.VIEWING_RECOMMENDATIONS.bind(this), this.viewingRecommendationsLength())
+    this.bb!.createObjList<LaunchViewingRecommendation, LaunchViewingRecommendationT>(this.VIEWING_RECOMMENDATIONS.bind(this), this.viewingRecommendationsLength()),
+    this.TARGET_LATITUDE_DEG(),
+    this.TARGET_LONGITUDE_DEG(),
+    this.TARGET_ALTITUDE_M(),
+    this.TARGET_SITE_ID(),
+    this.TARGET_ENTITY_ID(),
+    this.MILESTONES_CID(),
+    this.MANEUVER_PLAN_CID()
   );
 }
 
@@ -1841,6 +1940,13 @@ unpackTo(_o: LAMT): void {
   _o.PLUME_OPTICAL_STATES = this.bb!.createObjList<PlumeOpticalState, PlumeOpticalStateT>(this.PLUME_OPTICAL_STATES.bind(this), this.plumeOpticalStatesLength());
   _o.PLUME_VISIBILITY_GRID = this.bb!.createObjList<LaunchPlumeVisibilityCell, LaunchPlumeVisibilityCellT>(this.PLUME_VISIBILITY_GRID.bind(this), this.plumeVisibilityGridLength());
   _o.VIEWING_RECOMMENDATIONS = this.bb!.createObjList<LaunchViewingRecommendation, LaunchViewingRecommendationT>(this.VIEWING_RECOMMENDATIONS.bind(this), this.viewingRecommendationsLength());
+  _o.TARGET_LATITUDE_DEG = this.TARGET_LATITUDE_DEG();
+  _o.TARGET_LONGITUDE_DEG = this.TARGET_LONGITUDE_DEG();
+  _o.TARGET_ALTITUDE_M = this.TARGET_ALTITUDE_M();
+  _o.TARGET_SITE_ID = this.TARGET_SITE_ID();
+  _o.TARGET_ENTITY_ID = this.TARGET_ENTITY_ID();
+  _o.MILESTONES_CID = this.MILESTONES_CID();
+  _o.MANEUVER_PLAN_CID = this.MANEUVER_PLAN_CID();
 }
 }
 
@@ -1917,7 +2023,14 @@ constructor(
   public TRAJECTORY_CONFIDENCE: number = NaN,
   public PLUME_OPTICAL_STATES: (PlumeOpticalStateT)[] = [],
   public PLUME_VISIBILITY_GRID: (LaunchPlumeVisibilityCellT)[] = [],
-  public VIEWING_RECOMMENDATIONS: (LaunchViewingRecommendationT)[] = []
+  public VIEWING_RECOMMENDATIONS: (LaunchViewingRecommendationT)[] = [],
+  public TARGET_LATITUDE_DEG: number = NaN,
+  public TARGET_LONGITUDE_DEG: number = NaN,
+  public TARGET_ALTITUDE_M: number = NaN,
+  public TARGET_SITE_ID: string|Uint8Array|null = null,
+  public TARGET_ENTITY_ID: string|Uint8Array|null = null,
+  public MILESTONES_CID: string|Uint8Array|null = null,
+  public MANEUVER_PLAN_CID: string|Uint8Array|null = null
 ){}
 
 
@@ -1982,6 +2095,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PLUME_OPTICAL_STATES = LAM.createPlumeOpticalStatesVector(builder, builder.createObjectOffsetList(this.PLUME_OPTICAL_STATES));
   const PLUME_VISIBILITY_GRID = LAM.createPlumeVisibilityGridVector(builder, builder.createObjectOffsetList(this.PLUME_VISIBILITY_GRID));
   const VIEWING_RECOMMENDATIONS = LAM.createViewingRecommendationsVector(builder, builder.createObjectOffsetList(this.VIEWING_RECOMMENDATIONS));
+  const TARGET_SITE_ID = (this.TARGET_SITE_ID !== null ? builder.createString(this.TARGET_SITE_ID!) : 0);
+  const TARGET_ENTITY_ID = (this.TARGET_ENTITY_ID !== null ? builder.createString(this.TARGET_ENTITY_ID!) : 0);
+  const MILESTONES_CID = (this.MILESTONES_CID !== null ? builder.createString(this.MILESTONES_CID!) : 0);
+  const MANEUVER_PLAN_CID = (this.MANEUVER_PLAN_CID !== null ? builder.createString(this.MANEUVER_PLAN_CID!) : 0);
 
   LAM.startLAM(builder);
   LAM.addMessageId(builder, MESSAGE_ID);
@@ -2056,6 +2173,13 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   LAM.addPlumeOpticalStates(builder, PLUME_OPTICAL_STATES);
   LAM.addPlumeVisibilityGrid(builder, PLUME_VISIBILITY_GRID);
   LAM.addViewingRecommendations(builder, VIEWING_RECOMMENDATIONS);
+  LAM.addTargetLatitudeDeg(builder, this.TARGET_LATITUDE_DEG);
+  LAM.addTargetLongitudeDeg(builder, this.TARGET_LONGITUDE_DEG);
+  LAM.addTargetAltitudeM(builder, this.TARGET_ALTITUDE_M);
+  LAM.addTargetSiteId(builder, TARGET_SITE_ID);
+  LAM.addTargetEntityId(builder, TARGET_ENTITY_ID);
+  LAM.addMilestonesCid(builder, MILESTONES_CID);
+  LAM.addManeuverPlanCid(builder, MANEUVER_PLAN_CID);
 
   return LAM.endLAM(builder);
 }

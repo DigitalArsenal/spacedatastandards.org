@@ -197,8 +197,16 @@ class ADJEngagement(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.
+    # ADJEngagement
+    def BLAST_EVENT_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def ADJEngagementStart(builder):
-    builder.StartObject(21)
+    builder.StartObject(22)
 
 def Start(builder):
     ADJEngagementStart(builder)
@@ -329,6 +337,12 @@ def ADJEngagementAddSUMMARY(builder, SUMMARY):
 def AddSUMMARY(builder, SUMMARY):
     ADJEngagementAddSUMMARY(builder, SUMMARY)
 
+def ADJEngagementAddBLAST_EVENT_CID(builder, BLAST_EVENT_CID):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(BLAST_EVENT_CID), 0)
+
+def AddBLAST_EVENT_CID(builder, BLAST_EVENT_CID):
+    ADJEngagementAddBLAST_EVENT_CID(builder, BLAST_EVENT_CID)
+
 def ADJEngagementEnd(builder):
     return builder.EndObject()
 
@@ -362,6 +376,7 @@ class ADJEngagementT(object):
         CONSEQUENCE_CSA_CID = None,
         RF_LINK_RFL_CID = None,
         SUMMARY = None,
+        BLAST_EVENT_CID = None,
     ):
         self.EVENT_ID = EVENT_ID  # type: Optional[str]
         self.TRIGGER_ORDER_ID = TRIGGER_ORDER_ID  # type: Optional[str]
@@ -384,6 +399,7 @@ class ADJEngagementT(object):
         self.CONSEQUENCE_CSA_CID = CONSEQUENCE_CSA_CID  # type: Optional[str]
         self.RF_LINK_RFL_CID = RF_LINK_RFL_CID  # type: Optional[str]
         self.SUMMARY = SUMMARY  # type: Optional[str]
+        self.BLAST_EVENT_CID = BLAST_EVENT_CID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -427,6 +443,7 @@ class ADJEngagementT(object):
         self.CONSEQUENCE_CSA_CID = ADJEngagement.CONSEQUENCE_CSA_CID()
         self.RF_LINK_RFL_CID = ADJEngagement.RF_LINK_RFL_CID()
         self.SUMMARY = ADJEngagement.SUMMARY()
+        self.BLAST_EVENT_CID = ADJEngagement.BLAST_EVENT_CID()
 
     # ADJEngagementT
     def Pack(self, builder):
@@ -452,6 +469,8 @@ class ADJEngagementT(object):
             RF_LINK_RFL_CID = builder.CreateString(self.RF_LINK_RFL_CID)
         if self.SUMMARY is not None:
             SUMMARY = builder.CreateString(self.SUMMARY)
+        if self.BLAST_EVENT_CID is not None:
+            BLAST_EVENT_CID = builder.CreateString(self.BLAST_EVENT_CID)
         ADJEngagementStart(builder)
         if self.EVENT_ID is not None:
             ADJEngagementAddEVENT_ID(builder, EVENT_ID)
@@ -485,5 +504,7 @@ class ADJEngagementT(object):
             ADJEngagementAddRF_LINK_RFL_CID(builder, RF_LINK_RFL_CID)
         if self.SUMMARY is not None:
             ADJEngagementAddSUMMARY(builder, SUMMARY)
+        if self.BLAST_EVENT_CID is not None:
+            ADJEngagementAddBLAST_EVENT_CID(builder, BLAST_EVENT_CID)
         ADJEngagement = ADJEngagementEnd(builder)
         return ADJEngagement

@@ -19,6 +19,11 @@ export declare enum MissileType {
     CO_ORBITAL_INTERCEPTOR = 17,
     HYPERSONIC_GLIDE = 18,
     MIDCOURSE_INTERCEPTOR = 19,
-    OWA_STRIKE_DRONE = 20
+    OWA_STRIKE_DRONE = 20,
+    HYPERSONIC_CRUISE = 21,
+    ICBM = 22,
+    SLBM = 23,
+    MIRV_RV = 24,
+    ABM_ENDO_INTERCEPTOR = 25
 }
 //# sourceMappingURL=MissileType.d.ts.map

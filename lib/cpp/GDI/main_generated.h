@@ -13,6 +13,8 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+#include "../PVN/main_generated.h"
+
 struct GDIStream;
 struct GDIStreamBuilder;
 
@@ -569,7 +571,13 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_IMAGE_TIME_UNCERTAINTY_S = 72,
     VT_EPOCH_SOURCE = 74,
     VT_POSE_FIT_RMS_PX = 76,
-    VT_EPHEMERIS_REF = 78
+    VT_EPHEMERIS_REF = 78,
+    VT_PROVENANCE = 80,
+    VT_IMAGER_NORAD_CAT_ID = 82,
+    VT_IMAGER_OBJECT_ID = 84,
+    VT_OFF_NADIR_DEG = 86,
+    VT_SUN_ELEVATION_DEG = 88,
+    VT_SUN_AZIMUTH_DEG = 90
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -729,6 +737,30 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *EPHEMERIS_REF() const {
     return GetPointer<const ::flatbuffers::String *>(VT_EPHEMERIS_REF);
   }
+  /// Full structured provenance and license metadata for this imagery product.
+  const PVN *PROVENANCE() const {
+    return GetPointer<const PVN *>(VT_PROVENANCE);
+  }
+  /// NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated).
+  uint32_t IMAGER_NORAD_CAT_ID() const {
+    return GetField<uint32_t>(VT_IMAGER_NORAD_CAT_ID, 0);
+  }
+  /// COSPAR international designator or platform identifier of the imaging satellite.
+  const ::flatbuffers::String *IMAGER_OBJECT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_IMAGER_OBJECT_ID);
+  }
+  /// Sensor off-nadir look angle at capture time, degrees. NaN when not stated.
+  float OFF_NADIR_DEG() const {
+    return GetField<float>(VT_OFF_NADIR_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Solar elevation angle above local horizon at capture time, degrees. NaN when not stated.
+  float SUN_ELEVATION_DEG() const {
+    return GetField<float>(VT_SUN_ELEVATION_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
+  float SUN_AZIMUTH_DEG() const {
+    return GetField<float>(VT_SUN_AZIMUTH_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -802,6 +834,14 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_POSE_FIT_RMS_PX, 8) &&
            VerifyOffset(verifier, VT_EPHEMERIS_REF) &&
            verifier.VerifyString(EPHEMERIS_REF()) &&
+           VerifyOffset(verifier, VT_PROVENANCE) &&
+           verifier.VerifyTable(PROVENANCE()) &&
+           VerifyField<uint32_t>(verifier, VT_IMAGER_NORAD_CAT_ID, 4) &&
+           VerifyOffset(verifier, VT_IMAGER_OBJECT_ID) &&
+           verifier.VerifyString(IMAGER_OBJECT_ID()) &&
+           VerifyField<float>(verifier, VT_OFF_NADIR_DEG, 4) &&
+           VerifyField<float>(verifier, VT_SUN_ELEVATION_DEG, 4) &&
+           VerifyField<float>(verifier, VT_SUN_AZIMUTH_DEG, 4) &&
            verifier.EndTable();
   }
 };
@@ -924,6 +964,24 @@ struct GDIBuilder {
   void add_EPHEMERIS_REF(::flatbuffers::Offset<::flatbuffers::String> EPHEMERIS_REF) {
     fbb_.AddOffset(GDI::VT_EPHEMERIS_REF, EPHEMERIS_REF);
   }
+  void add_PROVENANCE(::flatbuffers::Offset<PVN> PROVENANCE) {
+    fbb_.AddOffset(GDI::VT_PROVENANCE, PROVENANCE);
+  }
+  void add_IMAGER_NORAD_CAT_ID(uint32_t IMAGER_NORAD_CAT_ID) {
+    fbb_.AddElement<uint32_t>(GDI::VT_IMAGER_NORAD_CAT_ID, IMAGER_NORAD_CAT_ID, 0);
+  }
+  void add_IMAGER_OBJECT_ID(::flatbuffers::Offset<::flatbuffers::String> IMAGER_OBJECT_ID) {
+    fbb_.AddOffset(GDI::VT_IMAGER_OBJECT_ID, IMAGER_OBJECT_ID);
+  }
+  void add_OFF_NADIR_DEG(float OFF_NADIR_DEG) {
+    fbb_.AddElement<float>(GDI::VT_OFF_NADIR_DEG, OFF_NADIR_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_SUN_ELEVATION_DEG(float SUN_ELEVATION_DEG) {
+    fbb_.AddElement<float>(GDI::VT_SUN_ELEVATION_DEG, SUN_ELEVATION_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_SUN_AZIMUTH_DEG(float SUN_AZIMUTH_DEG) {
+    fbb_.AddElement<float>(GDI::VT_SUN_AZIMUTH_DEG, SUN_AZIMUTH_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
   explicit GDIBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -974,13 +1032,25 @@ inline ::flatbuffers::Offset<GDI> CreateGDI(
     double IMAGE_TIME_UNCERTAINTY_S = std::numeric_limits<double>::quiet_NaN(),
     gdiEpochMethod EPOCH_SOURCE = gdiEpochMethod_UNSPECIFIED,
     double POSE_FIT_RMS_PX = std::numeric_limits<double>::quiet_NaN(),
-    ::flatbuffers::Offset<::flatbuffers::String> EPHEMERIS_REF = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> EPHEMERIS_REF = 0,
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    uint32_t IMAGER_NORAD_CAT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> IMAGER_OBJECT_ID = 0,
+    float OFF_NADIR_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float SUN_ELEVATION_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float SUN_AZIMUTH_DEG = std::numeric_limits<float>::quiet_NaN()) {
   GDIBuilder builder_(_fbb);
   builder_.add_POSE_FIT_RMS_PX(POSE_FIT_RMS_PX);
   builder_.add_IMAGE_TIME_UNCERTAINTY_S(IMAGE_TIME_UNCERTAINTY_S);
   builder_.add_GROUND_SAMPLE_DISTANCE_M(GROUND_SAMPLE_DISTANCE_M);
   builder_.add_CLOUD_COVER_PCT(CLOUD_COVER_PCT);
   builder_.add_FILESIZE(FILESIZE);
+  builder_.add_SUN_AZIMUTH_DEG(SUN_AZIMUTH_DEG);
+  builder_.add_SUN_ELEVATION_DEG(SUN_ELEVATION_DEG);
+  builder_.add_OFF_NADIR_DEG(OFF_NADIR_DEG);
+  builder_.add_IMAGER_OBJECT_ID(IMAGER_OBJECT_ID);
+  builder_.add_IMAGER_NORAD_CAT_ID(IMAGER_NORAD_CAT_ID);
+  builder_.add_PROVENANCE(PROVENANCE);
   builder_.add_EPHEMERIS_REF(EPHEMERIS_REF);
   builder_.add_LICENSE_URL(LICENSE_URL);
   builder_.add_LICENSE(LICENSE);
@@ -1056,7 +1126,13 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
     double IMAGE_TIME_UNCERTAINTY_S = std::numeric_limits<double>::quiet_NaN(),
     gdiEpochMethod EPOCH_SOURCE = gdiEpochMethod_UNSPECIFIED,
     double POSE_FIT_RMS_PX = std::numeric_limits<double>::quiet_NaN(),
-    const char *EPHEMERIS_REF = nullptr) {
+    const char *EPHEMERIS_REF = nullptr,
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    uint32_t IMAGER_NORAD_CAT_ID = 0,
+    const char *IMAGER_OBJECT_ID = nullptr,
+    float OFF_NADIR_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float SUN_ELEVATION_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float SUN_AZIMUTH_DEG = std::numeric_limits<float>::quiet_NaN()) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ID_SENSOR__ = ID_SENSOR ? _fbb.CreateString(ID_SENSOR) : 0;
   auto ORIG_SENSOR_ID__ = ORIG_SENSOR_ID ? _fbb.CreateString(ORIG_SENSOR_ID) : 0;
@@ -1084,6 +1160,7 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
   auto LICENSE__ = LICENSE ? _fbb.CreateString(LICENSE) : 0;
   auto LICENSE_URL__ = LICENSE_URL ? _fbb.CreateString(LICENSE_URL) : 0;
   auto EPHEMERIS_REF__ = EPHEMERIS_REF ? _fbb.CreateString(EPHEMERIS_REF) : 0;
+  auto IMAGER_OBJECT_ID__ = IMAGER_OBJECT_ID ? _fbb.CreateString(IMAGER_OBJECT_ID) : 0;
   return CreateGDI(
       _fbb,
       ID__,
@@ -1123,7 +1200,13 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
       IMAGE_TIME_UNCERTAINTY_S,
       EPOCH_SOURCE,
       POSE_FIT_RMS_PX,
-      EPHEMERIS_REF__);
+      EPHEMERIS_REF__,
+      PROVENANCE,
+      IMAGER_NORAD_CAT_ID,
+      IMAGER_OBJECT_ID__,
+      OFF_NADIR_DEG,
+      SUN_ELEVATION_DEG,
+      SUN_AZIMUTH_DEG);
 }
 
 inline const GDI *GetGDI(const void *buf) {

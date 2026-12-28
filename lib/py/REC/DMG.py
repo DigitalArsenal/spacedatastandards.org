@@ -227,8 +227,42 @@ class DMG(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
         return o == 0
 
+    # Optional CIDv1 of the originating $BLT blast/detonation event record.
+    # DMG
+    def BLAST_EVENT_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
+    # DMG
+    def BUILDING_DEFORMATIONS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from DMGBuildingDeformation import DMGBuildingDeformation
+            obj = DMGBuildingDeformation()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # DMG
+    def BUILDING_DEFORMATIONSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # DMG
+    def BUILDING_DEFORMATIONSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        return o == 0
+
 def DMGStart(builder):
-    builder.StartObject(22)
+    builder.StartObject(24)
 
 def Start(builder):
     DMGStart(builder)
@@ -393,12 +427,37 @@ def DMGCreateSUBSYSTEMSVector(builder, data):
 def CreateSUBSYSTEMSVector(builder, data):
     return DMGCreateSUBSYSTEMSVector(builder, data)
 
+def DMGAddBLAST_EVENT_CID(builder, BLAST_EVENT_CID):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(BLAST_EVENT_CID), 0)
+
+def AddBLAST_EVENT_CID(builder, BLAST_EVENT_CID):
+    DMGAddBLAST_EVENT_CID(builder, BLAST_EVENT_CID)
+
+def DMGAddBUILDING_DEFORMATIONS(builder, BUILDING_DEFORMATIONS):
+    builder.PrependUOffsetTRelativeSlot(23, flatbuffers.number_types.UOffsetTFlags.py_type(BUILDING_DEFORMATIONS), 0)
+
+def AddBUILDING_DEFORMATIONS(builder, BUILDING_DEFORMATIONS):
+    DMGAddBUILDING_DEFORMATIONS(builder, BUILDING_DEFORMATIONS)
+
+def DMGStartBUILDING_DEFORMATIONSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartBUILDING_DEFORMATIONSVector(builder, numElems):
+    return DMGStartBUILDING_DEFORMATIONSVector(builder, numElems)
+
+def DMGCreateBUILDING_DEFORMATIONSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateBUILDING_DEFORMATIONSVector(builder, data):
+    return DMGCreateBUILDING_DEFORMATIONSVector(builder, data)
+
 def DMGEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return DMGEnd(builder)
 
+import DMGBuildingDeformation
 import DMGSubsystemState
 try:
     from typing import List
@@ -432,6 +491,8 @@ class DMGT(object):
         FACTION_ID = None,
         ADJUDICATION_CID = None,
         SUBSYSTEMS = None,
+        BLAST_EVENT_CID = None,
+        BUILDING_DEFORMATIONS = None,
     ):
         self.OVERALL_HEALTH = OVERALL_HEALTH  # type: float
         self.MOBILITY = MOBILITY  # type: float
@@ -455,6 +516,8 @@ class DMGT(object):
         self.FACTION_ID = FACTION_ID  # type: Optional[str]
         self.ADJUDICATION_CID = ADJUDICATION_CID  # type: Optional[str]
         self.SUBSYSTEMS = SUBSYSTEMS  # type: Optional[List[DMGSubsystemState.DMGSubsystemStateT]]
+        self.BLAST_EVENT_CID = BLAST_EVENT_CID  # type: Optional[str]
+        self.BUILDING_DEFORMATIONS = BUILDING_DEFORMATIONS  # type: Optional[List[DMGBuildingDeformation.DMGBuildingDeformationT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -512,6 +575,15 @@ class DMGT(object):
                 else:
                     dMGSubsystemState_ = DMGSubsystemState.DMGSubsystemStateT.InitFromObj(DMG.SUBSYSTEMS(i))
                     self.SUBSYSTEMS.append(dMGSubsystemState_)
+        self.BLAST_EVENT_CID = DMG.BLAST_EVENT_CID()
+        if not DMG.BUILDING_DEFORMATIONSIsNone():
+            self.BUILDING_DEFORMATIONS = []
+            for i in range(DMG.BUILDING_DEFORMATIONSLength()):
+                if DMG.BUILDING_DEFORMATIONS(i) is None:
+                    self.BUILDING_DEFORMATIONS.append(None)
+                else:
+                    dMGBuildingDeformation_ = DMGBuildingDeformation.DMGBuildingDeformationT.InitFromObj(DMG.BUILDING_DEFORMATIONS(i))
+                    self.BUILDING_DEFORMATIONS.append(dMGBuildingDeformation_)
 
     # DMGT
     def Pack(self, builder):
@@ -541,6 +613,16 @@ class DMGT(object):
             for i in reversed(range(len(self.SUBSYSTEMS))):
                 builder.PrependUOffsetTRelative(SUBSYSTEMSlist[i])
             SUBSYSTEMS = builder.EndVector()
+        if self.BLAST_EVENT_CID is not None:
+            BLAST_EVENT_CID = builder.CreateString(self.BLAST_EVENT_CID)
+        if self.BUILDING_DEFORMATIONS is not None:
+            BUILDING_DEFORMATIONSlist = []
+            for i in range(len(self.BUILDING_DEFORMATIONS)):
+                BUILDING_DEFORMATIONSlist.append(self.BUILDING_DEFORMATIONS[i].Pack(builder))
+            DMGStartBUILDING_DEFORMATIONSVector(builder, len(self.BUILDING_DEFORMATIONS))
+            for i in reversed(range(len(self.BUILDING_DEFORMATIONS))):
+                builder.PrependUOffsetTRelative(BUILDING_DEFORMATIONSlist[i])
+            BUILDING_DEFORMATIONS = builder.EndVector()
         DMGStart(builder)
         DMGAddOVERALL_HEALTH(builder, self.OVERALL_HEALTH)
         DMGAddMOBILITY(builder, self.MOBILITY)
@@ -571,5 +653,9 @@ class DMGT(object):
             DMGAddADJUDICATION_CID(builder, ADJUDICATION_CID)
         if self.SUBSYSTEMS is not None:
             DMGAddSUBSYSTEMS(builder, SUBSYSTEMS)
+        if self.BLAST_EVENT_CID is not None:
+            DMGAddBLAST_EVENT_CID(builder, BLAST_EVENT_CID)
+        if self.BUILDING_DEFORMATIONS is not None:
+            DMGAddBUILDING_DEFORMATIONS(builder, BUILDING_DEFORMATIONS)
         DMG = DMGEnd(builder)
         return DMG

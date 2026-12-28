@@ -17,3 +17,7 @@ class wpnWarheadKind(object):
     KINETIC_HTK = 9
     SUBMUNITION = 10
     OTHER = 11
+    NUCLEAR_FISSION = 12
+    THERMONUCLEAR = 13
+    ENHANCED_RADIATION = 14
+    NUCLEAR_EMP = 15

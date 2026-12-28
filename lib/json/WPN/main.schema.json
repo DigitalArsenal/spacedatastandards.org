@@ -7,7 +7,7 @@
     },
     "wpnWarheadKind" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "HE_FRAG", "BLAST_FRAG", "SHAPED_CHARGE", "SHAPED_CHARGE_TANDEM", "EFP_WIDE_CONE", "LINEAR_SHAPED_CHARGE", "THERMOBARIC", "PENETRATOR", "KINETIC_HTK", "SUBMUNITION", "OTHER"]
+      "enum": ["UNSPECIFIED", "HE_FRAG", "BLAST_FRAG", "SHAPED_CHARGE", "SHAPED_CHARGE_TANDEM", "EFP_WIDE_CONE", "LINEAR_SHAPED_CHARGE", "THERMOBARIC", "PENETRATOR", "KINETIC_HTK", "SUBMUNITION", "OTHER", "NUCLEAR_FISSION", "THERMONUCLEAR", "ENHANCED_RADIATION", "NUCLEAR_EMP"]
     },
     "FuzeType" : {
       "type" : "string",
@@ -95,6 +95,34 @@
         "PROVENANCE_NOTE" : {
                 "type" : "string",
                 "description" : "Source citation or public-estimate provenance note."
+              },
+        "YIELD_KT" : {
+                "type" : "number",
+                "description" : "Nominal explosive yield in kilotons TNT equivalent. NaN means not stated."
+              },
+        "MIN_YIELD_KT" : {
+                "type" : "number",
+                "description" : "Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated."
+              },
+        "MAX_YIELD_KT" : {
+                "type" : "number",
+                "description" : "Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated."
+              },
+        "MIRV_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated."
+              },
+        "DECOY_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Number of penetration aids / decoys carried by the payload bus. 0 means none or not stated."
+              },
+        "CEP_M" : {
+                "type" : "number",
+                "description" : "Circular error probable (CEP), m. NaN means not stated."
+              },
+        "NOMINAL_BURST_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated."
               }
       },
       "additionalProperties" : false

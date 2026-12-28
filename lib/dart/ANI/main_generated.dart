@@ -5,6 +5,7 @@ import 'dart:typed_data' show Uint8List;
 import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
+import '../PVN/main_generated.dart';
 
 enum analyticProfile {
   SPECTRAL(0),
@@ -146,6 +147,78 @@ class _aniCalloutFeatureTypeReader extends fb.Reader<aniCalloutFeatureType> {
   @override
   aniCalloutFeatureType read(fb.BufferContext bc, int offset) =>
       aniCalloutFeatureType.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Semantic class of a ground object detected in overhead satellite or aerial imagery.
+///  Append new values only; never reorder or reuse ordinals.
+enum aniGroundObjectClass {
+  UNSPECIFIED(0),
+  FIXED_WING_FIGHTER(1),
+  FIXED_WING_BOMBER(2),
+  FIXED_WING_TRANSPORT(3),
+  FIXED_WING_ISR_AWACS(4),
+  HELICOPTER(5),
+  UAV(6),
+  TEL_LAUNCHER(7),
+  SAM_BATTERY(8),
+  RADAR_SITE(9),
+  ICBM_SILO_HEADWORKS(10),
+  SURFACE_WARSHIP(11),
+  AIRCRAFT_CARRIER(12),
+  SUBMARINE(13),
+  ARMORED_VEHICLE(14),
+  SUPPORT_VEHICLE(15),
+  HARDENED_AIRCRAFT_SHELTER(16),
+  FUEL_STORAGE_TANK(17),
+  RUNWAY_HELIPAD(18),
+  OTHER_OBJECT(19);
+
+  final int value;
+  const aniGroundObjectClass(this.value);
+
+  factory aniGroundObjectClass.fromValue(int value) {
+    switch (value) {
+      case 0: return aniGroundObjectClass.UNSPECIFIED;
+      case 1: return aniGroundObjectClass.FIXED_WING_FIGHTER;
+      case 2: return aniGroundObjectClass.FIXED_WING_BOMBER;
+      case 3: return aniGroundObjectClass.FIXED_WING_TRANSPORT;
+      case 4: return aniGroundObjectClass.FIXED_WING_ISR_AWACS;
+      case 5: return aniGroundObjectClass.HELICOPTER;
+      case 6: return aniGroundObjectClass.UAV;
+      case 7: return aniGroundObjectClass.TEL_LAUNCHER;
+      case 8: return aniGroundObjectClass.SAM_BATTERY;
+      case 9: return aniGroundObjectClass.RADAR_SITE;
+      case 10: return aniGroundObjectClass.ICBM_SILO_HEADWORKS;
+      case 11: return aniGroundObjectClass.SURFACE_WARSHIP;
+      case 12: return aniGroundObjectClass.AIRCRAFT_CARRIER;
+      case 13: return aniGroundObjectClass.SUBMARINE;
+      case 14: return aniGroundObjectClass.ARMORED_VEHICLE;
+      case 15: return aniGroundObjectClass.SUPPORT_VEHICLE;
+      case 16: return aniGroundObjectClass.HARDENED_AIRCRAFT_SHELTER;
+      case 17: return aniGroundObjectClass.FUEL_STORAGE_TANK;
+      case 18: return aniGroundObjectClass.RUNWAY_HELIPAD;
+      case 19: return aniGroundObjectClass.OTHER_OBJECT;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static aniGroundObjectClass? _createOrNull(int? value) =>
+      value == null ? null : aniGroundObjectClass.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 19;
+  static const fb.Reader<aniGroundObjectClass> reader = _aniGroundObjectClassReader();
+}
+
+class _aniGroundObjectClassReader extends fb.Reader<aniGroundObjectClass> {
+  const _aniGroundObjectClassReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  aniGroundObjectClass read(fb.BufferContext bc, int offset) =>
+      aniGroundObjectClass.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  One labelled feature of the picture, with its measured size. NaN means not stated.
@@ -303,6 +376,418 @@ class ANICalloutObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One georeferenced oriented ground-object detection extracted from overhead satellite imagery,
+///  optionally linked to its matched and footprint-scaled 3D visual asset ($VAM / $PVD).
+class ANIGroundDetection {
+  ANIGroundDetection._(this._bc, this._bcOffset);
+  factory ANIGroundDetection(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ANIGroundDetection> reader = _ANIGroundDetectionReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Stable detection identifier within this $ANI record.
+  String? get DETECTION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get detectionId => DETECTION_ID;
+  ///  Semantic ground object class.
+  aniGroundObjectClass get OBJECT_CLASS => aniGroundObjectClass.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  aniGroundObjectClass get objectClass => OBJECT_CLASS;
+  ///  Raw detector class label (e.g. "plane", "ship", "large-vehicle", "tel-launcher").
+  String? get LABEL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  ///  Fine-grained classification subtype (e.g. "B-52H", "F-35A", "Arleigh Burke", "DF-41 TEL").
+  String? get SUBTYPE_LABEL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get subtypeLabel => SUBTYPE_LABEL;
+  ///  Detection / classification confidence in [0, 1]. NaN when not stated.
+  double get CONFIDENCE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  ///  Detection centroid geodetic latitude, WGS-84 degrees north. NaN when not stated.
+  double get CENTER_LAT_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get centerLatDeg => CENTER_LAT_DEG;
+  ///  Detection centroid geodetic longitude, WGS-84 degrees east. NaN when not stated.
+  double get CENTER_LON_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get centerLonDeg => CENTER_LON_DEG;
+  ///  Local ground elevation at detection centroid above WGS-84 ellipsoid, m. NaN when not stated.
+  double get ELEVATION_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get elevationM => ELEVATION_M;
+  ///  Oriented major-axis heading clockwise from true north, degrees [0, 360). NaN when not stated.
+  double get HEADING_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get headingDeg => HEADING_DEG;
+  ///  Estimated physical length along major axis, m. NaN when not stated.
+  double get LENGTH_M => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get lengthM => LENGTH_M;
+  ///  Estimated physical width / beam across minor axis, m. NaN when not stated.
+  double get WIDTH_M => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
+  double get widthM => WIDTH_M;
+  ///  Estimated physical height above ground, m. NaN when not stated.
+  double get HEIGHT_M => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 26, double.nan);
+  double get heightM => HEIGHT_M;
+  ///  Estimated aircraft wingspan (when applicable), m. NaN when not stated.
+  double get WINGSPAN_M => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 28, double.nan);
+  double get wingspanM => WINGSPAN_M;
+  ///  Oriented bounding polygon vertices as consecutive [lon, lat, ...] WGS-84 degree pairs.
+  List<double>? get FOOTPRINT_LON_LAT_DEG => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 30);
+  List<double>? get footprintLonLatDeg => FOOTPRINT_LON_LAT_DEG;
+  ///  Image-space oriented bounding box [cx_px, cy_px, w_px, h_px, angle_rad].
+  List<double>? get PIXEL_OBB_XYWHR => const fb.ListReader<double>(fb.Float32Reader()).vTableGetNullable(_bc, _bcOffset, 32);
+  List<double>? get pixelObbXywhr => PIXEL_OBB_XYWHR;
+  ///  Source $GDI ground imagery record identifier from which this detection was extracted.
+  String? get GDI_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 34);
+  String? get gdiId => GDI_ID;
+  ///  Optional CIDv1 of the source $GDI record.
+  String? get GDI_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 36);
+  String? get gdiCid => GDI_CID;
+  ///  Associated military base or launch site $SIT.ID where the object was observed.
+  String? get SITE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 38);
+  String? get siteId => SITE_ID;
+  ///  Matched 3D visual asset manifest $VAM.ID instantiated for this detection.
+  String? get VAM_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 40);
+  String? get vamId => VAM_ID;
+  ///  Optional CIDv1 of the matched $VAM record.
+  String? get VAM_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 42);
+  String? get vamCid => VAM_CID;
+  ///  Selected $VAM variant identifier.
+  String? get VAM_VARIANT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 44);
+  String? get vamVariantId => VAM_VARIANT_ID;
+  ///  Optional matched $PVD procedural/parametric vehicle definition identifier.
+  String? get PVD_VEHICLE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
+  String? get pvdVehicleId => PVD_VEHICLE_ID;
+  ///  Uniform scale factor applied to fit the canonical 3D model to the detected footprint. NaN when unscaled.
+  double get MODEL_SCALE_FACTOR => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 48, double.nan);
+  double get modelScaleFactor => MODEL_SCALE_FACTOR;
+  ///  Optional non-uniform [sx, sy, sz] scale vector applied to fit length/width/height.
+  List<double>? get MODEL_SCALE_XYZ => const fb.ListReader<double>(fb.Float32Reader()).vTableGetNullable(_bc, _bcOffset, 50);
+  List<double>? get modelScaleXyz => MODEL_SCALE_XYZ;
+  ///  Residual RMS dimensional fit error between the resized 3D model and measured footprint, m. NaN when not stated.
+  double get MODEL_FIT_RESIDUAL_M => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 52, double.nan);
+  double get modelFitResidualM => MODEL_FIT_RESIDUAL_M;
+  ///  Identifier of the ONNX/WASM detector or classifier model that produced this detection.
+  String? get DETECTOR_MODEL_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 54);
+  String? get detectorModelId => DETECTOR_MODEL_ID;
+  ///  Additional analyst or automated pipeline notes.
+  String? get NOTES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 56);
+
+  @override
+  String toString() {
+    return 'ANIGroundDetection{detectionId: ${detectionId}, objectClass: ${objectClass}, LABEL: ${LABEL}, subtypeLabel: ${subtypeLabel}, CONFIDENCE: ${CONFIDENCE}, centerLatDeg: ${centerLatDeg}, centerLonDeg: ${centerLonDeg}, elevationM: ${elevationM}, headingDeg: ${headingDeg}, lengthM: ${lengthM}, widthM: ${widthM}, heightM: ${heightM}, wingspanM: ${wingspanM}, footprintLonLatDeg: ${footprintLonLatDeg}, pixelObbXywhr: ${pixelObbXywhr}, gdiId: ${gdiId}, gdiCid: ${gdiCid}, siteId: ${siteId}, vamId: ${vamId}, vamCid: ${vamCid}, vamVariantId: ${vamVariantId}, pvdVehicleId: ${pvdVehicleId}, modelScaleFactor: ${modelScaleFactor}, modelScaleXyz: ${modelScaleXyz}, modelFitResidualM: ${modelFitResidualM}, detectorModelId: ${detectorModelId}, NOTES: ${NOTES}}';
+  }
+}
+
+class _ANIGroundDetectionReader extends fb.TableReader<ANIGroundDetection> {
+  const _ANIGroundDetectionReader();
+
+  @override
+  ANIGroundDetection createObject(fb.BufferContext bc, int offset) =>
+    ANIGroundDetection._(bc, offset);
+}
+
+class ANIGroundDetectionBuilder {
+  ANIGroundDetectionBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(27);
+  }
+
+  int addDetectionIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addObjectClass(aniGroundObjectClass? OBJECT_CLASS) {
+    fbBuilder.addInt8(1, OBJECT_CLASS?.value);
+    return fbBuilder.offset;
+  }
+  int addLabelOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addSubtypeLabelOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addConfidence(double? CONFIDENCE) {
+    fbBuilder.addFloat32(4, CONFIDENCE);
+    return fbBuilder.offset;
+  }
+  int addCenterLatDeg(double? CENTER_LAT_DEG) {
+    fbBuilder.addFloat64(5, CENTER_LAT_DEG);
+    return fbBuilder.offset;
+  }
+  int addCenterLonDeg(double? CENTER_LON_DEG) {
+    fbBuilder.addFloat64(6, CENTER_LON_DEG);
+    return fbBuilder.offset;
+  }
+  int addElevationM(double? ELEVATION_M) {
+    fbBuilder.addFloat64(7, ELEVATION_M);
+    return fbBuilder.offset;
+  }
+  int addHeadingDeg(double? HEADING_DEG) {
+    fbBuilder.addFloat32(8, HEADING_DEG);
+    return fbBuilder.offset;
+  }
+  int addLengthM(double? LENGTH_M) {
+    fbBuilder.addFloat32(9, LENGTH_M);
+    return fbBuilder.offset;
+  }
+  int addWidthM(double? WIDTH_M) {
+    fbBuilder.addFloat32(10, WIDTH_M);
+    return fbBuilder.offset;
+  }
+  int addHeightM(double? HEIGHT_M) {
+    fbBuilder.addFloat32(11, HEIGHT_M);
+    return fbBuilder.offset;
+  }
+  int addWingspanM(double? WINGSPAN_M) {
+    fbBuilder.addFloat32(12, WINGSPAN_M);
+    return fbBuilder.offset;
+  }
+  int addFootprintLonLatDegOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addPixelObbXywhrOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
+  int addGdiIdOffset(int? offset) {
+    fbBuilder.addOffset(15, offset);
+    return fbBuilder.offset;
+  }
+  int addGdiCidOffset(int? offset) {
+    fbBuilder.addOffset(16, offset);
+    return fbBuilder.offset;
+  }
+  int addSiteIdOffset(int? offset) {
+    fbBuilder.addOffset(17, offset);
+    return fbBuilder.offset;
+  }
+  int addVamIdOffset(int? offset) {
+    fbBuilder.addOffset(18, offset);
+    return fbBuilder.offset;
+  }
+  int addVamCidOffset(int? offset) {
+    fbBuilder.addOffset(19, offset);
+    return fbBuilder.offset;
+  }
+  int addVamVariantIdOffset(int? offset) {
+    fbBuilder.addOffset(20, offset);
+    return fbBuilder.offset;
+  }
+  int addPvdVehicleIdOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
+  int addModelScaleFactor(double? MODEL_SCALE_FACTOR) {
+    fbBuilder.addFloat32(22, MODEL_SCALE_FACTOR);
+    return fbBuilder.offset;
+  }
+  int addModelScaleXyzOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
+  int addModelFitResidualM(double? MODEL_FIT_RESIDUAL_M) {
+    fbBuilder.addFloat32(24, MODEL_FIT_RESIDUAL_M);
+    return fbBuilder.offset;
+  }
+  int addDetectorModelIdOffset(int? offset) {
+    fbBuilder.addOffset(25, offset);
+    return fbBuilder.offset;
+  }
+  int addNotesOffset(int? offset) {
+    fbBuilder.addOffset(26, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ANIGroundDetectionObjectBuilder extends fb.ObjectBuilder {
+  final String? _DETECTION_ID;
+  final aniGroundObjectClass? _OBJECT_CLASS;
+  final String? _LABEL;
+  final String? _SUBTYPE_LABEL;
+  final double? _CONFIDENCE;
+  final double? _CENTER_LAT_DEG;
+  final double? _CENTER_LON_DEG;
+  final double? _ELEVATION_M;
+  final double? _HEADING_DEG;
+  final double? _LENGTH_M;
+  final double? _WIDTH_M;
+  final double? _HEIGHT_M;
+  final double? _WINGSPAN_M;
+  final List<double>? _FOOTPRINT_LON_LAT_DEG;
+  final List<double>? _PIXEL_OBB_XYWHR;
+  final String? _GDI_ID;
+  final String? _GDI_CID;
+  final String? _SITE_ID;
+  final String? _VAM_ID;
+  final String? _VAM_CID;
+  final String? _VAM_VARIANT_ID;
+  final String? _PVD_VEHICLE_ID;
+  final double? _MODEL_SCALE_FACTOR;
+  final List<double>? _MODEL_SCALE_XYZ;
+  final double? _MODEL_FIT_RESIDUAL_M;
+  final String? _DETECTOR_MODEL_ID;
+  final String? _NOTES;
+
+  ANIGroundDetectionObjectBuilder({
+    String? DETECTION_ID,
+    String? detectionId,
+    aniGroundObjectClass? OBJECT_CLASS,
+    aniGroundObjectClass? objectClass,
+    String? LABEL,
+    String? SUBTYPE_LABEL,
+    String? subtypeLabel,
+    double? CONFIDENCE,
+    double? CENTER_LAT_DEG,
+    double? centerLatDeg,
+    double? CENTER_LON_DEG,
+    double? centerLonDeg,
+    double? ELEVATION_M,
+    double? elevationM,
+    double? HEADING_DEG,
+    double? headingDeg,
+    double? LENGTH_M,
+    double? lengthM,
+    double? WIDTH_M,
+    double? widthM,
+    double? HEIGHT_M,
+    double? heightM,
+    double? WINGSPAN_M,
+    double? wingspanM,
+    List<double>? FOOTPRINT_LON_LAT_DEG,
+    List<double>? footprintLonLatDeg,
+    List<double>? PIXEL_OBB_XYWHR,
+    List<double>? pixelObbXywhr,
+    String? GDI_ID,
+    String? gdiId,
+    String? GDI_CID,
+    String? gdiCid,
+    String? SITE_ID,
+    String? siteId,
+    String? VAM_ID,
+    String? vamId,
+    String? VAM_CID,
+    String? vamCid,
+    String? VAM_VARIANT_ID,
+    String? vamVariantId,
+    String? PVD_VEHICLE_ID,
+    String? pvdVehicleId,
+    double? MODEL_SCALE_FACTOR,
+    double? modelScaleFactor,
+    List<double>? MODEL_SCALE_XYZ,
+    List<double>? modelScaleXyz,
+    double? MODEL_FIT_RESIDUAL_M,
+    double? modelFitResidualM,
+    String? DETECTOR_MODEL_ID,
+    String? detectorModelId,
+    String? NOTES,
+  })
+      : _DETECTION_ID = detectionId ?? DETECTION_ID,
+        _OBJECT_CLASS = objectClass ?? OBJECT_CLASS,
+        _LABEL = LABEL,
+        _SUBTYPE_LABEL = subtypeLabel ?? SUBTYPE_LABEL,
+        _CONFIDENCE = CONFIDENCE,
+        _CENTER_LAT_DEG = centerLatDeg ?? CENTER_LAT_DEG,
+        _CENTER_LON_DEG = centerLonDeg ?? CENTER_LON_DEG,
+        _ELEVATION_M = elevationM ?? ELEVATION_M,
+        _HEADING_DEG = headingDeg ?? HEADING_DEG,
+        _LENGTH_M = lengthM ?? LENGTH_M,
+        _WIDTH_M = widthM ?? WIDTH_M,
+        _HEIGHT_M = heightM ?? HEIGHT_M,
+        _WINGSPAN_M = wingspanM ?? WINGSPAN_M,
+        _FOOTPRINT_LON_LAT_DEG = footprintLonLatDeg ?? FOOTPRINT_LON_LAT_DEG,
+        _PIXEL_OBB_XYWHR = pixelObbXywhr ?? PIXEL_OBB_XYWHR,
+        _GDI_ID = gdiId ?? GDI_ID,
+        _GDI_CID = gdiCid ?? GDI_CID,
+        _SITE_ID = siteId ?? SITE_ID,
+        _VAM_ID = vamId ?? VAM_ID,
+        _VAM_CID = vamCid ?? VAM_CID,
+        _VAM_VARIANT_ID = vamVariantId ?? VAM_VARIANT_ID,
+        _PVD_VEHICLE_ID = pvdVehicleId ?? PVD_VEHICLE_ID,
+        _MODEL_SCALE_FACTOR = modelScaleFactor ?? MODEL_SCALE_FACTOR,
+        _MODEL_SCALE_XYZ = modelScaleXyz ?? MODEL_SCALE_XYZ,
+        _MODEL_FIT_RESIDUAL_M = modelFitResidualM ?? MODEL_FIT_RESIDUAL_M,
+        _DETECTOR_MODEL_ID = detectorModelId ?? DETECTOR_MODEL_ID,
+        _NOTES = NOTES;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? DETECTION_IDOffset = _DETECTION_ID == null ? null
+        : fbBuilder.writeString(_DETECTION_ID!);
+    final int? LABELOffset = _LABEL == null ? null
+        : fbBuilder.writeString(_LABEL!);
+    final int? SUBTYPE_LABELOffset = _SUBTYPE_LABEL == null ? null
+        : fbBuilder.writeString(_SUBTYPE_LABEL!);
+    final int? FOOTPRINT_LON_LAT_DEGOffset = _FOOTPRINT_LON_LAT_DEG == null ? null
+        : fbBuilder.writeListFloat64(_FOOTPRINT_LON_LAT_DEG!);
+    final int? PIXEL_OBB_XYWHROffset = _PIXEL_OBB_XYWHR == null ? null
+        : fbBuilder.writeListFloat32(_PIXEL_OBB_XYWHR!);
+    final int? GDI_IDOffset = _GDI_ID == null ? null
+        : fbBuilder.writeString(_GDI_ID!);
+    final int? GDI_CIDOffset = _GDI_CID == null ? null
+        : fbBuilder.writeString(_GDI_CID!);
+    final int? SITE_IDOffset = _SITE_ID == null ? null
+        : fbBuilder.writeString(_SITE_ID!);
+    final int? VAM_IDOffset = _VAM_ID == null ? null
+        : fbBuilder.writeString(_VAM_ID!);
+    final int? VAM_CIDOffset = _VAM_CID == null ? null
+        : fbBuilder.writeString(_VAM_CID!);
+    final int? VAM_VARIANT_IDOffset = _VAM_VARIANT_ID == null ? null
+        : fbBuilder.writeString(_VAM_VARIANT_ID!);
+    final int? PVD_VEHICLE_IDOffset = _PVD_VEHICLE_ID == null ? null
+        : fbBuilder.writeString(_PVD_VEHICLE_ID!);
+    final int? MODEL_SCALE_XYZOffset = _MODEL_SCALE_XYZ == null ? null
+        : fbBuilder.writeListFloat32(_MODEL_SCALE_XYZ!);
+    final int? DETECTOR_MODEL_IDOffset = _DETECTOR_MODEL_ID == null ? null
+        : fbBuilder.writeString(_DETECTOR_MODEL_ID!);
+    final int? NOTESOffset = _NOTES == null ? null
+        : fbBuilder.writeString(_NOTES!);
+    fbBuilder.startTable(27);
+    fbBuilder.addOffset(0, DETECTION_IDOffset);
+    fbBuilder.addInt8(1, _OBJECT_CLASS?.value);
+    fbBuilder.addOffset(2, LABELOffset);
+    fbBuilder.addOffset(3, SUBTYPE_LABELOffset);
+    fbBuilder.addFloat32(4, _CONFIDENCE);
+    fbBuilder.addFloat64(5, _CENTER_LAT_DEG);
+    fbBuilder.addFloat64(6, _CENTER_LON_DEG);
+    fbBuilder.addFloat64(7, _ELEVATION_M);
+    fbBuilder.addFloat32(8, _HEADING_DEG);
+    fbBuilder.addFloat32(9, _LENGTH_M);
+    fbBuilder.addFloat32(10, _WIDTH_M);
+    fbBuilder.addFloat32(11, _HEIGHT_M);
+    fbBuilder.addFloat32(12, _WINGSPAN_M);
+    fbBuilder.addOffset(13, FOOTPRINT_LON_LAT_DEGOffset);
+    fbBuilder.addOffset(14, PIXEL_OBB_XYWHROffset);
+    fbBuilder.addOffset(15, GDI_IDOffset);
+    fbBuilder.addOffset(16, GDI_CIDOffset);
+    fbBuilder.addOffset(17, SITE_IDOffset);
+    fbBuilder.addOffset(18, VAM_IDOffset);
+    fbBuilder.addOffset(19, VAM_CIDOffset);
+    fbBuilder.addOffset(20, VAM_VARIANT_IDOffset);
+    fbBuilder.addOffset(21, PVD_VEHICLE_IDOffset);
+    fbBuilder.addFloat32(22, _MODEL_SCALE_FACTOR);
+    fbBuilder.addOffset(23, MODEL_SCALE_XYZOffset);
+    fbBuilder.addFloat32(24, _MODEL_FIT_RESIDUAL_M);
+    fbBuilder.addOffset(25, DETECTOR_MODEL_IDOffset);
+    fbBuilder.addOffset(26, NOTESOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Analytic Imagery Product
 class ANI {
   ANI._(this._bc, this._bcOffset);
@@ -395,10 +880,21 @@ class ANI {
   String? get sourceCitation => SOURCE_CITATION;
   ///  Labelled features of the picture
   List<ANICallout>? get CALLOUTS => const fb.ListReader<ANICallout>(ANICallout.reader).vTableGetNullable(_bc, _bcOffset, 62);
+  ///  Associated ground site or military base $SIT.ID analyzed by this product.
+  String? get SITE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 64);
+  String? get siteId => SITE_ID;
+  ///  Optional CIDv1 of the source $GDI ground imagery record.
+  String? get GDI_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 66);
+  String? get gdiCid => GDI_CID;
+  ///  Provenance of the imagery and analytic pipeline.
+  PVN? get PROVENANCE => PVN.reader.vTableGetNullable(_bc, _bcOffset, 68);
+  ///  Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings.
+  List<ANIGroundDetection>? get GROUND_DETECTIONS => const fb.ListReader<ANIGroundDetection>(ANIGroundDetection.reader).vTableGetNullable(_bc, _bcOffset, 70);
+  List<ANIGroundDetection>? get groundDetections => GROUND_DETECTIONS;
 
   @override
   String toString() {
-    return 'ANI{ID: ${ID}, sourceId: ${sourceId}, sourceType: ${sourceType}, analyticType: ${analyticType}, ALGORITHM: ${ALGORITHM}, algorithmVersion: ${algorithmVersion}, processingTime: ${processingTime}, obsTime: ${obsTime}, satNo: ${satNo}, objectDesignator: ${objectDesignator}, RA: ${RA}, DEC: ${DEC}, FOV: ${FOV}, visualMag: ${visualMag}, magUncertainty: ${magUncertainty}, objectCount: ${objectCount}, LABELS: ${LABELS}, CONFIDENCE: ${CONFIDENCE}, FEATURES: ${FEATURES}, QUALITY: ${QUALITY}, NOTES: ${NOTES}, imagerObjectId: ${imagerObjectId}, targetObjectId: ${targetObjectId}, imagerTargetRangeKm: ${imagerTargetRangeKm}, targetGsdCm: ${targetGsdCm}, viewGeometry: ${viewGeometry}, imageUri: ${imageUri}, licenseClass: ${licenseClass}, sourceCitation: ${sourceCitation}, CALLOUTS: ${CALLOUTS}}';
+    return 'ANI{ID: ${ID}, sourceId: ${sourceId}, sourceType: ${sourceType}, analyticType: ${analyticType}, ALGORITHM: ${ALGORITHM}, algorithmVersion: ${algorithmVersion}, processingTime: ${processingTime}, obsTime: ${obsTime}, satNo: ${satNo}, objectDesignator: ${objectDesignator}, RA: ${RA}, DEC: ${DEC}, FOV: ${FOV}, visualMag: ${visualMag}, magUncertainty: ${magUncertainty}, objectCount: ${objectCount}, LABELS: ${LABELS}, CONFIDENCE: ${CONFIDENCE}, FEATURES: ${FEATURES}, QUALITY: ${QUALITY}, NOTES: ${NOTES}, imagerObjectId: ${imagerObjectId}, targetObjectId: ${targetObjectId}, imagerTargetRangeKm: ${imagerTargetRangeKm}, targetGsdCm: ${targetGsdCm}, viewGeometry: ${viewGeometry}, imageUri: ${imageUri}, licenseClass: ${licenseClass}, sourceCitation: ${sourceCitation}, CALLOUTS: ${CALLOUTS}, siteId: ${siteId}, gdiCid: ${gdiCid}, PROVENANCE: ${PROVENANCE}, groundDetections: ${groundDetections}}';
   }
 }
 
@@ -416,7 +912,7 @@ class ANIBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(30);
+    fbBuilder.startTable(34);
   }
 
   int addIdOffset(int? offset) {
@@ -539,6 +1035,22 @@ class ANIBuilder {
     fbBuilder.addOffset(29, offset);
     return fbBuilder.offset;
   }
+  int addSiteIdOffset(int? offset) {
+    fbBuilder.addOffset(30, offset);
+    return fbBuilder.offset;
+  }
+  int addGdiCidOffset(int? offset) {
+    fbBuilder.addOffset(31, offset);
+    return fbBuilder.offset;
+  }
+  int addProvenanceOffset(int? offset) {
+    fbBuilder.addOffset(32, offset);
+    return fbBuilder.offset;
+  }
+  int addGroundDetectionsOffset(int? offset) {
+    fbBuilder.addOffset(33, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -576,6 +1088,10 @@ class ANIObjectBuilder extends fb.ObjectBuilder {
   final String? _LICENSE_CLASS;
   final String? _SOURCE_CITATION;
   final List<ANICalloutObjectBuilder>? _CALLOUTS;
+  final String? _SITE_ID;
+  final String? _GDI_CID;
+  final PVNObjectBuilder? _PROVENANCE;
+  final List<ANIGroundDetectionObjectBuilder>? _GROUND_DETECTIONS;
 
   ANIObjectBuilder({
     String? ID,
@@ -627,6 +1143,13 @@ class ANIObjectBuilder extends fb.ObjectBuilder {
     String? SOURCE_CITATION,
     String? sourceCitation,
     List<ANICalloutObjectBuilder>? CALLOUTS,
+    String? SITE_ID,
+    String? siteId,
+    String? GDI_CID,
+    String? gdiCid,
+    PVNObjectBuilder? PROVENANCE,
+    List<ANIGroundDetectionObjectBuilder>? GROUND_DETECTIONS,
+    List<ANIGroundDetectionObjectBuilder>? groundDetections,
   })
       : _ID = ID,
         _SOURCE_ID = sourceId ?? SOURCE_ID,
@@ -657,7 +1180,11 @@ class ANIObjectBuilder extends fb.ObjectBuilder {
         _IMAGE_URI = imageUri ?? IMAGE_URI,
         _LICENSE_CLASS = licenseClass ?? LICENSE_CLASS,
         _SOURCE_CITATION = sourceCitation ?? SOURCE_CITATION,
-        _CALLOUTS = CALLOUTS;
+        _CALLOUTS = CALLOUTS,
+        _SITE_ID = siteId ?? SITE_ID,
+        _GDI_CID = gdiCid ?? GDI_CID,
+        _PROVENANCE = PROVENANCE,
+        _GROUND_DETECTIONS = groundDetections ?? GROUND_DETECTIONS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -698,7 +1225,14 @@ class ANIObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SOURCE_CITATION!);
     final int? CALLOUTSOffset = _CALLOUTS == null ? null
         : fbBuilder.writeList(_CALLOUTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(30);
+    final int? SITE_IDOffset = _SITE_ID == null ? null
+        : fbBuilder.writeString(_SITE_ID!);
+    final int? GDI_CIDOffset = _GDI_CID == null ? null
+        : fbBuilder.writeString(_GDI_CID!);
+    final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
+    final int? GROUND_DETECTIONSOffset = _GROUND_DETECTIONS == null ? null
+        : fbBuilder.writeList(_GROUND_DETECTIONS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(34);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, SOURCE_IDOffset);
     fbBuilder.addOffset(2, SOURCE_TYPEOffset);
@@ -729,6 +1263,10 @@ class ANIObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(27, LICENSE_CLASSOffset);
     fbBuilder.addOffset(28, SOURCE_CITATIONOffset);
     fbBuilder.addOffset(29, CALLOUTSOffset);
+    fbBuilder.addOffset(30, SITE_IDOffset);
+    fbBuilder.addOffset(31, GDI_CIDOffset);
+    fbBuilder.addOffset(32, PROVENANCEOffset);
+    fbBuilder.addOffset(33, GROUND_DETECTIONSOffset);
     return fbBuilder.endTable();
   }
 

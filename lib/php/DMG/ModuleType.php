@@ -51,6 +51,14 @@ class ModuleType
     const STRUCTURAL_PIER = 45;
     const STRUCTURAL_SPAN = 46;
     const STRUCTURAL_GIRDER = 47;
+    const BUILDING_ROOF = 48;
+    const BUILDING_FACADE = 49;
+    const BUILDING_CORE = 50;
+    const BUILDING_FOUNDATION = 51;
+    const RUNWAY_SURFACE = 52;
+    const SILO_DOOR = 53;
+    const REVETMENT = 54;
+    const HARDENED_BUNKER = 55;
 
     private static $names = array(
         ModuleType::ENGINE=>"ENGINE",
@@ -101,6 +109,14 @@ class ModuleType
         ModuleType::STRUCTURAL_PIER=>"STRUCTURAL_PIER",
         ModuleType::STRUCTURAL_SPAN=>"STRUCTURAL_SPAN",
         ModuleType::STRUCTURAL_GIRDER=>"STRUCTURAL_GIRDER",
+        ModuleType::BUILDING_ROOF=>"BUILDING_ROOF",
+        ModuleType::BUILDING_FACADE=>"BUILDING_FACADE",
+        ModuleType::BUILDING_CORE=>"BUILDING_CORE",
+        ModuleType::BUILDING_FOUNDATION=>"BUILDING_FOUNDATION",
+        ModuleType::RUNWAY_SURFACE=>"RUNWAY_SURFACE",
+        ModuleType::SILO_DOOR=>"SILO_DOOR",
+        ModuleType::REVETMENT=>"REVETMENT",
+        ModuleType::HARDENED_BUNKER=>"HARDENED_BUNKER",
     );
 
     public static function Name($e)

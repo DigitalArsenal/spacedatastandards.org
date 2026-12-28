@@ -45,7 +45,14 @@ enum SiteType {
   DF_ARRAY_SITE(31),
   NAVAL_SHIPYARD(32),
   DRY_DOCK(33),
-  EXPEDITIONARY_MANUFACTURING_UNIT(34);
+  EXPEDITIONARY_MANUFACTURING_UNIT(34),
+  ICBM_SILO(35),
+  SSBN_BASE(36),
+  AEGIS_ASHORE_SITE(37),
+  AIRBASE(38),
+  MISSILE_GARRISON(39),
+  ABM_DEFENSE_SITE(40),
+  NAVAL_BASE(41);
 
   final int value;
   const SiteType(this.value);
@@ -87,6 +94,13 @@ enum SiteType {
       case 32: return SiteType.NAVAL_SHIPYARD;
       case 33: return SiteType.DRY_DOCK;
       case 34: return SiteType.EXPEDITIONARY_MANUFACTURING_UNIT;
+      case 35: return SiteType.ICBM_SILO;
+      case 36: return SiteType.SSBN_BASE;
+      case 37: return SiteType.AEGIS_ASHORE_SITE;
+      case 38: return SiteType.AIRBASE;
+      case 39: return SiteType.MISSILE_GARRISON;
+      case 40: return SiteType.ABM_DEFENSE_SITE;
+      case 41: return SiteType.NAVAL_BASE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -95,7 +109,7 @@ enum SiteType {
       value == null ? null : SiteType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 34;
+  static const int maxValue = 41;
   static const fb.Reader<SiteType> reader = _SiteTypeReader();
 }
 
@@ -212,7 +226,8 @@ enum sitPartyRole {
   UNSPECIFIED(0),
   OPERATOR(1),
   OWNER(2),
-  REGULATOR(3);
+  REGULATOR(3),
+  COMMAND(4);
 
   final int value;
   const sitPartyRole(this.value);
@@ -223,6 +238,7 @@ enum sitPartyRole {
       case 1: return sitPartyRole.OPERATOR;
       case 2: return sitPartyRole.OWNER;
       case 3: return sitPartyRole.REGULATOR;
+      case 4: return sitPartyRole.COMMAND;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -231,7 +247,7 @@ enum sitPartyRole {
       value == null ? null : sitPartyRole.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 3;
+  static const int maxValue = 4;
   static const fb.Reader<sitPartyRole> reader = _sitPartyRoleReader();
 }
 
@@ -1520,6 +1536,214 @@ class OffshoreConstraintsObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One hosted armament, launch vehicle, or materiel inventory slot at a site.
+class SITAssetInventory {
+  SITAssetInventory._(this._bc, this._bcOffset);
+  factory SITAssetInventory(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SITAssetInventory> reader = _SITAssetInventoryReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Stable slot identifier within this site record.
+  String? get SLOT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get slotId => SLOT_ID;
+  ///  Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").
+  String? get ASSET_STANDARD => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get assetStandard => ASSET_STANDARD;
+  ///  Identifier of the hosted asset record in ASSET_STANDARD.
+  String? get ASSET_RECORD_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get assetRecordId => ASSET_RECORD_ID;
+  ///  Optional CIDv1 pinning the exact hosted asset record bytes.
+  String? get ASSET_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get assetCid => ASSET_CID;
+  ///  Display name of the hosted armament, vehicle, or system.
+  String? get ASSET_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get assetName => ASSET_NAME;
+  ///  Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty).
+  int get INITIAL_COUNT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 14, 0);
+  int get initialCount => INITIAL_COUNT;
+  ///  Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset).
+  int get REMAINING_COUNT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 16, 0);
+  int get remainingCount => REMAINING_COUNT;
+  ///  Ready-to-launch or operationally available quantity at AS_OF_EPOCH.
+  int get READY_COUNT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 18, 0);
+  int get readyCount => READY_COUNT;
+  ///  ISO 8601 UTC epoch when INITIAL_COUNT was established.
+  String? get BASELINE_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
+  String? get baselineEpoch => BASELINE_EPOCH;
+  ///  ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state.
+  String? get AS_OF_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  String? get asOfEpoch => AS_OF_EPOCH;
+  ///  Provenance citation for the inventory count.
+  SITCitation? get CITATION => SITCitation.reader.vTableGetNullable(_bc, _bcOffset, 24);
+
+  @override
+  String toString() {
+    return 'SITAssetInventory{slotId: ${slotId}, assetStandard: ${assetStandard}, assetRecordId: ${assetRecordId}, assetCid: ${assetCid}, assetName: ${assetName}, initialCount: ${initialCount}, remainingCount: ${remainingCount}, readyCount: ${readyCount}, baselineEpoch: ${baselineEpoch}, asOfEpoch: ${asOfEpoch}, CITATION: ${CITATION}}';
+  }
+}
+
+class _SITAssetInventoryReader extends fb.TableReader<SITAssetInventory> {
+  const _SITAssetInventoryReader();
+
+  @override
+  SITAssetInventory createObject(fb.BufferContext bc, int offset) =>
+    SITAssetInventory._(bc, offset);
+}
+
+class SITAssetInventoryBuilder {
+  SITAssetInventoryBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(11);
+  }
+
+  int addSlotIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addAssetStandardOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addAssetRecordIdOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addAssetCidOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addAssetNameOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addInitialCount(int? INITIAL_COUNT) {
+    fbBuilder.addUint32(5, INITIAL_COUNT);
+    return fbBuilder.offset;
+  }
+  int addRemainingCount(int? REMAINING_COUNT) {
+    fbBuilder.addUint32(6, REMAINING_COUNT);
+    return fbBuilder.offset;
+  }
+  int addReadyCount(int? READY_COUNT) {
+    fbBuilder.addUint32(7, READY_COUNT);
+    return fbBuilder.offset;
+  }
+  int addBaselineEpochOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+  int addAsOfEpochOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addCitationOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SITAssetInventoryObjectBuilder extends fb.ObjectBuilder {
+  final String? _SLOT_ID;
+  final String? _ASSET_STANDARD;
+  final String? _ASSET_RECORD_ID;
+  final String? _ASSET_CID;
+  final String? _ASSET_NAME;
+  final int? _INITIAL_COUNT;
+  final int? _REMAINING_COUNT;
+  final int? _READY_COUNT;
+  final String? _BASELINE_EPOCH;
+  final String? _AS_OF_EPOCH;
+  final SITCitationObjectBuilder? _CITATION;
+
+  SITAssetInventoryObjectBuilder({
+    String? SLOT_ID,
+    String? slotId,
+    String? ASSET_STANDARD,
+    String? assetStandard,
+    String? ASSET_RECORD_ID,
+    String? assetRecordId,
+    String? ASSET_CID,
+    String? assetCid,
+    String? ASSET_NAME,
+    String? assetName,
+    int? INITIAL_COUNT,
+    int? initialCount,
+    int? REMAINING_COUNT,
+    int? remainingCount,
+    int? READY_COUNT,
+    int? readyCount,
+    String? BASELINE_EPOCH,
+    String? baselineEpoch,
+    String? AS_OF_EPOCH,
+    String? asOfEpoch,
+    SITCitationObjectBuilder? CITATION,
+  })
+      : _SLOT_ID = slotId ?? SLOT_ID,
+        _ASSET_STANDARD = assetStandard ?? ASSET_STANDARD,
+        _ASSET_RECORD_ID = assetRecordId ?? ASSET_RECORD_ID,
+        _ASSET_CID = assetCid ?? ASSET_CID,
+        _ASSET_NAME = assetName ?? ASSET_NAME,
+        _INITIAL_COUNT = initialCount ?? INITIAL_COUNT,
+        _REMAINING_COUNT = remainingCount ?? REMAINING_COUNT,
+        _READY_COUNT = readyCount ?? READY_COUNT,
+        _BASELINE_EPOCH = baselineEpoch ?? BASELINE_EPOCH,
+        _AS_OF_EPOCH = asOfEpoch ?? AS_OF_EPOCH,
+        _CITATION = CITATION;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? SLOT_IDOffset = _SLOT_ID == null ? null
+        : fbBuilder.writeString(_SLOT_ID!);
+    final int? ASSET_STANDARDOffset = _ASSET_STANDARD == null ? null
+        : fbBuilder.writeString(_ASSET_STANDARD!);
+    final int? ASSET_RECORD_IDOffset = _ASSET_RECORD_ID == null ? null
+        : fbBuilder.writeString(_ASSET_RECORD_ID!);
+    final int? ASSET_CIDOffset = _ASSET_CID == null ? null
+        : fbBuilder.writeString(_ASSET_CID!);
+    final int? ASSET_NAMEOffset = _ASSET_NAME == null ? null
+        : fbBuilder.writeString(_ASSET_NAME!);
+    final int? BASELINE_EPOCHOffset = _BASELINE_EPOCH == null ? null
+        : fbBuilder.writeString(_BASELINE_EPOCH!);
+    final int? AS_OF_EPOCHOffset = _AS_OF_EPOCH == null ? null
+        : fbBuilder.writeString(_AS_OF_EPOCH!);
+    final int? CITATIONOffset = _CITATION?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(11);
+    fbBuilder.addOffset(0, SLOT_IDOffset);
+    fbBuilder.addOffset(1, ASSET_STANDARDOffset);
+    fbBuilder.addOffset(2, ASSET_RECORD_IDOffset);
+    fbBuilder.addOffset(3, ASSET_CIDOffset);
+    fbBuilder.addOffset(4, ASSET_NAMEOffset);
+    fbBuilder.addUint32(5, _INITIAL_COUNT);
+    fbBuilder.addUint32(6, _REMAINING_COUNT);
+    fbBuilder.addUint32(7, _READY_COUNT);
+    fbBuilder.addOffset(8, BASELINE_EPOCHOffset);
+    fbBuilder.addOffset(9, AS_OF_EPOCHOffset);
+    fbBuilder.addOffset(10, CITATIONOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Site Information Message
 class SIT {
   SIT._(this._bc, this._bcOffset);
@@ -1677,10 +1901,13 @@ class SIT {
   ///  not stated.
   int get MAX_SUBARRAY_COUNT => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 96, 0);
   int get maxSubarrayCount => MAX_SUBARRAY_COUNT;
+  ///  Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
+  List<SITAssetInventory>? get ASSET_INVENTORY => const fb.ListReader<SITAssetInventory>(SITAssetInventory.reader).vTableGetNullable(_bc, _bcOffset, 98);
+  List<SITAssetInventory>? get assetInventory => ASSET_INVENTORY;
 
   @override
   String toString() {
-    return 'SIT{ID: ${ID}, NAME: ${NAME}, ABBREVIATION: ${ABBREVIATION}, siteType: ${siteType}, CATCODE: ${CATCODE}, NETWORK: ${NETWORK}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, GEOMETRY: ${GEOMETRY}, centerPointGeometry: ${centerPointGeometry}, CLASSIFICATION: ${CLASSIFICATION}, ctrId: ${ctrId}, createdBy: ${createdBy}, DESCRIPTION: ${DESCRIPTION}, modelUrl: ${modelUrl}, SOURCE: ${SOURCE}, TASKABLE: ${TASKABLE}, operationalStatus: ${operationalStatus}, establishmentDate: ${establishmentDate}, contactInfo: ${contactInfo}, environmentalImpact: ${environmentalImpact}, accessibilityInfra: ${accessibilityInfra}, integratedDevices: ${integratedDevices}, lifecycleStatus: ${lifecycleStatus}, lifecycleStatusDate: ${lifecycleStatusDate}, statusVerifiedAt: ${statusVerifiedAt}, statusEvidence: ${statusEvidence}, siteKind: ${siteKind}, descriptionLanguage: ${descriptionLanguage}, descriptionCitation: ${descriptionCitation}, positionCitation: ${positionCitation}, externalReferences: ${externalReferences}, PARTIES: ${PARTIES}, QUANTITIES: ${QUANTITIES}, PROVENANCE: ${PROVENANCE}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, MISSION: ${MISSION}, eventEpoch: ${eventEpoch}, dryDockSpec: ${dryDockSpec}, integrationBayCount: ${integrationBayCount}, rectennaReceiver: ${rectennaReceiver}, mobilityType: ${mobilityType}, offshoreConstraints: ${offshoreConstraints}, arrayElementCount: ${arrayElementCount}, maxSubarrayCount: ${maxSubarrayCount}}';
+    return 'SIT{ID: ${ID}, NAME: ${NAME}, ABBREVIATION: ${ABBREVIATION}, siteType: ${siteType}, CATCODE: ${CATCODE}, NETWORK: ${NETWORK}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, GEOMETRY: ${GEOMETRY}, centerPointGeometry: ${centerPointGeometry}, CLASSIFICATION: ${CLASSIFICATION}, ctrId: ${ctrId}, createdBy: ${createdBy}, DESCRIPTION: ${DESCRIPTION}, modelUrl: ${modelUrl}, SOURCE: ${SOURCE}, TASKABLE: ${TASKABLE}, operationalStatus: ${operationalStatus}, establishmentDate: ${establishmentDate}, contactInfo: ${contactInfo}, environmentalImpact: ${environmentalImpact}, accessibilityInfra: ${accessibilityInfra}, integratedDevices: ${integratedDevices}, lifecycleStatus: ${lifecycleStatus}, lifecycleStatusDate: ${lifecycleStatusDate}, statusVerifiedAt: ${statusVerifiedAt}, statusEvidence: ${statusEvidence}, siteKind: ${siteKind}, descriptionLanguage: ${descriptionLanguage}, descriptionCitation: ${descriptionCitation}, positionCitation: ${positionCitation}, externalReferences: ${externalReferences}, PARTIES: ${PARTIES}, QUANTITIES: ${QUANTITIES}, PROVENANCE: ${PROVENANCE}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, MISSION: ${MISSION}, eventEpoch: ${eventEpoch}, dryDockSpec: ${dryDockSpec}, integrationBayCount: ${integrationBayCount}, rectennaReceiver: ${rectennaReceiver}, mobilityType: ${mobilityType}, offshoreConstraints: ${offshoreConstraints}, arrayElementCount: ${arrayElementCount}, maxSubarrayCount: ${maxSubarrayCount}, assetInventory: ${assetInventory}}';
   }
 }
 
@@ -1698,7 +1925,7 @@ class SITBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(47);
+    fbBuilder.startTable(48);
   }
 
   int addIdOffset(int? offset) {
@@ -1889,6 +2116,10 @@ class SITBuilder {
     fbBuilder.addUint16(46, MAX_SUBARRAY_COUNT);
     return fbBuilder.offset;
   }
+  int addAssetInventoryOffset(int? offset) {
+    fbBuilder.addOffset(47, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1943,6 +2174,7 @@ class SITObjectBuilder extends fb.ObjectBuilder {
   final OffshoreConstraintsObjectBuilder? _OFFSHORE_CONSTRAINTS;
   final int? _ARRAY_ELEMENT_COUNT;
   final int? _MAX_SUBARRAY_COUNT;
+  final List<SITAssetInventoryObjectBuilder>? _ASSET_INVENTORY;
 
   SITObjectBuilder({
     String? ID,
@@ -2022,6 +2254,8 @@ class SITObjectBuilder extends fb.ObjectBuilder {
     int? arrayElementCount,
     int? MAX_SUBARRAY_COUNT,
     int? maxSubarrayCount,
+    List<SITAssetInventoryObjectBuilder>? ASSET_INVENTORY,
+    List<SITAssetInventoryObjectBuilder>? assetInventory,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -2069,7 +2303,8 @@ class SITObjectBuilder extends fb.ObjectBuilder {
         _MOBILITY_TYPE = mobilityType ?? MOBILITY_TYPE,
         _OFFSHORE_CONSTRAINTS = offshoreConstraints ?? OFFSHORE_CONSTRAINTS,
         _ARRAY_ELEMENT_COUNT = arrayElementCount ?? ARRAY_ELEMENT_COUNT,
-        _MAX_SUBARRAY_COUNT = maxSubarrayCount ?? MAX_SUBARRAY_COUNT;
+        _MAX_SUBARRAY_COUNT = maxSubarrayCount ?? MAX_SUBARRAY_COUNT,
+        _ASSET_INVENTORY = assetInventory ?? ASSET_INVENTORY;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2140,7 +2375,9 @@ class SITObjectBuilder extends fb.ObjectBuilder {
     final int? DRY_DOCK_SPECOffset = _DRY_DOCK_SPEC?.getOrCreateOffset(fbBuilder);
     final int? RECTENNA_RECEIVEROffset = _RECTENNA_RECEIVER?.getOrCreateOffset(fbBuilder);
     final int? OFFSHORE_CONSTRAINTSOffset = _OFFSHORE_CONSTRAINTS?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(47);
+    final int? ASSET_INVENTORYOffset = _ASSET_INVENTORY == null ? null
+        : fbBuilder.writeList(_ASSET_INVENTORY!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(48);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, ABBREVIATIONOffset);
@@ -2188,6 +2425,7 @@ class SITObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(44, OFFSHORE_CONSTRAINTSOffset);
     fbBuilder.addUint32(45, _ARRAY_ELEMENT_COUNT);
     fbBuilder.addUint16(46, _MAX_SUBARRAY_COUNT);
+    fbBuilder.addOffset(47, ASSET_INVENTORYOffset);
     return fbBuilder.endTable();
   }
 

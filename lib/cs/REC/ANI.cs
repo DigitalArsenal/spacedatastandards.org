@@ -179,6 +179,27 @@ public struct ANI : IFlatbufferObject
   /// Labelled features of the picture
   public ANICallout? CALLOUTS(int j) { int o = __p.__offset(62); return o != 0 ? (ANICallout?)(new ANICallout()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int CALLOUTSLength { get { int o = __p.__offset(62); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Associated ground site or military base $SIT.ID analyzed by this product.
+  public string SITE_ID { get { int o = __p.__offset(64); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSITE_IDBytes() { return __p.__vector_as_span<byte>(64, 1); }
+#else
+  public ArraySegment<byte>? GetSITE_IDBytes() { return __p.__vector_as_arraysegment(64); }
+#endif
+  public byte[] GetSITE_IDArray() { return __p.__vector_as_array<byte>(64); }
+  /// Optional CIDv1 of the source $GDI ground imagery record.
+  public string GDI_CID { get { int o = __p.__offset(66); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetGDI_CIDBytes() { return __p.__vector_as_span<byte>(66, 1); }
+#else
+  public ArraySegment<byte>? GetGDI_CIDBytes() { return __p.__vector_as_arraysegment(66); }
+#endif
+  public byte[] GetGDI_CIDArray() { return __p.__vector_as_array<byte>(66); }
+  /// Provenance of the imagery and analytic pipeline.
+  public PVN? PROVENANCE { get { int o = __p.__offset(68); return o != 0 ? (PVN?)(new PVN()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings.
+  public ANIGroundDetection? GROUND_DETECTIONS(int j) { int o = __p.__offset(70); return o != 0 ? (ANIGroundDetection?)(new ANIGroundDetection()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int GROUND_DETECTIONSLength { get { int o = __p.__offset(70); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<ANI> CreateANI(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -210,8 +231,12 @@ public struct ANI : IFlatbufferObject
       StringOffset IMAGE_URIOffset = default(StringOffset),
       StringOffset LICENSE_CLASSOffset = default(StringOffset),
       StringOffset SOURCE_CITATIONOffset = default(StringOffset),
-      VectorOffset CALLOUTSOffset = default(VectorOffset)) {
-    builder.StartTable(30);
+      VectorOffset CALLOUTSOffset = default(VectorOffset),
+      StringOffset SITE_IDOffset = default(StringOffset),
+      StringOffset GDI_CIDOffset = default(StringOffset),
+      Offset<PVN> PROVENANCEOffset = default(Offset<PVN>),
+      VectorOffset GROUND_DETECTIONSOffset = default(VectorOffset)) {
+    builder.StartTable(34);
     ANI.AddTARGET_GSD_CM(builder, TARGET_GSD_CM);
     ANI.AddIMAGER_TARGET_RANGE_KM(builder, IMAGER_TARGET_RANGE_KM);
     ANI.AddQUALITY(builder, QUALITY);
@@ -220,6 +245,10 @@ public struct ANI : IFlatbufferObject
     ANI.AddFOV(builder, FOV);
     ANI.AddDEC(builder, DEC);
     ANI.AddRA(builder, RA);
+    ANI.AddGROUND_DETECTIONS(builder, GROUND_DETECTIONSOffset);
+    ANI.AddPROVENANCE(builder, PROVENANCEOffset);
+    ANI.AddGDI_CID(builder, GDI_CIDOffset);
+    ANI.AddSITE_ID(builder, SITE_IDOffset);
     ANI.AddCALLOUTS(builder, CALLOUTSOffset);
     ANI.AddSOURCE_CITATION(builder, SOURCE_CITATIONOffset);
     ANI.AddLICENSE_CLASS(builder, LICENSE_CLASSOffset);
@@ -245,7 +274,7 @@ public struct ANI : IFlatbufferObject
     return ANI.EndANI(builder);
   }
 
-  public static void StartANI(FlatBufferBuilder builder) { builder.StartTable(30); }
+  public static void StartANI(FlatBufferBuilder builder) { builder.StartTable(34); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddSOURCE_ID(FlatBufferBuilder builder, StringOffset SOURCE_IDOffset) { builder.AddOffset(1, SOURCE_IDOffset.Value, 0); }
   public static void AddSOURCE_TYPE(FlatBufferBuilder builder, StringOffset SOURCE_TYPEOffset) { builder.AddOffset(2, SOURCE_TYPEOffset.Value, 0); }
@@ -296,6 +325,15 @@ public struct ANI : IFlatbufferObject
   public static VectorOffset CreateCALLOUTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ANICallout>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateCALLOUTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ANICallout>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartCALLOUTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddSITE_ID(FlatBufferBuilder builder, StringOffset SITE_IDOffset) { builder.AddOffset(30, SITE_IDOffset.Value, 0); }
+  public static void AddGDI_CID(FlatBufferBuilder builder, StringOffset GDI_CIDOffset) { builder.AddOffset(31, GDI_CIDOffset.Value, 0); }
+  public static void AddPROVENANCE(FlatBufferBuilder builder, Offset<PVN> PROVENANCEOffset) { builder.AddOffset(32, PROVENANCEOffset.Value, 0); }
+  public static void AddGROUND_DETECTIONS(FlatBufferBuilder builder, VectorOffset GROUND_DETECTIONSOffset) { builder.AddOffset(33, GROUND_DETECTIONSOffset.Value, 0); }
+  public static VectorOffset CreateGROUND_DETECTIONSVector(FlatBufferBuilder builder, Offset<ANIGroundDetection>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateGROUND_DETECTIONSVectorBlock(FlatBufferBuilder builder, Offset<ANIGroundDetection>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateGROUND_DETECTIONSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ANIGroundDetection>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateGROUND_DETECTIONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ANIGroundDetection>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartGROUND_DETECTIONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<ANI> EndANI(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ANI>(o);
@@ -342,6 +380,11 @@ public struct ANI : IFlatbufferObject
     _o.SOURCE_CITATION = this.SOURCE_CITATION;
     _o.CALLOUTS = new List<ANICalloutT>();
     for (var _j = 0; _j < this.CALLOUTSLength; ++_j) {_o.CALLOUTS.Add(this.CALLOUTS(_j).HasValue ? this.CALLOUTS(_j).Value.UnPack() : null);}
+    _o.SITE_ID = this.SITE_ID;
+    _o.GDI_CID = this.GDI_CID;
+    _o.PROVENANCE = this.PROVENANCE.HasValue ? this.PROVENANCE.Value.UnPack() : null;
+    _o.GROUND_DETECTIONS = new List<ANIGroundDetectionT>();
+    for (var _j = 0; _j < this.GROUND_DETECTIONSLength; ++_j) {_o.GROUND_DETECTIONS.Add(this.GROUND_DETECTIONS(_j).HasValue ? this.GROUND_DETECTIONS(_j).Value.UnPack() : null);}
   }
   public static Offset<ANI> Pack(FlatBufferBuilder builder, ANIT _o) {
     if (_o == null) return default(Offset<ANI>);
@@ -381,6 +424,15 @@ public struct ANI : IFlatbufferObject
       for (var _j = 0; _j < __CALLOUTS.Length; ++_j) { __CALLOUTS[_j] = ANICallout.Pack(builder, _o.CALLOUTS[_j]); }
       _CALLOUTS = CreateCALLOUTSVector(builder, __CALLOUTS);
     }
+    var _SITE_ID = _o.SITE_ID == null ? default(StringOffset) : builder.CreateString(_o.SITE_ID);
+    var _GDI_CID = _o.GDI_CID == null ? default(StringOffset) : builder.CreateString(_o.GDI_CID);
+    var _PROVENANCE = _o.PROVENANCE == null ? default(Offset<PVN>) : PVN.Pack(builder, _o.PROVENANCE);
+    var _GROUND_DETECTIONS = default(VectorOffset);
+    if (_o.GROUND_DETECTIONS != null) {
+      var __GROUND_DETECTIONS = new Offset<ANIGroundDetection>[_o.GROUND_DETECTIONS.Count];
+      for (var _j = 0; _j < __GROUND_DETECTIONS.Length; ++_j) { __GROUND_DETECTIONS[_j] = ANIGroundDetection.Pack(builder, _o.GROUND_DETECTIONS[_j]); }
+      _GROUND_DETECTIONS = CreateGROUND_DETECTIONSVector(builder, __GROUND_DETECTIONS);
+    }
     return CreateANI(
       builder,
       _ID,
@@ -412,7 +464,11 @@ public struct ANI : IFlatbufferObject
       _IMAGE_URI,
       _LICENSE_CLASS,
       _SOURCE_CITATION,
-      _CALLOUTS);
+      _CALLOUTS,
+      _SITE_ID,
+      _GDI_CID,
+      _PROVENANCE,
+      _GROUND_DETECTIONS);
   }
 }
 
@@ -448,6 +504,10 @@ public class ANIT
   public string LICENSE_CLASS { get; set; }
   public string SOURCE_CITATION { get; set; }
   public List<ANICalloutT> CALLOUTS { get; set; }
+  public string SITE_ID { get; set; }
+  public string GDI_CID { get; set; }
+  public PVNT PROVENANCE { get; set; }
+  public List<ANIGroundDetectionT> GROUND_DETECTIONS { get; set; }
 
   public ANIT() {
     this.ID = null;
@@ -480,6 +540,10 @@ public class ANIT
     this.LICENSE_CLASS = null;
     this.SOURCE_CITATION = null;
     this.CALLOUTS = null;
+    this.SITE_ID = null;
+    this.GDI_CID = null;
+    this.PROVENANCE = null;
+    this.GROUND_DETECTIONS = null;
   }
   public static ANIT DeserializeFromBinary(byte[] fbBuffer) {
     return ANI.GetRootAsANI(new ByteBuffer(fbBuffer)).UnPack();
@@ -527,6 +591,10 @@ static public class ANIVerify
       && verifier.VerifyString(tablePos, 58 /*LICENSE_CLASS*/, false)
       && verifier.VerifyString(tablePos, 60 /*SOURCE_CITATION*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 62 /*CALLOUTS*/, ANICalloutVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 64 /*SITE_ID*/, false)
+      && verifier.VerifyString(tablePos, 66 /*GDI_CID*/, false)
+      && verifier.VerifyTable(tablePos, 68 /*PROVENANCE*/, PVNVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 70 /*GROUND_DETECTIONS*/, ANIGroundDetectionVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

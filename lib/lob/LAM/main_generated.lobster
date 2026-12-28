@@ -423,6 +423,17 @@ enum lamMissionPhase:
     lamMissionPhase_ORBIT_INSERTION = 7
     lamMissionPhase_ABORT = 8
     lamMissionPhase_COMPLETE = 9
+    lamMissionPhase_POWERED_GLIDE = 10
+    lamMissionPhase_HYPERSONIC_GLIDE = 11
+    lamMissionPhase_MIDCOURSE_COAST = 12
+    lamMissionPhase_PBV_DEPLOYMENT = 13
+    lamMissionPhase_MIRV_SEPARATION = 14
+    lamMissionPhase_REENTRY = 15
+    lamMissionPhase_TERMINAL = 16
+    lamMissionPhase_INTERCEPT = 17
+    lamMissionPhase_IMPACT = 18
+    lamMissionPhase_CRUISE = 19
+    lamMissionPhase_DETONATION = 20
 
 /// Launch-ascent constraint status.
 enum lamConstraintStatus:
@@ -524,6 +535,16 @@ enum lamBranchKind:
     lamBranchKind_ESTIMATED_ORBIT = 7
     /// None of the above; the branch's NAME says what it is.
     lamBranchKind_OTHER = 8
+    /// An independently targetable reentry vehicle separated from a post-boost bus.
+    lamBranchKind_MIRV_RV = 9
+    /// A hypersonic boost-glide vehicle separated from its booster.
+    lamBranchKind_GLIDE_VEHICLE = 10
+    /// A penetration aid or decoy deployed in midcourse.
+    lamBranchKind_DECOY = 11
+    /// A post-boost vehicle / warhead dispense bus after final main-stage separation.
+    lamBranchKind_POST_BOOST_VEHICLE = 12
+    /// A missile-defense or counter-strike interceptor branch.
+    lamBranchKind_INTERCEPTOR = 13
 
 /// How the trajectory estimate on this LAM used a hazard polygon. Ordinals
 /// are wire values: append only.
@@ -836,13 +857,22 @@ class lamAscentEvent : flatbuffers.handle
         return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 22) + i * 4)
     def VAM_PART_IDS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 22)
+    /// End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event.
+    def END_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 24)
+    /// Duration of the event or phase span in seconds. NaN means not stated or instantaneous.
+    def DURATION_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 26, nan)
+    /// Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping).
+    def PARENT_EVENT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 28)
 
 def GetRootAslamAscentEvent(buf:string): return lamAscentEvent { buf, flatbuffers.indirect(buf, 0) }
 
 struct lamAscentEventBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(10)
+        b_.StartObject(13)
         return this
     def add_EVENT_ID(EVENT_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, EVENT_ID)
@@ -873,6 +903,15 @@ struct lamAscentEventBuilder:
         return this
     def add_VAM_PART_IDS(VAM_PART_IDS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(9, VAM_PART_IDS)
+        return this
+    def add_END_EPOCH(END_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, END_EPOCH)
+        return this
+    def add_DURATION_S(DURATION_S:float):
+        b_.PrependFloat64Slot(11, DURATION_S, nan)
+        return this
+    def add_PARENT_EVENT_ID(PARENT_EVENT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, PARENT_EVENT_ID)
         return this
     def end():
         return b_.EndObject()
@@ -1353,13 +1392,34 @@ class lamTrajectoryBranch : flatbuffers.handle
     def TRAJECTORY_OEM() -> OEM?:
         let o = flatbuffers.field_table(buf_, pos_, 18)
         return if o: OEM { buf_, o } else: nil
+    /// Target geodetic latitude for this branch, degrees north. NaN means not stated.
+    def TARGET_LATITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Target geodetic longitude for this branch, degrees east. NaN means not stated.
+    def TARGET_LONGITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    /// Target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+    def TARGET_ALTITUDE_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, nan)
+    /// Optional target $SIT.ID for this branch.
+    def TARGET_SITE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 26)
+    /// Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.
+    def WARHEAD_YIELD_KT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 28, nan)
+    /// Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.
+    def DETONATION_HEIGHT_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 30, nan)
+    /// Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.
+    def SEPARATION_TIME_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 32, nan)
 
 def GetRootAslamTrajectoryBranch(buf:string): return lamTrajectoryBranch { buf, flatbuffers.indirect(buf, 0) }
 
 struct lamTrajectoryBranchBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(8)
+        b_.StartObject(15)
         return this
     def add_BRANCH_ID(BRANCH_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, BRANCH_ID)
@@ -1384,6 +1444,27 @@ struct lamTrajectoryBranchBuilder:
         return this
     def add_TRAJECTORY_OEM(TRAJECTORY_OEM:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(7, TRAJECTORY_OEM)
+        return this
+    def add_TARGET_LATITUDE_DEG(TARGET_LATITUDE_DEG:float):
+        b_.PrependFloat64Slot(8, TARGET_LATITUDE_DEG, nan)
+        return this
+    def add_TARGET_LONGITUDE_DEG(TARGET_LONGITUDE_DEG:float):
+        b_.PrependFloat64Slot(9, TARGET_LONGITUDE_DEG, nan)
+        return this
+    def add_TARGET_ALTITUDE_M(TARGET_ALTITUDE_M:float):
+        b_.PrependFloat64Slot(10, TARGET_ALTITUDE_M, nan)
+        return this
+    def add_TARGET_SITE_ID(TARGET_SITE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, TARGET_SITE_ID)
+        return this
+    def add_WARHEAD_YIELD_KT(WARHEAD_YIELD_KT:float):
+        b_.PrependFloat64Slot(12, WARHEAD_YIELD_KT, nan)
+        return this
+    def add_DETONATION_HEIGHT_M(DETONATION_HEIGHT_M:float):
+        b_.PrependFloat64Slot(13, DETONATION_HEIGHT_M, nan)
+        return this
+    def add_SEPARATION_TIME_S(SEPARATION_TIME_S:float):
+        b_.PrependFloat64Slot(14, SEPARATION_TIME_S, nan)
         return this
     def end():
         return b_.EndObject()
@@ -1804,6 +1885,27 @@ class LAM : flatbuffers.handle
         return LaunchViewingRecommendation { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 146) + i * 4) }
     def VIEWING_RECOMMENDATIONS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 146)
+    /// Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated.
+    def TARGET_LATITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 148, nan)
+    /// Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated.
+    def TARGET_LONGITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 150, nan)
+    /// Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+    def TARGET_ALTITUDE_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 152, nan)
+    /// Optional primary target $SIT.ID.
+    def TARGET_SITE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 154)
+    /// Optional primary target entity identifier (e.g. satellite or moving track).
+    def TARGET_ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 156)
+    /// Optional CIDv1 of the companion $MLS mission milestones timeline record.
+    def MILESTONES_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 158)
+    /// Optional CIDv1 of the companion $MNV burn/maneuver plan record.
+    def MANEUVER_PLAN_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 160)
 
 def GetRootAsLAM(buf:string): return LAM { buf, flatbuffers.indirect(buf, 0) }
 
@@ -1838,7 +1940,7 @@ def DecryptLAMBuffer(buf:string, key:string, record_index:int) -> string?, strin
 struct LAMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(72)
+        b_.StartObject(79)
         return this
     def add_MESSAGE_ID(MESSAGE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, MESSAGE_ID)
@@ -2055,6 +2157,27 @@ struct LAMBuilder:
         return this
     def add_VIEWING_RECOMMENDATIONS(VIEWING_RECOMMENDATIONS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(71, VIEWING_RECOMMENDATIONS)
+        return this
+    def add_TARGET_LATITUDE_DEG(TARGET_LATITUDE_DEG:float):
+        b_.PrependFloat64Slot(72, TARGET_LATITUDE_DEG, nan)
+        return this
+    def add_TARGET_LONGITUDE_DEG(TARGET_LONGITUDE_DEG:float):
+        b_.PrependFloat64Slot(73, TARGET_LONGITUDE_DEG, nan)
+        return this
+    def add_TARGET_ALTITUDE_M(TARGET_ALTITUDE_M:float):
+        b_.PrependFloat64Slot(74, TARGET_ALTITUDE_M, nan)
+        return this
+    def add_TARGET_SITE_ID(TARGET_SITE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(75, TARGET_SITE_ID)
+        return this
+    def add_TARGET_ENTITY_ID(TARGET_ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(76, TARGET_ENTITY_ID)
+        return this
+    def add_MILESTONES_CID(MILESTONES_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(77, MILESTONES_CID)
+        return this
+    def add_MANEUVER_PLAN_CID(MANEUVER_PLAN_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(78, MANEUVER_PLAN_CID)
         return this
     def end():
         return b_.EndObject()

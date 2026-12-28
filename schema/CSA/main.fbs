@@ -1,5 +1,5 @@
-// Hash: dbe92ee92eb8ea8afc67a384a8b77dcafe33c8420187919d673154e8d9db2d0c
-// Version: 0.0.2
+// Hash: 153efc389913ea6a381a2f6d5e69ddd028cf4e2eaae7b9dfd72d0529a3f56388
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 // Consequence Assessment (CSA)
 // Description
@@ -31,14 +31,20 @@ enum csaEventKind : byte {
   /// A debris cloud: EVENT is a $SBM.
   DEBRIS_CLOUD = 1,
   /// An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE.
-  RF_DENIAL_AREA = 2
+  RF_DENIAL_AREA = 2,
+  /// A blast or nuclear detonation: EVENT is a $BLT.
+  BLAST_DETONATION = 3
 }
 
 /// What an affected row is. Append new values only; never reorder or reuse a value.
 enum csaAffectedKind : byte {
   UNSPECIFIED = 0,
   SPACE_OBJECT = 1,
-  GROUND_SITE = 2
+  GROUND_SITE = 2,
+  /// An individual building or urban structure footprint affected by a blast event.
+  BUILDING_STRUCTURE = 3,
+  /// A gridded urban population cell affected by a blast or fallout zone.
+  URBAN_POPULATION_CELL = 4
 }
 
 /// How OWNER is coded. Append new values only; never reorder or reuse a value.

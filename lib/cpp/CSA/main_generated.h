@@ -33,31 +33,35 @@ enum csaEventKind : int8_t {
   csaEventKind_DEBRIS_CLOUD = 1,
   /// An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE.
   csaEventKind_RF_DENIAL_AREA = 2,
+  /// A blast or nuclear detonation: EVENT is a $BLT.
+  csaEventKind_BLAST_DETONATION = 3,
   csaEventKind_MIN = csaEventKind_UNSPECIFIED,
-  csaEventKind_MAX = csaEventKind_RF_DENIAL_AREA
+  csaEventKind_MAX = csaEventKind_BLAST_DETONATION
 };
 
-inline const csaEventKind (&EnumValuescsaEventKind())[3] {
+inline const csaEventKind (&EnumValuescsaEventKind())[4] {
   static const csaEventKind values[] = {
     csaEventKind_UNSPECIFIED,
     csaEventKind_DEBRIS_CLOUD,
-    csaEventKind_RF_DENIAL_AREA
+    csaEventKind_RF_DENIAL_AREA,
+    csaEventKind_BLAST_DETONATION
   };
   return values;
 }
 
 inline const char * const *EnumNamescsaEventKind() {
-  static const char * const names[4] = {
+  static const char * const names[5] = {
     "UNSPECIFIED",
     "DEBRIS_CLOUD",
     "RF_DENIAL_AREA",
+    "BLAST_DETONATION",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamecsaEventKind(csaEventKind e) {
-  if (::flatbuffers::IsOutRange(e, csaEventKind_UNSPECIFIED, csaEventKind_RF_DENIAL_AREA)) return "";
+  if (::flatbuffers::IsOutRange(e, csaEventKind_UNSPECIFIED, csaEventKind_BLAST_DETONATION)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamescsaEventKind()[index];
 }
@@ -67,31 +71,39 @@ enum csaAffectedKind : int8_t {
   csaAffectedKind_UNSPECIFIED = 0,
   csaAffectedKind_SPACE_OBJECT = 1,
   csaAffectedKind_GROUND_SITE = 2,
+  /// An individual building or urban structure footprint affected by a blast event.
+  csaAffectedKind_BUILDING_STRUCTURE = 3,
+  /// A gridded urban population cell affected by a blast or fallout zone.
+  csaAffectedKind_URBAN_POPULATION_CELL = 4,
   csaAffectedKind_MIN = csaAffectedKind_UNSPECIFIED,
-  csaAffectedKind_MAX = csaAffectedKind_GROUND_SITE
+  csaAffectedKind_MAX = csaAffectedKind_URBAN_POPULATION_CELL
 };
 
-inline const csaAffectedKind (&EnumValuescsaAffectedKind())[3] {
+inline const csaAffectedKind (&EnumValuescsaAffectedKind())[5] {
   static const csaAffectedKind values[] = {
     csaAffectedKind_UNSPECIFIED,
     csaAffectedKind_SPACE_OBJECT,
-    csaAffectedKind_GROUND_SITE
+    csaAffectedKind_GROUND_SITE,
+    csaAffectedKind_BUILDING_STRUCTURE,
+    csaAffectedKind_URBAN_POPULATION_CELL
   };
   return values;
 }
 
 inline const char * const *EnumNamescsaAffectedKind() {
-  static const char * const names[4] = {
+  static const char * const names[6] = {
     "UNSPECIFIED",
     "SPACE_OBJECT",
     "GROUND_SITE",
+    "BUILDING_STRUCTURE",
+    "URBAN_POPULATION_CELL",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamecsaAffectedKind(csaAffectedKind e) {
-  if (::flatbuffers::IsOutRange(e, csaAffectedKind_UNSPECIFIED, csaAffectedKind_GROUND_SITE)) return "";
+  if (::flatbuffers::IsOutRange(e, csaAffectedKind_UNSPECIFIED, csaAffectedKind_URBAN_POPULATION_CELL)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamescsaAffectedKind()[index];
 }

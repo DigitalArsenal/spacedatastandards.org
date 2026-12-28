@@ -17,8 +17,14 @@ public final class DestructionCause {
   public static final byte CYBER_BUS_TAKEOVER = 11;
   public static final byte STRUCTURAL_MEMBER_SEVERANCE = 12;
   public static final byte PIER_COLLAPSE = 13;
+  public static final byte BLAST_OVERPRESSURE = 14;
+  public static final byte THERMAL_FLASH = 15;
+  public static final byte CRATER_EXCAVATION = 16;
+  public static final byte DEBRIS_STRIKE = 17;
+  public static final byte GROUND_SHOCK = 18;
+  public static final byte EMP_DAMAGE = 19;
 
-  public static final String[] names = { "NONE", "AMMO_DETONATION", "FUEL_FIRE", "CREW_LOST", "STRUCTURAL_FAILURE", "FLOODING", "HYPERVELOCITY_IMPACT", "DEW_THERMAL_KILL", "HPM_ELECTRONICS_KILL", "OPTICAL_SENSOR_BLINDED", "RF_COMMS_DENIED", "CYBER_BUS_TAKEOVER", "STRUCTURAL_MEMBER_SEVERANCE", "PIER_COLLAPSE", };
+  public static final String[] names = { "NONE", "AMMO_DETONATION", "FUEL_FIRE", "CREW_LOST", "STRUCTURAL_FAILURE", "FLOODING", "HYPERVELOCITY_IMPACT", "DEW_THERMAL_KILL", "HPM_ELECTRONICS_KILL", "OPTICAL_SENSOR_BLINDED", "RF_COMMS_DENIED", "CYBER_BUS_TAKEOVER", "STRUCTURAL_MEMBER_SEVERANCE", "PIER_COLLAPSE", "BLAST_OVERPRESSURE", "THERMAL_FLASH", "CRATER_EXCAVATION", "DEBRIS_STRIKE", "GROUND_SHOCK", "EMP_DAMAGE", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// A path of the flight other than the ascent in the LAM's top-level samples,
@@ -276,8 +277,154 @@ func (rcv *lamTrajectoryBranch) TrajectoryOem(obj *OEM) *OEM {
 }
 
 /// Ephemeris of the branch.
+/// Target geodetic latitude for this branch, degrees north. NaN means not stated.
+func (rcv *lamTrajectoryBranch) TARGET_LATITUDE_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *lamTrajectoryBranch) TargetLatitudeDeg() float64 {
+	return rcv.TARGET_LATITUDE_DEG()
+}
+
+/// Target geodetic latitude for this branch, degrees north. NaN means not stated.
+func (rcv *lamTrajectoryBranch) MutateTARGET_LATITUDE_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(20, n)
+}
+
+func (rcv *lamTrajectoryBranch) MutateTargetLatitudeDeg(n float64) bool {
+	return rcv.MutateTARGET_LATITUDE_DEG(n)
+}
+
+/// Target geodetic longitude for this branch, degrees east. NaN means not stated.
+func (rcv *lamTrajectoryBranch) TARGET_LONGITUDE_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *lamTrajectoryBranch) TargetLongitudeDeg() float64 {
+	return rcv.TARGET_LONGITUDE_DEG()
+}
+
+/// Target geodetic longitude for this branch, degrees east. NaN means not stated.
+func (rcv *lamTrajectoryBranch) MutateTARGET_LONGITUDE_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(22, n)
+}
+
+func (rcv *lamTrajectoryBranch) MutateTargetLongitudeDeg(n float64) bool {
+	return rcv.MutateTARGET_LONGITUDE_DEG(n)
+}
+
+/// Target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+func (rcv *lamTrajectoryBranch) TARGET_ALTITUDE_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *lamTrajectoryBranch) TargetAltitudeM() float64 {
+	return rcv.TARGET_ALTITUDE_M()
+}
+
+/// Target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+func (rcv *lamTrajectoryBranch) MutateTARGET_ALTITUDE_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(24, n)
+}
+
+func (rcv *lamTrajectoryBranch) MutateTargetAltitudeM(n float64) bool {
+	return rcv.MutateTARGET_ALTITUDE_M(n)
+}
+
+/// Optional target $SIT.ID for this branch.
+func (rcv *lamTrajectoryBranch) TARGET_SITE_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *lamTrajectoryBranch) TargetSiteId() []byte {
+	return rcv.TARGET_SITE_ID()
+}
+
+/// Optional target $SIT.ID for this branch.
+/// Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.
+func (rcv *lamTrajectoryBranch) WARHEAD_YIELD_KT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *lamTrajectoryBranch) WarheadYieldKt() float64 {
+	return rcv.WARHEAD_YIELD_KT()
+}
+
+/// Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.
+func (rcv *lamTrajectoryBranch) MutateWARHEAD_YIELD_KT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(28, n)
+}
+
+func (rcv *lamTrajectoryBranch) MutateWarheadYieldKt(n float64) bool {
+	return rcv.MutateWARHEAD_YIELD_KT(n)
+}
+
+/// Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.
+func (rcv *lamTrajectoryBranch) DETONATION_HEIGHT_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *lamTrajectoryBranch) DetonationHeightM() float64 {
+	return rcv.DETONATION_HEIGHT_M()
+}
+
+/// Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.
+func (rcv *lamTrajectoryBranch) MutateDETONATION_HEIGHT_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(30, n)
+}
+
+func (rcv *lamTrajectoryBranch) MutateDetonationHeightM(n float64) bool {
+	return rcv.MutateDETONATION_HEIGHT_M(n)
+}
+
+/// Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.
+func (rcv *lamTrajectoryBranch) SEPARATION_TIME_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *lamTrajectoryBranch) SeparationTimeS() float64 {
+	return rcv.SEPARATION_TIME_S()
+}
+
+/// Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.
+func (rcv *lamTrajectoryBranch) MutateSEPARATION_TIME_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(32, n)
+}
+
+func (rcv *lamTrajectoryBranch) MutateSeparationTimeS(n float64) bool {
+	return rcv.MutateSEPARATION_TIME_S(n)
+}
+
 func lamTrajectoryBranchStart(builder *flatbuffers.Builder) {
-	builder.StartObject(8)
+	builder.StartObject(15)
 }
 func lamTrajectoryBranchAddBRANCH_ID(builder *flatbuffers.Builder, BRANCH_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(BRANCH_ID), 0)
@@ -350,6 +497,48 @@ func lamTrajectoryBranchAddTRAJECTORY_OEM(builder *flatbuffers.Builder, TRAJECTO
 }
 func lamTrajectoryBranchAddTrajectoryOem(builder *flatbuffers.Builder, TRAJECTORY_OEM flatbuffers.UOffsetT) {
 	lamTrajectoryBranchAddTRAJECTORY_OEM(builder, TRAJECTORY_OEM)
+}
+func lamTrajectoryBranchAddTARGET_LATITUDE_DEG(builder *flatbuffers.Builder, TARGET_LATITUDE_DEG float64) {
+	builder.PrependFloat64Slot(8, TARGET_LATITUDE_DEG, float64(math.NaN()))
+}
+func lamTrajectoryBranchAddTargetLatitudeDeg(builder *flatbuffers.Builder, TARGET_LATITUDE_DEG float64) {
+	lamTrajectoryBranchAddTARGET_LATITUDE_DEG(builder, TARGET_LATITUDE_DEG)
+}
+func lamTrajectoryBranchAddTARGET_LONGITUDE_DEG(builder *flatbuffers.Builder, TARGET_LONGITUDE_DEG float64) {
+	builder.PrependFloat64Slot(9, TARGET_LONGITUDE_DEG, float64(math.NaN()))
+}
+func lamTrajectoryBranchAddTargetLongitudeDeg(builder *flatbuffers.Builder, TARGET_LONGITUDE_DEG float64) {
+	lamTrajectoryBranchAddTARGET_LONGITUDE_DEG(builder, TARGET_LONGITUDE_DEG)
+}
+func lamTrajectoryBranchAddTARGET_ALTITUDE_M(builder *flatbuffers.Builder, TARGET_ALTITUDE_M float64) {
+	builder.PrependFloat64Slot(10, TARGET_ALTITUDE_M, float64(math.NaN()))
+}
+func lamTrajectoryBranchAddTargetAltitudeM(builder *flatbuffers.Builder, TARGET_ALTITUDE_M float64) {
+	lamTrajectoryBranchAddTARGET_ALTITUDE_M(builder, TARGET_ALTITUDE_M)
+}
+func lamTrajectoryBranchAddTARGET_SITE_ID(builder *flatbuffers.Builder, TARGET_SITE_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(11, flatbuffers.UOffsetT(TARGET_SITE_ID), 0)
+}
+func lamTrajectoryBranchAddTargetSiteId(builder *flatbuffers.Builder, TARGET_SITE_ID flatbuffers.UOffsetT) {
+	lamTrajectoryBranchAddTARGET_SITE_ID(builder, TARGET_SITE_ID)
+}
+func lamTrajectoryBranchAddWARHEAD_YIELD_KT(builder *flatbuffers.Builder, WARHEAD_YIELD_KT float64) {
+	builder.PrependFloat64Slot(12, WARHEAD_YIELD_KT, float64(math.NaN()))
+}
+func lamTrajectoryBranchAddWarheadYieldKt(builder *flatbuffers.Builder, WARHEAD_YIELD_KT float64) {
+	lamTrajectoryBranchAddWARHEAD_YIELD_KT(builder, WARHEAD_YIELD_KT)
+}
+func lamTrajectoryBranchAddDETONATION_HEIGHT_M(builder *flatbuffers.Builder, DETONATION_HEIGHT_M float64) {
+	builder.PrependFloat64Slot(13, DETONATION_HEIGHT_M, float64(math.NaN()))
+}
+func lamTrajectoryBranchAddDetonationHeightM(builder *flatbuffers.Builder, DETONATION_HEIGHT_M float64) {
+	lamTrajectoryBranchAddDETONATION_HEIGHT_M(builder, DETONATION_HEIGHT_M)
+}
+func lamTrajectoryBranchAddSEPARATION_TIME_S(builder *flatbuffers.Builder, SEPARATION_TIME_S float64) {
+	builder.PrependFloat64Slot(14, SEPARATION_TIME_S, float64(math.NaN()))
+}
+func lamTrajectoryBranchAddSeparationTimeS(builder *flatbuffers.Builder, SEPARATION_TIME_S float64) {
+	lamTrajectoryBranchAddSEPARATION_TIME_S(builder, SEPARATION_TIME_S)
 }
 func lamTrajectoryBranchEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

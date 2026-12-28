@@ -181,8 +181,64 @@ class lamTrajectoryBranch(object):
             return obj
         return None
 
+    # Target geodetic latitude for this branch, degrees north. NaN means not stated.
+    # lamTrajectoryBranch
+    def TARGET_LATITUDE_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Target geodetic longitude for this branch, degrees east. NaN means not stated.
+    # lamTrajectoryBranch
+    def TARGET_LONGITUDE_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+    # lamTrajectoryBranch
+    def TARGET_ALTITUDE_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Optional target $SIT.ID for this branch.
+    # lamTrajectoryBranch
+    def TARGET_SITE_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.
+    # lamTrajectoryBranch
+    def WARHEAD_YIELD_KT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.
+    # lamTrajectoryBranch
+    def DETONATION_HEIGHT_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.
+    # lamTrajectoryBranch
+    def SEPARATION_TIME_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def lamTrajectoryBranchStart(builder):
-    builder.StartObject(8)
+    builder.StartObject(15)
 
 def Start(builder):
     lamTrajectoryBranchStart(builder)
@@ -299,6 +355,48 @@ def lamTrajectoryBranchAddTRAJECTORY_OEM(builder, TRAJECTORY_OEM):
 def AddTRAJECTORY_OEM(builder, TRAJECTORY_OEM):
     lamTrajectoryBranchAddTRAJECTORY_OEM(builder, TRAJECTORY_OEM)
 
+def lamTrajectoryBranchAddTARGET_LATITUDE_DEG(builder, TARGET_LATITUDE_DEG):
+    builder.PrependFloat64Slot(8, TARGET_LATITUDE_DEG, float('nan'))
+
+def AddTARGET_LATITUDE_DEG(builder, TARGET_LATITUDE_DEG):
+    lamTrajectoryBranchAddTARGET_LATITUDE_DEG(builder, TARGET_LATITUDE_DEG)
+
+def lamTrajectoryBranchAddTARGET_LONGITUDE_DEG(builder, TARGET_LONGITUDE_DEG):
+    builder.PrependFloat64Slot(9, TARGET_LONGITUDE_DEG, float('nan'))
+
+def AddTARGET_LONGITUDE_DEG(builder, TARGET_LONGITUDE_DEG):
+    lamTrajectoryBranchAddTARGET_LONGITUDE_DEG(builder, TARGET_LONGITUDE_DEG)
+
+def lamTrajectoryBranchAddTARGET_ALTITUDE_M(builder, TARGET_ALTITUDE_M):
+    builder.PrependFloat64Slot(10, TARGET_ALTITUDE_M, float('nan'))
+
+def AddTARGET_ALTITUDE_M(builder, TARGET_ALTITUDE_M):
+    lamTrajectoryBranchAddTARGET_ALTITUDE_M(builder, TARGET_ALTITUDE_M)
+
+def lamTrajectoryBranchAddTARGET_SITE_ID(builder, TARGET_SITE_ID):
+    builder.PrependUOffsetTRelativeSlot(11, flatbuffers.number_types.UOffsetTFlags.py_type(TARGET_SITE_ID), 0)
+
+def AddTARGET_SITE_ID(builder, TARGET_SITE_ID):
+    lamTrajectoryBranchAddTARGET_SITE_ID(builder, TARGET_SITE_ID)
+
+def lamTrajectoryBranchAddWARHEAD_YIELD_KT(builder, WARHEAD_YIELD_KT):
+    builder.PrependFloat64Slot(12, WARHEAD_YIELD_KT, float('nan'))
+
+def AddWARHEAD_YIELD_KT(builder, WARHEAD_YIELD_KT):
+    lamTrajectoryBranchAddWARHEAD_YIELD_KT(builder, WARHEAD_YIELD_KT)
+
+def lamTrajectoryBranchAddDETONATION_HEIGHT_M(builder, DETONATION_HEIGHT_M):
+    builder.PrependFloat64Slot(13, DETONATION_HEIGHT_M, float('nan'))
+
+def AddDETONATION_HEIGHT_M(builder, DETONATION_HEIGHT_M):
+    lamTrajectoryBranchAddDETONATION_HEIGHT_M(builder, DETONATION_HEIGHT_M)
+
+def lamTrajectoryBranchAddSEPARATION_TIME_S(builder, SEPARATION_TIME_S):
+    builder.PrependFloat64Slot(14, SEPARATION_TIME_S, float('nan'))
+
+def AddSEPARATION_TIME_S(builder, SEPARATION_TIME_S):
+    lamTrajectoryBranchAddSEPARATION_TIME_S(builder, SEPARATION_TIME_S)
+
 def lamTrajectoryBranchEnd(builder):
     return builder.EndObject()
 
@@ -324,6 +422,13 @@ class lamTrajectoryBranchT(object):
         LONGITUDE_DEG = None,
         ALTITUDE_M = None,
         TRAJECTORY_OEM = None,
+        TARGET_LATITUDE_DEG = float('nan'),
+        TARGET_LONGITUDE_DEG = float('nan'),
+        TARGET_ALTITUDE_M = float('nan'),
+        TARGET_SITE_ID = None,
+        WARHEAD_YIELD_KT = float('nan'),
+        DETONATION_HEIGHT_M = float('nan'),
+        SEPARATION_TIME_S = float('nan'),
     ):
         self.BRANCH_ID = BRANCH_ID  # type: Optional[str]
         self.KIND = KIND  # type: int
@@ -333,6 +438,13 @@ class lamTrajectoryBranchT(object):
         self.LONGITUDE_DEG = LONGITUDE_DEG  # type: Optional[List[float]]
         self.ALTITUDE_M = ALTITUDE_M  # type: Optional[List[float]]
         self.TRAJECTORY_OEM = TRAJECTORY_OEM  # type: Optional[OEM.OEMT]
+        self.TARGET_LATITUDE_DEG = TARGET_LATITUDE_DEG  # type: float
+        self.TARGET_LONGITUDE_DEG = TARGET_LONGITUDE_DEG  # type: float
+        self.TARGET_ALTITUDE_M = TARGET_ALTITUDE_M  # type: float
+        self.TARGET_SITE_ID = TARGET_SITE_ID  # type: Optional[str]
+        self.WARHEAD_YIELD_KT = WARHEAD_YIELD_KT  # type: float
+        self.DETONATION_HEIGHT_M = DETONATION_HEIGHT_M  # type: float
+        self.SEPARATION_TIME_S = SEPARATION_TIME_S  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -388,6 +500,13 @@ class lamTrajectoryBranchT(object):
                 self.ALTITUDE_M = lamTrajectoryBranch.ALTITUDE_MAsNumpy()
         if lamTrajectoryBranch.TRAJECTORY_OEM() is not None:
             self.TRAJECTORY_OEM = OEM.OEMT.InitFromObj(lamTrajectoryBranch.TRAJECTORY_OEM())
+        self.TARGET_LATITUDE_DEG = lamTrajectoryBranch.TARGET_LATITUDE_DEG()
+        self.TARGET_LONGITUDE_DEG = lamTrajectoryBranch.TARGET_LONGITUDE_DEG()
+        self.TARGET_ALTITUDE_M = lamTrajectoryBranch.TARGET_ALTITUDE_M()
+        self.TARGET_SITE_ID = lamTrajectoryBranch.TARGET_SITE_ID()
+        self.WARHEAD_YIELD_KT = lamTrajectoryBranch.WARHEAD_YIELD_KT()
+        self.DETONATION_HEIGHT_M = lamTrajectoryBranch.DETONATION_HEIGHT_M()
+        self.SEPARATION_TIME_S = lamTrajectoryBranch.SEPARATION_TIME_S()
 
     # lamTrajectoryBranchT
     def Pack(self, builder):
@@ -429,6 +548,8 @@ class lamTrajectoryBranchT(object):
                 ALTITUDE_M = builder.EndVector()
         if self.TRAJECTORY_OEM is not None:
             TRAJECTORY_OEM = self.TRAJECTORY_OEM.Pack(builder)
+        if self.TARGET_SITE_ID is not None:
+            TARGET_SITE_ID = builder.CreateString(self.TARGET_SITE_ID)
         lamTrajectoryBranchStart(builder)
         if self.BRANCH_ID is not None:
             lamTrajectoryBranchAddBRANCH_ID(builder, BRANCH_ID)
@@ -445,5 +566,13 @@ class lamTrajectoryBranchT(object):
             lamTrajectoryBranchAddALTITUDE_M(builder, ALTITUDE_M)
         if self.TRAJECTORY_OEM is not None:
             lamTrajectoryBranchAddTRAJECTORY_OEM(builder, TRAJECTORY_OEM)
+        lamTrajectoryBranchAddTARGET_LATITUDE_DEG(builder, self.TARGET_LATITUDE_DEG)
+        lamTrajectoryBranchAddTARGET_LONGITUDE_DEG(builder, self.TARGET_LONGITUDE_DEG)
+        lamTrajectoryBranchAddTARGET_ALTITUDE_M(builder, self.TARGET_ALTITUDE_M)
+        if self.TARGET_SITE_ID is not None:
+            lamTrajectoryBranchAddTARGET_SITE_ID(builder, TARGET_SITE_ID)
+        lamTrajectoryBranchAddWARHEAD_YIELD_KT(builder, self.WARHEAD_YIELD_KT)
+        lamTrajectoryBranchAddDETONATION_HEIGHT_M(builder, self.DETONATION_HEIGHT_M)
+        lamTrajectoryBranchAddSEPARATION_TIME_S(builder, self.SEPARATION_TIME_S)
         lamTrajectoryBranch = lamTrajectoryBranchEnd(builder)
         return lamTrajectoryBranch

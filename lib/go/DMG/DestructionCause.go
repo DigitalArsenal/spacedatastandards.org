@@ -21,6 +21,12 @@ const (
 	DestructionCauseCYBER_BUS_TAKEOVER          DestructionCause = 11
 	DestructionCauseSTRUCTURAL_MEMBER_SEVERANCE DestructionCause = 12
 	DestructionCausePIER_COLLAPSE               DestructionCause = 13
+	DestructionCauseBLAST_OVERPRESSURE          DestructionCause = 14
+	DestructionCauseTHERMAL_FLASH               DestructionCause = 15
+	DestructionCauseCRATER_EXCAVATION           DestructionCause = 16
+	DestructionCauseDEBRIS_STRIKE               DestructionCause = 17
+	DestructionCauseGROUND_SHOCK                DestructionCause = 18
+	DestructionCauseEMP_DAMAGE                  DestructionCause = 19
 )
 
 var EnumNamesDestructionCause = map[DestructionCause]string{
@@ -38,6 +44,12 @@ var EnumNamesDestructionCause = map[DestructionCause]string{
 	DestructionCauseCYBER_BUS_TAKEOVER:          "CYBER_BUS_TAKEOVER",
 	DestructionCauseSTRUCTURAL_MEMBER_SEVERANCE: "STRUCTURAL_MEMBER_SEVERANCE",
 	DestructionCausePIER_COLLAPSE:               "PIER_COLLAPSE",
+	DestructionCauseBLAST_OVERPRESSURE:          "BLAST_OVERPRESSURE",
+	DestructionCauseTHERMAL_FLASH:               "THERMAL_FLASH",
+	DestructionCauseCRATER_EXCAVATION:           "CRATER_EXCAVATION",
+	DestructionCauseDEBRIS_STRIKE:               "DEBRIS_STRIKE",
+	DestructionCauseGROUND_SHOCK:                "GROUND_SHOCK",
+	DestructionCauseEMP_DAMAGE:                  "EMP_DAMAGE",
 }
 
 var EnumValuesDestructionCause = map[string]DestructionCause{
@@ -55,6 +67,12 @@ var EnumValuesDestructionCause = map[string]DestructionCause{
 	"CYBER_BUS_TAKEOVER":          DestructionCauseCYBER_BUS_TAKEOVER,
 	"STRUCTURAL_MEMBER_SEVERANCE": DestructionCauseSTRUCTURAL_MEMBER_SEVERANCE,
 	"PIER_COLLAPSE":               DestructionCausePIER_COLLAPSE,
+	"BLAST_OVERPRESSURE":          DestructionCauseBLAST_OVERPRESSURE,
+	"THERMAL_FLASH":               DestructionCauseTHERMAL_FLASH,
+	"CRATER_EXCAVATION":           DestructionCauseCRATER_EXCAVATION,
+	"DEBRIS_STRIKE":               DestructionCauseDEBRIS_STRIKE,
+	"GROUND_SHOCK":                DestructionCauseGROUND_SHOCK,
+	"EMP_DAMAGE":                  DestructionCauseEMP_DAMAGE,
 }
 
 func (v DestructionCause) String() string {

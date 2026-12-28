@@ -8,23 +8,27 @@ import "strconv"
 type csaEventKind int8
 
 const (
-	csaEventKindUNSPECIFIED    csaEventKind = 0
+	csaEventKindUNSPECIFIED      csaEventKind = 0
 	/// A debris cloud: EVENT is a $SBM.
-	csaEventKindDEBRIS_CLOUD   csaEventKind = 1
+	csaEventKindDEBRIS_CLOUD     csaEventKind = 1
 	/// An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE.
-	csaEventKindRF_DENIAL_AREA csaEventKind = 2
+	csaEventKindRF_DENIAL_AREA   csaEventKind = 2
+	/// A blast or nuclear detonation: EVENT is a $BLT.
+	csaEventKindBLAST_DETONATION csaEventKind = 3
 )
 
 var EnumNamescsaEventKind = map[csaEventKind]string{
-	csaEventKindUNSPECIFIED:    "UNSPECIFIED",
-	csaEventKindDEBRIS_CLOUD:   "DEBRIS_CLOUD",
-	csaEventKindRF_DENIAL_AREA: "RF_DENIAL_AREA",
+	csaEventKindUNSPECIFIED:      "UNSPECIFIED",
+	csaEventKindDEBRIS_CLOUD:     "DEBRIS_CLOUD",
+	csaEventKindRF_DENIAL_AREA:   "RF_DENIAL_AREA",
+	csaEventKindBLAST_DETONATION: "BLAST_DETONATION",
 }
 
 var EnumValuescsaEventKind = map[string]csaEventKind{
-	"UNSPECIFIED":    csaEventKindUNSPECIFIED,
-	"DEBRIS_CLOUD":   csaEventKindDEBRIS_CLOUD,
-	"RF_DENIAL_AREA": csaEventKindRF_DENIAL_AREA,
+	"UNSPECIFIED":      csaEventKindUNSPECIFIED,
+	"DEBRIS_CLOUD":     csaEventKindDEBRIS_CLOUD,
+	"RF_DENIAL_AREA":   csaEventKindRF_DENIAL_AREA,
+	"BLAST_DETONATION": csaEventKindBLAST_DETONATION,
 }
 
 func (v csaEventKind) String() string {

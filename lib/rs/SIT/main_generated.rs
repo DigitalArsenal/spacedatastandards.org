@@ -9,11 +9,11 @@ extern crate alloc;
 pub const ENUM_MIN_SITE_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_SITE_TYPE: i8 = 34;
+pub const ENUM_MAX_SITE_TYPE: i8 = 41;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_SITE_TYPE: [SiteType; 35] = [
+pub const ENUM_VALUES_SITE_TYPE: [SiteType; 42] = [
     SiteType::LAUNCH_SITE,
     SiteType::OBSERVATION_STATION,
     SiteType::HOBBYIST_OBSERVER,
@@ -49,6 +49,13 @@ pub const ENUM_VALUES_SITE_TYPE: [SiteType; 35] = [
     SiteType::NAVAL_SHIPYARD,
     SiteType::DRY_DOCK,
     SiteType::EXPEDITIONARY_MANUFACTURING_UNIT,
+    SiteType::ICBM_SILO,
+    SiteType::SSBN_BASE,
+    SiteType::AEGIS_ASHORE_SITE,
+    SiteType::AIRBASE,
+    SiteType::MISSILE_GARRISON,
+    SiteType::ABM_DEFENSE_SITE,
+    SiteType::NAVAL_BASE,
 ];
 
 /// Enum for the type of site
@@ -112,9 +119,23 @@ impl SiteType {
     /// makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a
     /// factory that stays in place is a MANUFACTURING_FACILITY
     pub const EXPEDITIONARY_MANUFACTURING_UNIT: Self = Self(34);
+    /// A hardened underground missile launch silo or silo complex
+    pub const ICBM_SILO: Self = Self(35);
+    /// A ballistic missile submarine homeport or strategic naval base
+    pub const SSBN_BASE: Self = Self(36);
+    /// A fixed land-based missile defense interceptor site
+    pub const AEGIS_ASHORE_SITE: Self = Self(37);
+    /// A military airbase or bomber/fighter airfield
+    pub const AIRBASE: Self = Self(38);
+    /// A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex
+    pub const MISSILE_GARRISON: Self = Self(39);
+    /// An anti-ballistic missile or strategic air-defense interceptor site
+    pub const ABM_DEFENSE_SITE: Self = Self(40);
+    /// A military naval base or surface fleet port
+    pub const NAVAL_BASE: Self = Self(41);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 34;
+    pub const ENUM_MAX: i8 = 41;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::LAUNCH_SITE,
         Self::OBSERVATION_STATION,
@@ -151,6 +172,13 @@ impl SiteType {
         Self::NAVAL_SHIPYARD,
         Self::DRY_DOCK,
         Self::EXPEDITIONARY_MANUFACTURING_UNIT,
+        Self::ICBM_SILO,
+        Self::SSBN_BASE,
+        Self::AEGIS_ASHORE_SITE,
+        Self::AIRBASE,
+        Self::MISSILE_GARRISON,
+        Self::ABM_DEFENSE_SITE,
+        Self::NAVAL_BASE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -191,6 +219,13 @@ impl SiteType {
             Self::NAVAL_SHIPYARD => Some("NAVAL_SHIPYARD"),
             Self::DRY_DOCK => Some("DRY_DOCK"),
             Self::EXPEDITIONARY_MANUFACTURING_UNIT => Some("EXPEDITIONARY_MANUFACTURING_UNIT"),
+            Self::ICBM_SILO => Some("ICBM_SILO"),
+            Self::SSBN_BASE => Some("SSBN_BASE"),
+            Self::AEGIS_ASHORE_SITE => Some("AEGIS_ASHORE_SITE"),
+            Self::AIRBASE => Some("AIRBASE"),
+            Self::MISSILE_GARRISON => Some("MISSILE_GARRISON"),
+            Self::ABM_DEFENSE_SITE => Some("ABM_DEFENSE_SITE"),
+            Self::NAVAL_BASE => Some("NAVAL_BASE"),
             _ => None,
         }
     }
@@ -518,15 +553,16 @@ impl ::flatbuffers::SimpleToVerifyInSlice for sitReferenceRole {}
 pub const ENUM_MIN_SIT_PARTY_ROLE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_SIT_PARTY_ROLE: i8 = 3;
+pub const ENUM_MAX_SIT_PARTY_ROLE: i8 = 4;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_SIT_PARTY_ROLE: [sitPartyRole; 4] = [
+pub const ENUM_VALUES_SIT_PARTY_ROLE: [sitPartyRole; 5] = [
     sitPartyRole::UNSPECIFIED,
     sitPartyRole::OPERATOR,
     sitPartyRole::OWNER,
     sitPartyRole::REGULATOR,
+    sitPartyRole::COMMAND,
 ];
 
 /// What part a party plays at a site.
@@ -544,14 +580,17 @@ impl sitPartyRole {
     pub const OWNER: Self = Self(2);
     /// Licenses and inspects the site
     pub const REGULATOR: Self = Self(3);
+    /// Higher military command, service branch, or operational formation exercising authority over the site
+    pub const COMMAND: Self = Self(4);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_MAX: i8 = 4;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::OPERATOR,
         Self::OWNER,
         Self::REGULATOR,
+        Self::COMMAND,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -561,6 +600,7 @@ impl sitPartyRole {
             Self::OPERATOR => Some("OPERATOR"),
             Self::OWNER => Some("OWNER"),
             Self::REGULATOR => Some("REGULATOR"),
+            Self::COMMAND => Some("COMMAND"),
             _ => None,
         }
     }
@@ -3292,6 +3332,445 @@ impl OffshoreConstraintsT {
     }
 }
 
+pub enum SITAssetInventoryOffset {}
+
+/// One hosted armament, launch vehicle, or materiel inventory slot at a site.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SITAssetInventory<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SITAssetInventory<'a> {
+    type Inner = SITAssetInventory<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SITAssetInventory<'a> {
+    pub const VT_SLOT_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ASSET_STANDARD: ::flatbuffers::VOffsetT = 6;
+    pub const VT_ASSET_RECORD_ID: ::flatbuffers::VOffsetT = 8;
+    pub const VT_ASSET_CID: ::flatbuffers::VOffsetT = 10;
+    pub const VT_ASSET_NAME: ::flatbuffers::VOffsetT = 12;
+    pub const VT_INITIAL_COUNT: ::flatbuffers::VOffsetT = 14;
+    pub const VT_REMAINING_COUNT: ::flatbuffers::VOffsetT = 16;
+    pub const VT_READY_COUNT: ::flatbuffers::VOffsetT = 18;
+    pub const VT_BASELINE_EPOCH: ::flatbuffers::VOffsetT = 20;
+    pub const VT_AS_OF_EPOCH: ::flatbuffers::VOffsetT = 22;
+    pub const VT_CITATION: ::flatbuffers::VOffsetT = 24;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SITAssetInventory { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SITAssetInventoryArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SITAssetInventory<'bldr>> {
+        let mut builder = SITAssetInventoryBuilder::new(_fbb);
+        if let Some(x) = args.CITATION { builder.add_CITATION(x); }
+        if let Some(x) = args.AS_OF_EPOCH { builder.add_AS_OF_EPOCH(x); }
+        if let Some(x) = args.BASELINE_EPOCH { builder.add_BASELINE_EPOCH(x); }
+        builder.add_READY_COUNT(args.READY_COUNT);
+        builder.add_REMAINING_COUNT(args.REMAINING_COUNT);
+        builder.add_INITIAL_COUNT(args.INITIAL_COUNT);
+        if let Some(x) = args.ASSET_NAME { builder.add_ASSET_NAME(x); }
+        if let Some(x) = args.ASSET_CID { builder.add_ASSET_CID(x); }
+        if let Some(x) = args.ASSET_RECORD_ID { builder.add_ASSET_RECORD_ID(x); }
+        if let Some(x) = args.ASSET_STANDARD { builder.add_ASSET_STANDARD(x); }
+        if let Some(x) = args.SLOT_ID { builder.add_SLOT_ID(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SITAssetInventoryT {
+        let SLOT_ID = {
+            let x = self.SLOT_ID();
+            alloc::string::ToString::to_string(x)
+        };
+        let ASSET_STANDARD = {
+            let x = self.ASSET_STANDARD();
+            alloc::string::ToString::to_string(x)
+        };
+        let ASSET_RECORD_ID = {
+            let x = self.ASSET_RECORD_ID();
+            alloc::string::ToString::to_string(x)
+        };
+        let ASSET_CID = self.ASSET_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ASSET_NAME = self.ASSET_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let INITIAL_COUNT = self.INITIAL_COUNT();
+        let REMAINING_COUNT = self.REMAINING_COUNT();
+        let READY_COUNT = self.READY_COUNT();
+        let BASELINE_EPOCH = self.BASELINE_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let AS_OF_EPOCH = self.AS_OF_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CITATION = self.CITATION().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        SITAssetInventoryT {
+            SLOT_ID,
+            ASSET_STANDARD,
+            ASSET_RECORD_ID,
+            ASSET_CID,
+            ASSET_NAME,
+            INITIAL_COUNT,
+            REMAINING_COUNT,
+            READY_COUNT,
+            BASELINE_EPOCH,
+            AS_OF_EPOCH,
+            CITATION,
+        }
+    }
+
+    /// Stable slot identifier within this site record.
+    #[inline]
+    pub fn SLOT_ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SITAssetInventory::VT_SLOT_ID, None).unwrap()}
+    }
+
+    /// Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").
+    #[inline]
+    pub fn ASSET_STANDARD(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SITAssetInventory::VT_ASSET_STANDARD, None).unwrap()}
+    }
+
+    /// Identifier of the hosted asset record in ASSET_STANDARD.
+    #[inline]
+    pub fn ASSET_RECORD_ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SITAssetInventory::VT_ASSET_RECORD_ID, None).unwrap()}
+    }
+
+    /// Optional CIDv1 pinning the exact hosted asset record bytes.
+    #[inline]
+    pub fn ASSET_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SITAssetInventory::VT_ASSET_CID, None)}
+    }
+
+    /// Display name of the hosted armament, vehicle, or system.
+    #[inline]
+    pub fn ASSET_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SITAssetInventory::VT_ASSET_NAME, None)}
+    }
+
+    /// Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty).
+    #[inline]
+    pub fn INITIAL_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(SITAssetInventory::VT_INITIAL_COUNT, Some(0)).unwrap()}
+    }
+
+    /// Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset).
+    #[inline]
+    pub fn REMAINING_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(SITAssetInventory::VT_REMAINING_COUNT, Some(0)).unwrap()}
+    }
+
+    /// Ready-to-launch or operationally available quantity at AS_OF_EPOCH.
+    #[inline]
+    pub fn READY_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(SITAssetInventory::VT_READY_COUNT, Some(0)).unwrap()}
+    }
+
+    /// ISO 8601 UTC epoch when INITIAL_COUNT was established.
+    #[inline]
+    pub fn BASELINE_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SITAssetInventory::VT_BASELINE_EPOCH, None)}
+    }
+
+    /// ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state.
+    #[inline]
+    pub fn AS_OF_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SITAssetInventory::VT_AS_OF_EPOCH, None)}
+    }
+
+    /// Provenance citation for the inventory count.
+    #[inline]
+    pub fn CITATION(&self) -> Option<SITCitation<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SITCitation>>(SITAssetInventory::VT_CITATION, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SITAssetInventory<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SLOT_ID", Self::VT_SLOT_ID, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ASSET_STANDARD", Self::VT_ASSET_STANDARD, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ASSET_RECORD_ID", Self::VT_ASSET_RECORD_ID, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ASSET_CID", Self::VT_ASSET_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ASSET_NAME", Self::VT_ASSET_NAME, false)?
+            .visit_field::<u32>("INITIAL_COUNT", Self::VT_INITIAL_COUNT, false)?
+            .visit_field::<u32>("REMAINING_COUNT", Self::VT_REMAINING_COUNT, false)?
+            .visit_field::<u32>("READY_COUNT", Self::VT_READY_COUNT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BASELINE_EPOCH", Self::VT_BASELINE_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("AS_OF_EPOCH", Self::VT_AS_OF_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<SITCitation>>("CITATION", Self::VT_CITATION, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SITAssetInventoryArgs<'a> {
+    pub SLOT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ASSET_STANDARD: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ASSET_RECORD_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ASSET_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ASSET_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub INITIAL_COUNT: u32,
+    pub REMAINING_COUNT: u32,
+    pub READY_COUNT: u32,
+    pub BASELINE_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub AS_OF_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CITATION: Option<::flatbuffers::WIPOffset<SITCitation<'a>>>,
+}
+
+impl<'a> Default for SITAssetInventoryArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SITAssetInventoryArgs {
+            SLOT_ID: None, // required field
+            ASSET_STANDARD: None, // required field
+            ASSET_RECORD_ID: None, // required field
+            ASSET_CID: None,
+            ASSET_NAME: None,
+            INITIAL_COUNT: 0,
+            REMAINING_COUNT: 0,
+            READY_COUNT: 0,
+            BASELINE_EPOCH: None,
+            AS_OF_EPOCH: None,
+            CITATION: None,
+        }
+    }
+}
+
+pub struct SITAssetInventoryBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SITAssetInventoryBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_SLOT_ID(&mut self, SLOT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SITAssetInventory::VT_SLOT_ID, SLOT_ID);
+    }
+
+    #[inline]
+    pub fn add_ASSET_STANDARD(&mut self, ASSET_STANDARD: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SITAssetInventory::VT_ASSET_STANDARD, ASSET_STANDARD);
+    }
+
+    #[inline]
+    pub fn add_ASSET_RECORD_ID(&mut self, ASSET_RECORD_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SITAssetInventory::VT_ASSET_RECORD_ID, ASSET_RECORD_ID);
+    }
+
+    #[inline]
+    pub fn add_ASSET_CID(&mut self, ASSET_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SITAssetInventory::VT_ASSET_CID, ASSET_CID);
+    }
+
+    #[inline]
+    pub fn add_ASSET_NAME(&mut self, ASSET_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SITAssetInventory::VT_ASSET_NAME, ASSET_NAME);
+    }
+
+    #[inline]
+    pub fn add_INITIAL_COUNT(&mut self, INITIAL_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(SITAssetInventory::VT_INITIAL_COUNT, INITIAL_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_REMAINING_COUNT(&mut self, REMAINING_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(SITAssetInventory::VT_REMAINING_COUNT, REMAINING_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_READY_COUNT(&mut self, READY_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(SITAssetInventory::VT_READY_COUNT, READY_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_BASELINE_EPOCH(&mut self, BASELINE_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SITAssetInventory::VT_BASELINE_EPOCH, BASELINE_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_AS_OF_EPOCH(&mut self, AS_OF_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SITAssetInventory::VT_AS_OF_EPOCH, AS_OF_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_CITATION(&mut self, CITATION: ::flatbuffers::WIPOffset<SITCitation<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<SITCitation>>(SITAssetInventory::VT_CITATION, CITATION);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SITAssetInventoryBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SITAssetInventoryBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SITAssetInventory<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, SITAssetInventory::VT_SLOT_ID,"SLOT_ID");
+        self.fbb_.required(o, SITAssetInventory::VT_ASSET_STANDARD,"ASSET_STANDARD");
+        self.fbb_.required(o, SITAssetInventory::VT_ASSET_RECORD_ID,"ASSET_RECORD_ID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SITAssetInventory<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SITAssetInventory");
+        ds.field("SLOT_ID", &self.SLOT_ID());
+        ds.field("ASSET_STANDARD", &self.ASSET_STANDARD());
+        ds.field("ASSET_RECORD_ID", &self.ASSET_RECORD_ID());
+        ds.field("ASSET_CID", &self.ASSET_CID());
+        ds.field("ASSET_NAME", &self.ASSET_NAME());
+        ds.field("INITIAL_COUNT", &self.INITIAL_COUNT());
+        ds.field("REMAINING_COUNT", &self.REMAINING_COUNT());
+        ds.field("READY_COUNT", &self.READY_COUNT());
+        ds.field("BASELINE_EPOCH", &self.BASELINE_EPOCH());
+        ds.field("AS_OF_EPOCH", &self.AS_OF_EPOCH());
+        ds.field("CITATION", &self.CITATION());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SITAssetInventoryT {
+    pub SLOT_ID: alloc::string::String,
+    pub ASSET_STANDARD: alloc::string::String,
+    pub ASSET_RECORD_ID: alloc::string::String,
+    pub ASSET_CID: Option<alloc::string::String>,
+    pub ASSET_NAME: Option<alloc::string::String>,
+    pub INITIAL_COUNT: u32,
+    pub REMAINING_COUNT: u32,
+    pub READY_COUNT: u32,
+    pub BASELINE_EPOCH: Option<alloc::string::String>,
+    pub AS_OF_EPOCH: Option<alloc::string::String>,
+    pub CITATION: Option<alloc::boxed::Box<SITCitationT>>,
+}
+
+impl Default for SITAssetInventoryT {
+    fn default() -> Self {
+        Self {
+            SLOT_ID: alloc::string::ToString::to_string(""),
+            ASSET_STANDARD: alloc::string::ToString::to_string(""),
+            ASSET_RECORD_ID: alloc::string::ToString::to_string(""),
+            ASSET_CID: None,
+            ASSET_NAME: None,
+            INITIAL_COUNT: 0,
+            REMAINING_COUNT: 0,
+            READY_COUNT: 0,
+            BASELINE_EPOCH: None,
+            AS_OF_EPOCH: None,
+            CITATION: None,
+        }
+    }
+}
+
+impl SITAssetInventoryT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SITAssetInventory<'b>> {
+        let SLOT_ID = Some({
+            let x = &self.SLOT_ID;
+            _fbb.create_string(x)
+        });
+        let ASSET_STANDARD = Some({
+            let x = &self.ASSET_STANDARD;
+            _fbb.create_string(x)
+        });
+        let ASSET_RECORD_ID = Some({
+            let x = &self.ASSET_RECORD_ID;
+            _fbb.create_string(x)
+        });
+        let ASSET_CID = self.ASSET_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ASSET_NAME = self.ASSET_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let INITIAL_COUNT = self.INITIAL_COUNT;
+        let REMAINING_COUNT = self.REMAINING_COUNT;
+        let READY_COUNT = self.READY_COUNT;
+        let BASELINE_EPOCH = self.BASELINE_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let AS_OF_EPOCH = self.AS_OF_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CITATION = self.CITATION.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        SITAssetInventory::create(_fbb, &SITAssetInventoryArgs{
+            SLOT_ID,
+            ASSET_STANDARD,
+            ASSET_RECORD_ID,
+            ASSET_CID,
+            ASSET_NAME,
+            INITIAL_COUNT,
+            REMAINING_COUNT,
+            READY_COUNT,
+            BASELINE_EPOCH,
+            AS_OF_EPOCH,
+            CITATION,
+        })
+    }
+}
+
 pub enum SITOffset {}
 
 /// Site Information Message
@@ -3357,6 +3836,7 @@ impl<'a> SIT<'a> {
     pub const VT_OFFSHORE_CONSTRAINTS: ::flatbuffers::VOffsetT = 92;
     pub const VT_ARRAY_ELEMENT_COUNT: ::flatbuffers::VOffsetT = 94;
     pub const VT_MAX_SUBARRAY_COUNT: ::flatbuffers::VOffsetT = 96;
+    pub const VT_ASSET_INVENTORY: ::flatbuffers::VOffsetT = 98;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -3369,6 +3849,7 @@ impl<'a> SIT<'a> {
         args: &'args SITArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SIT<'bldr>> {
         let mut builder = SITBuilder::new(_fbb);
+        if let Some(x) = args.ASSET_INVENTORY { builder.add_ASSET_INVENTORY(x); }
         builder.add_ARRAY_ELEMENT_COUNT(args.ARRAY_ELEMENT_COUNT);
         if let Some(x) = args.OFFSHORE_CONSTRAINTS { builder.add_OFFSHORE_CONSTRAINTS(x); }
         if let Some(x) = args.RECTENNA_RECEIVER { builder.add_RECTENNA_RECEIVER(x); }
@@ -3541,6 +4022,9 @@ impl<'a> SIT<'a> {
         });
         let ARRAY_ELEMENT_COUNT = self.ARRAY_ELEMENT_COUNT();
         let MAX_SUBARRAY_COUNT = self.MAX_SUBARRAY_COUNT();
+        let ASSET_INVENTORY = self.ASSET_INVENTORY().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         SITT {
             ID,
             NAME,
@@ -3589,6 +4073,7 @@ impl<'a> SIT<'a> {
             OFFSHORE_CONSTRAINTS,
             ARRAY_ELEMENT_COUNT,
             MAX_SUBARRAY_COUNT,
+            ASSET_INVENTORY,
         }
     }
 
@@ -4034,6 +4519,15 @@ impl<'a> SIT<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u16>(SIT::VT_MAX_SUBARRAY_COUNT, Some(0)).unwrap()}
     }
+
+    /// Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
+    #[inline]
+    pub fn ASSET_INVENTORY(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SITAssetInventory<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SITAssetInventory>>>>(SIT::VT_ASSET_INVENTORY, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SIT<'_> {
@@ -4089,6 +4583,7 @@ impl ::flatbuffers::Verifiable for SIT<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<OffshoreConstraints>>("OFFSHORE_CONSTRAINTS", Self::VT_OFFSHORE_CONSTRAINTS, false)?
             .visit_field::<u32>("ARRAY_ELEMENT_COUNT", Self::VT_ARRAY_ELEMENT_COUNT, false)?
             .visit_field::<u16>("MAX_SUBARRAY_COUNT", Self::VT_MAX_SUBARRAY_COUNT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SITAssetInventory>>>>("ASSET_INVENTORY", Self::VT_ASSET_INVENTORY, false)?
             .finish();
         Ok(())
     }
@@ -4142,6 +4637,7 @@ pub struct SITArgs<'a> {
     pub OFFSHORE_CONSTRAINTS: Option<::flatbuffers::WIPOffset<OffshoreConstraints<'a>>>,
     pub ARRAY_ELEMENT_COUNT: u32,
     pub MAX_SUBARRAY_COUNT: u16,
+    pub ASSET_INVENTORY: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SITAssetInventory<'a>>>>>,
 }
 
 impl<'a> Default for SITArgs<'a> {
@@ -4195,6 +4691,7 @@ impl<'a> Default for SITArgs<'a> {
             OFFSHORE_CONSTRAINTS: None,
             ARRAY_ELEMENT_COUNT: 0,
             MAX_SUBARRAY_COUNT: 0,
+            ASSET_INVENTORY: None,
         }
     }
 }
@@ -4441,6 +4938,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SITBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ASSET_INVENTORY(&mut self, ASSET_INVENTORY: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<SITAssetInventory<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SIT::VT_ASSET_INVENTORY, ASSET_INVENTORY);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SITBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SITBuilder {
@@ -4506,6 +5008,7 @@ impl ::core::fmt::Debug for SIT<'_> {
         ds.field("OFFSHORE_CONSTRAINTS", &self.OFFSHORE_CONSTRAINTS());
         ds.field("ARRAY_ELEMENT_COUNT", &self.ARRAY_ELEMENT_COUNT());
         ds.field("MAX_SUBARRAY_COUNT", &self.MAX_SUBARRAY_COUNT());
+        ds.field("ASSET_INVENTORY", &self.ASSET_INVENTORY());
         ds.finish()
     }
 }
@@ -4560,6 +5063,7 @@ pub struct SITT {
     pub OFFSHORE_CONSTRAINTS: Option<alloc::boxed::Box<OffshoreConstraintsT>>,
     pub ARRAY_ELEMENT_COUNT: u32,
     pub MAX_SUBARRAY_COUNT: u16,
+    pub ASSET_INVENTORY: Option<alloc::vec::Vec<SITAssetInventoryT>>,
 }
 
 impl Default for SITT {
@@ -4612,6 +5116,7 @@ impl Default for SITT {
             OFFSHORE_CONSTRAINTS: None,
             ARRAY_ELEMENT_COUNT: 0,
             MAX_SUBARRAY_COUNT: 0,
+            ASSET_INVENTORY: None,
         }
     }
 }
@@ -4742,6 +5247,9 @@ impl SITT {
         });
         let ARRAY_ELEMENT_COUNT = self.ARRAY_ELEMENT_COUNT;
         let MAX_SUBARRAY_COUNT = self.MAX_SUBARRAY_COUNT;
+        let ASSET_INVENTORY = self.ASSET_INVENTORY.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         SIT::create(_fbb, &SITArgs{
             ID,
             NAME,
@@ -4790,6 +5298,7 @@ impl SITT {
             OFFSHORE_CONSTRAINTS,
             ARRAY_ELEMENT_COUNT,
             MAX_SUBARRAY_COUNT,
+            ASSET_INVENTORY,
         })
     }
 }

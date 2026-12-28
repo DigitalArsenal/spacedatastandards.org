@@ -145,6 +145,54 @@ public final class MSL extends com.google.flatbuffers.Table {
    */
   public MSLTestFlight TEST_FLIGHT() { return TEST_FLIGHT(new MSLTestFlight()); }
   public MSLTestFlight TEST_FLIGHT(MSLTestFlight obj) { int o = __offset(94); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Identifier of the paired $ROC multi-stage propulsion configuration.
+   */
+  public String ROC_ID() { int o = __offset(96); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ROC_IDAsByteBuffer() { return __vector_as_bytebuffer(96, 1); }
+  public ByteBuffer ROC_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 96, 1); }
+  /**
+   * Optional CIDv1 of the paired $ROC propulsion record.
+   */
+  public String ROC_CID() { int o = __offset(98); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ROC_CIDAsByteBuffer() { return __vector_as_bytebuffer(98, 1); }
+  public ByteBuffer ROC_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 98, 1); }
+  /**
+   * Minimum operational engagement range, km. NaN means not stated.
+   */
+  public double MIN_RANGE_KM() { int o = __offset(100); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Maximum operational range, km. NaN means not stated.
+   */
+  public double MAX_RANGE_KM() { int o = __offset(102); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Nominal ballistic trajectory apogee altitude, km. NaN means not stated.
+   */
+  public double APOGEE_KM() { int o = __offset(104); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Circular error probable (CEP), m. NaN means not stated.
+   */
+  public double CEP_M() { int o = __offset(106); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Aerodynamic reference cross-sectional area, m^2. NaN means not stated.
+   */
+  public double REFERENCE_AREA_M2() { int o = __offset(108); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Nominal zero-lift drag coefficient. NaN means not stated.
+   */
+  public double DRAG_COEFFICIENT() { int o = __offset(110); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.
+   */
+  public double HYPERSONIC_L_OVER_D() { int o = __offset(112); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Tabulated aerodynamic polar across Mach and angle-of-attack regimes.
+   */
+  public MSLAeroPolarPoint AERO_POLAR(int j) { return AERO_POLAR(new MSLAeroPolarPoint(), j); }
+  public MSLAeroPolarPoint AERO_POLAR(MSLAeroPolarPoint obj, int j) { int o = __offset(114); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int AERO_POLARLength() { int o = __offset(114); return o != 0 ? __vector_len(o) : 0; }
+  public MSLAeroPolarPoint.Vector aeroPolarVector() { return aeroPolarVector(new MSLAeroPolarPoint.Vector()); }
+  public MSLAeroPolarPoint.Vector aeroPolarVector(MSLAeroPolarPoint.Vector obj) { int o = __offset(114); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createMSL(FlatBufferBuilder builder,
       double POSITION_X,
@@ -192,8 +240,25 @@ public final class MSL extends com.google.flatbuffers.Table {
       int TERMINAL_AIMPOINT_IDOffset,
       float SEEKER_FOV_DEG,
       int WARHEAD_PROFILEOffset,
-      int TEST_FLIGHTOffset) {
-    builder.startTable(46);
+      int TEST_FLIGHTOffset,
+      int ROC_IDOffset,
+      int ROC_CIDOffset,
+      double MIN_RANGE_KM,
+      double MAX_RANGE_KM,
+      double APOGEE_KM,
+      double CEP_M,
+      double REFERENCE_AREA_M2,
+      double DRAG_COEFFICIENT,
+      double HYPERSONIC_L_OVER_D,
+      int AERO_POLAROffset) {
+    builder.startTable(56);
+    MSL.addHypersonicLOverD(builder, HYPERSONIC_L_OVER_D);
+    MSL.addDragCoefficient(builder, DRAG_COEFFICIENT);
+    MSL.addReferenceAreaM2(builder, REFERENCE_AREA_M2);
+    MSL.addCepM(builder, CEP_M);
+    MSL.addApogeeKm(builder, APOGEE_KM);
+    MSL.addMaxRangeKm(builder, MAX_RANGE_KM);
+    MSL.addMinRangeKm(builder, MIN_RANGE_KM);
     MSL.addMissDistance(builder, MISS_DISTANCE);
     MSL.addTargetVelocityZ(builder, TARGET_VELOCITY_Z);
     MSL.addTargetVelocityY(builder, TARGET_VELOCITY_Y);
@@ -216,6 +281,9 @@ public final class MSL extends com.google.flatbuffers.Table {
     MSL.addPositionZ(builder, POSITION_Z);
     MSL.addPositionY(builder, POSITION_Y);
     MSL.addPositionX(builder, POSITION_X);
+    MSL.addAeroPolar(builder, AERO_POLAROffset);
+    MSL.addRocCid(builder, ROC_CIDOffset);
+    MSL.addRocId(builder, ROC_IDOffset);
     MSL.addTestFlight(builder, TEST_FLIGHTOffset);
     MSL.addWarheadProfile(builder, WARHEAD_PROFILEOffset);
     MSL.addSeekerFovDeg(builder, SEEKER_FOV_DEG);
@@ -243,7 +311,7 @@ public final class MSL extends com.google.flatbuffers.Table {
     return MSL.endMSL(builder);
   }
 
-  public static void startMSL(FlatBufferBuilder builder) { builder.startTable(46); }
+  public static void startMSL(FlatBufferBuilder builder) { builder.startTable(56); }
   public static void addPositionX(FlatBufferBuilder builder, double POSITION_X) { builder.addDouble(0, POSITION_X, 0.0); }
   public static void addPositionY(FlatBufferBuilder builder, double POSITION_Y) { builder.addDouble(1, POSITION_Y, 0.0); }
   public static void addPositionZ(FlatBufferBuilder builder, double POSITION_Z) { builder.addDouble(2, POSITION_Z, 0.0); }
@@ -293,6 +361,18 @@ public final class MSL extends com.google.flatbuffers.Table {
   public static void addSeekerFovDeg(FlatBufferBuilder builder, float SEEKER_FOV_DEG) { builder.addFloat(43, SEEKER_FOV_DEG, Float.NaN); }
   public static void addWarheadProfile(FlatBufferBuilder builder, int WARHEAD_PROFILEOffset) { builder.addOffset(44, WARHEAD_PROFILEOffset, 0); }
   public static void addTestFlight(FlatBufferBuilder builder, int TEST_FLIGHTOffset) { builder.addOffset(45, TEST_FLIGHTOffset, 0); }
+  public static void addRocId(FlatBufferBuilder builder, int ROC_IDOffset) { builder.addOffset(46, ROC_IDOffset, 0); }
+  public static void addRocCid(FlatBufferBuilder builder, int ROC_CIDOffset) { builder.addOffset(47, ROC_CIDOffset, 0); }
+  public static void addMinRangeKm(FlatBufferBuilder builder, double MIN_RANGE_KM) { builder.addDouble(48, MIN_RANGE_KM, Double.NaN); }
+  public static void addMaxRangeKm(FlatBufferBuilder builder, double MAX_RANGE_KM) { builder.addDouble(49, MAX_RANGE_KM, Double.NaN); }
+  public static void addApogeeKm(FlatBufferBuilder builder, double APOGEE_KM) { builder.addDouble(50, APOGEE_KM, Double.NaN); }
+  public static void addCepM(FlatBufferBuilder builder, double CEP_M) { builder.addDouble(51, CEP_M, Double.NaN); }
+  public static void addReferenceAreaM2(FlatBufferBuilder builder, double REFERENCE_AREA_M2) { builder.addDouble(52, REFERENCE_AREA_M2, Double.NaN); }
+  public static void addDragCoefficient(FlatBufferBuilder builder, double DRAG_COEFFICIENT) { builder.addDouble(53, DRAG_COEFFICIENT, Double.NaN); }
+  public static void addHypersonicLOverD(FlatBufferBuilder builder, double HYPERSONIC_L_OVER_D) { builder.addDouble(54, HYPERSONIC_L_OVER_D, Double.NaN); }
+  public static void addAeroPolar(FlatBufferBuilder builder, int AERO_POLAROffset) { builder.addOffset(55, AERO_POLAROffset, 0); }
+  public static int createAeroPolarVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startAeroPolarVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endMSL(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

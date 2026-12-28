@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { DMGBuildingDeformation, DMGBuildingDeformationT } from './DMGBuildingDeformation.js';
 import { DMGSubsystemState, DMGSubsystemStateT } from './DMGSubsystemState.js';
 
 
@@ -185,8 +186,31 @@ subsystemsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Optional CIDv1 of the originating $BLT blast/detonation event record.
+ */
+BLAST_EVENT_CID():string|null
+BLAST_EVENT_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+BLAST_EVENT_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
+ */
+BUILDING_DEFORMATIONS(index: number, obj?:DMGBuildingDeformation):DMGBuildingDeformation|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? (obj || new DMGBuildingDeformation()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+buildingDeformationsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startDMG(builder:flatbuffers.Builder) {
-  builder.startObject(22);
+  builder.startObject(24);
 }
 
 static addOverallHealth(builder:flatbuffers.Builder, OVERALL_HEALTH:number) {
@@ -301,6 +325,26 @@ static startSubsystemsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addBlastEventCid(builder:flatbuffers.Builder, BLAST_EVENT_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, BLAST_EVENT_CIDOffset, 0);
+}
+
+static addBuildingDeformations(builder:flatbuffers.Builder, BUILDING_DEFORMATIONSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(23, BUILDING_DEFORMATIONSOffset, 0);
+}
+
+static createBuildingDeformationsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startBuildingDeformationsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endDMG(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -314,7 +358,7 @@ static finishSizePrefixedDMGBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$DMG', true);
 }
 
-static createDMG(builder:flatbuffers.Builder, OVERALL_HEALTH:number, MOBILITY:number, FIREPOWER:number, MODULE_COUNT:number, CREW_COUNT:number, FIRE_COUNT:number, FLOOD_COUNT:number, IS_DESTROYED:number, DESTRUCTION_CAUSE:number, EXTINGUISHERS:number, REPAIR_ACTIVE:number, RELOAD_MULTIPLIER:number, ACCURACY_MULTIPLIER:number, CREW_ALIVE:number, CREW_WOUNDED:number, RESERVEDOffset:flatbuffers.Offset, ENTITY_IDOffset:flatbuffers.Offset, EPOCHOffset:flatbuffers.Offset, REFERENCE_FRAMEOffset:flatbuffers.Offset, FACTION_IDOffset:flatbuffers.Offset, ADJUDICATION_CIDOffset:flatbuffers.Offset, SUBSYSTEMSOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createDMG(builder:flatbuffers.Builder, OVERALL_HEALTH:number, MOBILITY:number, FIREPOWER:number, MODULE_COUNT:number, CREW_COUNT:number, FIRE_COUNT:number, FLOOD_COUNT:number, IS_DESTROYED:number, DESTRUCTION_CAUSE:number, EXTINGUISHERS:number, REPAIR_ACTIVE:number, RELOAD_MULTIPLIER:number, ACCURACY_MULTIPLIER:number, CREW_ALIVE:number, CREW_WOUNDED:number, RESERVEDOffset:flatbuffers.Offset, ENTITY_IDOffset:flatbuffers.Offset, EPOCHOffset:flatbuffers.Offset, REFERENCE_FRAMEOffset:flatbuffers.Offset, FACTION_IDOffset:flatbuffers.Offset, ADJUDICATION_CIDOffset:flatbuffers.Offset, SUBSYSTEMSOffset:flatbuffers.Offset, BLAST_EVENT_CIDOffset:flatbuffers.Offset, BUILDING_DEFORMATIONSOffset:flatbuffers.Offset):flatbuffers.Offset {
   DMG.startDMG(builder);
   DMG.addOverallHealth(builder, OVERALL_HEALTH);
   DMG.addMobility(builder, MOBILITY);
@@ -338,6 +382,8 @@ static createDMG(builder:flatbuffers.Builder, OVERALL_HEALTH:number, MOBILITY:nu
   DMG.addFactionId(builder, FACTION_IDOffset);
   DMG.addAdjudicationCid(builder, ADJUDICATION_CIDOffset);
   DMG.addSubsystems(builder, SUBSYSTEMSOffset);
+  DMG.addBlastEventCid(builder, BLAST_EVENT_CIDOffset);
+  DMG.addBuildingDeformations(builder, BUILDING_DEFORMATIONSOffset);
   return DMG.endDMG(builder);
 }
 
@@ -364,7 +410,9 @@ unpack(): DMGT {
     this.REFERENCE_FRAME(),
     this.FACTION_ID(),
     this.ADJUDICATION_CID(),
-    this.bb!.createObjList<DMGSubsystemState, DMGSubsystemStateT>(this.SUBSYSTEMS.bind(this), this.subsystemsLength())
+    this.bb!.createObjList<DMGSubsystemState, DMGSubsystemStateT>(this.SUBSYSTEMS.bind(this), this.subsystemsLength()),
+    this.BLAST_EVENT_CID(),
+    this.bb!.createObjList<DMGBuildingDeformation, DMGBuildingDeformationT>(this.BUILDING_DEFORMATIONS.bind(this), this.buildingDeformationsLength())
   );
 }
 
@@ -392,6 +440,8 @@ unpackTo(_o: DMGT): void {
   _o.FACTION_ID = this.FACTION_ID();
   _o.ADJUDICATION_CID = this.ADJUDICATION_CID();
   _o.SUBSYSTEMS = this.bb!.createObjList<DMGSubsystemState, DMGSubsystemStateT>(this.SUBSYSTEMS.bind(this), this.subsystemsLength());
+  _o.BLAST_EVENT_CID = this.BLAST_EVENT_CID();
+  _o.BUILDING_DEFORMATIONS = this.bb!.createObjList<DMGBuildingDeformation, DMGBuildingDeformationT>(this.BUILDING_DEFORMATIONS.bind(this), this.buildingDeformationsLength());
 }
 }
 
@@ -418,7 +468,9 @@ constructor(
   public REFERENCE_FRAME: string|Uint8Array|null = null,
   public FACTION_ID: string|Uint8Array|null = null,
   public ADJUDICATION_CID: string|Uint8Array|null = null,
-  public SUBSYSTEMS: (DMGSubsystemStateT)[] = []
+  public SUBSYSTEMS: (DMGSubsystemStateT)[] = [],
+  public BLAST_EVENT_CID: string|Uint8Array|null = null,
+  public BUILDING_DEFORMATIONS: (DMGBuildingDeformationT)[] = []
 ){}
 
 
@@ -430,6 +482,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const FACTION_ID = (this.FACTION_ID !== null ? builder.createString(this.FACTION_ID!) : 0);
   const ADJUDICATION_CID = (this.ADJUDICATION_CID !== null ? builder.createString(this.ADJUDICATION_CID!) : 0);
   const SUBSYSTEMS = DMG.createSubsystemsVector(builder, builder.createObjectOffsetList(this.SUBSYSTEMS));
+  const BLAST_EVENT_CID = (this.BLAST_EVENT_CID !== null ? builder.createString(this.BLAST_EVENT_CID!) : 0);
+  const BUILDING_DEFORMATIONS = DMG.createBuildingDeformationsVector(builder, builder.createObjectOffsetList(this.BUILDING_DEFORMATIONS));
 
   return DMG.createDMG(builder,
     this.OVERALL_HEALTH,
@@ -453,7 +507,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     REFERENCE_FRAME,
     FACTION_ID,
     ADJUDICATION_CID,
-    SUBSYSTEMS
+    SUBSYSTEMS,
+    BLAST_EVENT_CID,
+    BUILDING_DEFORMATIONS
   );
 }
 }

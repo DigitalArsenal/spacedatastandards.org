@@ -33,8 +33,14 @@ public enum adjPhenomenology: Int8, FlatbuffersVectorInitializable, Enum, Verifi
   case debrisImpact = 8
   ///  Multi-domain air, surface, or ground kinetic/EW engagement.
   case multiDomainEngagement = 9
+  ///  Conventional high-explosive or thermobaric surface/air detonation ($BLT).
+  case conventionalBlast = 10
+  ///  Nuclear fission or thermonuclear detonation ($BLT).
+  case nuclearDetonation = 11
+  ///  High-altitude or localized nuclear electromagnetic pulse ($BLT).
+  case nuclearEmp = 12
 
-  public static var max: adjPhenomenology { return .multiDomainEngagement }
+  public static var max: adjPhenomenology { return .nuclearEmp }
   public static var min: adjPhenomenology { return .unspecified }
 }
 
@@ -96,6 +102,7 @@ public struct ADJEngagement: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     static let CONSEQUENCE_CSA_CID: VOffset = 40
     static let RF_LINK_RFL_CID: VOffset = 42
     static let SUMMARY: VOffset = 44
+    static let BLAST_EVENT_CID: VOffset = 46
   }
 
   ///  Stable event identifier within the session.
@@ -151,7 +158,10 @@ public struct ADJEngagement: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   ///  Short structured summary note for AAR timeline display.
   public var SUMMARY: String? { let o = _accessor.offset(VT.SUMMARY); return o == 0 ? nil : _accessor.string(at: o) }
   public var SUMMARYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SUMMARY) }
-  public static func startADJEngagement(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 21) }
+  ///  Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.
+  public var BLAST_EVENT_CID: String? { let o = _accessor.offset(VT.BLAST_EVENT_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BLAST_EVENT_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BLAST_EVENT_CID) }
+  public static func startADJEngagement(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
   public static func add(EVENT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVENT_ID, at: VT.EVENT_ID) }
   public static func add(TRIGGER_ORDER_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRIGGER_ORDER_ID, at: VT.TRIGGER_ORDER_ID) }
   public static func add(ATTACKER_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATTACKER_ENTITY_ID, at: VT.ATTACKER_ENTITY_ID) }
@@ -175,6 +185,7 @@ public struct ADJEngagement: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public static func add(CONSEQUENCE_CSA_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CONSEQUENCE_CSA_CID, at: VT.CONSEQUENCE_CSA_CID) }
   public static func add(RF_LINK_RFL_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RF_LINK_RFL_CID, at: VT.RF_LINK_RFL_CID) }
   public static func add(SUMMARY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUMMARY, at: VT.SUMMARY) }
+  public static func add(BLAST_EVENT_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BLAST_EVENT_CID, at: VT.BLAST_EVENT_CID) }
   public static func endADJEngagement(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 10]); return end }
   public static func createADJEngagement(
     _ fbb: inout FlatBufferBuilder,
@@ -198,7 +209,8 @@ public struct ADJEngagement: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     BREAKUP_SBM_CIDOffset BREAKUP_SBM_CID: Offset = Offset(),
     CONSEQUENCE_CSA_CIDOffset CONSEQUENCE_CSA_CID: Offset = Offset(),
     RF_LINK_RFL_CIDOffset RF_LINK_RFL_CID: Offset = Offset(),
-    SUMMARYOffset SUMMARY: Offset = Offset()
+    SUMMARYOffset SUMMARY: Offset = Offset(),
+    BLAST_EVENT_CIDOffset BLAST_EVENT_CID: Offset = Offset()
   ) -> Offset {
     let __start = ADJEngagement.startADJEngagement(&fbb)
     ADJEngagement.add(EVENT_ID: EVENT_ID, &fbb)
@@ -222,6 +234,7 @@ public struct ADJEngagement: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     ADJEngagement.add(CONSEQUENCE_CSA_CID: CONSEQUENCE_CSA_CID, &fbb)
     ADJEngagement.add(RF_LINK_RFL_CID: RF_LINK_RFL_CID, &fbb)
     ADJEngagement.add(SUMMARY: SUMMARY, &fbb)
+    ADJEngagement.add(BLAST_EVENT_CID: BLAST_EVENT_CID, &fbb)
     return ADJEngagement.endADJEngagement(&fbb, start: __start)
   }
 
@@ -248,6 +261,7 @@ public struct ADJEngagement: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     try _v.visit(field: VT.CONSEQUENCE_CSA_CID, fieldName: "CONSEQUENCE_CSA_CID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.RF_LINK_RFL_CID, fieldName: "RF_LINK_RFL_CID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SUMMARY, fieldName: "SUMMARY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.BLAST_EVENT_CID, fieldName: "BLAST_EVENT_CID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

@@ -16,6 +16,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 struct MSLWarheadProfile;
 struct MSLWarheadProfileBuilder;
 
+struct MSLAeroPolarPoint;
+struct MSLAeroPolarPointBuilder;
+
 struct MSLTestFlight;
 struct MSLTestFlightBuilder;
 
@@ -44,11 +47,16 @@ enum MissileType : int8_t {
   MissileType_HYPERSONIC_GLIDE = 18,
   MissileType_MIDCOURSE_INTERCEPTOR = 19,
   MissileType_OWA_STRIKE_DRONE = 20,
+  MissileType_HYPERSONIC_CRUISE = 21,
+  MissileType_ICBM = 22,
+  MissileType_SLBM = 23,
+  MissileType_MIRV_RV = 24,
+  MissileType_ABM_ENDO_INTERCEPTOR = 25,
   MissileType_MIN = MissileType_AAM_IR,
-  MissileType_MAX = MissileType_OWA_STRIKE_DRONE
+  MissileType_MAX = MissileType_ABM_ENDO_INTERCEPTOR
 };
 
-inline const MissileType (&EnumValuesMissileType())[21] {
+inline const MissileType (&EnumValuesMissileType())[26] {
   static const MissileType values[] = {
     MissileType_AAM_IR,
     MissileType_AAM_SARH,
@@ -70,13 +78,18 @@ inline const MissileType (&EnumValuesMissileType())[21] {
     MissileType_CO_ORBITAL_INTERCEPTOR,
     MissileType_HYPERSONIC_GLIDE,
     MissileType_MIDCOURSE_INTERCEPTOR,
-    MissileType_OWA_STRIKE_DRONE
+    MissileType_OWA_STRIKE_DRONE,
+    MissileType_HYPERSONIC_CRUISE,
+    MissileType_ICBM,
+    MissileType_SLBM,
+    MissileType_MIRV_RV,
+    MissileType_ABM_ENDO_INTERCEPTOR
   };
   return values;
 }
 
 inline const char * const *EnumNamesMissileType() {
-  static const char * const names[22] = {
+  static const char * const names[27] = {
     "AAM_IR",
     "AAM_SARH",
     "AAM_ARH",
@@ -98,13 +111,18 @@ inline const char * const *EnumNamesMissileType() {
     "HYPERSONIC_GLIDE",
     "MIDCOURSE_INTERCEPTOR",
     "OWA_STRIKE_DRONE",
+    "HYPERSONIC_CRUISE",
+    "ICBM",
+    "SLBM",
+    "MIRV_RV",
+    "ABM_ENDO_INTERCEPTOR",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameMissileType(MissileType e) {
-  if (::flatbuffers::IsOutRange(e, MissileType_AAM_IR, MissileType_OWA_STRIKE_DRONE)) return "";
+  if (::flatbuffers::IsOutRange(e, MissileType_AAM_IR, MissileType_ABM_ENDO_INTERCEPTOR)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesMissileType()[index];
 }
@@ -250,11 +268,16 @@ enum MissilePhase : int8_t {
   MissilePhase_DIVERT_ATTITUDE_CONTROL = 11,
   MissilePhase_ACQUISITION = 12,
   MissilePhase_VIRTUAL_INTERCEPT = 13,
+  MissilePhase_HYPERSONIC_GLIDE = 14,
+  MissilePhase_POST_BOOST_DISPENSE = 15,
+  MissilePhase_REENTRY = 16,
+  MissilePhase_IMPACT = 17,
+  MissilePhase_DETONATION = 18,
   MissilePhase_MIN = MissilePhase_CAPTIVE,
-  MissilePhase_MAX = MissilePhase_VIRTUAL_INTERCEPT
+  MissilePhase_MAX = MissilePhase_DETONATION
 };
 
-inline const MissilePhase (&EnumValuesMissilePhase())[14] {
+inline const MissilePhase (&EnumValuesMissilePhase())[19] {
   static const MissilePhase values[] = {
     MissilePhase_CAPTIVE,
     MissilePhase_LAUNCH,
@@ -269,13 +292,18 @@ inline const MissilePhase (&EnumValuesMissilePhase())[14] {
     MissilePhase_MIDCOURSE_COAST,
     MissilePhase_DIVERT_ATTITUDE_CONTROL,
     MissilePhase_ACQUISITION,
-    MissilePhase_VIRTUAL_INTERCEPT
+    MissilePhase_VIRTUAL_INTERCEPT,
+    MissilePhase_HYPERSONIC_GLIDE,
+    MissilePhase_POST_BOOST_DISPENSE,
+    MissilePhase_REENTRY,
+    MissilePhase_IMPACT,
+    MissilePhase_DETONATION
   };
   return values;
 }
 
 inline const char * const *EnumNamesMissilePhase() {
-  static const char * const names[15] = {
+  static const char * const names[20] = {
     "CAPTIVE",
     "LAUNCH",
     "BOOST",
@@ -290,13 +318,18 @@ inline const char * const *EnumNamesMissilePhase() {
     "DIVERT_ATTITUDE_CONTROL",
     "ACQUISITION",
     "VIRTUAL_INTERCEPT",
+    "HYPERSONIC_GLIDE",
+    "POST_BOOST_DISPENSE",
+    "REENTRY",
+    "IMPACT",
+    "DETONATION",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameMissilePhase(MissilePhase e) {
-  if (::flatbuffers::IsOutRange(e, MissilePhase_CAPTIVE, MissilePhase_VIRTUAL_INTERCEPT)) return "";
+  if (::flatbuffers::IsOutRange(e, MissilePhase_CAPTIVE, MissilePhase_DETONATION)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesMissilePhase()[index];
 }
@@ -398,11 +431,15 @@ enum mslWarheadKind : int8_t {
   mslWarheadKind_KINETIC_HTK = 9,
   mslWarheadKind_SUBMUNITION = 10,
   mslWarheadKind_OTHER = 11,
+  mslWarheadKind_NUCLEAR_FISSION = 12,
+  mslWarheadKind_THERMONUCLEAR = 13,
+  mslWarheadKind_ENHANCED_RADIATION = 14,
+  mslWarheadKind_NUCLEAR_EMP = 15,
   mslWarheadKind_MIN = mslWarheadKind_UNSPECIFIED,
-  mslWarheadKind_MAX = mslWarheadKind_OTHER
+  mslWarheadKind_MAX = mslWarheadKind_NUCLEAR_EMP
 };
 
-inline const mslWarheadKind (&EnumValuesmslWarheadKind())[12] {
+inline const mslWarheadKind (&EnumValuesmslWarheadKind())[16] {
   static const mslWarheadKind values[] = {
     mslWarheadKind_UNSPECIFIED,
     mslWarheadKind_HE_FRAG,
@@ -415,13 +452,17 @@ inline const mslWarheadKind (&EnumValuesmslWarheadKind())[12] {
     mslWarheadKind_PENETRATOR,
     mslWarheadKind_KINETIC_HTK,
     mslWarheadKind_SUBMUNITION,
-    mslWarheadKind_OTHER
+    mslWarheadKind_OTHER,
+    mslWarheadKind_NUCLEAR_FISSION,
+    mslWarheadKind_THERMONUCLEAR,
+    mslWarheadKind_ENHANCED_RADIATION,
+    mslWarheadKind_NUCLEAR_EMP
   };
   return values;
 }
 
 inline const char * const *EnumNamesmslWarheadKind() {
-  static const char * const names[13] = {
+  static const char * const names[17] = {
     "UNSPECIFIED",
     "HE_FRAG",
     "BLAST_FRAG",
@@ -434,13 +475,17 @@ inline const char * const *EnumNamesmslWarheadKind() {
     "KINETIC_HTK",
     "SUBMUNITION",
     "OTHER",
+    "NUCLEAR_FISSION",
+    "THERMONUCLEAR",
+    "ENHANCED_RADIATION",
+    "NUCLEAR_EMP",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamemslWarheadKind(mslWarheadKind e) {
-  if (::flatbuffers::IsOutRange(e, mslWarheadKind_UNSPECIFIED, mslWarheadKind_OTHER)) return "";
+  if (::flatbuffers::IsOutRange(e, mslWarheadKind_UNSPECIFIED, mslWarheadKind_NUCLEAR_EMP)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesmslWarheadKind()[index];
 }
@@ -501,7 +546,14 @@ struct MSLWarheadProfile FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
     VT_NOMINAL_STANDOFF_M = 10,
     VT_TARGET_CLASS_COUPLING = 12,
     VT_ESTIMATE_UNCERTAINTY_FRAC = 14,
-    VT_PROVENANCE_NOTE = 16
+    VT_PROVENANCE_NOTE = 16,
+    VT_YIELD_KT = 18,
+    VT_MIN_YIELD_KT = 20,
+    VT_MAX_YIELD_KT = 22,
+    VT_MIRV_COUNT = 24,
+    VT_DECOY_COUNT = 26,
+    VT_CEP_M = 28,
+    VT_NOMINAL_BURST_HEIGHT_M = 30
   };
   /// Warhead classification.
   mslWarheadKind WARHEAD_TYPE() const {
@@ -531,6 +583,34 @@ struct MSLWarheadProfile FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
   const ::flatbuffers::String *PROVENANCE_NOTE() const {
     return GetPointer<const ::flatbuffers::String *>(VT_PROVENANCE_NOTE);
   }
+  /// Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+  double YIELD_KT() const {
+    return GetField<double>(VT_YIELD_KT, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  double MIN_YIELD_KT() const {
+    return GetField<double>(VT_MIN_YIELD_KT, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  double MAX_YIELD_KT() const {
+    return GetField<double>(VT_MAX_YIELD_KT, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+  uint16_t MIRV_COUNT() const {
+    return GetField<uint16_t>(VT_MIRV_COUNT, 0);
+  }
+  /// Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated.
+  uint16_t DECOY_COUNT() const {
+    return GetField<uint16_t>(VT_DECOY_COUNT, 0);
+  }
+  /// Circular error probable (CEP), m. NaN means not stated.
+  double CEP_M() const {
+    return GetField<double>(VT_CEP_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+  double NOMINAL_BURST_HEIGHT_M() const {
+    return GetField<double>(VT_NOMINAL_BURST_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -543,6 +623,13 @@ struct MSLWarheadProfile FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
            VerifyField<double>(verifier, VT_ESTIMATE_UNCERTAINTY_FRAC, 8) &&
            VerifyOffset(verifier, VT_PROVENANCE_NOTE) &&
            verifier.VerifyString(PROVENANCE_NOTE()) &&
+           VerifyField<double>(verifier, VT_YIELD_KT, 8) &&
+           VerifyField<double>(verifier, VT_MIN_YIELD_KT, 8) &&
+           VerifyField<double>(verifier, VT_MAX_YIELD_KT, 8) &&
+           VerifyField<uint16_t>(verifier, VT_MIRV_COUNT, 2) &&
+           VerifyField<uint16_t>(verifier, VT_DECOY_COUNT, 2) &&
+           VerifyField<double>(verifier, VT_CEP_M, 8) &&
+           VerifyField<double>(verifier, VT_NOMINAL_BURST_HEIGHT_M, 8) &&
            verifier.EndTable();
   }
 };
@@ -572,6 +659,27 @@ struct MSLWarheadProfileBuilder {
   void add_PROVENANCE_NOTE(::flatbuffers::Offset<::flatbuffers::String> PROVENANCE_NOTE) {
     fbb_.AddOffset(MSLWarheadProfile::VT_PROVENANCE_NOTE, PROVENANCE_NOTE);
   }
+  void add_YIELD_KT(double YIELD_KT) {
+    fbb_.AddElement<double>(MSLWarheadProfile::VT_YIELD_KT, YIELD_KT, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MIN_YIELD_KT(double MIN_YIELD_KT) {
+    fbb_.AddElement<double>(MSLWarheadProfile::VT_MIN_YIELD_KT, MIN_YIELD_KT, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_YIELD_KT(double MAX_YIELD_KT) {
+    fbb_.AddElement<double>(MSLWarheadProfile::VT_MAX_YIELD_KT, MAX_YIELD_KT, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MIRV_COUNT(uint16_t MIRV_COUNT) {
+    fbb_.AddElement<uint16_t>(MSLWarheadProfile::VT_MIRV_COUNT, MIRV_COUNT, 0);
+  }
+  void add_DECOY_COUNT(uint16_t DECOY_COUNT) {
+    fbb_.AddElement<uint16_t>(MSLWarheadProfile::VT_DECOY_COUNT, DECOY_COUNT, 0);
+  }
+  void add_CEP_M(double CEP_M) {
+    fbb_.AddElement<double>(MSLWarheadProfile::VT_CEP_M, CEP_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_NOMINAL_BURST_HEIGHT_M(double NOMINAL_BURST_HEIGHT_M) {
+    fbb_.AddElement<double>(MSLWarheadProfile::VT_NOMINAL_BURST_HEIGHT_M, NOMINAL_BURST_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit MSLWarheadProfileBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -591,14 +699,28 @@ inline ::flatbuffers::Offset<MSLWarheadProfile> CreateMSLWarheadProfile(
     double NOMINAL_STANDOFF_M = std::numeric_limits<double>::quiet_NaN(),
     ::flatbuffers::Offset<::flatbuffers::String> TARGET_CLASS_COUPLING = 0,
     double ESTIMATE_UNCERTAINTY_FRAC = std::numeric_limits<double>::quiet_NaN(),
-    ::flatbuffers::Offset<::flatbuffers::String> PROVENANCE_NOTE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> PROVENANCE_NOTE = 0,
+    double YIELD_KT = std::numeric_limits<double>::quiet_NaN(),
+    double MIN_YIELD_KT = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_YIELD_KT = std::numeric_limits<double>::quiet_NaN(),
+    uint16_t MIRV_COUNT = 0,
+    uint16_t DECOY_COUNT = 0,
+    double CEP_M = std::numeric_limits<double>::quiet_NaN(),
+    double NOMINAL_BURST_HEIGHT_M = std::numeric_limits<double>::quiet_NaN()) {
   MSLWarheadProfileBuilder builder_(_fbb);
+  builder_.add_NOMINAL_BURST_HEIGHT_M(NOMINAL_BURST_HEIGHT_M);
+  builder_.add_CEP_M(CEP_M);
+  builder_.add_MAX_YIELD_KT(MAX_YIELD_KT);
+  builder_.add_MIN_YIELD_KT(MIN_YIELD_KT);
+  builder_.add_YIELD_KT(YIELD_KT);
   builder_.add_ESTIMATE_UNCERTAINTY_FRAC(ESTIMATE_UNCERTAINTY_FRAC);
   builder_.add_NOMINAL_STANDOFF_M(NOMINAL_STANDOFF_M);
   builder_.add_LINER_DIAMETER_M(LINER_DIAMETER_M);
   builder_.add_WARHEAD_MASS_KG(WARHEAD_MASS_KG);
   builder_.add_PROVENANCE_NOTE(PROVENANCE_NOTE);
   builder_.add_TARGET_CLASS_COUPLING(TARGET_CLASS_COUPLING);
+  builder_.add_DECOY_COUNT(DECOY_COUNT);
+  builder_.add_MIRV_COUNT(MIRV_COUNT);
   builder_.add_WARHEAD_TYPE(WARHEAD_TYPE);
   return builder_.Finish();
 }
@@ -611,7 +733,14 @@ inline ::flatbuffers::Offset<MSLWarheadProfile> CreateMSLWarheadProfileDirect(
     double NOMINAL_STANDOFF_M = std::numeric_limits<double>::quiet_NaN(),
     const char *TARGET_CLASS_COUPLING = nullptr,
     double ESTIMATE_UNCERTAINTY_FRAC = std::numeric_limits<double>::quiet_NaN(),
-    const char *PROVENANCE_NOTE = nullptr) {
+    const char *PROVENANCE_NOTE = nullptr,
+    double YIELD_KT = std::numeric_limits<double>::quiet_NaN(),
+    double MIN_YIELD_KT = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_YIELD_KT = std::numeric_limits<double>::quiet_NaN(),
+    uint16_t MIRV_COUNT = 0,
+    uint16_t DECOY_COUNT = 0,
+    double CEP_M = std::numeric_limits<double>::quiet_NaN(),
+    double NOMINAL_BURST_HEIGHT_M = std::numeric_limits<double>::quiet_NaN()) {
   auto TARGET_CLASS_COUPLING__ = TARGET_CLASS_COUPLING ? _fbb.CreateString(TARGET_CLASS_COUPLING) : 0;
   auto PROVENANCE_NOTE__ = PROVENANCE_NOTE ? _fbb.CreateString(PROVENANCE_NOTE) : 0;
   return CreateMSLWarheadProfile(
@@ -622,7 +751,103 @@ inline ::flatbuffers::Offset<MSLWarheadProfile> CreateMSLWarheadProfileDirect(
       NOMINAL_STANDOFF_M,
       TARGET_CLASS_COUPLING__,
       ESTIMATE_UNCERTAINTY_FRAC,
-      PROVENANCE_NOTE__);
+      PROVENANCE_NOTE__,
+      YIELD_KT,
+      MIN_YIELD_KT,
+      MAX_YIELD_KT,
+      MIRV_COUNT,
+      DECOY_COUNT,
+      CEP_M,
+      NOMINAL_BURST_HEIGHT_M);
+}
+
+/// One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for missile/glide atmospheric flight.
+/// NaN means not stated.
+struct MSLAeroPolarPoint FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef MSLAeroPolarPointBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_MACH = 4,
+    VT_ALPHA_DEG = 6,
+    VT_CD = 8,
+    VT_CL = 10,
+    VT_L_OVER_D = 12
+  };
+  /// Freestream Mach number.
+  double MACH() const {
+    return GetField<double>(VT_MACH, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Angle of attack, degrees.
+  double ALPHA_DEG() const {
+    return GetField<double>(VT_ALPHA_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Drag coefficient referenced to REFERENCE_AREA_M2.
+  double CD() const {
+    return GetField<double>(VT_CD, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Lift coefficient referenced to REFERENCE_AREA_M2.
+  double CL() const {
+    return GetField<double>(VT_CL, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Lift-to-drag ratio at this flight condition.
+  double L_OVER_D() const {
+    return GetField<double>(VT_L_OVER_D, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_MACH, 8) &&
+           VerifyField<double>(verifier, VT_ALPHA_DEG, 8) &&
+           VerifyField<double>(verifier, VT_CD, 8) &&
+           VerifyField<double>(verifier, VT_CL, 8) &&
+           VerifyField<double>(verifier, VT_L_OVER_D, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct MSLAeroPolarPointBuilder {
+  typedef MSLAeroPolarPoint Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_MACH(double MACH) {
+    fbb_.AddElement<double>(MSLAeroPolarPoint::VT_MACH, MACH, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ALPHA_DEG(double ALPHA_DEG) {
+    fbb_.AddElement<double>(MSLAeroPolarPoint::VT_ALPHA_DEG, ALPHA_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CD(double CD) {
+    fbb_.AddElement<double>(MSLAeroPolarPoint::VT_CD, CD, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CL(double CL) {
+    fbb_.AddElement<double>(MSLAeroPolarPoint::VT_CL, CL, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_L_OVER_D(double L_OVER_D) {
+    fbb_.AddElement<double>(MSLAeroPolarPoint::VT_L_OVER_D, L_OVER_D, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit MSLAeroPolarPointBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<MSLAeroPolarPoint> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<MSLAeroPolarPoint>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<MSLAeroPolarPoint> CreateMSLAeroPolarPoint(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double MACH = std::numeric_limits<double>::quiet_NaN(),
+    double ALPHA_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double CD = std::numeric_limits<double>::quiet_NaN(),
+    double CL = std::numeric_limits<double>::quiet_NaN(),
+    double L_OVER_D = std::numeric_limits<double>::quiet_NaN()) {
+  MSLAeroPolarPointBuilder builder_(_fbb);
+  builder_.add_L_OVER_D(L_OVER_D);
+  builder_.add_CL(CL);
+  builder_.add_CD(CD);
+  builder_.add_ALPHA_DEG(ALPHA_DEG);
+  builder_.add_MACH(MACH);
+  return builder_.Finish();
 }
 
 /// Flight-test and virtual-intercept metadata for suborbital or exo-atmospheric test flights.
@@ -817,7 +1042,17 @@ struct MSL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_TERMINAL_AIMPOINT_ID = 88,
     VT_SEEKER_FOV_DEG = 90,
     VT_WARHEAD_PROFILE = 92,
-    VT_TEST_FLIGHT = 94
+    VT_TEST_FLIGHT = 94,
+    VT_ROC_ID = 96,
+    VT_ROC_CID = 98,
+    VT_MIN_RANGE_KM = 100,
+    VT_MAX_RANGE_KM = 102,
+    VT_APOGEE_KM = 104,
+    VT_CEP_M = 106,
+    VT_REFERENCE_AREA_M2 = 108,
+    VT_DRAG_COEFFICIENT = 110,
+    VT_HYPERSONIC_L_OVER_D = 112,
+    VT_AERO_POLAR = 114
   };
   double POSITION_X() const {
     return GetField<double>(VT_POSITION_X, 0.0);
@@ -971,6 +1206,46 @@ struct MSL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const MSLTestFlight *TEST_FLIGHT() const {
     return GetPointer<const MSLTestFlight *>(VT_TEST_FLIGHT);
   }
+  /// Identifier of the paired $ROC multi-stage propulsion configuration.
+  const ::flatbuffers::String *ROC_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ROC_ID);
+  }
+  /// Optional CIDv1 of the paired $ROC propulsion record.
+  const ::flatbuffers::String *ROC_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ROC_CID);
+  }
+  /// Minimum operational engagement range, km. NaN means not stated.
+  double MIN_RANGE_KM() const {
+    return GetField<double>(VT_MIN_RANGE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Maximum operational range, km. NaN means not stated.
+  double MAX_RANGE_KM() const {
+    return GetField<double>(VT_MAX_RANGE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Nominal ballistic trajectory apogee altitude, km. NaN means not stated.
+  double APOGEE_KM() const {
+    return GetField<double>(VT_APOGEE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Circular error probable (CEP), m. NaN means not stated.
+  double CEP_M() const {
+    return GetField<double>(VT_CEP_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Aerodynamic reference cross-sectional area, m^2. NaN means not stated.
+  double REFERENCE_AREA_M2() const {
+    return GetField<double>(VT_REFERENCE_AREA_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Nominal zero-lift drag coefficient. NaN means not stated.
+  double DRAG_COEFFICIENT() const {
+    return GetField<double>(VT_DRAG_COEFFICIENT, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.
+  double HYPERSONIC_L_OVER_D() const {
+    return GetField<double>(VT_HYPERSONIC_L_OVER_D, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Tabulated aerodynamic polar across Mach and angle-of-attack regimes.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<MSLAeroPolarPoint>> *AERO_POLAR() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<MSLAeroPolarPoint>> *>(VT_AERO_POLAR);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1034,6 +1309,20 @@ struct MSL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(WARHEAD_PROFILE()) &&
            VerifyOffset(verifier, VT_TEST_FLIGHT) &&
            verifier.VerifyTable(TEST_FLIGHT()) &&
+           VerifyOffset(verifier, VT_ROC_ID) &&
+           verifier.VerifyString(ROC_ID()) &&
+           VerifyOffset(verifier, VT_ROC_CID) &&
+           verifier.VerifyString(ROC_CID()) &&
+           VerifyField<double>(verifier, VT_MIN_RANGE_KM, 8) &&
+           VerifyField<double>(verifier, VT_MAX_RANGE_KM, 8) &&
+           VerifyField<double>(verifier, VT_APOGEE_KM, 8) &&
+           VerifyField<double>(verifier, VT_CEP_M, 8) &&
+           VerifyField<double>(verifier, VT_REFERENCE_AREA_M2, 8) &&
+           VerifyField<double>(verifier, VT_DRAG_COEFFICIENT, 8) &&
+           VerifyField<double>(verifier, VT_HYPERSONIC_L_OVER_D, 8) &&
+           VerifyOffset(verifier, VT_AERO_POLAR) &&
+           verifier.VerifyVector(AERO_POLAR()) &&
+           verifier.VerifyVectorOfTables(AERO_POLAR()) &&
            verifier.EndTable();
   }
 };
@@ -1180,6 +1469,36 @@ struct MSLBuilder {
   void add_TEST_FLIGHT(::flatbuffers::Offset<MSLTestFlight> TEST_FLIGHT) {
     fbb_.AddOffset(MSL::VT_TEST_FLIGHT, TEST_FLIGHT);
   }
+  void add_ROC_ID(::flatbuffers::Offset<::flatbuffers::String> ROC_ID) {
+    fbb_.AddOffset(MSL::VT_ROC_ID, ROC_ID);
+  }
+  void add_ROC_CID(::flatbuffers::Offset<::flatbuffers::String> ROC_CID) {
+    fbb_.AddOffset(MSL::VT_ROC_CID, ROC_CID);
+  }
+  void add_MIN_RANGE_KM(double MIN_RANGE_KM) {
+    fbb_.AddElement<double>(MSL::VT_MIN_RANGE_KM, MIN_RANGE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_RANGE_KM(double MAX_RANGE_KM) {
+    fbb_.AddElement<double>(MSL::VT_MAX_RANGE_KM, MAX_RANGE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_APOGEE_KM(double APOGEE_KM) {
+    fbb_.AddElement<double>(MSL::VT_APOGEE_KM, APOGEE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CEP_M(double CEP_M) {
+    fbb_.AddElement<double>(MSL::VT_CEP_M, CEP_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_REFERENCE_AREA_M2(double REFERENCE_AREA_M2) {
+    fbb_.AddElement<double>(MSL::VT_REFERENCE_AREA_M2, REFERENCE_AREA_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DRAG_COEFFICIENT(double DRAG_COEFFICIENT) {
+    fbb_.AddElement<double>(MSL::VT_DRAG_COEFFICIENT, DRAG_COEFFICIENT, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_HYPERSONIC_L_OVER_D(double HYPERSONIC_L_OVER_D) {
+    fbb_.AddElement<double>(MSL::VT_HYPERSONIC_L_OVER_D, HYPERSONIC_L_OVER_D, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_AERO_POLAR(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MSLAeroPolarPoint>>> AERO_POLAR) {
+    fbb_.AddOffset(MSL::VT_AERO_POLAR, AERO_POLAR);
+  }
   explicit MSLBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1238,8 +1557,25 @@ inline ::flatbuffers::Offset<MSL> CreateMSL(
     ::flatbuffers::Offset<::flatbuffers::String> TERMINAL_AIMPOINT_ID = 0,
     float SEEKER_FOV_DEG = std::numeric_limits<float>::quiet_NaN(),
     ::flatbuffers::Offset<MSLWarheadProfile> WARHEAD_PROFILE = 0,
-    ::flatbuffers::Offset<MSLTestFlight> TEST_FLIGHT = 0) {
+    ::flatbuffers::Offset<MSLTestFlight> TEST_FLIGHT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ROC_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ROC_CID = 0,
+    double MIN_RANGE_KM = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_RANGE_KM = std::numeric_limits<double>::quiet_NaN(),
+    double APOGEE_KM = std::numeric_limits<double>::quiet_NaN(),
+    double CEP_M = std::numeric_limits<double>::quiet_NaN(),
+    double REFERENCE_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double DRAG_COEFFICIENT = std::numeric_limits<double>::quiet_NaN(),
+    double HYPERSONIC_L_OVER_D = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MSLAeroPolarPoint>>> AERO_POLAR = 0) {
   MSLBuilder builder_(_fbb);
+  builder_.add_HYPERSONIC_L_OVER_D(HYPERSONIC_L_OVER_D);
+  builder_.add_DRAG_COEFFICIENT(DRAG_COEFFICIENT);
+  builder_.add_REFERENCE_AREA_M2(REFERENCE_AREA_M2);
+  builder_.add_CEP_M(CEP_M);
+  builder_.add_APOGEE_KM(APOGEE_KM);
+  builder_.add_MAX_RANGE_KM(MAX_RANGE_KM);
+  builder_.add_MIN_RANGE_KM(MIN_RANGE_KM);
   builder_.add_MISS_DISTANCE(MISS_DISTANCE);
   builder_.add_TARGET_VELOCITY_Z(TARGET_VELOCITY_Z);
   builder_.add_TARGET_VELOCITY_Y(TARGET_VELOCITY_Y);
@@ -1262,6 +1598,9 @@ inline ::flatbuffers::Offset<MSL> CreateMSL(
   builder_.add_POSITION_Z(POSITION_Z);
   builder_.add_POSITION_Y(POSITION_Y);
   builder_.add_POSITION_X(POSITION_X);
+  builder_.add_AERO_POLAR(AERO_POLAR);
+  builder_.add_ROC_CID(ROC_CID);
+  builder_.add_ROC_ID(ROC_ID);
   builder_.add_TEST_FLIGHT(TEST_FLIGHT);
   builder_.add_WARHEAD_PROFILE(WARHEAD_PROFILE);
   builder_.add_SEEKER_FOV_DEG(SEEKER_FOV_DEG);
@@ -1336,7 +1675,17 @@ inline ::flatbuffers::Offset<MSL> CreateMSLDirect(
     const char *TERMINAL_AIMPOINT_ID = nullptr,
     float SEEKER_FOV_DEG = std::numeric_limits<float>::quiet_NaN(),
     ::flatbuffers::Offset<MSLWarheadProfile> WARHEAD_PROFILE = 0,
-    ::flatbuffers::Offset<MSLTestFlight> TEST_FLIGHT = 0) {
+    ::flatbuffers::Offset<MSLTestFlight> TEST_FLIGHT = 0,
+    const char *ROC_ID = nullptr,
+    const char *ROC_CID = nullptr,
+    double MIN_RANGE_KM = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_RANGE_KM = std::numeric_limits<double>::quiet_NaN(),
+    double APOGEE_KM = std::numeric_limits<double>::quiet_NaN(),
+    double CEP_M = std::numeric_limits<double>::quiet_NaN(),
+    double REFERENCE_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double DRAG_COEFFICIENT = std::numeric_limits<double>::quiet_NaN(),
+    double HYPERSONIC_L_OVER_D = std::numeric_limits<double>::quiet_NaN(),
+    const std::vector<::flatbuffers::Offset<MSLAeroPolarPoint>> *AERO_POLAR = nullptr) {
   auto SEEKER__ = SEEKER ? _fbb.CreateString(SEEKER) : 0;
   auto MOTOR__ = MOTOR ? _fbb.CreateString(MOTOR) : 0;
   auto GUIDANCE_CMD__ = GUIDANCE_CMD ? _fbb.CreateString(GUIDANCE_CMD) : 0;
@@ -1349,6 +1698,9 @@ inline ::flatbuffers::Offset<MSL> CreateMSLDirect(
   auto ORDER_ID__ = ORDER_ID ? _fbb.CreateString(ORDER_ID) : 0;
   auto RELAY_ENTITY_ID__ = RELAY_ENTITY_ID ? _fbb.CreateString(RELAY_ENTITY_ID) : 0;
   auto TERMINAL_AIMPOINT_ID__ = TERMINAL_AIMPOINT_ID ? _fbb.CreateString(TERMINAL_AIMPOINT_ID) : 0;
+  auto ROC_ID__ = ROC_ID ? _fbb.CreateString(ROC_ID) : 0;
+  auto ROC_CID__ = ROC_CID ? _fbb.CreateString(ROC_CID) : 0;
+  auto AERO_POLAR__ = AERO_POLAR ? _fbb.CreateVector<::flatbuffers::Offset<MSLAeroPolarPoint>>(*AERO_POLAR) : 0;
   return CreateMSL(
       _fbb,
       POSITION_X,
@@ -1396,7 +1748,17 @@ inline ::flatbuffers::Offset<MSL> CreateMSLDirect(
       TERMINAL_AIMPOINT_ID__,
       SEEKER_FOV_DEG,
       WARHEAD_PROFILE,
-      TEST_FLIGHT);
+      TEST_FLIGHT,
+      ROC_ID__,
+      ROC_CID__,
+      MIN_RANGE_KM,
+      MAX_RANGE_KM,
+      APOGEE_KM,
+      CEP_M,
+      REFERENCE_AREA_M2,
+      DRAG_COEFFICIENT,
+      HYPERSONIC_L_OVER_D,
+      AERO_POLAR__);
 }
 
 inline const MSL *GetMSL(const void *buf) {

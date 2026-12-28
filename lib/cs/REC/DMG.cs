@@ -85,6 +85,17 @@ public struct DMG : IFlatbufferObject
   /// Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
   public DMGSubsystemState? SUBSYSTEMS(int j) { int o = __p.__offset(46); return o != 0 ? (DMGSubsystemState?)(new DMGSubsystemState()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int SUBSYSTEMSLength { get { int o = __p.__offset(46); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Optional CIDv1 of the originating $BLT blast/detonation event record.
+  public string BLAST_EVENT_CID { get { int o = __p.__offset(48); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetBLAST_EVENT_CIDBytes() { return __p.__vector_as_span<byte>(48, 1); }
+#else
+  public ArraySegment<byte>? GetBLAST_EVENT_CIDBytes() { return __p.__vector_as_arraysegment(48); }
+#endif
+  public byte[] GetBLAST_EVENT_CIDArray() { return __p.__vector_as_array<byte>(48); }
+  /// Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
+  public DMGBuildingDeformation? BUILDING_DEFORMATIONS(int j) { int o = __p.__offset(50); return o != 0 ? (DMGBuildingDeformation?)(new DMGBuildingDeformation()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int BUILDING_DEFORMATIONSLength { get { int o = __p.__offset(50); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<DMG> CreateDMG(FlatBufferBuilder builder,
       float OVERALL_HEALTH = 0.0f,
@@ -108,8 +119,12 @@ public struct DMG : IFlatbufferObject
       StringOffset REFERENCE_FRAMEOffset = default(StringOffset),
       StringOffset FACTION_IDOffset = default(StringOffset),
       StringOffset ADJUDICATION_CIDOffset = default(StringOffset),
-      VectorOffset SUBSYSTEMSOffset = default(VectorOffset)) {
-    builder.StartTable(22);
+      VectorOffset SUBSYSTEMSOffset = default(VectorOffset),
+      StringOffset BLAST_EVENT_CIDOffset = default(StringOffset),
+      VectorOffset BUILDING_DEFORMATIONSOffset = default(VectorOffset)) {
+    builder.StartTable(24);
+    DMG.AddBUILDING_DEFORMATIONS(builder, BUILDING_DEFORMATIONSOffset);
+    DMG.AddBLAST_EVENT_CID(builder, BLAST_EVENT_CIDOffset);
     DMG.AddSUBSYSTEMS(builder, SUBSYSTEMSOffset);
     DMG.AddADJUDICATION_CID(builder, ADJUDICATION_CIDOffset);
     DMG.AddFACTION_ID(builder, FACTION_IDOffset);
@@ -135,7 +150,7 @@ public struct DMG : IFlatbufferObject
     return DMG.EndDMG(builder);
   }
 
-  public static void StartDMG(FlatBufferBuilder builder) { builder.StartTable(22); }
+  public static void StartDMG(FlatBufferBuilder builder) { builder.StartTable(24); }
   public static void AddOVERALL_HEALTH(FlatBufferBuilder builder, float OVERALL_HEALTH) { builder.AddFloat(0, OVERALL_HEALTH, 0.0f); }
   public static void AddMOBILITY(FlatBufferBuilder builder, float MOBILITY) { builder.AddFloat(1, MOBILITY, 0.0f); }
   public static void AddFIREPOWER(FlatBufferBuilder builder, float FIREPOWER) { builder.AddFloat(2, FIREPOWER, 0.0f); }
@@ -168,6 +183,13 @@ public struct DMG : IFlatbufferObject
   public static VectorOffset CreateSUBSYSTEMSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<DMGSubsystemState>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateSUBSYSTEMSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<DMGSubsystemState>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartSUBSYSTEMSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddBLAST_EVENT_CID(FlatBufferBuilder builder, StringOffset BLAST_EVENT_CIDOffset) { builder.AddOffset(22, BLAST_EVENT_CIDOffset.Value, 0); }
+  public static void AddBUILDING_DEFORMATIONS(FlatBufferBuilder builder, VectorOffset BUILDING_DEFORMATIONSOffset) { builder.AddOffset(23, BUILDING_DEFORMATIONSOffset.Value, 0); }
+  public static VectorOffset CreateBUILDING_DEFORMATIONSVector(FlatBufferBuilder builder, Offset<DMGBuildingDeformation>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateBUILDING_DEFORMATIONSVectorBlock(FlatBufferBuilder builder, Offset<DMGBuildingDeformation>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateBUILDING_DEFORMATIONSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<DMGBuildingDeformation>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateBUILDING_DEFORMATIONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<DMGBuildingDeformation>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartBUILDING_DEFORMATIONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<DMG> EndDMG(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<DMG>(o);
@@ -204,6 +226,9 @@ public struct DMG : IFlatbufferObject
     _o.ADJUDICATION_CID = this.ADJUDICATION_CID;
     _o.SUBSYSTEMS = new List<DMGSubsystemStateT>();
     for (var _j = 0; _j < this.SUBSYSTEMSLength; ++_j) {_o.SUBSYSTEMS.Add(this.SUBSYSTEMS(_j).HasValue ? this.SUBSYSTEMS(_j).Value.UnPack() : null);}
+    _o.BLAST_EVENT_CID = this.BLAST_EVENT_CID;
+    _o.BUILDING_DEFORMATIONS = new List<DMGBuildingDeformationT>();
+    for (var _j = 0; _j < this.BUILDING_DEFORMATIONSLength; ++_j) {_o.BUILDING_DEFORMATIONS.Add(this.BUILDING_DEFORMATIONS(_j).HasValue ? this.BUILDING_DEFORMATIONS(_j).Value.UnPack() : null);}
   }
   public static Offset<DMG> Pack(FlatBufferBuilder builder, DMGT _o) {
     if (_o == null) return default(Offset<DMG>);
@@ -222,6 +247,13 @@ public struct DMG : IFlatbufferObject
       var __SUBSYSTEMS = new Offset<DMGSubsystemState>[_o.SUBSYSTEMS.Count];
       for (var _j = 0; _j < __SUBSYSTEMS.Length; ++_j) { __SUBSYSTEMS[_j] = DMGSubsystemState.Pack(builder, _o.SUBSYSTEMS[_j]); }
       _SUBSYSTEMS = CreateSUBSYSTEMSVector(builder, __SUBSYSTEMS);
+    }
+    var _BLAST_EVENT_CID = _o.BLAST_EVENT_CID == null ? default(StringOffset) : builder.CreateString(_o.BLAST_EVENT_CID);
+    var _BUILDING_DEFORMATIONS = default(VectorOffset);
+    if (_o.BUILDING_DEFORMATIONS != null) {
+      var __BUILDING_DEFORMATIONS = new Offset<DMGBuildingDeformation>[_o.BUILDING_DEFORMATIONS.Count];
+      for (var _j = 0; _j < __BUILDING_DEFORMATIONS.Length; ++_j) { __BUILDING_DEFORMATIONS[_j] = DMGBuildingDeformation.Pack(builder, _o.BUILDING_DEFORMATIONS[_j]); }
+      _BUILDING_DEFORMATIONS = CreateBUILDING_DEFORMATIONSVector(builder, __BUILDING_DEFORMATIONS);
     }
     return CreateDMG(
       builder,
@@ -246,7 +278,9 @@ public struct DMG : IFlatbufferObject
       _REFERENCE_FRAME,
       _FACTION_ID,
       _ADJUDICATION_CID,
-      _SUBSYSTEMS);
+      _SUBSYSTEMS,
+      _BLAST_EVENT_CID,
+      _BUILDING_DEFORMATIONS);
   }
 }
 
@@ -274,6 +308,8 @@ public class DMGT
   public string FACTION_ID { get; set; }
   public string ADJUDICATION_CID { get; set; }
   public List<DMGSubsystemStateT> SUBSYSTEMS { get; set; }
+  public string BLAST_EVENT_CID { get; set; }
+  public List<DMGBuildingDeformationT> BUILDING_DEFORMATIONS { get; set; }
 
   public DMGT() {
     this.OVERALL_HEALTH = 0.0f;
@@ -298,6 +334,8 @@ public class DMGT
     this.FACTION_ID = null;
     this.ADJUDICATION_CID = null;
     this.SUBSYSTEMS = null;
+    this.BLAST_EVENT_CID = null;
+    this.BUILDING_DEFORMATIONS = null;
   }
   public static DMGT DeserializeFromBinary(byte[] fbBuffer) {
     return DMG.GetRootAsDMG(new ByteBuffer(fbBuffer)).UnPack();
@@ -337,6 +375,8 @@ static public class DMGVerify
       && verifier.VerifyString(tablePos, 42 /*FACTION_ID*/, false)
       && verifier.VerifyString(tablePos, 44 /*ADJUDICATION_CID*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 46 /*SUBSYSTEMS*/, DMGSubsystemStateVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 48 /*BLAST_EVENT_CID*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 50 /*BUILDING_DEFORMATIONS*/, DMGBuildingDeformationVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

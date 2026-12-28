@@ -46,8 +46,20 @@ public final class adjPhenomenology {
    * Multi-domain air, surface, or ground kinetic/EW engagement.
    */
   public static final byte MULTI_DOMAIN_ENGAGEMENT = 9;
+  /**
+   * Conventional high-explosive or thermobaric surface/air detonation ($BLT).
+   */
+  public static final byte CONVENTIONAL_BLAST = 10;
+  /**
+   * Nuclear fission or thermonuclear detonation ($BLT).
+   */
+  public static final byte NUCLEAR_DETONATION = 11;
+  /**
+   * High-altitude or localized nuclear electromagnetic pulse ($BLT).
+   */
+  public static final byte NUCLEAR_EMP = 12;
 
-  public static final String[] names = { "UNSPECIFIED", "CO_ORBITAL_KINETIC", "DIRECT_ASCENT_INTERCEPT", "DIRECTED_ENERGY_DAZZLE", "DIRECTED_ENERGY_KILL", "RF_JAMMING", "GNSS_DENIAL_SPOOF", "CYBER_TTC_DISRUPTION", "DEBRIS_IMPACT", "MULTI_DOMAIN_ENGAGEMENT", };
+  public static final String[] names = { "UNSPECIFIED", "CO_ORBITAL_KINETIC", "DIRECT_ASCENT_INTERCEPT", "DIRECTED_ENERGY_DAZZLE", "DIRECTED_ENERGY_KILL", "RF_JAMMING", "GNSS_DENIAL_SPOOF", "CYBER_TTC_DISRUPTION", "DEBRIS_IMPACT", "MULTI_DOMAIN_ENGAGEMENT", "CONVENTIONAL_BLAST", "NUCLEAR_DETONATION", "NUCLEAR_EMP", };
 
   public static String name(int e) { return names[e]; }
 }

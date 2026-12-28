@@ -27,7 +27,12 @@ enum MissileType {
   CO_ORBITAL_INTERCEPTOR(17),
   HYPERSONIC_GLIDE(18),
   MIDCOURSE_INTERCEPTOR(19),
-  OWA_STRIKE_DRONE(20);
+  OWA_STRIKE_DRONE(20),
+  HYPERSONIC_CRUISE(21),
+  ICBM(22),
+  SLBM(23),
+  MIRV_RV(24),
+  ABM_ENDO_INTERCEPTOR(25);
 
   final int value;
   const MissileType(this.value);
@@ -55,6 +60,11 @@ enum MissileType {
       case 18: return MissileType.HYPERSONIC_GLIDE;
       case 19: return MissileType.MIDCOURSE_INTERCEPTOR;
       case 20: return MissileType.OWA_STRIKE_DRONE;
+      case 21: return MissileType.HYPERSONIC_CRUISE;
+      case 22: return MissileType.ICBM;
+      case 23: return MissileType.SLBM;
+      case 24: return MissileType.MIRV_RV;
+      case 25: return MissileType.ABM_ENDO_INTERCEPTOR;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -63,7 +73,7 @@ enum MissileType {
       value == null ? null : MissileType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 20;
+  static const int maxValue = 25;
   static const fb.Reader<MissileType> reader = _MissileTypeReader();
 }
 
@@ -204,7 +214,12 @@ enum MissilePhase {
   MIDCOURSE_COAST(10),
   DIVERT_ATTITUDE_CONTROL(11),
   ACQUISITION(12),
-  VIRTUAL_INTERCEPT(13);
+  VIRTUAL_INTERCEPT(13),
+  HYPERSONIC_GLIDE(14),
+  POST_BOOST_DISPENSE(15),
+  REENTRY(16),
+  IMPACT(17),
+  DETONATION(18);
 
   final int value;
   const MissilePhase(this.value);
@@ -225,6 +240,11 @@ enum MissilePhase {
       case 11: return MissilePhase.DIVERT_ATTITUDE_CONTROL;
       case 12: return MissilePhase.ACQUISITION;
       case 13: return MissilePhase.VIRTUAL_INTERCEPT;
+      case 14: return MissilePhase.HYPERSONIC_GLIDE;
+      case 15: return MissilePhase.POST_BOOST_DISPENSE;
+      case 16: return MissilePhase.REENTRY;
+      case 17: return MissilePhase.IMPACT;
+      case 18: return MissilePhase.DETONATION;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -233,7 +253,7 @@ enum MissilePhase {
       value == null ? null : MissilePhase.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 13;
+  static const int maxValue = 18;
   static const fb.Reader<MissilePhase> reader = _MissilePhaseReader();
 }
 
@@ -346,7 +366,11 @@ enum mslWarheadKind {
   PENETRATOR(8),
   KINETIC_HTK(9),
   SUBMUNITION(10),
-  OTHER(11);
+  OTHER(11),
+  NUCLEAR_FISSION(12),
+  THERMONUCLEAR(13),
+  ENHANCED_RADIATION(14),
+  NUCLEAR_EMP(15);
 
   final int value;
   const mslWarheadKind(this.value);
@@ -365,6 +389,10 @@ enum mslWarheadKind {
       case 9: return mslWarheadKind.KINETIC_HTK;
       case 10: return mslWarheadKind.SUBMUNITION;
       case 11: return mslWarheadKind.OTHER;
+      case 12: return mslWarheadKind.NUCLEAR_FISSION;
+      case 13: return mslWarheadKind.THERMONUCLEAR;
+      case 14: return mslWarheadKind.ENHANCED_RADIATION;
+      case 15: return mslWarheadKind.NUCLEAR_EMP;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -373,7 +401,7 @@ enum mslWarheadKind {
       value == null ? null : mslWarheadKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 11;
+  static const int maxValue = 15;
   static const fb.Reader<mslWarheadKind> reader = _mslWarheadKindReader();
 }
 
@@ -467,10 +495,31 @@ class MSLWarheadProfile {
   ///  Source citation or public-estimate provenance note.
   String? get PROVENANCE_NOTE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
   String? get provenanceNote => PROVENANCE_NOTE;
+  ///  Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+  double get YIELD_KT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get yieldKt => YIELD_KT;
+  ///  Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  double get MIN_YIELD_KT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get minYieldKt => MIN_YIELD_KT;
+  ///  Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  double get MAX_YIELD_KT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get maxYieldKt => MAX_YIELD_KT;
+  ///  Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+  int get MIRV_COUNT => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 24, 0);
+  int get mirvCount => MIRV_COUNT;
+  ///  Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated.
+  int get DECOY_COUNT => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 26, 0);
+  int get decoyCount => DECOY_COUNT;
+  ///  Circular error probable (CEP), m. NaN means not stated.
+  double get CEP_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, double.nan);
+  double get cepM => CEP_M;
+  ///  Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+  double get NOMINAL_BURST_HEIGHT_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, double.nan);
+  double get nominalBurstHeightM => NOMINAL_BURST_HEIGHT_M;
 
   @override
   String toString() {
-    return 'MSLWarheadProfile{warheadType: ${warheadType}, warheadMassKg: ${warheadMassKg}, linerDiameterM: ${linerDiameterM}, nominalStandoffM: ${nominalStandoffM}, targetClassCoupling: ${targetClassCoupling}, estimateUncertaintyFrac: ${estimateUncertaintyFrac}, provenanceNote: ${provenanceNote}}';
+    return 'MSLWarheadProfile{warheadType: ${warheadType}, warheadMassKg: ${warheadMassKg}, linerDiameterM: ${linerDiameterM}, nominalStandoffM: ${nominalStandoffM}, targetClassCoupling: ${targetClassCoupling}, estimateUncertaintyFrac: ${estimateUncertaintyFrac}, provenanceNote: ${provenanceNote}, yieldKt: ${yieldKt}, minYieldKt: ${minYieldKt}, maxYieldKt: ${maxYieldKt}, mirvCount: ${mirvCount}, decoyCount: ${decoyCount}, cepM: ${cepM}, nominalBurstHeightM: ${nominalBurstHeightM}}';
   }
 }
 
@@ -488,7 +537,7 @@ class MSLWarheadProfileBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(7);
+    fbBuilder.startTable(14);
   }
 
   int addWarheadType(mslWarheadKind? WARHEAD_TYPE) {
@@ -519,6 +568,34 @@ class MSLWarheadProfileBuilder {
     fbBuilder.addOffset(6, offset);
     return fbBuilder.offset;
   }
+  int addYieldKt(double? YIELD_KT) {
+    fbBuilder.addFloat64(7, YIELD_KT);
+    return fbBuilder.offset;
+  }
+  int addMinYieldKt(double? MIN_YIELD_KT) {
+    fbBuilder.addFloat64(8, MIN_YIELD_KT);
+    return fbBuilder.offset;
+  }
+  int addMaxYieldKt(double? MAX_YIELD_KT) {
+    fbBuilder.addFloat64(9, MAX_YIELD_KT);
+    return fbBuilder.offset;
+  }
+  int addMirvCount(int? MIRV_COUNT) {
+    fbBuilder.addUint16(10, MIRV_COUNT);
+    return fbBuilder.offset;
+  }
+  int addDecoyCount(int? DECOY_COUNT) {
+    fbBuilder.addUint16(11, DECOY_COUNT);
+    return fbBuilder.offset;
+  }
+  int addCepM(double? CEP_M) {
+    fbBuilder.addFloat64(12, CEP_M);
+    return fbBuilder.offset;
+  }
+  int addNominalBurstHeightM(double? NOMINAL_BURST_HEIGHT_M) {
+    fbBuilder.addFloat64(13, NOMINAL_BURST_HEIGHT_M);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -533,6 +610,13 @@ class MSLWarheadProfileObjectBuilder extends fb.ObjectBuilder {
   final String? _TARGET_CLASS_COUPLING;
   final double? _ESTIMATE_UNCERTAINTY_FRAC;
   final String? _PROVENANCE_NOTE;
+  final double? _YIELD_KT;
+  final double? _MIN_YIELD_KT;
+  final double? _MAX_YIELD_KT;
+  final int? _MIRV_COUNT;
+  final int? _DECOY_COUNT;
+  final double? _CEP_M;
+  final double? _NOMINAL_BURST_HEIGHT_M;
 
   MSLWarheadProfileObjectBuilder({
     mslWarheadKind? WARHEAD_TYPE,
@@ -549,6 +633,20 @@ class MSLWarheadProfileObjectBuilder extends fb.ObjectBuilder {
     double? estimateUncertaintyFrac,
     String? PROVENANCE_NOTE,
     String? provenanceNote,
+    double? YIELD_KT,
+    double? yieldKt,
+    double? MIN_YIELD_KT,
+    double? minYieldKt,
+    double? MAX_YIELD_KT,
+    double? maxYieldKt,
+    int? MIRV_COUNT,
+    int? mirvCount,
+    int? DECOY_COUNT,
+    int? decoyCount,
+    double? CEP_M,
+    double? cepM,
+    double? NOMINAL_BURST_HEIGHT_M,
+    double? nominalBurstHeightM,
   })
       : _WARHEAD_TYPE = warheadType ?? WARHEAD_TYPE,
         _WARHEAD_MASS_KG = warheadMassKg ?? WARHEAD_MASS_KG,
@@ -556,7 +654,14 @@ class MSLWarheadProfileObjectBuilder extends fb.ObjectBuilder {
         _NOMINAL_STANDOFF_M = nominalStandoffM ?? NOMINAL_STANDOFF_M,
         _TARGET_CLASS_COUPLING = targetClassCoupling ?? TARGET_CLASS_COUPLING,
         _ESTIMATE_UNCERTAINTY_FRAC = estimateUncertaintyFrac ?? ESTIMATE_UNCERTAINTY_FRAC,
-        _PROVENANCE_NOTE = provenanceNote ?? PROVENANCE_NOTE;
+        _PROVENANCE_NOTE = provenanceNote ?? PROVENANCE_NOTE,
+        _YIELD_KT = yieldKt ?? YIELD_KT,
+        _MIN_YIELD_KT = minYieldKt ?? MIN_YIELD_KT,
+        _MAX_YIELD_KT = maxYieldKt ?? MAX_YIELD_KT,
+        _MIRV_COUNT = mirvCount ?? MIRV_COUNT,
+        _DECOY_COUNT = decoyCount ?? DECOY_COUNT,
+        _CEP_M = cepM ?? CEP_M,
+        _NOMINAL_BURST_HEIGHT_M = nominalBurstHeightM ?? NOMINAL_BURST_HEIGHT_M;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -565,7 +670,7 @@ class MSLWarheadProfileObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_TARGET_CLASS_COUPLING!);
     final int? PROVENANCE_NOTEOffset = _PROVENANCE_NOTE == null ? null
         : fbBuilder.writeString(_PROVENANCE_NOTE!);
-    fbBuilder.startTable(7);
+    fbBuilder.startTable(14);
     fbBuilder.addInt8(0, _WARHEAD_TYPE?.value);
     fbBuilder.addFloat64(1, _WARHEAD_MASS_KG);
     fbBuilder.addFloat64(2, _LINER_DIAMETER_M);
@@ -573,6 +678,131 @@ class MSLWarheadProfileObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(4, TARGET_CLASS_COUPLINGOffset);
     fbBuilder.addFloat64(5, _ESTIMATE_UNCERTAINTY_FRAC);
     fbBuilder.addOffset(6, PROVENANCE_NOTEOffset);
+    fbBuilder.addFloat64(7, _YIELD_KT);
+    fbBuilder.addFloat64(8, _MIN_YIELD_KT);
+    fbBuilder.addFloat64(9, _MAX_YIELD_KT);
+    fbBuilder.addUint16(10, _MIRV_COUNT);
+    fbBuilder.addUint16(11, _DECOY_COUNT);
+    fbBuilder.addFloat64(12, _CEP_M);
+    fbBuilder.addFloat64(13, _NOMINAL_BURST_HEIGHT_M);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for missile/glide atmospheric flight.
+///  NaN means not stated.
+class MSLAeroPolarPoint {
+  MSLAeroPolarPoint._(this._bc, this._bcOffset);
+  factory MSLAeroPolarPoint(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<MSLAeroPolarPoint> reader = _MSLAeroPolarPointReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Freestream Mach number.
+  double get MACH => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
+  ///  Angle of attack, degrees.
+  double get ALPHA_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get alphaDeg => ALPHA_DEG;
+  ///  Drag coefficient referenced to REFERENCE_AREA_M2.
+  double get CD => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  ///  Lift coefficient referenced to REFERENCE_AREA_M2.
+  double get CL => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  ///  Lift-to-drag ratio at this flight condition.
+  double get L_OVER_D => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get lOverD => L_OVER_D;
+
+  @override
+  String toString() {
+    return 'MSLAeroPolarPoint{MACH: ${MACH}, alphaDeg: ${alphaDeg}, CD: ${CD}, CL: ${CL}, lOverD: ${lOverD}}';
+  }
+}
+
+class _MSLAeroPolarPointReader extends fb.TableReader<MSLAeroPolarPoint> {
+  const _MSLAeroPolarPointReader();
+
+  @override
+  MSLAeroPolarPoint createObject(fb.BufferContext bc, int offset) =>
+    MSLAeroPolarPoint._(bc, offset);
+}
+
+class MSLAeroPolarPointBuilder {
+  MSLAeroPolarPointBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addMach(double? MACH) {
+    fbBuilder.addFloat64(0, MACH);
+    return fbBuilder.offset;
+  }
+  int addAlphaDeg(double? ALPHA_DEG) {
+    fbBuilder.addFloat64(1, ALPHA_DEG);
+    return fbBuilder.offset;
+  }
+  int addCd(double? CD) {
+    fbBuilder.addFloat64(2, CD);
+    return fbBuilder.offset;
+  }
+  int addCl(double? CL) {
+    fbBuilder.addFloat64(3, CL);
+    return fbBuilder.offset;
+  }
+  int addLOverD(double? L_OVER_D) {
+    fbBuilder.addFloat64(4, L_OVER_D);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class MSLAeroPolarPointObjectBuilder extends fb.ObjectBuilder {
+  final double? _MACH;
+  final double? _ALPHA_DEG;
+  final double? _CD;
+  final double? _CL;
+  final double? _L_OVER_D;
+
+  MSLAeroPolarPointObjectBuilder({
+    double? MACH,
+    double? ALPHA_DEG,
+    double? alphaDeg,
+    double? CD,
+    double? CL,
+    double? L_OVER_D,
+    double? lOverD,
+  })
+      : _MACH = MACH,
+        _ALPHA_DEG = alphaDeg ?? ALPHA_DEG,
+        _CD = CD,
+        _CL = CL,
+        _L_OVER_D = lOverD ?? L_OVER_D;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(5);
+    fbBuilder.addFloat64(0, _MACH);
+    fbBuilder.addFloat64(1, _ALPHA_DEG);
+    fbBuilder.addFloat64(2, _CD);
+    fbBuilder.addFloat64(3, _CL);
+    fbBuilder.addFloat64(4, _L_OVER_D);
     return fbBuilder.endTable();
   }
 
@@ -850,10 +1080,40 @@ class MSL {
   ///  Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
   MSLTestFlight? get TEST_FLIGHT => MSLTestFlight.reader.vTableGetNullable(_bc, _bcOffset, 94);
   MSLTestFlight? get testFlight => TEST_FLIGHT;
+  ///  Identifier of the paired $ROC multi-stage propulsion configuration.
+  String? get ROC_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 96);
+  String? get rocId => ROC_ID;
+  ///  Optional CIDv1 of the paired $ROC propulsion record.
+  String? get ROC_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 98);
+  String? get rocCid => ROC_CID;
+  ///  Minimum operational engagement range, km. NaN means not stated.
+  double get MIN_RANGE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 100, double.nan);
+  double get minRangeKm => MIN_RANGE_KM;
+  ///  Maximum operational range, km. NaN means not stated.
+  double get MAX_RANGE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 102, double.nan);
+  double get maxRangeKm => MAX_RANGE_KM;
+  ///  Nominal ballistic trajectory apogee altitude, km. NaN means not stated.
+  double get APOGEE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 104, double.nan);
+  double get apogeeKm => APOGEE_KM;
+  ///  Circular error probable (CEP), m. NaN means not stated.
+  double get CEP_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 106, double.nan);
+  double get cepM => CEP_M;
+  ///  Aerodynamic reference cross-sectional area, m^2. NaN means not stated.
+  double get REFERENCE_AREA_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 108, double.nan);
+  double get referenceAreaM2 => REFERENCE_AREA_M2;
+  ///  Nominal zero-lift drag coefficient. NaN means not stated.
+  double get DRAG_COEFFICIENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 110, double.nan);
+  double get dragCoefficient => DRAG_COEFFICIENT;
+  ///  Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.
+  double get HYPERSONIC_L_OVER_D => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 112, double.nan);
+  double get hypersonicLOverD => HYPERSONIC_L_OVER_D;
+  ///  Tabulated aerodynamic polar across Mach and angle-of-attack regimes.
+  List<MSLAeroPolarPoint>? get AERO_POLAR => const fb.ListReader<MSLAeroPolarPoint>(MSLAeroPolarPoint.reader).vTableGetNullable(_bc, _bcOffset, 114);
+  List<MSLAeroPolarPoint>? get aeroPolar => AERO_POLAR;
 
   @override
   String toString() {
-    return 'MSL{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, attitudeX: ${attitudeX}, attitudeY: ${attitudeY}, attitudeZ: ${attitudeZ}, attitudeW: ${attitudeW}, omegaX: ${omegaX}, omegaY: ${omegaY}, omegaZ: ${omegaZ}, MASS: ${MASS}, massInitial: ${massInitial}, targetPositionX: ${targetPositionX}, targetPositionY: ${targetPositionY}, targetPositionZ: ${targetPositionZ}, targetVelocityX: ${targetVelocityX}, targetVelocityY: ${targetVelocityY}, targetVelocityZ: ${targetVelocityZ}, missDistance: ${missDistance}, SEEKER: ${SEEKER}, MOTOR: ${MOTOR}, guidanceCmd: ${guidanceCmd}, PHASE: ${PHASE}, guidanceLaw: ${guidanceLaw}, TYPE: ${TYPE}, ARMED: ${ARMED}, timeOfFlight: ${timeOfFlight}, maxG: ${maxG}, RESERVED: ${RESERVED}, entityId: ${entityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, targetEntityId: ${targetEntityId}, orderId: ${orderId}, datalinkMode: ${datalinkMode}, datalinkStatus: ${datalinkStatus}, relayEntityId: ${relayEntityId}, datalinkLatencyMs: ${datalinkLatencyMs}, terminalAimpointId: ${terminalAimpointId}, seekerFovDeg: ${seekerFovDeg}, warheadProfile: ${warheadProfile}, testFlight: ${testFlight}}';
+    return 'MSL{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, attitudeX: ${attitudeX}, attitudeY: ${attitudeY}, attitudeZ: ${attitudeZ}, attitudeW: ${attitudeW}, omegaX: ${omegaX}, omegaY: ${omegaY}, omegaZ: ${omegaZ}, MASS: ${MASS}, massInitial: ${massInitial}, targetPositionX: ${targetPositionX}, targetPositionY: ${targetPositionY}, targetPositionZ: ${targetPositionZ}, targetVelocityX: ${targetVelocityX}, targetVelocityY: ${targetVelocityY}, targetVelocityZ: ${targetVelocityZ}, missDistance: ${missDistance}, SEEKER: ${SEEKER}, MOTOR: ${MOTOR}, guidanceCmd: ${guidanceCmd}, PHASE: ${PHASE}, guidanceLaw: ${guidanceLaw}, TYPE: ${TYPE}, ARMED: ${ARMED}, timeOfFlight: ${timeOfFlight}, maxG: ${maxG}, RESERVED: ${RESERVED}, entityId: ${entityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, targetEntityId: ${targetEntityId}, orderId: ${orderId}, datalinkMode: ${datalinkMode}, datalinkStatus: ${datalinkStatus}, relayEntityId: ${relayEntityId}, datalinkLatencyMs: ${datalinkLatencyMs}, terminalAimpointId: ${terminalAimpointId}, seekerFovDeg: ${seekerFovDeg}, warheadProfile: ${warheadProfile}, testFlight: ${testFlight}, rocId: ${rocId}, rocCid: ${rocCid}, minRangeKm: ${minRangeKm}, maxRangeKm: ${maxRangeKm}, apogeeKm: ${apogeeKm}, cepM: ${cepM}, referenceAreaM2: ${referenceAreaM2}, dragCoefficient: ${dragCoefficient}, hypersonicLOverD: ${hypersonicLOverD}, aeroPolar: ${aeroPolar}}';
   }
 }
 
@@ -871,7 +1131,7 @@ class MSLBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(46);
+    fbBuilder.startTable(56);
   }
 
   int addPositionX(double? POSITION_X) {
@@ -1058,6 +1318,46 @@ class MSLBuilder {
     fbBuilder.addOffset(45, offset);
     return fbBuilder.offset;
   }
+  int addRocIdOffset(int? offset) {
+    fbBuilder.addOffset(46, offset);
+    return fbBuilder.offset;
+  }
+  int addRocCidOffset(int? offset) {
+    fbBuilder.addOffset(47, offset);
+    return fbBuilder.offset;
+  }
+  int addMinRangeKm(double? MIN_RANGE_KM) {
+    fbBuilder.addFloat64(48, MIN_RANGE_KM);
+    return fbBuilder.offset;
+  }
+  int addMaxRangeKm(double? MAX_RANGE_KM) {
+    fbBuilder.addFloat64(49, MAX_RANGE_KM);
+    return fbBuilder.offset;
+  }
+  int addApogeeKm(double? APOGEE_KM) {
+    fbBuilder.addFloat64(50, APOGEE_KM);
+    return fbBuilder.offset;
+  }
+  int addCepM(double? CEP_M) {
+    fbBuilder.addFloat64(51, CEP_M);
+    return fbBuilder.offset;
+  }
+  int addReferenceAreaM2(double? REFERENCE_AREA_M2) {
+    fbBuilder.addFloat64(52, REFERENCE_AREA_M2);
+    return fbBuilder.offset;
+  }
+  int addDragCoefficient(double? DRAG_COEFFICIENT) {
+    fbBuilder.addFloat64(53, DRAG_COEFFICIENT);
+    return fbBuilder.offset;
+  }
+  int addHypersonicLOverD(double? HYPERSONIC_L_OVER_D) {
+    fbBuilder.addFloat64(54, HYPERSONIC_L_OVER_D);
+    return fbBuilder.offset;
+  }
+  int addAeroPolarOffset(int? offset) {
+    fbBuilder.addOffset(55, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1111,6 +1411,16 @@ class MSLObjectBuilder extends fb.ObjectBuilder {
   final double? _SEEKER_FOV_DEG;
   final MSLWarheadProfileObjectBuilder? _WARHEAD_PROFILE;
   final MSLTestFlightObjectBuilder? _TEST_FLIGHT;
+  final String? _ROC_ID;
+  final String? _ROC_CID;
+  final double? _MIN_RANGE_KM;
+  final double? _MAX_RANGE_KM;
+  final double? _APOGEE_KM;
+  final double? _CEP_M;
+  final double? _REFERENCE_AREA_M2;
+  final double? _DRAG_COEFFICIENT;
+  final double? _HYPERSONIC_L_OVER_D;
+  final List<MSLAeroPolarPointObjectBuilder>? _AERO_POLAR;
 
   MSLObjectBuilder({
     double? POSITION_X,
@@ -1197,6 +1507,26 @@ class MSLObjectBuilder extends fb.ObjectBuilder {
     MSLWarheadProfileObjectBuilder? warheadProfile,
     MSLTestFlightObjectBuilder? TEST_FLIGHT,
     MSLTestFlightObjectBuilder? testFlight,
+    String? ROC_ID,
+    String? rocId,
+    String? ROC_CID,
+    String? rocCid,
+    double? MIN_RANGE_KM,
+    double? minRangeKm,
+    double? MAX_RANGE_KM,
+    double? maxRangeKm,
+    double? APOGEE_KM,
+    double? apogeeKm,
+    double? CEP_M,
+    double? cepM,
+    double? REFERENCE_AREA_M2,
+    double? referenceAreaM2,
+    double? DRAG_COEFFICIENT,
+    double? dragCoefficient,
+    double? HYPERSONIC_L_OVER_D,
+    double? hypersonicLOverD,
+    List<MSLAeroPolarPointObjectBuilder>? AERO_POLAR,
+    List<MSLAeroPolarPointObjectBuilder>? aeroPolar,
   })
       : _POSITION_X = positionX ?? POSITION_X,
         _POSITION_Y = positionY ?? POSITION_Y,
@@ -1243,7 +1573,17 @@ class MSLObjectBuilder extends fb.ObjectBuilder {
         _TERMINAL_AIMPOINT_ID = terminalAimpointId ?? TERMINAL_AIMPOINT_ID,
         _SEEKER_FOV_DEG = seekerFovDeg ?? SEEKER_FOV_DEG,
         _WARHEAD_PROFILE = warheadProfile ?? WARHEAD_PROFILE,
-        _TEST_FLIGHT = testFlight ?? TEST_FLIGHT;
+        _TEST_FLIGHT = testFlight ?? TEST_FLIGHT,
+        _ROC_ID = rocId ?? ROC_ID,
+        _ROC_CID = rocCid ?? ROC_CID,
+        _MIN_RANGE_KM = minRangeKm ?? MIN_RANGE_KM,
+        _MAX_RANGE_KM = maxRangeKm ?? MAX_RANGE_KM,
+        _APOGEE_KM = apogeeKm ?? APOGEE_KM,
+        _CEP_M = cepM ?? CEP_M,
+        _REFERENCE_AREA_M2 = referenceAreaM2 ?? REFERENCE_AREA_M2,
+        _DRAG_COEFFICIENT = dragCoefficient ?? DRAG_COEFFICIENT,
+        _HYPERSONIC_L_OVER_D = hypersonicLOverD ?? HYPERSONIC_L_OVER_D,
+        _AERO_POLAR = aeroPolar ?? AERO_POLAR;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1274,7 +1614,13 @@ class MSLObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_TERMINAL_AIMPOINT_ID!);
     final int? WARHEAD_PROFILEOffset = _WARHEAD_PROFILE?.getOrCreateOffset(fbBuilder);
     final int? TEST_FLIGHTOffset = _TEST_FLIGHT?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(46);
+    final int? ROC_IDOffset = _ROC_ID == null ? null
+        : fbBuilder.writeString(_ROC_ID!);
+    final int? ROC_CIDOffset = _ROC_CID == null ? null
+        : fbBuilder.writeString(_ROC_CID!);
+    final int? AERO_POLAROffset = _AERO_POLAR == null ? null
+        : fbBuilder.writeList(_AERO_POLAR!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(56);
     fbBuilder.addFloat64(0, _POSITION_X);
     fbBuilder.addFloat64(1, _POSITION_Y);
     fbBuilder.addFloat64(2, _POSITION_Z);
@@ -1321,6 +1667,16 @@ class MSLObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat32(43, _SEEKER_FOV_DEG);
     fbBuilder.addOffset(44, WARHEAD_PROFILEOffset);
     fbBuilder.addOffset(45, TEST_FLIGHTOffset);
+    fbBuilder.addOffset(46, ROC_IDOffset);
+    fbBuilder.addOffset(47, ROC_CIDOffset);
+    fbBuilder.addFloat64(48, _MIN_RANGE_KM);
+    fbBuilder.addFloat64(49, _MAX_RANGE_KM);
+    fbBuilder.addFloat64(50, _APOGEE_KM);
+    fbBuilder.addFloat64(51, _CEP_M);
+    fbBuilder.addFloat64(52, _REFERENCE_AREA_M2);
+    fbBuilder.addFloat64(53, _DRAG_COEFFICIENT);
+    fbBuilder.addFloat64(54, _HYPERSONIC_L_OVER_D);
+    fbBuilder.addOffset(55, AERO_POLAROffset);
     return fbBuilder.endTable();
   }
 

@@ -103,6 +103,7 @@ export * from './sensorStats.js';
 export * from './sensorStatus.js';
 export * from './SimplePolarization.js';
 export * from './SIT.js';
+export * from './SITAssetInventory.js';
 export * from './SITCitation.js';
 export * from './sitDryDockKind.js';
 export * from './SITDryDockSpec.js';

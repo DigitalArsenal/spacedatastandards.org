@@ -44,11 +44,37 @@ enum mlsMilestoneKind : int8_t {
   mlsMilestoneKind_SPLASHDOWN = 8,
   /// A stated milestone of a kind not listed here; NAME says what it is.
   mlsMilestoneKind_OTHER = 9,
+  /// Primary rocket booster ascent burn phase.
+  mlsMilestoneKind_BOOST = 10,
+  /// Sustained powered atmospheric or upper-stage flight phase.
+  mlsMilestoneKind_POWERED_FLIGHT = 11,
+  /// Exo-atmospheric ballistic midcourse coast phase.
+  mlsMilestoneKind_MIDCOURSE_COAST = 12,
+  /// Atmospheric hypersonic boost-glide phase.
+  mlsMilestoneKind_HYPERSONIC_GLIDE = 13,
+  /// Sustained air-breathing cruise phase.
+  mlsMilestoneKind_CRUISE = 14,
+  /// Post-boost vehicle bus activation and attitude/targeting deployment.
+  mlsMilestoneKind_PBV_DEPLOYMENT = 15,
+  /// Reentry vehicle / MIRV separation from the post-boost bus.
+  mlsMilestoneKind_MIRV_SEPARATION = 16,
+  /// Atmospheric reentry phase from entry interface through deceleration.
+  mlsMilestoneKind_REENTRY = 17,
+  /// Terminal guidance / dive / homing phase.
+  mlsMilestoneKind_TERMINAL = 18,
+  /// Defensive or offensive kinetic/proximity intercept event.
+  mlsMilestoneKind_INTERCEPT = 19,
+  /// Kinetic or surface impact event.
+  mlsMilestoneKind_IMPACT = 20,
+  /// Warhead detonation event.
+  mlsMilestoneKind_DETONATION = 21,
+  /// Discrete propulsion burn segment (links via RECORD_CID to $MNV).
+  mlsMilestoneKind_BURN = 22,
   mlsMilestoneKind_MIN = mlsMilestoneKind_UNSPECIFIED,
-  mlsMilestoneKind_MAX = mlsMilestoneKind_OTHER
+  mlsMilestoneKind_MAX = mlsMilestoneKind_BURN
 };
 
-inline const mlsMilestoneKind (&EnumValuesmlsMilestoneKind())[10] {
+inline const mlsMilestoneKind (&EnumValuesmlsMilestoneKind())[23] {
   static const mlsMilestoneKind values[] = {
     mlsMilestoneKind_UNSPECIFIED,
     mlsMilestoneKind_LIFTOFF,
@@ -59,13 +85,26 @@ inline const mlsMilestoneKind (&EnumValuesmlsMilestoneKind())[10] {
     mlsMilestoneKind_ENTRY_INTERFACE,
     mlsMilestoneKind_LANDING,
     mlsMilestoneKind_SPLASHDOWN,
-    mlsMilestoneKind_OTHER
+    mlsMilestoneKind_OTHER,
+    mlsMilestoneKind_BOOST,
+    mlsMilestoneKind_POWERED_FLIGHT,
+    mlsMilestoneKind_MIDCOURSE_COAST,
+    mlsMilestoneKind_HYPERSONIC_GLIDE,
+    mlsMilestoneKind_CRUISE,
+    mlsMilestoneKind_PBV_DEPLOYMENT,
+    mlsMilestoneKind_MIRV_SEPARATION,
+    mlsMilestoneKind_REENTRY,
+    mlsMilestoneKind_TERMINAL,
+    mlsMilestoneKind_INTERCEPT,
+    mlsMilestoneKind_IMPACT,
+    mlsMilestoneKind_DETONATION,
+    mlsMilestoneKind_BURN
   };
   return values;
 }
 
 inline const char * const *EnumNamesmlsMilestoneKind() {
-  static const char * const names[11] = {
+  static const char * const names[24] = {
     "UNSPECIFIED",
     "LIFTOFF",
     "STAGING",
@@ -76,13 +115,26 @@ inline const char * const *EnumNamesmlsMilestoneKind() {
     "LANDING",
     "SPLASHDOWN",
     "OTHER",
+    "BOOST",
+    "POWERED_FLIGHT",
+    "MIDCOURSE_COAST",
+    "HYPERSONIC_GLIDE",
+    "CRUISE",
+    "PBV_DEPLOYMENT",
+    "MIRV_SEPARATION",
+    "REENTRY",
+    "TERMINAL",
+    "INTERCEPT",
+    "IMPACT",
+    "DETONATION",
+    "BURN",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamemlsMilestoneKind(mlsMilestoneKind e) {
-  if (::flatbuffers::IsOutRange(e, mlsMilestoneKind_UNSPECIFIED, mlsMilestoneKind_OTHER)) return "";
+  if (::flatbuffers::IsOutRange(e, mlsMilestoneKind_UNSPECIFIED, mlsMilestoneKind_BURN)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesmlsMilestoneKind()[index];
 }

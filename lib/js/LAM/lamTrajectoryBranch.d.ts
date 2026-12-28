@@ -56,6 +56,35 @@ export declare class lamTrajectoryBranch implements flatbuffers.IUnpackableObjec
      * Ephemeris of the branch.
      */
     TRAJECTORY_OEM(obj?: OEM): OEM | null;
+    /**
+     * Target geodetic latitude for this branch, degrees north. NaN means not stated.
+     */
+    TARGET_LATITUDE_DEG(): number;
+    /**
+     * Target geodetic longitude for this branch, degrees east. NaN means not stated.
+     */
+    TARGET_LONGITUDE_DEG(): number;
+    /**
+     * Target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+     */
+    TARGET_ALTITUDE_M(): number;
+    /**
+     * Optional target $SIT.ID for this branch.
+     */
+    TARGET_SITE_ID(): string | null;
+    TARGET_SITE_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.
+     */
+    WARHEAD_YIELD_KT(): number;
+    /**
+     * Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.
+     */
+    DETONATION_HEIGHT_M(): number;
+    /**
+     * Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.
+     */
+    SEPARATION_TIME_S(): number;
     static startlamTrajectoryBranch(builder: flatbuffers.Builder): void;
     static addBranchId(builder: flatbuffers.Builder, BRANCH_IDOffset: flatbuffers.Offset): void;
     static addKind(builder: flatbuffers.Builder, KIND: lamBranchKind): void;
@@ -89,6 +118,13 @@ export declare class lamTrajectoryBranch implements flatbuffers.IUnpackableObjec
     static createAltitudeMVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startAltitudeMVector(builder: flatbuffers.Builder, numElems: number): void;
     static addTrajectoryOem(builder: flatbuffers.Builder, TRAJECTORY_OEMOffset: flatbuffers.Offset): void;
+    static addTargetLatitudeDeg(builder: flatbuffers.Builder, TARGET_LATITUDE_DEG: number): void;
+    static addTargetLongitudeDeg(builder: flatbuffers.Builder, TARGET_LONGITUDE_DEG: number): void;
+    static addTargetAltitudeM(builder: flatbuffers.Builder, TARGET_ALTITUDE_M: number): void;
+    static addTargetSiteId(builder: flatbuffers.Builder, TARGET_SITE_IDOffset: flatbuffers.Offset): void;
+    static addWarheadYieldKt(builder: flatbuffers.Builder, WARHEAD_YIELD_KT: number): void;
+    static addDetonationHeightM(builder: flatbuffers.Builder, DETONATION_HEIGHT_M: number): void;
+    static addSeparationTimeS(builder: flatbuffers.Builder, SEPARATION_TIME_S: number): void;
     static endlamTrajectoryBranch(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): lamTrajectoryBranchT;
     unpackTo(_o: lamTrajectoryBranchT): void;
@@ -102,7 +138,14 @@ export declare class lamTrajectoryBranchT implements flatbuffers.IGeneratedObjec
     LONGITUDE_DEG: (number)[];
     ALTITUDE_M: (number)[];
     TRAJECTORY_OEM: OEMT | null;
-    constructor(BRANCH_ID?: string | Uint8Array | null, KIND?: lamBranchKind, NAME?: string | Uint8Array | null, TIME_FROM_LAUNCH_S?: (number)[], LATITUDE_DEG?: (number)[], LONGITUDE_DEG?: (number)[], ALTITUDE_M?: (number)[], TRAJECTORY_OEM?: OEMT | null);
+    TARGET_LATITUDE_DEG: number;
+    TARGET_LONGITUDE_DEG: number;
+    TARGET_ALTITUDE_M: number;
+    TARGET_SITE_ID: string | Uint8Array | null;
+    WARHEAD_YIELD_KT: number;
+    DETONATION_HEIGHT_M: number;
+    SEPARATION_TIME_S: number;
+    constructor(BRANCH_ID?: string | Uint8Array | null, KIND?: lamBranchKind, NAME?: string | Uint8Array | null, TIME_FROM_LAUNCH_S?: (number)[], LATITUDE_DEG?: (number)[], LONGITUDE_DEG?: (number)[], ALTITUDE_M?: (number)[], TRAJECTORY_OEM?: OEMT | null, TARGET_LATITUDE_DEG?: number, TARGET_LONGITUDE_DEG?: number, TARGET_ALTITUDE_M?: number, TARGET_SITE_ID?: string | Uint8Array | null, WARHEAD_YIELD_KT?: number, DETONATION_HEIGHT_M?: number, SEPARATION_TIME_S?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=lamTrajectoryBranch.d.ts.map

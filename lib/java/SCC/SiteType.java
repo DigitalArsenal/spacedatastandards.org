@@ -94,8 +94,36 @@ public final class SiteType {
    * factory that stays in place is a MANUFACTURING_FACILITY
    */
   public static final byte EXPEDITIONARY_MANUFACTURING_UNIT = 34;
+  /**
+   * A hardened underground missile launch silo or silo complex
+   */
+  public static final byte ICBM_SILO = 35;
+  /**
+   * A ballistic missile submarine homeport or strategic naval base
+   */
+  public static final byte SSBN_BASE = 36;
+  /**
+   * A fixed land-based missile defense interceptor site
+   */
+  public static final byte AEGIS_ASHORE_SITE = 37;
+  /**
+   * A military airbase or bomber/fighter airfield
+   */
+  public static final byte AIRBASE = 38;
+  /**
+   * A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex
+   */
+  public static final byte MISSILE_GARRISON = 39;
+  /**
+   * An anti-ballistic missile or strategic air-defense interceptor site
+   */
+  public static final byte ABM_DEFENSE_SITE = 40;
+  /**
+   * A military naval base or surface fleet port
+   */
+  public static final byte NAVAL_BASE = 41;
 
-  public static final String[] names = { "LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE", "HEADQUARTERS", "OFFICE", "MANUFACTURING_FACILITY", "INTEGRATION_FACILITY", "TEST_FACILITY", "ENGINE_TEST_STAND", "STATIC_FIRE_PLATFORM", "ENVIRONMENTAL_TEST_FACILITY", "SIGINT_FACILITY", "DF_ARRAY_SITE", "NAVAL_SHIPYARD", "DRY_DOCK", "EXPEDITIONARY_MANUFACTURING_UNIT", };
+  public static final String[] names = { "LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE", "HEADQUARTERS", "OFFICE", "MANUFACTURING_FACILITY", "INTEGRATION_FACILITY", "TEST_FACILITY", "ENGINE_TEST_STAND", "STATIC_FIRE_PLATFORM", "ENVIRONMENTAL_TEST_FACILITY", "SIGINT_FACILITY", "DF_ARRAY_SITE", "NAVAL_SHIPYARD", "DRY_DOCK", "EXPEDITIONARY_MANUFACTURING_UNIT", "ICBM_SILO", "SSBN_BASE", "AEGIS_ASHORE_SITE", "AIRBASE", "MISSILE_GARRISON", "ABM_DEFENSE_SITE", "NAVAL_BASE", };
 
   public static String name(int e) { return names[e]; }
 }

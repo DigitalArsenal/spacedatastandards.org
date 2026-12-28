@@ -360,6 +360,7 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 pub mod flatbuffers_encryption {
 //! Field-encryption format 3: encrypts or decrypts, in place, every
@@ -8864,11 +8865,11 @@ impl RecordTypeT {
 pub const ENUM_MIN_RECORD_TYPE_EXTENDED: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 361;
+pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 362;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 106] = [
+pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 107] = [
     RecordTypeExtended::NONE,
     RecordTypeExtended::ABA,
     RecordTypeExtended::CVR,
@@ -8975,6 +8976,7 @@ pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 106] = [
     RecordTypeExtended::VWK,
     RecordTypeExtended::FIR,
     RecordTypeExtended::SVC,
+    RecordTypeExtended::BLT,
 ];
 
 /// WIDE RECORD TYPES -- APPEND ONLY, FOREVER.
@@ -9098,9 +9100,10 @@ impl RecordTypeExtended {
     pub const VWK: Self = Self(359);
     pub const FIR: Self = Self(360);
     pub const SVC: Self = Self(361);
+    pub const BLT: Self = Self(362);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 361;
+    pub const ENUM_MAX: u16 = 362;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::ABA,
@@ -9208,6 +9211,7 @@ impl RecordTypeExtended {
         Self::VWK,
         Self::FIR,
         Self::SVC,
+        Self::BLT,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -9319,6 +9323,7 @@ impl RecordTypeExtended {
             Self::VWK => Some("VWK"),
             Self::FIR => Some("FIR"),
             Self::SVC => Some("SVC"),
+            Self::BLT => Some("BLT"),
             _ => None,
         }
     }

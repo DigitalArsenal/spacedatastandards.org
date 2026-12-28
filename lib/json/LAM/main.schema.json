@@ -487,7 +487,7 @@
     },
     "SiteType" : {
       "type" : "string",
-      "enum": ["LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE", "HEADQUARTERS", "OFFICE", "MANUFACTURING_FACILITY", "INTEGRATION_FACILITY", "TEST_FACILITY", "ENGINE_TEST_STAND", "STATIC_FIRE_PLATFORM", "ENVIRONMENTAL_TEST_FACILITY", "SIGINT_FACILITY", "DF_ARRAY_SITE", "NAVAL_SHIPYARD", "DRY_DOCK", "EXPEDITIONARY_MANUFACTURING_UNIT"]
+      "enum": ["LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE", "HEADQUARTERS", "OFFICE", "MANUFACTURING_FACILITY", "INTEGRATION_FACILITY", "TEST_FACILITY", "ENGINE_TEST_STAND", "STATIC_FIRE_PLATFORM", "ENVIRONMENTAL_TEST_FACILITY", "SIGINT_FACILITY", "DF_ARRAY_SITE", "NAVAL_SHIPYARD", "DRY_DOCK", "EXPEDITIONARY_MANUFACTURING_UNIT", "ICBM_SILO", "SSBN_BASE", "AEGIS_ASHORE_SITE", "AIRBASE", "MISSILE_GARRISON", "ABM_DEFENSE_SITE", "NAVAL_BASE"]
     },
     "siteLifecycleStatus" : {
       "type" : "string",
@@ -499,7 +499,7 @@
     },
     "sitPartyRole" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "OPERATOR", "OWNER", "REGULATOR"]
+      "enum": ["UNSPECIFIED", "OPERATOR", "OWNER", "REGULATOR", "COMMAND"]
     },
     "sitQuantityKind" : {
       "type" : "string",
@@ -551,7 +551,7 @@
     },
     "ENGINE_TYPE" : {
       "type" : "string",
-      "enum": ["LIQUID", "SOLID", "HYBRID", "ION", "NUCLEAR_THERMAL", "OTHER"]
+      "enum": ["LIQUID", "SOLID", "HYBRID", "ION", "NUCLEAR_THERMAL", "OTHER", "TURBOJET", "TURBOFAN", "RAMJET", "SCRAMJET", "DUAL_MODE_SCRAMJET"]
     },
     "rocFigureBasis" : {
       "type" : "string",
@@ -595,7 +595,7 @@
     },
     "lamMissionPhase" : {
       "type" : "string",
-      "enum": ["UNKNOWN", "PRELAUNCH", "LIFTOFF", "BOOST", "STAGE_SEPARATION", "UPPER_STAGE", "COAST", "ORBIT_INSERTION", "ABORT", "COMPLETE"]
+      "enum": ["UNKNOWN", "PRELAUNCH", "LIFTOFF", "BOOST", "STAGE_SEPARATION", "UPPER_STAGE", "COAST", "ORBIT_INSERTION", "ABORT", "COMPLETE", "POWERED_GLIDE", "HYPERSONIC_GLIDE", "MIDCOURSE_COAST", "PBV_DEPLOYMENT", "MIRV_SEPARATION", "REENTRY", "TERMINAL", "INTERCEPT", "IMPACT", "CRUISE", "DETONATION"]
     },
     "lamConstraintStatus" : {
       "type" : "string",
@@ -623,7 +623,7 @@
     },
     "lamBranchKind" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "ASCENT_CORRIDOR", "BOOSTER_RETURN", "BOOSTER_DROP", "FAIRING", "UPPER_STAGE_DISPOSAL", "SHIP_REENTRY", "ESTIMATED_ORBIT", "OTHER"]
+      "enum": ["UNSPECIFIED", "ASCENT_CORRIDOR", "BOOSTER_RETURN", "BOOSTER_DROP", "FAIRING", "UPPER_STAGE_DISPOSAL", "SHIP_REENTRY", "ESTIMATED_ORBIT", "OTHER", "MIRV_RV", "GLIDE_VEHICLE", "DECOY", "POST_BOOST_VEHICLE", "INTERCEPTOR"]
     },
     "lamAreaEstimateRole" : {
       "type" : "string",
@@ -8809,6 +8809,58 @@
       },
       "additionalProperties" : false
     },
+    "SITAssetInventory" : {
+      "type" : "object",
+      "description" : "One hosted armament, launch vehicle, or materiel inventory slot at a site.",
+      "properties" : {
+        "SLOT_ID" : {
+                "type" : "string",
+                "description" : "Stable slot identifier within this site record."
+              },
+        "ASSET_STANDARD" : {
+                "type" : "string",
+                "description" : "Four-character SDS standard code of the hosted asset record (e.g. \"$MSL\", \"$ROC\", \"$WPN\", \"$VAM\")."
+              },
+        "ASSET_RECORD_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the hosted asset record in ASSET_STANDARD."
+              },
+        "ASSET_CID" : {
+                "type" : "string",
+                "description" : "Optional CIDv1 pinning the exact hosted asset record bytes."
+              },
+        "ASSET_NAME" : {
+                "type" : "string",
+                "description" : "Display name of the hosted armament, vehicle, or system."
+              },
+        "INITIAL_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty)."
+              },
+        "REMAINING_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset)."
+              },
+        "READY_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Ready-to-launch or operationally available quantity at AS_OF_EPOCH."
+              },
+        "BASELINE_EPOCH" : {
+                "type" : "string",
+                "description" : "ISO 8601 UTC epoch when INITIAL_COUNT was established."
+              },
+        "AS_OF_EPOCH" : {
+                "type" : "string",
+                "description" : "ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state."
+              },
+        "CITATION" : {
+                "$ref" : "#/definitions/SITCitation",
+                "description" : "Provenance citation for the inventory count."
+              }
+      },
+      "required" : ["SLOT_ID", "ASSET_STANDARD", "ASSET_RECORD_ID"],
+      "additionalProperties" : false
+    },
     "SIT" : {
       "type" : "object",
       "description" : "Site Information Message",
@@ -9000,6 +9052,10 @@
         "MAX_SUBARRAY_COUNT" : {
                 "type" : "integer", "minimum" : 0, "maximum" : 65535,
                 "description" : "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated."
+              },
+        "ASSET_INVENTORY" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/SITAssetInventory"},
+                "description" : "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site."
               }
       },
       "additionalProperties" : false
@@ -9572,6 +9628,33 @@
       },
       "additionalProperties" : false
     },
+    "ROCAeroPolarPoint" : {
+      "type" : "object",
+      "description" : "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.\nNaN means not stated.",
+      "properties" : {
+        "MACH" : {
+                "type" : "number",
+                "description" : "Freestream Mach number."
+              },
+        "ALPHA_DEG" : {
+                "type" : "number",
+                "description" : "Angle of attack, degrees."
+              },
+        "CD" : {
+                "type" : "number",
+                "description" : "Drag coefficient referenced to REFERENCE_AREA_M2."
+              },
+        "CL" : {
+                "type" : "number",
+                "description" : "Lift coefficient referenced to REFERENCE_AREA_M2."
+              },
+        "L_OVER_D" : {
+                "type" : "number",
+                "description" : "Lift-to-drag ratio at this flight condition."
+              }
+      },
+      "additionalProperties" : false
+    },
     "ROCFigureSource" : {
       "type" : "object",
       "description" : "The source of one or more figures of the table that carries this entry.\nA figure without an entry has no source, and a reader that needs a\nsourced figure refuses it.",
@@ -9659,6 +9742,38 @@
         "HYPERSONIC_L_OVER_D" : {
                 "type" : "number",
                 "description" : "Lift over drag at hypersonic speed, for a stage that glides back. NaN: not\nstated."
+              },
+        "DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Outer diameter of the stage, m. NaN: not stated."
+              },
+        "LENGTH_M" : {
+                "type" : "number",
+                "description" : "Overall length of the stage, m. NaN: not stated."
+              },
+        "REFERENCE_AREA_M2" : {
+                "type" : "number",
+                "description" : "Aerodynamic reference cross-sectional area, m^2. NaN: not stated."
+              },
+        "DRAG_COEFFICIENT" : {
+                "type" : "number",
+                "description" : "Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated."
+              },
+        "IGNITION_DELAY_S" : {
+                "type" : "number",
+                "description" : "Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated."
+              },
+        "SEPARATION_OFFSET_S" : {
+                "type" : "number",
+                "description" : "Delay after burnout before stage jettison / separation, s. NaN: not stated."
+              },
+        "DROP_ON_BURNOUT" : {
+                "type" : "boolean",
+                "description" : "True when this stage separates and drops after burnout."
+              },
+        "AERO_POLAR" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ROCAeroPolarPoint"},
+                "description" : "Tabulated aerodynamic polar points across Mach / angle-of-attack regimes."
               }
       },
       "additionalProperties" : false
@@ -10701,6 +10816,18 @@
         "VAM_PART_IDS" : {
                 "type" : "array", "items" : {"type" : "string"},
                 "description" : "VAMPart.ID of each vehicle part the event moves, in the $VAM of the\nvehicle, such as the stage or fairing that separates."
+              },
+        "END_EPOCH" : {
+                "type" : "string",
+                "description" : "End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event."
+              },
+        "DURATION_S" : {
+                "type" : "number",
+                "description" : "Duration of the event or phase span in seconds. NaN means not stated or instantaneous."
+              },
+        "PARENT_EVENT_ID" : {
+                "type" : "string",
+                "description" : "Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping)."
               }
       },
       "additionalProperties" : false
@@ -10980,6 +11107,34 @@
         "TRAJECTORY_OEM" : {
                 "$ref" : "#/definitions/OEM",
                 "description" : "Ephemeris of the branch."
+              },
+        "TARGET_LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Target geodetic latitude for this branch, degrees north. NaN means not stated."
+              },
+        "TARGET_LONGITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Target geodetic longitude for this branch, degrees east. NaN means not stated."
+              },
+        "TARGET_ALTITUDE_M" : {
+                "type" : "number",
+                "description" : "Target altitude above WGS-84 ellipsoid, m. NaN means not stated."
+              },
+        "TARGET_SITE_ID" : {
+                "type" : "string",
+                "description" : "Optional target $SIT.ID for this branch."
+              },
+        "WARHEAD_YIELD_KT" : {
+                "type" : "number",
+                "description" : "Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated."
+              },
+        "DETONATION_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Planned detonation height above terrain, m (0 = surface burst). NaN means not stated."
+              },
+        "SEPARATION_TIME_S" : {
+                "type" : "number",
+                "description" : "Time from launch when this branch separates from its parent vehicle, s. NaN means not stated."
               }
       },
       "required" : ["BRANCH_ID"],
@@ -11330,6 +11485,34 @@
         "VIEWING_RECOMMENDATIONS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/LaunchViewingRecommendation"},
                 "description" : "Places to watch from, the best first."
+              },
+        "TARGET_LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated."
+              },
+        "TARGET_LONGITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated."
+              },
+        "TARGET_ALTITUDE_M" : {
+                "type" : "number",
+                "description" : "Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated."
+              },
+        "TARGET_SITE_ID" : {
+                "type" : "string",
+                "description" : "Optional primary target $SIT.ID."
+              },
+        "TARGET_ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Optional primary target entity identifier (e.g. satellite or moving track)."
+              },
+        "MILESTONES_CID" : {
+                "type" : "string",
+                "description" : "Optional CIDv1 of the companion $MLS mission milestones timeline record."
+              },
+        "MANEUVER_PLAN_CID" : {
+                "type" : "string",
+                "description" : "Optional CIDv1 of the companion $MNV burn/maneuver plan record."
               }
       },
       "additionalProperties" : false

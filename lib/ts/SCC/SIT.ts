@@ -10,6 +10,7 @@ import { OffshoreConstraints, OffshoreConstraintsT } from './OffshoreConstraints
 import { PVN, PVNT } from './PVN.js';
 import { RFM, RFMT } from './RFM.js';
 import { RectennaReceiver, RectennaReceiverT } from './RectennaReceiver.js';
+import { SITAssetInventory, SITAssetInventoryT } from './SITAssetInventory.js';
 import { SITCitation, SITCitationT } from './SITCitation.js';
 import { SITDryDockSpec, SITDryDockSpecT } from './SITDryDockSpec.js';
 import { SITParty, SITPartyT } from './SITParty.js';
@@ -523,8 +524,21 @@ MAX_SUBARRAY_COUNT():number {
   return offset ? this.bb!.readUint16(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
+ */
+ASSET_INVENTORY(index: number, obj?:SITAssetInventory):SITAssetInventory|null {
+  const offset = this.bb!.__offset(this.bb_pos, 98);
+  return offset ? (obj || new SITAssetInventory()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+assetInventoryLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 98);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startSIT(builder:flatbuffers.Builder) {
-  builder.startObject(47);
+  builder.startObject(48);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -792,6 +806,22 @@ static addMaxSubarrayCount(builder:flatbuffers.Builder, MAX_SUBARRAY_COUNT:numbe
   builder.addFieldInt16(46, MAX_SUBARRAY_COUNT, 0);
 }
 
+static addAssetInventory(builder:flatbuffers.Builder, ASSET_INVENTORYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(47, ASSET_INVENTORYOffset, 0);
+}
+
+static createAssetInventoryVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startAssetInventoryVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endSIT(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -854,7 +884,8 @@ unpack(): SITT {
     this.MOBILITY_TYPE(),
     (this.OFFSHORE_CONSTRAINTS() !== null ? this.OFFSHORE_CONSTRAINTS()!.unpack() : null),
     this.ARRAY_ELEMENT_COUNT(),
-    this.MAX_SUBARRAY_COUNT()
+    this.MAX_SUBARRAY_COUNT(),
+    this.bb!.createObjList<SITAssetInventory, SITAssetInventoryT>(this.ASSET_INVENTORY.bind(this), this.assetInventoryLength())
   );
 }
 
@@ -907,6 +938,7 @@ unpackTo(_o: SITT): void {
   _o.OFFSHORE_CONSTRAINTS = (this.OFFSHORE_CONSTRAINTS() !== null ? this.OFFSHORE_CONSTRAINTS()!.unpack() : null);
   _o.ARRAY_ELEMENT_COUNT = this.ARRAY_ELEMENT_COUNT();
   _o.MAX_SUBARRAY_COUNT = this.MAX_SUBARRAY_COUNT();
+  _o.ASSET_INVENTORY = this.bb!.createObjList<SITAssetInventory, SITAssetInventoryT>(this.ASSET_INVENTORY.bind(this), this.assetInventoryLength());
 }
 }
 
@@ -958,7 +990,8 @@ constructor(
   public MOBILITY_TYPE: SiteMobilityType = SiteMobilityType.FIXED,
   public OFFSHORE_CONSTRAINTS: OffshoreConstraintsT|null = null,
   public ARRAY_ELEMENT_COUNT: number = 0,
-  public MAX_SUBARRAY_COUNT: number = 0
+  public MAX_SUBARRAY_COUNT: number = 0,
+  public ASSET_INVENTORY: (SITAssetInventoryT)[] = []
 ){}
 
 
@@ -1000,6 +1033,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const DRY_DOCK_SPEC = (this.DRY_DOCK_SPEC !== null ? this.DRY_DOCK_SPEC!.pack(builder) : 0);
   const RECTENNA_RECEIVER = (this.RECTENNA_RECEIVER !== null ? this.RECTENNA_RECEIVER!.pack(builder) : 0);
   const OFFSHORE_CONSTRAINTS = (this.OFFSHORE_CONSTRAINTS !== null ? this.OFFSHORE_CONSTRAINTS!.pack(builder) : 0);
+  const ASSET_INVENTORY = SIT.createAssetInventoryVector(builder, builder.createObjectOffsetList(this.ASSET_INVENTORY));
 
   SIT.startSIT(builder);
   SIT.addId(builder, ID);
@@ -1049,6 +1083,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SIT.addOffshoreConstraints(builder, OFFSHORE_CONSTRAINTS);
   SIT.addArrayElementCount(builder, this.ARRAY_ELEMENT_COUNT);
   SIT.addMaxSubarrayCount(builder, this.MAX_SUBARRAY_COUNT);
+  SIT.addAssetInventory(builder, ASSET_INVENTORY);
 
   return SIT.endSIT(builder);
 }

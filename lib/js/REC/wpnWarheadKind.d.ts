@@ -14,6 +14,10 @@ export declare enum wpnWarheadKind {
     PENETRATOR = 8,
     KINETIC_HTK = 9,
     SUBMUNITION = 10,
-    OTHER = 11
+    OTHER = 11,
+    NUCLEAR_FISSION = 12,
+    THERMONUCLEAR = 13,
+    ENHANCED_RADIATION = 14,
+    NUCLEAR_EMP = 15
 }
 //# sourceMappingURL=wpnWarheadKind.d.ts.map

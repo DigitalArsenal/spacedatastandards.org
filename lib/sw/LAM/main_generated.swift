@@ -23,8 +23,19 @@ public enum lamMissionPhase: Int8, FlatbuffersVectorInitializable, Enum, Verifia
   case orbitInsertion = 7
   case abort = 8
   case complete = 9
+  case poweredGlide = 10
+  case hypersonicGlide = 11
+  case midcourseCoast = 12
+  case pbvDeployment = 13
+  case mirvSeparation = 14
+  case reentry = 15
+  case terminal = 16
+  case intercept = 17
+  case impact = 18
+  case cruise = 19
+  case detonation = 20
 
-  public static var max: lamMissionPhase { return .complete }
+  public static var max: lamMissionPhase { return .detonation }
   public static var min: lamMissionPhase { return .unknown }
 }
 
@@ -180,8 +191,18 @@ public enum lamBranchKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
   case estimatedOrbit = 7
   ///  None of the above; the branch's NAME says what it is.
   case other = 8
+  ///  An independently targetable reentry vehicle separated from a post-boost bus.
+  case mirvRv = 9
+  ///  A hypersonic boost-glide vehicle separated from its booster.
+  case glideVehicle = 10
+  ///  A penetration aid or decoy deployed in midcourse.
+  case decoy = 11
+  ///  A post-boost vehicle / warhead dispense bus after final main-stage separation.
+  case postBoostVehicle = 12
+  ///  A missile-defense or counter-strike interceptor branch.
+  case interceptor = 13
 
-  public static var max: lamBranchKind { return .other }
+  public static var max: lamBranchKind { return .interceptor }
   public static var min: lamBranchKind { return .unspecified }
 }
 
@@ -941,6 +962,9 @@ public struct lamAscentEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     static let MASS_KG: VOffset = 18
     static let DESCRIPTION: VOffset = 20
     static let VAM_PART_IDS: VOffset = 22
+    static let END_EPOCH: VOffset = 24
+    static let DURATION_S: VOffset = 26
+    static let PARENT_EVENT_ID: VOffset = 28
   }
 
   ///  Event identifier.
@@ -968,7 +992,15 @@ public struct lamAscentEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitia
   ///  VAMPart.ID of each vehicle part the event moves, in the $VAM of the
   ///  vehicle, such as the stage or fairing that separates.
   public var VAM_PART_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.VAM_PART_IDS, byteSize: 4) }
-  public static func startlamAscentEvent(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
+  ///  End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event.
+  public var END_EPOCH: String? { let o = _accessor.offset(VT.END_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var END_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.END_EPOCH) }
+  ///  Duration of the event or phase span in seconds. NaN means not stated or instantaneous.
+  public var DURATION_S: Double { let o = _accessor.offset(VT.DURATION_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping).
+  public var PARENT_EVENT_ID: String? { let o = _accessor.offset(VT.PARENT_EVENT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PARENT_EVENT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PARENT_EVENT_ID) }
+  public static func startlamAscentEvent(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
   public static func add(EVENT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVENT_ID, at: VT.EVENT_ID) }
   public static func add(EVENT_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVENT_TYPE, at: VT.EVENT_TYPE) }
   public static func add(EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH, at: VT.EPOCH) }
@@ -979,6 +1011,9 @@ public struct lamAscentEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitia
   public static func add(MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MASS_KG, def: 0.0, at: VT.MASS_KG) }
   public static func add(DESCRIPTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DESCRIPTION, at: VT.DESCRIPTION) }
   public static func addVectorOf(VAM_PART_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VAM_PART_IDS, at: VT.VAM_PART_IDS) }
+  public static func add(END_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: END_EPOCH, at: VT.END_EPOCH) }
+  public static func add(DURATION_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DURATION_S, def: .nan, at: VT.DURATION_S) }
+  public static func add(PARENT_EVENT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARENT_EVENT_ID, at: VT.PARENT_EVENT_ID) }
   public static func endlamAscentEvent(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createlamAscentEvent(
     _ fbb: inout FlatBufferBuilder,
@@ -991,7 +1026,10 @@ public struct lamAscentEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     SPEED_M_PER_S: Double = 0.0,
     MASS_KG: Double = 0.0,
     DESCRIPTIONOffset DESCRIPTION: Offset = Offset(),
-    VAM_PART_IDSVectorOffset VAM_PART_IDS: Offset = Offset()
+    VAM_PART_IDSVectorOffset VAM_PART_IDS: Offset = Offset(),
+    END_EPOCHOffset END_EPOCH: Offset = Offset(),
+    DURATION_S: Double = .nan,
+    PARENT_EVENT_IDOffset PARENT_EVENT_ID: Offset = Offset()
   ) -> Offset {
     let __start = lamAscentEvent.startlamAscentEvent(&fbb)
     lamAscentEvent.add(EVENT_ID: EVENT_ID, &fbb)
@@ -1004,6 +1042,9 @@ public struct lamAscentEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     lamAscentEvent.add(MASS_KG: MASS_KG, &fbb)
     lamAscentEvent.add(DESCRIPTION: DESCRIPTION, &fbb)
     lamAscentEvent.addVectorOf(VAM_PART_IDS: VAM_PART_IDS, &fbb)
+    lamAscentEvent.add(END_EPOCH: END_EPOCH, &fbb)
+    lamAscentEvent.add(DURATION_S: DURATION_S, &fbb)
+    lamAscentEvent.add(PARENT_EVENT_ID: PARENT_EVENT_ID, &fbb)
     return lamAscentEvent.endlamAscentEvent(&fbb, start: __start)
   }
 
@@ -1019,6 +1060,9 @@ public struct lamAscentEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     try _v.visit(field: VT.MASS_KG, fieldName: "MASS_KG", required: false, type: Double.self)
     try _v.visit(field: VT.DESCRIPTION, fieldName: "DESCRIPTION", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.VAM_PART_IDS, fieldName: "VAM_PART_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.END_EPOCH, fieldName: "END_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DURATION_S, fieldName: "DURATION_S", required: false, type: Double.self)
+    try _v.visit(field: VT.PARENT_EVENT_ID, fieldName: "PARENT_EVENT_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }
@@ -1595,6 +1639,13 @@ public struct lamTrajectoryBranch: FlatBufferVerifiableTable, FlatbuffersVectorI
     static let LONGITUDE_DEG: VOffset = 14
     static let ALTITUDE_M: VOffset = 16
     static let TRAJECTORY_OEM: VOffset = 18
+    static let TARGET_LATITUDE_DEG: VOffset = 20
+    static let TARGET_LONGITUDE_DEG: VOffset = 22
+    static let TARGET_ALTITUDE_M: VOffset = 24
+    static let TARGET_SITE_ID: VOffset = 26
+    static let WARHEAD_YIELD_KT: VOffset = 28
+    static let DETONATION_HEIGHT_M: VOffset = 30
+    static let SEPARATION_TIME_S: VOffset = 32
   }
 
   ///  Identifier of the branch, unique within this LAM.
@@ -1620,7 +1671,22 @@ public struct lamTrajectoryBranch: FlatBufferVerifiableTable, FlatbuffersVectorI
   public func withUnsafePointerToAltitudeM<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.ALTITUDE_M, body: body) }
   ///  Ephemeris of the branch.
   public var TRAJECTORY_OEM: OEM? { let o = _accessor.offset(VT.TRAJECTORY_OEM); return o == 0 ? nil : OEM(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startlamTrajectoryBranch(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  ///  Target geodetic latitude for this branch, degrees north. NaN means not stated.
+  public var TARGET_LATITUDE_DEG: Double { let o = _accessor.offset(VT.TARGET_LATITUDE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Target geodetic longitude for this branch, degrees east. NaN means not stated.
+  public var TARGET_LONGITUDE_DEG: Double { let o = _accessor.offset(VT.TARGET_LONGITUDE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+  public var TARGET_ALTITUDE_M: Double { let o = _accessor.offset(VT.TARGET_ALTITUDE_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Optional target $SIT.ID for this branch.
+  public var TARGET_SITE_ID: String? { let o = _accessor.offset(VT.TARGET_SITE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TARGET_SITE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TARGET_SITE_ID) }
+  ///  Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.
+  public var WARHEAD_YIELD_KT: Double { let o = _accessor.offset(VT.WARHEAD_YIELD_KT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.
+  public var DETONATION_HEIGHT_M: Double { let o = _accessor.offset(VT.DETONATION_HEIGHT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.
+  public var SEPARATION_TIME_S: Double { let o = _accessor.offset(VT.SEPARATION_TIME_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startlamTrajectoryBranch(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 15) }
   public static func add(BRANCH_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BRANCH_ID, at: VT.BRANCH_ID) }
   public static func add(KIND: lamBranchKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
@@ -1629,6 +1695,13 @@ public struct lamTrajectoryBranch: FlatBufferVerifiableTable, FlatbuffersVectorI
   public static func addVectorOf(LONGITUDE_DEG: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LONGITUDE_DEG, at: VT.LONGITUDE_DEG) }
   public static func addVectorOf(ALTITUDE_M: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ALTITUDE_M, at: VT.ALTITUDE_M) }
   public static func add(TRAJECTORY_OEM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRAJECTORY_OEM, at: VT.TRAJECTORY_OEM) }
+  public static func add(TARGET_LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TARGET_LATITUDE_DEG, def: .nan, at: VT.TARGET_LATITUDE_DEG) }
+  public static func add(TARGET_LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TARGET_LONGITUDE_DEG, def: .nan, at: VT.TARGET_LONGITUDE_DEG) }
+  public static func add(TARGET_ALTITUDE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TARGET_ALTITUDE_M, def: .nan, at: VT.TARGET_ALTITUDE_M) }
+  public static func add(TARGET_SITE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_SITE_ID, at: VT.TARGET_SITE_ID) }
+  public static func add(WARHEAD_YIELD_KT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WARHEAD_YIELD_KT, def: .nan, at: VT.WARHEAD_YIELD_KT) }
+  public static func add(DETONATION_HEIGHT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DETONATION_HEIGHT_M, def: .nan, at: VT.DETONATION_HEIGHT_M) }
+  public static func add(SEPARATION_TIME_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEPARATION_TIME_S, def: .nan, at: VT.SEPARATION_TIME_S) }
   public static func endlamTrajectoryBranch(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createlamTrajectoryBranch(
     _ fbb: inout FlatBufferBuilder,
@@ -1639,7 +1712,14 @@ public struct lamTrajectoryBranch: FlatBufferVerifiableTable, FlatbuffersVectorI
     LATITUDE_DEGVectorOffset LATITUDE_DEG: Offset = Offset(),
     LONGITUDE_DEGVectorOffset LONGITUDE_DEG: Offset = Offset(),
     ALTITUDE_MVectorOffset ALTITUDE_M: Offset = Offset(),
-    TRAJECTORY_OEMOffset TRAJECTORY_OEM: Offset = Offset()
+    TRAJECTORY_OEMOffset TRAJECTORY_OEM: Offset = Offset(),
+    TARGET_LATITUDE_DEG: Double = .nan,
+    TARGET_LONGITUDE_DEG: Double = .nan,
+    TARGET_ALTITUDE_M: Double = .nan,
+    TARGET_SITE_IDOffset TARGET_SITE_ID: Offset = Offset(),
+    WARHEAD_YIELD_KT: Double = .nan,
+    DETONATION_HEIGHT_M: Double = .nan,
+    SEPARATION_TIME_S: Double = .nan
   ) -> Offset {
     let __start = lamTrajectoryBranch.startlamTrajectoryBranch(&fbb)
     lamTrajectoryBranch.add(BRANCH_ID: BRANCH_ID, &fbb)
@@ -1650,6 +1730,13 @@ public struct lamTrajectoryBranch: FlatBufferVerifiableTable, FlatbuffersVectorI
     lamTrajectoryBranch.addVectorOf(LONGITUDE_DEG: LONGITUDE_DEG, &fbb)
     lamTrajectoryBranch.addVectorOf(ALTITUDE_M: ALTITUDE_M, &fbb)
     lamTrajectoryBranch.add(TRAJECTORY_OEM: TRAJECTORY_OEM, &fbb)
+    lamTrajectoryBranch.add(TARGET_LATITUDE_DEG: TARGET_LATITUDE_DEG, &fbb)
+    lamTrajectoryBranch.add(TARGET_LONGITUDE_DEG: TARGET_LONGITUDE_DEG, &fbb)
+    lamTrajectoryBranch.add(TARGET_ALTITUDE_M: TARGET_ALTITUDE_M, &fbb)
+    lamTrajectoryBranch.add(TARGET_SITE_ID: TARGET_SITE_ID, &fbb)
+    lamTrajectoryBranch.add(WARHEAD_YIELD_KT: WARHEAD_YIELD_KT, &fbb)
+    lamTrajectoryBranch.add(DETONATION_HEIGHT_M: DETONATION_HEIGHT_M, &fbb)
+    lamTrajectoryBranch.add(SEPARATION_TIME_S: SEPARATION_TIME_S, &fbb)
     return lamTrajectoryBranch.endlamTrajectoryBranch(&fbb, start: __start)
   }
 
@@ -1663,6 +1750,13 @@ public struct lamTrajectoryBranch: FlatBufferVerifiableTable, FlatbuffersVectorI
     try _v.visit(field: VT.LONGITUDE_DEG, fieldName: "LONGITUDE_DEG", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.ALTITUDE_M, fieldName: "ALTITUDE_M", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.TRAJECTORY_OEM, fieldName: "TRAJECTORY_OEM", required: false, type: ForwardOffset<OEM>.self)
+    try _v.visit(field: VT.TARGET_LATITUDE_DEG, fieldName: "TARGET_LATITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.TARGET_LONGITUDE_DEG, fieldName: "TARGET_LONGITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.TARGET_ALTITUDE_M, fieldName: "TARGET_ALTITUDE_M", required: false, type: Double.self)
+    try _v.visit(field: VT.TARGET_SITE_ID, fieldName: "TARGET_SITE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.WARHEAD_YIELD_KT, fieldName: "WARHEAD_YIELD_KT", required: false, type: Double.self)
+    try _v.visit(field: VT.DETONATION_HEIGHT_M, fieldName: "DETONATION_HEIGHT_M", required: false, type: Double.self)
+    try _v.visit(field: VT.SEPARATION_TIME_S, fieldName: "SEPARATION_TIME_S", required: false, type: Double.self)
     _v.finish()
   }
 }
@@ -1923,6 +2017,13 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let PLUME_OPTICAL_STATES: VOffset = 142
     static let PLUME_VISIBILITY_GRID: VOffset = 144
     static let VIEWING_RECOMMENDATIONS: VOffset = 146
+    static let TARGET_LATITUDE_DEG: VOffset = 148
+    static let TARGET_LONGITUDE_DEG: VOffset = 150
+    static let TARGET_ALTITUDE_M: VOffset = 152
+    static let TARGET_SITE_ID: VOffset = 154
+    static let TARGET_ENTITY_ID: VOffset = 156
+    static let MILESTONES_CID: VOffset = 158
+    static let MANEUVER_PLAN_CID: VOffset = 160
   }
 
   ///  Producer-defined message identifier.
@@ -2109,7 +2210,25 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var PLUME_VISIBILITY_GRID: FlatbufferVector<LaunchPlumeVisibilityCell> { return _accessor.vector(at: VT.PLUME_VISIBILITY_GRID, byteSize: 4) }
   ///  Places to watch from, the best first.
   public var VIEWING_RECOMMENDATIONS: FlatbufferVector<LaunchViewingRecommendation> { return _accessor.vector(at: VT.VIEWING_RECOMMENDATIONS, byteSize: 4) }
-  public static func startLAM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 72) }
+  ///  Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated.
+  public var TARGET_LATITUDE_DEG: Double { let o = _accessor.offset(VT.TARGET_LATITUDE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated.
+  public var TARGET_LONGITUDE_DEG: Double { let o = _accessor.offset(VT.TARGET_LONGITUDE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+  public var TARGET_ALTITUDE_M: Double { let o = _accessor.offset(VT.TARGET_ALTITUDE_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Optional primary target $SIT.ID.
+  public var TARGET_SITE_ID: String? { let o = _accessor.offset(VT.TARGET_SITE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TARGET_SITE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TARGET_SITE_ID) }
+  ///  Optional primary target entity identifier (e.g. satellite or moving track).
+  public var TARGET_ENTITY_ID: String? { let o = _accessor.offset(VT.TARGET_ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TARGET_ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TARGET_ENTITY_ID) }
+  ///  Optional CIDv1 of the companion $MLS mission milestones timeline record.
+  public var MILESTONES_CID: String? { let o = _accessor.offset(VT.MILESTONES_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MILESTONES_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MILESTONES_CID) }
+  ///  Optional CIDv1 of the companion $MNV burn/maneuver plan record.
+  public var MANEUVER_PLAN_CID: String? { let o = _accessor.offset(VT.MANEUVER_PLAN_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MANEUVER_PLAN_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MANEUVER_PLAN_CID) }
+  public static func startLAM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 79) }
   public static func add(MESSAGE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MESSAGE_ID, at: VT.MESSAGE_ID) }
   public static func add(CREATION_DATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CREATION_DATE, at: VT.CREATION_DATE) }
   public static func add(ORIGINATOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIGINATOR, at: VT.ORIGINATOR) }
@@ -2182,6 +2301,13 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(PLUME_OPTICAL_STATES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLUME_OPTICAL_STATES, at: VT.PLUME_OPTICAL_STATES) }
   public static func addVectorOf(PLUME_VISIBILITY_GRID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLUME_VISIBILITY_GRID, at: VT.PLUME_VISIBILITY_GRID) }
   public static func addVectorOf(VIEWING_RECOMMENDATIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VIEWING_RECOMMENDATIONS, at: VT.VIEWING_RECOMMENDATIONS) }
+  public static func add(TARGET_LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TARGET_LATITUDE_DEG, def: .nan, at: VT.TARGET_LATITUDE_DEG) }
+  public static func add(TARGET_LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TARGET_LONGITUDE_DEG, def: .nan, at: VT.TARGET_LONGITUDE_DEG) }
+  public static func add(TARGET_ALTITUDE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TARGET_ALTITUDE_M, def: .nan, at: VT.TARGET_ALTITUDE_M) }
+  public static func add(TARGET_SITE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_SITE_ID, at: VT.TARGET_SITE_ID) }
+  public static func add(TARGET_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_ENTITY_ID, at: VT.TARGET_ENTITY_ID) }
+  public static func add(MILESTONES_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MILESTONES_CID, at: VT.MILESTONES_CID) }
+  public static func add(MANEUVER_PLAN_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MANEUVER_PLAN_CID, at: VT.MANEUVER_PLAN_CID) }
   public static func endLAM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createLAM(
     _ fbb: inout FlatBufferBuilder,
@@ -2256,7 +2382,14 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     TRAJECTORY_CONFIDENCE: Float32 = .nan,
     PLUME_OPTICAL_STATESVectorOffset PLUME_OPTICAL_STATES: Offset = Offset(),
     PLUME_VISIBILITY_GRIDVectorOffset PLUME_VISIBILITY_GRID: Offset = Offset(),
-    VIEWING_RECOMMENDATIONSVectorOffset VIEWING_RECOMMENDATIONS: Offset = Offset()
+    VIEWING_RECOMMENDATIONSVectorOffset VIEWING_RECOMMENDATIONS: Offset = Offset(),
+    TARGET_LATITUDE_DEG: Double = .nan,
+    TARGET_LONGITUDE_DEG: Double = .nan,
+    TARGET_ALTITUDE_M: Double = .nan,
+    TARGET_SITE_IDOffset TARGET_SITE_ID: Offset = Offset(),
+    TARGET_ENTITY_IDOffset TARGET_ENTITY_ID: Offset = Offset(),
+    MILESTONES_CIDOffset MILESTONES_CID: Offset = Offset(),
+    MANEUVER_PLAN_CIDOffset MANEUVER_PLAN_CID: Offset = Offset()
   ) -> Offset {
     let __start = LAM.startLAM(&fbb)
     LAM.add(MESSAGE_ID: MESSAGE_ID, &fbb)
@@ -2331,6 +2464,13 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     LAM.addVectorOf(PLUME_OPTICAL_STATES: PLUME_OPTICAL_STATES, &fbb)
     LAM.addVectorOf(PLUME_VISIBILITY_GRID: PLUME_VISIBILITY_GRID, &fbb)
     LAM.addVectorOf(VIEWING_RECOMMENDATIONS: VIEWING_RECOMMENDATIONS, &fbb)
+    LAM.add(TARGET_LATITUDE_DEG: TARGET_LATITUDE_DEG, &fbb)
+    LAM.add(TARGET_LONGITUDE_DEG: TARGET_LONGITUDE_DEG, &fbb)
+    LAM.add(TARGET_ALTITUDE_M: TARGET_ALTITUDE_M, &fbb)
+    LAM.add(TARGET_SITE_ID: TARGET_SITE_ID, &fbb)
+    LAM.add(TARGET_ENTITY_ID: TARGET_ENTITY_ID, &fbb)
+    LAM.add(MILESTONES_CID: MILESTONES_CID, &fbb)
+    LAM.add(MANEUVER_PLAN_CID: MANEUVER_PLAN_CID, &fbb)
     return LAM.endLAM(&fbb, start: __start)
   }
 
@@ -2408,6 +2548,13 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.PLUME_OPTICAL_STATES, fieldName: "PLUME_OPTICAL_STATES", required: false, type: ForwardOffset<Vector<ForwardOffset<PlumeOpticalState>, PlumeOpticalState>>.self)
     try _v.visit(field: VT.PLUME_VISIBILITY_GRID, fieldName: "PLUME_VISIBILITY_GRID", required: false, type: ForwardOffset<Vector<ForwardOffset<LaunchPlumeVisibilityCell>, LaunchPlumeVisibilityCell>>.self)
     try _v.visit(field: VT.VIEWING_RECOMMENDATIONS, fieldName: "VIEWING_RECOMMENDATIONS", required: false, type: ForwardOffset<Vector<ForwardOffset<LaunchViewingRecommendation>, LaunchViewingRecommendation>>.self)
+    try _v.visit(field: VT.TARGET_LATITUDE_DEG, fieldName: "TARGET_LATITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.TARGET_LONGITUDE_DEG, fieldName: "TARGET_LONGITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.TARGET_ALTITUDE_M, fieldName: "TARGET_ALTITUDE_M", required: false, type: Double.self)
+    try _v.visit(field: VT.TARGET_SITE_ID, fieldName: "TARGET_SITE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TARGET_ENTITY_ID, fieldName: "TARGET_ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MILESTONES_CID, fieldName: "MILESTONES_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MANEUVER_PLAN_CID, fieldName: "MANEUVER_PLAN_CID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

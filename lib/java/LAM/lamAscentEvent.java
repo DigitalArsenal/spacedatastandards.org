@@ -79,6 +79,22 @@ public final class lamAscentEvent extends com.google.flatbuffers.Table {
   public int VAM_PART_IDSLength() { int o = __offset(22); return o != 0 ? __vector_len(o) : 0; }
   public StringVector vamPartIdsVector() { return vamPartIdsVector(new StringVector()); }
   public StringVector vamPartIdsVector(StringVector obj) { int o = __offset(22); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event.
+   */
+  public String END_EPOCH() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer END_EPOCHAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
+  public ByteBuffer END_EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  /**
+   * Duration of the event or phase span in seconds. NaN means not stated or instantaneous.
+   */
+  public double DURATION_S() { int o = __offset(26); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping).
+   */
+  public String PARENT_EVENT_ID() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PARENT_EVENT_IDAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
+  public ByteBuffer PARENT_EVENT_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
 
   public static int createlamAscentEvent(FlatBufferBuilder builder,
       int EVENT_IDOffset,
@@ -90,12 +106,18 @@ public final class lamAscentEvent extends com.google.flatbuffers.Table {
       double SPEED_M_PER_S,
       double MASS_KG,
       int DESCRIPTIONOffset,
-      int VAM_PART_IDSOffset) {
-    builder.startTable(10);
+      int VAM_PART_IDSOffset,
+      int END_EPOCHOffset,
+      double DURATION_S,
+      int PARENT_EVENT_IDOffset) {
+    builder.startTable(13);
+    lamAscentEvent.addDurationS(builder, DURATION_S);
     lamAscentEvent.addMassKg(builder, MASS_KG);
     lamAscentEvent.addSpeedMPerS(builder, SPEED_M_PER_S);
     lamAscentEvent.addAltitudeM(builder, ALTITUDE_M);
     lamAscentEvent.addTimeFromLaunchS(builder, TIME_FROM_LAUNCH_S);
+    lamAscentEvent.addParentEventId(builder, PARENT_EVENT_IDOffset);
+    lamAscentEvent.addEndEpoch(builder, END_EPOCHOffset);
     lamAscentEvent.addVamPartIds(builder, VAM_PART_IDSOffset);
     lamAscentEvent.addDescription(builder, DESCRIPTIONOffset);
     lamAscentEvent.addEpoch(builder, EPOCHOffset);
@@ -105,7 +127,7 @@ public final class lamAscentEvent extends com.google.flatbuffers.Table {
     return lamAscentEvent.endlamAscentEvent(builder);
   }
 
-  public static void startlamAscentEvent(FlatBufferBuilder builder) { builder.startTable(10); }
+  public static void startlamAscentEvent(FlatBufferBuilder builder) { builder.startTable(13); }
   public static void addEventId(FlatBufferBuilder builder, int EVENT_IDOffset) { builder.addOffset(0, EVENT_IDOffset, 0); }
   public static void addEventType(FlatBufferBuilder builder, int EVENT_TYPEOffset) { builder.addOffset(1, EVENT_TYPEOffset, 0); }
   public static void addEpoch(FlatBufferBuilder builder, int EPOCHOffset) { builder.addOffset(2, EPOCHOffset, 0); }
@@ -118,6 +140,9 @@ public final class lamAscentEvent extends com.google.flatbuffers.Table {
   public static void addVamPartIds(FlatBufferBuilder builder, int VAM_PART_IDSOffset) { builder.addOffset(9, VAM_PART_IDSOffset, 0); }
   public static int createVamPartIdsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startVamPartIdsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addEndEpoch(FlatBufferBuilder builder, int END_EPOCHOffset) { builder.addOffset(10, END_EPOCHOffset, 0); }
+  public static void addDurationS(FlatBufferBuilder builder, double DURATION_S) { builder.addDouble(11, DURATION_S, Double.NaN); }
+  public static void addParentEventId(FlatBufferBuilder builder, int PARENT_EVENT_IDOffset) { builder.addOffset(12, PARENT_EVENT_IDOffset, 0); }
   public static int endlamAscentEvent(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

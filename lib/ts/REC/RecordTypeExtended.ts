@@ -119,5 +119,6 @@ export enum RecordTypeExtended {
   LCV = 357,
   VWK = 359,
   FIR = 360,
-  SVC = 361
+  SVC = 361,
+  BLT = 362
 }

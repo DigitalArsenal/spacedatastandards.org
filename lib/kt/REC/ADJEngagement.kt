@@ -263,6 +263,20 @@ class ADJEngagement : Table() {
         }
     val summaryAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(44, 1)
     fun summaryInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 44, 1)
+    /**
+     * Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.
+     */
+    val blastEventCid : String?
+        get() {
+            val o = __offset(46)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val blastEventCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(46, 1)
+    fun blastEventCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 46, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsADJEngagement(_bb: ByteBuffer): ADJEngagement = getRootAsADJEngagement(_bb, ADJEngagement())
@@ -270,12 +284,13 @@ class ADJEngagement : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createADJEngagement(builder: FlatBufferBuilder, eventIdOffset: Int, triggerOrderIdOffset: Int, attackerEntityIdOffset: Int, targetEntityIdOffset: Int, attackerFactionIdOffset: Int, targetFactionIdOffset: Int, phenomenology: Byte, outcome: Byte, eventEpochTaiMs: Long, missDistanceM: Double, pkBps: Int, rngRollBps: Int, jsRatioDb: Double, hasJsDb: Boolean, dewIrradianceWm2: Double, hasDewMetric: Boolean, damageRecordCidOffset: Int, breakupSbmCidOffset: Int, consequenceCsaCidOffset: Int, rfLinkRflCidOffset: Int, summaryOffset: Int) : Int {
-            builder.startTable(21)
+        fun createADJEngagement(builder: FlatBufferBuilder, eventIdOffset: Int, triggerOrderIdOffset: Int, attackerEntityIdOffset: Int, targetEntityIdOffset: Int, attackerFactionIdOffset: Int, targetFactionIdOffset: Int, phenomenology: Byte, outcome: Byte, eventEpochTaiMs: Long, missDistanceM: Double, pkBps: Int, rngRollBps: Int, jsRatioDb: Double, hasJsDb: Boolean, dewIrradianceWm2: Double, hasDewMetric: Boolean, damageRecordCidOffset: Int, breakupSbmCidOffset: Int, consequenceCsaCidOffset: Int, rfLinkRflCidOffset: Int, summaryOffset: Int, blastEventCidOffset: Int) : Int {
+            builder.startTable(22)
             addDEWIRRADIANCEWM2(builder, dewIrradianceWm2)
             addJSRATIODB(builder, jsRatioDb)
             addMISSDISTANCEM(builder, missDistanceM)
             addEVENTEPOCHTAIMS(builder, eventEpochTaiMs)
+            addBLASTEVENTCID(builder, blastEventCidOffset)
             addSUMMARY(builder, summaryOffset)
             addRFLINKRFLCID(builder, rfLinkRflCidOffset)
             addCONSEQUENCECSACID(builder, consequenceCsaCidOffset)
@@ -295,7 +310,7 @@ class ADJEngagement : Table() {
             addPHENOMENOLOGY(builder, phenomenology)
             return endADJEngagement(builder)
         }
-        fun startADJEngagement(builder: FlatBufferBuilder) = builder.startTable(21)
+        fun startADJEngagement(builder: FlatBufferBuilder) = builder.startTable(22)
         fun addEVENTID(builder: FlatBufferBuilder, eventId: Int) = builder.addOffset(0, eventId, 0)
         fun addTRIGGERORDERID(builder: FlatBufferBuilder, triggerOrderId: Int) = builder.addOffset(1, triggerOrderId, 0)
         fun addATTACKERENTITYID(builder: FlatBufferBuilder, attackerEntityId: Int) = builder.addOffset(2, attackerEntityId, 0)
@@ -317,6 +332,7 @@ class ADJEngagement : Table() {
         fun addCONSEQUENCECSACID(builder: FlatBufferBuilder, consequenceCsaCid: Int) = builder.addOffset(18, consequenceCsaCid, 0)
         fun addRFLINKRFLCID(builder: FlatBufferBuilder, rfLinkRflCid: Int) = builder.addOffset(19, rfLinkRflCid, 0)
         fun addSUMMARY(builder: FlatBufferBuilder, summary: Int) = builder.addOffset(20, summary, 0)
+        fun addBLASTEVENTCID(builder: FlatBufferBuilder, blastEventCid: Int) = builder.addOffset(21, blastEventCid, 0)
         fun endADJEngagement(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

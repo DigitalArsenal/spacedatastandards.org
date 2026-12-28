@@ -55,6 +55,14 @@ const (
 	ModuleTypeSTRUCTURAL_PIER     ModuleType = 45
 	ModuleTypeSTRUCTURAL_SPAN     ModuleType = 46
 	ModuleTypeSTRUCTURAL_GIRDER   ModuleType = 47
+	ModuleTypeBUILDING_ROOF       ModuleType = 48
+	ModuleTypeBUILDING_FACADE     ModuleType = 49
+	ModuleTypeBUILDING_CORE       ModuleType = 50
+	ModuleTypeBUILDING_FOUNDATION ModuleType = 51
+	ModuleTypeRUNWAY_SURFACE      ModuleType = 52
+	ModuleTypeSILO_DOOR           ModuleType = 53
+	ModuleTypeREVETMENT           ModuleType = 54
+	ModuleTypeHARDENED_BUNKER     ModuleType = 55
 )
 
 var EnumNamesModuleType = map[ModuleType]string{
@@ -106,6 +114,14 @@ var EnumNamesModuleType = map[ModuleType]string{
 	ModuleTypeSTRUCTURAL_PIER:     "STRUCTURAL_PIER",
 	ModuleTypeSTRUCTURAL_SPAN:     "STRUCTURAL_SPAN",
 	ModuleTypeSTRUCTURAL_GIRDER:   "STRUCTURAL_GIRDER",
+	ModuleTypeBUILDING_ROOF:       "BUILDING_ROOF",
+	ModuleTypeBUILDING_FACADE:     "BUILDING_FACADE",
+	ModuleTypeBUILDING_CORE:       "BUILDING_CORE",
+	ModuleTypeBUILDING_FOUNDATION: "BUILDING_FOUNDATION",
+	ModuleTypeRUNWAY_SURFACE:      "RUNWAY_SURFACE",
+	ModuleTypeSILO_DOOR:           "SILO_DOOR",
+	ModuleTypeREVETMENT:           "REVETMENT",
+	ModuleTypeHARDENED_BUNKER:     "HARDENED_BUNKER",
 }
 
 var EnumValuesModuleType = map[string]ModuleType{
@@ -157,6 +173,14 @@ var EnumValuesModuleType = map[string]ModuleType{
 	"STRUCTURAL_PIER":     ModuleTypeSTRUCTURAL_PIER,
 	"STRUCTURAL_SPAN":     ModuleTypeSTRUCTURAL_SPAN,
 	"STRUCTURAL_GIRDER":   ModuleTypeSTRUCTURAL_GIRDER,
+	"BUILDING_ROOF":       ModuleTypeBUILDING_ROOF,
+	"BUILDING_FACADE":     ModuleTypeBUILDING_FACADE,
+	"BUILDING_CORE":       ModuleTypeBUILDING_CORE,
+	"BUILDING_FOUNDATION": ModuleTypeBUILDING_FOUNDATION,
+	"RUNWAY_SURFACE":      ModuleTypeRUNWAY_SURFACE,
+	"SILO_DOOR":           ModuleTypeSILO_DOOR,
+	"REVETMENT":           ModuleTypeREVETMENT,
+	"HARDENED_BUNKER":     ModuleTypeHARDENED_BUNKER,
 }
 
 func (v ModuleType) String() string {

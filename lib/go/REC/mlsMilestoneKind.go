@@ -10,51 +10,103 @@ type mlsMilestoneKind int8
 
 const (
 	/// Not stated.
-	mlsMilestoneKindUNSPECIFIED     mlsMilestoneKind = 0
+	mlsMilestoneKindUNSPECIFIED      mlsMilestoneKind = 0
 	/// The vehicle leaves the pad.
-	mlsMilestoneKindLIFTOFF         mlsMilestoneKind = 1
+	mlsMilestoneKindLIFTOFF          mlsMilestoneKind = 1
 	/// A part leaves the vehicle: a booster, a stage, a fairing, a module.
-	mlsMilestoneKindSTAGING         mlsMilestoneKind = 2
+	mlsMilestoneKindSTAGING          mlsMilestoneKind = 2
 	/// The vehicle reaches orbit.
-	mlsMilestoneKindORBIT_INSERTION mlsMilestoneKind = 3
+	mlsMilestoneKindORBIT_INSERTION  mlsMilestoneKind = 3
 	/// Trans-lunar injection: the burn that leaves Earth orbit for the Moon.
-	mlsMilestoneKindTLI             mlsMilestoneKind = 4
+	mlsMilestoneKindTLI              mlsMilestoneKind = 4
 	/// Closest approach to the body named by BODY_NAIF_ID.
-	mlsMilestoneKindFLYBY           mlsMilestoneKind = 5
+	mlsMilestoneKindFLYBY            mlsMilestoneKind = 5
 	/// The vehicle enters the atmosphere of the body named by BODY_NAIF_ID.
-	mlsMilestoneKindENTRY_INTERFACE mlsMilestoneKind = 6
+	mlsMilestoneKindENTRY_INTERFACE  mlsMilestoneKind = 6
 	/// Touchdown on land.
-	mlsMilestoneKindLANDING         mlsMilestoneKind = 7
+	mlsMilestoneKindLANDING          mlsMilestoneKind = 7
 	/// Touchdown on water.
-	mlsMilestoneKindSPLASHDOWN      mlsMilestoneKind = 8
+	mlsMilestoneKindSPLASHDOWN       mlsMilestoneKind = 8
 	/// A stated milestone of a kind not listed here; NAME says what it is.
-	mlsMilestoneKindOTHER           mlsMilestoneKind = 9
+	mlsMilestoneKindOTHER            mlsMilestoneKind = 9
+	/// Primary rocket booster ascent burn phase.
+	mlsMilestoneKindBOOST            mlsMilestoneKind = 10
+	/// Sustained powered atmospheric or upper-stage flight phase.
+	mlsMilestoneKindPOWERED_FLIGHT   mlsMilestoneKind = 11
+	/// Exo-atmospheric ballistic midcourse coast phase.
+	mlsMilestoneKindMIDCOURSE_COAST  mlsMilestoneKind = 12
+	/// Atmospheric hypersonic boost-glide phase.
+	mlsMilestoneKindHYPERSONIC_GLIDE mlsMilestoneKind = 13
+	/// Sustained air-breathing cruise phase.
+	mlsMilestoneKindCRUISE           mlsMilestoneKind = 14
+	/// Post-boost vehicle bus activation and attitude/targeting deployment.
+	mlsMilestoneKindPBV_DEPLOYMENT   mlsMilestoneKind = 15
+	/// Reentry vehicle / MIRV separation from the post-boost bus.
+	mlsMilestoneKindMIRV_SEPARATION  mlsMilestoneKind = 16
+	/// Atmospheric reentry phase from entry interface through deceleration.
+	mlsMilestoneKindREENTRY          mlsMilestoneKind = 17
+	/// Terminal guidance / dive / homing phase.
+	mlsMilestoneKindTERMINAL         mlsMilestoneKind = 18
+	/// Defensive or offensive kinetic/proximity intercept event.
+	mlsMilestoneKindINTERCEPT        mlsMilestoneKind = 19
+	/// Kinetic or surface impact event.
+	mlsMilestoneKindIMPACT           mlsMilestoneKind = 20
+	/// Warhead detonation event.
+	mlsMilestoneKindDETONATION       mlsMilestoneKind = 21
+	/// Discrete propulsion burn segment (links via RECORD_CID to $MNV).
+	mlsMilestoneKindBURN             mlsMilestoneKind = 22
 )
 
 var EnumNamesmlsMilestoneKind = map[mlsMilestoneKind]string{
-	mlsMilestoneKindUNSPECIFIED:     "UNSPECIFIED",
-	mlsMilestoneKindLIFTOFF:         "LIFTOFF",
-	mlsMilestoneKindSTAGING:         "STAGING",
-	mlsMilestoneKindORBIT_INSERTION: "ORBIT_INSERTION",
-	mlsMilestoneKindTLI:             "TLI",
-	mlsMilestoneKindFLYBY:           "FLYBY",
-	mlsMilestoneKindENTRY_INTERFACE: "ENTRY_INTERFACE",
-	mlsMilestoneKindLANDING:         "LANDING",
-	mlsMilestoneKindSPLASHDOWN:      "SPLASHDOWN",
-	mlsMilestoneKindOTHER:           "OTHER",
+	mlsMilestoneKindUNSPECIFIED:      "UNSPECIFIED",
+	mlsMilestoneKindLIFTOFF:          "LIFTOFF",
+	mlsMilestoneKindSTAGING:          "STAGING",
+	mlsMilestoneKindORBIT_INSERTION:  "ORBIT_INSERTION",
+	mlsMilestoneKindTLI:              "TLI",
+	mlsMilestoneKindFLYBY:            "FLYBY",
+	mlsMilestoneKindENTRY_INTERFACE:  "ENTRY_INTERFACE",
+	mlsMilestoneKindLANDING:          "LANDING",
+	mlsMilestoneKindSPLASHDOWN:       "SPLASHDOWN",
+	mlsMilestoneKindOTHER:            "OTHER",
+	mlsMilestoneKindBOOST:            "BOOST",
+	mlsMilestoneKindPOWERED_FLIGHT:   "POWERED_FLIGHT",
+	mlsMilestoneKindMIDCOURSE_COAST:  "MIDCOURSE_COAST",
+	mlsMilestoneKindHYPERSONIC_GLIDE: "HYPERSONIC_GLIDE",
+	mlsMilestoneKindCRUISE:           "CRUISE",
+	mlsMilestoneKindPBV_DEPLOYMENT:   "PBV_DEPLOYMENT",
+	mlsMilestoneKindMIRV_SEPARATION:  "MIRV_SEPARATION",
+	mlsMilestoneKindREENTRY:          "REENTRY",
+	mlsMilestoneKindTERMINAL:         "TERMINAL",
+	mlsMilestoneKindINTERCEPT:        "INTERCEPT",
+	mlsMilestoneKindIMPACT:           "IMPACT",
+	mlsMilestoneKindDETONATION:       "DETONATION",
+	mlsMilestoneKindBURN:             "BURN",
 }
 
 var EnumValuesmlsMilestoneKind = map[string]mlsMilestoneKind{
-	"UNSPECIFIED":     mlsMilestoneKindUNSPECIFIED,
-	"LIFTOFF":         mlsMilestoneKindLIFTOFF,
-	"STAGING":         mlsMilestoneKindSTAGING,
-	"ORBIT_INSERTION": mlsMilestoneKindORBIT_INSERTION,
-	"TLI":             mlsMilestoneKindTLI,
-	"FLYBY":           mlsMilestoneKindFLYBY,
-	"ENTRY_INTERFACE": mlsMilestoneKindENTRY_INTERFACE,
-	"LANDING":         mlsMilestoneKindLANDING,
-	"SPLASHDOWN":      mlsMilestoneKindSPLASHDOWN,
-	"OTHER":           mlsMilestoneKindOTHER,
+	"UNSPECIFIED":      mlsMilestoneKindUNSPECIFIED,
+	"LIFTOFF":          mlsMilestoneKindLIFTOFF,
+	"STAGING":          mlsMilestoneKindSTAGING,
+	"ORBIT_INSERTION":  mlsMilestoneKindORBIT_INSERTION,
+	"TLI":              mlsMilestoneKindTLI,
+	"FLYBY":            mlsMilestoneKindFLYBY,
+	"ENTRY_INTERFACE":  mlsMilestoneKindENTRY_INTERFACE,
+	"LANDING":          mlsMilestoneKindLANDING,
+	"SPLASHDOWN":       mlsMilestoneKindSPLASHDOWN,
+	"OTHER":            mlsMilestoneKindOTHER,
+	"BOOST":            mlsMilestoneKindBOOST,
+	"POWERED_FLIGHT":   mlsMilestoneKindPOWERED_FLIGHT,
+	"MIDCOURSE_COAST":  mlsMilestoneKindMIDCOURSE_COAST,
+	"HYPERSONIC_GLIDE": mlsMilestoneKindHYPERSONIC_GLIDE,
+	"CRUISE":           mlsMilestoneKindCRUISE,
+	"PBV_DEPLOYMENT":   mlsMilestoneKindPBV_DEPLOYMENT,
+	"MIRV_SEPARATION":  mlsMilestoneKindMIRV_SEPARATION,
+	"REENTRY":          mlsMilestoneKindREENTRY,
+	"TERMINAL":         mlsMilestoneKindTERMINAL,
+	"INTERCEPT":        mlsMilestoneKindINTERCEPT,
+	"IMPACT":           mlsMilestoneKindIMPACT,
+	"DETONATION":       mlsMilestoneKindDETONATION,
+	"BURN":             mlsMilestoneKindBURN,
 }
 
 func (v mlsMilestoneKind) String() string {

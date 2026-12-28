@@ -28,6 +28,12 @@ const (
 	adjPhenomenologyDEBRIS_IMPACT           adjPhenomenology = 8
 	/// Multi-domain air, surface, or ground kinetic/EW engagement.
 	adjPhenomenologyMULTI_DOMAIN_ENGAGEMENT adjPhenomenology = 9
+	/// Conventional high-explosive or thermobaric surface/air detonation ($BLT).
+	adjPhenomenologyCONVENTIONAL_BLAST      adjPhenomenology = 10
+	/// Nuclear fission or thermonuclear detonation ($BLT).
+	adjPhenomenologyNUCLEAR_DETONATION      adjPhenomenology = 11
+	/// High-altitude or localized nuclear electromagnetic pulse ($BLT).
+	adjPhenomenologyNUCLEAR_EMP             adjPhenomenology = 12
 )
 
 var EnumNamesadjPhenomenology = map[adjPhenomenology]string{
@@ -41,6 +47,9 @@ var EnumNamesadjPhenomenology = map[adjPhenomenology]string{
 	adjPhenomenologyCYBER_TTC_DISRUPTION:    "CYBER_TTC_DISRUPTION",
 	adjPhenomenologyDEBRIS_IMPACT:           "DEBRIS_IMPACT",
 	adjPhenomenologyMULTI_DOMAIN_ENGAGEMENT: "MULTI_DOMAIN_ENGAGEMENT",
+	adjPhenomenologyCONVENTIONAL_BLAST:      "CONVENTIONAL_BLAST",
+	adjPhenomenologyNUCLEAR_DETONATION:      "NUCLEAR_DETONATION",
+	adjPhenomenologyNUCLEAR_EMP:             "NUCLEAR_EMP",
 }
 
 var EnumValuesadjPhenomenology = map[string]adjPhenomenology{
@@ -54,6 +63,9 @@ var EnumValuesadjPhenomenology = map[string]adjPhenomenology{
 	"CYBER_TTC_DISRUPTION":    adjPhenomenologyCYBER_TTC_DISRUPTION,
 	"DEBRIS_IMPACT":           adjPhenomenologyDEBRIS_IMPACT,
 	"MULTI_DOMAIN_ENGAGEMENT": adjPhenomenologyMULTI_DOMAIN_ENGAGEMENT,
+	"CONVENTIONAL_BLAST":      adjPhenomenologyCONVENTIONAL_BLAST,
+	"NUCLEAR_DETONATION":      adjPhenomenologyNUCLEAR_DETONATION,
+	"NUCLEAR_EMP":             adjPhenomenologyNUCLEAR_EMP,
 }
 
 func (v adjPhenomenology) String() string {

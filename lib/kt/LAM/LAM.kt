@@ -1026,6 +1026,86 @@ class LAM : Table() {
         get() {
             val o = __offset(146); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated.
+     */
+    val targetLatitudeDeg : Double
+        get() {
+            val o = __offset(148)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated.
+     */
+    val targetLongitudeDeg : Double
+        get() {
+            val o = __offset(150)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+     */
+    val targetAltitudeM : Double
+        get() {
+            val o = __offset(152)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Optional primary target $SIT.ID.
+     */
+    val targetSiteId : String?
+        get() {
+            val o = __offset(154)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val targetSiteIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(154, 1)
+    fun targetSiteIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 154, 1)
+    /**
+     * Optional primary target entity identifier (e.g. satellite or moving track).
+     */
+    val targetEntityId : String?
+        get() {
+            val o = __offset(156)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val targetEntityIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(156, 1)
+    fun targetEntityIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 156, 1)
+    /**
+     * Optional CIDv1 of the companion $MLS mission milestones timeline record.
+     */
+    val milestonesCid : String?
+        get() {
+            val o = __offset(158)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val milestonesCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(158, 1)
+    fun milestonesCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 158, 1)
+    /**
+     * Optional CIDv1 of the companion $MNV burn/maneuver plan record.
+     */
+    val maneuverPlanCid : String?
+        get() {
+            val o = __offset(160)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val maneuverPlanCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(160, 1)
+    fun maneuverPlanCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 160, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsLAM(_bb: ByteBuffer): LAM = getRootAsLAM(_bb, LAM())
@@ -1065,8 +1145,11 @@ class LAM : Table() {
          */
         fun decryptBuffer(_bb: ByteBuffer, key: ByteArray, recordIndex: Int) = FlatbuffersEncryption.cryptBuffer(_bb, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAM)
         fun LAMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$LAM")
-        fun createLAM(builder: FlatBufferBuilder, messageIdOffset: Int, creationDateOffset: Int, originatorOffset: Int, missionNameOffset: Int, vehicleNameOffset: Int, timeSystemOffset: Int, refFrameOffset: Int, launchEpochOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, stepSize: Double, launchDataOffset: Int, rocketConfigurationOffset: Int, eventRecordsOffset: Int, detectionsOffset: Int, boostTracksOffset: Int, burnOutVectorsOffset: Int, trajectoryOemOffset: Int, trajectoryOcmOffset: Int, atmosphereOffset: Int, hypersonicConditionsOffset: Int, propagatorNameOffset: Int, propagatorVersionOffset: Int, guidanceModelOffset: Int, thrustModelOffset: Int, aerodynamicModelOffset: Int, phase: Byte, constraintStatus: Byte, timeFromLaunchSOffset: Int, latitudeDegOffset: Int, longitudeDegOffset: Int, altitudeMOffset: Int, downrangeMOffset: Int, speedMPerSOffset: Int, machOffset: Int, dynamicPressurePaOffset: Int, heatFluxWPerM2Offset: Int, massKgOffset: Int, thrustNOffset: Int, accelerationGOffset: Int, pitchDegOffset: Int, flightPathAngleDegOffset: Int, iipLatitudeDegOffset: Int, iipLongitudeDegOffset: Int, maxDynamicPressurePa: Double, maxDynamicPressureEpochOffset: Int, maxHeatFluxWPerM2: Double, maxHeatFluxEpochOffset: Int, orbitInsertionEpochOffset: Int, apoapsisM: Double, periapsisM: Double, inclinationDeg: Double, payloadInjectionErrorMPerS: Double, ascentEventsOffset: Int, constraintViolationsOffset: Int, assumptionsOffset: Int, commentOffset: Int, targetOrbitOffset: Int, trajectorySource: Byte, speedReference: Byte, insertionOffset: Int, instantaneousPeriapsisAltitudeMOffset: Int, instantaneousApoapsisAltitudeMOffset: Int, inPlaneLiftoffEpochsOffset: Int, hazardAreasOffset: Int, branchesOffset: Int, azimuthFitOffset: Int, referenceAscentOffset: Int, trajectoryConfidence: Float, plumeOpticalStatesOffset: Int, plumeVisibilityGridOffset: Int, viewingRecommendationsOffset: Int) : Int {
-            builder.startTable(72)
+        fun createLAM(builder: FlatBufferBuilder, messageIdOffset: Int, creationDateOffset: Int, originatorOffset: Int, missionNameOffset: Int, vehicleNameOffset: Int, timeSystemOffset: Int, refFrameOffset: Int, launchEpochOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, stepSize: Double, launchDataOffset: Int, rocketConfigurationOffset: Int, eventRecordsOffset: Int, detectionsOffset: Int, boostTracksOffset: Int, burnOutVectorsOffset: Int, trajectoryOemOffset: Int, trajectoryOcmOffset: Int, atmosphereOffset: Int, hypersonicConditionsOffset: Int, propagatorNameOffset: Int, propagatorVersionOffset: Int, guidanceModelOffset: Int, thrustModelOffset: Int, aerodynamicModelOffset: Int, phase: Byte, constraintStatus: Byte, timeFromLaunchSOffset: Int, latitudeDegOffset: Int, longitudeDegOffset: Int, altitudeMOffset: Int, downrangeMOffset: Int, speedMPerSOffset: Int, machOffset: Int, dynamicPressurePaOffset: Int, heatFluxWPerM2Offset: Int, massKgOffset: Int, thrustNOffset: Int, accelerationGOffset: Int, pitchDegOffset: Int, flightPathAngleDegOffset: Int, iipLatitudeDegOffset: Int, iipLongitudeDegOffset: Int, maxDynamicPressurePa: Double, maxDynamicPressureEpochOffset: Int, maxHeatFluxWPerM2: Double, maxHeatFluxEpochOffset: Int, orbitInsertionEpochOffset: Int, apoapsisM: Double, periapsisM: Double, inclinationDeg: Double, payloadInjectionErrorMPerS: Double, ascentEventsOffset: Int, constraintViolationsOffset: Int, assumptionsOffset: Int, commentOffset: Int, targetOrbitOffset: Int, trajectorySource: Byte, speedReference: Byte, insertionOffset: Int, instantaneousPeriapsisAltitudeMOffset: Int, instantaneousApoapsisAltitudeMOffset: Int, inPlaneLiftoffEpochsOffset: Int, hazardAreasOffset: Int, branchesOffset: Int, azimuthFitOffset: Int, referenceAscentOffset: Int, trajectoryConfidence: Float, plumeOpticalStatesOffset: Int, plumeVisibilityGridOffset: Int, viewingRecommendationsOffset: Int, targetLatitudeDeg: Double, targetLongitudeDeg: Double, targetAltitudeM: Double, targetSiteIdOffset: Int, targetEntityIdOffset: Int, milestonesCidOffset: Int, maneuverPlanCidOffset: Int) : Int {
+            builder.startTable(79)
+            addTARGETALTITUDEM(builder, targetAltitudeM)
+            addTARGETLONGITUDEDEG(builder, targetLongitudeDeg)
+            addTARGETLATITUDEDEG(builder, targetLatitudeDeg)
             addPAYLOADINJECTIONERRORMPERS(builder, payloadInjectionErrorMPerS)
             addINCLINATIONDEG(builder, inclinationDeg)
             addPERIAPSISM(builder, periapsisM)
@@ -1074,6 +1157,10 @@ class LAM : Table() {
             addMAXHEATFLUXWPERM2(builder, maxHeatFluxWPerM2)
             addMAXDYNAMICPRESSUREPA(builder, maxDynamicPressurePa)
             addSTEPSIZE(builder, stepSize)
+            addMANEUVERPLANCID(builder, maneuverPlanCidOffset)
+            addMILESTONESCID(builder, milestonesCidOffset)
+            addTARGETENTITYID(builder, targetEntityIdOffset)
+            addTARGETSITEID(builder, targetSiteIdOffset)
             addVIEWINGRECOMMENDATIONS(builder, viewingRecommendationsOffset)
             addPLUMEVISIBILITYGRID(builder, plumeVisibilityGridOffset)
             addPLUMEOPTICALSTATES(builder, plumeOpticalStatesOffset)
@@ -1141,7 +1228,7 @@ class LAM : Table() {
             addPHASE(builder, phase)
             return endLAM(builder)
         }
-        fun startLAM(builder: FlatBufferBuilder) = builder.startTable(72)
+        fun startLAM(builder: FlatBufferBuilder) = builder.startTable(79)
         fun addMESSAGEID(builder: FlatBufferBuilder, messageId: Int) = builder.addOffset(0, messageId, 0)
         fun addCREATIONDATE(builder: FlatBufferBuilder, creationDate: Int) = builder.addOffset(1, creationDate, 0)
         fun addORIGINATOR(builder: FlatBufferBuilder, originator: Int) = builder.addOffset(2, originator, 0)
@@ -1462,6 +1549,13 @@ class LAM : Table() {
             return builder.endVector()
         }
         fun startViewingRecommendationsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addTARGETLATITUDEDEG(builder: FlatBufferBuilder, targetLatitudeDeg: Double) = builder.addDouble(72, targetLatitudeDeg, Double.NaN)
+        fun addTARGETLONGITUDEDEG(builder: FlatBufferBuilder, targetLongitudeDeg: Double) = builder.addDouble(73, targetLongitudeDeg, Double.NaN)
+        fun addTARGETALTITUDEM(builder: FlatBufferBuilder, targetAltitudeM: Double) = builder.addDouble(74, targetAltitudeM, Double.NaN)
+        fun addTARGETSITEID(builder: FlatBufferBuilder, targetSiteId: Int) = builder.addOffset(75, targetSiteId, 0)
+        fun addTARGETENTITYID(builder: FlatBufferBuilder, targetEntityId: Int) = builder.addOffset(76, targetEntityId, 0)
+        fun addMILESTONESCID(builder: FlatBufferBuilder, milestonesCid: Int) = builder.addOffset(77, milestonesCid, 0)
+        fun addMANEUVERPLANCID(builder: FlatBufferBuilder, maneuverPlanCid: Int) = builder.addOffset(78, maneuverPlanCid, 0)
         fun endLAM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

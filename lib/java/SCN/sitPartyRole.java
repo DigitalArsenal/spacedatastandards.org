@@ -22,8 +22,12 @@ public final class sitPartyRole {
    * Licenses and inspects the site
    */
   public static final byte REGULATOR = 3;
+  /**
+   * Higher military command, service branch, or operational formation exercising authority over the site
+   */
+  public static final byte COMMAND = 4;
 
-  public static final String[] names = { "UNSPECIFIED", "OPERATOR", "OWNER", "REGULATOR", };
+  public static final String[] names = { "UNSPECIFIED", "OPERATOR", "OWNER", "REGULATOR", "COMMAND", };
 
   public static String name(int e) { return names[e]; }
 }

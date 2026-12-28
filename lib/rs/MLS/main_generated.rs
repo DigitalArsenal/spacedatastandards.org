@@ -7,11 +7,11 @@ extern crate alloc;
 pub const ENUM_MIN_MLS_MILESTONE_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_MLS_MILESTONE_KIND: i8 = 9;
+pub const ENUM_MAX_MLS_MILESTONE_KIND: i8 = 22;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_MLS_MILESTONE_KIND: [mlsMilestoneKind; 10] = [
+pub const ENUM_VALUES_MLS_MILESTONE_KIND: [mlsMilestoneKind; 23] = [
     mlsMilestoneKind::UNSPECIFIED,
     mlsMilestoneKind::LIFTOFF,
     mlsMilestoneKind::STAGING,
@@ -22,6 +22,19 @@ pub const ENUM_VALUES_MLS_MILESTONE_KIND: [mlsMilestoneKind; 10] = [
     mlsMilestoneKind::LANDING,
     mlsMilestoneKind::SPLASHDOWN,
     mlsMilestoneKind::OTHER,
+    mlsMilestoneKind::BOOST,
+    mlsMilestoneKind::POWERED_FLIGHT,
+    mlsMilestoneKind::MIDCOURSE_COAST,
+    mlsMilestoneKind::HYPERSONIC_GLIDE,
+    mlsMilestoneKind::CRUISE,
+    mlsMilestoneKind::PBV_DEPLOYMENT,
+    mlsMilestoneKind::MIRV_SEPARATION,
+    mlsMilestoneKind::REENTRY,
+    mlsMilestoneKind::TERMINAL,
+    mlsMilestoneKind::INTERCEPT,
+    mlsMilestoneKind::IMPACT,
+    mlsMilestoneKind::DETONATION,
+    mlsMilestoneKind::BURN,
 ];
 
 /// What a milestone is. Append new values only; never reorder or reuse
@@ -52,9 +65,35 @@ impl mlsMilestoneKind {
     pub const SPLASHDOWN: Self = Self(8);
     /// A stated milestone of a kind not listed here; NAME says what it is.
     pub const OTHER: Self = Self(9);
+    /// Primary rocket booster ascent burn phase.
+    pub const BOOST: Self = Self(10);
+    /// Sustained powered atmospheric or upper-stage flight phase.
+    pub const POWERED_FLIGHT: Self = Self(11);
+    /// Exo-atmospheric ballistic midcourse coast phase.
+    pub const MIDCOURSE_COAST: Self = Self(12);
+    /// Atmospheric hypersonic boost-glide phase.
+    pub const HYPERSONIC_GLIDE: Self = Self(13);
+    /// Sustained air-breathing cruise phase.
+    pub const CRUISE: Self = Self(14);
+    /// Post-boost vehicle bus activation and attitude/targeting deployment.
+    pub const PBV_DEPLOYMENT: Self = Self(15);
+    /// Reentry vehicle / MIRV separation from the post-boost bus.
+    pub const MIRV_SEPARATION: Self = Self(16);
+    /// Atmospheric reentry phase from entry interface through deceleration.
+    pub const REENTRY: Self = Self(17);
+    /// Terminal guidance / dive / homing phase.
+    pub const TERMINAL: Self = Self(18);
+    /// Defensive or offensive kinetic/proximity intercept event.
+    pub const INTERCEPT: Self = Self(19);
+    /// Kinetic or surface impact event.
+    pub const IMPACT: Self = Self(20);
+    /// Warhead detonation event.
+    pub const DETONATION: Self = Self(21);
+    /// Discrete propulsion burn segment (links via RECORD_CID to $MNV).
+    pub const BURN: Self = Self(22);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 9;
+    pub const ENUM_MAX: i8 = 22;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::LIFTOFF,
@@ -66,6 +105,19 @@ impl mlsMilestoneKind {
         Self::LANDING,
         Self::SPLASHDOWN,
         Self::OTHER,
+        Self::BOOST,
+        Self::POWERED_FLIGHT,
+        Self::MIDCOURSE_COAST,
+        Self::HYPERSONIC_GLIDE,
+        Self::CRUISE,
+        Self::PBV_DEPLOYMENT,
+        Self::MIRV_SEPARATION,
+        Self::REENTRY,
+        Self::TERMINAL,
+        Self::INTERCEPT,
+        Self::IMPACT,
+        Self::DETONATION,
+        Self::BURN,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -81,6 +133,19 @@ impl mlsMilestoneKind {
             Self::LANDING => Some("LANDING"),
             Self::SPLASHDOWN => Some("SPLASHDOWN"),
             Self::OTHER => Some("OTHER"),
+            Self::BOOST => Some("BOOST"),
+            Self::POWERED_FLIGHT => Some("POWERED_FLIGHT"),
+            Self::MIDCOURSE_COAST => Some("MIDCOURSE_COAST"),
+            Self::HYPERSONIC_GLIDE => Some("HYPERSONIC_GLIDE"),
+            Self::CRUISE => Some("CRUISE"),
+            Self::PBV_DEPLOYMENT => Some("PBV_DEPLOYMENT"),
+            Self::MIRV_SEPARATION => Some("MIRV_SEPARATION"),
+            Self::REENTRY => Some("REENTRY"),
+            Self::TERMINAL => Some("TERMINAL"),
+            Self::INTERCEPT => Some("INTERCEPT"),
+            Self::IMPACT => Some("IMPACT"),
+            Self::DETONATION => Some("DETONATION"),
+            Self::BURN => Some("BURN"),
             _ => None,
         }
     }

@@ -21,6 +21,16 @@ enum ENGINE_TYPE:
     ENGINE_TYPE_ION = 3
     ENGINE_TYPE_NUCLEAR_THERMAL = 4
     ENGINE_TYPE_OTHER = 5
+    /// Air-breathing turbojet engine.
+    ENGINE_TYPE_TURBOJET = 6
+    /// Air-breathing turbofan engine.
+    ENGINE_TYPE_TURBOFAN = 7
+    /// Air-breathing ramjet engine.
+    ENGINE_TYPE_RAMJET = 8
+    /// Air-breathing supersonic combustion ramjet engine.
+    ENGINE_TYPE_SCRAMJET = 9
+    /// Dual-mode ramjet/scramjet propulsion system.
+    ENGINE_TYPE_DUAL_MODE_SCRAMJET = 10
 
 /// Where a stated figure comes from.
 /// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
@@ -62,6 +72,8 @@ class ROC
 class ROCLaunchEscapeSystem
 
 class ROCEquipmentBay
+
+class ROCAeroPolarPoint
 
 class ROCFigureSource
 
@@ -254,6 +266,50 @@ struct ROCEquipmentBayBuilder:
     def end():
         return b_.EndObject()
 
+/// One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.
+/// NaN means not stated.
+class ROCAeroPolarPoint : flatbuffers.handle
+    /// Freestream Mach number.
+    def MACH() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, nan)
+    /// Angle of attack, degrees.
+    def ALPHA_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Drag coefficient referenced to REFERENCE_AREA_M2.
+    def CD() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Lift coefficient referenced to REFERENCE_AREA_M2.
+    def CL() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Lift-to-drag ratio at this flight condition.
+    def L_OVER_D() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+
+def GetRootAsROCAeroPolarPoint(buf:string): return ROCAeroPolarPoint { buf, flatbuffers.indirect(buf, 0) }
+
+struct ROCAeroPolarPointBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_MACH(MACH:float):
+        b_.PrependFloat64Slot(0, MACH, nan)
+        return this
+    def add_ALPHA_DEG(ALPHA_DEG:float):
+        b_.PrependFloat64Slot(1, ALPHA_DEG, nan)
+        return this
+    def add_CD(CD:float):
+        b_.PrependFloat64Slot(2, CD, nan)
+        return this
+    def add_CL(CL:float):
+        b_.PrependFloat64Slot(3, CL, nan)
+        return this
+    def add_L_OVER_D(L_OVER_D:float):
+        b_.PrependFloat64Slot(4, L_OVER_D, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// The source of one or more figures of the table that carries this entry.
 /// A figure without an entry has no source, and a reader that needs a
 /// sourced figure refuses it.
@@ -366,13 +422,39 @@ class STAGE : flatbuffers.handle
     /// stated.
     def HYPERSONIC_L_OVER_D() -> float:
         return flatbuffers.field_float64(buf_, pos_, 30, nan)
+    /// Outer diameter of the stage, m. NaN: not stated.
+    def DIAMETER_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 32, nan)
+    /// Overall length of the stage, m. NaN: not stated.
+    def LENGTH_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 34, nan)
+    /// Aerodynamic reference cross-sectional area, m^2. NaN: not stated.
+    def REFERENCE_AREA_M2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 36, nan)
+    /// Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.
+    def DRAG_COEFFICIENT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 38, nan)
+    /// Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.
+    def IGNITION_DELAY_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 40, nan)
+    /// Delay after burnout before stage jettison / separation, s. NaN: not stated.
+    def SEPARATION_OFFSET_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 42, nan)
+    /// True when this stage separates and drops after burnout.
+    def DROP_ON_BURNOUT() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 44, 1))
+    /// Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
+    def AERO_POLAR(i:int) -> ROCAeroPolarPoint:
+        return ROCAeroPolarPoint { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 46) + i * 4) }
+    def AERO_POLAR_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 46)
 
 def GetRootAsSTAGE(buf:string): return STAGE { buf, flatbuffers.indirect(buf, 0) }
 
 struct STAGEBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(14)
+        b_.StartObject(22)
         return this
     def add_STAGE_NUMBER(STAGE_NUMBER:int):
         b_.PrependInt32Slot(0, STAGE_NUMBER, 0)
@@ -416,6 +498,30 @@ struct STAGEBuilder:
     def add_HYPERSONIC_L_OVER_D(HYPERSONIC_L_OVER_D:float):
         b_.PrependFloat64Slot(13, HYPERSONIC_L_OVER_D, nan)
         return this
+    def add_DIAMETER_M(DIAMETER_M:float):
+        b_.PrependFloat64Slot(14, DIAMETER_M, nan)
+        return this
+    def add_LENGTH_M(LENGTH_M:float):
+        b_.PrependFloat64Slot(15, LENGTH_M, nan)
+        return this
+    def add_REFERENCE_AREA_M2(REFERENCE_AREA_M2:float):
+        b_.PrependFloat64Slot(16, REFERENCE_AREA_M2, nan)
+        return this
+    def add_DRAG_COEFFICIENT(DRAG_COEFFICIENT:float):
+        b_.PrependFloat64Slot(17, DRAG_COEFFICIENT, nan)
+        return this
+    def add_IGNITION_DELAY_S(IGNITION_DELAY_S:float):
+        b_.PrependFloat64Slot(18, IGNITION_DELAY_S, nan)
+        return this
+    def add_SEPARATION_OFFSET_S(SEPARATION_OFFSET_S:float):
+        b_.PrependFloat64Slot(19, SEPARATION_OFFSET_S, nan)
+        return this
+    def add_DROP_ON_BURNOUT(DROP_ON_BURNOUT:bool):
+        b_.PrependBoolSlot(20, DROP_ON_BURNOUT, 1)
+        return this
+    def add_AERO_POLAR(AERO_POLAR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, AERO_POLAR)
+        return this
     def end():
         return b_.EndObject()
 
@@ -436,6 +542,13 @@ def STAGECreateFIGURESOURCESVector(b_:flatbuffers.builder, v_:[flatbuffers.offse
 def STAGEStartCOMPATIBLEPARTNERSTAGESVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def STAGECreateCOMPATIBLEPARTNERSTAGESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def STAGEStartAEROPOLARVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def STAGECreateAEROPOLARVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

@@ -182,8 +182,162 @@ func (rcv *MSLWarheadProfile) ProvenanceNote() []byte {
 }
 
 /// Source citation or public-estimate provenance note.
+/// Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+func (rcv *MSLWarheadProfile) YIELD_KT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSLWarheadProfile) YieldKt() float64 {
+	return rcv.YIELD_KT()
+}
+
+/// Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+func (rcv *MSLWarheadProfile) MutateYIELD_KT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(18, n)
+}
+
+func (rcv *MSLWarheadProfile) MutateYieldKt(n float64) bool {
+	return rcv.MutateYIELD_KT(n)
+}
+
+/// Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+func (rcv *MSLWarheadProfile) MIN_YIELD_KT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSLWarheadProfile) MinYieldKt() float64 {
+	return rcv.MIN_YIELD_KT()
+}
+
+/// Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+func (rcv *MSLWarheadProfile) MutateMIN_YIELD_KT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(20, n)
+}
+
+func (rcv *MSLWarheadProfile) MutateMinYieldKt(n float64) bool {
+	return rcv.MutateMIN_YIELD_KT(n)
+}
+
+/// Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+func (rcv *MSLWarheadProfile) MAX_YIELD_KT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSLWarheadProfile) MaxYieldKt() float64 {
+	return rcv.MAX_YIELD_KT()
+}
+
+/// Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+func (rcv *MSLWarheadProfile) MutateMAX_YIELD_KT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(22, n)
+}
+
+func (rcv *MSLWarheadProfile) MutateMaxYieldKt(n float64) bool {
+	return rcv.MutateMAX_YIELD_KT(n)
+}
+
+/// Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+func (rcv *MSLWarheadProfile) MIRV_COUNT() uint16 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.GetUint16(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *MSLWarheadProfile) MirvCount() uint16 {
+	return rcv.MIRV_COUNT()
+}
+
+/// Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+func (rcv *MSLWarheadProfile) MutateMIRV_COUNT(n uint16) bool {
+	return rcv._tab.MutateUint16Slot(24, n)
+}
+
+func (rcv *MSLWarheadProfile) MutateMirvCount(n uint16) bool {
+	return rcv.MutateMIRV_COUNT(n)
+}
+
+/// Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated.
+func (rcv *MSLWarheadProfile) DECOY_COUNT() uint16 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.GetUint16(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *MSLWarheadProfile) DecoyCount() uint16 {
+	return rcv.DECOY_COUNT()
+}
+
+/// Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated.
+func (rcv *MSLWarheadProfile) MutateDECOY_COUNT(n uint16) bool {
+	return rcv._tab.MutateUint16Slot(26, n)
+}
+
+func (rcv *MSLWarheadProfile) MutateDecoyCount(n uint16) bool {
+	return rcv.MutateDECOY_COUNT(n)
+}
+
+/// Circular error probable (CEP), m. NaN means not stated.
+func (rcv *MSLWarheadProfile) CEP_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSLWarheadProfile) CepM() float64 {
+	return rcv.CEP_M()
+}
+
+/// Circular error probable (CEP), m. NaN means not stated.
+func (rcv *MSLWarheadProfile) MutateCEP_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(28, n)
+}
+
+func (rcv *MSLWarheadProfile) MutateCepM(n float64) bool {
+	return rcv.MutateCEP_M(n)
+}
+
+/// Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+func (rcv *MSLWarheadProfile) NOMINAL_BURST_HEIGHT_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSLWarheadProfile) NominalBurstHeightM() float64 {
+	return rcv.NOMINAL_BURST_HEIGHT_M()
+}
+
+/// Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+func (rcv *MSLWarheadProfile) MutateNOMINAL_BURST_HEIGHT_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(30, n)
+}
+
+func (rcv *MSLWarheadProfile) MutateNominalBurstHeightM(n float64) bool {
+	return rcv.MutateNOMINAL_BURST_HEIGHT_M(n)
+}
+
 func MSLWarheadProfileStart(builder *flatbuffers.Builder) {
-	builder.StartObject(7)
+	builder.StartObject(14)
 }
 func MSLWarheadProfileAddWARHEAD_TYPE(builder *flatbuffers.Builder, WARHEAD_TYPE mslWarheadKind) {
 	builder.PrependInt8Slot(0, int8(WARHEAD_TYPE), 0)
@@ -226,6 +380,48 @@ func MSLWarheadProfileAddPROVENANCE_NOTE(builder *flatbuffers.Builder, PROVENANC
 }
 func MSLWarheadProfileAddProvenanceNote(builder *flatbuffers.Builder, PROVENANCE_NOTE flatbuffers.UOffsetT) {
 	MSLWarheadProfileAddPROVENANCE_NOTE(builder, PROVENANCE_NOTE)
+}
+func MSLWarheadProfileAddYIELD_KT(builder *flatbuffers.Builder, YIELD_KT float64) {
+	builder.PrependFloat64Slot(7, YIELD_KT, float64(math.NaN()))
+}
+func MSLWarheadProfileAddYieldKt(builder *flatbuffers.Builder, YIELD_KT float64) {
+	MSLWarheadProfileAddYIELD_KT(builder, YIELD_KT)
+}
+func MSLWarheadProfileAddMIN_YIELD_KT(builder *flatbuffers.Builder, MIN_YIELD_KT float64) {
+	builder.PrependFloat64Slot(8, MIN_YIELD_KT, float64(math.NaN()))
+}
+func MSLWarheadProfileAddMinYieldKt(builder *flatbuffers.Builder, MIN_YIELD_KT float64) {
+	MSLWarheadProfileAddMIN_YIELD_KT(builder, MIN_YIELD_KT)
+}
+func MSLWarheadProfileAddMAX_YIELD_KT(builder *flatbuffers.Builder, MAX_YIELD_KT float64) {
+	builder.PrependFloat64Slot(9, MAX_YIELD_KT, float64(math.NaN()))
+}
+func MSLWarheadProfileAddMaxYieldKt(builder *flatbuffers.Builder, MAX_YIELD_KT float64) {
+	MSLWarheadProfileAddMAX_YIELD_KT(builder, MAX_YIELD_KT)
+}
+func MSLWarheadProfileAddMIRV_COUNT(builder *flatbuffers.Builder, MIRV_COUNT uint16) {
+	builder.PrependUint16Slot(10, MIRV_COUNT, 0)
+}
+func MSLWarheadProfileAddMirvCount(builder *flatbuffers.Builder, MIRV_COUNT uint16) {
+	MSLWarheadProfileAddMIRV_COUNT(builder, MIRV_COUNT)
+}
+func MSLWarheadProfileAddDECOY_COUNT(builder *flatbuffers.Builder, DECOY_COUNT uint16) {
+	builder.PrependUint16Slot(11, DECOY_COUNT, 0)
+}
+func MSLWarheadProfileAddDecoyCount(builder *flatbuffers.Builder, DECOY_COUNT uint16) {
+	MSLWarheadProfileAddDECOY_COUNT(builder, DECOY_COUNT)
+}
+func MSLWarheadProfileAddCEP_M(builder *flatbuffers.Builder, CEP_M float64) {
+	builder.PrependFloat64Slot(12, CEP_M, float64(math.NaN()))
+}
+func MSLWarheadProfileAddCepM(builder *flatbuffers.Builder, CEP_M float64) {
+	MSLWarheadProfileAddCEP_M(builder, CEP_M)
+}
+func MSLWarheadProfileAddNOMINAL_BURST_HEIGHT_M(builder *flatbuffers.Builder, NOMINAL_BURST_HEIGHT_M float64) {
+	builder.PrependFloat64Slot(13, NOMINAL_BURST_HEIGHT_M, float64(math.NaN()))
+}
+func MSLWarheadProfileAddNominalBurstHeightM(builder *flatbuffers.Builder, NOMINAL_BURST_HEIGHT_M float64) {
+	MSLWarheadProfileAddNOMINAL_BURST_HEIGHT_M(builder, NOMINAL_BURST_HEIGHT_M)
 }
 func MSLWarheadProfileEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

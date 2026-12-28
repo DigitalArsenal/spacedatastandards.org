@@ -16,5 +16,16 @@ class lamMissionPhase private constructor() {
         const val ORBIT_INSERTION: Byte = 7
         const val ABORT: Byte = 8
         const val COMPLETE: Byte = 9
+        const val POWERED_GLIDE: Byte = 10
+        const val HYPERSONIC_GLIDE: Byte = 11
+        const val MIDCOURSE_COAST: Byte = 12
+        const val PBV_DEPLOYMENT: Byte = 13
+        const val MIRV_SEPARATION: Byte = 14
+        const val REENTRY: Byte = 15
+        const val TERMINAL: Byte = 16
+        const val INTERCEPT: Byte = 17
+        const val IMPACT: Byte = 18
+        const val CRUISE: Byte = 19
+        const val DETONATION: Byte = 20
     }
 }

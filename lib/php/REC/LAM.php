@@ -1035,22 +1035,80 @@ class LAM extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated.
+    /**
+     * @return double
+     */
+    public function getTARGET_LATITUDE_DEG()
+    {
+        $o = $this->__offset(148);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated.
+    /**
+     * @return double
+     */
+    public function getTARGET_LONGITUDE_DEG()
+    {
+        $o = $this->__offset(150);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getTARGET_ALTITUDE_M()
+    {
+        $o = $this->__offset(152);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Optional primary target $SIT.ID.
+    public function getTARGET_SITE_ID()
+    {
+        $o = $this->__offset(154);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Optional primary target entity identifier (e.g. satellite or moving track).
+    public function getTARGET_ENTITY_ID()
+    {
+        $o = $this->__offset(156);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Optional CIDv1 of the companion $MLS mission milestones timeline record.
+    public function getMILESTONES_CID()
+    {
+        $o = $this->__offset(158);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Optional CIDv1 of the companion $MNV burn/maneuver plan record.
+    public function getMANEUVER_PLAN_CID()
+    {
+        $o = $this->__offset(160);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startLAM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(72);
+        $builder->StartObject(79);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return LAM
      */
-    public static function createLAM(FlatBufferBuilder $builder, $MESSAGE_ID, $CREATION_DATE, $ORIGINATOR, $MISSION_NAME, $VEHICLE_NAME, $TIME_SYSTEM, $REF_FRAME, $LAUNCH_EPOCH, $START_TIME, $STOP_TIME, $STEP_SIZE, $LAUNCH_DATA, $ROCKET_CONFIGURATION, $EVENT_RECORDS, $DETECTIONS, $BOOST_TRACKS, $BURN_OUT_VECTORS, $TRAJECTORY_OEM, $TRAJECTORY_OCM, $ATMOSPHERE, $HYPERSONIC_CONDITIONS, $PROPAGATOR_NAME, $PROPAGATOR_VERSION, $GUIDANCE_MODEL, $THRUST_MODEL, $AERODYNAMIC_MODEL, $PHASE, $CONSTRAINT_STATUS, $TIME_FROM_LAUNCH_S, $LATITUDE_DEG, $LONGITUDE_DEG, $ALTITUDE_M, $DOWNRANGE_M, $SPEED_M_PER_S, $MACH, $DYNAMIC_PRESSURE_PA, $HEAT_FLUX_W_PER_M2, $MASS_KG, $THRUST_N, $ACCELERATION_G, $PITCH_DEG, $FLIGHT_PATH_ANGLE_DEG, $IIP_LATITUDE_DEG, $IIP_LONGITUDE_DEG, $MAX_DYNAMIC_PRESSURE_PA, $MAX_DYNAMIC_PRESSURE_EPOCH, $MAX_HEAT_FLUX_W_PER_M2, $MAX_HEAT_FLUX_EPOCH, $ORBIT_INSERTION_EPOCH, $APOAPSIS_M, $PERIAPSIS_M, $INCLINATION_DEG, $PAYLOAD_INJECTION_ERROR_M_PER_S, $ASCENT_EVENTS, $CONSTRAINT_VIOLATIONS, $ASSUMPTIONS, $COMMENT, $TARGET_ORBIT, $TRAJECTORY_SOURCE, $SPEED_REFERENCE, $INSERTION, $INSTANTANEOUS_PERIAPSIS_ALTITUDE_M, $INSTANTANEOUS_APOAPSIS_ALTITUDE_M, $IN_PLANE_LIFTOFF_EPOCHS, $HAZARD_AREAS, $BRANCHES, $AZIMUTH_FIT, $REFERENCE_ASCENT, $TRAJECTORY_CONFIDENCE, $PLUME_OPTICAL_STATES, $PLUME_VISIBILITY_GRID, $VIEWING_RECOMMENDATIONS)
+    public static function createLAM(FlatBufferBuilder $builder, $MESSAGE_ID, $CREATION_DATE, $ORIGINATOR, $MISSION_NAME, $VEHICLE_NAME, $TIME_SYSTEM, $REF_FRAME, $LAUNCH_EPOCH, $START_TIME, $STOP_TIME, $STEP_SIZE, $LAUNCH_DATA, $ROCKET_CONFIGURATION, $EVENT_RECORDS, $DETECTIONS, $BOOST_TRACKS, $BURN_OUT_VECTORS, $TRAJECTORY_OEM, $TRAJECTORY_OCM, $ATMOSPHERE, $HYPERSONIC_CONDITIONS, $PROPAGATOR_NAME, $PROPAGATOR_VERSION, $GUIDANCE_MODEL, $THRUST_MODEL, $AERODYNAMIC_MODEL, $PHASE, $CONSTRAINT_STATUS, $TIME_FROM_LAUNCH_S, $LATITUDE_DEG, $LONGITUDE_DEG, $ALTITUDE_M, $DOWNRANGE_M, $SPEED_M_PER_S, $MACH, $DYNAMIC_PRESSURE_PA, $HEAT_FLUX_W_PER_M2, $MASS_KG, $THRUST_N, $ACCELERATION_G, $PITCH_DEG, $FLIGHT_PATH_ANGLE_DEG, $IIP_LATITUDE_DEG, $IIP_LONGITUDE_DEG, $MAX_DYNAMIC_PRESSURE_PA, $MAX_DYNAMIC_PRESSURE_EPOCH, $MAX_HEAT_FLUX_W_PER_M2, $MAX_HEAT_FLUX_EPOCH, $ORBIT_INSERTION_EPOCH, $APOAPSIS_M, $PERIAPSIS_M, $INCLINATION_DEG, $PAYLOAD_INJECTION_ERROR_M_PER_S, $ASCENT_EVENTS, $CONSTRAINT_VIOLATIONS, $ASSUMPTIONS, $COMMENT, $TARGET_ORBIT, $TRAJECTORY_SOURCE, $SPEED_REFERENCE, $INSERTION, $INSTANTANEOUS_PERIAPSIS_ALTITUDE_M, $INSTANTANEOUS_APOAPSIS_ALTITUDE_M, $IN_PLANE_LIFTOFF_EPOCHS, $HAZARD_AREAS, $BRANCHES, $AZIMUTH_FIT, $REFERENCE_ASCENT, $TRAJECTORY_CONFIDENCE, $PLUME_OPTICAL_STATES, $PLUME_VISIBILITY_GRID, $VIEWING_RECOMMENDATIONS, $TARGET_LATITUDE_DEG, $TARGET_LONGITUDE_DEG, $TARGET_ALTITUDE_M, $TARGET_SITE_ID, $TARGET_ENTITY_ID, $MILESTONES_CID, $MANEUVER_PLAN_CID)
     {
-        $builder->startObject(72);
+        $builder->startObject(79);
         self::addMESSAGE_ID($builder, $MESSAGE_ID);
         self::addCREATION_DATE($builder, $CREATION_DATE);
         self::addORIGINATOR($builder, $ORIGINATOR);
@@ -1123,6 +1181,13 @@ class LAM extends Table
         self::addPLUME_OPTICAL_STATES($builder, $PLUME_OPTICAL_STATES);
         self::addPLUME_VISIBILITY_GRID($builder, $PLUME_VISIBILITY_GRID);
         self::addVIEWING_RECOMMENDATIONS($builder, $VIEWING_RECOMMENDATIONS);
+        self::addTARGET_LATITUDE_DEG($builder, $TARGET_LATITUDE_DEG);
+        self::addTARGET_LONGITUDE_DEG($builder, $TARGET_LONGITUDE_DEG);
+        self::addTARGET_ALTITUDE_M($builder, $TARGET_ALTITUDE_M);
+        self::addTARGET_SITE_ID($builder, $TARGET_SITE_ID);
+        self::addTARGET_ENTITY_ID($builder, $TARGET_ENTITY_ID);
+        self::addMILESTONES_CID($builder, $MILESTONES_CID);
+        self::addMANEUVER_PLAN_CID($builder, $MANEUVER_PLAN_CID);
         $o = $builder->endObject();
         return $o;
     }
@@ -2589,6 +2654,76 @@ class LAM extends Table
     public static function startVIEWING_RECOMMENDATIONSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTARGET_LATITUDE_DEG(FlatBufferBuilder $builder, $TARGET_LATITUDE_DEG)
+    {
+        $builder->addDoubleX(72, $TARGET_LATITUDE_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTARGET_LONGITUDE_DEG(FlatBufferBuilder $builder, $TARGET_LONGITUDE_DEG)
+    {
+        $builder->addDoubleX(73, $TARGET_LONGITUDE_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTARGET_ALTITUDE_M(FlatBufferBuilder $builder, $TARGET_ALTITUDE_M)
+    {
+        $builder->addDoubleX(74, $TARGET_ALTITUDE_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addTARGET_SITE_ID(FlatBufferBuilder $builder, $TARGET_SITE_ID)
+    {
+        $builder->addOffsetX(75, $TARGET_SITE_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addTARGET_ENTITY_ID(FlatBufferBuilder $builder, $TARGET_ENTITY_ID)
+    {
+        $builder->addOffsetX(76, $TARGET_ENTITY_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addMILESTONES_CID(FlatBufferBuilder $builder, $MILESTONES_CID)
+    {
+        $builder->addOffsetX(77, $MILESTONES_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addMANEUVER_PLAN_CID(FlatBufferBuilder $builder, $MANEUVER_PLAN_CID)
+    {
+        $builder->addOffsetX(78, $MANEUVER_PLAN_CID, 0);
     }
 
     /**

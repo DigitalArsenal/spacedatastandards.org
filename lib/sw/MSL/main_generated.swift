@@ -33,8 +33,13 @@ public enum MissileType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
   case hypersonicGlide = 18
   case midcourseInterceptor = 19
   case owaStrikeDrone = 20
+  case hypersonicCruise = 21
+  case icbm = 22
+  case slbm = 23
+  case mirvRv = 24
+  case abmEndoInterceptor = 25
 
-  public static var max: MissileType { return .owaStrikeDrone }
+  public static var max: MissileType { return .abmEndoInterceptor }
   public static var min: MissileType { return .aamIr }
 }
 
@@ -103,8 +108,13 @@ public enum MissilePhase: Int8, FlatbuffersVectorInitializable, Enum, Verifiable
   case divertAttitudeControl = 11
   case acquisition = 12
   case virtualIntercept = 13
+  case hypersonicGlide = 14
+  case postBoostDispense = 15
+  case reentry = 16
+  case impact = 17
+  case detonation = 18
 
-  public static var max: MissilePhase { return .virtualIntercept }
+  public static var max: MissilePhase { return .detonation }
   public static var min: MissilePhase { return .captive }
 }
 
@@ -161,8 +171,12 @@ public enum mslWarheadKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
   case kineticHtk = 9
   case submunition = 10
   case other = 11
+  case nuclearFission = 12
+  case thermonuclear = 13
+  case enhancedRadiation = 14
+  case nuclearEmp = 15
 
-  public static var max: mslWarheadKind { return .other }
+  public static var max: mslWarheadKind { return .nuclearEmp }
   public static var min: mslWarheadKind { return .unspecified }
 }
 
@@ -205,6 +219,13 @@ public struct MSLWarheadProfile: FlatBufferVerifiableTable, FlatbuffersVectorIni
     static let TARGET_CLASS_COUPLING: VOffset = 12
     static let ESTIMATE_UNCERTAINTY_FRAC: VOffset = 14
     static let PROVENANCE_NOTE: VOffset = 16
+    static let YIELD_KT: VOffset = 18
+    static let MIN_YIELD_KT: VOffset = 20
+    static let MAX_YIELD_KT: VOffset = 22
+    static let MIRV_COUNT: VOffset = 24
+    static let DECOY_COUNT: VOffset = 26
+    static let CEP_M: VOffset = 28
+    static let NOMINAL_BURST_HEIGHT_M: VOffset = 30
   }
 
   ///  Warhead classification.
@@ -223,7 +244,21 @@ public struct MSLWarheadProfile: FlatBufferVerifiableTable, FlatbuffersVectorIni
   ///  Source citation or public-estimate provenance note.
   public var PROVENANCE_NOTE: String? { let o = _accessor.offset(VT.PROVENANCE_NOTE); return o == 0 ? nil : _accessor.string(at: o) }
   public var PROVENANCE_NOTESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROVENANCE_NOTE) }
-  public static func startMSLWarheadProfile(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  ///  Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+  public var YIELD_KT: Double { let o = _accessor.offset(VT.YIELD_KT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  public var MIN_YIELD_KT: Double { let o = _accessor.offset(VT.MIN_YIELD_KT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  public var MAX_YIELD_KT: Double { let o = _accessor.offset(VT.MAX_YIELD_KT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+  public var MIRV_COUNT: UInt16 { let o = _accessor.offset(VT.MIRV_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  ///  Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated.
+  public var DECOY_COUNT: UInt16 { let o = _accessor.offset(VT.DECOY_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  ///  Circular error probable (CEP), m. NaN means not stated.
+  public var CEP_M: Double { let o = _accessor.offset(VT.CEP_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+  public var NOMINAL_BURST_HEIGHT_M: Double { let o = _accessor.offset(VT.NOMINAL_BURST_HEIGHT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startMSLWarheadProfile(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
   public static func add(WARHEAD_TYPE: mslWarheadKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WARHEAD_TYPE.rawValue, def: 0, at: VT.WARHEAD_TYPE) }
   public static func add(WARHEAD_MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WARHEAD_MASS_KG, def: .nan, at: VT.WARHEAD_MASS_KG) }
   public static func add(LINER_DIAMETER_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LINER_DIAMETER_M, def: .nan, at: VT.LINER_DIAMETER_M) }
@@ -231,6 +266,13 @@ public struct MSLWarheadProfile: FlatBufferVerifiableTable, FlatbuffersVectorIni
   public static func add(TARGET_CLASS_COUPLING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_CLASS_COUPLING, at: VT.TARGET_CLASS_COUPLING) }
   public static func add(ESTIMATE_UNCERTAINTY_FRAC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ESTIMATE_UNCERTAINTY_FRAC, def: .nan, at: VT.ESTIMATE_UNCERTAINTY_FRAC) }
   public static func add(PROVENANCE_NOTE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE_NOTE, at: VT.PROVENANCE_NOTE) }
+  public static func add(YIELD_KT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: YIELD_KT, def: .nan, at: VT.YIELD_KT) }
+  public static func add(MIN_YIELD_KT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_YIELD_KT, def: .nan, at: VT.MIN_YIELD_KT) }
+  public static func add(MAX_YIELD_KT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_YIELD_KT, def: .nan, at: VT.MAX_YIELD_KT) }
+  public static func add(MIRV_COUNT: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIRV_COUNT, def: 0, at: VT.MIRV_COUNT) }
+  public static func add(DECOY_COUNT: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DECOY_COUNT, def: 0, at: VT.DECOY_COUNT) }
+  public static func add(CEP_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CEP_M, def: .nan, at: VT.CEP_M) }
+  public static func add(NOMINAL_BURST_HEIGHT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NOMINAL_BURST_HEIGHT_M, def: .nan, at: VT.NOMINAL_BURST_HEIGHT_M) }
   public static func endMSLWarheadProfile(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createMSLWarheadProfile(
     _ fbb: inout FlatBufferBuilder,
@@ -240,7 +282,14 @@ public struct MSLWarheadProfile: FlatBufferVerifiableTable, FlatbuffersVectorIni
     NOMINAL_STANDOFF_M: Double = .nan,
     TARGET_CLASS_COUPLINGOffset TARGET_CLASS_COUPLING: Offset = Offset(),
     ESTIMATE_UNCERTAINTY_FRAC: Double = .nan,
-    PROVENANCE_NOTEOffset PROVENANCE_NOTE: Offset = Offset()
+    PROVENANCE_NOTEOffset PROVENANCE_NOTE: Offset = Offset(),
+    YIELD_KT: Double = .nan,
+    MIN_YIELD_KT: Double = .nan,
+    MAX_YIELD_KT: Double = .nan,
+    MIRV_COUNT: UInt16 = 0,
+    DECOY_COUNT: UInt16 = 0,
+    CEP_M: Double = .nan,
+    NOMINAL_BURST_HEIGHT_M: Double = .nan
   ) -> Offset {
     let __start = MSLWarheadProfile.startMSLWarheadProfile(&fbb)
     MSLWarheadProfile.add(WARHEAD_TYPE: WARHEAD_TYPE, &fbb)
@@ -250,6 +299,13 @@ public struct MSLWarheadProfile: FlatBufferVerifiableTable, FlatbuffersVectorIni
     MSLWarheadProfile.add(TARGET_CLASS_COUPLING: TARGET_CLASS_COUPLING, &fbb)
     MSLWarheadProfile.add(ESTIMATE_UNCERTAINTY_FRAC: ESTIMATE_UNCERTAINTY_FRAC, &fbb)
     MSLWarheadProfile.add(PROVENANCE_NOTE: PROVENANCE_NOTE, &fbb)
+    MSLWarheadProfile.add(YIELD_KT: YIELD_KT, &fbb)
+    MSLWarheadProfile.add(MIN_YIELD_KT: MIN_YIELD_KT, &fbb)
+    MSLWarheadProfile.add(MAX_YIELD_KT: MAX_YIELD_KT, &fbb)
+    MSLWarheadProfile.add(MIRV_COUNT: MIRV_COUNT, &fbb)
+    MSLWarheadProfile.add(DECOY_COUNT: DECOY_COUNT, &fbb)
+    MSLWarheadProfile.add(CEP_M: CEP_M, &fbb)
+    MSLWarheadProfile.add(NOMINAL_BURST_HEIGHT_M: NOMINAL_BURST_HEIGHT_M, &fbb)
     return MSLWarheadProfile.endMSLWarheadProfile(&fbb, start: __start)
   }
 
@@ -262,6 +318,79 @@ public struct MSLWarheadProfile: FlatBufferVerifiableTable, FlatbuffersVectorIni
     try _v.visit(field: VT.TARGET_CLASS_COUPLING, fieldName: "TARGET_CLASS_COUPLING", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.ESTIMATE_UNCERTAINTY_FRAC, fieldName: "ESTIMATE_UNCERTAINTY_FRAC", required: false, type: Double.self)
     try _v.visit(field: VT.PROVENANCE_NOTE, fieldName: "PROVENANCE_NOTE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.YIELD_KT, fieldName: "YIELD_KT", required: false, type: Double.self)
+    try _v.visit(field: VT.MIN_YIELD_KT, fieldName: "MIN_YIELD_KT", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_YIELD_KT, fieldName: "MAX_YIELD_KT", required: false, type: Double.self)
+    try _v.visit(field: VT.MIRV_COUNT, fieldName: "MIRV_COUNT", required: false, type: UInt16.self)
+    try _v.visit(field: VT.DECOY_COUNT, fieldName: "DECOY_COUNT", required: false, type: UInt16.self)
+    try _v.visit(field: VT.CEP_M, fieldName: "CEP_M", required: false, type: Double.self)
+    try _v.visit(field: VT.NOMINAL_BURST_HEIGHT_M, fieldName: "NOMINAL_BURST_HEIGHT_M", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for missile/glide atmospheric flight.
+///  NaN means not stated.
+public struct MSLAeroPolarPoint: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$MSL" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: MSLAeroPolarPoint.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let MACH: VOffset = 4
+    static let ALPHA_DEG: VOffset = 6
+    static let CD: VOffset = 8
+    static let CL: VOffset = 10
+    static let L_OVER_D: VOffset = 12
+  }
+
+  ///  Freestream Mach number.
+  public var MACH: Double { let o = _accessor.offset(VT.MACH); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Angle of attack, degrees.
+  public var ALPHA_DEG: Double { let o = _accessor.offset(VT.ALPHA_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Drag coefficient referenced to REFERENCE_AREA_M2.
+  public var CD: Double { let o = _accessor.offset(VT.CD); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Lift coefficient referenced to REFERENCE_AREA_M2.
+  public var CL: Double { let o = _accessor.offset(VT.CL); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Lift-to-drag ratio at this flight condition.
+  public var L_OVER_D: Double { let o = _accessor.offset(VT.L_OVER_D); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startMSLAeroPolarPoint(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(MACH: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MACH, def: .nan, at: VT.MACH) }
+  public static func add(ALPHA_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALPHA_DEG, def: .nan, at: VT.ALPHA_DEG) }
+  public static func add(CD: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CD, def: .nan, at: VT.CD) }
+  public static func add(CL: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CL, def: .nan, at: VT.CL) }
+  public static func add(L_OVER_D: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: L_OVER_D, def: .nan, at: VT.L_OVER_D) }
+  public static func endMSLAeroPolarPoint(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createMSLAeroPolarPoint(
+    _ fbb: inout FlatBufferBuilder,
+    MACH: Double = .nan,
+    ALPHA_DEG: Double = .nan,
+    CD: Double = .nan,
+    CL: Double = .nan,
+    L_OVER_D: Double = .nan
+  ) -> Offset {
+    let __start = MSLAeroPolarPoint.startMSLAeroPolarPoint(&fbb)
+    MSLAeroPolarPoint.add(MACH: MACH, &fbb)
+    MSLAeroPolarPoint.add(ALPHA_DEG: ALPHA_DEG, &fbb)
+    MSLAeroPolarPoint.add(CD: CD, &fbb)
+    MSLAeroPolarPoint.add(CL: CL, &fbb)
+    MSLAeroPolarPoint.add(L_OVER_D: L_OVER_D, &fbb)
+    return MSLAeroPolarPoint.endMSLAeroPolarPoint(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.MACH, fieldName: "MACH", required: false, type: Double.self)
+    try _v.visit(field: VT.ALPHA_DEG, fieldName: "ALPHA_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.CD, fieldName: "CD", required: false, type: Double.self)
+    try _v.visit(field: VT.CL, fieldName: "CL", required: false, type: Double.self)
+    try _v.visit(field: VT.L_OVER_D, fieldName: "L_OVER_D", required: false, type: Double.self)
     _v.finish()
   }
 }
@@ -410,6 +539,16 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SEEKER_FOV_DEG: VOffset = 90
     static let WARHEAD_PROFILE: VOffset = 92
     static let TEST_FLIGHT: VOffset = 94
+    static let ROC_ID: VOffset = 96
+    static let ROC_CID: VOffset = 98
+    static let MIN_RANGE_KM: VOffset = 100
+    static let MAX_RANGE_KM: VOffset = 102
+    static let APOGEE_KM: VOffset = 104
+    static let CEP_M: VOffset = 106
+    static let REFERENCE_AREA_M2: VOffset = 108
+    static let DRAG_COEFFICIENT: VOffset = 110
+    static let HYPERSONIC_L_OVER_D: VOffset = 112
+    static let AERO_POLAR: VOffset = 114
   }
 
   public var POSITION_X: Double { let o = _accessor.offset(VT.POSITION_X); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
@@ -484,7 +623,29 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var WARHEAD_PROFILE: MSLWarheadProfile? { let o = _accessor.offset(VT.WARHEAD_PROFILE); return o == 0 ? nil : MSLWarheadProfile(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   ///  Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
   public var TEST_FLIGHT: MSLTestFlight? { let o = _accessor.offset(VT.TEST_FLIGHT); return o == 0 ? nil : MSLTestFlight(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startMSL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 46) }
+  ///  Identifier of the paired $ROC multi-stage propulsion configuration.
+  public var ROC_ID: String? { let o = _accessor.offset(VT.ROC_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ROC_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ROC_ID) }
+  ///  Optional CIDv1 of the paired $ROC propulsion record.
+  public var ROC_CID: String? { let o = _accessor.offset(VT.ROC_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ROC_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ROC_CID) }
+  ///  Minimum operational engagement range, km. NaN means not stated.
+  public var MIN_RANGE_KM: Double { let o = _accessor.offset(VT.MIN_RANGE_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Maximum operational range, km. NaN means not stated.
+  public var MAX_RANGE_KM: Double { let o = _accessor.offset(VT.MAX_RANGE_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Nominal ballistic trajectory apogee altitude, km. NaN means not stated.
+  public var APOGEE_KM: Double { let o = _accessor.offset(VT.APOGEE_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Circular error probable (CEP), m. NaN means not stated.
+  public var CEP_M: Double { let o = _accessor.offset(VT.CEP_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Aerodynamic reference cross-sectional area, m^2. NaN means not stated.
+  public var REFERENCE_AREA_M2: Double { let o = _accessor.offset(VT.REFERENCE_AREA_M2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Nominal zero-lift drag coefficient. NaN means not stated.
+  public var DRAG_COEFFICIENT: Double { let o = _accessor.offset(VT.DRAG_COEFFICIENT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.
+  public var HYPERSONIC_L_OVER_D: Double { let o = _accessor.offset(VT.HYPERSONIC_L_OVER_D); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Tabulated aerodynamic polar across Mach and angle-of-attack regimes.
+  public var AERO_POLAR: FlatbufferVector<MSLAeroPolarPoint> { return _accessor.vector(at: VT.AERO_POLAR, byteSize: 4) }
+  public static func startMSL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 56) }
   public static func add(POSITION_X: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_X, def: 0.0, at: VT.POSITION_X) }
   public static func add(POSITION_Y: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Y, def: 0.0, at: VT.POSITION_Y) }
   public static func add(POSITION_Z: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Z, def: 0.0, at: VT.POSITION_Z) }
@@ -531,6 +692,16 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(SEEKER_FOV_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEEKER_FOV_DEG, def: .nan, at: VT.SEEKER_FOV_DEG) }
   public static func add(WARHEAD_PROFILE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WARHEAD_PROFILE, at: VT.WARHEAD_PROFILE) }
   public static func add(TEST_FLIGHT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TEST_FLIGHT, at: VT.TEST_FLIGHT) }
+  public static func add(ROC_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROC_ID, at: VT.ROC_ID) }
+  public static func add(ROC_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROC_CID, at: VT.ROC_CID) }
+  public static func add(MIN_RANGE_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_RANGE_KM, def: .nan, at: VT.MIN_RANGE_KM) }
+  public static func add(MAX_RANGE_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_RANGE_KM, def: .nan, at: VT.MAX_RANGE_KM) }
+  public static func add(APOGEE_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: APOGEE_KM, def: .nan, at: VT.APOGEE_KM) }
+  public static func add(CEP_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CEP_M, def: .nan, at: VT.CEP_M) }
+  public static func add(REFERENCE_AREA_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REFERENCE_AREA_M2, def: .nan, at: VT.REFERENCE_AREA_M2) }
+  public static func add(DRAG_COEFFICIENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DRAG_COEFFICIENT, def: .nan, at: VT.DRAG_COEFFICIENT) }
+  public static func add(HYPERSONIC_L_OVER_D: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HYPERSONIC_L_OVER_D, def: .nan, at: VT.HYPERSONIC_L_OVER_D) }
+  public static func addVectorOf(AERO_POLAR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AERO_POLAR, at: VT.AERO_POLAR) }
   public static func endMSL(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createMSL(
     _ fbb: inout FlatBufferBuilder,
@@ -579,7 +750,17 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     TERMINAL_AIMPOINT_IDOffset TERMINAL_AIMPOINT_ID: Offset = Offset(),
     SEEKER_FOV_DEG: Float32 = .nan,
     WARHEAD_PROFILEOffset WARHEAD_PROFILE: Offset = Offset(),
-    TEST_FLIGHTOffset TEST_FLIGHT: Offset = Offset()
+    TEST_FLIGHTOffset TEST_FLIGHT: Offset = Offset(),
+    ROC_IDOffset ROC_ID: Offset = Offset(),
+    ROC_CIDOffset ROC_CID: Offset = Offset(),
+    MIN_RANGE_KM: Double = .nan,
+    MAX_RANGE_KM: Double = .nan,
+    APOGEE_KM: Double = .nan,
+    CEP_M: Double = .nan,
+    REFERENCE_AREA_M2: Double = .nan,
+    DRAG_COEFFICIENT: Double = .nan,
+    HYPERSONIC_L_OVER_D: Double = .nan,
+    AERO_POLARVectorOffset AERO_POLAR: Offset = Offset()
   ) -> Offset {
     let __start = MSL.startMSL(&fbb)
     MSL.add(POSITION_X: POSITION_X, &fbb)
@@ -628,6 +809,16 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MSL.add(SEEKER_FOV_DEG: SEEKER_FOV_DEG, &fbb)
     MSL.add(WARHEAD_PROFILE: WARHEAD_PROFILE, &fbb)
     MSL.add(TEST_FLIGHT: TEST_FLIGHT, &fbb)
+    MSL.add(ROC_ID: ROC_ID, &fbb)
+    MSL.add(ROC_CID: ROC_CID, &fbb)
+    MSL.add(MIN_RANGE_KM: MIN_RANGE_KM, &fbb)
+    MSL.add(MAX_RANGE_KM: MAX_RANGE_KM, &fbb)
+    MSL.add(APOGEE_KM: APOGEE_KM, &fbb)
+    MSL.add(CEP_M: CEP_M, &fbb)
+    MSL.add(REFERENCE_AREA_M2: REFERENCE_AREA_M2, &fbb)
+    MSL.add(DRAG_COEFFICIENT: DRAG_COEFFICIENT, &fbb)
+    MSL.add(HYPERSONIC_L_OVER_D: HYPERSONIC_L_OVER_D, &fbb)
+    MSL.addVectorOf(AERO_POLAR: AERO_POLAR, &fbb)
     return MSL.endMSL(&fbb, start: __start)
   }
 
@@ -679,6 +870,16 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SEEKER_FOV_DEG, fieldName: "SEEKER_FOV_DEG", required: false, type: Float32.self)
     try _v.visit(field: VT.WARHEAD_PROFILE, fieldName: "WARHEAD_PROFILE", required: false, type: ForwardOffset<MSLWarheadProfile>.self)
     try _v.visit(field: VT.TEST_FLIGHT, fieldName: "TEST_FLIGHT", required: false, type: ForwardOffset<MSLTestFlight>.self)
+    try _v.visit(field: VT.ROC_ID, fieldName: "ROC_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ROC_CID, fieldName: "ROC_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MIN_RANGE_KM, fieldName: "MIN_RANGE_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_RANGE_KM, fieldName: "MAX_RANGE_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.APOGEE_KM, fieldName: "APOGEE_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.CEP_M, fieldName: "CEP_M", required: false, type: Double.self)
+    try _v.visit(field: VT.REFERENCE_AREA_M2, fieldName: "REFERENCE_AREA_M2", required: false, type: Double.self)
+    try _v.visit(field: VT.DRAG_COEFFICIENT, fieldName: "DRAG_COEFFICIENT", required: false, type: Double.self)
+    try _v.visit(field: VT.HYPERSONIC_L_OVER_D, fieldName: "HYPERSONIC_L_OVER_D", required: false, type: Double.self)
+    try _v.visit(field: VT.AERO_POLAR, fieldName: "AERO_POLAR", required: false, type: ForwardOffset<Vector<ForwardOffset<MSLAeroPolarPoint>, MSLAeroPolarPoint>>.self)
     _v.finish()
   }
 }

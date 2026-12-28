@@ -939,8 +939,223 @@ func (rcv *MSL) TestFlight(obj *MSLTestFlight) *MSLTestFlight {
 }
 
 /// Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
+/// Identifier of the paired $ROC multi-stage propulsion configuration.
+func (rcv *MSL) ROC_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(96))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *MSL) RocId() []byte {
+	return rcv.ROC_ID()
+}
+
+/// Identifier of the paired $ROC multi-stage propulsion configuration.
+/// Optional CIDv1 of the paired $ROC propulsion record.
+func (rcv *MSL) ROC_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(98))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *MSL) RocCid() []byte {
+	return rcv.ROC_CID()
+}
+
+/// Optional CIDv1 of the paired $ROC propulsion record.
+/// Minimum operational engagement range, km. NaN means not stated.
+func (rcv *MSL) MIN_RANGE_KM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(100))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSL) MinRangeKm() float64 {
+	return rcv.MIN_RANGE_KM()
+}
+
+/// Minimum operational engagement range, km. NaN means not stated.
+func (rcv *MSL) MutateMIN_RANGE_KM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(100, n)
+}
+
+func (rcv *MSL) MutateMinRangeKm(n float64) bool {
+	return rcv.MutateMIN_RANGE_KM(n)
+}
+
+/// Maximum operational range, km. NaN means not stated.
+func (rcv *MSL) MAX_RANGE_KM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(102))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSL) MaxRangeKm() float64 {
+	return rcv.MAX_RANGE_KM()
+}
+
+/// Maximum operational range, km. NaN means not stated.
+func (rcv *MSL) MutateMAX_RANGE_KM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(102, n)
+}
+
+func (rcv *MSL) MutateMaxRangeKm(n float64) bool {
+	return rcv.MutateMAX_RANGE_KM(n)
+}
+
+/// Nominal ballistic trajectory apogee altitude, km. NaN means not stated.
+func (rcv *MSL) APOGEE_KM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(104))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSL) ApogeeKm() float64 {
+	return rcv.APOGEE_KM()
+}
+
+/// Nominal ballistic trajectory apogee altitude, km. NaN means not stated.
+func (rcv *MSL) MutateAPOGEE_KM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(104, n)
+}
+
+func (rcv *MSL) MutateApogeeKm(n float64) bool {
+	return rcv.MutateAPOGEE_KM(n)
+}
+
+/// Circular error probable (CEP), m. NaN means not stated.
+func (rcv *MSL) CEP_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(106))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSL) CepM() float64 {
+	return rcv.CEP_M()
+}
+
+/// Circular error probable (CEP), m. NaN means not stated.
+func (rcv *MSL) MutateCEP_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(106, n)
+}
+
+func (rcv *MSL) MutateCepM(n float64) bool {
+	return rcv.MutateCEP_M(n)
+}
+
+/// Aerodynamic reference cross-sectional area, m^2. NaN means not stated.
+func (rcv *MSL) REFERENCE_AREA_M2() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(108))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSL) ReferenceAreaM2() float64 {
+	return rcv.REFERENCE_AREA_M2()
+}
+
+/// Aerodynamic reference cross-sectional area, m^2. NaN means not stated.
+func (rcv *MSL) MutateREFERENCE_AREA_M2(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(108, n)
+}
+
+func (rcv *MSL) MutateReferenceAreaM2(n float64) bool {
+	return rcv.MutateREFERENCE_AREA_M2(n)
+}
+
+/// Nominal zero-lift drag coefficient. NaN means not stated.
+func (rcv *MSL) DRAG_COEFFICIENT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(110))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSL) DragCoefficient() float64 {
+	return rcv.DRAG_COEFFICIENT()
+}
+
+/// Nominal zero-lift drag coefficient. NaN means not stated.
+func (rcv *MSL) MutateDRAG_COEFFICIENT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(110, n)
+}
+
+func (rcv *MSL) MutateDragCoefficient(n float64) bool {
+	return rcv.MutateDRAG_COEFFICIENT(n)
+}
+
+/// Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.
+func (rcv *MSL) HYPERSONIC_L_OVER_D() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(112))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MSL) HypersonicLOverD() float64 {
+	return rcv.HYPERSONIC_L_OVER_D()
+}
+
+/// Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.
+func (rcv *MSL) MutateHYPERSONIC_L_OVER_D(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(112, n)
+}
+
+func (rcv *MSL) MutateHypersonicLOverD(n float64) bool {
+	return rcv.MutateHYPERSONIC_L_OVER_D(n)
+}
+
+/// Tabulated aerodynamic polar across Mach and angle-of-attack regimes.
+func (rcv *MSL) AERO_POLAR(obj *MSLAeroPolarPoint, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(114))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(MSLAeroPolarPoint)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *MSL) AeroPolar(obj *MSLAeroPolarPoint, j int) bool {
+	return rcv.AERO_POLAR(obj, j)
+}
+
+func (rcv *MSL) AERO_POLARLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(114))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *MSL) AeroPolarLength() int {
+	return rcv.AERO_POLARLength()
+}
+
+/// Tabulated aerodynamic polar across Mach and angle-of-attack regimes.
 func MSLStart(builder *flatbuffers.Builder) {
-	builder.StartObject(46)
+	builder.StartObject(56)
 }
 func MSLAddPOSITION_X(builder *flatbuffers.Builder, POSITION_X float64) {
 	builder.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -1223,6 +1438,72 @@ func MSLAddTEST_FLIGHT(builder *flatbuffers.Builder, TEST_FLIGHT flatbuffers.UOf
 }
 func MSLAddTestFlight(builder *flatbuffers.Builder, TEST_FLIGHT flatbuffers.UOffsetT) {
 	MSLAddTEST_FLIGHT(builder, TEST_FLIGHT)
+}
+func MSLAddROC_ID(builder *flatbuffers.Builder, ROC_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(46, flatbuffers.UOffsetT(ROC_ID), 0)
+}
+func MSLAddRocId(builder *flatbuffers.Builder, ROC_ID flatbuffers.UOffsetT) {
+	MSLAddROC_ID(builder, ROC_ID)
+}
+func MSLAddROC_CID(builder *flatbuffers.Builder, ROC_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(47, flatbuffers.UOffsetT(ROC_CID), 0)
+}
+func MSLAddRocCid(builder *flatbuffers.Builder, ROC_CID flatbuffers.UOffsetT) {
+	MSLAddROC_CID(builder, ROC_CID)
+}
+func MSLAddMIN_RANGE_KM(builder *flatbuffers.Builder, MIN_RANGE_KM float64) {
+	builder.PrependFloat64Slot(48, MIN_RANGE_KM, float64(math.NaN()))
+}
+func MSLAddMinRangeKm(builder *flatbuffers.Builder, MIN_RANGE_KM float64) {
+	MSLAddMIN_RANGE_KM(builder, MIN_RANGE_KM)
+}
+func MSLAddMAX_RANGE_KM(builder *flatbuffers.Builder, MAX_RANGE_KM float64) {
+	builder.PrependFloat64Slot(49, MAX_RANGE_KM, float64(math.NaN()))
+}
+func MSLAddMaxRangeKm(builder *flatbuffers.Builder, MAX_RANGE_KM float64) {
+	MSLAddMAX_RANGE_KM(builder, MAX_RANGE_KM)
+}
+func MSLAddAPOGEE_KM(builder *flatbuffers.Builder, APOGEE_KM float64) {
+	builder.PrependFloat64Slot(50, APOGEE_KM, float64(math.NaN()))
+}
+func MSLAddApogeeKm(builder *flatbuffers.Builder, APOGEE_KM float64) {
+	MSLAddAPOGEE_KM(builder, APOGEE_KM)
+}
+func MSLAddCEP_M(builder *flatbuffers.Builder, CEP_M float64) {
+	builder.PrependFloat64Slot(51, CEP_M, float64(math.NaN()))
+}
+func MSLAddCepM(builder *flatbuffers.Builder, CEP_M float64) {
+	MSLAddCEP_M(builder, CEP_M)
+}
+func MSLAddREFERENCE_AREA_M2(builder *flatbuffers.Builder, REFERENCE_AREA_M2 float64) {
+	builder.PrependFloat64Slot(52, REFERENCE_AREA_M2, float64(math.NaN()))
+}
+func MSLAddReferenceAreaM2(builder *flatbuffers.Builder, REFERENCE_AREA_M2 float64) {
+	MSLAddREFERENCE_AREA_M2(builder, REFERENCE_AREA_M2)
+}
+func MSLAddDRAG_COEFFICIENT(builder *flatbuffers.Builder, DRAG_COEFFICIENT float64) {
+	builder.PrependFloat64Slot(53, DRAG_COEFFICIENT, float64(math.NaN()))
+}
+func MSLAddDragCoefficient(builder *flatbuffers.Builder, DRAG_COEFFICIENT float64) {
+	MSLAddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT)
+}
+func MSLAddHYPERSONIC_L_OVER_D(builder *flatbuffers.Builder, HYPERSONIC_L_OVER_D float64) {
+	builder.PrependFloat64Slot(54, HYPERSONIC_L_OVER_D, float64(math.NaN()))
+}
+func MSLAddHypersonicLOverD(builder *flatbuffers.Builder, HYPERSONIC_L_OVER_D float64) {
+	MSLAddHYPERSONIC_L_OVER_D(builder, HYPERSONIC_L_OVER_D)
+}
+func MSLAddAERO_POLAR(builder *flatbuffers.Builder, AERO_POLAR flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(55, flatbuffers.UOffsetT(AERO_POLAR), 0)
+}
+func MSLAddAeroPolar(builder *flatbuffers.Builder, AERO_POLAR flatbuffers.UOffsetT) {
+	MSLAddAERO_POLAR(builder, AERO_POLAR)
+}
+func MSLStartAERO_POLARVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func MSLStartAeroPolarVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return MSLStartAERO_POLARVector(builder, numElems)
 }
 func MSLEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

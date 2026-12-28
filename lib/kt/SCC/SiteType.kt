@@ -94,5 +94,33 @@ class SiteType private constructor() {
          * factory that stays in place is a MANUFACTURING_FACILITY
          */
         const val EXPEDITIONARY_MANUFACTURING_UNIT: Byte = 34
+        /**
+         * A hardened underground missile launch silo or silo complex
+         */
+        const val ICBM_SILO: Byte = 35
+        /**
+         * A ballistic missile submarine homeport or strategic naval base
+         */
+        const val SSBN_BASE: Byte = 36
+        /**
+         * A fixed land-based missile defense interceptor site
+         */
+        const val AEGIS_ASHORE_SITE: Byte = 37
+        /**
+         * A military airbase or bomber/fighter airfield
+         */
+        const val AIRBASE: Byte = 38
+        /**
+         * A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex
+         */
+        const val MISSILE_GARRISON: Byte = 39
+        /**
+         * An anti-ballistic missile or strategic air-defense interceptor site
+         */
+        const val ABM_DEFENSE_SITE: Byte = 40
+        /**
+         * A military naval base or surface fleet port
+         */
+        const val NAVAL_BASE: Byte = 41
     }
 }

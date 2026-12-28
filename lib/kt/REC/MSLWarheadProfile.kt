@@ -98,6 +98,62 @@ class MSLWarheadProfile : Table() {
         }
     val provenanceNoteAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(16, 1)
     fun provenanceNoteInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 16, 1)
+    /**
+     * Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+     */
+    val yieldKt : Double
+        get() {
+            val o = __offset(18)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+     */
+    val minYieldKt : Double
+        get() {
+            val o = __offset(20)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+     */
+    val maxYieldKt : Double
+        get() {
+            val o = __offset(22)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+     */
+    val mirvCount : UShort
+        get() {
+            val o = __offset(24)
+            return if(o != 0) bb.getShort(o + bb_pos).toUShort() else 0u
+        }
+    /**
+     * Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated.
+     */
+    val decoyCount : UShort
+        get() {
+            val o = __offset(26)
+            return if(o != 0) bb.getShort(o + bb_pos).toUShort() else 0u
+        }
+    /**
+     * Circular error probable (CEP), m. NaN means not stated.
+     */
+    val cepM : Double
+        get() {
+            val o = __offset(28)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+     */
+    val nominalBurstHeightM : Double
+        get() {
+            val o = __offset(30)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMSLWarheadProfile(_bb: ByteBuffer): MSLWarheadProfile = getRootAsMSLWarheadProfile(_bb, MSLWarheadProfile())
@@ -105,18 +161,25 @@ class MSLWarheadProfile : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createMSLWarheadProfile(builder: FlatBufferBuilder, warheadType: Byte, warheadMassKg: Double, linerDiameterM: Double, nominalStandoffM: Double, targetClassCouplingOffset: Int, estimateUncertaintyFrac: Double, provenanceNoteOffset: Int) : Int {
-            builder.startTable(7)
+        fun createMSLWarheadProfile(builder: FlatBufferBuilder, warheadType: Byte, warheadMassKg: Double, linerDiameterM: Double, nominalStandoffM: Double, targetClassCouplingOffset: Int, estimateUncertaintyFrac: Double, provenanceNoteOffset: Int, yieldKt: Double, minYieldKt: Double, maxYieldKt: Double, mirvCount: UShort, decoyCount: UShort, cepM: Double, nominalBurstHeightM: Double) : Int {
+            builder.startTable(14)
+            addNOMINALBURSTHEIGHTM(builder, nominalBurstHeightM)
+            addCEPM(builder, cepM)
+            addMAXYIELDKT(builder, maxYieldKt)
+            addMINYIELDKT(builder, minYieldKt)
+            addYIELDKT(builder, yieldKt)
             addESTIMATEUNCERTAINTYFRAC(builder, estimateUncertaintyFrac)
             addNOMINALSTANDOFFM(builder, nominalStandoffM)
             addLINERDIAMETERM(builder, linerDiameterM)
             addWARHEADMASSKG(builder, warheadMassKg)
             addPROVENANCENOTE(builder, provenanceNoteOffset)
             addTARGETCLASSCOUPLING(builder, targetClassCouplingOffset)
+            addDECOYCOUNT(builder, decoyCount)
+            addMIRVCOUNT(builder, mirvCount)
             addWARHEADTYPE(builder, warheadType)
             return endMSLWarheadProfile(builder)
         }
-        fun startMSLWarheadProfile(builder: FlatBufferBuilder) = builder.startTable(7)
+        fun startMSLWarheadProfile(builder: FlatBufferBuilder) = builder.startTable(14)
         fun addWARHEADTYPE(builder: FlatBufferBuilder, warheadType: Byte) = builder.addByte(0, warheadType, 0)
         fun addWARHEADMASSKG(builder: FlatBufferBuilder, warheadMassKg: Double) = builder.addDouble(1, warheadMassKg, Double.NaN)
         fun addLINERDIAMETERM(builder: FlatBufferBuilder, linerDiameterM: Double) = builder.addDouble(2, linerDiameterM, Double.NaN)
@@ -124,6 +187,13 @@ class MSLWarheadProfile : Table() {
         fun addTARGETCLASSCOUPLING(builder: FlatBufferBuilder, targetClassCoupling: Int) = builder.addOffset(4, targetClassCoupling, 0)
         fun addESTIMATEUNCERTAINTYFRAC(builder: FlatBufferBuilder, estimateUncertaintyFrac: Double) = builder.addDouble(5, estimateUncertaintyFrac, Double.NaN)
         fun addPROVENANCENOTE(builder: FlatBufferBuilder, provenanceNote: Int) = builder.addOffset(6, provenanceNote, 0)
+        fun addYIELDKT(builder: FlatBufferBuilder, yieldKt: Double) = builder.addDouble(7, yieldKt, Double.NaN)
+        fun addMINYIELDKT(builder: FlatBufferBuilder, minYieldKt: Double) = builder.addDouble(8, minYieldKt, Double.NaN)
+        fun addMAXYIELDKT(builder: FlatBufferBuilder, maxYieldKt: Double) = builder.addDouble(9, maxYieldKt, Double.NaN)
+        fun addMIRVCOUNT(builder: FlatBufferBuilder, mirvCount: UShort) = builder.addShort(10, mirvCount.toShort(), 0)
+        fun addDECOYCOUNT(builder: FlatBufferBuilder, decoyCount: UShort) = builder.addShort(11, decoyCount.toShort(), 0)
+        fun addCEPM(builder: FlatBufferBuilder, cepM: Double) = builder.addDouble(12, cepM, Double.NaN)
+        fun addNOMINALBURSTHEIGHTM(builder: FlatBufferBuilder, nominalBurstHeightM: Double) = builder.addDouble(13, nominalBurstHeightM, Double.NaN)
         fun endMSLWarheadProfile(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

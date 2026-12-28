@@ -495,11 +495,11 @@ pub fn crypt_buffer(buf: &mut [u8], key: &[u8], record_index: u32, program: &[u3
 pub const ENUM_MIN_LAM_MISSION_PHASE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_LAM_MISSION_PHASE: i8 = 9;
+pub const ENUM_MAX_LAM_MISSION_PHASE: i8 = 20;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_LAM_MISSION_PHASE: [lamMissionPhase; 10] = [
+pub const ENUM_VALUES_LAM_MISSION_PHASE: [lamMissionPhase; 21] = [
     lamMissionPhase::UNKNOWN,
     lamMissionPhase::PRELAUNCH,
     lamMissionPhase::LIFTOFF,
@@ -510,6 +510,17 @@ pub const ENUM_VALUES_LAM_MISSION_PHASE: [lamMissionPhase; 10] = [
     lamMissionPhase::ORBIT_INSERTION,
     lamMissionPhase::ABORT,
     lamMissionPhase::COMPLETE,
+    lamMissionPhase::POWERED_GLIDE,
+    lamMissionPhase::HYPERSONIC_GLIDE,
+    lamMissionPhase::MIDCOURSE_COAST,
+    lamMissionPhase::PBV_DEPLOYMENT,
+    lamMissionPhase::MIRV_SEPARATION,
+    lamMissionPhase::REENTRY,
+    lamMissionPhase::TERMINAL,
+    lamMissionPhase::INTERCEPT,
+    lamMissionPhase::IMPACT,
+    lamMissionPhase::CRUISE,
+    lamMissionPhase::DETONATION,
 ];
 
 /// Launch-ascent mission phase.
@@ -529,9 +540,20 @@ impl lamMissionPhase {
     pub const ORBIT_INSERTION: Self = Self(7);
     pub const ABORT: Self = Self(8);
     pub const COMPLETE: Self = Self(9);
+    pub const POWERED_GLIDE: Self = Self(10);
+    pub const HYPERSONIC_GLIDE: Self = Self(11);
+    pub const MIDCOURSE_COAST: Self = Self(12);
+    pub const PBV_DEPLOYMENT: Self = Self(13);
+    pub const MIRV_SEPARATION: Self = Self(14);
+    pub const REENTRY: Self = Self(15);
+    pub const TERMINAL: Self = Self(16);
+    pub const INTERCEPT: Self = Self(17);
+    pub const IMPACT: Self = Self(18);
+    pub const CRUISE: Self = Self(19);
+    pub const DETONATION: Self = Self(20);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 9;
+    pub const ENUM_MAX: i8 = 20;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNKNOWN,
         Self::PRELAUNCH,
@@ -543,6 +565,17 @@ impl lamMissionPhase {
         Self::ORBIT_INSERTION,
         Self::ABORT,
         Self::COMPLETE,
+        Self::POWERED_GLIDE,
+        Self::HYPERSONIC_GLIDE,
+        Self::MIDCOURSE_COAST,
+        Self::PBV_DEPLOYMENT,
+        Self::MIRV_SEPARATION,
+        Self::REENTRY,
+        Self::TERMINAL,
+        Self::INTERCEPT,
+        Self::IMPACT,
+        Self::CRUISE,
+        Self::DETONATION,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -558,6 +591,17 @@ impl lamMissionPhase {
             Self::ORBIT_INSERTION => Some("ORBIT_INSERTION"),
             Self::ABORT => Some("ABORT"),
             Self::COMPLETE => Some("COMPLETE"),
+            Self::POWERED_GLIDE => Some("POWERED_GLIDE"),
+            Self::HYPERSONIC_GLIDE => Some("HYPERSONIC_GLIDE"),
+            Self::MIDCOURSE_COAST => Some("MIDCOURSE_COAST"),
+            Self::PBV_DEPLOYMENT => Some("PBV_DEPLOYMENT"),
+            Self::MIRV_SEPARATION => Some("MIRV_SEPARATION"),
+            Self::REENTRY => Some("REENTRY"),
+            Self::TERMINAL => Some("TERMINAL"),
+            Self::INTERCEPT => Some("INTERCEPT"),
+            Self::IMPACT => Some("IMPACT"),
+            Self::CRUISE => Some("CRUISE"),
+            Self::DETONATION => Some("DETONATION"),
             _ => None,
         }
     }
@@ -1297,11 +1341,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for lamNoticeState {}
 pub const ENUM_MIN_LAM_BRANCH_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_LAM_BRANCH_KIND: i8 = 8;
+pub const ENUM_MAX_LAM_BRANCH_KIND: i8 = 13;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_LAM_BRANCH_KIND: [lamBranchKind; 9] = [
+pub const ENUM_VALUES_LAM_BRANCH_KIND: [lamBranchKind; 14] = [
     lamBranchKind::UNSPECIFIED,
     lamBranchKind::ASCENT_CORRIDOR,
     lamBranchKind::BOOSTER_RETURN,
@@ -1311,6 +1355,11 @@ pub const ENUM_VALUES_LAM_BRANCH_KIND: [lamBranchKind; 9] = [
     lamBranchKind::SHIP_REENTRY,
     lamBranchKind::ESTIMATED_ORBIT,
     lamBranchKind::OTHER,
+    lamBranchKind::MIRV_RV,
+    lamBranchKind::GLIDE_VEHICLE,
+    lamBranchKind::DECOY,
+    lamBranchKind::POST_BOOST_VEHICLE,
+    lamBranchKind::INTERCEPTOR,
 ];
 
 /// The part of a flight a path or a hazard polygon belongs to. Ordinals are
@@ -1341,9 +1390,19 @@ impl lamBranchKind {
     pub const ESTIMATED_ORBIT: Self = Self(7);
     /// None of the above; the branch's NAME says what it is.
     pub const OTHER: Self = Self(8);
+    /// An independently targetable reentry vehicle separated from a post-boost bus.
+    pub const MIRV_RV: Self = Self(9);
+    /// A hypersonic boost-glide vehicle separated from its booster.
+    pub const GLIDE_VEHICLE: Self = Self(10);
+    /// A penetration aid or decoy deployed in midcourse.
+    pub const DECOY: Self = Self(11);
+    /// A post-boost vehicle / warhead dispense bus after final main-stage separation.
+    pub const POST_BOOST_VEHICLE: Self = Self(12);
+    /// A missile-defense or counter-strike interceptor branch.
+    pub const INTERCEPTOR: Self = Self(13);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 8;
+    pub const ENUM_MAX: i8 = 13;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::ASCENT_CORRIDOR,
@@ -1354,6 +1413,11 @@ impl lamBranchKind {
         Self::SHIP_REENTRY,
         Self::ESTIMATED_ORBIT,
         Self::OTHER,
+        Self::MIRV_RV,
+        Self::GLIDE_VEHICLE,
+        Self::DECOY,
+        Self::POST_BOOST_VEHICLE,
+        Self::INTERCEPTOR,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -1368,6 +1432,11 @@ impl lamBranchKind {
             Self::SHIP_REENTRY => Some("SHIP_REENTRY"),
             Self::ESTIMATED_ORBIT => Some("ESTIMATED_ORBIT"),
             Self::OTHER => Some("OTHER"),
+            Self::MIRV_RV => Some("MIRV_RV"),
+            Self::GLIDE_VEHICLE => Some("GLIDE_VEHICLE"),
+            Self::DECOY => Some("DECOY"),
+            Self::POST_BOOST_VEHICLE => Some("POST_BOOST_VEHICLE"),
+            Self::INTERCEPTOR => Some("INTERCEPTOR"),
             _ => None,
         }
     }
@@ -2862,6 +2931,9 @@ impl<'a> lamAscentEvent<'a> {
     pub const VT_MASS_KG: ::flatbuffers::VOffsetT = 18;
     pub const VT_DESCRIPTION: ::flatbuffers::VOffsetT = 20;
     pub const VT_VAM_PART_IDS: ::flatbuffers::VOffsetT = 22;
+    pub const VT_END_EPOCH: ::flatbuffers::VOffsetT = 24;
+    pub const VT_DURATION_S: ::flatbuffers::VOffsetT = 26;
+    pub const VT_PARENT_EVENT_ID: ::flatbuffers::VOffsetT = 28;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2874,10 +2946,13 @@ impl<'a> lamAscentEvent<'a> {
         args: &'args lamAscentEventArgs<'args>
     ) -> ::flatbuffers::WIPOffset<lamAscentEvent<'bldr>> {
         let mut builder = lamAscentEventBuilder::new(_fbb);
+        builder.add_DURATION_S(args.DURATION_S);
         builder.add_MASS_KG(args.MASS_KG);
         builder.add_SPEED_M_PER_S(args.SPEED_M_PER_S);
         builder.add_ALTITUDE_M(args.ALTITUDE_M);
         builder.add_TIME_FROM_LAUNCH_S(args.TIME_FROM_LAUNCH_S);
+        if let Some(x) = args.PARENT_EVENT_ID { builder.add_PARENT_EVENT_ID(x); }
+        if let Some(x) = args.END_EPOCH { builder.add_END_EPOCH(x); }
         if let Some(x) = args.VAM_PART_IDS { builder.add_VAM_PART_IDS(x); }
         if let Some(x) = args.DESCRIPTION { builder.add_DESCRIPTION(x); }
         if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
@@ -2908,6 +2983,13 @@ impl<'a> lamAscentEvent<'a> {
         let VAM_PART_IDS = self.VAM_PART_IDS().map(|x| {
             x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
         });
+        let END_EPOCH = self.END_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DURATION_S = self.DURATION_S();
+        let PARENT_EVENT_ID = self.PARENT_EVENT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         lamAscentEventT {
             EVENT_ID,
             EVENT_TYPE,
@@ -2919,6 +3001,9 @@ impl<'a> lamAscentEvent<'a> {
             MASS_KG,
             DESCRIPTION,
             VAM_PART_IDS,
+            END_EPOCH,
+            DURATION_S,
+            PARENT_EVENT_ID,
         }
     }
 
@@ -3012,6 +3097,33 @@ impl<'a> lamAscentEvent<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(lamAscentEvent::VT_VAM_PART_IDS, None)}
     }
+
+    /// End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event.
+    #[inline]
+    pub fn END_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(lamAscentEvent::VT_END_EPOCH, None)}
+    }
+
+    /// Duration of the event or phase span in seconds. NaN means not stated or instantaneous.
+    #[inline]
+    pub fn DURATION_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(lamAscentEvent::VT_DURATION_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping).
+    #[inline]
+    pub fn PARENT_EVENT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(lamAscentEvent::VT_PARENT_EVENT_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for lamAscentEvent<'_> {
@@ -3030,6 +3142,9 @@ impl ::flatbuffers::Verifiable for lamAscentEvent<'_> {
             .visit_field::<f64>("MASS_KG", Self::VT_MASS_KG, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DESCRIPTION", Self::VT_DESCRIPTION, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("VAM_PART_IDS", Self::VT_VAM_PART_IDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("END_EPOCH", Self::VT_END_EPOCH, false)?
+            .visit_field::<f64>("DURATION_S", Self::VT_DURATION_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PARENT_EVENT_ID", Self::VT_PARENT_EVENT_ID, false)?
             .finish();
         Ok(())
     }
@@ -3046,6 +3161,9 @@ pub struct lamAscentEventArgs<'a> {
     pub MASS_KG: f64,
     pub DESCRIPTION: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub VAM_PART_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub END_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DURATION_S: f64,
+    pub PARENT_EVENT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for lamAscentEventArgs<'a> {
@@ -3062,6 +3180,9 @@ impl<'a> Default for lamAscentEventArgs<'a> {
             MASS_KG: 0.0,
             DESCRIPTION: None,
             VAM_PART_IDS: None,
+            END_EPOCH: None,
+            DURATION_S: f64::NAN,
+            PARENT_EVENT_ID: None,
         }
     }
 }
@@ -3123,6 +3244,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> lamAscentEventBuilder<'a, 'b,
     }
 
     #[inline]
+    pub fn add_END_EPOCH(&mut self, END_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(lamAscentEvent::VT_END_EPOCH, END_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_DURATION_S(&mut self, DURATION_S: f64) {
+        self.fbb_.push_slot::<f64>(lamAscentEvent::VT_DURATION_S, DURATION_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PARENT_EVENT_ID(&mut self, PARENT_EVENT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(lamAscentEvent::VT_PARENT_EVENT_ID, PARENT_EVENT_ID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> lamAscentEventBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         lamAscentEventBuilder {
@@ -3151,6 +3287,9 @@ impl ::core::fmt::Debug for lamAscentEvent<'_> {
         ds.field("MASS_KG", &self.MASS_KG());
         ds.field("DESCRIPTION", &self.DESCRIPTION());
         ds.field("VAM_PART_IDS", &self.VAM_PART_IDS());
+        ds.field("END_EPOCH", &self.END_EPOCH());
+        ds.field("DURATION_S", &self.DURATION_S());
+        ds.field("PARENT_EVENT_ID", &self.PARENT_EVENT_ID());
         ds.finish()
     }
 }
@@ -3168,6 +3307,9 @@ pub struct lamAscentEventT {
     pub MASS_KG: f64,
     pub DESCRIPTION: Option<alloc::string::String>,
     pub VAM_PART_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub END_EPOCH: Option<alloc::string::String>,
+    pub DURATION_S: f64,
+    pub PARENT_EVENT_ID: Option<alloc::string::String>,
 }
 
 impl Default for lamAscentEventT {
@@ -3183,6 +3325,9 @@ impl Default for lamAscentEventT {
             MASS_KG: 0.0,
             DESCRIPTION: None,
             VAM_PART_IDS: None,
+            END_EPOCH: None,
+            DURATION_S: f64::NAN,
+            PARENT_EVENT_ID: None,
         }
     }
 }
@@ -3212,6 +3357,13 @@ impl lamAscentEventT {
         let VAM_PART_IDS = self.VAM_PART_IDS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
         });
+        let END_EPOCH = self.END_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DURATION_S = self.DURATION_S;
+        let PARENT_EVENT_ID = self.PARENT_EVENT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         lamAscentEvent::create(_fbb, &lamAscentEventArgs{
             EVENT_ID,
             EVENT_TYPE,
@@ -3223,6 +3375,9 @@ impl lamAscentEventT {
             MASS_KG,
             DESCRIPTION,
             VAM_PART_IDS,
+            END_EPOCH,
+            DURATION_S,
+            PARENT_EVENT_ID,
         })
     }
 }
@@ -5231,6 +5386,13 @@ impl<'a> lamTrajectoryBranch<'a> {
     pub const VT_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 14;
     pub const VT_ALTITUDE_M: ::flatbuffers::VOffsetT = 16;
     pub const VT_TRAJECTORY_OEM: ::flatbuffers::VOffsetT = 18;
+    pub const VT_TARGET_LATITUDE_DEG: ::flatbuffers::VOffsetT = 20;
+    pub const VT_TARGET_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 22;
+    pub const VT_TARGET_ALTITUDE_M: ::flatbuffers::VOffsetT = 24;
+    pub const VT_TARGET_SITE_ID: ::flatbuffers::VOffsetT = 26;
+    pub const VT_WARHEAD_YIELD_KT: ::flatbuffers::VOffsetT = 28;
+    pub const VT_DETONATION_HEIGHT_M: ::flatbuffers::VOffsetT = 30;
+    pub const VT_SEPARATION_TIME_S: ::flatbuffers::VOffsetT = 32;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -5243,6 +5405,13 @@ impl<'a> lamTrajectoryBranch<'a> {
         args: &'args lamTrajectoryBranchArgs<'args>
     ) -> ::flatbuffers::WIPOffset<lamTrajectoryBranch<'bldr>> {
         let mut builder = lamTrajectoryBranchBuilder::new(_fbb);
+        builder.add_SEPARATION_TIME_S(args.SEPARATION_TIME_S);
+        builder.add_DETONATION_HEIGHT_M(args.DETONATION_HEIGHT_M);
+        builder.add_WARHEAD_YIELD_KT(args.WARHEAD_YIELD_KT);
+        builder.add_TARGET_ALTITUDE_M(args.TARGET_ALTITUDE_M);
+        builder.add_TARGET_LONGITUDE_DEG(args.TARGET_LONGITUDE_DEG);
+        builder.add_TARGET_LATITUDE_DEG(args.TARGET_LATITUDE_DEG);
+        if let Some(x) = args.TARGET_SITE_ID { builder.add_TARGET_SITE_ID(x); }
         if let Some(x) = args.TRAJECTORY_OEM { builder.add_TRAJECTORY_OEM(x); }
         if let Some(x) = args.ALTITUDE_M { builder.add_ALTITUDE_M(x); }
         if let Some(x) = args.LONGITUDE_DEG { builder.add_LONGITUDE_DEG(x); }
@@ -5278,6 +5447,15 @@ impl<'a> lamTrajectoryBranch<'a> {
         let TRAJECTORY_OEM = self.TRAJECTORY_OEM().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let TARGET_LATITUDE_DEG = self.TARGET_LATITUDE_DEG();
+        let TARGET_LONGITUDE_DEG = self.TARGET_LONGITUDE_DEG();
+        let TARGET_ALTITUDE_M = self.TARGET_ALTITUDE_M();
+        let TARGET_SITE_ID = self.TARGET_SITE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let WARHEAD_YIELD_KT = self.WARHEAD_YIELD_KT();
+        let DETONATION_HEIGHT_M = self.DETONATION_HEIGHT_M();
+        let SEPARATION_TIME_S = self.SEPARATION_TIME_S();
         lamTrajectoryBranchT {
             BRANCH_ID,
             KIND,
@@ -5287,6 +5465,13 @@ impl<'a> lamTrajectoryBranch<'a> {
             LONGITUDE_DEG,
             ALTITUDE_M,
             TRAJECTORY_OEM,
+            TARGET_LATITUDE_DEG,
+            TARGET_LONGITUDE_DEG,
+            TARGET_ALTITUDE_M,
+            TARGET_SITE_ID,
+            WARHEAD_YIELD_KT,
+            DETONATION_HEIGHT_M,
+            SEPARATION_TIME_S,
         }
     }
 
@@ -5362,6 +5547,69 @@ impl<'a> lamTrajectoryBranch<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<OEM>>(lamTrajectoryBranch::VT_TRAJECTORY_OEM, None)}
     }
+
+    /// Target geodetic latitude for this branch, degrees north. NaN means not stated.
+    #[inline]
+    pub fn TARGET_LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(lamTrajectoryBranch::VT_TARGET_LATITUDE_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Target geodetic longitude for this branch, degrees east. NaN means not stated.
+    #[inline]
+    pub fn TARGET_LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(lamTrajectoryBranch::VT_TARGET_LONGITUDE_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+    #[inline]
+    pub fn TARGET_ALTITUDE_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(lamTrajectoryBranch::VT_TARGET_ALTITUDE_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Optional target $SIT.ID for this branch.
+    #[inline]
+    pub fn TARGET_SITE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(lamTrajectoryBranch::VT_TARGET_SITE_ID, None)}
+    }
+
+    /// Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.
+    #[inline]
+    pub fn WARHEAD_YIELD_KT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(lamTrajectoryBranch::VT_WARHEAD_YIELD_KT, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.
+    #[inline]
+    pub fn DETONATION_HEIGHT_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(lamTrajectoryBranch::VT_DETONATION_HEIGHT_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.
+    #[inline]
+    pub fn SEPARATION_TIME_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(lamTrajectoryBranch::VT_SEPARATION_TIME_S, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for lamTrajectoryBranch<'_> {
@@ -5378,6 +5626,13 @@ impl ::flatbuffers::Verifiable for lamTrajectoryBranch<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("LONGITUDE_DEG", Self::VT_LONGITUDE_DEG, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("ALTITUDE_M", Self::VT_ALTITUDE_M, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<OEM>>("TRAJECTORY_OEM", Self::VT_TRAJECTORY_OEM, false)?
+            .visit_field::<f64>("TARGET_LATITUDE_DEG", Self::VT_TARGET_LATITUDE_DEG, false)?
+            .visit_field::<f64>("TARGET_LONGITUDE_DEG", Self::VT_TARGET_LONGITUDE_DEG, false)?
+            .visit_field::<f64>("TARGET_ALTITUDE_M", Self::VT_TARGET_ALTITUDE_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TARGET_SITE_ID", Self::VT_TARGET_SITE_ID, false)?
+            .visit_field::<f64>("WARHEAD_YIELD_KT", Self::VT_WARHEAD_YIELD_KT, false)?
+            .visit_field::<f64>("DETONATION_HEIGHT_M", Self::VT_DETONATION_HEIGHT_M, false)?
+            .visit_field::<f64>("SEPARATION_TIME_S", Self::VT_SEPARATION_TIME_S, false)?
             .finish();
         Ok(())
     }
@@ -5392,6 +5647,13 @@ pub struct lamTrajectoryBranchArgs<'a> {
     pub LONGITUDE_DEG: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub ALTITUDE_M: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub TRAJECTORY_OEM: Option<::flatbuffers::WIPOffset<OEM<'a>>>,
+    pub TARGET_LATITUDE_DEG: f64,
+    pub TARGET_LONGITUDE_DEG: f64,
+    pub TARGET_ALTITUDE_M: f64,
+    pub TARGET_SITE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub WARHEAD_YIELD_KT: f64,
+    pub DETONATION_HEIGHT_M: f64,
+    pub SEPARATION_TIME_S: f64,
 }
 
 impl<'a> Default for lamTrajectoryBranchArgs<'a> {
@@ -5406,6 +5668,13 @@ impl<'a> Default for lamTrajectoryBranchArgs<'a> {
             LONGITUDE_DEG: None,
             ALTITUDE_M: None,
             TRAJECTORY_OEM: None,
+            TARGET_LATITUDE_DEG: f64::NAN,
+            TARGET_LONGITUDE_DEG: f64::NAN,
+            TARGET_ALTITUDE_M: f64::NAN,
+            TARGET_SITE_ID: None,
+            WARHEAD_YIELD_KT: f64::NAN,
+            DETONATION_HEIGHT_M: f64::NAN,
+            SEPARATION_TIME_S: f64::NAN,
         }
     }
 }
@@ -5457,6 +5726,41 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> lamTrajectoryBranchBuilder<'a
     }
 
     #[inline]
+    pub fn add_TARGET_LATITUDE_DEG(&mut self, TARGET_LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(lamTrajectoryBranch::VT_TARGET_LATITUDE_DEG, TARGET_LATITUDE_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TARGET_LONGITUDE_DEG(&mut self, TARGET_LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(lamTrajectoryBranch::VT_TARGET_LONGITUDE_DEG, TARGET_LONGITUDE_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TARGET_ALTITUDE_M(&mut self, TARGET_ALTITUDE_M: f64) {
+        self.fbb_.push_slot::<f64>(lamTrajectoryBranch::VT_TARGET_ALTITUDE_M, TARGET_ALTITUDE_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TARGET_SITE_ID(&mut self, TARGET_SITE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(lamTrajectoryBranch::VT_TARGET_SITE_ID, TARGET_SITE_ID);
+    }
+
+    #[inline]
+    pub fn add_WARHEAD_YIELD_KT(&mut self, WARHEAD_YIELD_KT: f64) {
+        self.fbb_.push_slot::<f64>(lamTrajectoryBranch::VT_WARHEAD_YIELD_KT, WARHEAD_YIELD_KT, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DETONATION_HEIGHT_M(&mut self, DETONATION_HEIGHT_M: f64) {
+        self.fbb_.push_slot::<f64>(lamTrajectoryBranch::VT_DETONATION_HEIGHT_M, DETONATION_HEIGHT_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SEPARATION_TIME_S(&mut self, SEPARATION_TIME_S: f64) {
+        self.fbb_.push_slot::<f64>(lamTrajectoryBranch::VT_SEPARATION_TIME_S, SEPARATION_TIME_S, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> lamTrajectoryBranchBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         lamTrajectoryBranchBuilder {
@@ -5484,6 +5788,13 @@ impl ::core::fmt::Debug for lamTrajectoryBranch<'_> {
         ds.field("LONGITUDE_DEG", &self.LONGITUDE_DEG());
         ds.field("ALTITUDE_M", &self.ALTITUDE_M());
         ds.field("TRAJECTORY_OEM", &self.TRAJECTORY_OEM());
+        ds.field("TARGET_LATITUDE_DEG", &self.TARGET_LATITUDE_DEG());
+        ds.field("TARGET_LONGITUDE_DEG", &self.TARGET_LONGITUDE_DEG());
+        ds.field("TARGET_ALTITUDE_M", &self.TARGET_ALTITUDE_M());
+        ds.field("TARGET_SITE_ID", &self.TARGET_SITE_ID());
+        ds.field("WARHEAD_YIELD_KT", &self.WARHEAD_YIELD_KT());
+        ds.field("DETONATION_HEIGHT_M", &self.DETONATION_HEIGHT_M());
+        ds.field("SEPARATION_TIME_S", &self.SEPARATION_TIME_S());
         ds.finish()
     }
 }
@@ -5499,6 +5810,13 @@ pub struct lamTrajectoryBranchT {
     pub LONGITUDE_DEG: Option<alloc::vec::Vec<f64>>,
     pub ALTITUDE_M: Option<alloc::vec::Vec<f64>>,
     pub TRAJECTORY_OEM: Option<alloc::boxed::Box<OEMT>>,
+    pub TARGET_LATITUDE_DEG: f64,
+    pub TARGET_LONGITUDE_DEG: f64,
+    pub TARGET_ALTITUDE_M: f64,
+    pub TARGET_SITE_ID: Option<alloc::string::String>,
+    pub WARHEAD_YIELD_KT: f64,
+    pub DETONATION_HEIGHT_M: f64,
+    pub SEPARATION_TIME_S: f64,
 }
 
 impl Default for lamTrajectoryBranchT {
@@ -5512,6 +5830,13 @@ impl Default for lamTrajectoryBranchT {
             LONGITUDE_DEG: None,
             ALTITUDE_M: None,
             TRAJECTORY_OEM: None,
+            TARGET_LATITUDE_DEG: f64::NAN,
+            TARGET_LONGITUDE_DEG: f64::NAN,
+            TARGET_ALTITUDE_M: f64::NAN,
+            TARGET_SITE_ID: None,
+            WARHEAD_YIELD_KT: f64::NAN,
+            DETONATION_HEIGHT_M: f64::NAN,
+            SEPARATION_TIME_S: f64::NAN,
         }
     }
 }
@@ -5544,6 +5869,15 @@ impl lamTrajectoryBranchT {
         let TRAJECTORY_OEM = self.TRAJECTORY_OEM.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let TARGET_LATITUDE_DEG = self.TARGET_LATITUDE_DEG;
+        let TARGET_LONGITUDE_DEG = self.TARGET_LONGITUDE_DEG;
+        let TARGET_ALTITUDE_M = self.TARGET_ALTITUDE_M;
+        let TARGET_SITE_ID = self.TARGET_SITE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let WARHEAD_YIELD_KT = self.WARHEAD_YIELD_KT;
+        let DETONATION_HEIGHT_M = self.DETONATION_HEIGHT_M;
+        let SEPARATION_TIME_S = self.SEPARATION_TIME_S;
         lamTrajectoryBranch::create(_fbb, &lamTrajectoryBranchArgs{
             BRANCH_ID,
             KIND,
@@ -5553,6 +5887,13 @@ impl lamTrajectoryBranchT {
             LONGITUDE_DEG,
             ALTITUDE_M,
             TRAJECTORY_OEM,
+            TARGET_LATITUDE_DEG,
+            TARGET_LONGITUDE_DEG,
+            TARGET_ALTITUDE_M,
+            TARGET_SITE_ID,
+            WARHEAD_YIELD_KT,
+            DETONATION_HEIGHT_M,
+            SEPARATION_TIME_S,
         })
     }
 }
@@ -6148,6 +6489,13 @@ impl<'a> LAM<'a> {
     pub const VT_PLUME_OPTICAL_STATES: ::flatbuffers::VOffsetT = 142;
     pub const VT_PLUME_VISIBILITY_GRID: ::flatbuffers::VOffsetT = 144;
     pub const VT_VIEWING_RECOMMENDATIONS: ::flatbuffers::VOffsetT = 146;
+    pub const VT_TARGET_LATITUDE_DEG: ::flatbuffers::VOffsetT = 148;
+    pub const VT_TARGET_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 150;
+    pub const VT_TARGET_ALTITUDE_M: ::flatbuffers::VOffsetT = 152;
+    pub const VT_TARGET_SITE_ID: ::flatbuffers::VOffsetT = 154;
+    pub const VT_TARGET_ENTITY_ID: ::flatbuffers::VOffsetT = 156;
+    pub const VT_MILESTONES_CID: ::flatbuffers::VOffsetT = 158;
+    pub const VT_MANEUVER_PLAN_CID: ::flatbuffers::VOffsetT = 160;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -6191,6 +6539,9 @@ impl<'a> LAM<'a> {
         args: &'args LAMArgs<'args>
     ) -> ::flatbuffers::WIPOffset<LAM<'bldr>> {
         let mut builder = LAMBuilder::new(_fbb);
+        builder.add_TARGET_ALTITUDE_M(args.TARGET_ALTITUDE_M);
+        builder.add_TARGET_LONGITUDE_DEG(args.TARGET_LONGITUDE_DEG);
+        builder.add_TARGET_LATITUDE_DEG(args.TARGET_LATITUDE_DEG);
         builder.add_PAYLOAD_INJECTION_ERROR_M_PER_S(args.PAYLOAD_INJECTION_ERROR_M_PER_S);
         builder.add_INCLINATION_DEG(args.INCLINATION_DEG);
         builder.add_PERIAPSIS_M(args.PERIAPSIS_M);
@@ -6198,6 +6549,10 @@ impl<'a> LAM<'a> {
         builder.add_MAX_HEAT_FLUX_W_PER_M2(args.MAX_HEAT_FLUX_W_PER_M2);
         builder.add_MAX_DYNAMIC_PRESSURE_PA(args.MAX_DYNAMIC_PRESSURE_PA);
         builder.add_STEP_SIZE(args.STEP_SIZE);
+        if let Some(x) = args.MANEUVER_PLAN_CID { builder.add_MANEUVER_PLAN_CID(x); }
+        if let Some(x) = args.MILESTONES_CID { builder.add_MILESTONES_CID(x); }
+        if let Some(x) = args.TARGET_ENTITY_ID { builder.add_TARGET_ENTITY_ID(x); }
+        if let Some(x) = args.TARGET_SITE_ID { builder.add_TARGET_SITE_ID(x); }
         if let Some(x) = args.VIEWING_RECOMMENDATIONS { builder.add_VIEWING_RECOMMENDATIONS(x); }
         if let Some(x) = args.PLUME_VISIBILITY_GRID { builder.add_PLUME_VISIBILITY_GRID(x); }
         if let Some(x) = args.PLUME_OPTICAL_STATES { builder.add_PLUME_OPTICAL_STATES(x); }
@@ -6459,6 +6814,21 @@ impl<'a> LAM<'a> {
         let VIEWING_RECOMMENDATIONS = self.VIEWING_RECOMMENDATIONS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let TARGET_LATITUDE_DEG = self.TARGET_LATITUDE_DEG();
+        let TARGET_LONGITUDE_DEG = self.TARGET_LONGITUDE_DEG();
+        let TARGET_ALTITUDE_M = self.TARGET_ALTITUDE_M();
+        let TARGET_SITE_ID = self.TARGET_SITE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TARGET_ENTITY_ID = self.TARGET_ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MILESTONES_CID = self.MILESTONES_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MANEUVER_PLAN_CID = self.MANEUVER_PLAN_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         LAMT {
             MESSAGE_ID,
             CREATION_DATE,
@@ -6532,6 +6902,13 @@ impl<'a> LAM<'a> {
             PLUME_OPTICAL_STATES,
             PLUME_VISIBILITY_GRID,
             VIEWING_RECOMMENDATIONS,
+            TARGET_LATITUDE_DEG,
+            TARGET_LONGITUDE_DEG,
+            TARGET_ALTITUDE_M,
+            TARGET_SITE_ID,
+            TARGET_ENTITY_ID,
+            MILESTONES_CID,
+            MANEUVER_PLAN_CID,
         }
     }
 
@@ -7185,6 +7562,69 @@ impl<'a> LAM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LaunchViewingRecommendation>>>>(LAM::VT_VIEWING_RECOMMENDATIONS, None)}
     }
+
+    /// Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated.
+    #[inline]
+    pub fn TARGET_LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LAM::VT_TARGET_LATITUDE_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated.
+    #[inline]
+    pub fn TARGET_LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LAM::VT_TARGET_LONGITUDE_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+    #[inline]
+    pub fn TARGET_ALTITUDE_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LAM::VT_TARGET_ALTITUDE_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Optional primary target $SIT.ID.
+    #[inline]
+    pub fn TARGET_SITE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LAM::VT_TARGET_SITE_ID, None)}
+    }
+
+    /// Optional primary target entity identifier (e.g. satellite or moving track).
+    #[inline]
+    pub fn TARGET_ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LAM::VT_TARGET_ENTITY_ID, None)}
+    }
+
+    /// Optional CIDv1 of the companion $MLS mission milestones timeline record.
+    #[inline]
+    pub fn MILESTONES_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LAM::VT_MILESTONES_CID, None)}
+    }
+
+    /// Optional CIDv1 of the companion $MNV burn/maneuver plan record.
+    #[inline]
+    pub fn MANEUVER_PLAN_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LAM::VT_MANEUVER_PLAN_CID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for LAM<'_> {
@@ -7265,6 +7705,13 @@ impl ::flatbuffers::Verifiable for LAM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PlumeOpticalState>>>>("PLUME_OPTICAL_STATES", Self::VT_PLUME_OPTICAL_STATES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<LaunchPlumeVisibilityCell>>>>("PLUME_VISIBILITY_GRID", Self::VT_PLUME_VISIBILITY_GRID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<LaunchViewingRecommendation>>>>("VIEWING_RECOMMENDATIONS", Self::VT_VIEWING_RECOMMENDATIONS, false)?
+            .visit_field::<f64>("TARGET_LATITUDE_DEG", Self::VT_TARGET_LATITUDE_DEG, false)?
+            .visit_field::<f64>("TARGET_LONGITUDE_DEG", Self::VT_TARGET_LONGITUDE_DEG, false)?
+            .visit_field::<f64>("TARGET_ALTITUDE_M", Self::VT_TARGET_ALTITUDE_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TARGET_SITE_ID", Self::VT_TARGET_SITE_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TARGET_ENTITY_ID", Self::VT_TARGET_ENTITY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MILESTONES_CID", Self::VT_MILESTONES_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MANEUVER_PLAN_CID", Self::VT_MANEUVER_PLAN_CID, false)?
             .finish();
         Ok(())
     }
@@ -7343,6 +7790,13 @@ pub struct LAMArgs<'a> {
     pub PLUME_OPTICAL_STATES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PlumeOpticalState<'a>>>>>,
     pub PLUME_VISIBILITY_GRID: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LaunchPlumeVisibilityCell<'a>>>>>,
     pub VIEWING_RECOMMENDATIONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LaunchViewingRecommendation<'a>>>>>,
+    pub TARGET_LATITUDE_DEG: f64,
+    pub TARGET_LONGITUDE_DEG: f64,
+    pub TARGET_ALTITUDE_M: f64,
+    pub TARGET_SITE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TARGET_ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MILESTONES_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MANEUVER_PLAN_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for LAMArgs<'a> {
@@ -7421,6 +7875,13 @@ impl<'a> Default for LAMArgs<'a> {
             PLUME_OPTICAL_STATES: None,
             PLUME_VISIBILITY_GRID: None,
             VIEWING_RECOMMENDATIONS: None,
+            TARGET_LATITUDE_DEG: f64::NAN,
+            TARGET_LONGITUDE_DEG: f64::NAN,
+            TARGET_ALTITUDE_M: f64::NAN,
+            TARGET_SITE_ID: None,
+            TARGET_ENTITY_ID: None,
+            MILESTONES_CID: None,
+            MANEUVER_PLAN_CID: None,
         }
     }
 }
@@ -7792,6 +8253,41 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LAMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_TARGET_LATITUDE_DEG(&mut self, TARGET_LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(LAM::VT_TARGET_LATITUDE_DEG, TARGET_LATITUDE_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TARGET_LONGITUDE_DEG(&mut self, TARGET_LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(LAM::VT_TARGET_LONGITUDE_DEG, TARGET_LONGITUDE_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TARGET_ALTITUDE_M(&mut self, TARGET_ALTITUDE_M: f64) {
+        self.fbb_.push_slot::<f64>(LAM::VT_TARGET_ALTITUDE_M, TARGET_ALTITUDE_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TARGET_SITE_ID(&mut self, TARGET_SITE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LAM::VT_TARGET_SITE_ID, TARGET_SITE_ID);
+    }
+
+    #[inline]
+    pub fn add_TARGET_ENTITY_ID(&mut self, TARGET_ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LAM::VT_TARGET_ENTITY_ID, TARGET_ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_MILESTONES_CID(&mut self, MILESTONES_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LAM::VT_MILESTONES_CID, MILESTONES_CID);
+    }
+
+    #[inline]
+    pub fn add_MANEUVER_PLAN_CID(&mut self, MANEUVER_PLAN_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LAM::VT_MANEUVER_PLAN_CID, MANEUVER_PLAN_CID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LAMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         LAMBuilder {
@@ -7882,6 +8378,13 @@ impl ::core::fmt::Debug for LAM<'_> {
         ds.field("PLUME_OPTICAL_STATES", &self.PLUME_OPTICAL_STATES());
         ds.field("PLUME_VISIBILITY_GRID", &self.PLUME_VISIBILITY_GRID());
         ds.field("VIEWING_RECOMMENDATIONS", &self.VIEWING_RECOMMENDATIONS());
+        ds.field("TARGET_LATITUDE_DEG", &self.TARGET_LATITUDE_DEG());
+        ds.field("TARGET_LONGITUDE_DEG", &self.TARGET_LONGITUDE_DEG());
+        ds.field("TARGET_ALTITUDE_M", &self.TARGET_ALTITUDE_M());
+        ds.field("TARGET_SITE_ID", &self.TARGET_SITE_ID());
+        ds.field("TARGET_ENTITY_ID", &self.TARGET_ENTITY_ID());
+        ds.field("MILESTONES_CID", &self.MILESTONES_CID());
+        ds.field("MANEUVER_PLAN_CID", &self.MANEUVER_PLAN_CID());
         ds.finish()
     }
 }
@@ -7961,6 +8464,13 @@ pub struct LAMT {
     pub PLUME_OPTICAL_STATES: Option<alloc::vec::Vec<PlumeOpticalStateT>>,
     pub PLUME_VISIBILITY_GRID: Option<alloc::vec::Vec<LaunchPlumeVisibilityCellT>>,
     pub VIEWING_RECOMMENDATIONS: Option<alloc::vec::Vec<LaunchViewingRecommendationT>>,
+    pub TARGET_LATITUDE_DEG: f64,
+    pub TARGET_LONGITUDE_DEG: f64,
+    pub TARGET_ALTITUDE_M: f64,
+    pub TARGET_SITE_ID: Option<alloc::string::String>,
+    pub TARGET_ENTITY_ID: Option<alloc::string::String>,
+    pub MILESTONES_CID: Option<alloc::string::String>,
+    pub MANEUVER_PLAN_CID: Option<alloc::string::String>,
 }
 
 impl Default for LAMT {
@@ -8038,6 +8548,13 @@ impl Default for LAMT {
             PLUME_OPTICAL_STATES: None,
             PLUME_VISIBILITY_GRID: None,
             VIEWING_RECOMMENDATIONS: None,
+            TARGET_LATITUDE_DEG: f64::NAN,
+            TARGET_LONGITUDE_DEG: f64::NAN,
+            TARGET_ALTITUDE_M: f64::NAN,
+            TARGET_SITE_ID: None,
+            TARGET_ENTITY_ID: None,
+            MILESTONES_CID: None,
+            MANEUVER_PLAN_CID: None,
         }
     }
 }
@@ -8239,6 +8756,21 @@ impl LAMT {
         let VIEWING_RECOMMENDATIONS = self.VIEWING_RECOMMENDATIONS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let TARGET_LATITUDE_DEG = self.TARGET_LATITUDE_DEG;
+        let TARGET_LONGITUDE_DEG = self.TARGET_LONGITUDE_DEG;
+        let TARGET_ALTITUDE_M = self.TARGET_ALTITUDE_M;
+        let TARGET_SITE_ID = self.TARGET_SITE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TARGET_ENTITY_ID = self.TARGET_ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MILESTONES_CID = self.MILESTONES_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MANEUVER_PLAN_CID = self.MANEUVER_PLAN_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         LAM::create(_fbb, &LAMArgs{
             MESSAGE_ID,
             CREATION_DATE,
@@ -8312,6 +8844,13 @@ impl LAMT {
             PLUME_OPTICAL_STATES,
             PLUME_VISIBILITY_GRID,
             VIEWING_RECOMMENDATIONS,
+            TARGET_LATITUDE_DEG,
+            TARGET_LONGITUDE_DEG,
+            TARGET_ALTITUDE_M,
+            TARGET_SITE_ID,
+            TARGET_ENTITY_ID,
+            MILESTONES_CID,
+            MANEUVER_PLAN_CID,
         })
     }
 }

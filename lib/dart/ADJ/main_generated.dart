@@ -17,7 +17,10 @@ enum adjPhenomenology {
   GNSS_DENIAL_SPOOF(6),
   CYBER_TTC_DISRUPTION(7),
   DEBRIS_IMPACT(8),
-  MULTI_DOMAIN_ENGAGEMENT(9);
+  MULTI_DOMAIN_ENGAGEMENT(9),
+  CONVENTIONAL_BLAST(10),
+  NUCLEAR_DETONATION(11),
+  NUCLEAR_EMP(12);
 
   final int value;
   const adjPhenomenology(this.value);
@@ -34,6 +37,9 @@ enum adjPhenomenology {
       case 7: return adjPhenomenology.CYBER_TTC_DISRUPTION;
       case 8: return adjPhenomenology.DEBRIS_IMPACT;
       case 9: return adjPhenomenology.MULTI_DOMAIN_ENGAGEMENT;
+      case 10: return adjPhenomenology.CONVENTIONAL_BLAST;
+      case 11: return adjPhenomenology.NUCLEAR_DETONATION;
+      case 12: return adjPhenomenology.NUCLEAR_EMP;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -42,7 +48,7 @@ enum adjPhenomenology {
       value == null ? null : adjPhenomenology.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 9;
+  static const int maxValue = 12;
   static const fb.Reader<adjPhenomenology> reader = _adjPhenomenologyReader();
 }
 
@@ -173,10 +179,13 @@ class ADJEngagement {
   String? get rfLinkRflCid => RF_LINK_RFL_CID;
   ///  Short structured summary note for AAR timeline display.
   String? get SUMMARY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 44);
+  ///  Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.
+  String? get BLAST_EVENT_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
+  String? get blastEventCid => BLAST_EVENT_CID;
 
   @override
   String toString() {
-    return 'ADJEngagement{eventId: ${eventId}, triggerOrderId: ${triggerOrderId}, attackerEntityId: ${attackerEntityId}, targetEntityId: ${targetEntityId}, attackerFactionId: ${attackerFactionId}, targetFactionId: ${targetFactionId}, PHENOMENOLOGY: ${PHENOMENOLOGY}, OUTCOME: ${OUTCOME}, eventEpochTaiMs: ${eventEpochTaiMs}, missDistanceM: ${missDistanceM}, pkBps: ${pkBps}, rngRollBps: ${rngRollBps}, jsRatioDb: ${jsRatioDb}, hasJsDb: ${hasJsDb}, dewIrradianceWm2: ${dewIrradianceWm2}, hasDewMetric: ${hasDewMetric}, damageRecordCid: ${damageRecordCid}, breakupSbmCid: ${breakupSbmCid}, consequenceCsaCid: ${consequenceCsaCid}, rfLinkRflCid: ${rfLinkRflCid}, SUMMARY: ${SUMMARY}}';
+    return 'ADJEngagement{eventId: ${eventId}, triggerOrderId: ${triggerOrderId}, attackerEntityId: ${attackerEntityId}, targetEntityId: ${targetEntityId}, attackerFactionId: ${attackerFactionId}, targetFactionId: ${targetFactionId}, PHENOMENOLOGY: ${PHENOMENOLOGY}, OUTCOME: ${OUTCOME}, eventEpochTaiMs: ${eventEpochTaiMs}, missDistanceM: ${missDistanceM}, pkBps: ${pkBps}, rngRollBps: ${rngRollBps}, jsRatioDb: ${jsRatioDb}, hasJsDb: ${hasJsDb}, dewIrradianceWm2: ${dewIrradianceWm2}, hasDewMetric: ${hasDewMetric}, damageRecordCid: ${damageRecordCid}, breakupSbmCid: ${breakupSbmCid}, consequenceCsaCid: ${consequenceCsaCid}, rfLinkRflCid: ${rfLinkRflCid}, SUMMARY: ${SUMMARY}, blastEventCid: ${blastEventCid}}';
   }
 }
 
@@ -194,7 +203,7 @@ class ADJEngagementBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(21);
+    fbBuilder.startTable(22);
   }
 
   int addEventIdOffset(int? offset) {
@@ -281,6 +290,10 @@ class ADJEngagementBuilder {
     fbBuilder.addOffset(20, offset);
     return fbBuilder.offset;
   }
+  int addBlastEventCidOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -309,6 +322,7 @@ class ADJEngagementObjectBuilder extends fb.ObjectBuilder {
   final String? _CONSEQUENCE_CSA_CID;
   final String? _RF_LINK_RFL_CID;
   final String? _SUMMARY;
+  final String? _BLAST_EVENT_CID;
 
   ADJEngagementObjectBuilder({
     String? EVENT_ID,
@@ -350,6 +364,8 @@ class ADJEngagementObjectBuilder extends fb.ObjectBuilder {
     String? RF_LINK_RFL_CID,
     String? rfLinkRflCid,
     String? SUMMARY,
+    String? BLAST_EVENT_CID,
+    String? blastEventCid,
   })
       : _EVENT_ID = eventId ?? EVENT_ID,
         _TRIGGER_ORDER_ID = triggerOrderId ?? TRIGGER_ORDER_ID,
@@ -371,7 +387,8 @@ class ADJEngagementObjectBuilder extends fb.ObjectBuilder {
         _BREAKUP_SBM_CID = breakupSbmCid ?? BREAKUP_SBM_CID,
         _CONSEQUENCE_CSA_CID = consequenceCsaCid ?? CONSEQUENCE_CSA_CID,
         _RF_LINK_RFL_CID = rfLinkRflCid ?? RF_LINK_RFL_CID,
-        _SUMMARY = SUMMARY;
+        _SUMMARY = SUMMARY,
+        _BLAST_EVENT_CID = blastEventCid ?? BLAST_EVENT_CID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -398,7 +415,9 @@ class ADJEngagementObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_RF_LINK_RFL_CID!);
     final int? SUMMARYOffset = _SUMMARY == null ? null
         : fbBuilder.writeString(_SUMMARY!);
-    fbBuilder.startTable(21);
+    final int? BLAST_EVENT_CIDOffset = _BLAST_EVENT_CID == null ? null
+        : fbBuilder.writeString(_BLAST_EVENT_CID!);
+    fbBuilder.startTable(22);
     fbBuilder.addOffset(0, EVENT_IDOffset);
     fbBuilder.addOffset(1, TRIGGER_ORDER_IDOffset);
     fbBuilder.addOffset(2, ATTACKER_ENTITY_IDOffset);
@@ -420,6 +439,7 @@ class ADJEngagementObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(18, CONSEQUENCE_CSA_CIDOffset);
     fbBuilder.addOffset(19, RF_LINK_RFL_CIDOffset);
     fbBuilder.addOffset(20, SUMMARYOffset);
+    fbBuilder.addOffset(21, BLAST_EVENT_CIDOffset);
     return fbBuilder.endTable();
   }
 

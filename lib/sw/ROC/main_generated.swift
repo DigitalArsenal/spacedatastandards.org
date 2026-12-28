@@ -39,8 +39,18 @@ public enum ENGINE_TYPE: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
   case ion = 3
   case nuclearThermal = 4
   case other = 5
+  ///  Air-breathing turbojet engine.
+  case turbojet = 6
+  ///  Air-breathing turbofan engine.
+  case turbofan = 7
+  ///  Air-breathing ramjet engine.
+  case ramjet = 8
+  ///  Air-breathing supersonic combustion ramjet engine.
+  case scramjet = 9
+  ///  Dual-mode ramjet/scramjet propulsion system.
+  case dualModeScramjet = 10
 
-  public static var max: ENGINE_TYPE { return .other }
+  public static var max: ENGINE_TYPE { return .dualModeScramjet }
   public static var min: ENGINE_TYPE { return .liquid }
 }
 
@@ -339,6 +349,72 @@ public struct ROCEquipmentBay: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   }
 }
 
+///  One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.
+///  NaN means not stated.
+public struct ROCAeroPolarPoint: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ROC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ROCAeroPolarPoint.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let MACH: VOffset = 4
+    static let ALPHA_DEG: VOffset = 6
+    static let CD: VOffset = 8
+    static let CL: VOffset = 10
+    static let L_OVER_D: VOffset = 12
+  }
+
+  ///  Freestream Mach number.
+  public var MACH: Double { let o = _accessor.offset(VT.MACH); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Angle of attack, degrees.
+  public var ALPHA_DEG: Double { let o = _accessor.offset(VT.ALPHA_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Drag coefficient referenced to REFERENCE_AREA_M2.
+  public var CD: Double { let o = _accessor.offset(VT.CD); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Lift coefficient referenced to REFERENCE_AREA_M2.
+  public var CL: Double { let o = _accessor.offset(VT.CL); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Lift-to-drag ratio at this flight condition.
+  public var L_OVER_D: Double { let o = _accessor.offset(VT.L_OVER_D); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startROCAeroPolarPoint(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(MACH: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MACH, def: .nan, at: VT.MACH) }
+  public static func add(ALPHA_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALPHA_DEG, def: .nan, at: VT.ALPHA_DEG) }
+  public static func add(CD: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CD, def: .nan, at: VT.CD) }
+  public static func add(CL: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CL, def: .nan, at: VT.CL) }
+  public static func add(L_OVER_D: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: L_OVER_D, def: .nan, at: VT.L_OVER_D) }
+  public static func endROCAeroPolarPoint(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createROCAeroPolarPoint(
+    _ fbb: inout FlatBufferBuilder,
+    MACH: Double = .nan,
+    ALPHA_DEG: Double = .nan,
+    CD: Double = .nan,
+    CL: Double = .nan,
+    L_OVER_D: Double = .nan
+  ) -> Offset {
+    let __start = ROCAeroPolarPoint.startROCAeroPolarPoint(&fbb)
+    ROCAeroPolarPoint.add(MACH: MACH, &fbb)
+    ROCAeroPolarPoint.add(ALPHA_DEG: ALPHA_DEG, &fbb)
+    ROCAeroPolarPoint.add(CD: CD, &fbb)
+    ROCAeroPolarPoint.add(CL: CL, &fbb)
+    ROCAeroPolarPoint.add(L_OVER_D: L_OVER_D, &fbb)
+    return ROCAeroPolarPoint.endROCAeroPolarPoint(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.MACH, fieldName: "MACH", required: false, type: Double.self)
+    try _v.visit(field: VT.ALPHA_DEG, fieldName: "ALPHA_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.CD, fieldName: "CD", required: false, type: Double.self)
+    try _v.visit(field: VT.CL, fieldName: "CL", required: false, type: Double.self)
+    try _v.visit(field: VT.L_OVER_D, fieldName: "L_OVER_D", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 ///  The source of one or more figures of the table that carries this entry.
 ///  A figure without an entry has no source, and a reader that needs a
 ///  sourced figure refuses it.
@@ -437,6 +513,14 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let MANUFACTURER_EPM_ID: VOffset = 26
     static let COMPATIBLE_PARTNER_STAGES: VOffset = 28
     static let HYPERSONIC_L_OVER_D: VOffset = 30
+    static let DIAMETER_M: VOffset = 32
+    static let LENGTH_M: VOffset = 34
+    static let REFERENCE_AREA_M2: VOffset = 36
+    static let DRAG_COEFFICIENT: VOffset = 38
+    static let IGNITION_DELAY_S: VOffset = 40
+    static let SEPARATION_OFFSET_S: VOffset = 42
+    static let DROP_ON_BURNOUT: VOffset = 44
+    static let AERO_POLAR: VOffset = 46
   }
 
   ///  Stage Number, from 1 in the order of ignition. Stages of the same
@@ -476,7 +560,23 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
   ///  stated.
   public var HYPERSONIC_L_OVER_D: Double { let o = _accessor.offset(VT.HYPERSONIC_L_OVER_D); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startSTAGE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
+  ///  Outer diameter of the stage, m. NaN: not stated.
+  public var DIAMETER_M: Double { let o = _accessor.offset(VT.DIAMETER_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Overall length of the stage, m. NaN: not stated.
+  public var LENGTH_M: Double { let o = _accessor.offset(VT.LENGTH_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Aerodynamic reference cross-sectional area, m^2. NaN: not stated.
+  public var REFERENCE_AREA_M2: Double { let o = _accessor.offset(VT.REFERENCE_AREA_M2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.
+  public var DRAG_COEFFICIENT: Double { let o = _accessor.offset(VT.DRAG_COEFFICIENT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.
+  public var IGNITION_DELAY_S: Double { let o = _accessor.offset(VT.IGNITION_DELAY_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Delay after burnout before stage jettison / separation, s. NaN: not stated.
+  public var SEPARATION_OFFSET_S: Double { let o = _accessor.offset(VT.SEPARATION_OFFSET_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when this stage separates and drops after burnout.
+  public var DROP_ON_BURNOUT: Bool { let o = _accessor.offset(VT.DROP_ON_BURNOUT); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
+  public var AERO_POLAR: FlatbufferVector<ROCAeroPolarPoint> { return _accessor.vector(at: VT.AERO_POLAR, byteSize: 4) }
+  public static func startSTAGE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
   public static func add(STAGE_NUMBER: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STAGE_NUMBER, def: 0, at: VT.STAGE_NUMBER) }
   public static func addVectorOf(ENGINES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENGINES, at: VT.ENGINES) }
   public static func add(FUEL_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FUEL_TYPE, at: VT.FUEL_TYPE) }
@@ -492,6 +592,15 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(MANUFACTURER_EPM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MANUFACTURER_EPM_ID, at: VT.MANUFACTURER_EPM_ID) }
   public static func addVectorOf(COMPATIBLE_PARTNER_STAGES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMPATIBLE_PARTNER_STAGES, at: VT.COMPATIBLE_PARTNER_STAGES) }
   public static func add(HYPERSONIC_L_OVER_D: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HYPERSONIC_L_OVER_D, def: .nan, at: VT.HYPERSONIC_L_OVER_D) }
+  public static func add(DIAMETER_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DIAMETER_M, def: .nan, at: VT.DIAMETER_M) }
+  public static func add(LENGTH_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LENGTH_M, def: .nan, at: VT.LENGTH_M) }
+  public static func add(REFERENCE_AREA_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REFERENCE_AREA_M2, def: .nan, at: VT.REFERENCE_AREA_M2) }
+  public static func add(DRAG_COEFFICIENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DRAG_COEFFICIENT, def: .nan, at: VT.DRAG_COEFFICIENT) }
+  public static func add(IGNITION_DELAY_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IGNITION_DELAY_S, def: .nan, at: VT.IGNITION_DELAY_S) }
+  public static func add(SEPARATION_OFFSET_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEPARATION_OFFSET_S, def: .nan, at: VT.SEPARATION_OFFSET_S) }
+  public static func add(DROP_ON_BURNOUT: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DROP_ON_BURNOUT, def: true,
+   at: VT.DROP_ON_BURNOUT) }
+  public static func addVectorOf(AERO_POLAR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AERO_POLAR, at: VT.AERO_POLAR) }
   public static func endSTAGE(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSTAGE(
     _ fbb: inout FlatBufferBuilder,
@@ -508,7 +617,15 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     RATED_REUSE_CYCLES: UInt16 = 0,
     MANUFACTURER_EPM_IDOffset MANUFACTURER_EPM_ID: Offset = Offset(),
     COMPATIBLE_PARTNER_STAGESVectorOffset COMPATIBLE_PARTNER_STAGES: Offset = Offset(),
-    HYPERSONIC_L_OVER_D: Double = .nan
+    HYPERSONIC_L_OVER_D: Double = .nan,
+    DIAMETER_M: Double = .nan,
+    LENGTH_M: Double = .nan,
+    REFERENCE_AREA_M2: Double = .nan,
+    DRAG_COEFFICIENT: Double = .nan,
+    IGNITION_DELAY_S: Double = .nan,
+    SEPARATION_OFFSET_S: Double = .nan,
+    DROP_ON_BURNOUT: Bool = true,
+    AERO_POLARVectorOffset AERO_POLAR: Offset = Offset()
   ) -> Offset {
     let __start = STAGE.startSTAGE(&fbb)
     STAGE.add(STAGE_NUMBER: STAGE_NUMBER, &fbb)
@@ -525,6 +642,14 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     STAGE.add(MANUFACTURER_EPM_ID: MANUFACTURER_EPM_ID, &fbb)
     STAGE.addVectorOf(COMPATIBLE_PARTNER_STAGES: COMPATIBLE_PARTNER_STAGES, &fbb)
     STAGE.add(HYPERSONIC_L_OVER_D: HYPERSONIC_L_OVER_D, &fbb)
+    STAGE.add(DIAMETER_M: DIAMETER_M, &fbb)
+    STAGE.add(LENGTH_M: LENGTH_M, &fbb)
+    STAGE.add(REFERENCE_AREA_M2: REFERENCE_AREA_M2, &fbb)
+    STAGE.add(DRAG_COEFFICIENT: DRAG_COEFFICIENT, &fbb)
+    STAGE.add(IGNITION_DELAY_S: IGNITION_DELAY_S, &fbb)
+    STAGE.add(SEPARATION_OFFSET_S: SEPARATION_OFFSET_S, &fbb)
+    STAGE.add(DROP_ON_BURNOUT: DROP_ON_BURNOUT, &fbb)
+    STAGE.addVectorOf(AERO_POLAR: AERO_POLAR, &fbb)
     return STAGE.endSTAGE(&fbb, start: __start)
   }
 
@@ -544,6 +669,14 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.MANUFACTURER_EPM_ID, fieldName: "MANUFACTURER_EPM_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.COMPATIBLE_PARTNER_STAGES, fieldName: "COMPATIBLE_PARTNER_STAGES", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.HYPERSONIC_L_OVER_D, fieldName: "HYPERSONIC_L_OVER_D", required: false, type: Double.self)
+    try _v.visit(field: VT.DIAMETER_M, fieldName: "DIAMETER_M", required: false, type: Double.self)
+    try _v.visit(field: VT.LENGTH_M, fieldName: "LENGTH_M", required: false, type: Double.self)
+    try _v.visit(field: VT.REFERENCE_AREA_M2, fieldName: "REFERENCE_AREA_M2", required: false, type: Double.self)
+    try _v.visit(field: VT.DRAG_COEFFICIENT, fieldName: "DRAG_COEFFICIENT", required: false, type: Double.self)
+    try _v.visit(field: VT.IGNITION_DELAY_S, fieldName: "IGNITION_DELAY_S", required: false, type: Double.self)
+    try _v.visit(field: VT.SEPARATION_OFFSET_S, fieldName: "SEPARATION_OFFSET_S", required: false, type: Double.self)
+    try _v.visit(field: VT.DROP_ON_BURNOUT, fieldName: "DROP_ON_BURNOUT", required: false, type: Bool.self)
+    try _v.visit(field: VT.AERO_POLAR, fieldName: "AERO_POLAR", required: false, type: ForwardOffset<Vector<ForwardOffset<ROCAeroPolarPoint>, ROCAeroPolarPoint>>.self)
     _v.finish()
   }
 }

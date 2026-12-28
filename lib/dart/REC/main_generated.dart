@@ -35,6 +35,7 @@ import '../AVL/main_generated.dart';
 import '../BAL/main_generated.dart';
 import '../BEM/main_generated.dart';
 import '../BFT/main_generated.dart';
+import '../BLT/main_generated.dart';
 import '../BMC/main_generated.dart';
 import '../BOV/main_generated.dart';
 import '../BPF/main_generated.dart';
@@ -1037,7 +1038,8 @@ enum RecordTypeExtended {
   LCV(357),
   VWK(359),
   FIR(360),
-  SVC(361);
+  SVC(361),
+  BLT(362);
 
   final int value;
   const RecordTypeExtended(this.value);
@@ -1150,6 +1152,7 @@ enum RecordTypeExtended {
       case 359: return RecordTypeExtended.VWK;
       case 360: return RecordTypeExtended.FIR;
       case 361: return RecordTypeExtended.SVC;
+      case 362: return RecordTypeExtended.BLT;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -1158,7 +1161,7 @@ enum RecordTypeExtended {
       value == null ? null : RecordTypeExtended.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 361;
+  static const int maxValue = 362;
   static const fb.Reader<RecordTypeExtended> reader = _RecordTypeExtendedReader();
 }
 

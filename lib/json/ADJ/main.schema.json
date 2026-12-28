@@ -3,7 +3,7 @@
   "definitions": {
     "adjPhenomenology" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "CO_ORBITAL_KINETIC", "DIRECT_ASCENT_INTERCEPT", "DIRECTED_ENERGY_DAZZLE", "DIRECTED_ENERGY_KILL", "RF_JAMMING", "GNSS_DENIAL_SPOOF", "CYBER_TTC_DISRUPTION", "DEBRIS_IMPACT", "MULTI_DOMAIN_ENGAGEMENT"]
+      "enum": ["UNSPECIFIED", "CO_ORBITAL_KINETIC", "DIRECT_ASCENT_INTERCEPT", "DIRECTED_ENERGY_DAZZLE", "DIRECTED_ENERGY_KILL", "RF_JAMMING", "GNSS_DENIAL_SPOOF", "CYBER_TTC_DISRUPTION", "DEBRIS_IMPACT", "MULTI_DOMAIN_ENGAGEMENT", "CONVENTIONAL_BLAST", "NUCLEAR_DETONATION", "NUCLEAR_EMP"]
     },
     "adjOutcome" : {
       "type" : "string",
@@ -96,6 +96,10 @@
         "SUMMARY" : {
                 "type" : "string",
                 "description" : "Short structured summary note for AAR timeline display."
+              },
+        "BLAST_EVENT_CID" : {
+                "type" : "string",
+                "description" : "Optional CIDv1 of the generated $BLT blast/detonation phenomenology record."
               }
       },
       "required" : ["EVENT_ID", "TARGET_ENTITY_ID"],

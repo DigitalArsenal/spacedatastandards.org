@@ -17,6 +17,10 @@ class mslWarheadKind
     const KINETIC_HTK = 9;
     const SUBMUNITION = 10;
     const OTHER = 11;
+    const NUCLEAR_FISSION = 12;
+    const THERMONUCLEAR = 13;
+    const ENHANCED_RADIATION = 14;
+    const NUCLEAR_EMP = 15;
 
     private static $names = array(
         mslWarheadKind::UNSPECIFIED=>"UNSPECIFIED",
@@ -31,6 +35,10 @@ class mslWarheadKind
         mslWarheadKind::KINETIC_HTK=>"KINETIC_HTK",
         mslWarheadKind::SUBMUNITION=>"SUBMUNITION",
         mslWarheadKind::OTHER=>"OTHER",
+        mslWarheadKind::NUCLEAR_FISSION=>"NUCLEAR_FISSION",
+        mslWarheadKind::THERMONUCLEAR=>"THERMONUCLEAR",
+        mslWarheadKind::ENHANCED_RADIATION=>"ENHANCED_RADIATION",
+        mslWarheadKind::NUCLEAR_EMP=>"NUCLEAR_EMP",
     );
 
     public static function Name($e)

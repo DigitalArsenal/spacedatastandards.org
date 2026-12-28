@@ -10,4 +10,6 @@ public enum csaEventKind : sbyte
   DEBRIS_CLOUD = 1,
   /// An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE.
   RF_DENIAL_AREA = 2,
+  /// A blast or nuclear detonation: EVENT is a $BLT.
+  BLAST_DETONATION = 3,
 };

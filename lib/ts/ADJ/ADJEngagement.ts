@@ -219,8 +219,18 @@ SUMMARY(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.
+ */
+BLAST_EVENT_CID():string|null
+BLAST_EVENT_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+BLAST_EVENT_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startADJEngagement(builder:flatbuffers.Builder) {
-  builder.startObject(21);
+  builder.startObject(22);
 }
 
 static addEventId(builder:flatbuffers.Builder, EVENT_IDOffset:flatbuffers.Offset) {
@@ -307,6 +317,10 @@ static addSummary(builder:flatbuffers.Builder, SUMMARYOffset:flatbuffers.Offset)
   builder.addFieldOffset(20, SUMMARYOffset, 0);
 }
 
+static addBlastEventCid(builder:flatbuffers.Builder, BLAST_EVENT_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, BLAST_EVENT_CIDOffset, 0);
+}
+
 static endADJEngagement(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // EVENT_ID
@@ -314,7 +328,7 @@ static endADJEngagement(builder:flatbuffers.Builder):flatbuffers.Offset {
   return offset;
 }
 
-static createADJEngagement(builder:flatbuffers.Builder, EVENT_IDOffset:flatbuffers.Offset, TRIGGER_ORDER_IDOffset:flatbuffers.Offset, ATTACKER_ENTITY_IDOffset:flatbuffers.Offset, TARGET_ENTITY_IDOffset:flatbuffers.Offset, ATTACKER_FACTION_IDOffset:flatbuffers.Offset, TARGET_FACTION_IDOffset:flatbuffers.Offset, PHENOMENOLOGY:adjPhenomenology, OUTCOME:adjOutcome, EVENT_EPOCH_TAI_MS:bigint, MISS_DISTANCE_M:number, PK_BPS:number, RNG_ROLL_BPS:number, JS_RATIO_DB:number, HAS_JS_DB:boolean, DEW_IRRADIANCE_WM2:number, HAS_DEW_METRIC:boolean, DAMAGE_RECORD_CIDOffset:flatbuffers.Offset, BREAKUP_SBM_CIDOffset:flatbuffers.Offset, CONSEQUENCE_CSA_CIDOffset:flatbuffers.Offset, RF_LINK_RFL_CIDOffset:flatbuffers.Offset, SUMMARYOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createADJEngagement(builder:flatbuffers.Builder, EVENT_IDOffset:flatbuffers.Offset, TRIGGER_ORDER_IDOffset:flatbuffers.Offset, ATTACKER_ENTITY_IDOffset:flatbuffers.Offset, TARGET_ENTITY_IDOffset:flatbuffers.Offset, ATTACKER_FACTION_IDOffset:flatbuffers.Offset, TARGET_FACTION_IDOffset:flatbuffers.Offset, PHENOMENOLOGY:adjPhenomenology, OUTCOME:adjOutcome, EVENT_EPOCH_TAI_MS:bigint, MISS_DISTANCE_M:number, PK_BPS:number, RNG_ROLL_BPS:number, JS_RATIO_DB:number, HAS_JS_DB:boolean, DEW_IRRADIANCE_WM2:number, HAS_DEW_METRIC:boolean, DAMAGE_RECORD_CIDOffset:flatbuffers.Offset, BREAKUP_SBM_CIDOffset:flatbuffers.Offset, CONSEQUENCE_CSA_CIDOffset:flatbuffers.Offset, RF_LINK_RFL_CIDOffset:flatbuffers.Offset, SUMMARYOffset:flatbuffers.Offset, BLAST_EVENT_CIDOffset:flatbuffers.Offset):flatbuffers.Offset {
   ADJEngagement.startADJEngagement(builder);
   ADJEngagement.addEventId(builder, EVENT_IDOffset);
   ADJEngagement.addTriggerOrderId(builder, TRIGGER_ORDER_IDOffset);
@@ -337,6 +351,7 @@ static createADJEngagement(builder:flatbuffers.Builder, EVENT_IDOffset:flatbuffe
   ADJEngagement.addConsequenceCsaCid(builder, CONSEQUENCE_CSA_CIDOffset);
   ADJEngagement.addRfLinkRflCid(builder, RF_LINK_RFL_CIDOffset);
   ADJEngagement.addSummary(builder, SUMMARYOffset);
+  ADJEngagement.addBlastEventCid(builder, BLAST_EVENT_CIDOffset);
   return ADJEngagement.endADJEngagement(builder);
 }
 
@@ -362,7 +377,8 @@ unpack(): ADJEngagementT {
     this.BREAKUP_SBM_CID(),
     this.CONSEQUENCE_CSA_CID(),
     this.RF_LINK_RFL_CID(),
-    this.SUMMARY()
+    this.SUMMARY(),
+    this.BLAST_EVENT_CID()
   );
 }
 
@@ -389,6 +405,7 @@ unpackTo(_o: ADJEngagementT): void {
   _o.CONSEQUENCE_CSA_CID = this.CONSEQUENCE_CSA_CID();
   _o.RF_LINK_RFL_CID = this.RF_LINK_RFL_CID();
   _o.SUMMARY = this.SUMMARY();
+  _o.BLAST_EVENT_CID = this.BLAST_EVENT_CID();
 }
 }
 
@@ -414,7 +431,8 @@ constructor(
   public BREAKUP_SBM_CID: string|Uint8Array|null = null,
   public CONSEQUENCE_CSA_CID: string|Uint8Array|null = null,
   public RF_LINK_RFL_CID: string|Uint8Array|null = null,
-  public SUMMARY: string|Uint8Array|null = null
+  public SUMMARY: string|Uint8Array|null = null,
+  public BLAST_EVENT_CID: string|Uint8Array|null = null
 ){}
 
 
@@ -430,6 +448,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const CONSEQUENCE_CSA_CID = (this.CONSEQUENCE_CSA_CID !== null ? builder.createString(this.CONSEQUENCE_CSA_CID!) : 0);
   const RF_LINK_RFL_CID = (this.RF_LINK_RFL_CID !== null ? builder.createString(this.RF_LINK_RFL_CID!) : 0);
   const SUMMARY = (this.SUMMARY !== null ? builder.createString(this.SUMMARY!) : 0);
+  const BLAST_EVENT_CID = (this.BLAST_EVENT_CID !== null ? builder.createString(this.BLAST_EVENT_CID!) : 0);
 
   return ADJEngagement.createADJEngagement(builder,
     EVENT_ID,
@@ -452,7 +471,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     BREAKUP_SBM_CID,
     CONSEQUENCE_CSA_CID,
     RF_LINK_RFL_CID,
-    SUMMARY
+    SUMMARY,
+    BLAST_EVENT_CID
   );
 }
 }

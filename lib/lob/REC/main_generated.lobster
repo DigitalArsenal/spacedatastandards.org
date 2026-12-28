@@ -30,6 +30,7 @@ import AVL.main_generated
 import BAL.main_generated
 import BEM.main_generated
 import BFT.main_generated
+import BLT.main_generated
 import BMC.main_generated
 import BOV.main_generated
 import BPF.main_generated
@@ -1128,6 +1129,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_VWK = 359
     RecordTypeExtended_FIR = 360
     RecordTypeExtended_SVC = 361
+    RecordTypeExtended_BLT = 362
 
 class Record
 

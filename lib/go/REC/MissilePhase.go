@@ -21,6 +21,11 @@ const (
 	MissilePhaseDIVERT_ATTITUDE_CONTROL MissilePhase = 11
 	MissilePhaseACQUISITION             MissilePhase = 12
 	MissilePhaseVIRTUAL_INTERCEPT       MissilePhase = 13
+	MissilePhaseHYPERSONIC_GLIDE        MissilePhase = 14
+	MissilePhasePOST_BOOST_DISPENSE     MissilePhase = 15
+	MissilePhaseREENTRY                 MissilePhase = 16
+	MissilePhaseIMPACT                  MissilePhase = 17
+	MissilePhaseDETONATION              MissilePhase = 18
 )
 
 var EnumNamesMissilePhase = map[MissilePhase]string{
@@ -38,6 +43,11 @@ var EnumNamesMissilePhase = map[MissilePhase]string{
 	MissilePhaseDIVERT_ATTITUDE_CONTROL: "DIVERT_ATTITUDE_CONTROL",
 	MissilePhaseACQUISITION:             "ACQUISITION",
 	MissilePhaseVIRTUAL_INTERCEPT:       "VIRTUAL_INTERCEPT",
+	MissilePhaseHYPERSONIC_GLIDE:        "HYPERSONIC_GLIDE",
+	MissilePhasePOST_BOOST_DISPENSE:     "POST_BOOST_DISPENSE",
+	MissilePhaseREENTRY:                 "REENTRY",
+	MissilePhaseIMPACT:                  "IMPACT",
+	MissilePhaseDETONATION:              "DETONATION",
 }
 
 var EnumValuesMissilePhase = map[string]MissilePhase{
@@ -55,6 +65,11 @@ var EnumValuesMissilePhase = map[string]MissilePhase{
 	"DIVERT_ATTITUDE_CONTROL": MissilePhaseDIVERT_ATTITUDE_CONTROL,
 	"ACQUISITION":             MissilePhaseACQUISITION,
 	"VIRTUAL_INTERCEPT":       MissilePhaseVIRTUAL_INTERCEPT,
+	"HYPERSONIC_GLIDE":        MissilePhaseHYPERSONIC_GLIDE,
+	"POST_BOOST_DISPENSE":     MissilePhasePOST_BOOST_DISPENSE,
+	"REENTRY":                 MissilePhaseREENTRY,
+	"IMPACT":                  MissilePhaseIMPACT,
+	"DETONATION":              MissilePhaseDETONATION,
 }
 
 func (v MissilePhase) String() string {

@@ -22,6 +22,9 @@ struct ROCLaunchEscapeSystemBuilder;
 struct ROCEquipmentBay;
 struct ROCEquipmentBayBuilder;
 
+struct ROCAeroPolarPoint;
+struct ROCAeroPolarPointBuilder;
+
 struct ROCFigureSource;
 struct ROCFigureSourceBuilder;
 
@@ -84,37 +87,57 @@ enum ENGINE_TYPE : int8_t {
   ENGINE_TYPE_ION = 3,
   ENGINE_TYPE_NUCLEAR_THERMAL = 4,
   ENGINE_TYPE_OTHER = 5,
+  /// Air-breathing turbojet engine.
+  ENGINE_TYPE_TURBOJET = 6,
+  /// Air-breathing turbofan engine.
+  ENGINE_TYPE_TURBOFAN = 7,
+  /// Air-breathing ramjet engine.
+  ENGINE_TYPE_RAMJET = 8,
+  /// Air-breathing supersonic combustion ramjet engine.
+  ENGINE_TYPE_SCRAMJET = 9,
+  /// Dual-mode ramjet/scramjet propulsion system.
+  ENGINE_TYPE_DUAL_MODE_SCRAMJET = 10,
   ENGINE_TYPE_MIN = ENGINE_TYPE_LIQUID,
-  ENGINE_TYPE_MAX = ENGINE_TYPE_OTHER
+  ENGINE_TYPE_MAX = ENGINE_TYPE_DUAL_MODE_SCRAMJET
 };
 
-inline const ENGINE_TYPE (&EnumValuesENGINE_TYPE())[6] {
+inline const ENGINE_TYPE (&EnumValuesENGINE_TYPE())[11] {
   static const ENGINE_TYPE values[] = {
     ENGINE_TYPE_LIQUID,
     ENGINE_TYPE_SOLID,
     ENGINE_TYPE_HYBRID,
     ENGINE_TYPE_ION,
     ENGINE_TYPE_NUCLEAR_THERMAL,
-    ENGINE_TYPE_OTHER
+    ENGINE_TYPE_OTHER,
+    ENGINE_TYPE_TURBOJET,
+    ENGINE_TYPE_TURBOFAN,
+    ENGINE_TYPE_RAMJET,
+    ENGINE_TYPE_SCRAMJET,
+    ENGINE_TYPE_DUAL_MODE_SCRAMJET
   };
   return values;
 }
 
 inline const char * const *EnumNamesENGINE_TYPE() {
-  static const char * const names[7] = {
+  static const char * const names[12] = {
     "LIQUID",
     "SOLID",
     "HYBRID",
     "ION",
     "NUCLEAR_THERMAL",
     "OTHER",
+    "TURBOJET",
+    "TURBOFAN",
+    "RAMJET",
+    "SCRAMJET",
+    "DUAL_MODE_SCRAMJET",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameENGINE_TYPE(ENGINE_TYPE e) {
-  if (::flatbuffers::IsOutRange(e, ENGINE_TYPE_LIQUID, ENGINE_TYPE_OTHER)) return "";
+  if (::flatbuffers::IsOutRange(e, ENGINE_TYPE_LIQUID, ENGINE_TYPE_DUAL_MODE_SCRAMJET)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesENGINE_TYPE()[index];
 }
@@ -625,6 +648,95 @@ inline ::flatbuffers::Offset<ROCEquipmentBay> CreateROCEquipmentBayDirect(
       AVIONICS_NOTES__);
 }
 
+/// One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.
+/// NaN means not stated.
+struct ROCAeroPolarPoint FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ROCAeroPolarPointBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_MACH = 4,
+    VT_ALPHA_DEG = 6,
+    VT_CD = 8,
+    VT_CL = 10,
+    VT_L_OVER_D = 12
+  };
+  /// Freestream Mach number.
+  double MACH() const {
+    return GetField<double>(VT_MACH, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Angle of attack, degrees.
+  double ALPHA_DEG() const {
+    return GetField<double>(VT_ALPHA_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Drag coefficient referenced to REFERENCE_AREA_M2.
+  double CD() const {
+    return GetField<double>(VT_CD, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Lift coefficient referenced to REFERENCE_AREA_M2.
+  double CL() const {
+    return GetField<double>(VT_CL, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Lift-to-drag ratio at this flight condition.
+  double L_OVER_D() const {
+    return GetField<double>(VT_L_OVER_D, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_MACH, 8) &&
+           VerifyField<double>(verifier, VT_ALPHA_DEG, 8) &&
+           VerifyField<double>(verifier, VT_CD, 8) &&
+           VerifyField<double>(verifier, VT_CL, 8) &&
+           VerifyField<double>(verifier, VT_L_OVER_D, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct ROCAeroPolarPointBuilder {
+  typedef ROCAeroPolarPoint Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_MACH(double MACH) {
+    fbb_.AddElement<double>(ROCAeroPolarPoint::VT_MACH, MACH, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ALPHA_DEG(double ALPHA_DEG) {
+    fbb_.AddElement<double>(ROCAeroPolarPoint::VT_ALPHA_DEG, ALPHA_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CD(double CD) {
+    fbb_.AddElement<double>(ROCAeroPolarPoint::VT_CD, CD, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CL(double CL) {
+    fbb_.AddElement<double>(ROCAeroPolarPoint::VT_CL, CL, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_L_OVER_D(double L_OVER_D) {
+    fbb_.AddElement<double>(ROCAeroPolarPoint::VT_L_OVER_D, L_OVER_D, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit ROCAeroPolarPointBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ROCAeroPolarPoint> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ROCAeroPolarPoint>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ROCAeroPolarPoint> CreateROCAeroPolarPoint(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double MACH = std::numeric_limits<double>::quiet_NaN(),
+    double ALPHA_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double CD = std::numeric_limits<double>::quiet_NaN(),
+    double CL = std::numeric_limits<double>::quiet_NaN(),
+    double L_OVER_D = std::numeric_limits<double>::quiet_NaN()) {
+  ROCAeroPolarPointBuilder builder_(_fbb);
+  builder_.add_L_OVER_D(L_OVER_D);
+  builder_.add_CL(CL);
+  builder_.add_CD(CD);
+  builder_.add_ALPHA_DEG(ALPHA_DEG);
+  builder_.add_MACH(MACH);
+  return builder_.Finish();
+}
+
 /// The source of one or more figures of the table that carries this entry.
 /// A figure without an entry has no source, and a reader that needs a
 /// sourced figure refuses it.
@@ -760,7 +872,15 @@ struct STAGE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_RATED_REUSE_CYCLES = 24,
     VT_MANUFACTURER_EPM_ID = 26,
     VT_COMPATIBLE_PARTNER_STAGES = 28,
-    VT_HYPERSONIC_L_OVER_D = 30
+    VT_HYPERSONIC_L_OVER_D = 30,
+    VT_DIAMETER_M = 32,
+    VT_LENGTH_M = 34,
+    VT_REFERENCE_AREA_M2 = 36,
+    VT_DRAG_COEFFICIENT = 38,
+    VT_IGNITION_DELAY_S = 40,
+    VT_SEPARATION_OFFSET_S = 42,
+    VT_DROP_ON_BURNOUT = 44,
+    VT_AERO_POLAR = 46
   };
   /// Stage Number, from 1 in the order of ignition. Stages of the same
   /// STAGE_NUMBER ignite together: a core and its strap-on boosters are two
@@ -825,6 +945,38 @@ struct STAGE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double HYPERSONIC_L_OVER_D() const {
     return GetField<double>(VT_HYPERSONIC_L_OVER_D, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Outer diameter of the stage, m. NaN: not stated.
+  double DIAMETER_M() const {
+    return GetField<double>(VT_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Overall length of the stage, m. NaN: not stated.
+  double LENGTH_M() const {
+    return GetField<double>(VT_LENGTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Aerodynamic reference cross-sectional area, m^2. NaN: not stated.
+  double REFERENCE_AREA_M2() const {
+    return GetField<double>(VT_REFERENCE_AREA_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.
+  double DRAG_COEFFICIENT() const {
+    return GetField<double>(VT_DRAG_COEFFICIENT, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.
+  double IGNITION_DELAY_S() const {
+    return GetField<double>(VT_IGNITION_DELAY_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Delay after burnout before stage jettison / separation, s. NaN: not stated.
+  double SEPARATION_OFFSET_S() const {
+    return GetField<double>(VT_SEPARATION_OFFSET_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// True when this stage separates and drops after burnout.
+  bool DROP_ON_BURNOUT() const {
+    return GetField<uint8_t>(VT_DROP_ON_BURNOUT, 1) != 0;
+  }
+  /// Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ROCAeroPolarPoint>> *AERO_POLAR() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ROCAeroPolarPoint>> *>(VT_AERO_POLAR);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -850,6 +1002,16 @@ struct STAGE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(COMPATIBLE_PARTNER_STAGES()) &&
            verifier.VerifyVectorOfStrings(COMPATIBLE_PARTNER_STAGES()) &&
            VerifyField<double>(verifier, VT_HYPERSONIC_L_OVER_D, 8) &&
+           VerifyField<double>(verifier, VT_DIAMETER_M, 8) &&
+           VerifyField<double>(verifier, VT_LENGTH_M, 8) &&
+           VerifyField<double>(verifier, VT_REFERENCE_AREA_M2, 8) &&
+           VerifyField<double>(verifier, VT_DRAG_COEFFICIENT, 8) &&
+           VerifyField<double>(verifier, VT_IGNITION_DELAY_S, 8) &&
+           VerifyField<double>(verifier, VT_SEPARATION_OFFSET_S, 8) &&
+           VerifyField<uint8_t>(verifier, VT_DROP_ON_BURNOUT, 1) &&
+           VerifyOffset(verifier, VT_AERO_POLAR) &&
+           verifier.VerifyVector(AERO_POLAR()) &&
+           verifier.VerifyVectorOfTables(AERO_POLAR()) &&
            verifier.EndTable();
   }
 };
@@ -900,6 +1062,30 @@ struct STAGEBuilder {
   void add_HYPERSONIC_L_OVER_D(double HYPERSONIC_L_OVER_D) {
     fbb_.AddElement<double>(STAGE::VT_HYPERSONIC_L_OVER_D, HYPERSONIC_L_OVER_D, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_DIAMETER_M(double DIAMETER_M) {
+    fbb_.AddElement<double>(STAGE::VT_DIAMETER_M, DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LENGTH_M(double LENGTH_M) {
+    fbb_.AddElement<double>(STAGE::VT_LENGTH_M, LENGTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_REFERENCE_AREA_M2(double REFERENCE_AREA_M2) {
+    fbb_.AddElement<double>(STAGE::VT_REFERENCE_AREA_M2, REFERENCE_AREA_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DRAG_COEFFICIENT(double DRAG_COEFFICIENT) {
+    fbb_.AddElement<double>(STAGE::VT_DRAG_COEFFICIENT, DRAG_COEFFICIENT, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_IGNITION_DELAY_S(double IGNITION_DELAY_S) {
+    fbb_.AddElement<double>(STAGE::VT_IGNITION_DELAY_S, IGNITION_DELAY_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SEPARATION_OFFSET_S(double SEPARATION_OFFSET_S) {
+    fbb_.AddElement<double>(STAGE::VT_SEPARATION_OFFSET_S, SEPARATION_OFFSET_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DROP_ON_BURNOUT(bool DROP_ON_BURNOUT) {
+    fbb_.AddElement<uint8_t>(STAGE::VT_DROP_ON_BURNOUT, static_cast<uint8_t>(DROP_ON_BURNOUT), 1);
+  }
+  void add_AERO_POLAR(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCAeroPolarPoint>>> AERO_POLAR) {
+    fbb_.AddOffset(STAGE::VT_AERO_POLAR, AERO_POLAR);
+  }
   explicit STAGEBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -926,13 +1112,28 @@ inline ::flatbuffers::Offset<STAGE> CreateSTAGE(
     uint16_t RATED_REUSE_CYCLES = 0,
     ::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_EPM_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> COMPATIBLE_PARTNER_STAGES = 0,
-    double HYPERSONIC_L_OVER_D = std::numeric_limits<double>::quiet_NaN()) {
+    double HYPERSONIC_L_OVER_D = std::numeric_limits<double>::quiet_NaN(),
+    double DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    double LENGTH_M = std::numeric_limits<double>::quiet_NaN(),
+    double REFERENCE_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double DRAG_COEFFICIENT = std::numeric_limits<double>::quiet_NaN(),
+    double IGNITION_DELAY_S = std::numeric_limits<double>::quiet_NaN(),
+    double SEPARATION_OFFSET_S = std::numeric_limits<double>::quiet_NaN(),
+    bool DROP_ON_BURNOUT = true,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCAeroPolarPoint>>> AERO_POLAR = 0) {
   STAGEBuilder builder_(_fbb);
+  builder_.add_SEPARATION_OFFSET_S(SEPARATION_OFFSET_S);
+  builder_.add_IGNITION_DELAY_S(IGNITION_DELAY_S);
+  builder_.add_DRAG_COEFFICIENT(DRAG_COEFFICIENT);
+  builder_.add_REFERENCE_AREA_M2(REFERENCE_AREA_M2);
+  builder_.add_LENGTH_M(LENGTH_M);
+  builder_.add_DIAMETER_M(DIAMETER_M);
   builder_.add_HYPERSONIC_L_OVER_D(HYPERSONIC_L_OVER_D);
   builder_.add_DRY_MASS_KG(DRY_MASS_KG);
   builder_.add_PROPELLANT_MASS_KG(PROPELLANT_MASS_KG);
   builder_.add_BURN_DURATION(BURN_DURATION);
   builder_.add_THRUST(THRUST);
+  builder_.add_AERO_POLAR(AERO_POLAR);
   builder_.add_COMPATIBLE_PARTNER_STAGES(COMPATIBLE_PARTNER_STAGES);
   builder_.add_MANUFACTURER_EPM_ID(MANUFACTURER_EPM_ID);
   builder_.add_FIGURE_SOURCES(FIGURE_SOURCES);
@@ -940,6 +1141,7 @@ inline ::flatbuffers::Offset<STAGE> CreateSTAGE(
   builder_.add_ENGINES(ENGINES);
   builder_.add_STAGE_NUMBER(STAGE_NUMBER);
   builder_.add_RATED_REUSE_CYCLES(RATED_REUSE_CYCLES);
+  builder_.add_DROP_ON_BURNOUT(DROP_ON_BURNOUT);
   builder_.add_RECOVERY_MODE(RECOVERY_MODE);
   builder_.add_REUSABLE(REUSABLE);
   return builder_.Finish();
@@ -960,12 +1162,21 @@ inline ::flatbuffers::Offset<STAGE> CreateSTAGEDirect(
     uint16_t RATED_REUSE_CYCLES = 0,
     const char *MANUFACTURER_EPM_ID = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *COMPATIBLE_PARTNER_STAGES = nullptr,
-    double HYPERSONIC_L_OVER_D = std::numeric_limits<double>::quiet_NaN()) {
+    double HYPERSONIC_L_OVER_D = std::numeric_limits<double>::quiet_NaN(),
+    double DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    double LENGTH_M = std::numeric_limits<double>::quiet_NaN(),
+    double REFERENCE_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double DRAG_COEFFICIENT = std::numeric_limits<double>::quiet_NaN(),
+    double IGNITION_DELAY_S = std::numeric_limits<double>::quiet_NaN(),
+    double SEPARATION_OFFSET_S = std::numeric_limits<double>::quiet_NaN(),
+    bool DROP_ON_BURNOUT = true,
+    const std::vector<::flatbuffers::Offset<ROCAeroPolarPoint>> *AERO_POLAR = nullptr) {
   auto ENGINES__ = ENGINES ? _fbb.CreateVector<::flatbuffers::Offset<ENGINE>>(*ENGINES) : 0;
   auto FUEL_TYPE__ = FUEL_TYPE ? _fbb.CreateString(FUEL_TYPE) : 0;
   auto FIGURE_SOURCES__ = FIGURE_SOURCES ? _fbb.CreateVector<::flatbuffers::Offset<ROCFigureSource>>(*FIGURE_SOURCES) : 0;
   auto MANUFACTURER_EPM_ID__ = MANUFACTURER_EPM_ID ? _fbb.CreateString(MANUFACTURER_EPM_ID) : 0;
   auto COMPATIBLE_PARTNER_STAGES__ = COMPATIBLE_PARTNER_STAGES ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*COMPATIBLE_PARTNER_STAGES) : 0;
+  auto AERO_POLAR__ = AERO_POLAR ? _fbb.CreateVector<::flatbuffers::Offset<ROCAeroPolarPoint>>(*AERO_POLAR) : 0;
   return CreateSTAGE(
       _fbb,
       STAGE_NUMBER,
@@ -981,7 +1192,15 @@ inline ::flatbuffers::Offset<STAGE> CreateSTAGEDirect(
       RATED_REUSE_CYCLES,
       MANUFACTURER_EPM_ID__,
       COMPATIBLE_PARTNER_STAGES__,
-      HYPERSONIC_L_OVER_D);
+      HYPERSONIC_L_OVER_D,
+      DIAMETER_M,
+      LENGTH_M,
+      REFERENCE_AREA_M2,
+      DRAG_COEFFICIENT,
+      IGNITION_DELAY_S,
+      SEPARATION_OFFSET_S,
+      DROP_ON_BURNOUT,
+      AERO_POLAR__);
 }
 
 /// Sustainer Details

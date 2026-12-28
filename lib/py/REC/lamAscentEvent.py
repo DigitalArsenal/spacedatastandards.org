@@ -123,8 +123,32 @@ class lamAscentEvent(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
         return o == 0
 
+    # End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event.
+    # lamAscentEvent
+    def END_EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Duration of the event or phase span in seconds. NaN means not stated or instantaneous.
+    # lamAscentEvent
+    def DURATION_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping).
+    # lamAscentEvent
+    def PARENT_EVENT_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def lamAscentEventStart(builder):
-    builder.StartObject(10)
+    builder.StartObject(13)
 
 def Start(builder):
     lamAscentEventStart(builder)
@@ -201,6 +225,24 @@ def lamAscentEventCreateVAM_PART_IDSVector(builder, data):
 def CreateVAM_PART_IDSVector(builder, data):
     return lamAscentEventCreateVAM_PART_IDSVector(builder, data)
 
+def lamAscentEventAddEND_EPOCH(builder, END_EPOCH):
+    builder.PrependUOffsetTRelativeSlot(10, flatbuffers.number_types.UOffsetTFlags.py_type(END_EPOCH), 0)
+
+def AddEND_EPOCH(builder, END_EPOCH):
+    lamAscentEventAddEND_EPOCH(builder, END_EPOCH)
+
+def lamAscentEventAddDURATION_S(builder, DURATION_S):
+    builder.PrependFloat64Slot(11, DURATION_S, float('nan'))
+
+def AddDURATION_S(builder, DURATION_S):
+    lamAscentEventAddDURATION_S(builder, DURATION_S)
+
+def lamAscentEventAddPARENT_EVENT_ID(builder, PARENT_EVENT_ID):
+    builder.PrependUOffsetTRelativeSlot(12, flatbuffers.number_types.UOffsetTFlags.py_type(PARENT_EVENT_ID), 0)
+
+def AddPARENT_EVENT_ID(builder, PARENT_EVENT_ID):
+    lamAscentEventAddPARENT_EVENT_ID(builder, PARENT_EVENT_ID)
+
 def lamAscentEventEnd(builder):
     return builder.EndObject()
 
@@ -227,6 +269,9 @@ class lamAscentEventT(object):
         MASS_KG = 0.0,
         DESCRIPTION = None,
         VAM_PART_IDS = None,
+        END_EPOCH = None,
+        DURATION_S = float('nan'),
+        PARENT_EVENT_ID = None,
     ):
         self.EVENT_ID = EVENT_ID  # type: Optional[str]
         self.EVENT_TYPE = EVENT_TYPE  # type: Optional[str]
@@ -238,6 +283,9 @@ class lamAscentEventT(object):
         self.MASS_KG = MASS_KG  # type: float
         self.DESCRIPTION = DESCRIPTION  # type: Optional[str]
         self.VAM_PART_IDS = VAM_PART_IDS  # type: Optional[List[Optional[str]]]
+        self.END_EPOCH = END_EPOCH  # type: Optional[str]
+        self.DURATION_S = DURATION_S  # type: float
+        self.PARENT_EVENT_ID = PARENT_EVENT_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -273,6 +321,9 @@ class lamAscentEventT(object):
             self.VAM_PART_IDS = []
             for i in range(lamAscentEvent.VAM_PART_IDSLength()):
                 self.VAM_PART_IDS.append(lamAscentEvent.VAM_PART_IDS(i))
+        self.END_EPOCH = lamAscentEvent.END_EPOCH()
+        self.DURATION_S = lamAscentEvent.DURATION_S()
+        self.PARENT_EVENT_ID = lamAscentEvent.PARENT_EVENT_ID()
 
     # lamAscentEventT
     def Pack(self, builder):
@@ -292,6 +343,10 @@ class lamAscentEventT(object):
             for i in reversed(range(len(self.VAM_PART_IDS))):
                 builder.PrependUOffsetTRelative(VAM_PART_IDSlist[i])
             VAM_PART_IDS = builder.EndVector()
+        if self.END_EPOCH is not None:
+            END_EPOCH = builder.CreateString(self.END_EPOCH)
+        if self.PARENT_EVENT_ID is not None:
+            PARENT_EVENT_ID = builder.CreateString(self.PARENT_EVENT_ID)
         lamAscentEventStart(builder)
         if self.EVENT_ID is not None:
             lamAscentEventAddEVENT_ID(builder, EVENT_ID)
@@ -308,5 +363,10 @@ class lamAscentEventT(object):
             lamAscentEventAddDESCRIPTION(builder, DESCRIPTION)
         if self.VAM_PART_IDS is not None:
             lamAscentEventAddVAM_PART_IDS(builder, VAM_PART_IDS)
+        if self.END_EPOCH is not None:
+            lamAscentEventAddEND_EPOCH(builder, END_EPOCH)
+        lamAscentEventAddDURATION_S(builder, self.DURATION_S)
+        if self.PARENT_EVENT_ID is not None:
+            lamAscentEventAddPARENT_EVENT_ID(builder, PARENT_EVENT_ID)
         lamAscentEvent = lamAscentEventEnd(builder)
         return lamAscentEvent

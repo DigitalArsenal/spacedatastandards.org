@@ -9,5 +9,13 @@ class csaAffectedKind private constructor() {
         const val UNSPECIFIED: Byte = 0
         const val SPACE_OBJECT: Byte = 1
         const val GROUND_SITE: Byte = 2
+        /**
+         * An individual building or urban structure footprint affected by a blast event.
+         */
+        const val BUILDING_STRUCTURE: Byte = 3
+        /**
+         * A gridded urban population cell affected by a blast or fallout zone.
+         */
+        const val URBAN_POPULATION_CELL: Byte = 4
     }
 }

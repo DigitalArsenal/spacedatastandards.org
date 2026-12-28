@@ -416,8 +416,22 @@ func (rcv *ADJEngagement) Summary() []byte {
 }
 
 /// Short structured summary note for AAR timeline display.
+/// Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.
+func (rcv *ADJEngagement) BLAST_EVENT_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ADJEngagement) BlastEventCid() []byte {
+	return rcv.BLAST_EVENT_CID()
+}
+
+/// Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.
 func ADJEngagementStart(builder *flatbuffers.Builder) {
-	builder.StartObject(21)
+	builder.StartObject(22)
 }
 func ADJEngagementAddEVENT_ID(builder *flatbuffers.Builder, EVENT_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(EVENT_ID), 0)
@@ -544,6 +558,12 @@ func ADJEngagementAddSUMMARY(builder *flatbuffers.Builder, SUMMARY flatbuffers.U
 }
 func ADJEngagementAddSummary(builder *flatbuffers.Builder, SUMMARY flatbuffers.UOffsetT) {
 	ADJEngagementAddSUMMARY(builder, SUMMARY)
+}
+func ADJEngagementAddBLAST_EVENT_CID(builder *flatbuffers.Builder, BLAST_EVENT_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(BLAST_EVENT_CID), 0)
+}
+func ADJEngagementAddBlastEventCid(builder *flatbuffers.Builder, BLAST_EVENT_CID flatbuffers.UOffsetT) {
+	ADJEngagementAddBLAST_EVENT_CID(builder, BLAST_EVENT_CID)
 }
 func ADJEngagementEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

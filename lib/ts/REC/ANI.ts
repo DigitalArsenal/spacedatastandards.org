@@ -5,6 +5,8 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { ANICallout, ANICalloutT } from './ANICallout.js';
+import { ANIGroundDetection, ANIGroundDetectionT } from './ANIGroundDetection.js';
+import { PVN, PVNT } from './PVN.js';
 import { analyticProfile } from './analyticProfile.js';
 import { aniViewGeometry } from './aniViewGeometry.js';
 
@@ -334,8 +336,49 @@ calloutsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Associated ground site or military base $SIT.ID analyzed by this product.
+ */
+SITE_ID():string|null
+SITE_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SITE_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Optional CIDv1 of the source $GDI ground imagery record.
+ */
+GDI_CID():string|null
+GDI_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+GDI_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Provenance of the imagery and analytic pipeline.
+ */
+PROVENANCE(obj?:PVN):PVN|null {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? (obj || new PVN()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings.
+ */
+GROUND_DETECTIONS(index: number, obj?:ANIGroundDetection):ANIGroundDetection|null {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? (obj || new ANIGroundDetection()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+groundDetectionsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startANI(builder:flatbuffers.Builder) {
-  builder.startObject(30);
+  builder.startObject(34);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -516,6 +559,34 @@ static startCalloutsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addSiteId(builder:flatbuffers.Builder, SITE_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(30, SITE_IDOffset, 0);
+}
+
+static addGdiCid(builder:flatbuffers.Builder, GDI_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(31, GDI_CIDOffset, 0);
+}
+
+static addProvenance(builder:flatbuffers.Builder, PROVENANCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(32, PROVENANCEOffset, 0);
+}
+
+static addGroundDetections(builder:flatbuffers.Builder, GROUND_DETECTIONSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(33, GROUND_DETECTIONSOffset, 0);
+}
+
+static createGroundDetectionsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startGroundDetectionsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endANI(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -529,40 +600,6 @@ static finishSizePrefixedANIBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$ANI', true);
 }
 
-static createANI(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SOURCE_IDOffset:flatbuffers.Offset, SOURCE_TYPEOffset:flatbuffers.Offset, ANALYTIC_TYPE:analyticProfile, ALGORITHMOffset:flatbuffers.Offset, ALGORITHM_VERSIONOffset:flatbuffers.Offset, PROCESSING_TIMEOffset:flatbuffers.Offset, OBS_TIMEOffset:flatbuffers.Offset, SAT_NO:number, OBJECT_DESIGNATOROffset:flatbuffers.Offset, RA:number, DEC:number, FOV:number, VISUAL_MAG:number, MAG_UNCERTAINTY:number, OBJECT_COUNT:number, LABELSOffset:flatbuffers.Offset, CONFIDENCEOffset:flatbuffers.Offset, FEATURESOffset:flatbuffers.Offset, QUALITY:number, NOTESOffset:flatbuffers.Offset, IMAGER_OBJECT_IDOffset:flatbuffers.Offset, TARGET_OBJECT_IDOffset:flatbuffers.Offset, IMAGER_TARGET_RANGE_KM:number, TARGET_GSD_CM:number, VIEW_GEOMETRY:aniViewGeometry, IMAGE_URIOffset:flatbuffers.Offset, LICENSE_CLASSOffset:flatbuffers.Offset, SOURCE_CITATIONOffset:flatbuffers.Offset, CALLOUTSOffset:flatbuffers.Offset):flatbuffers.Offset {
-  ANI.startANI(builder);
-  ANI.addId(builder, IDOffset);
-  ANI.addSourceId(builder, SOURCE_IDOffset);
-  ANI.addSourceType(builder, SOURCE_TYPEOffset);
-  ANI.addAnalyticType(builder, ANALYTIC_TYPE);
-  ANI.addAlgorithm(builder, ALGORITHMOffset);
-  ANI.addAlgorithmVersion(builder, ALGORITHM_VERSIONOffset);
-  ANI.addProcessingTime(builder, PROCESSING_TIMEOffset);
-  ANI.addObsTime(builder, OBS_TIMEOffset);
-  ANI.addSatNo(builder, SAT_NO);
-  ANI.addObjectDesignator(builder, OBJECT_DESIGNATOROffset);
-  ANI.addRa(builder, RA);
-  ANI.addDec(builder, DEC);
-  ANI.addFov(builder, FOV);
-  ANI.addVisualMag(builder, VISUAL_MAG);
-  ANI.addMagUncertainty(builder, MAG_UNCERTAINTY);
-  ANI.addObjectCount(builder, OBJECT_COUNT);
-  ANI.addLabels(builder, LABELSOffset);
-  ANI.addConfidence(builder, CONFIDENCEOffset);
-  ANI.addFeatures(builder, FEATURESOffset);
-  ANI.addQuality(builder, QUALITY);
-  ANI.addNotes(builder, NOTESOffset);
-  ANI.addImagerObjectId(builder, IMAGER_OBJECT_IDOffset);
-  ANI.addTargetObjectId(builder, TARGET_OBJECT_IDOffset);
-  ANI.addImagerTargetRangeKm(builder, IMAGER_TARGET_RANGE_KM);
-  ANI.addTargetGsdCm(builder, TARGET_GSD_CM);
-  ANI.addViewGeometry(builder, VIEW_GEOMETRY);
-  ANI.addImageUri(builder, IMAGE_URIOffset);
-  ANI.addLicenseClass(builder, LICENSE_CLASSOffset);
-  ANI.addSourceCitation(builder, SOURCE_CITATIONOffset);
-  ANI.addCallouts(builder, CALLOUTSOffset);
-  return ANI.endANI(builder);
-}
 
 unpack(): ANIT {
   return new ANIT(
@@ -595,7 +632,11 @@ unpack(): ANIT {
     this.IMAGE_URI(),
     this.LICENSE_CLASS(),
     this.SOURCE_CITATION(),
-    this.bb!.createObjList<ANICallout, ANICalloutT>(this.CALLOUTS.bind(this), this.calloutsLength())
+    this.bb!.createObjList<ANICallout, ANICalloutT>(this.CALLOUTS.bind(this), this.calloutsLength()),
+    this.SITE_ID(),
+    this.GDI_CID(),
+    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null),
+    this.bb!.createObjList<ANIGroundDetection, ANIGroundDetectionT>(this.GROUND_DETECTIONS.bind(this), this.groundDetectionsLength())
   );
 }
 
@@ -631,6 +672,10 @@ unpackTo(_o: ANIT): void {
   _o.LICENSE_CLASS = this.LICENSE_CLASS();
   _o.SOURCE_CITATION = this.SOURCE_CITATION();
   _o.CALLOUTS = this.bb!.createObjList<ANICallout, ANICalloutT>(this.CALLOUTS.bind(this), this.calloutsLength());
+  _o.SITE_ID = this.SITE_ID();
+  _o.GDI_CID = this.GDI_CID();
+  _o.PROVENANCE = (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null);
+  _o.GROUND_DETECTIONS = this.bb!.createObjList<ANIGroundDetection, ANIGroundDetectionT>(this.GROUND_DETECTIONS.bind(this), this.groundDetectionsLength());
 }
 }
 
@@ -665,7 +710,11 @@ constructor(
   public IMAGE_URI: string|Uint8Array|null = null,
   public LICENSE_CLASS: string|Uint8Array|null = null,
   public SOURCE_CITATION: string|Uint8Array|null = null,
-  public CALLOUTS: (ANICalloutT)[] = []
+  public CALLOUTS: (ANICalloutT)[] = [],
+  public SITE_ID: string|Uint8Array|null = null,
+  public GDI_CID: string|Uint8Array|null = null,
+  public PROVENANCE: PVNT|null = null,
+  public GROUND_DETECTIONS: (ANIGroundDetectionT)[] = []
 ){}
 
 
@@ -688,38 +737,47 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const LICENSE_CLASS = (this.LICENSE_CLASS !== null ? builder.createString(this.LICENSE_CLASS!) : 0);
   const SOURCE_CITATION = (this.SOURCE_CITATION !== null ? builder.createString(this.SOURCE_CITATION!) : 0);
   const CALLOUTS = ANI.createCalloutsVector(builder, builder.createObjectOffsetList(this.CALLOUTS));
+  const SITE_ID = (this.SITE_ID !== null ? builder.createString(this.SITE_ID!) : 0);
+  const GDI_CID = (this.GDI_CID !== null ? builder.createString(this.GDI_CID!) : 0);
+  const PROVENANCE = (this.PROVENANCE !== null ? this.PROVENANCE!.pack(builder) : 0);
+  const GROUND_DETECTIONS = ANI.createGroundDetectionsVector(builder, builder.createObjectOffsetList(this.GROUND_DETECTIONS));
 
-  return ANI.createANI(builder,
-    ID,
-    SOURCE_ID,
-    SOURCE_TYPE,
-    this.ANALYTIC_TYPE,
-    ALGORITHM,
-    ALGORITHM_VERSION,
-    PROCESSING_TIME,
-    OBS_TIME,
-    this.SAT_NO,
-    OBJECT_DESIGNATOR,
-    this.RA,
-    this.DEC,
-    this.FOV,
-    this.VISUAL_MAG,
-    this.MAG_UNCERTAINTY,
-    this.OBJECT_COUNT,
-    LABELS,
-    CONFIDENCE,
-    FEATURES,
-    this.QUALITY,
-    NOTES,
-    IMAGER_OBJECT_ID,
-    TARGET_OBJECT_ID,
-    this.IMAGER_TARGET_RANGE_KM,
-    this.TARGET_GSD_CM,
-    this.VIEW_GEOMETRY,
-    IMAGE_URI,
-    LICENSE_CLASS,
-    SOURCE_CITATION,
-    CALLOUTS
-  );
+  ANI.startANI(builder);
+  ANI.addId(builder, ID);
+  ANI.addSourceId(builder, SOURCE_ID);
+  ANI.addSourceType(builder, SOURCE_TYPE);
+  ANI.addAnalyticType(builder, this.ANALYTIC_TYPE);
+  ANI.addAlgorithm(builder, ALGORITHM);
+  ANI.addAlgorithmVersion(builder, ALGORITHM_VERSION);
+  ANI.addProcessingTime(builder, PROCESSING_TIME);
+  ANI.addObsTime(builder, OBS_TIME);
+  ANI.addSatNo(builder, this.SAT_NO);
+  ANI.addObjectDesignator(builder, OBJECT_DESIGNATOR);
+  ANI.addRa(builder, this.RA);
+  ANI.addDec(builder, this.DEC);
+  ANI.addFov(builder, this.FOV);
+  ANI.addVisualMag(builder, this.VISUAL_MAG);
+  ANI.addMagUncertainty(builder, this.MAG_UNCERTAINTY);
+  ANI.addObjectCount(builder, this.OBJECT_COUNT);
+  ANI.addLabels(builder, LABELS);
+  ANI.addConfidence(builder, CONFIDENCE);
+  ANI.addFeatures(builder, FEATURES);
+  ANI.addQuality(builder, this.QUALITY);
+  ANI.addNotes(builder, NOTES);
+  ANI.addImagerObjectId(builder, IMAGER_OBJECT_ID);
+  ANI.addTargetObjectId(builder, TARGET_OBJECT_ID);
+  ANI.addImagerTargetRangeKm(builder, this.IMAGER_TARGET_RANGE_KM);
+  ANI.addTargetGsdCm(builder, this.TARGET_GSD_CM);
+  ANI.addViewGeometry(builder, this.VIEW_GEOMETRY);
+  ANI.addImageUri(builder, IMAGE_URI);
+  ANI.addLicenseClass(builder, LICENSE_CLASS);
+  ANI.addSourceCitation(builder, SOURCE_CITATION);
+  ANI.addCallouts(builder, CALLOUTS);
+  ANI.addSiteId(builder, SITE_ID);
+  ANI.addGdiCid(builder, GDI_CID);
+  ANI.addProvenance(builder, PROVENANCE);
+  ANI.addGroundDetections(builder, GROUND_DETECTIONS);
+
+  return ANI.endANI(builder);
 }
 }

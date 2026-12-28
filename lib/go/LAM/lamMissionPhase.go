@@ -18,6 +18,17 @@ const (
 	lamMissionPhaseORBIT_INSERTION  lamMissionPhase = 7
 	lamMissionPhaseABORT            lamMissionPhase = 8
 	lamMissionPhaseCOMPLETE         lamMissionPhase = 9
+	lamMissionPhasePOWERED_GLIDE    lamMissionPhase = 10
+	lamMissionPhaseHYPERSONIC_GLIDE lamMissionPhase = 11
+	lamMissionPhaseMIDCOURSE_COAST  lamMissionPhase = 12
+	lamMissionPhasePBV_DEPLOYMENT   lamMissionPhase = 13
+	lamMissionPhaseMIRV_SEPARATION  lamMissionPhase = 14
+	lamMissionPhaseREENTRY          lamMissionPhase = 15
+	lamMissionPhaseTERMINAL         lamMissionPhase = 16
+	lamMissionPhaseINTERCEPT        lamMissionPhase = 17
+	lamMissionPhaseIMPACT           lamMissionPhase = 18
+	lamMissionPhaseCRUISE           lamMissionPhase = 19
+	lamMissionPhaseDETONATION       lamMissionPhase = 20
 )
 
 var EnumNameslamMissionPhase = map[lamMissionPhase]string{
@@ -31,6 +42,17 @@ var EnumNameslamMissionPhase = map[lamMissionPhase]string{
 	lamMissionPhaseORBIT_INSERTION:  "ORBIT_INSERTION",
 	lamMissionPhaseABORT:            "ABORT",
 	lamMissionPhaseCOMPLETE:         "COMPLETE",
+	lamMissionPhasePOWERED_GLIDE:    "POWERED_GLIDE",
+	lamMissionPhaseHYPERSONIC_GLIDE: "HYPERSONIC_GLIDE",
+	lamMissionPhaseMIDCOURSE_COAST:  "MIDCOURSE_COAST",
+	lamMissionPhasePBV_DEPLOYMENT:   "PBV_DEPLOYMENT",
+	lamMissionPhaseMIRV_SEPARATION:  "MIRV_SEPARATION",
+	lamMissionPhaseREENTRY:          "REENTRY",
+	lamMissionPhaseTERMINAL:         "TERMINAL",
+	lamMissionPhaseINTERCEPT:        "INTERCEPT",
+	lamMissionPhaseIMPACT:           "IMPACT",
+	lamMissionPhaseCRUISE:           "CRUISE",
+	lamMissionPhaseDETONATION:       "DETONATION",
 }
 
 var EnumValueslamMissionPhase = map[string]lamMissionPhase{
@@ -44,6 +66,17 @@ var EnumValueslamMissionPhase = map[string]lamMissionPhase{
 	"ORBIT_INSERTION":  lamMissionPhaseORBIT_INSERTION,
 	"ABORT":            lamMissionPhaseABORT,
 	"COMPLETE":         lamMissionPhaseCOMPLETE,
+	"POWERED_GLIDE":    lamMissionPhasePOWERED_GLIDE,
+	"HYPERSONIC_GLIDE": lamMissionPhaseHYPERSONIC_GLIDE,
+	"MIDCOURSE_COAST":  lamMissionPhaseMIDCOURSE_COAST,
+	"PBV_DEPLOYMENT":   lamMissionPhasePBV_DEPLOYMENT,
+	"MIRV_SEPARATION":  lamMissionPhaseMIRV_SEPARATION,
+	"REENTRY":          lamMissionPhaseREENTRY,
+	"TERMINAL":         lamMissionPhaseTERMINAL,
+	"INTERCEPT":        lamMissionPhaseINTERCEPT,
+	"IMPACT":           lamMissionPhaseIMPACT,
+	"CRUISE":           lamMissionPhaseCRUISE,
+	"DETONATION":       lamMissionPhaseDETONATION,
 }
 
 func (v lamMissionPhase) String() string {

@@ -1,6 +1,8 @@
-// Hash: fb46263304392e95a643be1729767e63affa994a335ec1185eef53635086ff44
-// Version: 0.0.4
+// Hash: 6e56f559241ceff543afd29dc312ed297156dc6f7e5b4fa565db9e0c4e66af45
+// Version: 0.0.5
 // -----------------------------------END_HEADER
+include "../GJN/main.fbs";
+
 enum ModuleType : byte {
   ENGINE = 0,
   TRANSMISSION = 1,
@@ -50,6 +52,14 @@ enum ModuleType : byte {
   STRUCTURAL_PIER = 45,
   STRUCTURAL_SPAN = 46,
   STRUCTURAL_GIRDER = 47,
+  BUILDING_ROOF = 48,
+  BUILDING_FACADE = 49,
+  BUILDING_CORE = 50,
+  BUILDING_FOUNDATION = 51,
+  RUNWAY_SURFACE = 52,
+  SILO_DOOR = 53,
+  REVETMENT = 54,
+  HARDENED_BUNKER = 55,
 }
 
 enum ModuleState : byte {
@@ -95,6 +105,57 @@ enum DestructionCause : byte {
   CYBER_BUS_TAKEOVER = 11,
   STRUCTURAL_MEMBER_SEVERANCE = 12,
   PIER_COLLAPSE = 13,
+  BLAST_OVERPRESSURE = 14,
+  THERMAL_FLASH = 15,
+  CRATER_EXCAVATION = 16,
+  DEBRIS_STRIKE = 17,
+  GROUND_SHOCK = 18,
+  EMP_DAMAGE = 19,
+}
+
+/// Structural damage tier for an affected building or facility footprint. Append new values only.
+enum dmgStructuralDamageClass : byte {
+  UNSPECIFIED = 0,
+  INTACT = 1,
+  LIGHT_FACADE = 2,
+  MODERATE_ROOF_BREACH = 3,
+  HEAVY_PARTIAL_COLLAPSE = 4,
+  SEVERE_RUBBLE = 5,
+  VAPORIZED_CRATER = 6,
+}
+
+/// Per-building or per-structure physical deformation state driven by a $BLT detonation event.
+table DMGBuildingDeformation {
+  /// Stable building or structure identifier (e.g. Overture/OSM/RealityEdge building ID).
+  BUILDING_ID:string (required);
+  /// Building centroid geodetic latitude, degrees north. NaN when not stated.
+  LATITUDE_DEG:double = nan;
+  /// Building centroid geodetic longitude, degrees east. NaN when not stated.
+  LONGITUDE_DEG:double = nan;
+  /// Ground range from detonation ground zero, m. NaN when not stated.
+  DISTANCE_FROM_GZ_M:double = nan;
+  /// Peak incident blast overpressure at the building, kPa. NaN when not stated.
+  PEAK_OVERPRESSURE_KPA:double = nan;
+  /// Peak dynamic (wind) blast pressure at the building, kPa. NaN when not stated.
+  DYNAMIC_PRESSURE_KPA:double = nan;
+  /// Incident thermal fluence at the building, J/cm^2. NaN when not stated.
+  THERMAL_FLUENCE_J_PER_CM2:double = nan;
+  /// Assigned structural damage classification.
+  DAMAGE_CLASS:dmgStructuralDamageClass = UNSPECIFIED;
+  /// Vertical height retention factor in [0, 1] (1 = intact height, 0 = flattened/vaporized).
+  HEIGHT_SCALE:float = 1.0;
+  /// Structural lean / topple tilt angle away from ground zero, radians.
+  TILT_RAD:float = 0.0;
+  /// Azimuth direction of structural lean / topple (clockwise from true north), radians.
+  TILT_AZIMUTH_RAD:float = 0.0;
+  /// Fraction of structure converted to collapsed rubble in [0, 1].
+  RUBBLE_FRACTION:float = 0.0;
+  /// Surface thermal charring / scorch intensity in [0, 1].
+  SCORCH_FRACTION:float = 0.0;
+  /// Local crater subsidence depth under this structure, m.
+  CRATER_DEPTH_M:float = 0.0;
+  /// Optional GeoJSON polygon footprint of the affected structure.
+  FOOTPRINT:GJN;
 }
 
 /// Per-subsystem health and degradation record (ground, air, naval, or spacecraft).
@@ -143,6 +204,10 @@ table DMG {
   ADJUDICATION_CID:string;
   /// Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
   SUBSYSTEMS:[DMGSubsystemState];
+  /// Optional CIDv1 of the originating $BLT blast/detonation event record.
+  BLAST_EVENT_CID:string;
+  /// Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
+  BUILDING_DEFORMATIONS:[DMGBuildingDeformation];
 }
 
 root_type DMG;

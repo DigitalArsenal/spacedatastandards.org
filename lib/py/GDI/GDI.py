@@ -405,8 +405,60 @@ class GDI(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Full structured provenance and license metadata for this imagery product.
+    # GDI
+    def PROVENANCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from PVN import PVN
+            obj = PVN()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated).
+    # GDI
+    def IMAGER_NORAD_CAT_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(82))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
+    # COSPAR international designator or platform identifier of the imaging satellite.
+    # GDI
+    def IMAGER_OBJECT_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Sensor off-nadir look angle at capture time, degrees. NaN when not stated.
+    # GDI
+    def OFF_NADIR_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Solar elevation angle above local horizon at capture time, degrees. NaN when not stated.
+    # GDI
+    def SUN_ELEVATION_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
+    # GDI
+    def SUN_AZIMUTH_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
 def GDIStart(builder):
-    builder.StartObject(38)
+    builder.StartObject(44)
 
 def Start(builder):
     GDIStart(builder)
@@ -687,6 +739,42 @@ def GDIAddEPHEMERIS_REF(builder, EPHEMERIS_REF):
 def AddEPHEMERIS_REF(builder, EPHEMERIS_REF):
     GDIAddEPHEMERIS_REF(builder, EPHEMERIS_REF)
 
+def GDIAddPROVENANCE(builder, PROVENANCE):
+    builder.PrependUOffsetTRelativeSlot(38, flatbuffers.number_types.UOffsetTFlags.py_type(PROVENANCE), 0)
+
+def AddPROVENANCE(builder, PROVENANCE):
+    GDIAddPROVENANCE(builder, PROVENANCE)
+
+def GDIAddIMAGER_NORAD_CAT_ID(builder, IMAGER_NORAD_CAT_ID):
+    builder.PrependUint32Slot(39, IMAGER_NORAD_CAT_ID, 0)
+
+def AddIMAGER_NORAD_CAT_ID(builder, IMAGER_NORAD_CAT_ID):
+    GDIAddIMAGER_NORAD_CAT_ID(builder, IMAGER_NORAD_CAT_ID)
+
+def GDIAddIMAGER_OBJECT_ID(builder, IMAGER_OBJECT_ID):
+    builder.PrependUOffsetTRelativeSlot(40, flatbuffers.number_types.UOffsetTFlags.py_type(IMAGER_OBJECT_ID), 0)
+
+def AddIMAGER_OBJECT_ID(builder, IMAGER_OBJECT_ID):
+    GDIAddIMAGER_OBJECT_ID(builder, IMAGER_OBJECT_ID)
+
+def GDIAddOFF_NADIR_DEG(builder, OFF_NADIR_DEG):
+    builder.PrependFloat32Slot(41, OFF_NADIR_DEG, float('nan'))
+
+def AddOFF_NADIR_DEG(builder, OFF_NADIR_DEG):
+    GDIAddOFF_NADIR_DEG(builder, OFF_NADIR_DEG)
+
+def GDIAddSUN_ELEVATION_DEG(builder, SUN_ELEVATION_DEG):
+    builder.PrependFloat32Slot(42, SUN_ELEVATION_DEG, float('nan'))
+
+def AddSUN_ELEVATION_DEG(builder, SUN_ELEVATION_DEG):
+    GDIAddSUN_ELEVATION_DEG(builder, SUN_ELEVATION_DEG)
+
+def GDIAddSUN_AZIMUTH_DEG(builder, SUN_AZIMUTH_DEG):
+    builder.PrependFloat32Slot(43, SUN_AZIMUTH_DEG, float('nan'))
+
+def AddSUN_AZIMUTH_DEG(builder, SUN_AZIMUTH_DEG):
+    GDIAddSUN_AZIMUTH_DEG(builder, SUN_AZIMUTH_DEG)
+
 def GDIEnd(builder):
     return builder.EndObject()
 
@@ -696,6 +784,7 @@ def End(builder):
 import GDIBoundingBox
 import GDIRing
 import GDIStream
+import PVN
 try:
     from typing import List, Optional
 except:
@@ -744,6 +833,12 @@ class GDIT(object):
         EPOCH_SOURCE = 0,
         POSE_FIT_RMS_PX = float('nan'),
         EPHEMERIS_REF = None,
+        PROVENANCE = None,
+        IMAGER_NORAD_CAT_ID = 0,
+        IMAGER_OBJECT_ID = None,
+        OFF_NADIR_DEG = float('nan'),
+        SUN_ELEVATION_DEG = float('nan'),
+        SUN_AZIMUTH_DEG = float('nan'),
     ):
         self.ID = ID  # type: Optional[str]
         self.ID_SENSOR = ID_SENSOR  # type: Optional[str]
@@ -783,6 +878,12 @@ class GDIT(object):
         self.EPOCH_SOURCE = EPOCH_SOURCE  # type: int
         self.POSE_FIT_RMS_PX = POSE_FIT_RMS_PX  # type: float
         self.EPHEMERIS_REF = EPHEMERIS_REF  # type: Optional[str]
+        self.PROVENANCE = PROVENANCE  # type: Optional[PVN.PVNT]
+        self.IMAGER_NORAD_CAT_ID = IMAGER_NORAD_CAT_ID  # type: int
+        self.IMAGER_OBJECT_ID = IMAGER_OBJECT_ID  # type: Optional[str]
+        self.OFF_NADIR_DEG = OFF_NADIR_DEG  # type: float
+        self.SUN_ELEVATION_DEG = SUN_ELEVATION_DEG  # type: float
+        self.SUN_AZIMUTH_DEG = SUN_AZIMUTH_DEG  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -864,6 +965,13 @@ class GDIT(object):
         self.EPOCH_SOURCE = GDI.EPOCH_SOURCE()
         self.POSE_FIT_RMS_PX = GDI.POSE_FIT_RMS_PX()
         self.EPHEMERIS_REF = GDI.EPHEMERIS_REF()
+        if GDI.PROVENANCE() is not None:
+            self.PROVENANCE = PVN.PVNT.InitFromObj(GDI.PROVENANCE())
+        self.IMAGER_NORAD_CAT_ID = GDI.IMAGER_NORAD_CAT_ID()
+        self.IMAGER_OBJECT_ID = GDI.IMAGER_OBJECT_ID()
+        self.OFF_NADIR_DEG = GDI.OFF_NADIR_DEG()
+        self.SUN_ELEVATION_DEG = GDI.SUN_ELEVATION_DEG()
+        self.SUN_AZIMUTH_DEG = GDI.SUN_AZIMUTH_DEG()
 
     # GDIT
     def Pack(self, builder):
@@ -947,6 +1055,10 @@ class GDIT(object):
             LICENSE_URL = builder.CreateString(self.LICENSE_URL)
         if self.EPHEMERIS_REF is not None:
             EPHEMERIS_REF = builder.CreateString(self.EPHEMERIS_REF)
+        if self.PROVENANCE is not None:
+            PROVENANCE = self.PROVENANCE.Pack(builder)
+        if self.IMAGER_OBJECT_ID is not None:
+            IMAGER_OBJECT_ID = builder.CreateString(self.IMAGER_OBJECT_ID)
         GDIStart(builder)
         if self.ID is not None:
             GDIAddID(builder, ID)
@@ -1014,5 +1126,13 @@ class GDIT(object):
         GDIAddPOSE_FIT_RMS_PX(builder, self.POSE_FIT_RMS_PX)
         if self.EPHEMERIS_REF is not None:
             GDIAddEPHEMERIS_REF(builder, EPHEMERIS_REF)
+        if self.PROVENANCE is not None:
+            GDIAddPROVENANCE(builder, PROVENANCE)
+        GDIAddIMAGER_NORAD_CAT_ID(builder, self.IMAGER_NORAD_CAT_ID)
+        if self.IMAGER_OBJECT_ID is not None:
+            GDIAddIMAGER_OBJECT_ID(builder, IMAGER_OBJECT_ID)
+        GDIAddOFF_NADIR_DEG(builder, self.OFF_NADIR_DEG)
+        GDIAddSUN_ELEVATION_DEG(builder, self.SUN_ELEVATION_DEG)
+        GDIAddSUN_AZIMUTH_DEG(builder, self.SUN_AZIMUTH_DEG)
         GDI = GDIEnd(builder)
         return GDI

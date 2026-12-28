@@ -23,6 +23,11 @@ enum MissileType:
     MissileType_HYPERSONIC_GLIDE = 18
     MissileType_MIDCOURSE_INTERCEPTOR = 19
     MissileType_OWA_STRIKE_DRONE = 20
+    MissileType_HYPERSONIC_CRUISE = 21
+    MissileType_ICBM = 22
+    MissileType_SLBM = 23
+    MissileType_MIRV_RV = 24
+    MissileType_ABM_ENDO_INTERCEPTOR = 25
 
 enum SeekerType:
     SeekerType_NONE = 0
@@ -69,6 +74,11 @@ enum MissilePhase:
     MissilePhase_DIVERT_ATTITUDE_CONTROL = 11
     MissilePhase_ACQUISITION = 12
     MissilePhase_VIRTUAL_INTERCEPT = 13
+    MissilePhase_HYPERSONIC_GLIDE = 14
+    MissilePhase_POST_BOOST_DISPENSE = 15
+    MissilePhase_REENTRY = 16
+    MissilePhase_IMPACT = 17
+    MissilePhase_DETONATION = 18
 
 /// Operator datalink relay architecture for MITL / command-updated weapons.
 /// Append new values only; never reorder or reuse ordinals.
@@ -103,6 +113,10 @@ enum mslWarheadKind:
     mslWarheadKind_KINETIC_HTK = 9
     mslWarheadKind_SUBMUNITION = 10
     mslWarheadKind_OTHER = 11
+    mslWarheadKind_NUCLEAR_FISSION = 12
+    mslWarheadKind_THERMONUCLEAR = 13
+    mslWarheadKind_ENHANCED_RADIATION = 14
+    mslWarheadKind_NUCLEAR_EMP = 15
 
 enum SeekerStatus:
     SeekerStatus_OFF = 0
@@ -114,6 +128,8 @@ enum SeekerStatus:
     SeekerStatus_JAMMED = 6
 
 class MSLWarheadProfile
+
+class MSLAeroPolarPoint
 
 class MSLTestFlight
 
@@ -143,13 +159,34 @@ class MSLWarheadProfile : flatbuffers.handle
     /// Source citation or public-estimate provenance note.
     def PROVENANCE_NOTE() -> string:
         return flatbuffers.field_string(buf_, pos_, 16)
+    /// Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+    def YIELD_KT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+    def MIN_YIELD_KT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+    def MAX_YIELD_KT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    /// Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+    def MIRV_COUNT() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 24, 0)
+    /// Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated.
+    def DECOY_COUNT() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 26, 0)
+    /// Circular error probable (CEP), m. NaN means not stated.
+    def CEP_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 28, nan)
+    /// Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+    def NOMINAL_BURST_HEIGHT_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 30, nan)
 
 def GetRootAsMSLWarheadProfile(buf:string): return MSLWarheadProfile { buf, flatbuffers.indirect(buf, 0) }
 
 struct MSLWarheadProfileBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(7)
+        b_.StartObject(14)
         return this
     def add_WARHEAD_TYPE(WARHEAD_TYPE:mslWarheadKind):
         b_.PrependInt8Slot(0, WARHEAD_TYPE, 0)
@@ -171,6 +208,71 @@ struct MSLWarheadProfileBuilder:
         return this
     def add_PROVENANCE_NOTE(PROVENANCE_NOTE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(6, PROVENANCE_NOTE)
+        return this
+    def add_YIELD_KT(YIELD_KT:float):
+        b_.PrependFloat64Slot(7, YIELD_KT, nan)
+        return this
+    def add_MIN_YIELD_KT(MIN_YIELD_KT:float):
+        b_.PrependFloat64Slot(8, MIN_YIELD_KT, nan)
+        return this
+    def add_MAX_YIELD_KT(MAX_YIELD_KT:float):
+        b_.PrependFloat64Slot(9, MAX_YIELD_KT, nan)
+        return this
+    def add_MIRV_COUNT(MIRV_COUNT:int):
+        b_.PrependUint16Slot(10, MIRV_COUNT, 0)
+        return this
+    def add_DECOY_COUNT(DECOY_COUNT:int):
+        b_.PrependUint16Slot(11, DECOY_COUNT, 0)
+        return this
+    def add_CEP_M(CEP_M:float):
+        b_.PrependFloat64Slot(12, CEP_M, nan)
+        return this
+    def add_NOMINAL_BURST_HEIGHT_M(NOMINAL_BURST_HEIGHT_M:float):
+        b_.PrependFloat64Slot(13, NOMINAL_BURST_HEIGHT_M, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for missile/glide atmospheric flight.
+/// NaN means not stated.
+class MSLAeroPolarPoint : flatbuffers.handle
+    /// Freestream Mach number.
+    def MACH() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, nan)
+    /// Angle of attack, degrees.
+    def ALPHA_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Drag coefficient referenced to REFERENCE_AREA_M2.
+    def CD() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Lift coefficient referenced to REFERENCE_AREA_M2.
+    def CL() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Lift-to-drag ratio at this flight condition.
+    def L_OVER_D() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+
+def GetRootAsMSLAeroPolarPoint(buf:string): return MSLAeroPolarPoint { buf, flatbuffers.indirect(buf, 0) }
+
+struct MSLAeroPolarPointBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_MACH(MACH:float):
+        b_.PrependFloat64Slot(0, MACH, nan)
+        return this
+    def add_ALPHA_DEG(ALPHA_DEG:float):
+        b_.PrependFloat64Slot(1, ALPHA_DEG, nan)
+        return this
+    def add_CD(CD:float):
+        b_.PrependFloat64Slot(2, CD, nan)
+        return this
+    def add_CL(CL:float):
+        b_.PrependFloat64Slot(3, CL, nan)
+        return this
+    def add_L_OVER_D(L_OVER_D:float):
+        b_.PrependFloat64Slot(4, L_OVER_D, nan)
         return this
     def end():
         return b_.EndObject()
@@ -351,13 +453,45 @@ class MSL : flatbuffers.handle
     def TEST_FLIGHT() -> MSLTestFlight?:
         let o = flatbuffers.field_table(buf_, pos_, 94)
         return if o: MSLTestFlight { buf_, o } else: nil
+    /// Identifier of the paired $ROC multi-stage propulsion configuration.
+    def ROC_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 96)
+    /// Optional CIDv1 of the paired $ROC propulsion record.
+    def ROC_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 98)
+    /// Minimum operational engagement range, km. NaN means not stated.
+    def MIN_RANGE_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 100, nan)
+    /// Maximum operational range, km. NaN means not stated.
+    def MAX_RANGE_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 102, nan)
+    /// Nominal ballistic trajectory apogee altitude, km. NaN means not stated.
+    def APOGEE_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 104, nan)
+    /// Circular error probable (CEP), m. NaN means not stated.
+    def CEP_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 106, nan)
+    /// Aerodynamic reference cross-sectional area, m^2. NaN means not stated.
+    def REFERENCE_AREA_M2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 108, nan)
+    /// Nominal zero-lift drag coefficient. NaN means not stated.
+    def DRAG_COEFFICIENT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 110, nan)
+    /// Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.
+    def HYPERSONIC_L_OVER_D() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 112, nan)
+    /// Tabulated aerodynamic polar across Mach and angle-of-attack regimes.
+    def AERO_POLAR(i:int) -> MSLAeroPolarPoint:
+        return MSLAeroPolarPoint { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 114) + i * 4) }
+    def AERO_POLAR_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 114)
 
 def GetRootAsMSL(buf:string): return MSL { buf, flatbuffers.indirect(buf, 0) }
 
 struct MSLBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(46)
+        b_.StartObject(56)
         return this
     def add_POSITION_X(POSITION_X:float):
         b_.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -497,6 +631,36 @@ struct MSLBuilder:
     def add_TEST_FLIGHT(TEST_FLIGHT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(45, TEST_FLIGHT)
         return this
+    def add_ROC_ID(ROC_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(46, ROC_ID)
+        return this
+    def add_ROC_CID(ROC_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(47, ROC_CID)
+        return this
+    def add_MIN_RANGE_KM(MIN_RANGE_KM:float):
+        b_.PrependFloat64Slot(48, MIN_RANGE_KM, nan)
+        return this
+    def add_MAX_RANGE_KM(MAX_RANGE_KM:float):
+        b_.PrependFloat64Slot(49, MAX_RANGE_KM, nan)
+        return this
+    def add_APOGEE_KM(APOGEE_KM:float):
+        b_.PrependFloat64Slot(50, APOGEE_KM, nan)
+        return this
+    def add_CEP_M(CEP_M:float):
+        b_.PrependFloat64Slot(51, CEP_M, nan)
+        return this
+    def add_REFERENCE_AREA_M2(REFERENCE_AREA_M2:float):
+        b_.PrependFloat64Slot(52, REFERENCE_AREA_M2, nan)
+        return this
+    def add_DRAG_COEFFICIENT(DRAG_COEFFICIENT:float):
+        b_.PrependFloat64Slot(53, DRAG_COEFFICIENT, nan)
+        return this
+    def add_HYPERSONIC_L_OVER_D(HYPERSONIC_L_OVER_D:float):
+        b_.PrependFloat64Slot(54, HYPERSONIC_L_OVER_D, nan)
+        return this
+    def add_AERO_POLAR(AERO_POLAR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(55, AERO_POLAR)
+        return this
     def end():
         return b_.EndObject()
 
@@ -505,4 +669,11 @@ def MSLStartRESERVEDVector(b_:flatbuffers.builder, n_:int):
 def MSLCreateRESERVEDVector(b_:flatbuffers.builder, v_:[int]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def MSLStartAEROPOLARVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def MSLCreateAEROPOLARVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

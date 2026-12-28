@@ -14,6 +14,8 @@ class vamMorphologyProvenance
     const GROUND_TELESCOPE_MORPHOLOGY = 3;
     /// Conjecture. A viewer shows such a model as one.
     const SPECULATIVE_ESTIMATE = 4;
+    /// Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI).
+    const SATELLITE_IMAGERY_DERIVED = 5;
 
     private static $names = array(
         vamMorphologyProvenance::UNSPECIFIED=>"UNSPECIFIED",
@@ -21,6 +23,7 @@ class vamMorphologyProvenance
         vamMorphologyProvenance::VERIFIED_NEI=>"VERIFIED_NEI",
         vamMorphologyProvenance::GROUND_TELESCOPE_MORPHOLOGY=>"GROUND_TELESCOPE_MORPHOLOGY",
         vamMorphologyProvenance::SPECULATIVE_ESTIMATE=>"SPECULATIVE_ESTIMATE",
+        vamMorphologyProvenance::SATELLITE_IMAGERY_DERIVED=>"SATELLITE_IMAGERY_DERIVED",
     );
 
     public static function Name($e)

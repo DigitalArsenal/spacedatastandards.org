@@ -43,7 +43,8 @@ import '../XRC/main_generated.dart';
 enum csaEventKind {
   UNSPECIFIED(0),
   DEBRIS_CLOUD(1),
-  RF_DENIAL_AREA(2);
+  RF_DENIAL_AREA(2),
+  BLAST_DETONATION(3);
 
   final int value;
   const csaEventKind(this.value);
@@ -53,6 +54,7 @@ enum csaEventKind {
       case 0: return csaEventKind.UNSPECIFIED;
       case 1: return csaEventKind.DEBRIS_CLOUD;
       case 2: return csaEventKind.RF_DENIAL_AREA;
+      case 3: return csaEventKind.BLAST_DETONATION;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -61,7 +63,7 @@ enum csaEventKind {
       value == null ? null : csaEventKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 2;
+  static const int maxValue = 3;
   static const fb.Reader<csaEventKind> reader = _csaEventKindReader();
 }
 
@@ -80,7 +82,9 @@ class _csaEventKindReader extends fb.Reader<csaEventKind> {
 enum csaAffectedKind {
   UNSPECIFIED(0),
   SPACE_OBJECT(1),
-  GROUND_SITE(2);
+  GROUND_SITE(2),
+  BUILDING_STRUCTURE(3),
+  URBAN_POPULATION_CELL(4);
 
   final int value;
   const csaAffectedKind(this.value);
@@ -90,6 +94,8 @@ enum csaAffectedKind {
       case 0: return csaAffectedKind.UNSPECIFIED;
       case 1: return csaAffectedKind.SPACE_OBJECT;
       case 2: return csaAffectedKind.GROUND_SITE;
+      case 3: return csaAffectedKind.BUILDING_STRUCTURE;
+      case 4: return csaAffectedKind.URBAN_POPULATION_CELL;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -98,7 +104,7 @@ enum csaAffectedKind {
       value == null ? null : csaAffectedKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 2;
+  static const int maxValue = 4;
   static const fb.Reader<csaAffectedKind> reader = _csaAffectedKindReader();
 }
 

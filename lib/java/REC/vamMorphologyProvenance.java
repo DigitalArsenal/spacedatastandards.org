@@ -26,8 +26,12 @@ public final class vamMorphologyProvenance {
    * Conjecture. A viewer shows such a model as one.
    */
   public static final byte SPECULATIVE_ESTIMATE = 4;
+  /**
+   * Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI).
+   */
+  public static final byte SATELLITE_IMAGERY_DERIVED = 5;
 
-  public static final String[] names = { "UNSPECIFIED", "MANUFACTURER_CAD", "VERIFIED_NEI", "GROUND_TELESCOPE_MORPHOLOGY", "SPECULATIVE_ESTIMATE", };
+  public static final String[] names = { "UNSPECIFIED", "MANUFACTURER_CAD", "VERIFIED_NEI", "GROUND_TELESCOPE_MORPHOLOGY", "SPECULATIVE_ESTIMATE", "SATELLITE_IMAGERY_DERIVED", };
 
   public static String name(int e) { return names[e]; }
 }

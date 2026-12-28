@@ -197,8 +197,90 @@ class STAGE(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Outer diameter of the stage, m. NaN: not stated.
+    # STAGE
+    def DIAMETER_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Overall length of the stage, m. NaN: not stated.
+    # STAGE
+    def LENGTH_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Aerodynamic reference cross-sectional area, m^2. NaN: not stated.
+    # STAGE
+    def REFERENCE_AREA_M2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.
+    # STAGE
+    def DRAG_COEFFICIENT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.
+    # STAGE
+    def IGNITION_DELAY_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Delay after burnout before stage jettison / separation, s. NaN: not stated.
+    # STAGE
+    def SEPARATION_OFFSET_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # True when this stage separates and drops after burnout.
+    # STAGE
+    def DROP_ON_BURNOUT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return True
+
+    # Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
+    # STAGE
+    def AERO_POLAR(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from ROCAeroPolarPoint import ROCAeroPolarPoint
+            obj = ROCAeroPolarPoint()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # STAGE
+    def AERO_POLARLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # STAGE
+    def AERO_POLARIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        return o == 0
+
 def STAGEStart(builder):
-    builder.StartObject(14)
+    builder.StartObject(22)
 
 def Start(builder):
     STAGEStart(builder)
@@ -323,6 +405,66 @@ def STAGEAddHYPERSONIC_L_OVER_D(builder, HYPERSONIC_L_OVER_D):
 def AddHYPERSONIC_L_OVER_D(builder, HYPERSONIC_L_OVER_D):
     STAGEAddHYPERSONIC_L_OVER_D(builder, HYPERSONIC_L_OVER_D)
 
+def STAGEAddDIAMETER_M(builder, DIAMETER_M):
+    builder.PrependFloat64Slot(14, DIAMETER_M, float('nan'))
+
+def AddDIAMETER_M(builder, DIAMETER_M):
+    STAGEAddDIAMETER_M(builder, DIAMETER_M)
+
+def STAGEAddLENGTH_M(builder, LENGTH_M):
+    builder.PrependFloat64Slot(15, LENGTH_M, float('nan'))
+
+def AddLENGTH_M(builder, LENGTH_M):
+    STAGEAddLENGTH_M(builder, LENGTH_M)
+
+def STAGEAddREFERENCE_AREA_M2(builder, REFERENCE_AREA_M2):
+    builder.PrependFloat64Slot(16, REFERENCE_AREA_M2, float('nan'))
+
+def AddREFERENCE_AREA_M2(builder, REFERENCE_AREA_M2):
+    STAGEAddREFERENCE_AREA_M2(builder, REFERENCE_AREA_M2)
+
+def STAGEAddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT):
+    builder.PrependFloat64Slot(17, DRAG_COEFFICIENT, float('nan'))
+
+def AddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT):
+    STAGEAddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT)
+
+def STAGEAddIGNITION_DELAY_S(builder, IGNITION_DELAY_S):
+    builder.PrependFloat64Slot(18, IGNITION_DELAY_S, float('nan'))
+
+def AddIGNITION_DELAY_S(builder, IGNITION_DELAY_S):
+    STAGEAddIGNITION_DELAY_S(builder, IGNITION_DELAY_S)
+
+def STAGEAddSEPARATION_OFFSET_S(builder, SEPARATION_OFFSET_S):
+    builder.PrependFloat64Slot(19, SEPARATION_OFFSET_S, float('nan'))
+
+def AddSEPARATION_OFFSET_S(builder, SEPARATION_OFFSET_S):
+    STAGEAddSEPARATION_OFFSET_S(builder, SEPARATION_OFFSET_S)
+
+def STAGEAddDROP_ON_BURNOUT(builder, DROP_ON_BURNOUT):
+    builder.PrependBoolSlot(20, DROP_ON_BURNOUT, 1)
+
+def AddDROP_ON_BURNOUT(builder, DROP_ON_BURNOUT):
+    STAGEAddDROP_ON_BURNOUT(builder, DROP_ON_BURNOUT)
+
+def STAGEAddAERO_POLAR(builder, AERO_POLAR):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(AERO_POLAR), 0)
+
+def AddAERO_POLAR(builder, AERO_POLAR):
+    STAGEAddAERO_POLAR(builder, AERO_POLAR)
+
+def STAGEStartAERO_POLARVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartAERO_POLARVector(builder, numElems):
+    return STAGEStartAERO_POLARVector(builder, numElems)
+
+def STAGECreateAERO_POLARVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateAERO_POLARVector(builder, data):
+    return STAGECreateAERO_POLARVector(builder, data)
+
 def STAGEEnd(builder):
     return builder.EndObject()
 
@@ -330,6 +472,7 @@ def End(builder):
     return STAGEEnd(builder)
 
 import ENGINE
+import ROCAeroPolarPoint
 import ROCFigureSource
 try:
     from typing import List
@@ -355,6 +498,14 @@ class STAGET(object):
         MANUFACTURER_EPM_ID = None,
         COMPATIBLE_PARTNER_STAGES = None,
         HYPERSONIC_L_OVER_D = float('nan'),
+        DIAMETER_M = float('nan'),
+        LENGTH_M = float('nan'),
+        REFERENCE_AREA_M2 = float('nan'),
+        DRAG_COEFFICIENT = float('nan'),
+        IGNITION_DELAY_S = float('nan'),
+        SEPARATION_OFFSET_S = float('nan'),
+        DROP_ON_BURNOUT = True,
+        AERO_POLAR = None,
     ):
         self.STAGE_NUMBER = STAGE_NUMBER  # type: int
         self.ENGINES = ENGINES  # type: Optional[List[ENGINE.ENGINET]]
@@ -370,6 +521,14 @@ class STAGET(object):
         self.MANUFACTURER_EPM_ID = MANUFACTURER_EPM_ID  # type: Optional[str]
         self.COMPATIBLE_PARTNER_STAGES = COMPATIBLE_PARTNER_STAGES  # type: Optional[List[Optional[str]]]
         self.HYPERSONIC_L_OVER_D = HYPERSONIC_L_OVER_D  # type: float
+        self.DIAMETER_M = DIAMETER_M  # type: float
+        self.LENGTH_M = LENGTH_M  # type: float
+        self.REFERENCE_AREA_M2 = REFERENCE_AREA_M2  # type: float
+        self.DRAG_COEFFICIENT = DRAG_COEFFICIENT  # type: float
+        self.IGNITION_DELAY_S = IGNITION_DELAY_S  # type: float
+        self.SEPARATION_OFFSET_S = SEPARATION_OFFSET_S  # type: float
+        self.DROP_ON_BURNOUT = DROP_ON_BURNOUT  # type: bool
+        self.AERO_POLAR = AERO_POLAR  # type: Optional[List[ROCAeroPolarPoint.ROCAeroPolarPointT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -423,6 +582,21 @@ class STAGET(object):
             for i in range(STAGE.COMPATIBLE_PARTNER_STAGESLength()):
                 self.COMPATIBLE_PARTNER_STAGES.append(STAGE.COMPATIBLE_PARTNER_STAGES(i))
         self.HYPERSONIC_L_OVER_D = STAGE.HYPERSONIC_L_OVER_D()
+        self.DIAMETER_M = STAGE.DIAMETER_M()
+        self.LENGTH_M = STAGE.LENGTH_M()
+        self.REFERENCE_AREA_M2 = STAGE.REFERENCE_AREA_M2()
+        self.DRAG_COEFFICIENT = STAGE.DRAG_COEFFICIENT()
+        self.IGNITION_DELAY_S = STAGE.IGNITION_DELAY_S()
+        self.SEPARATION_OFFSET_S = STAGE.SEPARATION_OFFSET_S()
+        self.DROP_ON_BURNOUT = STAGE.DROP_ON_BURNOUT()
+        if not STAGE.AERO_POLARIsNone():
+            self.AERO_POLAR = []
+            for i in range(STAGE.AERO_POLARLength()):
+                if STAGE.AERO_POLAR(i) is None:
+                    self.AERO_POLAR.append(None)
+                else:
+                    rOCAeroPolarPoint_ = ROCAeroPolarPoint.ROCAeroPolarPointT.InitFromObj(STAGE.AERO_POLAR(i))
+                    self.AERO_POLAR.append(rOCAeroPolarPoint_)
 
     # STAGET
     def Pack(self, builder):
@@ -454,6 +628,14 @@ class STAGET(object):
             for i in reversed(range(len(self.COMPATIBLE_PARTNER_STAGES))):
                 builder.PrependUOffsetTRelative(COMPATIBLE_PARTNER_STAGESlist[i])
             COMPATIBLE_PARTNER_STAGES = builder.EndVector()
+        if self.AERO_POLAR is not None:
+            AERO_POLARlist = []
+            for i in range(len(self.AERO_POLAR)):
+                AERO_POLARlist.append(self.AERO_POLAR[i].Pack(builder))
+            STAGEStartAERO_POLARVector(builder, len(self.AERO_POLAR))
+            for i in reversed(range(len(self.AERO_POLAR))):
+                builder.PrependUOffsetTRelative(AERO_POLARlist[i])
+            AERO_POLAR = builder.EndVector()
         STAGEStart(builder)
         STAGEAddSTAGE_NUMBER(builder, self.STAGE_NUMBER)
         if self.ENGINES is not None:
@@ -474,5 +656,14 @@ class STAGET(object):
         if self.COMPATIBLE_PARTNER_STAGES is not None:
             STAGEAddCOMPATIBLE_PARTNER_STAGES(builder, COMPATIBLE_PARTNER_STAGES)
         STAGEAddHYPERSONIC_L_OVER_D(builder, self.HYPERSONIC_L_OVER_D)
+        STAGEAddDIAMETER_M(builder, self.DIAMETER_M)
+        STAGEAddLENGTH_M(builder, self.LENGTH_M)
+        STAGEAddREFERENCE_AREA_M2(builder, self.REFERENCE_AREA_M2)
+        STAGEAddDRAG_COEFFICIENT(builder, self.DRAG_COEFFICIENT)
+        STAGEAddIGNITION_DELAY_S(builder, self.IGNITION_DELAY_S)
+        STAGEAddSEPARATION_OFFSET_S(builder, self.SEPARATION_OFFSET_S)
+        STAGEAddDROP_ON_BURNOUT(builder, self.DROP_ON_BURNOUT)
+        if self.AERO_POLAR is not None:
+            STAGEAddAERO_POLAR(builder, AERO_POLAR)
         STAGE = STAGEEnd(builder)
         return STAGE

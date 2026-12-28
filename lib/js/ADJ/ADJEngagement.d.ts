@@ -105,6 +105,11 @@ export declare class ADJEngagement implements flatbuffers.IUnpackableObject<ADJE
      */
     SUMMARY(): string | null;
     SUMMARY(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.
+     */
+    BLAST_EVENT_CID(): string | null;
+    BLAST_EVENT_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startADJEngagement(builder: flatbuffers.Builder): void;
     static addEventId(builder: flatbuffers.Builder, EVENT_IDOffset: flatbuffers.Offset): void;
     static addTriggerOrderId(builder: flatbuffers.Builder, TRIGGER_ORDER_IDOffset: flatbuffers.Offset): void;
@@ -127,8 +132,9 @@ export declare class ADJEngagement implements flatbuffers.IUnpackableObject<ADJE
     static addConsequenceCsaCid(builder: flatbuffers.Builder, CONSEQUENCE_CSA_CIDOffset: flatbuffers.Offset): void;
     static addRfLinkRflCid(builder: flatbuffers.Builder, RF_LINK_RFL_CIDOffset: flatbuffers.Offset): void;
     static addSummary(builder: flatbuffers.Builder, SUMMARYOffset: flatbuffers.Offset): void;
+    static addBlastEventCid(builder: flatbuffers.Builder, BLAST_EVENT_CIDOffset: flatbuffers.Offset): void;
     static endADJEngagement(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createADJEngagement(builder: flatbuffers.Builder, EVENT_IDOffset: flatbuffers.Offset, TRIGGER_ORDER_IDOffset: flatbuffers.Offset, ATTACKER_ENTITY_IDOffset: flatbuffers.Offset, TARGET_ENTITY_IDOffset: flatbuffers.Offset, ATTACKER_FACTION_IDOffset: flatbuffers.Offset, TARGET_FACTION_IDOffset: flatbuffers.Offset, PHENOMENOLOGY: adjPhenomenology, OUTCOME: adjOutcome, EVENT_EPOCH_TAI_MS: bigint, MISS_DISTANCE_M: number, PK_BPS: number, RNG_ROLL_BPS: number, JS_RATIO_DB: number, HAS_JS_DB: boolean, DEW_IRRADIANCE_WM2: number, HAS_DEW_METRIC: boolean, DAMAGE_RECORD_CIDOffset: flatbuffers.Offset, BREAKUP_SBM_CIDOffset: flatbuffers.Offset, CONSEQUENCE_CSA_CIDOffset: flatbuffers.Offset, RF_LINK_RFL_CIDOffset: flatbuffers.Offset, SUMMARYOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createADJEngagement(builder: flatbuffers.Builder, EVENT_IDOffset: flatbuffers.Offset, TRIGGER_ORDER_IDOffset: flatbuffers.Offset, ATTACKER_ENTITY_IDOffset: flatbuffers.Offset, TARGET_ENTITY_IDOffset: flatbuffers.Offset, ATTACKER_FACTION_IDOffset: flatbuffers.Offset, TARGET_FACTION_IDOffset: flatbuffers.Offset, PHENOMENOLOGY: adjPhenomenology, OUTCOME: adjOutcome, EVENT_EPOCH_TAI_MS: bigint, MISS_DISTANCE_M: number, PK_BPS: number, RNG_ROLL_BPS: number, JS_RATIO_DB: number, HAS_JS_DB: boolean, DEW_IRRADIANCE_WM2: number, HAS_DEW_METRIC: boolean, DAMAGE_RECORD_CIDOffset: flatbuffers.Offset, BREAKUP_SBM_CIDOffset: flatbuffers.Offset, CONSEQUENCE_CSA_CIDOffset: flatbuffers.Offset, RF_LINK_RFL_CIDOffset: flatbuffers.Offset, SUMMARYOffset: flatbuffers.Offset, BLAST_EVENT_CIDOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): ADJEngagementT;
     unpackTo(_o: ADJEngagementT): void;
 }
@@ -154,7 +160,8 @@ export declare class ADJEngagementT implements flatbuffers.IGeneratedObject {
     CONSEQUENCE_CSA_CID: string | Uint8Array | null;
     RF_LINK_RFL_CID: string | Uint8Array | null;
     SUMMARY: string | Uint8Array | null;
-    constructor(EVENT_ID?: string | Uint8Array | null, TRIGGER_ORDER_ID?: string | Uint8Array | null, ATTACKER_ENTITY_ID?: string | Uint8Array | null, TARGET_ENTITY_ID?: string | Uint8Array | null, ATTACKER_FACTION_ID?: string | Uint8Array | null, TARGET_FACTION_ID?: string | Uint8Array | null, PHENOMENOLOGY?: adjPhenomenology, OUTCOME?: adjOutcome, EVENT_EPOCH_TAI_MS?: bigint, MISS_DISTANCE_M?: number, PK_BPS?: number, RNG_ROLL_BPS?: number, JS_RATIO_DB?: number, HAS_JS_DB?: boolean, DEW_IRRADIANCE_WM2?: number, HAS_DEW_METRIC?: boolean, DAMAGE_RECORD_CID?: string | Uint8Array | null, BREAKUP_SBM_CID?: string | Uint8Array | null, CONSEQUENCE_CSA_CID?: string | Uint8Array | null, RF_LINK_RFL_CID?: string | Uint8Array | null, SUMMARY?: string | Uint8Array | null);
+    BLAST_EVENT_CID: string | Uint8Array | null;
+    constructor(EVENT_ID?: string | Uint8Array | null, TRIGGER_ORDER_ID?: string | Uint8Array | null, ATTACKER_ENTITY_ID?: string | Uint8Array | null, TARGET_ENTITY_ID?: string | Uint8Array | null, ATTACKER_FACTION_ID?: string | Uint8Array | null, TARGET_FACTION_ID?: string | Uint8Array | null, PHENOMENOLOGY?: adjPhenomenology, OUTCOME?: adjOutcome, EVENT_EPOCH_TAI_MS?: bigint, MISS_DISTANCE_M?: number, PK_BPS?: number, RNG_ROLL_BPS?: number, JS_RATIO_DB?: number, HAS_JS_DB?: boolean, DEW_IRRADIANCE_WM2?: number, HAS_DEW_METRIC?: boolean, DAMAGE_RECORD_CID?: string | Uint8Array | null, BREAKUP_SBM_CID?: string | Uint8Array | null, CONSEQUENCE_CSA_CID?: string | Uint8Array | null, RF_LINK_RFL_CID?: string | Uint8Array | null, SUMMARY?: string | Uint8Array | null, BLAST_EVENT_CID?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=ADJEngagement.d.ts.map

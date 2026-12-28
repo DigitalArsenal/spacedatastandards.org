@@ -47,5 +47,57 @@ class mlsMilestoneKind private constructor() {
          * A stated milestone of a kind not listed here; NAME says what it is.
          */
         const val OTHER: Byte = 9
+        /**
+         * Primary rocket booster ascent burn phase.
+         */
+        const val BOOST: Byte = 10
+        /**
+         * Sustained powered atmospheric or upper-stage flight phase.
+         */
+        const val POWERED_FLIGHT: Byte = 11
+        /**
+         * Exo-atmospheric ballistic midcourse coast phase.
+         */
+        const val MIDCOURSE_COAST: Byte = 12
+        /**
+         * Atmospheric hypersonic boost-glide phase.
+         */
+        const val HYPERSONIC_GLIDE: Byte = 13
+        /**
+         * Sustained air-breathing cruise phase.
+         */
+        const val CRUISE: Byte = 14
+        /**
+         * Post-boost vehicle bus activation and attitude/targeting deployment.
+         */
+        const val PBV_DEPLOYMENT: Byte = 15
+        /**
+         * Reentry vehicle / MIRV separation from the post-boost bus.
+         */
+        const val MIRV_SEPARATION: Byte = 16
+        /**
+         * Atmospheric reentry phase from entry interface through deceleration.
+         */
+        const val REENTRY: Byte = 17
+        /**
+         * Terminal guidance / dive / homing phase.
+         */
+        const val TERMINAL: Byte = 18
+        /**
+         * Defensive or offensive kinetic/proximity intercept event.
+         */
+        const val INTERCEPT: Byte = 19
+        /**
+         * Kinetic or surface impact event.
+         */
+        const val IMPACT: Byte = 20
+        /**
+         * Warhead detonation event.
+         */
+        const val DETONATION: Byte = 21
+        /**
+         * Discrete propulsion burn segment (links via RECORD_CID to $MNV).
+         */
+        const val BURN: Byte = 22
     }
 }

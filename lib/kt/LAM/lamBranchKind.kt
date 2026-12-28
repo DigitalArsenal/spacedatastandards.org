@@ -45,5 +45,25 @@ class lamBranchKind private constructor() {
          * None of the above; the branch's NAME says what it is.
          */
         const val OTHER: Byte = 8
+        /**
+         * An independently targetable reentry vehicle separated from a post-boost bus.
+         */
+        const val MIRV_RV: Byte = 9
+        /**
+         * A hypersonic boost-glide vehicle separated from its booster.
+         */
+        const val GLIDE_VEHICLE: Byte = 10
+        /**
+         * A penetration aid or decoy deployed in midcourse.
+         */
+        const val DECOY: Byte = 11
+        /**
+         * A post-boost vehicle / warhead dispense bus after final main-stage separation.
+         */
+        const val POST_BOOST_VEHICLE: Byte = 12
+        /**
+         * A missile-defense or counter-strike interceptor branch.
+         */
+        const val INTERCEPTOR: Byte = 13
     }
 }

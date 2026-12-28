@@ -10,6 +10,16 @@ class ENGINE_TYPE
     const ION = 3;
     const NUCLEAR_THERMAL = 4;
     const OTHER = 5;
+    /// Air-breathing turbojet engine.
+    const TURBOJET = 6;
+    /// Air-breathing turbofan engine.
+    const TURBOFAN = 7;
+    /// Air-breathing ramjet engine.
+    const RAMJET = 8;
+    /// Air-breathing supersonic combustion ramjet engine.
+    const SCRAMJET = 9;
+    /// Dual-mode ramjet/scramjet propulsion system.
+    const DUAL_MODE_SCRAMJET = 10;
 
     private static $names = array(
         ENGINE_TYPE::LIQUID=>"LIQUID",
@@ -18,6 +28,11 @@ class ENGINE_TYPE
         ENGINE_TYPE::ION=>"ION",
         ENGINE_TYPE::NUCLEAR_THERMAL=>"NUCLEAR_THERMAL",
         ENGINE_TYPE::OTHER=>"OTHER",
+        ENGINE_TYPE::TURBOJET=>"TURBOJET",
+        ENGINE_TYPE::TURBOFAN=>"TURBOFAN",
+        ENGINE_TYPE::RAMJET=>"RAMJET",
+        ENGINE_TYPE::SCRAMJET=>"SCRAMJET",
+        ENGINE_TYPE::DUAL_MODE_SCRAMJET=>"DUAL_MODE_SCRAMJET",
     );
 
     public static function Name($e)

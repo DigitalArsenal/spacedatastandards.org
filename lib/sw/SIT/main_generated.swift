@@ -67,8 +67,22 @@ public enum SiteType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   ///  makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a
   ///  factory that stays in place is a MANUFACTURING_FACILITY
   case expeditionaryManufacturingUnit = 34
+  ///  A hardened underground missile launch silo or silo complex
+  case icbmSilo = 35
+  ///  A ballistic missile submarine homeport or strategic naval base
+  case ssbnBase = 36
+  ///  A fixed land-based missile defense interceptor site
+  case aegisAshoreSite = 37
+  ///  A military airbase or bomber/fighter airfield
+  case airbase = 38
+  ///  A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex
+  case missileGarrison = 39
+  ///  An anti-ballistic missile or strategic air-defense interceptor site
+  case abmDefenseSite = 40
+  ///  A military naval base or surface fleet port
+  case navalBase = 41
 
-  public static var max: SiteType { return .expeditionaryManufacturingUnit }
+  public static var max: SiteType { return .navalBase }
   public static var min: SiteType { return .launchSite }
 }
 
@@ -143,8 +157,10 @@ public enum sitPartyRole: Int8, FlatbuffersVectorInitializable, Enum, Verifiable
   case owner = 2
   ///  Licenses and inspects the site
   case regulator = 3
+  ///  Higher military command, service branch, or operational formation exercising authority over the site
+  case command = 4
 
-  public static var max: sitPartyRole { return .regulator }
+  public static var max: sitPartyRole { return .command }
   public static var min: sitPartyRole { return .unspecified }
 }
 
@@ -845,6 +861,120 @@ public struct OffshoreConstraints: FlatBufferVerifiableTable, FlatbuffersVectorI
   }
 }
 
+///  One hosted armament, launch vehicle, or materiel inventory slot at a site.
+public struct SITAssetInventory: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SIT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SITAssetInventory.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let SLOT_ID: VOffset = 4
+    static let ASSET_STANDARD: VOffset = 6
+    static let ASSET_RECORD_ID: VOffset = 8
+    static let ASSET_CID: VOffset = 10
+    static let ASSET_NAME: VOffset = 12
+    static let INITIAL_COUNT: VOffset = 14
+    static let REMAINING_COUNT: VOffset = 16
+    static let READY_COUNT: VOffset = 18
+    static let BASELINE_EPOCH: VOffset = 20
+    static let AS_OF_EPOCH: VOffset = 22
+    static let CITATION: VOffset = 24
+  }
+
+  ///  Stable slot identifier within this site record.
+  public var SLOT_ID: String! { let o = _accessor.offset(VT.SLOT_ID); return _accessor.string(at: o) }
+  public var SLOT_IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.SLOT_ID) }
+  ///  Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").
+  public var ASSET_STANDARD: String! { let o = _accessor.offset(VT.ASSET_STANDARD); return _accessor.string(at: o) }
+  public var ASSET_STANDARDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.ASSET_STANDARD) }
+  ///  Identifier of the hosted asset record in ASSET_STANDARD.
+  public var ASSET_RECORD_ID: String! { let o = _accessor.offset(VT.ASSET_RECORD_ID); return _accessor.string(at: o) }
+  public var ASSET_RECORD_IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.ASSET_RECORD_ID) }
+  ///  Optional CIDv1 pinning the exact hosted asset record bytes.
+  public var ASSET_CID: String? { let o = _accessor.offset(VT.ASSET_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ASSET_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ASSET_CID) }
+  ///  Display name of the hosted armament, vehicle, or system.
+  public var ASSET_NAME: String? { let o = _accessor.offset(VT.ASSET_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ASSET_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ASSET_NAME) }
+  ///  Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty).
+  public var INITIAL_COUNT: UInt32 { let o = _accessor.offset(VT.INITIAL_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset).
+  public var REMAINING_COUNT: UInt32 { let o = _accessor.offset(VT.REMAINING_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Ready-to-launch or operationally available quantity at AS_OF_EPOCH.
+  public var READY_COUNT: UInt32 { let o = _accessor.offset(VT.READY_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  ISO 8601 UTC epoch when INITIAL_COUNT was established.
+  public var BASELINE_EPOCH: String? { let o = _accessor.offset(VT.BASELINE_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BASELINE_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BASELINE_EPOCH) }
+  ///  ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state.
+  public var AS_OF_EPOCH: String? { let o = _accessor.offset(VT.AS_OF_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var AS_OF_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.AS_OF_EPOCH) }
+  ///  Provenance citation for the inventory count.
+  public var CITATION: SITCitation? { let o = _accessor.offset(VT.CITATION); return o == 0 ? nil : SITCitation(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startSITAssetInventory(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  public static func add(SLOT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SLOT_ID, at: VT.SLOT_ID) }
+  public static func add(ASSET_STANDARD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ASSET_STANDARD, at: VT.ASSET_STANDARD) }
+  public static func add(ASSET_RECORD_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ASSET_RECORD_ID, at: VT.ASSET_RECORD_ID) }
+  public static func add(ASSET_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ASSET_CID, at: VT.ASSET_CID) }
+  public static func add(ASSET_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ASSET_NAME, at: VT.ASSET_NAME) }
+  public static func add(INITIAL_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INITIAL_COUNT, def: 0, at: VT.INITIAL_COUNT) }
+  public static func add(REMAINING_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REMAINING_COUNT, def: 0, at: VT.REMAINING_COUNT) }
+  public static func add(READY_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: READY_COUNT, def: 0, at: VT.READY_COUNT) }
+  public static func add(BASELINE_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BASELINE_EPOCH, at: VT.BASELINE_EPOCH) }
+  public static func add(AS_OF_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AS_OF_EPOCH, at: VT.AS_OF_EPOCH) }
+  public static func add(CITATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CITATION, at: VT.CITATION) }
+  public static func endSITAssetInventory(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 6, 8]); return end }
+  public static func createSITAssetInventory(
+    _ fbb: inout FlatBufferBuilder,
+    SLOT_IDOffset SLOT_ID: Offset,
+    ASSET_STANDARDOffset ASSET_STANDARD: Offset,
+    ASSET_RECORD_IDOffset ASSET_RECORD_ID: Offset,
+    ASSET_CIDOffset ASSET_CID: Offset = Offset(),
+    ASSET_NAMEOffset ASSET_NAME: Offset = Offset(),
+    INITIAL_COUNT: UInt32 = 0,
+    REMAINING_COUNT: UInt32 = 0,
+    READY_COUNT: UInt32 = 0,
+    BASELINE_EPOCHOffset BASELINE_EPOCH: Offset = Offset(),
+    AS_OF_EPOCHOffset AS_OF_EPOCH: Offset = Offset(),
+    CITATIONOffset CITATION: Offset = Offset()
+  ) -> Offset {
+    let __start = SITAssetInventory.startSITAssetInventory(&fbb)
+    SITAssetInventory.add(SLOT_ID: SLOT_ID, &fbb)
+    SITAssetInventory.add(ASSET_STANDARD: ASSET_STANDARD, &fbb)
+    SITAssetInventory.add(ASSET_RECORD_ID: ASSET_RECORD_ID, &fbb)
+    SITAssetInventory.add(ASSET_CID: ASSET_CID, &fbb)
+    SITAssetInventory.add(ASSET_NAME: ASSET_NAME, &fbb)
+    SITAssetInventory.add(INITIAL_COUNT: INITIAL_COUNT, &fbb)
+    SITAssetInventory.add(REMAINING_COUNT: REMAINING_COUNT, &fbb)
+    SITAssetInventory.add(READY_COUNT: READY_COUNT, &fbb)
+    SITAssetInventory.add(BASELINE_EPOCH: BASELINE_EPOCH, &fbb)
+    SITAssetInventory.add(AS_OF_EPOCH: AS_OF_EPOCH, &fbb)
+    SITAssetInventory.add(CITATION: CITATION, &fbb)
+    return SITAssetInventory.endSITAssetInventory(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.SLOT_ID, fieldName: "SLOT_ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ASSET_STANDARD, fieldName: "ASSET_STANDARD", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ASSET_RECORD_ID, fieldName: "ASSET_RECORD_ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ASSET_CID, fieldName: "ASSET_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ASSET_NAME, fieldName: "ASSET_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.INITIAL_COUNT, fieldName: "INITIAL_COUNT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.REMAINING_COUNT, fieldName: "REMAINING_COUNT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.READY_COUNT, fieldName: "READY_COUNT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.BASELINE_EPOCH, fieldName: "BASELINE_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.AS_OF_EPOCH, fieldName: "AS_OF_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CITATION, fieldName: "CITATION", required: false, type: ForwardOffset<SITCitation>.self)
+    _v.finish()
+  }
+}
+
 ///  Site Information Message
 public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -905,6 +1035,7 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let OFFSHORE_CONSTRAINTS: VOffset = 92
     static let ARRAY_ELEMENT_COUNT: VOffset = 94
     static let MAX_SUBARRAY_COUNT: VOffset = 96
+    static let ASSET_INVENTORY: VOffset = 98
   }
 
   ///  Unique identifier for the site, BE_NUMBER
@@ -1045,7 +1176,9 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Highest number of independent subarrays the antennas can be split into. 0 means
   ///  not stated.
   public var MAX_SUBARRAY_COUNT: UInt16 { let o = _accessor.offset(VT.MAX_SUBARRAY_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
-  public static func startSIT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 47) }
+  ///  Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
+  public var ASSET_INVENTORY: FlatbufferVector<SITAssetInventory> { return _accessor.vector(at: VT.ASSET_INVENTORY, byteSize: 4) }
+  public static func startSIT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 48) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(ABBREVIATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ABBREVIATION, at: VT.ABBREVIATION) }
@@ -1094,6 +1227,7 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(OFFSHORE_CONSTRAINTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OFFSHORE_CONSTRAINTS, at: VT.OFFSHORE_CONSTRAINTS) }
   public static func add(ARRAY_ELEMENT_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ARRAY_ELEMENT_COUNT, def: 0, at: VT.ARRAY_ELEMENT_COUNT) }
   public static func add(MAX_SUBARRAY_COUNT: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_SUBARRAY_COUNT, def: 0, at: VT.MAX_SUBARRAY_COUNT) }
+  public static func addVectorOf(ASSET_INVENTORY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ASSET_INVENTORY, at: VT.ASSET_INVENTORY) }
   public static func endSIT(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSIT(
     _ fbb: inout FlatBufferBuilder,
@@ -1143,7 +1277,8 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MOBILITY_TYPE: SiteMobilityType = .fixed,
     OFFSHORE_CONSTRAINTSOffset OFFSHORE_CONSTRAINTS: Offset = Offset(),
     ARRAY_ELEMENT_COUNT: UInt32 = 0,
-    MAX_SUBARRAY_COUNT: UInt16 = 0
+    MAX_SUBARRAY_COUNT: UInt16 = 0,
+    ASSET_INVENTORYVectorOffset ASSET_INVENTORY: Offset = Offset()
   ) -> Offset {
     let __start = SIT.startSIT(&fbb)
     SIT.add(ID: ID, &fbb)
@@ -1193,6 +1328,7 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SIT.add(OFFSHORE_CONSTRAINTS: OFFSHORE_CONSTRAINTS, &fbb)
     SIT.add(ARRAY_ELEMENT_COUNT: ARRAY_ELEMENT_COUNT, &fbb)
     SIT.add(MAX_SUBARRAY_COUNT: MAX_SUBARRAY_COUNT, &fbb)
+    SIT.addVectorOf(ASSET_INVENTORY: ASSET_INVENTORY, &fbb)
     return SIT.endSIT(&fbb, start: __start)
   }
 
@@ -1245,6 +1381,7 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.OFFSHORE_CONSTRAINTS, fieldName: "OFFSHORE_CONSTRAINTS", required: false, type: ForwardOffset<OffshoreConstraints>.self)
     try _v.visit(field: VT.ARRAY_ELEMENT_COUNT, fieldName: "ARRAY_ELEMENT_COUNT", required: false, type: UInt32.self)
     try _v.visit(field: VT.MAX_SUBARRAY_COUNT, fieldName: "MAX_SUBARRAY_COUNT", required: false, type: UInt16.self)
+    try _v.visit(field: VT.ASSET_INVENTORY, fieldName: "ASSET_INVENTORY", required: false, type: ForwardOffset<Vector<ForwardOffset<SITAssetInventory>, SITAssetInventory>>.self)
     _v.finish()
   }
 }

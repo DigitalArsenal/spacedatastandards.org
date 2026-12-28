@@ -246,7 +246,8 @@
         "MANUFACTURER_CAD",
         "VERIFIED_NEI",
         "GROUND_TELESCOPE_MORPHOLOGY",
-        "SPECULATIVE_ESTIMATE"
+        "SPECULATIVE_ESTIMATE",
+        "SATELLITE_IMAGERY_DERIVED"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -270,6 +271,10 @@
         "SPECULATIVE_ESTIMATE": {
           "value": 4,
           "description": "Conjecture. A viewer shows such a model as one."
+        },
+        "SATELLITE_IMAGERY_DERIVED": {
+          "value": 5,
+          "description": "Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI)."
         }
       }
     },
@@ -1443,6 +1448,10 @@
             "SPECULATIVE_ESTIMATE": {
               "value": 4,
               "description": "Conjecture. A viewer shows such a model as one."
+            },
+            "SATELLITE_IMAGERY_DERIVED": {
+              "value": 5,
+              "description": "Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI)."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"

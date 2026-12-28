@@ -19,8 +19,12 @@ public final class wpnWarheadKind {
   public static final byte KINETIC_HTK = 9;
   public static final byte SUBMUNITION = 10;
   public static final byte OTHER = 11;
+  public static final byte NUCLEAR_FISSION = 12;
+  public static final byte THERMONUCLEAR = 13;
+  public static final byte ENHANCED_RADIATION = 14;
+  public static final byte NUCLEAR_EMP = 15;
 
-  public static final String[] names = { "UNSPECIFIED", "HE_FRAG", "BLAST_FRAG", "SHAPED_CHARGE", "SHAPED_CHARGE_TANDEM", "EFP_WIDE_CONE", "LINEAR_SHAPED_CHARGE", "THERMOBARIC", "PENETRATOR", "KINETIC_HTK", "SUBMUNITION", "OTHER", };
+  public static final String[] names = { "UNSPECIFIED", "HE_FRAG", "BLAST_FRAG", "SHAPED_CHARGE", "SHAPED_CHARGE_TANDEM", "EFP_WIDE_CONE", "LINEAR_SHAPED_CHARGE", "THERMOBARIC", "PENETRATOR", "KINETIC_HTK", "SUBMUNITION", "OTHER", "NUCLEAR_FISSION", "THERMONUCLEAR", "ENHANCED_RADIATION", "NUCLEAR_EMP", };
 
   public static String name(int e) { return names[e]; }
 }

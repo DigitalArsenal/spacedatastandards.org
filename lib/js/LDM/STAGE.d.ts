@@ -1,5 +1,6 @@
 import * as flatbuffers from 'flatbuffers';
 import { ENGINE, ENGINET } from './ENGINE.js';
+import { ROCAeroPolarPoint, ROCAeroPolarPointT } from './ROCAeroPolarPoint.js';
 import { ROCFigureSource, ROCFigureSourceT } from './ROCFigureSource.js';
 import { StageRecoveryMode } from './StageRecoveryMode.js';
 /**
@@ -80,6 +81,39 @@ export declare class STAGE implements flatbuffers.IUnpackableObject<STAGET> {
      * stated.
      */
     HYPERSONIC_L_OVER_D(): number;
+    /**
+     * Outer diameter of the stage, m. NaN: not stated.
+     */
+    DIAMETER_M(): number;
+    /**
+     * Overall length of the stage, m. NaN: not stated.
+     */
+    LENGTH_M(): number;
+    /**
+     * Aerodynamic reference cross-sectional area, m^2. NaN: not stated.
+     */
+    REFERENCE_AREA_M2(): number;
+    /**
+     * Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.
+     */
+    DRAG_COEFFICIENT(): number;
+    /**
+     * Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.
+     */
+    IGNITION_DELAY_S(): number;
+    /**
+     * Delay after burnout before stage jettison / separation, s. NaN: not stated.
+     */
+    SEPARATION_OFFSET_S(): number;
+    /**
+     * True when this stage separates and drops after burnout.
+     */
+    DROP_ON_BURNOUT(): boolean;
+    /**
+     * Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
+     */
+    AERO_POLAR(index: number, obj?: ROCAeroPolarPoint): ROCAeroPolarPoint | null;
+    aeroPolarLength(): number;
     static startSTAGE(builder: flatbuffers.Builder): void;
     static addStageNumber(builder: flatbuffers.Builder, STAGE_NUMBER: number): void;
     static addEngines(builder: flatbuffers.Builder, ENGINESOffset: flatbuffers.Offset): void;
@@ -101,8 +135,18 @@ export declare class STAGE implements flatbuffers.IUnpackableObject<STAGET> {
     static createCompatiblePartnerStagesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startCompatiblePartnerStagesVector(builder: flatbuffers.Builder, numElems: number): void;
     static addHypersonicLOverD(builder: flatbuffers.Builder, HYPERSONIC_L_OVER_D: number): void;
+    static addDiameterM(builder: flatbuffers.Builder, DIAMETER_M: number): void;
+    static addLengthM(builder: flatbuffers.Builder, LENGTH_M: number): void;
+    static addReferenceAreaM2(builder: flatbuffers.Builder, REFERENCE_AREA_M2: number): void;
+    static addDragCoefficient(builder: flatbuffers.Builder, DRAG_COEFFICIENT: number): void;
+    static addIgnitionDelayS(builder: flatbuffers.Builder, IGNITION_DELAY_S: number): void;
+    static addSeparationOffsetS(builder: flatbuffers.Builder, SEPARATION_OFFSET_S: number): void;
+    static addDropOnBurnout(builder: flatbuffers.Builder, DROP_ON_BURNOUT: boolean): void;
+    static addAeroPolar(builder: flatbuffers.Builder, AERO_POLAROffset: flatbuffers.Offset): void;
+    static createAeroPolarVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startAeroPolarVector(builder: flatbuffers.Builder, numElems: number): void;
     static endSTAGE(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createSTAGE(builder: flatbuffers.Builder, STAGE_NUMBER: number, ENGINESOffset: flatbuffers.Offset, FUEL_TYPEOffset: flatbuffers.Offset, THRUST: number, BURN_DURATION: number, PROPELLANT_MASS_KG: number, DRY_MASS_KG: number, FIGURE_SOURCESOffset: flatbuffers.Offset, REUSABLE: boolean, RECOVERY_MODE: StageRecoveryMode, RATED_REUSE_CYCLES: number, MANUFACTURER_EPM_IDOffset: flatbuffers.Offset, COMPATIBLE_PARTNER_STAGESOffset: flatbuffers.Offset, HYPERSONIC_L_OVER_D: number): flatbuffers.Offset;
+    static createSTAGE(builder: flatbuffers.Builder, STAGE_NUMBER: number, ENGINESOffset: flatbuffers.Offset, FUEL_TYPEOffset: flatbuffers.Offset, THRUST: number, BURN_DURATION: number, PROPELLANT_MASS_KG: number, DRY_MASS_KG: number, FIGURE_SOURCESOffset: flatbuffers.Offset, REUSABLE: boolean, RECOVERY_MODE: StageRecoveryMode, RATED_REUSE_CYCLES: number, MANUFACTURER_EPM_IDOffset: flatbuffers.Offset, COMPATIBLE_PARTNER_STAGESOffset: flatbuffers.Offset, HYPERSONIC_L_OVER_D: number, DIAMETER_M: number, LENGTH_M: number, REFERENCE_AREA_M2: number, DRAG_COEFFICIENT: number, IGNITION_DELAY_S: number, SEPARATION_OFFSET_S: number, DROP_ON_BURNOUT: boolean, AERO_POLAROffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): STAGET;
     unpackTo(_o: STAGET): void;
 }
@@ -121,7 +165,15 @@ export declare class STAGET implements flatbuffers.IGeneratedObject {
     MANUFACTURER_EPM_ID: string | Uint8Array | null;
     COMPATIBLE_PARTNER_STAGES: (string)[];
     HYPERSONIC_L_OVER_D: number;
-    constructor(STAGE_NUMBER?: number, ENGINES?: (ENGINET)[], FUEL_TYPE?: string | Uint8Array | null, THRUST?: number, BURN_DURATION?: number, PROPELLANT_MASS_KG?: number, DRY_MASS_KG?: number, FIGURE_SOURCES?: (ROCFigureSourceT)[], REUSABLE?: boolean, RECOVERY_MODE?: StageRecoveryMode, RATED_REUSE_CYCLES?: number, MANUFACTURER_EPM_ID?: string | Uint8Array | null, COMPATIBLE_PARTNER_STAGES?: (string)[], HYPERSONIC_L_OVER_D?: number);
+    DIAMETER_M: number;
+    LENGTH_M: number;
+    REFERENCE_AREA_M2: number;
+    DRAG_COEFFICIENT: number;
+    IGNITION_DELAY_S: number;
+    SEPARATION_OFFSET_S: number;
+    DROP_ON_BURNOUT: boolean;
+    AERO_POLAR: (ROCAeroPolarPointT)[];
+    constructor(STAGE_NUMBER?: number, ENGINES?: (ENGINET)[], FUEL_TYPE?: string | Uint8Array | null, THRUST?: number, BURN_DURATION?: number, PROPELLANT_MASS_KG?: number, DRY_MASS_KG?: number, FIGURE_SOURCES?: (ROCFigureSourceT)[], REUSABLE?: boolean, RECOVERY_MODE?: StageRecoveryMode, RATED_REUSE_CYCLES?: number, MANUFACTURER_EPM_ID?: string | Uint8Array | null, COMPATIBLE_PARTNER_STAGES?: (string)[], HYPERSONIC_L_OVER_D?: number, DIAMETER_M?: number, LENGTH_M?: number, REFERENCE_AREA_M2?: number, DRAG_COEFFICIENT?: number, IGNITION_DELAY_S?: number, SEPARATION_OFFSET_S?: number, DROP_ON_BURNOUT?: boolean, AERO_POLAR?: (ROCAeroPolarPointT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=STAGE.d.ts.map

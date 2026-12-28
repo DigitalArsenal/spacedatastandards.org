@@ -133,6 +133,12 @@ public final class ADJEngagement extends com.google.flatbuffers.Table {
   public String SUMMARY() { int o = __offset(44); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer SUMMARYAsByteBuffer() { return __vector_as_bytebuffer(44, 1); }
   public ByteBuffer SUMMARYInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 44, 1); }
+  /**
+   * Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.
+   */
+  public String BLAST_EVENT_CID() { int o = __offset(46); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer BLAST_EVENT_CIDAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
+  public ByteBuffer BLAST_EVENT_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
 
   public static int createADJEngagement(FlatBufferBuilder builder,
       int EVENT_IDOffset,
@@ -155,12 +161,14 @@ public final class ADJEngagement extends com.google.flatbuffers.Table {
       int BREAKUP_SBM_CIDOffset,
       int CONSEQUENCE_CSA_CIDOffset,
       int RF_LINK_RFL_CIDOffset,
-      int SUMMARYOffset) {
-    builder.startTable(21);
+      int SUMMARYOffset,
+      int BLAST_EVENT_CIDOffset) {
+    builder.startTable(22);
     ADJEngagement.addDewIrradianceWm2(builder, DEW_IRRADIANCE_WM2);
     ADJEngagement.addJsRatioDb(builder, JS_RATIO_DB);
     ADJEngagement.addMissDistanceM(builder, MISS_DISTANCE_M);
     ADJEngagement.addEventEpochTaiMs(builder, EVENT_EPOCH_TAI_MS);
+    ADJEngagement.addBlastEventCid(builder, BLAST_EVENT_CIDOffset);
     ADJEngagement.addSummary(builder, SUMMARYOffset);
     ADJEngagement.addRfLinkRflCid(builder, RF_LINK_RFL_CIDOffset);
     ADJEngagement.addConsequenceCsaCid(builder, CONSEQUENCE_CSA_CIDOffset);
@@ -181,7 +189,7 @@ public final class ADJEngagement extends com.google.flatbuffers.Table {
     return ADJEngagement.endADJEngagement(builder);
   }
 
-  public static void startADJEngagement(FlatBufferBuilder builder) { builder.startTable(21); }
+  public static void startADJEngagement(FlatBufferBuilder builder) { builder.startTable(22); }
   public static void addEventId(FlatBufferBuilder builder, int EVENT_IDOffset) { builder.addOffset(0, EVENT_IDOffset, 0); }
   public static void addTriggerOrderId(FlatBufferBuilder builder, int TRIGGER_ORDER_IDOffset) { builder.addOffset(1, TRIGGER_ORDER_IDOffset, 0); }
   public static void addAttackerEntityId(FlatBufferBuilder builder, int ATTACKER_ENTITY_IDOffset) { builder.addOffset(2, ATTACKER_ENTITY_IDOffset, 0); }
@@ -203,6 +211,7 @@ public final class ADJEngagement extends com.google.flatbuffers.Table {
   public static void addConsequenceCsaCid(FlatBufferBuilder builder, int CONSEQUENCE_CSA_CIDOffset) { builder.addOffset(18, CONSEQUENCE_CSA_CIDOffset, 0); }
   public static void addRfLinkRflCid(FlatBufferBuilder builder, int RF_LINK_RFL_CIDOffset) { builder.addOffset(19, RF_LINK_RFL_CIDOffset, 0); }
   public static void addSummary(FlatBufferBuilder builder, int SUMMARYOffset) { builder.addOffset(20, SUMMARYOffset, 0); }
+  public static void addBlastEventCid(FlatBufferBuilder builder, int BLAST_EVENT_CIDOffset) { builder.addOffset(21, BLAST_EVENT_CIDOffset, 0); }
   public static int endADJEngagement(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // EVENT_ID

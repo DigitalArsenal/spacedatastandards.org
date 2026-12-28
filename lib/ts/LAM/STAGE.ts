@@ -5,6 +5,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { ENGINE, ENGINET } from './ENGINE.js';
+import { ROCAeroPolarPoint, ROCAeroPolarPointT } from './ROCAeroPolarPoint.js';
 import { ROCFigureSource, ROCFigureSourceT } from './ROCFigureSource.js';
 import { StageRecoveryMode } from './StageRecoveryMode.js';
 
@@ -170,8 +171,77 @@ HYPERSONIC_L_OVER_D():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * Outer diameter of the stage, m. NaN: not stated.
+ */
+DIAMETER_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Overall length of the stage, m. NaN: not stated.
+ */
+LENGTH_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Aerodynamic reference cross-sectional area, m^2. NaN: not stated.
+ */
+REFERENCE_AREA_M2():number {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.
+ */
+DRAG_COEFFICIENT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.
+ */
+IGNITION_DELAY_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Delay after burnout before stage jettison / separation, s. NaN: not stated.
+ */
+SEPARATION_OFFSET_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * True when this stage separates and drops after burnout.
+ */
+DROP_ON_BURNOUT():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : true;
+}
+
+/**
+ * Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
+ */
+AERO_POLAR(index: number, obj?:ROCAeroPolarPoint):ROCAeroPolarPoint|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? (obj || new ROCAeroPolarPoint()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+aeroPolarLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startSTAGE(builder:flatbuffers.Builder) {
-  builder.startObject(14);
+  builder.startObject(22);
 }
 
 static addStageNumber(builder:flatbuffers.Builder, STAGE_NUMBER:number) {
@@ -266,12 +336,56 @@ static addHypersonicLOverD(builder:flatbuffers.Builder, HYPERSONIC_L_OVER_D:numb
   builder.addFieldFloat64(13, HYPERSONIC_L_OVER_D, NaN);
 }
 
+static addDiameterM(builder:flatbuffers.Builder, DIAMETER_M:number) {
+  builder.addFieldFloat64(14, DIAMETER_M, NaN);
+}
+
+static addLengthM(builder:flatbuffers.Builder, LENGTH_M:number) {
+  builder.addFieldFloat64(15, LENGTH_M, NaN);
+}
+
+static addReferenceAreaM2(builder:flatbuffers.Builder, REFERENCE_AREA_M2:number) {
+  builder.addFieldFloat64(16, REFERENCE_AREA_M2, NaN);
+}
+
+static addDragCoefficient(builder:flatbuffers.Builder, DRAG_COEFFICIENT:number) {
+  builder.addFieldFloat64(17, DRAG_COEFFICIENT, NaN);
+}
+
+static addIgnitionDelayS(builder:flatbuffers.Builder, IGNITION_DELAY_S:number) {
+  builder.addFieldFloat64(18, IGNITION_DELAY_S, NaN);
+}
+
+static addSeparationOffsetS(builder:flatbuffers.Builder, SEPARATION_OFFSET_S:number) {
+  builder.addFieldFloat64(19, SEPARATION_OFFSET_S, NaN);
+}
+
+static addDropOnBurnout(builder:flatbuffers.Builder, DROP_ON_BURNOUT:boolean) {
+  builder.addFieldInt8(20, +DROP_ON_BURNOUT, +true);
+}
+
+static addAeroPolar(builder:flatbuffers.Builder, AERO_POLAROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, AERO_POLAROffset, 0);
+}
+
+static createAeroPolarVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startAeroPolarVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endSTAGE(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createSTAGE(builder:flatbuffers.Builder, STAGE_NUMBER:number, ENGINESOffset:flatbuffers.Offset, FUEL_TYPEOffset:flatbuffers.Offset, THRUST:number, BURN_DURATION:number, PROPELLANT_MASS_KG:number, DRY_MASS_KG:number, FIGURE_SOURCESOffset:flatbuffers.Offset, REUSABLE:boolean, RECOVERY_MODE:StageRecoveryMode, RATED_REUSE_CYCLES:number, MANUFACTURER_EPM_IDOffset:flatbuffers.Offset, COMPATIBLE_PARTNER_STAGESOffset:flatbuffers.Offset, HYPERSONIC_L_OVER_D:number):flatbuffers.Offset {
+static createSTAGE(builder:flatbuffers.Builder, STAGE_NUMBER:number, ENGINESOffset:flatbuffers.Offset, FUEL_TYPEOffset:flatbuffers.Offset, THRUST:number, BURN_DURATION:number, PROPELLANT_MASS_KG:number, DRY_MASS_KG:number, FIGURE_SOURCESOffset:flatbuffers.Offset, REUSABLE:boolean, RECOVERY_MODE:StageRecoveryMode, RATED_REUSE_CYCLES:number, MANUFACTURER_EPM_IDOffset:flatbuffers.Offset, COMPATIBLE_PARTNER_STAGESOffset:flatbuffers.Offset, HYPERSONIC_L_OVER_D:number, DIAMETER_M:number, LENGTH_M:number, REFERENCE_AREA_M2:number, DRAG_COEFFICIENT:number, IGNITION_DELAY_S:number, SEPARATION_OFFSET_S:number, DROP_ON_BURNOUT:boolean, AERO_POLAROffset:flatbuffers.Offset):flatbuffers.Offset {
   STAGE.startSTAGE(builder);
   STAGE.addStageNumber(builder, STAGE_NUMBER);
   STAGE.addEngines(builder, ENGINESOffset);
@@ -287,6 +401,14 @@ static createSTAGE(builder:flatbuffers.Builder, STAGE_NUMBER:number, ENGINESOffs
   STAGE.addManufacturerEpmId(builder, MANUFACTURER_EPM_IDOffset);
   STAGE.addCompatiblePartnerStages(builder, COMPATIBLE_PARTNER_STAGESOffset);
   STAGE.addHypersonicLOverD(builder, HYPERSONIC_L_OVER_D);
+  STAGE.addDiameterM(builder, DIAMETER_M);
+  STAGE.addLengthM(builder, LENGTH_M);
+  STAGE.addReferenceAreaM2(builder, REFERENCE_AREA_M2);
+  STAGE.addDragCoefficient(builder, DRAG_COEFFICIENT);
+  STAGE.addIgnitionDelayS(builder, IGNITION_DELAY_S);
+  STAGE.addSeparationOffsetS(builder, SEPARATION_OFFSET_S);
+  STAGE.addDropOnBurnout(builder, DROP_ON_BURNOUT);
+  STAGE.addAeroPolar(builder, AERO_POLAROffset);
   return STAGE.endSTAGE(builder);
 }
 
@@ -305,7 +427,15 @@ unpack(): STAGET {
     this.RATED_REUSE_CYCLES(),
     this.MANUFACTURER_EPM_ID(),
     this.bb!.createScalarList<string>(this.COMPATIBLE_PARTNER_STAGES.bind(this), this.compatiblePartnerStagesLength()),
-    this.HYPERSONIC_L_OVER_D()
+    this.HYPERSONIC_L_OVER_D(),
+    this.DIAMETER_M(),
+    this.LENGTH_M(),
+    this.REFERENCE_AREA_M2(),
+    this.DRAG_COEFFICIENT(),
+    this.IGNITION_DELAY_S(),
+    this.SEPARATION_OFFSET_S(),
+    this.DROP_ON_BURNOUT(),
+    this.bb!.createObjList<ROCAeroPolarPoint, ROCAeroPolarPointT>(this.AERO_POLAR.bind(this), this.aeroPolarLength())
   );
 }
 
@@ -325,6 +455,14 @@ unpackTo(_o: STAGET): void {
   _o.MANUFACTURER_EPM_ID = this.MANUFACTURER_EPM_ID();
   _o.COMPATIBLE_PARTNER_STAGES = this.bb!.createScalarList<string>(this.COMPATIBLE_PARTNER_STAGES.bind(this), this.compatiblePartnerStagesLength());
   _o.HYPERSONIC_L_OVER_D = this.HYPERSONIC_L_OVER_D();
+  _o.DIAMETER_M = this.DIAMETER_M();
+  _o.LENGTH_M = this.LENGTH_M();
+  _o.REFERENCE_AREA_M2 = this.REFERENCE_AREA_M2();
+  _o.DRAG_COEFFICIENT = this.DRAG_COEFFICIENT();
+  _o.IGNITION_DELAY_S = this.IGNITION_DELAY_S();
+  _o.SEPARATION_OFFSET_S = this.SEPARATION_OFFSET_S();
+  _o.DROP_ON_BURNOUT = this.DROP_ON_BURNOUT();
+  _o.AERO_POLAR = this.bb!.createObjList<ROCAeroPolarPoint, ROCAeroPolarPointT>(this.AERO_POLAR.bind(this), this.aeroPolarLength());
 }
 }
 
@@ -343,7 +481,15 @@ constructor(
   public RATED_REUSE_CYCLES: number = 0,
   public MANUFACTURER_EPM_ID: string|Uint8Array|null = null,
   public COMPATIBLE_PARTNER_STAGES: (string)[] = [],
-  public HYPERSONIC_L_OVER_D: number = NaN
+  public HYPERSONIC_L_OVER_D: number = NaN,
+  public DIAMETER_M: number = NaN,
+  public LENGTH_M: number = NaN,
+  public REFERENCE_AREA_M2: number = NaN,
+  public DRAG_COEFFICIENT: number = NaN,
+  public IGNITION_DELAY_S: number = NaN,
+  public SEPARATION_OFFSET_S: number = NaN,
+  public DROP_ON_BURNOUT: boolean = true,
+  public AERO_POLAR: (ROCAeroPolarPointT)[] = []
 ){}
 
 
@@ -353,6 +499,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const FIGURE_SOURCES = STAGE.createFigureSourcesVector(builder, builder.createObjectOffsetList(this.FIGURE_SOURCES));
   const MANUFACTURER_EPM_ID = (this.MANUFACTURER_EPM_ID !== null ? builder.createString(this.MANUFACTURER_EPM_ID!) : 0);
   const COMPATIBLE_PARTNER_STAGES = STAGE.createCompatiblePartnerStagesVector(builder, builder.createObjectOffsetList(this.COMPATIBLE_PARTNER_STAGES));
+  const AERO_POLAR = STAGE.createAeroPolarVector(builder, builder.createObjectOffsetList(this.AERO_POLAR));
 
   return STAGE.createSTAGE(builder,
     this.STAGE_NUMBER,
@@ -368,7 +515,15 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.RATED_REUSE_CYCLES,
     MANUFACTURER_EPM_ID,
     COMPATIBLE_PARTNER_STAGES,
-    this.HYPERSONIC_L_OVER_D
+    this.HYPERSONIC_L_OVER_D,
+    this.DIAMETER_M,
+    this.LENGTH_M,
+    this.REFERENCE_AREA_M2,
+    this.DRAG_COEFFICIENT,
+    this.IGNITION_DELAY_S,
+    this.SEPARATION_OFFSET_S,
+    this.DROP_ON_BURNOUT,
+    AERO_POLAR
   );
 }
 }

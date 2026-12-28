@@ -54,5 +54,20 @@ export enum adjPhenomenology {
   /**
    * Multi-domain air, surface, or ground kinetic/EW engagement.
    */
-  MULTI_DOMAIN_ENGAGEMENT = 9
+  MULTI_DOMAIN_ENGAGEMENT = 9,
+
+  /**
+   * Conventional high-explosive or thermobaric surface/air detonation ($BLT).
+   */
+  CONVENTIONAL_BLAST = 10,
+
+  /**
+   * Nuclear fission or thermonuclear detonation ($BLT).
+   */
+  NUCLEAR_DETONATION = 11,
+
+  /**
+   * High-altitude or localized nuclear electromagnetic pulse ($BLT).
+   */
+  NUCLEAR_EMP = 12
 }

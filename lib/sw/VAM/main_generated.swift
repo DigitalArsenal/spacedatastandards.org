@@ -157,8 +157,10 @@ public enum vamMorphologyProvenance: Int8, FlatbuffersVectorInitializable, Enum,
   case groundTelescopeMorphology = 3
   ///  Conjecture. A viewer shows such a model as one.
   case speculativeEstimate = 4
+  ///  Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI).
+  case satelliteImageryDerived = 5
 
-  public static var max: vamMorphologyProvenance { return .speculativeEstimate }
+  public static var max: vamMorphologyProvenance { return .satelliteImageryDerived }
   public static var min: vamMorphologyProvenance { return .unspecified }
 }
 

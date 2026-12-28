@@ -106,7 +106,11 @@ enum wpnWarheadKind {
   PENETRATOR(8),
   KINETIC_HTK(9),
   SUBMUNITION(10),
-  OTHER(11);
+  OTHER(11),
+  NUCLEAR_FISSION(12),
+  THERMONUCLEAR(13),
+  ENHANCED_RADIATION(14),
+  NUCLEAR_EMP(15);
 
   final int value;
   const wpnWarheadKind(this.value);
@@ -125,6 +129,10 @@ enum wpnWarheadKind {
       case 9: return wpnWarheadKind.KINETIC_HTK;
       case 10: return wpnWarheadKind.SUBMUNITION;
       case 11: return wpnWarheadKind.OTHER;
+      case 12: return wpnWarheadKind.NUCLEAR_FISSION;
+      case 13: return wpnWarheadKind.THERMONUCLEAR;
+      case 14: return wpnWarheadKind.ENHANCED_RADIATION;
+      case 15: return wpnWarheadKind.NUCLEAR_EMP;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -133,7 +141,7 @@ enum wpnWarheadKind {
       value == null ? null : wpnWarheadKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 11;
+  static const int maxValue = 15;
   static const fb.Reader<wpnWarheadKind> reader = _wpnWarheadKindReader();
 }
 
@@ -452,10 +460,31 @@ class WPNWarheadProfile {
   ///  Source citation or public-estimate provenance note.
   String? get PROVENANCE_NOTE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
   String? get provenanceNote => PROVENANCE_NOTE;
+  ///  Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+  double get YIELD_KT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get yieldKt => YIELD_KT;
+  ///  Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  double get MIN_YIELD_KT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get minYieldKt => MIN_YIELD_KT;
+  ///  Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  double get MAX_YIELD_KT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get maxYieldKt => MAX_YIELD_KT;
+  ///  Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+  int get MIRV_COUNT => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 24, 0);
+  int get mirvCount => MIRV_COUNT;
+  ///  Number of penetration aids / decoys carried by the payload bus. 0 means none or not stated.
+  int get DECOY_COUNT => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 26, 0);
+  int get decoyCount => DECOY_COUNT;
+  ///  Circular error probable (CEP), m. NaN means not stated.
+  double get CEP_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, double.nan);
+  double get cepM => CEP_M;
+  ///  Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+  double get NOMINAL_BURST_HEIGHT_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, double.nan);
+  double get nominalBurstHeightM => NOMINAL_BURST_HEIGHT_M;
 
   @override
   String toString() {
-    return 'WPNWarheadProfile{warheadType: ${warheadType}, warheadMassKg: ${warheadMassKg}, linerDiameterM: ${linerDiameterM}, nominalStandoffM: ${nominalStandoffM}, targetClassCoupling: ${targetClassCoupling}, estimateUncertaintyFrac: ${estimateUncertaintyFrac}, provenanceNote: ${provenanceNote}}';
+    return 'WPNWarheadProfile{warheadType: ${warheadType}, warheadMassKg: ${warheadMassKg}, linerDiameterM: ${linerDiameterM}, nominalStandoffM: ${nominalStandoffM}, targetClassCoupling: ${targetClassCoupling}, estimateUncertaintyFrac: ${estimateUncertaintyFrac}, provenanceNote: ${provenanceNote}, yieldKt: ${yieldKt}, minYieldKt: ${minYieldKt}, maxYieldKt: ${maxYieldKt}, mirvCount: ${mirvCount}, decoyCount: ${decoyCount}, cepM: ${cepM}, nominalBurstHeightM: ${nominalBurstHeightM}}';
   }
 }
 
@@ -473,7 +502,7 @@ class WPNWarheadProfileBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(7);
+    fbBuilder.startTable(14);
   }
 
   int addWarheadType(wpnWarheadKind? WARHEAD_TYPE) {
@@ -504,6 +533,34 @@ class WPNWarheadProfileBuilder {
     fbBuilder.addOffset(6, offset);
     return fbBuilder.offset;
   }
+  int addYieldKt(double? YIELD_KT) {
+    fbBuilder.addFloat64(7, YIELD_KT);
+    return fbBuilder.offset;
+  }
+  int addMinYieldKt(double? MIN_YIELD_KT) {
+    fbBuilder.addFloat64(8, MIN_YIELD_KT);
+    return fbBuilder.offset;
+  }
+  int addMaxYieldKt(double? MAX_YIELD_KT) {
+    fbBuilder.addFloat64(9, MAX_YIELD_KT);
+    return fbBuilder.offset;
+  }
+  int addMirvCount(int? MIRV_COUNT) {
+    fbBuilder.addUint16(10, MIRV_COUNT);
+    return fbBuilder.offset;
+  }
+  int addDecoyCount(int? DECOY_COUNT) {
+    fbBuilder.addUint16(11, DECOY_COUNT);
+    return fbBuilder.offset;
+  }
+  int addCepM(double? CEP_M) {
+    fbBuilder.addFloat64(12, CEP_M);
+    return fbBuilder.offset;
+  }
+  int addNominalBurstHeightM(double? NOMINAL_BURST_HEIGHT_M) {
+    fbBuilder.addFloat64(13, NOMINAL_BURST_HEIGHT_M);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -518,6 +575,13 @@ class WPNWarheadProfileObjectBuilder extends fb.ObjectBuilder {
   final String? _TARGET_CLASS_COUPLING;
   final double? _ESTIMATE_UNCERTAINTY_FRAC;
   final String? _PROVENANCE_NOTE;
+  final double? _YIELD_KT;
+  final double? _MIN_YIELD_KT;
+  final double? _MAX_YIELD_KT;
+  final int? _MIRV_COUNT;
+  final int? _DECOY_COUNT;
+  final double? _CEP_M;
+  final double? _NOMINAL_BURST_HEIGHT_M;
 
   WPNWarheadProfileObjectBuilder({
     wpnWarheadKind? WARHEAD_TYPE,
@@ -534,6 +598,20 @@ class WPNWarheadProfileObjectBuilder extends fb.ObjectBuilder {
     double? estimateUncertaintyFrac,
     String? PROVENANCE_NOTE,
     String? provenanceNote,
+    double? YIELD_KT,
+    double? yieldKt,
+    double? MIN_YIELD_KT,
+    double? minYieldKt,
+    double? MAX_YIELD_KT,
+    double? maxYieldKt,
+    int? MIRV_COUNT,
+    int? mirvCount,
+    int? DECOY_COUNT,
+    int? decoyCount,
+    double? CEP_M,
+    double? cepM,
+    double? NOMINAL_BURST_HEIGHT_M,
+    double? nominalBurstHeightM,
   })
       : _WARHEAD_TYPE = warheadType ?? WARHEAD_TYPE,
         _WARHEAD_MASS_KG = warheadMassKg ?? WARHEAD_MASS_KG,
@@ -541,7 +619,14 @@ class WPNWarheadProfileObjectBuilder extends fb.ObjectBuilder {
         _NOMINAL_STANDOFF_M = nominalStandoffM ?? NOMINAL_STANDOFF_M,
         _TARGET_CLASS_COUPLING = targetClassCoupling ?? TARGET_CLASS_COUPLING,
         _ESTIMATE_UNCERTAINTY_FRAC = estimateUncertaintyFrac ?? ESTIMATE_UNCERTAINTY_FRAC,
-        _PROVENANCE_NOTE = provenanceNote ?? PROVENANCE_NOTE;
+        _PROVENANCE_NOTE = provenanceNote ?? PROVENANCE_NOTE,
+        _YIELD_KT = yieldKt ?? YIELD_KT,
+        _MIN_YIELD_KT = minYieldKt ?? MIN_YIELD_KT,
+        _MAX_YIELD_KT = maxYieldKt ?? MAX_YIELD_KT,
+        _MIRV_COUNT = mirvCount ?? MIRV_COUNT,
+        _DECOY_COUNT = decoyCount ?? DECOY_COUNT,
+        _CEP_M = cepM ?? CEP_M,
+        _NOMINAL_BURST_HEIGHT_M = nominalBurstHeightM ?? NOMINAL_BURST_HEIGHT_M;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -550,7 +635,7 @@ class WPNWarheadProfileObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_TARGET_CLASS_COUPLING!);
     final int? PROVENANCE_NOTEOffset = _PROVENANCE_NOTE == null ? null
         : fbBuilder.writeString(_PROVENANCE_NOTE!);
-    fbBuilder.startTable(7);
+    fbBuilder.startTable(14);
     fbBuilder.addInt8(0, _WARHEAD_TYPE?.value);
     fbBuilder.addFloat64(1, _WARHEAD_MASS_KG);
     fbBuilder.addFloat64(2, _LINER_DIAMETER_M);
@@ -558,6 +643,13 @@ class WPNWarheadProfileObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(4, TARGET_CLASS_COUPLINGOffset);
     fbBuilder.addFloat64(5, _ESTIMATE_UNCERTAINTY_FRAC);
     fbBuilder.addOffset(6, PROVENANCE_NOTEOffset);
+    fbBuilder.addFloat64(7, _YIELD_KT);
+    fbBuilder.addFloat64(8, _MIN_YIELD_KT);
+    fbBuilder.addFloat64(9, _MAX_YIELD_KT);
+    fbBuilder.addUint16(10, _MIRV_COUNT);
+    fbBuilder.addUint16(11, _DECOY_COUNT);
+    fbBuilder.addFloat64(12, _CEP_M);
+    fbBuilder.addFloat64(13, _NOMINAL_BURST_HEIGHT_M);
     return fbBuilder.endTable();
   }
 

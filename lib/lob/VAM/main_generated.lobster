@@ -83,6 +83,8 @@ enum vamMorphologyProvenance:
     vamMorphologyProvenance_GROUND_TELESCOPE_MORPHOLOGY = 3
     /// Conjecture. A viewer shows such a model as one.
     vamMorphologyProvenance_SPECULATIVE_ESTIMATE = 4
+    /// Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI).
+    vamMorphologyProvenance_SATELLITE_IMAGERY_DERIVED = 5
 
 class VAMVector3
 

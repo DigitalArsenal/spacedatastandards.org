@@ -205,11 +205,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for WeaponType {}
 pub const ENUM_MIN_WPN_WARHEAD_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_WPN_WARHEAD_KIND: i8 = 11;
+pub const ENUM_MAX_WPN_WARHEAD_KIND: i8 = 15;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_WPN_WARHEAD_KIND: [wpnWarheadKind; 12] = [
+pub const ENUM_VALUES_WPN_WARHEAD_KIND: [wpnWarheadKind; 16] = [
     wpnWarheadKind::UNSPECIFIED,
     wpnWarheadKind::HE_FRAG,
     wpnWarheadKind::BLAST_FRAG,
@@ -222,6 +222,10 @@ pub const ENUM_VALUES_WPN_WARHEAD_KIND: [wpnWarheadKind; 12] = [
     wpnWarheadKind::KINETIC_HTK,
     wpnWarheadKind::SUBMUNITION,
     wpnWarheadKind::OTHER,
+    wpnWarheadKind::NUCLEAR_FISSION,
+    wpnWarheadKind::THERMONUCLEAR,
+    wpnWarheadKind::ENHANCED_RADIATION,
+    wpnWarheadKind::NUCLEAR_EMP,
 ];
 
 /// Warhead classification for kinetic, blast, shaped-charge, and EFP munitions.
@@ -244,9 +248,13 @@ impl wpnWarheadKind {
     pub const KINETIC_HTK: Self = Self(9);
     pub const SUBMUNITION: Self = Self(10);
     pub const OTHER: Self = Self(11);
+    pub const NUCLEAR_FISSION: Self = Self(12);
+    pub const THERMONUCLEAR: Self = Self(13);
+    pub const ENHANCED_RADIATION: Self = Self(14);
+    pub const NUCLEAR_EMP: Self = Self(15);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 11;
+    pub const ENUM_MAX: i8 = 15;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::HE_FRAG,
@@ -260,6 +268,10 @@ impl wpnWarheadKind {
         Self::KINETIC_HTK,
         Self::SUBMUNITION,
         Self::OTHER,
+        Self::NUCLEAR_FISSION,
+        Self::THERMONUCLEAR,
+        Self::ENHANCED_RADIATION,
+        Self::NUCLEAR_EMP,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -277,6 +289,10 @@ impl wpnWarheadKind {
             Self::KINETIC_HTK => Some("KINETIC_HTK"),
             Self::SUBMUNITION => Some("SUBMUNITION"),
             Self::OTHER => Some("OTHER"),
+            Self::NUCLEAR_FISSION => Some("NUCLEAR_FISSION"),
+            Self::THERMONUCLEAR => Some("THERMONUCLEAR"),
+            Self::ENHANCED_RADIATION => Some("ENHANCED_RADIATION"),
+            Self::NUCLEAR_EMP => Some("NUCLEAR_EMP"),
             _ => None,
         }
     }
@@ -962,6 +978,13 @@ impl<'a> WPNWarheadProfile<'a> {
     pub const VT_TARGET_CLASS_COUPLING: ::flatbuffers::VOffsetT = 12;
     pub const VT_ESTIMATE_UNCERTAINTY_FRAC: ::flatbuffers::VOffsetT = 14;
     pub const VT_PROVENANCE_NOTE: ::flatbuffers::VOffsetT = 16;
+    pub const VT_YIELD_KT: ::flatbuffers::VOffsetT = 18;
+    pub const VT_MIN_YIELD_KT: ::flatbuffers::VOffsetT = 20;
+    pub const VT_MAX_YIELD_KT: ::flatbuffers::VOffsetT = 22;
+    pub const VT_MIRV_COUNT: ::flatbuffers::VOffsetT = 24;
+    pub const VT_DECOY_COUNT: ::flatbuffers::VOffsetT = 26;
+    pub const VT_CEP_M: ::flatbuffers::VOffsetT = 28;
+    pub const VT_NOMINAL_BURST_HEIGHT_M: ::flatbuffers::VOffsetT = 30;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -974,12 +997,19 @@ impl<'a> WPNWarheadProfile<'a> {
         args: &'args WPNWarheadProfileArgs<'args>
     ) -> ::flatbuffers::WIPOffset<WPNWarheadProfile<'bldr>> {
         let mut builder = WPNWarheadProfileBuilder::new(_fbb);
+        builder.add_NOMINAL_BURST_HEIGHT_M(args.NOMINAL_BURST_HEIGHT_M);
+        builder.add_CEP_M(args.CEP_M);
+        builder.add_MAX_YIELD_KT(args.MAX_YIELD_KT);
+        builder.add_MIN_YIELD_KT(args.MIN_YIELD_KT);
+        builder.add_YIELD_KT(args.YIELD_KT);
         builder.add_ESTIMATE_UNCERTAINTY_FRAC(args.ESTIMATE_UNCERTAINTY_FRAC);
         builder.add_NOMINAL_STANDOFF_M(args.NOMINAL_STANDOFF_M);
         builder.add_LINER_DIAMETER_M(args.LINER_DIAMETER_M);
         builder.add_WARHEAD_MASS_KG(args.WARHEAD_MASS_KG);
         if let Some(x) = args.PROVENANCE_NOTE { builder.add_PROVENANCE_NOTE(x); }
         if let Some(x) = args.TARGET_CLASS_COUPLING { builder.add_TARGET_CLASS_COUPLING(x); }
+        builder.add_DECOY_COUNT(args.DECOY_COUNT);
+        builder.add_MIRV_COUNT(args.MIRV_COUNT);
         builder.add_WARHEAD_TYPE(args.WARHEAD_TYPE);
         builder.finish()
     }
@@ -996,6 +1026,13 @@ impl<'a> WPNWarheadProfile<'a> {
         let PROVENANCE_NOTE = self.PROVENANCE_NOTE().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let YIELD_KT = self.YIELD_KT();
+        let MIN_YIELD_KT = self.MIN_YIELD_KT();
+        let MAX_YIELD_KT = self.MAX_YIELD_KT();
+        let MIRV_COUNT = self.MIRV_COUNT();
+        let DECOY_COUNT = self.DECOY_COUNT();
+        let CEP_M = self.CEP_M();
+        let NOMINAL_BURST_HEIGHT_M = self.NOMINAL_BURST_HEIGHT_M();
         WPNWarheadProfileT {
             WARHEAD_TYPE,
             WARHEAD_MASS_KG,
@@ -1004,6 +1041,13 @@ impl<'a> WPNWarheadProfile<'a> {
             TARGET_CLASS_COUPLING,
             ESTIMATE_UNCERTAINTY_FRAC,
             PROVENANCE_NOTE,
+            YIELD_KT,
+            MIN_YIELD_KT,
+            MAX_YIELD_KT,
+            MIRV_COUNT,
+            DECOY_COUNT,
+            CEP_M,
+            NOMINAL_BURST_HEIGHT_M,
         }
     }
 
@@ -1069,6 +1113,69 @@ impl<'a> WPNWarheadProfile<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WPNWarheadProfile::VT_PROVENANCE_NOTE, None)}
     }
+
+    /// Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+    #[inline]
+    pub fn YIELD_KT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNWarheadProfile::VT_YIELD_KT, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+    #[inline]
+    pub fn MIN_YIELD_KT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNWarheadProfile::VT_MIN_YIELD_KT, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+    #[inline]
+    pub fn MAX_YIELD_KT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNWarheadProfile::VT_MAX_YIELD_KT, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+    #[inline]
+    pub fn MIRV_COUNT(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(WPNWarheadProfile::VT_MIRV_COUNT, Some(0)).unwrap()}
+    }
+
+    /// Number of penetration aids / decoys carried by the payload bus. 0 means none or not stated.
+    #[inline]
+    pub fn DECOY_COUNT(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(WPNWarheadProfile::VT_DECOY_COUNT, Some(0)).unwrap()}
+    }
+
+    /// Circular error probable (CEP), m. NaN means not stated.
+    #[inline]
+    pub fn CEP_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNWarheadProfile::VT_CEP_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+    #[inline]
+    pub fn NOMINAL_BURST_HEIGHT_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNWarheadProfile::VT_NOMINAL_BURST_HEIGHT_M, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for WPNWarheadProfile<'_> {
@@ -1084,6 +1191,13 @@ impl ::flatbuffers::Verifiable for WPNWarheadProfile<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TARGET_CLASS_COUPLING", Self::VT_TARGET_CLASS_COUPLING, false)?
             .visit_field::<f64>("ESTIMATE_UNCERTAINTY_FRAC", Self::VT_ESTIMATE_UNCERTAINTY_FRAC, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROVENANCE_NOTE", Self::VT_PROVENANCE_NOTE, false)?
+            .visit_field::<f64>("YIELD_KT", Self::VT_YIELD_KT, false)?
+            .visit_field::<f64>("MIN_YIELD_KT", Self::VT_MIN_YIELD_KT, false)?
+            .visit_field::<f64>("MAX_YIELD_KT", Self::VT_MAX_YIELD_KT, false)?
+            .visit_field::<u16>("MIRV_COUNT", Self::VT_MIRV_COUNT, false)?
+            .visit_field::<u16>("DECOY_COUNT", Self::VT_DECOY_COUNT, false)?
+            .visit_field::<f64>("CEP_M", Self::VT_CEP_M, false)?
+            .visit_field::<f64>("NOMINAL_BURST_HEIGHT_M", Self::VT_NOMINAL_BURST_HEIGHT_M, false)?
             .finish();
         Ok(())
     }
@@ -1097,6 +1211,13 @@ pub struct WPNWarheadProfileArgs<'a> {
     pub TARGET_CLASS_COUPLING: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub ESTIMATE_UNCERTAINTY_FRAC: f64,
     pub PROVENANCE_NOTE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub YIELD_KT: f64,
+    pub MIN_YIELD_KT: f64,
+    pub MAX_YIELD_KT: f64,
+    pub MIRV_COUNT: u16,
+    pub DECOY_COUNT: u16,
+    pub CEP_M: f64,
+    pub NOMINAL_BURST_HEIGHT_M: f64,
 }
 
 impl<'a> Default for WPNWarheadProfileArgs<'a> {
@@ -1110,6 +1231,13 @@ impl<'a> Default for WPNWarheadProfileArgs<'a> {
             TARGET_CLASS_COUPLING: None,
             ESTIMATE_UNCERTAINTY_FRAC: f64::NAN,
             PROVENANCE_NOTE: None,
+            YIELD_KT: f64::NAN,
+            MIN_YIELD_KT: f64::NAN,
+            MAX_YIELD_KT: f64::NAN,
+            MIRV_COUNT: 0,
+            DECOY_COUNT: 0,
+            CEP_M: f64::NAN,
+            NOMINAL_BURST_HEIGHT_M: f64::NAN,
         }
     }
 }
@@ -1156,6 +1284,41 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> WPNWarheadProfileBuilder<'a, 
     }
 
     #[inline]
+    pub fn add_YIELD_KT(&mut self, YIELD_KT: f64) {
+        self.fbb_.push_slot::<f64>(WPNWarheadProfile::VT_YIELD_KT, YIELD_KT, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MIN_YIELD_KT(&mut self, MIN_YIELD_KT: f64) {
+        self.fbb_.push_slot::<f64>(WPNWarheadProfile::VT_MIN_YIELD_KT, MIN_YIELD_KT, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_YIELD_KT(&mut self, MAX_YIELD_KT: f64) {
+        self.fbb_.push_slot::<f64>(WPNWarheadProfile::VT_MAX_YIELD_KT, MAX_YIELD_KT, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MIRV_COUNT(&mut self, MIRV_COUNT: u16) {
+        self.fbb_.push_slot::<u16>(WPNWarheadProfile::VT_MIRV_COUNT, MIRV_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_DECOY_COUNT(&mut self, DECOY_COUNT: u16) {
+        self.fbb_.push_slot::<u16>(WPNWarheadProfile::VT_DECOY_COUNT, DECOY_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_CEP_M(&mut self, CEP_M: f64) {
+        self.fbb_.push_slot::<f64>(WPNWarheadProfile::VT_CEP_M, CEP_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_NOMINAL_BURST_HEIGHT_M(&mut self, NOMINAL_BURST_HEIGHT_M: f64) {
+        self.fbb_.push_slot::<f64>(WPNWarheadProfile::VT_NOMINAL_BURST_HEIGHT_M, NOMINAL_BURST_HEIGHT_M, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> WPNWarheadProfileBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         WPNWarheadProfileBuilder {
@@ -1181,6 +1344,13 @@ impl ::core::fmt::Debug for WPNWarheadProfile<'_> {
         ds.field("TARGET_CLASS_COUPLING", &self.TARGET_CLASS_COUPLING());
         ds.field("ESTIMATE_UNCERTAINTY_FRAC", &self.ESTIMATE_UNCERTAINTY_FRAC());
         ds.field("PROVENANCE_NOTE", &self.PROVENANCE_NOTE());
+        ds.field("YIELD_KT", &self.YIELD_KT());
+        ds.field("MIN_YIELD_KT", &self.MIN_YIELD_KT());
+        ds.field("MAX_YIELD_KT", &self.MAX_YIELD_KT());
+        ds.field("MIRV_COUNT", &self.MIRV_COUNT());
+        ds.field("DECOY_COUNT", &self.DECOY_COUNT());
+        ds.field("CEP_M", &self.CEP_M());
+        ds.field("NOMINAL_BURST_HEIGHT_M", &self.NOMINAL_BURST_HEIGHT_M());
         ds.finish()
     }
 }
@@ -1195,6 +1365,13 @@ pub struct WPNWarheadProfileT {
     pub TARGET_CLASS_COUPLING: Option<alloc::string::String>,
     pub ESTIMATE_UNCERTAINTY_FRAC: f64,
     pub PROVENANCE_NOTE: Option<alloc::string::String>,
+    pub YIELD_KT: f64,
+    pub MIN_YIELD_KT: f64,
+    pub MAX_YIELD_KT: f64,
+    pub MIRV_COUNT: u16,
+    pub DECOY_COUNT: u16,
+    pub CEP_M: f64,
+    pub NOMINAL_BURST_HEIGHT_M: f64,
 }
 
 impl Default for WPNWarheadProfileT {
@@ -1207,6 +1384,13 @@ impl Default for WPNWarheadProfileT {
             TARGET_CLASS_COUPLING: None,
             ESTIMATE_UNCERTAINTY_FRAC: f64::NAN,
             PROVENANCE_NOTE: None,
+            YIELD_KT: f64::NAN,
+            MIN_YIELD_KT: f64::NAN,
+            MAX_YIELD_KT: f64::NAN,
+            MIRV_COUNT: 0,
+            DECOY_COUNT: 0,
+            CEP_M: f64::NAN,
+            NOMINAL_BURST_HEIGHT_M: f64::NAN,
         }
     }
 }
@@ -1227,6 +1411,13 @@ impl WPNWarheadProfileT {
         let PROVENANCE_NOTE = self.PROVENANCE_NOTE.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let YIELD_KT = self.YIELD_KT;
+        let MIN_YIELD_KT = self.MIN_YIELD_KT;
+        let MAX_YIELD_KT = self.MAX_YIELD_KT;
+        let MIRV_COUNT = self.MIRV_COUNT;
+        let DECOY_COUNT = self.DECOY_COUNT;
+        let CEP_M = self.CEP_M;
+        let NOMINAL_BURST_HEIGHT_M = self.NOMINAL_BURST_HEIGHT_M;
         WPNWarheadProfile::create(_fbb, &WPNWarheadProfileArgs{
             WARHEAD_TYPE,
             WARHEAD_MASS_KG,
@@ -1235,6 +1426,13 @@ impl WPNWarheadProfileT {
             TARGET_CLASS_COUPLING,
             ESTIMATE_UNCERTAINTY_FRAC,
             PROVENANCE_NOTE,
+            YIELD_KT,
+            MIN_YIELD_KT,
+            MAX_YIELD_KT,
+            MIRV_COUNT,
+            DECOY_COUNT,
+            CEP_M,
+            NOMINAL_BURST_HEIGHT_M,
         })
     }
 }

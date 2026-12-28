@@ -25,3 +25,29 @@ class mlsMilestoneKind(object):
     SPLASHDOWN = 8
     # A stated milestone of a kind not listed here; NAME says what it is.
     OTHER = 9
+    # Primary rocket booster ascent burn phase.
+    BOOST = 10
+    # Sustained powered atmospheric or upper-stage flight phase.
+    POWERED_FLIGHT = 11
+    # Exo-atmospheric ballistic midcourse coast phase.
+    MIDCOURSE_COAST = 12
+    # Atmospheric hypersonic boost-glide phase.
+    HYPERSONIC_GLIDE = 13
+    # Sustained air-breathing cruise phase.
+    CRUISE = 14
+    # Post-boost vehicle bus activation and attitude/targeting deployment.
+    PBV_DEPLOYMENT = 15
+    # Reentry vehicle / MIRV separation from the post-boost bus.
+    MIRV_SEPARATION = 16
+    # Atmospheric reentry phase from entry interface through deceleration.
+    REENTRY = 17
+    # Terminal guidance / dive / homing phase.
+    TERMINAL = 18
+    # Defensive or offensive kinetic/proximity intercept event.
+    INTERCEPT = 19
+    # Kinetic or surface impact event.
+    IMPACT = 20
+    # Warhead detonation event.
+    DETONATION = 21
+    # Discrete propulsion burn segment (links via RECORD_CID to $MNV).
+    BURN = 22

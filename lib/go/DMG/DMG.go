@@ -507,8 +507,55 @@ func (rcv *DMG) SubsystemsLength() int {
 }
 
 /// Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
+/// Optional CIDv1 of the originating $BLT blast/detonation event record.
+func (rcv *DMG) BLAST_EVENT_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *DMG) BlastEventCid() []byte {
+	return rcv.BLAST_EVENT_CID()
+}
+
+/// Optional CIDv1 of the originating $BLT blast/detonation event record.
+/// Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
+func (rcv *DMG) BUILDING_DEFORMATIONS(obj *DMGBuildingDeformation, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(DMGBuildingDeformation)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *DMG) BuildingDeformations(obj *DMGBuildingDeformation, j int) bool {
+	return rcv.BUILDING_DEFORMATIONS(obj, j)
+}
+
+func (rcv *DMG) BUILDING_DEFORMATIONSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *DMG) BuildingDeformationsLength() int {
+	return rcv.BUILDING_DEFORMATIONSLength()
+}
+
+/// Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
 func DMGStart(builder *flatbuffers.Builder) {
-	builder.StartObject(22)
+	builder.StartObject(24)
 }
 func DMGAddOVERALL_HEALTH(builder *flatbuffers.Builder, OVERALL_HEALTH float32) {
 	builder.PrependFloat32Slot(0, OVERALL_HEALTH, 0.0)
@@ -653,6 +700,24 @@ func DMGStartSUBSYSTEMSVector(builder *flatbuffers.Builder, numElems int) flatbu
 }
 func DMGStartSubsystemsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return DMGStartSUBSYSTEMSVector(builder, numElems)
+}
+func DMGAddBLAST_EVENT_CID(builder *flatbuffers.Builder, BLAST_EVENT_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(BLAST_EVENT_CID), 0)
+}
+func DMGAddBlastEventCid(builder *flatbuffers.Builder, BLAST_EVENT_CID flatbuffers.UOffsetT) {
+	DMGAddBLAST_EVENT_CID(builder, BLAST_EVENT_CID)
+}
+func DMGAddBUILDING_DEFORMATIONS(builder *flatbuffers.Builder, BUILDING_DEFORMATIONS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(23, flatbuffers.UOffsetT(BUILDING_DEFORMATIONS), 0)
+}
+func DMGAddBuildingDeformations(builder *flatbuffers.Builder, BUILDING_DEFORMATIONS flatbuffers.UOffsetT) {
+	DMGAddBUILDING_DEFORMATIONS(builder, BUILDING_DEFORMATIONS)
+}
+func DMGStartBUILDING_DEFORMATIONSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func DMGStartBuildingDeformationsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return DMGStartBUILDING_DEFORMATIONSVector(builder, numElems)
 }
 func DMGEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

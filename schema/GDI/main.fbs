@@ -1,6 +1,8 @@
-// Hash: c23f03a0fe1db23b1af35ec8bd7ff081a8522f10615061ea3471a65244d63714
-// Version: 0.0.5
+// Hash: c8ad524a79a0b0dbe3f2b3972bd7439325269c8ff091c08de376c23a149a673e
+// Version: 0.0.6
 // -----------------------------------END_HEADER
+include "../PVN/main.fbs";
+
 enum imageFormat : byte {
   FITS,
   JPEG,
@@ -199,6 +201,18 @@ table GDI {
   /// Spacecraft ephemeris or state vector used for the camera position: the CID
   /// of its record, or its publisher's identifier or URL. Absent means not stated.
   EPHEMERIS_REF:string;
+  /// Full structured provenance and license metadata for this imagery product.
+  PROVENANCE:PVN;
+  /// NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated).
+  IMAGER_NORAD_CAT_ID:uint32 = 0;
+  /// COSPAR international designator or platform identifier of the imaging satellite.
+  IMAGER_OBJECT_ID:string;
+  /// Sensor off-nadir look angle at capture time, degrees. NaN when not stated.
+  OFF_NADIR_DEG:float = nan;
+  /// Solar elevation angle above local horizon at capture time, degrees. NaN when not stated.
+  SUN_ELEVATION_DEG:float = nan;
+  /// Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
+  SUN_AZIMUTH_DEG:float = nan;
 }
 
 root_type GDI;

@@ -45,8 +45,28 @@ public final class lamBranchKind {
    * None of the above; the branch's NAME says what it is.
    */
   public static final byte OTHER = 8;
+  /**
+   * An independently targetable reentry vehicle separated from a post-boost bus.
+   */
+  public static final byte MIRV_RV = 9;
+  /**
+   * A hypersonic boost-glide vehicle separated from its booster.
+   */
+  public static final byte GLIDE_VEHICLE = 10;
+  /**
+   * A penetration aid or decoy deployed in midcourse.
+   */
+  public static final byte DECOY = 11;
+  /**
+   * A post-boost vehicle / warhead dispense bus after final main-stage separation.
+   */
+  public static final byte POST_BOOST_VEHICLE = 12;
+  /**
+   * A missile-defense or counter-strike interceptor branch.
+   */
+  public static final byte INTERCEPTOR = 13;
 
-  public static final String[] names = { "UNSPECIFIED", "ASCENT_CORRIDOR", "BOOSTER_RETURN", "BOOSTER_DROP", "FAIRING", "UPPER_STAGE_DISPOSAL", "SHIP_REENTRY", "ESTIMATED_ORBIT", "OTHER", };
+  public static final String[] names = { "UNSPECIFIED", "ASCENT_CORRIDOR", "BOOSTER_RETURN", "BOOSTER_DROP", "FAIRING", "UPPER_STAGE_DISPOSAL", "SHIP_REENTRY", "ESTIMATED_ORBIT", "OTHER", "MIRV_RV", "GLIDE_VEHICLE", "DECOY", "POST_BOOST_VEHICLE", "INTERCEPTOR", };
 
   public static String name(int e) { return names[e]; }
 }

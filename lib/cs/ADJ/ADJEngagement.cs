@@ -125,6 +125,14 @@ public struct ADJEngagement : IFlatbufferObject
   public ArraySegment<byte>? GetSUMMARYBytes() { return __p.__vector_as_arraysegment(44); }
 #endif
   public byte[] GetSUMMARYArray() { return __p.__vector_as_array<byte>(44); }
+  /// Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.
+  public string BLAST_EVENT_CID { get { int o = __p.__offset(46); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetBLAST_EVENT_CIDBytes() { return __p.__vector_as_span<byte>(46, 1); }
+#else
+  public ArraySegment<byte>? GetBLAST_EVENT_CIDBytes() { return __p.__vector_as_arraysegment(46); }
+#endif
+  public byte[] GetBLAST_EVENT_CIDArray() { return __p.__vector_as_array<byte>(46); }
 
   public static Offset<ADJEngagement> CreateADJEngagement(FlatBufferBuilder builder,
       StringOffset EVENT_IDOffset = default(StringOffset),
@@ -147,12 +155,14 @@ public struct ADJEngagement : IFlatbufferObject
       StringOffset BREAKUP_SBM_CIDOffset = default(StringOffset),
       StringOffset CONSEQUENCE_CSA_CIDOffset = default(StringOffset),
       StringOffset RF_LINK_RFL_CIDOffset = default(StringOffset),
-      StringOffset SUMMARYOffset = default(StringOffset)) {
-    builder.StartTable(21);
+      StringOffset SUMMARYOffset = default(StringOffset),
+      StringOffset BLAST_EVENT_CIDOffset = default(StringOffset)) {
+    builder.StartTable(22);
     ADJEngagement.AddDEW_IRRADIANCE_WM2(builder, DEW_IRRADIANCE_WM2);
     ADJEngagement.AddJS_RATIO_DB(builder, JS_RATIO_DB);
     ADJEngagement.AddMISS_DISTANCE_M(builder, MISS_DISTANCE_M);
     ADJEngagement.AddEVENT_EPOCH_TAI_MS(builder, EVENT_EPOCH_TAI_MS);
+    ADJEngagement.AddBLAST_EVENT_CID(builder, BLAST_EVENT_CIDOffset);
     ADJEngagement.AddSUMMARY(builder, SUMMARYOffset);
     ADJEngagement.AddRF_LINK_RFL_CID(builder, RF_LINK_RFL_CIDOffset);
     ADJEngagement.AddCONSEQUENCE_CSA_CID(builder, CONSEQUENCE_CSA_CIDOffset);
@@ -173,7 +183,7 @@ public struct ADJEngagement : IFlatbufferObject
     return ADJEngagement.EndADJEngagement(builder);
   }
 
-  public static void StartADJEngagement(FlatBufferBuilder builder) { builder.StartTable(21); }
+  public static void StartADJEngagement(FlatBufferBuilder builder) { builder.StartTable(22); }
   public static void AddEVENT_ID(FlatBufferBuilder builder, StringOffset EVENT_IDOffset) { builder.AddOffset(0, EVENT_IDOffset.Value, 0); }
   public static void AddTRIGGER_ORDER_ID(FlatBufferBuilder builder, StringOffset TRIGGER_ORDER_IDOffset) { builder.AddOffset(1, TRIGGER_ORDER_IDOffset.Value, 0); }
   public static void AddATTACKER_ENTITY_ID(FlatBufferBuilder builder, StringOffset ATTACKER_ENTITY_IDOffset) { builder.AddOffset(2, ATTACKER_ENTITY_IDOffset.Value, 0); }
@@ -195,6 +205,7 @@ public struct ADJEngagement : IFlatbufferObject
   public static void AddCONSEQUENCE_CSA_CID(FlatBufferBuilder builder, StringOffset CONSEQUENCE_CSA_CIDOffset) { builder.AddOffset(18, CONSEQUENCE_CSA_CIDOffset.Value, 0); }
   public static void AddRF_LINK_RFL_CID(FlatBufferBuilder builder, StringOffset RF_LINK_RFL_CIDOffset) { builder.AddOffset(19, RF_LINK_RFL_CIDOffset.Value, 0); }
   public static void AddSUMMARY(FlatBufferBuilder builder, StringOffset SUMMARYOffset) { builder.AddOffset(20, SUMMARYOffset.Value, 0); }
+  public static void AddBLAST_EVENT_CID(FlatBufferBuilder builder, StringOffset BLAST_EVENT_CIDOffset) { builder.AddOffset(21, BLAST_EVENT_CIDOffset.Value, 0); }
   public static Offset<ADJEngagement> EndADJEngagement(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // EVENT_ID
@@ -228,6 +239,7 @@ public struct ADJEngagement : IFlatbufferObject
     _o.CONSEQUENCE_CSA_CID = this.CONSEQUENCE_CSA_CID;
     _o.RF_LINK_RFL_CID = this.RF_LINK_RFL_CID;
     _o.SUMMARY = this.SUMMARY;
+    _o.BLAST_EVENT_CID = this.BLAST_EVENT_CID;
   }
   public static Offset<ADJEngagement> Pack(FlatBufferBuilder builder, ADJEngagementT _o) {
     if (_o == null) return default(Offset<ADJEngagement>);
@@ -242,6 +254,7 @@ public struct ADJEngagement : IFlatbufferObject
     var _CONSEQUENCE_CSA_CID = _o.CONSEQUENCE_CSA_CID == null ? default(StringOffset) : builder.CreateString(_o.CONSEQUENCE_CSA_CID);
     var _RF_LINK_RFL_CID = _o.RF_LINK_RFL_CID == null ? default(StringOffset) : builder.CreateString(_o.RF_LINK_RFL_CID);
     var _SUMMARY = _o.SUMMARY == null ? default(StringOffset) : builder.CreateString(_o.SUMMARY);
+    var _BLAST_EVENT_CID = _o.BLAST_EVENT_CID == null ? default(StringOffset) : builder.CreateString(_o.BLAST_EVENT_CID);
     return CreateADJEngagement(
       builder,
       _EVENT_ID,
@@ -264,7 +277,8 @@ public struct ADJEngagement : IFlatbufferObject
       _BREAKUP_SBM_CID,
       _CONSEQUENCE_CSA_CID,
       _RF_LINK_RFL_CID,
-      _SUMMARY);
+      _SUMMARY,
+      _BLAST_EVENT_CID);
   }
 }
 
@@ -291,6 +305,7 @@ public class ADJEngagementT
   public string CONSEQUENCE_CSA_CID { get; set; }
   public string RF_LINK_RFL_CID { get; set; }
   public string SUMMARY { get; set; }
+  public string BLAST_EVENT_CID { get; set; }
 
   public ADJEngagementT() {
     this.EVENT_ID = null;
@@ -314,6 +329,7 @@ public class ADJEngagementT
     this.CONSEQUENCE_CSA_CID = null;
     this.RF_LINK_RFL_CID = null;
     this.SUMMARY = null;
+    this.BLAST_EVENT_CID = null;
   }
 }
 
@@ -344,6 +360,7 @@ static public class ADJEngagementVerify
       && verifier.VerifyString(tablePos, 40 /*CONSEQUENCE_CSA_CID*/, false)
       && verifier.VerifyString(tablePos, 42 /*RF_LINK_RFL_CID*/, false)
       && verifier.VerifyString(tablePos, 44 /*SUMMARY*/, false)
+      && verifier.VerifyString(tablePos, 46 /*BLAST_EVENT_CID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

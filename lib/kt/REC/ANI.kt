@@ -386,6 +386,62 @@ class ANI : Table() {
         get() {
             val o = __offset(62); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Associated ground site or military base $SIT.ID analyzed by this product.
+     */
+    val siteId : String?
+        get() {
+            val o = __offset(64)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val siteIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(64, 1)
+    fun siteIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 64, 1)
+    /**
+     * Optional CIDv1 of the source $GDI ground imagery record.
+     */
+    val gdiCid : String?
+        get() {
+            val o = __offset(66)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val gdiCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(66, 1)
+    fun gdiCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 66, 1)
+    /**
+     * Provenance of the imagery and analytic pipeline.
+     */
+    val provenance : PVN? get() = provenance(PVN())
+    fun provenance(obj: PVN) : PVN? {
+        val o = __offset(68)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings.
+     */
+    fun groundDetections(j: Int) : ANIGroundDetection? = groundDetections(ANIGroundDetection(), j)
+    fun groundDetections(obj: ANIGroundDetection, j: Int) : ANIGroundDetection? {
+        val o = __offset(70)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val groundDetectionsLength : Int
+        get() {
+            val o = __offset(70); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsANI(_bb: ByteBuffer): ANI = getRootAsANI(_bb, ANI())
@@ -394,8 +450,8 @@ class ANI : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun ANIBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$ANI")
-        fun createANI(builder: FlatBufferBuilder, idOffset: Int, sourceIdOffset: Int, sourceTypeOffset: Int, analyticType: Byte, algorithmOffset: Int, algorithmVersionOffset: Int, processingTimeOffset: Int, obsTimeOffset: Int, satNo: UInt, objectDesignatorOffset: Int, ra: Double, dec: Double, fov: Double, visualMag: Double, magUncertainty: Double, objectCount: UInt, labelsOffset: Int, confidenceOffset: Int, featuresOffset: Int, quality: Double, notesOffset: Int, imagerObjectIdOffset: Int, targetObjectIdOffset: Int, imagerTargetRangeKm: Double, targetGsdCm: Double, viewGeometry: Byte, imageUriOffset: Int, licenseClassOffset: Int, sourceCitationOffset: Int, calloutsOffset: Int) : Int {
-            builder.startTable(30)
+        fun createANI(builder: FlatBufferBuilder, idOffset: Int, sourceIdOffset: Int, sourceTypeOffset: Int, analyticType: Byte, algorithmOffset: Int, algorithmVersionOffset: Int, processingTimeOffset: Int, obsTimeOffset: Int, satNo: UInt, objectDesignatorOffset: Int, ra: Double, dec: Double, fov: Double, visualMag: Double, magUncertainty: Double, objectCount: UInt, labelsOffset: Int, confidenceOffset: Int, featuresOffset: Int, quality: Double, notesOffset: Int, imagerObjectIdOffset: Int, targetObjectIdOffset: Int, imagerTargetRangeKm: Double, targetGsdCm: Double, viewGeometry: Byte, imageUriOffset: Int, licenseClassOffset: Int, sourceCitationOffset: Int, calloutsOffset: Int, siteIdOffset: Int, gdiCidOffset: Int, provenanceOffset: Int, groundDetectionsOffset: Int) : Int {
+            builder.startTable(34)
             addTARGETGSDCM(builder, targetGsdCm)
             addIMAGERTARGETRANGEKM(builder, imagerTargetRangeKm)
             addQUALITY(builder, quality)
@@ -404,6 +460,10 @@ class ANI : Table() {
             addFOV(builder, fov)
             addDEC(builder, dec)
             addRA(builder, ra)
+            addGROUNDDETECTIONS(builder, groundDetectionsOffset)
+            addPROVENANCE(builder, provenanceOffset)
+            addGDICID(builder, gdiCidOffset)
+            addSITEID(builder, siteIdOffset)
             addCALLOUTS(builder, calloutsOffset)
             addSOURCECITATION(builder, sourceCitationOffset)
             addLICENSECLASS(builder, licenseClassOffset)
@@ -428,7 +488,7 @@ class ANI : Table() {
             addANALYTICTYPE(builder, analyticType)
             return endANI(builder)
         }
-        fun startANI(builder: FlatBufferBuilder) = builder.startTable(30)
+        fun startANI(builder: FlatBufferBuilder) = builder.startTable(34)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addSOURCEID(builder: FlatBufferBuilder, sourceId: Int) = builder.addOffset(1, sourceId, 0)
         fun addSOURCETYPE(builder: FlatBufferBuilder, sourceType: Int) = builder.addOffset(2, sourceType, 0)
@@ -491,6 +551,18 @@ class ANI : Table() {
             return builder.endVector()
         }
         fun startCalloutsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addSITEID(builder: FlatBufferBuilder, siteId: Int) = builder.addOffset(30, siteId, 0)
+        fun addGDICID(builder: FlatBufferBuilder, gdiCid: Int) = builder.addOffset(31, gdiCid, 0)
+        fun addPROVENANCE(builder: FlatBufferBuilder, provenance: Int) = builder.addOffset(32, provenance, 0)
+        fun addGROUNDDETECTIONS(builder: FlatBufferBuilder, groundDetections: Int) = builder.addOffset(33, groundDetections, 0)
+        fun createGroundDetectionsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startGroundDetectionsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endANI(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

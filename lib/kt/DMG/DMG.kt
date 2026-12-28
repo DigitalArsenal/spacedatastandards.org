@@ -204,6 +204,36 @@ class DMG : Table() {
         get() {
             val o = __offset(46); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Optional CIDv1 of the originating $BLT blast/detonation event record.
+     */
+    val blastEventCid : String?
+        get() {
+            val o = __offset(48)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val blastEventCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(48, 1)
+    fun blastEventCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 48, 1)
+    /**
+     * Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
+     */
+    fun buildingDeformations(j: Int) : DMGBuildingDeformation? = buildingDeformations(DMGBuildingDeformation(), j)
+    fun buildingDeformations(obj: DMGBuildingDeformation, j: Int) : DMGBuildingDeformation? {
+        val o = __offset(50)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val buildingDeformationsLength : Int
+        get() {
+            val o = __offset(50); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsDMG(_bb: ByteBuffer): DMG = getRootAsDMG(_bb, DMG())
@@ -212,8 +242,10 @@ class DMG : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun DMGBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$DMG")
-        fun createDMG(builder: FlatBufferBuilder, overallHealth: Float, mobility: Float, firepower: Float, moduleCount: UByte, crewCount: UByte, fireCount: UByte, floodCount: UByte, isDestroyed: UByte, destructionCause: UByte, extinguishers: UByte, repairActive: UByte, reloadMultiplier: Float, accuracyMultiplier: Float, crewAlive: UByte, crewWounded: UByte, reservedOffset: Int, entityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int, adjudicationCidOffset: Int, subsystemsOffset: Int) : Int {
-            builder.startTable(22)
+        fun createDMG(builder: FlatBufferBuilder, overallHealth: Float, mobility: Float, firepower: Float, moduleCount: UByte, crewCount: UByte, fireCount: UByte, floodCount: UByte, isDestroyed: UByte, destructionCause: UByte, extinguishers: UByte, repairActive: UByte, reloadMultiplier: Float, accuracyMultiplier: Float, crewAlive: UByte, crewWounded: UByte, reservedOffset: Int, entityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int, adjudicationCidOffset: Int, subsystemsOffset: Int, blastEventCidOffset: Int, buildingDeformationsOffset: Int) : Int {
+            builder.startTable(24)
+            addBUILDINGDEFORMATIONS(builder, buildingDeformationsOffset)
+            addBLASTEVENTCID(builder, blastEventCidOffset)
             addSUBSYSTEMS(builder, subsystemsOffset)
             addADJUDICATIONCID(builder, adjudicationCidOffset)
             addFACTIONID(builder, factionIdOffset)
@@ -238,7 +270,7 @@ class DMG : Table() {
             addMODULECOUNT(builder, moduleCount)
             return endDMG(builder)
         }
-        fun startDMG(builder: FlatBufferBuilder) = builder.startTable(22)
+        fun startDMG(builder: FlatBufferBuilder) = builder.startTable(24)
         fun addOVERALLHEALTH(builder: FlatBufferBuilder, overallHealth: Float) = builder.addFloat(0, overallHealth, 0.0)
         fun addMOBILITY(builder: FlatBufferBuilder, mobility: Float) = builder.addFloat(1, mobility, 0.0)
         fun addFIREPOWER(builder: FlatBufferBuilder, firepower: Float) = builder.addFloat(2, firepower, 0.0)
@@ -278,6 +310,16 @@ class DMG : Table() {
             return builder.endVector()
         }
         fun startSubsystemsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addBLASTEVENTCID(builder: FlatBufferBuilder, blastEventCid: Int) = builder.addOffset(22, blastEventCid, 0)
+        fun addBUILDINGDEFORMATIONS(builder: FlatBufferBuilder, buildingDeformations: Int) = builder.addOffset(23, buildingDeformations, 0)
+        fun createBuildingDeformationsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startBuildingDeformationsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endDMG(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

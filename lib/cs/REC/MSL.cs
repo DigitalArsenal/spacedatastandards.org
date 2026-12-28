@@ -152,6 +152,39 @@ public struct MSL : IFlatbufferObject
   public MSLWarheadProfile? WARHEAD_PROFILE { get { int o = __p.__offset(92); return o != 0 ? (MSLWarheadProfile?)(new MSLWarheadProfile()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   /// Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
   public MSLTestFlight? TEST_FLIGHT { get { int o = __p.__offset(94); return o != 0 ? (MSLTestFlight?)(new MSLTestFlight()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Identifier of the paired $ROC multi-stage propulsion configuration.
+  public string ROC_ID { get { int o = __p.__offset(96); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetROC_IDBytes() { return __p.__vector_as_span<byte>(96, 1); }
+#else
+  public ArraySegment<byte>? GetROC_IDBytes() { return __p.__vector_as_arraysegment(96); }
+#endif
+  public byte[] GetROC_IDArray() { return __p.__vector_as_array<byte>(96); }
+  /// Optional CIDv1 of the paired $ROC propulsion record.
+  public string ROC_CID { get { int o = __p.__offset(98); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetROC_CIDBytes() { return __p.__vector_as_span<byte>(98, 1); }
+#else
+  public ArraySegment<byte>? GetROC_CIDBytes() { return __p.__vector_as_arraysegment(98); }
+#endif
+  public byte[] GetROC_CIDArray() { return __p.__vector_as_array<byte>(98); }
+  /// Minimum operational engagement range, km. NaN means not stated.
+  public double MIN_RANGE_KM { get { int o = __p.__offset(100); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Maximum operational range, km. NaN means not stated.
+  public double MAX_RANGE_KM { get { int o = __p.__offset(102); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Nominal ballistic trajectory apogee altitude, km. NaN means not stated.
+  public double APOGEE_KM { get { int o = __p.__offset(104); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Circular error probable (CEP), m. NaN means not stated.
+  public double CEP_M { get { int o = __p.__offset(106); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Aerodynamic reference cross-sectional area, m^2. NaN means not stated.
+  public double REFERENCE_AREA_M2 { get { int o = __p.__offset(108); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Nominal zero-lift drag coefficient. NaN means not stated.
+  public double DRAG_COEFFICIENT { get { int o = __p.__offset(110); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.
+  public double HYPERSONIC_L_OVER_D { get { int o = __p.__offset(112); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Tabulated aerodynamic polar across Mach and angle-of-attack regimes.
+  public MSLAeroPolarPoint? AERO_POLAR(int j) { int o = __p.__offset(114); return o != 0 ? (MSLAeroPolarPoint?)(new MSLAeroPolarPoint()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int AERO_POLARLength { get { int o = __p.__offset(114); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<MSL> CreateMSL(FlatBufferBuilder builder,
       double POSITION_X = 0.0,
@@ -199,8 +232,25 @@ public struct MSL : IFlatbufferObject
       StringOffset TERMINAL_AIMPOINT_IDOffset = default(StringOffset),
       float SEEKER_FOV_DEG = Single.NaN,
       Offset<MSLWarheadProfile> WARHEAD_PROFILEOffset = default(Offset<MSLWarheadProfile>),
-      Offset<MSLTestFlight> TEST_FLIGHTOffset = default(Offset<MSLTestFlight>)) {
-    builder.StartTable(46);
+      Offset<MSLTestFlight> TEST_FLIGHTOffset = default(Offset<MSLTestFlight>),
+      StringOffset ROC_IDOffset = default(StringOffset),
+      StringOffset ROC_CIDOffset = default(StringOffset),
+      double MIN_RANGE_KM = Double.NaN,
+      double MAX_RANGE_KM = Double.NaN,
+      double APOGEE_KM = Double.NaN,
+      double CEP_M = Double.NaN,
+      double REFERENCE_AREA_M2 = Double.NaN,
+      double DRAG_COEFFICIENT = Double.NaN,
+      double HYPERSONIC_L_OVER_D = Double.NaN,
+      VectorOffset AERO_POLAROffset = default(VectorOffset)) {
+    builder.StartTable(56);
+    MSL.AddHYPERSONIC_L_OVER_D(builder, HYPERSONIC_L_OVER_D);
+    MSL.AddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT);
+    MSL.AddREFERENCE_AREA_M2(builder, REFERENCE_AREA_M2);
+    MSL.AddCEP_M(builder, CEP_M);
+    MSL.AddAPOGEE_KM(builder, APOGEE_KM);
+    MSL.AddMAX_RANGE_KM(builder, MAX_RANGE_KM);
+    MSL.AddMIN_RANGE_KM(builder, MIN_RANGE_KM);
     MSL.AddMISS_DISTANCE(builder, MISS_DISTANCE);
     MSL.AddTARGET_VELOCITY_Z(builder, TARGET_VELOCITY_Z);
     MSL.AddTARGET_VELOCITY_Y(builder, TARGET_VELOCITY_Y);
@@ -223,6 +273,9 @@ public struct MSL : IFlatbufferObject
     MSL.AddPOSITION_Z(builder, POSITION_Z);
     MSL.AddPOSITION_Y(builder, POSITION_Y);
     MSL.AddPOSITION_X(builder, POSITION_X);
+    MSL.AddAERO_POLAR(builder, AERO_POLAROffset);
+    MSL.AddROC_CID(builder, ROC_CIDOffset);
+    MSL.AddROC_ID(builder, ROC_IDOffset);
     MSL.AddTEST_FLIGHT(builder, TEST_FLIGHTOffset);
     MSL.AddWARHEAD_PROFILE(builder, WARHEAD_PROFILEOffset);
     MSL.AddSEEKER_FOV_DEG(builder, SEEKER_FOV_DEG);
@@ -250,7 +303,7 @@ public struct MSL : IFlatbufferObject
     return MSL.EndMSL(builder);
   }
 
-  public static void StartMSL(FlatBufferBuilder builder) { builder.StartTable(46); }
+  public static void StartMSL(FlatBufferBuilder builder) { builder.StartTable(56); }
   public static void AddPOSITION_X(FlatBufferBuilder builder, double POSITION_X) { builder.AddDouble(0, POSITION_X, 0.0); }
   public static void AddPOSITION_Y(FlatBufferBuilder builder, double POSITION_Y) { builder.AddDouble(1, POSITION_Y, 0.0); }
   public static void AddPOSITION_Z(FlatBufferBuilder builder, double POSITION_Z) { builder.AddDouble(2, POSITION_Z, 0.0); }
@@ -302,6 +355,21 @@ public struct MSL : IFlatbufferObject
   public static void AddSEEKER_FOV_DEG(FlatBufferBuilder builder, float SEEKER_FOV_DEG) { builder.AddFloat(43, SEEKER_FOV_DEG, Single.NaN); }
   public static void AddWARHEAD_PROFILE(FlatBufferBuilder builder, Offset<MSLWarheadProfile> WARHEAD_PROFILEOffset) { builder.AddOffset(44, WARHEAD_PROFILEOffset.Value, 0); }
   public static void AddTEST_FLIGHT(FlatBufferBuilder builder, Offset<MSLTestFlight> TEST_FLIGHTOffset) { builder.AddOffset(45, TEST_FLIGHTOffset.Value, 0); }
+  public static void AddROC_ID(FlatBufferBuilder builder, StringOffset ROC_IDOffset) { builder.AddOffset(46, ROC_IDOffset.Value, 0); }
+  public static void AddROC_CID(FlatBufferBuilder builder, StringOffset ROC_CIDOffset) { builder.AddOffset(47, ROC_CIDOffset.Value, 0); }
+  public static void AddMIN_RANGE_KM(FlatBufferBuilder builder, double MIN_RANGE_KM) { builder.AddDouble(48, MIN_RANGE_KM, Double.NaN); }
+  public static void AddMAX_RANGE_KM(FlatBufferBuilder builder, double MAX_RANGE_KM) { builder.AddDouble(49, MAX_RANGE_KM, Double.NaN); }
+  public static void AddAPOGEE_KM(FlatBufferBuilder builder, double APOGEE_KM) { builder.AddDouble(50, APOGEE_KM, Double.NaN); }
+  public static void AddCEP_M(FlatBufferBuilder builder, double CEP_M) { builder.AddDouble(51, CEP_M, Double.NaN); }
+  public static void AddREFERENCE_AREA_M2(FlatBufferBuilder builder, double REFERENCE_AREA_M2) { builder.AddDouble(52, REFERENCE_AREA_M2, Double.NaN); }
+  public static void AddDRAG_COEFFICIENT(FlatBufferBuilder builder, double DRAG_COEFFICIENT) { builder.AddDouble(53, DRAG_COEFFICIENT, Double.NaN); }
+  public static void AddHYPERSONIC_L_OVER_D(FlatBufferBuilder builder, double HYPERSONIC_L_OVER_D) { builder.AddDouble(54, HYPERSONIC_L_OVER_D, Double.NaN); }
+  public static void AddAERO_POLAR(FlatBufferBuilder builder, VectorOffset AERO_POLAROffset) { builder.AddOffset(55, AERO_POLAROffset.Value, 0); }
+  public static VectorOffset CreateAERO_POLARVector(FlatBufferBuilder builder, Offset<MSLAeroPolarPoint>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateAERO_POLARVectorBlock(FlatBufferBuilder builder, Offset<MSLAeroPolarPoint>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateAERO_POLARVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<MSLAeroPolarPoint>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateAERO_POLARVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<MSLAeroPolarPoint>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartAERO_POLARVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<MSL> EndMSL(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<MSL>(o);
@@ -361,6 +429,17 @@ public struct MSL : IFlatbufferObject
     _o.SEEKER_FOV_DEG = this.SEEKER_FOV_DEG;
     _o.WARHEAD_PROFILE = this.WARHEAD_PROFILE.HasValue ? this.WARHEAD_PROFILE.Value.UnPack() : null;
     _o.TEST_FLIGHT = this.TEST_FLIGHT.HasValue ? this.TEST_FLIGHT.Value.UnPack() : null;
+    _o.ROC_ID = this.ROC_ID;
+    _o.ROC_CID = this.ROC_CID;
+    _o.MIN_RANGE_KM = this.MIN_RANGE_KM;
+    _o.MAX_RANGE_KM = this.MAX_RANGE_KM;
+    _o.APOGEE_KM = this.APOGEE_KM;
+    _o.CEP_M = this.CEP_M;
+    _o.REFERENCE_AREA_M2 = this.REFERENCE_AREA_M2;
+    _o.DRAG_COEFFICIENT = this.DRAG_COEFFICIENT;
+    _o.HYPERSONIC_L_OVER_D = this.HYPERSONIC_L_OVER_D;
+    _o.AERO_POLAR = new List<MSLAeroPolarPointT>();
+    for (var _j = 0; _j < this.AERO_POLARLength; ++_j) {_o.AERO_POLAR.Add(this.AERO_POLAR(_j).HasValue ? this.AERO_POLAR(_j).Value.UnPack() : null);}
   }
   public static Offset<MSL> Pack(FlatBufferBuilder builder, MSLT _o) {
     if (_o == null) return default(Offset<MSL>);
@@ -382,6 +461,14 @@ public struct MSL : IFlatbufferObject
     var _TERMINAL_AIMPOINT_ID = _o.TERMINAL_AIMPOINT_ID == null ? default(StringOffset) : builder.CreateString(_o.TERMINAL_AIMPOINT_ID);
     var _WARHEAD_PROFILE = _o.WARHEAD_PROFILE == null ? default(Offset<MSLWarheadProfile>) : MSLWarheadProfile.Pack(builder, _o.WARHEAD_PROFILE);
     var _TEST_FLIGHT = _o.TEST_FLIGHT == null ? default(Offset<MSLTestFlight>) : MSLTestFlight.Pack(builder, _o.TEST_FLIGHT);
+    var _ROC_ID = _o.ROC_ID == null ? default(StringOffset) : builder.CreateString(_o.ROC_ID);
+    var _ROC_CID = _o.ROC_CID == null ? default(StringOffset) : builder.CreateString(_o.ROC_CID);
+    var _AERO_POLAR = default(VectorOffset);
+    if (_o.AERO_POLAR != null) {
+      var __AERO_POLAR = new Offset<MSLAeroPolarPoint>[_o.AERO_POLAR.Count];
+      for (var _j = 0; _j < __AERO_POLAR.Length; ++_j) { __AERO_POLAR[_j] = MSLAeroPolarPoint.Pack(builder, _o.AERO_POLAR[_j]); }
+      _AERO_POLAR = CreateAERO_POLARVector(builder, __AERO_POLAR);
+    }
     return CreateMSL(
       builder,
       _o.POSITION_X,
@@ -429,7 +516,17 @@ public struct MSL : IFlatbufferObject
       _TERMINAL_AIMPOINT_ID,
       _o.SEEKER_FOV_DEG,
       _WARHEAD_PROFILE,
-      _TEST_FLIGHT);
+      _TEST_FLIGHT,
+      _ROC_ID,
+      _ROC_CID,
+      _o.MIN_RANGE_KM,
+      _o.MAX_RANGE_KM,
+      _o.APOGEE_KM,
+      _o.CEP_M,
+      _o.REFERENCE_AREA_M2,
+      _o.DRAG_COEFFICIENT,
+      _o.HYPERSONIC_L_OVER_D,
+      _AERO_POLAR);
   }
 }
 
@@ -481,6 +578,16 @@ public class MSLT
   public float SEEKER_FOV_DEG { get; set; }
   public MSLWarheadProfileT WARHEAD_PROFILE { get; set; }
   public MSLTestFlightT TEST_FLIGHT { get; set; }
+  public string ROC_ID { get; set; }
+  public string ROC_CID { get; set; }
+  public double MIN_RANGE_KM { get; set; }
+  public double MAX_RANGE_KM { get; set; }
+  public double APOGEE_KM { get; set; }
+  public double CEP_M { get; set; }
+  public double REFERENCE_AREA_M2 { get; set; }
+  public double DRAG_COEFFICIENT { get; set; }
+  public double HYPERSONIC_L_OVER_D { get; set; }
+  public List<MSLAeroPolarPointT> AERO_POLAR { get; set; }
 
   public MSLT() {
     this.POSITION_X = 0.0;
@@ -529,6 +636,16 @@ public class MSLT
     this.SEEKER_FOV_DEG = Single.NaN;
     this.WARHEAD_PROFILE = null;
     this.TEST_FLIGHT = null;
+    this.ROC_ID = null;
+    this.ROC_CID = null;
+    this.MIN_RANGE_KM = Double.NaN;
+    this.MAX_RANGE_KM = Double.NaN;
+    this.APOGEE_KM = Double.NaN;
+    this.CEP_M = Double.NaN;
+    this.REFERENCE_AREA_M2 = Double.NaN;
+    this.DRAG_COEFFICIENT = Double.NaN;
+    this.HYPERSONIC_L_OVER_D = Double.NaN;
+    this.AERO_POLAR = null;
   }
   public static MSLT DeserializeFromBinary(byte[] fbBuffer) {
     return MSL.GetRootAsMSL(new ByteBuffer(fbBuffer)).UnPack();
@@ -592,6 +709,16 @@ static public class MSLVerify
       && verifier.VerifyField(tablePos, 90 /*SEEKER_FOV_DEG*/, 4 /*float*/, 4, false)
       && verifier.VerifyTable(tablePos, 92 /*WARHEAD_PROFILE*/, MSLWarheadProfileVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 94 /*TEST_FLIGHT*/, MSLTestFlightVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 96 /*ROC_ID*/, false)
+      && verifier.VerifyString(tablePos, 98 /*ROC_CID*/, false)
+      && verifier.VerifyField(tablePos, 100 /*MIN_RANGE_KM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 102 /*MAX_RANGE_KM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 104 /*APOGEE_KM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 106 /*CEP_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 108 /*REFERENCE_AREA_M2*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 110 /*DRAG_COEFFICIENT*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 112 /*HYPERSONIC_L_OVER_D*/, 8 /*double*/, 8, false)
+      && verifier.VerifyVectorOfTables(tablePos, 114 /*AERO_POLAR*/, MSLAeroPolarPointVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

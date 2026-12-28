@@ -19,5 +19,9 @@ class mslWarheadKind private constructor() {
         const val KINETIC_HTK: Byte = 9
         const val SUBMUNITION: Byte = 10
         const val OTHER: Byte = 11
+        const val NUCLEAR_FISSION: Byte = 12
+        const val THERMONUCLEAR: Byte = 13
+        const val ENHANCED_RADIATION: Byte = 14
+        const val NUCLEAR_EMP: Byte = 15
     }
 }

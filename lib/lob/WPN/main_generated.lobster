@@ -46,6 +46,10 @@ enum wpnWarheadKind:
     wpnWarheadKind_KINETIC_HTK = 9
     wpnWarheadKind_SUBMUNITION = 10
     wpnWarheadKind_OTHER = 11
+    wpnWarheadKind_NUCLEAR_FISSION = 12
+    wpnWarheadKind_THERMONUCLEAR = 13
+    wpnWarheadKind_ENHANCED_RADIATION = 14
+    wpnWarheadKind_NUCLEAR_EMP = 15
 
 enum FuzeType:
     FuzeType_CONTACT = 0
@@ -169,13 +173,34 @@ class WPNWarheadProfile : flatbuffers.handle
     /// Source citation or public-estimate provenance note.
     def PROVENANCE_NOTE() -> string:
         return flatbuffers.field_string(buf_, pos_, 16)
+    /// Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+    def YIELD_KT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+    def MIN_YIELD_KT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+    def MAX_YIELD_KT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    /// Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+    def MIRV_COUNT() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 24, 0)
+    /// Number of penetration aids / decoys carried by the payload bus. 0 means none or not stated.
+    def DECOY_COUNT() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 26, 0)
+    /// Circular error probable (CEP), m. NaN means not stated.
+    def CEP_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 28, nan)
+    /// Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+    def NOMINAL_BURST_HEIGHT_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 30, nan)
 
 def GetRootAsWPNWarheadProfile(buf:string): return WPNWarheadProfile { buf, flatbuffers.indirect(buf, 0) }
 
 struct WPNWarheadProfileBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(7)
+        b_.StartObject(14)
         return this
     def add_WARHEAD_TYPE(WARHEAD_TYPE:wpnWarheadKind):
         b_.PrependInt8Slot(0, WARHEAD_TYPE, 0)
@@ -197,6 +222,27 @@ struct WPNWarheadProfileBuilder:
         return this
     def add_PROVENANCE_NOTE(PROVENANCE_NOTE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(6, PROVENANCE_NOTE)
+        return this
+    def add_YIELD_KT(YIELD_KT:float):
+        b_.PrependFloat64Slot(7, YIELD_KT, nan)
+        return this
+    def add_MIN_YIELD_KT(MIN_YIELD_KT:float):
+        b_.PrependFloat64Slot(8, MIN_YIELD_KT, nan)
+        return this
+    def add_MAX_YIELD_KT(MAX_YIELD_KT:float):
+        b_.PrependFloat64Slot(9, MAX_YIELD_KT, nan)
+        return this
+    def add_MIRV_COUNT(MIRV_COUNT:int):
+        b_.PrependUint16Slot(10, MIRV_COUNT, 0)
+        return this
+    def add_DECOY_COUNT(DECOY_COUNT:int):
+        b_.PrependUint16Slot(11, DECOY_COUNT, 0)
+        return this
+    def add_CEP_M(CEP_M:float):
+        b_.PrependFloat64Slot(12, CEP_M, nan)
+        return this
+    def add_NOMINAL_BURST_HEIGHT_M(NOMINAL_BURST_HEIGHT_M:float):
+        b_.PrependFloat64Slot(13, NOMINAL_BURST_HEIGHT_M, nan)
         return this
     def end():
         return b_.EndObject()

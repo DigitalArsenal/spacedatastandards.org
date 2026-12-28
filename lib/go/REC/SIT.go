@@ -993,8 +993,41 @@ func (rcv *SIT) MutateMaxSubarrayCount(n uint16) bool {
 	return rcv.MutateMAX_SUBARRAY_COUNT(n)
 }
 
+/// Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
+func (rcv *SIT) ASSET_INVENTORY(obj *SITAssetInventory, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(98))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(SITAssetInventory)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *SIT) AssetInventory(obj *SITAssetInventory, j int) bool {
+	return rcv.ASSET_INVENTORY(obj, j)
+}
+
+func (rcv *SIT) ASSET_INVENTORYLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(98))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *SIT) AssetInventoryLength() int {
+	return rcv.ASSET_INVENTORYLength()
+}
+
+/// Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
 func SITStart(builder *flatbuffers.Builder) {
-	builder.StartObject(47)
+	builder.StartObject(48)
 }
 func SITAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1313,6 +1346,18 @@ func SITAddMAX_SUBARRAY_COUNT(builder *flatbuffers.Builder, MAX_SUBARRAY_COUNT u
 }
 func SITAddMaxSubarrayCount(builder *flatbuffers.Builder, MAX_SUBARRAY_COUNT uint16) {
 	SITAddMAX_SUBARRAY_COUNT(builder, MAX_SUBARRAY_COUNT)
+}
+func SITAddASSET_INVENTORY(builder *flatbuffers.Builder, ASSET_INVENTORY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(47, flatbuffers.UOffsetT(ASSET_INVENTORY), 0)
+}
+func SITAddAssetInventory(builder *flatbuffers.Builder, ASSET_INVENTORY flatbuffers.UOffsetT) {
+	SITAddASSET_INVENTORY(builder, ASSET_INVENTORY)
+}
+func SITStartASSET_INVENTORYVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func SITStartAssetInventoryVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return SITStartASSET_INVENTORYVector(builder, numElems)
 }
 func SITEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -1,5 +1,5 @@
-// Hash: 637bffc70e6bf2c17837ebdfe1d137182abe371eda1419d38a460cbfbb591910
-// Version: 0.0.1
+// Hash: b1d03887106ef904b5637f0b0b85942af7a8c6bebd9df86ce0bf2b79864b9897
+// Version: 0.0.2
 // -----------------------------------END_HEADER
 // Deterministic Turn & Engagement Adjudication Record (ADJ)
 // Signed, hash-chained adjudication output emitted by a deterministic
@@ -32,7 +32,13 @@ enum adjPhenomenology : byte {
   /// Secondary debris cloud fragment impact ($SBM).
   DEBRIS_IMPACT = 8,
   /// Multi-domain air, surface, or ground kinetic/EW engagement.
-  MULTI_DOMAIN_ENGAGEMENT = 9
+  MULTI_DOMAIN_ENGAGEMENT = 9,
+  /// Conventional high-explosive or thermobaric surface/air detonation ($BLT).
+  CONVENTIONAL_BLAST = 10,
+  /// Nuclear fission or thermonuclear detonation ($BLT).
+  NUCLEAR_DETONATION = 11,
+  /// High-altitude or localized nuclear electromagnetic pulse ($BLT).
+  NUCLEAR_EMP = 12
 }
 
 /// Resolution disposition of an adjudicated engagement. Append new values only.
@@ -95,6 +101,8 @@ table ADJEngagement {
   RF_LINK_RFL_CID: string;
   /// Short structured summary note for AAR timeline display.
   SUMMARY: string;
+  /// Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.
+  BLAST_EVENT_CID: string;
 }
 
 /// Reference to one faction's compartmentalized belief projection emitted for this turn.

@@ -12,6 +12,12 @@ export declare enum DestructionCause {
     RF_COMMS_DENIED = 10,
     CYBER_BUS_TAKEOVER = 11,
     STRUCTURAL_MEMBER_SEVERANCE = 12,
-    PIER_COLLAPSE = 13
+    PIER_COLLAPSE = 13,
+    BLAST_OVERPRESSURE = 14,
+    THERMAL_FLASH = 15,
+    CRATER_EXCAVATION = 16,
+    DEBRIS_STRIKE = 17,
+    GROUND_SHOCK = 18,
+    EMP_DAMAGE = 19
 }
 //# sourceMappingURL=DestructionCause.d.ts.map

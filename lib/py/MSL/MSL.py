@@ -393,8 +393,106 @@ class MSL(object):
             return obj
         return None
 
+    # Identifier of the paired $ROC multi-stage propulsion configuration.
+    # MSL
+    def ROC_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(96))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Optional CIDv1 of the paired $ROC propulsion record.
+    # MSL
+    def ROC_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(98))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Minimum operational engagement range, km. NaN means not stated.
+    # MSL
+    def MIN_RANGE_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(100))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Maximum operational range, km. NaN means not stated.
+    # MSL
+    def MAX_RANGE_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(102))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Nominal ballistic trajectory apogee altitude, km. NaN means not stated.
+    # MSL
+    def APOGEE_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(104))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Circular error probable (CEP), m. NaN means not stated.
+    # MSL
+    def CEP_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Aerodynamic reference cross-sectional area, m^2. NaN means not stated.
+    # MSL
+    def REFERENCE_AREA_M2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(108))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Nominal zero-lift drag coefficient. NaN means not stated.
+    # MSL
+    def DRAG_COEFFICIENT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(110))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.
+    # MSL
+    def HYPERSONIC_L_OVER_D(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(112))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Tabulated aerodynamic polar across Mach and angle-of-attack regimes.
+    # MSL
+    def AERO_POLAR(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(114))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from MSLAeroPolarPoint import MSLAeroPolarPoint
+            obj = MSLAeroPolarPoint()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # MSL
+    def AERO_POLARLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(114))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # MSL
+    def AERO_POLARIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(114))
+        return o == 0
+
 def MSLStart(builder):
-    builder.StartObject(46)
+    builder.StartObject(56)
 
 def Start(builder):
     MSLStart(builder)
@@ -691,12 +789,85 @@ def MSLAddTEST_FLIGHT(builder, TEST_FLIGHT):
 def AddTEST_FLIGHT(builder, TEST_FLIGHT):
     MSLAddTEST_FLIGHT(builder, TEST_FLIGHT)
 
+def MSLAddROC_ID(builder, ROC_ID):
+    builder.PrependUOffsetTRelativeSlot(46, flatbuffers.number_types.UOffsetTFlags.py_type(ROC_ID), 0)
+
+def AddROC_ID(builder, ROC_ID):
+    MSLAddROC_ID(builder, ROC_ID)
+
+def MSLAddROC_CID(builder, ROC_CID):
+    builder.PrependUOffsetTRelativeSlot(47, flatbuffers.number_types.UOffsetTFlags.py_type(ROC_CID), 0)
+
+def AddROC_CID(builder, ROC_CID):
+    MSLAddROC_CID(builder, ROC_CID)
+
+def MSLAddMIN_RANGE_KM(builder, MIN_RANGE_KM):
+    builder.PrependFloat64Slot(48, MIN_RANGE_KM, float('nan'))
+
+def AddMIN_RANGE_KM(builder, MIN_RANGE_KM):
+    MSLAddMIN_RANGE_KM(builder, MIN_RANGE_KM)
+
+def MSLAddMAX_RANGE_KM(builder, MAX_RANGE_KM):
+    builder.PrependFloat64Slot(49, MAX_RANGE_KM, float('nan'))
+
+def AddMAX_RANGE_KM(builder, MAX_RANGE_KM):
+    MSLAddMAX_RANGE_KM(builder, MAX_RANGE_KM)
+
+def MSLAddAPOGEE_KM(builder, APOGEE_KM):
+    builder.PrependFloat64Slot(50, APOGEE_KM, float('nan'))
+
+def AddAPOGEE_KM(builder, APOGEE_KM):
+    MSLAddAPOGEE_KM(builder, APOGEE_KM)
+
+def MSLAddCEP_M(builder, CEP_M):
+    builder.PrependFloat64Slot(51, CEP_M, float('nan'))
+
+def AddCEP_M(builder, CEP_M):
+    MSLAddCEP_M(builder, CEP_M)
+
+def MSLAddREFERENCE_AREA_M2(builder, REFERENCE_AREA_M2):
+    builder.PrependFloat64Slot(52, REFERENCE_AREA_M2, float('nan'))
+
+def AddREFERENCE_AREA_M2(builder, REFERENCE_AREA_M2):
+    MSLAddREFERENCE_AREA_M2(builder, REFERENCE_AREA_M2)
+
+def MSLAddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT):
+    builder.PrependFloat64Slot(53, DRAG_COEFFICIENT, float('nan'))
+
+def AddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT):
+    MSLAddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT)
+
+def MSLAddHYPERSONIC_L_OVER_D(builder, HYPERSONIC_L_OVER_D):
+    builder.PrependFloat64Slot(54, HYPERSONIC_L_OVER_D, float('nan'))
+
+def AddHYPERSONIC_L_OVER_D(builder, HYPERSONIC_L_OVER_D):
+    MSLAddHYPERSONIC_L_OVER_D(builder, HYPERSONIC_L_OVER_D)
+
+def MSLAddAERO_POLAR(builder, AERO_POLAR):
+    builder.PrependUOffsetTRelativeSlot(55, flatbuffers.number_types.UOffsetTFlags.py_type(AERO_POLAR), 0)
+
+def AddAERO_POLAR(builder, AERO_POLAR):
+    MSLAddAERO_POLAR(builder, AERO_POLAR)
+
+def MSLStartAERO_POLARVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartAERO_POLARVector(builder, numElems):
+    return MSLStartAERO_POLARVector(builder, numElems)
+
+def MSLCreateAERO_POLARVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateAERO_POLARVector(builder, data):
+    return MSLCreateAERO_POLARVector(builder, data)
+
 def MSLEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return MSLEnd(builder)
 
+import MSLAeroPolarPoint
 import MSLTestFlight
 import MSLWarheadProfile
 try:
@@ -755,6 +926,16 @@ class MSLT(object):
         SEEKER_FOV_DEG = float('nan'),
         WARHEAD_PROFILE = None,
         TEST_FLIGHT = None,
+        ROC_ID = None,
+        ROC_CID = None,
+        MIN_RANGE_KM = float('nan'),
+        MAX_RANGE_KM = float('nan'),
+        APOGEE_KM = float('nan'),
+        CEP_M = float('nan'),
+        REFERENCE_AREA_M2 = float('nan'),
+        DRAG_COEFFICIENT = float('nan'),
+        HYPERSONIC_L_OVER_D = float('nan'),
+        AERO_POLAR = None,
     ):
         self.POSITION_X = POSITION_X  # type: float
         self.POSITION_Y = POSITION_Y  # type: float
@@ -802,6 +983,16 @@ class MSLT(object):
         self.SEEKER_FOV_DEG = SEEKER_FOV_DEG  # type: float
         self.WARHEAD_PROFILE = WARHEAD_PROFILE  # type: Optional[MSLWarheadProfile.MSLWarheadProfileT]
         self.TEST_FLIGHT = TEST_FLIGHT  # type: Optional[MSLTestFlight.MSLTestFlightT]
+        self.ROC_ID = ROC_ID  # type: Optional[str]
+        self.ROC_CID = ROC_CID  # type: Optional[str]
+        self.MIN_RANGE_KM = MIN_RANGE_KM  # type: float
+        self.MAX_RANGE_KM = MAX_RANGE_KM  # type: float
+        self.APOGEE_KM = APOGEE_KM  # type: float
+        self.CEP_M = CEP_M  # type: float
+        self.REFERENCE_AREA_M2 = REFERENCE_AREA_M2  # type: float
+        self.DRAG_COEFFICIENT = DRAG_COEFFICIENT  # type: float
+        self.HYPERSONIC_L_OVER_D = HYPERSONIC_L_OVER_D  # type: float
+        self.AERO_POLAR = AERO_POLAR  # type: Optional[List[MSLAeroPolarPoint.MSLAeroPolarPointT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -878,6 +1069,23 @@ class MSLT(object):
             self.WARHEAD_PROFILE = MSLWarheadProfile.MSLWarheadProfileT.InitFromObj(MSL.WARHEAD_PROFILE())
         if MSL.TEST_FLIGHT() is not None:
             self.TEST_FLIGHT = MSLTestFlight.MSLTestFlightT.InitFromObj(MSL.TEST_FLIGHT())
+        self.ROC_ID = MSL.ROC_ID()
+        self.ROC_CID = MSL.ROC_CID()
+        self.MIN_RANGE_KM = MSL.MIN_RANGE_KM()
+        self.MAX_RANGE_KM = MSL.MAX_RANGE_KM()
+        self.APOGEE_KM = MSL.APOGEE_KM()
+        self.CEP_M = MSL.CEP_M()
+        self.REFERENCE_AREA_M2 = MSL.REFERENCE_AREA_M2()
+        self.DRAG_COEFFICIENT = MSL.DRAG_COEFFICIENT()
+        self.HYPERSONIC_L_OVER_D = MSL.HYPERSONIC_L_OVER_D()
+        if not MSL.AERO_POLARIsNone():
+            self.AERO_POLAR = []
+            for i in range(MSL.AERO_POLARLength()):
+                if MSL.AERO_POLAR(i) is None:
+                    self.AERO_POLAR.append(None)
+                else:
+                    mSLAeroPolarPoint_ = MSLAeroPolarPoint.MSLAeroPolarPointT.InitFromObj(MSL.AERO_POLAR(i))
+                    self.AERO_POLAR.append(mSLAeroPolarPoint_)
 
     # MSLT
     def Pack(self, builder):
@@ -915,6 +1123,18 @@ class MSLT(object):
             WARHEAD_PROFILE = self.WARHEAD_PROFILE.Pack(builder)
         if self.TEST_FLIGHT is not None:
             TEST_FLIGHT = self.TEST_FLIGHT.Pack(builder)
+        if self.ROC_ID is not None:
+            ROC_ID = builder.CreateString(self.ROC_ID)
+        if self.ROC_CID is not None:
+            ROC_CID = builder.CreateString(self.ROC_CID)
+        if self.AERO_POLAR is not None:
+            AERO_POLARlist = []
+            for i in range(len(self.AERO_POLAR)):
+                AERO_POLARlist.append(self.AERO_POLAR[i].Pack(builder))
+            MSLStartAERO_POLARVector(builder, len(self.AERO_POLAR))
+            for i in reversed(range(len(self.AERO_POLAR))):
+                builder.PrependUOffsetTRelative(AERO_POLARlist[i])
+            AERO_POLAR = builder.EndVector()
         MSLStart(builder)
         MSLAddPOSITION_X(builder, self.POSITION_X)
         MSLAddPOSITION_Y(builder, self.POSITION_Y)
@@ -976,5 +1196,18 @@ class MSLT(object):
             MSLAddWARHEAD_PROFILE(builder, WARHEAD_PROFILE)
         if self.TEST_FLIGHT is not None:
             MSLAddTEST_FLIGHT(builder, TEST_FLIGHT)
+        if self.ROC_ID is not None:
+            MSLAddROC_ID(builder, ROC_ID)
+        if self.ROC_CID is not None:
+            MSLAddROC_CID(builder, ROC_CID)
+        MSLAddMIN_RANGE_KM(builder, self.MIN_RANGE_KM)
+        MSLAddMAX_RANGE_KM(builder, self.MAX_RANGE_KM)
+        MSLAddAPOGEE_KM(builder, self.APOGEE_KM)
+        MSLAddCEP_M(builder, self.CEP_M)
+        MSLAddREFERENCE_AREA_M2(builder, self.REFERENCE_AREA_M2)
+        MSLAddDRAG_COEFFICIENT(builder, self.DRAG_COEFFICIENT)
+        MSLAddHYPERSONIC_L_OVER_D(builder, self.HYPERSONIC_L_OVER_D)
+        if self.AERO_POLAR is not None:
+            MSLAddAERO_POLAR(builder, AERO_POLAR)
         MSL = MSLEnd(builder)
         return MSL

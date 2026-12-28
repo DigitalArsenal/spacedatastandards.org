@@ -15,4 +15,6 @@ public enum vamMorphologyProvenance : sbyte
   GROUND_TELESCOPE_MORPHOLOGY = 3,
   /// Conjecture. A viewer shows such a model as one.
   SPECULATIVE_ESTIMATE = 4,
+  /// Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI).
+  SATELLITE_IMAGERY_DERIVED = 5,
 };

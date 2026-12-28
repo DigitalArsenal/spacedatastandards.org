@@ -449,6 +449,44 @@ public struct LAM : IFlatbufferObject
   /// Places to watch from, the best first.
   public LaunchViewingRecommendation? VIEWING_RECOMMENDATIONS(int j) { int o = __p.__offset(146); return o != 0 ? (LaunchViewingRecommendation?)(new LaunchViewingRecommendation()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int VIEWING_RECOMMENDATIONSLength { get { int o = __p.__offset(146); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated.
+  public double TARGET_LATITUDE_DEG { get { int o = __p.__offset(148); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated.
+  public double TARGET_LONGITUDE_DEG { get { int o = __p.__offset(150); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+  public double TARGET_ALTITUDE_M { get { int o = __p.__offset(152); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Optional primary target $SIT.ID.
+  public string TARGET_SITE_ID { get { int o = __p.__offset(154); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetTARGET_SITE_IDBytes() { return __p.__vector_as_span<byte>(154, 1); }
+#else
+  public ArraySegment<byte>? GetTARGET_SITE_IDBytes() { return __p.__vector_as_arraysegment(154); }
+#endif
+  public byte[] GetTARGET_SITE_IDArray() { return __p.__vector_as_array<byte>(154); }
+  /// Optional primary target entity identifier (e.g. satellite or moving track).
+  public string TARGET_ENTITY_ID { get { int o = __p.__offset(156); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetTARGET_ENTITY_IDBytes() { return __p.__vector_as_span<byte>(156, 1); }
+#else
+  public ArraySegment<byte>? GetTARGET_ENTITY_IDBytes() { return __p.__vector_as_arraysegment(156); }
+#endif
+  public byte[] GetTARGET_ENTITY_IDArray() { return __p.__vector_as_array<byte>(156); }
+  /// Optional CIDv1 of the companion $MLS mission milestones timeline record.
+  public string MILESTONES_CID { get { int o = __p.__offset(158); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetMILESTONES_CIDBytes() { return __p.__vector_as_span<byte>(158, 1); }
+#else
+  public ArraySegment<byte>? GetMILESTONES_CIDBytes() { return __p.__vector_as_arraysegment(158); }
+#endif
+  public byte[] GetMILESTONES_CIDArray() { return __p.__vector_as_array<byte>(158); }
+  /// Optional CIDv1 of the companion $MNV burn/maneuver plan record.
+  public string MANEUVER_PLAN_CID { get { int o = __p.__offset(160); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetMANEUVER_PLAN_CIDBytes() { return __p.__vector_as_span<byte>(160, 1); }
+#else
+  public ArraySegment<byte>? GetMANEUVER_PLAN_CIDBytes() { return __p.__vector_as_arraysegment(160); }
+#endif
+  public byte[] GetMANEUVER_PLAN_CIDArray() { return __p.__vector_as_array<byte>(160); }
 
   public static Offset<LAM> CreateLAM(FlatBufferBuilder builder,
       StringOffset MESSAGE_IDOffset = default(StringOffset),
@@ -522,8 +560,18 @@ public struct LAM : IFlatbufferObject
       float TRAJECTORY_CONFIDENCE = Single.NaN,
       VectorOffset PLUME_OPTICAL_STATESOffset = default(VectorOffset),
       VectorOffset PLUME_VISIBILITY_GRIDOffset = default(VectorOffset),
-      VectorOffset VIEWING_RECOMMENDATIONSOffset = default(VectorOffset)) {
-    builder.StartTable(72);
+      VectorOffset VIEWING_RECOMMENDATIONSOffset = default(VectorOffset),
+      double TARGET_LATITUDE_DEG = Double.NaN,
+      double TARGET_LONGITUDE_DEG = Double.NaN,
+      double TARGET_ALTITUDE_M = Double.NaN,
+      StringOffset TARGET_SITE_IDOffset = default(StringOffset),
+      StringOffset TARGET_ENTITY_IDOffset = default(StringOffset),
+      StringOffset MILESTONES_CIDOffset = default(StringOffset),
+      StringOffset MANEUVER_PLAN_CIDOffset = default(StringOffset)) {
+    builder.StartTable(79);
+    LAM.AddTARGET_ALTITUDE_M(builder, TARGET_ALTITUDE_M);
+    LAM.AddTARGET_LONGITUDE_DEG(builder, TARGET_LONGITUDE_DEG);
+    LAM.AddTARGET_LATITUDE_DEG(builder, TARGET_LATITUDE_DEG);
     LAM.AddPAYLOAD_INJECTION_ERROR_M_PER_S(builder, PAYLOAD_INJECTION_ERROR_M_PER_S);
     LAM.AddINCLINATION_DEG(builder, INCLINATION_DEG);
     LAM.AddPERIAPSIS_M(builder, PERIAPSIS_M);
@@ -531,6 +579,10 @@ public struct LAM : IFlatbufferObject
     LAM.AddMAX_HEAT_FLUX_W_PER_M2(builder, MAX_HEAT_FLUX_W_PER_M2);
     LAM.AddMAX_DYNAMIC_PRESSURE_PA(builder, MAX_DYNAMIC_PRESSURE_PA);
     LAM.AddSTEP_SIZE(builder, STEP_SIZE);
+    LAM.AddMANEUVER_PLAN_CID(builder, MANEUVER_PLAN_CIDOffset);
+    LAM.AddMILESTONES_CID(builder, MILESTONES_CIDOffset);
+    LAM.AddTARGET_ENTITY_ID(builder, TARGET_ENTITY_IDOffset);
+    LAM.AddTARGET_SITE_ID(builder, TARGET_SITE_IDOffset);
     LAM.AddVIEWING_RECOMMENDATIONS(builder, VIEWING_RECOMMENDATIONSOffset);
     LAM.AddPLUME_VISIBILITY_GRID(builder, PLUME_VISIBILITY_GRIDOffset);
     LAM.AddPLUME_OPTICAL_STATES(builder, PLUME_OPTICAL_STATESOffset);
@@ -599,7 +651,7 @@ public struct LAM : IFlatbufferObject
     return LAM.EndLAM(builder);
   }
 
-  public static void StartLAM(FlatBufferBuilder builder) { builder.StartTable(72); }
+  public static void StartLAM(FlatBufferBuilder builder) { builder.StartTable(79); }
   public static void AddMESSAGE_ID(FlatBufferBuilder builder, StringOffset MESSAGE_IDOffset) { builder.AddOffset(0, MESSAGE_IDOffset.Value, 0); }
   public static void AddCREATION_DATE(FlatBufferBuilder builder, StringOffset CREATION_DATEOffset) { builder.AddOffset(1, CREATION_DATEOffset.Value, 0); }
   public static void AddORIGINATOR(FlatBufferBuilder builder, StringOffset ORIGINATOROffset) { builder.AddOffset(2, ORIGINATOROffset.Value, 0); }
@@ -827,6 +879,13 @@ public struct LAM : IFlatbufferObject
   public static VectorOffset CreateVIEWING_RECOMMENDATIONSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<LaunchViewingRecommendation>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateVIEWING_RECOMMENDATIONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<LaunchViewingRecommendation>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartVIEWING_RECOMMENDATIONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddTARGET_LATITUDE_DEG(FlatBufferBuilder builder, double TARGET_LATITUDE_DEG) { builder.AddDouble(72, TARGET_LATITUDE_DEG, Double.NaN); }
+  public static void AddTARGET_LONGITUDE_DEG(FlatBufferBuilder builder, double TARGET_LONGITUDE_DEG) { builder.AddDouble(73, TARGET_LONGITUDE_DEG, Double.NaN); }
+  public static void AddTARGET_ALTITUDE_M(FlatBufferBuilder builder, double TARGET_ALTITUDE_M) { builder.AddDouble(74, TARGET_ALTITUDE_M, Double.NaN); }
+  public static void AddTARGET_SITE_ID(FlatBufferBuilder builder, StringOffset TARGET_SITE_IDOffset) { builder.AddOffset(75, TARGET_SITE_IDOffset.Value, 0); }
+  public static void AddTARGET_ENTITY_ID(FlatBufferBuilder builder, StringOffset TARGET_ENTITY_IDOffset) { builder.AddOffset(76, TARGET_ENTITY_IDOffset.Value, 0); }
+  public static void AddMILESTONES_CID(FlatBufferBuilder builder, StringOffset MILESTONES_CIDOffset) { builder.AddOffset(77, MILESTONES_CIDOffset.Value, 0); }
+  public static void AddMANEUVER_PLAN_CID(FlatBufferBuilder builder, StringOffset MANEUVER_PLAN_CIDOffset) { builder.AddOffset(78, MANEUVER_PLAN_CIDOffset.Value, 0); }
   public static Offset<LAM> EndLAM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<LAM>(o);
@@ -942,6 +1001,13 @@ public struct LAM : IFlatbufferObject
     for (var _j = 0; _j < this.PLUME_VISIBILITY_GRIDLength; ++_j) {_o.PLUME_VISIBILITY_GRID.Add(this.PLUME_VISIBILITY_GRID(_j).HasValue ? this.PLUME_VISIBILITY_GRID(_j).Value.UnPack() : null);}
     _o.VIEWING_RECOMMENDATIONS = new List<LaunchViewingRecommendationT>();
     for (var _j = 0; _j < this.VIEWING_RECOMMENDATIONSLength; ++_j) {_o.VIEWING_RECOMMENDATIONS.Add(this.VIEWING_RECOMMENDATIONS(_j).HasValue ? this.VIEWING_RECOMMENDATIONS(_j).Value.UnPack() : null);}
+    _o.TARGET_LATITUDE_DEG = this.TARGET_LATITUDE_DEG;
+    _o.TARGET_LONGITUDE_DEG = this.TARGET_LONGITUDE_DEG;
+    _o.TARGET_ALTITUDE_M = this.TARGET_ALTITUDE_M;
+    _o.TARGET_SITE_ID = this.TARGET_SITE_ID;
+    _o.TARGET_ENTITY_ID = this.TARGET_ENTITY_ID;
+    _o.MILESTONES_CID = this.MILESTONES_CID;
+    _o.MANEUVER_PLAN_CID = this.MANEUVER_PLAN_CID;
   }
   public static Offset<LAM> Pack(FlatBufferBuilder builder, LAMT _o) {
     if (_o == null) return default(Offset<LAM>);
@@ -1142,6 +1208,10 @@ public struct LAM : IFlatbufferObject
       for (var _j = 0; _j < __VIEWING_RECOMMENDATIONS.Length; ++_j) { __VIEWING_RECOMMENDATIONS[_j] = LaunchViewingRecommendation.Pack(builder, _o.VIEWING_RECOMMENDATIONS[_j]); }
       _VIEWING_RECOMMENDATIONS = CreateVIEWING_RECOMMENDATIONSVector(builder, __VIEWING_RECOMMENDATIONS);
     }
+    var _TARGET_SITE_ID = _o.TARGET_SITE_ID == null ? default(StringOffset) : builder.CreateString(_o.TARGET_SITE_ID);
+    var _TARGET_ENTITY_ID = _o.TARGET_ENTITY_ID == null ? default(StringOffset) : builder.CreateString(_o.TARGET_ENTITY_ID);
+    var _MILESTONES_CID = _o.MILESTONES_CID == null ? default(StringOffset) : builder.CreateString(_o.MILESTONES_CID);
+    var _MANEUVER_PLAN_CID = _o.MANEUVER_PLAN_CID == null ? default(StringOffset) : builder.CreateString(_o.MANEUVER_PLAN_CID);
     return CreateLAM(
       builder,
       _MESSAGE_ID,
@@ -1215,7 +1285,14 @@ public struct LAM : IFlatbufferObject
       _o.TRAJECTORY_CONFIDENCE,
       _PLUME_OPTICAL_STATES,
       _PLUME_VISIBILITY_GRID,
-      _VIEWING_RECOMMENDATIONS);
+      _VIEWING_RECOMMENDATIONS,
+      _o.TARGET_LATITUDE_DEG,
+      _o.TARGET_LONGITUDE_DEG,
+      _o.TARGET_ALTITUDE_M,
+      _TARGET_SITE_ID,
+      _TARGET_ENTITY_ID,
+      _MILESTONES_CID,
+      _MANEUVER_PLAN_CID);
   }
 }
 
@@ -1293,6 +1370,13 @@ public class LAMT
   public List<PlumeOpticalStateT> PLUME_OPTICAL_STATES { get; set; }
   public List<LaunchPlumeVisibilityCellT> PLUME_VISIBILITY_GRID { get; set; }
   public List<LaunchViewingRecommendationT> VIEWING_RECOMMENDATIONS { get; set; }
+  public double TARGET_LATITUDE_DEG { get; set; }
+  public double TARGET_LONGITUDE_DEG { get; set; }
+  public double TARGET_ALTITUDE_M { get; set; }
+  public string TARGET_SITE_ID { get; set; }
+  public string TARGET_ENTITY_ID { get; set; }
+  public string MILESTONES_CID { get; set; }
+  public string MANEUVER_PLAN_CID { get; set; }
 
   public LAMT() {
     this.MESSAGE_ID = null;
@@ -1367,6 +1451,13 @@ public class LAMT
     this.PLUME_OPTICAL_STATES = null;
     this.PLUME_VISIBILITY_GRID = null;
     this.VIEWING_RECOMMENDATIONS = null;
+    this.TARGET_LATITUDE_DEG = Double.NaN;
+    this.TARGET_LONGITUDE_DEG = Double.NaN;
+    this.TARGET_ALTITUDE_M = Double.NaN;
+    this.TARGET_SITE_ID = null;
+    this.TARGET_ENTITY_ID = null;
+    this.MILESTONES_CID = null;
+    this.MANEUVER_PLAN_CID = null;
   }
   public static LAMT DeserializeFromBinary(byte[] fbBuffer) {
     return LAM.GetRootAsLAM(new ByteBuffer(fbBuffer)).UnPack();
@@ -1456,6 +1547,13 @@ static public class LAMVerify
       && verifier.VerifyVectorOfTables(tablePos, 142 /*PLUME_OPTICAL_STATES*/, PlumeOpticalStateVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 144 /*PLUME_VISIBILITY_GRID*/, LaunchPlumeVisibilityCellVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 146 /*VIEWING_RECOMMENDATIONS*/, LaunchViewingRecommendationVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 148 /*TARGET_LATITUDE_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 150 /*TARGET_LONGITUDE_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 152 /*TARGET_ALTITUDE_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 154 /*TARGET_SITE_ID*/, false)
+      && verifier.VerifyString(tablePos, 156 /*TARGET_ENTITY_ID*/, false)
+      && verifier.VerifyString(tablePos, 158 /*MILESTONES_CID*/, false)
+      && verifier.VerifyString(tablePos, 160 /*MANEUVER_PLAN_CID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

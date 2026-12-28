@@ -60,8 +60,16 @@ public enum ModuleType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   case structuralPier = 45
   case structuralSpan = 46
   case structuralGirder = 47
+  case buildingRoof = 48
+  case buildingFacade = 49
+  case buildingCore = 50
+  case buildingFoundation = 51
+  case runwaySurface = 52
+  case siloDoor = 53
+  case revetment = 54
+  case hardenedBunker = 55
 
-  public static var max: ModuleType { return .structuralGirder }
+  public static var max: ModuleType { return .hardenedBunker }
   public static var min: ModuleType { return .engine }
 }
 
@@ -133,11 +141,171 @@ public enum DestructionCause: Int8, FlatbuffersVectorInitializable, Enum, Verifi
   case cyberBusTakeover = 11
   case structuralMemberSeverance = 12
   case pierCollapse = 13
+  case blastOverpressure = 14
+  case thermalFlash = 15
+  case craterExcavation = 16
+  case debrisStrike = 17
+  case groundShock = 18
+  case empDamage = 19
 
-  public static var max: DestructionCause { return .pierCollapse }
+  public static var max: DestructionCause { return .empDamage }
   public static var min: DestructionCause { return .none_ }
 }
 
+
+///  Structural damage tier for an affected building or facility footprint. Append new values only.
+public enum dmgStructuralDamageClass: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case intact = 1
+  case lightFacade = 2
+  case moderateRoofBreach = 3
+  case heavyPartialCollapse = 4
+  case severeRubble = 5
+  case vaporizedCrater = 6
+
+  public static var max: dmgStructuralDamageClass { return .vaporizedCrater }
+  public static var min: dmgStructuralDamageClass { return .unspecified }
+}
+
+
+///  Per-building or per-structure physical deformation state driven by a $BLT detonation event.
+public struct DMGBuildingDeformation: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$DMG" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: DMGBuildingDeformation.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let BUILDING_ID: VOffset = 4
+    static let LATITUDE_DEG: VOffset = 6
+    static let LONGITUDE_DEG: VOffset = 8
+    static let DISTANCE_FROM_GZ_M: VOffset = 10
+    static let PEAK_OVERPRESSURE_KPA: VOffset = 12
+    static let DYNAMIC_PRESSURE_KPA: VOffset = 14
+    static let THERMAL_FLUENCE_J_PER_CM2: VOffset = 16
+    static let DAMAGE_CLASS: VOffset = 18
+    static let HEIGHT_SCALE: VOffset = 20
+    static let TILT_RAD: VOffset = 22
+    static let TILT_AZIMUTH_RAD: VOffset = 24
+    static let RUBBLE_FRACTION: VOffset = 26
+    static let SCORCH_FRACTION: VOffset = 28
+    static let CRATER_DEPTH_M: VOffset = 30
+    static let FOOTPRINT: VOffset = 32
+  }
+
+  ///  Stable building or structure identifier (e.g. Overture/OSM/RealityEdge building ID).
+  public var BUILDING_ID: String! { let o = _accessor.offset(VT.BUILDING_ID); return _accessor.string(at: o) }
+  public var BUILDING_IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.BUILDING_ID) }
+  ///  Building centroid geodetic latitude, degrees north. NaN when not stated.
+  public var LATITUDE_DEG: Double { let o = _accessor.offset(VT.LATITUDE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Building centroid geodetic longitude, degrees east. NaN when not stated.
+  public var LONGITUDE_DEG: Double { let o = _accessor.offset(VT.LONGITUDE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Ground range from detonation ground zero, m. NaN when not stated.
+  public var DISTANCE_FROM_GZ_M: Double { let o = _accessor.offset(VT.DISTANCE_FROM_GZ_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Peak incident blast overpressure at the building, kPa. NaN when not stated.
+  public var PEAK_OVERPRESSURE_KPA: Double { let o = _accessor.offset(VT.PEAK_OVERPRESSURE_KPA); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Peak dynamic (wind) blast pressure at the building, kPa. NaN when not stated.
+  public var DYNAMIC_PRESSURE_KPA: Double { let o = _accessor.offset(VT.DYNAMIC_PRESSURE_KPA); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Incident thermal fluence at the building, J/cm^2. NaN when not stated.
+  public var THERMAL_FLUENCE_J_PER_CM2: Double { let o = _accessor.offset(VT.THERMAL_FLUENCE_J_PER_CM2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Assigned structural damage classification.
+  public var DAMAGE_CLASS: dmgStructuralDamageClass { let o = _accessor.offset(VT.DAMAGE_CLASS); return o == 0 ? .unspecified : dmgStructuralDamageClass(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Vertical height retention factor in [0, 1] (1 = intact height, 0 = flattened/vaporized).
+  public var HEIGHT_SCALE: Float32 { let o = _accessor.offset(VT.HEIGHT_SCALE); return o == 0 ? 1.0 : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Structural lean / topple tilt angle away from ground zero, radians.
+  public var TILT_RAD: Float32 { let o = _accessor.offset(VT.TILT_RAD); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Azimuth direction of structural lean / topple (clockwise from true north), radians.
+  public var TILT_AZIMUTH_RAD: Float32 { let o = _accessor.offset(VT.TILT_AZIMUTH_RAD); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Fraction of structure converted to collapsed rubble in [0, 1].
+  public var RUBBLE_FRACTION: Float32 { let o = _accessor.offset(VT.RUBBLE_FRACTION); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Surface thermal charring / scorch intensity in [0, 1].
+  public var SCORCH_FRACTION: Float32 { let o = _accessor.offset(VT.SCORCH_FRACTION); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Local crater subsidence depth under this structure, m.
+  public var CRATER_DEPTH_M: Float32 { let o = _accessor.offset(VT.CRATER_DEPTH_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Optional GeoJSON polygon footprint of the affected structure.
+  public var FOOTPRINT: GJN? { let o = _accessor.offset(VT.FOOTPRINT); return o == 0 ? nil : GJN(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startDMGBuildingDeformation(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 15) }
+  public static func add(BUILDING_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BUILDING_ID, at: VT.BUILDING_ID) }
+  public static func add(LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LATITUDE_DEG, def: .nan, at: VT.LATITUDE_DEG) }
+  public static func add(LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LONGITUDE_DEG, def: .nan, at: VT.LONGITUDE_DEG) }
+  public static func add(DISTANCE_FROM_GZ_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DISTANCE_FROM_GZ_M, def: .nan, at: VT.DISTANCE_FROM_GZ_M) }
+  public static func add(PEAK_OVERPRESSURE_KPA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PEAK_OVERPRESSURE_KPA, def: .nan, at: VT.PEAK_OVERPRESSURE_KPA) }
+  public static func add(DYNAMIC_PRESSURE_KPA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DYNAMIC_PRESSURE_KPA, def: .nan, at: VT.DYNAMIC_PRESSURE_KPA) }
+  public static func add(THERMAL_FLUENCE_J_PER_CM2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THERMAL_FLUENCE_J_PER_CM2, def: .nan, at: VT.THERMAL_FLUENCE_J_PER_CM2) }
+  public static func add(DAMAGE_CLASS: dmgStructuralDamageClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DAMAGE_CLASS.rawValue, def: 0, at: VT.DAMAGE_CLASS) }
+  public static func add(HEIGHT_SCALE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HEIGHT_SCALE, def: 1.0, at: VT.HEIGHT_SCALE) }
+  public static func add(TILT_RAD: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TILT_RAD, def: 0.0, at: VT.TILT_RAD) }
+  public static func add(TILT_AZIMUTH_RAD: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TILT_AZIMUTH_RAD, def: 0.0, at: VT.TILT_AZIMUTH_RAD) }
+  public static func add(RUBBLE_FRACTION: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RUBBLE_FRACTION, def: 0.0, at: VT.RUBBLE_FRACTION) }
+  public static func add(SCORCH_FRACTION: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SCORCH_FRACTION, def: 0.0, at: VT.SCORCH_FRACTION) }
+  public static func add(CRATER_DEPTH_M: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CRATER_DEPTH_M, def: 0.0, at: VT.CRATER_DEPTH_M) }
+  public static func add(FOOTPRINT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FOOTPRINT, at: VT.FOOTPRINT) }
+  public static func endDMGBuildingDeformation(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createDMGBuildingDeformation(
+    _ fbb: inout FlatBufferBuilder,
+    BUILDING_IDOffset BUILDING_ID: Offset,
+    LATITUDE_DEG: Double = .nan,
+    LONGITUDE_DEG: Double = .nan,
+    DISTANCE_FROM_GZ_M: Double = .nan,
+    PEAK_OVERPRESSURE_KPA: Double = .nan,
+    DYNAMIC_PRESSURE_KPA: Double = .nan,
+    THERMAL_FLUENCE_J_PER_CM2: Double = .nan,
+    DAMAGE_CLASS: dmgStructuralDamageClass = .unspecified,
+    HEIGHT_SCALE: Float32 = 1.0,
+    TILT_RAD: Float32 = 0.0,
+    TILT_AZIMUTH_RAD: Float32 = 0.0,
+    RUBBLE_FRACTION: Float32 = 0.0,
+    SCORCH_FRACTION: Float32 = 0.0,
+    CRATER_DEPTH_M: Float32 = 0.0,
+    FOOTPRINTOffset FOOTPRINT: Offset = Offset()
+  ) -> Offset {
+    let __start = DMGBuildingDeformation.startDMGBuildingDeformation(&fbb)
+    DMGBuildingDeformation.add(BUILDING_ID: BUILDING_ID, &fbb)
+    DMGBuildingDeformation.add(LATITUDE_DEG: LATITUDE_DEG, &fbb)
+    DMGBuildingDeformation.add(LONGITUDE_DEG: LONGITUDE_DEG, &fbb)
+    DMGBuildingDeformation.add(DISTANCE_FROM_GZ_M: DISTANCE_FROM_GZ_M, &fbb)
+    DMGBuildingDeformation.add(PEAK_OVERPRESSURE_KPA: PEAK_OVERPRESSURE_KPA, &fbb)
+    DMGBuildingDeformation.add(DYNAMIC_PRESSURE_KPA: DYNAMIC_PRESSURE_KPA, &fbb)
+    DMGBuildingDeformation.add(THERMAL_FLUENCE_J_PER_CM2: THERMAL_FLUENCE_J_PER_CM2, &fbb)
+    DMGBuildingDeformation.add(DAMAGE_CLASS: DAMAGE_CLASS, &fbb)
+    DMGBuildingDeformation.add(HEIGHT_SCALE: HEIGHT_SCALE, &fbb)
+    DMGBuildingDeformation.add(TILT_RAD: TILT_RAD, &fbb)
+    DMGBuildingDeformation.add(TILT_AZIMUTH_RAD: TILT_AZIMUTH_RAD, &fbb)
+    DMGBuildingDeformation.add(RUBBLE_FRACTION: RUBBLE_FRACTION, &fbb)
+    DMGBuildingDeformation.add(SCORCH_FRACTION: SCORCH_FRACTION, &fbb)
+    DMGBuildingDeformation.add(CRATER_DEPTH_M: CRATER_DEPTH_M, &fbb)
+    DMGBuildingDeformation.add(FOOTPRINT: FOOTPRINT, &fbb)
+    return DMGBuildingDeformation.endDMGBuildingDeformation(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.BUILDING_ID, fieldName: "BUILDING_ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LATITUDE_DEG, fieldName: "LATITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.LONGITUDE_DEG, fieldName: "LONGITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.DISTANCE_FROM_GZ_M, fieldName: "DISTANCE_FROM_GZ_M", required: false, type: Double.self)
+    try _v.visit(field: VT.PEAK_OVERPRESSURE_KPA, fieldName: "PEAK_OVERPRESSURE_KPA", required: false, type: Double.self)
+    try _v.visit(field: VT.DYNAMIC_PRESSURE_KPA, fieldName: "DYNAMIC_PRESSURE_KPA", required: false, type: Double.self)
+    try _v.visit(field: VT.THERMAL_FLUENCE_J_PER_CM2, fieldName: "THERMAL_FLUENCE_J_PER_CM2", required: false, type: Double.self)
+    try _v.visit(field: VT.DAMAGE_CLASS, fieldName: "DAMAGE_CLASS", required: false, type: dmgStructuralDamageClass.self)
+    try _v.visit(field: VT.HEIGHT_SCALE, fieldName: "HEIGHT_SCALE", required: false, type: Float32.self)
+    try _v.visit(field: VT.TILT_RAD, fieldName: "TILT_RAD", required: false, type: Float32.self)
+    try _v.visit(field: VT.TILT_AZIMUTH_RAD, fieldName: "TILT_AZIMUTH_RAD", required: false, type: Float32.self)
+    try _v.visit(field: VT.RUBBLE_FRACTION, fieldName: "RUBBLE_FRACTION", required: false, type: Float32.self)
+    try _v.visit(field: VT.SCORCH_FRACTION, fieldName: "SCORCH_FRACTION", required: false, type: Float32.self)
+    try _v.visit(field: VT.CRATER_DEPTH_M, fieldName: "CRATER_DEPTH_M", required: false, type: Float32.self)
+    try _v.visit(field: VT.FOOTPRINT, fieldName: "FOOTPRINT", required: false, type: ForwardOffset<GJN>.self)
+    _v.finish()
+  }
+}
 
 ///  Per-subsystem health and degradation record (ground, air, naval, or spacecraft).
 public struct DMGSubsystemState: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
@@ -248,6 +416,8 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let FACTION_ID: VOffset = 42
     static let ADJUDICATION_CID: VOffset = 44
     static let SUBSYSTEMS: VOffset = 46
+    static let BLAST_EVENT_CID: VOffset = 48
+    static let BUILDING_DEFORMATIONS: VOffset = 50
   }
 
   public var OVERALL_HEALTH: Float32 { let o = _accessor.offset(VT.OVERALL_HEALTH); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
@@ -284,7 +454,12 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var ADJUDICATION_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ADJUDICATION_CID) }
   ///  Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
   public var SUBSYSTEMS: FlatbufferVector<DMGSubsystemState> { return _accessor.vector(at: VT.SUBSYSTEMS, byteSize: 4) }
-  public static func startDMG(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
+  ///  Optional CIDv1 of the originating $BLT blast/detonation event record.
+  public var BLAST_EVENT_CID: String? { let o = _accessor.offset(VT.BLAST_EVENT_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BLAST_EVENT_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BLAST_EVENT_CID) }
+  ///  Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
+  public var BUILDING_DEFORMATIONS: FlatbufferVector<DMGBuildingDeformation> { return _accessor.vector(at: VT.BUILDING_DEFORMATIONS, byteSize: 4) }
+  public static func startDMG(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
   public static func add(OVERALL_HEALTH: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OVERALL_HEALTH, def: 0.0, at: VT.OVERALL_HEALTH) }
   public static func add(MOBILITY: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOBILITY, def: 0.0, at: VT.MOBILITY) }
   public static func add(FIREPOWER: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIREPOWER, def: 0.0, at: VT.FIREPOWER) }
@@ -307,6 +482,8 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(FACTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FACTION_ID, at: VT.FACTION_ID) }
   public static func add(ADJUDICATION_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ADJUDICATION_CID, at: VT.ADJUDICATION_CID) }
   public static func addVectorOf(SUBSYSTEMS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUBSYSTEMS, at: VT.SUBSYSTEMS) }
+  public static func add(BLAST_EVENT_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BLAST_EVENT_CID, at: VT.BLAST_EVENT_CID) }
+  public static func addVectorOf(BUILDING_DEFORMATIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BUILDING_DEFORMATIONS, at: VT.BUILDING_DEFORMATIONS) }
   public static func endDMG(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createDMG(
     _ fbb: inout FlatBufferBuilder,
@@ -331,7 +508,9 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     REFERENCE_FRAMEOffset REFERENCE_FRAME: Offset = Offset(),
     FACTION_IDOffset FACTION_ID: Offset = Offset(),
     ADJUDICATION_CIDOffset ADJUDICATION_CID: Offset = Offset(),
-    SUBSYSTEMSVectorOffset SUBSYSTEMS: Offset = Offset()
+    SUBSYSTEMSVectorOffset SUBSYSTEMS: Offset = Offset(),
+    BLAST_EVENT_CIDOffset BLAST_EVENT_CID: Offset = Offset(),
+    BUILDING_DEFORMATIONSVectorOffset BUILDING_DEFORMATIONS: Offset = Offset()
   ) -> Offset {
     let __start = DMG.startDMG(&fbb)
     DMG.add(OVERALL_HEALTH: OVERALL_HEALTH, &fbb)
@@ -356,6 +535,8 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DMG.add(FACTION_ID: FACTION_ID, &fbb)
     DMG.add(ADJUDICATION_CID: ADJUDICATION_CID, &fbb)
     DMG.addVectorOf(SUBSYSTEMS: SUBSYSTEMS, &fbb)
+    DMG.add(BLAST_EVENT_CID: BLAST_EVENT_CID, &fbb)
+    DMG.addVectorOf(BUILDING_DEFORMATIONS: BUILDING_DEFORMATIONS, &fbb)
     return DMG.endDMG(&fbb, start: __start)
   }
 
@@ -383,6 +564,8 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.FACTION_ID, fieldName: "FACTION_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.ADJUDICATION_CID, fieldName: "ADJUDICATION_CID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SUBSYSTEMS, fieldName: "SUBSYSTEMS", required: false, type: ForwardOffset<Vector<ForwardOffset<DMGSubsystemState>, DMGSubsystemState>>.self)
+    try _v.visit(field: VT.BLAST_EVENT_CID, fieldName: "BLAST_EVENT_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.BUILDING_DEFORMATIONS, fieldName: "BUILDING_DEFORMATIONS", required: false, type: ForwardOffset<Vector<ForwardOffset<DMGBuildingDeformation>, DMGBuildingDeformation>>.self)
     _v.finish()
   }
 }

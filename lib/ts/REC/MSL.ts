@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { MSLAeroPolarPoint, MSLAeroPolarPointT } from './MSLAeroPolarPoint.js';
 import { MSLTestFlight, MSLTestFlightT } from './MSLTestFlight.js';
 import { MSLWarheadProfile, MSLWarheadProfileT } from './MSLWarheadProfile.js';
 import { mslDatalinkKind } from './mslDatalinkKind.js';
@@ -339,8 +340,97 @@ TEST_FLIGHT(obj?:MSLTestFlight):MSLTestFlight|null {
   return offset ? (obj || new MSLTestFlight()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Identifier of the paired $ROC multi-stage propulsion configuration.
+ */
+ROC_ID():string|null
+ROC_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ROC_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 96);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Optional CIDv1 of the paired $ROC propulsion record.
+ */
+ROC_CID():string|null
+ROC_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ROC_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 98);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Minimum operational engagement range, km. NaN means not stated.
+ */
+MIN_RANGE_KM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 100);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Maximum operational range, km. NaN means not stated.
+ */
+MAX_RANGE_KM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 102);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Nominal ballistic trajectory apogee altitude, km. NaN means not stated.
+ */
+APOGEE_KM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 104);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Circular error probable (CEP), m. NaN means not stated.
+ */
+CEP_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 106);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Aerodynamic reference cross-sectional area, m^2. NaN means not stated.
+ */
+REFERENCE_AREA_M2():number {
+  const offset = this.bb!.__offset(this.bb_pos, 108);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Nominal zero-lift drag coefficient. NaN means not stated.
+ */
+DRAG_COEFFICIENT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 110);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.
+ */
+HYPERSONIC_L_OVER_D():number {
+  const offset = this.bb!.__offset(this.bb_pos, 112);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Tabulated aerodynamic polar across Mach and angle-of-attack regimes.
+ */
+AERO_POLAR(index: number, obj?:MSLAeroPolarPoint):MSLAeroPolarPoint|null {
+  const offset = this.bb!.__offset(this.bb_pos, 114);
+  return offset ? (obj || new MSLAeroPolarPoint()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+aeroPolarLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 114);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startMSL(builder:flatbuffers.Builder) {
-  builder.startObject(46);
+  builder.startObject(56);
 }
 
 static addPositionX(builder:flatbuffers.Builder, POSITION_X:number) {
@@ -539,6 +629,58 @@ static addTestFlight(builder:flatbuffers.Builder, TEST_FLIGHTOffset:flatbuffers.
   builder.addFieldOffset(45, TEST_FLIGHTOffset, 0);
 }
 
+static addRocId(builder:flatbuffers.Builder, ROC_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(46, ROC_IDOffset, 0);
+}
+
+static addRocCid(builder:flatbuffers.Builder, ROC_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(47, ROC_CIDOffset, 0);
+}
+
+static addMinRangeKm(builder:flatbuffers.Builder, MIN_RANGE_KM:number) {
+  builder.addFieldFloat64(48, MIN_RANGE_KM, NaN);
+}
+
+static addMaxRangeKm(builder:flatbuffers.Builder, MAX_RANGE_KM:number) {
+  builder.addFieldFloat64(49, MAX_RANGE_KM, NaN);
+}
+
+static addApogeeKm(builder:flatbuffers.Builder, APOGEE_KM:number) {
+  builder.addFieldFloat64(50, APOGEE_KM, NaN);
+}
+
+static addCepM(builder:flatbuffers.Builder, CEP_M:number) {
+  builder.addFieldFloat64(51, CEP_M, NaN);
+}
+
+static addReferenceAreaM2(builder:flatbuffers.Builder, REFERENCE_AREA_M2:number) {
+  builder.addFieldFloat64(52, REFERENCE_AREA_M2, NaN);
+}
+
+static addDragCoefficient(builder:flatbuffers.Builder, DRAG_COEFFICIENT:number) {
+  builder.addFieldFloat64(53, DRAG_COEFFICIENT, NaN);
+}
+
+static addHypersonicLOverD(builder:flatbuffers.Builder, HYPERSONIC_L_OVER_D:number) {
+  builder.addFieldFloat64(54, HYPERSONIC_L_OVER_D, NaN);
+}
+
+static addAeroPolar(builder:flatbuffers.Builder, AERO_POLAROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(55, AERO_POLAROffset, 0);
+}
+
+static createAeroPolarVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startAeroPolarVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endMSL(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -600,7 +742,17 @@ unpack(): MSLT {
     this.TERMINAL_AIMPOINT_ID(),
     this.SEEKER_FOV_DEG(),
     (this.WARHEAD_PROFILE() !== null ? this.WARHEAD_PROFILE()!.unpack() : null),
-    (this.TEST_FLIGHT() !== null ? this.TEST_FLIGHT()!.unpack() : null)
+    (this.TEST_FLIGHT() !== null ? this.TEST_FLIGHT()!.unpack() : null),
+    this.ROC_ID(),
+    this.ROC_CID(),
+    this.MIN_RANGE_KM(),
+    this.MAX_RANGE_KM(),
+    this.APOGEE_KM(),
+    this.CEP_M(),
+    this.REFERENCE_AREA_M2(),
+    this.DRAG_COEFFICIENT(),
+    this.HYPERSONIC_L_OVER_D(),
+    this.bb!.createObjList<MSLAeroPolarPoint, MSLAeroPolarPointT>(this.AERO_POLAR.bind(this), this.aeroPolarLength())
   );
 }
 
@@ -652,6 +804,16 @@ unpackTo(_o: MSLT): void {
   _o.SEEKER_FOV_DEG = this.SEEKER_FOV_DEG();
   _o.WARHEAD_PROFILE = (this.WARHEAD_PROFILE() !== null ? this.WARHEAD_PROFILE()!.unpack() : null);
   _o.TEST_FLIGHT = (this.TEST_FLIGHT() !== null ? this.TEST_FLIGHT()!.unpack() : null);
+  _o.ROC_ID = this.ROC_ID();
+  _o.ROC_CID = this.ROC_CID();
+  _o.MIN_RANGE_KM = this.MIN_RANGE_KM();
+  _o.MAX_RANGE_KM = this.MAX_RANGE_KM();
+  _o.APOGEE_KM = this.APOGEE_KM();
+  _o.CEP_M = this.CEP_M();
+  _o.REFERENCE_AREA_M2 = this.REFERENCE_AREA_M2();
+  _o.DRAG_COEFFICIENT = this.DRAG_COEFFICIENT();
+  _o.HYPERSONIC_L_OVER_D = this.HYPERSONIC_L_OVER_D();
+  _o.AERO_POLAR = this.bb!.createObjList<MSLAeroPolarPoint, MSLAeroPolarPointT>(this.AERO_POLAR.bind(this), this.aeroPolarLength());
 }
 }
 
@@ -702,7 +864,17 @@ constructor(
   public TERMINAL_AIMPOINT_ID: string|Uint8Array|null = null,
   public SEEKER_FOV_DEG: number = NaN,
   public WARHEAD_PROFILE: MSLWarheadProfileT|null = null,
-  public TEST_FLIGHT: MSLTestFlightT|null = null
+  public TEST_FLIGHT: MSLTestFlightT|null = null,
+  public ROC_ID: string|Uint8Array|null = null,
+  public ROC_CID: string|Uint8Array|null = null,
+  public MIN_RANGE_KM: number = NaN,
+  public MAX_RANGE_KM: number = NaN,
+  public APOGEE_KM: number = NaN,
+  public CEP_M: number = NaN,
+  public REFERENCE_AREA_M2: number = NaN,
+  public DRAG_COEFFICIENT: number = NaN,
+  public HYPERSONIC_L_OVER_D: number = NaN,
+  public AERO_POLAR: (MSLAeroPolarPointT)[] = []
 ){}
 
 
@@ -721,6 +893,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const TERMINAL_AIMPOINT_ID = (this.TERMINAL_AIMPOINT_ID !== null ? builder.createString(this.TERMINAL_AIMPOINT_ID!) : 0);
   const WARHEAD_PROFILE = (this.WARHEAD_PROFILE !== null ? this.WARHEAD_PROFILE!.pack(builder) : 0);
   const TEST_FLIGHT = (this.TEST_FLIGHT !== null ? this.TEST_FLIGHT!.pack(builder) : 0);
+  const ROC_ID = (this.ROC_ID !== null ? builder.createString(this.ROC_ID!) : 0);
+  const ROC_CID = (this.ROC_CID !== null ? builder.createString(this.ROC_CID!) : 0);
+  const AERO_POLAR = MSL.createAeroPolarVector(builder, builder.createObjectOffsetList(this.AERO_POLAR));
 
   MSL.startMSL(builder);
   MSL.addPositionX(builder, this.POSITION_X);
@@ -769,6 +944,16 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   MSL.addSeekerFovDeg(builder, this.SEEKER_FOV_DEG);
   MSL.addWarheadProfile(builder, WARHEAD_PROFILE);
   MSL.addTestFlight(builder, TEST_FLIGHT);
+  MSL.addRocId(builder, ROC_ID);
+  MSL.addRocCid(builder, ROC_CID);
+  MSL.addMinRangeKm(builder, this.MIN_RANGE_KM);
+  MSL.addMaxRangeKm(builder, this.MAX_RANGE_KM);
+  MSL.addApogeeKm(builder, this.APOGEE_KM);
+  MSL.addCepM(builder, this.CEP_M);
+  MSL.addReferenceAreaM2(builder, this.REFERENCE_AREA_M2);
+  MSL.addDragCoefficient(builder, this.DRAG_COEFFICIENT);
+  MSL.addHypersonicLOverD(builder, this.HYPERSONIC_L_OVER_D);
+  MSL.addAeroPolar(builder, AERO_POLAR);
 
   return MSL.endMSL(builder);
 }

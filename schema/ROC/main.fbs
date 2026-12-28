@@ -1,5 +1,5 @@
-// Hash: 7d52a1c92be789367293054a6c5b4eebdd793f56d8a2b1a3189db6509d0cfab1
-// Version: 1.0.5
+// Hash: 4e3654fd4fce5008106b30a8611dfc6e51ce38f7aa1094b612aab10c29496f0d
+// Version: 1.0.6
 // -----------------------------------END_HEADER
 /// Rocket Configuration
 table ROC {
@@ -94,7 +94,32 @@ enum ENGINE_TYPE: byte {
   HYBRID,
   ION,
   NUCLEAR_THERMAL,
-  OTHER
+  OTHER,
+  /// Air-breathing turbojet engine.
+  TURBOJET = 6,
+  /// Air-breathing turbofan engine.
+  TURBOFAN = 7,
+  /// Air-breathing ramjet engine.
+  RAMJET = 8,
+  /// Air-breathing supersonic combustion ramjet engine.
+  SCRAMJET = 9,
+  /// Dual-mode ramjet/scramjet propulsion system.
+  DUAL_MODE_SCRAMJET = 10
+}
+
+/// One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.
+/// NaN means not stated.
+table ROCAeroPolarPoint {
+  /// Freestream Mach number.
+  MACH: double = nan;
+  /// Angle of attack, degrees.
+  ALPHA_DEG: double = nan;
+  /// Drag coefficient referenced to REFERENCE_AREA_M2.
+  CD: double = nan;
+  /// Lift coefficient referenced to REFERENCE_AREA_M2.
+  CL: double = nan;
+  /// Lift-to-drag ratio at this flight condition.
+  L_OVER_D: double = nan;
 }
 
 /// Where a stated figure comes from.
@@ -201,6 +226,30 @@ table STAGE {
   /// Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
   /// stated.
   HYPERSONIC_L_OVER_D: double = nan;
+
+  /// Outer diameter of the stage, m. NaN: not stated.
+  DIAMETER_M: double = nan;
+
+  /// Overall length of the stage, m. NaN: not stated.
+  LENGTH_M: double = nan;
+
+  /// Aerodynamic reference cross-sectional area, m^2. NaN: not stated.
+  REFERENCE_AREA_M2: double = nan;
+
+  /// Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.
+  DRAG_COEFFICIENT: double = nan;
+
+  /// Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.
+  IGNITION_DELAY_S: double = nan;
+
+  /// Delay after burnout before stage jettison / separation, s. NaN: not stated.
+  SEPARATION_OFFSET_S: double = nan;
+
+  /// True when this stage separates and drops after burnout.
+  DROP_ON_BURNOUT: bool = true;
+
+  /// Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
+  AERO_POLAR: [ROCAeroPolarPoint];
 }
 
 /// Sustainer Details

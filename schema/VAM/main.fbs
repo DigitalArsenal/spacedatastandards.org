@@ -1,5 +1,5 @@
-// Hash: 28499c521aca9ae3dfe775da7fc1871ef65c624eff07a7f3e32d9510864685ad
-// Version: 1.150.3
+// Hash: 7b304164b70d4b24ca2616d7cf33ffcf3aa87511eebb6039db969a50add501eb
+// Version: 1.150.4
 // -----------------------------------END_HEADER
 /// Role of one visual asset variant.
 enum visualAssetVariantKind : byte {
@@ -90,7 +90,9 @@ enum vamMorphologyProvenance : byte {
   /// Resolved images taken with a telescope on the ground.
   GROUND_TELESCOPE_MORPHOLOGY = 3,
   /// Conjecture. A viewer shows such a model as one.
-  SPECULATIVE_ESTIMATE = 4
+  SPECULATIVE_ESTIMATE = 4,
+  /// Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI).
+  SATELLITE_IMAGERY_DERIVED = 5
 }
 
 /// Three-dimensional vector.

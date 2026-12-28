@@ -396,35 +396,39 @@ enum vamMorphologyProvenance : int8_t {
   vamMorphologyProvenance_GROUND_TELESCOPE_MORPHOLOGY = 3,
   /// Conjecture. A viewer shows such a model as one.
   vamMorphologyProvenance_SPECULATIVE_ESTIMATE = 4,
+  /// Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI).
+  vamMorphologyProvenance_SATELLITE_IMAGERY_DERIVED = 5,
   vamMorphologyProvenance_MIN = vamMorphologyProvenance_UNSPECIFIED,
-  vamMorphologyProvenance_MAX = vamMorphologyProvenance_SPECULATIVE_ESTIMATE
+  vamMorphologyProvenance_MAX = vamMorphologyProvenance_SATELLITE_IMAGERY_DERIVED
 };
 
-inline const vamMorphologyProvenance (&EnumValuesvamMorphologyProvenance())[5] {
+inline const vamMorphologyProvenance (&EnumValuesvamMorphologyProvenance())[6] {
   static const vamMorphologyProvenance values[] = {
     vamMorphologyProvenance_UNSPECIFIED,
     vamMorphologyProvenance_MANUFACTURER_CAD,
     vamMorphologyProvenance_VERIFIED_NEI,
     vamMorphologyProvenance_GROUND_TELESCOPE_MORPHOLOGY,
-    vamMorphologyProvenance_SPECULATIVE_ESTIMATE
+    vamMorphologyProvenance_SPECULATIVE_ESTIMATE,
+    vamMorphologyProvenance_SATELLITE_IMAGERY_DERIVED
   };
   return values;
 }
 
 inline const char * const *EnumNamesvamMorphologyProvenance() {
-  static const char * const names[6] = {
+  static const char * const names[7] = {
     "UNSPECIFIED",
     "MANUFACTURER_CAD",
     "VERIFIED_NEI",
     "GROUND_TELESCOPE_MORPHOLOGY",
     "SPECULATIVE_ESTIMATE",
+    "SATELLITE_IMAGERY_DERIVED",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamevamMorphologyProvenance(vamMorphologyProvenance e) {
-  if (::flatbuffers::IsOutRange(e, vamMorphologyProvenance_UNSPECIFIED, vamMorphologyProvenance_SPECULATIVE_ESTIMATE)) return "";
+  if (::flatbuffers::IsOutRange(e, vamMorphologyProvenance_UNSPECIFIED, vamMorphologyProvenance_SATELLITE_IMAGERY_DERIVED)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesvamMorphologyProvenance()[index];
 }
