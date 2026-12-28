@@ -60,6 +60,34 @@ public final class MSLWarheadProfile extends com.google.flatbuffers.Table {
   public String PROVENANCE_NOTE() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer PROVENANCE_NOTEAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
   public ByteBuffer PROVENANCE_NOTEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  /**
+   * Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+   */
+  public double YIELD_KT() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+   */
+  public double MIN_YIELD_KT() { int o = __offset(20); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+   */
+  public double MAX_YIELD_KT() { int o = __offset(22); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+   */
+  public int MIRV_COUNT() { int o = __offset(24); return o != 0 ? bb.getShort(o + bb_pos) & 0xFFFF : 0; }
+  /**
+   * Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated.
+   */
+  public int DECOY_COUNT() { int o = __offset(26); return o != 0 ? bb.getShort(o + bb_pos) & 0xFFFF : 0; }
+  /**
+   * Circular error probable (CEP), m. NaN means not stated.
+   */
+  public double CEP_M() { int o = __offset(28); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+   */
+  public double NOMINAL_BURST_HEIGHT_M() { int o = __offset(30); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createMSLWarheadProfile(FlatBufferBuilder builder,
       byte WARHEAD_TYPE,
@@ -68,19 +96,33 @@ public final class MSLWarheadProfile extends com.google.flatbuffers.Table {
       double NOMINAL_STANDOFF_M,
       int TARGET_CLASS_COUPLINGOffset,
       double ESTIMATE_UNCERTAINTY_FRAC,
-      int PROVENANCE_NOTEOffset) {
-    builder.startTable(7);
+      int PROVENANCE_NOTEOffset,
+      double YIELD_KT,
+      double MIN_YIELD_KT,
+      double MAX_YIELD_KT,
+      int MIRV_COUNT,
+      int DECOY_COUNT,
+      double CEP_M,
+      double NOMINAL_BURST_HEIGHT_M) {
+    builder.startTable(14);
+    MSLWarheadProfile.addNominalBurstHeightM(builder, NOMINAL_BURST_HEIGHT_M);
+    MSLWarheadProfile.addCepM(builder, CEP_M);
+    MSLWarheadProfile.addMaxYieldKt(builder, MAX_YIELD_KT);
+    MSLWarheadProfile.addMinYieldKt(builder, MIN_YIELD_KT);
+    MSLWarheadProfile.addYieldKt(builder, YIELD_KT);
     MSLWarheadProfile.addEstimateUncertaintyFrac(builder, ESTIMATE_UNCERTAINTY_FRAC);
     MSLWarheadProfile.addNominalStandoffM(builder, NOMINAL_STANDOFF_M);
     MSLWarheadProfile.addLinerDiameterM(builder, LINER_DIAMETER_M);
     MSLWarheadProfile.addWarheadMassKg(builder, WARHEAD_MASS_KG);
     MSLWarheadProfile.addProvenanceNote(builder, PROVENANCE_NOTEOffset);
     MSLWarheadProfile.addTargetClassCoupling(builder, TARGET_CLASS_COUPLINGOffset);
+    MSLWarheadProfile.addDecoyCount(builder, DECOY_COUNT);
+    MSLWarheadProfile.addMirvCount(builder, MIRV_COUNT);
     MSLWarheadProfile.addWarheadType(builder, WARHEAD_TYPE);
     return MSLWarheadProfile.endMSLWarheadProfile(builder);
   }
 
-  public static void startMSLWarheadProfile(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startMSLWarheadProfile(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addWarheadType(FlatBufferBuilder builder, byte WARHEAD_TYPE) { builder.addByte(0, WARHEAD_TYPE, 0); }
   public static void addWarheadMassKg(FlatBufferBuilder builder, double WARHEAD_MASS_KG) { builder.addDouble(1, WARHEAD_MASS_KG, Double.NaN); }
   public static void addLinerDiameterM(FlatBufferBuilder builder, double LINER_DIAMETER_M) { builder.addDouble(2, LINER_DIAMETER_M, Double.NaN); }
@@ -88,6 +130,13 @@ public final class MSLWarheadProfile extends com.google.flatbuffers.Table {
   public static void addTargetClassCoupling(FlatBufferBuilder builder, int TARGET_CLASS_COUPLINGOffset) { builder.addOffset(4, TARGET_CLASS_COUPLINGOffset, 0); }
   public static void addEstimateUncertaintyFrac(FlatBufferBuilder builder, double ESTIMATE_UNCERTAINTY_FRAC) { builder.addDouble(5, ESTIMATE_UNCERTAINTY_FRAC, Double.NaN); }
   public static void addProvenanceNote(FlatBufferBuilder builder, int PROVENANCE_NOTEOffset) { builder.addOffset(6, PROVENANCE_NOTEOffset, 0); }
+  public static void addYieldKt(FlatBufferBuilder builder, double YIELD_KT) { builder.addDouble(7, YIELD_KT, Double.NaN); }
+  public static void addMinYieldKt(FlatBufferBuilder builder, double MIN_YIELD_KT) { builder.addDouble(8, MIN_YIELD_KT, Double.NaN); }
+  public static void addMaxYieldKt(FlatBufferBuilder builder, double MAX_YIELD_KT) { builder.addDouble(9, MAX_YIELD_KT, Double.NaN); }
+  public static void addMirvCount(FlatBufferBuilder builder, int MIRV_COUNT) { builder.addShort(10, (short) MIRV_COUNT, (short) 0); }
+  public static void addDecoyCount(FlatBufferBuilder builder, int DECOY_COUNT) { builder.addShort(11, (short) DECOY_COUNT, (short) 0); }
+  public static void addCepM(FlatBufferBuilder builder, double CEP_M) { builder.addDouble(12, CEP_M, Double.NaN); }
+  public static void addNominalBurstHeightM(FlatBufferBuilder builder, double NOMINAL_BURST_HEIGHT_M) { builder.addDouble(13, NOMINAL_BURST_HEIGHT_M, Double.NaN); }
   public static int endMSLWarheadProfile(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

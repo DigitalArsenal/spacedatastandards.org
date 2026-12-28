@@ -1,0 +1,140 @@
+// Hash: 25115ede11f484449a683bc85af18e81178fe8c25836836e65d426deb7c763f6
+// Version: 1.393.0
+// -----------------------------------END_HEADER
+include "../PVN/main.fbs";
+include "../GJN/main.fbs";
+
+// Blast and Detonation Phenomenology (BLT)
+// Description
+// Authoritative physical description of a high-explosive, thermobaric, kinetic,
+// or nuclear detonation event: yield, height of burst, fireball radius and
+// duration, mushroom/plume stabilization geometry, cratering dimensions, peak
+// EMP field, and concentric/wind-sheared hazard contours (overpressure,
+// thermal fluence, prompt radiation, fallout).
+//
+// Consumed by visualizers (volumetric mushroom cloud, shockwave ring, thermal
+// flash, ground scorch), terrain/building deformation engines ($DMG), and
+// consequence assessments ($CSA). NOTIONAL defaults to true: writers set false
+// only for real-world observed events. Unknown numeric quantities are NaN.
+
+/// Physical class and burst regime of a detonation event. Append new values only.
+enum bltDetonationKind : byte {
+  UNSPECIFIED = 0,
+  CONVENTIONAL_HE = 1,
+  THERMOBARIC = 2,
+  NUCLEAR_SURFACE_BURST = 3,
+  NUCLEAR_AIRBURST = 4,
+  NUCLEAR_SUBSURFACE_BURST = 5,
+  NUCLEAR_HIGH_ALTITUDE = 6,
+  NUCLEAR_UNDERWATER_BURST = 7,
+  HYPERVELOCITY_KINETIC = 8
+}
+
+/// Physical effect zone or contour category. Append new values only.
+enum bltZoneKind : byte {
+  UNSPECIFIED = 0,
+  FIREBALL = 1,
+  CRATER_APPARENT = 2,
+  CRATER_LIP = 3,
+  OVERPRESSURE_20_PSI = 4,
+  OVERPRESSURE_10_PSI = 5,
+  OVERPRESSURE_5_PSI = 6,
+  OVERPRESSURE_2_PSI = 7,
+  OVERPRESSURE_1_PSI = 8,
+  THERMAL_THIRD_DEGREE = 9,
+  THERMAL_SECOND_DEGREE = 10,
+  THERMAL_FIRST_DEGREE = 11,
+  RADIATION_500_REM = 12,
+  RADIATION_100_REM = 13,
+  FALLOUT_PLUME = 14,
+  CUSTOM_CONTOUR = 15
+}
+
+/// One spatial effect contour or damage ring produced by the detonation.
+table BLTZone {
+  /// Physical effect category of this contour.
+  ZONE_KIND:bltZoneKind = UNSPECIFIED;
+  /// Human-readable contour label (e.g. "5 psi overpressure", "3rd-degree thermal").
+  LABEL:string;
+  /// Equivalent circular radius from ground zero, m. NaN when non-circular or not stated.
+  RADIUS_M:double = nan;
+  /// Threshold physical quantity defining this contour (e.g. 34.47 for 5 psi in kPa). NaN when not stated.
+  THRESHOLD_VALUE:double = nan;
+  /// Units for THRESHOLD_VALUE (e.g. "kPa", "psi", "J/cm^2", "Sv", "Gy/h").
+  THRESHOLD_UNITS:string;
+  /// Optional GeoJSON polygon or multipolygon footprint (e.g. terrain-masked or wind-sheared fallout plume).
+  FOOTPRINT:GJN;
+}
+
+/// Blast and Detonation Phenomenology ($BLT)
+table BLT {
+  /// Globally unique identifier for this detonation event.
+  ID:string (required);
+  /// True when this event is from a simulation, study, or exercise.
+  NOTIONAL:bool = true;
+  /// Physical detonation class and burst regime.
+  DETONATION_KIND:bltDetonationKind = UNSPECIFIED;
+  /// Detonation epoch in ISO 8601 UTC format.
+  EPOCH:string;
+  /// Ground zero geodetic latitude, WGS-84 degrees north. NaN when not stated.
+  LATITUDE_DEG:double = nan;
+  /// Ground zero geodetic longitude, WGS-84 degrees east. NaN when not stated.
+  LONGITUDE_DEG:double = nan;
+  /// Height of burst above local terrain surface, m (0 = surface burst, negative = subsurface). NaN when not stated.
+  BURST_HEIGHT_M:double = nan;
+  /// Local terrain elevation at ground zero above WGS-84 ellipsoid, m. NaN when not stated.
+  TERRAIN_ELEVATION_M:double = nan;
+  /// Explosive yield in kilotons TNT equivalent (1 kt = 4.184e12 J). NaN when not stated.
+  YIELD_KT:double = nan;
+  /// TNT-equivalent charge mass in kilograms (useful for conventional munitions). NaN when not stated.
+  TNT_EQUIVALENT_KG:double = nan;
+  /// Fission yield fraction in [0, 1] for thermonuclear devices (governs prompt radiation and fallout). NaN when not stated.
+  FISSION_FRACTION:double = nan;
+  /// Maximum luminous fireball radius, m. NaN when not stated.
+  FIREBALL_MAX_RADIUS_M:double = nan;
+  /// Luminous fireball duration (second thermal pulse end), s. NaN when not stated.
+  FIREBALL_DURATION_S:double = nan;
+  /// Stabilized mushroom/plume cloud top altitude above ground level, m. NaN when not stated.
+  CLOUD_TOP_ALTITUDE_M:double = nan;
+  /// Stabilized mushroom cloud cap base altitude above ground level, m. NaN when not stated.
+  CLOUD_BASE_ALTITUDE_M:double = nan;
+  /// Stabilized mushroom cloud cap outer radius, m. NaN when not stated.
+  CLOUD_CAP_RADIUS_M:double = nan;
+  /// Stabilized cloud stem radius, m. NaN when not stated.
+  CLOUD_STEM_RADIUS_M:double = nan;
+  /// Time from detonation to stabilized cloud top, s. NaN when not stated.
+  CLOUD_STABILIZATION_TIME_S:double = nan;
+  /// Positive-phase blast wave duration at reference overpressure, s. NaN when not stated.
+  SHOCKWAVE_DURATION_S:double = nan;
+  /// Apparent excavated crater radius (surface/near-surface bursts), m. 0 or NaN for airbursts.
+  CRATER_RADIUS_M:double = nan;
+  /// Apparent excavated crater depth, m. 0 or NaN for airbursts.
+  CRATER_DEPTH_M:double = nan;
+  /// Raised crater ejecta lip height above original terrain, m. 0 or NaN for airbursts.
+  CRATER_LIP_HEIGHT_M:double = nan;
+  /// Peak electromagnetic pulse (E1) electric field strength at ground zero, V/m. NaN when not stated.
+  EMP_PEAK_FIELD_V_PER_M:double = nan;
+  /// Ambient tropospheric wind speed used for cloud drift and fallout shear, m/s. NaN when not stated.
+  WIND_SPEED_MPS:double = nan;
+  /// Ambient wind heading (direction wind blows toward), degrees clockwise from true north. NaN when not stated.
+  WIND_BEARING_DEG:double = nan;
+  /// Optional CIDv1 of the originating $LAM launch/trajectory record.
+  ORIGINATING_LAM_CID:string;
+  /// Optional originating $MSL missile or RV entity identifier.
+  ORIGINATING_MSL_ID:string;
+  /// Optional target $SIT.ID at or near ground zero.
+  TARGET_SITE_ID:string;
+  /// Name of the physical blast effects model (e.g. "Glasstone-Dolan-1977", "Kinney-Graham").
+  MODEL_NAME:string;
+  /// Version of the blast effects model or producing module.
+  MODEL_VERSION:string;
+  /// Source provenance and producing module metadata.
+  PROVENANCE:PVN;
+  /// Concentric and wind-sheared physical effect zones.
+  ZONES:[BLTZone];
+  /// Additional engineering notes or caveats.
+  NOTES:string;
+}
+
+root_type BLT;
+file_identifier "$BLT";

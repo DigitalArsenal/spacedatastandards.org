@@ -15,8 +15,12 @@ public final class csaEventKind {
    * An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE.
    */
   public static final byte RF_DENIAL_AREA = 2;
+  /**
+   * A blast or nuclear detonation: EVENT is a $BLT.
+   */
+  public static final byte BLAST_DETONATION = 3;
 
-  public static final String[] names = { "UNSPECIFIED", "DEBRIS_CLOUD", "RF_DENIAL_AREA", };
+  public static final String[] names = { "UNSPECIFIED", "DEBRIS_CLOUD", "RF_DENIAL_AREA", "BLAST_DETONATION", };
 
   public static String name(int e) { return names[e]; }
 }

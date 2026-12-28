@@ -76,11 +76,22 @@ enum lamMissionPhase : int8_t {
   lamMissionPhase_ORBIT_INSERTION = 7,
   lamMissionPhase_ABORT = 8,
   lamMissionPhase_COMPLETE = 9,
+  lamMissionPhase_POWERED_GLIDE = 10,
+  lamMissionPhase_HYPERSONIC_GLIDE = 11,
+  lamMissionPhase_MIDCOURSE_COAST = 12,
+  lamMissionPhase_PBV_DEPLOYMENT = 13,
+  lamMissionPhase_MIRV_SEPARATION = 14,
+  lamMissionPhase_REENTRY = 15,
+  lamMissionPhase_TERMINAL = 16,
+  lamMissionPhase_INTERCEPT = 17,
+  lamMissionPhase_IMPACT = 18,
+  lamMissionPhase_CRUISE = 19,
+  lamMissionPhase_DETONATION = 20,
   lamMissionPhase_MIN = lamMissionPhase_UNKNOWN,
-  lamMissionPhase_MAX = lamMissionPhase_COMPLETE
+  lamMissionPhase_MAX = lamMissionPhase_DETONATION
 };
 
-inline const lamMissionPhase (&EnumValueslamMissionPhase())[10] {
+inline const lamMissionPhase (&EnumValueslamMissionPhase())[21] {
   static const lamMissionPhase values[] = {
     lamMissionPhase_UNKNOWN,
     lamMissionPhase_PRELAUNCH,
@@ -91,13 +102,24 @@ inline const lamMissionPhase (&EnumValueslamMissionPhase())[10] {
     lamMissionPhase_COAST,
     lamMissionPhase_ORBIT_INSERTION,
     lamMissionPhase_ABORT,
-    lamMissionPhase_COMPLETE
+    lamMissionPhase_COMPLETE,
+    lamMissionPhase_POWERED_GLIDE,
+    lamMissionPhase_HYPERSONIC_GLIDE,
+    lamMissionPhase_MIDCOURSE_COAST,
+    lamMissionPhase_PBV_DEPLOYMENT,
+    lamMissionPhase_MIRV_SEPARATION,
+    lamMissionPhase_REENTRY,
+    lamMissionPhase_TERMINAL,
+    lamMissionPhase_INTERCEPT,
+    lamMissionPhase_IMPACT,
+    lamMissionPhase_CRUISE,
+    lamMissionPhase_DETONATION
   };
   return values;
 }
 
 inline const char * const *EnumNameslamMissionPhase() {
-  static const char * const names[11] = {
+  static const char * const names[22] = {
     "UNKNOWN",
     "PRELAUNCH",
     "LIFTOFF",
@@ -108,13 +130,24 @@ inline const char * const *EnumNameslamMissionPhase() {
     "ORBIT_INSERTION",
     "ABORT",
     "COMPLETE",
+    "POWERED_GLIDE",
+    "HYPERSONIC_GLIDE",
+    "MIDCOURSE_COAST",
+    "PBV_DEPLOYMENT",
+    "MIRV_SEPARATION",
+    "REENTRY",
+    "TERMINAL",
+    "INTERCEPT",
+    "IMPACT",
+    "CRUISE",
+    "DETONATION",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamelamMissionPhase(lamMissionPhase e) {
-  if (::flatbuffers::IsOutRange(e, lamMissionPhase_UNKNOWN, lamMissionPhase_COMPLETE)) return "";
+  if (::flatbuffers::IsOutRange(e, lamMissionPhase_UNKNOWN, lamMissionPhase_DETONATION)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameslamMissionPhase()[index];
 }
@@ -409,11 +442,21 @@ enum lamBranchKind : int8_t {
   lamBranchKind_ESTIMATED_ORBIT = 7,
   /// None of the above; the branch's NAME says what it is.
   lamBranchKind_OTHER = 8,
+  /// An independently targetable reentry vehicle separated from a post-boost bus.
+  lamBranchKind_MIRV_RV = 9,
+  /// A hypersonic boost-glide vehicle separated from its booster.
+  lamBranchKind_GLIDE_VEHICLE = 10,
+  /// A penetration aid or decoy deployed in midcourse.
+  lamBranchKind_DECOY = 11,
+  /// A post-boost vehicle / warhead dispense bus after final main-stage separation.
+  lamBranchKind_POST_BOOST_VEHICLE = 12,
+  /// A missile-defense or counter-strike interceptor branch.
+  lamBranchKind_INTERCEPTOR = 13,
   lamBranchKind_MIN = lamBranchKind_UNSPECIFIED,
-  lamBranchKind_MAX = lamBranchKind_OTHER
+  lamBranchKind_MAX = lamBranchKind_INTERCEPTOR
 };
 
-inline const lamBranchKind (&EnumValueslamBranchKind())[9] {
+inline const lamBranchKind (&EnumValueslamBranchKind())[14] {
   static const lamBranchKind values[] = {
     lamBranchKind_UNSPECIFIED,
     lamBranchKind_ASCENT_CORRIDOR,
@@ -423,13 +466,18 @@ inline const lamBranchKind (&EnumValueslamBranchKind())[9] {
     lamBranchKind_UPPER_STAGE_DISPOSAL,
     lamBranchKind_SHIP_REENTRY,
     lamBranchKind_ESTIMATED_ORBIT,
-    lamBranchKind_OTHER
+    lamBranchKind_OTHER,
+    lamBranchKind_MIRV_RV,
+    lamBranchKind_GLIDE_VEHICLE,
+    lamBranchKind_DECOY,
+    lamBranchKind_POST_BOOST_VEHICLE,
+    lamBranchKind_INTERCEPTOR
   };
   return values;
 }
 
 inline const char * const *EnumNameslamBranchKind() {
-  static const char * const names[10] = {
+  static const char * const names[15] = {
     "UNSPECIFIED",
     "ASCENT_CORRIDOR",
     "BOOSTER_RETURN",
@@ -439,13 +487,18 @@ inline const char * const *EnumNameslamBranchKind() {
     "SHIP_REENTRY",
     "ESTIMATED_ORBIT",
     "OTHER",
+    "MIRV_RV",
+    "GLIDE_VEHICLE",
+    "DECOY",
+    "POST_BOOST_VEHICLE",
+    "INTERCEPTOR",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamelamBranchKind(lamBranchKind e) {
-  if (::flatbuffers::IsOutRange(e, lamBranchKind_UNSPECIFIED, lamBranchKind_OTHER)) return "";
+  if (::flatbuffers::IsOutRange(e, lamBranchKind_UNSPECIFIED, lamBranchKind_INTERCEPTOR)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameslamBranchKind()[index];
 }
@@ -1057,7 +1110,10 @@ struct lamAscentEvent FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SPEED_M_PER_S = 16,
     VT_MASS_KG = 18,
     VT_DESCRIPTION = 20,
-    VT_VAM_PART_IDS = 22
+    VT_VAM_PART_IDS = 22,
+    VT_END_EPOCH = 24,
+    VT_DURATION_S = 26,
+    VT_PARENT_EVENT_ID = 28
   };
   /// Event identifier.
   const ::flatbuffers::String *EVENT_ID() const {
@@ -1100,6 +1156,18 @@ struct lamAscentEvent FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *VAM_PART_IDS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_VAM_PART_IDS);
   }
+  /// End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event.
+  const ::flatbuffers::String *END_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_END_EPOCH);
+  }
+  /// Duration of the event or phase span in seconds. NaN means not stated or instantaneous.
+  double DURATION_S() const {
+    return GetField<double>(VT_DURATION_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping).
+  const ::flatbuffers::String *PARENT_EVENT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PARENT_EVENT_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1119,6 +1187,11 @@ struct lamAscentEvent FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_VAM_PART_IDS) &&
            verifier.VerifyVector(VAM_PART_IDS()) &&
            verifier.VerifyVectorOfStrings(VAM_PART_IDS()) &&
+           VerifyOffset(verifier, VT_END_EPOCH) &&
+           verifier.VerifyString(END_EPOCH()) &&
+           VerifyField<double>(verifier, VT_DURATION_S, 8) &&
+           VerifyOffset(verifier, VT_PARENT_EVENT_ID) &&
+           verifier.VerifyString(PARENT_EVENT_ID()) &&
            verifier.EndTable();
   }
 };
@@ -1157,6 +1230,15 @@ struct lamAscentEventBuilder {
   void add_VAM_PART_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> VAM_PART_IDS) {
     fbb_.AddOffset(lamAscentEvent::VT_VAM_PART_IDS, VAM_PART_IDS);
   }
+  void add_END_EPOCH(::flatbuffers::Offset<::flatbuffers::String> END_EPOCH) {
+    fbb_.AddOffset(lamAscentEvent::VT_END_EPOCH, END_EPOCH);
+  }
+  void add_DURATION_S(double DURATION_S) {
+    fbb_.AddElement<double>(lamAscentEvent::VT_DURATION_S, DURATION_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PARENT_EVENT_ID(::flatbuffers::Offset<::flatbuffers::String> PARENT_EVENT_ID) {
+    fbb_.AddOffset(lamAscentEvent::VT_PARENT_EVENT_ID, PARENT_EVENT_ID);
+  }
   explicit lamAscentEventBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1179,12 +1261,18 @@ inline ::flatbuffers::Offset<lamAscentEvent> CreatelamAscentEvent(
     double SPEED_M_PER_S = 0.0,
     double MASS_KG = 0.0,
     ::flatbuffers::Offset<::flatbuffers::String> DESCRIPTION = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> VAM_PART_IDS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> VAM_PART_IDS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> END_EPOCH = 0,
+    double DURATION_S = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> PARENT_EVENT_ID = 0) {
   lamAscentEventBuilder builder_(_fbb);
+  builder_.add_DURATION_S(DURATION_S);
   builder_.add_MASS_KG(MASS_KG);
   builder_.add_SPEED_M_PER_S(SPEED_M_PER_S);
   builder_.add_ALTITUDE_M(ALTITUDE_M);
   builder_.add_TIME_FROM_LAUNCH_S(TIME_FROM_LAUNCH_S);
+  builder_.add_PARENT_EVENT_ID(PARENT_EVENT_ID);
+  builder_.add_END_EPOCH(END_EPOCH);
   builder_.add_VAM_PART_IDS(VAM_PART_IDS);
   builder_.add_DESCRIPTION(DESCRIPTION);
   builder_.add_EPOCH(EPOCH);
@@ -1205,12 +1293,17 @@ inline ::flatbuffers::Offset<lamAscentEvent> CreatelamAscentEventDirect(
     double SPEED_M_PER_S = 0.0,
     double MASS_KG = 0.0,
     const char *DESCRIPTION = nullptr,
-    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *VAM_PART_IDS = nullptr) {
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *VAM_PART_IDS = nullptr,
+    const char *END_EPOCH = nullptr,
+    double DURATION_S = std::numeric_limits<double>::quiet_NaN(),
+    const char *PARENT_EVENT_ID = nullptr) {
   auto EVENT_ID__ = EVENT_ID ? _fbb.CreateString(EVENT_ID) : 0;
   auto EVENT_TYPE__ = EVENT_TYPE ? _fbb.CreateString(EVENT_TYPE) : 0;
   auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
   auto DESCRIPTION__ = DESCRIPTION ? _fbb.CreateString(DESCRIPTION) : 0;
   auto VAM_PART_IDS__ = VAM_PART_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*VAM_PART_IDS) : 0;
+  auto END_EPOCH__ = END_EPOCH ? _fbb.CreateString(END_EPOCH) : 0;
+  auto PARENT_EVENT_ID__ = PARENT_EVENT_ID ? _fbb.CreateString(PARENT_EVENT_ID) : 0;
   return CreatelamAscentEvent(
       _fbb,
       EVENT_ID__,
@@ -1222,7 +1315,10 @@ inline ::flatbuffers::Offset<lamAscentEvent> CreatelamAscentEventDirect(
       SPEED_M_PER_S,
       MASS_KG,
       DESCRIPTION__,
-      VAM_PART_IDS__);
+      VAM_PART_IDS__,
+      END_EPOCH__,
+      DURATION_S,
+      PARENT_EVENT_ID__);
 }
 
 /// Launch-ascent constraint violation.
@@ -2138,7 +2234,14 @@ struct lamTrajectoryBranch FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Tabl
     VT_LATITUDE_DEG = 12,
     VT_LONGITUDE_DEG = 14,
     VT_ALTITUDE_M = 16,
-    VT_TRAJECTORY_OEM = 18
+    VT_TRAJECTORY_OEM = 18,
+    VT_TARGET_LATITUDE_DEG = 20,
+    VT_TARGET_LONGITUDE_DEG = 22,
+    VT_TARGET_ALTITUDE_M = 24,
+    VT_TARGET_SITE_ID = 26,
+    VT_WARHEAD_YIELD_KT = 28,
+    VT_DETONATION_HEIGHT_M = 30,
+    VT_SEPARATION_TIME_S = 32
   };
   /// Identifier of the branch, unique within this LAM.
   const ::flatbuffers::String *BRANCH_ID() const {
@@ -2173,6 +2276,34 @@ struct lamTrajectoryBranch FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Tabl
   const OEM *TRAJECTORY_OEM() const {
     return GetPointer<const OEM *>(VT_TRAJECTORY_OEM);
   }
+  /// Target geodetic latitude for this branch, degrees north. NaN means not stated.
+  double TARGET_LATITUDE_DEG() const {
+    return GetField<double>(VT_TARGET_LATITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Target geodetic longitude for this branch, degrees east. NaN means not stated.
+  double TARGET_LONGITUDE_DEG() const {
+    return GetField<double>(VT_TARGET_LONGITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+  double TARGET_ALTITUDE_M() const {
+    return GetField<double>(VT_TARGET_ALTITUDE_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Optional target $SIT.ID for this branch.
+  const ::flatbuffers::String *TARGET_SITE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TARGET_SITE_ID);
+  }
+  /// Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.
+  double WARHEAD_YIELD_KT() const {
+    return GetField<double>(VT_WARHEAD_YIELD_KT, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.
+  double DETONATION_HEIGHT_M() const {
+    return GetField<double>(VT_DETONATION_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.
+  double SEPARATION_TIME_S() const {
+    return GetField<double>(VT_SEPARATION_TIME_S, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2191,6 +2322,14 @@ struct lamTrajectoryBranch FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Tabl
            verifier.VerifyVector(ALTITUDE_M()) &&
            VerifyOffset(verifier, VT_TRAJECTORY_OEM) &&
            verifier.VerifyTable(TRAJECTORY_OEM()) &&
+           VerifyField<double>(verifier, VT_TARGET_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_TARGET_LONGITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_TARGET_ALTITUDE_M, 8) &&
+           VerifyOffset(verifier, VT_TARGET_SITE_ID) &&
+           verifier.VerifyString(TARGET_SITE_ID()) &&
+           VerifyField<double>(verifier, VT_WARHEAD_YIELD_KT, 8) &&
+           VerifyField<double>(verifier, VT_DETONATION_HEIGHT_M, 8) &&
+           VerifyField<double>(verifier, VT_SEPARATION_TIME_S, 8) &&
            verifier.EndTable();
   }
 };
@@ -2223,6 +2362,27 @@ struct lamTrajectoryBranchBuilder {
   void add_TRAJECTORY_OEM(::flatbuffers::Offset<OEM> TRAJECTORY_OEM) {
     fbb_.AddOffset(lamTrajectoryBranch::VT_TRAJECTORY_OEM, TRAJECTORY_OEM);
   }
+  void add_TARGET_LATITUDE_DEG(double TARGET_LATITUDE_DEG) {
+    fbb_.AddElement<double>(lamTrajectoryBranch::VT_TARGET_LATITUDE_DEG, TARGET_LATITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TARGET_LONGITUDE_DEG(double TARGET_LONGITUDE_DEG) {
+    fbb_.AddElement<double>(lamTrajectoryBranch::VT_TARGET_LONGITUDE_DEG, TARGET_LONGITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TARGET_ALTITUDE_M(double TARGET_ALTITUDE_M) {
+    fbb_.AddElement<double>(lamTrajectoryBranch::VT_TARGET_ALTITUDE_M, TARGET_ALTITUDE_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TARGET_SITE_ID(::flatbuffers::Offset<::flatbuffers::String> TARGET_SITE_ID) {
+    fbb_.AddOffset(lamTrajectoryBranch::VT_TARGET_SITE_ID, TARGET_SITE_ID);
+  }
+  void add_WARHEAD_YIELD_KT(double WARHEAD_YIELD_KT) {
+    fbb_.AddElement<double>(lamTrajectoryBranch::VT_WARHEAD_YIELD_KT, WARHEAD_YIELD_KT, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DETONATION_HEIGHT_M(double DETONATION_HEIGHT_M) {
+    fbb_.AddElement<double>(lamTrajectoryBranch::VT_DETONATION_HEIGHT_M, DETONATION_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SEPARATION_TIME_S(double SEPARATION_TIME_S) {
+    fbb_.AddElement<double>(lamTrajectoryBranch::VT_SEPARATION_TIME_S, SEPARATION_TIME_S, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit lamTrajectoryBranchBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2244,8 +2404,22 @@ inline ::flatbuffers::Offset<lamTrajectoryBranch> CreatelamTrajectoryBranch(
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> LATITUDE_DEG = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> LONGITUDE_DEG = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> ALTITUDE_M = 0,
-    ::flatbuffers::Offset<OEM> TRAJECTORY_OEM = 0) {
+    ::flatbuffers::Offset<OEM> TRAJECTORY_OEM = 0,
+    double TARGET_LATITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double TARGET_LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double TARGET_ALTITUDE_M = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> TARGET_SITE_ID = 0,
+    double WARHEAD_YIELD_KT = std::numeric_limits<double>::quiet_NaN(),
+    double DETONATION_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    double SEPARATION_TIME_S = std::numeric_limits<double>::quiet_NaN()) {
   lamTrajectoryBranchBuilder builder_(_fbb);
+  builder_.add_SEPARATION_TIME_S(SEPARATION_TIME_S);
+  builder_.add_DETONATION_HEIGHT_M(DETONATION_HEIGHT_M);
+  builder_.add_WARHEAD_YIELD_KT(WARHEAD_YIELD_KT);
+  builder_.add_TARGET_ALTITUDE_M(TARGET_ALTITUDE_M);
+  builder_.add_TARGET_LONGITUDE_DEG(TARGET_LONGITUDE_DEG);
+  builder_.add_TARGET_LATITUDE_DEG(TARGET_LATITUDE_DEG);
+  builder_.add_TARGET_SITE_ID(TARGET_SITE_ID);
   builder_.add_TRAJECTORY_OEM(TRAJECTORY_OEM);
   builder_.add_ALTITUDE_M(ALTITUDE_M);
   builder_.add_LONGITUDE_DEG(LONGITUDE_DEG);
@@ -2266,13 +2440,21 @@ inline ::flatbuffers::Offset<lamTrajectoryBranch> CreatelamTrajectoryBranchDirec
     const std::vector<double> *LATITUDE_DEG = nullptr,
     const std::vector<double> *LONGITUDE_DEG = nullptr,
     const std::vector<double> *ALTITUDE_M = nullptr,
-    ::flatbuffers::Offset<OEM> TRAJECTORY_OEM = 0) {
+    ::flatbuffers::Offset<OEM> TRAJECTORY_OEM = 0,
+    double TARGET_LATITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double TARGET_LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double TARGET_ALTITUDE_M = std::numeric_limits<double>::quiet_NaN(),
+    const char *TARGET_SITE_ID = nullptr,
+    double WARHEAD_YIELD_KT = std::numeric_limits<double>::quiet_NaN(),
+    double DETONATION_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    double SEPARATION_TIME_S = std::numeric_limits<double>::quiet_NaN()) {
   auto BRANCH_ID__ = BRANCH_ID ? _fbb.CreateString(BRANCH_ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto TIME_FROM_LAUNCH_S__ = TIME_FROM_LAUNCH_S ? _fbb.CreateVector<double>(*TIME_FROM_LAUNCH_S) : 0;
   auto LATITUDE_DEG__ = LATITUDE_DEG ? _fbb.CreateVector<double>(*LATITUDE_DEG) : 0;
   auto LONGITUDE_DEG__ = LONGITUDE_DEG ? _fbb.CreateVector<double>(*LONGITUDE_DEG) : 0;
   auto ALTITUDE_M__ = ALTITUDE_M ? _fbb.CreateVector<double>(*ALTITUDE_M) : 0;
+  auto TARGET_SITE_ID__ = TARGET_SITE_ID ? _fbb.CreateString(TARGET_SITE_ID) : 0;
   return CreatelamTrajectoryBranch(
       _fbb,
       BRANCH_ID__,
@@ -2282,7 +2464,14 @@ inline ::flatbuffers::Offset<lamTrajectoryBranch> CreatelamTrajectoryBranchDirec
       LATITUDE_DEG__,
       LONGITUDE_DEG__,
       ALTITUDE_M__,
-      TRAJECTORY_OEM);
+      TRAJECTORY_OEM,
+      TARGET_LATITUDE_DEG,
+      TARGET_LONGITUDE_DEG,
+      TARGET_ALTITUDE_M,
+      TARGET_SITE_ID__,
+      WARHEAD_YIELD_KT,
+      DETONATION_HEIGHT_M,
+      SEPARATION_TIME_S);
 }
 
 /// The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is
@@ -2569,7 +2758,14 @@ struct LAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_TRAJECTORY_CONFIDENCE = 140,
     VT_PLUME_OPTICAL_STATES = 142,
     VT_PLUME_VISIBILITY_GRID = 144,
-    VT_VIEWING_RECOMMENDATIONS = 146
+    VT_VIEWING_RECOMMENDATIONS = 146,
+    VT_TARGET_LATITUDE_DEG = 148,
+    VT_TARGET_LONGITUDE_DEG = 150,
+    VT_TARGET_ALTITUDE_M = 152,
+    VT_TARGET_SITE_ID = 154,
+    VT_TARGET_ENTITY_ID = 156,
+    VT_MILESTONES_CID = 158,
+    VT_MANEUVER_PLAN_CID = 160
   };
   /// Producer-defined message identifier.
   const ::flatbuffers::String *MESSAGE_ID() const {
@@ -2862,6 +3058,34 @@ struct LAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<LaunchViewingRecommendation>> *VIEWING_RECOMMENDATIONS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<LaunchViewingRecommendation>> *>(VT_VIEWING_RECOMMENDATIONS);
   }
+  /// Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated.
+  double TARGET_LATITUDE_DEG() const {
+    return GetField<double>(VT_TARGET_LATITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated.
+  double TARGET_LONGITUDE_DEG() const {
+    return GetField<double>(VT_TARGET_LONGITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+  double TARGET_ALTITUDE_M() const {
+    return GetField<double>(VT_TARGET_ALTITUDE_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Optional primary target $SIT.ID.
+  const ::flatbuffers::String *TARGET_SITE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TARGET_SITE_ID);
+  }
+  /// Optional primary target entity identifier (e.g. satellite or moving track).
+  const ::flatbuffers::String *TARGET_ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TARGET_ENTITY_ID);
+  }
+  /// Optional CIDv1 of the companion $MLS mission milestones timeline record.
+  const ::flatbuffers::String *MILESTONES_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MILESTONES_CID);
+  }
+  /// Optional CIDv1 of the companion $MNV burn/maneuver plan record.
+  const ::flatbuffers::String *MANEUVER_PLAN_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MANEUVER_PLAN_CID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -3010,6 +3234,17 @@ struct LAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_VIEWING_RECOMMENDATIONS) &&
            verifier.VerifyVector(VIEWING_RECOMMENDATIONS()) &&
            verifier.VerifyVectorOfTables(VIEWING_RECOMMENDATIONS()) &&
+           VerifyField<double>(verifier, VT_TARGET_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_TARGET_LONGITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_TARGET_ALTITUDE_M, 8) &&
+           VerifyOffset(verifier, VT_TARGET_SITE_ID) &&
+           verifier.VerifyString(TARGET_SITE_ID()) &&
+           VerifyOffset(verifier, VT_TARGET_ENTITY_ID) &&
+           verifier.VerifyString(TARGET_ENTITY_ID()) &&
+           VerifyOffset(verifier, VT_MILESTONES_CID) &&
+           verifier.VerifyString(MILESTONES_CID()) &&
+           VerifyOffset(verifier, VT_MANEUVER_PLAN_CID) &&
+           verifier.VerifyString(MANEUVER_PLAN_CID()) &&
            verifier.EndTable();
   }
 };
@@ -3234,6 +3469,27 @@ struct LAMBuilder {
   void add_VIEWING_RECOMMENDATIONS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LaunchViewingRecommendation>>> VIEWING_RECOMMENDATIONS) {
     fbb_.AddOffset(LAM::VT_VIEWING_RECOMMENDATIONS, VIEWING_RECOMMENDATIONS);
   }
+  void add_TARGET_LATITUDE_DEG(double TARGET_LATITUDE_DEG) {
+    fbb_.AddElement<double>(LAM::VT_TARGET_LATITUDE_DEG, TARGET_LATITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TARGET_LONGITUDE_DEG(double TARGET_LONGITUDE_DEG) {
+    fbb_.AddElement<double>(LAM::VT_TARGET_LONGITUDE_DEG, TARGET_LONGITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TARGET_ALTITUDE_M(double TARGET_ALTITUDE_M) {
+    fbb_.AddElement<double>(LAM::VT_TARGET_ALTITUDE_M, TARGET_ALTITUDE_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TARGET_SITE_ID(::flatbuffers::Offset<::flatbuffers::String> TARGET_SITE_ID) {
+    fbb_.AddOffset(LAM::VT_TARGET_SITE_ID, TARGET_SITE_ID);
+  }
+  void add_TARGET_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> TARGET_ENTITY_ID) {
+    fbb_.AddOffset(LAM::VT_TARGET_ENTITY_ID, TARGET_ENTITY_ID);
+  }
+  void add_MILESTONES_CID(::flatbuffers::Offset<::flatbuffers::String> MILESTONES_CID) {
+    fbb_.AddOffset(LAM::VT_MILESTONES_CID, MILESTONES_CID);
+  }
+  void add_MANEUVER_PLAN_CID(::flatbuffers::Offset<::flatbuffers::String> MANEUVER_PLAN_CID) {
+    fbb_.AddOffset(LAM::VT_MANEUVER_PLAN_CID, MANEUVER_PLAN_CID);
+  }
   explicit LAMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -3318,8 +3574,18 @@ inline ::flatbuffers::Offset<LAM> CreateLAM(
     float TRAJECTORY_CONFIDENCE = std::numeric_limits<float>::quiet_NaN(),
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PlumeOpticalState>>> PLUME_OPTICAL_STATES = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LaunchPlumeVisibilityCell>>> PLUME_VISIBILITY_GRID = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LaunchViewingRecommendation>>> VIEWING_RECOMMENDATIONS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LaunchViewingRecommendation>>> VIEWING_RECOMMENDATIONS = 0,
+    double TARGET_LATITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double TARGET_LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double TARGET_ALTITUDE_M = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> TARGET_SITE_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TARGET_ENTITY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MILESTONES_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MANEUVER_PLAN_CID = 0) {
   LAMBuilder builder_(_fbb);
+  builder_.add_TARGET_ALTITUDE_M(TARGET_ALTITUDE_M);
+  builder_.add_TARGET_LONGITUDE_DEG(TARGET_LONGITUDE_DEG);
+  builder_.add_TARGET_LATITUDE_DEG(TARGET_LATITUDE_DEG);
   builder_.add_PAYLOAD_INJECTION_ERROR_M_PER_S(PAYLOAD_INJECTION_ERROR_M_PER_S);
   builder_.add_INCLINATION_DEG(INCLINATION_DEG);
   builder_.add_PERIAPSIS_M(PERIAPSIS_M);
@@ -3327,6 +3593,10 @@ inline ::flatbuffers::Offset<LAM> CreateLAM(
   builder_.add_MAX_HEAT_FLUX_W_PER_M2(MAX_HEAT_FLUX_W_PER_M2);
   builder_.add_MAX_DYNAMIC_PRESSURE_PA(MAX_DYNAMIC_PRESSURE_PA);
   builder_.add_STEP_SIZE(STEP_SIZE);
+  builder_.add_MANEUVER_PLAN_CID(MANEUVER_PLAN_CID);
+  builder_.add_MILESTONES_CID(MILESTONES_CID);
+  builder_.add_TARGET_ENTITY_ID(TARGET_ENTITY_ID);
+  builder_.add_TARGET_SITE_ID(TARGET_SITE_ID);
   builder_.add_VIEWING_RECOMMENDATIONS(VIEWING_RECOMMENDATIONS);
   builder_.add_PLUME_VISIBILITY_GRID(PLUME_VISIBILITY_GRID);
   builder_.add_PLUME_OPTICAL_STATES(PLUME_OPTICAL_STATES);
@@ -3468,7 +3738,14 @@ inline ::flatbuffers::Offset<LAM> CreateLAMDirect(
     float TRAJECTORY_CONFIDENCE = std::numeric_limits<float>::quiet_NaN(),
     const std::vector<::flatbuffers::Offset<PlumeOpticalState>> *PLUME_OPTICAL_STATES = nullptr,
     const std::vector<::flatbuffers::Offset<LaunchPlumeVisibilityCell>> *PLUME_VISIBILITY_GRID = nullptr,
-    const std::vector<::flatbuffers::Offset<LaunchViewingRecommendation>> *VIEWING_RECOMMENDATIONS = nullptr) {
+    const std::vector<::flatbuffers::Offset<LaunchViewingRecommendation>> *VIEWING_RECOMMENDATIONS = nullptr,
+    double TARGET_LATITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double TARGET_LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double TARGET_ALTITUDE_M = std::numeric_limits<double>::quiet_NaN(),
+    const char *TARGET_SITE_ID = nullptr,
+    const char *TARGET_ENTITY_ID = nullptr,
+    const char *MILESTONES_CID = nullptr,
+    const char *MANEUVER_PLAN_CID = nullptr) {
   auto MESSAGE_ID__ = MESSAGE_ID ? _fbb.CreateString(MESSAGE_ID) : 0;
   auto CREATION_DATE__ = CREATION_DATE ? _fbb.CreateString(CREATION_DATE) : 0;
   auto ORIGINATOR__ = ORIGINATOR ? _fbb.CreateString(ORIGINATOR) : 0;
@@ -3519,6 +3796,10 @@ inline ::flatbuffers::Offset<LAM> CreateLAMDirect(
   auto PLUME_OPTICAL_STATES__ = PLUME_OPTICAL_STATES ? _fbb.CreateVector<::flatbuffers::Offset<PlumeOpticalState>>(*PLUME_OPTICAL_STATES) : 0;
   auto PLUME_VISIBILITY_GRID__ = PLUME_VISIBILITY_GRID ? _fbb.CreateVector<::flatbuffers::Offset<LaunchPlumeVisibilityCell>>(*PLUME_VISIBILITY_GRID) : 0;
   auto VIEWING_RECOMMENDATIONS__ = VIEWING_RECOMMENDATIONS ? _fbb.CreateVector<::flatbuffers::Offset<LaunchViewingRecommendation>>(*VIEWING_RECOMMENDATIONS) : 0;
+  auto TARGET_SITE_ID__ = TARGET_SITE_ID ? _fbb.CreateString(TARGET_SITE_ID) : 0;
+  auto TARGET_ENTITY_ID__ = TARGET_ENTITY_ID ? _fbb.CreateString(TARGET_ENTITY_ID) : 0;
+  auto MILESTONES_CID__ = MILESTONES_CID ? _fbb.CreateString(MILESTONES_CID) : 0;
+  auto MANEUVER_PLAN_CID__ = MANEUVER_PLAN_CID ? _fbb.CreateString(MANEUVER_PLAN_CID) : 0;
   return CreateLAM(
       _fbb,
       MESSAGE_ID__,
@@ -3592,7 +3873,14 @@ inline ::flatbuffers::Offset<LAM> CreateLAMDirect(
       TRAJECTORY_CONFIDENCE,
       PLUME_OPTICAL_STATES__,
       PLUME_VISIBILITY_GRID__,
-      VIEWING_RECOMMENDATIONS__);
+      VIEWING_RECOMMENDATIONS__,
+      TARGET_LATITUDE_DEG,
+      TARGET_LONGITUDE_DEG,
+      TARGET_ALTITUDE_M,
+      TARGET_SITE_ID__,
+      TARGET_ENTITY_ID__,
+      MILESTONES_CID__,
+      MANEUVER_PLAN_CID__);
 }
 
 inline const LAM *GetLAM(const void *buf) {

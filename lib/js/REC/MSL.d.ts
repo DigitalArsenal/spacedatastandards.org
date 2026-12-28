@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { MSLAeroPolarPoint, MSLAeroPolarPointT } from './MSLAeroPolarPoint.js';
 import { MSLTestFlight, MSLTestFlightT } from './MSLTestFlight.js';
 import { MSLWarheadProfile, MSLWarheadProfileT } from './MSLWarheadProfile.js';
 import { mslDatalinkKind } from './mslDatalinkKind.js';
@@ -114,6 +115,49 @@ export declare class MSL implements flatbuffers.IUnpackableObject<MSLT> {
      * Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
      */
     TEST_FLIGHT(obj?: MSLTestFlight): MSLTestFlight | null;
+    /**
+     * Identifier of the paired $ROC multi-stage propulsion configuration.
+     */
+    ROC_ID(): string | null;
+    ROC_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Optional CIDv1 of the paired $ROC propulsion record.
+     */
+    ROC_CID(): string | null;
+    ROC_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Minimum operational engagement range, km. NaN means not stated.
+     */
+    MIN_RANGE_KM(): number;
+    /**
+     * Maximum operational range, km. NaN means not stated.
+     */
+    MAX_RANGE_KM(): number;
+    /**
+     * Nominal ballistic trajectory apogee altitude, km. NaN means not stated.
+     */
+    APOGEE_KM(): number;
+    /**
+     * Circular error probable (CEP), m. NaN means not stated.
+     */
+    CEP_M(): number;
+    /**
+     * Aerodynamic reference cross-sectional area, m^2. NaN means not stated.
+     */
+    REFERENCE_AREA_M2(): number;
+    /**
+     * Nominal zero-lift drag coefficient. NaN means not stated.
+     */
+    DRAG_COEFFICIENT(): number;
+    /**
+     * Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.
+     */
+    HYPERSONIC_L_OVER_D(): number;
+    /**
+     * Tabulated aerodynamic polar across Mach and angle-of-attack regimes.
+     */
+    AERO_POLAR(index: number, obj?: MSLAeroPolarPoint): MSLAeroPolarPoint | null;
+    aeroPolarLength(): number;
     static startMSL(builder: flatbuffers.Builder): void;
     static addPositionX(builder: flatbuffers.Builder, POSITION_X: number): void;
     static addPositionY(builder: flatbuffers.Builder, POSITION_Y: number): void;
@@ -163,6 +207,18 @@ export declare class MSL implements flatbuffers.IUnpackableObject<MSLT> {
     static addSeekerFovDeg(builder: flatbuffers.Builder, SEEKER_FOV_DEG: number): void;
     static addWarheadProfile(builder: flatbuffers.Builder, WARHEAD_PROFILEOffset: flatbuffers.Offset): void;
     static addTestFlight(builder: flatbuffers.Builder, TEST_FLIGHTOffset: flatbuffers.Offset): void;
+    static addRocId(builder: flatbuffers.Builder, ROC_IDOffset: flatbuffers.Offset): void;
+    static addRocCid(builder: flatbuffers.Builder, ROC_CIDOffset: flatbuffers.Offset): void;
+    static addMinRangeKm(builder: flatbuffers.Builder, MIN_RANGE_KM: number): void;
+    static addMaxRangeKm(builder: flatbuffers.Builder, MAX_RANGE_KM: number): void;
+    static addApogeeKm(builder: flatbuffers.Builder, APOGEE_KM: number): void;
+    static addCepM(builder: flatbuffers.Builder, CEP_M: number): void;
+    static addReferenceAreaM2(builder: flatbuffers.Builder, REFERENCE_AREA_M2: number): void;
+    static addDragCoefficient(builder: flatbuffers.Builder, DRAG_COEFFICIENT: number): void;
+    static addHypersonicLOverD(builder: flatbuffers.Builder, HYPERSONIC_L_OVER_D: number): void;
+    static addAeroPolar(builder: flatbuffers.Builder, AERO_POLAROffset: flatbuffers.Offset): void;
+    static createAeroPolarVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startAeroPolarVector(builder: flatbuffers.Builder, numElems: number): void;
     static endMSL(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishMSLBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedMSLBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -216,7 +272,17 @@ export declare class MSLT implements flatbuffers.IGeneratedObject {
     SEEKER_FOV_DEG: number;
     WARHEAD_PROFILE: MSLWarheadProfileT | null;
     TEST_FLIGHT: MSLTestFlightT | null;
-    constructor(POSITION_X?: number, POSITION_Y?: number, POSITION_Z?: number, VELOCITY_X?: number, VELOCITY_Y?: number, VELOCITY_Z?: number, ATTITUDE_X?: number, ATTITUDE_Y?: number, ATTITUDE_Z?: number, ATTITUDE_W?: number, OMEGA_X?: number, OMEGA_Y?: number, OMEGA_Z?: number, MASS?: number, MASS_INITIAL?: number, TARGET_POSITION_X?: number, TARGET_POSITION_Y?: number, TARGET_POSITION_Z?: number, TARGET_VELOCITY_X?: number, TARGET_VELOCITY_Y?: number, TARGET_VELOCITY_Z?: number, MISS_DISTANCE?: number, SEEKER?: string | Uint8Array | null, MOTOR?: string | Uint8Array | null, GUIDANCE_CMD?: string | Uint8Array | null, PHASE?: number, GUIDANCE_LAW?: number, TYPE?: number, ARMED?: number, TIME_OF_FLIGHT?: number, MAX_G?: number, RESERVED?: (number)[], ENTITY_ID?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, REFERENCE_FRAME?: string | Uint8Array | null, FACTION_ID?: string | Uint8Array | null, TARGET_ENTITY_ID?: string | Uint8Array | null, ORDER_ID?: string | Uint8Array | null, DATALINK_MODE?: mslDatalinkKind, DATALINK_STATUS?: mslDatalinkState, RELAY_ENTITY_ID?: string | Uint8Array | null, DATALINK_LATENCY_MS?: number, TERMINAL_AIMPOINT_ID?: string | Uint8Array | null, SEEKER_FOV_DEG?: number, WARHEAD_PROFILE?: MSLWarheadProfileT | null, TEST_FLIGHT?: MSLTestFlightT | null);
+    ROC_ID: string | Uint8Array | null;
+    ROC_CID: string | Uint8Array | null;
+    MIN_RANGE_KM: number;
+    MAX_RANGE_KM: number;
+    APOGEE_KM: number;
+    CEP_M: number;
+    REFERENCE_AREA_M2: number;
+    DRAG_COEFFICIENT: number;
+    HYPERSONIC_L_OVER_D: number;
+    AERO_POLAR: (MSLAeroPolarPointT)[];
+    constructor(POSITION_X?: number, POSITION_Y?: number, POSITION_Z?: number, VELOCITY_X?: number, VELOCITY_Y?: number, VELOCITY_Z?: number, ATTITUDE_X?: number, ATTITUDE_Y?: number, ATTITUDE_Z?: number, ATTITUDE_W?: number, OMEGA_X?: number, OMEGA_Y?: number, OMEGA_Z?: number, MASS?: number, MASS_INITIAL?: number, TARGET_POSITION_X?: number, TARGET_POSITION_Y?: number, TARGET_POSITION_Z?: number, TARGET_VELOCITY_X?: number, TARGET_VELOCITY_Y?: number, TARGET_VELOCITY_Z?: number, MISS_DISTANCE?: number, SEEKER?: string | Uint8Array | null, MOTOR?: string | Uint8Array | null, GUIDANCE_CMD?: string | Uint8Array | null, PHASE?: number, GUIDANCE_LAW?: number, TYPE?: number, ARMED?: number, TIME_OF_FLIGHT?: number, MAX_G?: number, RESERVED?: (number)[], ENTITY_ID?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, REFERENCE_FRAME?: string | Uint8Array | null, FACTION_ID?: string | Uint8Array | null, TARGET_ENTITY_ID?: string | Uint8Array | null, ORDER_ID?: string | Uint8Array | null, DATALINK_MODE?: mslDatalinkKind, DATALINK_STATUS?: mslDatalinkState, RELAY_ENTITY_ID?: string | Uint8Array | null, DATALINK_LATENCY_MS?: number, TERMINAL_AIMPOINT_ID?: string | Uint8Array | null, SEEKER_FOV_DEG?: number, WARHEAD_PROFILE?: MSLWarheadProfileT | null, TEST_FLIGHT?: MSLTestFlightT | null, ROC_ID?: string | Uint8Array | null, ROC_CID?: string | Uint8Array | null, MIN_RANGE_KM?: number, MAX_RANGE_KM?: number, APOGEE_KM?: number, CEP_M?: number, REFERENCE_AREA_M2?: number, DRAG_COEFFICIENT?: number, HYPERSONIC_L_OVER_D?: number, AERO_POLAR?: (MSLAeroPolarPointT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=MSL.d.ts.map

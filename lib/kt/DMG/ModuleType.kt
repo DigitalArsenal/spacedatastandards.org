@@ -51,5 +51,13 @@ class ModuleType private constructor() {
         const val STRUCTURAL_PIER: Byte = 45
         const val STRUCTURAL_SPAN: Byte = 46
         const val STRUCTURAL_GIRDER: Byte = 47
+        const val BUILDING_ROOF: Byte = 48
+        const val BUILDING_FACADE: Byte = 49
+        const val BUILDING_CORE: Byte = 50
+        const val BUILDING_FOUNDATION: Byte = 51
+        const val RUNWAY_SURFACE: Byte = 52
+        const val SILO_DOOR: Byte = 53
+        const val REVETMENT: Byte = 54
+        const val HARDENED_BUNKER: Byte = 55
     }
 }

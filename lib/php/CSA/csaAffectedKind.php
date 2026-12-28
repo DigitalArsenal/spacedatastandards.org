@@ -7,11 +7,17 @@ class csaAffectedKind
     const UNSPECIFIED = 0;
     const SPACE_OBJECT = 1;
     const GROUND_SITE = 2;
+    /// An individual building or urban structure footprint affected by a blast event.
+    const BUILDING_STRUCTURE = 3;
+    /// A gridded urban population cell affected by a blast or fallout zone.
+    const URBAN_POPULATION_CELL = 4;
 
     private static $names = array(
         csaAffectedKind::UNSPECIFIED=>"UNSPECIFIED",
         csaAffectedKind::SPACE_OBJECT=>"SPACE_OBJECT",
         csaAffectedKind::GROUND_SITE=>"GROUND_SITE",
+        csaAffectedKind::BUILDING_STRUCTURE=>"BUILDING_STRUCTURE",
+        csaAffectedKind::URBAN_POPULATION_CELL=>"URBAN_POPULATION_CELL",
     );
 
     public static function Name($e)

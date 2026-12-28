@@ -123,7 +123,7 @@
     },
     "SiteType" : {
       "type" : "string",
-      "enum": ["LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE", "HEADQUARTERS", "OFFICE", "MANUFACTURING_FACILITY", "INTEGRATION_FACILITY", "TEST_FACILITY", "ENGINE_TEST_STAND", "STATIC_FIRE_PLATFORM", "ENVIRONMENTAL_TEST_FACILITY", "SIGINT_FACILITY", "DF_ARRAY_SITE", "NAVAL_SHIPYARD", "DRY_DOCK", "EXPEDITIONARY_MANUFACTURING_UNIT"]
+      "enum": ["LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE", "HEADQUARTERS", "OFFICE", "MANUFACTURING_FACILITY", "INTEGRATION_FACILITY", "TEST_FACILITY", "ENGINE_TEST_STAND", "STATIC_FIRE_PLATFORM", "ENVIRONMENTAL_TEST_FACILITY", "SIGINT_FACILITY", "DF_ARRAY_SITE", "NAVAL_SHIPYARD", "DRY_DOCK", "EXPEDITIONARY_MANUFACTURING_UNIT", "ICBM_SILO", "SSBN_BASE", "AEGIS_ASHORE_SITE", "AIRBASE", "MISSILE_GARRISON", "ABM_DEFENSE_SITE", "NAVAL_BASE"]
     },
     "siteLifecycleStatus" : {
       "type" : "string",
@@ -135,7 +135,7 @@
     },
     "sitPartyRole" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "OPERATOR", "OWNER", "REGULATOR"]
+      "enum": ["UNSPECIFIED", "OPERATOR", "OWNER", "REGULATOR", "COMMAND"]
     },
     "sitQuantityKind" : {
       "type" : "string",
@@ -2760,6 +2760,58 @@
       },
       "additionalProperties" : false
     },
+    "SITAssetInventory" : {
+      "type" : "object",
+      "description" : "One hosted armament, launch vehicle, or materiel inventory slot at a site.",
+      "properties" : {
+        "SLOT_ID" : {
+                "type" : "string",
+                "description" : "Stable slot identifier within this site record."
+              },
+        "ASSET_STANDARD" : {
+                "type" : "string",
+                "description" : "Four-character SDS standard code of the hosted asset record (e.g. \"$MSL\", \"$ROC\", \"$WPN\", \"$VAM\")."
+              },
+        "ASSET_RECORD_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the hosted asset record in ASSET_STANDARD."
+              },
+        "ASSET_CID" : {
+                "type" : "string",
+                "description" : "Optional CIDv1 pinning the exact hosted asset record bytes."
+              },
+        "ASSET_NAME" : {
+                "type" : "string",
+                "description" : "Display name of the hosted armament, vehicle, or system."
+              },
+        "INITIAL_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty)."
+              },
+        "REMAINING_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset)."
+              },
+        "READY_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Ready-to-launch or operationally available quantity at AS_OF_EPOCH."
+              },
+        "BASELINE_EPOCH" : {
+                "type" : "string",
+                "description" : "ISO 8601 UTC epoch when INITIAL_COUNT was established."
+              },
+        "AS_OF_EPOCH" : {
+                "type" : "string",
+                "description" : "ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state."
+              },
+        "CITATION" : {
+                "$ref" : "#/definitions/SITCitation",
+                "description" : "Provenance citation for the inventory count."
+              }
+      },
+      "required" : ["SLOT_ID", "ASSET_STANDARD", "ASSET_RECORD_ID"],
+      "additionalProperties" : false
+    },
     "SIT" : {
       "type" : "object",
       "description" : "Site Information Message",
@@ -2951,6 +3003,10 @@
         "MAX_SUBARRAY_COUNT" : {
                 "type" : "integer", "minimum" : 0, "maximum" : 65535,
                 "description" : "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated."
+              },
+        "ASSET_INVENTORY" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/SITAssetInventory"},
+                "description" : "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site."
               }
       },
       "additionalProperties" : false

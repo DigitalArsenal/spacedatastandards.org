@@ -3,7 +3,7 @@
   "definitions": {
     "MissileType" : {
       "type" : "string",
-      "enum": ["AAM_IR", "AAM_SARH", "AAM_ARH", "SAM_IR", "SAM_SARH", "SAM_COMMAND", "ASM_AR", "ASM_TV", "ASM_LASER", "ATGM_SACLOS", "ATGM_BEAM", "ATGM_TOP", "CRUISE", "BALLISTIC", "TORPEDO", "DIRECT_ASCENT_ASAT", "EXO_KKV", "CO_ORBITAL_INTERCEPTOR", "HYPERSONIC_GLIDE", "MIDCOURSE_INTERCEPTOR", "OWA_STRIKE_DRONE"]
+      "enum": ["AAM_IR", "AAM_SARH", "AAM_ARH", "SAM_IR", "SAM_SARH", "SAM_COMMAND", "ASM_AR", "ASM_TV", "ASM_LASER", "ATGM_SACLOS", "ATGM_BEAM", "ATGM_TOP", "CRUISE", "BALLISTIC", "TORPEDO", "DIRECT_ASCENT_ASAT", "EXO_KKV", "CO_ORBITAL_INTERCEPTOR", "HYPERSONIC_GLIDE", "MIDCOURSE_INTERCEPTOR", "OWA_STRIKE_DRONE", "HYPERSONIC_CRUISE", "ICBM", "SLBM", "MIRV_RV", "ABM_ENDO_INTERCEPTOR"]
     },
     "SeekerType" : {
       "type" : "string",
@@ -15,7 +15,7 @@
     },
     "MissilePhase" : {
       "type" : "string",
-      "enum": ["CAPTIVE", "LAUNCH", "BOOST", "SUSTAIN", "COAST", "TERMINAL", "INTERCEPT", "MISS", "SELF_DESTRUCT", "SEPARATION", "MIDCOURSE_COAST", "DIVERT_ATTITUDE_CONTROL", "ACQUISITION", "VIRTUAL_INTERCEPT"]
+      "enum": ["CAPTIVE", "LAUNCH", "BOOST", "SUSTAIN", "COAST", "TERMINAL", "INTERCEPT", "MISS", "SELF_DESTRUCT", "SEPARATION", "MIDCOURSE_COAST", "DIVERT_ATTITUDE_CONTROL", "ACQUISITION", "VIRTUAL_INTERCEPT", "HYPERSONIC_GLIDE", "POST_BOOST_DISPENSE", "REENTRY", "IMPACT", "DETONATION"]
     },
     "mslDatalinkKind" : {
       "type" : "string",
@@ -27,7 +27,7 @@
     },
     "mslWarheadKind" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "HE_FRAG", "BLAST_FRAG", "SHAPED_CHARGE", "SHAPED_CHARGE_TANDEM", "EFP_WIDE_CONE", "LINEAR_SHAPED_CHARGE", "THERMOBARIC", "PENETRATOR", "KINETIC_HTK", "SUBMUNITION", "OTHER"]
+      "enum": ["UNSPECIFIED", "HE_FRAG", "BLAST_FRAG", "SHAPED_CHARGE", "SHAPED_CHARGE_TANDEM", "EFP_WIDE_CONE", "LINEAR_SHAPED_CHARGE", "THERMOBARIC", "PENETRATOR", "KINETIC_HTK", "SUBMUNITION", "OTHER", "NUCLEAR_FISSION", "THERMONUCLEAR", "ENHANCED_RADIATION", "NUCLEAR_EMP"]
     },
     "SeekerStatus" : {
       "type" : "string",
@@ -64,6 +64,61 @@
         "PROVENANCE_NOTE" : {
                 "type" : "string",
                 "description" : "Source citation or public-estimate provenance note."
+              },
+        "YIELD_KT" : {
+                "type" : "number",
+                "description" : "Nominal explosive yield in kilotons TNT equivalent. NaN means not stated."
+              },
+        "MIN_YIELD_KT" : {
+                "type" : "number",
+                "description" : "Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated."
+              },
+        "MAX_YIELD_KT" : {
+                "type" : "number",
+                "description" : "Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated."
+              },
+        "MIRV_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated."
+              },
+        "DECOY_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated."
+              },
+        "CEP_M" : {
+                "type" : "number",
+                "description" : "Circular error probable (CEP), m. NaN means not stated."
+              },
+        "NOMINAL_BURST_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "MSLAeroPolarPoint" : {
+      "type" : "object",
+      "description" : "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for missile/glide atmospheric flight.\nNaN means not stated.",
+      "properties" : {
+        "MACH" : {
+                "type" : "number",
+                "description" : "Freestream Mach number."
+              },
+        "ALPHA_DEG" : {
+                "type" : "number",
+                "description" : "Angle of attack, degrees."
+              },
+        "CD" : {
+                "type" : "number",
+                "description" : "Drag coefficient referenced to REFERENCE_AREA_M2."
+              },
+        "CL" : {
+                "type" : "number",
+                "description" : "Lift coefficient referenced to REFERENCE_AREA_M2."
+              },
+        "L_OVER_D" : {
+                "type" : "number",
+                "description" : "Lift-to-drag ratio at this flight condition."
               }
       },
       "additionalProperties" : false
@@ -258,6 +313,46 @@
         "TEST_FLIGHT" : {
                 "$ref" : "#/definitions/MSLTestFlight",
                 "description" : "Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag)."
+              },
+        "ROC_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the paired $ROC multi-stage propulsion configuration."
+              },
+        "ROC_CID" : {
+                "type" : "string",
+                "description" : "Optional CIDv1 of the paired $ROC propulsion record."
+              },
+        "MIN_RANGE_KM" : {
+                "type" : "number",
+                "description" : "Minimum operational engagement range, km. NaN means not stated."
+              },
+        "MAX_RANGE_KM" : {
+                "type" : "number",
+                "description" : "Maximum operational range, km. NaN means not stated."
+              },
+        "APOGEE_KM" : {
+                "type" : "number",
+                "description" : "Nominal ballistic trajectory apogee altitude, km. NaN means not stated."
+              },
+        "CEP_M" : {
+                "type" : "number",
+                "description" : "Circular error probable (CEP), m. NaN means not stated."
+              },
+        "REFERENCE_AREA_M2" : {
+                "type" : "number",
+                "description" : "Aerodynamic reference cross-sectional area, m^2. NaN means not stated."
+              },
+        "DRAG_COEFFICIENT" : {
+                "type" : "number",
+                "description" : "Nominal zero-lift drag coefficient. NaN means not stated."
+              },
+        "HYPERSONIC_L_OVER_D" : {
+                "type" : "number",
+                "description" : "Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated."
+              },
+        "AERO_POLAR" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MSLAeroPolarPoint"},
+                "description" : "Tabulated aerodynamic polar across Mach and angle-of-attack regimes."
               }
       },
       "additionalProperties" : false

@@ -64,8 +64,12 @@ public enum wpnWarheadKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
   case kineticHtk = 9
   case submunition = 10
   case other = 11
+  case nuclearFission = 12
+  case thermonuclear = 13
+  case enhancedRadiation = 14
+  case nuclearEmp = 15
 
-  public static var max: wpnWarheadKind { return .other }
+  public static var max: wpnWarheadKind { return .nuclearEmp }
   public static var min: wpnWarheadKind { return .unspecified }
 }
 
@@ -224,6 +228,13 @@ public struct WPNWarheadProfile: FlatBufferVerifiableTable, FlatbuffersVectorIni
     static let TARGET_CLASS_COUPLING: VOffset = 12
     static let ESTIMATE_UNCERTAINTY_FRAC: VOffset = 14
     static let PROVENANCE_NOTE: VOffset = 16
+    static let YIELD_KT: VOffset = 18
+    static let MIN_YIELD_KT: VOffset = 20
+    static let MAX_YIELD_KT: VOffset = 22
+    static let MIRV_COUNT: VOffset = 24
+    static let DECOY_COUNT: VOffset = 26
+    static let CEP_M: VOffset = 28
+    static let NOMINAL_BURST_HEIGHT_M: VOffset = 30
   }
 
   ///  Warhead classification.
@@ -242,7 +253,21 @@ public struct WPNWarheadProfile: FlatBufferVerifiableTable, FlatbuffersVectorIni
   ///  Source citation or public-estimate provenance note.
   public var PROVENANCE_NOTE: String? { let o = _accessor.offset(VT.PROVENANCE_NOTE); return o == 0 ? nil : _accessor.string(at: o) }
   public var PROVENANCE_NOTESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROVENANCE_NOTE) }
-  public static func startWPNWarheadProfile(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  ///  Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+  public var YIELD_KT: Double { let o = _accessor.offset(VT.YIELD_KT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  public var MIN_YIELD_KT: Double { let o = _accessor.offset(VT.MIN_YIELD_KT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  public var MAX_YIELD_KT: Double { let o = _accessor.offset(VT.MAX_YIELD_KT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+  public var MIRV_COUNT: UInt16 { let o = _accessor.offset(VT.MIRV_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  ///  Number of penetration aids / decoys carried by the payload bus. 0 means none or not stated.
+  public var DECOY_COUNT: UInt16 { let o = _accessor.offset(VT.DECOY_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  ///  Circular error probable (CEP), m. NaN means not stated.
+  public var CEP_M: Double { let o = _accessor.offset(VT.CEP_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+  public var NOMINAL_BURST_HEIGHT_M: Double { let o = _accessor.offset(VT.NOMINAL_BURST_HEIGHT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startWPNWarheadProfile(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
   public static func add(WARHEAD_TYPE: wpnWarheadKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WARHEAD_TYPE.rawValue, def: 0, at: VT.WARHEAD_TYPE) }
   public static func add(WARHEAD_MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WARHEAD_MASS_KG, def: .nan, at: VT.WARHEAD_MASS_KG) }
   public static func add(LINER_DIAMETER_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LINER_DIAMETER_M, def: .nan, at: VT.LINER_DIAMETER_M) }
@@ -250,6 +275,13 @@ public struct WPNWarheadProfile: FlatBufferVerifiableTable, FlatbuffersVectorIni
   public static func add(TARGET_CLASS_COUPLING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_CLASS_COUPLING, at: VT.TARGET_CLASS_COUPLING) }
   public static func add(ESTIMATE_UNCERTAINTY_FRAC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ESTIMATE_UNCERTAINTY_FRAC, def: .nan, at: VT.ESTIMATE_UNCERTAINTY_FRAC) }
   public static func add(PROVENANCE_NOTE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE_NOTE, at: VT.PROVENANCE_NOTE) }
+  public static func add(YIELD_KT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: YIELD_KT, def: .nan, at: VT.YIELD_KT) }
+  public static func add(MIN_YIELD_KT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_YIELD_KT, def: .nan, at: VT.MIN_YIELD_KT) }
+  public static func add(MAX_YIELD_KT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_YIELD_KT, def: .nan, at: VT.MAX_YIELD_KT) }
+  public static func add(MIRV_COUNT: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIRV_COUNT, def: 0, at: VT.MIRV_COUNT) }
+  public static func add(DECOY_COUNT: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DECOY_COUNT, def: 0, at: VT.DECOY_COUNT) }
+  public static func add(CEP_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CEP_M, def: .nan, at: VT.CEP_M) }
+  public static func add(NOMINAL_BURST_HEIGHT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NOMINAL_BURST_HEIGHT_M, def: .nan, at: VT.NOMINAL_BURST_HEIGHT_M) }
   public static func endWPNWarheadProfile(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createWPNWarheadProfile(
     _ fbb: inout FlatBufferBuilder,
@@ -259,7 +291,14 @@ public struct WPNWarheadProfile: FlatBufferVerifiableTable, FlatbuffersVectorIni
     NOMINAL_STANDOFF_M: Double = .nan,
     TARGET_CLASS_COUPLINGOffset TARGET_CLASS_COUPLING: Offset = Offset(),
     ESTIMATE_UNCERTAINTY_FRAC: Double = .nan,
-    PROVENANCE_NOTEOffset PROVENANCE_NOTE: Offset = Offset()
+    PROVENANCE_NOTEOffset PROVENANCE_NOTE: Offset = Offset(),
+    YIELD_KT: Double = .nan,
+    MIN_YIELD_KT: Double = .nan,
+    MAX_YIELD_KT: Double = .nan,
+    MIRV_COUNT: UInt16 = 0,
+    DECOY_COUNT: UInt16 = 0,
+    CEP_M: Double = .nan,
+    NOMINAL_BURST_HEIGHT_M: Double = .nan
   ) -> Offset {
     let __start = WPNWarheadProfile.startWPNWarheadProfile(&fbb)
     WPNWarheadProfile.add(WARHEAD_TYPE: WARHEAD_TYPE, &fbb)
@@ -269,6 +308,13 @@ public struct WPNWarheadProfile: FlatBufferVerifiableTable, FlatbuffersVectorIni
     WPNWarheadProfile.add(TARGET_CLASS_COUPLING: TARGET_CLASS_COUPLING, &fbb)
     WPNWarheadProfile.add(ESTIMATE_UNCERTAINTY_FRAC: ESTIMATE_UNCERTAINTY_FRAC, &fbb)
     WPNWarheadProfile.add(PROVENANCE_NOTE: PROVENANCE_NOTE, &fbb)
+    WPNWarheadProfile.add(YIELD_KT: YIELD_KT, &fbb)
+    WPNWarheadProfile.add(MIN_YIELD_KT: MIN_YIELD_KT, &fbb)
+    WPNWarheadProfile.add(MAX_YIELD_KT: MAX_YIELD_KT, &fbb)
+    WPNWarheadProfile.add(MIRV_COUNT: MIRV_COUNT, &fbb)
+    WPNWarheadProfile.add(DECOY_COUNT: DECOY_COUNT, &fbb)
+    WPNWarheadProfile.add(CEP_M: CEP_M, &fbb)
+    WPNWarheadProfile.add(NOMINAL_BURST_HEIGHT_M: NOMINAL_BURST_HEIGHT_M, &fbb)
     return WPNWarheadProfile.endWPNWarheadProfile(&fbb, start: __start)
   }
 
@@ -281,6 +327,13 @@ public struct WPNWarheadProfile: FlatBufferVerifiableTable, FlatbuffersVectorIni
     try _v.visit(field: VT.TARGET_CLASS_COUPLING, fieldName: "TARGET_CLASS_COUPLING", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.ESTIMATE_UNCERTAINTY_FRAC, fieldName: "ESTIMATE_UNCERTAINTY_FRAC", required: false, type: Double.self)
     try _v.visit(field: VT.PROVENANCE_NOTE, fieldName: "PROVENANCE_NOTE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.YIELD_KT, fieldName: "YIELD_KT", required: false, type: Double.self)
+    try _v.visit(field: VT.MIN_YIELD_KT, fieldName: "MIN_YIELD_KT", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_YIELD_KT, fieldName: "MAX_YIELD_KT", required: false, type: Double.self)
+    try _v.visit(field: VT.MIRV_COUNT, fieldName: "MIRV_COUNT", required: false, type: UInt16.self)
+    try _v.visit(field: VT.DECOY_COUNT, fieldName: "DECOY_COUNT", required: false, type: UInt16.self)
+    try _v.visit(field: VT.CEP_M, fieldName: "CEP_M", required: false, type: Double.self)
+    try _v.visit(field: VT.NOMINAL_BURST_HEIGHT_M, fieldName: "NOMINAL_BURST_HEIGHT_M", required: false, type: Double.self)
     _v.finish()
   }
 }

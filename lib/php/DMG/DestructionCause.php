@@ -17,6 +17,12 @@ class DestructionCause
     const CYBER_BUS_TAKEOVER = 11;
     const STRUCTURAL_MEMBER_SEVERANCE = 12;
     const PIER_COLLAPSE = 13;
+    const BLAST_OVERPRESSURE = 14;
+    const THERMAL_FLASH = 15;
+    const CRATER_EXCAVATION = 16;
+    const DEBRIS_STRIKE = 17;
+    const GROUND_SHOCK = 18;
+    const EMP_DAMAGE = 19;
 
     private static $names = array(
         DestructionCause::NONE=>"NONE",
@@ -33,6 +39,12 @@ class DestructionCause
         DestructionCause::CYBER_BUS_TAKEOVER=>"CYBER_BUS_TAKEOVER",
         DestructionCause::STRUCTURAL_MEMBER_SEVERANCE=>"STRUCTURAL_MEMBER_SEVERANCE",
         DestructionCause::PIER_COLLAPSE=>"PIER_COLLAPSE",
+        DestructionCause::BLAST_OVERPRESSURE=>"BLAST_OVERPRESSURE",
+        DestructionCause::THERMAL_FLASH=>"THERMAL_FLASH",
+        DestructionCause::CRATER_EXCAVATION=>"CRATER_EXCAVATION",
+        DestructionCause::DEBRIS_STRIKE=>"DEBRIS_STRIKE",
+        DestructionCause::GROUND_SHOCK=>"GROUND_SHOCK",
+        DestructionCause::EMP_DAMAGE=>"EMP_DAMAGE",
     );
 
     public static function Name($e)

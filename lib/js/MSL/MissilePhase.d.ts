@@ -12,6 +12,11 @@ export declare enum MissilePhase {
     MIDCOURSE_COAST = 10,
     DIVERT_ATTITUDE_CONTROL = 11,
     ACQUISITION = 12,
-    VIRTUAL_INTERCEPT = 13
+    VIRTUAL_INTERCEPT = 13,
+    HYPERSONIC_GLIDE = 14,
+    POST_BOOST_DISPENSE = 15,
+    REENTRY = 16,
+    IMPACT = 17,
+    DETONATION = 18
 }
 //# sourceMappingURL=MissilePhase.d.ts.map

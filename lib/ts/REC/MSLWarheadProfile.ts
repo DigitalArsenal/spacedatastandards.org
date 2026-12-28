@@ -89,8 +89,64 @@ PROVENANCE_NOTE(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+ */
+YIELD_KT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+ */
+MIN_YIELD_KT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+ */
+MAX_YIELD_KT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+ */
+MIRV_COUNT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.readUint16(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated.
+ */
+DECOY_COUNT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.readUint16(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Circular error probable (CEP), m. NaN means not stated.
+ */
+CEP_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+ */
+NOMINAL_BURST_HEIGHT_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startMSLWarheadProfile(builder:flatbuffers.Builder) {
-  builder.startObject(7);
+  builder.startObject(14);
 }
 
 static addWarheadType(builder:flatbuffers.Builder, WARHEAD_TYPE:mslWarheadKind) {
@@ -121,12 +177,40 @@ static addProvenanceNote(builder:flatbuffers.Builder, PROVENANCE_NOTEOffset:flat
   builder.addFieldOffset(6, PROVENANCE_NOTEOffset, 0);
 }
 
+static addYieldKt(builder:flatbuffers.Builder, YIELD_KT:number) {
+  builder.addFieldFloat64(7, YIELD_KT, NaN);
+}
+
+static addMinYieldKt(builder:flatbuffers.Builder, MIN_YIELD_KT:number) {
+  builder.addFieldFloat64(8, MIN_YIELD_KT, NaN);
+}
+
+static addMaxYieldKt(builder:flatbuffers.Builder, MAX_YIELD_KT:number) {
+  builder.addFieldFloat64(9, MAX_YIELD_KT, NaN);
+}
+
+static addMirvCount(builder:flatbuffers.Builder, MIRV_COUNT:number) {
+  builder.addFieldInt16(10, MIRV_COUNT, 0);
+}
+
+static addDecoyCount(builder:flatbuffers.Builder, DECOY_COUNT:number) {
+  builder.addFieldInt16(11, DECOY_COUNT, 0);
+}
+
+static addCepM(builder:flatbuffers.Builder, CEP_M:number) {
+  builder.addFieldFloat64(12, CEP_M, NaN);
+}
+
+static addNominalBurstHeightM(builder:flatbuffers.Builder, NOMINAL_BURST_HEIGHT_M:number) {
+  builder.addFieldFloat64(13, NOMINAL_BURST_HEIGHT_M, NaN);
+}
+
 static endMSLWarheadProfile(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createMSLWarheadProfile(builder:flatbuffers.Builder, WARHEAD_TYPE:mslWarheadKind, WARHEAD_MASS_KG:number, LINER_DIAMETER_M:number, NOMINAL_STANDOFF_M:number, TARGET_CLASS_COUPLINGOffset:flatbuffers.Offset, ESTIMATE_UNCERTAINTY_FRAC:number, PROVENANCE_NOTEOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createMSLWarheadProfile(builder:flatbuffers.Builder, WARHEAD_TYPE:mslWarheadKind, WARHEAD_MASS_KG:number, LINER_DIAMETER_M:number, NOMINAL_STANDOFF_M:number, TARGET_CLASS_COUPLINGOffset:flatbuffers.Offset, ESTIMATE_UNCERTAINTY_FRAC:number, PROVENANCE_NOTEOffset:flatbuffers.Offset, YIELD_KT:number, MIN_YIELD_KT:number, MAX_YIELD_KT:number, MIRV_COUNT:number, DECOY_COUNT:number, CEP_M:number, NOMINAL_BURST_HEIGHT_M:number):flatbuffers.Offset {
   MSLWarheadProfile.startMSLWarheadProfile(builder);
   MSLWarheadProfile.addWarheadType(builder, WARHEAD_TYPE);
   MSLWarheadProfile.addWarheadMassKg(builder, WARHEAD_MASS_KG);
@@ -135,6 +219,13 @@ static createMSLWarheadProfile(builder:flatbuffers.Builder, WARHEAD_TYPE:mslWarh
   MSLWarheadProfile.addTargetClassCoupling(builder, TARGET_CLASS_COUPLINGOffset);
   MSLWarheadProfile.addEstimateUncertaintyFrac(builder, ESTIMATE_UNCERTAINTY_FRAC);
   MSLWarheadProfile.addProvenanceNote(builder, PROVENANCE_NOTEOffset);
+  MSLWarheadProfile.addYieldKt(builder, YIELD_KT);
+  MSLWarheadProfile.addMinYieldKt(builder, MIN_YIELD_KT);
+  MSLWarheadProfile.addMaxYieldKt(builder, MAX_YIELD_KT);
+  MSLWarheadProfile.addMirvCount(builder, MIRV_COUNT);
+  MSLWarheadProfile.addDecoyCount(builder, DECOY_COUNT);
+  MSLWarheadProfile.addCepM(builder, CEP_M);
+  MSLWarheadProfile.addNominalBurstHeightM(builder, NOMINAL_BURST_HEIGHT_M);
   return MSLWarheadProfile.endMSLWarheadProfile(builder);
 }
 
@@ -146,7 +237,14 @@ unpack(): MSLWarheadProfileT {
     this.NOMINAL_STANDOFF_M(),
     this.TARGET_CLASS_COUPLING(),
     this.ESTIMATE_UNCERTAINTY_FRAC(),
-    this.PROVENANCE_NOTE()
+    this.PROVENANCE_NOTE(),
+    this.YIELD_KT(),
+    this.MIN_YIELD_KT(),
+    this.MAX_YIELD_KT(),
+    this.MIRV_COUNT(),
+    this.DECOY_COUNT(),
+    this.CEP_M(),
+    this.NOMINAL_BURST_HEIGHT_M()
   );
 }
 
@@ -159,6 +257,13 @@ unpackTo(_o: MSLWarheadProfileT): void {
   _o.TARGET_CLASS_COUPLING = this.TARGET_CLASS_COUPLING();
   _o.ESTIMATE_UNCERTAINTY_FRAC = this.ESTIMATE_UNCERTAINTY_FRAC();
   _o.PROVENANCE_NOTE = this.PROVENANCE_NOTE();
+  _o.YIELD_KT = this.YIELD_KT();
+  _o.MIN_YIELD_KT = this.MIN_YIELD_KT();
+  _o.MAX_YIELD_KT = this.MAX_YIELD_KT();
+  _o.MIRV_COUNT = this.MIRV_COUNT();
+  _o.DECOY_COUNT = this.DECOY_COUNT();
+  _o.CEP_M = this.CEP_M();
+  _o.NOMINAL_BURST_HEIGHT_M = this.NOMINAL_BURST_HEIGHT_M();
 }
 }
 
@@ -170,7 +275,14 @@ constructor(
   public NOMINAL_STANDOFF_M: number = NaN,
   public TARGET_CLASS_COUPLING: string|Uint8Array|null = null,
   public ESTIMATE_UNCERTAINTY_FRAC: number = NaN,
-  public PROVENANCE_NOTE: string|Uint8Array|null = null
+  public PROVENANCE_NOTE: string|Uint8Array|null = null,
+  public YIELD_KT: number = NaN,
+  public MIN_YIELD_KT: number = NaN,
+  public MAX_YIELD_KT: number = NaN,
+  public MIRV_COUNT: number = 0,
+  public DECOY_COUNT: number = 0,
+  public CEP_M: number = NaN,
+  public NOMINAL_BURST_HEIGHT_M: number = NaN
 ){}
 
 
@@ -185,7 +297,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.NOMINAL_STANDOFF_M,
     TARGET_CLASS_COUPLING,
     this.ESTIMATE_UNCERTAINTY_FRAC,
-    PROVENANCE_NOTE
+    PROVENANCE_NOTE,
+    this.YIELD_KT,
+    this.MIN_YIELD_KT,
+    this.MAX_YIELD_KT,
+    this.MIRV_COUNT,
+    this.DECOY_COUNT,
+    this.CEP_M,
+    this.NOMINAL_BURST_HEIGHT_M
   );
 }
 }

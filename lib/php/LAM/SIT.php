@@ -506,22 +506,42 @@ class SIT extends Table
         return $o != 0 ? $this->bb->getUshort($o + $this->bb_pos) : 0;
     }
 
+    /// Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
+    /**
+     * @returnVectorOffset
+     */
+    public function getASSET_INVENTORY($j)
+    {
+        $o = $this->__offset(98);
+        $obj = new SITAssetInventory();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getASSET_INVENTORYLength()
+    {
+        $o = $this->__offset(98);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSIT(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(47);
+        $builder->StartObject(48);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SIT
      */
-    public static function createSIT(FlatBufferBuilder $builder, $ID, $NAME, $ABBREVIATION, $SITE_TYPE, $CATCODE, $NETWORK, $LATITUDE, $LONGITUDE, $ALTITUDE, $GEOMETRY, $CENTER_POINT_GEOMETRY, $CLASSIFICATION, $CTR_ID, $CREATED_BY, $DESCRIPTION, $MODEL_URL, $SOURCE, $TASKABLE, $OPERATIONAL_STATUS, $ESTABLISHMENT_DATE, $CONTACT_INFO, $ENVIRONMENTAL_IMPACT, $ACCESSIBILITY_INFRA, $INTEGRATED_DEVICES, $LIFECYCLE_STATUS, $LIFECYCLE_STATUS_DATE, $STATUS_VERIFIED_AT, $STATUS_EVIDENCE, $SITE_KIND, $DESCRIPTION_LANGUAGE, $DESCRIPTION_CITATION, $POSITION_CITATION, $EXTERNAL_REFERENCES, $PARTIES, $QUANTITIES, $PROVENANCE, $CENTER_NAME, $REFERENCE_FRAME, $MISSION, $EVENT_EPOCH, $DRY_DOCK_SPEC, $INTEGRATION_BAY_COUNT, $RECTENNA_RECEIVER, $MOBILITY_TYPE, $OFFSHORE_CONSTRAINTS, $ARRAY_ELEMENT_COUNT, $MAX_SUBARRAY_COUNT)
+    public static function createSIT(FlatBufferBuilder $builder, $ID, $NAME, $ABBREVIATION, $SITE_TYPE, $CATCODE, $NETWORK, $LATITUDE, $LONGITUDE, $ALTITUDE, $GEOMETRY, $CENTER_POINT_GEOMETRY, $CLASSIFICATION, $CTR_ID, $CREATED_BY, $DESCRIPTION, $MODEL_URL, $SOURCE, $TASKABLE, $OPERATIONAL_STATUS, $ESTABLISHMENT_DATE, $CONTACT_INFO, $ENVIRONMENTAL_IMPACT, $ACCESSIBILITY_INFRA, $INTEGRATED_DEVICES, $LIFECYCLE_STATUS, $LIFECYCLE_STATUS_DATE, $STATUS_VERIFIED_AT, $STATUS_EVIDENCE, $SITE_KIND, $DESCRIPTION_LANGUAGE, $DESCRIPTION_CITATION, $POSITION_CITATION, $EXTERNAL_REFERENCES, $PARTIES, $QUANTITIES, $PROVENANCE, $CENTER_NAME, $REFERENCE_FRAME, $MISSION, $EVENT_EPOCH, $DRY_DOCK_SPEC, $INTEGRATION_BAY_COUNT, $RECTENNA_RECEIVER, $MOBILITY_TYPE, $OFFSHORE_CONSTRAINTS, $ARRAY_ELEMENT_COUNT, $MAX_SUBARRAY_COUNT, $ASSET_INVENTORY)
     {
-        $builder->startObject(47);
+        $builder->startObject(48);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addABBREVIATION($builder, $ABBREVIATION);
@@ -569,6 +589,7 @@ class SIT extends Table
         self::addOFFSHORE_CONSTRAINTS($builder, $OFFSHORE_CONSTRAINTS);
         self::addARRAY_ELEMENT_COUNT($builder, $ARRAY_ELEMENT_COUNT);
         self::addMAX_SUBARRAY_COUNT($builder, $MAX_SUBARRAY_COUNT);
+        self::addASSET_INVENTORY($builder, $ASSET_INVENTORY);
         $o = $builder->endObject();
         return $o;
     }
@@ -1185,6 +1206,40 @@ class SIT extends Table
     public static function addMAX_SUBARRAY_COUNT(FlatBufferBuilder $builder, $MAX_SUBARRAY_COUNT)
     {
         $builder->addUshortX(46, $MAX_SUBARRAY_COUNT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addASSET_INVENTORY(FlatBufferBuilder $builder, $ASSET_INVENTORY)
+    {
+        $builder->addOffsetX(47, $ASSET_INVENTORY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createASSET_INVENTORYVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startASSET_INVENTORYVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

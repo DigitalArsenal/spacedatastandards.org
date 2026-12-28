@@ -182,8 +182,162 @@ func (rcv *WPNWarheadProfile) ProvenanceNote() []byte {
 }
 
 /// Source citation or public-estimate provenance note.
+/// Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+func (rcv *WPNWarheadProfile) YIELD_KT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *WPNWarheadProfile) YieldKt() float64 {
+	return rcv.YIELD_KT()
+}
+
+/// Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+func (rcv *WPNWarheadProfile) MutateYIELD_KT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(18, n)
+}
+
+func (rcv *WPNWarheadProfile) MutateYieldKt(n float64) bool {
+	return rcv.MutateYIELD_KT(n)
+}
+
+/// Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+func (rcv *WPNWarheadProfile) MIN_YIELD_KT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *WPNWarheadProfile) MinYieldKt() float64 {
+	return rcv.MIN_YIELD_KT()
+}
+
+/// Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+func (rcv *WPNWarheadProfile) MutateMIN_YIELD_KT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(20, n)
+}
+
+func (rcv *WPNWarheadProfile) MutateMinYieldKt(n float64) bool {
+	return rcv.MutateMIN_YIELD_KT(n)
+}
+
+/// Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+func (rcv *WPNWarheadProfile) MAX_YIELD_KT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *WPNWarheadProfile) MaxYieldKt() float64 {
+	return rcv.MAX_YIELD_KT()
+}
+
+/// Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+func (rcv *WPNWarheadProfile) MutateMAX_YIELD_KT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(22, n)
+}
+
+func (rcv *WPNWarheadProfile) MutateMaxYieldKt(n float64) bool {
+	return rcv.MutateMAX_YIELD_KT(n)
+}
+
+/// Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+func (rcv *WPNWarheadProfile) MIRV_COUNT() uint16 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.GetUint16(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *WPNWarheadProfile) MirvCount() uint16 {
+	return rcv.MIRV_COUNT()
+}
+
+/// Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+func (rcv *WPNWarheadProfile) MutateMIRV_COUNT(n uint16) bool {
+	return rcv._tab.MutateUint16Slot(24, n)
+}
+
+func (rcv *WPNWarheadProfile) MutateMirvCount(n uint16) bool {
+	return rcv.MutateMIRV_COUNT(n)
+}
+
+/// Number of penetration aids / decoys carried by the payload bus. 0 means none or not stated.
+func (rcv *WPNWarheadProfile) DECOY_COUNT() uint16 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.GetUint16(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *WPNWarheadProfile) DecoyCount() uint16 {
+	return rcv.DECOY_COUNT()
+}
+
+/// Number of penetration aids / decoys carried by the payload bus. 0 means none or not stated.
+func (rcv *WPNWarheadProfile) MutateDECOY_COUNT(n uint16) bool {
+	return rcv._tab.MutateUint16Slot(26, n)
+}
+
+func (rcv *WPNWarheadProfile) MutateDecoyCount(n uint16) bool {
+	return rcv.MutateDECOY_COUNT(n)
+}
+
+/// Circular error probable (CEP), m. NaN means not stated.
+func (rcv *WPNWarheadProfile) CEP_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *WPNWarheadProfile) CepM() float64 {
+	return rcv.CEP_M()
+}
+
+/// Circular error probable (CEP), m. NaN means not stated.
+func (rcv *WPNWarheadProfile) MutateCEP_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(28, n)
+}
+
+func (rcv *WPNWarheadProfile) MutateCepM(n float64) bool {
+	return rcv.MutateCEP_M(n)
+}
+
+/// Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+func (rcv *WPNWarheadProfile) NOMINAL_BURST_HEIGHT_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *WPNWarheadProfile) NominalBurstHeightM() float64 {
+	return rcv.NOMINAL_BURST_HEIGHT_M()
+}
+
+/// Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+func (rcv *WPNWarheadProfile) MutateNOMINAL_BURST_HEIGHT_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(30, n)
+}
+
+func (rcv *WPNWarheadProfile) MutateNominalBurstHeightM(n float64) bool {
+	return rcv.MutateNOMINAL_BURST_HEIGHT_M(n)
+}
+
 func WPNWarheadProfileStart(builder *flatbuffers.Builder) {
-	builder.StartObject(7)
+	builder.StartObject(14)
 }
 func WPNWarheadProfileAddWARHEAD_TYPE(builder *flatbuffers.Builder, WARHEAD_TYPE wpnWarheadKind) {
 	builder.PrependInt8Slot(0, int8(WARHEAD_TYPE), 0)
@@ -226,6 +380,48 @@ func WPNWarheadProfileAddPROVENANCE_NOTE(builder *flatbuffers.Builder, PROVENANC
 }
 func WPNWarheadProfileAddProvenanceNote(builder *flatbuffers.Builder, PROVENANCE_NOTE flatbuffers.UOffsetT) {
 	WPNWarheadProfileAddPROVENANCE_NOTE(builder, PROVENANCE_NOTE)
+}
+func WPNWarheadProfileAddYIELD_KT(builder *flatbuffers.Builder, YIELD_KT float64) {
+	builder.PrependFloat64Slot(7, YIELD_KT, float64(math.NaN()))
+}
+func WPNWarheadProfileAddYieldKt(builder *flatbuffers.Builder, YIELD_KT float64) {
+	WPNWarheadProfileAddYIELD_KT(builder, YIELD_KT)
+}
+func WPNWarheadProfileAddMIN_YIELD_KT(builder *flatbuffers.Builder, MIN_YIELD_KT float64) {
+	builder.PrependFloat64Slot(8, MIN_YIELD_KT, float64(math.NaN()))
+}
+func WPNWarheadProfileAddMinYieldKt(builder *flatbuffers.Builder, MIN_YIELD_KT float64) {
+	WPNWarheadProfileAddMIN_YIELD_KT(builder, MIN_YIELD_KT)
+}
+func WPNWarheadProfileAddMAX_YIELD_KT(builder *flatbuffers.Builder, MAX_YIELD_KT float64) {
+	builder.PrependFloat64Slot(9, MAX_YIELD_KT, float64(math.NaN()))
+}
+func WPNWarheadProfileAddMaxYieldKt(builder *flatbuffers.Builder, MAX_YIELD_KT float64) {
+	WPNWarheadProfileAddMAX_YIELD_KT(builder, MAX_YIELD_KT)
+}
+func WPNWarheadProfileAddMIRV_COUNT(builder *flatbuffers.Builder, MIRV_COUNT uint16) {
+	builder.PrependUint16Slot(10, MIRV_COUNT, 0)
+}
+func WPNWarheadProfileAddMirvCount(builder *flatbuffers.Builder, MIRV_COUNT uint16) {
+	WPNWarheadProfileAddMIRV_COUNT(builder, MIRV_COUNT)
+}
+func WPNWarheadProfileAddDECOY_COUNT(builder *flatbuffers.Builder, DECOY_COUNT uint16) {
+	builder.PrependUint16Slot(11, DECOY_COUNT, 0)
+}
+func WPNWarheadProfileAddDecoyCount(builder *flatbuffers.Builder, DECOY_COUNT uint16) {
+	WPNWarheadProfileAddDECOY_COUNT(builder, DECOY_COUNT)
+}
+func WPNWarheadProfileAddCEP_M(builder *flatbuffers.Builder, CEP_M float64) {
+	builder.PrependFloat64Slot(12, CEP_M, float64(math.NaN()))
+}
+func WPNWarheadProfileAddCepM(builder *flatbuffers.Builder, CEP_M float64) {
+	WPNWarheadProfileAddCEP_M(builder, CEP_M)
+}
+func WPNWarheadProfileAddNOMINAL_BURST_HEIGHT_M(builder *flatbuffers.Builder, NOMINAL_BURST_HEIGHT_M float64) {
+	builder.PrependFloat64Slot(13, NOMINAL_BURST_HEIGHT_M, float64(math.NaN()))
+}
+func WPNWarheadProfileAddNominalBurstHeightM(builder *flatbuffers.Builder, NOMINAL_BURST_HEIGHT_M float64) {
+	WPNWarheadProfileAddNOMINAL_BURST_HEIGHT_M(builder, NOMINAL_BURST_HEIGHT_M)
 }
 func WPNWarheadProfileEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

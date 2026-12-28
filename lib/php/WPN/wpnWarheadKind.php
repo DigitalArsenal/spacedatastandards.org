@@ -17,6 +17,10 @@ class wpnWarheadKind
     const KINETIC_HTK = 9;
     const SUBMUNITION = 10;
     const OTHER = 11;
+    const NUCLEAR_FISSION = 12;
+    const THERMONUCLEAR = 13;
+    const ENHANCED_RADIATION = 14;
+    const NUCLEAR_EMP = 15;
 
     private static $names = array(
         wpnWarheadKind::UNSPECIFIED=>"UNSPECIFIED",
@@ -31,6 +35,10 @@ class wpnWarheadKind
         wpnWarheadKind::KINETIC_HTK=>"KINETIC_HTK",
         wpnWarheadKind::SUBMUNITION=>"SUBMUNITION",
         wpnWarheadKind::OTHER=>"OTHER",
+        wpnWarheadKind::NUCLEAR_FISSION=>"NUCLEAR_FISSION",
+        wpnWarheadKind::THERMONUCLEAR=>"THERMONUCLEAR",
+        wpnWarheadKind::ENHANCED_RADIATION=>"ENHANCED_RADIATION",
+        wpnWarheadKind::NUCLEAR_EMP=>"NUCLEAR_EMP",
     );
 
     public static function Name($e)

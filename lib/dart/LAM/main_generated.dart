@@ -48,7 +48,18 @@ enum lamMissionPhase {
   COAST(6),
   ORBIT_INSERTION(7),
   ABORT(8),
-  COMPLETE(9);
+  COMPLETE(9),
+  POWERED_GLIDE(10),
+  HYPERSONIC_GLIDE(11),
+  MIDCOURSE_COAST(12),
+  PBV_DEPLOYMENT(13),
+  MIRV_SEPARATION(14),
+  REENTRY(15),
+  TERMINAL(16),
+  INTERCEPT(17),
+  IMPACT(18),
+  CRUISE(19),
+  DETONATION(20);
 
   final int value;
   const lamMissionPhase(this.value);
@@ -65,6 +76,17 @@ enum lamMissionPhase {
       case 7: return lamMissionPhase.ORBIT_INSERTION;
       case 8: return lamMissionPhase.ABORT;
       case 9: return lamMissionPhase.COMPLETE;
+      case 10: return lamMissionPhase.POWERED_GLIDE;
+      case 11: return lamMissionPhase.HYPERSONIC_GLIDE;
+      case 12: return lamMissionPhase.MIDCOURSE_COAST;
+      case 13: return lamMissionPhase.PBV_DEPLOYMENT;
+      case 14: return lamMissionPhase.MIRV_SEPARATION;
+      case 15: return lamMissionPhase.REENTRY;
+      case 16: return lamMissionPhase.TERMINAL;
+      case 17: return lamMissionPhase.INTERCEPT;
+      case 18: return lamMissionPhase.IMPACT;
+      case 19: return lamMissionPhase.CRUISE;
+      case 20: return lamMissionPhase.DETONATION;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -73,7 +95,7 @@ enum lamMissionPhase {
       value == null ? null : lamMissionPhase.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 9;
+  static const int maxValue = 20;
   static const fb.Reader<lamMissionPhase> reader = _lamMissionPhaseReader();
 }
 
@@ -345,7 +367,12 @@ enum lamBranchKind {
   UPPER_STAGE_DISPOSAL(5),
   SHIP_REENTRY(6),
   ESTIMATED_ORBIT(7),
-  OTHER(8);
+  OTHER(8),
+  MIRV_RV(9),
+  GLIDE_VEHICLE(10),
+  DECOY(11),
+  POST_BOOST_VEHICLE(12),
+  INTERCEPTOR(13);
 
   final int value;
   const lamBranchKind(this.value);
@@ -361,6 +388,11 @@ enum lamBranchKind {
       case 6: return lamBranchKind.SHIP_REENTRY;
       case 7: return lamBranchKind.ESTIMATED_ORBIT;
       case 8: return lamBranchKind.OTHER;
+      case 9: return lamBranchKind.MIRV_RV;
+      case 10: return lamBranchKind.GLIDE_VEHICLE;
+      case 11: return lamBranchKind.DECOY;
+      case 12: return lamBranchKind.POST_BOOST_VEHICLE;
+      case 13: return lamBranchKind.INTERCEPTOR;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -369,7 +401,7 @@ enum lamBranchKind {
       value == null ? null : lamBranchKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 8;
+  static const int maxValue = 13;
   static const fb.Reader<lamBranchKind> reader = _lamBranchKindReader();
 }
 
@@ -1076,10 +1108,19 @@ class lamAscentEvent {
   ///  vehicle, such as the stage or fairing that separates.
   List<String>? get VAM_PART_IDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 22);
   List<String>? get vamPartIds => VAM_PART_IDS;
+  ///  End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event.
+  String? get END_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+  String? get endEpoch => END_EPOCH;
+  ///  Duration of the event or phase span in seconds. NaN means not stated or instantaneous.
+  double get DURATION_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, double.nan);
+  double get durationS => DURATION_S;
+  ///  Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping).
+  String? get PARENT_EVENT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
+  String? get parentEventId => PARENT_EVENT_ID;
 
   @override
   String toString() {
-    return 'lamAscentEvent{eventId: ${eventId}, eventType: ${eventType}, EPOCH: ${EPOCH}, timeFromLaunchS: ${timeFromLaunchS}, PHASE: ${PHASE}, altitudeM: ${altitudeM}, speedMPerS: ${speedMPerS}, massKg: ${massKg}, DESCRIPTION: ${DESCRIPTION}, vamPartIds: ${vamPartIds}}';
+    return 'lamAscentEvent{eventId: ${eventId}, eventType: ${eventType}, EPOCH: ${EPOCH}, timeFromLaunchS: ${timeFromLaunchS}, PHASE: ${PHASE}, altitudeM: ${altitudeM}, speedMPerS: ${speedMPerS}, massKg: ${massKg}, DESCRIPTION: ${DESCRIPTION}, vamPartIds: ${vamPartIds}, endEpoch: ${endEpoch}, durationS: ${durationS}, parentEventId: ${parentEventId}}';
   }
 }
 
@@ -1097,7 +1138,7 @@ class lamAscentEventBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(10);
+    fbBuilder.startTable(13);
   }
 
   int addEventIdOffset(int? offset) {
@@ -1140,6 +1181,18 @@ class lamAscentEventBuilder {
     fbBuilder.addOffset(9, offset);
     return fbBuilder.offset;
   }
+  int addEndEpochOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+  int addDurationS(double? DURATION_S) {
+    fbBuilder.addFloat64(11, DURATION_S);
+    return fbBuilder.offset;
+  }
+  int addParentEventIdOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1157,6 +1210,9 @@ class lamAscentEventObjectBuilder extends fb.ObjectBuilder {
   final double? _MASS_KG;
   final String? _DESCRIPTION;
   final List<String>? _VAM_PART_IDS;
+  final String? _END_EPOCH;
+  final double? _DURATION_S;
+  final String? _PARENT_EVENT_ID;
 
   lamAscentEventObjectBuilder({
     String? EVENT_ID,
@@ -1176,6 +1232,12 @@ class lamAscentEventObjectBuilder extends fb.ObjectBuilder {
     String? DESCRIPTION,
     List<String>? VAM_PART_IDS,
     List<String>? vamPartIds,
+    String? END_EPOCH,
+    String? endEpoch,
+    double? DURATION_S,
+    double? durationS,
+    String? PARENT_EVENT_ID,
+    String? parentEventId,
   })
       : _EVENT_ID = eventId ?? EVENT_ID,
         _EVENT_TYPE = eventType ?? EVENT_TYPE,
@@ -1186,7 +1248,10 @@ class lamAscentEventObjectBuilder extends fb.ObjectBuilder {
         _SPEED_M_PER_S = speedMPerS ?? SPEED_M_PER_S,
         _MASS_KG = massKg ?? MASS_KG,
         _DESCRIPTION = DESCRIPTION,
-        _VAM_PART_IDS = vamPartIds ?? VAM_PART_IDS;
+        _VAM_PART_IDS = vamPartIds ?? VAM_PART_IDS,
+        _END_EPOCH = endEpoch ?? END_EPOCH,
+        _DURATION_S = durationS ?? DURATION_S,
+        _PARENT_EVENT_ID = parentEventId ?? PARENT_EVENT_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1201,7 +1266,11 @@ class lamAscentEventObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_DESCRIPTION!);
     final int? VAM_PART_IDSOffset = _VAM_PART_IDS == null ? null
         : fbBuilder.writeList(_VAM_PART_IDS!.map(fbBuilder.writeString).toList());
-    fbBuilder.startTable(10);
+    final int? END_EPOCHOffset = _END_EPOCH == null ? null
+        : fbBuilder.writeString(_END_EPOCH!);
+    final int? PARENT_EVENT_IDOffset = _PARENT_EVENT_ID == null ? null
+        : fbBuilder.writeString(_PARENT_EVENT_ID!);
+    fbBuilder.startTable(13);
     fbBuilder.addOffset(0, EVENT_IDOffset);
     fbBuilder.addOffset(1, EVENT_TYPEOffset);
     fbBuilder.addOffset(2, EPOCHOffset);
@@ -1212,6 +1281,9 @@ class lamAscentEventObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(7, _MASS_KG);
     fbBuilder.addOffset(8, DESCRIPTIONOffset);
     fbBuilder.addOffset(9, VAM_PART_IDSOffset);
+    fbBuilder.addOffset(10, END_EPOCHOffset);
+    fbBuilder.addFloat64(11, _DURATION_S);
+    fbBuilder.addOffset(12, PARENT_EVENT_IDOffset);
     return fbBuilder.endTable();
   }
 
@@ -2223,10 +2295,31 @@ class lamTrajectoryBranch {
   ///  Ephemeris of the branch.
   OEM? get TRAJECTORY_OEM => OEM.reader.vTableGetNullable(_bc, _bcOffset, 18);
   OEM? get trajectoryOem => TRAJECTORY_OEM;
+  ///  Target geodetic latitude for this branch, degrees north. NaN means not stated.
+  double get TARGET_LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get targetLatitudeDeg => TARGET_LATITUDE_DEG;
+  ///  Target geodetic longitude for this branch, degrees east. NaN means not stated.
+  double get TARGET_LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get targetLongitudeDeg => TARGET_LONGITUDE_DEG;
+  ///  Target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+  double get TARGET_ALTITUDE_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
+  double get targetAltitudeM => TARGET_ALTITUDE_M;
+  ///  Optional target $SIT.ID for this branch.
+  String? get TARGET_SITE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 26);
+  String? get targetSiteId => TARGET_SITE_ID;
+  ///  Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.
+  double get WARHEAD_YIELD_KT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, double.nan);
+  double get warheadYieldKt => WARHEAD_YIELD_KT;
+  ///  Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.
+  double get DETONATION_HEIGHT_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, double.nan);
+  double get detonationHeightM => DETONATION_HEIGHT_M;
+  ///  Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.
+  double get SEPARATION_TIME_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 32, double.nan);
+  double get separationTimeS => SEPARATION_TIME_S;
 
   @override
   String toString() {
-    return 'lamTrajectoryBranch{branchId: ${branchId}, KIND: ${KIND}, NAME: ${NAME}, timeFromLaunchS: ${timeFromLaunchS}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, altitudeM: ${altitudeM}, trajectoryOem: ${trajectoryOem}}';
+    return 'lamTrajectoryBranch{branchId: ${branchId}, KIND: ${KIND}, NAME: ${NAME}, timeFromLaunchS: ${timeFromLaunchS}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, altitudeM: ${altitudeM}, trajectoryOem: ${trajectoryOem}, targetLatitudeDeg: ${targetLatitudeDeg}, targetLongitudeDeg: ${targetLongitudeDeg}, targetAltitudeM: ${targetAltitudeM}, targetSiteId: ${targetSiteId}, warheadYieldKt: ${warheadYieldKt}, detonationHeightM: ${detonationHeightM}, separationTimeS: ${separationTimeS}}';
   }
 }
 
@@ -2244,7 +2337,7 @@ class lamTrajectoryBranchBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(8);
+    fbBuilder.startTable(15);
   }
 
   int addBranchIdOffset(int? offset) {
@@ -2279,6 +2372,34 @@ class lamTrajectoryBranchBuilder {
     fbBuilder.addOffset(7, offset);
     return fbBuilder.offset;
   }
+  int addTargetLatitudeDeg(double? TARGET_LATITUDE_DEG) {
+    fbBuilder.addFloat64(8, TARGET_LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addTargetLongitudeDeg(double? TARGET_LONGITUDE_DEG) {
+    fbBuilder.addFloat64(9, TARGET_LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addTargetAltitudeM(double? TARGET_ALTITUDE_M) {
+    fbBuilder.addFloat64(10, TARGET_ALTITUDE_M);
+    return fbBuilder.offset;
+  }
+  int addTargetSiteIdOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
+  int addWarheadYieldKt(double? WARHEAD_YIELD_KT) {
+    fbBuilder.addFloat64(12, WARHEAD_YIELD_KT);
+    return fbBuilder.offset;
+  }
+  int addDetonationHeightM(double? DETONATION_HEIGHT_M) {
+    fbBuilder.addFloat64(13, DETONATION_HEIGHT_M);
+    return fbBuilder.offset;
+  }
+  int addSeparationTimeS(double? SEPARATION_TIME_S) {
+    fbBuilder.addFloat64(14, SEPARATION_TIME_S);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2294,6 +2415,13 @@ class lamTrajectoryBranchObjectBuilder extends fb.ObjectBuilder {
   final List<double>? _LONGITUDE_DEG;
   final List<double>? _ALTITUDE_M;
   final OEMObjectBuilder? _TRAJECTORY_OEM;
+  final double? _TARGET_LATITUDE_DEG;
+  final double? _TARGET_LONGITUDE_DEG;
+  final double? _TARGET_ALTITUDE_M;
+  final String? _TARGET_SITE_ID;
+  final double? _WARHEAD_YIELD_KT;
+  final double? _DETONATION_HEIGHT_M;
+  final double? _SEPARATION_TIME_S;
 
   lamTrajectoryBranchObjectBuilder({
     String? BRANCH_ID,
@@ -2310,6 +2438,20 @@ class lamTrajectoryBranchObjectBuilder extends fb.ObjectBuilder {
     List<double>? altitudeM,
     OEMObjectBuilder? TRAJECTORY_OEM,
     OEMObjectBuilder? trajectoryOem,
+    double? TARGET_LATITUDE_DEG,
+    double? targetLatitudeDeg,
+    double? TARGET_LONGITUDE_DEG,
+    double? targetLongitudeDeg,
+    double? TARGET_ALTITUDE_M,
+    double? targetAltitudeM,
+    String? TARGET_SITE_ID,
+    String? targetSiteId,
+    double? WARHEAD_YIELD_KT,
+    double? warheadYieldKt,
+    double? DETONATION_HEIGHT_M,
+    double? detonationHeightM,
+    double? SEPARATION_TIME_S,
+    double? separationTimeS,
   })
       : _BRANCH_ID = branchId ?? BRANCH_ID,
         _KIND = KIND,
@@ -2318,7 +2460,14 @@ class lamTrajectoryBranchObjectBuilder extends fb.ObjectBuilder {
         _LATITUDE_DEG = latitudeDeg ?? LATITUDE_DEG,
         _LONGITUDE_DEG = longitudeDeg ?? LONGITUDE_DEG,
         _ALTITUDE_M = altitudeM ?? ALTITUDE_M,
-        _TRAJECTORY_OEM = trajectoryOem ?? TRAJECTORY_OEM;
+        _TRAJECTORY_OEM = trajectoryOem ?? TRAJECTORY_OEM,
+        _TARGET_LATITUDE_DEG = targetLatitudeDeg ?? TARGET_LATITUDE_DEG,
+        _TARGET_LONGITUDE_DEG = targetLongitudeDeg ?? TARGET_LONGITUDE_DEG,
+        _TARGET_ALTITUDE_M = targetAltitudeM ?? TARGET_ALTITUDE_M,
+        _TARGET_SITE_ID = targetSiteId ?? TARGET_SITE_ID,
+        _WARHEAD_YIELD_KT = warheadYieldKt ?? WARHEAD_YIELD_KT,
+        _DETONATION_HEIGHT_M = detonationHeightM ?? DETONATION_HEIGHT_M,
+        _SEPARATION_TIME_S = separationTimeS ?? SEPARATION_TIME_S;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2336,7 +2485,9 @@ class lamTrajectoryBranchObjectBuilder extends fb.ObjectBuilder {
     final int? ALTITUDE_MOffset = _ALTITUDE_M == null ? null
         : fbBuilder.writeListFloat64(_ALTITUDE_M!);
     final int? TRAJECTORY_OEMOffset = _TRAJECTORY_OEM?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(8);
+    final int? TARGET_SITE_IDOffset = _TARGET_SITE_ID == null ? null
+        : fbBuilder.writeString(_TARGET_SITE_ID!);
+    fbBuilder.startTable(15);
     fbBuilder.addOffset(0, BRANCH_IDOffset);
     fbBuilder.addInt8(1, _KIND?.value);
     fbBuilder.addOffset(2, NAMEOffset);
@@ -2345,6 +2496,13 @@ class lamTrajectoryBranchObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(5, LONGITUDE_DEGOffset);
     fbBuilder.addOffset(6, ALTITUDE_MOffset);
     fbBuilder.addOffset(7, TRAJECTORY_OEMOffset);
+    fbBuilder.addFloat64(8, _TARGET_LATITUDE_DEG);
+    fbBuilder.addFloat64(9, _TARGET_LONGITUDE_DEG);
+    fbBuilder.addFloat64(10, _TARGET_ALTITUDE_M);
+    fbBuilder.addOffset(11, TARGET_SITE_IDOffset);
+    fbBuilder.addFloat64(12, _WARHEAD_YIELD_KT);
+    fbBuilder.addFloat64(13, _DETONATION_HEIGHT_M);
+    fbBuilder.addFloat64(14, _SEPARATION_TIME_S);
     return fbBuilder.endTable();
   }
 
@@ -3252,10 +3410,31 @@ class LAM {
   ///  Places to watch from, the best first.
   List<LaunchViewingRecommendation>? get VIEWING_RECOMMENDATIONS => const fb.ListReader<LaunchViewingRecommendation>(LaunchViewingRecommendation.reader).vTableGetNullable(_bc, _bcOffset, 146);
   List<LaunchViewingRecommendation>? get viewingRecommendations => VIEWING_RECOMMENDATIONS;
+  ///  Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated.
+  double get TARGET_LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 148, double.nan);
+  double get targetLatitudeDeg => TARGET_LATITUDE_DEG;
+  ///  Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated.
+  double get TARGET_LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 150, double.nan);
+  double get targetLongitudeDeg => TARGET_LONGITUDE_DEG;
+  ///  Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+  double get TARGET_ALTITUDE_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 152, double.nan);
+  double get targetAltitudeM => TARGET_ALTITUDE_M;
+  ///  Optional primary target $SIT.ID.
+  String? get TARGET_SITE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 154);
+  String? get targetSiteId => TARGET_SITE_ID;
+  ///  Optional primary target entity identifier (e.g. satellite or moving track).
+  String? get TARGET_ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 156);
+  String? get targetEntityId => TARGET_ENTITY_ID;
+  ///  Optional CIDv1 of the companion $MLS mission milestones timeline record.
+  String? get MILESTONES_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 158);
+  String? get milestonesCid => MILESTONES_CID;
+  ///  Optional CIDv1 of the companion $MNV burn/maneuver plan record.
+  String? get MANEUVER_PLAN_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 160);
+  String? get maneuverPlanCid => MANEUVER_PLAN_CID;
 
   @override
   String toString() {
-    return 'LAM{messageId: ${messageId}, creationDate: ${creationDate}, ORIGINATOR: ${ORIGINATOR}, missionName: ${missionName}, vehicleName: ${vehicleName}, timeSystem: ${timeSystem}, refFrame: ${refFrame}, launchEpoch: ${launchEpoch}, startTime: ${startTime}, stopTime: ${stopTime}, stepSize: ${stepSize}, launchData: ${launchData}, rocketConfiguration: ${rocketConfiguration}, eventRecords: ${eventRecords}, DETECTIONS: ${DETECTIONS}, boostTracks: ${boostTracks}, burnOutVectors: ${burnOutVectors}, trajectoryOem: ${trajectoryOem}, trajectoryOcm: ${trajectoryOcm}, ATMOSPHERE: ${ATMOSPHERE}, hypersonicConditions: ${hypersonicConditions}, propagatorName: ${propagatorName}, propagatorVersion: ${propagatorVersion}, guidanceModel: ${guidanceModel}, thrustModel: ${thrustModel}, aerodynamicModel: ${aerodynamicModel}, PHASE: ${PHASE}, constraintStatus: ${constraintStatus}, timeFromLaunchS: ${timeFromLaunchS}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, altitudeM: ${altitudeM}, downrangeM: ${downrangeM}, speedMPerS: ${speedMPerS}, MACH: ${MACH}, dynamicPressurePa: ${dynamicPressurePa}, heatFluxWPerM2: ${heatFluxWPerM2}, massKg: ${massKg}, thrustN: ${thrustN}, accelerationG: ${accelerationG}, pitchDeg: ${pitchDeg}, flightPathAngleDeg: ${flightPathAngleDeg}, iipLatitudeDeg: ${iipLatitudeDeg}, iipLongitudeDeg: ${iipLongitudeDeg}, maxDynamicPressurePa: ${maxDynamicPressurePa}, maxDynamicPressureEpoch: ${maxDynamicPressureEpoch}, maxHeatFluxWPerM2: ${maxHeatFluxWPerM2}, maxHeatFluxEpoch: ${maxHeatFluxEpoch}, orbitInsertionEpoch: ${orbitInsertionEpoch}, apoapsisM: ${apoapsisM}, periapsisM: ${periapsisM}, inclinationDeg: ${inclinationDeg}, payloadInjectionErrorMPerS: ${payloadInjectionErrorMPerS}, ascentEvents: ${ascentEvents}, constraintViolations: ${constraintViolations}, ASSUMPTIONS: ${ASSUMPTIONS}, COMMENT: ${COMMENT}, targetOrbit: ${targetOrbit}, trajectorySource: ${trajectorySource}, speedReference: ${speedReference}, INSERTION: ${INSERTION}, instantaneousPeriapsisAltitudeM: ${instantaneousPeriapsisAltitudeM}, instantaneousApoapsisAltitudeM: ${instantaneousApoapsisAltitudeM}, inPlaneLiftoffEpochs: ${inPlaneLiftoffEpochs}, hazardAreas: ${hazardAreas}, BRANCHES: ${BRANCHES}, azimuthFit: ${azimuthFit}, referenceAscent: ${referenceAscent}, trajectoryConfidence: ${trajectoryConfidence}, plumeOpticalStates: ${plumeOpticalStates}, plumeVisibilityGrid: ${plumeVisibilityGrid}, viewingRecommendations: ${viewingRecommendations}}';
+    return 'LAM{messageId: ${messageId}, creationDate: ${creationDate}, ORIGINATOR: ${ORIGINATOR}, missionName: ${missionName}, vehicleName: ${vehicleName}, timeSystem: ${timeSystem}, refFrame: ${refFrame}, launchEpoch: ${launchEpoch}, startTime: ${startTime}, stopTime: ${stopTime}, stepSize: ${stepSize}, launchData: ${launchData}, rocketConfiguration: ${rocketConfiguration}, eventRecords: ${eventRecords}, DETECTIONS: ${DETECTIONS}, boostTracks: ${boostTracks}, burnOutVectors: ${burnOutVectors}, trajectoryOem: ${trajectoryOem}, trajectoryOcm: ${trajectoryOcm}, ATMOSPHERE: ${ATMOSPHERE}, hypersonicConditions: ${hypersonicConditions}, propagatorName: ${propagatorName}, propagatorVersion: ${propagatorVersion}, guidanceModel: ${guidanceModel}, thrustModel: ${thrustModel}, aerodynamicModel: ${aerodynamicModel}, PHASE: ${PHASE}, constraintStatus: ${constraintStatus}, timeFromLaunchS: ${timeFromLaunchS}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, altitudeM: ${altitudeM}, downrangeM: ${downrangeM}, speedMPerS: ${speedMPerS}, MACH: ${MACH}, dynamicPressurePa: ${dynamicPressurePa}, heatFluxWPerM2: ${heatFluxWPerM2}, massKg: ${massKg}, thrustN: ${thrustN}, accelerationG: ${accelerationG}, pitchDeg: ${pitchDeg}, flightPathAngleDeg: ${flightPathAngleDeg}, iipLatitudeDeg: ${iipLatitudeDeg}, iipLongitudeDeg: ${iipLongitudeDeg}, maxDynamicPressurePa: ${maxDynamicPressurePa}, maxDynamicPressureEpoch: ${maxDynamicPressureEpoch}, maxHeatFluxWPerM2: ${maxHeatFluxWPerM2}, maxHeatFluxEpoch: ${maxHeatFluxEpoch}, orbitInsertionEpoch: ${orbitInsertionEpoch}, apoapsisM: ${apoapsisM}, periapsisM: ${periapsisM}, inclinationDeg: ${inclinationDeg}, payloadInjectionErrorMPerS: ${payloadInjectionErrorMPerS}, ascentEvents: ${ascentEvents}, constraintViolations: ${constraintViolations}, ASSUMPTIONS: ${ASSUMPTIONS}, COMMENT: ${COMMENT}, targetOrbit: ${targetOrbit}, trajectorySource: ${trajectorySource}, speedReference: ${speedReference}, INSERTION: ${INSERTION}, instantaneousPeriapsisAltitudeM: ${instantaneousPeriapsisAltitudeM}, instantaneousApoapsisAltitudeM: ${instantaneousApoapsisAltitudeM}, inPlaneLiftoffEpochs: ${inPlaneLiftoffEpochs}, hazardAreas: ${hazardAreas}, BRANCHES: ${BRANCHES}, azimuthFit: ${azimuthFit}, referenceAscent: ${referenceAscent}, trajectoryConfidence: ${trajectoryConfidence}, plumeOpticalStates: ${plumeOpticalStates}, plumeVisibilityGrid: ${plumeVisibilityGrid}, viewingRecommendations: ${viewingRecommendations}, targetLatitudeDeg: ${targetLatitudeDeg}, targetLongitudeDeg: ${targetLongitudeDeg}, targetAltitudeM: ${targetAltitudeM}, targetSiteId: ${targetSiteId}, targetEntityId: ${targetEntityId}, milestonesCid: ${milestonesCid}, maneuverPlanCid: ${maneuverPlanCid}}';
   }
 }
 
@@ -3273,7 +3452,7 @@ class LAMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(72);
+    fbBuilder.startTable(79);
   }
 
   int addMessageIdOffset(int? offset) {
@@ -3564,6 +3743,34 @@ class LAMBuilder {
     fbBuilder.addOffset(71, offset);
     return fbBuilder.offset;
   }
+  int addTargetLatitudeDeg(double? TARGET_LATITUDE_DEG) {
+    fbBuilder.addFloat64(72, TARGET_LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addTargetLongitudeDeg(double? TARGET_LONGITUDE_DEG) {
+    fbBuilder.addFloat64(73, TARGET_LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addTargetAltitudeM(double? TARGET_ALTITUDE_M) {
+    fbBuilder.addFloat64(74, TARGET_ALTITUDE_M);
+    return fbBuilder.offset;
+  }
+  int addTargetSiteIdOffset(int? offset) {
+    fbBuilder.addOffset(75, offset);
+    return fbBuilder.offset;
+  }
+  int addTargetEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(76, offset);
+    return fbBuilder.offset;
+  }
+  int addMilestonesCidOffset(int? offset) {
+    fbBuilder.addOffset(77, offset);
+    return fbBuilder.offset;
+  }
+  int addManeuverPlanCidOffset(int? offset) {
+    fbBuilder.addOffset(78, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -3643,6 +3850,13 @@ class LAMObjectBuilder extends fb.ObjectBuilder {
   final List<PlumeOpticalStateObjectBuilder>? _PLUME_OPTICAL_STATES;
   final List<LaunchPlumeVisibilityCellObjectBuilder>? _PLUME_VISIBILITY_GRID;
   final List<LaunchViewingRecommendationObjectBuilder>? _VIEWING_RECOMMENDATIONS;
+  final double? _TARGET_LATITUDE_DEG;
+  final double? _TARGET_LONGITUDE_DEG;
+  final double? _TARGET_ALTITUDE_M;
+  final String? _TARGET_SITE_ID;
+  final String? _TARGET_ENTITY_ID;
+  final String? _MILESTONES_CID;
+  final String? _MANEUVER_PLAN_CID;
 
   LAMObjectBuilder({
     String? MESSAGE_ID,
@@ -3780,6 +3994,20 @@ class LAMObjectBuilder extends fb.ObjectBuilder {
     List<LaunchPlumeVisibilityCellObjectBuilder>? plumeVisibilityGrid,
     List<LaunchViewingRecommendationObjectBuilder>? VIEWING_RECOMMENDATIONS,
     List<LaunchViewingRecommendationObjectBuilder>? viewingRecommendations,
+    double? TARGET_LATITUDE_DEG,
+    double? targetLatitudeDeg,
+    double? TARGET_LONGITUDE_DEG,
+    double? targetLongitudeDeg,
+    double? TARGET_ALTITUDE_M,
+    double? targetAltitudeM,
+    String? TARGET_SITE_ID,
+    String? targetSiteId,
+    String? TARGET_ENTITY_ID,
+    String? targetEntityId,
+    String? MILESTONES_CID,
+    String? milestonesCid,
+    String? MANEUVER_PLAN_CID,
+    String? maneuverPlanCid,
   })
       : _MESSAGE_ID = messageId ?? MESSAGE_ID,
         _CREATION_DATE = creationDate ?? CREATION_DATE,
@@ -3852,7 +4080,14 @@ class LAMObjectBuilder extends fb.ObjectBuilder {
         _TRAJECTORY_CONFIDENCE = trajectoryConfidence ?? TRAJECTORY_CONFIDENCE,
         _PLUME_OPTICAL_STATES = plumeOpticalStates ?? PLUME_OPTICAL_STATES,
         _PLUME_VISIBILITY_GRID = plumeVisibilityGrid ?? PLUME_VISIBILITY_GRID,
-        _VIEWING_RECOMMENDATIONS = viewingRecommendations ?? VIEWING_RECOMMENDATIONS;
+        _VIEWING_RECOMMENDATIONS = viewingRecommendations ?? VIEWING_RECOMMENDATIONS,
+        _TARGET_LATITUDE_DEG = targetLatitudeDeg ?? TARGET_LATITUDE_DEG,
+        _TARGET_LONGITUDE_DEG = targetLongitudeDeg ?? TARGET_LONGITUDE_DEG,
+        _TARGET_ALTITUDE_M = targetAltitudeM ?? TARGET_ALTITUDE_M,
+        _TARGET_SITE_ID = targetSiteId ?? TARGET_SITE_ID,
+        _TARGET_ENTITY_ID = targetEntityId ?? TARGET_ENTITY_ID,
+        _MILESTONES_CID = milestonesCid ?? MILESTONES_CID,
+        _MANEUVER_PLAN_CID = maneuverPlanCid ?? MANEUVER_PLAN_CID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3967,7 +4202,15 @@ class LAMObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_PLUME_VISIBILITY_GRID!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? VIEWING_RECOMMENDATIONSOffset = _VIEWING_RECOMMENDATIONS == null ? null
         : fbBuilder.writeList(_VIEWING_RECOMMENDATIONS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(72);
+    final int? TARGET_SITE_IDOffset = _TARGET_SITE_ID == null ? null
+        : fbBuilder.writeString(_TARGET_SITE_ID!);
+    final int? TARGET_ENTITY_IDOffset = _TARGET_ENTITY_ID == null ? null
+        : fbBuilder.writeString(_TARGET_ENTITY_ID!);
+    final int? MILESTONES_CIDOffset = _MILESTONES_CID == null ? null
+        : fbBuilder.writeString(_MILESTONES_CID!);
+    final int? MANEUVER_PLAN_CIDOffset = _MANEUVER_PLAN_CID == null ? null
+        : fbBuilder.writeString(_MANEUVER_PLAN_CID!);
+    fbBuilder.startTable(79);
     fbBuilder.addOffset(0, MESSAGE_IDOffset);
     fbBuilder.addOffset(1, CREATION_DATEOffset);
     fbBuilder.addOffset(2, ORIGINATOROffset);
@@ -4040,6 +4283,13 @@ class LAMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(69, PLUME_OPTICAL_STATESOffset);
     fbBuilder.addOffset(70, PLUME_VISIBILITY_GRIDOffset);
     fbBuilder.addOffset(71, VIEWING_RECOMMENDATIONSOffset);
+    fbBuilder.addFloat64(72, _TARGET_LATITUDE_DEG);
+    fbBuilder.addFloat64(73, _TARGET_LONGITUDE_DEG);
+    fbBuilder.addFloat64(74, _TARGET_ALTITUDE_M);
+    fbBuilder.addOffset(75, TARGET_SITE_IDOffset);
+    fbBuilder.addOffset(76, TARGET_ENTITY_IDOffset);
+    fbBuilder.addOffset(77, MILESTONES_CIDOffset);
+    fbBuilder.addOffset(78, MANEUVER_PLAN_CIDOffset);
     return fbBuilder.endTable();
   }
 

@@ -58,6 +58,20 @@ class SiteType
     /// makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a
     /// factory that stays in place is a MANUFACTURING_FACILITY
     const EXPEDITIONARY_MANUFACTURING_UNIT = 34;
+    /// A hardened underground missile launch silo or silo complex
+    const ICBM_SILO = 35;
+    /// A ballistic missile submarine homeport or strategic naval base
+    const SSBN_BASE = 36;
+    /// A fixed land-based missile defense interceptor site
+    const AEGIS_ASHORE_SITE = 37;
+    /// A military airbase or bomber/fighter airfield
+    const AIRBASE = 38;
+    /// A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex
+    const MISSILE_GARRISON = 39;
+    /// An anti-ballistic missile or strategic air-defense interceptor site
+    const ABM_DEFENSE_SITE = 40;
+    /// A military naval base or surface fleet port
+    const NAVAL_BASE = 41;
 
     private static $names = array(
         SiteType::LAUNCH_SITE=>"LAUNCH_SITE",
@@ -95,6 +109,13 @@ class SiteType
         SiteType::NAVAL_SHIPYARD=>"NAVAL_SHIPYARD",
         SiteType::DRY_DOCK=>"DRY_DOCK",
         SiteType::EXPEDITIONARY_MANUFACTURING_UNIT=>"EXPEDITIONARY_MANUFACTURING_UNIT",
+        SiteType::ICBM_SILO=>"ICBM_SILO",
+        SiteType::SSBN_BASE=>"SSBN_BASE",
+        SiteType::AEGIS_ASHORE_SITE=>"AEGIS_ASHORE_SITE",
+        SiteType::AIRBASE=>"AIRBASE",
+        SiteType::MISSILE_GARRISON=>"MISSILE_GARRISON",
+        SiteType::ABM_DEFENSE_SITE=>"ABM_DEFENSE_SITE",
+        SiteType::NAVAL_BASE=>"NAVAL_BASE",
     );
 
     public static function Name($e)

@@ -43,6 +43,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../BAL/main_generated.h"
 #include "../BEM/main_generated.h"
 #include "../BFT/main_generated.h"
+#include "../BLT/main_generated.h"
 #include "../BMC/main_generated.h"
 #include "../BOV/main_generated.h"
 #include "../BPF/main_generated.h"
@@ -2331,11 +2332,12 @@ enum RecordTypeExtended : uint16_t {
   RecordTypeExtended_VWK = 359,
   RecordTypeExtended_FIR = 360,
   RecordTypeExtended_SVC = 361,
+  RecordTypeExtended_BLT = 362,
   RecordTypeExtended_MIN = RecordTypeExtended_NONE,
-  RecordTypeExtended_MAX = RecordTypeExtended_SVC
+  RecordTypeExtended_MAX = RecordTypeExtended_BLT
 };
 
-inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[106] {
+inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[107] {
   static const RecordTypeExtended values[] = {
     RecordTypeExtended_NONE,
     RecordTypeExtended_ABA,
@@ -2442,13 +2444,14 @@ inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[106] {
     RecordTypeExtended_LCV,
     RecordTypeExtended_VWK,
     RecordTypeExtended_FIR,
-    RecordTypeExtended_SVC
+    RecordTypeExtended_SVC,
+    RecordTypeExtended_BLT
   };
   return values;
 }
 
 inline const char * const *EnumNamesRecordTypeExtended() {
-  static const char * const names[363] = {
+  static const char * const names[364] = {
     "NONE",
     "",
     "",
@@ -2811,13 +2814,14 @@ inline const char * const *EnumNamesRecordTypeExtended() {
     "VWK",
     "FIR",
     "SVC",
+    "BLT",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameRecordTypeExtended(RecordTypeExtended e) {
-  if (::flatbuffers::IsOutRange(e, RecordTypeExtended_NONE, RecordTypeExtended_SVC)) return "";
+  if (::flatbuffers::IsOutRange(e, RecordTypeExtended_NONE, RecordTypeExtended_BLT)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesRecordTypeExtended()[index];
 }

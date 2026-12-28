@@ -87,6 +87,20 @@ public final class DMG extends com.google.flatbuffers.Table {
   public int SUBSYSTEMSLength() { int o = __offset(46); return o != 0 ? __vector_len(o) : 0; }
   public DMGSubsystemState.Vector subsystemsVector() { return subsystemsVector(new DMGSubsystemState.Vector()); }
   public DMGSubsystemState.Vector subsystemsVector(DMGSubsystemState.Vector obj) { int o = __offset(46); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Optional CIDv1 of the originating $BLT blast/detonation event record.
+   */
+  public String BLAST_EVENT_CID() { int o = __offset(48); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer BLAST_EVENT_CIDAsByteBuffer() { return __vector_as_bytebuffer(48, 1); }
+  public ByteBuffer BLAST_EVENT_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 48, 1); }
+  /**
+   * Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
+   */
+  public DMGBuildingDeformation BUILDING_DEFORMATIONS(int j) { return BUILDING_DEFORMATIONS(new DMGBuildingDeformation(), j); }
+  public DMGBuildingDeformation BUILDING_DEFORMATIONS(DMGBuildingDeformation obj, int j) { int o = __offset(50); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int BUILDING_DEFORMATIONSLength() { int o = __offset(50); return o != 0 ? __vector_len(o) : 0; }
+  public DMGBuildingDeformation.Vector buildingDeformationsVector() { return buildingDeformationsVector(new DMGBuildingDeformation.Vector()); }
+  public DMGBuildingDeformation.Vector buildingDeformationsVector(DMGBuildingDeformation.Vector obj) { int o = __offset(50); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createDMG(FlatBufferBuilder builder,
       float OVERALL_HEALTH,
@@ -110,8 +124,12 @@ public final class DMG extends com.google.flatbuffers.Table {
       int REFERENCE_FRAMEOffset,
       int FACTION_IDOffset,
       int ADJUDICATION_CIDOffset,
-      int SUBSYSTEMSOffset) {
-    builder.startTable(22);
+      int SUBSYSTEMSOffset,
+      int BLAST_EVENT_CIDOffset,
+      int BUILDING_DEFORMATIONSOffset) {
+    builder.startTable(24);
+    DMG.addBuildingDeformations(builder, BUILDING_DEFORMATIONSOffset);
+    DMG.addBlastEventCid(builder, BLAST_EVENT_CIDOffset);
     DMG.addSubsystems(builder, SUBSYSTEMSOffset);
     DMG.addAdjudicationCid(builder, ADJUDICATION_CIDOffset);
     DMG.addFactionId(builder, FACTION_IDOffset);
@@ -137,7 +155,7 @@ public final class DMG extends com.google.flatbuffers.Table {
     return DMG.endDMG(builder);
   }
 
-  public static void startDMG(FlatBufferBuilder builder) { builder.startTable(22); }
+  public static void startDMG(FlatBufferBuilder builder) { builder.startTable(24); }
   public static void addOverallHealth(FlatBufferBuilder builder, float OVERALL_HEALTH) { builder.addFloat(0, OVERALL_HEALTH, 0.0f); }
   public static void addMobility(FlatBufferBuilder builder, float MOBILITY) { builder.addFloat(1, MOBILITY, 0.0f); }
   public static void addFirepower(FlatBufferBuilder builder, float FIREPOWER) { builder.addFloat(2, FIREPOWER, 0.0f); }
@@ -165,6 +183,10 @@ public final class DMG extends com.google.flatbuffers.Table {
   public static void addSubsystems(FlatBufferBuilder builder, int SUBSYSTEMSOffset) { builder.addOffset(21, SUBSYSTEMSOffset, 0); }
   public static int createSubsystemsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSubsystemsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addBlastEventCid(FlatBufferBuilder builder, int BLAST_EVENT_CIDOffset) { builder.addOffset(22, BLAST_EVENT_CIDOffset, 0); }
+  public static void addBuildingDeformations(FlatBufferBuilder builder, int BUILDING_DEFORMATIONSOffset) { builder.addOffset(23, BUILDING_DEFORMATIONSOffset, 0); }
+  public static int createBuildingDeformationsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startBuildingDeformationsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endDMG(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -34,8 +34,34 @@ public enum mlsMilestoneKind: Int8, FlatbuffersVectorInitializable, Enum, Verifi
   case splashdown = 8
   ///  A stated milestone of a kind not listed here; NAME says what it is.
   case other = 9
+  ///  Primary rocket booster ascent burn phase.
+  case boost = 10
+  ///  Sustained powered atmospheric or upper-stage flight phase.
+  case poweredFlight = 11
+  ///  Exo-atmospheric ballistic midcourse coast phase.
+  case midcourseCoast = 12
+  ///  Atmospheric hypersonic boost-glide phase.
+  case hypersonicGlide = 13
+  ///  Sustained air-breathing cruise phase.
+  case cruise = 14
+  ///  Post-boost vehicle bus activation and attitude/targeting deployment.
+  case pbvDeployment = 15
+  ///  Reentry vehicle / MIRV separation from the post-boost bus.
+  case mirvSeparation = 16
+  ///  Atmospheric reentry phase from entry interface through deceleration.
+  case reentry = 17
+  ///  Terminal guidance / dive / homing phase.
+  case terminal = 18
+  ///  Defensive or offensive kinetic/proximity intercept event.
+  case intercept = 19
+  ///  Kinetic or surface impact event.
+  case impact = 20
+  ///  Warhead detonation event.
+  case detonation = 21
+  ///  Discrete propulsion burn segment (links via RECORD_CID to $MNV).
+  case burn = 22
 
-  public static var max: mlsMilestoneKind { return .other }
+  public static var max: mlsMilestoneKind { return .burn }
   public static var min: mlsMilestoneKind { return .unspecified }
 }
 

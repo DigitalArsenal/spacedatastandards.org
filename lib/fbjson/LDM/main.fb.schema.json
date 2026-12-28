@@ -1168,7 +1168,14 @@
         "DF_ARRAY_SITE",
         "NAVAL_SHIPYARD",
         "DRY_DOCK",
-        "EXPEDITIONARY_MANUFACTURING_UNIT"
+        "EXPEDITIONARY_MANUFACTURING_UNIT",
+        "ICBM_SILO",
+        "SSBN_BASE",
+        "AEGIS_ASHORE_SITE",
+        "AIRBASE",
+        "MISSILE_GARRISON",
+        "ABM_DEFENSE_SITE",
+        "NAVAL_BASE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -1294,6 +1301,34 @@
         "EXPEDITIONARY_MANUFACTURING_UNIT": {
           "value": 34,
           "description": "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
+        },
+        "ICBM_SILO": {
+          "value": 35,
+          "description": "A hardened underground missile launch silo or silo complex"
+        },
+        "SSBN_BASE": {
+          "value": 36,
+          "description": "A ballistic missile submarine homeport or strategic naval base"
+        },
+        "AEGIS_ASHORE_SITE": {
+          "value": 37,
+          "description": "A fixed land-based missile defense interceptor site"
+        },
+        "AIRBASE": {
+          "value": 38,
+          "description": "A military airbase or bomber/fighter airfield"
+        },
+        "MISSILE_GARRISON": {
+          "value": 39,
+          "description": "A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex"
+        },
+        "ABM_DEFENSE_SITE": {
+          "value": 40,
+          "description": "An anti-ballistic missile or strategic air-defense interceptor site"
+        },
+        "NAVAL_BASE": {
+          "value": 41,
+          "description": "A military naval base or surface fleet port"
         }
       }
     },
@@ -1406,7 +1441,8 @@
         "UNSPECIFIED",
         "OPERATOR",
         "OWNER",
-        "REGULATOR"
+        "REGULATOR",
+        "COMMAND"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -1426,6 +1462,10 @@
         "REGULATOR": {
           "value": 3,
           "description": "Licenses and inspects the site"
+        },
+        "COMMAND": {
+          "value": 4,
+          "description": "Higher military command, service branch, or operational formation exercising authority over the site"
         }
       }
     },
@@ -2969,7 +3009,12 @@
         "HYBRID",
         "ION",
         "NUCLEAR_THERMAL",
-        "OTHER"
+        "OTHER",
+        "TURBOJET",
+        "TURBOFAN",
+        "RAMJET",
+        "SCRAMJET",
+        "DUAL_MODE_SCRAMJET"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -2991,6 +3036,26 @@
         },
         "OTHER": {
           "value": 5
+        },
+        "TURBOJET": {
+          "value": 6,
+          "description": "Air-breathing turbojet engine."
+        },
+        "TURBOFAN": {
+          "value": 7,
+          "description": "Air-breathing turbofan engine."
+        },
+        "RAMJET": {
+          "value": 8,
+          "description": "Air-breathing ramjet engine."
+        },
+        "SCRAMJET": {
+          "value": 9,
+          "description": "Air-breathing supersonic combustion ramjet engine."
+        },
+        "DUAL_MODE_SCRAMJET": {
+          "value": 10,
+          "description": "Dual-mode ramjet/scramjet propulsion system."
         }
       }
     },
@@ -4947,6 +5012,10 @@
             "REGULATOR": {
               "value": 3,
               "description": "Licenses and inspects the site"
+            },
+            "COMMAND": {
+              "value": 4,
+              "description": "Higher military command, service branch, or operational formation exercising authority over the site"
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -5221,6 +5290,85 @@
       },
       "additionalProperties": false
     },
+    "SITAssetInventory": {
+      "type": "object",
+      "description": "One hosted armament, launch vehicle, or materiel inventory slot at a site.",
+      "properties": {
+        "SLOT_ID": {
+          "type": "string",
+          "description": "Stable slot identifier within this site record.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "ASSET_STANDARD": {
+          "type": "string",
+          "description": "Four-character SDS standard code of the hosted asset record (e.g. \"$MSL\", \"$ROC\", \"$WPN\", \"$VAM\").",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "ASSET_RECORD_ID": {
+          "type": "string",
+          "description": "Identifier of the hosted asset record in ASSET_STANDARD.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "ASSET_CID": {
+          "type": "string",
+          "description": "Optional CIDv1 pinning the exact hosted asset record bytes.",
+          "x-flatbuffer-type": "string"
+        },
+        "ASSET_NAME": {
+          "type": "string",
+          "description": "Display name of the hosted armament, vehicle, or system.",
+          "x-flatbuffer-type": "string"
+        },
+        "INITIAL_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty).",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "REMAINING_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset).",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "READY_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Ready-to-launch or operationally available quantity at AS_OF_EPOCH.",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "BASELINE_EPOCH": {
+          "type": "string",
+          "description": "ISO 8601 UTC epoch when INITIAL_COUNT was established.",
+          "x-flatbuffer-type": "string"
+        },
+        "AS_OF_EPOCH": {
+          "type": "string",
+          "description": "ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state.",
+          "x-flatbuffer-type": "string"
+        },
+        "CITATION": {
+          "$ref": "#/definitions/SITCitation",
+          "description": "Provenance citation for the inventory count.",
+          "x-flatbuffer-type": "SITCitation"
+        }
+      },
+      "required": [
+        "SLOT_ID",
+        "ASSET_STANDARD",
+        "ASSET_RECORD_ID"
+      ],
+      "additionalProperties": false
+    },
     "SIT": {
       "type": "object",
       "description": "Site Information Message",
@@ -5367,6 +5515,34 @@
             "EXPEDITIONARY_MANUFACTURING_UNIT": {
               "value": 34,
               "description": "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
+            },
+            "ICBM_SILO": {
+              "value": 35,
+              "description": "A hardened underground missile launch silo or silo complex"
+            },
+            "SSBN_BASE": {
+              "value": 36,
+              "description": "A ballistic missile submarine homeport or strategic naval base"
+            },
+            "AEGIS_ASHORE_SITE": {
+              "value": 37,
+              "description": "A fixed land-based missile defense interceptor site"
+            },
+            "AIRBASE": {
+              "value": 38,
+              "description": "A military airbase or bomber/fighter airfield"
+            },
+            "MISSILE_GARRISON": {
+              "value": 39,
+              "description": "A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex"
+            },
+            "ABM_DEFENSE_SITE": {
+              "value": 40,
+              "description": "An anti-ballistic missile or strategic air-defense interceptor site"
+            },
+            "NAVAL_BASE": {
+              "value": 41,
+              "description": "A military naval base or surface fleet port"
             }
           }
         },
@@ -5677,6 +5853,14 @@
           "maximum": 65535,
           "description": "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated.",
           "x-flatbuffer-type": "uint16"
+        },
+        "ASSET_INVENTORY": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SITAssetInventory"
+          },
+          "description": "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.",
+          "x-flatbuffer-type": "[SITAssetInventory]"
         }
       },
       "additionalProperties": false
@@ -8557,6 +8741,43 @@
       },
       "additionalProperties": false
     },
+    "ROCAeroPolarPoint": {
+      "type": "object",
+      "description": "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.\nNaN means not stated.",
+      "properties": {
+        "MACH": {
+          "type": "number",
+          "description": "Freestream Mach number.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ALPHA_DEG": {
+          "type": "number",
+          "description": "Angle of attack, degrees.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CD": {
+          "type": "number",
+          "description": "Drag coefficient referenced to REFERENCE_AREA_M2.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CL": {
+          "type": "number",
+          "description": "Lift coefficient referenced to REFERENCE_AREA_M2.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "L_OVER_D": {
+          "type": "number",
+          "description": "Lift-to-drag ratio at this flight condition.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
     "ROCFigureSource": {
       "type": "object",
       "description": "The source of one or more figures of the table that carries this entry.\nA figure without an entry has no source, and a reader that needs a\nsourced figure refuses it.",
@@ -8749,6 +8970,56 @@
           "description": "Lift over drag at hypersonic speed, for a stage that glides back. NaN: not\nstated.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
+        },
+        "DIAMETER_M": {
+          "type": "number",
+          "description": "Outer diameter of the stage, m. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LENGTH_M": {
+          "type": "number",
+          "description": "Overall length of the stage, m. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "REFERENCE_AREA_M2": {
+          "type": "number",
+          "description": "Aerodynamic reference cross-sectional area, m^2. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DRAG_COEFFICIENT": {
+          "type": "number",
+          "description": "Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IGNITION_DELAY_S": {
+          "type": "number",
+          "description": "Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SEPARATION_OFFSET_S": {
+          "type": "number",
+          "description": "Delay after burnout before stage jettison / separation, s. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DROP_ON_BURNOUT": {
+          "type": "boolean",
+          "description": "True when this stage separates and drops after burnout.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "AERO_POLAR": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ROCAeroPolarPoint"
+          },
+          "description": "Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.",
+          "x-flatbuffer-type": "[ROCAeroPolarPoint]"
         }
       },
       "additionalProperties": false
@@ -8807,6 +9078,26 @@
             },
             "OTHER": {
               "value": 5
+            },
+            "TURBOJET": {
+              "value": 6,
+              "description": "Air-breathing turbojet engine."
+            },
+            "TURBOFAN": {
+              "value": 7,
+              "description": "Air-breathing turbofan engine."
+            },
+            "RAMJET": {
+              "value": 8,
+              "description": "Air-breathing ramjet engine."
+            },
+            "SCRAMJET": {
+              "value": 9,
+              "description": "Air-breathing supersonic combustion ramjet engine."
+            },
+            "DUAL_MODE_SCRAMJET": {
+              "value": 10,
+              "description": "Dual-mode ramjet/scramjet propulsion system."
             }
           }
         },

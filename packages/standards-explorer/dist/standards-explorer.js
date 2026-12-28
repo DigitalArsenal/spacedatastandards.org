@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.393.0+1798415254883",
+  version: "1.394.0+1798491003000",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -1923,8 +1923,8 @@ file_identifier "$ADF";`,
       ]
     },
     ADJ: {
-      IDL: `// Hash: 637bffc70e6bf2c17837ebdfe1d137182abe371eda1419d38a460cbfbb591910
-// Version: 0.0.1
+      IDL: `// Hash: b1d03887106ef904b5637f0b0b85942af7a8c6bebd9df86ce0bf2b79864b9897
+// Version: 0.0.2
 // -----------------------------------END_HEADER
 // Deterministic Turn & Engagement Adjudication Record (ADJ)
 // Signed, hash-chained adjudication output emitted by a deterministic
@@ -1957,7 +1957,13 @@ enum adjPhenomenology : byte {
   /// Secondary debris cloud fragment impact ($SBM).
   DEBRIS_IMPACT = 8,
   /// Multi-domain air, surface, or ground kinetic/EW engagement.
-  MULTI_DOMAIN_ENGAGEMENT = 9
+  MULTI_DOMAIN_ENGAGEMENT = 9,
+  /// Conventional high-explosive or thermobaric surface/air detonation ($BLT).
+  CONVENTIONAL_BLAST = 10,
+  /// Nuclear fission or thermonuclear detonation ($BLT).
+  NUCLEAR_DETONATION = 11,
+  /// High-altitude or localized nuclear electromagnetic pulse ($BLT).
+  NUCLEAR_EMP = 12
 }
 
 /// Resolution disposition of an adjudicated engagement. Append new values only.
@@ -2020,6 +2026,8 @@ table ADJEngagement {
   RF_LINK_RFL_CID: string;
   /// Short structured summary note for AAR timeline display.
   SUMMARY: string;
+  /// Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.
+  BLAST_EVENT_CID: string;
 }
 
 /// Reference to one faction's compartmentalized belief projection emitted for this turn.
@@ -2700,7 +2708,7 @@ file_identifier "$AGR";`,
       ]
     },
     ANI: {
-      IDL: '// Hash: c1c9cdaaba0324340e751aa8b58e975e373937cda523f68c217eb277947d1884\n// Version: 0.0.4\n// -----------------------------------END_HEADER\nenum analyticProfile : byte {\n  SPECTRAL,\n  PHOTOMETRIC,\n  ASTROMETRIC,\n  RADIOMETRIC,\n  SIGNATURE,\n  FEATURE_EXTRACTION,\n  CHANGE_DETECTION,\n  CLASSIFICATION,\n  FUSION\n}\n\n/// Side from which the picture shows its target. Append new values only.\nenum aniViewGeometry : byte {\n  /// Not known, or not stated\n  UNKNOWN = 0,\n  /// From above\n  TOP_DOWN = 1,\n  /// At a slant\n  OBLIQUE = 2,\n  /// The underside\n  VENTRAL = 3,\n  /// In profile, against the limb of the Earth or space\n  LIMB_PROFILE = 4,\n  /// Straight down\n  NADIR = 5\n}\n\n/// What a callout points at. Append new values only.\nenum aniCalloutFeatureType : byte {\n  /// Not identified, or not stated\n  UNKNOWN = 0,\n  PAYLOAD_BAY = 1,\n  BAY_DOOR = 2,\n  SOLAR_ARRAY = 3,\n  /// Something inside the bay\n  INTERNAL_COMPONENT = 4,\n  /// Another object docked to the target\n  DOCKED_OBJECT = 5,\n  /// Another object flying near the target\n  RELEASED_OBJECT = 6,\n  ANTENNA = 7,\n  THRUSTER = 8,\n  /// A named feature that no other member names\n  OTHER = 9\n}\n\n/// One labelled feature of the picture, with its measured size. NaN means not stated.\ntable ANICallout {\n  /// The label, as the source writes it\n  LABEL:string;\n  /// What it points at\n  FEATURE_TYPE:aniCalloutFeatureType = UNKNOWN;\n  /// The measured value, in UNITS\n  MEASURED_VALUE:double = nan;\n  /// Unit of MEASURED_VALUE and UNCERTAINTY, such as "m"\n  UNITS:string;\n  /// Uncertainty of MEASURED_VALUE, in UNITS\n  UNCERTAINTY:double = nan;\n  /// Where it points in the picture, pixels right and down from the top left corner\n  ANCHOR_X_PX:float = nan;\n  ANCHOR_Y_PX:float = nan;\n  NOTES:string;\n}\n\n/// Analytic Imagery Product\ntable ANI {\n  /// Unique identifier\n  ID:string;\n  /// Reference to source imagery (e.g., SKI, GDI, EOO)\n  SOURCE_ID:string;\n  /// Source imagery type\n  SOURCE_TYPE:string;\n  /// Analytic product type\n  ANALYTIC_TYPE:analyticProfile;\n  /// Processing algorithm or pipeline name\n  ALGORITHM:string;\n  /// Algorithm version\n  ALGORITHM_VERSION:string;\n  /// Processing epoch (ISO 8601)\n  PROCESSING_TIME:string;\n  /// Original observation epoch (ISO 8601)\n  OBS_TIME:string;\n  /// Target satellite number (if applicable)\n  SAT_NO:uint32;\n  /// Target object designator\n  OBJECT_DESIGNATOR:string;\n  /// Center right ascension in degrees\n  RA:double;\n  /// Center declination in degrees\n  DEC:double;\n  /// Field of view in degrees\n  FOV:double;\n  /// Visual magnitude estimate\n  VISUAL_MAG:double;\n  /// Magnitude uncertainty\n  MAG_UNCERTAINTY:double;\n  /// Detected object count\n  OBJECT_COUNT:uint;\n  /// Classification labels\n  LABELS:[string];\n  /// Classification confidence scores (0.0-1.0)\n  CONFIDENCE:[double];\n  /// Feature vector or extracted parameters\n  FEATURES:[double];\n  /// Quality score (0.0-1.0)\n  QUALITY:double;\n  /// Additional notes\n  NOTES:string;\n  /// The spacecraft that took the picture, for a picture taken in space of another spacecraft\n  IMAGER_OBJECT_ID:string;\n  /// The spacecraft in the picture\n  TARGET_OBJECT_ID:string;\n  /// Distance between the two at OBS_TIME (km). NaN means not stated\n  IMAGER_TARGET_RANGE_KM:double = nan;\n  /// Size of one pixel at the target (cm). NaN means not stated\n  TARGET_GSD_CM:double = nan;\n  /// Side from which the picture shows the target\n  VIEW_GEOMETRY:aniViewGeometry = UNKNOWN;\n  /// Address of the picture. The record never carries the picture\n  IMAGE_URI:string;\n  /// Terms of the picture, such as "cite only". Empty means terms unknown, not a grant\n  LICENSE_CLASS:string;\n  /// Where the picture and its callouts were read: a citation or an address\n  SOURCE_CITATION:string;\n  /// Labelled features of the picture\n  CALLOUTS:[ANICallout];\n}\n\nroot_type ANI;\nfile_identifier "$ANI";',
+      IDL: '// Hash: 0808c4b1f525c7171776b7c71b2bb81975dd243732543faa1c14107f471c1b59\n// Version: 0.0.5\n// -----------------------------------END_HEADER\ninclude "../PVN/main.fbs";\n\nenum analyticProfile : byte {\n  SPECTRAL,\n  PHOTOMETRIC,\n  ASTROMETRIC,\n  RADIOMETRIC,\n  SIGNATURE,\n  FEATURE_EXTRACTION,\n  CHANGE_DETECTION,\n  CLASSIFICATION,\n  FUSION\n}\n\n/// Side from which the picture shows its target. Append new values only.\nenum aniViewGeometry : byte {\n  /// Not known, or not stated\n  UNKNOWN = 0,\n  /// From above\n  TOP_DOWN = 1,\n  /// At a slant\n  OBLIQUE = 2,\n  /// The underside\n  VENTRAL = 3,\n  /// In profile, against the limb of the Earth or space\n  LIMB_PROFILE = 4,\n  /// Straight down\n  NADIR = 5\n}\n\n/// What a callout points at. Append new values only.\nenum aniCalloutFeatureType : byte {\n  /// Not identified, or not stated\n  UNKNOWN = 0,\n  PAYLOAD_BAY = 1,\n  BAY_DOOR = 2,\n  SOLAR_ARRAY = 3,\n  /// Something inside the bay\n  INTERNAL_COMPONENT = 4,\n  /// Another object docked to the target\n  DOCKED_OBJECT = 5,\n  /// Another object flying near the target\n  RELEASED_OBJECT = 6,\n  ANTENNA = 7,\n  THRUSTER = 8,\n  /// A named feature that no other member names\n  OTHER = 9\n}\n\n/// One labelled feature of the picture, with its measured size. NaN means not stated.\ntable ANICallout {\n  /// The label, as the source writes it\n  LABEL:string;\n  /// What it points at\n  FEATURE_TYPE:aniCalloutFeatureType = UNKNOWN;\n  /// The measured value, in UNITS\n  MEASURED_VALUE:double = nan;\n  /// Unit of MEASURED_VALUE and UNCERTAINTY, such as "m"\n  UNITS:string;\n  /// Uncertainty of MEASURED_VALUE, in UNITS\n  UNCERTAINTY:double = nan;\n  /// Where it points in the picture, pixels right and down from the top left corner\n  ANCHOR_X_PX:float = nan;\n  ANCHOR_Y_PX:float = nan;\n  NOTES:string;\n}\n\n/// Semantic class of a ground object detected in overhead satellite or aerial imagery.\n/// Append new values only; never reorder or reuse ordinals.\nenum aniGroundObjectClass : byte {\n  UNSPECIFIED = 0,\n  FIXED_WING_FIGHTER = 1,\n  FIXED_WING_BOMBER = 2,\n  FIXED_WING_TRANSPORT = 3,\n  FIXED_WING_ISR_AWACS = 4,\n  HELICOPTER = 5,\n  UAV = 6,\n  TEL_LAUNCHER = 7,\n  SAM_BATTERY = 8,\n  RADAR_SITE = 9,\n  ICBM_SILO_HEADWORKS = 10,\n  SURFACE_WARSHIP = 11,\n  AIRCRAFT_CARRIER = 12,\n  SUBMARINE = 13,\n  ARMORED_VEHICLE = 14,\n  SUPPORT_VEHICLE = 15,\n  HARDENED_AIRCRAFT_SHELTER = 16,\n  FUEL_STORAGE_TANK = 17,\n  RUNWAY_HELIPAD = 18,\n  OTHER_OBJECT = 19\n}\n\n/// One georeferenced oriented ground-object detection extracted from overhead satellite imagery,\n/// optionally linked to its matched and footprint-scaled 3D visual asset ($VAM / $PVD).\ntable ANIGroundDetection {\n  /// Stable detection identifier within this $ANI record.\n  DETECTION_ID:string (required);\n  /// Semantic ground object class.\n  OBJECT_CLASS:aniGroundObjectClass = UNSPECIFIED;\n  /// Raw detector class label (e.g. "plane", "ship", "large-vehicle", "tel-launcher").\n  LABEL:string;\n  /// Fine-grained classification subtype (e.g. "B-52H", "F-35A", "Arleigh Burke", "DF-41 TEL").\n  SUBTYPE_LABEL:string;\n  /// Detection / classification confidence in [0, 1]. NaN when not stated.\n  CONFIDENCE:float = nan;\n  /// Detection centroid geodetic latitude, WGS-84 degrees north. NaN when not stated.\n  CENTER_LAT_DEG:double = nan;\n  /// Detection centroid geodetic longitude, WGS-84 degrees east. NaN when not stated.\n  CENTER_LON_DEG:double = nan;\n  /// Local ground elevation at detection centroid above WGS-84 ellipsoid, m. NaN when not stated.\n  ELEVATION_M:double = nan;\n  /// Oriented major-axis heading clockwise from true north, degrees [0, 360). NaN when not stated.\n  HEADING_DEG:float = nan;\n  /// Estimated physical length along major axis, m. NaN when not stated.\n  LENGTH_M:float = nan;\n  /// Estimated physical width / beam across minor axis, m. NaN when not stated.\n  WIDTH_M:float = nan;\n  /// Estimated physical height above ground, m. NaN when not stated.\n  HEIGHT_M:float = nan;\n  /// Estimated aircraft wingspan (when applicable), m. NaN when not stated.\n  WINGSPAN_M:float = nan;\n  /// Oriented bounding polygon vertices as consecutive [lon, lat, ...] WGS-84 degree pairs.\n  FOOTPRINT_LON_LAT_DEG:[double];\n  /// Image-space oriented bounding box [cx_px, cy_px, w_px, h_px, angle_rad].\n  PIXEL_OBB_XYWHR:[float];\n  /// Source $GDI ground imagery record identifier from which this detection was extracted.\n  GDI_ID:string;\n  /// Optional CIDv1 of the source $GDI record.\n  GDI_CID:string;\n  /// Associated military base or launch site $SIT.ID where the object was observed.\n  SITE_ID:string;\n  /// Matched 3D visual asset manifest $VAM.ID instantiated for this detection.\n  VAM_ID:string;\n  /// Optional CIDv1 of the matched $VAM record.\n  VAM_CID:string;\n  /// Selected $VAM variant identifier.\n  VAM_VARIANT_ID:string;\n  /// Optional matched $PVD procedural/parametric vehicle definition identifier.\n  PVD_VEHICLE_ID:string;\n  /// Uniform scale factor applied to fit the canonical 3D model to the detected footprint. NaN when unscaled.\n  MODEL_SCALE_FACTOR:float = nan;\n  /// Optional non-uniform [sx, sy, sz] scale vector applied to fit length/width/height.\n  MODEL_SCALE_XYZ:[float];\n  /// Residual RMS dimensional fit error between the resized 3D model and measured footprint, m. NaN when not stated.\n  MODEL_FIT_RESIDUAL_M:float = nan;\n  /// Identifier of the ONNX/WASM detector or classifier model that produced this detection.\n  DETECTOR_MODEL_ID:string;\n  /// Additional analyst or automated pipeline notes.\n  NOTES:string;\n}\n\n/// Analytic Imagery Product\ntable ANI {\n  /// Unique identifier\n  ID:string;\n  /// Reference to source imagery (e.g., SKI, GDI, EOO)\n  SOURCE_ID:string;\n  /// Source imagery type\n  SOURCE_TYPE:string;\n  /// Analytic product type\n  ANALYTIC_TYPE:analyticProfile;\n  /// Processing algorithm or pipeline name\n  ALGORITHM:string;\n  /// Algorithm version\n  ALGORITHM_VERSION:string;\n  /// Processing epoch (ISO 8601)\n  PROCESSING_TIME:string;\n  /// Original observation epoch (ISO 8601)\n  OBS_TIME:string;\n  /// Target satellite number (if applicable)\n  SAT_NO:uint32;\n  /// Target object designator\n  OBJECT_DESIGNATOR:string;\n  /// Center right ascension in degrees\n  RA:double;\n  /// Center declination in degrees\n  DEC:double;\n  /// Field of view in degrees\n  FOV:double;\n  /// Visual magnitude estimate\n  VISUAL_MAG:double;\n  /// Magnitude uncertainty\n  MAG_UNCERTAINTY:double;\n  /// Detected object count\n  OBJECT_COUNT:uint;\n  /// Classification labels\n  LABELS:[string];\n  /// Classification confidence scores (0.0-1.0)\n  CONFIDENCE:[double];\n  /// Feature vector or extracted parameters\n  FEATURES:[double];\n  /// Quality score (0.0-1.0)\n  QUALITY:double;\n  /// Additional notes\n  NOTES:string;\n  /// The spacecraft that took the picture, for a picture taken in space of another spacecraft\n  IMAGER_OBJECT_ID:string;\n  /// The spacecraft in the picture\n  TARGET_OBJECT_ID:string;\n  /// Distance between the two at OBS_TIME (km). NaN means not stated\n  IMAGER_TARGET_RANGE_KM:double = nan;\n  /// Size of one pixel at the target (cm). NaN means not stated\n  TARGET_GSD_CM:double = nan;\n  /// Side from which the picture shows the target\n  VIEW_GEOMETRY:aniViewGeometry = UNKNOWN;\n  /// Address of the picture. The record never carries the picture\n  IMAGE_URI:string;\n  /// Terms of the picture, such as "cite only". Empty means terms unknown, not a grant\n  LICENSE_CLASS:string;\n  /// Where the picture and its callouts were read: a citation or an address\n  SOURCE_CITATION:string;\n  /// Labelled features of the picture\n  CALLOUTS:[ANICallout];\n  /// Associated ground site or military base $SIT.ID analyzed by this product.\n  SITE_ID:string;\n  /// Optional CIDv1 of the source $GDI ground imagery record.\n  GDI_CID:string;\n  /// Provenance of the imagery and analytic pipeline.\n  PROVENANCE:PVN;\n  /// Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings.\n  GROUND_DETECTIONS:[ANIGroundDetection];\n}\n\nroot_type ANI;\nfile_identifier "$ANI";',
       files: [
         "./dist/ANI/ANI.cpp.tar.gz",
         "./dist/ANI/ANI.cs.tar.gz",
@@ -4026,6 +4034,26 @@ file_identifier "$AST";`,
         "./dist/BFT/BFT.rs.tar.gz",
         "./dist/BFT/BFT.sw.tar.gz",
         "./dist/BFT/BFT.ts.tar.gz"
+      ]
+    },
+    BLT: {
+      IDL: '// Hash: 25115ede11f484449a683bc85af18e81178fe8c25836836e65d426deb7c763f6\n// Version: 1.393.0\n// -----------------------------------END_HEADER\ninclude "../PVN/main.fbs";\ninclude "../GJN/main.fbs";\n\n// Blast and Detonation Phenomenology (BLT)\n// Description\n// Authoritative physical description of a high-explosive, thermobaric, kinetic,\n// or nuclear detonation event: yield, height of burst, fireball radius and\n// duration, mushroom/plume stabilization geometry, cratering dimensions, peak\n// EMP field, and concentric/wind-sheared hazard contours (overpressure,\n// thermal fluence, prompt radiation, fallout).\n//\n// Consumed by visualizers (volumetric mushroom cloud, shockwave ring, thermal\n// flash, ground scorch), terrain/building deformation engines ($DMG), and\n// consequence assessments ($CSA). NOTIONAL defaults to true: writers set false\n// only for real-world observed events. Unknown numeric quantities are NaN.\n\n/// Physical class and burst regime of a detonation event. Append new values only.\nenum bltDetonationKind : byte {\n  UNSPECIFIED = 0,\n  CONVENTIONAL_HE = 1,\n  THERMOBARIC = 2,\n  NUCLEAR_SURFACE_BURST = 3,\n  NUCLEAR_AIRBURST = 4,\n  NUCLEAR_SUBSURFACE_BURST = 5,\n  NUCLEAR_HIGH_ALTITUDE = 6,\n  NUCLEAR_UNDERWATER_BURST = 7,\n  HYPERVELOCITY_KINETIC = 8\n}\n\n/// Physical effect zone or contour category. Append new values only.\nenum bltZoneKind : byte {\n  UNSPECIFIED = 0,\n  FIREBALL = 1,\n  CRATER_APPARENT = 2,\n  CRATER_LIP = 3,\n  OVERPRESSURE_20_PSI = 4,\n  OVERPRESSURE_10_PSI = 5,\n  OVERPRESSURE_5_PSI = 6,\n  OVERPRESSURE_2_PSI = 7,\n  OVERPRESSURE_1_PSI = 8,\n  THERMAL_THIRD_DEGREE = 9,\n  THERMAL_SECOND_DEGREE = 10,\n  THERMAL_FIRST_DEGREE = 11,\n  RADIATION_500_REM = 12,\n  RADIATION_100_REM = 13,\n  FALLOUT_PLUME = 14,\n  CUSTOM_CONTOUR = 15\n}\n\n/// One spatial effect contour or damage ring produced by the detonation.\ntable BLTZone {\n  /// Physical effect category of this contour.\n  ZONE_KIND:bltZoneKind = UNSPECIFIED;\n  /// Human-readable contour label (e.g. "5 psi overpressure", "3rd-degree thermal").\n  LABEL:string;\n  /// Equivalent circular radius from ground zero, m. NaN when non-circular or not stated.\n  RADIUS_M:double = nan;\n  /// Threshold physical quantity defining this contour (e.g. 34.47 for 5 psi in kPa). NaN when not stated.\n  THRESHOLD_VALUE:double = nan;\n  /// Units for THRESHOLD_VALUE (e.g. "kPa", "psi", "J/cm^2", "Sv", "Gy/h").\n  THRESHOLD_UNITS:string;\n  /// Optional GeoJSON polygon or multipolygon footprint (e.g. terrain-masked or wind-sheared fallout plume).\n  FOOTPRINT:GJN;\n}\n\n/// Blast and Detonation Phenomenology ($BLT)\ntable BLT {\n  /// Globally unique identifier for this detonation event.\n  ID:string (required);\n  /// True when this event is from a simulation, study, or exercise.\n  NOTIONAL:bool = true;\n  /// Physical detonation class and burst regime.\n  DETONATION_KIND:bltDetonationKind = UNSPECIFIED;\n  /// Detonation epoch in ISO 8601 UTC format.\n  EPOCH:string;\n  /// Ground zero geodetic latitude, WGS-84 degrees north. NaN when not stated.\n  LATITUDE_DEG:double = nan;\n  /// Ground zero geodetic longitude, WGS-84 degrees east. NaN when not stated.\n  LONGITUDE_DEG:double = nan;\n  /// Height of burst above local terrain surface, m (0 = surface burst, negative = subsurface). NaN when not stated.\n  BURST_HEIGHT_M:double = nan;\n  /// Local terrain elevation at ground zero above WGS-84 ellipsoid, m. NaN when not stated.\n  TERRAIN_ELEVATION_M:double = nan;\n  /// Explosive yield in kilotons TNT equivalent (1 kt = 4.184e12 J). NaN when not stated.\n  YIELD_KT:double = nan;\n  /// TNT-equivalent charge mass in kilograms (useful for conventional munitions). NaN when not stated.\n  TNT_EQUIVALENT_KG:double = nan;\n  /// Fission yield fraction in [0, 1] for thermonuclear devices (governs prompt radiation and fallout). NaN when not stated.\n  FISSION_FRACTION:double = nan;\n  /// Maximum luminous fireball radius, m. NaN when not stated.\n  FIREBALL_MAX_RADIUS_M:double = nan;\n  /// Luminous fireball duration (second thermal pulse end), s. NaN when not stated.\n  FIREBALL_DURATION_S:double = nan;\n  /// Stabilized mushroom/plume cloud top altitude above ground level, m. NaN when not stated.\n  CLOUD_TOP_ALTITUDE_M:double = nan;\n  /// Stabilized mushroom cloud cap base altitude above ground level, m. NaN when not stated.\n  CLOUD_BASE_ALTITUDE_M:double = nan;\n  /// Stabilized mushroom cloud cap outer radius, m. NaN when not stated.\n  CLOUD_CAP_RADIUS_M:double = nan;\n  /// Stabilized cloud stem radius, m. NaN when not stated.\n  CLOUD_STEM_RADIUS_M:double = nan;\n  /// Time from detonation to stabilized cloud top, s. NaN when not stated.\n  CLOUD_STABILIZATION_TIME_S:double = nan;\n  /// Positive-phase blast wave duration at reference overpressure, s. NaN when not stated.\n  SHOCKWAVE_DURATION_S:double = nan;\n  /// Apparent excavated crater radius (surface/near-surface bursts), m. 0 or NaN for airbursts.\n  CRATER_RADIUS_M:double = nan;\n  /// Apparent excavated crater depth, m. 0 or NaN for airbursts.\n  CRATER_DEPTH_M:double = nan;\n  /// Raised crater ejecta lip height above original terrain, m. 0 or NaN for airbursts.\n  CRATER_LIP_HEIGHT_M:double = nan;\n  /// Peak electromagnetic pulse (E1) electric field strength at ground zero, V/m. NaN when not stated.\n  EMP_PEAK_FIELD_V_PER_M:double = nan;\n  /// Ambient tropospheric wind speed used for cloud drift and fallout shear, m/s. NaN when not stated.\n  WIND_SPEED_MPS:double = nan;\n  /// Ambient wind heading (direction wind blows toward), degrees clockwise from true north. NaN when not stated.\n  WIND_BEARING_DEG:double = nan;\n  /// Optional CIDv1 of the originating $LAM launch/trajectory record.\n  ORIGINATING_LAM_CID:string;\n  /// Optional originating $MSL missile or RV entity identifier.\n  ORIGINATING_MSL_ID:string;\n  /// Optional target $SIT.ID at or near ground zero.\n  TARGET_SITE_ID:string;\n  /// Name of the physical blast effects model (e.g. "Glasstone-Dolan-1977", "Kinney-Graham").\n  MODEL_NAME:string;\n  /// Version of the blast effects model or producing module.\n  MODEL_VERSION:string;\n  /// Source provenance and producing module metadata.\n  PROVENANCE:PVN;\n  /// Concentric and wind-sheared physical effect zones.\n  ZONES:[BLTZone];\n  /// Additional engineering notes or caveats.\n  NOTES:string;\n}\n\nroot_type BLT;\nfile_identifier "$BLT";',
+      files: [
+        "./dist/BLT/BLT.cpp.tar.gz",
+        "./dist/BLT/BLT.cs.tar.gz",
+        "./dist/BLT/BLT.dart.tar.gz",
+        "./dist/BLT/BLT.fbjson.tar.gz",
+        "./dist/BLT/BLT.go.tar.gz",
+        "./dist/BLT/BLT.java.tar.gz",
+        "./dist/BLT/BLT.js.tar.gz",
+        "./dist/BLT/BLT.json.tar.gz",
+        "./dist/BLT/BLT.kt.tar.gz",
+        "./dist/BLT/BLT.lob.tar.gz",
+        "./dist/BLT/BLT.php.tar.gz",
+        "./dist/BLT/BLT.py.tar.gz",
+        "./dist/BLT/BLT.rs.tar.gz",
+        "./dist/BLT/BLT.sw.tar.gz",
+        "./dist/BLT/BLT.ts.tar.gz"
       ]
     },
     BMC: {
@@ -7581,8 +7609,8 @@ file_identifier "$CQR";`,
       ]
     },
     CSA: {
-      IDL: `// Hash: dbe92ee92eb8ea8afc67a384a8b77dcafe33c8420187919d673154e8d9db2d0c
-// Version: 0.0.2
+      IDL: `// Hash: 153efc389913ea6a381a2f6d5e69ddd028cf4e2eaae7b9dfd72d0529a3f56388
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 // Consequence Assessment (CSA)
 // Description
@@ -7614,14 +7642,20 @@ enum csaEventKind : byte {
   /// A debris cloud: EVENT is a $SBM.
   DEBRIS_CLOUD = 1,
   /// An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE.
-  RF_DENIAL_AREA = 2
+  RF_DENIAL_AREA = 2,
+  /// A blast or nuclear detonation: EVENT is a $BLT.
+  BLAST_DETONATION = 3
 }
 
 /// What an affected row is. Append new values only; never reorder or reuse a value.
 enum csaAffectedKind : byte {
   UNSPECIFIED = 0,
   SPACE_OBJECT = 1,
-  GROUND_SITE = 2
+  GROUND_SITE = 2,
+  /// An individual building or urban structure footprint affected by a blast event.
+  BUILDING_STRUCTURE = 3,
+  /// A gridded urban population cell affected by a blast or fallout zone.
+  URBAN_POPULATION_CELL = 4
 }
 
 /// How OWNER is coded. Append new values only; never reorder or reuse a value.
@@ -9953,7 +9987,7 @@ file_identifier "$DCL";`,
       ]
     },
     DMG: {
-      IDL: '// Hash: fb46263304392e95a643be1729767e63affa994a335ec1185eef53635086ff44\n// Version: 0.0.4\n// -----------------------------------END_HEADER\nenum ModuleType : byte {\n  ENGINE = 0,\n  TRANSMISSION = 1,\n  FUEL_TANK = 2,\n  AMMO_RACK = 3,\n  AMMO_FIRST_STAGE = 4,\n  GUN_BREECH = 5,\n  GUN_BARREL = 6,\n  TURRET_RING = 7,\n  TURRET_DRIVE = 8,\n  TRACKS = 9,\n  WHEELS = 10,\n  SUSPENSION = 11,\n  DRIVER_PORT = 12,\n  OPTICS_GUNNER = 13,\n  OPTICS_COMMANDER = 14,\n  FCS = 15,\n  RADIO = 16,\n  HYDRAULICS = 17,\n  AUTOLOADER = 18,\n  ERA_BLOCK = 19,\n  RADAR = 20,\n  WING_LEFT = 21,\n  WING_RIGHT = 22,\n  TAIL = 23,\n  AILERON_LEFT = 24,\n  AILERON_RIGHT = 25,\n  ELEVATOR = 26,\n  RUDDER = 27,\n  LANDING_GEAR = 28,\n  MAIN_ROTOR = 29,\n  TAIL_ROTOR = 30,\n  PROPELLER = 31,\n  BRIDGE = 32,\n  MAGAZINE = 33,\n  SPACECRAFT_BUS = 34,\n  SOLAR_ARRAY = 35,\n  BATTERY_EPS = 36,\n  PROPULSION_THRUSTER = 37,\n  ADCS_REACTION_WHEEL = 38,\n  STAR_TRACKER = 39,\n  PAYLOAD_EO_IR = 40,\n  PAYLOAD_SAR = 41,\n  PAYLOAD_RF = 42,\n  TTC_TRANSPONDER = 43,\n  THERMAL_LOUVER = 44,\n  STRUCTURAL_PIER = 45,\n  STRUCTURAL_SPAN = 46,\n  STRUCTURAL_GIRDER = 47,\n}\n\nenum ModuleState : byte {\n  OPERATIONAL = 0,\n  DAMAGED = 1,\n  CRITICAL = 2,\n  DESTROYED = 3,\n  REPAIRING = 4,\n}\n\nenum CrewRole : byte {\n  COMMANDER = 0,\n  GUNNER = 1,\n  DRIVER = 2,\n  LOADER = 3,\n  RADIO_OP = 4,\n  PILOT = 5,\n  COPILOT = 6,\n  ENGINEER = 7,\n  HELMSMAN = 8,\n}\n\nenum CrewState : byte {\n  ALIVE = 0,\n  WOUNDED = 1,\n  UNCONSCIOUS = 2,\n  DEAD = 3,\n  BAILED = 4,\n}\n\nenum DestructionCause : byte {\n  NONE = 0,\n  AMMO_DETONATION = 1,\n  FUEL_FIRE = 2,\n  CREW_LOST = 3,\n  STRUCTURAL_FAILURE = 4,\n  FLOODING = 5,\n  HYPERVELOCITY_IMPACT = 6,\n  DEW_THERMAL_KILL = 7,\n  HPM_ELECTRONICS_KILL = 8,\n  OPTICAL_SENSOR_BLINDED = 9,\n  RF_COMMS_DENIED = 10,\n  CYBER_BUS_TAKEOVER = 11,\n  STRUCTURAL_MEMBER_SEVERANCE = 12,\n  PIER_COLLAPSE = 13,\n}\n\n/// Per-subsystem health and degradation record (ground, air, naval, or spacecraft).\ntable DMGSubsystemState {\n  /// Subsystem or component type.\n  SUBSYSTEM:ModuleType = ENGINE;\n  /// Operational health state.\n  STATE:ModuleState = OPERATIONAL;\n  /// Remaining integrity in basis points [0..10000] (10000 = 100% nominal).\n  HEALTH_BPS:uint16 = 10000;\n  /// Primary cause of damage or degradation.\n  CAUSE:DestructionCause = NONE;\n  /// Optional originating adjudication event CID ($ADJ).\n  EVENT_CID:string;\n  /// Optional human-readable subsystem label or instance index.\n  LABEL:string;\n}\n\n/// Damage Models\ntable DMG {\n  OVERALL_HEALTH:float;\n  MOBILITY:float;\n  FIREPOWER:float;\n  MODULE_COUNT:ubyte;\n  CREW_COUNT:ubyte;\n  FIRE_COUNT:ubyte;\n  FLOOD_COUNT:ubyte;\n  IS_DESTROYED:ubyte;\n  DESTRUCTION_CAUSE:ubyte;\n  EXTINGUISHERS:ubyte;\n  REPAIR_ACTIVE:ubyte;\n  RELOAD_MULTIPLIER:float;\n  ACCURACY_MULTIPLIER:float;\n  CREW_ALIVE:ubyte;\n  CREW_WOUNDED:ubyte;\n  RESERVED:[uint8];\n  /// Canonical damaged entity identifier.\n  ENTITY_ID:string;\n  /// Epoch as an ISO-8601 UTC timestamp.\n  EPOCH:string;\n  /// Reference frame code (e.g. "BODY", "RIC", "ECEF").\n  REFERENCE_FRAME:string;\n  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).\n  FACTION_ID:string;\n  /// Optional originating $ADJ adjudication CID that produced this state.\n  ADJUDICATION_CID:string;\n  /// Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).\n  SUBSYSTEMS:[DMGSubsystemState];\n}\n\nroot_type DMG;\nfile_identifier "$DMG";',
+      IDL: '// Hash: 6e56f559241ceff543afd29dc312ed297156dc6f7e5b4fa565db9e0c4e66af45\n// Version: 0.0.5\n// -----------------------------------END_HEADER\ninclude "../GJN/main.fbs";\n\nenum ModuleType : byte {\n  ENGINE = 0,\n  TRANSMISSION = 1,\n  FUEL_TANK = 2,\n  AMMO_RACK = 3,\n  AMMO_FIRST_STAGE = 4,\n  GUN_BREECH = 5,\n  GUN_BARREL = 6,\n  TURRET_RING = 7,\n  TURRET_DRIVE = 8,\n  TRACKS = 9,\n  WHEELS = 10,\n  SUSPENSION = 11,\n  DRIVER_PORT = 12,\n  OPTICS_GUNNER = 13,\n  OPTICS_COMMANDER = 14,\n  FCS = 15,\n  RADIO = 16,\n  HYDRAULICS = 17,\n  AUTOLOADER = 18,\n  ERA_BLOCK = 19,\n  RADAR = 20,\n  WING_LEFT = 21,\n  WING_RIGHT = 22,\n  TAIL = 23,\n  AILERON_LEFT = 24,\n  AILERON_RIGHT = 25,\n  ELEVATOR = 26,\n  RUDDER = 27,\n  LANDING_GEAR = 28,\n  MAIN_ROTOR = 29,\n  TAIL_ROTOR = 30,\n  PROPELLER = 31,\n  BRIDGE = 32,\n  MAGAZINE = 33,\n  SPACECRAFT_BUS = 34,\n  SOLAR_ARRAY = 35,\n  BATTERY_EPS = 36,\n  PROPULSION_THRUSTER = 37,\n  ADCS_REACTION_WHEEL = 38,\n  STAR_TRACKER = 39,\n  PAYLOAD_EO_IR = 40,\n  PAYLOAD_SAR = 41,\n  PAYLOAD_RF = 42,\n  TTC_TRANSPONDER = 43,\n  THERMAL_LOUVER = 44,\n  STRUCTURAL_PIER = 45,\n  STRUCTURAL_SPAN = 46,\n  STRUCTURAL_GIRDER = 47,\n  BUILDING_ROOF = 48,\n  BUILDING_FACADE = 49,\n  BUILDING_CORE = 50,\n  BUILDING_FOUNDATION = 51,\n  RUNWAY_SURFACE = 52,\n  SILO_DOOR = 53,\n  REVETMENT = 54,\n  HARDENED_BUNKER = 55,\n}\n\nenum ModuleState : byte {\n  OPERATIONAL = 0,\n  DAMAGED = 1,\n  CRITICAL = 2,\n  DESTROYED = 3,\n  REPAIRING = 4,\n}\n\nenum CrewRole : byte {\n  COMMANDER = 0,\n  GUNNER = 1,\n  DRIVER = 2,\n  LOADER = 3,\n  RADIO_OP = 4,\n  PILOT = 5,\n  COPILOT = 6,\n  ENGINEER = 7,\n  HELMSMAN = 8,\n}\n\nenum CrewState : byte {\n  ALIVE = 0,\n  WOUNDED = 1,\n  UNCONSCIOUS = 2,\n  DEAD = 3,\n  BAILED = 4,\n}\n\nenum DestructionCause : byte {\n  NONE = 0,\n  AMMO_DETONATION = 1,\n  FUEL_FIRE = 2,\n  CREW_LOST = 3,\n  STRUCTURAL_FAILURE = 4,\n  FLOODING = 5,\n  HYPERVELOCITY_IMPACT = 6,\n  DEW_THERMAL_KILL = 7,\n  HPM_ELECTRONICS_KILL = 8,\n  OPTICAL_SENSOR_BLINDED = 9,\n  RF_COMMS_DENIED = 10,\n  CYBER_BUS_TAKEOVER = 11,\n  STRUCTURAL_MEMBER_SEVERANCE = 12,\n  PIER_COLLAPSE = 13,\n  BLAST_OVERPRESSURE = 14,\n  THERMAL_FLASH = 15,\n  CRATER_EXCAVATION = 16,\n  DEBRIS_STRIKE = 17,\n  GROUND_SHOCK = 18,\n  EMP_DAMAGE = 19,\n}\n\n/// Structural damage tier for an affected building or facility footprint. Append new values only.\nenum dmgStructuralDamageClass : byte {\n  UNSPECIFIED = 0,\n  INTACT = 1,\n  LIGHT_FACADE = 2,\n  MODERATE_ROOF_BREACH = 3,\n  HEAVY_PARTIAL_COLLAPSE = 4,\n  SEVERE_RUBBLE = 5,\n  VAPORIZED_CRATER = 6,\n}\n\n/// Per-building or per-structure physical deformation state driven by a $BLT detonation event.\ntable DMGBuildingDeformation {\n  /// Stable building or structure identifier (e.g. Overture/OSM/RealityEdge building ID).\n  BUILDING_ID:string (required);\n  /// Building centroid geodetic latitude, degrees north. NaN when not stated.\n  LATITUDE_DEG:double = nan;\n  /// Building centroid geodetic longitude, degrees east. NaN when not stated.\n  LONGITUDE_DEG:double = nan;\n  /// Ground range from detonation ground zero, m. NaN when not stated.\n  DISTANCE_FROM_GZ_M:double = nan;\n  /// Peak incident blast overpressure at the building, kPa. NaN when not stated.\n  PEAK_OVERPRESSURE_KPA:double = nan;\n  /// Peak dynamic (wind) blast pressure at the building, kPa. NaN when not stated.\n  DYNAMIC_PRESSURE_KPA:double = nan;\n  /// Incident thermal fluence at the building, J/cm^2. NaN when not stated.\n  THERMAL_FLUENCE_J_PER_CM2:double = nan;\n  /// Assigned structural damage classification.\n  DAMAGE_CLASS:dmgStructuralDamageClass = UNSPECIFIED;\n  /// Vertical height retention factor in [0, 1] (1 = intact height, 0 = flattened/vaporized).\n  HEIGHT_SCALE:float = 1.0;\n  /// Structural lean / topple tilt angle away from ground zero, radians.\n  TILT_RAD:float = 0.0;\n  /// Azimuth direction of structural lean / topple (clockwise from true north), radians.\n  TILT_AZIMUTH_RAD:float = 0.0;\n  /// Fraction of structure converted to collapsed rubble in [0, 1].\n  RUBBLE_FRACTION:float = 0.0;\n  /// Surface thermal charring / scorch intensity in [0, 1].\n  SCORCH_FRACTION:float = 0.0;\n  /// Local crater subsidence depth under this structure, m.\n  CRATER_DEPTH_M:float = 0.0;\n  /// Optional GeoJSON polygon footprint of the affected structure.\n  FOOTPRINT:GJN;\n}\n\n/// Per-subsystem health and degradation record (ground, air, naval, or spacecraft).\ntable DMGSubsystemState {\n  /// Subsystem or component type.\n  SUBSYSTEM:ModuleType = ENGINE;\n  /// Operational health state.\n  STATE:ModuleState = OPERATIONAL;\n  /// Remaining integrity in basis points [0..10000] (10000 = 100% nominal).\n  HEALTH_BPS:uint16 = 10000;\n  /// Primary cause of damage or degradation.\n  CAUSE:DestructionCause = NONE;\n  /// Optional originating adjudication event CID ($ADJ).\n  EVENT_CID:string;\n  /// Optional human-readable subsystem label or instance index.\n  LABEL:string;\n}\n\n/// Damage Models\ntable DMG {\n  OVERALL_HEALTH:float;\n  MOBILITY:float;\n  FIREPOWER:float;\n  MODULE_COUNT:ubyte;\n  CREW_COUNT:ubyte;\n  FIRE_COUNT:ubyte;\n  FLOOD_COUNT:ubyte;\n  IS_DESTROYED:ubyte;\n  DESTRUCTION_CAUSE:ubyte;\n  EXTINGUISHERS:ubyte;\n  REPAIR_ACTIVE:ubyte;\n  RELOAD_MULTIPLIER:float;\n  ACCURACY_MULTIPLIER:float;\n  CREW_ALIVE:ubyte;\n  CREW_WOUNDED:ubyte;\n  RESERVED:[uint8];\n  /// Canonical damaged entity identifier.\n  ENTITY_ID:string;\n  /// Epoch as an ISO-8601 UTC timestamp.\n  EPOCH:string;\n  /// Reference frame code (e.g. "BODY", "RIC", "ECEF").\n  REFERENCE_FRAME:string;\n  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).\n  FACTION_ID:string;\n  /// Optional originating $ADJ adjudication CID that produced this state.\n  ADJUDICATION_CID:string;\n  /// Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).\n  SUBSYSTEMS:[DMGSubsystemState];\n  /// Optional CIDv1 of the originating $BLT blast/detonation event record.\n  BLAST_EVENT_CID:string;\n  /// Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.\n  BUILDING_DEFORMATIONS:[DMGBuildingDeformation];\n}\n\nroot_type DMG;\nfile_identifier "$DMG";',
       files: [
         "./dist/DMG/DMG.cpp.tar.gz",
         "./dist/DMG/DMG.cs.tar.gz",
@@ -15723,9 +15757,11 @@ file_identifier "$FSG";`,
       ]
     },
     GDI: {
-      IDL: `// Hash: c23f03a0fe1db23b1af35ec8bd7ff081a8522f10615061ea3471a65244d63714
-// Version: 0.0.5
+      IDL: `// Hash: c8ad524a79a0b0dbe3f2b3972bd7439325269c8ff091c08de376c23a149a673e
+// Version: 0.0.6
 // -----------------------------------END_HEADER
+include "../PVN/main.fbs";
+
 enum imageFormat : byte {
   FITS,
   JPEG,
@@ -15924,6 +15960,18 @@ table GDI {
   /// Spacecraft ephemeris or state vector used for the camera position: the CID
   /// of its record, or its publisher's identifier or URL. Absent means not stated.
   EPHEMERIS_REF:string;
+  /// Full structured provenance and license metadata for this imagery product.
+  PROVENANCE:PVN;
+  /// NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated).
+  IMAGER_NORAD_CAT_ID:uint32 = 0;
+  /// COSPAR international designator or platform identifier of the imaging satellite.
+  IMAGER_OBJECT_ID:string;
+  /// Sensor off-nadir look angle at capture time, degrees. NaN when not stated.
+  OFF_NADIR_DEG:float = nan;
+  /// Solar elevation angle above local horizon at capture time, degrees. NaN when not stated.
+  SUN_ELEVATION_DEG:float = nan;
+  /// Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
+  SUN_AZIMUTH_DEG:float = nan;
 }
 
 root_type GDI;
@@ -17713,8 +17761,8 @@ file_identifier "$ION";`,
       ]
     },
     LAM: {
-      IDL: `// Hash: 6386ee99bf3f3028744572fb7b6387f81e93a2a2e7f8eed157387e1ddf5105fa
-// Version: 1.100.7
+      IDL: `// Hash: 242c9475d5419037330c7b1a47724bcfe4438c6575ebff3a4ddc6b1d295076f0
+// Version: 1.100.8
 // -----------------------------------END_HEADER
 include "../ATM/main.fbs";
 include "../AVL/main.fbs";
@@ -17813,7 +17861,18 @@ enum lamMissionPhase : byte {
   COAST,
   ORBIT_INSERTION,
   ABORT,
-  COMPLETE
+  COMPLETE,
+  POWERED_GLIDE,
+  HYPERSONIC_GLIDE,
+  MIDCOURSE_COAST,
+  PBV_DEPLOYMENT,
+  MIRV_SEPARATION,
+  REENTRY,
+  TERMINAL,
+  INTERCEPT,
+  IMPACT,
+  CRUISE,
+  DETONATION
 }
 
 /// Launch-ascent constraint status.
@@ -17848,6 +17907,12 @@ table lamAscentEvent {
   /// VAMPart.ID of each vehicle part the event moves, in the $VAM of the
   /// vehicle, such as the stage or fairing that separates.
   VAM_PART_IDS:[string];
+  /// End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event.
+  END_EPOCH:string;
+  /// Duration of the event or phase span in seconds. NaN means not stated or instantaneous.
+  DURATION_S:double = nan;
+  /// Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping).
+  PARENT_EVENT_ID:string;
 }
 
 /// Launch-ascent constraint violation.
@@ -18030,7 +18095,17 @@ enum lamBranchKind : byte {
   /// The orbit after insertion, propagated from INSERTION.
   ESTIMATED_ORBIT,
   /// None of the above; the branch's NAME says what it is.
-  OTHER
+  OTHER,
+  /// An independently targetable reentry vehicle separated from a post-boost bus.
+  MIRV_RV,
+  /// A hypersonic boost-glide vehicle separated from its booster.
+  GLIDE_VEHICLE,
+  /// A penetration aid or decoy deployed in midcourse.
+  DECOY,
+  /// A post-boost vehicle / warhead dispense bus after final main-stage separation.
+  POST_BOOST_VEHICLE,
+  /// A missile-defense or counter-strike interceptor branch.
+  INTERCEPTOR
 }
 
 /// How the trajectory estimate on this LAM used a hazard polygon. Ordinals
@@ -18135,6 +18210,20 @@ table lamTrajectoryBranch {
   ALTITUDE_M:[double];
   /// Ephemeris of the branch.
   TRAJECTORY_OEM:OEM;
+  /// Target geodetic latitude for this branch, degrees north. NaN means not stated.
+  TARGET_LATITUDE_DEG:double = nan;
+  /// Target geodetic longitude for this branch, degrees east. NaN means not stated.
+  TARGET_LONGITUDE_DEG:double = nan;
+  /// Target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+  TARGET_ALTITUDE_M:double = nan;
+  /// Optional target $SIT.ID for this branch.
+  TARGET_SITE_ID:string;
+  /// Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.
+  WARHEAD_YIELD_KT:double = nan;
+  /// Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.
+  DETONATION_HEIGHT_M:double = nan;
+  /// Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.
+  SEPARATION_TIME_S:double = nan;
 }
 
 /// The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is
@@ -18351,6 +18440,20 @@ table LAM {
   PLUME_VISIBILITY_GRID:[LaunchPlumeVisibilityCell];
   /// Places to watch from, the best first.
   VIEWING_RECOMMENDATIONS:[LaunchViewingRecommendation];
+  /// Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated.
+  TARGET_LATITUDE_DEG:double = nan;
+  /// Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated.
+  TARGET_LONGITUDE_DEG:double = nan;
+  /// Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+  TARGET_ALTITUDE_M:double = nan;
+  /// Optional primary target $SIT.ID.
+  TARGET_SITE_ID:string;
+  /// Optional primary target entity identifier (e.g. satellite or moving track).
+  TARGET_ENTITY_ID:string;
+  /// Optional CIDv1 of the companion $MLS mission milestones timeline record.
+  MILESTONES_CID:string;
+  /// Optional CIDv1 of the companion $MNV burn/maneuver plan record.
+  MANEUVER_PLAN_CID:string;
 }
 
 root_type LAM;
@@ -21251,8 +21354,8 @@ file_identifier "$MLC";`,
       ]
     },
     MLS: {
-      IDL: `// Hash: c3feaf3e702fa07474c626765b509fae52f059f4e0337c208882b33c0f19519d
-// Version: 1.333.1
+      IDL: `// Hash: c8370a09305657ad63aec8dff69f3dce184fd0f1e30fa34cfaf2ad92cbdc7653
+// Version: 1.333.2
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 // Milestones (MLS)
@@ -21291,7 +21394,33 @@ enum mlsMilestoneKind : byte {
   /// Touchdown on water.
   SPLASHDOWN = 8,
   /// A stated milestone of a kind not listed here; NAME says what it is.
-  OTHER = 9
+  OTHER = 9,
+  /// Primary rocket booster ascent burn phase.
+  BOOST = 10,
+  /// Sustained powered atmospheric or upper-stage flight phase.
+  POWERED_FLIGHT = 11,
+  /// Exo-atmospheric ballistic midcourse coast phase.
+  MIDCOURSE_COAST = 12,
+  /// Atmospheric hypersonic boost-glide phase.
+  HYPERSONIC_GLIDE = 13,
+  /// Sustained air-breathing cruise phase.
+  CRUISE = 14,
+  /// Post-boost vehicle bus activation and attitude/targeting deployment.
+  PBV_DEPLOYMENT = 15,
+  /// Reentry vehicle / MIRV separation from the post-boost bus.
+  MIRV_SEPARATION = 16,
+  /// Atmospheric reentry phase from entry interface through deceleration.
+  REENTRY = 17,
+  /// Terminal guidance / dive / homing phase.
+  TERMINAL = 18,
+  /// Defensive or offensive kinetic/proximity intercept event.
+  INTERCEPT = 19,
+  /// Kinetic or surface impact event.
+  IMPACT = 20,
+  /// Warhead detonation event.
+  DETONATION = 21,
+  /// Discrete propulsion burn segment (links via RECORD_CID to $MNV).
+  BURN = 22
 }
 
 /// One timed milestone of a flight: an instant, or a span when END_EPOCH is
@@ -23578,7 +23707,7 @@ file_identifier "$MPL";`,
       ]
     },
     MSL: {
-      IDL: '// Hash: 862d215ea1f602eac5ad67f519d970c1a1b846a9bac67ea5bbb8cf2425964cb9\n// Version: 0.0.4\n// -----------------------------------END_HEADER\nenum MissileType : byte {\n  AAM_IR = 0,         // Air-to-air infrared\n  AAM_SARH = 1,       // Air-to-air semi-active radar\n  AAM_ARH = 2,        // Air-to-air active radar\n  SAM_IR = 3,         // Surface-to-air IR\n  SAM_SARH = 4,       // Surface-to-air SARH\n  SAM_COMMAND = 5,    // Surface-to-air command guided\n  ASM_AR = 6,         // Air-to-surface anti-radiation\n  ASM_TV = 7,         // Air-to-surface TV guided\n  ASM_LASER = 8,      // Air-to-surface laser guided\n  ATGM_SACLOS = 9,    // Anti-tank SACLOS\n  ATGM_BEAM = 10,     // Anti-tank beam riding\n  ATGM_TOP = 11,      // Anti-tank top attack\n  CRUISE = 12,        // Cruise missile\n  BALLISTIC = 13,     // Ballistic missile\n  TORPEDO = 14,       // Torpedo\n  DIRECT_ASCENT_ASAT = 15,    // Direct-ascent anti-satellite interceptor\n  EXO_KKV = 16,               // Exoatmospheric kinetic kill vehicle\n  CO_ORBITAL_INTERCEPTOR = 17,// Co-orbital space interceptor\n  HYPERSONIC_GLIDE = 18,      // Hypersonic glide vehicle\n  MIDCOURSE_INTERCEPTOR = 19, // Exo-atmospheric / midcourse hit-to-kill missile-defense interceptor\n  OWA_STRIKE_DRONE = 20,      // One-way attack long-range strike drone\n}\n\nenum SeekerType : byte {\n  NONE = 0,\n  IR_UNCOOLED = 1,    // Uncooled IR (early gen)\n  IR_COOLED = 2,      // Cooled IR (all-aspect)\n  IR_IMAGING = 3,     // Imaging IR\n  IR_2COLOR = 4,      // Two-color IR (IRCCM)\n  RADAR_SARH = 5,     // Semi-active radar homing\n  RADAR_ARH = 6,      // Active radar homing\n  RADAR_PASSIVE = 7,  // Anti-radiation (passive)\n  TV_OPTICAL = 8,     // TV/optical\n  LASER_SH = 9,       // Laser semi-active\n  GPS_INS = 10,       // GPS/INS (no terminal)\n  ACOUSTIC = 11,      // Acoustic (torpedo)\n  WIRE = 12,          // Wire guided\n}\n\nenum GuidanceLaw : byte {\n  NONE = 0,\n  PURE_PURSUIT = 1,       // Direct pursuit\n  LEAD_PURSUIT = 2,       // Lead angle pursuit\n  PROPORTIONAL_NAV = 3,   // Proportional navigation\n  AUGMENTED_PN = 4,       // Augmented proportional nav\n  OPTIMAL_GUIDANCE = 5,   // Optimal guidance law\n  COMMAND_LOS = 6,        // Command to line of sight\n  BEAM_RIDING = 7,        // Beam riding\n  TVM = 8,                // Track via missile\n  LOFT = 9,               // Lofted trajectory\n  TERRAIN_FOLLOW = 10,    // Terrain following\n  MAN_IN_THE_LOOP = 11,   // Operator-in-the-loop optical/datalink terminal guidance\n  HYBRID_MIDCOURSE_MITL = 12, // Autonomous midcourse with MITL terminal guidance\n}\n\nenum MissilePhase : byte {\n  CAPTIVE = 0,        // On rail/launcher\n  LAUNCH = 1,         // Just launched\n  BOOST = 2,          // Boost phase\n  SUSTAIN = 3,        // Sustain phase\n  COAST = 4,          // Coasting (motor burnout)\n  TERMINAL = 5,       // Terminal guidance\n  INTERCEPT = 6,      // Intercept/impact\n  MISS = 7,           // Missed target\n  SELF_DESTRUCT = 8,  // Self-destructed\n  SEPARATION = 9,     // Booster or shroud separation\n  MIDCOURSE_COAST = 10, // Exo-atmospheric midcourse coast\n  DIVERT_ATTITUDE_CONTROL = 11, // Divert and attitude control propulsion firing\n  ACQUISITION = 12,   // Target acquisition phase\n  VIRTUAL_INTERCEPT = 13, // Simulated / virtual intercept test objective (no kinetic impact)\n}\n\n/// Operator datalink relay architecture for MITL / command-updated weapons.\n/// Append new values only; never reorder or reuse ordinals.\nenum mslDatalinkKind : byte {\n  NONE = 0,\n  DIRECT_LOS = 1,\n  AIRBORNE_RELAY = 2,\n  SATCOM_BLOS = 3,\n  MESH_RELAY = 4,\n}\n\n/// Live state of the operator guidance datalink.\n/// Append new values only; never reorder or reuse ordinals.\nenum mslDatalinkState : byte {\n  OFF = 0,\n  CONNECTED = 1,\n  DEGRADED = 2,\n  JAMMED = 3,\n  LOST = 4,\n}\n\n/// Warhead classification for missiles and OWA strike-drone payloads.\n/// Append new values only; never reorder or reuse ordinals.\nenum mslWarheadKind : byte {\n  UNSPECIFIED = 0,\n  HE_FRAG = 1,\n  BLAST_FRAG = 2,\n  SHAPED_CHARGE = 3,\n  SHAPED_CHARGE_TANDEM = 4,\n  EFP_WIDE_CONE = 5,\n  LINEAR_SHAPED_CHARGE = 6,\n  THERMOBARIC = 7,\n  PENETRATOR = 8,\n  KINETIC_HTK = 9,\n  SUBMUNITION = 10,\n  OTHER = 11,\n}\n\n/// Public or approximated warhead effect profile on a missile or OWA payload.\n/// NaN means not stated.\ntable MSLWarheadProfile {\n  /// Warhead classification.\n  WARHEAD_TYPE:mslWarheadKind = UNSPECIFIED;\n  /// Warhead mass, kg.\n  WARHEAD_MASS_KG:double = nan;\n  /// Shaped-charge or EFP liner / dish diameter, m.\n  LINER_DIAMETER_M:double = nan;\n  /// Nominal standoff distance for liner formation, m.\n  NOMINAL_STANDOFF_M:double = nan;\n  /// Target-class coupling (e.g. "STEEL_GIRDER", "REINFORCED_CONCRETE_PIER", "ARMOR").\n  TARGET_CLASS_COUPLING:string;\n  /// Fractional uncertainty when figures are estimated or approximated.\n  ESTIMATE_UNCERTAINTY_FRAC:double = nan;\n  /// Source citation or public-estimate provenance note.\n  PROVENANCE_NOTE:string;\n}\n\n/// Flight-test and virtual-intercept metadata for suborbital or exo-atmospheric test flights.\ntable MSLTestFlight {\n  /// Test mission identifier.\n  TEST_MISSION_ID:string;\n  /// Booster or carrier vehicle name (e.g. "Rocket Lab HASTE").\n  BOOSTER_VEHICLE:string;\n  /// Launch site $SIT.ID (e.g. Mid-Atlantic Regional Spaceport LC-2).\n  LAUNCH_SITE_ID:string;\n  /// Declared flight-test objectives (e.g. "SEPARATION", "DIVERT_PROPULSION", "VIRTUAL_INTERCEPT").\n  OBJECTIVES:[string];\n  /// True when the test engagement is simulated / virtual with no kinetic target destroyed.\n  IS_VIRTUAL_INTERCEPT:bool = false;\n  /// Program maturity token (e.g. "DEVELOPING", "FLIGHT_TEST_PENDING", "OPERATIONAL").\n  DEVELOPMENT_STATUS:string;\n  /// Reported test outcome once completed; absent before flight.\n  OUTCOME:string;\n}\n\nenum SeekerStatus : byte {\n  OFF = 0,\n  CAGED = 1,          // Slaved to boresight\n  UNCAGED = 2,        // Free to track\n  ACQUIRING = 3,      // Searching for target\n  TRACKING = 4,       // Locked on target\n  MEMORY = 5,         // Lost lock, using memory\n  JAMMED = 6,         // Jammed by countermeasures\n}\n\n/// Guided Missiles\ntable MSL {\n  POSITION_X:double;\n  POSITION_Y:double;\n  POSITION_Z:double;\n  VELOCITY_X:double;\n  VELOCITY_Y:double;\n  VELOCITY_Z:double;\n  ATTITUDE_X:double;\n  ATTITUDE_Y:double;\n  ATTITUDE_Z:double;\n  ATTITUDE_W:double;\n  OMEGA_X:double;\n  OMEGA_Y:double;\n  OMEGA_Z:double;\n  MASS:double;\n  MASS_INITIAL:double;\n  TARGET_POSITION_X:double;\n  TARGET_POSITION_Y:double;\n  TARGET_POSITION_Z:double;\n  TARGET_VELOCITY_X:double;\n  TARGET_VELOCITY_Y:double;\n  TARGET_VELOCITY_Z:double;\n  MISS_DISTANCE:double;\n  SEEKER:string;\n  MOTOR:string;\n  GUIDANCE_CMD:string;\n  PHASE:ubyte;\n  GUIDANCE_LAW:ubyte;\n  TYPE:ubyte;\n  ARMED:ubyte;\n  TIME_OF_FLIGHT:float;\n  MAX_G:float;\n  RESERVED:[uint8];\n  /// Canonical interceptor / missile entity identifier.\n  ENTITY_ID:string;\n  /// Epoch as an ISO-8601 UTC timestamp.\n  EPOCH:string;\n  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").\n  REFERENCE_FRAME:string;\n  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).\n  FACTION_ID:string;\n  /// Target entity identifier (spacecraft NORAD ID or scenario entity ID).\n  TARGET_ENTITY_ID:string;\n  /// Optional originating $ORD order identifier that launched this interceptor.\n  ORDER_ID:string;\n  /// Operator guidance datalink architecture (MITL / command update).\n  DATALINK_MODE:mslDatalinkKind = NONE;\n  /// Live state of the operator guidance datalink.\n  DATALINK_STATUS:mslDatalinkState = OFF;\n  /// Relay entity identifier (airborne relay aircraft, satellite, or mesh node).\n  RELAY_ENTITY_ID:string;\n  /// One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.\n  DATALINK_LATENCY_MS:float = nan;\n  /// Operator-selected structural or surface terminal aimpoint identifier.\n  TERMINAL_AIMPOINT_ID:string;\n  /// Optical or imaging seeker field of view, degrees. NaN when not stated.\n  SEEKER_FOV_DEG:float = nan;\n  /// Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).\n  WARHEAD_PROFILE:MSLWarheadProfile;\n  /// Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).\n  TEST_FLIGHT:MSLTestFlight;\n}\n\nroot_type MSL;\nfile_identifier "$MSL";',
+      IDL: '// Hash: 6679886153fe16e65fbe2f034cad431a94fc110a7304b30cb11e05d2f89a5431\n// Version: 0.0.5\n// -----------------------------------END_HEADER\nenum MissileType : byte {\n  AAM_IR = 0,         // Air-to-air infrared\n  AAM_SARH = 1,       // Air-to-air semi-active radar\n  AAM_ARH = 2,        // Air-to-air active radar\n  SAM_IR = 3,         // Surface-to-air IR\n  SAM_SARH = 4,       // Surface-to-air SARH\n  SAM_COMMAND = 5,    // Surface-to-air command guided\n  ASM_AR = 6,         // Air-to-surface anti-radiation\n  ASM_TV = 7,         // Air-to-surface TV guided\n  ASM_LASER = 8,      // Air-to-surface laser guided\n  ATGM_SACLOS = 9,    // Anti-tank SACLOS\n  ATGM_BEAM = 10,     // Anti-tank beam riding\n  ATGM_TOP = 11,      // Anti-tank top attack\n  CRUISE = 12,        // Cruise missile\n  BALLISTIC = 13,     // Ballistic missile\n  TORPEDO = 14,       // Torpedo\n  DIRECT_ASCENT_ASAT = 15,    // Direct-ascent anti-satellite interceptor\n  EXO_KKV = 16,               // Exoatmospheric kinetic kill vehicle\n  CO_ORBITAL_INTERCEPTOR = 17,// Co-orbital space interceptor\n  HYPERSONIC_GLIDE = 18,      // Hypersonic glide vehicle\n  MIDCOURSE_INTERCEPTOR = 19, // Exo-atmospheric / midcourse hit-to-kill missile-defense interceptor\n  OWA_STRIKE_DRONE = 20,      // One-way attack long-range strike drone\n  HYPERSONIC_CRUISE = 21,     // Air-breathing scramjet/ramjet hypersonic cruise missile\n  ICBM = 22,                  // Intercontinental ballistic missile\n  SLBM = 23,                  // Submarine-launched ballistic missile\n  MIRV_RV = 24,               // Multiple independently targetable reentry vehicle\n  ABM_ENDO_INTERCEPTOR = 25,  // Endo-atmospheric anti-ballistic missile interceptor\n}\n\nenum SeekerType : byte {\n  NONE = 0,\n  IR_UNCOOLED = 1,    // Uncooled IR (early gen)\n  IR_COOLED = 2,      // Cooled IR (all-aspect)\n  IR_IMAGING = 3,     // Imaging IR\n  IR_2COLOR = 4,      // Two-color IR (IRCCM)\n  RADAR_SARH = 5,     // Semi-active radar homing\n  RADAR_ARH = 6,      // Active radar homing\n  RADAR_PASSIVE = 7,  // Anti-radiation (passive)\n  TV_OPTICAL = 8,     // TV/optical\n  LASER_SH = 9,       // Laser semi-active\n  GPS_INS = 10,       // GPS/INS (no terminal)\n  ACOUSTIC = 11,      // Acoustic (torpedo)\n  WIRE = 12,          // Wire guided\n}\n\nenum GuidanceLaw : byte {\n  NONE = 0,\n  PURE_PURSUIT = 1,       // Direct pursuit\n  LEAD_PURSUIT = 2,       // Lead angle pursuit\n  PROPORTIONAL_NAV = 3,   // Proportional navigation\n  AUGMENTED_PN = 4,       // Augmented proportional nav\n  OPTIMAL_GUIDANCE = 5,   // Optimal guidance law\n  COMMAND_LOS = 6,        // Command to line of sight\n  BEAM_RIDING = 7,        // Beam riding\n  TVM = 8,                // Track via missile\n  LOFT = 9,               // Lofted trajectory\n  TERRAIN_FOLLOW = 10,    // Terrain following\n  MAN_IN_THE_LOOP = 11,   // Operator-in-the-loop optical/datalink terminal guidance\n  HYBRID_MIDCOURSE_MITL = 12, // Autonomous midcourse with MITL terminal guidance\n}\n\nenum MissilePhase : byte {\n  CAPTIVE = 0,        // On rail/launcher\n  LAUNCH = 1,         // Just launched\n  BOOST = 2,          // Boost phase\n  SUSTAIN = 3,        // Sustain phase\n  COAST = 4,          // Coasting (motor burnout)\n  TERMINAL = 5,       // Terminal guidance\n  INTERCEPT = 6,      // Intercept/impact\n  MISS = 7,           // Missed target\n  SELF_DESTRUCT = 8,  // Self-destructed\n  SEPARATION = 9,     // Booster or shroud separation\n  MIDCOURSE_COAST = 10, // Exo-atmospheric midcourse coast\n  DIVERT_ATTITUDE_CONTROL = 11, // Divert and attitude control propulsion firing\n  ACQUISITION = 12,   // Target acquisition phase\n  VIRTUAL_INTERCEPT = 13, // Simulated / virtual intercept test objective (no kinetic impact)\n  HYPERSONIC_GLIDE = 14, // Atmospheric hypersonic glide phase\n  POST_BOOST_DISPENSE = 15, // Post-boost vehicle bus maneuvering and RV dispense\n  REENTRY = 16,       // Atmospheric reentry phase\n  IMPACT = 17,        // Surface impact\n  DETONATION = 18,    // Warhead detonation\n}\n\n/// Operator datalink relay architecture for MITL / command-updated weapons.\n/// Append new values only; never reorder or reuse ordinals.\nenum mslDatalinkKind : byte {\n  NONE = 0,\n  DIRECT_LOS = 1,\n  AIRBORNE_RELAY = 2,\n  SATCOM_BLOS = 3,\n  MESH_RELAY = 4,\n}\n\n/// Live state of the operator guidance datalink.\n/// Append new values only; never reorder or reuse ordinals.\nenum mslDatalinkState : byte {\n  OFF = 0,\n  CONNECTED = 1,\n  DEGRADED = 2,\n  JAMMED = 3,\n  LOST = 4,\n}\n\n/// Warhead classification for missiles and OWA strike-drone payloads.\n/// Append new values only; never reorder or reuse ordinals.\nenum mslWarheadKind : byte {\n  UNSPECIFIED = 0,\n  HE_FRAG = 1,\n  BLAST_FRAG = 2,\n  SHAPED_CHARGE = 3,\n  SHAPED_CHARGE_TANDEM = 4,\n  EFP_WIDE_CONE = 5,\n  LINEAR_SHAPED_CHARGE = 6,\n  THERMOBARIC = 7,\n  PENETRATOR = 8,\n  KINETIC_HTK = 9,\n  SUBMUNITION = 10,\n  OTHER = 11,\n  NUCLEAR_FISSION = 12,\n  THERMONUCLEAR = 13,\n  ENHANCED_RADIATION = 14,\n  NUCLEAR_EMP = 15,\n}\n\n/// Public or approximated warhead effect profile on a missile or OWA payload.\n/// NaN means not stated.\ntable MSLWarheadProfile {\n  /// Warhead classification.\n  WARHEAD_TYPE:mslWarheadKind = UNSPECIFIED;\n  /// Warhead mass, kg.\n  WARHEAD_MASS_KG:double = nan;\n  /// Shaped-charge or EFP liner / dish diameter, m.\n  LINER_DIAMETER_M:double = nan;\n  /// Nominal standoff distance for liner formation, m.\n  NOMINAL_STANDOFF_M:double = nan;\n  /// Target-class coupling (e.g. "STEEL_GIRDER", "REINFORCED_CONCRETE_PIER", "ARMOR").\n  TARGET_CLASS_COUPLING:string;\n  /// Fractional uncertainty when figures are estimated or approximated.\n  ESTIMATE_UNCERTAINTY_FRAC:double = nan;\n  /// Source citation or public-estimate provenance note.\n  PROVENANCE_NOTE:string;\n  /// Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.\n  YIELD_KT:double = nan;\n  /// Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.\n  MIN_YIELD_KT:double = nan;\n  /// Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.\n  MAX_YIELD_KT:double = nan;\n  /// Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.\n  MIRV_COUNT:uint16 = 0;\n  /// Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated.\n  DECOY_COUNT:uint16 = 0;\n  /// Circular error probable (CEP), m. NaN means not stated.\n  CEP_M:double = nan;\n  /// Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.\n  NOMINAL_BURST_HEIGHT_M:double = nan;\n}\n\n/// One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for missile/glide atmospheric flight.\n/// NaN means not stated.\ntable MSLAeroPolarPoint {\n  /// Freestream Mach number.\n  MACH:double = nan;\n  /// Angle of attack, degrees.\n  ALPHA_DEG:double = nan;\n  /// Drag coefficient referenced to REFERENCE_AREA_M2.\n  CD:double = nan;\n  /// Lift coefficient referenced to REFERENCE_AREA_M2.\n  CL:double = nan;\n  /// Lift-to-drag ratio at this flight condition.\n  L_OVER_D:double = nan;\n}\n\n/// Flight-test and virtual-intercept metadata for suborbital or exo-atmospheric test flights.\ntable MSLTestFlight {\n  /// Test mission identifier.\n  TEST_MISSION_ID:string;\n  /// Booster or carrier vehicle name (e.g. "Rocket Lab HASTE").\n  BOOSTER_VEHICLE:string;\n  /// Launch site $SIT.ID (e.g. Mid-Atlantic Regional Spaceport LC-2).\n  LAUNCH_SITE_ID:string;\n  /// Declared flight-test objectives (e.g. "SEPARATION", "DIVERT_PROPULSION", "VIRTUAL_INTERCEPT").\n  OBJECTIVES:[string];\n  /// True when the test engagement is simulated / virtual with no kinetic target destroyed.\n  IS_VIRTUAL_INTERCEPT:bool = false;\n  /// Program maturity token (e.g. "DEVELOPING", "FLIGHT_TEST_PENDING", "OPERATIONAL").\n  DEVELOPMENT_STATUS:string;\n  /// Reported test outcome once completed; absent before flight.\n  OUTCOME:string;\n}\n\nenum SeekerStatus : byte {\n  OFF = 0,\n  CAGED = 1,          // Slaved to boresight\n  UNCAGED = 2,        // Free to track\n  ACQUIRING = 3,      // Searching for target\n  TRACKING = 4,       // Locked on target\n  MEMORY = 5,         // Lost lock, using memory\n  JAMMED = 6,         // Jammed by countermeasures\n}\n\n/// Guided Missiles\ntable MSL {\n  POSITION_X:double;\n  POSITION_Y:double;\n  POSITION_Z:double;\n  VELOCITY_X:double;\n  VELOCITY_Y:double;\n  VELOCITY_Z:double;\n  ATTITUDE_X:double;\n  ATTITUDE_Y:double;\n  ATTITUDE_Z:double;\n  ATTITUDE_W:double;\n  OMEGA_X:double;\n  OMEGA_Y:double;\n  OMEGA_Z:double;\n  MASS:double;\n  MASS_INITIAL:double;\n  TARGET_POSITION_X:double;\n  TARGET_POSITION_Y:double;\n  TARGET_POSITION_Z:double;\n  TARGET_VELOCITY_X:double;\n  TARGET_VELOCITY_Y:double;\n  TARGET_VELOCITY_Z:double;\n  MISS_DISTANCE:double;\n  SEEKER:string;\n  MOTOR:string;\n  GUIDANCE_CMD:string;\n  PHASE:ubyte;\n  GUIDANCE_LAW:ubyte;\n  TYPE:ubyte;\n  ARMED:ubyte;\n  TIME_OF_FLIGHT:float;\n  MAX_G:float;\n  RESERVED:[uint8];\n  /// Canonical interceptor / missile entity identifier.\n  ENTITY_ID:string;\n  /// Epoch as an ISO-8601 UTC timestamp.\n  EPOCH:string;\n  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "TEME").\n  REFERENCE_FRAME:string;\n  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).\n  FACTION_ID:string;\n  /// Target entity identifier (spacecraft NORAD ID or scenario entity ID).\n  TARGET_ENTITY_ID:string;\n  /// Optional originating $ORD order identifier that launched this interceptor.\n  ORDER_ID:string;\n  /// Operator guidance datalink architecture (MITL / command update).\n  DATALINK_MODE:mslDatalinkKind = NONE;\n  /// Live state of the operator guidance datalink.\n  DATALINK_STATUS:mslDatalinkState = OFF;\n  /// Relay entity identifier (airborne relay aircraft, satellite, or mesh node).\n  RELAY_ENTITY_ID:string;\n  /// One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.\n  DATALINK_LATENCY_MS:float = nan;\n  /// Operator-selected structural or surface terminal aimpoint identifier.\n  TERMINAL_AIMPOINT_ID:string;\n  /// Optical or imaging seeker field of view, degrees. NaN when not stated.\n  SEEKER_FOV_DEG:float = nan;\n  /// Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).\n  WARHEAD_PROFILE:MSLWarheadProfile;\n  /// Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).\n  TEST_FLIGHT:MSLTestFlight;\n  /// Identifier of the paired $ROC multi-stage propulsion configuration.\n  ROC_ID:string;\n  /// Optional CIDv1 of the paired $ROC propulsion record.\n  ROC_CID:string;\n  /// Minimum operational engagement range, km. NaN means not stated.\n  MIN_RANGE_KM:double = nan;\n  /// Maximum operational range, km. NaN means not stated.\n  MAX_RANGE_KM:double = nan;\n  /// Nominal ballistic trajectory apogee altitude, km. NaN means not stated.\n  APOGEE_KM:double = nan;\n  /// Circular error probable (CEP), m. NaN means not stated.\n  CEP_M:double = nan;\n  /// Aerodynamic reference cross-sectional area, m^2. NaN means not stated.\n  REFERENCE_AREA_M2:double = nan;\n  /// Nominal zero-lift drag coefficient. NaN means not stated.\n  DRAG_COEFFICIENT:double = nan;\n  /// Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.\n  HYPERSONIC_L_OVER_D:double = nan;\n  /// Tabulated aerodynamic polar across Mach and angle-of-attack regimes.\n  AERO_POLAR:[MSLAeroPolarPoint];\n}\n\nroot_type MSL;\nfile_identifier "$MSL";',
       files: [
         "./dist/MSL/MSL.cpp.tar.gz",
         "./dist/MSL/MSL.cs.tar.gz",
@@ -35237,8 +35366,8 @@ file_identifier "$RDO";`,
       ]
     },
     REC: {
-      IDL: `// Hash: df6e4502b28d190eb6057eb48b45f6aa1b8a684fc1204f5a3193c4c10f0cc1b3
-// Version: 1.44.124
+      IDL: `// Hash: 2785bd894f4444ed4d986e3d8ebc509c1041e57a3f05e5e9b86b934da5678740
+// Version: 1.44.125
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -35270,6 +35399,7 @@ include "../AVL/main.fbs";
 include "../BAL/main.fbs";
 include "../BEM/main.fbs";
 include "../BFT/main.fbs";
+include "../BLT/main.fbs";
 include "../BMC/main.fbs";
 include "../BOV/main.fbs";
 include "../BPF/main.fbs";
@@ -35797,7 +35927,8 @@ enum RecordTypeExtended : ushort {
   LCV = 357,
   VWK = 359,
   FIR = 360,
-  SVC = 361
+  SVC = 361,
+  BLT = 362
 }  // Wide record types
 
 /// Individual record wrapper for any standard type.
@@ -37016,8 +37147,8 @@ file_identifier "$RND";`,
       ]
     },
     ROC: {
-      IDL: `// Hash: 7d52a1c92be789367293054a6c5b4eebdd793f56d8a2b1a3189db6509d0cfab1
-// Version: 1.0.5
+      IDL: `// Hash: 4e3654fd4fce5008106b30a8611dfc6e51ce38f7aa1094b612aab10c29496f0d
+// Version: 1.0.6
 // -----------------------------------END_HEADER
 /// Rocket Configuration
 table ROC {
@@ -37112,7 +37243,32 @@ enum ENGINE_TYPE: byte {
   HYBRID,
   ION,
   NUCLEAR_THERMAL,
-  OTHER
+  OTHER,
+  /// Air-breathing turbojet engine.
+  TURBOJET = 6,
+  /// Air-breathing turbofan engine.
+  TURBOFAN = 7,
+  /// Air-breathing ramjet engine.
+  RAMJET = 8,
+  /// Air-breathing supersonic combustion ramjet engine.
+  SCRAMJET = 9,
+  /// Dual-mode ramjet/scramjet propulsion system.
+  DUAL_MODE_SCRAMJET = 10
+}
+
+/// One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.
+/// NaN means not stated.
+table ROCAeroPolarPoint {
+  /// Freestream Mach number.
+  MACH: double = nan;
+  /// Angle of attack, degrees.
+  ALPHA_DEG: double = nan;
+  /// Drag coefficient referenced to REFERENCE_AREA_M2.
+  CD: double = nan;
+  /// Lift coefficient referenced to REFERENCE_AREA_M2.
+  CL: double = nan;
+  /// Lift-to-drag ratio at this flight condition.
+  L_OVER_D: double = nan;
 }
 
 /// Where a stated figure comes from.
@@ -37219,6 +37375,30 @@ table STAGE {
   /// Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
   /// stated.
   HYPERSONIC_L_OVER_D: double = nan;
+
+  /// Outer diameter of the stage, m. NaN: not stated.
+  DIAMETER_M: double = nan;
+
+  /// Overall length of the stage, m. NaN: not stated.
+  LENGTH_M: double = nan;
+
+  /// Aerodynamic reference cross-sectional area, m^2. NaN: not stated.
+  REFERENCE_AREA_M2: double = nan;
+
+  /// Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.
+  DRAG_COEFFICIENT: double = nan;
+
+  /// Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.
+  IGNITION_DELAY_S: double = nan;
+
+  /// Delay after burnout before stage jettison / separation, s. NaN: not stated.
+  SEPARATION_OFFSET_S: double = nan;
+
+  /// True when this stage separates and drops after burnout.
+  DROP_ON_BURNOUT: bool = true;
+
+  /// Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
+  AERO_POLAR: [ROCAeroPolarPoint];
 }
 
 /// Sustainer Details
@@ -40843,8 +41023,8 @@ file_identifier "$SHC";`,
       ]
     },
     SIT: {
-      IDL: `// Hash: d41722f153a84244f7e75eb08e69c90cb5c2fef886b313a9958efcd1242f2cdf
-// Version: 1.2.5
+      IDL: `// Hash: fc561e95e66d6dd77d9591e29ea5005594807a09e577dfafdd27f2b91f74ce04
+// Version: 1.2.6
 // -----------------------------------END_HEADER
 include "../IDM/main.fbs";
 include "../PVN/main.fbs";
@@ -40905,7 +41085,21 @@ enum SiteType: byte {
   /// A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and
   /// makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a
   /// factory that stays in place is a MANUFACTURING_FACILITY
-  EXPEDITIONARY_MANUFACTURING_UNIT = 34
+  EXPEDITIONARY_MANUFACTURING_UNIT = 34,
+  /// A hardened underground missile launch silo or silo complex
+  ICBM_SILO = 35,
+  /// A ballistic missile submarine homeport or strategic naval base
+  SSBN_BASE = 36,
+  /// A fixed land-based missile defense interceptor site
+  AEGIS_ASHORE_SITE = 37,
+  /// A military airbase or bomber/fighter airfield
+  AIRBASE = 38,
+  /// A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex
+  MISSILE_GARRISON = 39,
+  /// An anti-ballistic missile or strategic air-defense interceptor site
+  ABM_DEFENSE_SITE = 40,
+  /// A military naval base or surface fleet port
+  NAVAL_BASE = 41
 }
 
 /// Where a site stands in its life. IAEA PRIS/RRDB terms; compatible with the
@@ -41013,7 +41207,9 @@ enum sitPartyRole : byte {
   /// Owns the site
   OWNER,
   /// Licenses and inspects the site
-  REGULATOR
+  REGULATOR,
+  /// Higher military command, service branch, or operational formation exercising authority over the site
+  COMMAND = 4
 }
 
 /// An organisation with a part at the site.
@@ -41154,6 +41350,32 @@ table OffshoreConstraints {
   MAX_WIND_SWELL_MS: float = nan;
 }
 
+/// One hosted armament, launch vehicle, or materiel inventory slot at a site.
+table SITAssetInventory {
+  /// Stable slot identifier within this site record.
+  SLOT_ID: string (required);
+  /// Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").
+  ASSET_STANDARD: string (required);
+  /// Identifier of the hosted asset record in ASSET_STANDARD.
+  ASSET_RECORD_ID: string (required);
+  /// Optional CIDv1 pinning the exact hosted asset record bytes.
+  ASSET_CID: string;
+  /// Display name of the hosted armament, vehicle, or system.
+  ASSET_NAME: string;
+  /// Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty).
+  INITIAL_COUNT: uint32 = 0;
+  /// Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset).
+  REMAINING_COUNT: uint32 = 0;
+  /// Ready-to-launch or operationally available quantity at AS_OF_EPOCH.
+  READY_COUNT: uint32 = 0;
+  /// ISO 8601 UTC epoch when INITIAL_COUNT was established.
+  BASELINE_EPOCH: string;
+  /// ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state.
+  AS_OF_EPOCH: string;
+  /// Provenance citation for the inventory count.
+  CITATION: SITCitation;
+}
+
 /// Site Information Message
 table SIT {
   /// Unique identifier for the site, BE_NUMBER
@@ -41270,6 +41492,8 @@ table SIT {
   /// Highest number of independent subarrays the antennas can be split into. 0 means
   /// not stated.
   MAX_SUBARRAY_COUNT: uint16;
+  /// Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
+  ASSET_INVENTORY: [SITAssetInventory];
 }
 
 root_type SIT;
@@ -46910,8 +47134,8 @@ file_identifier "$UST";`,
       ]
     },
     VAM: {
-      IDL: `// Hash: 28499c521aca9ae3dfe775da7fc1871ef65c624eff07a7f3e32d9510864685ad
-// Version: 1.150.3
+      IDL: `// Hash: 7b304164b70d4b24ca2616d7cf33ffcf3aa87511eebb6039db969a50add501eb
+// Version: 1.150.4
 // -----------------------------------END_HEADER
 /// Role of one visual asset variant.
 enum visualAssetVariantKind : byte {
@@ -47002,7 +47226,9 @@ enum vamMorphologyProvenance : byte {
   /// Resolved images taken with a telescope on the ground.
   GROUND_TELESCOPE_MORPHOLOGY = 3,
   /// Conjecture. A viewer shows such a model as one.
-  SPECULATIVE_ESTIMATE = 4
+  SPECULATIVE_ESTIMATE = 4,
+  /// Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI).
+  SATELLITE_IMAGERY_DERIVED = 5
 }
 
 /// Three-dimensional vector.
@@ -47811,7 +48037,7 @@ file_identifier "$WHA";`,
       ]
     },
     WPN: {
-      IDL: '// Hash: 6a1e77df60eb0b6133af68ceb0a0bb52d5ab50fce88d07d061c0914a77723b1c\n// Version: 0.0.4\n// -----------------------------------END_HEADER\nenum WeaponType : byte {\n  MG_SMALL = 0,       // Small caliber MG (<10mm)\n  MG_HEAVY = 1,       // Heavy MG (10-15mm)\n  AUTOCANNON = 2,     // Autocannon (20-40mm)\n  CANNON = 3,         // Cannon (>40mm)\n  TANK_GUN = 4,       // Tank main gun\n  ARTILLERY = 5,      // Artillery piece\n  MORTAR = 6,         // Mortar\n  ROCKET_UNGUIDED = 7, // Unguided rocket\n  BOMB_DUMB = 8,      // Unguided bomb\n  BOMB_GUIDED = 9,    // Guided bomb (GBU)\n  TORPEDO = 10,       // Torpedo\n  DEPTH_CHARGE = 11,  // Depth charge\n  MINE = 12,          // Naval/land mine\n  GRENADE = 13,       // Grenade\n  KKV_INTERCEPTOR = 14,       // Exoatmospheric / co-orbital kinetic kill vehicle\n  CO_ORBITAL_ASAT = 15,       // Co-orbital anti-satellite inspector/grappler/interceptor\n  DIRECT_ASCENT_ASAT = 16,    // Direct-ascent anti-satellite missile\n  SPACE_LASER_DEW = 17,       // Space-based directed-energy laser\n  GROUND_LASER_DAZZLER = 18,  // Ground-based optical sensor dazzler / DEW\n  HIGH_POWER_MICROWAVE = 19,  // High-power microwave (HPM) emitter\n  RF_UPLINK_JAMMER = 20,      // RF uplink / downlink / crosslink jammer\n  GNSS_SPOOFER = 21,          // GNSS spoofing / denial transmitter\n  CYBER_TTC_EXPLOIT = 22,     // Cyber / TT&C command-link disruption capability\n  ROCKET_GUIDED = 23,         // Semi-active laser / seeker-guided rocket (e.g. 70mm APKWS II)\n  FLUID_PROJECTILE_CUAS = 24, // Non-Newtonian shear-thickening fluid-projectile C-UAS effector\n  HEL = 25,                   // High-energy laser (HEL) directed-energy weapon\n  HPM = 26,                   // High-power microwave (HPM) directed-energy weapon\n  DEW_OTHER = 27,             // Other directed-energy effector\n}\n\n/// Warhead classification for kinetic, blast, shaped-charge, and EFP munitions.\n/// Append new values only; never reorder or reuse ordinals.\nenum wpnWarheadKind : byte {\n  UNSPECIFIED = 0,\n  HE_FRAG = 1,\n  BLAST_FRAG = 2,\n  SHAPED_CHARGE = 3,\n  SHAPED_CHARGE_TANDEM = 4,\n  EFP_WIDE_CONE = 5,\n  LINEAR_SHAPED_CHARGE = 6,\n  THERMOBARIC = 7,\n  PENETRATOR = 8,\n  KINETIC_HTK = 9,\n  SUBMUNITION = 10,\n  OTHER = 11,\n}\n\nenum FuzeType : byte {\n  CONTACT = 0,        // Contact/impact fuze\n  DELAY = 1,          // Delay fuze\n  TIMED = 2,          // Timed fuze\n  PROXIMITY = 3,      // Proximity fuze (VT)\n  AIRBURST = 4,       // Airburst\n  MAGNETIC = 5,       // Magnetic influence\n  PRESSURE = 6,       // Pressure (mine)\n  SEISMIC = 7,        // Seismic (mine)\n}\n\nenum ProjectilePhase : byte {\n  LOADED = 0,\n  IN_FLIGHT = 1,\n  DETONATED = 2,\n  DUD = 3,\n  IMPACT = 4,\n}\n\n/// Orbital / directed-energy / EW engagement envelope parameters.\ntable WPNEngagementEnvelope {\n  /// Maximum available delta-V budget in m/s for kinetic or co-orbital interceptors.\n  MAX_DELTA_V_MPS:double = 0;\n  /// Directed-energy optical or HPM beam power in watts.\n  BEAM_POWER_W:double = 0;\n  /// Optical transmitter aperture diameter in meters.\n  APERTURE_M:double = 0;\n  /// Laser wavelength in nanometers (or RF wavelength for HPM).\n  WAVELENGTH_NM:double = 0;\n  /// Maximum effective slant range in meters.\n  MAX_RANGE_M:double = 0;\n  /// Minimum engagement elevation angle in degrees (ground-based assets).\n  MIN_ELEVATION_DEG:double = 0;\n  /// Remaining magazine, interceptors, or charge pulses.\n  MAGAZINE_REMAINING:uint32 = 0;\n  /// Rate of fire in rounds or salvos per minute. NaN when not stated.\n  RATE_OF_FIRE_RPM:double = nan;\n  /// Turret or beam director slew rate, degrees per second. NaN when not stated.\n  SLEW_RATE_DEG_S:double = nan;\n  /// Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.\n  PROJECTILE_ENERGY_J:double = nan;\n}\n\n/// Public or approximated warhead effect profile for modular munitions and OWA payloads.\n/// NaN means not stated.\ntable WPNWarheadProfile {\n  /// Warhead classification.\n  WARHEAD_TYPE:wpnWarheadKind = UNSPECIFIED;\n  /// Warhead mass, kg.\n  WARHEAD_MASS_KG:double = nan;\n  /// Shaped-charge or EFP liner / dish diameter, m.\n  LINER_DIAMETER_M:double = nan;\n  /// Nominal standoff distance for liner formation, m.\n  NOMINAL_STANDOFF_M:double = nan;\n  /// Target-class coupling (e.g. "STEEL_GIRDER", "REINFORCED_CONCRETE_PIER", "ARMOR").\n  TARGET_CLASS_COUPLING:string;\n  /// Fractional uncertainty when figures are estimated or approximated.\n  ESTIMATE_UNCERTAINTY_FRAC:double = nan;\n  /// Source citation or public-estimate provenance note.\n  PROVENANCE_NOTE:string;\n}\n\n/// Directed-energy weapon (HEL / HPM) engagement and emitter parameters.\n/// NaN means not stated or classified.\ntable WPNDirectedEnergyParams {\n  /// Emitter architecture (e.g. "PCSEL_ARRAY", "FIBER_LASER", "DIAMOND_PCSS_HPM", "SOLID_STATE_PHASED_ARRAY").\n  EMITTER_ARCHITECTURE:string;\n  /// Optical wavelength in nm (NaN for RF/HPM emitters).\n  WAVELENGTH_NM:double = nan;\n  /// Center RF frequency in GHz for HPM emitters (NaN for optical lasers).\n  FREQUENCY_GHZ:double = nan;\n  /// Nominal output power in kW (NaN when not publicly stated).\n  NOMINAL_POWER_KW:double = nan;\n  /// Optical aperture or RF antenna effective diameter, m.\n  APERTURE_DIAMETER_M:double = nan;\n  /// Fractional firing duty cycle in [0, 1].\n  DUTY_CYCLE:double = nan;\n  /// Thermal- or power-limited burst / pulse count (0 when continuous or not stated).\n  MAGAZINE_PULSES:uint32 = 0;\n  /// Minimum effective engagement range, m.\n  MIN_RANGE_M:double = nan;\n  /// Maximum effective engagement range, m.\n  MAX_RANGE_M:double = nan;\n  /// Nominal atmospheric or weather attenuation sensitivity, dB/km.\n  ATMOSPHERIC_EXTINCTION_DB_KM:double = nan;\n  /// Source citation or public-estimate provenance note.\n  PROVENANCE_NOTE:string;\n}\n\n/// Weapons and Munitions\ntable WPN {\n  CALIBER:float;\n  MUZZLE_VELOCITY:float;\n  RATE_OF_FIRE:float;\n  DISPERSION:float;\n  AMMO_CAPACITY:ushort;\n  BURST_LENGTH:ushort;\n  RELOAD_TIME:float;\n  OVERHEAT_ROUNDS:ushort;\n  COOLDOWN_RATE:float;\n  ELEVATION_MIN:float;\n  ELEVATION_MAX:float;\n  TRAVERSE_MIN:float;\n  TRAVERSE_MAX:float;\n  SLEW_RATE:float;\n  WEAPON_TYPE:ubyte;\n  FUZE_TYPE:ubyte;\n  RESERVED:[uint8];\n  /// Canonical host entity identifier owning this weapon/capability.\n  ENTITY_ID:string;\n  /// Epoch as an ISO-8601 UTC timestamp.\n  EPOCH:string;\n  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").\n  REFERENCE_FRAME:string;\n  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).\n  FACTION_ID:string;\n  /// Human-readable weapon system name or designation.\n  NAME:string;\n  /// Orbital, directed-energy, and EW engagement envelope parameters.\n  ENGAGEMENT_ENVELOPE:WPNEngagementEnvelope;\n  /// Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.\n  WARHEAD_PROFILE:WPNWarheadProfile;\n  /// Optional directed-energy (HEL / HPM) emitter and engagement parameters.\n  DIRECTED_ENERGY_PARAMS:WPNDirectedEnergyParams;\n}\n\nroot_type WPN;\nfile_identifier "$WPN";',
+      IDL: '// Hash: c01beb782cfbb8fcc014e3b0934adbb480d01eccf8f8d0a855479bdb2b4234e3\n// Version: 0.0.5\n// -----------------------------------END_HEADER\nenum WeaponType : byte {\n  MG_SMALL = 0,       // Small caliber MG (<10mm)\n  MG_HEAVY = 1,       // Heavy MG (10-15mm)\n  AUTOCANNON = 2,     // Autocannon (20-40mm)\n  CANNON = 3,         // Cannon (>40mm)\n  TANK_GUN = 4,       // Tank main gun\n  ARTILLERY = 5,      // Artillery piece\n  MORTAR = 6,         // Mortar\n  ROCKET_UNGUIDED = 7, // Unguided rocket\n  BOMB_DUMB = 8,      // Unguided bomb\n  BOMB_GUIDED = 9,    // Guided bomb (GBU)\n  TORPEDO = 10,       // Torpedo\n  DEPTH_CHARGE = 11,  // Depth charge\n  MINE = 12,          // Naval/land mine\n  GRENADE = 13,       // Grenade\n  KKV_INTERCEPTOR = 14,       // Exoatmospheric / co-orbital kinetic kill vehicle\n  CO_ORBITAL_ASAT = 15,       // Co-orbital anti-satellite inspector/grappler/interceptor\n  DIRECT_ASCENT_ASAT = 16,    // Direct-ascent anti-satellite missile\n  SPACE_LASER_DEW = 17,       // Space-based directed-energy laser\n  GROUND_LASER_DAZZLER = 18,  // Ground-based optical sensor dazzler / DEW\n  HIGH_POWER_MICROWAVE = 19,  // High-power microwave (HPM) emitter\n  RF_UPLINK_JAMMER = 20,      // RF uplink / downlink / crosslink jammer\n  GNSS_SPOOFER = 21,          // GNSS spoofing / denial transmitter\n  CYBER_TTC_EXPLOIT = 22,     // Cyber / TT&C command-link disruption capability\n  ROCKET_GUIDED = 23,         // Semi-active laser / seeker-guided rocket (e.g. 70mm APKWS II)\n  FLUID_PROJECTILE_CUAS = 24, // Non-Newtonian shear-thickening fluid-projectile C-UAS effector\n  HEL = 25,                   // High-energy laser (HEL) directed-energy weapon\n  HPM = 26,                   // High-power microwave (HPM) directed-energy weapon\n  DEW_OTHER = 27,             // Other directed-energy effector\n}\n\n/// Warhead classification for kinetic, blast, shaped-charge, and EFP munitions.\n/// Append new values only; never reorder or reuse ordinals.\nenum wpnWarheadKind : byte {\n  UNSPECIFIED = 0,\n  HE_FRAG = 1,\n  BLAST_FRAG = 2,\n  SHAPED_CHARGE = 3,\n  SHAPED_CHARGE_TANDEM = 4,\n  EFP_WIDE_CONE = 5,\n  LINEAR_SHAPED_CHARGE = 6,\n  THERMOBARIC = 7,\n  PENETRATOR = 8,\n  KINETIC_HTK = 9,\n  SUBMUNITION = 10,\n  OTHER = 11,\n  NUCLEAR_FISSION = 12,\n  THERMONUCLEAR = 13,\n  ENHANCED_RADIATION = 14,\n  NUCLEAR_EMP = 15,\n}\n\nenum FuzeType : byte {\n  CONTACT = 0,        // Contact/impact fuze\n  DELAY = 1,          // Delay fuze\n  TIMED = 2,          // Timed fuze\n  PROXIMITY = 3,      // Proximity fuze (VT)\n  AIRBURST = 4,       // Airburst\n  MAGNETIC = 5,       // Magnetic influence\n  PRESSURE = 6,       // Pressure (mine)\n  SEISMIC = 7,        // Seismic (mine)\n}\n\nenum ProjectilePhase : byte {\n  LOADED = 0,\n  IN_FLIGHT = 1,\n  DETONATED = 2,\n  DUD = 3,\n  IMPACT = 4,\n}\n\n/// Orbital / directed-energy / EW engagement envelope parameters.\ntable WPNEngagementEnvelope {\n  /// Maximum available delta-V budget in m/s for kinetic or co-orbital interceptors.\n  MAX_DELTA_V_MPS:double = 0;\n  /// Directed-energy optical or HPM beam power in watts.\n  BEAM_POWER_W:double = 0;\n  /// Optical transmitter aperture diameter in meters.\n  APERTURE_M:double = 0;\n  /// Laser wavelength in nanometers (or RF wavelength for HPM).\n  WAVELENGTH_NM:double = 0;\n  /// Maximum effective slant range in meters.\n  MAX_RANGE_M:double = 0;\n  /// Minimum engagement elevation angle in degrees (ground-based assets).\n  MIN_ELEVATION_DEG:double = 0;\n  /// Remaining magazine, interceptors, or charge pulses.\n  MAGAZINE_REMAINING:uint32 = 0;\n  /// Rate of fire in rounds or salvos per minute. NaN when not stated.\n  RATE_OF_FIRE_RPM:double = nan;\n  /// Turret or beam director slew rate, degrees per second. NaN when not stated.\n  SLEW_RATE_DEG_S:double = nan;\n  /// Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.\n  PROJECTILE_ENERGY_J:double = nan;\n}\n\n/// Public or approximated warhead effect profile for modular munitions and OWA payloads.\n/// NaN means not stated.\ntable WPNWarheadProfile {\n  /// Warhead classification.\n  WARHEAD_TYPE:wpnWarheadKind = UNSPECIFIED;\n  /// Warhead mass, kg.\n  WARHEAD_MASS_KG:double = nan;\n  /// Shaped-charge or EFP liner / dish diameter, m.\n  LINER_DIAMETER_M:double = nan;\n  /// Nominal standoff distance for liner formation, m.\n  NOMINAL_STANDOFF_M:double = nan;\n  /// Target-class coupling (e.g. "STEEL_GIRDER", "REINFORCED_CONCRETE_PIER", "ARMOR").\n  TARGET_CLASS_COUPLING:string;\n  /// Fractional uncertainty when figures are estimated or approximated.\n  ESTIMATE_UNCERTAINTY_FRAC:double = nan;\n  /// Source citation or public-estimate provenance note.\n  PROVENANCE_NOTE:string;\n  /// Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.\n  YIELD_KT:double = nan;\n  /// Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.\n  MIN_YIELD_KT:double = nan;\n  /// Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.\n  MAX_YIELD_KT:double = nan;\n  /// Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.\n  MIRV_COUNT:uint16 = 0;\n  /// Number of penetration aids / decoys carried by the payload bus. 0 means none or not stated.\n  DECOY_COUNT:uint16 = 0;\n  /// Circular error probable (CEP), m. NaN means not stated.\n  CEP_M:double = nan;\n  /// Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.\n  NOMINAL_BURST_HEIGHT_M:double = nan;\n}\n\n/// Directed-energy weapon (HEL / HPM) engagement and emitter parameters.\n/// NaN means not stated or classified.\ntable WPNDirectedEnergyParams {\n  /// Emitter architecture (e.g. "PCSEL_ARRAY", "FIBER_LASER", "DIAMOND_PCSS_HPM", "SOLID_STATE_PHASED_ARRAY").\n  EMITTER_ARCHITECTURE:string;\n  /// Optical wavelength in nm (NaN for RF/HPM emitters).\n  WAVELENGTH_NM:double = nan;\n  /// Center RF frequency in GHz for HPM emitters (NaN for optical lasers).\n  FREQUENCY_GHZ:double = nan;\n  /// Nominal output power in kW (NaN when not publicly stated).\n  NOMINAL_POWER_KW:double = nan;\n  /// Optical aperture or RF antenna effective diameter, m.\n  APERTURE_DIAMETER_M:double = nan;\n  /// Fractional firing duty cycle in [0, 1].\n  DUTY_CYCLE:double = nan;\n  /// Thermal- or power-limited burst / pulse count (0 when continuous or not stated).\n  MAGAZINE_PULSES:uint32 = 0;\n  /// Minimum effective engagement range, m.\n  MIN_RANGE_M:double = nan;\n  /// Maximum effective engagement range, m.\n  MAX_RANGE_M:double = nan;\n  /// Nominal atmospheric or weather attenuation sensitivity, dB/km.\n  ATMOSPHERIC_EXTINCTION_DB_KM:double = nan;\n  /// Source citation or public-estimate provenance note.\n  PROVENANCE_NOTE:string;\n}\n\n/// Weapons and Munitions\ntable WPN {\n  CALIBER:float;\n  MUZZLE_VELOCITY:float;\n  RATE_OF_FIRE:float;\n  DISPERSION:float;\n  AMMO_CAPACITY:ushort;\n  BURST_LENGTH:ushort;\n  RELOAD_TIME:float;\n  OVERHEAT_ROUNDS:ushort;\n  COOLDOWN_RATE:float;\n  ELEVATION_MIN:float;\n  ELEVATION_MAX:float;\n  TRAVERSE_MIN:float;\n  TRAVERSE_MAX:float;\n  SLEW_RATE:float;\n  WEAPON_TYPE:ubyte;\n  FUZE_TYPE:ubyte;\n  RESERVED:[uint8];\n  /// Canonical host entity identifier owning this weapon/capability.\n  ENTITY_ID:string;\n  /// Epoch as an ISO-8601 UTC timestamp.\n  EPOCH:string;\n  /// Reference frame code (e.g. "ECEF", "ECI_J2000", "RIC", "BODY").\n  REFERENCE_FRAME:string;\n  /// Faction identifier ($OPS.FACTIONS[].FACTION_ID).\n  FACTION_ID:string;\n  /// Human-readable weapon system name or designation.\n  NAME:string;\n  /// Orbital, directed-energy, and EW engagement envelope parameters.\n  ENGAGEMENT_ENVELOPE:WPNEngagementEnvelope;\n  /// Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.\n  WARHEAD_PROFILE:WPNWarheadProfile;\n  /// Optional directed-energy (HEL / HPM) emitter and engagement parameters.\n  DIRECTED_ENERGY_PARAMS:WPNDirectedEnergyParams;\n}\n\nroot_type WPN;\nfile_identifier "$WPN";',
       files: [
         "./dist/WPN/WPN.cpp.tar.gz",
         "./dist/WPN/WPN.cs.tar.gz",
@@ -59937,7 +60163,10 @@ Decoding applies the inverses from the last back.`
             "GNSS_DENIAL_SPOOF",
             "CYBER_TTC_DISRUPTION",
             "DEBRIS_IMPACT",
-            "MULTI_DOMAIN_ENGAGEMENT"
+            "MULTI_DOMAIN_ENGAGEMENT",
+            "CONVENTIONAL_BLAST",
+            "NUCLEAR_DETONATION",
+            "NUCLEAR_EMP"
           ]
         },
         adjOutcome: {
@@ -60044,6 +60273,10 @@ Decoding applies the inverses from the last back.`
             SUMMARY: {
               type: "string",
               description: "Short structured summary note for AAR timeline display."
+            },
+            BLAST_EVENT_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the generated $BLT blast/detonation phenomenology record."
             }
           },
           required: [
@@ -63429,6 +63662,28 @@ angle (NEC's E(PHI), printed under "HOR.").`
     ANI: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
+        pvnSourceKind: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "ElementSet",
+            "Ephemeris",
+            "Observation",
+            "Reference",
+            "Forecast",
+            "Model"
+          ]
+        },
+        pvnLicenseClass: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Reproducible",
+            "CiteOnly",
+            "ShareAlike",
+            "NonCommercial"
+          ]
+        },
         analyticProfile: {
           type: "string",
           enum: [
@@ -63469,6 +63724,132 @@ angle (NEC's E(PHI), printed under "HOR.").`
             "OTHER"
           ]
         },
+        aniGroundObjectClass: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FIXED_WING_FIGHTER",
+            "FIXED_WING_BOMBER",
+            "FIXED_WING_TRANSPORT",
+            "FIXED_WING_ISR_AWACS",
+            "HELICOPTER",
+            "UAV",
+            "TEL_LAUNCHER",
+            "SAM_BATTERY",
+            "RADAR_SITE",
+            "ICBM_SILO_HEADWORKS",
+            "SURFACE_WARSHIP",
+            "AIRCRAFT_CARRIER",
+            "SUBMARINE",
+            "ARMORED_VEHICLE",
+            "SUPPORT_VEHICLE",
+            "HARDENED_AIRCRAFT_SHELTER",
+            "FUEL_STORAGE_TANK",
+            "RUNWAY_HELIPAD",
+            "OTHER_OBJECT"
+          ]
+        },
+        PVNSourceReceipt: {
+          type: "object",
+          description: "One retrieval of the source identified by the enclosing PVN.",
+          properties: {
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC time of retrieval with three fractional digits."
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters."
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of bytes covered by SOURCE_SHA256, including only the bytes\nreceived for a range request."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Public location of the retrieved material, free of access credentials."
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Verbatim revision, edition or update marker when the source supplies one."
+            }
+          },
+          additionalProperties: false
+        },
+        PVN: {
+          type: "object",
+          description: "Product Provenance",
+          properties: {
+            SOURCE_ID: {
+              type: "string",
+              description: "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources."
+            },
+            SOURCE_KIND: {
+              $ref: "#/definitions/pvnSourceKind",
+              description: "What kind of data the source supplies."
+            },
+            ORIGINATOR: {
+              type: "string",
+              description: "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage."
+            },
+            PROVIDER_ID: {
+              type: "string",
+              description: "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data."
+            },
+            PRODUCER: {
+              type: "string",
+              description: "Identifier of the software that made the product from the source data,\nwith its version when it has one."
+            },
+            LICENSE_CLASS: {
+              $ref: "#/definitions/pvnLicenseClass",
+              description: "What the source's terms permit for the product."
+            },
+            LICENSE_ID: {
+              type: "string",
+              description: "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register."
+            },
+            LINEAGE: {
+              type: "string",
+              description: "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL)."
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC fixed-millisecond time the source material was retrieved.\nFor several retrievals this is the latest time in SOURCE_RECEIPTS."
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes."
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated."
+            },
+            PRODUCER_SHA256: {
+              type: "string",
+              description: "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+            },
+            SOURCE_RECEIPTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVNSourceReceipt"
+              },
+              description: "An absent or empty vector leaves the scalar fields above in effect\nfor one retrieval.\nFor several retrievals, list every capture of the same SOURCE_ID\nand SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.\nOrder by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,\nascending by UTF-8 bytes with an absent revision treated as empty.\nLeave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and\nSOURCE_BYTES at zero. Each digest and length describes one retrieval."
+            }
+          },
+          additionalProperties: false
+        },
         ANICallout: {
           type: "object",
           description: "One labelled feature of the picture, with its measured size. NaN means not stated.",
@@ -63504,6 +63885,133 @@ angle (NEC's E(PHI), printed under "HOR.").`
               type: "string"
             }
           },
+          additionalProperties: false
+        },
+        ANIGroundDetection: {
+          type: "object",
+          description: "One georeferenced oriented ground-object detection extracted from overhead satellite imagery,\noptionally linked to its matched and footprint-scaled 3D visual asset ($VAM / $PVD).",
+          properties: {
+            DETECTION_ID: {
+              type: "string",
+              description: "Stable detection identifier within this $ANI record."
+            },
+            OBJECT_CLASS: {
+              $ref: "#/definitions/aniGroundObjectClass",
+              description: "Semantic ground object class."
+            },
+            LABEL: {
+              type: "string",
+              description: 'Raw detector class label (e.g. "plane", "ship", "large-vehicle", "tel-launcher").'
+            },
+            SUBTYPE_LABEL: {
+              type: "string",
+              description: 'Fine-grained classification subtype (e.g. "B-52H", "F-35A", "Arleigh Burke", "DF-41 TEL").'
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Detection / classification confidence in [0, 1]. NaN when not stated."
+            },
+            CENTER_LAT_DEG: {
+              type: "number",
+              description: "Detection centroid geodetic latitude, WGS-84 degrees north. NaN when not stated."
+            },
+            CENTER_LON_DEG: {
+              type: "number",
+              description: "Detection centroid geodetic longitude, WGS-84 degrees east. NaN when not stated."
+            },
+            ELEVATION_M: {
+              type: "number",
+              description: "Local ground elevation at detection centroid above WGS-84 ellipsoid, m. NaN when not stated."
+            },
+            HEADING_DEG: {
+              type: "number",
+              description: "Oriented major-axis heading clockwise from true north, degrees [0, 360). NaN when not stated."
+            },
+            LENGTH_M: {
+              type: "number",
+              description: "Estimated physical length along major axis, m. NaN when not stated."
+            },
+            WIDTH_M: {
+              type: "number",
+              description: "Estimated physical width / beam across minor axis, m. NaN when not stated."
+            },
+            HEIGHT_M: {
+              type: "number",
+              description: "Estimated physical height above ground, m. NaN when not stated."
+            },
+            WINGSPAN_M: {
+              type: "number",
+              description: "Estimated aircraft wingspan (when applicable), m. NaN when not stated."
+            },
+            FOOTPRINT_LON_LAT_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Oriented bounding polygon vertices as consecutive [lon, lat, ...] WGS-84 degree pairs."
+            },
+            PIXEL_OBB_XYWHR: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Image-space oriented bounding box [cx_px, cy_px, w_px, h_px, angle_rad]."
+            },
+            GDI_ID: {
+              type: "string",
+              description: "Source $GDI ground imagery record identifier from which this detection was extracted."
+            },
+            GDI_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the source $GDI record."
+            },
+            SITE_ID: {
+              type: "string",
+              description: "Associated military base or launch site $SIT.ID where the object was observed."
+            },
+            VAM_ID: {
+              type: "string",
+              description: "Matched 3D visual asset manifest $VAM.ID instantiated for this detection."
+            },
+            VAM_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the matched $VAM record."
+            },
+            VAM_VARIANT_ID: {
+              type: "string",
+              description: "Selected $VAM variant identifier."
+            },
+            PVD_VEHICLE_ID: {
+              type: "string",
+              description: "Optional matched $PVD procedural/parametric vehicle definition identifier."
+            },
+            MODEL_SCALE_FACTOR: {
+              type: "number",
+              description: "Uniform scale factor applied to fit the canonical 3D model to the detected footprint. NaN when unscaled."
+            },
+            MODEL_SCALE_XYZ: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional non-uniform [sx, sy, sz] scale vector applied to fit length/width/height."
+            },
+            MODEL_FIT_RESIDUAL_M: {
+              type: "number",
+              description: "Residual RMS dimensional fit error between the resized 3D model and measured footprint, m. NaN when not stated."
+            },
+            DETECTOR_MODEL_ID: {
+              type: "string",
+              description: "Identifier of the ONNX/WASM detector or classifier model that produced this detection."
+            },
+            NOTES: {
+              type: "string",
+              description: "Additional analyst or automated pipeline notes."
+            }
+          },
+          required: [
+            "DETECTION_ID"
+          ],
           additionalProperties: false
         },
         ANI: {
@@ -63645,6 +64153,25 @@ angle (NEC's E(PHI), printed under "HOR.").`
                 $ref: "#/definitions/ANICallout"
               },
               description: "Labelled features of the picture"
+            },
+            SITE_ID: {
+              type: "string",
+              description: "Associated ground site or military base $SIT.ID analyzed by this product."
+            },
+            GDI_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the source $GDI ground imagery record."
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of the imagery and analytic pipeline."
+            },
+            GROUND_DETECTIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ANIGroundDetection"
+              },
+              description: "Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings."
             }
           },
           additionalProperties: false
@@ -68957,6 +69484,590 @@ serves the request, e.g. "bulk", "query", "status", "activity",
         }
       },
       $ref: "#/definitions/BFT"
+    },
+    BLT: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        pvnSourceKind: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "ElementSet",
+            "Ephemeris",
+            "Observation",
+            "Reference",
+            "Forecast",
+            "Model"
+          ]
+        },
+        pvnLicenseClass: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Reproducible",
+            "CiteOnly",
+            "ShareAlike",
+            "NonCommercial"
+          ]
+        },
+        GJNGeometryType: {
+          type: "string",
+          enum: [
+            "POINT",
+            "MULTI_POINT",
+            "LINE_STRING",
+            "MULTI_LINE_STRING",
+            "POLYGON",
+            "MULTI_POLYGON",
+            "GEOMETRY_COLLECTION"
+          ]
+        },
+        bltDetonationKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CONVENTIONAL_HE",
+            "THERMOBARIC",
+            "NUCLEAR_SURFACE_BURST",
+            "NUCLEAR_AIRBURST",
+            "NUCLEAR_SUBSURFACE_BURST",
+            "NUCLEAR_HIGH_ALTITUDE",
+            "NUCLEAR_UNDERWATER_BURST",
+            "HYPERVELOCITY_KINETIC"
+          ]
+        },
+        bltZoneKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FIREBALL",
+            "CRATER_APPARENT",
+            "CRATER_LIP",
+            "OVERPRESSURE_20_PSI",
+            "OVERPRESSURE_10_PSI",
+            "OVERPRESSURE_5_PSI",
+            "OVERPRESSURE_2_PSI",
+            "OVERPRESSURE_1_PSI",
+            "THERMAL_THIRD_DEGREE",
+            "THERMAL_SECOND_DEGREE",
+            "THERMAL_FIRST_DEGREE",
+            "RADIATION_500_REM",
+            "RADIATION_100_REM",
+            "FALLOUT_PLUME",
+            "CUSTOM_CONTOUR"
+          ]
+        },
+        PVNSourceReceipt: {
+          type: "object",
+          description: "One retrieval of the source identified by the enclosing PVN.",
+          properties: {
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC time of retrieval with three fractional digits."
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters."
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of bytes covered by SOURCE_SHA256, including only the bytes\nreceived for a range request."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Public location of the retrieved material, free of access credentials."
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Verbatim revision, edition or update marker when the source supplies one."
+            }
+          },
+          additionalProperties: false
+        },
+        PVN: {
+          type: "object",
+          description: "Product Provenance",
+          properties: {
+            SOURCE_ID: {
+              type: "string",
+              description: "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources."
+            },
+            SOURCE_KIND: {
+              $ref: "#/definitions/pvnSourceKind",
+              description: "What kind of data the source supplies."
+            },
+            ORIGINATOR: {
+              type: "string",
+              description: "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage."
+            },
+            PROVIDER_ID: {
+              type: "string",
+              description: "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data."
+            },
+            PRODUCER: {
+              type: "string",
+              description: "Identifier of the software that made the product from the source data,\nwith its version when it has one."
+            },
+            LICENSE_CLASS: {
+              $ref: "#/definitions/pvnLicenseClass",
+              description: "What the source's terms permit for the product."
+            },
+            LICENSE_ID: {
+              type: "string",
+              description: "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register."
+            },
+            LINEAGE: {
+              type: "string",
+              description: "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL)."
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC fixed-millisecond time the source material was retrieved.\nFor several retrievals this is the latest time in SOURCE_RECEIPTS."
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes."
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated."
+            },
+            PRODUCER_SHA256: {
+              type: "string",
+              description: "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+            },
+            SOURCE_RECEIPTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVNSourceReceipt"
+              },
+              description: "An absent or empty vector leaves the scalar fields above in effect\nfor one retrieval.\nFor several retrievals, list every capture of the same SOURCE_ID\nand SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.\nOrder by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,\nascending by UTF-8 bytes with an absent revision treated as empty.\nLeave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and\nSOURCE_BYTES at zero. Each digest and length describes one retrieval."
+            }
+          },
+          additionalProperties: false
+        },
+        GJNPosition: {
+          type: "object",
+          description: "A single position (longitude, latitude, optional altitude)",
+          properties: {
+            LONGITUDE: {
+              type: "number",
+              description: "Longitude in decimal degrees (WGS84)"
+            },
+            LATITUDE: {
+              type: "number",
+              description: "Latitude in decimal degrees (WGS84)"
+            },
+            ALTITUDE: {
+              type: "number",
+              description: "Altitude in meters above WGS84 ellipsoid (optional)"
+            },
+            HAS_ALTITUDE: {
+              type: "boolean",
+              description: "True if altitude was explicitly provided (distinguishes 0 from absent)"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNLinearRing: {
+          type: "object",
+          description: "A linear ring is a closed LineString with 4+ positions (first = last)",
+          properties: {
+            POSITIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPosition"
+              },
+              description: "Ordered positions forming the ring"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNPolygonRings: {
+          type: "object",
+          description: "A polygon represented as an array of rings (outer boundary + holes)",
+          properties: {
+            RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNLinearRing"
+              },
+              description: "Rings: first is outer boundary, rest are holes"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNGeometry: {
+          type: "object",
+          description: "GeoJSON Geometry object",
+          properties: {
+            TYPE: {
+              $ref: "#/definitions/GJNGeometryType",
+              description: "Geometry type"
+            },
+            POINT: {
+              $ref: "#/definitions/GJNPosition",
+              description: "Single position (for Point)"
+            },
+            POSITIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPosition"
+              },
+              description: "Array of positions (for MultiPoint, LineString)"
+            },
+            RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNLinearRing"
+              },
+              description: "Array of position arrays (for MultiLineString, Polygon rings)"
+            },
+            POLYGON_RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPolygonRings"
+              },
+              description: "Array of polygons each as array of rings (for MultiPolygon)"
+            },
+            GEOMETRIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNGeometry"
+              },
+              description: "Child geometries (for GeometryCollection)"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional, per RFC 7946 Section 5)"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNProperty: {
+          type: "object",
+          description: "A key-value property entry for Feature properties",
+          properties: {
+            KEY: {
+              type: "string",
+              description: "Property key"
+            },
+            VALUE: {
+              type: "string",
+              description: "Property value as string"
+            },
+            NUM_VALUE: {
+              type: "number",
+              description: "Property value as number (use if numeric)"
+            },
+            IS_NUMERIC: {
+              type: "boolean",
+              description: "True if NUM_VALUE should be used instead of VALUE"
+            },
+            IS_BOOL: {
+              type: "boolean",
+              description: "True if this property value is a boolean"
+            },
+            BOOL_VALUE: {
+              type: "boolean",
+              description: "Boolean value (use when IS_BOOL is true)"
+            },
+            IS_NULL: {
+              type: "boolean",
+              description: "True if this property value is JSON null"
+            },
+            JSON_VALUE: {
+              type: "string",
+              description: "Raw JSON string for complex values (objects, arrays)"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNFeature: {
+          type: "object",
+          description: "GeoJSON Feature object",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Feature identifier (optional, string form)"
+            },
+            GEOMETRY: {
+              $ref: "#/definitions/GJNGeometry",
+              description: "Geometry of the feature"
+            },
+            PROPERTIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNProperty"
+              },
+              description: "Properties as key-value pairs"
+            },
+            NUM_ID: {
+              type: "number",
+              description: "Numeric feature identifier (use when ID_IS_NUMERIC is true)"
+            },
+            ID_IS_NUMERIC: {
+              type: "boolean",
+              description: "True if the feature id is numeric rather than string"
+            },
+            HAS_GEOMETRY: {
+              type: "boolean",
+              description: "True if the feature has a geometry (false means geometry was JSON null)"
+            },
+            PROPERTIES_IS_NULL: {
+              type: "boolean",
+              description: "True if properties was JSON null (vs empty object)"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional, per RFC 7946 Section 5)"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNBoundingBox: {
+          type: "object",
+          description: "GeoJSON Bounding Box [west, south, east, north] or [west, south, min-alt, east, north, max-alt]",
+          properties: {
+            WEST: {
+              type: "number",
+              description: "Western longitude"
+            },
+            SOUTH: {
+              type: "number",
+              description: "Southern latitude"
+            },
+            EAST: {
+              type: "number",
+              description: "Eastern longitude"
+            },
+            NORTH: {
+              type: "number",
+              description: "Northern latitude"
+            },
+            MIN_ALTITUDE: {
+              type: "number",
+              description: "Minimum altitude (optional)"
+            },
+            MAX_ALTITUDE: {
+              type: "number",
+              description: "Maximum altitude (optional)"
+            },
+            HAS_ALTITUDE: {
+              type: "boolean",
+              description: "True if the bbox includes altitude (6 values vs 4)"
+            }
+          },
+          additionalProperties: false
+        },
+        GJN: {
+          type: "object",
+          description: "GeoJSON FeatureCollection",
+          properties: {
+            FEATURES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNFeature"
+              },
+              description: "Features in the collection"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional)"
+            }
+          },
+          additionalProperties: false
+        },
+        BLTZone: {
+          type: "object",
+          description: "One spatial effect contour or damage ring produced by the detonation.",
+          properties: {
+            ZONE_KIND: {
+              $ref: "#/definitions/bltZoneKind",
+              description: "Physical effect category of this contour."
+            },
+            LABEL: {
+              type: "string",
+              description: 'Human-readable contour label (e.g. "5 psi overpressure", "3rd-degree thermal").'
+            },
+            RADIUS_M: {
+              type: "number",
+              description: "Equivalent circular radius from ground zero, m. NaN when non-circular or not stated."
+            },
+            THRESHOLD_VALUE: {
+              type: "number",
+              description: "Threshold physical quantity defining this contour (e.g. 34.47 for 5 psi in kPa). NaN when not stated."
+            },
+            THRESHOLD_UNITS: {
+              type: "string",
+              description: 'Units for THRESHOLD_VALUE (e.g. "kPa", "psi", "J/cm^2", "Sv", "Gy/h").'
+            },
+            FOOTPRINT: {
+              $ref: "#/definitions/GJN",
+              description: "Optional GeoJSON polygon or multipolygon footprint (e.g. terrain-masked or wind-sheared fallout plume)."
+            }
+          },
+          additionalProperties: false
+        },
+        BLT: {
+          type: "object",
+          description: "Blast and Detonation Phenomenology ($BLT)",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Globally unique identifier for this detonation event."
+            },
+            NOTIONAL: {
+              type: "boolean",
+              description: "True when this event is from a simulation, study, or exercise."
+            },
+            DETONATION_KIND: {
+              $ref: "#/definitions/bltDetonationKind",
+              description: "Physical detonation class and burst regime."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Detonation epoch in ISO 8601 UTC format."
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Ground zero geodetic latitude, WGS-84 degrees north. NaN when not stated."
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Ground zero geodetic longitude, WGS-84 degrees east. NaN when not stated."
+            },
+            BURST_HEIGHT_M: {
+              type: "number",
+              description: "Height of burst above local terrain surface, m (0 = surface burst, negative = subsurface). NaN when not stated."
+            },
+            TERRAIN_ELEVATION_M: {
+              type: "number",
+              description: "Local terrain elevation at ground zero above WGS-84 ellipsoid, m. NaN when not stated."
+            },
+            YIELD_KT: {
+              type: "number",
+              description: "Explosive yield in kilotons TNT equivalent (1 kt = 4.184e12 J). NaN when not stated."
+            },
+            TNT_EQUIVALENT_KG: {
+              type: "number",
+              description: "TNT-equivalent charge mass in kilograms (useful for conventional munitions). NaN when not stated."
+            },
+            FISSION_FRACTION: {
+              type: "number",
+              description: "Fission yield fraction in [0, 1] for thermonuclear devices (governs prompt radiation and fallout). NaN when not stated."
+            },
+            FIREBALL_MAX_RADIUS_M: {
+              type: "number",
+              description: "Maximum luminous fireball radius, m. NaN when not stated."
+            },
+            FIREBALL_DURATION_S: {
+              type: "number",
+              description: "Luminous fireball duration (second thermal pulse end), s. NaN when not stated."
+            },
+            CLOUD_TOP_ALTITUDE_M: {
+              type: "number",
+              description: "Stabilized mushroom/plume cloud top altitude above ground level, m. NaN when not stated."
+            },
+            CLOUD_BASE_ALTITUDE_M: {
+              type: "number",
+              description: "Stabilized mushroom cloud cap base altitude above ground level, m. NaN when not stated."
+            },
+            CLOUD_CAP_RADIUS_M: {
+              type: "number",
+              description: "Stabilized mushroom cloud cap outer radius, m. NaN when not stated."
+            },
+            CLOUD_STEM_RADIUS_M: {
+              type: "number",
+              description: "Stabilized cloud stem radius, m. NaN when not stated."
+            },
+            CLOUD_STABILIZATION_TIME_S: {
+              type: "number",
+              description: "Time from detonation to stabilized cloud top, s. NaN when not stated."
+            },
+            SHOCKWAVE_DURATION_S: {
+              type: "number",
+              description: "Positive-phase blast wave duration at reference overpressure, s. NaN when not stated."
+            },
+            CRATER_RADIUS_M: {
+              type: "number",
+              description: "Apparent excavated crater radius (surface/near-surface bursts), m. 0 or NaN for airbursts."
+            },
+            CRATER_DEPTH_M: {
+              type: "number",
+              description: "Apparent excavated crater depth, m. 0 or NaN for airbursts."
+            },
+            CRATER_LIP_HEIGHT_M: {
+              type: "number",
+              description: "Raised crater ejecta lip height above original terrain, m. 0 or NaN for airbursts."
+            },
+            EMP_PEAK_FIELD_V_PER_M: {
+              type: "number",
+              description: "Peak electromagnetic pulse (E1) electric field strength at ground zero, V/m. NaN when not stated."
+            },
+            WIND_SPEED_MPS: {
+              type: "number",
+              description: "Ambient tropospheric wind speed used for cloud drift and fallout shear, m/s. NaN when not stated."
+            },
+            WIND_BEARING_DEG: {
+              type: "number",
+              description: "Ambient wind heading (direction wind blows toward), degrees clockwise from true north. NaN when not stated."
+            },
+            ORIGINATING_LAM_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the originating $LAM launch/trajectory record."
+            },
+            ORIGINATING_MSL_ID: {
+              type: "string",
+              description: "Optional originating $MSL missile or RV entity identifier."
+            },
+            TARGET_SITE_ID: {
+              type: "string",
+              description: "Optional target $SIT.ID at or near ground zero."
+            },
+            MODEL_NAME: {
+              type: "string",
+              description: 'Name of the physical blast effects model (e.g. "Glasstone-Dolan-1977", "Kinney-Graham").'
+            },
+            MODEL_VERSION: {
+              type: "string",
+              description: "Version of the blast effects model or producing module."
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Source provenance and producing module metadata."
+            },
+            ZONES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/BLTZone"
+              },
+              description: "Concentric and wind-sheared physical effect zones."
+            },
+            NOTES: {
+              type: "string",
+              description: "Additional engineering notes or caveats."
+            }
+          },
+          required: [
+            "ID"
+          ],
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/BLT"
     },
     BMC: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
@@ -96647,7 +97758,8 @@ assumptions".`
           enum: [
             "UNSPECIFIED",
             "DEBRIS_CLOUD",
-            "RF_DENIAL_AREA"
+            "RF_DENIAL_AREA",
+            "BLAST_DETONATION"
           ]
         },
         csaAffectedKind: {
@@ -96655,7 +97767,9 @@ assumptions".`
           enum: [
             "UNSPECIFIED",
             "SPACE_OBJECT",
-            "GROUND_SITE"
+            "GROUND_SITE",
+            "BUILDING_STRUCTURE",
+            "URBAN_POPULATION_CELL"
           ]
         },
         csaOwnerScheme: {
@@ -132482,6 +133596,18 @@ rotation rate (rad/s; 0 = 7.292115e-5).`
     DMG: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
+        GJNGeometryType: {
+          type: "string",
+          enum: [
+            "POINT",
+            "MULTI_POINT",
+            "LINE_STRING",
+            "MULTI_LINE_STRING",
+            "POLYGON",
+            "MULTI_POLYGON",
+            "GEOMETRY_COLLECTION"
+          ]
+        },
         ModuleType: {
           type: "string",
           enum: [
@@ -132532,7 +133658,15 @@ rotation rate (rad/s; 0 = 7.292115e-5).`
             "THERMAL_LOUVER",
             "STRUCTURAL_PIER",
             "STRUCTURAL_SPAN",
-            "STRUCTURAL_GIRDER"
+            "STRUCTURAL_GIRDER",
+            "BUILDING_ROOF",
+            "BUILDING_FACADE",
+            "BUILDING_CORE",
+            "BUILDING_FOUNDATION",
+            "RUNWAY_SURFACE",
+            "SILO_DOOR",
+            "REVETMENT",
+            "HARDENED_BUNKER"
           ]
         },
         ModuleState: {
@@ -132585,8 +133719,328 @@ rotation rate (rad/s; 0 = 7.292115e-5).`
             "RF_COMMS_DENIED",
             "CYBER_BUS_TAKEOVER",
             "STRUCTURAL_MEMBER_SEVERANCE",
-            "PIER_COLLAPSE"
+            "PIER_COLLAPSE",
+            "BLAST_OVERPRESSURE",
+            "THERMAL_FLASH",
+            "CRATER_EXCAVATION",
+            "DEBRIS_STRIKE",
+            "GROUND_SHOCK",
+            "EMP_DAMAGE"
           ]
+        },
+        dmgStructuralDamageClass: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "INTACT",
+            "LIGHT_FACADE",
+            "MODERATE_ROOF_BREACH",
+            "HEAVY_PARTIAL_COLLAPSE",
+            "SEVERE_RUBBLE",
+            "VAPORIZED_CRATER"
+          ]
+        },
+        GJNPosition: {
+          type: "object",
+          description: "A single position (longitude, latitude, optional altitude)",
+          properties: {
+            LONGITUDE: {
+              type: "number",
+              description: "Longitude in decimal degrees (WGS84)"
+            },
+            LATITUDE: {
+              type: "number",
+              description: "Latitude in decimal degrees (WGS84)"
+            },
+            ALTITUDE: {
+              type: "number",
+              description: "Altitude in meters above WGS84 ellipsoid (optional)"
+            },
+            HAS_ALTITUDE: {
+              type: "boolean",
+              description: "True if altitude was explicitly provided (distinguishes 0 from absent)"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNLinearRing: {
+          type: "object",
+          description: "A linear ring is a closed LineString with 4+ positions (first = last)",
+          properties: {
+            POSITIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPosition"
+              },
+              description: "Ordered positions forming the ring"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNPolygonRings: {
+          type: "object",
+          description: "A polygon represented as an array of rings (outer boundary + holes)",
+          properties: {
+            RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNLinearRing"
+              },
+              description: "Rings: first is outer boundary, rest are holes"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNGeometry: {
+          type: "object",
+          description: "GeoJSON Geometry object",
+          properties: {
+            TYPE: {
+              $ref: "#/definitions/GJNGeometryType",
+              description: "Geometry type"
+            },
+            POINT: {
+              $ref: "#/definitions/GJNPosition",
+              description: "Single position (for Point)"
+            },
+            POSITIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPosition"
+              },
+              description: "Array of positions (for MultiPoint, LineString)"
+            },
+            RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNLinearRing"
+              },
+              description: "Array of position arrays (for MultiLineString, Polygon rings)"
+            },
+            POLYGON_RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPolygonRings"
+              },
+              description: "Array of polygons each as array of rings (for MultiPolygon)"
+            },
+            GEOMETRIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNGeometry"
+              },
+              description: "Child geometries (for GeometryCollection)"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional, per RFC 7946 Section 5)"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNProperty: {
+          type: "object",
+          description: "A key-value property entry for Feature properties",
+          properties: {
+            KEY: {
+              type: "string",
+              description: "Property key"
+            },
+            VALUE: {
+              type: "string",
+              description: "Property value as string"
+            },
+            NUM_VALUE: {
+              type: "number",
+              description: "Property value as number (use if numeric)"
+            },
+            IS_NUMERIC: {
+              type: "boolean",
+              description: "True if NUM_VALUE should be used instead of VALUE"
+            },
+            IS_BOOL: {
+              type: "boolean",
+              description: "True if this property value is a boolean"
+            },
+            BOOL_VALUE: {
+              type: "boolean",
+              description: "Boolean value (use when IS_BOOL is true)"
+            },
+            IS_NULL: {
+              type: "boolean",
+              description: "True if this property value is JSON null"
+            },
+            JSON_VALUE: {
+              type: "string",
+              description: "Raw JSON string for complex values (objects, arrays)"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNFeature: {
+          type: "object",
+          description: "GeoJSON Feature object",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Feature identifier (optional, string form)"
+            },
+            GEOMETRY: {
+              $ref: "#/definitions/GJNGeometry",
+              description: "Geometry of the feature"
+            },
+            PROPERTIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNProperty"
+              },
+              description: "Properties as key-value pairs"
+            },
+            NUM_ID: {
+              type: "number",
+              description: "Numeric feature identifier (use when ID_IS_NUMERIC is true)"
+            },
+            ID_IS_NUMERIC: {
+              type: "boolean",
+              description: "True if the feature id is numeric rather than string"
+            },
+            HAS_GEOMETRY: {
+              type: "boolean",
+              description: "True if the feature has a geometry (false means geometry was JSON null)"
+            },
+            PROPERTIES_IS_NULL: {
+              type: "boolean",
+              description: "True if properties was JSON null (vs empty object)"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional, per RFC 7946 Section 5)"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNBoundingBox: {
+          type: "object",
+          description: "GeoJSON Bounding Box [west, south, east, north] or [west, south, min-alt, east, north, max-alt]",
+          properties: {
+            WEST: {
+              type: "number",
+              description: "Western longitude"
+            },
+            SOUTH: {
+              type: "number",
+              description: "Southern latitude"
+            },
+            EAST: {
+              type: "number",
+              description: "Eastern longitude"
+            },
+            NORTH: {
+              type: "number",
+              description: "Northern latitude"
+            },
+            MIN_ALTITUDE: {
+              type: "number",
+              description: "Minimum altitude (optional)"
+            },
+            MAX_ALTITUDE: {
+              type: "number",
+              description: "Maximum altitude (optional)"
+            },
+            HAS_ALTITUDE: {
+              type: "boolean",
+              description: "True if the bbox includes altitude (6 values vs 4)"
+            }
+          },
+          additionalProperties: false
+        },
+        GJN: {
+          type: "object",
+          description: "GeoJSON FeatureCollection",
+          properties: {
+            FEATURES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNFeature"
+              },
+              description: "Features in the collection"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional)"
+            }
+          },
+          additionalProperties: false
+        },
+        DMGBuildingDeformation: {
+          type: "object",
+          description: "Per-building or per-structure physical deformation state driven by a $BLT detonation event.",
+          properties: {
+            BUILDING_ID: {
+              type: "string",
+              description: "Stable building or structure identifier (e.g. Overture/OSM/RealityEdge building ID)."
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Building centroid geodetic latitude, degrees north. NaN when not stated."
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Building centroid geodetic longitude, degrees east. NaN when not stated."
+            },
+            DISTANCE_FROM_GZ_M: {
+              type: "number",
+              description: "Ground range from detonation ground zero, m. NaN when not stated."
+            },
+            PEAK_OVERPRESSURE_KPA: {
+              type: "number",
+              description: "Peak incident blast overpressure at the building, kPa. NaN when not stated."
+            },
+            DYNAMIC_PRESSURE_KPA: {
+              type: "number",
+              description: "Peak dynamic (wind) blast pressure at the building, kPa. NaN when not stated."
+            },
+            THERMAL_FLUENCE_J_PER_CM2: {
+              type: "number",
+              description: "Incident thermal fluence at the building, J/cm^2. NaN when not stated."
+            },
+            DAMAGE_CLASS: {
+              $ref: "#/definitions/dmgStructuralDamageClass",
+              description: "Assigned structural damage classification."
+            },
+            HEIGHT_SCALE: {
+              type: "number",
+              description: "Vertical height retention factor in [0, 1] (1 = intact height, 0 = flattened/vaporized)."
+            },
+            TILT_RAD: {
+              type: "number",
+              description: "Structural lean / topple tilt angle away from ground zero, radians."
+            },
+            TILT_AZIMUTH_RAD: {
+              type: "number",
+              description: "Azimuth direction of structural lean / topple (clockwise from true north), radians."
+            },
+            RUBBLE_FRACTION: {
+              type: "number",
+              description: "Fraction of structure converted to collapsed rubble in [0, 1]."
+            },
+            SCORCH_FRACTION: {
+              type: "number",
+              description: "Surface thermal charring / scorch intensity in [0, 1]."
+            },
+            CRATER_DEPTH_M: {
+              type: "number",
+              description: "Local crater subsidence depth under this structure, m."
+            },
+            FOOTPRINT: {
+              $ref: "#/definitions/GJN",
+              description: "Optional GeoJSON polygon footprint of the affected structure."
+            }
+          },
+          required: [
+            "BUILDING_ID"
+          ],
+          additionalProperties: false
         },
         DMGSubsystemState: {
           type: "object",
@@ -132724,6 +134178,17 @@ rotation rate (rad/s; 0 = 7.292115e-5).`
                 $ref: "#/definitions/DMGSubsystemState"
               },
               description: "Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C)."
+            },
+            BLAST_EVENT_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the originating $BLT blast/detonation event record."
+            },
+            BUILDING_DEFORMATIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/DMGBuildingDeformation"
+              },
+              description: "Per-building and per-structure physical deformation states for terrain/RealityEdge rendering."
             }
           },
           additionalProperties: false
@@ -155895,6 +157360,28 @@ Decoding applies the inverses from the last back.`
     GDI: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
+        pvnSourceKind: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "ElementSet",
+            "Ephemeris",
+            "Observation",
+            "Reference",
+            "Forecast",
+            "Model"
+          ]
+        },
+        pvnLicenseClass: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Reproducible",
+            "CiteOnly",
+            "ShareAlike",
+            "NonCommercial"
+          ]
+        },
         imageFormat: {
           type: "string",
           enum: [
@@ -155945,6 +157432,107 @@ Decoding applies the inverses from the last back.`
             "CLOUD_FEATURE_MATCH",
             "MANUAL_ESTIMATE"
           ]
+        },
+        PVNSourceReceipt: {
+          type: "object",
+          description: "One retrieval of the source identified by the enclosing PVN.",
+          properties: {
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC time of retrieval with three fractional digits."
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters."
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of bytes covered by SOURCE_SHA256, including only the bytes\nreceived for a range request."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Public location of the retrieved material, free of access credentials."
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Verbatim revision, edition or update marker when the source supplies one."
+            }
+          },
+          additionalProperties: false
+        },
+        PVN: {
+          type: "object",
+          description: "Product Provenance",
+          properties: {
+            SOURCE_ID: {
+              type: "string",
+              description: "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources."
+            },
+            SOURCE_KIND: {
+              $ref: "#/definitions/pvnSourceKind",
+              description: "What kind of data the source supplies."
+            },
+            ORIGINATOR: {
+              type: "string",
+              description: "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage."
+            },
+            PROVIDER_ID: {
+              type: "string",
+              description: "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data."
+            },
+            PRODUCER: {
+              type: "string",
+              description: "Identifier of the software that made the product from the source data,\nwith its version when it has one."
+            },
+            LICENSE_CLASS: {
+              $ref: "#/definitions/pvnLicenseClass",
+              description: "What the source's terms permit for the product."
+            },
+            LICENSE_ID: {
+              type: "string",
+              description: "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register."
+            },
+            LINEAGE: {
+              type: "string",
+              description: "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL)."
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC fixed-millisecond time the source material was retrieved.\nFor several retrievals this is the latest time in SOURCE_RECEIPTS."
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes."
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated."
+            },
+            PRODUCER_SHA256: {
+              type: "string",
+              description: "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+            },
+            SOURCE_RECEIPTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVNSourceReceipt"
+              },
+              description: "An absent or empty vector leaves the scalar fields above in effect\nfor one retrieval.\nFor several retrievals, list every capture of the same SOURCE_ID\nand SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.\nOrder by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,\nascending by UTF-8 bytes with an absent revision treated as empty.\nLeave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and\nSOURCE_BYTES at zero. Each digest and length describes one retrieval."
+            }
+          },
+          additionalProperties: false
         },
         GDIStream: {
           type: "object",
@@ -156202,6 +157790,32 @@ Decoding applies the inverses from the last back.`
             EPHEMERIS_REF: {
               type: "string",
               description: "Spacecraft ephemeris or state vector used for the camera position: the CID\nof its record, or its publisher's identifier or URL. Absent means not stated."
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Full structured provenance and license metadata for this imagery product."
+            },
+            IMAGER_NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated)."
+            },
+            IMAGER_OBJECT_ID: {
+              type: "string",
+              description: "COSPAR international designator or platform identifier of the imaging satellite."
+            },
+            OFF_NADIR_DEG: {
+              type: "number",
+              description: "Sensor off-nadir look angle at capture time, degrees. NaN when not stated."
+            },
+            SUN_ELEVATION_DEG: {
+              type: "number",
+              description: "Solar elevation angle above local horizon at capture time, degrees. NaN when not stated."
+            },
+            SUN_AZIMUTH_DEG: {
+              type: "number",
+              description: "Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -179053,7 +180667,14 @@ stated.`
             "DF_ARRAY_SITE",
             "NAVAL_SHIPYARD",
             "DRY_DOCK",
-            "EXPEDITIONARY_MANUFACTURING_UNIT"
+            "EXPEDITIONARY_MANUFACTURING_UNIT",
+            "ICBM_SILO",
+            "SSBN_BASE",
+            "AEGIS_ASHORE_SITE",
+            "AIRBASE",
+            "MISSILE_GARRISON",
+            "ABM_DEFENSE_SITE",
+            "NAVAL_BASE"
           ]
         },
         siteLifecycleStatus: {
@@ -179089,7 +180710,8 @@ stated.`
             "UNSPECIFIED",
             "OPERATOR",
             "OWNER",
-            "REGULATOR"
+            "REGULATOR",
+            "COMMAND"
           ]
         },
         sitQuantityKind: {
@@ -179228,7 +180850,12 @@ stated.`
             "HYBRID",
             "ION",
             "NUCLEAR_THERMAL",
-            "OTHER"
+            "OTHER",
+            "TURBOJET",
+            "TURBOFAN",
+            "RAMJET",
+            "SCRAMJET",
+            "DUAL_MODE_SCRAMJET"
           ]
         },
         rocFigureBasis: {
@@ -179356,7 +180983,18 @@ stated.`
             "COAST",
             "ORBIT_INSERTION",
             "ABORT",
-            "COMPLETE"
+            "COMPLETE",
+            "POWERED_GLIDE",
+            "HYPERSONIC_GLIDE",
+            "MIDCOURSE_COAST",
+            "PBV_DEPLOYMENT",
+            "MIRV_SEPARATION",
+            "REENTRY",
+            "TERMINAL",
+            "INTERCEPT",
+            "IMPACT",
+            "CRUISE",
+            "DETONATION"
           ]
         },
         lamConstraintStatus: {
@@ -179429,7 +181067,12 @@ stated.`
             "UPPER_STAGE_DISPOSAL",
             "SHIP_REENTRY",
             "ESTIMATED_ORBIT",
-            "OTHER"
+            "OTHER",
+            "MIRV_RV",
+            "GLIDE_VEHICLE",
+            "DECOY",
+            "POST_BOOST_VEHICLE",
+            "INTERCEPTOR"
           ]
         },
         lamAreaEstimateRole: {
@@ -188847,6 +190490,68 @@ free text.`
           },
           additionalProperties: false
         },
+        SITAssetInventory: {
+          type: "object",
+          description: "One hosted armament, launch vehicle, or materiel inventory slot at a site.",
+          properties: {
+            SLOT_ID: {
+              type: "string",
+              description: "Stable slot identifier within this site record."
+            },
+            ASSET_STANDARD: {
+              type: "string",
+              description: 'Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").'
+            },
+            ASSET_RECORD_ID: {
+              type: "string",
+              description: "Identifier of the hosted asset record in ASSET_STANDARD."
+            },
+            ASSET_CID: {
+              type: "string",
+              description: "Optional CIDv1 pinning the exact hosted asset record bytes."
+            },
+            ASSET_NAME: {
+              type: "string",
+              description: "Display name of the hosted armament, vehicle, or system."
+            },
+            INITIAL_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty)."
+            },
+            REMAINING_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset)."
+            },
+            READY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Ready-to-launch or operationally available quantity at AS_OF_EPOCH."
+            },
+            BASELINE_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch when INITIAL_COUNT was established."
+            },
+            AS_OF_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state."
+            },
+            CITATION: {
+              $ref: "#/definitions/SITCitation",
+              description: "Provenance citation for the inventory count."
+            }
+          },
+          required: [
+            "SLOT_ID",
+            "ASSET_STANDARD",
+            "ASSET_RECORD_ID"
+          ],
+          additionalProperties: false
+        },
         SIT: {
           type: "object",
           description: "Site Information Message",
@@ -189062,6 +190767,13 @@ free text.`
               minimum: 0,
               maximum: 65535,
               description: "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated."
+            },
+            ASSET_INVENTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SITAssetInventory"
+              },
+              description: "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site."
             }
           },
           additionalProperties: false
@@ -189710,6 +191422,33 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        ROCAeroPolarPoint: {
+          type: "object",
+          description: "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.\nNaN means not stated.",
+          properties: {
+            MACH: {
+              type: "number",
+              description: "Freestream Mach number."
+            },
+            ALPHA_DEG: {
+              type: "number",
+              description: "Angle of attack, degrees."
+            },
+            CD: {
+              type: "number",
+              description: "Drag coefficient referenced to REFERENCE_AREA_M2."
+            },
+            CL: {
+              type: "number",
+              description: "Lift coefficient referenced to REFERENCE_AREA_M2."
+            },
+            L_OVER_D: {
+              type: "number",
+              description: "Lift-to-drag ratio at this flight condition."
+            }
+          },
+          additionalProperties: false
+        },
         ROCFigureSource: {
           type: "object",
           description: "The source of one or more figures of the table that carries this entry.\nA figure without an entry has no source, and a reader that needs a\nsourced figure refuses it.",
@@ -189816,6 +191555,41 @@ compressed). Nothing hashes the payload before the protocol hash.`
             HYPERSONIC_L_OVER_D: {
               type: "number",
               description: "Lift over drag at hypersonic speed, for a stage that glides back. NaN: not\nstated."
+            },
+            DIAMETER_M: {
+              type: "number",
+              description: "Outer diameter of the stage, m. NaN: not stated."
+            },
+            LENGTH_M: {
+              type: "number",
+              description: "Overall length of the stage, m. NaN: not stated."
+            },
+            REFERENCE_AREA_M2: {
+              type: "number",
+              description: "Aerodynamic reference cross-sectional area, m^2. NaN: not stated."
+            },
+            DRAG_COEFFICIENT: {
+              type: "number",
+              description: "Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated."
+            },
+            IGNITION_DELAY_S: {
+              type: "number",
+              description: "Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated."
+            },
+            SEPARATION_OFFSET_S: {
+              type: "number",
+              description: "Delay after burnout before stage jettison / separation, s. NaN: not stated."
+            },
+            DROP_ON_BURNOUT: {
+              type: "boolean",
+              description: "True when this stage separates and drops after burnout."
+            },
+            AERO_POLAR: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ROCAeroPolarPoint"
+              },
+              description: "Tabulated aerodynamic polar points across Mach / angle-of-attack regimes."
             }
           },
           additionalProperties: false
@@ -190945,6 +192719,18 @@ compressed). Nothing hashes the payload before the protocol hash.`
                 type: "string"
               },
               description: "VAMPart.ID of each vehicle part the event moves, in the $VAM of the\nvehicle, such as the stage or fairing that separates."
+            },
+            END_EPOCH: {
+              type: "string",
+              description: "End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event."
+            },
+            DURATION_S: {
+              type: "number",
+              description: "Duration of the event or phase span in seconds. NaN means not stated or instantaneous."
+            },
+            PARENT_EVENT_ID: {
+              type: "string",
+              description: "Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping)."
             }
           },
           additionalProperties: false
@@ -191249,6 +193035,34 @@ compressed). Nothing hashes the payload before the protocol hash.`
             TRAJECTORY_OEM: {
               $ref: "#/definitions/OEM",
               description: "Ephemeris of the branch."
+            },
+            TARGET_LATITUDE_DEG: {
+              type: "number",
+              description: "Target geodetic latitude for this branch, degrees north. NaN means not stated."
+            },
+            TARGET_LONGITUDE_DEG: {
+              type: "number",
+              description: "Target geodetic longitude for this branch, degrees east. NaN means not stated."
+            },
+            TARGET_ALTITUDE_M: {
+              type: "number",
+              description: "Target altitude above WGS-84 ellipsoid, m. NaN means not stated."
+            },
+            TARGET_SITE_ID: {
+              type: "string",
+              description: "Optional target $SIT.ID for this branch."
+            },
+            WARHEAD_YIELD_KT: {
+              type: "number",
+              description: "Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated."
+            },
+            DETONATION_HEIGHT_M: {
+              type: "number",
+              description: "Planned detonation height above terrain, m (0 = surface burst). NaN means not stated."
+            },
+            SEPARATION_TIME_S: {
+              type: "number",
+              description: "Time from launch when this branch separates from its parent vehicle, s. NaN means not stated."
             }
           },
           required: [
@@ -191694,6 +193508,34 @@ compressed). Nothing hashes the payload before the protocol hash.`
                 $ref: "#/definitions/LaunchViewingRecommendation"
               },
               description: "Places to watch from, the best first."
+            },
+            TARGET_LATITUDE_DEG: {
+              type: "number",
+              description: "Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated."
+            },
+            TARGET_LONGITUDE_DEG: {
+              type: "number",
+              description: "Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated."
+            },
+            TARGET_ALTITUDE_M: {
+              type: "number",
+              description: "Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated."
+            },
+            TARGET_SITE_ID: {
+              type: "string",
+              description: "Optional primary target $SIT.ID."
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Optional primary target entity identifier (e.g. satellite or moving track)."
+            },
+            MILESTONES_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the companion $MLS mission milestones timeline record."
+            },
+            MANEUVER_PLAN_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the companion $MNV burn/maneuver plan record."
             }
           },
           additionalProperties: false
@@ -193235,7 +195077,14 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "DF_ARRAY_SITE",
             "NAVAL_SHIPYARD",
             "DRY_DOCK",
-            "EXPEDITIONARY_MANUFACTURING_UNIT"
+            "EXPEDITIONARY_MANUFACTURING_UNIT",
+            "ICBM_SILO",
+            "SSBN_BASE",
+            "AEGIS_ASHORE_SITE",
+            "AIRBASE",
+            "MISSILE_GARRISON",
+            "ABM_DEFENSE_SITE",
+            "NAVAL_BASE"
           ]
         },
         siteLifecycleStatus: {
@@ -193271,7 +195120,8 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "UNSPECIFIED",
             "OPERATOR",
             "OWNER",
-            "REGULATOR"
+            "REGULATOR",
+            "COMMAND"
           ]
         },
         sitQuantityKind: {
@@ -193664,7 +195514,12 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "HYBRID",
             "ION",
             "NUCLEAR_THERMAL",
-            "OTHER"
+            "OTHER",
+            "TURBOJET",
+            "TURBOFAN",
+            "RAMJET",
+            "SCRAMJET",
+            "DUAL_MODE_SCRAMJET"
           ]
         },
         rocFigureBasis: {
@@ -194550,6 +196405,68 @@ free text.`
           },
           additionalProperties: false
         },
+        SITAssetInventory: {
+          type: "object",
+          description: "One hosted armament, launch vehicle, or materiel inventory slot at a site.",
+          properties: {
+            SLOT_ID: {
+              type: "string",
+              description: "Stable slot identifier within this site record."
+            },
+            ASSET_STANDARD: {
+              type: "string",
+              description: 'Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").'
+            },
+            ASSET_RECORD_ID: {
+              type: "string",
+              description: "Identifier of the hosted asset record in ASSET_STANDARD."
+            },
+            ASSET_CID: {
+              type: "string",
+              description: "Optional CIDv1 pinning the exact hosted asset record bytes."
+            },
+            ASSET_NAME: {
+              type: "string",
+              description: "Display name of the hosted armament, vehicle, or system."
+            },
+            INITIAL_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty)."
+            },
+            REMAINING_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset)."
+            },
+            READY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Ready-to-launch or operationally available quantity at AS_OF_EPOCH."
+            },
+            BASELINE_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch when INITIAL_COUNT was established."
+            },
+            AS_OF_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state."
+            },
+            CITATION: {
+              $ref: "#/definitions/SITCitation",
+              description: "Provenance citation for the inventory count."
+            }
+          },
+          required: [
+            "SLOT_ID",
+            "ASSET_STANDARD",
+            "ASSET_RECORD_ID"
+          ],
+          additionalProperties: false
+        },
         SIT: {
           type: "object",
           description: "Site Information Message",
@@ -194765,6 +196682,13 @@ free text.`
               minimum: 0,
               maximum: 65535,
               description: "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated."
+            },
+            ASSET_INVENTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SITAssetInventory"
+              },
+              description: "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site."
             }
           },
           additionalProperties: false
@@ -195883,6 +197807,33 @@ matching short name never shows that two records describe one object.`
           },
           additionalProperties: false
         },
+        ROCAeroPolarPoint: {
+          type: "object",
+          description: "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.\nNaN means not stated.",
+          properties: {
+            MACH: {
+              type: "number",
+              description: "Freestream Mach number."
+            },
+            ALPHA_DEG: {
+              type: "number",
+              description: "Angle of attack, degrees."
+            },
+            CD: {
+              type: "number",
+              description: "Drag coefficient referenced to REFERENCE_AREA_M2."
+            },
+            CL: {
+              type: "number",
+              description: "Lift coefficient referenced to REFERENCE_AREA_M2."
+            },
+            L_OVER_D: {
+              type: "number",
+              description: "Lift-to-drag ratio at this flight condition."
+            }
+          },
+          additionalProperties: false
+        },
         ROCFigureSource: {
           type: "object",
           description: "The source of one or more figures of the table that carries this entry.\nA figure without an entry has no source, and a reader that needs a\nsourced figure refuses it.",
@@ -195989,6 +197940,41 @@ matching short name never shows that two records describe one object.`
             HYPERSONIC_L_OVER_D: {
               type: "number",
               description: "Lift over drag at hypersonic speed, for a stage that glides back. NaN: not\nstated."
+            },
+            DIAMETER_M: {
+              type: "number",
+              description: "Outer diameter of the stage, m. NaN: not stated."
+            },
+            LENGTH_M: {
+              type: "number",
+              description: "Overall length of the stage, m. NaN: not stated."
+            },
+            REFERENCE_AREA_M2: {
+              type: "number",
+              description: "Aerodynamic reference cross-sectional area, m^2. NaN: not stated."
+            },
+            DRAG_COEFFICIENT: {
+              type: "number",
+              description: "Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated."
+            },
+            IGNITION_DELAY_S: {
+              type: "number",
+              description: "Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated."
+            },
+            SEPARATION_OFFSET_S: {
+              type: "number",
+              description: "Delay after burnout before stage jettison / separation, s. NaN: not stated."
+            },
+            DROP_ON_BURNOUT: {
+              type: "boolean",
+              description: "True when this stage separates and drops after burnout."
+            },
+            AERO_POLAR: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ROCAeroPolarPoint"
+              },
+              description: "Tabulated aerodynamic polar points across Mach / angle-of-attack regimes."
             }
           },
           additionalProperties: false
@@ -206599,7 +208585,20 @@ matching short name never shows that two records describe one object.`
             "ENTRY_INTERFACE",
             "LANDING",
             "SPLASHDOWN",
-            "OTHER"
+            "OTHER",
+            "BOOST",
+            "POWERED_FLIGHT",
+            "MIDCOURSE_COAST",
+            "HYPERSONIC_GLIDE",
+            "CRUISE",
+            "PBV_DEPLOYMENT",
+            "MIRV_SEPARATION",
+            "REENTRY",
+            "TERMINAL",
+            "INTERCEPT",
+            "IMPACT",
+            "DETONATION",
+            "BURN"
           ]
         },
         PVNSourceReceipt: {
@@ -215853,7 +217852,12 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             "CO_ORBITAL_INTERCEPTOR",
             "HYPERSONIC_GLIDE",
             "MIDCOURSE_INTERCEPTOR",
-            "OWA_STRIKE_DRONE"
+            "OWA_STRIKE_DRONE",
+            "HYPERSONIC_CRUISE",
+            "ICBM",
+            "SLBM",
+            "MIRV_RV",
+            "ABM_ENDO_INTERCEPTOR"
           ]
         },
         SeekerType: {
@@ -215908,7 +217912,12 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             "MIDCOURSE_COAST",
             "DIVERT_ATTITUDE_CONTROL",
             "ACQUISITION",
-            "VIRTUAL_INTERCEPT"
+            "VIRTUAL_INTERCEPT",
+            "HYPERSONIC_GLIDE",
+            "POST_BOOST_DISPENSE",
+            "REENTRY",
+            "IMPACT",
+            "DETONATION"
           ]
         },
         mslDatalinkKind: {
@@ -215945,7 +217954,11 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             "PENETRATOR",
             "KINETIC_HTK",
             "SUBMUNITION",
-            "OTHER"
+            "OTHER",
+            "NUCLEAR_FISSION",
+            "THERMONUCLEAR",
+            "ENHANCED_RADIATION",
+            "NUCLEAR_EMP"
           ]
         },
         SeekerStatus: {
@@ -215991,6 +218004,65 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             PROVENANCE_NOTE: {
               type: "string",
               description: "Source citation or public-estimate provenance note."
+            },
+            YIELD_KT: {
+              type: "number",
+              description: "Nominal explosive yield in kilotons TNT equivalent. NaN means not stated."
+            },
+            MIN_YIELD_KT: {
+              type: "number",
+              description: "Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated."
+            },
+            MAX_YIELD_KT: {
+              type: "number",
+              description: "Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated."
+            },
+            MIRV_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated."
+            },
+            DECOY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated."
+            },
+            CEP_M: {
+              type: "number",
+              description: "Circular error probable (CEP), m. NaN means not stated."
+            },
+            NOMINAL_BURST_HEIGHT_M: {
+              type: "number",
+              description: "Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated."
+            }
+          },
+          additionalProperties: false
+        },
+        MSLAeroPolarPoint: {
+          type: "object",
+          description: "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for missile/glide atmospheric flight.\nNaN means not stated.",
+          properties: {
+            MACH: {
+              type: "number",
+              description: "Freestream Mach number."
+            },
+            ALPHA_DEG: {
+              type: "number",
+              description: "Angle of attack, degrees."
+            },
+            CD: {
+              type: "number",
+              description: "Drag coefficient referenced to REFERENCE_AREA_M2."
+            },
+            CL: {
+              type: "number",
+              description: "Lift coefficient referenced to REFERENCE_AREA_M2."
+            },
+            L_OVER_D: {
+              type: "number",
+              description: "Lift-to-drag ratio at this flight condition."
             }
           },
           additionalProperties: false
@@ -216201,6 +218273,49 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             TEST_FLIGHT: {
               $ref: "#/definitions/MSLTestFlight",
               description: "Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag)."
+            },
+            ROC_ID: {
+              type: "string",
+              description: "Identifier of the paired $ROC multi-stage propulsion configuration."
+            },
+            ROC_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the paired $ROC propulsion record."
+            },
+            MIN_RANGE_KM: {
+              type: "number",
+              description: "Minimum operational engagement range, km. NaN means not stated."
+            },
+            MAX_RANGE_KM: {
+              type: "number",
+              description: "Maximum operational range, km. NaN means not stated."
+            },
+            APOGEE_KM: {
+              type: "number",
+              description: "Nominal ballistic trajectory apogee altitude, km. NaN means not stated."
+            },
+            CEP_M: {
+              type: "number",
+              description: "Circular error probable (CEP), m. NaN means not stated."
+            },
+            REFERENCE_AREA_M2: {
+              type: "number",
+              description: "Aerodynamic reference cross-sectional area, m^2. NaN means not stated."
+            },
+            DRAG_COEFFICIENT: {
+              type: "number",
+              description: "Nominal zero-lift drag coefficient. NaN means not stated."
+            },
+            HYPERSONIC_L_OVER_D: {
+              type: "number",
+              description: "Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated."
+            },
+            AERO_POLAR: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSLAeroPolarPoint"
+              },
+              description: "Tabulated aerodynamic polar across Mach and angle-of-attack regimes."
             }
           },
           additionalProperties: false
@@ -281364,7 +283479,10 @@ turned into a number.`
             "GNSS_DENIAL_SPOOF",
             "CYBER_TTC_DISRUPTION",
             "DEBRIS_IMPACT",
-            "MULTI_DOMAIN_ENGAGEMENT"
+            "MULTI_DOMAIN_ENGAGEMENT",
+            "CONVENTIONAL_BLAST",
+            "NUCLEAR_DETONATION",
+            "NUCLEAR_EMP"
           ]
         },
         adjOutcome: {
@@ -281490,6 +283608,31 @@ turned into a number.`
             "ANTENNA",
             "THRUSTER",
             "OTHER"
+          ]
+        },
+        aniGroundObjectClass: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FIXED_WING_FIGHTER",
+            "FIXED_WING_BOMBER",
+            "FIXED_WING_TRANSPORT",
+            "FIXED_WING_ISR_AWACS",
+            "HELICOPTER",
+            "UAV",
+            "TEL_LAUNCHER",
+            "SAM_BATTERY",
+            "RADAR_SITE",
+            "ICBM_SILO_HEADWORKS",
+            "SURFACE_WARSHIP",
+            "AIRCRAFT_CARRIER",
+            "SUBMARINE",
+            "ARMORED_VEHICLE",
+            "SUPPORT_VEHICLE",
+            "HARDENED_AIRCRAFT_SHELTER",
+            "FUEL_STORAGE_TANK",
+            "RUNWAY_HELIPAD",
+            "OTHER_OBJECT"
           ]
         },
         appContentEncoding: {
@@ -282002,6 +284145,53 @@ turned into a number.`
             "UNSPECIFIED",
             "STATIC",
             "EVOLVING"
+          ]
+        },
+        GJNGeometryType: {
+          type: "string",
+          enum: [
+            "POINT",
+            "MULTI_POINT",
+            "LINE_STRING",
+            "MULTI_LINE_STRING",
+            "POLYGON",
+            "MULTI_POLYGON",
+            "GEOMETRY_COLLECTION"
+          ]
+        },
+        bltDetonationKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CONVENTIONAL_HE",
+            "THERMOBARIC",
+            "NUCLEAR_SURFACE_BURST",
+            "NUCLEAR_AIRBURST",
+            "NUCLEAR_SUBSURFACE_BURST",
+            "NUCLEAR_HIGH_ALTITUDE",
+            "NUCLEAR_UNDERWATER_BURST",
+            "HYPERVELOCITY_KINETIC"
+          ]
+        },
+        bltZoneKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FIREBALL",
+            "CRATER_APPARENT",
+            "CRATER_LIP",
+            "OVERPRESSURE_20_PSI",
+            "OVERPRESSURE_10_PSI",
+            "OVERPRESSURE_5_PSI",
+            "OVERPRESSURE_2_PSI",
+            "OVERPRESSURE_1_PSI",
+            "THERMAL_THIRD_DEGREE",
+            "THERMAL_SECOND_DEGREE",
+            "THERMAL_FIRST_DEGREE",
+            "RADIATION_500_REM",
+            "RADIATION_100_REM",
+            "FALLOUT_PLUME",
+            "CUSTOM_CONTOUR"
           ]
         },
         payloadWireFormat: {
@@ -283056,18 +285246,6 @@ turned into a number.`
             "HKDF_SHA256",
             "HKDF_SHA384",
             "SHAKE256"
-          ]
-        },
-        GJNGeometryType: {
-          type: "string",
-          enum: [
-            "POINT",
-            "MULTI_POINT",
-            "LINE_STRING",
-            "MULTI_LINE_STRING",
-            "POLYGON",
-            "MULTI_POLYGON",
-            "GEOMETRY_COLLECTION"
           ]
         },
         chtMessageKind: {
@@ -284899,7 +287077,8 @@ turned into a number.`
           enum: [
             "UNSPECIFIED",
             "DEBRIS_CLOUD",
-            "RF_DENIAL_AREA"
+            "RF_DENIAL_AREA",
+            "BLAST_DETONATION"
           ]
         },
         csaAffectedKind: {
@@ -284907,7 +287086,9 @@ turned into a number.`
           enum: [
             "UNSPECIFIED",
             "SPACE_OBJECT",
-            "GROUND_SITE"
+            "GROUND_SITE",
+            "BUILDING_STRUCTURE",
+            "URBAN_POPULATION_CELL"
           ]
         },
         csaOwnerScheme: {
@@ -285378,7 +287559,15 @@ turned into a number.`
             "THERMAL_LOUVER",
             "STRUCTURAL_PIER",
             "STRUCTURAL_SPAN",
-            "STRUCTURAL_GIRDER"
+            "STRUCTURAL_GIRDER",
+            "BUILDING_ROOF",
+            "BUILDING_FACADE",
+            "BUILDING_CORE",
+            "BUILDING_FOUNDATION",
+            "RUNWAY_SURFACE",
+            "SILO_DOOR",
+            "REVETMENT",
+            "HARDENED_BUNKER"
           ]
         },
         ModuleState: {
@@ -285431,7 +287620,25 @@ turned into a number.`
             "RF_COMMS_DENIED",
             "CYBER_BUS_TAKEOVER",
             "STRUCTURAL_MEMBER_SEVERANCE",
-            "PIER_COLLAPSE"
+            "PIER_COLLAPSE",
+            "BLAST_OVERPRESSURE",
+            "THERMAL_FLASH",
+            "CRATER_EXCAVATION",
+            "DEBRIS_STRIKE",
+            "GROUND_SHOCK",
+            "EMP_DAMAGE"
+          ]
+        },
+        dmgStructuralDamageClass: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "INTACT",
+            "LIGHT_FACADE",
+            "MODERATE_ROOF_BREACH",
+            "HEAVY_PARTIAL_COLLAPSE",
+            "SEVERE_RUBBLE",
+            "VAPORIZED_CRATER"
           ]
         },
         doaCollectionMode: {
@@ -287480,7 +289687,14 @@ turned into a number.`
             "DF_ARRAY_SITE",
             "NAVAL_SHIPYARD",
             "DRY_DOCK",
-            "EXPEDITIONARY_MANUFACTURING_UNIT"
+            "EXPEDITIONARY_MANUFACTURING_UNIT",
+            "ICBM_SILO",
+            "SSBN_BASE",
+            "AEGIS_ASHORE_SITE",
+            "AIRBASE",
+            "MISSILE_GARRISON",
+            "ABM_DEFENSE_SITE",
+            "NAVAL_BASE"
           ]
         },
         siteLifecycleStatus: {
@@ -287516,7 +289730,8 @@ turned into a number.`
             "UNSPECIFIED",
             "OPERATOR",
             "OWNER",
-            "REGULATOR"
+            "REGULATOR",
+            "COMMAND"
           ]
         },
         sitQuantityKind: {
@@ -287568,7 +289783,12 @@ turned into a number.`
             "HYBRID",
             "ION",
             "NUCLEAR_THERMAL",
-            "OTHER"
+            "OTHER",
+            "TURBOJET",
+            "TURBOFAN",
+            "RAMJET",
+            "SCRAMJET",
+            "DUAL_MODE_SCRAMJET"
           ]
         },
         rocFigureBasis: {
@@ -287696,7 +289916,18 @@ turned into a number.`
             "COAST",
             "ORBIT_INSERTION",
             "ABORT",
-            "COMPLETE"
+            "COMPLETE",
+            "POWERED_GLIDE",
+            "HYPERSONIC_GLIDE",
+            "MIDCOURSE_COAST",
+            "PBV_DEPLOYMENT",
+            "MIRV_SEPARATION",
+            "REENTRY",
+            "TERMINAL",
+            "INTERCEPT",
+            "IMPACT",
+            "CRUISE",
+            "DETONATION"
           ]
         },
         lamConstraintStatus: {
@@ -287769,7 +290000,12 @@ turned into a number.`
             "UPPER_STAGE_DISPOSAL",
             "SHIP_REENTRY",
             "ESTIMATED_ORBIT",
-            "OTHER"
+            "OTHER",
+            "MIRV_RV",
+            "GLIDE_VEHICLE",
+            "DECOY",
+            "POST_BOOST_VEHICLE",
+            "INTERCEPTOR"
           ]
         },
         lamAreaEstimateRole: {
@@ -288072,7 +290308,20 @@ turned into a number.`
             "ENTRY_INTERFACE",
             "LANDING",
             "SPLASHDOWN",
-            "OTHER"
+            "OTHER",
+            "BOOST",
+            "POWERED_FLIGHT",
+            "MIDCOURSE_COAST",
+            "HYPERSONIC_GLIDE",
+            "CRUISE",
+            "PBV_DEPLOYMENT",
+            "MIRV_SEPARATION",
+            "REENTRY",
+            "TERMINAL",
+            "INTERCEPT",
+            "IMPACT",
+            "DETONATION",
+            "BURN"
           ]
         },
         manifoldStatus: {
@@ -288336,7 +290585,12 @@ turned into a number.`
             "CO_ORBITAL_INTERCEPTOR",
             "HYPERSONIC_GLIDE",
             "MIDCOURSE_INTERCEPTOR",
-            "OWA_STRIKE_DRONE"
+            "OWA_STRIKE_DRONE",
+            "HYPERSONIC_CRUISE",
+            "ICBM",
+            "SLBM",
+            "MIRV_RV",
+            "ABM_ENDO_INTERCEPTOR"
           ]
         },
         SeekerType: {
@@ -288391,7 +290645,12 @@ turned into a number.`
             "MIDCOURSE_COAST",
             "DIVERT_ATTITUDE_CONTROL",
             "ACQUISITION",
-            "VIRTUAL_INTERCEPT"
+            "VIRTUAL_INTERCEPT",
+            "HYPERSONIC_GLIDE",
+            "POST_BOOST_DISPENSE",
+            "REENTRY",
+            "IMPACT",
+            "DETONATION"
           ]
         },
         mslDatalinkKind: {
@@ -288428,7 +290687,11 @@ turned into a number.`
             "PENETRATOR",
             "KINETIC_HTK",
             "SUBMUNITION",
-            "OTHER"
+            "OTHER",
+            "NUCLEAR_FISSION",
+            "THERMONUCLEAR",
+            "ENHANCED_RADIATION",
+            "NUCLEAR_EMP"
           ]
         },
         SeekerStatus: {
@@ -292759,7 +295022,8 @@ turned into a number.`
             "MANUFACTURER_CAD",
             "VERIFIED_NEI",
             "GROUND_TELESCOPE_MORPHOLOGY",
-            "SPECULATIVE_ESTIMATE"
+            "SPECULATIVE_ESTIMATE",
+            "SATELLITE_IMAGERY_DERIVED"
           ]
         },
         vcfCardForm: {
@@ -293015,7 +295279,11 @@ turned into a number.`
             "PENETRATOR",
             "KINETIC_HTK",
             "SUBMUNITION",
-            "OTHER"
+            "OTHER",
+            "NUCLEAR_FISSION",
+            "THERMONUCLEAR",
+            "ENHANCED_RADIATION",
+            "NUCLEAR_EMP"
           ]
         },
         FuzeType: {
@@ -293791,7 +296059,8 @@ turned into a number.`
             "LCV",
             "VWK",
             "FIR",
-            "SVC"
+            "SVC",
+            "BLT"
           ]
         },
         ABA: {
@@ -301344,6 +303613,10 @@ Decoding applies the inverses from the last back.`
             SUMMARY: {
               type: "string",
               description: "Short structured summary note for AAR timeline display."
+            },
+            BLAST_EVENT_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the generated $BLT blast/detonation phenomenology record."
             }
           },
           required: [
@@ -302756,6 +305029,133 @@ angle (NEC's E(PHI), printed under "HOR.").`
           },
           additionalProperties: false
         },
+        ANIGroundDetection: {
+          type: "object",
+          description: "One georeferenced oriented ground-object detection extracted from overhead satellite imagery,\noptionally linked to its matched and footprint-scaled 3D visual asset ($VAM / $PVD).",
+          properties: {
+            DETECTION_ID: {
+              type: "string",
+              description: "Stable detection identifier within this $ANI record."
+            },
+            OBJECT_CLASS: {
+              $ref: "#/definitions/aniGroundObjectClass",
+              description: "Semantic ground object class."
+            },
+            LABEL: {
+              type: "string",
+              description: 'Raw detector class label (e.g. "plane", "ship", "large-vehicle", "tel-launcher").'
+            },
+            SUBTYPE_LABEL: {
+              type: "string",
+              description: 'Fine-grained classification subtype (e.g. "B-52H", "F-35A", "Arleigh Burke", "DF-41 TEL").'
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Detection / classification confidence in [0, 1]. NaN when not stated."
+            },
+            CENTER_LAT_DEG: {
+              type: "number",
+              description: "Detection centroid geodetic latitude, WGS-84 degrees north. NaN when not stated."
+            },
+            CENTER_LON_DEG: {
+              type: "number",
+              description: "Detection centroid geodetic longitude, WGS-84 degrees east. NaN when not stated."
+            },
+            ELEVATION_M: {
+              type: "number",
+              description: "Local ground elevation at detection centroid above WGS-84 ellipsoid, m. NaN when not stated."
+            },
+            HEADING_DEG: {
+              type: "number",
+              description: "Oriented major-axis heading clockwise from true north, degrees [0, 360). NaN when not stated."
+            },
+            LENGTH_M: {
+              type: "number",
+              description: "Estimated physical length along major axis, m. NaN when not stated."
+            },
+            WIDTH_M: {
+              type: "number",
+              description: "Estimated physical width / beam across minor axis, m. NaN when not stated."
+            },
+            HEIGHT_M: {
+              type: "number",
+              description: "Estimated physical height above ground, m. NaN when not stated."
+            },
+            WINGSPAN_M: {
+              type: "number",
+              description: "Estimated aircraft wingspan (when applicable), m. NaN when not stated."
+            },
+            FOOTPRINT_LON_LAT_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Oriented bounding polygon vertices as consecutive [lon, lat, ...] WGS-84 degree pairs."
+            },
+            PIXEL_OBB_XYWHR: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Image-space oriented bounding box [cx_px, cy_px, w_px, h_px, angle_rad]."
+            },
+            GDI_ID: {
+              type: "string",
+              description: "Source $GDI ground imagery record identifier from which this detection was extracted."
+            },
+            GDI_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the source $GDI record."
+            },
+            SITE_ID: {
+              type: "string",
+              description: "Associated military base or launch site $SIT.ID where the object was observed."
+            },
+            VAM_ID: {
+              type: "string",
+              description: "Matched 3D visual asset manifest $VAM.ID instantiated for this detection."
+            },
+            VAM_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the matched $VAM record."
+            },
+            VAM_VARIANT_ID: {
+              type: "string",
+              description: "Selected $VAM variant identifier."
+            },
+            PVD_VEHICLE_ID: {
+              type: "string",
+              description: "Optional matched $PVD procedural/parametric vehicle definition identifier."
+            },
+            MODEL_SCALE_FACTOR: {
+              type: "number",
+              description: "Uniform scale factor applied to fit the canonical 3D model to the detected footprint. NaN when unscaled."
+            },
+            MODEL_SCALE_XYZ: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional non-uniform [sx, sy, sz] scale vector applied to fit length/width/height."
+            },
+            MODEL_FIT_RESIDUAL_M: {
+              type: "number",
+              description: "Residual RMS dimensional fit error between the resized 3D model and measured footprint, m. NaN when not stated."
+            },
+            DETECTOR_MODEL_ID: {
+              type: "string",
+              description: "Identifier of the ONNX/WASM detector or classifier model that produced this detection."
+            },
+            NOTES: {
+              type: "string",
+              description: "Additional analyst or automated pipeline notes."
+            }
+          },
+          required: [
+            "DETECTION_ID"
+          ],
+          additionalProperties: false
+        },
         ANI: {
           type: "object",
           description: "Analytic Imagery Product",
@@ -302895,6 +305295,25 @@ angle (NEC's E(PHI), printed under "HOR.").`
                 $ref: "#/definitions/ANICallout"
               },
               description: "Labelled features of the picture"
+            },
+            SITE_ID: {
+              type: "string",
+              description: "Associated ground site or military base $SIT.ID analyzed by this product."
+            },
+            GDI_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the source $GDI ground imagery record."
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of the imagery and analytic pipeline."
+            },
+            GROUND_DETECTIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ANIGroundDetection"
+              },
+              description: "Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings."
             }
           },
           additionalProperties: false
@@ -305412,6 +307831,414 @@ serves the request, e.g. "bulk", "query", "status", "activity",
               }
             }
           },
+          additionalProperties: false
+        },
+        GJNPosition: {
+          type: "object",
+          description: "A single position (longitude, latitude, optional altitude)",
+          properties: {
+            LONGITUDE: {
+              type: "number",
+              description: "Longitude in decimal degrees (WGS84)"
+            },
+            LATITUDE: {
+              type: "number",
+              description: "Latitude in decimal degrees (WGS84)"
+            },
+            ALTITUDE: {
+              type: "number",
+              description: "Altitude in meters above WGS84 ellipsoid (optional)"
+            },
+            HAS_ALTITUDE: {
+              type: "boolean",
+              description: "True if altitude was explicitly provided (distinguishes 0 from absent)"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNLinearRing: {
+          type: "object",
+          description: "A linear ring is a closed LineString with 4+ positions (first = last)",
+          properties: {
+            POSITIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPosition"
+              },
+              description: "Ordered positions forming the ring"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNPolygonRings: {
+          type: "object",
+          description: "A polygon represented as an array of rings (outer boundary + holes)",
+          properties: {
+            RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNLinearRing"
+              },
+              description: "Rings: first is outer boundary, rest are holes"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNGeometry: {
+          type: "object",
+          description: "GeoJSON Geometry object",
+          properties: {
+            TYPE: {
+              $ref: "#/definitions/GJNGeometryType",
+              description: "Geometry type"
+            },
+            POINT: {
+              $ref: "#/definitions/GJNPosition",
+              description: "Single position (for Point)"
+            },
+            POSITIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPosition"
+              },
+              description: "Array of positions (for MultiPoint, LineString)"
+            },
+            RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNLinearRing"
+              },
+              description: "Array of position arrays (for MultiLineString, Polygon rings)"
+            },
+            POLYGON_RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPolygonRings"
+              },
+              description: "Array of polygons each as array of rings (for MultiPolygon)"
+            },
+            GEOMETRIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNGeometry"
+              },
+              description: "Child geometries (for GeometryCollection)"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional, per RFC 7946 Section 5)"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNProperty: {
+          type: "object",
+          description: "A key-value property entry for Feature properties",
+          properties: {
+            KEY: {
+              type: "string",
+              description: "Property key"
+            },
+            VALUE: {
+              type: "string",
+              description: "Property value as string"
+            },
+            NUM_VALUE: {
+              type: "number",
+              description: "Property value as number (use if numeric)"
+            },
+            IS_NUMERIC: {
+              type: "boolean",
+              description: "True if NUM_VALUE should be used instead of VALUE"
+            },
+            IS_BOOL: {
+              type: "boolean",
+              description: "True if this property value is a boolean"
+            },
+            BOOL_VALUE: {
+              type: "boolean",
+              description: "Boolean value (use when IS_BOOL is true)"
+            },
+            IS_NULL: {
+              type: "boolean",
+              description: "True if this property value is JSON null"
+            },
+            JSON_VALUE: {
+              type: "string",
+              description: "Raw JSON string for complex values (objects, arrays)"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNFeature: {
+          type: "object",
+          description: "GeoJSON Feature object",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Feature identifier (optional, string form)"
+            },
+            GEOMETRY: {
+              $ref: "#/definitions/GJNGeometry",
+              description: "Geometry of the feature"
+            },
+            PROPERTIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNProperty"
+              },
+              description: "Properties as key-value pairs"
+            },
+            NUM_ID: {
+              type: "number",
+              description: "Numeric feature identifier (use when ID_IS_NUMERIC is true)"
+            },
+            ID_IS_NUMERIC: {
+              type: "boolean",
+              description: "True if the feature id is numeric rather than string"
+            },
+            HAS_GEOMETRY: {
+              type: "boolean",
+              description: "True if the feature has a geometry (false means geometry was JSON null)"
+            },
+            PROPERTIES_IS_NULL: {
+              type: "boolean",
+              description: "True if properties was JSON null (vs empty object)"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional, per RFC 7946 Section 5)"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNBoundingBox: {
+          type: "object",
+          description: "GeoJSON Bounding Box [west, south, east, north] or [west, south, min-alt, east, north, max-alt]",
+          properties: {
+            WEST: {
+              type: "number",
+              description: "Western longitude"
+            },
+            SOUTH: {
+              type: "number",
+              description: "Southern latitude"
+            },
+            EAST: {
+              type: "number",
+              description: "Eastern longitude"
+            },
+            NORTH: {
+              type: "number",
+              description: "Northern latitude"
+            },
+            MIN_ALTITUDE: {
+              type: "number",
+              description: "Minimum altitude (optional)"
+            },
+            MAX_ALTITUDE: {
+              type: "number",
+              description: "Maximum altitude (optional)"
+            },
+            HAS_ALTITUDE: {
+              type: "boolean",
+              description: "True if the bbox includes altitude (6 values vs 4)"
+            }
+          },
+          additionalProperties: false
+        },
+        GJN: {
+          type: "object",
+          description: "GeoJSON FeatureCollection",
+          properties: {
+            FEATURES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNFeature"
+              },
+              description: "Features in the collection"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional)"
+            }
+          },
+          additionalProperties: false
+        },
+        BLTZone: {
+          type: "object",
+          description: "One spatial effect contour or damage ring produced by the detonation.",
+          properties: {
+            ZONE_KIND: {
+              $ref: "#/definitions/bltZoneKind",
+              description: "Physical effect category of this contour."
+            },
+            LABEL: {
+              type: "string",
+              description: 'Human-readable contour label (e.g. "5 psi overpressure", "3rd-degree thermal").'
+            },
+            RADIUS_M: {
+              type: "number",
+              description: "Equivalent circular radius from ground zero, m. NaN when non-circular or not stated."
+            },
+            THRESHOLD_VALUE: {
+              type: "number",
+              description: "Threshold physical quantity defining this contour (e.g. 34.47 for 5 psi in kPa). NaN when not stated."
+            },
+            THRESHOLD_UNITS: {
+              type: "string",
+              description: 'Units for THRESHOLD_VALUE (e.g. "kPa", "psi", "J/cm^2", "Sv", "Gy/h").'
+            },
+            FOOTPRINT: {
+              $ref: "#/definitions/GJN",
+              description: "Optional GeoJSON polygon or multipolygon footprint (e.g. terrain-masked or wind-sheared fallout plume)."
+            }
+          },
+          additionalProperties: false
+        },
+        BLT: {
+          type: "object",
+          description: "Blast and Detonation Phenomenology ($BLT)",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Globally unique identifier for this detonation event."
+            },
+            NOTIONAL: {
+              type: "boolean",
+              description: "True when this event is from a simulation, study, or exercise."
+            },
+            DETONATION_KIND: {
+              $ref: "#/definitions/bltDetonationKind",
+              description: "Physical detonation class and burst regime."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Detonation epoch in ISO 8601 UTC format."
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Ground zero geodetic latitude, WGS-84 degrees north. NaN when not stated."
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Ground zero geodetic longitude, WGS-84 degrees east. NaN when not stated."
+            },
+            BURST_HEIGHT_M: {
+              type: "number",
+              description: "Height of burst above local terrain surface, m (0 = surface burst, negative = subsurface). NaN when not stated."
+            },
+            TERRAIN_ELEVATION_M: {
+              type: "number",
+              description: "Local terrain elevation at ground zero above WGS-84 ellipsoid, m. NaN when not stated."
+            },
+            YIELD_KT: {
+              type: "number",
+              description: "Explosive yield in kilotons TNT equivalent (1 kt = 4.184e12 J). NaN when not stated."
+            },
+            TNT_EQUIVALENT_KG: {
+              type: "number",
+              description: "TNT-equivalent charge mass in kilograms (useful for conventional munitions). NaN when not stated."
+            },
+            FISSION_FRACTION: {
+              type: "number",
+              description: "Fission yield fraction in [0, 1] for thermonuclear devices (governs prompt radiation and fallout). NaN when not stated."
+            },
+            FIREBALL_MAX_RADIUS_M: {
+              type: "number",
+              description: "Maximum luminous fireball radius, m. NaN when not stated."
+            },
+            FIREBALL_DURATION_S: {
+              type: "number",
+              description: "Luminous fireball duration (second thermal pulse end), s. NaN when not stated."
+            },
+            CLOUD_TOP_ALTITUDE_M: {
+              type: "number",
+              description: "Stabilized mushroom/plume cloud top altitude above ground level, m. NaN when not stated."
+            },
+            CLOUD_BASE_ALTITUDE_M: {
+              type: "number",
+              description: "Stabilized mushroom cloud cap base altitude above ground level, m. NaN when not stated."
+            },
+            CLOUD_CAP_RADIUS_M: {
+              type: "number",
+              description: "Stabilized mushroom cloud cap outer radius, m. NaN when not stated."
+            },
+            CLOUD_STEM_RADIUS_M: {
+              type: "number",
+              description: "Stabilized cloud stem radius, m. NaN when not stated."
+            },
+            CLOUD_STABILIZATION_TIME_S: {
+              type: "number",
+              description: "Time from detonation to stabilized cloud top, s. NaN when not stated."
+            },
+            SHOCKWAVE_DURATION_S: {
+              type: "number",
+              description: "Positive-phase blast wave duration at reference overpressure, s. NaN when not stated."
+            },
+            CRATER_RADIUS_M: {
+              type: "number",
+              description: "Apparent excavated crater radius (surface/near-surface bursts), m. 0 or NaN for airbursts."
+            },
+            CRATER_DEPTH_M: {
+              type: "number",
+              description: "Apparent excavated crater depth, m. 0 or NaN for airbursts."
+            },
+            CRATER_LIP_HEIGHT_M: {
+              type: "number",
+              description: "Raised crater ejecta lip height above original terrain, m. 0 or NaN for airbursts."
+            },
+            EMP_PEAK_FIELD_V_PER_M: {
+              type: "number",
+              description: "Peak electromagnetic pulse (E1) electric field strength at ground zero, V/m. NaN when not stated."
+            },
+            WIND_SPEED_MPS: {
+              type: "number",
+              description: "Ambient tropospheric wind speed used for cloud drift and fallout shear, m/s. NaN when not stated."
+            },
+            WIND_BEARING_DEG: {
+              type: "number",
+              description: "Ambient wind heading (direction wind blows toward), degrees clockwise from true north. NaN when not stated."
+            },
+            ORIGINATING_LAM_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the originating $LAM launch/trajectory record."
+            },
+            ORIGINATING_MSL_ID: {
+              type: "string",
+              description: "Optional originating $MSL missile or RV entity identifier."
+            },
+            TARGET_SITE_ID: {
+              type: "string",
+              description: "Optional target $SIT.ID at or near ground zero."
+            },
+            MODEL_NAME: {
+              type: "string",
+              description: 'Name of the physical blast effects model (e.g. "Glasstone-Dolan-1977", "Kinney-Graham").'
+            },
+            MODEL_VERSION: {
+              type: "string",
+              description: "Version of the blast effects model or producing module."
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Source provenance and producing module metadata."
+            },
+            ZONES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/BLTZone"
+              },
+              description: "Concentric and wind-sheared physical effect zones."
+            },
+            NOTES: {
+              type: "string",
+              description: "Additional engineering notes or caveats."
+            }
+          },
+          required: [
+            "ID"
+          ],
           additionalProperties: false
         },
         BMC: {
@@ -310585,238 +313412,6 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "EPHEMERAL_PUBLIC_KEY",
             "NONCE_START"
           ],
-          additionalProperties: false
-        },
-        GJNPosition: {
-          type: "object",
-          description: "A single position (longitude, latitude, optional altitude)",
-          properties: {
-            LONGITUDE: {
-              type: "number",
-              description: "Longitude in decimal degrees (WGS84)"
-            },
-            LATITUDE: {
-              type: "number",
-              description: "Latitude in decimal degrees (WGS84)"
-            },
-            ALTITUDE: {
-              type: "number",
-              description: "Altitude in meters above WGS84 ellipsoid (optional)"
-            },
-            HAS_ALTITUDE: {
-              type: "boolean",
-              description: "True if altitude was explicitly provided (distinguishes 0 from absent)"
-            }
-          },
-          additionalProperties: false
-        },
-        GJNLinearRing: {
-          type: "object",
-          description: "A linear ring is a closed LineString with 4+ positions (first = last)",
-          properties: {
-            POSITIONS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/GJNPosition"
-              },
-              description: "Ordered positions forming the ring"
-            }
-          },
-          additionalProperties: false
-        },
-        GJNPolygonRings: {
-          type: "object",
-          description: "A polygon represented as an array of rings (outer boundary + holes)",
-          properties: {
-            RINGS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/GJNLinearRing"
-              },
-              description: "Rings: first is outer boundary, rest are holes"
-            }
-          },
-          additionalProperties: false
-        },
-        GJNGeometry: {
-          type: "object",
-          description: "GeoJSON Geometry object",
-          properties: {
-            TYPE: {
-              $ref: "#/definitions/GJNGeometryType",
-              description: "Geometry type"
-            },
-            POINT: {
-              $ref: "#/definitions/GJNPosition",
-              description: "Single position (for Point)"
-            },
-            POSITIONS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/GJNPosition"
-              },
-              description: "Array of positions (for MultiPoint, LineString)"
-            },
-            RINGS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/GJNLinearRing"
-              },
-              description: "Array of position arrays (for MultiLineString, Polygon rings)"
-            },
-            POLYGON_RINGS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/GJNPolygonRings"
-              },
-              description: "Array of polygons each as array of rings (for MultiPolygon)"
-            },
-            GEOMETRIES: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/GJNGeometry"
-              },
-              description: "Child geometries (for GeometryCollection)"
-            },
-            BBOX: {
-              $ref: "#/definitions/GJNBoundingBox",
-              description: "Bounding box (optional, per RFC 7946 Section 5)"
-            }
-          },
-          additionalProperties: false
-        },
-        GJNProperty: {
-          type: "object",
-          description: "A key-value property entry for Feature properties",
-          properties: {
-            KEY: {
-              type: "string",
-              description: "Property key"
-            },
-            VALUE: {
-              type: "string",
-              description: "Property value as string"
-            },
-            NUM_VALUE: {
-              type: "number",
-              description: "Property value as number (use if numeric)"
-            },
-            IS_NUMERIC: {
-              type: "boolean",
-              description: "True if NUM_VALUE should be used instead of VALUE"
-            },
-            IS_BOOL: {
-              type: "boolean",
-              description: "True if this property value is a boolean"
-            },
-            BOOL_VALUE: {
-              type: "boolean",
-              description: "Boolean value (use when IS_BOOL is true)"
-            },
-            IS_NULL: {
-              type: "boolean",
-              description: "True if this property value is JSON null"
-            },
-            JSON_VALUE: {
-              type: "string",
-              description: "Raw JSON string for complex values (objects, arrays)"
-            }
-          },
-          additionalProperties: false
-        },
-        GJNFeature: {
-          type: "object",
-          description: "GeoJSON Feature object",
-          properties: {
-            ID: {
-              type: "string",
-              description: "Feature identifier (optional, string form)"
-            },
-            GEOMETRY: {
-              $ref: "#/definitions/GJNGeometry",
-              description: "Geometry of the feature"
-            },
-            PROPERTIES: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/GJNProperty"
-              },
-              description: "Properties as key-value pairs"
-            },
-            NUM_ID: {
-              type: "number",
-              description: "Numeric feature identifier (use when ID_IS_NUMERIC is true)"
-            },
-            ID_IS_NUMERIC: {
-              type: "boolean",
-              description: "True if the feature id is numeric rather than string"
-            },
-            HAS_GEOMETRY: {
-              type: "boolean",
-              description: "True if the feature has a geometry (false means geometry was JSON null)"
-            },
-            PROPERTIES_IS_NULL: {
-              type: "boolean",
-              description: "True if properties was JSON null (vs empty object)"
-            },
-            BBOX: {
-              $ref: "#/definitions/GJNBoundingBox",
-              description: "Bounding box (optional, per RFC 7946 Section 5)"
-            }
-          },
-          additionalProperties: false
-        },
-        GJNBoundingBox: {
-          type: "object",
-          description: "GeoJSON Bounding Box [west, south, east, north] or [west, south, min-alt, east, north, max-alt]",
-          properties: {
-            WEST: {
-              type: "number",
-              description: "Western longitude"
-            },
-            SOUTH: {
-              type: "number",
-              description: "Southern latitude"
-            },
-            EAST: {
-              type: "number",
-              description: "Eastern longitude"
-            },
-            NORTH: {
-              type: "number",
-              description: "Northern latitude"
-            },
-            MIN_ALTITUDE: {
-              type: "number",
-              description: "Minimum altitude (optional)"
-            },
-            MAX_ALTITUDE: {
-              type: "number",
-              description: "Maximum altitude (optional)"
-            },
-            HAS_ALTITUDE: {
-              type: "boolean",
-              description: "True if the bbox includes altitude (6 values vs 4)"
-            }
-          },
-          additionalProperties: false
-        },
-        GJN: {
-          type: "object",
-          description: "GeoJSON FeatureCollection",
-          properties: {
-            FEATURES: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/GJNFeature"
-              },
-              description: "Features in the collection"
-            },
-            BBOX: {
-              $ref: "#/definitions/GJNBoundingBox",
-              description: "Bounding box (optional)"
-            }
-          },
           additionalProperties: false
         },
         CHTMention: {
@@ -327925,6 +330520,76 @@ rotation rate (rad/s; 0 = 7.292115e-5).`
           },
           additionalProperties: false
         },
+        DMGBuildingDeformation: {
+          type: "object",
+          description: "Per-building or per-structure physical deformation state driven by a $BLT detonation event.",
+          properties: {
+            BUILDING_ID: {
+              type: "string",
+              description: "Stable building or structure identifier (e.g. Overture/OSM/RealityEdge building ID)."
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Building centroid geodetic latitude, degrees north. NaN when not stated."
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Building centroid geodetic longitude, degrees east. NaN when not stated."
+            },
+            DISTANCE_FROM_GZ_M: {
+              type: "number",
+              description: "Ground range from detonation ground zero, m. NaN when not stated."
+            },
+            PEAK_OVERPRESSURE_KPA: {
+              type: "number",
+              description: "Peak incident blast overpressure at the building, kPa. NaN when not stated."
+            },
+            DYNAMIC_PRESSURE_KPA: {
+              type: "number",
+              description: "Peak dynamic (wind) blast pressure at the building, kPa. NaN when not stated."
+            },
+            THERMAL_FLUENCE_J_PER_CM2: {
+              type: "number",
+              description: "Incident thermal fluence at the building, J/cm^2. NaN when not stated."
+            },
+            DAMAGE_CLASS: {
+              $ref: "#/definitions/dmgStructuralDamageClass",
+              description: "Assigned structural damage classification."
+            },
+            HEIGHT_SCALE: {
+              type: "number",
+              description: "Vertical height retention factor in [0, 1] (1 = intact height, 0 = flattened/vaporized)."
+            },
+            TILT_RAD: {
+              type: "number",
+              description: "Structural lean / topple tilt angle away from ground zero, radians."
+            },
+            TILT_AZIMUTH_RAD: {
+              type: "number",
+              description: "Azimuth direction of structural lean / topple (clockwise from true north), radians."
+            },
+            RUBBLE_FRACTION: {
+              type: "number",
+              description: "Fraction of structure converted to collapsed rubble in [0, 1]."
+            },
+            SCORCH_FRACTION: {
+              type: "number",
+              description: "Surface thermal charring / scorch intensity in [0, 1]."
+            },
+            CRATER_DEPTH_M: {
+              type: "number",
+              description: "Local crater subsidence depth under this structure, m."
+            },
+            FOOTPRINT: {
+              $ref: "#/definitions/GJN",
+              description: "Optional GeoJSON polygon footprint of the affected structure."
+            }
+          },
+          required: [
+            "BUILDING_ID"
+          ],
+          additionalProperties: false
+        },
         DMGSubsystemState: {
           type: "object",
           description: "Per-subsystem health and degradation record (ground, air, naval, or spacecraft).",
@@ -328061,6 +330726,17 @@ rotation rate (rad/s; 0 = 7.292115e-5).`
                 $ref: "#/definitions/DMGSubsystemState"
               },
               description: "Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C)."
+            },
+            BLAST_EVENT_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the originating $BLT blast/detonation event record."
+            },
+            BUILDING_DEFORMATIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/DMGBuildingDeformation"
+              },
+              description: "Per-building and per-structure physical deformation states for terrain/RealityEdge rendering."
             }
           },
           additionalProperties: false
@@ -339591,6 +342267,32 @@ WRAPPED_KEY as two big-endian bytes (00 01).`
             EPHEMERIS_REF: {
               type: "string",
               description: "Spacecraft ephemeris or state vector used for the camera position: the CID\nof its record, or its publisher's identifier or URL. Absent means not stated."
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Full structured provenance and license metadata for this imagery product."
+            },
+            IMAGER_NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated)."
+            },
+            IMAGER_OBJECT_ID: {
+              type: "string",
+              description: "COSPAR international designator or platform identifier of the imaging satellite."
+            },
+            OFF_NADIR_DEG: {
+              type: "number",
+              description: "Sensor off-nadir look angle at capture time, degrees. NaN when not stated."
+            },
+            SUN_ELEVATION_DEG: {
+              type: "number",
+              description: "Solar elevation angle above local horizon at capture time, degrees. NaN when not stated."
+            },
+            SUN_AZIMUTH_DEG: {
+              type: "number",
+              description: "Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -346202,6 +348904,68 @@ free text.`
           },
           additionalProperties: false
         },
+        SITAssetInventory: {
+          type: "object",
+          description: "One hosted armament, launch vehicle, or materiel inventory slot at a site.",
+          properties: {
+            SLOT_ID: {
+              type: "string",
+              description: "Stable slot identifier within this site record."
+            },
+            ASSET_STANDARD: {
+              type: "string",
+              description: 'Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").'
+            },
+            ASSET_RECORD_ID: {
+              type: "string",
+              description: "Identifier of the hosted asset record in ASSET_STANDARD."
+            },
+            ASSET_CID: {
+              type: "string",
+              description: "Optional CIDv1 pinning the exact hosted asset record bytes."
+            },
+            ASSET_NAME: {
+              type: "string",
+              description: "Display name of the hosted armament, vehicle, or system."
+            },
+            INITIAL_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty)."
+            },
+            REMAINING_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset)."
+            },
+            READY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Ready-to-launch or operationally available quantity at AS_OF_EPOCH."
+            },
+            BASELINE_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch when INITIAL_COUNT was established."
+            },
+            AS_OF_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state."
+            },
+            CITATION: {
+              $ref: "#/definitions/SITCitation",
+              description: "Provenance citation for the inventory count."
+            }
+          },
+          required: [
+            "SLOT_ID",
+            "ASSET_STANDARD",
+            "ASSET_RECORD_ID"
+          ],
+          additionalProperties: false
+        },
         SIT: {
           type: "object",
           description: "Site Information Message",
@@ -346417,6 +349181,13 @@ free text.`
               minimum: 0,
               maximum: 65535,
               description: "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated."
+            },
+            ASSET_INVENTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SITAssetInventory"
+              },
+              description: "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site."
             }
           },
           additionalProperties: false
@@ -346528,6 +349299,33 @@ free text.`
           },
           additionalProperties: false
         },
+        ROCAeroPolarPoint: {
+          type: "object",
+          description: "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.\nNaN means not stated.",
+          properties: {
+            MACH: {
+              type: "number",
+              description: "Freestream Mach number."
+            },
+            ALPHA_DEG: {
+              type: "number",
+              description: "Angle of attack, degrees."
+            },
+            CD: {
+              type: "number",
+              description: "Drag coefficient referenced to REFERENCE_AREA_M2."
+            },
+            CL: {
+              type: "number",
+              description: "Lift coefficient referenced to REFERENCE_AREA_M2."
+            },
+            L_OVER_D: {
+              type: "number",
+              description: "Lift-to-drag ratio at this flight condition."
+            }
+          },
+          additionalProperties: false
+        },
         ROCFigureSource: {
           type: "object",
           description: "The source of one or more figures of the table that carries this entry.\nA figure without an entry has no source, and a reader that needs a\nsourced figure refuses it.",
@@ -346634,6 +349432,41 @@ free text.`
             HYPERSONIC_L_OVER_D: {
               type: "number",
               description: "Lift over drag at hypersonic speed, for a stage that glides back. NaN: not\nstated."
+            },
+            DIAMETER_M: {
+              type: "number",
+              description: "Outer diameter of the stage, m. NaN: not stated."
+            },
+            LENGTH_M: {
+              type: "number",
+              description: "Overall length of the stage, m. NaN: not stated."
+            },
+            REFERENCE_AREA_M2: {
+              type: "number",
+              description: "Aerodynamic reference cross-sectional area, m^2. NaN: not stated."
+            },
+            DRAG_COEFFICIENT: {
+              type: "number",
+              description: "Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated."
+            },
+            IGNITION_DELAY_S: {
+              type: "number",
+              description: "Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated."
+            },
+            SEPARATION_OFFSET_S: {
+              type: "number",
+              description: "Delay after burnout before stage jettison / separation, s. NaN: not stated."
+            },
+            DROP_ON_BURNOUT: {
+              type: "boolean",
+              description: "True when this stage separates and drops after burnout."
+            },
+            AERO_POLAR: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ROCAeroPolarPoint"
+              },
+              description: "Tabulated aerodynamic polar points across Mach / angle-of-attack regimes."
             }
           },
           additionalProperties: false
@@ -347763,6 +350596,18 @@ free text.`
                 type: "string"
               },
               description: "VAMPart.ID of each vehicle part the event moves, in the $VAM of the\nvehicle, such as the stage or fairing that separates."
+            },
+            END_EPOCH: {
+              type: "string",
+              description: "End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event."
+            },
+            DURATION_S: {
+              type: "number",
+              description: "Duration of the event or phase span in seconds. NaN means not stated or instantaneous."
+            },
+            PARENT_EVENT_ID: {
+              type: "string",
+              description: "Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping)."
             }
           },
           additionalProperties: false
@@ -348067,6 +350912,34 @@ free text.`
             TRAJECTORY_OEM: {
               $ref: "#/definitions/OEM",
               description: "Ephemeris of the branch."
+            },
+            TARGET_LATITUDE_DEG: {
+              type: "number",
+              description: "Target geodetic latitude for this branch, degrees north. NaN means not stated."
+            },
+            TARGET_LONGITUDE_DEG: {
+              type: "number",
+              description: "Target geodetic longitude for this branch, degrees east. NaN means not stated."
+            },
+            TARGET_ALTITUDE_M: {
+              type: "number",
+              description: "Target altitude above WGS-84 ellipsoid, m. NaN means not stated."
+            },
+            TARGET_SITE_ID: {
+              type: "string",
+              description: "Optional target $SIT.ID for this branch."
+            },
+            WARHEAD_YIELD_KT: {
+              type: "number",
+              description: "Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated."
+            },
+            DETONATION_HEIGHT_M: {
+              type: "number",
+              description: "Planned detonation height above terrain, m (0 = surface burst). NaN means not stated."
+            },
+            SEPARATION_TIME_S: {
+              type: "number",
+              description: "Time from launch when this branch separates from its parent vehicle, s. NaN means not stated."
             }
           },
           required: [
@@ -348512,6 +351385,34 @@ free text.`
                 $ref: "#/definitions/LaunchViewingRecommendation"
               },
               description: "Places to watch from, the best first."
+            },
+            TARGET_LATITUDE_DEG: {
+              type: "number",
+              description: "Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated."
+            },
+            TARGET_LONGITUDE_DEG: {
+              type: "number",
+              description: "Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated."
+            },
+            TARGET_ALTITUDE_M: {
+              type: "number",
+              description: "Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated."
+            },
+            TARGET_SITE_ID: {
+              type: "string",
+              description: "Optional primary target $SIT.ID."
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Optional primary target entity identifier (e.g. satellite or moving track)."
+            },
+            MILESTONES_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the companion $MLS mission milestones timeline record."
+            },
+            MANEUVER_PLAN_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the companion $MNV burn/maneuver plan record."
             }
           },
           additionalProperties: false
@@ -355304,6 +358205,65 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             PROVENANCE_NOTE: {
               type: "string",
               description: "Source citation or public-estimate provenance note."
+            },
+            YIELD_KT: {
+              type: "number",
+              description: "Nominal explosive yield in kilotons TNT equivalent. NaN means not stated."
+            },
+            MIN_YIELD_KT: {
+              type: "number",
+              description: "Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated."
+            },
+            MAX_YIELD_KT: {
+              type: "number",
+              description: "Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated."
+            },
+            MIRV_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated."
+            },
+            DECOY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated."
+            },
+            CEP_M: {
+              type: "number",
+              description: "Circular error probable (CEP), m. NaN means not stated."
+            },
+            NOMINAL_BURST_HEIGHT_M: {
+              type: "number",
+              description: "Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated."
+            }
+          },
+          additionalProperties: false
+        },
+        MSLAeroPolarPoint: {
+          type: "object",
+          description: "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for missile/glide atmospheric flight.\nNaN means not stated.",
+          properties: {
+            MACH: {
+              type: "number",
+              description: "Freestream Mach number."
+            },
+            ALPHA_DEG: {
+              type: "number",
+              description: "Angle of attack, degrees."
+            },
+            CD: {
+              type: "number",
+              description: "Drag coefficient referenced to REFERENCE_AREA_M2."
+            },
+            CL: {
+              type: "number",
+              description: "Lift coefficient referenced to REFERENCE_AREA_M2."
+            },
+            L_OVER_D: {
+              type: "number",
+              description: "Lift-to-drag ratio at this flight condition."
             }
           },
           additionalProperties: false
@@ -355514,6 +358474,49 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             TEST_FLIGHT: {
               $ref: "#/definitions/MSLTestFlight",
               description: "Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag)."
+            },
+            ROC_ID: {
+              type: "string",
+              description: "Identifier of the paired $ROC multi-stage propulsion configuration."
+            },
+            ROC_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the paired $ROC propulsion record."
+            },
+            MIN_RANGE_KM: {
+              type: "number",
+              description: "Minimum operational engagement range, km. NaN means not stated."
+            },
+            MAX_RANGE_KM: {
+              type: "number",
+              description: "Maximum operational range, km. NaN means not stated."
+            },
+            APOGEE_KM: {
+              type: "number",
+              description: "Nominal ballistic trajectory apogee altitude, km. NaN means not stated."
+            },
+            CEP_M: {
+              type: "number",
+              description: "Circular error probable (CEP), m. NaN means not stated."
+            },
+            REFERENCE_AREA_M2: {
+              type: "number",
+              description: "Aerodynamic reference cross-sectional area, m^2. NaN means not stated."
+            },
+            DRAG_COEFFICIENT: {
+              type: "number",
+              description: "Nominal zero-lift drag coefficient. NaN means not stated."
+            },
+            HYPERSONIC_L_OVER_D: {
+              type: "number",
+              description: "Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated."
+            },
+            AERO_POLAR: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSLAeroPolarPoint"
+              },
+              description: "Tabulated aerodynamic polar across Mach and angle-of-attack regimes."
             }
           },
           additionalProperties: false
@@ -389824,6 +392827,38 @@ balance service's own rate.`
             PROVENANCE_NOTE: {
               type: "string",
               description: "Source citation or public-estimate provenance note."
+            },
+            YIELD_KT: {
+              type: "number",
+              description: "Nominal explosive yield in kilotons TNT equivalent. NaN means not stated."
+            },
+            MIN_YIELD_KT: {
+              type: "number",
+              description: "Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated."
+            },
+            MAX_YIELD_KT: {
+              type: "number",
+              description: "Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated."
+            },
+            MIRV_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated."
+            },
+            DECOY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of penetration aids / decoys carried by the payload bus. 0 means none or not stated."
+            },
+            CEP_M: {
+              type: "number",
+              description: "Circular error probable (CEP), m. NaN means not stated."
+            },
+            NOMINAL_BURST_HEIGHT_M: {
+              type: "number",
+              description: "Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated."
             }
           },
           additionalProperties: false
@@ -412205,7 +415240,12 @@ stated.`
             "HYBRID",
             "ION",
             "NUCLEAR_THERMAL",
-            "OTHER"
+            "OTHER",
+            "TURBOJET",
+            "TURBOFAN",
+            "RAMJET",
+            "SCRAMJET",
+            "DUAL_MODE_SCRAMJET"
           ]
         },
         rocFigureBasis: {
@@ -412338,6 +415378,33 @@ stated.`
           },
           additionalProperties: false
         },
+        ROCAeroPolarPoint: {
+          type: "object",
+          description: "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.\nNaN means not stated.",
+          properties: {
+            MACH: {
+              type: "number",
+              description: "Freestream Mach number."
+            },
+            ALPHA_DEG: {
+              type: "number",
+              description: "Angle of attack, degrees."
+            },
+            CD: {
+              type: "number",
+              description: "Drag coefficient referenced to REFERENCE_AREA_M2."
+            },
+            CL: {
+              type: "number",
+              description: "Lift coefficient referenced to REFERENCE_AREA_M2."
+            },
+            L_OVER_D: {
+              type: "number",
+              description: "Lift-to-drag ratio at this flight condition."
+            }
+          },
+          additionalProperties: false
+        },
         ROCFigureSource: {
           type: "object",
           description: "The source of one or more figures of the table that carries this entry.\nA figure without an entry has no source, and a reader that needs a\nsourced figure refuses it.",
@@ -412444,6 +415511,41 @@ stated.`
             HYPERSONIC_L_OVER_D: {
               type: "number",
               description: "Lift over drag at hypersonic speed, for a stage that glides back. NaN: not\nstated."
+            },
+            DIAMETER_M: {
+              type: "number",
+              description: "Outer diameter of the stage, m. NaN: not stated."
+            },
+            LENGTH_M: {
+              type: "number",
+              description: "Overall length of the stage, m. NaN: not stated."
+            },
+            REFERENCE_AREA_M2: {
+              type: "number",
+              description: "Aerodynamic reference cross-sectional area, m^2. NaN: not stated."
+            },
+            DRAG_COEFFICIENT: {
+              type: "number",
+              description: "Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated."
+            },
+            IGNITION_DELAY_S: {
+              type: "number",
+              description: "Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated."
+            },
+            SEPARATION_OFFSET_S: {
+              type: "number",
+              description: "Delay after burnout before stage jettison / separation, s. NaN: not stated."
+            },
+            DROP_ON_BURNOUT: {
+              type: "boolean",
+              description: "True when this stage separates and drops after burnout."
+            },
+            AERO_POLAR: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ROCAeroPolarPoint"
+              },
+              description: "Tabulated aerodynamic polar points across Mach / angle-of-attack regimes."
             }
           },
           additionalProperties: false
@@ -427186,7 +430288,14 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`
             "DF_ARRAY_SITE",
             "NAVAL_SHIPYARD",
             "DRY_DOCK",
-            "EXPEDITIONARY_MANUFACTURING_UNIT"
+            "EXPEDITIONARY_MANUFACTURING_UNIT",
+            "ICBM_SILO",
+            "SSBN_BASE",
+            "AEGIS_ASHORE_SITE",
+            "AIRBASE",
+            "MISSILE_GARRISON",
+            "ABM_DEFENSE_SITE",
+            "NAVAL_BASE"
           ]
         },
         siteLifecycleStatus: {
@@ -427222,7 +430331,8 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`
             "UNSPECIFIED",
             "OPERATOR",
             "OWNER",
-            "REGULATOR"
+            "REGULATOR",
+            "COMMAND"
           ]
         },
         sitQuantityKind: {
@@ -430199,6 +433309,68 @@ free text.`
           },
           additionalProperties: false
         },
+        SITAssetInventory: {
+          type: "object",
+          description: "One hosted armament, launch vehicle, or materiel inventory slot at a site.",
+          properties: {
+            SLOT_ID: {
+              type: "string",
+              description: "Stable slot identifier within this site record."
+            },
+            ASSET_STANDARD: {
+              type: "string",
+              description: 'Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").'
+            },
+            ASSET_RECORD_ID: {
+              type: "string",
+              description: "Identifier of the hosted asset record in ASSET_STANDARD."
+            },
+            ASSET_CID: {
+              type: "string",
+              description: "Optional CIDv1 pinning the exact hosted asset record bytes."
+            },
+            ASSET_NAME: {
+              type: "string",
+              description: "Display name of the hosted armament, vehicle, or system."
+            },
+            INITIAL_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty)."
+            },
+            REMAINING_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset)."
+            },
+            READY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Ready-to-launch or operationally available quantity at AS_OF_EPOCH."
+            },
+            BASELINE_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch when INITIAL_COUNT was established."
+            },
+            AS_OF_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state."
+            },
+            CITATION: {
+              $ref: "#/definitions/SITCitation",
+              description: "Provenance citation for the inventory count."
+            }
+          },
+          required: [
+            "SLOT_ID",
+            "ASSET_STANDARD",
+            "ASSET_RECORD_ID"
+          ],
+          additionalProperties: false
+        },
         SIT: {
           type: "object",
           description: "Site Information Message",
@@ -430414,6 +433586,13 @@ free text.`
               minimum: 0,
               maximum: 65535,
               description: "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated."
+            },
+            ASSET_INVENTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SITAssetInventory"
+              },
+              description: "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site."
             }
           },
           additionalProperties: false
@@ -433331,7 +436510,14 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
             "DF_ARRAY_SITE",
             "NAVAL_SHIPYARD",
             "DRY_DOCK",
-            "EXPEDITIONARY_MANUFACTURING_UNIT"
+            "EXPEDITIONARY_MANUFACTURING_UNIT",
+            "ICBM_SILO",
+            "SSBN_BASE",
+            "AEGIS_ASHORE_SITE",
+            "AIRBASE",
+            "MISSILE_GARRISON",
+            "ABM_DEFENSE_SITE",
+            "NAVAL_BASE"
           ]
         },
         siteLifecycleStatus: {
@@ -433367,7 +436553,8 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
             "UNSPECIFIED",
             "OPERATOR",
             "OWNER",
-            "REGULATOR"
+            "REGULATOR",
+            "COMMAND"
           ]
         },
         sitQuantityKind: {
@@ -436315,6 +439502,68 @@ free text.`
           },
           additionalProperties: false
         },
+        SITAssetInventory: {
+          type: "object",
+          description: "One hosted armament, launch vehicle, or materiel inventory slot at a site.",
+          properties: {
+            SLOT_ID: {
+              type: "string",
+              description: "Stable slot identifier within this site record."
+            },
+            ASSET_STANDARD: {
+              type: "string",
+              description: 'Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").'
+            },
+            ASSET_RECORD_ID: {
+              type: "string",
+              description: "Identifier of the hosted asset record in ASSET_STANDARD."
+            },
+            ASSET_CID: {
+              type: "string",
+              description: "Optional CIDv1 pinning the exact hosted asset record bytes."
+            },
+            ASSET_NAME: {
+              type: "string",
+              description: "Display name of the hosted armament, vehicle, or system."
+            },
+            INITIAL_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty)."
+            },
+            REMAINING_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset)."
+            },
+            READY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Ready-to-launch or operationally available quantity at AS_OF_EPOCH."
+            },
+            BASELINE_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch when INITIAL_COUNT was established."
+            },
+            AS_OF_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state."
+            },
+            CITATION: {
+              $ref: "#/definitions/SITCitation",
+              description: "Provenance citation for the inventory count."
+            }
+          },
+          required: [
+            "SLOT_ID",
+            "ASSET_STANDARD",
+            "ASSET_RECORD_ID"
+          ],
+          additionalProperties: false
+        },
         SIT: {
           type: "object",
           description: "Site Information Message",
@@ -436530,6 +439779,13 @@ free text.`
               minimum: 0,
               maximum: 65535,
               description: "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated."
+            },
+            ASSET_INVENTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SITAssetInventory"
+              },
+              description: "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site."
             }
           },
           additionalProperties: false
@@ -443790,7 +447046,14 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
             "DF_ARRAY_SITE",
             "NAVAL_SHIPYARD",
             "DRY_DOCK",
-            "EXPEDITIONARY_MANUFACTURING_UNIT"
+            "EXPEDITIONARY_MANUFACTURING_UNIT",
+            "ICBM_SILO",
+            "SSBN_BASE",
+            "AEGIS_ASHORE_SITE",
+            "AIRBASE",
+            "MISSILE_GARRISON",
+            "ABM_DEFENSE_SITE",
+            "NAVAL_BASE"
           ]
         },
         siteLifecycleStatus: {
@@ -443826,7 +447089,8 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
             "UNSPECIFIED",
             "OPERATOR",
             "OWNER",
-            "REGULATOR"
+            "REGULATOR",
+            "COMMAND"
           ]
         },
         sitQuantityKind: {
@@ -444696,6 +447960,68 @@ free text.`
           },
           additionalProperties: false
         },
+        SITAssetInventory: {
+          type: "object",
+          description: "One hosted armament, launch vehicle, or materiel inventory slot at a site.",
+          properties: {
+            SLOT_ID: {
+              type: "string",
+              description: "Stable slot identifier within this site record."
+            },
+            ASSET_STANDARD: {
+              type: "string",
+              description: 'Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").'
+            },
+            ASSET_RECORD_ID: {
+              type: "string",
+              description: "Identifier of the hosted asset record in ASSET_STANDARD."
+            },
+            ASSET_CID: {
+              type: "string",
+              description: "Optional CIDv1 pinning the exact hosted asset record bytes."
+            },
+            ASSET_NAME: {
+              type: "string",
+              description: "Display name of the hosted armament, vehicle, or system."
+            },
+            INITIAL_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty)."
+            },
+            REMAINING_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset)."
+            },
+            READY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Ready-to-launch or operationally available quantity at AS_OF_EPOCH."
+            },
+            BASELINE_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch when INITIAL_COUNT was established."
+            },
+            AS_OF_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state."
+            },
+            CITATION: {
+              $ref: "#/definitions/SITCitation",
+              description: "Provenance citation for the inventory count."
+            }
+          },
+          required: [
+            "SLOT_ID",
+            "ASSET_STANDARD",
+            "ASSET_RECORD_ID"
+          ],
+          additionalProperties: false
+        },
         SIT: {
           type: "object",
           description: "Site Information Message",
@@ -444911,6 +448237,13 @@ free text.`
               minimum: 0,
               maximum: 65535,
               description: "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated."
+            },
+            ASSET_INVENTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SITAssetInventory"
+              },
+              description: "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site."
             }
           },
           additionalProperties: false
@@ -484466,7 +487799,8 @@ verbatim what that source states about itself.`,
             "MANUFACTURER_CAD",
             "VERIFIED_NEI",
             "GROUND_TELESCOPE_MORPHOLOGY",
-            "SPECULATIVE_ESTIMATE"
+            "SPECULATIVE_ESTIMATE",
+            "SATELLITE_IMAGERY_DERIVED"
           ]
         },
         VAMVector3: {
@@ -492565,7 +495899,11 @@ balance service's own rate.`
             "PENETRATOR",
             "KINETIC_HTK",
             "SUBMUNITION",
-            "OTHER"
+            "OTHER",
+            "NUCLEAR_FISSION",
+            "THERMONUCLEAR",
+            "ENHANCED_RADIATION",
+            "NUCLEAR_EMP"
           ]
         },
         FuzeType: {
@@ -492671,6 +496009,38 @@ balance service's own rate.`
             PROVENANCE_NOTE: {
               type: "string",
               description: "Source citation or public-estimate provenance note."
+            },
+            YIELD_KT: {
+              type: "number",
+              description: "Nominal explosive yield in kilotons TNT equivalent. NaN means not stated."
+            },
+            MIN_YIELD_KT: {
+              type: "number",
+              description: "Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated."
+            },
+            MAX_YIELD_KT: {
+              type: "number",
+              description: "Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated."
+            },
+            MIRV_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated."
+            },
+            DECOY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of penetration aids / decoys carried by the payload bus. 0 means none or not stated."
+            },
+            CEP_M: {
+              type: "number",
+              description: "Circular error probable (CEP), m. NaN means not stated."
+            },
+            NOMINAL_BURST_HEIGHT_M: {
+              type: "number",
+              description: "Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated."
             }
           },
           additionalProperties: false
@@ -524711,7 +528081,10 @@ Decoding applies the inverses from the last back.`,
             "GNSS_DENIAL_SPOOF",
             "CYBER_TTC_DISRUPTION",
             "DEBRIS_IMPACT",
-            "MULTI_DOMAIN_ENGAGEMENT"
+            "MULTI_DOMAIN_ENGAGEMENT",
+            "CONVENTIONAL_BLAST",
+            "NUCLEAR_DETONATION",
+            "NUCLEAR_EMP"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -524755,6 +528128,18 @@ Decoding applies the inverses from the last back.`,
             MULTI_DOMAIN_ENGAGEMENT: {
               value: 9,
               description: "Multi-domain air, surface, or ground kinetic/EW engagement."
+            },
+            CONVENTIONAL_BLAST: {
+              value: 10,
+              description: "Conventional high-explosive or thermobaric surface/air detonation ($BLT)."
+            },
+            NUCLEAR_DETONATION: {
+              value: 11,
+              description: "Nuclear fission or thermonuclear detonation ($BLT)."
+            },
+            NUCLEAR_EMP: {
+              value: 12,
+              description: "High-altitude or localized nuclear electromagnetic pulse ($BLT)."
             }
           }
         },
@@ -524878,6 +528263,18 @@ Decoding applies the inverses from the last back.`,
                 MULTI_DOMAIN_ENGAGEMENT: {
                   value: 9,
                   description: "Multi-domain air, surface, or ground kinetic/EW engagement."
+                },
+                CONVENTIONAL_BLAST: {
+                  value: 10,
+                  description: "Conventional high-explosive or thermobaric surface/air detonation ($BLT)."
+                },
+                NUCLEAR_DETONATION: {
+                  value: 11,
+                  description: "Nuclear fission or thermonuclear detonation ($BLT)."
+                },
+                NUCLEAR_EMP: {
+                  value: 12,
+                  description: "High-altitude or localized nuclear electromagnetic pulse ($BLT)."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -524992,6 +528389,11 @@ Decoding applies the inverses from the last back.`,
             SUMMARY: {
               type: "string",
               description: "Short structured summary note for AAR timeline display.",
+              "x-flatbuffer-type": "string"
+            },
+            BLAST_EVENT_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.",
               "x-flatbuffer-type": "string"
             }
           },
@@ -531446,6 +534848,84 @@ angle (NEC's E(PHI), printed under "HOR.").`,
     ANI: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
+        pvnSourceKind: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "ElementSet",
+            "Ephemeris",
+            "Observation",
+            "Reference",
+            "Forecast",
+            "Model"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0,
+              description: "Not stated"
+            },
+            ElementSet: {
+              value: 1,
+              description: "Element sets of a catalog"
+            },
+            Ephemeris: {
+              value: 2,
+              description: "Ephemerides: states over time, from an operator or a precise-orbit service"
+            },
+            Observation: {
+              value: 3,
+              description: "Observations (ranges, angles, other measurements) that states are estimated from"
+            },
+            Reference: {
+              value: 4,
+              description: "Reference registers of sites and facilities (status, dates, identity)"
+            },
+            Forecast: {
+              value: 5,
+              description: "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+            },
+            Model: {
+              value: 6,
+              description: "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
+            }
+          }
+        },
+        pvnLicenseClass: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Reproducible",
+            "CiteOnly",
+            "ShareAlike",
+            "NonCommercial"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0,
+              description: "Not stated. Never a grant: treated as CiteOnly."
+            },
+            Reproducible: {
+              value: 1,
+              description: "The records may be republished, with the credit the terms ask."
+            },
+            CiteOnly: {
+              value: 2,
+              description: "The records are computed on and cited, never republished."
+            },
+            ShareAlike: {
+              value: 3,
+              description: "The records may be republished under the same terms, which every derived record carries."
+            },
+            NonCommercial: {
+              value: 4,
+              description: "The records may be republished for non-commercial use only."
+            }
+          }
+        },
         analyticProfile: {
           type: "string",
           enum: [
@@ -531584,6 +535064,272 @@ angle (NEC's E(PHI), printed under "HOR.").`,
             }
           }
         },
+        aniGroundObjectClass: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FIXED_WING_FIGHTER",
+            "FIXED_WING_BOMBER",
+            "FIXED_WING_TRANSPORT",
+            "FIXED_WING_ISR_AWACS",
+            "HELICOPTER",
+            "UAV",
+            "TEL_LAUNCHER",
+            "SAM_BATTERY",
+            "RADAR_SITE",
+            "ICBM_SILO_HEADWORKS",
+            "SURFACE_WARSHIP",
+            "AIRCRAFT_CARRIER",
+            "SUBMARINE",
+            "ARMORED_VEHICLE",
+            "SUPPORT_VEHICLE",
+            "HARDENED_AIRCRAFT_SHELTER",
+            "FUEL_STORAGE_TANK",
+            "RUNWAY_HELIPAD",
+            "OTHER_OBJECT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            FIXED_WING_FIGHTER: {
+              value: 1
+            },
+            FIXED_WING_BOMBER: {
+              value: 2
+            },
+            FIXED_WING_TRANSPORT: {
+              value: 3
+            },
+            FIXED_WING_ISR_AWACS: {
+              value: 4
+            },
+            HELICOPTER: {
+              value: 5
+            },
+            UAV: {
+              value: 6
+            },
+            TEL_LAUNCHER: {
+              value: 7
+            },
+            SAM_BATTERY: {
+              value: 8
+            },
+            RADAR_SITE: {
+              value: 9
+            },
+            ICBM_SILO_HEADWORKS: {
+              value: 10
+            },
+            SURFACE_WARSHIP: {
+              value: 11
+            },
+            AIRCRAFT_CARRIER: {
+              value: 12
+            },
+            SUBMARINE: {
+              value: 13
+            },
+            ARMORED_VEHICLE: {
+              value: 14
+            },
+            SUPPORT_VEHICLE: {
+              value: 15
+            },
+            HARDENED_AIRCRAFT_SHELTER: {
+              value: 16
+            },
+            FUEL_STORAGE_TANK: {
+              value: 17
+            },
+            RUNWAY_HELIPAD: {
+              value: 18
+            },
+            OTHER_OBJECT: {
+              value: 19
+            }
+          }
+        },
+        PVNSourceReceipt: {
+          type: "object",
+          description: "One retrieval of the source identified by the enclosing PVN.",
+          properties: {
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC time of retrieval with three fractional digits.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of bytes covered by SOURCE_SHA256, including only the bytes\nreceived for a range request.",
+              "x-flatbuffer-type": "uint64"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Public location of the retrieved material, free of access credentials.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Verbatim revision, edition or update marker when the source supplies one.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        PVN: {
+          type: "object",
+          description: "Product Provenance",
+          properties: {
+            SOURCE_ID: {
+              type: "string",
+              description: "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_KIND: {
+              $ref: "#/definitions/pvnSourceKind",
+              description: "What kind of data the source supplies.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                ElementSet: {
+                  value: 1,
+                  description: "Element sets of a catalog"
+                },
+                Ephemeris: {
+                  value: 2,
+                  description: "Ephemerides: states over time, from an operator or a precise-orbit service"
+                },
+                Observation: {
+                  value: 3,
+                  description: "Observations (ranges, angles, other measurements) that states are estimated from"
+                },
+                Reference: {
+                  value: 4,
+                  description: "Reference registers of sites and facilities (status, dates, identity)"
+                },
+                Forecast: {
+                  value: 5,
+                  description: "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+                },
+                Model: {
+                  value: 6,
+                  description: "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            ORIGINATOR: {
+              type: "string",
+              description: "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVIDER_ID: {
+              type: "string",
+              description: "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data.",
+              "x-flatbuffer-type": "string"
+            },
+            PRODUCER: {
+              type: "string",
+              description: "Identifier of the software that made the product from the source data,\nwith its version when it has one.",
+              "x-flatbuffer-type": "string"
+            },
+            LICENSE_CLASS: {
+              $ref: "#/definitions/pvnLicenseClass",
+              description: "What the source's terms permit for the product.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "Not stated. Never a grant: treated as CiteOnly."
+                },
+                Reproducible: {
+                  value: 1,
+                  description: "The records may be republished, with the credit the terms ask."
+                },
+                CiteOnly: {
+                  value: 2,
+                  description: "The records are computed on and cited, never republished."
+                },
+                ShareAlike: {
+                  value: 3,
+                  description: "The records may be republished under the same terms, which every derived record carries."
+                },
+                NonCommercial: {
+                  value: 4,
+                  description: "The records may be republished for non-commercial use only."
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            LICENSE_ID: {
+              type: "string",
+              description: "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register.",
+              "x-flatbuffer-type": "string"
+            },
+            LINEAGE: {
+              type: "string",
+              description: "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL).",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC fixed-millisecond time the source material was retrieved.\nFor several retrievals this is the latest time in SOURCE_RECEIPTS.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated.",
+              "x-flatbuffer-type": "uint64"
+            },
+            PRODUCER_SHA256: {
+              type: "string",
+              description: "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_RECEIPTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVNSourceReceipt"
+              },
+              description: "An absent or empty vector leaves the scalar fields above in effect\nfor one retrieval.\nFor several retrievals, list every capture of the same SOURCE_ID\nand SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.\nOrder by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,\nascending by UTF-8 bytes with an absent revision treated as empty.\nLeave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and\nSOURCE_BYTES at zero. Each digest and length describes one retrieval.",
+              "x-flatbuffer-type": "[PVNSourceReceipt]"
+            }
+          },
+          additionalProperties: false
+        },
         ANICallout: {
           type: "object",
           description: "One labelled feature of the picture, with its measured size. NaN means not stated.",
@@ -531670,6 +535416,236 @@ angle (NEC's E(PHI), printed under "HOR.").`,
               "x-flatbuffer-type": "string"
             }
           },
+          additionalProperties: false
+        },
+        ANIGroundDetection: {
+          type: "object",
+          description: "One georeferenced oriented ground-object detection extracted from overhead satellite imagery,\noptionally linked to its matched and footprint-scaled 3D visual asset ($VAM / $PVD).",
+          properties: {
+            DETECTION_ID: {
+              type: "string",
+              description: "Stable detection identifier within this $ANI record.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            OBJECT_CLASS: {
+              $ref: "#/definitions/aniGroundObjectClass",
+              description: "Semantic ground object class.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                FIXED_WING_FIGHTER: {
+                  value: 1
+                },
+                FIXED_WING_BOMBER: {
+                  value: 2
+                },
+                FIXED_WING_TRANSPORT: {
+                  value: 3
+                },
+                FIXED_WING_ISR_AWACS: {
+                  value: 4
+                },
+                HELICOPTER: {
+                  value: 5
+                },
+                UAV: {
+                  value: 6
+                },
+                TEL_LAUNCHER: {
+                  value: 7
+                },
+                SAM_BATTERY: {
+                  value: 8
+                },
+                RADAR_SITE: {
+                  value: 9
+                },
+                ICBM_SILO_HEADWORKS: {
+                  value: 10
+                },
+                SURFACE_WARSHIP: {
+                  value: 11
+                },
+                AIRCRAFT_CARRIER: {
+                  value: 12
+                },
+                SUBMARINE: {
+                  value: 13
+                },
+                ARMORED_VEHICLE: {
+                  value: 14
+                },
+                SUPPORT_VEHICLE: {
+                  value: 15
+                },
+                HARDENED_AIRCRAFT_SHELTER: {
+                  value: 16
+                },
+                FUEL_STORAGE_TANK: {
+                  value: 17
+                },
+                RUNWAY_HELIPAD: {
+                  value: 18
+                },
+                OTHER_OBJECT: {
+                  value: 19
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LABEL: {
+              type: "string",
+              description: 'Raw detector class label (e.g. "plane", "ship", "large-vehicle", "tel-launcher").',
+              "x-flatbuffer-type": "string"
+            },
+            SUBTYPE_LABEL: {
+              type: "string",
+              description: 'Fine-grained classification subtype (e.g. "B-52H", "F-35A", "Arleigh Burke", "DF-41 TEL").',
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Detection / classification confidence in [0, 1]. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            CENTER_LAT_DEG: {
+              type: "number",
+              description: "Detection centroid geodetic latitude, WGS-84 degrees north. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CENTER_LON_DEG: {
+              type: "number",
+              description: "Detection centroid geodetic longitude, WGS-84 degrees east. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_M: {
+              type: "number",
+              description: "Local ground elevation at detection centroid above WGS-84 ellipsoid, m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            HEADING_DEG: {
+              type: "number",
+              description: "Oriented major-axis heading clockwise from true north, degrees [0, 360). NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            LENGTH_M: {
+              type: "number",
+              description: "Estimated physical length along major axis, m. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            WIDTH_M: {
+              type: "number",
+              description: "Estimated physical width / beam across minor axis, m. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            HEIGHT_M: {
+              type: "number",
+              description: "Estimated physical height above ground, m. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            WINGSPAN_M: {
+              type: "number",
+              description: "Estimated aircraft wingspan (when applicable), m. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            FOOTPRINT_LON_LAT_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Oriented bounding polygon vertices as consecutive [lon, lat, ...] WGS-84 degree pairs.",
+              "x-flatbuffer-type": "[double]"
+            },
+            PIXEL_OBB_XYWHR: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Image-space oriented bounding box [cx_px, cy_px, w_px, h_px, angle_rad].",
+              "x-flatbuffer-type": "[float]"
+            },
+            GDI_ID: {
+              type: "string",
+              description: "Source $GDI ground imagery record identifier from which this detection was extracted.",
+              "x-flatbuffer-type": "string"
+            },
+            GDI_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the source $GDI record.",
+              "x-flatbuffer-type": "string"
+            },
+            SITE_ID: {
+              type: "string",
+              description: "Associated military base or launch site $SIT.ID where the object was observed.",
+              "x-flatbuffer-type": "string"
+            },
+            VAM_ID: {
+              type: "string",
+              description: "Matched 3D visual asset manifest $VAM.ID instantiated for this detection.",
+              "x-flatbuffer-type": "string"
+            },
+            VAM_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the matched $VAM record.",
+              "x-flatbuffer-type": "string"
+            },
+            VAM_VARIANT_ID: {
+              type: "string",
+              description: "Selected $VAM variant identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            PVD_VEHICLE_ID: {
+              type: "string",
+              description: "Optional matched $PVD procedural/parametric vehicle definition identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            MODEL_SCALE_FACTOR: {
+              type: "number",
+              description: "Uniform scale factor applied to fit the canonical 3D model to the detected footprint. NaN when unscaled.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            MODEL_SCALE_XYZ: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional non-uniform [sx, sy, sz] scale vector applied to fit length/width/height.",
+              "x-flatbuffer-type": "[float]"
+            },
+            MODEL_FIT_RESIDUAL_M: {
+              type: "number",
+              description: "Residual RMS dimensional fit error between the resized 3D model and measured footprint, m. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DETECTOR_MODEL_ID: {
+              type: "string",
+              description: "Identifier of the ONNX/WASM detector or classifier model that produced this detection.",
+              "x-flatbuffer-type": "string"
+            },
+            NOTES: {
+              type: "string",
+              description: "Additional analyst or automated pipeline notes.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          required: [
+            "DETECTION_ID"
+          ],
           additionalProperties: false
         },
         ANI: {
@@ -531901,6 +535877,29 @@ angle (NEC's E(PHI), printed under "HOR.").`,
               },
               description: "Labelled features of the picture",
               "x-flatbuffer-type": "[ANICallout]"
+            },
+            SITE_ID: {
+              type: "string",
+              description: "Associated ground site or military base $SIT.ID analyzed by this product.",
+              "x-flatbuffer-type": "string"
+            },
+            GDI_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the source $GDI ground imagery record.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of the imagery and analytic pipeline.",
+              "x-flatbuffer-type": "PVN"
+            },
+            GROUND_DETECTIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ANIGroundDetection"
+              },
+              description: "Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings.",
+              "x-flatbuffer-type": "[ANIGroundDetection]"
             }
           },
           additionalProperties: false
@@ -542953,6 +546952,1041 @@ serves the request, e.g. "bulk", "query", "status", "activity",
       $ref: "#/definitions/BFT",
       "x-flatbuffer-root-type": "BFT",
       "x-flatbuffer-file-identifier": "$BFT"
+    },
+    BLT: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        pvnSourceKind: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "ElementSet",
+            "Ephemeris",
+            "Observation",
+            "Reference",
+            "Forecast",
+            "Model"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0,
+              description: "Not stated"
+            },
+            ElementSet: {
+              value: 1,
+              description: "Element sets of a catalog"
+            },
+            Ephemeris: {
+              value: 2,
+              description: "Ephemerides: states over time, from an operator or a precise-orbit service"
+            },
+            Observation: {
+              value: 3,
+              description: "Observations (ranges, angles, other measurements) that states are estimated from"
+            },
+            Reference: {
+              value: 4,
+              description: "Reference registers of sites and facilities (status, dates, identity)"
+            },
+            Forecast: {
+              value: 5,
+              description: "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+            },
+            Model: {
+              value: 6,
+              description: "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
+            }
+          }
+        },
+        pvnLicenseClass: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Reproducible",
+            "CiteOnly",
+            "ShareAlike",
+            "NonCommercial"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0,
+              description: "Not stated. Never a grant: treated as CiteOnly."
+            },
+            Reproducible: {
+              value: 1,
+              description: "The records may be republished, with the credit the terms ask."
+            },
+            CiteOnly: {
+              value: 2,
+              description: "The records are computed on and cited, never republished."
+            },
+            ShareAlike: {
+              value: 3,
+              description: "The records may be republished under the same terms, which every derived record carries."
+            },
+            NonCommercial: {
+              value: 4,
+              description: "The records may be republished for non-commercial use only."
+            }
+          }
+        },
+        GJNGeometryType: {
+          type: "string",
+          enum: [
+            "POINT",
+            "MULTI_POINT",
+            "LINE_STRING",
+            "MULTI_LINE_STRING",
+            "POLYGON",
+            "MULTI_POLYGON",
+            "GEOMETRY_COLLECTION"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            POINT: {
+              value: 0
+            },
+            MULTI_POINT: {
+              value: 1
+            },
+            LINE_STRING: {
+              value: 2
+            },
+            MULTI_LINE_STRING: {
+              value: 3
+            },
+            POLYGON: {
+              value: 4
+            },
+            MULTI_POLYGON: {
+              value: 5
+            },
+            GEOMETRY_COLLECTION: {
+              value: 6
+            }
+          }
+        },
+        bltDetonationKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CONVENTIONAL_HE",
+            "THERMOBARIC",
+            "NUCLEAR_SURFACE_BURST",
+            "NUCLEAR_AIRBURST",
+            "NUCLEAR_SUBSURFACE_BURST",
+            "NUCLEAR_HIGH_ALTITUDE",
+            "NUCLEAR_UNDERWATER_BURST",
+            "HYPERVELOCITY_KINETIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            CONVENTIONAL_HE: {
+              value: 1
+            },
+            THERMOBARIC: {
+              value: 2
+            },
+            NUCLEAR_SURFACE_BURST: {
+              value: 3
+            },
+            NUCLEAR_AIRBURST: {
+              value: 4
+            },
+            NUCLEAR_SUBSURFACE_BURST: {
+              value: 5
+            },
+            NUCLEAR_HIGH_ALTITUDE: {
+              value: 6
+            },
+            NUCLEAR_UNDERWATER_BURST: {
+              value: 7
+            },
+            HYPERVELOCITY_KINETIC: {
+              value: 8
+            }
+          }
+        },
+        bltZoneKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FIREBALL",
+            "CRATER_APPARENT",
+            "CRATER_LIP",
+            "OVERPRESSURE_20_PSI",
+            "OVERPRESSURE_10_PSI",
+            "OVERPRESSURE_5_PSI",
+            "OVERPRESSURE_2_PSI",
+            "OVERPRESSURE_1_PSI",
+            "THERMAL_THIRD_DEGREE",
+            "THERMAL_SECOND_DEGREE",
+            "THERMAL_FIRST_DEGREE",
+            "RADIATION_500_REM",
+            "RADIATION_100_REM",
+            "FALLOUT_PLUME",
+            "CUSTOM_CONTOUR"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            FIREBALL: {
+              value: 1
+            },
+            CRATER_APPARENT: {
+              value: 2
+            },
+            CRATER_LIP: {
+              value: 3
+            },
+            OVERPRESSURE_20_PSI: {
+              value: 4
+            },
+            OVERPRESSURE_10_PSI: {
+              value: 5
+            },
+            OVERPRESSURE_5_PSI: {
+              value: 6
+            },
+            OVERPRESSURE_2_PSI: {
+              value: 7
+            },
+            OVERPRESSURE_1_PSI: {
+              value: 8
+            },
+            THERMAL_THIRD_DEGREE: {
+              value: 9
+            },
+            THERMAL_SECOND_DEGREE: {
+              value: 10
+            },
+            THERMAL_FIRST_DEGREE: {
+              value: 11
+            },
+            RADIATION_500_REM: {
+              value: 12
+            },
+            RADIATION_100_REM: {
+              value: 13
+            },
+            FALLOUT_PLUME: {
+              value: 14
+            },
+            CUSTOM_CONTOUR: {
+              value: 15
+            }
+          }
+        },
+        PVNSourceReceipt: {
+          type: "object",
+          description: "One retrieval of the source identified by the enclosing PVN.",
+          properties: {
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC time of retrieval with three fractional digits.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of bytes covered by SOURCE_SHA256, including only the bytes\nreceived for a range request.",
+              "x-flatbuffer-type": "uint64"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Public location of the retrieved material, free of access credentials.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Verbatim revision, edition or update marker when the source supplies one.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        PVN: {
+          type: "object",
+          description: "Product Provenance",
+          properties: {
+            SOURCE_ID: {
+              type: "string",
+              description: "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_KIND: {
+              $ref: "#/definitions/pvnSourceKind",
+              description: "What kind of data the source supplies.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                ElementSet: {
+                  value: 1,
+                  description: "Element sets of a catalog"
+                },
+                Ephemeris: {
+                  value: 2,
+                  description: "Ephemerides: states over time, from an operator or a precise-orbit service"
+                },
+                Observation: {
+                  value: 3,
+                  description: "Observations (ranges, angles, other measurements) that states are estimated from"
+                },
+                Reference: {
+                  value: 4,
+                  description: "Reference registers of sites and facilities (status, dates, identity)"
+                },
+                Forecast: {
+                  value: 5,
+                  description: "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+                },
+                Model: {
+                  value: 6,
+                  description: "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            ORIGINATOR: {
+              type: "string",
+              description: "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVIDER_ID: {
+              type: "string",
+              description: "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data.",
+              "x-flatbuffer-type": "string"
+            },
+            PRODUCER: {
+              type: "string",
+              description: "Identifier of the software that made the product from the source data,\nwith its version when it has one.",
+              "x-flatbuffer-type": "string"
+            },
+            LICENSE_CLASS: {
+              $ref: "#/definitions/pvnLicenseClass",
+              description: "What the source's terms permit for the product.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "Not stated. Never a grant: treated as CiteOnly."
+                },
+                Reproducible: {
+                  value: 1,
+                  description: "The records may be republished, with the credit the terms ask."
+                },
+                CiteOnly: {
+                  value: 2,
+                  description: "The records are computed on and cited, never republished."
+                },
+                ShareAlike: {
+                  value: 3,
+                  description: "The records may be republished under the same terms, which every derived record carries."
+                },
+                NonCommercial: {
+                  value: 4,
+                  description: "The records may be republished for non-commercial use only."
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            LICENSE_ID: {
+              type: "string",
+              description: "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register.",
+              "x-flatbuffer-type": "string"
+            },
+            LINEAGE: {
+              type: "string",
+              description: "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL).",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC fixed-millisecond time the source material was retrieved.\nFor several retrievals this is the latest time in SOURCE_RECEIPTS.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated.",
+              "x-flatbuffer-type": "uint64"
+            },
+            PRODUCER_SHA256: {
+              type: "string",
+              description: "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_RECEIPTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVNSourceReceipt"
+              },
+              description: "An absent or empty vector leaves the scalar fields above in effect\nfor one retrieval.\nFor several retrievals, list every capture of the same SOURCE_ID\nand SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.\nOrder by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,\nascending by UTF-8 bytes with an absent revision treated as empty.\nLeave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and\nSOURCE_BYTES at zero. Each digest and length describes one retrieval.",
+              "x-flatbuffer-type": "[PVNSourceReceipt]"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNPosition: {
+          type: "object",
+          description: "A single position (longitude, latitude, optional altitude)",
+          properties: {
+            LONGITUDE: {
+              type: "number",
+              description: "Longitude in decimal degrees (WGS84)",
+              "x-flatbuffer-type": "double"
+            },
+            LATITUDE: {
+              type: "number",
+              description: "Latitude in decimal degrees (WGS84)",
+              "x-flatbuffer-type": "double"
+            },
+            ALTITUDE: {
+              type: "number",
+              description: "Altitude in meters above WGS84 ellipsoid (optional)",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_ALTITUDE: {
+              type: "boolean",
+              description: "True if altitude was explicitly provided (distinguishes 0 from absent)",
+              "x-flatbuffer-type": "bool"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNLinearRing: {
+          type: "object",
+          description: "A linear ring is a closed LineString with 4+ positions (first = last)",
+          properties: {
+            POSITIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPosition"
+              },
+              description: "Ordered positions forming the ring",
+              "x-flatbuffer-type": "[GJNPosition]"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNPolygonRings: {
+          type: "object",
+          description: "A polygon represented as an array of rings (outer boundary + holes)",
+          properties: {
+            RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNLinearRing"
+              },
+              description: "Rings: first is outer boundary, rest are holes",
+              "x-flatbuffer-type": "[GJNLinearRing]"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNGeometry: {
+          type: "object",
+          description: "GeoJSON Geometry object",
+          properties: {
+            TYPE: {
+              $ref: "#/definitions/GJNGeometryType",
+              description: "Geometry type",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                POINT: {
+                  value: 0
+                },
+                MULTI_POINT: {
+                  value: 1
+                },
+                LINE_STRING: {
+                  value: 2
+                },
+                MULTI_LINE_STRING: {
+                  value: 3
+                },
+                POLYGON: {
+                  value: 4
+                },
+                MULTI_POLYGON: {
+                  value: 5
+                },
+                GEOMETRY_COLLECTION: {
+                  value: 6
+                }
+              }
+            },
+            POINT: {
+              $ref: "#/definitions/GJNPosition",
+              description: "Single position (for Point)",
+              "x-flatbuffer-type": "GJNPosition"
+            },
+            POSITIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPosition"
+              },
+              description: "Array of positions (for MultiPoint, LineString)",
+              "x-flatbuffer-type": "[GJNPosition]"
+            },
+            RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNLinearRing"
+              },
+              description: "Array of position arrays (for MultiLineString, Polygon rings)",
+              "x-flatbuffer-type": "[GJNLinearRing]"
+            },
+            POLYGON_RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPolygonRings"
+              },
+              description: "Array of polygons each as array of rings (for MultiPolygon)",
+              "x-flatbuffer-type": "[GJNPolygonRings]"
+            },
+            GEOMETRIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNGeometry"
+              },
+              description: "Child geometries (for GeometryCollection)",
+              "x-flatbuffer-type": "[GJNGeometry]"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional, per RFC 7946 Section 5)",
+              "x-flatbuffer-type": "GJNBoundingBox"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNProperty: {
+          type: "object",
+          description: "A key-value property entry for Feature properties",
+          properties: {
+            KEY: {
+              type: "string",
+              description: "Property key",
+              "x-flatbuffer-type": "string"
+            },
+            VALUE: {
+              type: "string",
+              description: "Property value as string",
+              "x-flatbuffer-type": "string"
+            },
+            NUM_VALUE: {
+              type: "number",
+              description: "Property value as number (use if numeric)",
+              "x-flatbuffer-type": "double"
+            },
+            IS_NUMERIC: {
+              type: "boolean",
+              description: "True if NUM_VALUE should be used instead of VALUE",
+              "x-flatbuffer-type": "bool"
+            },
+            IS_BOOL: {
+              type: "boolean",
+              description: "True if this property value is a boolean",
+              "x-flatbuffer-type": "bool"
+            },
+            BOOL_VALUE: {
+              type: "boolean",
+              description: "Boolean value (use when IS_BOOL is true)",
+              "x-flatbuffer-type": "bool"
+            },
+            IS_NULL: {
+              type: "boolean",
+              description: "True if this property value is JSON null",
+              "x-flatbuffer-type": "bool"
+            },
+            JSON_VALUE: {
+              type: "string",
+              description: "Raw JSON string for complex values (objects, arrays)",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNFeature: {
+          type: "object",
+          description: "GeoJSON Feature object",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Feature identifier (optional, string form)",
+              "x-flatbuffer-type": "string"
+            },
+            GEOMETRY: {
+              $ref: "#/definitions/GJNGeometry",
+              description: "Geometry of the feature",
+              "x-flatbuffer-type": "GJNGeometry"
+            },
+            PROPERTIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNProperty"
+              },
+              description: "Properties as key-value pairs",
+              "x-flatbuffer-type": "[GJNProperty]"
+            },
+            NUM_ID: {
+              type: "number",
+              description: "Numeric feature identifier (use when ID_IS_NUMERIC is true)",
+              "x-flatbuffer-type": "double"
+            },
+            ID_IS_NUMERIC: {
+              type: "boolean",
+              description: "True if the feature id is numeric rather than string",
+              "x-flatbuffer-type": "bool"
+            },
+            HAS_GEOMETRY: {
+              type: "boolean",
+              description: "True if the feature has a geometry (false means geometry was JSON null)",
+              "x-flatbuffer-type": "bool"
+            },
+            PROPERTIES_IS_NULL: {
+              type: "boolean",
+              description: "True if properties was JSON null (vs empty object)",
+              "x-flatbuffer-type": "bool"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional, per RFC 7946 Section 5)",
+              "x-flatbuffer-type": "GJNBoundingBox"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNBoundingBox: {
+          type: "object",
+          description: "GeoJSON Bounding Box [west, south, east, north] or [west, south, min-alt, east, north, max-alt]",
+          properties: {
+            WEST: {
+              type: "number",
+              description: "Western longitude",
+              "x-flatbuffer-type": "double"
+            },
+            SOUTH: {
+              type: "number",
+              description: "Southern latitude",
+              "x-flatbuffer-type": "double"
+            },
+            EAST: {
+              type: "number",
+              description: "Eastern longitude",
+              "x-flatbuffer-type": "double"
+            },
+            NORTH: {
+              type: "number",
+              description: "Northern latitude",
+              "x-flatbuffer-type": "double"
+            },
+            MIN_ALTITUDE: {
+              type: "number",
+              description: "Minimum altitude (optional)",
+              "x-flatbuffer-type": "double"
+            },
+            MAX_ALTITUDE: {
+              type: "number",
+              description: "Maximum altitude (optional)",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_ALTITUDE: {
+              type: "boolean",
+              description: "True if the bbox includes altitude (6 values vs 4)",
+              "x-flatbuffer-type": "bool"
+            }
+          },
+          additionalProperties: false
+        },
+        GJN: {
+          type: "object",
+          description: "GeoJSON FeatureCollection",
+          properties: {
+            FEATURES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNFeature"
+              },
+              description: "Features in the collection",
+              "x-flatbuffer-type": "[GJNFeature]"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional)",
+              "x-flatbuffer-type": "GJNBoundingBox"
+            }
+          },
+          additionalProperties: false
+        },
+        BLTZone: {
+          type: "object",
+          description: "One spatial effect contour or damage ring produced by the detonation.",
+          properties: {
+            ZONE_KIND: {
+              $ref: "#/definitions/bltZoneKind",
+              description: "Physical effect category of this contour.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                FIREBALL: {
+                  value: 1
+                },
+                CRATER_APPARENT: {
+                  value: 2
+                },
+                CRATER_LIP: {
+                  value: 3
+                },
+                OVERPRESSURE_20_PSI: {
+                  value: 4
+                },
+                OVERPRESSURE_10_PSI: {
+                  value: 5
+                },
+                OVERPRESSURE_5_PSI: {
+                  value: 6
+                },
+                OVERPRESSURE_2_PSI: {
+                  value: 7
+                },
+                OVERPRESSURE_1_PSI: {
+                  value: 8
+                },
+                THERMAL_THIRD_DEGREE: {
+                  value: 9
+                },
+                THERMAL_SECOND_DEGREE: {
+                  value: 10
+                },
+                THERMAL_FIRST_DEGREE: {
+                  value: 11
+                },
+                RADIATION_500_REM: {
+                  value: 12
+                },
+                RADIATION_100_REM: {
+                  value: 13
+                },
+                FALLOUT_PLUME: {
+                  value: 14
+                },
+                CUSTOM_CONTOUR: {
+                  value: 15
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LABEL: {
+              type: "string",
+              description: 'Human-readable contour label (e.g. "5 psi overpressure", "3rd-degree thermal").',
+              "x-flatbuffer-type": "string"
+            },
+            RADIUS_M: {
+              type: "number",
+              description: "Equivalent circular radius from ground zero, m. NaN when non-circular or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THRESHOLD_VALUE: {
+              type: "number",
+              description: "Threshold physical quantity defining this contour (e.g. 34.47 for 5 psi in kPa). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THRESHOLD_UNITS: {
+              type: "string",
+              description: 'Units for THRESHOLD_VALUE (e.g. "kPa", "psi", "J/cm^2", "Sv", "Gy/h").',
+              "x-flatbuffer-type": "string"
+            },
+            FOOTPRINT: {
+              $ref: "#/definitions/GJN",
+              description: "Optional GeoJSON polygon or multipolygon footprint (e.g. terrain-masked or wind-sheared fallout plume).",
+              "x-flatbuffer-type": "GJN"
+            }
+          },
+          additionalProperties: false
+        },
+        BLT: {
+          type: "object",
+          description: "Blast and Detonation Phenomenology ($BLT)",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Globally unique identifier for this detonation event.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            NOTIONAL: {
+              type: "boolean",
+              description: "True when this event is from a simulation, study, or exercise.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            DETONATION_KIND: {
+              $ref: "#/definitions/bltDetonationKind",
+              description: "Physical detonation class and burst regime.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                CONVENTIONAL_HE: {
+                  value: 1
+                },
+                THERMOBARIC: {
+                  value: 2
+                },
+                NUCLEAR_SURFACE_BURST: {
+                  value: 3
+                },
+                NUCLEAR_AIRBURST: {
+                  value: 4
+                },
+                NUCLEAR_SUBSURFACE_BURST: {
+                  value: 5
+                },
+                NUCLEAR_HIGH_ALTITUDE: {
+                  value: 6
+                },
+                NUCLEAR_UNDERWATER_BURST: {
+                  value: 7
+                },
+                HYPERVELOCITY_KINETIC: {
+                  value: 8
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Detonation epoch in ISO 8601 UTC format.",
+              "x-flatbuffer-type": "string"
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Ground zero geodetic latitude, WGS-84 degrees north. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Ground zero geodetic longitude, WGS-84 degrees east. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            BURST_HEIGHT_M: {
+              type: "number",
+              description: "Height of burst above local terrain surface, m (0 = surface burst, negative = subsurface). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TERRAIN_ELEVATION_M: {
+              type: "number",
+              description: "Local terrain elevation at ground zero above WGS-84 ellipsoid, m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            YIELD_KT: {
+              type: "number",
+              description: "Explosive yield in kilotons TNT equivalent (1 kt = 4.184e12 J). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TNT_EQUIVALENT_KG: {
+              type: "number",
+              description: "TNT-equivalent charge mass in kilograms (useful for conventional munitions). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FISSION_FRACTION: {
+              type: "number",
+              description: "Fission yield fraction in [0, 1] for thermonuclear devices (governs prompt radiation and fallout). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FIREBALL_MAX_RADIUS_M: {
+              type: "number",
+              description: "Maximum luminous fireball radius, m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FIREBALL_DURATION_S: {
+              type: "number",
+              description: "Luminous fireball duration (second thermal pulse end), s. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CLOUD_TOP_ALTITUDE_M: {
+              type: "number",
+              description: "Stabilized mushroom/plume cloud top altitude above ground level, m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CLOUD_BASE_ALTITUDE_M: {
+              type: "number",
+              description: "Stabilized mushroom cloud cap base altitude above ground level, m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CLOUD_CAP_RADIUS_M: {
+              type: "number",
+              description: "Stabilized mushroom cloud cap outer radius, m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CLOUD_STEM_RADIUS_M: {
+              type: "number",
+              description: "Stabilized cloud stem radius, m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CLOUD_STABILIZATION_TIME_S: {
+              type: "number",
+              description: "Time from detonation to stabilized cloud top, s. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SHOCKWAVE_DURATION_S: {
+              type: "number",
+              description: "Positive-phase blast wave duration at reference overpressure, s. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CRATER_RADIUS_M: {
+              type: "number",
+              description: "Apparent excavated crater radius (surface/near-surface bursts), m. 0 or NaN for airbursts.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CRATER_DEPTH_M: {
+              type: "number",
+              description: "Apparent excavated crater depth, m. 0 or NaN for airbursts.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CRATER_LIP_HEIGHT_M: {
+              type: "number",
+              description: "Raised crater ejecta lip height above original terrain, m. 0 or NaN for airbursts.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EMP_PEAK_FIELD_V_PER_M: {
+              type: "number",
+              description: "Peak electromagnetic pulse (E1) electric field strength at ground zero, V/m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_SPEED_MPS: {
+              type: "number",
+              description: "Ambient tropospheric wind speed used for cloud drift and fallout shear, m/s. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_BEARING_DEG: {
+              type: "number",
+              description: "Ambient wind heading (direction wind blows toward), degrees clockwise from true north. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ORIGINATING_LAM_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the originating $LAM launch/trajectory record.",
+              "x-flatbuffer-type": "string"
+            },
+            ORIGINATING_MSL_ID: {
+              type: "string",
+              description: "Optional originating $MSL missile or RV entity identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_SITE_ID: {
+              type: "string",
+              description: "Optional target $SIT.ID at or near ground zero.",
+              "x-flatbuffer-type": "string"
+            },
+            MODEL_NAME: {
+              type: "string",
+              description: 'Name of the physical blast effects model (e.g. "Glasstone-Dolan-1977", "Kinney-Graham").',
+              "x-flatbuffer-type": "string"
+            },
+            MODEL_VERSION: {
+              type: "string",
+              description: "Version of the blast effects model or producing module.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Source provenance and producing module metadata.",
+              "x-flatbuffer-type": "PVN"
+            },
+            ZONES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/BLTZone"
+              },
+              description: "Concentric and wind-sheared physical effect zones.",
+              "x-flatbuffer-type": "[BLTZone]"
+            },
+            NOTES: {
+              type: "string",
+              description: "Additional engineering notes or caveats.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          required: [
+            "ID"
+          ],
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/BLT",
+      "x-flatbuffer-root-type": "BLT",
+      "x-flatbuffer-file-identifier": "$BLT"
     },
     BMC: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
@@ -611991,7 +617025,8 @@ assumptions".`,
           enum: [
             "UNSPECIFIED",
             "DEBRIS_CLOUD",
-            "RF_DENIAL_AREA"
+            "RF_DENIAL_AREA",
+            "BLAST_DETONATION"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -612006,6 +617041,10 @@ assumptions".`,
             RF_DENIAL_AREA: {
               value: 2,
               description: "An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE."
+            },
+            BLAST_DETONATION: {
+              value: 3,
+              description: "A blast or nuclear detonation: EVENT is a $BLT."
             }
           }
         },
@@ -612014,7 +617053,9 @@ assumptions".`,
           enum: [
             "UNSPECIFIED",
             "SPACE_OBJECT",
-            "GROUND_SITE"
+            "GROUND_SITE",
+            "BUILDING_STRUCTURE",
+            "URBAN_POPULATION_CELL"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -612027,6 +617068,14 @@ assumptions".`,
             },
             GROUND_SITE: {
               value: 2
+            },
+            BUILDING_STRUCTURE: {
+              value: 3,
+              description: "An individual building or urban structure footprint affected by a blast event."
+            },
+            URBAN_POPULATION_CELL: {
+              value: 4,
+              description: "A gridded urban population cell affected by a blast or fallout zone."
             }
           }
         },
@@ -641518,6 +646567,14 @@ assumptions".`,
                 },
                 GROUND_SITE: {
                   value: 2
+                },
+                BUILDING_STRUCTURE: {
+                  value: 3,
+                  description: "An individual building or urban structure footprint affected by a blast event."
+                },
+                URBAN_POPULATION_CELL: {
+                  value: 4,
+                  description: "A gridded urban population cell affected by a blast or fallout zone."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -641693,6 +646750,10 @@ assumptions".`,
                 RF_DENIAL_AREA: {
                   value: 2,
                   description: "An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE."
+                },
+                BLAST_DETONATION: {
+                  value: 3,
+                  description: "A blast or nuclear detonation: EVENT is a $BLT."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -696362,6 +701423,43 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
     DMG: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
+        GJNGeometryType: {
+          type: "string",
+          enum: [
+            "POINT",
+            "MULTI_POINT",
+            "LINE_STRING",
+            "MULTI_LINE_STRING",
+            "POLYGON",
+            "MULTI_POLYGON",
+            "GEOMETRY_COLLECTION"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            POINT: {
+              value: 0
+            },
+            MULTI_POINT: {
+              value: 1
+            },
+            LINE_STRING: {
+              value: 2
+            },
+            MULTI_LINE_STRING: {
+              value: 3
+            },
+            POLYGON: {
+              value: 4
+            },
+            MULTI_POLYGON: {
+              value: 5
+            },
+            GEOMETRY_COLLECTION: {
+              value: 6
+            }
+          }
+        },
         ModuleType: {
           type: "string",
           enum: [
@@ -696412,7 +701510,15 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
             "THERMAL_LOUVER",
             "STRUCTURAL_PIER",
             "STRUCTURAL_SPAN",
-            "STRUCTURAL_GIRDER"
+            "STRUCTURAL_GIRDER",
+            "BUILDING_ROOF",
+            "BUILDING_FACADE",
+            "BUILDING_CORE",
+            "BUILDING_FOUNDATION",
+            "RUNWAY_SURFACE",
+            "SILO_DOOR",
+            "REVETMENT",
+            "HARDENED_BUNKER"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -696560,6 +701666,30 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
             },
             STRUCTURAL_GIRDER: {
               value: 47
+            },
+            BUILDING_ROOF: {
+              value: 48
+            },
+            BUILDING_FACADE: {
+              value: 49
+            },
+            BUILDING_CORE: {
+              value: 50
+            },
+            BUILDING_FOUNDATION: {
+              value: 51
+            },
+            RUNWAY_SURFACE: {
+              value: 52
+            },
+            SILO_DOOR: {
+              value: 53
+            },
+            REVETMENT: {
+              value: 54
+            },
+            HARDENED_BUNKER: {
+              value: 55
             }
           }
         },
@@ -696682,7 +701812,13 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
             "RF_COMMS_DENIED",
             "CYBER_BUS_TAKEOVER",
             "STRUCTURAL_MEMBER_SEVERANCE",
-            "PIER_COLLAPSE"
+            "PIER_COLLAPSE",
+            "BLAST_OVERPRESSURE",
+            "THERMAL_FLASH",
+            "CRATER_EXCAVATION",
+            "DEBRIS_STRIKE",
+            "GROUND_SHOCK",
+            "EMP_DAMAGE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -696728,8 +701864,480 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
             },
             PIER_COLLAPSE: {
               value: 13
+            },
+            BLAST_OVERPRESSURE: {
+              value: 14
+            },
+            THERMAL_FLASH: {
+              value: 15
+            },
+            CRATER_EXCAVATION: {
+              value: 16
+            },
+            DEBRIS_STRIKE: {
+              value: 17
+            },
+            GROUND_SHOCK: {
+              value: 18
+            },
+            EMP_DAMAGE: {
+              value: 19
             }
           }
+        },
+        dmgStructuralDamageClass: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "INTACT",
+            "LIGHT_FACADE",
+            "MODERATE_ROOF_BREACH",
+            "HEAVY_PARTIAL_COLLAPSE",
+            "SEVERE_RUBBLE",
+            "VAPORIZED_CRATER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            INTACT: {
+              value: 1
+            },
+            LIGHT_FACADE: {
+              value: 2
+            },
+            MODERATE_ROOF_BREACH: {
+              value: 3
+            },
+            HEAVY_PARTIAL_COLLAPSE: {
+              value: 4
+            },
+            SEVERE_RUBBLE: {
+              value: 5
+            },
+            VAPORIZED_CRATER: {
+              value: 6
+            }
+          }
+        },
+        GJNPosition: {
+          type: "object",
+          description: "A single position (longitude, latitude, optional altitude)",
+          properties: {
+            LONGITUDE: {
+              type: "number",
+              description: "Longitude in decimal degrees (WGS84)",
+              "x-flatbuffer-type": "double"
+            },
+            LATITUDE: {
+              type: "number",
+              description: "Latitude in decimal degrees (WGS84)",
+              "x-flatbuffer-type": "double"
+            },
+            ALTITUDE: {
+              type: "number",
+              description: "Altitude in meters above WGS84 ellipsoid (optional)",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_ALTITUDE: {
+              type: "boolean",
+              description: "True if altitude was explicitly provided (distinguishes 0 from absent)",
+              "x-flatbuffer-type": "bool"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNLinearRing: {
+          type: "object",
+          description: "A linear ring is a closed LineString with 4+ positions (first = last)",
+          properties: {
+            POSITIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPosition"
+              },
+              description: "Ordered positions forming the ring",
+              "x-flatbuffer-type": "[GJNPosition]"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNPolygonRings: {
+          type: "object",
+          description: "A polygon represented as an array of rings (outer boundary + holes)",
+          properties: {
+            RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNLinearRing"
+              },
+              description: "Rings: first is outer boundary, rest are holes",
+              "x-flatbuffer-type": "[GJNLinearRing]"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNGeometry: {
+          type: "object",
+          description: "GeoJSON Geometry object",
+          properties: {
+            TYPE: {
+              $ref: "#/definitions/GJNGeometryType",
+              description: "Geometry type",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                POINT: {
+                  value: 0
+                },
+                MULTI_POINT: {
+                  value: 1
+                },
+                LINE_STRING: {
+                  value: 2
+                },
+                MULTI_LINE_STRING: {
+                  value: 3
+                },
+                POLYGON: {
+                  value: 4
+                },
+                MULTI_POLYGON: {
+                  value: 5
+                },
+                GEOMETRY_COLLECTION: {
+                  value: 6
+                }
+              }
+            },
+            POINT: {
+              $ref: "#/definitions/GJNPosition",
+              description: "Single position (for Point)",
+              "x-flatbuffer-type": "GJNPosition"
+            },
+            POSITIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPosition"
+              },
+              description: "Array of positions (for MultiPoint, LineString)",
+              "x-flatbuffer-type": "[GJNPosition]"
+            },
+            RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNLinearRing"
+              },
+              description: "Array of position arrays (for MultiLineString, Polygon rings)",
+              "x-flatbuffer-type": "[GJNLinearRing]"
+            },
+            POLYGON_RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPolygonRings"
+              },
+              description: "Array of polygons each as array of rings (for MultiPolygon)",
+              "x-flatbuffer-type": "[GJNPolygonRings]"
+            },
+            GEOMETRIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNGeometry"
+              },
+              description: "Child geometries (for GeometryCollection)",
+              "x-flatbuffer-type": "[GJNGeometry]"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional, per RFC 7946 Section 5)",
+              "x-flatbuffer-type": "GJNBoundingBox"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNProperty: {
+          type: "object",
+          description: "A key-value property entry for Feature properties",
+          properties: {
+            KEY: {
+              type: "string",
+              description: "Property key",
+              "x-flatbuffer-type": "string"
+            },
+            VALUE: {
+              type: "string",
+              description: "Property value as string",
+              "x-flatbuffer-type": "string"
+            },
+            NUM_VALUE: {
+              type: "number",
+              description: "Property value as number (use if numeric)",
+              "x-flatbuffer-type": "double"
+            },
+            IS_NUMERIC: {
+              type: "boolean",
+              description: "True if NUM_VALUE should be used instead of VALUE",
+              "x-flatbuffer-type": "bool"
+            },
+            IS_BOOL: {
+              type: "boolean",
+              description: "True if this property value is a boolean",
+              "x-flatbuffer-type": "bool"
+            },
+            BOOL_VALUE: {
+              type: "boolean",
+              description: "Boolean value (use when IS_BOOL is true)",
+              "x-flatbuffer-type": "bool"
+            },
+            IS_NULL: {
+              type: "boolean",
+              description: "True if this property value is JSON null",
+              "x-flatbuffer-type": "bool"
+            },
+            JSON_VALUE: {
+              type: "string",
+              description: "Raw JSON string for complex values (objects, arrays)",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNFeature: {
+          type: "object",
+          description: "GeoJSON Feature object",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Feature identifier (optional, string form)",
+              "x-flatbuffer-type": "string"
+            },
+            GEOMETRY: {
+              $ref: "#/definitions/GJNGeometry",
+              description: "Geometry of the feature",
+              "x-flatbuffer-type": "GJNGeometry"
+            },
+            PROPERTIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNProperty"
+              },
+              description: "Properties as key-value pairs",
+              "x-flatbuffer-type": "[GJNProperty]"
+            },
+            NUM_ID: {
+              type: "number",
+              description: "Numeric feature identifier (use when ID_IS_NUMERIC is true)",
+              "x-flatbuffer-type": "double"
+            },
+            ID_IS_NUMERIC: {
+              type: "boolean",
+              description: "True if the feature id is numeric rather than string",
+              "x-flatbuffer-type": "bool"
+            },
+            HAS_GEOMETRY: {
+              type: "boolean",
+              description: "True if the feature has a geometry (false means geometry was JSON null)",
+              "x-flatbuffer-type": "bool"
+            },
+            PROPERTIES_IS_NULL: {
+              type: "boolean",
+              description: "True if properties was JSON null (vs empty object)",
+              "x-flatbuffer-type": "bool"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional, per RFC 7946 Section 5)",
+              "x-flatbuffer-type": "GJNBoundingBox"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNBoundingBox: {
+          type: "object",
+          description: "GeoJSON Bounding Box [west, south, east, north] or [west, south, min-alt, east, north, max-alt]",
+          properties: {
+            WEST: {
+              type: "number",
+              description: "Western longitude",
+              "x-flatbuffer-type": "double"
+            },
+            SOUTH: {
+              type: "number",
+              description: "Southern latitude",
+              "x-flatbuffer-type": "double"
+            },
+            EAST: {
+              type: "number",
+              description: "Eastern longitude",
+              "x-flatbuffer-type": "double"
+            },
+            NORTH: {
+              type: "number",
+              description: "Northern latitude",
+              "x-flatbuffer-type": "double"
+            },
+            MIN_ALTITUDE: {
+              type: "number",
+              description: "Minimum altitude (optional)",
+              "x-flatbuffer-type": "double"
+            },
+            MAX_ALTITUDE: {
+              type: "number",
+              description: "Maximum altitude (optional)",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_ALTITUDE: {
+              type: "boolean",
+              description: "True if the bbox includes altitude (6 values vs 4)",
+              "x-flatbuffer-type": "bool"
+            }
+          },
+          additionalProperties: false
+        },
+        GJN: {
+          type: "object",
+          description: "GeoJSON FeatureCollection",
+          properties: {
+            FEATURES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNFeature"
+              },
+              description: "Features in the collection",
+              "x-flatbuffer-type": "[GJNFeature]"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional)",
+              "x-flatbuffer-type": "GJNBoundingBox"
+            }
+          },
+          additionalProperties: false
+        },
+        DMGBuildingDeformation: {
+          type: "object",
+          description: "Per-building or per-structure physical deformation state driven by a $BLT detonation event.",
+          properties: {
+            BUILDING_ID: {
+              type: "string",
+              description: "Stable building or structure identifier (e.g. Overture/OSM/RealityEdge building ID).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Building centroid geodetic latitude, degrees north. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Building centroid geodetic longitude, degrees east. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DISTANCE_FROM_GZ_M: {
+              type: "number",
+              description: "Ground range from detonation ground zero, m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PEAK_OVERPRESSURE_KPA: {
+              type: "number",
+              description: "Peak incident blast overpressure at the building, kPa. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DYNAMIC_PRESSURE_KPA: {
+              type: "number",
+              description: "Peak dynamic (wind) blast pressure at the building, kPa. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_FLUENCE_J_PER_CM2: {
+              type: "number",
+              description: "Incident thermal fluence at the building, J/cm^2. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DAMAGE_CLASS: {
+              $ref: "#/definitions/dmgStructuralDamageClass",
+              description: "Assigned structural damage classification.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                INTACT: {
+                  value: 1
+                },
+                LIGHT_FACADE: {
+                  value: 2
+                },
+                MODERATE_ROOF_BREACH: {
+                  value: 3
+                },
+                HEAVY_PARTIAL_COLLAPSE: {
+                  value: 4
+                },
+                SEVERE_RUBBLE: {
+                  value: 5
+                },
+                VAPORIZED_CRATER: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            HEIGHT_SCALE: {
+              type: "number",
+              description: "Vertical height retention factor in [0, 1] (1 = intact height, 0 = flattened/vaporized).",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "1.0"
+            },
+            TILT_RAD: {
+              type: "number",
+              description: "Structural lean / topple tilt angle away from ground zero, radians.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "0.0"
+            },
+            TILT_AZIMUTH_RAD: {
+              type: "number",
+              description: "Azimuth direction of structural lean / topple (clockwise from true north), radians.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "0.0"
+            },
+            RUBBLE_FRACTION: {
+              type: "number",
+              description: "Fraction of structure converted to collapsed rubble in [0, 1].",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "0.0"
+            },
+            SCORCH_FRACTION: {
+              type: "number",
+              description: "Surface thermal charring / scorch intensity in [0, 1].",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "0.0"
+            },
+            CRATER_DEPTH_M: {
+              type: "number",
+              description: "Local crater subsidence depth under this structure, m.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "0.0"
+            },
+            FOOTPRINT: {
+              $ref: "#/definitions/GJN",
+              description: "Optional GeoJSON polygon footprint of the affected structure.",
+              "x-flatbuffer-type": "GJN"
+            }
+          },
+          required: [
+            "BUILDING_ID"
+          ],
+          additionalProperties: false
         },
         DMGSubsystemState: {
           type: "object",
@@ -696884,6 +702492,30 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
                 },
                 STRUCTURAL_GIRDER: {
                   value: 47
+                },
+                BUILDING_ROOF: {
+                  value: 48
+                },
+                BUILDING_FACADE: {
+                  value: 49
+                },
+                BUILDING_CORE: {
+                  value: 50
+                },
+                BUILDING_FOUNDATION: {
+                  value: 51
+                },
+                RUNWAY_SURFACE: {
+                  value: 52
+                },
+                SILO_DOOR: {
+                  value: 53
+                },
+                REVETMENT: {
+                  value: 54
+                },
+                HARDENED_BUNKER: {
+                  value: 55
                 }
               },
               "x-flatbuffer-default": "ENGINE"
@@ -696967,6 +702599,24 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
                 },
                 PIER_COLLAPSE: {
                   value: 13
+                },
+                BLAST_OVERPRESSURE: {
+                  value: 14
+                },
+                THERMAL_FLASH: {
+                  value: 15
+                },
+                CRATER_EXCAVATION: {
+                  value: 16
+                },
+                DEBRIS_STRIKE: {
+                  value: 17
+                },
+                GROUND_SHOCK: {
+                  value: 18
+                },
+                EMP_DAMAGE: {
+                  value: 19
                 }
               },
               "x-flatbuffer-default": "NONE"
@@ -697109,6 +702759,19 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
               },
               description: "Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).",
               "x-flatbuffer-type": "[DMGSubsystemState]"
+            },
+            BLAST_EVENT_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the originating $BLT blast/detonation event record.",
+              "x-flatbuffer-type": "string"
+            },
+            BUILDING_DEFORMATIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/DMGBuildingDeformation"
+              },
+              description: "Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.",
+              "x-flatbuffer-type": "[DMGBuildingDeformation]"
             }
           },
           additionalProperties: false
@@ -746855,6 +752518,84 @@ Decoding applies the inverses from the last back.`,
     GDI: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
+        pvnSourceKind: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "ElementSet",
+            "Ephemeris",
+            "Observation",
+            "Reference",
+            "Forecast",
+            "Model"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0,
+              description: "Not stated"
+            },
+            ElementSet: {
+              value: 1,
+              description: "Element sets of a catalog"
+            },
+            Ephemeris: {
+              value: 2,
+              description: "Ephemerides: states over time, from an operator or a precise-orbit service"
+            },
+            Observation: {
+              value: 3,
+              description: "Observations (ranges, angles, other measurements) that states are estimated from"
+            },
+            Reference: {
+              value: 4,
+              description: "Reference registers of sites and facilities (status, dates, identity)"
+            },
+            Forecast: {
+              value: 5,
+              description: "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+            },
+            Model: {
+              value: 6,
+              description: "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
+            }
+          }
+        },
+        pvnLicenseClass: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Reproducible",
+            "CiteOnly",
+            "ShareAlike",
+            "NonCommercial"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0,
+              description: "Not stated. Never a grant: treated as CiteOnly."
+            },
+            Reproducible: {
+              value: 1,
+              description: "The records may be republished, with the credit the terms ask."
+            },
+            CiteOnly: {
+              value: 2,
+              description: "The records are computed on and cited, never republished."
+            },
+            ShareAlike: {
+              value: 3,
+              description: "The records may be republished under the same terms, which every derived record carries."
+            },
+            NonCommercial: {
+              value: 4,
+              description: "The records may be republished for non-commercial use only."
+            }
+          }
+        },
         imageFormat: {
           type: "string",
           enum: [
@@ -747037,6 +752778,183 @@ Decoding applies the inverses from the last back.`,
               description: "Judged by a person, without a solver."
             }
           }
+        },
+        PVNSourceReceipt: {
+          type: "object",
+          description: "One retrieval of the source identified by the enclosing PVN.",
+          properties: {
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC time of retrieval with three fractional digits.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of bytes covered by SOURCE_SHA256, including only the bytes\nreceived for a range request.",
+              "x-flatbuffer-type": "uint64"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Public location of the retrieved material, free of access credentials.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Verbatim revision, edition or update marker when the source supplies one.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        PVN: {
+          type: "object",
+          description: "Product Provenance",
+          properties: {
+            SOURCE_ID: {
+              type: "string",
+              description: "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_KIND: {
+              $ref: "#/definitions/pvnSourceKind",
+              description: "What kind of data the source supplies.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                ElementSet: {
+                  value: 1,
+                  description: "Element sets of a catalog"
+                },
+                Ephemeris: {
+                  value: 2,
+                  description: "Ephemerides: states over time, from an operator or a precise-orbit service"
+                },
+                Observation: {
+                  value: 3,
+                  description: "Observations (ranges, angles, other measurements) that states are estimated from"
+                },
+                Reference: {
+                  value: 4,
+                  description: "Reference registers of sites and facilities (status, dates, identity)"
+                },
+                Forecast: {
+                  value: 5,
+                  description: "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+                },
+                Model: {
+                  value: 6,
+                  description: "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            ORIGINATOR: {
+              type: "string",
+              description: "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVIDER_ID: {
+              type: "string",
+              description: "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data.",
+              "x-flatbuffer-type": "string"
+            },
+            PRODUCER: {
+              type: "string",
+              description: "Identifier of the software that made the product from the source data,\nwith its version when it has one.",
+              "x-flatbuffer-type": "string"
+            },
+            LICENSE_CLASS: {
+              $ref: "#/definitions/pvnLicenseClass",
+              description: "What the source's terms permit for the product.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "Not stated. Never a grant: treated as CiteOnly."
+                },
+                Reproducible: {
+                  value: 1,
+                  description: "The records may be republished, with the credit the terms ask."
+                },
+                CiteOnly: {
+                  value: 2,
+                  description: "The records are computed on and cited, never republished."
+                },
+                ShareAlike: {
+                  value: 3,
+                  description: "The records may be republished under the same terms, which every derived record carries."
+                },
+                NonCommercial: {
+                  value: 4,
+                  description: "The records may be republished for non-commercial use only."
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            LICENSE_ID: {
+              type: "string",
+              description: "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register.",
+              "x-flatbuffer-type": "string"
+            },
+            LINEAGE: {
+              type: "string",
+              description: "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL).",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC fixed-millisecond time the source material was retrieved.\nFor several retrievals this is the latest time in SOURCE_RECEIPTS.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated.",
+              "x-flatbuffer-type": "uint64"
+            },
+            PRODUCER_SHA256: {
+              type: "string",
+              description: "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_RECEIPTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVNSourceReceipt"
+              },
+              description: "An absent or empty vector leaves the scalar fields above in effect\nfor one retrieval.\nFor several retrievals, list every capture of the same SOURCE_ID\nand SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.\nOrder by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,\nascending by UTF-8 bytes with an absent revision treated as empty.\nLeave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and\nSOURCE_BYTES at zero. Each digest and length describes one retrieval.",
+              "x-flatbuffer-type": "[PVNSourceReceipt]"
+            }
+          },
+          additionalProperties: false
         },
         GDIStream: {
           type: "object",
@@ -747484,6 +753402,42 @@ Decoding applies the inverses from the last back.`,
               type: "string",
               description: "Spacecraft ephemeris or state vector used for the camera position: the CID\nof its record, or its publisher's identifier or URL. Absent means not stated.",
               "x-flatbuffer-type": "string"
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Full structured provenance and license metadata for this imagery product.",
+              "x-flatbuffer-type": "PVN"
+            },
+            IMAGER_NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            IMAGER_OBJECT_ID: {
+              type: "string",
+              description: "COSPAR international designator or platform identifier of the imaging satellite.",
+              "x-flatbuffer-type": "string"
+            },
+            OFF_NADIR_DEG: {
+              type: "number",
+              description: "Sensor off-nadir look angle at capture time, degrees. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SUN_ELEVATION_DEG: {
+              type: "number",
+              description: "Solar elevation angle above local horizon at capture time, degrees. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SUN_AZIMUTH_DEG: {
+              type: "number",
+              description: "Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -802067,7 +808021,14 @@ stated.`,
             "DF_ARRAY_SITE",
             "NAVAL_SHIPYARD",
             "DRY_DOCK",
-            "EXPEDITIONARY_MANUFACTURING_UNIT"
+            "EXPEDITIONARY_MANUFACTURING_UNIT",
+            "ICBM_SILO",
+            "SSBN_BASE",
+            "AEGIS_ASHORE_SITE",
+            "AIRBASE",
+            "MISSILE_GARRISON",
+            "ABM_DEFENSE_SITE",
+            "NAVAL_BASE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -802193,6 +808154,34 @@ stated.`,
             EXPEDITIONARY_MANUFACTURING_UNIT: {
               value: 34,
               description: "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
+            },
+            ICBM_SILO: {
+              value: 35,
+              description: "A hardened underground missile launch silo or silo complex"
+            },
+            SSBN_BASE: {
+              value: 36,
+              description: "A ballistic missile submarine homeport or strategic naval base"
+            },
+            AEGIS_ASHORE_SITE: {
+              value: 37,
+              description: "A fixed land-based missile defense interceptor site"
+            },
+            AIRBASE: {
+              value: 38,
+              description: "A military airbase or bomber/fighter airfield"
+            },
+            MISSILE_GARRISON: {
+              value: 39,
+              description: "A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex"
+            },
+            ABM_DEFENSE_SITE: {
+              value: 40,
+              description: "An anti-ballistic missile or strategic air-defense interceptor site"
+            },
+            NAVAL_BASE: {
+              value: 41,
+              description: "A military naval base or surface fleet port"
             }
           }
         },
@@ -802305,7 +808294,8 @@ stated.`,
             "UNSPECIFIED",
             "OPERATOR",
             "OWNER",
-            "REGULATOR"
+            "REGULATOR",
+            "COMMAND"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -802325,6 +808315,10 @@ stated.`,
             REGULATOR: {
               value: 3,
               description: "Licenses and inspects the site"
+            },
+            COMMAND: {
+              value: 4,
+              description: "Higher military command, service branch, or operational formation exercising authority over the site"
             }
           }
         },
@@ -802780,7 +808774,12 @@ stated.`,
             "HYBRID",
             "ION",
             "NUCLEAR_THERMAL",
-            "OTHER"
+            "OTHER",
+            "TURBOJET",
+            "TURBOFAN",
+            "RAMJET",
+            "SCRAMJET",
+            "DUAL_MODE_SCRAMJET"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -802802,6 +808801,26 @@ stated.`,
             },
             OTHER: {
               value: 5
+            },
+            TURBOJET: {
+              value: 6,
+              description: "Air-breathing turbojet engine."
+            },
+            TURBOFAN: {
+              value: 7,
+              description: "Air-breathing turbofan engine."
+            },
+            RAMJET: {
+              value: 8,
+              description: "Air-breathing ramjet engine."
+            },
+            SCRAMJET: {
+              value: 9,
+              description: "Air-breathing supersonic combustion ramjet engine."
+            },
+            DUAL_MODE_SCRAMJET: {
+              value: 10,
+              description: "Dual-mode ramjet/scramjet propulsion system."
             }
           }
         },
@@ -803191,7 +809210,18 @@ stated.`,
             "COAST",
             "ORBIT_INSERTION",
             "ABORT",
-            "COMPLETE"
+            "COMPLETE",
+            "POWERED_GLIDE",
+            "HYPERSONIC_GLIDE",
+            "MIDCOURSE_COAST",
+            "PBV_DEPLOYMENT",
+            "MIRV_SEPARATION",
+            "REENTRY",
+            "TERMINAL",
+            "INTERCEPT",
+            "IMPACT",
+            "CRUISE",
+            "DETONATION"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -803225,6 +809255,39 @@ stated.`,
             },
             COMPLETE: {
               value: 9
+            },
+            POWERED_GLIDE: {
+              value: 10
+            },
+            HYPERSONIC_GLIDE: {
+              value: 11
+            },
+            MIDCOURSE_COAST: {
+              value: 12
+            },
+            PBV_DEPLOYMENT: {
+              value: 13
+            },
+            MIRV_SEPARATION: {
+              value: 14
+            },
+            REENTRY: {
+              value: 15
+            },
+            TERMINAL: {
+              value: 16
+            },
+            INTERCEPT: {
+              value: 17
+            },
+            IMPACT: {
+              value: 18
+            },
+            CRUISE: {
+              value: 19
+            },
+            DETONATION: {
+              value: 20
             }
           }
         },
@@ -803430,7 +809493,12 @@ stated.`,
             "UPPER_STAGE_DISPOSAL",
             "SHIP_REENTRY",
             "ESTIMATED_ORBIT",
-            "OTHER"
+            "OTHER",
+            "MIRV_RV",
+            "GLIDE_VEHICLE",
+            "DECOY",
+            "POST_BOOST_VEHICLE",
+            "INTERCEPTOR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -803470,6 +809538,26 @@ stated.`,
             OTHER: {
               value: 8,
               description: "None of the above; the branch's NAME says what it is."
+            },
+            MIRV_RV: {
+              value: 9,
+              description: "An independently targetable reentry vehicle separated from a post-boost bus."
+            },
+            GLIDE_VEHICLE: {
+              value: 10,
+              description: "A hypersonic boost-glide vehicle separated from its booster."
+            },
+            DECOY: {
+              value: 11,
+              description: "A penetration aid or decoy deployed in midcourse."
+            },
+            POST_BOOST_VEHICLE: {
+              value: 12,
+              description: "A post-boost vehicle / warhead dispense bus after final main-stage separation."
+            },
+            INTERCEPTOR: {
+              value: 13,
+              description: "A missile-defense or counter-strike interceptor branch."
             }
           }
         },
@@ -826023,6 +832111,10 @@ free text.`,
                 REGULATOR: {
                   value: 3,
                   description: "Licenses and inspects the site"
+                },
+                COMMAND: {
+                  value: 4,
+                  description: "Higher military command, service branch, or operational formation exercising authority over the site"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -826297,6 +832389,85 @@ free text.`,
           },
           additionalProperties: false
         },
+        SITAssetInventory: {
+          type: "object",
+          description: "One hosted armament, launch vehicle, or materiel inventory slot at a site.",
+          properties: {
+            SLOT_ID: {
+              type: "string",
+              description: "Stable slot identifier within this site record.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_STANDARD: {
+              type: "string",
+              description: 'Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_RECORD_ID: {
+              type: "string",
+              description: "Identifier of the hosted asset record in ASSET_STANDARD.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_CID: {
+              type: "string",
+              description: "Optional CIDv1 pinning the exact hosted asset record bytes.",
+              "x-flatbuffer-type": "string"
+            },
+            ASSET_NAME: {
+              type: "string",
+              description: "Display name of the hosted armament, vehicle, or system.",
+              "x-flatbuffer-type": "string"
+            },
+            INITIAL_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            REMAINING_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            READY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Ready-to-launch or operationally available quantity at AS_OF_EPOCH.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            BASELINE_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch when INITIAL_COUNT was established.",
+              "x-flatbuffer-type": "string"
+            },
+            AS_OF_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state.",
+              "x-flatbuffer-type": "string"
+            },
+            CITATION: {
+              $ref: "#/definitions/SITCitation",
+              description: "Provenance citation for the inventory count.",
+              "x-flatbuffer-type": "SITCitation"
+            }
+          },
+          required: [
+            "SLOT_ID",
+            "ASSET_STANDARD",
+            "ASSET_RECORD_ID"
+          ],
+          additionalProperties: false
+        },
         SIT: {
           type: "object",
           description: "Site Information Message",
@@ -826443,6 +832614,34 @@ free text.`,
                 EXPEDITIONARY_MANUFACTURING_UNIT: {
                   value: 34,
                   description: "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
+                },
+                ICBM_SILO: {
+                  value: 35,
+                  description: "A hardened underground missile launch silo or silo complex"
+                },
+                SSBN_BASE: {
+                  value: 36,
+                  description: "A ballistic missile submarine homeport or strategic naval base"
+                },
+                AEGIS_ASHORE_SITE: {
+                  value: 37,
+                  description: "A fixed land-based missile defense interceptor site"
+                },
+                AIRBASE: {
+                  value: 38,
+                  description: "A military airbase or bomber/fighter airfield"
+                },
+                MISSILE_GARRISON: {
+                  value: 39,
+                  description: "A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex"
+                },
+                ABM_DEFENSE_SITE: {
+                  value: 40,
+                  description: "An anti-ballistic missile or strategic air-defense interceptor site"
+                },
+                NAVAL_BASE: {
+                  value: 41,
+                  description: "A military naval base or surface fleet port"
                 }
               }
             },
@@ -826753,6 +832952,14 @@ free text.`,
               maximum: 65535,
               description: "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated.",
               "x-flatbuffer-type": "uint16"
+            },
+            ASSET_INVENTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SITAssetInventory"
+              },
+              description: "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.",
+              "x-flatbuffer-type": "[SITAssetInventory]"
             }
           },
           additionalProperties: false
@@ -827591,6 +833798,43 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
+        ROCAeroPolarPoint: {
+          type: "object",
+          description: "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.\nNaN means not stated.",
+          properties: {
+            MACH: {
+              type: "number",
+              description: "Freestream Mach number.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ALPHA_DEG: {
+              type: "number",
+              description: "Angle of attack, degrees.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CD: {
+              type: "number",
+              description: "Drag coefficient referenced to REFERENCE_AREA_M2.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CL: {
+              type: "number",
+              description: "Lift coefficient referenced to REFERENCE_AREA_M2.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            L_OVER_D: {
+              type: "number",
+              description: "Lift-to-drag ratio at this flight condition.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
         ROCFigureSource: {
           type: "object",
           description: "The source of one or more figures of the table that carries this entry.\nA figure without an entry has no source, and a reader that needs a\nsourced figure refuses it.",
@@ -827783,6 +834027,56 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               description: "Lift over drag at hypersonic speed, for a stage that glides back. NaN: not\nstated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            DIAMETER_M: {
+              type: "number",
+              description: "Outer diameter of the stage, m. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LENGTH_M: {
+              type: "number",
+              description: "Overall length of the stage, m. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            REFERENCE_AREA_M2: {
+              type: "number",
+              description: "Aerodynamic reference cross-sectional area, m^2. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_COEFFICIENT: {
+              type: "number",
+              description: "Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            IGNITION_DELAY_S: {
+              type: "number",
+              description: "Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SEPARATION_OFFSET_S: {
+              type: "number",
+              description: "Delay after burnout before stage jettison / separation, s. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DROP_ON_BURNOUT: {
+              type: "boolean",
+              description: "True when this stage separates and drops after burnout.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            AERO_POLAR: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ROCAeroPolarPoint"
+              },
+              description: "Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.",
+              "x-flatbuffer-type": "[ROCAeroPolarPoint]"
             }
           },
           additionalProperties: false
@@ -827841,6 +834135,26 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 },
                 OTHER: {
                   value: 5
+                },
+                TURBOJET: {
+                  value: 6,
+                  description: "Air-breathing turbojet engine."
+                },
+                TURBOFAN: {
+                  value: 7,
+                  description: "Air-breathing turbofan engine."
+                },
+                RAMJET: {
+                  value: 8,
+                  description: "Air-breathing ramjet engine."
+                },
+                SCRAMJET: {
+                  value: 9,
+                  description: "Air-breathing supersonic combustion ramjet engine."
+                },
+                DUAL_MODE_SCRAMJET: {
+                  value: 10,
+                  description: "Dual-mode ramjet/scramjet propulsion system."
                 }
               }
             },
@@ -829450,6 +835764,39 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 },
                 COMPLETE: {
                   value: 9
+                },
+                POWERED_GLIDE: {
+                  value: 10
+                },
+                HYPERSONIC_GLIDE: {
+                  value: 11
+                },
+                MIDCOURSE_COAST: {
+                  value: 12
+                },
+                PBV_DEPLOYMENT: {
+                  value: 13
+                },
+                MIRV_SEPARATION: {
+                  value: 14
+                },
+                REENTRY: {
+                  value: 15
+                },
+                TERMINAL: {
+                  value: 16
+                },
+                INTERCEPT: {
+                  value: 17
+                },
+                IMPACT: {
+                  value: 18
+                },
+                CRUISE: {
+                  value: 19
+                },
+                DETONATION: {
+                  value: 20
                 }
               }
             },
@@ -829480,6 +835827,22 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               },
               description: "VAMPart.ID of each vehicle part the event moves, in the $VAM of the\nvehicle, such as the stage or fairing that separates.",
               "x-flatbuffer-type": "[string]"
+            },
+            END_EPOCH: {
+              type: "string",
+              description: "End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event.",
+              "x-flatbuffer-type": "string"
+            },
+            DURATION_S: {
+              type: "number",
+              description: "Duration of the event or phase span in seconds. NaN means not stated or instantaneous.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PARENT_EVENT_ID: {
+              type: "string",
+              description: "Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -829773,6 +836136,26 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 OTHER: {
                   value: 8,
                   description: "None of the above; the branch's NAME says what it is."
+                },
+                MIRV_RV: {
+                  value: 9,
+                  description: "An independently targetable reentry vehicle separated from a post-boost bus."
+                },
+                GLIDE_VEHICLE: {
+                  value: 10,
+                  description: "A hypersonic boost-glide vehicle separated from its booster."
+                },
+                DECOY: {
+                  value: 11,
+                  description: "A penetration aid or decoy deployed in midcourse."
+                },
+                POST_BOOST_VEHICLE: {
+                  value: 12,
+                  description: "A post-boost vehicle / warhead dispense bus after final main-stage separation."
+                },
+                INTERCEPTOR: {
+                  value: 13,
+                  description: "A missile-defense or counter-strike interceptor branch."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -829916,6 +836299,26 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 OTHER: {
                   value: 8,
                   description: "None of the above; the branch's NAME says what it is."
+                },
+                MIRV_RV: {
+                  value: 9,
+                  description: "An independently targetable reentry vehicle separated from a post-boost bus."
+                },
+                GLIDE_VEHICLE: {
+                  value: 10,
+                  description: "A hypersonic boost-glide vehicle separated from its booster."
+                },
+                DECOY: {
+                  value: 11,
+                  description: "A penetration aid or decoy deployed in midcourse."
+                },
+                POST_BOOST_VEHICLE: {
+                  value: 12,
+                  description: "A post-boost vehicle / warhead dispense bus after final main-stage separation."
+                },
+                INTERCEPTOR: {
+                  value: 13,
+                  description: "A missile-defense or counter-strike interceptor branch."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -830011,6 +836414,26 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 OTHER: {
                   value: 8,
                   description: "None of the above; the branch's NAME says what it is."
+                },
+                MIRV_RV: {
+                  value: 9,
+                  description: "An independently targetable reentry vehicle separated from a post-boost bus."
+                },
+                GLIDE_VEHICLE: {
+                  value: 10,
+                  description: "A hypersonic boost-glide vehicle separated from its booster."
+                },
+                DECOY: {
+                  value: 11,
+                  description: "A penetration aid or decoy deployed in midcourse."
+                },
+                POST_BOOST_VEHICLE: {
+                  value: 12,
+                  description: "A post-boost vehicle / warhead dispense bus after final main-stage separation."
+                },
+                INTERCEPTOR: {
+                  value: 13,
+                  description: "A missile-defense or counter-strike interceptor branch."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -830056,6 +836479,47 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               $ref: "#/definitions/OEM",
               description: "Ephemeris of the branch.",
               "x-flatbuffer-type": "OEM"
+            },
+            TARGET_LATITUDE_DEG: {
+              type: "number",
+              description: "Target geodetic latitude for this branch, degrees north. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TARGET_LONGITUDE_DEG: {
+              type: "number",
+              description: "Target geodetic longitude for this branch, degrees east. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TARGET_ALTITUDE_M: {
+              type: "number",
+              description: "Target altitude above WGS-84 ellipsoid, m. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TARGET_SITE_ID: {
+              type: "string",
+              description: "Optional target $SIT.ID for this branch.",
+              "x-flatbuffer-type": "string"
+            },
+            WARHEAD_YIELD_KT: {
+              type: "number",
+              description: "Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DETONATION_HEIGHT_M: {
+              type: "number",
+              description: "Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SEPARATION_TIME_S: {
+              type: "number",
+              description: "Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           required: [
@@ -830372,6 +836836,39 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 },
                 COMPLETE: {
                   value: 9
+                },
+                POWERED_GLIDE: {
+                  value: 10
+                },
+                HYPERSONIC_GLIDE: {
+                  value: 11
+                },
+                MIDCOURSE_COAST: {
+                  value: 12
+                },
+                PBV_DEPLOYMENT: {
+                  value: 13
+                },
+                MIRV_SEPARATION: {
+                  value: 14
+                },
+                REENTRY: {
+                  value: 15
+                },
+                TERMINAL: {
+                  value: 16
+                },
+                INTERCEPT: {
+                  value: 17
+                },
+                IMPACT: {
+                  value: 18
+                },
+                CRUISE: {
+                  value: 19
+                },
+                DETONATION: {
+                  value: 20
                 }
               }
             },
@@ -830739,6 +837236,44 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               },
               description: "Places to watch from, the best first.",
               "x-flatbuffer-type": "[LaunchViewingRecommendation]"
+            },
+            TARGET_LATITUDE_DEG: {
+              type: "number",
+              description: "Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TARGET_LONGITUDE_DEG: {
+              type: "number",
+              description: "Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TARGET_ALTITUDE_M: {
+              type: "number",
+              description: "Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TARGET_SITE_ID: {
+              type: "string",
+              description: "Optional primary target $SIT.ID.",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Optional primary target entity identifier (e.g. satellite or moving track).",
+              "x-flatbuffer-type": "string"
+            },
+            MILESTONES_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the companion $MLS mission milestones timeline record.",
+              "x-flatbuffer-type": "string"
+            },
+            MANEUVER_PLAN_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the companion $MNV burn/maneuver plan record.",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -835489,7 +842024,14 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             "DF_ARRAY_SITE",
             "NAVAL_SHIPYARD",
             "DRY_DOCK",
-            "EXPEDITIONARY_MANUFACTURING_UNIT"
+            "EXPEDITIONARY_MANUFACTURING_UNIT",
+            "ICBM_SILO",
+            "SSBN_BASE",
+            "AEGIS_ASHORE_SITE",
+            "AIRBASE",
+            "MISSILE_GARRISON",
+            "ABM_DEFENSE_SITE",
+            "NAVAL_BASE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -835615,6 +842157,34 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             EXPEDITIONARY_MANUFACTURING_UNIT: {
               value: 34,
               description: "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
+            },
+            ICBM_SILO: {
+              value: 35,
+              description: "A hardened underground missile launch silo or silo complex"
+            },
+            SSBN_BASE: {
+              value: 36,
+              description: "A ballistic missile submarine homeport or strategic naval base"
+            },
+            AEGIS_ASHORE_SITE: {
+              value: 37,
+              description: "A fixed land-based missile defense interceptor site"
+            },
+            AIRBASE: {
+              value: 38,
+              description: "A military airbase or bomber/fighter airfield"
+            },
+            MISSILE_GARRISON: {
+              value: 39,
+              description: "A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex"
+            },
+            ABM_DEFENSE_SITE: {
+              value: 40,
+              description: "An anti-ballistic missile or strategic air-defense interceptor site"
+            },
+            NAVAL_BASE: {
+              value: 41,
+              description: "A military naval base or surface fleet port"
             }
           }
         },
@@ -835727,7 +842297,8 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             "UNSPECIFIED",
             "OPERATOR",
             "OWNER",
-            "REGULATOR"
+            "REGULATOR",
+            "COMMAND"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -835747,6 +842318,10 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             REGULATOR: {
               value: 3,
               description: "Licenses and inspects the site"
+            },
+            COMMAND: {
+              value: 4,
+              description: "Higher military command, service branch, or operational formation exercising authority over the site"
             }
           }
         },
@@ -837290,7 +843865,12 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             "HYBRID",
             "ION",
             "NUCLEAR_THERMAL",
-            "OTHER"
+            "OTHER",
+            "TURBOJET",
+            "TURBOFAN",
+            "RAMJET",
+            "SCRAMJET",
+            "DUAL_MODE_SCRAMJET"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -837312,6 +843892,26 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             OTHER: {
               value: 5
+            },
+            TURBOJET: {
+              value: 6,
+              description: "Air-breathing turbojet engine."
+            },
+            TURBOFAN: {
+              value: 7,
+              description: "Air-breathing turbofan engine."
+            },
+            RAMJET: {
+              value: 8,
+              description: "Air-breathing ramjet engine."
+            },
+            SCRAMJET: {
+              value: 9,
+              description: "Air-breathing supersonic combustion ramjet engine."
+            },
+            DUAL_MODE_SCRAMJET: {
+              value: 10,
+              description: "Dual-mode ramjet/scramjet propulsion system."
             }
           }
         },
@@ -839276,6 +845876,10 @@ free text.`,
                 REGULATOR: {
                   value: 3,
                   description: "Licenses and inspects the site"
+                },
+                COMMAND: {
+                  value: 4,
+                  description: "Higher military command, service branch, or operational formation exercising authority over the site"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -839550,6 +846154,85 @@ free text.`,
           },
           additionalProperties: false
         },
+        SITAssetInventory: {
+          type: "object",
+          description: "One hosted armament, launch vehicle, or materiel inventory slot at a site.",
+          properties: {
+            SLOT_ID: {
+              type: "string",
+              description: "Stable slot identifier within this site record.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_STANDARD: {
+              type: "string",
+              description: 'Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_RECORD_ID: {
+              type: "string",
+              description: "Identifier of the hosted asset record in ASSET_STANDARD.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_CID: {
+              type: "string",
+              description: "Optional CIDv1 pinning the exact hosted asset record bytes.",
+              "x-flatbuffer-type": "string"
+            },
+            ASSET_NAME: {
+              type: "string",
+              description: "Display name of the hosted armament, vehicle, or system.",
+              "x-flatbuffer-type": "string"
+            },
+            INITIAL_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            REMAINING_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            READY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Ready-to-launch or operationally available quantity at AS_OF_EPOCH.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            BASELINE_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch when INITIAL_COUNT was established.",
+              "x-flatbuffer-type": "string"
+            },
+            AS_OF_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state.",
+              "x-flatbuffer-type": "string"
+            },
+            CITATION: {
+              $ref: "#/definitions/SITCitation",
+              description: "Provenance citation for the inventory count.",
+              "x-flatbuffer-type": "SITCitation"
+            }
+          },
+          required: [
+            "SLOT_ID",
+            "ASSET_STANDARD",
+            "ASSET_RECORD_ID"
+          ],
+          additionalProperties: false
+        },
         SIT: {
           type: "object",
           description: "Site Information Message",
@@ -839696,6 +846379,34 @@ free text.`,
                 EXPEDITIONARY_MANUFACTURING_UNIT: {
                   value: 34,
                   description: "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
+                },
+                ICBM_SILO: {
+                  value: 35,
+                  description: "A hardened underground missile launch silo or silo complex"
+                },
+                SSBN_BASE: {
+                  value: 36,
+                  description: "A ballistic missile submarine homeport or strategic naval base"
+                },
+                AEGIS_ASHORE_SITE: {
+                  value: 37,
+                  description: "A fixed land-based missile defense interceptor site"
+                },
+                AIRBASE: {
+                  value: 38,
+                  description: "A military airbase or bomber/fighter airfield"
+                },
+                MISSILE_GARRISON: {
+                  value: 39,
+                  description: "A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex"
+                },
+                ABM_DEFENSE_SITE: {
+                  value: 40,
+                  description: "An anti-ballistic missile or strategic air-defense interceptor site"
+                },
+                NAVAL_BASE: {
+                  value: 41,
+                  description: "A military naval base or surface fleet port"
                 }
               }
             },
@@ -840006,6 +846717,14 @@ free text.`,
               maximum: 65535,
               description: "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated.",
               "x-flatbuffer-type": "uint16"
+            },
+            ASSET_INVENTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SITAssetInventory"
+              },
+              description: "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.",
+              "x-flatbuffer-type": "[SITAssetInventory]"
             }
           },
           additionalProperties: false
@@ -842918,6 +849637,43 @@ matching short name never shows that two records describe one object.`,
           },
           additionalProperties: false
         },
+        ROCAeroPolarPoint: {
+          type: "object",
+          description: "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.\nNaN means not stated.",
+          properties: {
+            MACH: {
+              type: "number",
+              description: "Freestream Mach number.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ALPHA_DEG: {
+              type: "number",
+              description: "Angle of attack, degrees.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CD: {
+              type: "number",
+              description: "Drag coefficient referenced to REFERENCE_AREA_M2.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CL: {
+              type: "number",
+              description: "Lift coefficient referenced to REFERENCE_AREA_M2.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            L_OVER_D: {
+              type: "number",
+              description: "Lift-to-drag ratio at this flight condition.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
         ROCFigureSource: {
           type: "object",
           description: "The source of one or more figures of the table that carries this entry.\nA figure without an entry has no source, and a reader that needs a\nsourced figure refuses it.",
@@ -843110,6 +849866,56 @@ matching short name never shows that two records describe one object.`,
               description: "Lift over drag at hypersonic speed, for a stage that glides back. NaN: not\nstated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            DIAMETER_M: {
+              type: "number",
+              description: "Outer diameter of the stage, m. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LENGTH_M: {
+              type: "number",
+              description: "Overall length of the stage, m. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            REFERENCE_AREA_M2: {
+              type: "number",
+              description: "Aerodynamic reference cross-sectional area, m^2. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_COEFFICIENT: {
+              type: "number",
+              description: "Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            IGNITION_DELAY_S: {
+              type: "number",
+              description: "Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SEPARATION_OFFSET_S: {
+              type: "number",
+              description: "Delay after burnout before stage jettison / separation, s. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DROP_ON_BURNOUT: {
+              type: "boolean",
+              description: "True when this stage separates and drops after burnout.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            AERO_POLAR: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ROCAeroPolarPoint"
+              },
+              description: "Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.",
+              "x-flatbuffer-type": "[ROCAeroPolarPoint]"
             }
           },
           additionalProperties: false
@@ -843168,6 +849974,26 @@ matching short name never shows that two records describe one object.`,
                 },
                 OTHER: {
                   value: 5
+                },
+                TURBOJET: {
+                  value: 6,
+                  description: "Air-breathing turbojet engine."
+                },
+                TURBOFAN: {
+                  value: 7,
+                  description: "Air-breathing turbofan engine."
+                },
+                RAMJET: {
+                  value: 8,
+                  description: "Air-breathing ramjet engine."
+                },
+                SCRAMJET: {
+                  value: 9,
+                  description: "Air-breathing supersonic combustion ramjet engine."
+                },
+                DUAL_MODE_SCRAMJET: {
+                  value: 10,
+                  description: "Dual-mode ramjet/scramjet propulsion system."
                 }
               }
             },
@@ -864215,7 +871041,20 @@ matching short name never shows that two records describe one object.`,
             "ENTRY_INTERFACE",
             "LANDING",
             "SPLASHDOWN",
-            "OTHER"
+            "OTHER",
+            "BOOST",
+            "POWERED_FLIGHT",
+            "MIDCOURSE_COAST",
+            "HYPERSONIC_GLIDE",
+            "CRUISE",
+            "PBV_DEPLOYMENT",
+            "MIRV_SEPARATION",
+            "REENTRY",
+            "TERMINAL",
+            "INTERCEPT",
+            "IMPACT",
+            "DETONATION",
+            "BURN"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -864259,6 +871098,58 @@ matching short name never shows that two records describe one object.`,
             OTHER: {
               value: 9,
               description: "A stated milestone of a kind not listed here; NAME says what it is."
+            },
+            BOOST: {
+              value: 10,
+              description: "Primary rocket booster ascent burn phase."
+            },
+            POWERED_FLIGHT: {
+              value: 11,
+              description: "Sustained powered atmospheric or upper-stage flight phase."
+            },
+            MIDCOURSE_COAST: {
+              value: 12,
+              description: "Exo-atmospheric ballistic midcourse coast phase."
+            },
+            HYPERSONIC_GLIDE: {
+              value: 13,
+              description: "Atmospheric hypersonic boost-glide phase."
+            },
+            CRUISE: {
+              value: 14,
+              description: "Sustained air-breathing cruise phase."
+            },
+            PBV_DEPLOYMENT: {
+              value: 15,
+              description: "Post-boost vehicle bus activation and attitude/targeting deployment."
+            },
+            MIRV_SEPARATION: {
+              value: 16,
+              description: "Reentry vehicle / MIRV separation from the post-boost bus."
+            },
+            REENTRY: {
+              value: 17,
+              description: "Atmospheric reentry phase from entry interface through deceleration."
+            },
+            TERMINAL: {
+              value: 18,
+              description: "Terminal guidance / dive / homing phase."
+            },
+            INTERCEPT: {
+              value: 19,
+              description: "Defensive or offensive kinetic/proximity intercept event."
+            },
+            IMPACT: {
+              value: 20,
+              description: "Kinetic or surface impact event."
+            },
+            DETONATION: {
+              value: 21,
+              description: "Warhead detonation event."
+            },
+            BURN: {
+              value: 22,
+              description: "Discrete propulsion burn segment (links via RECORD_CID to $MNV)."
             }
           }
         },
@@ -864498,6 +871389,58 @@ matching short name never shows that two records describe one object.`,
                 OTHER: {
                   value: 9,
                   description: "A stated milestone of a kind not listed here; NAME says what it is."
+                },
+                BOOST: {
+                  value: 10,
+                  description: "Primary rocket booster ascent burn phase."
+                },
+                POWERED_FLIGHT: {
+                  value: 11,
+                  description: "Sustained powered atmospheric or upper-stage flight phase."
+                },
+                MIDCOURSE_COAST: {
+                  value: 12,
+                  description: "Exo-atmospheric ballistic midcourse coast phase."
+                },
+                HYPERSONIC_GLIDE: {
+                  value: 13,
+                  description: "Atmospheric hypersonic boost-glide phase."
+                },
+                CRUISE: {
+                  value: 14,
+                  description: "Sustained air-breathing cruise phase."
+                },
+                PBV_DEPLOYMENT: {
+                  value: 15,
+                  description: "Post-boost vehicle bus activation and attitude/targeting deployment."
+                },
+                MIRV_SEPARATION: {
+                  value: 16,
+                  description: "Reentry vehicle / MIRV separation from the post-boost bus."
+                },
+                REENTRY: {
+                  value: 17,
+                  description: "Atmospheric reentry phase from entry interface through deceleration."
+                },
+                TERMINAL: {
+                  value: 18,
+                  description: "Terminal guidance / dive / homing phase."
+                },
+                INTERCEPT: {
+                  value: 19,
+                  description: "Defensive or offensive kinetic/proximity intercept event."
+                },
+                IMPACT: {
+                  value: 20,
+                  description: "Kinetic or surface impact event."
+                },
+                DETONATION: {
+                  value: 21,
+                  description: "Warhead detonation event."
+                },
+                BURN: {
+                  value: 22,
+                  description: "Discrete propulsion burn segment (links via RECORD_CID to $MNV)."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -884341,7 +891284,12 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             "CO_ORBITAL_INTERCEPTOR",
             "HYPERSONIC_GLIDE",
             "MIDCOURSE_INTERCEPTOR",
-            "OWA_STRIKE_DRONE"
+            "OWA_STRIKE_DRONE",
+            "HYPERSONIC_CRUISE",
+            "ICBM",
+            "SLBM",
+            "MIRV_RV",
+            "ABM_ENDO_INTERCEPTOR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -884408,6 +891356,21 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             },
             OWA_STRIKE_DRONE: {
               value: 20
+            },
+            HYPERSONIC_CRUISE: {
+              value: 21
+            },
+            ICBM: {
+              value: 22
+            },
+            SLBM: {
+              value: 23
+            },
+            MIRV_RV: {
+              value: 24
+            },
+            ABM_ENDO_INTERCEPTOR: {
+              value: 25
             }
           }
         },
@@ -884549,7 +891512,12 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             "MIDCOURSE_COAST",
             "DIVERT_ATTITUDE_CONTROL",
             "ACQUISITION",
-            "VIRTUAL_INTERCEPT"
+            "VIRTUAL_INTERCEPT",
+            "HYPERSONIC_GLIDE",
+            "POST_BOOST_DISPENSE",
+            "REENTRY",
+            "IMPACT",
+            "DETONATION"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -884595,6 +891563,21 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             },
             VIRTUAL_INTERCEPT: {
               value: 13
+            },
+            HYPERSONIC_GLIDE: {
+              value: 14
+            },
+            POST_BOOST_DISPENSE: {
+              value: 15
+            },
+            REENTRY: {
+              value: 16
+            },
+            IMPACT: {
+              value: 17
+            },
+            DETONATION: {
+              value: 18
             }
           }
         },
@@ -884670,7 +891653,11 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             "PENETRATOR",
             "KINETIC_HTK",
             "SUBMUNITION",
-            "OTHER"
+            "OTHER",
+            "NUCLEAR_FISSION",
+            "THERMONUCLEAR",
+            "ENHANCED_RADIATION",
+            "NUCLEAR_EMP"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -884710,6 +891697,18 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             },
             OTHER: {
               value: 11
+            },
+            NUCLEAR_FISSION: {
+              value: 12
+            },
+            THERMONUCLEAR: {
+              value: 13
+            },
+            ENHANCED_RADIATION: {
+              value: 14
+            },
+            NUCLEAR_EMP: {
+              value: 15
             }
           }
         },
@@ -884795,6 +891794,18 @@ the delta-v (rad). Applied as an impulse at the burn's middle
                 },
                 OTHER: {
                   value: 11
+                },
+                NUCLEAR_FISSION: {
+                  value: 12
+                },
+                THERMONUCLEAR: {
+                  value: 13
+                },
+                ENHANCED_RADIATION: {
+                  value: 14
+                },
+                NUCLEAR_EMP: {
+                  value: 15
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -884832,6 +891843,89 @@ the delta-v (rad). Applied as an impulse at the burn's middle
               type: "string",
               description: "Source citation or public-estimate provenance note.",
               "x-flatbuffer-type": "string"
+            },
+            YIELD_KT: {
+              type: "number",
+              description: "Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_YIELD_KT: {
+              type: "number",
+              description: "Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MAX_YIELD_KT: {
+              type: "number",
+              description: "Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIRV_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            DECOY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            CEP_M: {
+              type: "number",
+              description: "Circular error probable (CEP), m. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NOMINAL_BURST_HEIGHT_M: {
+              type: "number",
+              description: "Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        MSLAeroPolarPoint: {
+          type: "object",
+          description: "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for missile/glide atmospheric flight.\nNaN means not stated.",
+          properties: {
+            MACH: {
+              type: "number",
+              description: "Freestream Mach number.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ALPHA_DEG: {
+              type: "number",
+              description: "Angle of attack, degrees.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CD: {
+              type: "number",
+              description: "Drag coefficient referenced to REFERENCE_AREA_M2.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CL: {
+              type: "number",
+              description: "Lift coefficient referenced to REFERENCE_AREA_M2.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            L_OVER_D: {
+              type: "number",
+              description: "Lift-to-drag ratio at this flight condition.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -885136,6 +892230,66 @@ the delta-v (rad). Applied as an impulse at the burn's middle
               $ref: "#/definitions/MSLTestFlight",
               description: "Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).",
               "x-flatbuffer-type": "MSLTestFlight"
+            },
+            ROC_ID: {
+              type: "string",
+              description: "Identifier of the paired $ROC multi-stage propulsion configuration.",
+              "x-flatbuffer-type": "string"
+            },
+            ROC_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the paired $ROC propulsion record.",
+              "x-flatbuffer-type": "string"
+            },
+            MIN_RANGE_KM: {
+              type: "number",
+              description: "Minimum operational engagement range, km. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MAX_RANGE_KM: {
+              type: "number",
+              description: "Maximum operational range, km. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            APOGEE_KM: {
+              type: "number",
+              description: "Nominal ballistic trajectory apogee altitude, km. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CEP_M: {
+              type: "number",
+              description: "Circular error probable (CEP), m. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            REFERENCE_AREA_M2: {
+              type: "number",
+              description: "Aerodynamic reference cross-sectional area, m^2. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_COEFFICIENT: {
+              type: "number",
+              description: "Nominal zero-lift drag coefficient. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            HYPERSONIC_L_OVER_D: {
+              type: "number",
+              description: "Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            AERO_POLAR: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSLAeroPolarPoint"
+              },
+              description: "Tabulated aerodynamic polar across Mach and angle-of-attack regimes.",
+              "x-flatbuffer-type": "[MSLAeroPolarPoint]"
             }
           },
           additionalProperties: false
@@ -1058478,7 +1065632,10 @@ turned into a number.`,
             "GNSS_DENIAL_SPOOF",
             "CYBER_TTC_DISRUPTION",
             "DEBRIS_IMPACT",
-            "MULTI_DOMAIN_ENGAGEMENT"
+            "MULTI_DOMAIN_ENGAGEMENT",
+            "CONVENTIONAL_BLAST",
+            "NUCLEAR_DETONATION",
+            "NUCLEAR_EMP"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1058522,6 +1065679,18 @@ turned into a number.`,
             MULTI_DOMAIN_ENGAGEMENT: {
               value: 9,
               description: "Multi-domain air, surface, or ground kinetic/EW engagement."
+            },
+            CONVENTIONAL_BLAST: {
+              value: 10,
+              description: "Conventional high-explosive or thermobaric surface/air detonation ($BLT)."
+            },
+            NUCLEAR_DETONATION: {
+              value: 11,
+              description: "Nuclear fission or thermonuclear detonation ($BLT)."
+            },
+            NUCLEAR_EMP: {
+              value: 12,
+              description: "High-altitude or localized nuclear electromagnetic pulse ($BLT)."
             }
           }
         },
@@ -1058949,6 +1066118,95 @@ turned into a number.`,
             OTHER: {
               value: 9,
               description: "A named feature that no other member names"
+            }
+          }
+        },
+        aniGroundObjectClass: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FIXED_WING_FIGHTER",
+            "FIXED_WING_BOMBER",
+            "FIXED_WING_TRANSPORT",
+            "FIXED_WING_ISR_AWACS",
+            "HELICOPTER",
+            "UAV",
+            "TEL_LAUNCHER",
+            "SAM_BATTERY",
+            "RADAR_SITE",
+            "ICBM_SILO_HEADWORKS",
+            "SURFACE_WARSHIP",
+            "AIRCRAFT_CARRIER",
+            "SUBMARINE",
+            "ARMORED_VEHICLE",
+            "SUPPORT_VEHICLE",
+            "HARDENED_AIRCRAFT_SHELTER",
+            "FUEL_STORAGE_TANK",
+            "RUNWAY_HELIPAD",
+            "OTHER_OBJECT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            FIXED_WING_FIGHTER: {
+              value: 1
+            },
+            FIXED_WING_BOMBER: {
+              value: 2
+            },
+            FIXED_WING_TRANSPORT: {
+              value: 3
+            },
+            FIXED_WING_ISR_AWACS: {
+              value: 4
+            },
+            HELICOPTER: {
+              value: 5
+            },
+            UAV: {
+              value: 6
+            },
+            TEL_LAUNCHER: {
+              value: 7
+            },
+            SAM_BATTERY: {
+              value: 8
+            },
+            RADAR_SITE: {
+              value: 9
+            },
+            ICBM_SILO_HEADWORKS: {
+              value: 10
+            },
+            SURFACE_WARSHIP: {
+              value: 11
+            },
+            AIRCRAFT_CARRIER: {
+              value: 12
+            },
+            SUBMARINE: {
+              value: 13
+            },
+            ARMORED_VEHICLE: {
+              value: 14
+            },
+            SUPPORT_VEHICLE: {
+              value: 15
+            },
+            HARDENED_AIRCRAFT_SHELTER: {
+              value: 16
+            },
+            FUEL_STORAGE_TANK: {
+              value: 17
+            },
+            RUNWAY_HELIPAD: {
+              value: 18
+            },
+            OTHER_OBJECT: {
+              value: 19
             }
           }
         },
@@ -1060657,6 +1067915,161 @@ turned into a number.`,
             EVOLVING: {
               value: 2,
               description: "Time-evolving or drifting feature (storms, auroras, cyclones)."
+            }
+          }
+        },
+        GJNGeometryType: {
+          type: "string",
+          enum: [
+            "POINT",
+            "MULTI_POINT",
+            "LINE_STRING",
+            "MULTI_LINE_STRING",
+            "POLYGON",
+            "MULTI_POLYGON",
+            "GEOMETRY_COLLECTION"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            POINT: {
+              value: 0
+            },
+            MULTI_POINT: {
+              value: 1
+            },
+            LINE_STRING: {
+              value: 2
+            },
+            MULTI_LINE_STRING: {
+              value: 3
+            },
+            POLYGON: {
+              value: 4
+            },
+            MULTI_POLYGON: {
+              value: 5
+            },
+            GEOMETRY_COLLECTION: {
+              value: 6
+            }
+          }
+        },
+        bltDetonationKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CONVENTIONAL_HE",
+            "THERMOBARIC",
+            "NUCLEAR_SURFACE_BURST",
+            "NUCLEAR_AIRBURST",
+            "NUCLEAR_SUBSURFACE_BURST",
+            "NUCLEAR_HIGH_ALTITUDE",
+            "NUCLEAR_UNDERWATER_BURST",
+            "HYPERVELOCITY_KINETIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            CONVENTIONAL_HE: {
+              value: 1
+            },
+            THERMOBARIC: {
+              value: 2
+            },
+            NUCLEAR_SURFACE_BURST: {
+              value: 3
+            },
+            NUCLEAR_AIRBURST: {
+              value: 4
+            },
+            NUCLEAR_SUBSURFACE_BURST: {
+              value: 5
+            },
+            NUCLEAR_HIGH_ALTITUDE: {
+              value: 6
+            },
+            NUCLEAR_UNDERWATER_BURST: {
+              value: 7
+            },
+            HYPERVELOCITY_KINETIC: {
+              value: 8
+            }
+          }
+        },
+        bltZoneKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FIREBALL",
+            "CRATER_APPARENT",
+            "CRATER_LIP",
+            "OVERPRESSURE_20_PSI",
+            "OVERPRESSURE_10_PSI",
+            "OVERPRESSURE_5_PSI",
+            "OVERPRESSURE_2_PSI",
+            "OVERPRESSURE_1_PSI",
+            "THERMAL_THIRD_DEGREE",
+            "THERMAL_SECOND_DEGREE",
+            "THERMAL_FIRST_DEGREE",
+            "RADIATION_500_REM",
+            "RADIATION_100_REM",
+            "FALLOUT_PLUME",
+            "CUSTOM_CONTOUR"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            FIREBALL: {
+              value: 1
+            },
+            CRATER_APPARENT: {
+              value: 2
+            },
+            CRATER_LIP: {
+              value: 3
+            },
+            OVERPRESSURE_20_PSI: {
+              value: 4
+            },
+            OVERPRESSURE_10_PSI: {
+              value: 5
+            },
+            OVERPRESSURE_5_PSI: {
+              value: 6
+            },
+            OVERPRESSURE_2_PSI: {
+              value: 7
+            },
+            OVERPRESSURE_1_PSI: {
+              value: 8
+            },
+            THERMAL_THIRD_DEGREE: {
+              value: 9
+            },
+            THERMAL_SECOND_DEGREE: {
+              value: 10
+            },
+            THERMAL_FIRST_DEGREE: {
+              value: 11
+            },
+            RADIATION_500_REM: {
+              value: 12
+            },
+            RADIATION_100_REM: {
+              value: 13
+            },
+            FALLOUT_PLUME: {
+              value: 14
+            },
+            CUSTOM_CONTOUR: {
+              value: 15
             }
           }
         },
@@ -1064541,43 +1071954,6 @@ turned into a number.`,
             SHAKE256: {
               value: 2,
               description: "SHAKE256 (FIPS 202) extendable-output function."
-            }
-          }
-        },
-        GJNGeometryType: {
-          type: "string",
-          enum: [
-            "POINT",
-            "MULTI_POINT",
-            "LINE_STRING",
-            "MULTI_LINE_STRING",
-            "POLYGON",
-            "MULTI_POLYGON",
-            "GEOMETRY_COLLECTION"
-          ],
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            POINT: {
-              value: 0
-            },
-            MULTI_POINT: {
-              value: 1
-            },
-            LINE_STRING: {
-              value: 2
-            },
-            MULTI_LINE_STRING: {
-              value: 3
-            },
-            POLYGON: {
-              value: 4
-            },
-            MULTI_POLYGON: {
-              value: 5
-            },
-            GEOMETRY_COLLECTION: {
-              value: 6
             }
           }
         },
@@ -1070628,7 +1078004,8 @@ turned into a number.`,
           enum: [
             "UNSPECIFIED",
             "DEBRIS_CLOUD",
-            "RF_DENIAL_AREA"
+            "RF_DENIAL_AREA",
+            "BLAST_DETONATION"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1070643,6 +1078020,10 @@ turned into a number.`,
             RF_DENIAL_AREA: {
               value: 2,
               description: "An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE."
+            },
+            BLAST_DETONATION: {
+              value: 3,
+              description: "A blast or nuclear detonation: EVENT is a $BLT."
             }
           }
         },
@@ -1070651,7 +1078032,9 @@ turned into a number.`,
           enum: [
             "UNSPECIFIED",
             "SPACE_OBJECT",
-            "GROUND_SITE"
+            "GROUND_SITE",
+            "BUILDING_STRUCTURE",
+            "URBAN_POPULATION_CELL"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1070664,6 +1078047,14 @@ turned into a number.`,
             },
             GROUND_SITE: {
               value: 2
+            },
+            BUILDING_STRUCTURE: {
+              value: 3,
+              description: "An individual building or urban structure footprint affected by a blast event."
+            },
+            URBAN_POPULATION_CELL: {
+              value: 4,
+              description: "A gridded urban population cell affected by a blast or fallout zone."
             }
           }
         },
@@ -1072086,7 +1079477,15 @@ turned into a number.`,
             "THERMAL_LOUVER",
             "STRUCTURAL_PIER",
             "STRUCTURAL_SPAN",
-            "STRUCTURAL_GIRDER"
+            "STRUCTURAL_GIRDER",
+            "BUILDING_ROOF",
+            "BUILDING_FACADE",
+            "BUILDING_CORE",
+            "BUILDING_FOUNDATION",
+            "RUNWAY_SURFACE",
+            "SILO_DOOR",
+            "REVETMENT",
+            "HARDENED_BUNKER"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1072234,6 +1079633,30 @@ turned into a number.`,
             },
             STRUCTURAL_GIRDER: {
               value: 47
+            },
+            BUILDING_ROOF: {
+              value: 48
+            },
+            BUILDING_FACADE: {
+              value: 49
+            },
+            BUILDING_CORE: {
+              value: 50
+            },
+            BUILDING_FOUNDATION: {
+              value: 51
+            },
+            RUNWAY_SURFACE: {
+              value: 52
+            },
+            SILO_DOOR: {
+              value: 53
+            },
+            REVETMENT: {
+              value: 54
+            },
+            HARDENED_BUNKER: {
+              value: 55
             }
           }
         },
@@ -1072356,7 +1079779,13 @@ turned into a number.`,
             "RF_COMMS_DENIED",
             "CYBER_BUS_TAKEOVER",
             "STRUCTURAL_MEMBER_SEVERANCE",
-            "PIER_COLLAPSE"
+            "PIER_COLLAPSE",
+            "BLAST_OVERPRESSURE",
+            "THERMAL_FLASH",
+            "CRATER_EXCAVATION",
+            "DEBRIS_STRIKE",
+            "GROUND_SHOCK",
+            "EMP_DAMAGE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1072402,6 +1079831,61 @@ turned into a number.`,
             },
             PIER_COLLAPSE: {
               value: 13
+            },
+            BLAST_OVERPRESSURE: {
+              value: 14
+            },
+            THERMAL_FLASH: {
+              value: 15
+            },
+            CRATER_EXCAVATION: {
+              value: 16
+            },
+            DEBRIS_STRIKE: {
+              value: 17
+            },
+            GROUND_SHOCK: {
+              value: 18
+            },
+            EMP_DAMAGE: {
+              value: 19
+            }
+          }
+        },
+        dmgStructuralDamageClass: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "INTACT",
+            "LIGHT_FACADE",
+            "MODERATE_ROOF_BREACH",
+            "HEAVY_PARTIAL_COLLAPSE",
+            "SEVERE_RUBBLE",
+            "VAPORIZED_CRATER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            INTACT: {
+              value: 1
+            },
+            LIGHT_FACADE: {
+              value: 2
+            },
+            MODERATE_ROOF_BREACH: {
+              value: 3
+            },
+            HEAVY_PARTIAL_COLLAPSE: {
+              value: 4
+            },
+            SEVERE_RUBBLE: {
+              value: 5
+            },
+            VAPORIZED_CRATER: {
+              value: 6
             }
           }
         },
@@ -1078857,7 +1086341,14 @@ turned into a number.`,
             "DF_ARRAY_SITE",
             "NAVAL_SHIPYARD",
             "DRY_DOCK",
-            "EXPEDITIONARY_MANUFACTURING_UNIT"
+            "EXPEDITIONARY_MANUFACTURING_UNIT",
+            "ICBM_SILO",
+            "SSBN_BASE",
+            "AEGIS_ASHORE_SITE",
+            "AIRBASE",
+            "MISSILE_GARRISON",
+            "ABM_DEFENSE_SITE",
+            "NAVAL_BASE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1078983,6 +1086474,34 @@ turned into a number.`,
             EXPEDITIONARY_MANUFACTURING_UNIT: {
               value: 34,
               description: "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
+            },
+            ICBM_SILO: {
+              value: 35,
+              description: "A hardened underground missile launch silo or silo complex"
+            },
+            SSBN_BASE: {
+              value: 36,
+              description: "A ballistic missile submarine homeport or strategic naval base"
+            },
+            AEGIS_ASHORE_SITE: {
+              value: 37,
+              description: "A fixed land-based missile defense interceptor site"
+            },
+            AIRBASE: {
+              value: 38,
+              description: "A military airbase or bomber/fighter airfield"
+            },
+            MISSILE_GARRISON: {
+              value: 39,
+              description: "A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex"
+            },
+            ABM_DEFENSE_SITE: {
+              value: 40,
+              description: "An anti-ballistic missile or strategic air-defense interceptor site"
+            },
+            NAVAL_BASE: {
+              value: 41,
+              description: "A military naval base or surface fleet port"
             }
           }
         },
@@ -1079095,7 +1086614,8 @@ turned into a number.`,
             "UNSPECIFIED",
             "OPERATOR",
             "OWNER",
-            "REGULATOR"
+            "REGULATOR",
+            "COMMAND"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1079115,6 +1086635,10 @@ turned into a number.`,
             REGULATOR: {
               value: 3,
               description: "Licenses and inspects the site"
+            },
+            COMMAND: {
+              value: 4,
+              description: "Higher military command, service branch, or operational formation exercising authority over the site"
             }
           }
         },
@@ -1079267,7 +1086791,12 @@ turned into a number.`,
             "HYBRID",
             "ION",
             "NUCLEAR_THERMAL",
-            "OTHER"
+            "OTHER",
+            "TURBOJET",
+            "TURBOFAN",
+            "RAMJET",
+            "SCRAMJET",
+            "DUAL_MODE_SCRAMJET"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1079289,6 +1086818,26 @@ turned into a number.`,
             },
             OTHER: {
               value: 5
+            },
+            TURBOJET: {
+              value: 6,
+              description: "Air-breathing turbojet engine."
+            },
+            TURBOFAN: {
+              value: 7,
+              description: "Air-breathing turbofan engine."
+            },
+            RAMJET: {
+              value: 8,
+              description: "Air-breathing ramjet engine."
+            },
+            SCRAMJET: {
+              value: 9,
+              description: "Air-breathing supersonic combustion ramjet engine."
+            },
+            DUAL_MODE_SCRAMJET: {
+              value: 10,
+              description: "Dual-mode ramjet/scramjet propulsion system."
             }
           }
         },
@@ -1079678,7 +1087227,18 @@ turned into a number.`,
             "COAST",
             "ORBIT_INSERTION",
             "ABORT",
-            "COMPLETE"
+            "COMPLETE",
+            "POWERED_GLIDE",
+            "HYPERSONIC_GLIDE",
+            "MIDCOURSE_COAST",
+            "PBV_DEPLOYMENT",
+            "MIRV_SEPARATION",
+            "REENTRY",
+            "TERMINAL",
+            "INTERCEPT",
+            "IMPACT",
+            "CRUISE",
+            "DETONATION"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1079712,6 +1087272,39 @@ turned into a number.`,
             },
             COMPLETE: {
               value: 9
+            },
+            POWERED_GLIDE: {
+              value: 10
+            },
+            HYPERSONIC_GLIDE: {
+              value: 11
+            },
+            MIDCOURSE_COAST: {
+              value: 12
+            },
+            PBV_DEPLOYMENT: {
+              value: 13
+            },
+            MIRV_SEPARATION: {
+              value: 14
+            },
+            REENTRY: {
+              value: 15
+            },
+            TERMINAL: {
+              value: 16
+            },
+            INTERCEPT: {
+              value: 17
+            },
+            IMPACT: {
+              value: 18
+            },
+            CRUISE: {
+              value: 19
+            },
+            DETONATION: {
+              value: 20
             }
           }
         },
@@ -1079917,7 +1087510,12 @@ turned into a number.`,
             "UPPER_STAGE_DISPOSAL",
             "SHIP_REENTRY",
             "ESTIMATED_ORBIT",
-            "OTHER"
+            "OTHER",
+            "MIRV_RV",
+            "GLIDE_VEHICLE",
+            "DECOY",
+            "POST_BOOST_VEHICLE",
+            "INTERCEPTOR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1079957,6 +1087555,26 @@ turned into a number.`,
             OTHER: {
               value: 8,
               description: "None of the above; the branch's NAME says what it is."
+            },
+            MIRV_RV: {
+              value: 9,
+              description: "An independently targetable reentry vehicle separated from a post-boost bus."
+            },
+            GLIDE_VEHICLE: {
+              value: 10,
+              description: "A hypersonic boost-glide vehicle separated from its booster."
+            },
+            DECOY: {
+              value: 11,
+              description: "A penetration aid or decoy deployed in midcourse."
+            },
+            POST_BOOST_VEHICLE: {
+              value: 12,
+              description: "A post-boost vehicle / warhead dispense bus after final main-stage separation."
+            },
+            INTERCEPTOR: {
+              value: 13,
+              description: "A missile-defense or counter-strike interceptor branch."
             }
           }
         },
@@ -1080804,7 +1088422,20 @@ turned into a number.`,
             "ENTRY_INTERFACE",
             "LANDING",
             "SPLASHDOWN",
-            "OTHER"
+            "OTHER",
+            "BOOST",
+            "POWERED_FLIGHT",
+            "MIDCOURSE_COAST",
+            "HYPERSONIC_GLIDE",
+            "CRUISE",
+            "PBV_DEPLOYMENT",
+            "MIRV_SEPARATION",
+            "REENTRY",
+            "TERMINAL",
+            "INTERCEPT",
+            "IMPACT",
+            "DETONATION",
+            "BURN"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1080848,6 +1088479,58 @@ turned into a number.`,
             OTHER: {
               value: 9,
               description: "A stated milestone of a kind not listed here; NAME says what it is."
+            },
+            BOOST: {
+              value: 10,
+              description: "Primary rocket booster ascent burn phase."
+            },
+            POWERED_FLIGHT: {
+              value: 11,
+              description: "Sustained powered atmospheric or upper-stage flight phase."
+            },
+            MIDCOURSE_COAST: {
+              value: 12,
+              description: "Exo-atmospheric ballistic midcourse coast phase."
+            },
+            HYPERSONIC_GLIDE: {
+              value: 13,
+              description: "Atmospheric hypersonic boost-glide phase."
+            },
+            CRUISE: {
+              value: 14,
+              description: "Sustained air-breathing cruise phase."
+            },
+            PBV_DEPLOYMENT: {
+              value: 15,
+              description: "Post-boost vehicle bus activation and attitude/targeting deployment."
+            },
+            MIRV_SEPARATION: {
+              value: 16,
+              description: "Reentry vehicle / MIRV separation from the post-boost bus."
+            },
+            REENTRY: {
+              value: 17,
+              description: "Atmospheric reentry phase from entry interface through deceleration."
+            },
+            TERMINAL: {
+              value: 18,
+              description: "Terminal guidance / dive / homing phase."
+            },
+            INTERCEPT: {
+              value: 19,
+              description: "Defensive or offensive kinetic/proximity intercept event."
+            },
+            IMPACT: {
+              value: 20,
+              description: "Kinetic or surface impact event."
+            },
+            DETONATION: {
+              value: 21,
+              description: "Warhead detonation event."
+            },
+            BURN: {
+              value: 22,
+              description: "Discrete propulsion burn segment (links via RECORD_CID to $MNV)."
             }
           }
         },
@@ -1081629,7 +1089312,12 @@ turned into a number.`,
             "CO_ORBITAL_INTERCEPTOR",
             "HYPERSONIC_GLIDE",
             "MIDCOURSE_INTERCEPTOR",
-            "OWA_STRIKE_DRONE"
+            "OWA_STRIKE_DRONE",
+            "HYPERSONIC_CRUISE",
+            "ICBM",
+            "SLBM",
+            "MIRV_RV",
+            "ABM_ENDO_INTERCEPTOR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1081696,6 +1089384,21 @@ turned into a number.`,
             },
             OWA_STRIKE_DRONE: {
               value: 20
+            },
+            HYPERSONIC_CRUISE: {
+              value: 21
+            },
+            ICBM: {
+              value: 22
+            },
+            SLBM: {
+              value: 23
+            },
+            MIRV_RV: {
+              value: 24
+            },
+            ABM_ENDO_INTERCEPTOR: {
+              value: 25
             }
           }
         },
@@ -1081837,7 +1089540,12 @@ turned into a number.`,
             "MIDCOURSE_COAST",
             "DIVERT_ATTITUDE_CONTROL",
             "ACQUISITION",
-            "VIRTUAL_INTERCEPT"
+            "VIRTUAL_INTERCEPT",
+            "HYPERSONIC_GLIDE",
+            "POST_BOOST_DISPENSE",
+            "REENTRY",
+            "IMPACT",
+            "DETONATION"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1081883,6 +1089591,21 @@ turned into a number.`,
             },
             VIRTUAL_INTERCEPT: {
               value: 13
+            },
+            HYPERSONIC_GLIDE: {
+              value: 14
+            },
+            POST_BOOST_DISPENSE: {
+              value: 15
+            },
+            REENTRY: {
+              value: 16
+            },
+            IMPACT: {
+              value: 17
+            },
+            DETONATION: {
+              value: 18
             }
           }
         },
@@ -1081958,7 +1089681,11 @@ turned into a number.`,
             "PENETRATOR",
             "KINETIC_HTK",
             "SUBMUNITION",
-            "OTHER"
+            "OTHER",
+            "NUCLEAR_FISSION",
+            "THERMONUCLEAR",
+            "ENHANCED_RADIATION",
+            "NUCLEAR_EMP"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1081998,6 +1089725,18 @@ turned into a number.`,
             },
             OTHER: {
               value: 11
+            },
+            NUCLEAR_FISSION: {
+              value: 12
+            },
+            THERMONUCLEAR: {
+              value: 13
+            },
+            ENHANCED_RADIATION: {
+              value: 14
+            },
+            NUCLEAR_EMP: {
+              value: 15
             }
           }
         },
@@ -1096224,7 +1103963,8 @@ turned into a number.`,
             "MANUFACTURER_CAD",
             "VERIFIED_NEI",
             "GROUND_TELESCOPE_MORPHOLOGY",
-            "SPECULATIVE_ESTIMATE"
+            "SPECULATIVE_ESTIMATE",
+            "SATELLITE_IMAGERY_DERIVED"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1096248,6 +1103988,10 @@ turned into a number.`,
             SPECULATIVE_ESTIMATE: {
               value: 4,
               description: "Conjecture. A viewer shows such a model as one."
+            },
+            SATELLITE_IMAGERY_DERIVED: {
+              value: 5,
+              description: "Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI)."
             }
           }
         },
@@ -1097019,7 +1104763,11 @@ turned into a number.`,
             "PENETRATOR",
             "KINETIC_HTK",
             "SUBMUNITION",
-            "OTHER"
+            "OTHER",
+            "NUCLEAR_FISSION",
+            "THERMONUCLEAR",
+            "ENHANCED_RADIATION",
+            "NUCLEAR_EMP"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1097059,6 +1104807,18 @@ turned into a number.`,
             },
             OTHER: {
               value: 11
+            },
+            NUCLEAR_FISSION: {
+              value: 12
+            },
+            THERMONUCLEAR: {
+              value: 13
+            },
+            ENHANCED_RADIATION: {
+              value: 14
+            },
+            NUCLEAR_EMP: {
+              value: 15
             }
           }
         },
@@ -1098778,7 +1106538,8 @@ turned into a number.`,
             "LCV",
             "VWK",
             "FIR",
-            "SVC"
+            "SVC",
+            "BLT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ushort",
@@ -1099100,6 +1106861,9 @@ turned into a number.`,
             },
             SVC: {
               value: 361
+            },
+            BLT: {
+              value: 362
             }
           }
         },
@@ -1112700,6 +1120464,18 @@ Decoding applies the inverses from the last back.`,
                 MULTI_DOMAIN_ENGAGEMENT: {
                   value: 9,
                   description: "Multi-domain air, surface, or ground kinetic/EW engagement."
+                },
+                CONVENTIONAL_BLAST: {
+                  value: 10,
+                  description: "Conventional high-explosive or thermobaric surface/air detonation ($BLT)."
+                },
+                NUCLEAR_DETONATION: {
+                  value: 11,
+                  description: "Nuclear fission or thermonuclear detonation ($BLT)."
+                },
+                NUCLEAR_EMP: {
+                  value: 12,
+                  description: "High-altitude or localized nuclear electromagnetic pulse ($BLT)."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1112814,6 +1120590,11 @@ Decoding applies the inverses from the last back.`,
             SUMMARY: {
               type: "string",
               description: "Short structured summary note for AAR timeline display.",
+              "x-flatbuffer-type": "string"
+            },
+            BLAST_EVENT_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.",
               "x-flatbuffer-type": "string"
             }
           },
@@ -1114757,6 +1122538,236 @@ angle (NEC's E(PHI), printed under "HOR.").`,
           },
           additionalProperties: false
         },
+        ANIGroundDetection: {
+          type: "object",
+          description: "One georeferenced oriented ground-object detection extracted from overhead satellite imagery,\noptionally linked to its matched and footprint-scaled 3D visual asset ($VAM / $PVD).",
+          properties: {
+            DETECTION_ID: {
+              type: "string",
+              description: "Stable detection identifier within this $ANI record.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            OBJECT_CLASS: {
+              $ref: "#/definitions/aniGroundObjectClass",
+              description: "Semantic ground object class.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                FIXED_WING_FIGHTER: {
+                  value: 1
+                },
+                FIXED_WING_BOMBER: {
+                  value: 2
+                },
+                FIXED_WING_TRANSPORT: {
+                  value: 3
+                },
+                FIXED_WING_ISR_AWACS: {
+                  value: 4
+                },
+                HELICOPTER: {
+                  value: 5
+                },
+                UAV: {
+                  value: 6
+                },
+                TEL_LAUNCHER: {
+                  value: 7
+                },
+                SAM_BATTERY: {
+                  value: 8
+                },
+                RADAR_SITE: {
+                  value: 9
+                },
+                ICBM_SILO_HEADWORKS: {
+                  value: 10
+                },
+                SURFACE_WARSHIP: {
+                  value: 11
+                },
+                AIRCRAFT_CARRIER: {
+                  value: 12
+                },
+                SUBMARINE: {
+                  value: 13
+                },
+                ARMORED_VEHICLE: {
+                  value: 14
+                },
+                SUPPORT_VEHICLE: {
+                  value: 15
+                },
+                HARDENED_AIRCRAFT_SHELTER: {
+                  value: 16
+                },
+                FUEL_STORAGE_TANK: {
+                  value: 17
+                },
+                RUNWAY_HELIPAD: {
+                  value: 18
+                },
+                OTHER_OBJECT: {
+                  value: 19
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LABEL: {
+              type: "string",
+              description: 'Raw detector class label (e.g. "plane", "ship", "large-vehicle", "tel-launcher").',
+              "x-flatbuffer-type": "string"
+            },
+            SUBTYPE_LABEL: {
+              type: "string",
+              description: 'Fine-grained classification subtype (e.g. "B-52H", "F-35A", "Arleigh Burke", "DF-41 TEL").',
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Detection / classification confidence in [0, 1]. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            CENTER_LAT_DEG: {
+              type: "number",
+              description: "Detection centroid geodetic latitude, WGS-84 degrees north. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CENTER_LON_DEG: {
+              type: "number",
+              description: "Detection centroid geodetic longitude, WGS-84 degrees east. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_M: {
+              type: "number",
+              description: "Local ground elevation at detection centroid above WGS-84 ellipsoid, m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            HEADING_DEG: {
+              type: "number",
+              description: "Oriented major-axis heading clockwise from true north, degrees [0, 360). NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            LENGTH_M: {
+              type: "number",
+              description: "Estimated physical length along major axis, m. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            WIDTH_M: {
+              type: "number",
+              description: "Estimated physical width / beam across minor axis, m. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            HEIGHT_M: {
+              type: "number",
+              description: "Estimated physical height above ground, m. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            WINGSPAN_M: {
+              type: "number",
+              description: "Estimated aircraft wingspan (when applicable), m. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            FOOTPRINT_LON_LAT_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Oriented bounding polygon vertices as consecutive [lon, lat, ...] WGS-84 degree pairs.",
+              "x-flatbuffer-type": "[double]"
+            },
+            PIXEL_OBB_XYWHR: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Image-space oriented bounding box [cx_px, cy_px, w_px, h_px, angle_rad].",
+              "x-flatbuffer-type": "[float]"
+            },
+            GDI_ID: {
+              type: "string",
+              description: "Source $GDI ground imagery record identifier from which this detection was extracted.",
+              "x-flatbuffer-type": "string"
+            },
+            GDI_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the source $GDI record.",
+              "x-flatbuffer-type": "string"
+            },
+            SITE_ID: {
+              type: "string",
+              description: "Associated military base or launch site $SIT.ID where the object was observed.",
+              "x-flatbuffer-type": "string"
+            },
+            VAM_ID: {
+              type: "string",
+              description: "Matched 3D visual asset manifest $VAM.ID instantiated for this detection.",
+              "x-flatbuffer-type": "string"
+            },
+            VAM_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the matched $VAM record.",
+              "x-flatbuffer-type": "string"
+            },
+            VAM_VARIANT_ID: {
+              type: "string",
+              description: "Selected $VAM variant identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            PVD_VEHICLE_ID: {
+              type: "string",
+              description: "Optional matched $PVD procedural/parametric vehicle definition identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            MODEL_SCALE_FACTOR: {
+              type: "number",
+              description: "Uniform scale factor applied to fit the canonical 3D model to the detected footprint. NaN when unscaled.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            MODEL_SCALE_XYZ: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional non-uniform [sx, sy, sz] scale vector applied to fit length/width/height.",
+              "x-flatbuffer-type": "[float]"
+            },
+            MODEL_FIT_RESIDUAL_M: {
+              type: "number",
+              description: "Residual RMS dimensional fit error between the resized 3D model and measured footprint, m. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DETECTOR_MODEL_ID: {
+              type: "string",
+              description: "Identifier of the ONNX/WASM detector or classifier model that produced this detection.",
+              "x-flatbuffer-type": "string"
+            },
+            NOTES: {
+              type: "string",
+              description: "Additional analyst or automated pipeline notes.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          required: [
+            "DETECTION_ID"
+          ],
+          additionalProperties: false
+        },
         ANI: {
           type: "object",
           description: "Analytic Imagery Product",
@@ -1114986,6 +1122997,29 @@ angle (NEC's E(PHI), printed under "HOR.").`,
               },
               description: "Labelled features of the picture",
               "x-flatbuffer-type": "[ANICallout]"
+            },
+            SITE_ID: {
+              type: "string",
+              description: "Associated ground site or military base $SIT.ID analyzed by this product.",
+              "x-flatbuffer-type": "string"
+            },
+            GDI_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the source $GDI ground imagery record.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of the imagery and analytic pipeline.",
+              "x-flatbuffer-type": "PVN"
+            },
+            GROUND_DETECTIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ANIGroundDetection"
+              },
+              description: "Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings.",
+              "x-flatbuffer-type": "[ANIGroundDetection]"
             }
           },
           additionalProperties: false
@@ -1119039,6 +1127073,623 @@ serves the request, e.g. "bulk", "query", "status", "activity",
               "x-flatbuffer-type": "[BFT]"
             }
           },
+          additionalProperties: false
+        },
+        GJNPosition: {
+          type: "object",
+          description: "A single position (longitude, latitude, optional altitude)",
+          properties: {
+            LONGITUDE: {
+              type: "number",
+              description: "Longitude in decimal degrees (WGS84)",
+              "x-flatbuffer-type": "double"
+            },
+            LATITUDE: {
+              type: "number",
+              description: "Latitude in decimal degrees (WGS84)",
+              "x-flatbuffer-type": "double"
+            },
+            ALTITUDE: {
+              type: "number",
+              description: "Altitude in meters above WGS84 ellipsoid (optional)",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_ALTITUDE: {
+              type: "boolean",
+              description: "True if altitude was explicitly provided (distinguishes 0 from absent)",
+              "x-flatbuffer-type": "bool"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNLinearRing: {
+          type: "object",
+          description: "A linear ring is a closed LineString with 4+ positions (first = last)",
+          properties: {
+            POSITIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPosition"
+              },
+              description: "Ordered positions forming the ring",
+              "x-flatbuffer-type": "[GJNPosition]"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNPolygonRings: {
+          type: "object",
+          description: "A polygon represented as an array of rings (outer boundary + holes)",
+          properties: {
+            RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNLinearRing"
+              },
+              description: "Rings: first is outer boundary, rest are holes",
+              "x-flatbuffer-type": "[GJNLinearRing]"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNGeometry: {
+          type: "object",
+          description: "GeoJSON Geometry object",
+          properties: {
+            TYPE: {
+              $ref: "#/definitions/GJNGeometryType",
+              description: "Geometry type",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                POINT: {
+                  value: 0
+                },
+                MULTI_POINT: {
+                  value: 1
+                },
+                LINE_STRING: {
+                  value: 2
+                },
+                MULTI_LINE_STRING: {
+                  value: 3
+                },
+                POLYGON: {
+                  value: 4
+                },
+                MULTI_POLYGON: {
+                  value: 5
+                },
+                GEOMETRY_COLLECTION: {
+                  value: 6
+                }
+              }
+            },
+            POINT: {
+              $ref: "#/definitions/GJNPosition",
+              description: "Single position (for Point)",
+              "x-flatbuffer-type": "GJNPosition"
+            },
+            POSITIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPosition"
+              },
+              description: "Array of positions (for MultiPoint, LineString)",
+              "x-flatbuffer-type": "[GJNPosition]"
+            },
+            RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNLinearRing"
+              },
+              description: "Array of position arrays (for MultiLineString, Polygon rings)",
+              "x-flatbuffer-type": "[GJNLinearRing]"
+            },
+            POLYGON_RINGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNPolygonRings"
+              },
+              description: "Array of polygons each as array of rings (for MultiPolygon)",
+              "x-flatbuffer-type": "[GJNPolygonRings]"
+            },
+            GEOMETRIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNGeometry"
+              },
+              description: "Child geometries (for GeometryCollection)",
+              "x-flatbuffer-type": "[GJNGeometry]"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional, per RFC 7946 Section 5)",
+              "x-flatbuffer-type": "GJNBoundingBox"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNProperty: {
+          type: "object",
+          description: "A key-value property entry for Feature properties",
+          properties: {
+            KEY: {
+              type: "string",
+              description: "Property key",
+              "x-flatbuffer-type": "string"
+            },
+            VALUE: {
+              type: "string",
+              description: "Property value as string",
+              "x-flatbuffer-type": "string"
+            },
+            NUM_VALUE: {
+              type: "number",
+              description: "Property value as number (use if numeric)",
+              "x-flatbuffer-type": "double"
+            },
+            IS_NUMERIC: {
+              type: "boolean",
+              description: "True if NUM_VALUE should be used instead of VALUE",
+              "x-flatbuffer-type": "bool"
+            },
+            IS_BOOL: {
+              type: "boolean",
+              description: "True if this property value is a boolean",
+              "x-flatbuffer-type": "bool"
+            },
+            BOOL_VALUE: {
+              type: "boolean",
+              description: "Boolean value (use when IS_BOOL is true)",
+              "x-flatbuffer-type": "bool"
+            },
+            IS_NULL: {
+              type: "boolean",
+              description: "True if this property value is JSON null",
+              "x-flatbuffer-type": "bool"
+            },
+            JSON_VALUE: {
+              type: "string",
+              description: "Raw JSON string for complex values (objects, arrays)",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNFeature: {
+          type: "object",
+          description: "GeoJSON Feature object",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Feature identifier (optional, string form)",
+              "x-flatbuffer-type": "string"
+            },
+            GEOMETRY: {
+              $ref: "#/definitions/GJNGeometry",
+              description: "Geometry of the feature",
+              "x-flatbuffer-type": "GJNGeometry"
+            },
+            PROPERTIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNProperty"
+              },
+              description: "Properties as key-value pairs",
+              "x-flatbuffer-type": "[GJNProperty]"
+            },
+            NUM_ID: {
+              type: "number",
+              description: "Numeric feature identifier (use when ID_IS_NUMERIC is true)",
+              "x-flatbuffer-type": "double"
+            },
+            ID_IS_NUMERIC: {
+              type: "boolean",
+              description: "True if the feature id is numeric rather than string",
+              "x-flatbuffer-type": "bool"
+            },
+            HAS_GEOMETRY: {
+              type: "boolean",
+              description: "True if the feature has a geometry (false means geometry was JSON null)",
+              "x-flatbuffer-type": "bool"
+            },
+            PROPERTIES_IS_NULL: {
+              type: "boolean",
+              description: "True if properties was JSON null (vs empty object)",
+              "x-flatbuffer-type": "bool"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional, per RFC 7946 Section 5)",
+              "x-flatbuffer-type": "GJNBoundingBox"
+            }
+          },
+          additionalProperties: false
+        },
+        GJNBoundingBox: {
+          type: "object",
+          description: "GeoJSON Bounding Box [west, south, east, north] or [west, south, min-alt, east, north, max-alt]",
+          properties: {
+            WEST: {
+              type: "number",
+              description: "Western longitude",
+              "x-flatbuffer-type": "double"
+            },
+            SOUTH: {
+              type: "number",
+              description: "Southern latitude",
+              "x-flatbuffer-type": "double"
+            },
+            EAST: {
+              type: "number",
+              description: "Eastern longitude",
+              "x-flatbuffer-type": "double"
+            },
+            NORTH: {
+              type: "number",
+              description: "Northern latitude",
+              "x-flatbuffer-type": "double"
+            },
+            MIN_ALTITUDE: {
+              type: "number",
+              description: "Minimum altitude (optional)",
+              "x-flatbuffer-type": "double"
+            },
+            MAX_ALTITUDE: {
+              type: "number",
+              description: "Maximum altitude (optional)",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_ALTITUDE: {
+              type: "boolean",
+              description: "True if the bbox includes altitude (6 values vs 4)",
+              "x-flatbuffer-type": "bool"
+            }
+          },
+          additionalProperties: false
+        },
+        GJN: {
+          type: "object",
+          description: "GeoJSON FeatureCollection",
+          properties: {
+            FEATURES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GJNFeature"
+              },
+              description: "Features in the collection",
+              "x-flatbuffer-type": "[GJNFeature]"
+            },
+            BBOX: {
+              $ref: "#/definitions/GJNBoundingBox",
+              description: "Bounding box (optional)",
+              "x-flatbuffer-type": "GJNBoundingBox"
+            }
+          },
+          additionalProperties: false
+        },
+        BLTZone: {
+          type: "object",
+          description: "One spatial effect contour or damage ring produced by the detonation.",
+          properties: {
+            ZONE_KIND: {
+              $ref: "#/definitions/bltZoneKind",
+              description: "Physical effect category of this contour.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                FIREBALL: {
+                  value: 1
+                },
+                CRATER_APPARENT: {
+                  value: 2
+                },
+                CRATER_LIP: {
+                  value: 3
+                },
+                OVERPRESSURE_20_PSI: {
+                  value: 4
+                },
+                OVERPRESSURE_10_PSI: {
+                  value: 5
+                },
+                OVERPRESSURE_5_PSI: {
+                  value: 6
+                },
+                OVERPRESSURE_2_PSI: {
+                  value: 7
+                },
+                OVERPRESSURE_1_PSI: {
+                  value: 8
+                },
+                THERMAL_THIRD_DEGREE: {
+                  value: 9
+                },
+                THERMAL_SECOND_DEGREE: {
+                  value: 10
+                },
+                THERMAL_FIRST_DEGREE: {
+                  value: 11
+                },
+                RADIATION_500_REM: {
+                  value: 12
+                },
+                RADIATION_100_REM: {
+                  value: 13
+                },
+                FALLOUT_PLUME: {
+                  value: 14
+                },
+                CUSTOM_CONTOUR: {
+                  value: 15
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LABEL: {
+              type: "string",
+              description: 'Human-readable contour label (e.g. "5 psi overpressure", "3rd-degree thermal").',
+              "x-flatbuffer-type": "string"
+            },
+            RADIUS_M: {
+              type: "number",
+              description: "Equivalent circular radius from ground zero, m. NaN when non-circular or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THRESHOLD_VALUE: {
+              type: "number",
+              description: "Threshold physical quantity defining this contour (e.g. 34.47 for 5 psi in kPa). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THRESHOLD_UNITS: {
+              type: "string",
+              description: 'Units for THRESHOLD_VALUE (e.g. "kPa", "psi", "J/cm^2", "Sv", "Gy/h").',
+              "x-flatbuffer-type": "string"
+            },
+            FOOTPRINT: {
+              $ref: "#/definitions/GJN",
+              description: "Optional GeoJSON polygon or multipolygon footprint (e.g. terrain-masked or wind-sheared fallout plume).",
+              "x-flatbuffer-type": "GJN"
+            }
+          },
+          additionalProperties: false
+        },
+        BLT: {
+          type: "object",
+          description: "Blast and Detonation Phenomenology ($BLT)",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Globally unique identifier for this detonation event.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            NOTIONAL: {
+              type: "boolean",
+              description: "True when this event is from a simulation, study, or exercise.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            DETONATION_KIND: {
+              $ref: "#/definitions/bltDetonationKind",
+              description: "Physical detonation class and burst regime.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                CONVENTIONAL_HE: {
+                  value: 1
+                },
+                THERMOBARIC: {
+                  value: 2
+                },
+                NUCLEAR_SURFACE_BURST: {
+                  value: 3
+                },
+                NUCLEAR_AIRBURST: {
+                  value: 4
+                },
+                NUCLEAR_SUBSURFACE_BURST: {
+                  value: 5
+                },
+                NUCLEAR_HIGH_ALTITUDE: {
+                  value: 6
+                },
+                NUCLEAR_UNDERWATER_BURST: {
+                  value: 7
+                },
+                HYPERVELOCITY_KINETIC: {
+                  value: 8
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Detonation epoch in ISO 8601 UTC format.",
+              "x-flatbuffer-type": "string"
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Ground zero geodetic latitude, WGS-84 degrees north. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Ground zero geodetic longitude, WGS-84 degrees east. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            BURST_HEIGHT_M: {
+              type: "number",
+              description: "Height of burst above local terrain surface, m (0 = surface burst, negative = subsurface). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TERRAIN_ELEVATION_M: {
+              type: "number",
+              description: "Local terrain elevation at ground zero above WGS-84 ellipsoid, m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            YIELD_KT: {
+              type: "number",
+              description: "Explosive yield in kilotons TNT equivalent (1 kt = 4.184e12 J). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TNT_EQUIVALENT_KG: {
+              type: "number",
+              description: "TNT-equivalent charge mass in kilograms (useful for conventional munitions). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FISSION_FRACTION: {
+              type: "number",
+              description: "Fission yield fraction in [0, 1] for thermonuclear devices (governs prompt radiation and fallout). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FIREBALL_MAX_RADIUS_M: {
+              type: "number",
+              description: "Maximum luminous fireball radius, m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FIREBALL_DURATION_S: {
+              type: "number",
+              description: "Luminous fireball duration (second thermal pulse end), s. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CLOUD_TOP_ALTITUDE_M: {
+              type: "number",
+              description: "Stabilized mushroom/plume cloud top altitude above ground level, m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CLOUD_BASE_ALTITUDE_M: {
+              type: "number",
+              description: "Stabilized mushroom cloud cap base altitude above ground level, m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CLOUD_CAP_RADIUS_M: {
+              type: "number",
+              description: "Stabilized mushroom cloud cap outer radius, m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CLOUD_STEM_RADIUS_M: {
+              type: "number",
+              description: "Stabilized cloud stem radius, m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CLOUD_STABILIZATION_TIME_S: {
+              type: "number",
+              description: "Time from detonation to stabilized cloud top, s. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SHOCKWAVE_DURATION_S: {
+              type: "number",
+              description: "Positive-phase blast wave duration at reference overpressure, s. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CRATER_RADIUS_M: {
+              type: "number",
+              description: "Apparent excavated crater radius (surface/near-surface bursts), m. 0 or NaN for airbursts.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CRATER_DEPTH_M: {
+              type: "number",
+              description: "Apparent excavated crater depth, m. 0 or NaN for airbursts.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CRATER_LIP_HEIGHT_M: {
+              type: "number",
+              description: "Raised crater ejecta lip height above original terrain, m. 0 or NaN for airbursts.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EMP_PEAK_FIELD_V_PER_M: {
+              type: "number",
+              description: "Peak electromagnetic pulse (E1) electric field strength at ground zero, V/m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_SPEED_MPS: {
+              type: "number",
+              description: "Ambient tropospheric wind speed used for cloud drift and fallout shear, m/s. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_BEARING_DEG: {
+              type: "number",
+              description: "Ambient wind heading (direction wind blows toward), degrees clockwise from true north. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ORIGINATING_LAM_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the originating $LAM launch/trajectory record.",
+              "x-flatbuffer-type": "string"
+            },
+            ORIGINATING_MSL_ID: {
+              type: "string",
+              description: "Optional originating $MSL missile or RV entity identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_SITE_ID: {
+              type: "string",
+              description: "Optional target $SIT.ID at or near ground zero.",
+              "x-flatbuffer-type": "string"
+            },
+            MODEL_NAME: {
+              type: "string",
+              description: 'Name of the physical blast effects model (e.g. "Glasstone-Dolan-1977", "Kinney-Graham").',
+              "x-flatbuffer-type": "string"
+            },
+            MODEL_VERSION: {
+              type: "string",
+              description: "Version of the blast effects model or producing module.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Source provenance and producing module metadata.",
+              "x-flatbuffer-type": "PVN"
+            },
+            ZONES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/BLTZone"
+              },
+              description: "Concentric and wind-sheared physical effect zones.",
+              "x-flatbuffer-type": "[BLTZone]"
+            },
+            NOTES: {
+              type: "string",
+              description: "Additional engineering notes or caveats.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          required: [
+            "ID"
+          ],
           additionalProperties: false
         },
         BMC: {
@@ -1128904,300 +1137555,6 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             "EPHEMERAL_PUBLIC_KEY",
             "NONCE_START"
           ],
-          additionalProperties: false
-        },
-        GJNPosition: {
-          type: "object",
-          description: "A single position (longitude, latitude, optional altitude)",
-          properties: {
-            LONGITUDE: {
-              type: "number",
-              description: "Longitude in decimal degrees (WGS84)",
-              "x-flatbuffer-type": "double"
-            },
-            LATITUDE: {
-              type: "number",
-              description: "Latitude in decimal degrees (WGS84)",
-              "x-flatbuffer-type": "double"
-            },
-            ALTITUDE: {
-              type: "number",
-              description: "Altitude in meters above WGS84 ellipsoid (optional)",
-              "x-flatbuffer-type": "double"
-            },
-            HAS_ALTITUDE: {
-              type: "boolean",
-              description: "True if altitude was explicitly provided (distinguishes 0 from absent)",
-              "x-flatbuffer-type": "bool"
-            }
-          },
-          additionalProperties: false
-        },
-        GJNLinearRing: {
-          type: "object",
-          description: "A linear ring is a closed LineString with 4+ positions (first = last)",
-          properties: {
-            POSITIONS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/GJNPosition"
-              },
-              description: "Ordered positions forming the ring",
-              "x-flatbuffer-type": "[GJNPosition]"
-            }
-          },
-          additionalProperties: false
-        },
-        GJNPolygonRings: {
-          type: "object",
-          description: "A polygon represented as an array of rings (outer boundary + holes)",
-          properties: {
-            RINGS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/GJNLinearRing"
-              },
-              description: "Rings: first is outer boundary, rest are holes",
-              "x-flatbuffer-type": "[GJNLinearRing]"
-            }
-          },
-          additionalProperties: false
-        },
-        GJNGeometry: {
-          type: "object",
-          description: "GeoJSON Geometry object",
-          properties: {
-            TYPE: {
-              $ref: "#/definitions/GJNGeometryType",
-              description: "Geometry type",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                POINT: {
-                  value: 0
-                },
-                MULTI_POINT: {
-                  value: 1
-                },
-                LINE_STRING: {
-                  value: 2
-                },
-                MULTI_LINE_STRING: {
-                  value: 3
-                },
-                POLYGON: {
-                  value: 4
-                },
-                MULTI_POLYGON: {
-                  value: 5
-                },
-                GEOMETRY_COLLECTION: {
-                  value: 6
-                }
-              }
-            },
-            POINT: {
-              $ref: "#/definitions/GJNPosition",
-              description: "Single position (for Point)",
-              "x-flatbuffer-type": "GJNPosition"
-            },
-            POSITIONS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/GJNPosition"
-              },
-              description: "Array of positions (for MultiPoint, LineString)",
-              "x-flatbuffer-type": "[GJNPosition]"
-            },
-            RINGS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/GJNLinearRing"
-              },
-              description: "Array of position arrays (for MultiLineString, Polygon rings)",
-              "x-flatbuffer-type": "[GJNLinearRing]"
-            },
-            POLYGON_RINGS: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/GJNPolygonRings"
-              },
-              description: "Array of polygons each as array of rings (for MultiPolygon)",
-              "x-flatbuffer-type": "[GJNPolygonRings]"
-            },
-            GEOMETRIES: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/GJNGeometry"
-              },
-              description: "Child geometries (for GeometryCollection)",
-              "x-flatbuffer-type": "[GJNGeometry]"
-            },
-            BBOX: {
-              $ref: "#/definitions/GJNBoundingBox",
-              description: "Bounding box (optional, per RFC 7946 Section 5)",
-              "x-flatbuffer-type": "GJNBoundingBox"
-            }
-          },
-          additionalProperties: false
-        },
-        GJNProperty: {
-          type: "object",
-          description: "A key-value property entry for Feature properties",
-          properties: {
-            KEY: {
-              type: "string",
-              description: "Property key",
-              "x-flatbuffer-type": "string"
-            },
-            VALUE: {
-              type: "string",
-              description: "Property value as string",
-              "x-flatbuffer-type": "string"
-            },
-            NUM_VALUE: {
-              type: "number",
-              description: "Property value as number (use if numeric)",
-              "x-flatbuffer-type": "double"
-            },
-            IS_NUMERIC: {
-              type: "boolean",
-              description: "True if NUM_VALUE should be used instead of VALUE",
-              "x-flatbuffer-type": "bool"
-            },
-            IS_BOOL: {
-              type: "boolean",
-              description: "True if this property value is a boolean",
-              "x-flatbuffer-type": "bool"
-            },
-            BOOL_VALUE: {
-              type: "boolean",
-              description: "Boolean value (use when IS_BOOL is true)",
-              "x-flatbuffer-type": "bool"
-            },
-            IS_NULL: {
-              type: "boolean",
-              description: "True if this property value is JSON null",
-              "x-flatbuffer-type": "bool"
-            },
-            JSON_VALUE: {
-              type: "string",
-              description: "Raw JSON string for complex values (objects, arrays)",
-              "x-flatbuffer-type": "string"
-            }
-          },
-          additionalProperties: false
-        },
-        GJNFeature: {
-          type: "object",
-          description: "GeoJSON Feature object",
-          properties: {
-            ID: {
-              type: "string",
-              description: "Feature identifier (optional, string form)",
-              "x-flatbuffer-type": "string"
-            },
-            GEOMETRY: {
-              $ref: "#/definitions/GJNGeometry",
-              description: "Geometry of the feature",
-              "x-flatbuffer-type": "GJNGeometry"
-            },
-            PROPERTIES: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/GJNProperty"
-              },
-              description: "Properties as key-value pairs",
-              "x-flatbuffer-type": "[GJNProperty]"
-            },
-            NUM_ID: {
-              type: "number",
-              description: "Numeric feature identifier (use when ID_IS_NUMERIC is true)",
-              "x-flatbuffer-type": "double"
-            },
-            ID_IS_NUMERIC: {
-              type: "boolean",
-              description: "True if the feature id is numeric rather than string",
-              "x-flatbuffer-type": "bool"
-            },
-            HAS_GEOMETRY: {
-              type: "boolean",
-              description: "True if the feature has a geometry (false means geometry was JSON null)",
-              "x-flatbuffer-type": "bool"
-            },
-            PROPERTIES_IS_NULL: {
-              type: "boolean",
-              description: "True if properties was JSON null (vs empty object)",
-              "x-flatbuffer-type": "bool"
-            },
-            BBOX: {
-              $ref: "#/definitions/GJNBoundingBox",
-              description: "Bounding box (optional, per RFC 7946 Section 5)",
-              "x-flatbuffer-type": "GJNBoundingBox"
-            }
-          },
-          additionalProperties: false
-        },
-        GJNBoundingBox: {
-          type: "object",
-          description: "GeoJSON Bounding Box [west, south, east, north] or [west, south, min-alt, east, north, max-alt]",
-          properties: {
-            WEST: {
-              type: "number",
-              description: "Western longitude",
-              "x-flatbuffer-type": "double"
-            },
-            SOUTH: {
-              type: "number",
-              description: "Southern latitude",
-              "x-flatbuffer-type": "double"
-            },
-            EAST: {
-              type: "number",
-              description: "Eastern longitude",
-              "x-flatbuffer-type": "double"
-            },
-            NORTH: {
-              type: "number",
-              description: "Northern latitude",
-              "x-flatbuffer-type": "double"
-            },
-            MIN_ALTITUDE: {
-              type: "number",
-              description: "Minimum altitude (optional)",
-              "x-flatbuffer-type": "double"
-            },
-            MAX_ALTITUDE: {
-              type: "number",
-              description: "Maximum altitude (optional)",
-              "x-flatbuffer-type": "double"
-            },
-            HAS_ALTITUDE: {
-              type: "boolean",
-              description: "True if the bbox includes altitude (6 values vs 4)",
-              "x-flatbuffer-type": "bool"
-            }
-          },
-          additionalProperties: false
-        },
-        GJN: {
-          type: "object",
-          description: "GeoJSON FeatureCollection",
-          properties: {
-            FEATURES: {
-              type: "array",
-              items: {
-                $ref: "#/definitions/GJNFeature"
-              },
-              description: "Features in the collection",
-              "x-flatbuffer-type": "[GJNFeature]"
-            },
-            BBOX: {
-              $ref: "#/definitions/GJNBoundingBox",
-              description: "Bounding box (optional)",
-              "x-flatbuffer-type": "GJNBoundingBox"
-            }
-          },
           additionalProperties: false
         },
         CHTMention: {
@@ -1153863,6 +1162220,14 @@ assumptions".`,
                 },
                 GROUND_SITE: {
                   value: 2
+                },
+                BUILDING_STRUCTURE: {
+                  value: 3,
+                  description: "An individual building or urban structure footprint affected by a blast event."
+                },
+                URBAN_POPULATION_CELL: {
+                  value: 4,
+                  description: "A gridded urban population cell affected by a blast or fallout zone."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1154038,6 +1162403,10 @@ assumptions".`,
                 RF_DENIAL_AREA: {
                   value: 2,
                   description: "An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE."
+                },
+                BLAST_DETONATION: {
+                  value: 3,
+                  description: "A blast or nuclear detonation: EVENT is a $BLT."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1161704,6 +1170073,129 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
           },
           additionalProperties: false
         },
+        DMGBuildingDeformation: {
+          type: "object",
+          description: "Per-building or per-structure physical deformation state driven by a $BLT detonation event.",
+          properties: {
+            BUILDING_ID: {
+              type: "string",
+              description: "Stable building or structure identifier (e.g. Overture/OSM/RealityEdge building ID).",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Building centroid geodetic latitude, degrees north. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Building centroid geodetic longitude, degrees east. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DISTANCE_FROM_GZ_M: {
+              type: "number",
+              description: "Ground range from detonation ground zero, m. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PEAK_OVERPRESSURE_KPA: {
+              type: "number",
+              description: "Peak incident blast overpressure at the building, kPa. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DYNAMIC_PRESSURE_KPA: {
+              type: "number",
+              description: "Peak dynamic (wind) blast pressure at the building, kPa. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_FLUENCE_J_PER_CM2: {
+              type: "number",
+              description: "Incident thermal fluence at the building, J/cm^2. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DAMAGE_CLASS: {
+              $ref: "#/definitions/dmgStructuralDamageClass",
+              description: "Assigned structural damage classification.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                INTACT: {
+                  value: 1
+                },
+                LIGHT_FACADE: {
+                  value: 2
+                },
+                MODERATE_ROOF_BREACH: {
+                  value: 3
+                },
+                HEAVY_PARTIAL_COLLAPSE: {
+                  value: 4
+                },
+                SEVERE_RUBBLE: {
+                  value: 5
+                },
+                VAPORIZED_CRATER: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            HEIGHT_SCALE: {
+              type: "number",
+              description: "Vertical height retention factor in [0, 1] (1 = intact height, 0 = flattened/vaporized).",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "1.0"
+            },
+            TILT_RAD: {
+              type: "number",
+              description: "Structural lean / topple tilt angle away from ground zero, radians.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "0.0"
+            },
+            TILT_AZIMUTH_RAD: {
+              type: "number",
+              description: "Azimuth direction of structural lean / topple (clockwise from true north), radians.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "0.0"
+            },
+            RUBBLE_FRACTION: {
+              type: "number",
+              description: "Fraction of structure converted to collapsed rubble in [0, 1].",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "0.0"
+            },
+            SCORCH_FRACTION: {
+              type: "number",
+              description: "Surface thermal charring / scorch intensity in [0, 1].",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "0.0"
+            },
+            CRATER_DEPTH_M: {
+              type: "number",
+              description: "Local crater subsidence depth under this structure, m.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "0.0"
+            },
+            FOOTPRINT: {
+              $ref: "#/definitions/GJN",
+              description: "Optional GeoJSON polygon footprint of the affected structure.",
+              "x-flatbuffer-type": "GJN"
+            }
+          },
+          required: [
+            "BUILDING_ID"
+          ],
+          additionalProperties: false
+        },
         DMGSubsystemState: {
           type: "object",
           description: "Per-subsystem health and degradation record (ground, air, naval, or spacecraft).",
@@ -1161857,6 +1170349,30 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
                 },
                 STRUCTURAL_GIRDER: {
                   value: 47
+                },
+                BUILDING_ROOF: {
+                  value: 48
+                },
+                BUILDING_FACADE: {
+                  value: 49
+                },
+                BUILDING_CORE: {
+                  value: 50
+                },
+                BUILDING_FOUNDATION: {
+                  value: 51
+                },
+                RUNWAY_SURFACE: {
+                  value: 52
+                },
+                SILO_DOOR: {
+                  value: 53
+                },
+                REVETMENT: {
+                  value: 54
+                },
+                HARDENED_BUNKER: {
+                  value: 55
                 }
               },
               "x-flatbuffer-default": "ENGINE"
@@ -1161940,6 +1170456,24 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
                 },
                 PIER_COLLAPSE: {
                   value: 13
+                },
+                BLAST_OVERPRESSURE: {
+                  value: 14
+                },
+                THERMAL_FLASH: {
+                  value: 15
+                },
+                CRATER_EXCAVATION: {
+                  value: 16
+                },
+                DEBRIS_STRIKE: {
+                  value: 17
+                },
+                GROUND_SHOCK: {
+                  value: 18
+                },
+                EMP_DAMAGE: {
+                  value: 19
                 }
               },
               "x-flatbuffer-default": "NONE"
@@ -1162082,6 +1170616,19 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
               },
               description: "Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).",
               "x-flatbuffer-type": "[DMGSubsystemState]"
+            },
+            BLAST_EVENT_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the originating $BLT blast/detonation event record.",
+              "x-flatbuffer-type": "string"
+            },
+            BUILDING_DEFORMATIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/DMGBuildingDeformation"
+              },
+              description: "Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.",
+              "x-flatbuffer-type": "[DMGBuildingDeformation]"
             }
           },
           additionalProperties: false
@@ -1179005,6 +1187552,42 @@ WRAPPED_KEY as two big-endian bytes (00 01).`,
               type: "string",
               description: "Spacecraft ephemeris or state vector used for the camera position: the CID\nof its record, or its publisher's identifier or URL. Absent means not stated.",
               "x-flatbuffer-type": "string"
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Full structured provenance and license metadata for this imagery product.",
+              "x-flatbuffer-type": "PVN"
+            },
+            IMAGER_NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            IMAGER_OBJECT_ID: {
+              type: "string",
+              description: "COSPAR international designator or platform identifier of the imaging satellite.",
+              "x-flatbuffer-type": "string"
+            },
+            OFF_NADIR_DEG: {
+              type: "number",
+              description: "Sensor off-nadir look angle at capture time, degrees. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SUN_ELEVATION_DEG: {
+              type: "number",
+              description: "Solar elevation angle above local horizon at capture time, degrees. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SUN_AZIMUTH_DEG: {
+              type: "number",
+              description: "Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1189142,6 +1197725,10 @@ free text.`,
                 REGULATOR: {
                   value: 3,
                   description: "Licenses and inspects the site"
+                },
+                COMMAND: {
+                  value: 4,
+                  description: "Higher military command, service branch, or operational formation exercising authority over the site"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1189416,6 +1198003,85 @@ free text.`,
           },
           additionalProperties: false
         },
+        SITAssetInventory: {
+          type: "object",
+          description: "One hosted armament, launch vehicle, or materiel inventory slot at a site.",
+          properties: {
+            SLOT_ID: {
+              type: "string",
+              description: "Stable slot identifier within this site record.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_STANDARD: {
+              type: "string",
+              description: 'Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_RECORD_ID: {
+              type: "string",
+              description: "Identifier of the hosted asset record in ASSET_STANDARD.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_CID: {
+              type: "string",
+              description: "Optional CIDv1 pinning the exact hosted asset record bytes.",
+              "x-flatbuffer-type": "string"
+            },
+            ASSET_NAME: {
+              type: "string",
+              description: "Display name of the hosted armament, vehicle, or system.",
+              "x-flatbuffer-type": "string"
+            },
+            INITIAL_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            REMAINING_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            READY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Ready-to-launch or operationally available quantity at AS_OF_EPOCH.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            BASELINE_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch when INITIAL_COUNT was established.",
+              "x-flatbuffer-type": "string"
+            },
+            AS_OF_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state.",
+              "x-flatbuffer-type": "string"
+            },
+            CITATION: {
+              $ref: "#/definitions/SITCitation",
+              description: "Provenance citation for the inventory count.",
+              "x-flatbuffer-type": "SITCitation"
+            }
+          },
+          required: [
+            "SLOT_ID",
+            "ASSET_STANDARD",
+            "ASSET_RECORD_ID"
+          ],
+          additionalProperties: false
+        },
         SIT: {
           type: "object",
           description: "Site Information Message",
@@ -1189562,6 +1198228,34 @@ free text.`,
                 EXPEDITIONARY_MANUFACTURING_UNIT: {
                   value: 34,
                   description: "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
+                },
+                ICBM_SILO: {
+                  value: 35,
+                  description: "A hardened underground missile launch silo or silo complex"
+                },
+                SSBN_BASE: {
+                  value: 36,
+                  description: "A ballistic missile submarine homeport or strategic naval base"
+                },
+                AEGIS_ASHORE_SITE: {
+                  value: 37,
+                  description: "A fixed land-based missile defense interceptor site"
+                },
+                AIRBASE: {
+                  value: 38,
+                  description: "A military airbase or bomber/fighter airfield"
+                },
+                MISSILE_GARRISON: {
+                  value: 39,
+                  description: "A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex"
+                },
+                ABM_DEFENSE_SITE: {
+                  value: 40,
+                  description: "An anti-ballistic missile or strategic air-defense interceptor site"
+                },
+                NAVAL_BASE: {
+                  value: 41,
+                  description: "A military naval base or surface fleet port"
                 }
               }
             },
@@ -1189872,6 +1198566,14 @@ free text.`,
               maximum: 65535,
               description: "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated.",
               "x-flatbuffer-type": "uint16"
+            },
+            ASSET_INVENTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SITAssetInventory"
+              },
+              description: "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.",
+              "x-flatbuffer-type": "[SITAssetInventory]"
             }
           },
           additionalProperties: false
@@ -1190028,6 +1198730,43 @@ free text.`,
               type: "string",
               description: "What the bay carries.",
               "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        ROCAeroPolarPoint: {
+          type: "object",
+          description: "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.\nNaN means not stated.",
+          properties: {
+            MACH: {
+              type: "number",
+              description: "Freestream Mach number.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ALPHA_DEG: {
+              type: "number",
+              description: "Angle of attack, degrees.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CD: {
+              type: "number",
+              description: "Drag coefficient referenced to REFERENCE_AREA_M2.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CL: {
+              type: "number",
+              description: "Lift coefficient referenced to REFERENCE_AREA_M2.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            L_OVER_D: {
+              type: "number",
+              description: "Lift-to-drag ratio at this flight condition.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1190224,6 +1198963,56 @@ free text.`,
               description: "Lift over drag at hypersonic speed, for a stage that glides back. NaN: not\nstated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            DIAMETER_M: {
+              type: "number",
+              description: "Outer diameter of the stage, m. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LENGTH_M: {
+              type: "number",
+              description: "Overall length of the stage, m. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            REFERENCE_AREA_M2: {
+              type: "number",
+              description: "Aerodynamic reference cross-sectional area, m^2. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_COEFFICIENT: {
+              type: "number",
+              description: "Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            IGNITION_DELAY_S: {
+              type: "number",
+              description: "Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SEPARATION_OFFSET_S: {
+              type: "number",
+              description: "Delay after burnout before stage jettison / separation, s. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DROP_ON_BURNOUT: {
+              type: "boolean",
+              description: "True when this stage separates and drops after burnout.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            AERO_POLAR: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ROCAeroPolarPoint"
+              },
+              description: "Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.",
+              "x-flatbuffer-type": "[ROCAeroPolarPoint]"
             }
           },
           additionalProperties: false
@@ -1190282,6 +1199071,26 @@ free text.`,
                 },
                 OTHER: {
                   value: 5
+                },
+                TURBOJET: {
+                  value: 6,
+                  description: "Air-breathing turbojet engine."
+                },
+                TURBOFAN: {
+                  value: 7,
+                  description: "Air-breathing turbofan engine."
+                },
+                RAMJET: {
+                  value: 8,
+                  description: "Air-breathing ramjet engine."
+                },
+                SCRAMJET: {
+                  value: 9,
+                  description: "Air-breathing supersonic combustion ramjet engine."
+                },
+                DUAL_MODE_SCRAMJET: {
+                  value: 10,
+                  description: "Dual-mode ramjet/scramjet propulsion system."
                 }
               }
             },
@@ -1191891,6 +1200700,39 @@ free text.`,
                 },
                 COMPLETE: {
                   value: 9
+                },
+                POWERED_GLIDE: {
+                  value: 10
+                },
+                HYPERSONIC_GLIDE: {
+                  value: 11
+                },
+                MIDCOURSE_COAST: {
+                  value: 12
+                },
+                PBV_DEPLOYMENT: {
+                  value: 13
+                },
+                MIRV_SEPARATION: {
+                  value: 14
+                },
+                REENTRY: {
+                  value: 15
+                },
+                TERMINAL: {
+                  value: 16
+                },
+                INTERCEPT: {
+                  value: 17
+                },
+                IMPACT: {
+                  value: 18
+                },
+                CRUISE: {
+                  value: 19
+                },
+                DETONATION: {
+                  value: 20
                 }
               }
             },
@@ -1191921,6 +1200763,22 @@ free text.`,
               },
               description: "VAMPart.ID of each vehicle part the event moves, in the $VAM of the\nvehicle, such as the stage or fairing that separates.",
               "x-flatbuffer-type": "[string]"
+            },
+            END_EPOCH: {
+              type: "string",
+              description: "End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event.",
+              "x-flatbuffer-type": "string"
+            },
+            DURATION_S: {
+              type: "number",
+              description: "Duration of the event or phase span in seconds. NaN means not stated or instantaneous.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PARENT_EVENT_ID: {
+              type: "string",
+              description: "Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1192214,6 +1201072,26 @@ free text.`,
                 OTHER: {
                   value: 8,
                   description: "None of the above; the branch's NAME says what it is."
+                },
+                MIRV_RV: {
+                  value: 9,
+                  description: "An independently targetable reentry vehicle separated from a post-boost bus."
+                },
+                GLIDE_VEHICLE: {
+                  value: 10,
+                  description: "A hypersonic boost-glide vehicle separated from its booster."
+                },
+                DECOY: {
+                  value: 11,
+                  description: "A penetration aid or decoy deployed in midcourse."
+                },
+                POST_BOOST_VEHICLE: {
+                  value: 12,
+                  description: "A post-boost vehicle / warhead dispense bus after final main-stage separation."
+                },
+                INTERCEPTOR: {
+                  value: 13,
+                  description: "A missile-defense or counter-strike interceptor branch."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1192357,6 +1201235,26 @@ free text.`,
                 OTHER: {
                   value: 8,
                   description: "None of the above; the branch's NAME says what it is."
+                },
+                MIRV_RV: {
+                  value: 9,
+                  description: "An independently targetable reentry vehicle separated from a post-boost bus."
+                },
+                GLIDE_VEHICLE: {
+                  value: 10,
+                  description: "A hypersonic boost-glide vehicle separated from its booster."
+                },
+                DECOY: {
+                  value: 11,
+                  description: "A penetration aid or decoy deployed in midcourse."
+                },
+                POST_BOOST_VEHICLE: {
+                  value: 12,
+                  description: "A post-boost vehicle / warhead dispense bus after final main-stage separation."
+                },
+                INTERCEPTOR: {
+                  value: 13,
+                  description: "A missile-defense or counter-strike interceptor branch."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1192452,6 +1201350,26 @@ free text.`,
                 OTHER: {
                   value: 8,
                   description: "None of the above; the branch's NAME says what it is."
+                },
+                MIRV_RV: {
+                  value: 9,
+                  description: "An independently targetable reentry vehicle separated from a post-boost bus."
+                },
+                GLIDE_VEHICLE: {
+                  value: 10,
+                  description: "A hypersonic boost-glide vehicle separated from its booster."
+                },
+                DECOY: {
+                  value: 11,
+                  description: "A penetration aid or decoy deployed in midcourse."
+                },
+                POST_BOOST_VEHICLE: {
+                  value: 12,
+                  description: "A post-boost vehicle / warhead dispense bus after final main-stage separation."
+                },
+                INTERCEPTOR: {
+                  value: 13,
+                  description: "A missile-defense or counter-strike interceptor branch."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1192497,6 +1201415,47 @@ free text.`,
               $ref: "#/definitions/OEM",
               description: "Ephemeris of the branch.",
               "x-flatbuffer-type": "OEM"
+            },
+            TARGET_LATITUDE_DEG: {
+              type: "number",
+              description: "Target geodetic latitude for this branch, degrees north. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TARGET_LONGITUDE_DEG: {
+              type: "number",
+              description: "Target geodetic longitude for this branch, degrees east. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TARGET_ALTITUDE_M: {
+              type: "number",
+              description: "Target altitude above WGS-84 ellipsoid, m. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TARGET_SITE_ID: {
+              type: "string",
+              description: "Optional target $SIT.ID for this branch.",
+              "x-flatbuffer-type": "string"
+            },
+            WARHEAD_YIELD_KT: {
+              type: "number",
+              description: "Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DETONATION_HEIGHT_M: {
+              type: "number",
+              description: "Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SEPARATION_TIME_S: {
+              type: "number",
+              description: "Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           required: [
@@ -1192813,6 +1201772,39 @@ free text.`,
                 },
                 COMPLETE: {
                   value: 9
+                },
+                POWERED_GLIDE: {
+                  value: 10
+                },
+                HYPERSONIC_GLIDE: {
+                  value: 11
+                },
+                MIDCOURSE_COAST: {
+                  value: 12
+                },
+                PBV_DEPLOYMENT: {
+                  value: 13
+                },
+                MIRV_SEPARATION: {
+                  value: 14
+                },
+                REENTRY: {
+                  value: 15
+                },
+                TERMINAL: {
+                  value: 16
+                },
+                INTERCEPT: {
+                  value: 17
+                },
+                IMPACT: {
+                  value: 18
+                },
+                CRUISE: {
+                  value: 19
+                },
+                DETONATION: {
+                  value: 20
                 }
               }
             },
@@ -1193180,6 +1202172,44 @@ free text.`,
               },
               description: "Places to watch from, the best first.",
               "x-flatbuffer-type": "[LaunchViewingRecommendation]"
+            },
+            TARGET_LATITUDE_DEG: {
+              type: "number",
+              description: "Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TARGET_LONGITUDE_DEG: {
+              type: "number",
+              description: "Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TARGET_ALTITUDE_M: {
+              type: "number",
+              description: "Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TARGET_SITE_ID: {
+              type: "string",
+              description: "Optional primary target $SIT.ID.",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_ENTITY_ID: {
+              type: "string",
+              description: "Optional primary target entity identifier (e.g. satellite or moving track).",
+              "x-flatbuffer-type": "string"
+            },
+            MILESTONES_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the companion $MLS mission milestones timeline record.",
+              "x-flatbuffer-type": "string"
+            },
+            MANEUVER_PLAN_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the companion $MNV burn/maneuver plan record.",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1198440,6 +1207470,58 @@ free text.`,
                 OTHER: {
                   value: 9,
                   description: "A stated milestone of a kind not listed here; NAME says what it is."
+                },
+                BOOST: {
+                  value: 10,
+                  description: "Primary rocket booster ascent burn phase."
+                },
+                POWERED_FLIGHT: {
+                  value: 11,
+                  description: "Sustained powered atmospheric or upper-stage flight phase."
+                },
+                MIDCOURSE_COAST: {
+                  value: 12,
+                  description: "Exo-atmospheric ballistic midcourse coast phase."
+                },
+                HYPERSONIC_GLIDE: {
+                  value: 13,
+                  description: "Atmospheric hypersonic boost-glide phase."
+                },
+                CRUISE: {
+                  value: 14,
+                  description: "Sustained air-breathing cruise phase."
+                },
+                PBV_DEPLOYMENT: {
+                  value: 15,
+                  description: "Post-boost vehicle bus activation and attitude/targeting deployment."
+                },
+                MIRV_SEPARATION: {
+                  value: 16,
+                  description: "Reentry vehicle / MIRV separation from the post-boost bus."
+                },
+                REENTRY: {
+                  value: 17,
+                  description: "Atmospheric reentry phase from entry interface through deceleration."
+                },
+                TERMINAL: {
+                  value: 18,
+                  description: "Terminal guidance / dive / homing phase."
+                },
+                INTERCEPT: {
+                  value: 19,
+                  description: "Defensive or offensive kinetic/proximity intercept event."
+                },
+                IMPACT: {
+                  value: 20,
+                  description: "Kinetic or surface impact event."
+                },
+                DETONATION: {
+                  value: 21,
+                  description: "Warhead detonation event."
+                },
+                BURN: {
+                  value: 22,
+                  description: "Discrete propulsion burn segment (links via RECORD_CID to $MNV)."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1203113,6 +1212195,18 @@ the delta-v (rad). Applied as an impulse at the burn's middle
                 },
                 OTHER: {
                   value: 11
+                },
+                NUCLEAR_FISSION: {
+                  value: 12
+                },
+                THERMONUCLEAR: {
+                  value: 13
+                },
+                ENHANCED_RADIATION: {
+                  value: 14
+                },
+                NUCLEAR_EMP: {
+                  value: 15
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1203150,6 +1212244,89 @@ the delta-v (rad). Applied as an impulse at the burn's middle
               type: "string",
               description: "Source citation or public-estimate provenance note.",
               "x-flatbuffer-type": "string"
+            },
+            YIELD_KT: {
+              type: "number",
+              description: "Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_YIELD_KT: {
+              type: "number",
+              description: "Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MAX_YIELD_KT: {
+              type: "number",
+              description: "Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIRV_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            DECOY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            CEP_M: {
+              type: "number",
+              description: "Circular error probable (CEP), m. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NOMINAL_BURST_HEIGHT_M: {
+              type: "number",
+              description: "Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        MSLAeroPolarPoint: {
+          type: "object",
+          description: "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for missile/glide atmospheric flight.\nNaN means not stated.",
+          properties: {
+            MACH: {
+              type: "number",
+              description: "Freestream Mach number.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ALPHA_DEG: {
+              type: "number",
+              description: "Angle of attack, degrees.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CD: {
+              type: "number",
+              description: "Drag coefficient referenced to REFERENCE_AREA_M2.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CL: {
+              type: "number",
+              description: "Lift coefficient referenced to REFERENCE_AREA_M2.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            L_OVER_D: {
+              type: "number",
+              description: "Lift-to-drag ratio at this flight condition.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1203454,6 +1212631,66 @@ the delta-v (rad). Applied as an impulse at the burn's middle
               $ref: "#/definitions/MSLTestFlight",
               description: "Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).",
               "x-flatbuffer-type": "MSLTestFlight"
+            },
+            ROC_ID: {
+              type: "string",
+              description: "Identifier of the paired $ROC multi-stage propulsion configuration.",
+              "x-flatbuffer-type": "string"
+            },
+            ROC_CID: {
+              type: "string",
+              description: "Optional CIDv1 of the paired $ROC propulsion record.",
+              "x-flatbuffer-type": "string"
+            },
+            MIN_RANGE_KM: {
+              type: "number",
+              description: "Minimum operational engagement range, km. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MAX_RANGE_KM: {
+              type: "number",
+              description: "Maximum operational range, km. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            APOGEE_KM: {
+              type: "number",
+              description: "Nominal ballistic trajectory apogee altitude, km. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CEP_M: {
+              type: "number",
+              description: "Circular error probable (CEP), m. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            REFERENCE_AREA_M2: {
+              type: "number",
+              description: "Aerodynamic reference cross-sectional area, m^2. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_COEFFICIENT: {
+              type: "number",
+              description: "Nominal zero-lift drag coefficient. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            HYPERSONIC_L_OVER_D: {
+              type: "number",
+              description: "Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            AERO_POLAR: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MSLAeroPolarPoint"
+              },
+              description: "Tabulated aerodynamic polar across Mach and angle-of-attack regimes.",
+              "x-flatbuffer-type": "[MSLAeroPolarPoint]"
             }
           },
           additionalProperties: false
@@ -1258688,6 +1267925,10 @@ no provider, dataset, or site.`,
                 SPECULATIVE_ESTIMATE: {
                   value: 4,
                   description: "Conjecture. A viewer shows such a model as one."
+                },
+                SATELLITE_IMAGERY_DERIVED: {
+                  value: 5,
+                  description: "Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI)."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1260733,6 +1269974,18 @@ balance service's own rate.`,
                 },
                 OTHER: {
                   value: 11
+                },
+                NUCLEAR_FISSION: {
+                  value: 12
+                },
+                THERMONUCLEAR: {
+                  value: 13
+                },
+                ENHANCED_RADIATION: {
+                  value: 14
+                },
+                NUCLEAR_EMP: {
+                  value: 15
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1260770,6 +1270023,52 @@ balance service's own rate.`,
               type: "string",
               description: "Source citation or public-estimate provenance note.",
               "x-flatbuffer-type": "string"
+            },
+            YIELD_KT: {
+              type: "number",
+              description: "Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_YIELD_KT: {
+              type: "number",
+              description: "Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MAX_YIELD_KT: {
+              type: "number",
+              description: "Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIRV_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            DECOY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of penetration aids / decoys carried by the payload bus. 0 means none or not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            CEP_M: {
+              type: "number",
+              description: "Circular error probable (CEP), m. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NOMINAL_BURST_HEIGHT_M: {
+              type: "number",
+              description: "Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1268683,6 +1277982,9 @@ match a CID. A cited CID with no matching record is unchecked.`,
                 },
                 SVC: {
                   value: 361
+                },
+                BLT: {
+                  value: 362
                 }
               },
               "x-flatbuffer-default": "NONE"
@@ -1310046,7 +1319348,12 @@ stated.`,
             "HYBRID",
             "ION",
             "NUCLEAR_THERMAL",
-            "OTHER"
+            "OTHER",
+            "TURBOJET",
+            "TURBOFAN",
+            "RAMJET",
+            "SCRAMJET",
+            "DUAL_MODE_SCRAMJET"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1310068,6 +1319375,26 @@ stated.`,
             },
             OTHER: {
               value: 5
+            },
+            TURBOJET: {
+              value: 6,
+              description: "Air-breathing turbojet engine."
+            },
+            TURBOFAN: {
+              value: 7,
+              description: "Air-breathing turbofan engine."
+            },
+            RAMJET: {
+              value: 8,
+              description: "Air-breathing ramjet engine."
+            },
+            SCRAMJET: {
+              value: 9,
+              description: "Air-breathing supersonic combustion ramjet engine."
+            },
+            DUAL_MODE_SCRAMJET: {
+              value: 10,
+              description: "Dual-mode ramjet/scramjet propulsion system."
             }
           }
         },
@@ -1310310,6 +1319637,43 @@ stated.`,
           },
           additionalProperties: false
         },
+        ROCAeroPolarPoint: {
+          type: "object",
+          description: "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.\nNaN means not stated.",
+          properties: {
+            MACH: {
+              type: "number",
+              description: "Freestream Mach number.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ALPHA_DEG: {
+              type: "number",
+              description: "Angle of attack, degrees.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CD: {
+              type: "number",
+              description: "Drag coefficient referenced to REFERENCE_AREA_M2.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CL: {
+              type: "number",
+              description: "Lift coefficient referenced to REFERENCE_AREA_M2.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            L_OVER_D: {
+              type: "number",
+              description: "Lift-to-drag ratio at this flight condition.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
         ROCFigureSource: {
           type: "object",
           description: "The source of one or more figures of the table that carries this entry.\nA figure without an entry has no source, and a reader that needs a\nsourced figure refuses it.",
@@ -1310502,6 +1319866,56 @@ stated.`,
               description: "Lift over drag at hypersonic speed, for a stage that glides back. NaN: not\nstated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            DIAMETER_M: {
+              type: "number",
+              description: "Outer diameter of the stage, m. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LENGTH_M: {
+              type: "number",
+              description: "Overall length of the stage, m. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            REFERENCE_AREA_M2: {
+              type: "number",
+              description: "Aerodynamic reference cross-sectional area, m^2. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_COEFFICIENT: {
+              type: "number",
+              description: "Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            IGNITION_DELAY_S: {
+              type: "number",
+              description: "Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SEPARATION_OFFSET_S: {
+              type: "number",
+              description: "Delay after burnout before stage jettison / separation, s. NaN: not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DROP_ON_BURNOUT: {
+              type: "boolean",
+              description: "True when this stage separates and drops after burnout.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            AERO_POLAR: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ROCAeroPolarPoint"
+              },
+              description: "Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.",
+              "x-flatbuffer-type": "[ROCAeroPolarPoint]"
             }
           },
           additionalProperties: false
@@ -1310560,6 +1319974,26 @@ stated.`,
                 },
                 OTHER: {
                   value: 5
+                },
+                TURBOJET: {
+                  value: 6,
+                  description: "Air-breathing turbojet engine."
+                },
+                TURBOFAN: {
+                  value: 7,
+                  description: "Air-breathing turbofan engine."
+                },
+                RAMJET: {
+                  value: 8,
+                  description: "Air-breathing ramjet engine."
+                },
+                SCRAMJET: {
+                  value: 9,
+                  description: "Air-breathing supersonic combustion ramjet engine."
+                },
+                DUAL_MODE_SCRAMJET: {
+                  value: 10,
+                  description: "Dual-mode ramjet/scramjet propulsion system."
                 }
               }
             },
@@ -1348019,7 +1357453,14 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`,
             "DF_ARRAY_SITE",
             "NAVAL_SHIPYARD",
             "DRY_DOCK",
-            "EXPEDITIONARY_MANUFACTURING_UNIT"
+            "EXPEDITIONARY_MANUFACTURING_UNIT",
+            "ICBM_SILO",
+            "SSBN_BASE",
+            "AEGIS_ASHORE_SITE",
+            "AIRBASE",
+            "MISSILE_GARRISON",
+            "ABM_DEFENSE_SITE",
+            "NAVAL_BASE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1348145,6 +1357586,34 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`,
             EXPEDITIONARY_MANUFACTURING_UNIT: {
               value: 34,
               description: "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
+            },
+            ICBM_SILO: {
+              value: 35,
+              description: "A hardened underground missile launch silo or silo complex"
+            },
+            SSBN_BASE: {
+              value: 36,
+              description: "A ballistic missile submarine homeport or strategic naval base"
+            },
+            AEGIS_ASHORE_SITE: {
+              value: 37,
+              description: "A fixed land-based missile defense interceptor site"
+            },
+            AIRBASE: {
+              value: 38,
+              description: "A military airbase or bomber/fighter airfield"
+            },
+            MISSILE_GARRISON: {
+              value: 39,
+              description: "A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex"
+            },
+            ABM_DEFENSE_SITE: {
+              value: 40,
+              description: "An anti-ballistic missile or strategic air-defense interceptor site"
+            },
+            NAVAL_BASE: {
+              value: 41,
+              description: "A military naval base or surface fleet port"
             }
           }
         },
@@ -1348257,7 +1357726,8 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`,
             "UNSPECIFIED",
             "OPERATOR",
             "OWNER",
-            "REGULATOR"
+            "REGULATOR",
+            "COMMAND"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1348277,6 +1357747,10 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`,
             REGULATOR: {
               value: 3,
               description: "Licenses and inspects the site"
+            },
+            COMMAND: {
+              value: 4,
+              description: "Higher military command, service branch, or operational formation exercising authority over the site"
             }
           }
         },
@@ -1354229,6 +1363703,10 @@ free text.`,
                 REGULATOR: {
                   value: 3,
                   description: "Licenses and inspects the site"
+                },
+                COMMAND: {
+                  value: 4,
+                  description: "Higher military command, service branch, or operational formation exercising authority over the site"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1354503,6 +1363981,85 @@ free text.`,
           },
           additionalProperties: false
         },
+        SITAssetInventory: {
+          type: "object",
+          description: "One hosted armament, launch vehicle, or materiel inventory slot at a site.",
+          properties: {
+            SLOT_ID: {
+              type: "string",
+              description: "Stable slot identifier within this site record.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_STANDARD: {
+              type: "string",
+              description: 'Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_RECORD_ID: {
+              type: "string",
+              description: "Identifier of the hosted asset record in ASSET_STANDARD.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_CID: {
+              type: "string",
+              description: "Optional CIDv1 pinning the exact hosted asset record bytes.",
+              "x-flatbuffer-type": "string"
+            },
+            ASSET_NAME: {
+              type: "string",
+              description: "Display name of the hosted armament, vehicle, or system.",
+              "x-flatbuffer-type": "string"
+            },
+            INITIAL_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            REMAINING_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            READY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Ready-to-launch or operationally available quantity at AS_OF_EPOCH.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            BASELINE_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch when INITIAL_COUNT was established.",
+              "x-flatbuffer-type": "string"
+            },
+            AS_OF_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state.",
+              "x-flatbuffer-type": "string"
+            },
+            CITATION: {
+              $ref: "#/definitions/SITCitation",
+              description: "Provenance citation for the inventory count.",
+              "x-flatbuffer-type": "SITCitation"
+            }
+          },
+          required: [
+            "SLOT_ID",
+            "ASSET_STANDARD",
+            "ASSET_RECORD_ID"
+          ],
+          additionalProperties: false
+        },
         SIT: {
           type: "object",
           description: "Site Information Message",
@@ -1354649,6 +1364206,34 @@ free text.`,
                 EXPEDITIONARY_MANUFACTURING_UNIT: {
                   value: 34,
                   description: "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
+                },
+                ICBM_SILO: {
+                  value: 35,
+                  description: "A hardened underground missile launch silo or silo complex"
+                },
+                SSBN_BASE: {
+                  value: 36,
+                  description: "A ballistic missile submarine homeport or strategic naval base"
+                },
+                AEGIS_ASHORE_SITE: {
+                  value: 37,
+                  description: "A fixed land-based missile defense interceptor site"
+                },
+                AIRBASE: {
+                  value: 38,
+                  description: "A military airbase or bomber/fighter airfield"
+                },
+                MISSILE_GARRISON: {
+                  value: 39,
+                  description: "A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex"
+                },
+                ABM_DEFENSE_SITE: {
+                  value: 40,
+                  description: "An anti-ballistic missile or strategic air-defense interceptor site"
+                },
+                NAVAL_BASE: {
+                  value: 41,
+                  description: "A military naval base or surface fleet port"
                 }
               }
             },
@@ -1354959,6 +1364544,14 @@ free text.`,
               maximum: 65535,
               description: "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated.",
               "x-flatbuffer-type": "uint16"
+            },
+            ASSET_INVENTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SITAssetInventory"
+              },
+              description: "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.",
+              "x-flatbuffer-type": "[SITAssetInventory]"
             }
           },
           additionalProperties: false
@@ -1360765,7 +1370358,14 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
             "DF_ARRAY_SITE",
             "NAVAL_SHIPYARD",
             "DRY_DOCK",
-            "EXPEDITIONARY_MANUFACTURING_UNIT"
+            "EXPEDITIONARY_MANUFACTURING_UNIT",
+            "ICBM_SILO",
+            "SSBN_BASE",
+            "AEGIS_ASHORE_SITE",
+            "AIRBASE",
+            "MISSILE_GARRISON",
+            "ABM_DEFENSE_SITE",
+            "NAVAL_BASE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1360891,6 +1370491,34 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
             EXPEDITIONARY_MANUFACTURING_UNIT: {
               value: 34,
               description: "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
+            },
+            ICBM_SILO: {
+              value: 35,
+              description: "A hardened underground missile launch silo or silo complex"
+            },
+            SSBN_BASE: {
+              value: 36,
+              description: "A ballistic missile submarine homeport or strategic naval base"
+            },
+            AEGIS_ASHORE_SITE: {
+              value: 37,
+              description: "A fixed land-based missile defense interceptor site"
+            },
+            AIRBASE: {
+              value: 38,
+              description: "A military airbase or bomber/fighter airfield"
+            },
+            MISSILE_GARRISON: {
+              value: 39,
+              description: "A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex"
+            },
+            ABM_DEFENSE_SITE: {
+              value: 40,
+              description: "An anti-ballistic missile or strategic air-defense interceptor site"
+            },
+            NAVAL_BASE: {
+              value: 41,
+              description: "A military naval base or surface fleet port"
             }
           }
         },
@@ -1361003,7 +1370631,8 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
             "UNSPECIFIED",
             "OPERATOR",
             "OWNER",
-            "REGULATOR"
+            "REGULATOR",
+            "COMMAND"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1361023,6 +1370652,10 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
             REGULATOR: {
               value: 3,
               description: "Licenses and inspects the site"
+            },
+            COMMAND: {
+              value: 4,
+              description: "Higher military command, service branch, or operational formation exercising authority over the site"
             }
           }
         },
@@ -1366892,6 +1376525,10 @@ free text.`,
                 REGULATOR: {
                   value: 3,
                   description: "Licenses and inspects the site"
+                },
+                COMMAND: {
+                  value: 4,
+                  description: "Higher military command, service branch, or operational formation exercising authority over the site"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1367166,6 +1376803,85 @@ free text.`,
           },
           additionalProperties: false
         },
+        SITAssetInventory: {
+          type: "object",
+          description: "One hosted armament, launch vehicle, or materiel inventory slot at a site.",
+          properties: {
+            SLOT_ID: {
+              type: "string",
+              description: "Stable slot identifier within this site record.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_STANDARD: {
+              type: "string",
+              description: 'Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_RECORD_ID: {
+              type: "string",
+              description: "Identifier of the hosted asset record in ASSET_STANDARD.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_CID: {
+              type: "string",
+              description: "Optional CIDv1 pinning the exact hosted asset record bytes.",
+              "x-flatbuffer-type": "string"
+            },
+            ASSET_NAME: {
+              type: "string",
+              description: "Display name of the hosted armament, vehicle, or system.",
+              "x-flatbuffer-type": "string"
+            },
+            INITIAL_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            REMAINING_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            READY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Ready-to-launch or operationally available quantity at AS_OF_EPOCH.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            BASELINE_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch when INITIAL_COUNT was established.",
+              "x-flatbuffer-type": "string"
+            },
+            AS_OF_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state.",
+              "x-flatbuffer-type": "string"
+            },
+            CITATION: {
+              $ref: "#/definitions/SITCitation",
+              description: "Provenance citation for the inventory count.",
+              "x-flatbuffer-type": "SITCitation"
+            }
+          },
+          required: [
+            "SLOT_ID",
+            "ASSET_STANDARD",
+            "ASSET_RECORD_ID"
+          ],
+          additionalProperties: false
+        },
         SIT: {
           type: "object",
           description: "Site Information Message",
@@ -1367312,6 +1377028,34 @@ free text.`,
                 EXPEDITIONARY_MANUFACTURING_UNIT: {
                   value: 34,
                   description: "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
+                },
+                ICBM_SILO: {
+                  value: 35,
+                  description: "A hardened underground missile launch silo or silo complex"
+                },
+                SSBN_BASE: {
+                  value: 36,
+                  description: "A ballistic missile submarine homeport or strategic naval base"
+                },
+                AEGIS_ASHORE_SITE: {
+                  value: 37,
+                  description: "A fixed land-based missile defense interceptor site"
+                },
+                AIRBASE: {
+                  value: 38,
+                  description: "A military airbase or bomber/fighter airfield"
+                },
+                MISSILE_GARRISON: {
+                  value: 39,
+                  description: "A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex"
+                },
+                ABM_DEFENSE_SITE: {
+                  value: 40,
+                  description: "An anti-ballistic missile or strategic air-defense interceptor site"
+                },
+                NAVAL_BASE: {
+                  value: 41,
+                  description: "A military naval base or surface fleet port"
                 }
               }
             },
@@ -1367622,6 +1377366,14 @@ free text.`,
               maximum: 65535,
               description: "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated.",
               "x-flatbuffer-type": "uint16"
+            },
+            ASSET_INVENTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SITAssetInventory"
+              },
+              description: "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.",
+              "x-flatbuffer-type": "[SITAssetInventory]"
             }
           },
           additionalProperties: false
@@ -1380565,7 +1390317,14 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
             "DF_ARRAY_SITE",
             "NAVAL_SHIPYARD",
             "DRY_DOCK",
-            "EXPEDITIONARY_MANUFACTURING_UNIT"
+            "EXPEDITIONARY_MANUFACTURING_UNIT",
+            "ICBM_SILO",
+            "SSBN_BASE",
+            "AEGIS_ASHORE_SITE",
+            "AIRBASE",
+            "MISSILE_GARRISON",
+            "ABM_DEFENSE_SITE",
+            "NAVAL_BASE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1380691,6 +1390450,34 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
             EXPEDITIONARY_MANUFACTURING_UNIT: {
               value: 34,
               description: "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
+            },
+            ICBM_SILO: {
+              value: 35,
+              description: "A hardened underground missile launch silo or silo complex"
+            },
+            SSBN_BASE: {
+              value: 36,
+              description: "A ballistic missile submarine homeport or strategic naval base"
+            },
+            AEGIS_ASHORE_SITE: {
+              value: 37,
+              description: "A fixed land-based missile defense interceptor site"
+            },
+            AIRBASE: {
+              value: 38,
+              description: "A military airbase or bomber/fighter airfield"
+            },
+            MISSILE_GARRISON: {
+              value: 39,
+              description: "A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex"
+            },
+            ABM_DEFENSE_SITE: {
+              value: 40,
+              description: "An anti-ballistic missile or strategic air-defense interceptor site"
+            },
+            NAVAL_BASE: {
+              value: 41,
+              description: "A military naval base or surface fleet port"
             }
           }
         },
@@ -1380803,7 +1390590,8 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
             "UNSPECIFIED",
             "OPERATOR",
             "OWNER",
-            "REGULATOR"
+            "REGULATOR",
+            "COMMAND"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1380823,6 +1390611,10 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
             REGULATOR: {
               value: 3,
               description: "Licenses and inspects the site"
+            },
+            COMMAND: {
+              value: 4,
+              description: "Higher military command, service branch, or operational formation exercising authority over the site"
             }
           }
         },
@@ -1382726,6 +1392518,10 @@ free text.`,
                 REGULATOR: {
                   value: 3,
                   description: "Licenses and inspects the site"
+                },
+                COMMAND: {
+                  value: 4,
+                  description: "Higher military command, service branch, or operational formation exercising authority over the site"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1383000,6 +1392796,85 @@ free text.`,
           },
           additionalProperties: false
         },
+        SITAssetInventory: {
+          type: "object",
+          description: "One hosted armament, launch vehicle, or materiel inventory slot at a site.",
+          properties: {
+            SLOT_ID: {
+              type: "string",
+              description: "Stable slot identifier within this site record.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_STANDARD: {
+              type: "string",
+              description: 'Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_RECORD_ID: {
+              type: "string",
+              description: "Identifier of the hosted asset record in ASSET_STANDARD.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            ASSET_CID: {
+              type: "string",
+              description: "Optional CIDv1 pinning the exact hosted asset record bytes.",
+              "x-flatbuffer-type": "string"
+            },
+            ASSET_NAME: {
+              type: "string",
+              description: "Display name of the hosted armament, vehicle, or system.",
+              "x-flatbuffer-type": "string"
+            },
+            INITIAL_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            REMAINING_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset).",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            READY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Ready-to-launch or operationally available quantity at AS_OF_EPOCH.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            BASELINE_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch when INITIAL_COUNT was established.",
+              "x-flatbuffer-type": "string"
+            },
+            AS_OF_EPOCH: {
+              type: "string",
+              description: "ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state.",
+              "x-flatbuffer-type": "string"
+            },
+            CITATION: {
+              $ref: "#/definitions/SITCitation",
+              description: "Provenance citation for the inventory count.",
+              "x-flatbuffer-type": "SITCitation"
+            }
+          },
+          required: [
+            "SLOT_ID",
+            "ASSET_STANDARD",
+            "ASSET_RECORD_ID"
+          ],
+          additionalProperties: false
+        },
         SIT: {
           type: "object",
           description: "Site Information Message",
@@ -1383146,6 +1393021,34 @@ free text.`,
                 EXPEDITIONARY_MANUFACTURING_UNIT: {
                   value: 34,
                   description: "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
+                },
+                ICBM_SILO: {
+                  value: 35,
+                  description: "A hardened underground missile launch silo or silo complex"
+                },
+                SSBN_BASE: {
+                  value: 36,
+                  description: "A ballistic missile submarine homeport or strategic naval base"
+                },
+                AEGIS_ASHORE_SITE: {
+                  value: 37,
+                  description: "A fixed land-based missile defense interceptor site"
+                },
+                AIRBASE: {
+                  value: 38,
+                  description: "A military airbase or bomber/fighter airfield"
+                },
+                MISSILE_GARRISON: {
+                  value: 39,
+                  description: "A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex"
+                },
+                ABM_DEFENSE_SITE: {
+                  value: 40,
+                  description: "An anti-ballistic missile or strategic air-defense interceptor site"
+                },
+                NAVAL_BASE: {
+                  value: 41,
+                  description: "A military naval base or surface fleet port"
                 }
               }
             },
@@ -1383456,6 +1393359,14 @@ free text.`,
               maximum: 65535,
               description: "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated.",
               "x-flatbuffer-type": "uint16"
+            },
+            ASSET_INVENTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SITAssetInventory"
+              },
+              description: "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.",
+              "x-flatbuffer-type": "[SITAssetInventory]"
             }
           },
           additionalProperties: false
@@ -1473461,7 +1483372,8 @@ verbatim what that source states about itself.`,
             "MANUFACTURER_CAD",
             "VERIFIED_NEI",
             "GROUND_TELESCOPE_MORPHOLOGY",
-            "SPECULATIVE_ESTIMATE"
+            "SPECULATIVE_ESTIMATE",
+            "SATELLITE_IMAGERY_DERIVED"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1473485,6 +1483397,10 @@ verbatim what that source states about itself.`,
             SPECULATIVE_ESTIMATE: {
               value: 4,
               description: "Conjecture. A viewer shows such a model as one."
+            },
+            SATELLITE_IMAGERY_DERIVED: {
+              value: 5,
+              description: "Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI)."
             }
           }
         },
@@ -1474658,6 +1484574,10 @@ verbatim what that source states about itself.`,
                 SPECULATIVE_ESTIMATE: {
                   value: 4,
                   description: "Conjecture. A viewer shows such a model as one."
+                },
+                SATELLITE_IMAGERY_DERIVED: {
+                  value: 5,
+                  description: "Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI)."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1489514,7 +1499434,11 @@ balance service's own rate.`,
             "PENETRATOR",
             "KINETIC_HTK",
             "SUBMUNITION",
-            "OTHER"
+            "OTHER",
+            "NUCLEAR_FISSION",
+            "THERMONUCLEAR",
+            "ENHANCED_RADIATION",
+            "NUCLEAR_EMP"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1489554,6 +1499478,18 @@ balance service's own rate.`,
             },
             OTHER: {
               value: 11
+            },
+            NUCLEAR_FISSION: {
+              value: 12
+            },
+            THERMONUCLEAR: {
+              value: 13
+            },
+            ENHANCED_RADIATION: {
+              value: 14
+            },
+            NUCLEAR_EMP: {
+              value: 15
             }
           }
         },
@@ -1489741,6 +1499677,18 @@ balance service's own rate.`,
                 },
                 OTHER: {
                   value: 11
+                },
+                NUCLEAR_FISSION: {
+                  value: 12
+                },
+                THERMONUCLEAR: {
+                  value: 13
+                },
+                ENHANCED_RADIATION: {
+                  value: 14
+                },
+                NUCLEAR_EMP: {
+                  value: 15
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1489778,6 +1499726,52 @@ balance service's own rate.`,
               type: "string",
               description: "Source citation or public-estimate provenance note.",
               "x-flatbuffer-type": "string"
+            },
+            YIELD_KT: {
+              type: "number",
+              description: "Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_YIELD_KT: {
+              type: "number",
+              description: "Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MAX_YIELD_KT: {
+              type: "number",
+              description: "Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIRV_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            DECOY_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Number of penetration aids / decoys carried by the payload bus. 0 means none or not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            CEP_M: {
+              type: "number",
+              description: "Circular error probable (CEP), m. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NOMINAL_BURST_HEIGHT_M: {
+              type: "number",
+              description: "Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false

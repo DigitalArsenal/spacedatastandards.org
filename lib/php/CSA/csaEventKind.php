@@ -9,11 +9,14 @@ class csaEventKind
     const DEBRIS_CLOUD = 1;
     /// An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE.
     const RF_DENIAL_AREA = 2;
+    /// A blast or nuclear detonation: EVENT is a $BLT.
+    const BLAST_DETONATION = 3;
 
     private static $names = array(
         csaEventKind::UNSPECIFIED=>"UNSPECIFIED",
         csaEventKind::DEBRIS_CLOUD=>"DEBRIS_CLOUD",
         csaEventKind::RF_DENIAL_AREA=>"RF_DENIAL_AREA",
+        csaEventKind::BLAST_DETONATION=>"BLAST_DETONATION",
     );
 
     public static function Name($e)

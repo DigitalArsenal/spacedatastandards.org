@@ -26,5 +26,9 @@ class vamMorphologyProvenance private constructor() {
          * Conjecture. A viewer shows such a model as one.
          */
         const val SPECULATIVE_ESTIMATE: Byte = 4
+        /**
+         * Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI).
+         */
+        const val SATELLITE_IMAGERY_DERIVED: Byte = 5
     }
 }

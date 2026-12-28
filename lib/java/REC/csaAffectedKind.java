@@ -9,8 +9,16 @@ public final class csaAffectedKind {
   public static final byte UNSPECIFIED = 0;
   public static final byte SPACE_OBJECT = 1;
   public static final byte GROUND_SITE = 2;
+  /**
+   * An individual building or urban structure footprint affected by a blast event.
+   */
+  public static final byte BUILDING_STRUCTURE = 3;
+  /**
+   * A gridded urban population cell affected by a blast or fallout zone.
+   */
+  public static final byte URBAN_POPULATION_CELL = 4;
 
-  public static final String[] names = { "UNSPECIFIED", "SPACE_OBJECT", "GROUND_SITE", };
+  public static final String[] names = { "UNSPECIFIED", "SPACE_OBJECT", "GROUND_SITE", "BUILDING_STRUCTURE", "URBAN_POPULATION_CELL", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -384,6 +384,106 @@ class MSL : Table() {
             null
         }
     }
+    /**
+     * Identifier of the paired $ROC multi-stage propulsion configuration.
+     */
+    val rocId : String?
+        get() {
+            val o = __offset(96)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val rocIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(96, 1)
+    fun rocIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 96, 1)
+    /**
+     * Optional CIDv1 of the paired $ROC propulsion record.
+     */
+    val rocCid : String?
+        get() {
+            val o = __offset(98)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val rocCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(98, 1)
+    fun rocCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 98, 1)
+    /**
+     * Minimum operational engagement range, km. NaN means not stated.
+     */
+    val minRangeKm : Double
+        get() {
+            val o = __offset(100)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Maximum operational range, km. NaN means not stated.
+     */
+    val maxRangeKm : Double
+        get() {
+            val o = __offset(102)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Nominal ballistic trajectory apogee altitude, km. NaN means not stated.
+     */
+    val apogeeKm : Double
+        get() {
+            val o = __offset(104)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Circular error probable (CEP), m. NaN means not stated.
+     */
+    val cepM : Double
+        get() {
+            val o = __offset(106)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Aerodynamic reference cross-sectional area, m^2. NaN means not stated.
+     */
+    val referenceAreaM2 : Double
+        get() {
+            val o = __offset(108)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Nominal zero-lift drag coefficient. NaN means not stated.
+     */
+    val dragCoefficient : Double
+        get() {
+            val o = __offset(110)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.
+     */
+    val hypersonicLOverD : Double
+        get() {
+            val o = __offset(112)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Tabulated aerodynamic polar across Mach and angle-of-attack regimes.
+     */
+    fun aeroPolar(j: Int) : MSLAeroPolarPoint? = aeroPolar(MSLAeroPolarPoint(), j)
+    fun aeroPolar(obj: MSLAeroPolarPoint, j: Int) : MSLAeroPolarPoint? {
+        val o = __offset(114)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val aeroPolarLength : Int
+        get() {
+            val o = __offset(114); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMSL(_bb: ByteBuffer): MSL = getRootAsMSL(_bb, MSL())
@@ -392,8 +492,15 @@ class MSL : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun MSLBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$MSL")
-        fun createMSL(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, attitudeX: Double, attitudeY: Double, attitudeZ: Double, attitudeW: Double, omegaX: Double, omegaY: Double, omegaZ: Double, mass: Double, massInitial: Double, targetPositionX: Double, targetPositionY: Double, targetPositionZ: Double, targetVelocityX: Double, targetVelocityY: Double, targetVelocityZ: Double, missDistance: Double, seekerOffset: Int, motorOffset: Int, guidanceCmdOffset: Int, phase: UByte, guidanceLaw: UByte, type: UByte, armed: UByte, timeOfFlight: Float, maxG: Float, reservedOffset: Int, entityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int, targetEntityIdOffset: Int, orderIdOffset: Int, datalinkMode: Byte, datalinkStatus: Byte, relayEntityIdOffset: Int, datalinkLatencyMs: Float, terminalAimpointIdOffset: Int, seekerFovDeg: Float, warheadProfileOffset: Int, testFlightOffset: Int) : Int {
-            builder.startTable(46)
+        fun createMSL(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, attitudeX: Double, attitudeY: Double, attitudeZ: Double, attitudeW: Double, omegaX: Double, omegaY: Double, omegaZ: Double, mass: Double, massInitial: Double, targetPositionX: Double, targetPositionY: Double, targetPositionZ: Double, targetVelocityX: Double, targetVelocityY: Double, targetVelocityZ: Double, missDistance: Double, seekerOffset: Int, motorOffset: Int, guidanceCmdOffset: Int, phase: UByte, guidanceLaw: UByte, type: UByte, armed: UByte, timeOfFlight: Float, maxG: Float, reservedOffset: Int, entityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int, targetEntityIdOffset: Int, orderIdOffset: Int, datalinkMode: Byte, datalinkStatus: Byte, relayEntityIdOffset: Int, datalinkLatencyMs: Float, terminalAimpointIdOffset: Int, seekerFovDeg: Float, warheadProfileOffset: Int, testFlightOffset: Int, rocIdOffset: Int, rocCidOffset: Int, minRangeKm: Double, maxRangeKm: Double, apogeeKm: Double, cepM: Double, referenceAreaM2: Double, dragCoefficient: Double, hypersonicLOverD: Double, aeroPolarOffset: Int) : Int {
+            builder.startTable(56)
+            addHYPERSONICLOVERD(builder, hypersonicLOverD)
+            addDRAGCOEFFICIENT(builder, dragCoefficient)
+            addREFERENCEAREAM2(builder, referenceAreaM2)
+            addCEPM(builder, cepM)
+            addAPOGEEKM(builder, apogeeKm)
+            addMAXRANGEKM(builder, maxRangeKm)
+            addMINRANGEKM(builder, minRangeKm)
             addMISSDISTANCE(builder, missDistance)
             addTARGETVELOCITYZ(builder, targetVelocityZ)
             addTARGETVELOCITYY(builder, targetVelocityY)
@@ -416,6 +523,9 @@ class MSL : Table() {
             addPOSITIONZ(builder, positionZ)
             addPOSITIONY(builder, positionY)
             addPOSITIONX(builder, positionX)
+            addAEROPOLAR(builder, aeroPolarOffset)
+            addROCCID(builder, rocCidOffset)
+            addROCID(builder, rocIdOffset)
             addTESTFLIGHT(builder, testFlightOffset)
             addWARHEADPROFILE(builder, warheadProfileOffset)
             addSEEKERFOVDEG(builder, seekerFovDeg)
@@ -442,7 +552,7 @@ class MSL : Table() {
             addPHASE(builder, phase)
             return endMSL(builder)
         }
-        fun startMSL(builder: FlatBufferBuilder) = builder.startTable(46)
+        fun startMSL(builder: FlatBufferBuilder) = builder.startTable(56)
         fun addPOSITIONX(builder: FlatBufferBuilder, positionX: Double) = builder.addDouble(0, positionX, 0.0)
         fun addPOSITIONY(builder: FlatBufferBuilder, positionY: Double) = builder.addDouble(1, positionY, 0.0)
         fun addPOSITIONZ(builder: FlatBufferBuilder, positionZ: Double) = builder.addDouble(2, positionZ, 0.0)
@@ -498,6 +608,24 @@ class MSL : Table() {
         fun addSEEKERFOVDEG(builder: FlatBufferBuilder, seekerFovDeg: Float) = builder.addFloat(43, seekerFovDeg, Double.NaN)
         fun addWARHEADPROFILE(builder: FlatBufferBuilder, warheadProfile: Int) = builder.addOffset(44, warheadProfile, 0)
         fun addTESTFLIGHT(builder: FlatBufferBuilder, testFlight: Int) = builder.addOffset(45, testFlight, 0)
+        fun addROCID(builder: FlatBufferBuilder, rocId: Int) = builder.addOffset(46, rocId, 0)
+        fun addROCCID(builder: FlatBufferBuilder, rocCid: Int) = builder.addOffset(47, rocCid, 0)
+        fun addMINRANGEKM(builder: FlatBufferBuilder, minRangeKm: Double) = builder.addDouble(48, minRangeKm, Double.NaN)
+        fun addMAXRANGEKM(builder: FlatBufferBuilder, maxRangeKm: Double) = builder.addDouble(49, maxRangeKm, Double.NaN)
+        fun addAPOGEEKM(builder: FlatBufferBuilder, apogeeKm: Double) = builder.addDouble(50, apogeeKm, Double.NaN)
+        fun addCEPM(builder: FlatBufferBuilder, cepM: Double) = builder.addDouble(51, cepM, Double.NaN)
+        fun addREFERENCEAREAM2(builder: FlatBufferBuilder, referenceAreaM2: Double) = builder.addDouble(52, referenceAreaM2, Double.NaN)
+        fun addDRAGCOEFFICIENT(builder: FlatBufferBuilder, dragCoefficient: Double) = builder.addDouble(53, dragCoefficient, Double.NaN)
+        fun addHYPERSONICLOVERD(builder: FlatBufferBuilder, hypersonicLOverD: Double) = builder.addDouble(54, hypersonicLOverD, Double.NaN)
+        fun addAEROPOLAR(builder: FlatBufferBuilder, aeroPolar: Int) = builder.addOffset(55, aeroPolar, 0)
+        fun createAeroPolarVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startAeroPolarVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endMSL(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

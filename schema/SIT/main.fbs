@@ -1,5 +1,5 @@
-// Hash: d41722f153a84244f7e75eb08e69c90cb5c2fef886b313a9958efcd1242f2cdf
-// Version: 1.2.5
+// Hash: fc561e95e66d6dd77d9591e29ea5005594807a09e577dfafdd27f2b91f74ce04
+// Version: 1.2.6
 // -----------------------------------END_HEADER
 include "../IDM/main.fbs";
 include "../PVN/main.fbs";
@@ -60,7 +60,21 @@ enum SiteType: byte {
   /// A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and
   /// makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a
   /// factory that stays in place is a MANUFACTURING_FACILITY
-  EXPEDITIONARY_MANUFACTURING_UNIT = 34
+  EXPEDITIONARY_MANUFACTURING_UNIT = 34,
+  /// A hardened underground missile launch silo or silo complex
+  ICBM_SILO = 35,
+  /// A ballistic missile submarine homeport or strategic naval base
+  SSBN_BASE = 36,
+  /// A fixed land-based missile defense interceptor site
+  AEGIS_ASHORE_SITE = 37,
+  /// A military airbase or bomber/fighter airfield
+  AIRBASE = 38,
+  /// A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex
+  MISSILE_GARRISON = 39,
+  /// An anti-ballistic missile or strategic air-defense interceptor site
+  ABM_DEFENSE_SITE = 40,
+  /// A military naval base or surface fleet port
+  NAVAL_BASE = 41
 }
 
 /// Where a site stands in its life. IAEA PRIS/RRDB terms; compatible with the
@@ -168,7 +182,9 @@ enum sitPartyRole : byte {
   /// Owns the site
   OWNER,
   /// Licenses and inspects the site
-  REGULATOR
+  REGULATOR,
+  /// Higher military command, service branch, or operational formation exercising authority over the site
+  COMMAND = 4
 }
 
 /// An organisation with a part at the site.
@@ -309,6 +325,32 @@ table OffshoreConstraints {
   MAX_WIND_SWELL_MS: float = nan;
 }
 
+/// One hosted armament, launch vehicle, or materiel inventory slot at a site.
+table SITAssetInventory {
+  /// Stable slot identifier within this site record.
+  SLOT_ID: string (required);
+  /// Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").
+  ASSET_STANDARD: string (required);
+  /// Identifier of the hosted asset record in ASSET_STANDARD.
+  ASSET_RECORD_ID: string (required);
+  /// Optional CIDv1 pinning the exact hosted asset record bytes.
+  ASSET_CID: string;
+  /// Display name of the hosted armament, vehicle, or system.
+  ASSET_NAME: string;
+  /// Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty).
+  INITIAL_COUNT: uint32 = 0;
+  /// Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset).
+  REMAINING_COUNT: uint32 = 0;
+  /// Ready-to-launch or operationally available quantity at AS_OF_EPOCH.
+  READY_COUNT: uint32 = 0;
+  /// ISO 8601 UTC epoch when INITIAL_COUNT was established.
+  BASELINE_EPOCH: string;
+  /// ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state.
+  AS_OF_EPOCH: string;
+  /// Provenance citation for the inventory count.
+  CITATION: SITCitation;
+}
+
 /// Site Information Message
 table SIT {
   /// Unique identifier for the site, BE_NUMBER
@@ -425,6 +467,8 @@ table SIT {
   /// Highest number of independent subarrays the antennas can be split into. 0 means
   /// not stated.
   MAX_SUBARRAY_COUNT: uint16;
+  /// Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
+  ASSET_INVENTORY: [SITAssetInventory];
 }
 
 root_type SIT;

@@ -39,14 +39,15 @@ extern crate alloc;
 pub const ENUM_MIN_CSA_EVENT_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_CSA_EVENT_KIND: i8 = 2;
+pub const ENUM_MAX_CSA_EVENT_KIND: i8 = 3;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_CSA_EVENT_KIND: [csaEventKind; 3] = [
+pub const ENUM_VALUES_CSA_EVENT_KIND: [csaEventKind; 4] = [
     csaEventKind::UNSPECIFIED,
     csaEventKind::DEBRIS_CLOUD,
     csaEventKind::RF_DENIAL_AREA,
+    csaEventKind::BLAST_DETONATION,
 ];
 
 /// What the assessed event is. Append new values only; never reorder or reuse a value.
@@ -61,13 +62,16 @@ impl csaEventKind {
     pub const DEBRIS_CLOUD: Self = Self(1);
     /// An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE.
     pub const RF_DENIAL_AREA: Self = Self(2);
+    /// A blast or nuclear detonation: EVENT is a $BLT.
+    pub const BLAST_DETONATION: Self = Self(3);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 2;
+    pub const ENUM_MAX: i8 = 3;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::DEBRIS_CLOUD,
         Self::RF_DENIAL_AREA,
+        Self::BLAST_DETONATION,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -76,6 +80,7 @@ impl csaEventKind {
             Self::UNSPECIFIED => Some("UNSPECIFIED"),
             Self::DEBRIS_CLOUD => Some("DEBRIS_CLOUD"),
             Self::RF_DENIAL_AREA => Some("RF_DENIAL_AREA"),
+            Self::BLAST_DETONATION => Some("BLAST_DETONATION"),
             _ => None,
         }
     }
@@ -141,14 +146,16 @@ impl ::flatbuffers::SimpleToVerifyInSlice for csaEventKind {}
 pub const ENUM_MIN_CSA_AFFECTED_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_CSA_AFFECTED_KIND: i8 = 2;
+pub const ENUM_MAX_CSA_AFFECTED_KIND: i8 = 4;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_CSA_AFFECTED_KIND: [csaAffectedKind; 3] = [
+pub const ENUM_VALUES_CSA_AFFECTED_KIND: [csaAffectedKind; 5] = [
     csaAffectedKind::UNSPECIFIED,
     csaAffectedKind::SPACE_OBJECT,
     csaAffectedKind::GROUND_SITE,
+    csaAffectedKind::BUILDING_STRUCTURE,
+    csaAffectedKind::URBAN_POPULATION_CELL,
 ];
 
 /// What an affected row is. Append new values only; never reorder or reuse a value.
@@ -161,13 +168,19 @@ impl csaAffectedKind {
     pub const UNSPECIFIED: Self = Self(0);
     pub const SPACE_OBJECT: Self = Self(1);
     pub const GROUND_SITE: Self = Self(2);
+    /// An individual building or urban structure footprint affected by a blast event.
+    pub const BUILDING_STRUCTURE: Self = Self(3);
+    /// A gridded urban population cell affected by a blast or fallout zone.
+    pub const URBAN_POPULATION_CELL: Self = Self(4);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 2;
+    pub const ENUM_MAX: i8 = 4;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::SPACE_OBJECT,
         Self::GROUND_SITE,
+        Self::BUILDING_STRUCTURE,
+        Self::URBAN_POPULATION_CELL,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -176,6 +189,8 @@ impl csaAffectedKind {
             Self::UNSPECIFIED => Some("UNSPECIFIED"),
             Self::SPACE_OBJECT => Some("SPACE_OBJECT"),
             Self::GROUND_SITE => Some("GROUND_SITE"),
+            Self::BUILDING_STRUCTURE => Some("BUILDING_STRUCTURE"),
+            Self::URBAN_POPULATION_CELL => Some("URBAN_POPULATION_CELL"),
             _ => None,
         }
     }

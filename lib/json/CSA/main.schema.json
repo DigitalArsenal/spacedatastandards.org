@@ -679,11 +679,11 @@
     },
     "csaEventKind" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "DEBRIS_CLOUD", "RF_DENIAL_AREA"]
+      "enum": ["UNSPECIFIED", "DEBRIS_CLOUD", "RF_DENIAL_AREA", "BLAST_DETONATION"]
     },
     "csaAffectedKind" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "SPACE_OBJECT", "GROUND_SITE"]
+      "enum": ["UNSPECIFIED", "SPACE_OBJECT", "GROUND_SITE", "BUILDING_STRUCTURE", "URBAN_POPULATION_CELL"]
     },
     "csaOwnerScheme" : {
       "type" : "string",

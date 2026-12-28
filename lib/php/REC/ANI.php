@@ -339,22 +339,64 @@ class ANI extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Associated ground site or military base $SIT.ID analyzed by this product.
+    public function getSITE_ID()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Optional CIDv1 of the source $GDI ground imagery record.
+    public function getGDI_CID()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Provenance of the imagery and analytic pipeline.
+    public function getPROVENANCE()
+    {
+        $obj = new PVN();
+        $o = $this->__offset(68);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings.
+    /**
+     * @returnVectorOffset
+     */
+    public function getGROUND_DETECTIONS($j)
+    {
+        $o = $this->__offset(70);
+        $obj = new ANIGroundDetection();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getGROUND_DETECTIONSLength()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startANI(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(30);
+        $builder->StartObject(34);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ANI
      */
-    public static function createANI(FlatBufferBuilder $builder, $ID, $SOURCE_ID, $SOURCE_TYPE, $ANALYTIC_TYPE, $ALGORITHM, $ALGORITHM_VERSION, $PROCESSING_TIME, $OBS_TIME, $SAT_NO, $OBJECT_DESIGNATOR, $RA, $DEC, $FOV, $VISUAL_MAG, $MAG_UNCERTAINTY, $OBJECT_COUNT, $LABELS, $CONFIDENCE, $FEATURES, $QUALITY, $NOTES, $IMAGER_OBJECT_ID, $TARGET_OBJECT_ID, $IMAGER_TARGET_RANGE_KM, $TARGET_GSD_CM, $VIEW_GEOMETRY, $IMAGE_URI, $LICENSE_CLASS, $SOURCE_CITATION, $CALLOUTS)
+    public static function createANI(FlatBufferBuilder $builder, $ID, $SOURCE_ID, $SOURCE_TYPE, $ANALYTIC_TYPE, $ALGORITHM, $ALGORITHM_VERSION, $PROCESSING_TIME, $OBS_TIME, $SAT_NO, $OBJECT_DESIGNATOR, $RA, $DEC, $FOV, $VISUAL_MAG, $MAG_UNCERTAINTY, $OBJECT_COUNT, $LABELS, $CONFIDENCE, $FEATURES, $QUALITY, $NOTES, $IMAGER_OBJECT_ID, $TARGET_OBJECT_ID, $IMAGER_TARGET_RANGE_KM, $TARGET_GSD_CM, $VIEW_GEOMETRY, $IMAGE_URI, $LICENSE_CLASS, $SOURCE_CITATION, $CALLOUTS, $SITE_ID, $GDI_CID, $PROVENANCE, $GROUND_DETECTIONS)
     {
-        $builder->startObject(30);
+        $builder->startObject(34);
         self::addID($builder, $ID);
         self::addSOURCE_ID($builder, $SOURCE_ID);
         self::addSOURCE_TYPE($builder, $SOURCE_TYPE);
@@ -385,6 +427,10 @@ class ANI extends Table
         self::addLICENSE_CLASS($builder, $LICENSE_CLASS);
         self::addSOURCE_CITATION($builder, $SOURCE_CITATION);
         self::addCALLOUTS($builder, $CALLOUTS);
+        self::addSITE_ID($builder, $SITE_ID);
+        self::addGDI_CID($builder, $GDI_CID);
+        self::addPROVENANCE($builder, $PROVENANCE);
+        self::addGROUND_DETECTIONS($builder, $GROUND_DETECTIONS);
         $o = $builder->endObject();
         return $o;
     }
@@ -781,6 +827,70 @@ class ANI extends Table
      * @return void
      */
     public static function startCALLOUTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSITE_ID(FlatBufferBuilder $builder, $SITE_ID)
+    {
+        $builder->addOffsetX(30, $SITE_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addGDI_CID(FlatBufferBuilder $builder, $GDI_CID)
+    {
+        $builder->addOffsetX(31, $GDI_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPROVENANCE(FlatBufferBuilder $builder, $PROVENANCE)
+    {
+        $builder->addOffsetX(32, $PROVENANCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addGROUND_DETECTIONS(FlatBufferBuilder $builder, $GROUND_DETECTIONS)
+    {
+        $builder->addOffsetX(33, $GROUND_DETECTIONS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createGROUND_DETECTIONSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startGROUND_DETECTIONSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
     }

@@ -119,4 +119,5 @@ public enum RecordTypeExtended : ushort
   VWK = 359,
   FIR = 360,
   SVC = 361,
+  BLT = 362,
 };

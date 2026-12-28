@@ -7,7 +7,7 @@
     },
     "ENGINE_TYPE" : {
       "type" : "string",
-      "enum": ["LIQUID", "SOLID", "HYBRID", "ION", "NUCLEAR_THERMAL", "OTHER"]
+      "enum": ["LIQUID", "SOLID", "HYBRID", "ION", "NUCLEAR_THERMAL", "OTHER", "TURBOJET", "TURBOFAN", "RAMJET", "SCRAMJET", "DUAL_MODE_SCRAMJET"]
     },
     "rocFigureBasis" : {
       "type" : "string",
@@ -118,6 +118,33 @@
       },
       "additionalProperties" : false
     },
+    "ROCAeroPolarPoint" : {
+      "type" : "object",
+      "description" : "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.\nNaN means not stated.",
+      "properties" : {
+        "MACH" : {
+                "type" : "number",
+                "description" : "Freestream Mach number."
+              },
+        "ALPHA_DEG" : {
+                "type" : "number",
+                "description" : "Angle of attack, degrees."
+              },
+        "CD" : {
+                "type" : "number",
+                "description" : "Drag coefficient referenced to REFERENCE_AREA_M2."
+              },
+        "CL" : {
+                "type" : "number",
+                "description" : "Lift coefficient referenced to REFERENCE_AREA_M2."
+              },
+        "L_OVER_D" : {
+                "type" : "number",
+                "description" : "Lift-to-drag ratio at this flight condition."
+              }
+      },
+      "additionalProperties" : false
+    },
     "ROCFigureSource" : {
       "type" : "object",
       "description" : "The source of one or more figures of the table that carries this entry.\nA figure without an entry has no source, and a reader that needs a\nsourced figure refuses it.",
@@ -205,6 +232,38 @@
         "HYPERSONIC_L_OVER_D" : {
                 "type" : "number",
                 "description" : "Lift over drag at hypersonic speed, for a stage that glides back. NaN: not\nstated."
+              },
+        "DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Outer diameter of the stage, m. NaN: not stated."
+              },
+        "LENGTH_M" : {
+                "type" : "number",
+                "description" : "Overall length of the stage, m. NaN: not stated."
+              },
+        "REFERENCE_AREA_M2" : {
+                "type" : "number",
+                "description" : "Aerodynamic reference cross-sectional area, m^2. NaN: not stated."
+              },
+        "DRAG_COEFFICIENT" : {
+                "type" : "number",
+                "description" : "Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated."
+              },
+        "IGNITION_DELAY_S" : {
+                "type" : "number",
+                "description" : "Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated."
+              },
+        "SEPARATION_OFFSET_S" : {
+                "type" : "number",
+                "description" : "Delay after burnout before stage jettison / separation, s. NaN: not stated."
+              },
+        "DROP_ON_BURNOUT" : {
+                "type" : "boolean",
+                "description" : "True when this stage separates and drops after burnout."
+              },
+        "AERO_POLAR" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ROCAeroPolarPoint"},
+                "description" : "Tabulated aerodynamic polar points across Mach / angle-of-attack regimes."
               }
       },
       "additionalProperties" : false

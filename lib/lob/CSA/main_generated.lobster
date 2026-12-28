@@ -41,12 +41,18 @@ enum csaEventKind:
     csaEventKind_DEBRIS_CLOUD = 1
     /// An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE.
     csaEventKind_RF_DENIAL_AREA = 2
+    /// A blast or nuclear detonation: EVENT is a $BLT.
+    csaEventKind_BLAST_DETONATION = 3
 
 /// What an affected row is. Append new values only; never reorder or reuse a value.
 enum csaAffectedKind:
     csaAffectedKind_UNSPECIFIED = 0
     csaAffectedKind_SPACE_OBJECT = 1
     csaAffectedKind_GROUND_SITE = 2
+    /// An individual building or urban structure footprint affected by a blast event.
+    csaAffectedKind_BUILDING_STRUCTURE = 3
+    /// A gridded urban population cell affected by a blast or fallout zone.
+    csaAffectedKind_URBAN_POPULATION_CELL = 4
 
 /// How OWNER is coded. Append new values only; never reorder or reuse a value.
 enum csaOwnerScheme:

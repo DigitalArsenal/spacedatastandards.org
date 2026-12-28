@@ -105,6 +105,42 @@ public final class STAGE extends com.google.flatbuffers.Table {
    * stated.
    */
   public double HYPERSONIC_L_OVER_D() { int o = __offset(30); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Outer diameter of the stage, m. NaN: not stated.
+   */
+  public double DIAMETER_M() { int o = __offset(32); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Overall length of the stage, m. NaN: not stated.
+   */
+  public double LENGTH_M() { int o = __offset(34); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Aerodynamic reference cross-sectional area, m^2. NaN: not stated.
+   */
+  public double REFERENCE_AREA_M2() { int o = __offset(36); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.
+   */
+  public double DRAG_COEFFICIENT() { int o = __offset(38); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.
+   */
+  public double IGNITION_DELAY_S() { int o = __offset(40); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Delay after burnout before stage jettison / separation, s. NaN: not stated.
+   */
+  public double SEPARATION_OFFSET_S() { int o = __offset(42); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * True when this stage separates and drops after burnout.
+   */
+  public boolean DROP_ON_BURNOUT() { int o = __offset(44); return o != 0 ? 0!=bb.get(o + bb_pos) : true; }
+  /**
+   * Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
+   */
+  public ROCAeroPolarPoint AERO_POLAR(int j) { return AERO_POLAR(new ROCAeroPolarPoint(), j); }
+  public ROCAeroPolarPoint AERO_POLAR(ROCAeroPolarPoint obj, int j) { int o = __offset(46); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int AERO_POLARLength() { int o = __offset(46); return o != 0 ? __vector_len(o) : 0; }
+  public ROCAeroPolarPoint.Vector aeroPolarVector() { return aeroPolarVector(new ROCAeroPolarPoint.Vector()); }
+  public ROCAeroPolarPoint.Vector aeroPolarVector(ROCAeroPolarPoint.Vector obj) { int o = __offset(46); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createSTAGE(FlatBufferBuilder builder,
       int STAGE_NUMBER,
@@ -120,13 +156,28 @@ public final class STAGE extends com.google.flatbuffers.Table {
       int RATED_REUSE_CYCLES,
       int MANUFACTURER_EPM_IDOffset,
       int COMPATIBLE_PARTNER_STAGESOffset,
-      double HYPERSONIC_L_OVER_D) {
-    builder.startTable(14);
+      double HYPERSONIC_L_OVER_D,
+      double DIAMETER_M,
+      double LENGTH_M,
+      double REFERENCE_AREA_M2,
+      double DRAG_COEFFICIENT,
+      double IGNITION_DELAY_S,
+      double SEPARATION_OFFSET_S,
+      boolean DROP_ON_BURNOUT,
+      int AERO_POLAROffset) {
+    builder.startTable(22);
+    STAGE.addSeparationOffsetS(builder, SEPARATION_OFFSET_S);
+    STAGE.addIgnitionDelayS(builder, IGNITION_DELAY_S);
+    STAGE.addDragCoefficient(builder, DRAG_COEFFICIENT);
+    STAGE.addReferenceAreaM2(builder, REFERENCE_AREA_M2);
+    STAGE.addLengthM(builder, LENGTH_M);
+    STAGE.addDiameterM(builder, DIAMETER_M);
     STAGE.addHypersonicLOverD(builder, HYPERSONIC_L_OVER_D);
     STAGE.addDryMassKg(builder, DRY_MASS_KG);
     STAGE.addPropellantMassKg(builder, PROPELLANT_MASS_KG);
     STAGE.addBurnDuration(builder, BURN_DURATION);
     STAGE.addThrust(builder, THRUST);
+    STAGE.addAeroPolar(builder, AERO_POLAROffset);
     STAGE.addCompatiblePartnerStages(builder, COMPATIBLE_PARTNER_STAGESOffset);
     STAGE.addManufacturerEpmId(builder, MANUFACTURER_EPM_IDOffset);
     STAGE.addFigureSources(builder, FIGURE_SOURCESOffset);
@@ -134,12 +185,13 @@ public final class STAGE extends com.google.flatbuffers.Table {
     STAGE.addEngines(builder, ENGINESOffset);
     STAGE.addStageNumber(builder, STAGE_NUMBER);
     STAGE.addRatedReuseCycles(builder, RATED_REUSE_CYCLES);
+    STAGE.addDropOnBurnout(builder, DROP_ON_BURNOUT);
     STAGE.addRecoveryMode(builder, RECOVERY_MODE);
     STAGE.addReusable(builder, REUSABLE);
     return STAGE.endSTAGE(builder);
   }
 
-  public static void startSTAGE(FlatBufferBuilder builder) { builder.startTable(14); }
+  public static void startSTAGE(FlatBufferBuilder builder) { builder.startTable(22); }
   public static void addStageNumber(FlatBufferBuilder builder, int STAGE_NUMBER) { builder.addInt(0, STAGE_NUMBER, 0); }
   public static void addEngines(FlatBufferBuilder builder, int ENGINESOffset) { builder.addOffset(1, ENGINESOffset, 0); }
   public static int createEnginesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
@@ -160,6 +212,16 @@ public final class STAGE extends com.google.flatbuffers.Table {
   public static int createCompatiblePartnerStagesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startCompatiblePartnerStagesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addHypersonicLOverD(FlatBufferBuilder builder, double HYPERSONIC_L_OVER_D) { builder.addDouble(13, HYPERSONIC_L_OVER_D, Double.NaN); }
+  public static void addDiameterM(FlatBufferBuilder builder, double DIAMETER_M) { builder.addDouble(14, DIAMETER_M, Double.NaN); }
+  public static void addLengthM(FlatBufferBuilder builder, double LENGTH_M) { builder.addDouble(15, LENGTH_M, Double.NaN); }
+  public static void addReferenceAreaM2(FlatBufferBuilder builder, double REFERENCE_AREA_M2) { builder.addDouble(16, REFERENCE_AREA_M2, Double.NaN); }
+  public static void addDragCoefficient(FlatBufferBuilder builder, double DRAG_COEFFICIENT) { builder.addDouble(17, DRAG_COEFFICIENT, Double.NaN); }
+  public static void addIgnitionDelayS(FlatBufferBuilder builder, double IGNITION_DELAY_S) { builder.addDouble(18, IGNITION_DELAY_S, Double.NaN); }
+  public static void addSeparationOffsetS(FlatBufferBuilder builder, double SEPARATION_OFFSET_S) { builder.addDouble(19, SEPARATION_OFFSET_S, Double.NaN); }
+  public static void addDropOnBurnout(FlatBufferBuilder builder, boolean DROP_ON_BURNOUT) { builder.addBoolean(20, DROP_ON_BURNOUT, true); }
+  public static void addAeroPolar(FlatBufferBuilder builder, int AERO_POLAROffset) { builder.addOffset(21, AERO_POLAROffset, 0); }
+  public static int createAeroPolarVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startAeroPolarVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endSTAGE(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

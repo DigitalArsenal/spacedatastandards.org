@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_MISSILE_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_MISSILE_TYPE: i8 = 20;
+pub const ENUM_MAX_MISSILE_TYPE: i8 = 25;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_MISSILE_TYPE: [MissileType; 21] = [
+pub const ENUM_VALUES_MISSILE_TYPE: [MissileType; 26] = [
     MissileType::AAM_IR,
     MissileType::AAM_SARH,
     MissileType::AAM_ARH,
@@ -32,6 +32,11 @@ pub const ENUM_VALUES_MISSILE_TYPE: [MissileType; 21] = [
     MissileType::HYPERSONIC_GLIDE,
     MissileType::MIDCOURSE_INTERCEPTOR,
     MissileType::OWA_STRIKE_DRONE,
+    MissileType::HYPERSONIC_CRUISE,
+    MissileType::ICBM,
+    MissileType::SLBM,
+    MissileType::MIRV_RV,
+    MissileType::ABM_ENDO_INTERCEPTOR,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -61,9 +66,14 @@ impl MissileType {
     pub const HYPERSONIC_GLIDE: Self = Self(18);
     pub const MIDCOURSE_INTERCEPTOR: Self = Self(19);
     pub const OWA_STRIKE_DRONE: Self = Self(20);
+    pub const HYPERSONIC_CRUISE: Self = Self(21);
+    pub const ICBM: Self = Self(22);
+    pub const SLBM: Self = Self(23);
+    pub const MIRV_RV: Self = Self(24);
+    pub const ABM_ENDO_INTERCEPTOR: Self = Self(25);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 20;
+    pub const ENUM_MAX: i8 = 25;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::AAM_IR,
         Self::AAM_SARH,
@@ -86,6 +96,11 @@ impl MissileType {
         Self::HYPERSONIC_GLIDE,
         Self::MIDCOURSE_INTERCEPTOR,
         Self::OWA_STRIKE_DRONE,
+        Self::HYPERSONIC_CRUISE,
+        Self::ICBM,
+        Self::SLBM,
+        Self::MIRV_RV,
+        Self::ABM_ENDO_INTERCEPTOR,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -112,6 +127,11 @@ impl MissileType {
             Self::HYPERSONIC_GLIDE => Some("HYPERSONIC_GLIDE"),
             Self::MIDCOURSE_INTERCEPTOR => Some("MIDCOURSE_INTERCEPTOR"),
             Self::OWA_STRIKE_DRONE => Some("OWA_STRIKE_DRONE"),
+            Self::HYPERSONIC_CRUISE => Some("HYPERSONIC_CRUISE"),
+            Self::ICBM => Some("ICBM"),
+            Self::SLBM => Some("SLBM"),
+            Self::MIRV_RV => Some("MIRV_RV"),
+            Self::ABM_ENDO_INTERCEPTOR => Some("ABM_ENDO_INTERCEPTOR"),
             _ => None,
         }
     }
@@ -455,11 +475,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for GuidanceLaw {}
 pub const ENUM_MIN_MISSILE_PHASE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_MISSILE_PHASE: i8 = 13;
+pub const ENUM_MAX_MISSILE_PHASE: i8 = 18;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_MISSILE_PHASE: [MissilePhase; 14] = [
+pub const ENUM_VALUES_MISSILE_PHASE: [MissilePhase; 19] = [
     MissilePhase::CAPTIVE,
     MissilePhase::LAUNCH,
     MissilePhase::BOOST,
@@ -474,6 +494,11 @@ pub const ENUM_VALUES_MISSILE_PHASE: [MissilePhase; 14] = [
     MissilePhase::DIVERT_ATTITUDE_CONTROL,
     MissilePhase::ACQUISITION,
     MissilePhase::VIRTUAL_INTERCEPT,
+    MissilePhase::HYPERSONIC_GLIDE,
+    MissilePhase::POST_BOOST_DISPENSE,
+    MissilePhase::REENTRY,
+    MissilePhase::IMPACT,
+    MissilePhase::DETONATION,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -496,9 +521,14 @@ impl MissilePhase {
     pub const DIVERT_ATTITUDE_CONTROL: Self = Self(11);
     pub const ACQUISITION: Self = Self(12);
     pub const VIRTUAL_INTERCEPT: Self = Self(13);
+    pub const HYPERSONIC_GLIDE: Self = Self(14);
+    pub const POST_BOOST_DISPENSE: Self = Self(15);
+    pub const REENTRY: Self = Self(16);
+    pub const IMPACT: Self = Self(17);
+    pub const DETONATION: Self = Self(18);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 13;
+    pub const ENUM_MAX: i8 = 18;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::CAPTIVE,
         Self::LAUNCH,
@@ -514,6 +544,11 @@ impl MissilePhase {
         Self::DIVERT_ATTITUDE_CONTROL,
         Self::ACQUISITION,
         Self::VIRTUAL_INTERCEPT,
+        Self::HYPERSONIC_GLIDE,
+        Self::POST_BOOST_DISPENSE,
+        Self::REENTRY,
+        Self::IMPACT,
+        Self::DETONATION,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -533,6 +568,11 @@ impl MissilePhase {
             Self::DIVERT_ATTITUDE_CONTROL => Some("DIVERT_ATTITUDE_CONTROL"),
             Self::ACQUISITION => Some("ACQUISITION"),
             Self::VIRTUAL_INTERCEPT => Some("VIRTUAL_INTERCEPT"),
+            Self::HYPERSONIC_GLIDE => Some("HYPERSONIC_GLIDE"),
+            Self::POST_BOOST_DISPENSE => Some("POST_BOOST_DISPENSE"),
+            Self::REENTRY => Some("REENTRY"),
+            Self::IMPACT => Some("IMPACT"),
+            Self::DETONATION => Some("DETONATION"),
             _ => None,
         }
     }
@@ -816,11 +856,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for mslDatalinkState {}
 pub const ENUM_MIN_MSL_WARHEAD_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_MSL_WARHEAD_KIND: i8 = 11;
+pub const ENUM_MAX_MSL_WARHEAD_KIND: i8 = 15;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_MSL_WARHEAD_KIND: [mslWarheadKind; 12] = [
+pub const ENUM_VALUES_MSL_WARHEAD_KIND: [mslWarheadKind; 16] = [
     mslWarheadKind::UNSPECIFIED,
     mslWarheadKind::HE_FRAG,
     mslWarheadKind::BLAST_FRAG,
@@ -833,6 +873,10 @@ pub const ENUM_VALUES_MSL_WARHEAD_KIND: [mslWarheadKind; 12] = [
     mslWarheadKind::KINETIC_HTK,
     mslWarheadKind::SUBMUNITION,
     mslWarheadKind::OTHER,
+    mslWarheadKind::NUCLEAR_FISSION,
+    mslWarheadKind::THERMONUCLEAR,
+    mslWarheadKind::ENHANCED_RADIATION,
+    mslWarheadKind::NUCLEAR_EMP,
 ];
 
 /// Warhead classification for missiles and OWA strike-drone payloads.
@@ -855,9 +899,13 @@ impl mslWarheadKind {
     pub const KINETIC_HTK: Self = Self(9);
     pub const SUBMUNITION: Self = Self(10);
     pub const OTHER: Self = Self(11);
+    pub const NUCLEAR_FISSION: Self = Self(12);
+    pub const THERMONUCLEAR: Self = Self(13);
+    pub const ENHANCED_RADIATION: Self = Self(14);
+    pub const NUCLEAR_EMP: Self = Self(15);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 11;
+    pub const ENUM_MAX: i8 = 15;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::HE_FRAG,
@@ -871,6 +919,10 @@ impl mslWarheadKind {
         Self::KINETIC_HTK,
         Self::SUBMUNITION,
         Self::OTHER,
+        Self::NUCLEAR_FISSION,
+        Self::THERMONUCLEAR,
+        Self::ENHANCED_RADIATION,
+        Self::NUCLEAR_EMP,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -888,6 +940,10 @@ impl mslWarheadKind {
             Self::KINETIC_HTK => Some("KINETIC_HTK"),
             Self::SUBMUNITION => Some("SUBMUNITION"),
             Self::OTHER => Some("OTHER"),
+            Self::NUCLEAR_FISSION => Some("NUCLEAR_FISSION"),
+            Self::THERMONUCLEAR => Some("THERMONUCLEAR"),
+            Self::ENHANCED_RADIATION => Some("ENHANCED_RADIATION"),
+            Self::NUCLEAR_EMP => Some("NUCLEAR_EMP"),
             _ => None,
         }
     }
@@ -1090,6 +1146,13 @@ impl<'a> MSLWarheadProfile<'a> {
     pub const VT_TARGET_CLASS_COUPLING: ::flatbuffers::VOffsetT = 12;
     pub const VT_ESTIMATE_UNCERTAINTY_FRAC: ::flatbuffers::VOffsetT = 14;
     pub const VT_PROVENANCE_NOTE: ::flatbuffers::VOffsetT = 16;
+    pub const VT_YIELD_KT: ::flatbuffers::VOffsetT = 18;
+    pub const VT_MIN_YIELD_KT: ::flatbuffers::VOffsetT = 20;
+    pub const VT_MAX_YIELD_KT: ::flatbuffers::VOffsetT = 22;
+    pub const VT_MIRV_COUNT: ::flatbuffers::VOffsetT = 24;
+    pub const VT_DECOY_COUNT: ::flatbuffers::VOffsetT = 26;
+    pub const VT_CEP_M: ::flatbuffers::VOffsetT = 28;
+    pub const VT_NOMINAL_BURST_HEIGHT_M: ::flatbuffers::VOffsetT = 30;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1102,12 +1165,19 @@ impl<'a> MSLWarheadProfile<'a> {
         args: &'args MSLWarheadProfileArgs<'args>
     ) -> ::flatbuffers::WIPOffset<MSLWarheadProfile<'bldr>> {
         let mut builder = MSLWarheadProfileBuilder::new(_fbb);
+        builder.add_NOMINAL_BURST_HEIGHT_M(args.NOMINAL_BURST_HEIGHT_M);
+        builder.add_CEP_M(args.CEP_M);
+        builder.add_MAX_YIELD_KT(args.MAX_YIELD_KT);
+        builder.add_MIN_YIELD_KT(args.MIN_YIELD_KT);
+        builder.add_YIELD_KT(args.YIELD_KT);
         builder.add_ESTIMATE_UNCERTAINTY_FRAC(args.ESTIMATE_UNCERTAINTY_FRAC);
         builder.add_NOMINAL_STANDOFF_M(args.NOMINAL_STANDOFF_M);
         builder.add_LINER_DIAMETER_M(args.LINER_DIAMETER_M);
         builder.add_WARHEAD_MASS_KG(args.WARHEAD_MASS_KG);
         if let Some(x) = args.PROVENANCE_NOTE { builder.add_PROVENANCE_NOTE(x); }
         if let Some(x) = args.TARGET_CLASS_COUPLING { builder.add_TARGET_CLASS_COUPLING(x); }
+        builder.add_DECOY_COUNT(args.DECOY_COUNT);
+        builder.add_MIRV_COUNT(args.MIRV_COUNT);
         builder.add_WARHEAD_TYPE(args.WARHEAD_TYPE);
         builder.finish()
     }
@@ -1124,6 +1194,13 @@ impl<'a> MSLWarheadProfile<'a> {
         let PROVENANCE_NOTE = self.PROVENANCE_NOTE().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let YIELD_KT = self.YIELD_KT();
+        let MIN_YIELD_KT = self.MIN_YIELD_KT();
+        let MAX_YIELD_KT = self.MAX_YIELD_KT();
+        let MIRV_COUNT = self.MIRV_COUNT();
+        let DECOY_COUNT = self.DECOY_COUNT();
+        let CEP_M = self.CEP_M();
+        let NOMINAL_BURST_HEIGHT_M = self.NOMINAL_BURST_HEIGHT_M();
         MSLWarheadProfileT {
             WARHEAD_TYPE,
             WARHEAD_MASS_KG,
@@ -1132,6 +1209,13 @@ impl<'a> MSLWarheadProfile<'a> {
             TARGET_CLASS_COUPLING,
             ESTIMATE_UNCERTAINTY_FRAC,
             PROVENANCE_NOTE,
+            YIELD_KT,
+            MIN_YIELD_KT,
+            MAX_YIELD_KT,
+            MIRV_COUNT,
+            DECOY_COUNT,
+            CEP_M,
+            NOMINAL_BURST_HEIGHT_M,
         }
     }
 
@@ -1197,6 +1281,69 @@ impl<'a> MSLWarheadProfile<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSLWarheadProfile::VT_PROVENANCE_NOTE, None)}
     }
+
+    /// Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+    #[inline]
+    pub fn YIELD_KT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSLWarheadProfile::VT_YIELD_KT, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+    #[inline]
+    pub fn MIN_YIELD_KT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSLWarheadProfile::VT_MIN_YIELD_KT, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+    #[inline]
+    pub fn MAX_YIELD_KT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSLWarheadProfile::VT_MAX_YIELD_KT, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+    #[inline]
+    pub fn MIRV_COUNT(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(MSLWarheadProfile::VT_MIRV_COUNT, Some(0)).unwrap()}
+    }
+
+    /// Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated.
+    #[inline]
+    pub fn DECOY_COUNT(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(MSLWarheadProfile::VT_DECOY_COUNT, Some(0)).unwrap()}
+    }
+
+    /// Circular error probable (CEP), m. NaN means not stated.
+    #[inline]
+    pub fn CEP_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSLWarheadProfile::VT_CEP_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+    #[inline]
+    pub fn NOMINAL_BURST_HEIGHT_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSLWarheadProfile::VT_NOMINAL_BURST_HEIGHT_M, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MSLWarheadProfile<'_> {
@@ -1212,6 +1359,13 @@ impl ::flatbuffers::Verifiable for MSLWarheadProfile<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TARGET_CLASS_COUPLING", Self::VT_TARGET_CLASS_COUPLING, false)?
             .visit_field::<f64>("ESTIMATE_UNCERTAINTY_FRAC", Self::VT_ESTIMATE_UNCERTAINTY_FRAC, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROVENANCE_NOTE", Self::VT_PROVENANCE_NOTE, false)?
+            .visit_field::<f64>("YIELD_KT", Self::VT_YIELD_KT, false)?
+            .visit_field::<f64>("MIN_YIELD_KT", Self::VT_MIN_YIELD_KT, false)?
+            .visit_field::<f64>("MAX_YIELD_KT", Self::VT_MAX_YIELD_KT, false)?
+            .visit_field::<u16>("MIRV_COUNT", Self::VT_MIRV_COUNT, false)?
+            .visit_field::<u16>("DECOY_COUNT", Self::VT_DECOY_COUNT, false)?
+            .visit_field::<f64>("CEP_M", Self::VT_CEP_M, false)?
+            .visit_field::<f64>("NOMINAL_BURST_HEIGHT_M", Self::VT_NOMINAL_BURST_HEIGHT_M, false)?
             .finish();
         Ok(())
     }
@@ -1225,6 +1379,13 @@ pub struct MSLWarheadProfileArgs<'a> {
     pub TARGET_CLASS_COUPLING: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub ESTIMATE_UNCERTAINTY_FRAC: f64,
     pub PROVENANCE_NOTE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub YIELD_KT: f64,
+    pub MIN_YIELD_KT: f64,
+    pub MAX_YIELD_KT: f64,
+    pub MIRV_COUNT: u16,
+    pub DECOY_COUNT: u16,
+    pub CEP_M: f64,
+    pub NOMINAL_BURST_HEIGHT_M: f64,
 }
 
 impl<'a> Default for MSLWarheadProfileArgs<'a> {
@@ -1238,6 +1399,13 @@ impl<'a> Default for MSLWarheadProfileArgs<'a> {
             TARGET_CLASS_COUPLING: None,
             ESTIMATE_UNCERTAINTY_FRAC: f64::NAN,
             PROVENANCE_NOTE: None,
+            YIELD_KT: f64::NAN,
+            MIN_YIELD_KT: f64::NAN,
+            MAX_YIELD_KT: f64::NAN,
+            MIRV_COUNT: 0,
+            DECOY_COUNT: 0,
+            CEP_M: f64::NAN,
+            NOMINAL_BURST_HEIGHT_M: f64::NAN,
         }
     }
 }
@@ -1284,6 +1452,41 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MSLWarheadProfileBuilder<'a, 
     }
 
     #[inline]
+    pub fn add_YIELD_KT(&mut self, YIELD_KT: f64) {
+        self.fbb_.push_slot::<f64>(MSLWarheadProfile::VT_YIELD_KT, YIELD_KT, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MIN_YIELD_KT(&mut self, MIN_YIELD_KT: f64) {
+        self.fbb_.push_slot::<f64>(MSLWarheadProfile::VT_MIN_YIELD_KT, MIN_YIELD_KT, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_YIELD_KT(&mut self, MAX_YIELD_KT: f64) {
+        self.fbb_.push_slot::<f64>(MSLWarheadProfile::VT_MAX_YIELD_KT, MAX_YIELD_KT, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MIRV_COUNT(&mut self, MIRV_COUNT: u16) {
+        self.fbb_.push_slot::<u16>(MSLWarheadProfile::VT_MIRV_COUNT, MIRV_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_DECOY_COUNT(&mut self, DECOY_COUNT: u16) {
+        self.fbb_.push_slot::<u16>(MSLWarheadProfile::VT_DECOY_COUNT, DECOY_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_CEP_M(&mut self, CEP_M: f64) {
+        self.fbb_.push_slot::<f64>(MSLWarheadProfile::VT_CEP_M, CEP_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_NOMINAL_BURST_HEIGHT_M(&mut self, NOMINAL_BURST_HEIGHT_M: f64) {
+        self.fbb_.push_slot::<f64>(MSLWarheadProfile::VT_NOMINAL_BURST_HEIGHT_M, NOMINAL_BURST_HEIGHT_M, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MSLWarheadProfileBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MSLWarheadProfileBuilder {
@@ -1309,6 +1512,13 @@ impl ::core::fmt::Debug for MSLWarheadProfile<'_> {
         ds.field("TARGET_CLASS_COUPLING", &self.TARGET_CLASS_COUPLING());
         ds.field("ESTIMATE_UNCERTAINTY_FRAC", &self.ESTIMATE_UNCERTAINTY_FRAC());
         ds.field("PROVENANCE_NOTE", &self.PROVENANCE_NOTE());
+        ds.field("YIELD_KT", &self.YIELD_KT());
+        ds.field("MIN_YIELD_KT", &self.MIN_YIELD_KT());
+        ds.field("MAX_YIELD_KT", &self.MAX_YIELD_KT());
+        ds.field("MIRV_COUNT", &self.MIRV_COUNT());
+        ds.field("DECOY_COUNT", &self.DECOY_COUNT());
+        ds.field("CEP_M", &self.CEP_M());
+        ds.field("NOMINAL_BURST_HEIGHT_M", &self.NOMINAL_BURST_HEIGHT_M());
         ds.finish()
     }
 }
@@ -1323,6 +1533,13 @@ pub struct MSLWarheadProfileT {
     pub TARGET_CLASS_COUPLING: Option<alloc::string::String>,
     pub ESTIMATE_UNCERTAINTY_FRAC: f64,
     pub PROVENANCE_NOTE: Option<alloc::string::String>,
+    pub YIELD_KT: f64,
+    pub MIN_YIELD_KT: f64,
+    pub MAX_YIELD_KT: f64,
+    pub MIRV_COUNT: u16,
+    pub DECOY_COUNT: u16,
+    pub CEP_M: f64,
+    pub NOMINAL_BURST_HEIGHT_M: f64,
 }
 
 impl Default for MSLWarheadProfileT {
@@ -1335,6 +1552,13 @@ impl Default for MSLWarheadProfileT {
             TARGET_CLASS_COUPLING: None,
             ESTIMATE_UNCERTAINTY_FRAC: f64::NAN,
             PROVENANCE_NOTE: None,
+            YIELD_KT: f64::NAN,
+            MIN_YIELD_KT: f64::NAN,
+            MAX_YIELD_KT: f64::NAN,
+            MIRV_COUNT: 0,
+            DECOY_COUNT: 0,
+            CEP_M: f64::NAN,
+            NOMINAL_BURST_HEIGHT_M: f64::NAN,
         }
     }
 }
@@ -1355,6 +1579,13 @@ impl MSLWarheadProfileT {
         let PROVENANCE_NOTE = self.PROVENANCE_NOTE.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let YIELD_KT = self.YIELD_KT;
+        let MIN_YIELD_KT = self.MIN_YIELD_KT;
+        let MAX_YIELD_KT = self.MAX_YIELD_KT;
+        let MIRV_COUNT = self.MIRV_COUNT;
+        let DECOY_COUNT = self.DECOY_COUNT;
+        let CEP_M = self.CEP_M;
+        let NOMINAL_BURST_HEIGHT_M = self.NOMINAL_BURST_HEIGHT_M;
         MSLWarheadProfile::create(_fbb, &MSLWarheadProfileArgs{
             WARHEAD_TYPE,
             WARHEAD_MASS_KG,
@@ -1363,6 +1594,256 @@ impl MSLWarheadProfileT {
             TARGET_CLASS_COUPLING,
             ESTIMATE_UNCERTAINTY_FRAC,
             PROVENANCE_NOTE,
+            YIELD_KT,
+            MIN_YIELD_KT,
+            MAX_YIELD_KT,
+            MIRV_COUNT,
+            DECOY_COUNT,
+            CEP_M,
+            NOMINAL_BURST_HEIGHT_M,
+        })
+    }
+}
+
+pub enum MSLAeroPolarPointOffset {}
+
+/// One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for missile/glide atmospheric flight.
+/// NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct MSLAeroPolarPoint<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for MSLAeroPolarPoint<'a> {
+    type Inner = MSLAeroPolarPoint<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> MSLAeroPolarPoint<'a> {
+    pub const VT_MACH: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ALPHA_DEG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_CD: ::flatbuffers::VOffsetT = 8;
+    pub const VT_CL: ::flatbuffers::VOffsetT = 10;
+    pub const VT_L_OVER_D: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        MSLAeroPolarPoint { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args MSLAeroPolarPointArgs
+    ) -> ::flatbuffers::WIPOffset<MSLAeroPolarPoint<'bldr>> {
+        let mut builder = MSLAeroPolarPointBuilder::new(_fbb);
+        builder.add_L_OVER_D(args.L_OVER_D);
+        builder.add_CL(args.CL);
+        builder.add_CD(args.CD);
+        builder.add_ALPHA_DEG(args.ALPHA_DEG);
+        builder.add_MACH(args.MACH);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> MSLAeroPolarPointT {
+        let MACH = self.MACH();
+        let ALPHA_DEG = self.ALPHA_DEG();
+        let CD = self.CD();
+        let CL = self.CL();
+        let L_OVER_D = self.L_OVER_D();
+        MSLAeroPolarPointT {
+            MACH,
+            ALPHA_DEG,
+            CD,
+            CL,
+            L_OVER_D,
+        }
+    }
+
+    /// Freestream Mach number.
+    #[inline]
+    pub fn MACH(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSLAeroPolarPoint::VT_MACH, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Angle of attack, degrees.
+    #[inline]
+    pub fn ALPHA_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSLAeroPolarPoint::VT_ALPHA_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Drag coefficient referenced to REFERENCE_AREA_M2.
+    #[inline]
+    pub fn CD(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSLAeroPolarPoint::VT_CD, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Lift coefficient referenced to REFERENCE_AREA_M2.
+    #[inline]
+    pub fn CL(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSLAeroPolarPoint::VT_CL, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Lift-to-drag ratio at this flight condition.
+    #[inline]
+    pub fn L_OVER_D(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSLAeroPolarPoint::VT_L_OVER_D, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for MSLAeroPolarPoint<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("MACH", Self::VT_MACH, false)?
+            .visit_field::<f64>("ALPHA_DEG", Self::VT_ALPHA_DEG, false)?
+            .visit_field::<f64>("CD", Self::VT_CD, false)?
+            .visit_field::<f64>("CL", Self::VT_CL, false)?
+            .visit_field::<f64>("L_OVER_D", Self::VT_L_OVER_D, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct MSLAeroPolarPointArgs {
+    pub MACH: f64,
+    pub ALPHA_DEG: f64,
+    pub CD: f64,
+    pub CL: f64,
+    pub L_OVER_D: f64,
+}
+
+impl<'a> Default for MSLAeroPolarPointArgs {
+    #[inline]
+    fn default() -> Self {
+        MSLAeroPolarPointArgs {
+            MACH: f64::NAN,
+            ALPHA_DEG: f64::NAN,
+            CD: f64::NAN,
+            CL: f64::NAN,
+            L_OVER_D: f64::NAN,
+        }
+    }
+}
+
+pub struct MSLAeroPolarPointBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MSLAeroPolarPointBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_MACH(&mut self, MACH: f64) {
+        self.fbb_.push_slot::<f64>(MSLAeroPolarPoint::VT_MACH, MACH, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ALPHA_DEG(&mut self, ALPHA_DEG: f64) {
+        self.fbb_.push_slot::<f64>(MSLAeroPolarPoint::VT_ALPHA_DEG, ALPHA_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CD(&mut self, CD: f64) {
+        self.fbb_.push_slot::<f64>(MSLAeroPolarPoint::VT_CD, CD, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CL(&mut self, CL: f64) {
+        self.fbb_.push_slot::<f64>(MSLAeroPolarPoint::VT_CL, CL, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_L_OVER_D(&mut self, L_OVER_D: f64) {
+        self.fbb_.push_slot::<f64>(MSLAeroPolarPoint::VT_L_OVER_D, L_OVER_D, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MSLAeroPolarPointBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        MSLAeroPolarPointBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<MSLAeroPolarPoint<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for MSLAeroPolarPoint<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("MSLAeroPolarPoint");
+        ds.field("MACH", &self.MACH());
+        ds.field("ALPHA_DEG", &self.ALPHA_DEG());
+        ds.field("CD", &self.CD());
+        ds.field("CL", &self.CL());
+        ds.field("L_OVER_D", &self.L_OVER_D());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct MSLAeroPolarPointT {
+    pub MACH: f64,
+    pub ALPHA_DEG: f64,
+    pub CD: f64,
+    pub CL: f64,
+    pub L_OVER_D: f64,
+}
+
+impl Default for MSLAeroPolarPointT {
+    fn default() -> Self {
+        Self {
+            MACH: f64::NAN,
+            ALPHA_DEG: f64::NAN,
+            CD: f64::NAN,
+            CL: f64::NAN,
+            L_OVER_D: f64::NAN,
+        }
+    }
+}
+
+impl MSLAeroPolarPointT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<MSLAeroPolarPoint<'b>> {
+        let MACH = self.MACH;
+        let ALPHA_DEG = self.ALPHA_DEG;
+        let CD = self.CD;
+        let CL = self.CL;
+        let L_OVER_D = self.L_OVER_D;
+        MSLAeroPolarPoint::create(_fbb, &MSLAeroPolarPointArgs{
+            MACH,
+            ALPHA_DEG,
+            CD,
+            CL,
+            L_OVER_D,
         })
     }
 }
@@ -1749,6 +2230,16 @@ impl<'a> MSL<'a> {
     pub const VT_SEEKER_FOV_DEG: ::flatbuffers::VOffsetT = 90;
     pub const VT_WARHEAD_PROFILE: ::flatbuffers::VOffsetT = 92;
     pub const VT_TEST_FLIGHT: ::flatbuffers::VOffsetT = 94;
+    pub const VT_ROC_ID: ::flatbuffers::VOffsetT = 96;
+    pub const VT_ROC_CID: ::flatbuffers::VOffsetT = 98;
+    pub const VT_MIN_RANGE_KM: ::flatbuffers::VOffsetT = 100;
+    pub const VT_MAX_RANGE_KM: ::flatbuffers::VOffsetT = 102;
+    pub const VT_APOGEE_KM: ::flatbuffers::VOffsetT = 104;
+    pub const VT_CEP_M: ::flatbuffers::VOffsetT = 106;
+    pub const VT_REFERENCE_AREA_M2: ::flatbuffers::VOffsetT = 108;
+    pub const VT_DRAG_COEFFICIENT: ::flatbuffers::VOffsetT = 110;
+    pub const VT_HYPERSONIC_L_OVER_D: ::flatbuffers::VOffsetT = 112;
+    pub const VT_AERO_POLAR: ::flatbuffers::VOffsetT = 114;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1761,6 +2252,13 @@ impl<'a> MSL<'a> {
         args: &'args MSLArgs<'args>
     ) -> ::flatbuffers::WIPOffset<MSL<'bldr>> {
         let mut builder = MSLBuilder::new(_fbb);
+        builder.add_HYPERSONIC_L_OVER_D(args.HYPERSONIC_L_OVER_D);
+        builder.add_DRAG_COEFFICIENT(args.DRAG_COEFFICIENT);
+        builder.add_REFERENCE_AREA_M2(args.REFERENCE_AREA_M2);
+        builder.add_CEP_M(args.CEP_M);
+        builder.add_APOGEE_KM(args.APOGEE_KM);
+        builder.add_MAX_RANGE_KM(args.MAX_RANGE_KM);
+        builder.add_MIN_RANGE_KM(args.MIN_RANGE_KM);
         builder.add_MISS_DISTANCE(args.MISS_DISTANCE);
         builder.add_TARGET_VELOCITY_Z(args.TARGET_VELOCITY_Z);
         builder.add_TARGET_VELOCITY_Y(args.TARGET_VELOCITY_Y);
@@ -1783,6 +2281,9 @@ impl<'a> MSL<'a> {
         builder.add_POSITION_Z(args.POSITION_Z);
         builder.add_POSITION_Y(args.POSITION_Y);
         builder.add_POSITION_X(args.POSITION_X);
+        if let Some(x) = args.AERO_POLAR { builder.add_AERO_POLAR(x); }
+        if let Some(x) = args.ROC_CID { builder.add_ROC_CID(x); }
+        if let Some(x) = args.ROC_ID { builder.add_ROC_ID(x); }
         if let Some(x) = args.TEST_FLIGHT { builder.add_TEST_FLIGHT(x); }
         if let Some(x) = args.WARHEAD_PROFILE { builder.add_WARHEAD_PROFILE(x); }
         builder.add_SEEKER_FOV_DEG(args.SEEKER_FOV_DEG);
@@ -1885,6 +2386,22 @@ impl<'a> MSL<'a> {
         let TEST_FLIGHT = self.TEST_FLIGHT().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let ROC_ID = self.ROC_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ROC_CID = self.ROC_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MIN_RANGE_KM = self.MIN_RANGE_KM();
+        let MAX_RANGE_KM = self.MAX_RANGE_KM();
+        let APOGEE_KM = self.APOGEE_KM();
+        let CEP_M = self.CEP_M();
+        let REFERENCE_AREA_M2 = self.REFERENCE_AREA_M2();
+        let DRAG_COEFFICIENT = self.DRAG_COEFFICIENT();
+        let HYPERSONIC_L_OVER_D = self.HYPERSONIC_L_OVER_D();
+        let AERO_POLAR = self.AERO_POLAR().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         MSLT {
             POSITION_X,
             POSITION_Y,
@@ -1932,6 +2449,16 @@ impl<'a> MSL<'a> {
             SEEKER_FOV_DEG,
             WARHEAD_PROFILE,
             TEST_FLIGHT,
+            ROC_ID,
+            ROC_CID,
+            MIN_RANGE_KM,
+            MAX_RANGE_KM,
+            APOGEE_KM,
+            CEP_M,
+            REFERENCE_AREA_M2,
+            DRAG_COEFFICIENT,
+            HYPERSONIC_L_OVER_D,
+            AERO_POLAR,
         }
     }
 
@@ -2316,6 +2843,96 @@ impl<'a> MSL<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<MSLTestFlight>>(MSL::VT_TEST_FLIGHT, None)}
     }
+
+    /// Identifier of the paired $ROC multi-stage propulsion configuration.
+    #[inline]
+    pub fn ROC_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSL::VT_ROC_ID, None)}
+    }
+
+    /// Optional CIDv1 of the paired $ROC propulsion record.
+    #[inline]
+    pub fn ROC_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSL::VT_ROC_CID, None)}
+    }
+
+    /// Minimum operational engagement range, km. NaN means not stated.
+    #[inline]
+    pub fn MIN_RANGE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSL::VT_MIN_RANGE_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Maximum operational range, km. NaN means not stated.
+    #[inline]
+    pub fn MAX_RANGE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSL::VT_MAX_RANGE_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Nominal ballistic trajectory apogee altitude, km. NaN means not stated.
+    #[inline]
+    pub fn APOGEE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSL::VT_APOGEE_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Circular error probable (CEP), m. NaN means not stated.
+    #[inline]
+    pub fn CEP_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSL::VT_CEP_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Aerodynamic reference cross-sectional area, m^2. NaN means not stated.
+    #[inline]
+    pub fn REFERENCE_AREA_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSL::VT_REFERENCE_AREA_M2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Nominal zero-lift drag coefficient. NaN means not stated.
+    #[inline]
+    pub fn DRAG_COEFFICIENT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSL::VT_DRAG_COEFFICIENT, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.
+    #[inline]
+    pub fn HYPERSONIC_L_OVER_D(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSL::VT_HYPERSONIC_L_OVER_D, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Tabulated aerodynamic polar across Mach and angle-of-attack regimes.
+    #[inline]
+    pub fn AERO_POLAR(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSLAeroPolarPoint<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSLAeroPolarPoint>>>>(MSL::VT_AERO_POLAR, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MSL<'_> {
@@ -2370,6 +2987,16 @@ impl ::flatbuffers::Verifiable for MSL<'_> {
             .visit_field::<f32>("SEEKER_FOV_DEG", Self::VT_SEEKER_FOV_DEG, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<MSLWarheadProfile>>("WARHEAD_PROFILE", Self::VT_WARHEAD_PROFILE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<MSLTestFlight>>("TEST_FLIGHT", Self::VT_TEST_FLIGHT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ROC_ID", Self::VT_ROC_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ROC_CID", Self::VT_ROC_CID, false)?
+            .visit_field::<f64>("MIN_RANGE_KM", Self::VT_MIN_RANGE_KM, false)?
+            .visit_field::<f64>("MAX_RANGE_KM", Self::VT_MAX_RANGE_KM, false)?
+            .visit_field::<f64>("APOGEE_KM", Self::VT_APOGEE_KM, false)?
+            .visit_field::<f64>("CEP_M", Self::VT_CEP_M, false)?
+            .visit_field::<f64>("REFERENCE_AREA_M2", Self::VT_REFERENCE_AREA_M2, false)?
+            .visit_field::<f64>("DRAG_COEFFICIENT", Self::VT_DRAG_COEFFICIENT, false)?
+            .visit_field::<f64>("HYPERSONIC_L_OVER_D", Self::VT_HYPERSONIC_L_OVER_D, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<MSLAeroPolarPoint>>>>("AERO_POLAR", Self::VT_AERO_POLAR, false)?
             .finish();
         Ok(())
     }
@@ -2422,6 +3049,16 @@ pub struct MSLArgs<'a> {
     pub SEEKER_FOV_DEG: f32,
     pub WARHEAD_PROFILE: Option<::flatbuffers::WIPOffset<MSLWarheadProfile<'a>>>,
     pub TEST_FLIGHT: Option<::flatbuffers::WIPOffset<MSLTestFlight<'a>>>,
+    pub ROC_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ROC_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MIN_RANGE_KM: f64,
+    pub MAX_RANGE_KM: f64,
+    pub APOGEE_KM: f64,
+    pub CEP_M: f64,
+    pub REFERENCE_AREA_M2: f64,
+    pub DRAG_COEFFICIENT: f64,
+    pub HYPERSONIC_L_OVER_D: f64,
+    pub AERO_POLAR: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MSLAeroPolarPoint<'a>>>>>,
 }
 
 impl<'a> Default for MSLArgs<'a> {
@@ -2474,6 +3111,16 @@ impl<'a> Default for MSLArgs<'a> {
             SEEKER_FOV_DEG: f32::NAN,
             WARHEAD_PROFILE: None,
             TEST_FLIGHT: None,
+            ROC_ID: None,
+            ROC_CID: None,
+            MIN_RANGE_KM: f64::NAN,
+            MAX_RANGE_KM: f64::NAN,
+            APOGEE_KM: f64::NAN,
+            CEP_M: f64::NAN,
+            REFERENCE_AREA_M2: f64::NAN,
+            DRAG_COEFFICIENT: f64::NAN,
+            HYPERSONIC_L_OVER_D: f64::NAN,
+            AERO_POLAR: None,
         }
     }
 }
@@ -2715,6 +3362,56 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MSLBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ROC_ID(&mut self, ROC_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSL::VT_ROC_ID, ROC_ID);
+    }
+
+    #[inline]
+    pub fn add_ROC_CID(&mut self, ROC_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSL::VT_ROC_CID, ROC_CID);
+    }
+
+    #[inline]
+    pub fn add_MIN_RANGE_KM(&mut self, MIN_RANGE_KM: f64) {
+        self.fbb_.push_slot::<f64>(MSL::VT_MIN_RANGE_KM, MIN_RANGE_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_RANGE_KM(&mut self, MAX_RANGE_KM: f64) {
+        self.fbb_.push_slot::<f64>(MSL::VT_MAX_RANGE_KM, MAX_RANGE_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_APOGEE_KM(&mut self, APOGEE_KM: f64) {
+        self.fbb_.push_slot::<f64>(MSL::VT_APOGEE_KM, APOGEE_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CEP_M(&mut self, CEP_M: f64) {
+        self.fbb_.push_slot::<f64>(MSL::VT_CEP_M, CEP_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_REFERENCE_AREA_M2(&mut self, REFERENCE_AREA_M2: f64) {
+        self.fbb_.push_slot::<f64>(MSL::VT_REFERENCE_AREA_M2, REFERENCE_AREA_M2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DRAG_COEFFICIENT(&mut self, DRAG_COEFFICIENT: f64) {
+        self.fbb_.push_slot::<f64>(MSL::VT_DRAG_COEFFICIENT, DRAG_COEFFICIENT, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_HYPERSONIC_L_OVER_D(&mut self, HYPERSONIC_L_OVER_D: f64) {
+        self.fbb_.push_slot::<f64>(MSL::VT_HYPERSONIC_L_OVER_D, HYPERSONIC_L_OVER_D, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_AERO_POLAR(&mut self, AERO_POLAR: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<MSLAeroPolarPoint<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSL::VT_AERO_POLAR, AERO_POLAR);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MSLBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MSLBuilder {
@@ -2779,6 +3476,16 @@ impl ::core::fmt::Debug for MSL<'_> {
         ds.field("SEEKER_FOV_DEG", &self.SEEKER_FOV_DEG());
         ds.field("WARHEAD_PROFILE", &self.WARHEAD_PROFILE());
         ds.field("TEST_FLIGHT", &self.TEST_FLIGHT());
+        ds.field("ROC_ID", &self.ROC_ID());
+        ds.field("ROC_CID", &self.ROC_CID());
+        ds.field("MIN_RANGE_KM", &self.MIN_RANGE_KM());
+        ds.field("MAX_RANGE_KM", &self.MAX_RANGE_KM());
+        ds.field("APOGEE_KM", &self.APOGEE_KM());
+        ds.field("CEP_M", &self.CEP_M());
+        ds.field("REFERENCE_AREA_M2", &self.REFERENCE_AREA_M2());
+        ds.field("DRAG_COEFFICIENT", &self.DRAG_COEFFICIENT());
+        ds.field("HYPERSONIC_L_OVER_D", &self.HYPERSONIC_L_OVER_D());
+        ds.field("AERO_POLAR", &self.AERO_POLAR());
         ds.finish()
     }
 }
@@ -2832,6 +3539,16 @@ pub struct MSLT {
     pub SEEKER_FOV_DEG: f32,
     pub WARHEAD_PROFILE: Option<alloc::boxed::Box<MSLWarheadProfileT>>,
     pub TEST_FLIGHT: Option<alloc::boxed::Box<MSLTestFlightT>>,
+    pub ROC_ID: Option<alloc::string::String>,
+    pub ROC_CID: Option<alloc::string::String>,
+    pub MIN_RANGE_KM: f64,
+    pub MAX_RANGE_KM: f64,
+    pub APOGEE_KM: f64,
+    pub CEP_M: f64,
+    pub REFERENCE_AREA_M2: f64,
+    pub DRAG_COEFFICIENT: f64,
+    pub HYPERSONIC_L_OVER_D: f64,
+    pub AERO_POLAR: Option<alloc::vec::Vec<MSLAeroPolarPointT>>,
 }
 
 impl Default for MSLT {
@@ -2883,6 +3600,16 @@ impl Default for MSLT {
             SEEKER_FOV_DEG: f32::NAN,
             WARHEAD_PROFILE: None,
             TEST_FLIGHT: None,
+            ROC_ID: None,
+            ROC_CID: None,
+            MIN_RANGE_KM: f64::NAN,
+            MAX_RANGE_KM: f64::NAN,
+            APOGEE_KM: f64::NAN,
+            CEP_M: f64::NAN,
+            REFERENCE_AREA_M2: f64::NAN,
+            DRAG_COEFFICIENT: f64::NAN,
+            HYPERSONIC_L_OVER_D: f64::NAN,
+            AERO_POLAR: None,
         }
     }
 }
@@ -2966,6 +3693,22 @@ impl MSLT {
         let TEST_FLIGHT = self.TEST_FLIGHT.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let ROC_ID = self.ROC_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ROC_CID = self.ROC_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MIN_RANGE_KM = self.MIN_RANGE_KM;
+        let MAX_RANGE_KM = self.MAX_RANGE_KM;
+        let APOGEE_KM = self.APOGEE_KM;
+        let CEP_M = self.CEP_M;
+        let REFERENCE_AREA_M2 = self.REFERENCE_AREA_M2;
+        let DRAG_COEFFICIENT = self.DRAG_COEFFICIENT;
+        let HYPERSONIC_L_OVER_D = self.HYPERSONIC_L_OVER_D;
+        let AERO_POLAR = self.AERO_POLAR.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         MSL::create(_fbb, &MSLArgs{
             POSITION_X,
             POSITION_Y,
@@ -3013,6 +3756,16 @@ impl MSLT {
             SEEKER_FOV_DEG,
             WARHEAD_PROFILE,
             TEST_FLIGHT,
+            ROC_ID,
+            ROC_CID,
+            MIN_RANGE_KM,
+            MAX_RANGE_KM,
+            APOGEE_KM,
+            CEP_M,
+            REFERENCE_AREA_M2,
+            DRAG_COEFFICIENT,
+            HYPERSONIC_L_OVER_D,
+            AERO_POLAR,
         })
     }
 }

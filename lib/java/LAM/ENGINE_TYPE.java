@@ -12,8 +12,28 @@ public final class ENGINE_TYPE {
   public static final byte ION = 3;
   public static final byte NUCLEAR_THERMAL = 4;
   public static final byte OTHER = 5;
+  /**
+   * Air-breathing turbojet engine.
+   */
+  public static final byte TURBOJET = 6;
+  /**
+   * Air-breathing turbofan engine.
+   */
+  public static final byte TURBOFAN = 7;
+  /**
+   * Air-breathing ramjet engine.
+   */
+  public static final byte RAMJET = 8;
+  /**
+   * Air-breathing supersonic combustion ramjet engine.
+   */
+  public static final byte SCRAMJET = 9;
+  /**
+   * Dual-mode ramjet/scramjet propulsion system.
+   */
+  public static final byte DUAL_MODE_SCRAMJET = 10;
 
-  public static final String[] names = { "LIQUID", "SOLID", "HYBRID", "ION", "NUCLEAR_THERMAL", "OTHER", };
+  public static final String[] names = { "LIQUID", "SOLID", "HYBRID", "ION", "NUCLEAR_THERMAL", "OTHER", "TURBOJET", "TURBOFAN", "RAMJET", "SCRAMJET", "DUAL_MODE_SCRAMJET", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -567,8 +567,34 @@ class SIT(object):
             return self._tab.Get(flatbuffers.number_types.Uint16Flags, o + self._tab.Pos)
         return 0
 
+    # Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
+    # SIT
+    def ASSET_INVENTORY(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(98))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from SITAssetInventory import SITAssetInventory
+            obj = SITAssetInventory()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # SIT
+    def ASSET_INVENTORYLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(98))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # SIT
+    def ASSET_INVENTORYIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(98))
+        return o == 0
+
 def SITStart(builder):
-    builder.StartObject(47)
+    builder.StartObject(48)
 
 def Start(builder):
     SITStart(builder)
@@ -931,6 +957,24 @@ def SITAddMAX_SUBARRAY_COUNT(builder, MAX_SUBARRAY_COUNT):
 def AddMAX_SUBARRAY_COUNT(builder, MAX_SUBARRAY_COUNT):
     SITAddMAX_SUBARRAY_COUNT(builder, MAX_SUBARRAY_COUNT)
 
+def SITAddASSET_INVENTORY(builder, ASSET_INVENTORY):
+    builder.PrependUOffsetTRelativeSlot(47, flatbuffers.number_types.UOffsetTFlags.py_type(ASSET_INVENTORY), 0)
+
+def AddASSET_INVENTORY(builder, ASSET_INVENTORY):
+    SITAddASSET_INVENTORY(builder, ASSET_INVENTORY)
+
+def SITStartASSET_INVENTORYVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartASSET_INVENTORYVector(builder, numElems):
+    return SITStartASSET_INVENTORYVector(builder, numElems)
+
+def SITCreateASSET_INVENTORYVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateASSET_INVENTORYVector(builder, data):
+    return SITCreateASSET_INVENTORYVector(builder, data)
+
 def SITEnd(builder):
     return builder.EndObject()
 
@@ -943,6 +987,7 @@ import OffshoreConstraints
 import PVN
 import RFM
 import RectennaReceiver
+import SITAssetInventory
 import SITCitation
 import SITDryDockSpec
 import SITParty
@@ -1006,6 +1051,7 @@ class SITT(object):
         OFFSHORE_CONSTRAINTS = None,
         ARRAY_ELEMENT_COUNT = 0,
         MAX_SUBARRAY_COUNT = 0,
+        ASSET_INVENTORY = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -1054,6 +1100,7 @@ class SITT(object):
         self.OFFSHORE_CONSTRAINTS = OFFSHORE_CONSTRAINTS  # type: Optional[OffshoreConstraints.OffshoreConstraintsT]
         self.ARRAY_ELEMENT_COUNT = ARRAY_ELEMENT_COUNT  # type: int
         self.MAX_SUBARRAY_COUNT = MAX_SUBARRAY_COUNT  # type: int
+        self.ASSET_INVENTORY = ASSET_INVENTORY  # type: Optional[List[SITAssetInventory.SITAssetInventoryT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1172,6 +1219,14 @@ class SITT(object):
             self.OFFSHORE_CONSTRAINTS = OffshoreConstraints.OffshoreConstraintsT.InitFromObj(SIT.OFFSHORE_CONSTRAINTS())
         self.ARRAY_ELEMENT_COUNT = SIT.ARRAY_ELEMENT_COUNT()
         self.MAX_SUBARRAY_COUNT = SIT.MAX_SUBARRAY_COUNT()
+        if not SIT.ASSET_INVENTORYIsNone():
+            self.ASSET_INVENTORY = []
+            for i in range(SIT.ASSET_INVENTORYLength()):
+                if SIT.ASSET_INVENTORY(i) is None:
+                    self.ASSET_INVENTORY.append(None)
+                else:
+                    sITAssetInventory_ = SITAssetInventory.SITAssetInventoryT.InitFromObj(SIT.ASSET_INVENTORY(i))
+                    self.ASSET_INVENTORY.append(sITAssetInventory_)
 
     # SITT
     def Pack(self, builder):
@@ -1285,6 +1340,14 @@ class SITT(object):
             RECTENNA_RECEIVER = self.RECTENNA_RECEIVER.Pack(builder)
         if self.OFFSHORE_CONSTRAINTS is not None:
             OFFSHORE_CONSTRAINTS = self.OFFSHORE_CONSTRAINTS.Pack(builder)
+        if self.ASSET_INVENTORY is not None:
+            ASSET_INVENTORYlist = []
+            for i in range(len(self.ASSET_INVENTORY)):
+                ASSET_INVENTORYlist.append(self.ASSET_INVENTORY[i].Pack(builder))
+            SITStartASSET_INVENTORYVector(builder, len(self.ASSET_INVENTORY))
+            for i in reversed(range(len(self.ASSET_INVENTORY))):
+                builder.PrependUOffsetTRelative(ASSET_INVENTORYlist[i])
+            ASSET_INVENTORY = builder.EndVector()
         SITStart(builder)
         if self.ID is not None:
             SITAddID(builder, ID)
@@ -1370,5 +1433,7 @@ class SITT(object):
             SITAddOFFSHORE_CONSTRAINTS(builder, OFFSHORE_CONSTRAINTS)
         SITAddARRAY_ELEMENT_COUNT(builder, self.ARRAY_ELEMENT_COUNT)
         SITAddMAX_SUBARRAY_COUNT(builder, self.MAX_SUBARRAY_COUNT)
+        if self.ASSET_INVENTORY is not None:
+            SITAddASSET_INVENTORY(builder, ASSET_INVENTORY)
         SIT = SITEnd(builder)
         return SIT

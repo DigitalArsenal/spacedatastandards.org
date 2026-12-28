@@ -1,6 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "definitions": {
+    "pvnSourceKind" : {
+      "type" : "string",
+      "enum": ["Unspecified", "ElementSet", "Ephemeris", "Observation", "Reference", "Forecast", "Model"]
+    },
+    "pvnLicenseClass" : {
+      "type" : "string",
+      "enum": ["Unspecified", "Reproducible", "CiteOnly", "ShareAlike", "NonCommercial"]
+    },
     "analyticProfile" : {
       "type" : "string",
       "enum": ["SPECTRAL", "PHOTOMETRIC", "ASTROMETRIC", "RADIOMETRIC", "SIGNATURE", "FEATURE_EXTRACTION", "CHANGE_DETECTION", "CLASSIFICATION", "FUSION"]
@@ -12,6 +20,104 @@
     "aniCalloutFeatureType" : {
       "type" : "string",
       "enum": ["UNKNOWN", "PAYLOAD_BAY", "BAY_DOOR", "SOLAR_ARRAY", "INTERNAL_COMPONENT", "DOCKED_OBJECT", "RELEASED_OBJECT", "ANTENNA", "THRUSTER", "OTHER"]
+    },
+    "aniGroundObjectClass" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "FIXED_WING_FIGHTER", "FIXED_WING_BOMBER", "FIXED_WING_TRANSPORT", "FIXED_WING_ISR_AWACS", "HELICOPTER", "UAV", "TEL_LAUNCHER", "SAM_BATTERY", "RADAR_SITE", "ICBM_SILO_HEADWORKS", "SURFACE_WARSHIP", "AIRCRAFT_CARRIER", "SUBMARINE", "ARMORED_VEHICLE", "SUPPORT_VEHICLE", "HARDENED_AIRCRAFT_SHELTER", "FUEL_STORAGE_TANK", "RUNWAY_HELIPAD", "OTHER_OBJECT"]
+    },
+    "PVNSourceReceipt" : {
+      "type" : "object",
+      "description" : "One retrieval of the source identified by the enclosing PVN.",
+      "properties" : {
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "RFC 3339 UTC time of retrieval with three fractional digits."
+              },
+        "SOURCE_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters."
+              },
+        "SOURCE_BYTES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Number of bytes covered by SOURCE_SHA256, including only the bytes\nreceived for a range request."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Public location of the retrieved material, free of access credentials."
+              },
+        "SOURCE_VERSION" : {
+                "type" : "string",
+                "description" : "Verbatim revision, edition or update marker when the source supplies one."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVN" : {
+      "type" : "object",
+      "description" : "Product Provenance",
+      "properties" : {
+        "SOURCE_ID" : {
+                "type" : "string",
+                "description" : "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources."
+              },
+        "SOURCE_KIND" : {
+                "$ref" : "#/definitions/pvnSourceKind",
+                "description" : "What kind of data the source supplies."
+              },
+        "ORIGINATOR" : {
+                "type" : "string",
+                "description" : "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage."
+              },
+        "PROVIDER_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data."
+              },
+        "PRODUCER" : {
+                "type" : "string",
+                "description" : "Identifier of the software that made the product from the source data,\nwith its version when it has one."
+              },
+        "LICENSE_CLASS" : {
+                "$ref" : "#/definitions/pvnLicenseClass",
+                "description" : "What the source's terms permit for the product."
+              },
+        "LICENSE_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register."
+              },
+        "LINEAGE" : {
+                "type" : "string",
+                "description" : "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL)."
+              },
+        "SOURCE_VERSION" : {
+                "type" : "string",
+                "description" : "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp."
+              },
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "RFC 3339 UTC fixed-millisecond time the source material was retrieved.\nFor several retrievals this is the latest time in SOURCE_RECEIPTS."
+              },
+        "SOURCE_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes."
+              },
+        "SOURCE_BYTES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated."
+              },
+        "PRODUCER_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+              },
+        "SOURCE_RECEIPTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PVNSourceReceipt"},
+                "description" : "An absent or empty vector leaves the scalar fields above in effect\nfor one retrieval.\nFor several retrievals, list every capture of the same SOURCE_ID\nand SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.\nOrder by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,\nascending by UTF-8 bytes with an absent revision treated as empty.\nLeave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and\nSOURCE_BYTES at zero. Each digest and length describes one retrieval."
+              }
+      },
+      "additionalProperties" : false
     },
     "ANICallout" : {
       "type" : "object",
@@ -48,6 +154,122 @@
                 "type" : "string"
               }
       },
+      "additionalProperties" : false
+    },
+    "ANIGroundDetection" : {
+      "type" : "object",
+      "description" : "One georeferenced oriented ground-object detection extracted from overhead satellite imagery,\noptionally linked to its matched and footprint-scaled 3D visual asset ($VAM / $PVD).",
+      "properties" : {
+        "DETECTION_ID" : {
+                "type" : "string",
+                "description" : "Stable detection identifier within this $ANI record."
+              },
+        "OBJECT_CLASS" : {
+                "$ref" : "#/definitions/aniGroundObjectClass",
+                "description" : "Semantic ground object class."
+              },
+        "LABEL" : {
+                "type" : "string",
+                "description" : "Raw detector class label (e.g. \"plane\", \"ship\", \"large-vehicle\", \"tel-launcher\")."
+              },
+        "SUBTYPE_LABEL" : {
+                "type" : "string",
+                "description" : "Fine-grained classification subtype (e.g. \"B-52H\", \"F-35A\", \"Arleigh Burke\", \"DF-41 TEL\")."
+              },
+        "CONFIDENCE" : {
+                "type" : "number",
+                "description" : "Detection / classification confidence in [0, 1]. NaN when not stated."
+              },
+        "CENTER_LAT_DEG" : {
+                "type" : "number",
+                "description" : "Detection centroid geodetic latitude, WGS-84 degrees north. NaN when not stated."
+              },
+        "CENTER_LON_DEG" : {
+                "type" : "number",
+                "description" : "Detection centroid geodetic longitude, WGS-84 degrees east. NaN when not stated."
+              },
+        "ELEVATION_M" : {
+                "type" : "number",
+                "description" : "Local ground elevation at detection centroid above WGS-84 ellipsoid, m. NaN when not stated."
+              },
+        "HEADING_DEG" : {
+                "type" : "number",
+                "description" : "Oriented major-axis heading clockwise from true north, degrees [0, 360). NaN when not stated."
+              },
+        "LENGTH_M" : {
+                "type" : "number",
+                "description" : "Estimated physical length along major axis, m. NaN when not stated."
+              },
+        "WIDTH_M" : {
+                "type" : "number",
+                "description" : "Estimated physical width / beam across minor axis, m. NaN when not stated."
+              },
+        "HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Estimated physical height above ground, m. NaN when not stated."
+              },
+        "WINGSPAN_M" : {
+                "type" : "number",
+                "description" : "Estimated aircraft wingspan (when applicable), m. NaN when not stated."
+              },
+        "FOOTPRINT_LON_LAT_DEG" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Oriented bounding polygon vertices as consecutive [lon, lat, ...] WGS-84 degree pairs."
+              },
+        "PIXEL_OBB_XYWHR" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Image-space oriented bounding box [cx_px, cy_px, w_px, h_px, angle_rad]."
+              },
+        "GDI_ID" : {
+                "type" : "string",
+                "description" : "Source $GDI ground imagery record identifier from which this detection was extracted."
+              },
+        "GDI_CID" : {
+                "type" : "string",
+                "description" : "Optional CIDv1 of the source $GDI record."
+              },
+        "SITE_ID" : {
+                "type" : "string",
+                "description" : "Associated military base or launch site $SIT.ID where the object was observed."
+              },
+        "VAM_ID" : {
+                "type" : "string",
+                "description" : "Matched 3D visual asset manifest $VAM.ID instantiated for this detection."
+              },
+        "VAM_CID" : {
+                "type" : "string",
+                "description" : "Optional CIDv1 of the matched $VAM record."
+              },
+        "VAM_VARIANT_ID" : {
+                "type" : "string",
+                "description" : "Selected $VAM variant identifier."
+              },
+        "PVD_VEHICLE_ID" : {
+                "type" : "string",
+                "description" : "Optional matched $PVD procedural/parametric vehicle definition identifier."
+              },
+        "MODEL_SCALE_FACTOR" : {
+                "type" : "number",
+                "description" : "Uniform scale factor applied to fit the canonical 3D model to the detected footprint. NaN when unscaled."
+              },
+        "MODEL_SCALE_XYZ" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Optional non-uniform [sx, sy, sz] scale vector applied to fit length/width/height."
+              },
+        "MODEL_FIT_RESIDUAL_M" : {
+                "type" : "number",
+                "description" : "Residual RMS dimensional fit error between the resized 3D model and measured footprint, m. NaN when not stated."
+              },
+        "DETECTOR_MODEL_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the ONNX/WASM detector or classifier model that produced this detection."
+              },
+        "NOTES" : {
+                "type" : "string",
+                "description" : "Additional analyst or automated pipeline notes."
+              }
+      },
+      "required" : ["DETECTION_ID"],
       "additionalProperties" : false
     },
     "ANI" : {
@@ -173,6 +395,22 @@
         "CALLOUTS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/ANICallout"},
                 "description" : "Labelled features of the picture"
+              },
+        "SITE_ID" : {
+                "type" : "string",
+                "description" : "Associated ground site or military base $SIT.ID analyzed by this product."
+              },
+        "GDI_CID" : {
+                "type" : "string",
+                "description" : "Optional CIDv1 of the source $GDI ground imagery record."
+              },
+        "PROVENANCE" : {
+                "$ref" : "#/definitions/PVN",
+                "description" : "Provenance of the imagery and analytic pipeline."
+              },
+        "GROUND_DETECTIONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ANIGroundDetection"},
+                "description" : "Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings."
               }
       },
       "additionalProperties" : false

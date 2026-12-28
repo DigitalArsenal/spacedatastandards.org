@@ -18,6 +18,8 @@ const (
 	vamMorphologyProvenanceGROUND_TELESCOPE_MORPHOLOGY vamMorphologyProvenance = 3
 	/// Conjecture. A viewer shows such a model as one.
 	vamMorphologyProvenanceSPECULATIVE_ESTIMATE        vamMorphologyProvenance = 4
+	/// Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI).
+	vamMorphologyProvenanceSATELLITE_IMAGERY_DERIVED   vamMorphologyProvenance = 5
 )
 
 var EnumNamesvamMorphologyProvenance = map[vamMorphologyProvenance]string{
@@ -26,6 +28,7 @@ var EnumNamesvamMorphologyProvenance = map[vamMorphologyProvenance]string{
 	vamMorphologyProvenanceVERIFIED_NEI:                "VERIFIED_NEI",
 	vamMorphologyProvenanceGROUND_TELESCOPE_MORPHOLOGY: "GROUND_TELESCOPE_MORPHOLOGY",
 	vamMorphologyProvenanceSPECULATIVE_ESTIMATE:        "SPECULATIVE_ESTIMATE",
+	vamMorphologyProvenanceSATELLITE_IMAGERY_DERIVED:   "SATELLITE_IMAGERY_DERIVED",
 }
 
 var EnumValuesvamMorphologyProvenance = map[string]vamMorphologyProvenance{
@@ -34,6 +37,7 @@ var EnumValuesvamMorphologyProvenance = map[string]vamMorphologyProvenance{
 	"VERIFIED_NEI":                vamMorphologyProvenanceVERIFIED_NEI,
 	"GROUND_TELESCOPE_MORPHOLOGY": vamMorphologyProvenanceGROUND_TELESCOPE_MORPHOLOGY,
 	"SPECULATIVE_ESTIMATE":        vamMorphologyProvenanceSPECULATIVE_ESTIMATE,
+	"SATELLITE_IMAGERY_DERIVED":   vamMorphologyProvenanceSATELLITE_IMAGERY_DERIVED,
 }
 
 func (v vamMorphologyProvenance) String() string {

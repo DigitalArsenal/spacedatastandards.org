@@ -25,6 +25,32 @@ enum mlsMilestoneKind:
     mlsMilestoneKind_SPLASHDOWN = 8
     /// A stated milestone of a kind not listed here; NAME says what it is.
     mlsMilestoneKind_OTHER = 9
+    /// Primary rocket booster ascent burn phase.
+    mlsMilestoneKind_BOOST = 10
+    /// Sustained powered atmospheric or upper-stage flight phase.
+    mlsMilestoneKind_POWERED_FLIGHT = 11
+    /// Exo-atmospheric ballistic midcourse coast phase.
+    mlsMilestoneKind_MIDCOURSE_COAST = 12
+    /// Atmospheric hypersonic boost-glide phase.
+    mlsMilestoneKind_HYPERSONIC_GLIDE = 13
+    /// Sustained air-breathing cruise phase.
+    mlsMilestoneKind_CRUISE = 14
+    /// Post-boost vehicle bus activation and attitude/targeting deployment.
+    mlsMilestoneKind_PBV_DEPLOYMENT = 15
+    /// Reentry vehicle / MIRV separation from the post-boost bus.
+    mlsMilestoneKind_MIRV_SEPARATION = 16
+    /// Atmospheric reentry phase from entry interface through deceleration.
+    mlsMilestoneKind_REENTRY = 17
+    /// Terminal guidance / dive / homing phase.
+    mlsMilestoneKind_TERMINAL = 18
+    /// Defensive or offensive kinetic/proximity intercept event.
+    mlsMilestoneKind_INTERCEPT = 19
+    /// Kinetic or surface impact event.
+    mlsMilestoneKind_IMPACT = 20
+    /// Warhead detonation event.
+    mlsMilestoneKind_DETONATION = 21
+    /// Discrete propulsion burn segment (links via RECORD_CID to $MNV).
+    mlsMilestoneKind_BURN = 22
 
 class MLSMilestone
 

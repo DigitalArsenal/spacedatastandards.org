@@ -89,6 +89,34 @@ export declare enum SiteType {
      * makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a
      * factory that stays in place is a MANUFACTURING_FACILITY
      */
-    EXPEDITIONARY_MANUFACTURING_UNIT = 34
+    EXPEDITIONARY_MANUFACTURING_UNIT = 34,
+    /**
+     * A hardened underground missile launch silo or silo complex
+     */
+    ICBM_SILO = 35,
+    /**
+     * A ballistic missile submarine homeport or strategic naval base
+     */
+    SSBN_BASE = 36,
+    /**
+     * A fixed land-based missile defense interceptor site
+     */
+    AEGIS_ASHORE_SITE = 37,
+    /**
+     * A military airbase or bomber/fighter airfield
+     */
+    AIRBASE = 38,
+    /**
+     * A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex
+     */
+    MISSILE_GARRISON = 39,
+    /**
+     * An anti-ballistic missile or strategic air-defense interceptor site
+     */
+    ABM_DEFENSE_SITE = 40,
+    /**
+     * A military naval base or surface fleet port
+     */
+    NAVAL_BASE = 41
 }
 //# sourceMappingURL=SiteType.d.ts.map

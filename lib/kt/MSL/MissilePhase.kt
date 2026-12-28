@@ -17,5 +17,10 @@ class MissilePhase private constructor() {
         const val DIVERT_ATTITUDE_CONTROL: Byte = 11
         const val ACQUISITION: Byte = 12
         const val VIRTUAL_INTERCEPT: Byte = 13
+        const val HYPERSONIC_GLIDE: Byte = 14
+        const val POST_BOOST_DISPENSE: Byte = 15
+        const val REENTRY: Byte = 16
+        const val IMPACT: Byte = 17
+        const val DETONATION: Byte = 18
     }
 }

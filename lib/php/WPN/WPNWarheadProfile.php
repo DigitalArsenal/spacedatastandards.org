@@ -106,22 +106,92 @@ class WPNWarheadProfile extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getYIELD_KT()
+    {
+        $o = $this->__offset(18);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getMIN_YIELD_KT()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getMAX_YIELD_KT()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+    /**
+     * @return ushort
+     */
+    public function getMIRV_COUNT()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->bb->getUshort($o + $this->bb_pos) : 0;
+    }
+
+    /// Number of penetration aids / decoys carried by the payload bus. 0 means none or not stated.
+    /**
+     * @return ushort
+     */
+    public function getDECOY_COUNT()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->bb->getUshort($o + $this->bb_pos) : 0;
+    }
+
+    /// Circular error probable (CEP), m. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getCEP_M()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getNOMINAL_BURST_HEIGHT_M()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startWPNWarheadProfile(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(7);
+        $builder->StartObject(14);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return WPNWarheadProfile
      */
-    public static function createWPNWarheadProfile(FlatBufferBuilder $builder, $WARHEAD_TYPE, $WARHEAD_MASS_KG, $LINER_DIAMETER_M, $NOMINAL_STANDOFF_M, $TARGET_CLASS_COUPLING, $ESTIMATE_UNCERTAINTY_FRAC, $PROVENANCE_NOTE)
+    public static function createWPNWarheadProfile(FlatBufferBuilder $builder, $WARHEAD_TYPE, $WARHEAD_MASS_KG, $LINER_DIAMETER_M, $NOMINAL_STANDOFF_M, $TARGET_CLASS_COUPLING, $ESTIMATE_UNCERTAINTY_FRAC, $PROVENANCE_NOTE, $YIELD_KT, $MIN_YIELD_KT, $MAX_YIELD_KT, $MIRV_COUNT, $DECOY_COUNT, $CEP_M, $NOMINAL_BURST_HEIGHT_M)
     {
-        $builder->startObject(7);
+        $builder->startObject(14);
         self::addWARHEAD_TYPE($builder, $WARHEAD_TYPE);
         self::addWARHEAD_MASS_KG($builder, $WARHEAD_MASS_KG);
         self::addLINER_DIAMETER_M($builder, $LINER_DIAMETER_M);
@@ -129,6 +199,13 @@ class WPNWarheadProfile extends Table
         self::addTARGET_CLASS_COUPLING($builder, $TARGET_CLASS_COUPLING);
         self::addESTIMATE_UNCERTAINTY_FRAC($builder, $ESTIMATE_UNCERTAINTY_FRAC);
         self::addPROVENANCE_NOTE($builder, $PROVENANCE_NOTE);
+        self::addYIELD_KT($builder, $YIELD_KT);
+        self::addMIN_YIELD_KT($builder, $MIN_YIELD_KT);
+        self::addMAX_YIELD_KT($builder, $MAX_YIELD_KT);
+        self::addMIRV_COUNT($builder, $MIRV_COUNT);
+        self::addDECOY_COUNT($builder, $DECOY_COUNT);
+        self::addCEP_M($builder, $CEP_M);
+        self::addNOMINAL_BURST_HEIGHT_M($builder, $NOMINAL_BURST_HEIGHT_M);
         $o = $builder->endObject();
         return $o;
     }
@@ -201,6 +278,76 @@ class WPNWarheadProfile extends Table
     public static function addPROVENANCE_NOTE(FlatBufferBuilder $builder, $PROVENANCE_NOTE)
     {
         $builder->addOffsetX(6, $PROVENANCE_NOTE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addYIELD_KT(FlatBufferBuilder $builder, $YIELD_KT)
+    {
+        $builder->addDoubleX(7, $YIELD_KT, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMIN_YIELD_KT(FlatBufferBuilder $builder, $MIN_YIELD_KT)
+    {
+        $builder->addDoubleX(8, $MIN_YIELD_KT, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMAX_YIELD_KT(FlatBufferBuilder $builder, $MAX_YIELD_KT)
+    {
+        $builder->addDoubleX(9, $MAX_YIELD_KT, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ushort
+     * @return void
+     */
+    public static function addMIRV_COUNT(FlatBufferBuilder $builder, $MIRV_COUNT)
+    {
+        $builder->addUshortX(10, $MIRV_COUNT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ushort
+     * @return void
+     */
+    public static function addDECOY_COUNT(FlatBufferBuilder $builder, $DECOY_COUNT)
+    {
+        $builder->addUshortX(11, $DECOY_COUNT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addCEP_M(FlatBufferBuilder $builder, $CEP_M)
+    {
+        $builder->addDoubleX(12, $CEP_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addNOMINAL_BURST_HEIGHT_M(FlatBufferBuilder $builder, $NOMINAL_BURST_HEIGHT_M)
+    {
+        $builder->addDoubleX(13, $NOMINAL_BURST_HEIGHT_M, NAN);
     }
 
     /**

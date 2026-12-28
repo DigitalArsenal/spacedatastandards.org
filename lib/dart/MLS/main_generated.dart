@@ -19,7 +19,20 @@ enum mlsMilestoneKind {
   ENTRY_INTERFACE(6),
   LANDING(7),
   SPLASHDOWN(8),
-  OTHER(9);
+  OTHER(9),
+  BOOST(10),
+  POWERED_FLIGHT(11),
+  MIDCOURSE_COAST(12),
+  HYPERSONIC_GLIDE(13),
+  CRUISE(14),
+  PBV_DEPLOYMENT(15),
+  MIRV_SEPARATION(16),
+  REENTRY(17),
+  TERMINAL(18),
+  INTERCEPT(19),
+  IMPACT(20),
+  DETONATION(21),
+  BURN(22);
 
   final int value;
   const mlsMilestoneKind(this.value);
@@ -36,6 +49,19 @@ enum mlsMilestoneKind {
       case 7: return mlsMilestoneKind.LANDING;
       case 8: return mlsMilestoneKind.SPLASHDOWN;
       case 9: return mlsMilestoneKind.OTHER;
+      case 10: return mlsMilestoneKind.BOOST;
+      case 11: return mlsMilestoneKind.POWERED_FLIGHT;
+      case 12: return mlsMilestoneKind.MIDCOURSE_COAST;
+      case 13: return mlsMilestoneKind.HYPERSONIC_GLIDE;
+      case 14: return mlsMilestoneKind.CRUISE;
+      case 15: return mlsMilestoneKind.PBV_DEPLOYMENT;
+      case 16: return mlsMilestoneKind.MIRV_SEPARATION;
+      case 17: return mlsMilestoneKind.REENTRY;
+      case 18: return mlsMilestoneKind.TERMINAL;
+      case 19: return mlsMilestoneKind.INTERCEPT;
+      case 20: return mlsMilestoneKind.IMPACT;
+      case 21: return mlsMilestoneKind.DETONATION;
+      case 22: return mlsMilestoneKind.BURN;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -44,7 +70,7 @@ enum mlsMilestoneKind {
       value == null ? null : mlsMilestoneKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 9;
+  static const int maxValue = 22;
   static const fb.Reader<mlsMilestoneKind> reader = _mlsMilestoneKindReader();
 }
 

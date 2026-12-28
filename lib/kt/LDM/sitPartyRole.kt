@@ -22,5 +22,9 @@ class sitPartyRole private constructor() {
          * Licenses and inspects the site
          */
         const val REGULATOR: Byte = 3
+        /**
+         * Higher military command, service branch, or operational formation exercising authority over the site
+         */
+        const val COMMAND: Byte = 4
     }
 }

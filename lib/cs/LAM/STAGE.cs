@@ -67,6 +67,23 @@ public struct STAGE : IFlatbufferObject
   /// Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
   /// stated.
   public double HYPERSONIC_L_OVER_D { get { int o = __p.__offset(30); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Outer diameter of the stage, m. NaN: not stated.
+  public double DIAMETER_M { get { int o = __p.__offset(32); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Overall length of the stage, m. NaN: not stated.
+  public double LENGTH_M { get { int o = __p.__offset(34); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Aerodynamic reference cross-sectional area, m^2. NaN: not stated.
+  public double REFERENCE_AREA_M2 { get { int o = __p.__offset(36); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.
+  public double DRAG_COEFFICIENT { get { int o = __p.__offset(38); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.
+  public double IGNITION_DELAY_S { get { int o = __p.__offset(40); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Delay after burnout before stage jettison / separation, s. NaN: not stated.
+  public double SEPARATION_OFFSET_S { get { int o = __p.__offset(42); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// True when this stage separates and drops after burnout.
+  public bool DROP_ON_BURNOUT { get { int o = __p.__offset(44); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)true; } }
+  /// Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
+  public ROCAeroPolarPoint? AERO_POLAR(int j) { int o = __p.__offset(46); return o != 0 ? (ROCAeroPolarPoint?)(new ROCAeroPolarPoint()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int AERO_POLARLength { get { int o = __p.__offset(46); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<STAGE> CreateSTAGE(FlatBufferBuilder builder,
       int STAGE_NUMBER = 0,
@@ -82,13 +99,28 @@ public struct STAGE : IFlatbufferObject
       ushort RATED_REUSE_CYCLES = 0,
       StringOffset MANUFACTURER_EPM_IDOffset = default(StringOffset),
       VectorOffset COMPATIBLE_PARTNER_STAGESOffset = default(VectorOffset),
-      double HYPERSONIC_L_OVER_D = Double.NaN) {
-    builder.StartTable(14);
+      double HYPERSONIC_L_OVER_D = Double.NaN,
+      double DIAMETER_M = Double.NaN,
+      double LENGTH_M = Double.NaN,
+      double REFERENCE_AREA_M2 = Double.NaN,
+      double DRAG_COEFFICIENT = Double.NaN,
+      double IGNITION_DELAY_S = Double.NaN,
+      double SEPARATION_OFFSET_S = Double.NaN,
+      bool DROP_ON_BURNOUT = true,
+      VectorOffset AERO_POLAROffset = default(VectorOffset)) {
+    builder.StartTable(22);
+    STAGE.AddSEPARATION_OFFSET_S(builder, SEPARATION_OFFSET_S);
+    STAGE.AddIGNITION_DELAY_S(builder, IGNITION_DELAY_S);
+    STAGE.AddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT);
+    STAGE.AddREFERENCE_AREA_M2(builder, REFERENCE_AREA_M2);
+    STAGE.AddLENGTH_M(builder, LENGTH_M);
+    STAGE.AddDIAMETER_M(builder, DIAMETER_M);
     STAGE.AddHYPERSONIC_L_OVER_D(builder, HYPERSONIC_L_OVER_D);
     STAGE.AddDRY_MASS_KG(builder, DRY_MASS_KG);
     STAGE.AddPROPELLANT_MASS_KG(builder, PROPELLANT_MASS_KG);
     STAGE.AddBURN_DURATION(builder, BURN_DURATION);
     STAGE.AddTHRUST(builder, THRUST);
+    STAGE.AddAERO_POLAR(builder, AERO_POLAROffset);
     STAGE.AddCOMPATIBLE_PARTNER_STAGES(builder, COMPATIBLE_PARTNER_STAGESOffset);
     STAGE.AddMANUFACTURER_EPM_ID(builder, MANUFACTURER_EPM_IDOffset);
     STAGE.AddFIGURE_SOURCES(builder, FIGURE_SOURCESOffset);
@@ -96,12 +128,13 @@ public struct STAGE : IFlatbufferObject
     STAGE.AddENGINES(builder, ENGINESOffset);
     STAGE.AddSTAGE_NUMBER(builder, STAGE_NUMBER);
     STAGE.AddRATED_REUSE_CYCLES(builder, RATED_REUSE_CYCLES);
+    STAGE.AddDROP_ON_BURNOUT(builder, DROP_ON_BURNOUT);
     STAGE.AddRECOVERY_MODE(builder, RECOVERY_MODE);
     STAGE.AddREUSABLE(builder, REUSABLE);
     return STAGE.EndSTAGE(builder);
   }
 
-  public static void StartSTAGE(FlatBufferBuilder builder) { builder.StartTable(14); }
+  public static void StartSTAGE(FlatBufferBuilder builder) { builder.StartTable(22); }
   public static void AddSTAGE_NUMBER(FlatBufferBuilder builder, int STAGE_NUMBER) { builder.AddInt(0, STAGE_NUMBER, 0); }
   public static void AddENGINES(FlatBufferBuilder builder, VectorOffset ENGINESOffset) { builder.AddOffset(1, ENGINESOffset.Value, 0); }
   public static VectorOffset CreateENGINESVector(FlatBufferBuilder builder, Offset<ENGINE>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
@@ -131,6 +164,19 @@ public struct STAGE : IFlatbufferObject
   public static VectorOffset CreateCOMPATIBLE_PARTNER_STAGESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartCOMPATIBLE_PARTNER_STAGESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddHYPERSONIC_L_OVER_D(FlatBufferBuilder builder, double HYPERSONIC_L_OVER_D) { builder.AddDouble(13, HYPERSONIC_L_OVER_D, Double.NaN); }
+  public static void AddDIAMETER_M(FlatBufferBuilder builder, double DIAMETER_M) { builder.AddDouble(14, DIAMETER_M, Double.NaN); }
+  public static void AddLENGTH_M(FlatBufferBuilder builder, double LENGTH_M) { builder.AddDouble(15, LENGTH_M, Double.NaN); }
+  public static void AddREFERENCE_AREA_M2(FlatBufferBuilder builder, double REFERENCE_AREA_M2) { builder.AddDouble(16, REFERENCE_AREA_M2, Double.NaN); }
+  public static void AddDRAG_COEFFICIENT(FlatBufferBuilder builder, double DRAG_COEFFICIENT) { builder.AddDouble(17, DRAG_COEFFICIENT, Double.NaN); }
+  public static void AddIGNITION_DELAY_S(FlatBufferBuilder builder, double IGNITION_DELAY_S) { builder.AddDouble(18, IGNITION_DELAY_S, Double.NaN); }
+  public static void AddSEPARATION_OFFSET_S(FlatBufferBuilder builder, double SEPARATION_OFFSET_S) { builder.AddDouble(19, SEPARATION_OFFSET_S, Double.NaN); }
+  public static void AddDROP_ON_BURNOUT(FlatBufferBuilder builder, bool DROP_ON_BURNOUT) { builder.AddBool(20, DROP_ON_BURNOUT, true); }
+  public static void AddAERO_POLAR(FlatBufferBuilder builder, VectorOffset AERO_POLAROffset) { builder.AddOffset(21, AERO_POLAROffset.Value, 0); }
+  public static VectorOffset CreateAERO_POLARVector(FlatBufferBuilder builder, Offset<ROCAeroPolarPoint>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateAERO_POLARVectorBlock(FlatBufferBuilder builder, Offset<ROCAeroPolarPoint>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateAERO_POLARVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ROCAeroPolarPoint>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateAERO_POLARVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ROCAeroPolarPoint>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartAERO_POLARVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<STAGE> EndSTAGE(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<STAGE>(o);
@@ -158,6 +204,15 @@ public struct STAGE : IFlatbufferObject
     _o.COMPATIBLE_PARTNER_STAGES = new List<string>();
     for (var _j = 0; _j < this.COMPATIBLE_PARTNER_STAGESLength; ++_j) {_o.COMPATIBLE_PARTNER_STAGES.Add(this.COMPATIBLE_PARTNER_STAGES(_j));}
     _o.HYPERSONIC_L_OVER_D = this.HYPERSONIC_L_OVER_D;
+    _o.DIAMETER_M = this.DIAMETER_M;
+    _o.LENGTH_M = this.LENGTH_M;
+    _o.REFERENCE_AREA_M2 = this.REFERENCE_AREA_M2;
+    _o.DRAG_COEFFICIENT = this.DRAG_COEFFICIENT;
+    _o.IGNITION_DELAY_S = this.IGNITION_DELAY_S;
+    _o.SEPARATION_OFFSET_S = this.SEPARATION_OFFSET_S;
+    _o.DROP_ON_BURNOUT = this.DROP_ON_BURNOUT;
+    _o.AERO_POLAR = new List<ROCAeroPolarPointT>();
+    for (var _j = 0; _j < this.AERO_POLARLength; ++_j) {_o.AERO_POLAR.Add(this.AERO_POLAR(_j).HasValue ? this.AERO_POLAR(_j).Value.UnPack() : null);}
   }
   public static Offset<STAGE> Pack(FlatBufferBuilder builder, STAGET _o) {
     if (_o == null) return default(Offset<STAGE>);
@@ -181,6 +236,12 @@ public struct STAGE : IFlatbufferObject
       for (var _j = 0; _j < __COMPATIBLE_PARTNER_STAGES.Length; ++_j) { __COMPATIBLE_PARTNER_STAGES[_j] = builder.CreateString(_o.COMPATIBLE_PARTNER_STAGES[_j]); }
       _COMPATIBLE_PARTNER_STAGES = CreateCOMPATIBLE_PARTNER_STAGESVector(builder, __COMPATIBLE_PARTNER_STAGES);
     }
+    var _AERO_POLAR = default(VectorOffset);
+    if (_o.AERO_POLAR != null) {
+      var __AERO_POLAR = new Offset<ROCAeroPolarPoint>[_o.AERO_POLAR.Count];
+      for (var _j = 0; _j < __AERO_POLAR.Length; ++_j) { __AERO_POLAR[_j] = ROCAeroPolarPoint.Pack(builder, _o.AERO_POLAR[_j]); }
+      _AERO_POLAR = CreateAERO_POLARVector(builder, __AERO_POLAR);
+    }
     return CreateSTAGE(
       builder,
       _o.STAGE_NUMBER,
@@ -196,7 +257,15 @@ public struct STAGE : IFlatbufferObject
       _o.RATED_REUSE_CYCLES,
       _MANUFACTURER_EPM_ID,
       _COMPATIBLE_PARTNER_STAGES,
-      _o.HYPERSONIC_L_OVER_D);
+      _o.HYPERSONIC_L_OVER_D,
+      _o.DIAMETER_M,
+      _o.LENGTH_M,
+      _o.REFERENCE_AREA_M2,
+      _o.DRAG_COEFFICIENT,
+      _o.IGNITION_DELAY_S,
+      _o.SEPARATION_OFFSET_S,
+      _o.DROP_ON_BURNOUT,
+      _AERO_POLAR);
   }
 }
 
@@ -216,6 +285,14 @@ public class STAGET
   public string MANUFACTURER_EPM_ID { get; set; }
   public List<string> COMPATIBLE_PARTNER_STAGES { get; set; }
   public double HYPERSONIC_L_OVER_D { get; set; }
+  public double DIAMETER_M { get; set; }
+  public double LENGTH_M { get; set; }
+  public double REFERENCE_AREA_M2 { get; set; }
+  public double DRAG_COEFFICIENT { get; set; }
+  public double IGNITION_DELAY_S { get; set; }
+  public double SEPARATION_OFFSET_S { get; set; }
+  public bool DROP_ON_BURNOUT { get; set; }
+  public List<ROCAeroPolarPointT> AERO_POLAR { get; set; }
 
   public STAGET() {
     this.STAGE_NUMBER = 0;
@@ -232,6 +309,14 @@ public class STAGET
     this.MANUFACTURER_EPM_ID = null;
     this.COMPATIBLE_PARTNER_STAGES = null;
     this.HYPERSONIC_L_OVER_D = Double.NaN;
+    this.DIAMETER_M = Double.NaN;
+    this.LENGTH_M = Double.NaN;
+    this.REFERENCE_AREA_M2 = Double.NaN;
+    this.DRAG_COEFFICIENT = Double.NaN;
+    this.IGNITION_DELAY_S = Double.NaN;
+    this.SEPARATION_OFFSET_S = Double.NaN;
+    this.DROP_ON_BURNOUT = true;
+    this.AERO_POLAR = null;
   }
 }
 
@@ -255,6 +340,14 @@ static public class STAGEVerify
       && verifier.VerifyString(tablePos, 26 /*MANUFACTURER_EPM_ID*/, false)
       && verifier.VerifyVectorOfStrings(tablePos, 28 /*COMPATIBLE_PARTNER_STAGES*/, false)
       && verifier.VerifyField(tablePos, 30 /*HYPERSONIC_L_OVER_D*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 32 /*DIAMETER_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 34 /*LENGTH_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 36 /*REFERENCE_AREA_M2*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 38 /*DRAG_COEFFICIENT*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 40 /*IGNITION_DELAY_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 42 /*SEPARATION_OFFSET_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 44 /*DROP_ON_BURNOUT*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyVectorOfTables(tablePos, 46 /*AERO_POLAR*/, ROCAeroPolarPointVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

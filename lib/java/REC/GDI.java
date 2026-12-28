@@ -247,6 +247,33 @@ public final class GDI extends com.google.flatbuffers.Table {
   public String EPHEMERIS_REF() { int o = __offset(78); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer EPHEMERIS_REFAsByteBuffer() { return __vector_as_bytebuffer(78, 1); }
   public ByteBuffer EPHEMERIS_REFInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 78, 1); }
+  /**
+   * Full structured provenance and license metadata for this imagery product.
+   */
+  public PVN PROVENANCE() { return PROVENANCE(new PVN()); }
+  public PVN PROVENANCE(PVN obj) { int o = __offset(80); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated).
+   */
+  public long IMAGER_NORAD_CAT_ID() { int o = __offset(82); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  /**
+   * COSPAR international designator or platform identifier of the imaging satellite.
+   */
+  public String IMAGER_OBJECT_ID() { int o = __offset(84); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer IMAGER_OBJECT_IDAsByteBuffer() { return __vector_as_bytebuffer(84, 1); }
+  public ByteBuffer IMAGER_OBJECT_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 84, 1); }
+  /**
+   * Sensor off-nadir look angle at capture time, degrees. NaN when not stated.
+   */
+  public float OFF_NADIR_DEG() { int o = __offset(86); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * Solar elevation angle above local horizon at capture time, degrees. NaN when not stated.
+   */
+  public float SUN_ELEVATION_DEG() { int o = __offset(88); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
+   */
+  public float SUN_AZIMUTH_DEG() { int o = __offset(90); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
 
   public static int createGDI(FlatBufferBuilder builder,
       int IDOffset,
@@ -286,13 +313,25 @@ public final class GDI extends com.google.flatbuffers.Table {
       double IMAGE_TIME_UNCERTAINTY_S,
       byte EPOCH_SOURCE,
       double POSE_FIT_RMS_PX,
-      int EPHEMERIS_REFOffset) {
-    builder.startTable(38);
+      int EPHEMERIS_REFOffset,
+      int PROVENANCEOffset,
+      long IMAGER_NORAD_CAT_ID,
+      int IMAGER_OBJECT_IDOffset,
+      float OFF_NADIR_DEG,
+      float SUN_ELEVATION_DEG,
+      float SUN_AZIMUTH_DEG) {
+    builder.startTable(44);
     GDI.addPoseFitRmsPx(builder, POSE_FIT_RMS_PX);
     GDI.addImageTimeUncertaintyS(builder, IMAGE_TIME_UNCERTAINTY_S);
     GDI.addGroundSampleDistanceM(builder, GROUND_SAMPLE_DISTANCE_M);
     GDI.addCloudCoverPct(builder, CLOUD_COVER_PCT);
     GDI.addFilesize(builder, FILESIZE);
+    GDI.addSunAzimuthDeg(builder, SUN_AZIMUTH_DEG);
+    GDI.addSunElevationDeg(builder, SUN_ELEVATION_DEG);
+    GDI.addOffNadirDeg(builder, OFF_NADIR_DEG);
+    GDI.addImagerObjectId(builder, IMAGER_OBJECT_IDOffset);
+    GDI.addImagerNoradCatId(builder, IMAGER_NORAD_CAT_ID);
+    GDI.addProvenance(builder, PROVENANCEOffset);
     GDI.addEphemerisRef(builder, EPHEMERIS_REFOffset);
     GDI.addLicenseUrl(builder, LICENSE_URLOffset);
     GDI.addLicense(builder, LICENSEOffset);
@@ -329,7 +368,7 @@ public final class GDI extends com.google.flatbuffers.Table {
     return GDI.endGDI(builder);
   }
 
-  public static void startGDI(FlatBufferBuilder builder) { builder.startTable(38); }
+  public static void startGDI(FlatBufferBuilder builder) { builder.startTable(44); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addIdSensor(FlatBufferBuilder builder, int ID_SENSOROffset) { builder.addOffset(1, ID_SENSOROffset, 0); }
   public static void addOrigSensorId(FlatBufferBuilder builder, int ORIG_SENSOR_IDOffset) { builder.addOffset(2, ORIG_SENSOR_IDOffset, 0); }
@@ -376,6 +415,12 @@ public final class GDI extends com.google.flatbuffers.Table {
   public static void addEpochSource(FlatBufferBuilder builder, byte EPOCH_SOURCE) { builder.addByte(35, EPOCH_SOURCE, 0); }
   public static void addPoseFitRmsPx(FlatBufferBuilder builder, double POSE_FIT_RMS_PX) { builder.addDouble(36, POSE_FIT_RMS_PX, Double.NaN); }
   public static void addEphemerisRef(FlatBufferBuilder builder, int EPHEMERIS_REFOffset) { builder.addOffset(37, EPHEMERIS_REFOffset, 0); }
+  public static void addProvenance(FlatBufferBuilder builder, int PROVENANCEOffset) { builder.addOffset(38, PROVENANCEOffset, 0); }
+  public static void addImagerNoradCatId(FlatBufferBuilder builder, long IMAGER_NORAD_CAT_ID) { builder.addInt(39, (int) IMAGER_NORAD_CAT_ID, (int) 0L); }
+  public static void addImagerObjectId(FlatBufferBuilder builder, int IMAGER_OBJECT_IDOffset) { builder.addOffset(40, IMAGER_OBJECT_IDOffset, 0); }
+  public static void addOffNadirDeg(FlatBufferBuilder builder, float OFF_NADIR_DEG) { builder.addFloat(41, OFF_NADIR_DEG, Float.NaN); }
+  public static void addSunElevationDeg(FlatBufferBuilder builder, float SUN_ELEVATION_DEG) { builder.addFloat(42, SUN_ELEVATION_DEG, Float.NaN); }
+  public static void addSunAzimuthDeg(FlatBufferBuilder builder, float SUN_AZIMUTH_DEG) { builder.addFloat(43, SUN_AZIMUTH_DEG, Float.NaN); }
   public static int endGDI(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

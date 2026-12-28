@@ -376,8 +376,195 @@ func (rcv *STAGE) MutateHypersonicLOverD(n float64) bool {
 	return rcv.MutateHYPERSONIC_L_OVER_D(n)
 }
 
+/// Outer diameter of the stage, m. NaN: not stated.
+func (rcv *STAGE) DIAMETER_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STAGE) DiameterM() float64 {
+	return rcv.DIAMETER_M()
+}
+
+/// Outer diameter of the stage, m. NaN: not stated.
+func (rcv *STAGE) MutateDIAMETER_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(32, n)
+}
+
+func (rcv *STAGE) MutateDiameterM(n float64) bool {
+	return rcv.MutateDIAMETER_M(n)
+}
+
+/// Overall length of the stage, m. NaN: not stated.
+func (rcv *STAGE) LENGTH_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STAGE) LengthM() float64 {
+	return rcv.LENGTH_M()
+}
+
+/// Overall length of the stage, m. NaN: not stated.
+func (rcv *STAGE) MutateLENGTH_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(34, n)
+}
+
+func (rcv *STAGE) MutateLengthM(n float64) bool {
+	return rcv.MutateLENGTH_M(n)
+}
+
+/// Aerodynamic reference cross-sectional area, m^2. NaN: not stated.
+func (rcv *STAGE) REFERENCE_AREA_M2() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STAGE) ReferenceAreaM2() float64 {
+	return rcv.REFERENCE_AREA_M2()
+}
+
+/// Aerodynamic reference cross-sectional area, m^2. NaN: not stated.
+func (rcv *STAGE) MutateREFERENCE_AREA_M2(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(36, n)
+}
+
+func (rcv *STAGE) MutateReferenceAreaM2(n float64) bool {
+	return rcv.MutateREFERENCE_AREA_M2(n)
+}
+
+/// Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.
+func (rcv *STAGE) DRAG_COEFFICIENT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STAGE) DragCoefficient() float64 {
+	return rcv.DRAG_COEFFICIENT()
+}
+
+/// Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.
+func (rcv *STAGE) MutateDRAG_COEFFICIENT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(38, n)
+}
+
+func (rcv *STAGE) MutateDragCoefficient(n float64) bool {
+	return rcv.MutateDRAG_COEFFICIENT(n)
+}
+
+/// Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.
+func (rcv *STAGE) IGNITION_DELAY_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STAGE) IgnitionDelayS() float64 {
+	return rcv.IGNITION_DELAY_S()
+}
+
+/// Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.
+func (rcv *STAGE) MutateIGNITION_DELAY_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(40, n)
+}
+
+func (rcv *STAGE) MutateIgnitionDelayS(n float64) bool {
+	return rcv.MutateIGNITION_DELAY_S(n)
+}
+
+/// Delay after burnout before stage jettison / separation, s. NaN: not stated.
+func (rcv *STAGE) SEPARATION_OFFSET_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STAGE) SeparationOffsetS() float64 {
+	return rcv.SEPARATION_OFFSET_S()
+}
+
+/// Delay after burnout before stage jettison / separation, s. NaN: not stated.
+func (rcv *STAGE) MutateSEPARATION_OFFSET_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(42, n)
+}
+
+func (rcv *STAGE) MutateSeparationOffsetS(n float64) bool {
+	return rcv.MutateSEPARATION_OFFSET_S(n)
+}
+
+/// True when this stage separates and drops after burnout.
+func (rcv *STAGE) DROP_ON_BURNOUT() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return true
+}
+
+func (rcv *STAGE) DropOnBurnout() bool {
+	return rcv.DROP_ON_BURNOUT()
+}
+
+/// True when this stage separates and drops after burnout.
+func (rcv *STAGE) MutateDROP_ON_BURNOUT(n bool) bool {
+	return rcv._tab.MutateBoolSlot(44, n)
+}
+
+func (rcv *STAGE) MutateDropOnBurnout(n bool) bool {
+	return rcv.MutateDROP_ON_BURNOUT(n)
+}
+
+/// Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
+func (rcv *STAGE) AERO_POLAR(obj *ROCAeroPolarPoint, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(ROCAeroPolarPoint)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *STAGE) AeroPolar(obj *ROCAeroPolarPoint, j int) bool {
+	return rcv.AERO_POLAR(obj, j)
+}
+
+func (rcv *STAGE) AERO_POLARLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *STAGE) AeroPolarLength() int {
+	return rcv.AERO_POLARLength()
+}
+
+/// Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
 func STAGEStart(builder *flatbuffers.Builder) {
-	builder.StartObject(14)
+	builder.StartObject(22)
 }
 func STAGEAddSTAGE_NUMBER(builder *flatbuffers.Builder, STAGE_NUMBER int32) {
 	builder.PrependInt32Slot(0, STAGE_NUMBER, 0)
@@ -480,6 +667,60 @@ func STAGEAddHYPERSONIC_L_OVER_D(builder *flatbuffers.Builder, HYPERSONIC_L_OVER
 }
 func STAGEAddHypersonicLOverD(builder *flatbuffers.Builder, HYPERSONIC_L_OVER_D float64) {
 	STAGEAddHYPERSONIC_L_OVER_D(builder, HYPERSONIC_L_OVER_D)
+}
+func STAGEAddDIAMETER_M(builder *flatbuffers.Builder, DIAMETER_M float64) {
+	builder.PrependFloat64Slot(14, DIAMETER_M, float64(math.NaN()))
+}
+func STAGEAddDiameterM(builder *flatbuffers.Builder, DIAMETER_M float64) {
+	STAGEAddDIAMETER_M(builder, DIAMETER_M)
+}
+func STAGEAddLENGTH_M(builder *flatbuffers.Builder, LENGTH_M float64) {
+	builder.PrependFloat64Slot(15, LENGTH_M, float64(math.NaN()))
+}
+func STAGEAddLengthM(builder *flatbuffers.Builder, LENGTH_M float64) {
+	STAGEAddLENGTH_M(builder, LENGTH_M)
+}
+func STAGEAddREFERENCE_AREA_M2(builder *flatbuffers.Builder, REFERENCE_AREA_M2 float64) {
+	builder.PrependFloat64Slot(16, REFERENCE_AREA_M2, float64(math.NaN()))
+}
+func STAGEAddReferenceAreaM2(builder *flatbuffers.Builder, REFERENCE_AREA_M2 float64) {
+	STAGEAddREFERENCE_AREA_M2(builder, REFERENCE_AREA_M2)
+}
+func STAGEAddDRAG_COEFFICIENT(builder *flatbuffers.Builder, DRAG_COEFFICIENT float64) {
+	builder.PrependFloat64Slot(17, DRAG_COEFFICIENT, float64(math.NaN()))
+}
+func STAGEAddDragCoefficient(builder *flatbuffers.Builder, DRAG_COEFFICIENT float64) {
+	STAGEAddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT)
+}
+func STAGEAddIGNITION_DELAY_S(builder *flatbuffers.Builder, IGNITION_DELAY_S float64) {
+	builder.PrependFloat64Slot(18, IGNITION_DELAY_S, float64(math.NaN()))
+}
+func STAGEAddIgnitionDelayS(builder *flatbuffers.Builder, IGNITION_DELAY_S float64) {
+	STAGEAddIGNITION_DELAY_S(builder, IGNITION_DELAY_S)
+}
+func STAGEAddSEPARATION_OFFSET_S(builder *flatbuffers.Builder, SEPARATION_OFFSET_S float64) {
+	builder.PrependFloat64Slot(19, SEPARATION_OFFSET_S, float64(math.NaN()))
+}
+func STAGEAddSeparationOffsetS(builder *flatbuffers.Builder, SEPARATION_OFFSET_S float64) {
+	STAGEAddSEPARATION_OFFSET_S(builder, SEPARATION_OFFSET_S)
+}
+func STAGEAddDROP_ON_BURNOUT(builder *flatbuffers.Builder, DROP_ON_BURNOUT bool) {
+	builder.PrependBoolSlot(20, DROP_ON_BURNOUT, true)
+}
+func STAGEAddDropOnBurnout(builder *flatbuffers.Builder, DROP_ON_BURNOUT bool) {
+	STAGEAddDROP_ON_BURNOUT(builder, DROP_ON_BURNOUT)
+}
+func STAGEAddAERO_POLAR(builder *flatbuffers.Builder, AERO_POLAR flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(AERO_POLAR), 0)
+}
+func STAGEAddAeroPolar(builder *flatbuffers.Builder, AERO_POLAR flatbuffers.UOffsetT) {
+	STAGEAddAERO_POLAR(builder, AERO_POLAR)
+}
+func STAGEStartAERO_POLARVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func STAGEStartAeroPolarVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return STAGEStartAERO_POLARVector(builder, numElems)
 }
 func STAGEEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

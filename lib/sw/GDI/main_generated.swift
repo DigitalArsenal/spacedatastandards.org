@@ -350,6 +350,12 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let EPOCH_SOURCE: VOffset = 74
     static let POSE_FIT_RMS_PX: VOffset = 76
     static let EPHEMERIS_REF: VOffset = 78
+    static let PROVENANCE: VOffset = 80
+    static let IMAGER_NORAD_CAT_ID: VOffset = 82
+    static let IMAGER_OBJECT_ID: VOffset = 84
+    static let OFF_NADIR_DEG: VOffset = 86
+    static let SUN_ELEVATION_DEG: VOffset = 88
+    static let SUN_AZIMUTH_DEG: VOffset = 90
   }
 
   ///  Unique identifier
@@ -457,7 +463,20 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  of its record, or its publisher's identifier or URL. Absent means not stated.
   public var EPHEMERIS_REF: String? { let o = _accessor.offset(VT.EPHEMERIS_REF); return o == 0 ? nil : _accessor.string(at: o) }
   public var EPHEMERIS_REFSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EPHEMERIS_REF) }
-  public static func startGDI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 38) }
+  ///  Full structured provenance and license metadata for this imagery product.
+  public var PROVENANCE: PVN? { let o = _accessor.offset(VT.PROVENANCE); return o == 0 ? nil : PVN(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated).
+  public var IMAGER_NORAD_CAT_ID: UInt32 { let o = _accessor.offset(VT.IMAGER_NORAD_CAT_ID); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  COSPAR international designator or platform identifier of the imaging satellite.
+  public var IMAGER_OBJECT_ID: String? { let o = _accessor.offset(VT.IMAGER_OBJECT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var IMAGER_OBJECT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.IMAGER_OBJECT_ID) }
+  ///  Sensor off-nadir look angle at capture time, degrees. NaN when not stated.
+  public var OFF_NADIR_DEG: Float32 { let o = _accessor.offset(VT.OFF_NADIR_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Solar elevation angle above local horizon at capture time, degrees. NaN when not stated.
+  public var SUN_ELEVATION_DEG: Float32 { let o = _accessor.offset(VT.SUN_ELEVATION_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
+  public var SUN_AZIMUTH_DEG: Float32 { let o = _accessor.offset(VT.SUN_AZIMUTH_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public static func startGDI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 44) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(ID_SENSOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_SENSOR, at: VT.ID_SENSOR) }
   public static func add(ORIG_SENSOR_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIG_SENSOR_ID, at: VT.ORIG_SENSOR_ID) }
@@ -496,6 +515,12 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(EPOCH_SOURCE: gdiEpochMethod, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EPOCH_SOURCE.rawValue, def: 0, at: VT.EPOCH_SOURCE) }
   public static func add(POSE_FIT_RMS_PX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSE_FIT_RMS_PX, def: .nan, at: VT.POSE_FIT_RMS_PX) }
   public static func add(EPHEMERIS_REF: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPHEMERIS_REF, at: VT.EPHEMERIS_REF) }
+  public static func add(PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE, at: VT.PROVENANCE) }
+  public static func add(IMAGER_NORAD_CAT_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IMAGER_NORAD_CAT_ID, def: 0, at: VT.IMAGER_NORAD_CAT_ID) }
+  public static func add(IMAGER_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: IMAGER_OBJECT_ID, at: VT.IMAGER_OBJECT_ID) }
+  public static func add(OFF_NADIR_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OFF_NADIR_DEG, def: .nan, at: VT.OFF_NADIR_DEG) }
+  public static func add(SUN_ELEVATION_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SUN_ELEVATION_DEG, def: .nan, at: VT.SUN_ELEVATION_DEG) }
+  public static func add(SUN_AZIMUTH_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SUN_AZIMUTH_DEG, def: .nan, at: VT.SUN_AZIMUTH_DEG) }
   public static func endGDI(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createGDI(
     _ fbb: inout FlatBufferBuilder,
@@ -536,7 +561,13 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     IMAGE_TIME_UNCERTAINTY_S: Double = .nan,
     EPOCH_SOURCE: gdiEpochMethod = .unspecified,
     POSE_FIT_RMS_PX: Double = .nan,
-    EPHEMERIS_REFOffset EPHEMERIS_REF: Offset = Offset()
+    EPHEMERIS_REFOffset EPHEMERIS_REF: Offset = Offset(),
+    PROVENANCEOffset PROVENANCE: Offset = Offset(),
+    IMAGER_NORAD_CAT_ID: UInt32 = 0,
+    IMAGER_OBJECT_IDOffset IMAGER_OBJECT_ID: Offset = Offset(),
+    OFF_NADIR_DEG: Float32 = .nan,
+    SUN_ELEVATION_DEG: Float32 = .nan,
+    SUN_AZIMUTH_DEG: Float32 = .nan
   ) -> Offset {
     let __start = GDI.startGDI(&fbb)
     GDI.add(ID: ID, &fbb)
@@ -577,6 +608,12 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     GDI.add(EPOCH_SOURCE: EPOCH_SOURCE, &fbb)
     GDI.add(POSE_FIT_RMS_PX: POSE_FIT_RMS_PX, &fbb)
     GDI.add(EPHEMERIS_REF: EPHEMERIS_REF, &fbb)
+    GDI.add(PROVENANCE: PROVENANCE, &fbb)
+    GDI.add(IMAGER_NORAD_CAT_ID: IMAGER_NORAD_CAT_ID, &fbb)
+    GDI.add(IMAGER_OBJECT_ID: IMAGER_OBJECT_ID, &fbb)
+    GDI.add(OFF_NADIR_DEG: OFF_NADIR_DEG, &fbb)
+    GDI.add(SUN_ELEVATION_DEG: SUN_ELEVATION_DEG, &fbb)
+    GDI.add(SUN_AZIMUTH_DEG: SUN_AZIMUTH_DEG, &fbb)
     return GDI.endGDI(&fbb, start: __start)
   }
 
@@ -620,6 +657,12 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.EPOCH_SOURCE, fieldName: "EPOCH_SOURCE", required: false, type: gdiEpochMethod.self)
     try _v.visit(field: VT.POSE_FIT_RMS_PX, fieldName: "POSE_FIT_RMS_PX", required: false, type: Double.self)
     try _v.visit(field: VT.EPHEMERIS_REF, fieldName: "EPHEMERIS_REF", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: false, type: ForwardOffset<PVN>.self)
+    try _v.visit(field: VT.IMAGER_NORAD_CAT_ID, fieldName: "IMAGER_NORAD_CAT_ID", required: false, type: UInt32.self)
+    try _v.visit(field: VT.IMAGER_OBJECT_ID, fieldName: "IMAGER_OBJECT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OFF_NADIR_DEG, fieldName: "OFF_NADIR_DEG", required: false, type: Float32.self)
+    try _v.visit(field: VT.SUN_ELEVATION_DEG, fieldName: "SUN_ELEVATION_DEG", required: false, type: Float32.self)
+    try _v.visit(field: VT.SUN_AZIMUTH_DEG, fieldName: "SUN_AZIMUTH_DEG", required: false, type: Float32.self)
     _v.finish()
   }
 }

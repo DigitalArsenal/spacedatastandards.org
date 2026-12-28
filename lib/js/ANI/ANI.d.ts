@@ -1,5 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { ANICallout, ANICalloutT } from './ANICallout.js';
+import { ANIGroundDetection, ANIGroundDetectionT } from './ANIGroundDetection.js';
+import { PVN, PVNT } from './PVN.js';
 import { analyticProfile } from './analyticProfile.js';
 import { aniViewGeometry } from './aniViewGeometry.js';
 /**
@@ -153,6 +155,25 @@ export declare class ANI implements flatbuffers.IUnpackableObject<ANIT> {
      */
     CALLOUTS(index: number, obj?: ANICallout): ANICallout | null;
     calloutsLength(): number;
+    /**
+     * Associated ground site or military base $SIT.ID analyzed by this product.
+     */
+    SITE_ID(): string | null;
+    SITE_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Optional CIDv1 of the source $GDI ground imagery record.
+     */
+    GDI_CID(): string | null;
+    GDI_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Provenance of the imagery and analytic pipeline.
+     */
+    PROVENANCE(obj?: PVN): PVN | null;
+    /**
+     * Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings.
+     */
+    GROUND_DETECTIONS(index: number, obj?: ANIGroundDetection): ANIGroundDetection | null;
+    groundDetectionsLength(): number;
     static startANI(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addSourceId(builder: flatbuffers.Builder, SOURCE_IDOffset: flatbuffers.Offset): void;
@@ -200,10 +221,15 @@ export declare class ANI implements flatbuffers.IUnpackableObject<ANIT> {
     static addCallouts(builder: flatbuffers.Builder, CALLOUTSOffset: flatbuffers.Offset): void;
     static createCalloutsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startCalloutsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addSiteId(builder: flatbuffers.Builder, SITE_IDOffset: flatbuffers.Offset): void;
+    static addGdiCid(builder: flatbuffers.Builder, GDI_CIDOffset: flatbuffers.Offset): void;
+    static addProvenance(builder: flatbuffers.Builder, PROVENANCEOffset: flatbuffers.Offset): void;
+    static addGroundDetections(builder: flatbuffers.Builder, GROUND_DETECTIONSOffset: flatbuffers.Offset): void;
+    static createGroundDetectionsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startGroundDetectionsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endANI(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishANIBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedANIBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createANI(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, SOURCE_IDOffset: flatbuffers.Offset, SOURCE_TYPEOffset: flatbuffers.Offset, ANALYTIC_TYPE: analyticProfile, ALGORITHMOffset: flatbuffers.Offset, ALGORITHM_VERSIONOffset: flatbuffers.Offset, PROCESSING_TIMEOffset: flatbuffers.Offset, OBS_TIMEOffset: flatbuffers.Offset, SAT_NO: number, OBJECT_DESIGNATOROffset: flatbuffers.Offset, RA: number, DEC: number, FOV: number, VISUAL_MAG: number, MAG_UNCERTAINTY: number, OBJECT_COUNT: number, LABELSOffset: flatbuffers.Offset, CONFIDENCEOffset: flatbuffers.Offset, FEATURESOffset: flatbuffers.Offset, QUALITY: number, NOTESOffset: flatbuffers.Offset, IMAGER_OBJECT_IDOffset: flatbuffers.Offset, TARGET_OBJECT_IDOffset: flatbuffers.Offset, IMAGER_TARGET_RANGE_KM: number, TARGET_GSD_CM: number, VIEW_GEOMETRY: aniViewGeometry, IMAGE_URIOffset: flatbuffers.Offset, LICENSE_CLASSOffset: flatbuffers.Offset, SOURCE_CITATIONOffset: flatbuffers.Offset, CALLOUTSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): ANIT;
     unpackTo(_o: ANIT): void;
 }
@@ -238,7 +264,11 @@ export declare class ANIT implements flatbuffers.IGeneratedObject {
     LICENSE_CLASS: string | Uint8Array | null;
     SOURCE_CITATION: string | Uint8Array | null;
     CALLOUTS: (ANICalloutT)[];
-    constructor(ID?: string | Uint8Array | null, SOURCE_ID?: string | Uint8Array | null, SOURCE_TYPE?: string | Uint8Array | null, ANALYTIC_TYPE?: analyticProfile, ALGORITHM?: string | Uint8Array | null, ALGORITHM_VERSION?: string | Uint8Array | null, PROCESSING_TIME?: string | Uint8Array | null, OBS_TIME?: string | Uint8Array | null, SAT_NO?: number, OBJECT_DESIGNATOR?: string | Uint8Array | null, RA?: number, DEC?: number, FOV?: number, VISUAL_MAG?: number, MAG_UNCERTAINTY?: number, OBJECT_COUNT?: number, LABELS?: (string)[], CONFIDENCE?: (number)[], FEATURES?: (number)[], QUALITY?: number, NOTES?: string | Uint8Array | null, IMAGER_OBJECT_ID?: string | Uint8Array | null, TARGET_OBJECT_ID?: string | Uint8Array | null, IMAGER_TARGET_RANGE_KM?: number, TARGET_GSD_CM?: number, VIEW_GEOMETRY?: aniViewGeometry, IMAGE_URI?: string | Uint8Array | null, LICENSE_CLASS?: string | Uint8Array | null, SOURCE_CITATION?: string | Uint8Array | null, CALLOUTS?: (ANICalloutT)[]);
+    SITE_ID: string | Uint8Array | null;
+    GDI_CID: string | Uint8Array | null;
+    PROVENANCE: PVNT | null;
+    GROUND_DETECTIONS: (ANIGroundDetectionT)[];
+    constructor(ID?: string | Uint8Array | null, SOURCE_ID?: string | Uint8Array | null, SOURCE_TYPE?: string | Uint8Array | null, ANALYTIC_TYPE?: analyticProfile, ALGORITHM?: string | Uint8Array | null, ALGORITHM_VERSION?: string | Uint8Array | null, PROCESSING_TIME?: string | Uint8Array | null, OBS_TIME?: string | Uint8Array | null, SAT_NO?: number, OBJECT_DESIGNATOR?: string | Uint8Array | null, RA?: number, DEC?: number, FOV?: number, VISUAL_MAG?: number, MAG_UNCERTAINTY?: number, OBJECT_COUNT?: number, LABELS?: (string)[], CONFIDENCE?: (number)[], FEATURES?: (number)[], QUALITY?: number, NOTES?: string | Uint8Array | null, IMAGER_OBJECT_ID?: string | Uint8Array | null, TARGET_OBJECT_ID?: string | Uint8Array | null, IMAGER_TARGET_RANGE_KM?: number, TARGET_GSD_CM?: number, VIEW_GEOMETRY?: aniViewGeometry, IMAGE_URI?: string | Uint8Array | null, LICENSE_CLASS?: string | Uint8Array | null, SOURCE_CITATION?: string | Uint8Array | null, CALLOUTS?: (ANICalloutT)[], SITE_ID?: string | Uint8Array | null, GDI_CID?: string | Uint8Array | null, PROVENANCE?: PVNT | null, GROUND_DETECTIONS?: (ANIGroundDetectionT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=ANI.d.ts.map

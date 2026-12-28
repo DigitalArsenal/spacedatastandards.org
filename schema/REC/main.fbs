@@ -1,5 +1,5 @@
-// Hash: df6e4502b28d190eb6057eb48b45f6aa1b8a684fc1204f5a3193c4c10f0cc1b3
-// Version: 1.44.124
+// Hash: 2785bd894f4444ed4d986e3d8ebc509c1041e57a3f05e5e9b86b934da5678740
+// Version: 1.44.125
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -31,6 +31,7 @@ include "../AVL/main.fbs";
 include "../BAL/main.fbs";
 include "../BEM/main.fbs";
 include "../BFT/main.fbs";
+include "../BLT/main.fbs";
 include "../BMC/main.fbs";
 include "../BOV/main.fbs";
 include "../BPF/main.fbs";
@@ -558,7 +559,8 @@ enum RecordTypeExtended : ushort {
   LCV = 357,
   VWK = 359,
   FIR = 360,
-  SVC = 361
+  SVC = 361,
+  BLT = 362
 }  // Wide record types
 
 /// Individual record wrapper for any standard type.

@@ -1,9 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "definitions": {
+    "GJNGeometryType" : {
+      "type" : "string",
+      "enum": ["POINT", "MULTI_POINT", "LINE_STRING", "MULTI_LINE_STRING", "POLYGON", "MULTI_POLYGON", "GEOMETRY_COLLECTION"]
+    },
     "ModuleType" : {
       "type" : "string",
-      "enum": ["ENGINE", "TRANSMISSION", "FUEL_TANK", "AMMO_RACK", "AMMO_FIRST_STAGE", "GUN_BREECH", "GUN_BARREL", "TURRET_RING", "TURRET_DRIVE", "TRACKS", "WHEELS", "SUSPENSION", "DRIVER_PORT", "OPTICS_GUNNER", "OPTICS_COMMANDER", "FCS", "RADIO", "HYDRAULICS", "AUTOLOADER", "ERA_BLOCK", "RADAR", "WING_LEFT", "WING_RIGHT", "TAIL", "AILERON_LEFT", "AILERON_RIGHT", "ELEVATOR", "RUDDER", "LANDING_GEAR", "MAIN_ROTOR", "TAIL_ROTOR", "PROPELLER", "BRIDGE", "MAGAZINE", "SPACECRAFT_BUS", "SOLAR_ARRAY", "BATTERY_EPS", "PROPULSION_THRUSTER", "ADCS_REACTION_WHEEL", "STAR_TRACKER", "PAYLOAD_EO_IR", "PAYLOAD_SAR", "PAYLOAD_RF", "TTC_TRANSPONDER", "THERMAL_LOUVER", "STRUCTURAL_PIER", "STRUCTURAL_SPAN", "STRUCTURAL_GIRDER"]
+      "enum": ["ENGINE", "TRANSMISSION", "FUEL_TANK", "AMMO_RACK", "AMMO_FIRST_STAGE", "GUN_BREECH", "GUN_BARREL", "TURRET_RING", "TURRET_DRIVE", "TRACKS", "WHEELS", "SUSPENSION", "DRIVER_PORT", "OPTICS_GUNNER", "OPTICS_COMMANDER", "FCS", "RADIO", "HYDRAULICS", "AUTOLOADER", "ERA_BLOCK", "RADAR", "WING_LEFT", "WING_RIGHT", "TAIL", "AILERON_LEFT", "AILERON_RIGHT", "ELEVATOR", "RUDDER", "LANDING_GEAR", "MAIN_ROTOR", "TAIL_ROTOR", "PROPELLER", "BRIDGE", "MAGAZINE", "SPACECRAFT_BUS", "SOLAR_ARRAY", "BATTERY_EPS", "PROPULSION_THRUSTER", "ADCS_REACTION_WHEEL", "STAR_TRACKER", "PAYLOAD_EO_IR", "PAYLOAD_SAR", "PAYLOAD_RF", "TTC_TRANSPONDER", "THERMAL_LOUVER", "STRUCTURAL_PIER", "STRUCTURAL_SPAN", "STRUCTURAL_GIRDER", "BUILDING_ROOF", "BUILDING_FACADE", "BUILDING_CORE", "BUILDING_FOUNDATION", "RUNWAY_SURFACE", "SILO_DOOR", "REVETMENT", "HARDENED_BUNKER"]
     },
     "ModuleState" : {
       "type" : "string",
@@ -19,7 +23,287 @@
     },
     "DestructionCause" : {
       "type" : "string",
-      "enum": ["NONE", "AMMO_DETONATION", "FUEL_FIRE", "CREW_LOST", "STRUCTURAL_FAILURE", "FLOODING", "HYPERVELOCITY_IMPACT", "DEW_THERMAL_KILL", "HPM_ELECTRONICS_KILL", "OPTICAL_SENSOR_BLINDED", "RF_COMMS_DENIED", "CYBER_BUS_TAKEOVER", "STRUCTURAL_MEMBER_SEVERANCE", "PIER_COLLAPSE"]
+      "enum": ["NONE", "AMMO_DETONATION", "FUEL_FIRE", "CREW_LOST", "STRUCTURAL_FAILURE", "FLOODING", "HYPERVELOCITY_IMPACT", "DEW_THERMAL_KILL", "HPM_ELECTRONICS_KILL", "OPTICAL_SENSOR_BLINDED", "RF_COMMS_DENIED", "CYBER_BUS_TAKEOVER", "STRUCTURAL_MEMBER_SEVERANCE", "PIER_COLLAPSE", "BLAST_OVERPRESSURE", "THERMAL_FLASH", "CRATER_EXCAVATION", "DEBRIS_STRIKE", "GROUND_SHOCK", "EMP_DAMAGE"]
+    },
+    "dmgStructuralDamageClass" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "INTACT", "LIGHT_FACADE", "MODERATE_ROOF_BREACH", "HEAVY_PARTIAL_COLLAPSE", "SEVERE_RUBBLE", "VAPORIZED_CRATER"]
+    },
+    "GJNPosition" : {
+      "type" : "object",
+      "description" : "A single position (longitude, latitude, optional altitude)",
+      "properties" : {
+        "LONGITUDE" : {
+                "type" : "number",
+                "description" : "Longitude in decimal degrees (WGS84)"
+              },
+        "LATITUDE" : {
+                "type" : "number",
+                "description" : "Latitude in decimal degrees (WGS84)"
+              },
+        "ALTITUDE" : {
+                "type" : "number",
+                "description" : "Altitude in meters above WGS84 ellipsoid (optional)"
+              },
+        "HAS_ALTITUDE" : {
+                "type" : "boolean",
+                "description" : "True if altitude was explicitly provided (distinguishes 0 from absent)"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GJNLinearRing" : {
+      "type" : "object",
+      "description" : "A linear ring is a closed LineString with 4+ positions (first = last)",
+      "properties" : {
+        "POSITIONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GJNPosition"},
+                "description" : "Ordered positions forming the ring"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GJNPolygonRings" : {
+      "type" : "object",
+      "description" : "A polygon represented as an array of rings (outer boundary + holes)",
+      "properties" : {
+        "RINGS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GJNLinearRing"},
+                "description" : "Rings: first is outer boundary, rest are holes"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GJNGeometry" : {
+      "type" : "object",
+      "description" : "GeoJSON Geometry object",
+      "properties" : {
+        "TYPE" : {
+                "$ref" : "#/definitions/GJNGeometryType",
+                "description" : "Geometry type"
+              },
+        "POINT" : {
+                "$ref" : "#/definitions/GJNPosition",
+                "description" : "Single position (for Point)"
+              },
+        "POSITIONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GJNPosition"},
+                "description" : "Array of positions (for MultiPoint, LineString)"
+              },
+        "RINGS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GJNLinearRing"},
+                "description" : "Array of position arrays (for MultiLineString, Polygon rings)"
+              },
+        "POLYGON_RINGS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GJNPolygonRings"},
+                "description" : "Array of polygons each as array of rings (for MultiPolygon)"
+              },
+        "GEOMETRIES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GJNGeometry"},
+                "description" : "Child geometries (for GeometryCollection)"
+              },
+        "BBOX" : {
+                "$ref" : "#/definitions/GJNBoundingBox",
+                "description" : "Bounding box (optional, per RFC 7946 Section 5)"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GJNProperty" : {
+      "type" : "object",
+      "description" : "A key-value property entry for Feature properties",
+      "properties" : {
+        "KEY" : {
+                "type" : "string",
+                "description" : "Property key"
+              },
+        "VALUE" : {
+                "type" : "string",
+                "description" : "Property value as string"
+              },
+        "NUM_VALUE" : {
+                "type" : "number",
+                "description" : "Property value as number (use if numeric)"
+              },
+        "IS_NUMERIC" : {
+                "type" : "boolean",
+                "description" : "True if NUM_VALUE should be used instead of VALUE"
+              },
+        "IS_BOOL" : {
+                "type" : "boolean",
+                "description" : "True if this property value is a boolean"
+              },
+        "BOOL_VALUE" : {
+                "type" : "boolean",
+                "description" : "Boolean value (use when IS_BOOL is true)"
+              },
+        "IS_NULL" : {
+                "type" : "boolean",
+                "description" : "True if this property value is JSON null"
+              },
+        "JSON_VALUE" : {
+                "type" : "string",
+                "description" : "Raw JSON string for complex values (objects, arrays)"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GJNFeature" : {
+      "type" : "object",
+      "description" : "GeoJSON Feature object",
+      "properties" : {
+        "ID" : {
+                "type" : "string",
+                "description" : "Feature identifier (optional, string form)"
+              },
+        "GEOMETRY" : {
+                "$ref" : "#/definitions/GJNGeometry",
+                "description" : "Geometry of the feature"
+              },
+        "PROPERTIES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GJNProperty"},
+                "description" : "Properties as key-value pairs"
+              },
+        "NUM_ID" : {
+                "type" : "number",
+                "description" : "Numeric feature identifier (use when ID_IS_NUMERIC is true)"
+              },
+        "ID_IS_NUMERIC" : {
+                "type" : "boolean",
+                "description" : "True if the feature id is numeric rather than string"
+              },
+        "HAS_GEOMETRY" : {
+                "type" : "boolean",
+                "description" : "True if the feature has a geometry (false means geometry was JSON null)"
+              },
+        "PROPERTIES_IS_NULL" : {
+                "type" : "boolean",
+                "description" : "True if properties was JSON null (vs empty object)"
+              },
+        "BBOX" : {
+                "$ref" : "#/definitions/GJNBoundingBox",
+                "description" : "Bounding box (optional, per RFC 7946 Section 5)"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GJNBoundingBox" : {
+      "type" : "object",
+      "description" : "GeoJSON Bounding Box [west, south, east, north] or [west, south, min-alt, east, north, max-alt]",
+      "properties" : {
+        "WEST" : {
+                "type" : "number",
+                "description" : "Western longitude"
+              },
+        "SOUTH" : {
+                "type" : "number",
+                "description" : "Southern latitude"
+              },
+        "EAST" : {
+                "type" : "number",
+                "description" : "Eastern longitude"
+              },
+        "NORTH" : {
+                "type" : "number",
+                "description" : "Northern latitude"
+              },
+        "MIN_ALTITUDE" : {
+                "type" : "number",
+                "description" : "Minimum altitude (optional)"
+              },
+        "MAX_ALTITUDE" : {
+                "type" : "number",
+                "description" : "Maximum altitude (optional)"
+              },
+        "HAS_ALTITUDE" : {
+                "type" : "boolean",
+                "description" : "True if the bbox includes altitude (6 values vs 4)"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GJN" : {
+      "type" : "object",
+      "description" : "GeoJSON FeatureCollection",
+      "properties" : {
+        "FEATURES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GJNFeature"},
+                "description" : "Features in the collection"
+              },
+        "BBOX" : {
+                "$ref" : "#/definitions/GJNBoundingBox",
+                "description" : "Bounding box (optional)"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "DMGBuildingDeformation" : {
+      "type" : "object",
+      "description" : "Per-building or per-structure physical deformation state driven by a $BLT detonation event.",
+      "properties" : {
+        "BUILDING_ID" : {
+                "type" : "string",
+                "description" : "Stable building or structure identifier (e.g. Overture/OSM/RealityEdge building ID)."
+              },
+        "LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Building centroid geodetic latitude, degrees north. NaN when not stated."
+              },
+        "LONGITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Building centroid geodetic longitude, degrees east. NaN when not stated."
+              },
+        "DISTANCE_FROM_GZ_M" : {
+                "type" : "number",
+                "description" : "Ground range from detonation ground zero, m. NaN when not stated."
+              },
+        "PEAK_OVERPRESSURE_KPA" : {
+                "type" : "number",
+                "description" : "Peak incident blast overpressure at the building, kPa. NaN when not stated."
+              },
+        "DYNAMIC_PRESSURE_KPA" : {
+                "type" : "number",
+                "description" : "Peak dynamic (wind) blast pressure at the building, kPa. NaN when not stated."
+              },
+        "THERMAL_FLUENCE_J_PER_CM2" : {
+                "type" : "number",
+                "description" : "Incident thermal fluence at the building, J/cm^2. NaN when not stated."
+              },
+        "DAMAGE_CLASS" : {
+                "$ref" : "#/definitions/dmgStructuralDamageClass",
+                "description" : "Assigned structural damage classification."
+              },
+        "HEIGHT_SCALE" : {
+                "type" : "number",
+                "description" : "Vertical height retention factor in [0, 1] (1 = intact height, 0 = flattened/vaporized)."
+              },
+        "TILT_RAD" : {
+                "type" : "number",
+                "description" : "Structural lean / topple tilt angle away from ground zero, radians."
+              },
+        "TILT_AZIMUTH_RAD" : {
+                "type" : "number",
+                "description" : "Azimuth direction of structural lean / topple (clockwise from true north), radians."
+              },
+        "RUBBLE_FRACTION" : {
+                "type" : "number",
+                "description" : "Fraction of structure converted to collapsed rubble in [0, 1]."
+              },
+        "SCORCH_FRACTION" : {
+                "type" : "number",
+                "description" : "Surface thermal charring / scorch intensity in [0, 1]."
+              },
+        "CRATER_DEPTH_M" : {
+                "type" : "number",
+                "description" : "Local crater subsidence depth under this structure, m."
+              },
+        "FOOTPRINT" : {
+                "$ref" : "#/definitions/GJN",
+                "description" : "Optional GeoJSON polygon footprint of the affected structure."
+              }
+      },
+      "required" : ["BUILDING_ID"],
+      "additionalProperties" : false
     },
     "DMGSubsystemState" : {
       "type" : "object",
@@ -127,6 +411,14 @@
         "SUBSYSTEMS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/DMGSubsystemState"},
                 "description" : "Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C)."
+              },
+        "BLAST_EVENT_CID" : {
+                "type" : "string",
+                "description" : "Optional CIDv1 of the originating $BLT blast/detonation event record."
+              },
+        "BUILDING_DEFORMATIONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/DMGBuildingDeformation"},
+                "description" : "Per-building and per-structure physical deformation states for terrain/RealityEdge rendering."
               }
       },
       "additionalProperties" : false

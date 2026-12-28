@@ -46,5 +46,17 @@ class adjPhenomenology private constructor() {
          * Multi-domain air, surface, or ground kinetic/EW engagement.
          */
         const val MULTI_DOMAIN_ENGAGEMENT: Byte = 9
+        /**
+         * Conventional high-explosive or thermobaric surface/air detonation ($BLT).
+         */
+        const val CONVENTIONAL_BLAST: Byte = 10
+        /**
+         * Nuclear fission or thermonuclear detonation ($BLT).
+         */
+        const val NUCLEAR_DETONATION: Byte = 11
+        /**
+         * High-altitude or localized nuclear electromagnetic pulse ($BLT).
+         */
+        const val NUCLEAR_EMP: Byte = 12
     }
 }

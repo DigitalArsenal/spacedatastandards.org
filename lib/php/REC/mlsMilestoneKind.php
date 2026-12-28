@@ -25,6 +25,32 @@ class mlsMilestoneKind
     const SPLASHDOWN = 8;
     /// A stated milestone of a kind not listed here; NAME says what it is.
     const OTHER = 9;
+    /// Primary rocket booster ascent burn phase.
+    const BOOST = 10;
+    /// Sustained powered atmospheric or upper-stage flight phase.
+    const POWERED_FLIGHT = 11;
+    /// Exo-atmospheric ballistic midcourse coast phase.
+    const MIDCOURSE_COAST = 12;
+    /// Atmospheric hypersonic boost-glide phase.
+    const HYPERSONIC_GLIDE = 13;
+    /// Sustained air-breathing cruise phase.
+    const CRUISE = 14;
+    /// Post-boost vehicle bus activation and attitude/targeting deployment.
+    const PBV_DEPLOYMENT = 15;
+    /// Reentry vehicle / MIRV separation from the post-boost bus.
+    const MIRV_SEPARATION = 16;
+    /// Atmospheric reentry phase from entry interface through deceleration.
+    const REENTRY = 17;
+    /// Terminal guidance / dive / homing phase.
+    const TERMINAL = 18;
+    /// Defensive or offensive kinetic/proximity intercept event.
+    const INTERCEPT = 19;
+    /// Kinetic or surface impact event.
+    const IMPACT = 20;
+    /// Warhead detonation event.
+    const DETONATION = 21;
+    /// Discrete propulsion burn segment (links via RECORD_CID to $MNV).
+    const BURN = 22;
 
     private static $names = array(
         mlsMilestoneKind::UNSPECIFIED=>"UNSPECIFIED",
@@ -37,6 +63,19 @@ class mlsMilestoneKind
         mlsMilestoneKind::LANDING=>"LANDING",
         mlsMilestoneKind::SPLASHDOWN=>"SPLASHDOWN",
         mlsMilestoneKind::OTHER=>"OTHER",
+        mlsMilestoneKind::BOOST=>"BOOST",
+        mlsMilestoneKind::POWERED_FLIGHT=>"POWERED_FLIGHT",
+        mlsMilestoneKind::MIDCOURSE_COAST=>"MIDCOURSE_COAST",
+        mlsMilestoneKind::HYPERSONIC_GLIDE=>"HYPERSONIC_GLIDE",
+        mlsMilestoneKind::CRUISE=>"CRUISE",
+        mlsMilestoneKind::PBV_DEPLOYMENT=>"PBV_DEPLOYMENT",
+        mlsMilestoneKind::MIRV_SEPARATION=>"MIRV_SEPARATION",
+        mlsMilestoneKind::REENTRY=>"REENTRY",
+        mlsMilestoneKind::TERMINAL=>"TERMINAL",
+        mlsMilestoneKind::INTERCEPT=>"INTERCEPT",
+        mlsMilestoneKind::IMPACT=>"IMPACT",
+        mlsMilestoneKind::DETONATION=>"DETONATION",
+        mlsMilestoneKind::BURN=>"BURN",
     );
 
     public static function Name($e)

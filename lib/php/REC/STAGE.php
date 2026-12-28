@@ -212,22 +212,112 @@ class STAGE extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Outer diameter of the stage, m. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getDIAMETER_M()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Overall length of the stage, m. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getLENGTH_M()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Aerodynamic reference cross-sectional area, m^2. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getREFERENCE_AREA_M2()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getDRAG_COEFFICIENT()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getIGNITION_DELAY_S()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Delay after burnout before stage jettison / separation, s. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getSEPARATION_OFFSET_S()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// True when this stage separates and drops after burnout.
+    /**
+     * @return bool
+     */
+    public function getDROP_ON_BURNOUT()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : true;
+    }
+
+    /// Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
+    /**
+     * @returnVectorOffset
+     */
+    public function getAERO_POLAR($j)
+    {
+        $o = $this->__offset(46);
+        $obj = new ROCAeroPolarPoint();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getAERO_POLARLength()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSTAGE(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(14);
+        $builder->StartObject(22);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return STAGE
      */
-    public static function createSTAGE(FlatBufferBuilder $builder, $STAGE_NUMBER, $ENGINES, $FUEL_TYPE, $THRUST, $BURN_DURATION, $PROPELLANT_MASS_KG, $DRY_MASS_KG, $FIGURE_SOURCES, $REUSABLE, $RECOVERY_MODE, $RATED_REUSE_CYCLES, $MANUFACTURER_EPM_ID, $COMPATIBLE_PARTNER_STAGES, $HYPERSONIC_L_OVER_D)
+    public static function createSTAGE(FlatBufferBuilder $builder, $STAGE_NUMBER, $ENGINES, $FUEL_TYPE, $THRUST, $BURN_DURATION, $PROPELLANT_MASS_KG, $DRY_MASS_KG, $FIGURE_SOURCES, $REUSABLE, $RECOVERY_MODE, $RATED_REUSE_CYCLES, $MANUFACTURER_EPM_ID, $COMPATIBLE_PARTNER_STAGES, $HYPERSONIC_L_OVER_D, $DIAMETER_M, $LENGTH_M, $REFERENCE_AREA_M2, $DRAG_COEFFICIENT, $IGNITION_DELAY_S, $SEPARATION_OFFSET_S, $DROP_ON_BURNOUT, $AERO_POLAR)
     {
-        $builder->startObject(14);
+        $builder->startObject(22);
         self::addSTAGE_NUMBER($builder, $STAGE_NUMBER);
         self::addENGINES($builder, $ENGINES);
         self::addFUEL_TYPE($builder, $FUEL_TYPE);
@@ -242,6 +332,14 @@ class STAGE extends Table
         self::addMANUFACTURER_EPM_ID($builder, $MANUFACTURER_EPM_ID);
         self::addCOMPATIBLE_PARTNER_STAGES($builder, $COMPATIBLE_PARTNER_STAGES);
         self::addHYPERSONIC_L_OVER_D($builder, $HYPERSONIC_L_OVER_D);
+        self::addDIAMETER_M($builder, $DIAMETER_M);
+        self::addLENGTH_M($builder, $LENGTH_M);
+        self::addREFERENCE_AREA_M2($builder, $REFERENCE_AREA_M2);
+        self::addDRAG_COEFFICIENT($builder, $DRAG_COEFFICIENT);
+        self::addIGNITION_DELAY_S($builder, $IGNITION_DELAY_S);
+        self::addSEPARATION_OFFSET_S($builder, $SEPARATION_OFFSET_S);
+        self::addDROP_ON_BURNOUT($builder, $DROP_ON_BURNOUT);
+        self::addAERO_POLAR($builder, $AERO_POLAR);
         $o = $builder->endObject();
         return $o;
     }
@@ -456,6 +554,110 @@ class STAGE extends Table
     public static function addHYPERSONIC_L_OVER_D(FlatBufferBuilder $builder, $HYPERSONIC_L_OVER_D)
     {
         $builder->addDoubleX(13, $HYPERSONIC_L_OVER_D, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDIAMETER_M(FlatBufferBuilder $builder, $DIAMETER_M)
+    {
+        $builder->addDoubleX(14, $DIAMETER_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addLENGTH_M(FlatBufferBuilder $builder, $LENGTH_M)
+    {
+        $builder->addDoubleX(15, $LENGTH_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addREFERENCE_AREA_M2(FlatBufferBuilder $builder, $REFERENCE_AREA_M2)
+    {
+        $builder->addDoubleX(16, $REFERENCE_AREA_M2, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDRAG_COEFFICIENT(FlatBufferBuilder $builder, $DRAG_COEFFICIENT)
+    {
+        $builder->addDoubleX(17, $DRAG_COEFFICIENT, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addIGNITION_DELAY_S(FlatBufferBuilder $builder, $IGNITION_DELAY_S)
+    {
+        $builder->addDoubleX(18, $IGNITION_DELAY_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSEPARATION_OFFSET_S(FlatBufferBuilder $builder, $SEPARATION_OFFSET_S)
+    {
+        $builder->addDoubleX(19, $SEPARATION_OFFSET_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addDROP_ON_BURNOUT(FlatBufferBuilder $builder, $DROP_ON_BURNOUT)
+    {
+        $builder->addBoolX(20, $DROP_ON_BURNOUT, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addAERO_POLAR(FlatBufferBuilder $builder, $AERO_POLAR)
+    {
+        $builder->addOffsetX(21, $AERO_POLAR, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createAERO_POLARVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startAERO_POLARVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

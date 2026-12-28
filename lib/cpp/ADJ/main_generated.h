@@ -47,11 +47,17 @@ enum adjPhenomenology : int8_t {
   adjPhenomenology_DEBRIS_IMPACT = 8,
   /// Multi-domain air, surface, or ground kinetic/EW engagement.
   adjPhenomenology_MULTI_DOMAIN_ENGAGEMENT = 9,
+  /// Conventional high-explosive or thermobaric surface/air detonation ($BLT).
+  adjPhenomenology_CONVENTIONAL_BLAST = 10,
+  /// Nuclear fission or thermonuclear detonation ($BLT).
+  adjPhenomenology_NUCLEAR_DETONATION = 11,
+  /// High-altitude or localized nuclear electromagnetic pulse ($BLT).
+  adjPhenomenology_NUCLEAR_EMP = 12,
   adjPhenomenology_MIN = adjPhenomenology_UNSPECIFIED,
-  adjPhenomenology_MAX = adjPhenomenology_MULTI_DOMAIN_ENGAGEMENT
+  adjPhenomenology_MAX = adjPhenomenology_NUCLEAR_EMP
 };
 
-inline const adjPhenomenology (&EnumValuesadjPhenomenology())[10] {
+inline const adjPhenomenology (&EnumValuesadjPhenomenology())[13] {
   static const adjPhenomenology values[] = {
     adjPhenomenology_UNSPECIFIED,
     adjPhenomenology_CO_ORBITAL_KINETIC,
@@ -62,13 +68,16 @@ inline const adjPhenomenology (&EnumValuesadjPhenomenology())[10] {
     adjPhenomenology_GNSS_DENIAL_SPOOF,
     adjPhenomenology_CYBER_TTC_DISRUPTION,
     adjPhenomenology_DEBRIS_IMPACT,
-    adjPhenomenology_MULTI_DOMAIN_ENGAGEMENT
+    adjPhenomenology_MULTI_DOMAIN_ENGAGEMENT,
+    adjPhenomenology_CONVENTIONAL_BLAST,
+    adjPhenomenology_NUCLEAR_DETONATION,
+    adjPhenomenology_NUCLEAR_EMP
   };
   return values;
 }
 
 inline const char * const *EnumNamesadjPhenomenology() {
-  static const char * const names[11] = {
+  static const char * const names[14] = {
     "UNSPECIFIED",
     "CO_ORBITAL_KINETIC",
     "DIRECT_ASCENT_INTERCEPT",
@@ -79,13 +88,16 @@ inline const char * const *EnumNamesadjPhenomenology() {
     "CYBER_TTC_DISRUPTION",
     "DEBRIS_IMPACT",
     "MULTI_DOMAIN_ENGAGEMENT",
+    "CONVENTIONAL_BLAST",
+    "NUCLEAR_DETONATION",
+    "NUCLEAR_EMP",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameadjPhenomenology(adjPhenomenology e) {
-  if (::flatbuffers::IsOutRange(e, adjPhenomenology_UNSPECIFIED, adjPhenomenology_MULTI_DOMAIN_ENGAGEMENT)) return "";
+  if (::flatbuffers::IsOutRange(e, adjPhenomenology_UNSPECIFIED, adjPhenomenology_NUCLEAR_EMP)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesadjPhenomenology()[index];
 }
@@ -163,7 +175,8 @@ struct ADJEngagement FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_BREAKUP_SBM_CID = 38,
     VT_CONSEQUENCE_CSA_CID = 40,
     VT_RF_LINK_RFL_CID = 42,
-    VT_SUMMARY = 44
+    VT_SUMMARY = 44,
+    VT_BLAST_EVENT_CID = 46
   };
   /// Stable event identifier within the session.
   const ::flatbuffers::String *EVENT_ID() const {
@@ -249,6 +262,10 @@ struct ADJEngagement FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *SUMMARY() const {
     return GetPointer<const ::flatbuffers::String *>(VT_SUMMARY);
   }
+  /// Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.
+  const ::flatbuffers::String *BLAST_EVENT_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BLAST_EVENT_CID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -284,6 +301,8 @@ struct ADJEngagement FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(RF_LINK_RFL_CID()) &&
            VerifyOffset(verifier, VT_SUMMARY) &&
            verifier.VerifyString(SUMMARY()) &&
+           VerifyOffset(verifier, VT_BLAST_EVENT_CID) &&
+           verifier.VerifyString(BLAST_EVENT_CID()) &&
            verifier.EndTable();
   }
 };
@@ -355,6 +374,9 @@ struct ADJEngagementBuilder {
   void add_SUMMARY(::flatbuffers::Offset<::flatbuffers::String> SUMMARY) {
     fbb_.AddOffset(ADJEngagement::VT_SUMMARY, SUMMARY);
   }
+  void add_BLAST_EVENT_CID(::flatbuffers::Offset<::flatbuffers::String> BLAST_EVENT_CID) {
+    fbb_.AddOffset(ADJEngagement::VT_BLAST_EVENT_CID, BLAST_EVENT_CID);
+  }
   explicit ADJEngagementBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -390,12 +412,14 @@ inline ::flatbuffers::Offset<ADJEngagement> CreateADJEngagement(
     ::flatbuffers::Offset<::flatbuffers::String> BREAKUP_SBM_CID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> CONSEQUENCE_CSA_CID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> RF_LINK_RFL_CID = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> SUMMARY = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> SUMMARY = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> BLAST_EVENT_CID = 0) {
   ADJEngagementBuilder builder_(_fbb);
   builder_.add_DEW_IRRADIANCE_WM2(DEW_IRRADIANCE_WM2);
   builder_.add_JS_RATIO_DB(JS_RATIO_DB);
   builder_.add_MISS_DISTANCE_M(MISS_DISTANCE_M);
   builder_.add_EVENT_EPOCH_TAI_MS(EVENT_EPOCH_TAI_MS);
+  builder_.add_BLAST_EVENT_CID(BLAST_EVENT_CID);
   builder_.add_SUMMARY(SUMMARY);
   builder_.add_RF_LINK_RFL_CID(RF_LINK_RFL_CID);
   builder_.add_CONSEQUENCE_CSA_CID(CONSEQUENCE_CSA_CID);
@@ -438,7 +462,8 @@ inline ::flatbuffers::Offset<ADJEngagement> CreateADJEngagementDirect(
     const char *BREAKUP_SBM_CID = nullptr,
     const char *CONSEQUENCE_CSA_CID = nullptr,
     const char *RF_LINK_RFL_CID = nullptr,
-    const char *SUMMARY = nullptr) {
+    const char *SUMMARY = nullptr,
+    const char *BLAST_EVENT_CID = nullptr) {
   auto EVENT_ID__ = EVENT_ID ? _fbb.CreateString(EVENT_ID) : 0;
   auto TRIGGER_ORDER_ID__ = TRIGGER_ORDER_ID ? _fbb.CreateString(TRIGGER_ORDER_ID) : 0;
   auto ATTACKER_ENTITY_ID__ = ATTACKER_ENTITY_ID ? _fbb.CreateString(ATTACKER_ENTITY_ID) : 0;
@@ -450,6 +475,7 @@ inline ::flatbuffers::Offset<ADJEngagement> CreateADJEngagementDirect(
   auto CONSEQUENCE_CSA_CID__ = CONSEQUENCE_CSA_CID ? _fbb.CreateString(CONSEQUENCE_CSA_CID) : 0;
   auto RF_LINK_RFL_CID__ = RF_LINK_RFL_CID ? _fbb.CreateString(RF_LINK_RFL_CID) : 0;
   auto SUMMARY__ = SUMMARY ? _fbb.CreateString(SUMMARY) : 0;
+  auto BLAST_EVENT_CID__ = BLAST_EVENT_CID ? _fbb.CreateString(BLAST_EVENT_CID) : 0;
   return CreateADJEngagement(
       _fbb,
       EVENT_ID__,
@@ -472,7 +498,8 @@ inline ::flatbuffers::Offset<ADJEngagement> CreateADJEngagementDirect(
       BREAKUP_SBM_CID__,
       CONSEQUENCE_CSA_CID__,
       RF_LINK_RFL_CID__,
-      SUMMARY__);
+      SUMMARY__,
+      BLAST_EVENT_CID__);
 }
 
 /// Reference to one faction's compartmentalized belief projection emitted for this turn.

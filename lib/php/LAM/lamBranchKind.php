@@ -25,6 +25,16 @@ class lamBranchKind
     const ESTIMATED_ORBIT = 7;
     /// None of the above; the branch's NAME says what it is.
     const OTHER = 8;
+    /// An independently targetable reentry vehicle separated from a post-boost bus.
+    const MIRV_RV = 9;
+    /// A hypersonic boost-glide vehicle separated from its booster.
+    const GLIDE_VEHICLE = 10;
+    /// A penetration aid or decoy deployed in midcourse.
+    const DECOY = 11;
+    /// A post-boost vehicle / warhead dispense bus after final main-stage separation.
+    const POST_BOOST_VEHICLE = 12;
+    /// A missile-defense or counter-strike interceptor branch.
+    const INTERCEPTOR = 13;
 
     private static $names = array(
         lamBranchKind::UNSPECIFIED=>"UNSPECIFIED",
@@ -36,6 +46,11 @@ class lamBranchKind
         lamBranchKind::SHIP_REENTRY=>"SHIP_REENTRY",
         lamBranchKind::ESTIMATED_ORBIT=>"ESTIMATED_ORBIT",
         lamBranchKind::OTHER=>"OTHER",
+        lamBranchKind::MIRV_RV=>"MIRV_RV",
+        lamBranchKind::GLIDE_VEHICLE=>"GLIDE_VEHICLE",
+        lamBranchKind::DECOY=>"DECOY",
+        lamBranchKind::POST_BOOST_VEHICLE=>"POST_BOOST_VEHICLE",
+        lamBranchKind::INTERCEPTOR=>"INTERCEPTOR",
     );
 
     public static function Name($e)

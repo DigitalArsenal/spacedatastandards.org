@@ -148,11 +148,15 @@ enum wpnWarheadKind : int8_t {
   wpnWarheadKind_KINETIC_HTK = 9,
   wpnWarheadKind_SUBMUNITION = 10,
   wpnWarheadKind_OTHER = 11,
+  wpnWarheadKind_NUCLEAR_FISSION = 12,
+  wpnWarheadKind_THERMONUCLEAR = 13,
+  wpnWarheadKind_ENHANCED_RADIATION = 14,
+  wpnWarheadKind_NUCLEAR_EMP = 15,
   wpnWarheadKind_MIN = wpnWarheadKind_UNSPECIFIED,
-  wpnWarheadKind_MAX = wpnWarheadKind_OTHER
+  wpnWarheadKind_MAX = wpnWarheadKind_NUCLEAR_EMP
 };
 
-inline const wpnWarheadKind (&EnumValueswpnWarheadKind())[12] {
+inline const wpnWarheadKind (&EnumValueswpnWarheadKind())[16] {
   static const wpnWarheadKind values[] = {
     wpnWarheadKind_UNSPECIFIED,
     wpnWarheadKind_HE_FRAG,
@@ -165,13 +169,17 @@ inline const wpnWarheadKind (&EnumValueswpnWarheadKind())[12] {
     wpnWarheadKind_PENETRATOR,
     wpnWarheadKind_KINETIC_HTK,
     wpnWarheadKind_SUBMUNITION,
-    wpnWarheadKind_OTHER
+    wpnWarheadKind_OTHER,
+    wpnWarheadKind_NUCLEAR_FISSION,
+    wpnWarheadKind_THERMONUCLEAR,
+    wpnWarheadKind_ENHANCED_RADIATION,
+    wpnWarheadKind_NUCLEAR_EMP
   };
   return values;
 }
 
 inline const char * const *EnumNameswpnWarheadKind() {
-  static const char * const names[13] = {
+  static const char * const names[17] = {
     "UNSPECIFIED",
     "HE_FRAG",
     "BLAST_FRAG",
@@ -184,13 +192,17 @@ inline const char * const *EnumNameswpnWarheadKind() {
     "KINETIC_HTK",
     "SUBMUNITION",
     "OTHER",
+    "NUCLEAR_FISSION",
+    "THERMONUCLEAR",
+    "ENHANCED_RADIATION",
+    "NUCLEAR_EMP",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamewpnWarheadKind(wpnWarheadKind e) {
-  if (::flatbuffers::IsOutRange(e, wpnWarheadKind_UNSPECIFIED, wpnWarheadKind_OTHER)) return "";
+  if (::flatbuffers::IsOutRange(e, wpnWarheadKind_UNSPECIFIED, wpnWarheadKind_NUCLEAR_EMP)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameswpnWarheadKind()[index];
 }
@@ -436,7 +448,14 @@ struct WPNWarheadProfile FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
     VT_NOMINAL_STANDOFF_M = 10,
     VT_TARGET_CLASS_COUPLING = 12,
     VT_ESTIMATE_UNCERTAINTY_FRAC = 14,
-    VT_PROVENANCE_NOTE = 16
+    VT_PROVENANCE_NOTE = 16,
+    VT_YIELD_KT = 18,
+    VT_MIN_YIELD_KT = 20,
+    VT_MAX_YIELD_KT = 22,
+    VT_MIRV_COUNT = 24,
+    VT_DECOY_COUNT = 26,
+    VT_CEP_M = 28,
+    VT_NOMINAL_BURST_HEIGHT_M = 30
   };
   /// Warhead classification.
   wpnWarheadKind WARHEAD_TYPE() const {
@@ -466,6 +485,34 @@ struct WPNWarheadProfile FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
   const ::flatbuffers::String *PROVENANCE_NOTE() const {
     return GetPointer<const ::flatbuffers::String *>(VT_PROVENANCE_NOTE);
   }
+  /// Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+  double YIELD_KT() const {
+    return GetField<double>(VT_YIELD_KT, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  double MIN_YIELD_KT() const {
+    return GetField<double>(VT_MIN_YIELD_KT, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  double MAX_YIELD_KT() const {
+    return GetField<double>(VT_MAX_YIELD_KT, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+  uint16_t MIRV_COUNT() const {
+    return GetField<uint16_t>(VT_MIRV_COUNT, 0);
+  }
+  /// Number of penetration aids / decoys carried by the payload bus. 0 means none or not stated.
+  uint16_t DECOY_COUNT() const {
+    return GetField<uint16_t>(VT_DECOY_COUNT, 0);
+  }
+  /// Circular error probable (CEP), m. NaN means not stated.
+  double CEP_M() const {
+    return GetField<double>(VT_CEP_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+  double NOMINAL_BURST_HEIGHT_M() const {
+    return GetField<double>(VT_NOMINAL_BURST_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -478,6 +525,13 @@ struct WPNWarheadProfile FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
            VerifyField<double>(verifier, VT_ESTIMATE_UNCERTAINTY_FRAC, 8) &&
            VerifyOffset(verifier, VT_PROVENANCE_NOTE) &&
            verifier.VerifyString(PROVENANCE_NOTE()) &&
+           VerifyField<double>(verifier, VT_YIELD_KT, 8) &&
+           VerifyField<double>(verifier, VT_MIN_YIELD_KT, 8) &&
+           VerifyField<double>(verifier, VT_MAX_YIELD_KT, 8) &&
+           VerifyField<uint16_t>(verifier, VT_MIRV_COUNT, 2) &&
+           VerifyField<uint16_t>(verifier, VT_DECOY_COUNT, 2) &&
+           VerifyField<double>(verifier, VT_CEP_M, 8) &&
+           VerifyField<double>(verifier, VT_NOMINAL_BURST_HEIGHT_M, 8) &&
            verifier.EndTable();
   }
 };
@@ -507,6 +561,27 @@ struct WPNWarheadProfileBuilder {
   void add_PROVENANCE_NOTE(::flatbuffers::Offset<::flatbuffers::String> PROVENANCE_NOTE) {
     fbb_.AddOffset(WPNWarheadProfile::VT_PROVENANCE_NOTE, PROVENANCE_NOTE);
   }
+  void add_YIELD_KT(double YIELD_KT) {
+    fbb_.AddElement<double>(WPNWarheadProfile::VT_YIELD_KT, YIELD_KT, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MIN_YIELD_KT(double MIN_YIELD_KT) {
+    fbb_.AddElement<double>(WPNWarheadProfile::VT_MIN_YIELD_KT, MIN_YIELD_KT, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_YIELD_KT(double MAX_YIELD_KT) {
+    fbb_.AddElement<double>(WPNWarheadProfile::VT_MAX_YIELD_KT, MAX_YIELD_KT, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MIRV_COUNT(uint16_t MIRV_COUNT) {
+    fbb_.AddElement<uint16_t>(WPNWarheadProfile::VT_MIRV_COUNT, MIRV_COUNT, 0);
+  }
+  void add_DECOY_COUNT(uint16_t DECOY_COUNT) {
+    fbb_.AddElement<uint16_t>(WPNWarheadProfile::VT_DECOY_COUNT, DECOY_COUNT, 0);
+  }
+  void add_CEP_M(double CEP_M) {
+    fbb_.AddElement<double>(WPNWarheadProfile::VT_CEP_M, CEP_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_NOMINAL_BURST_HEIGHT_M(double NOMINAL_BURST_HEIGHT_M) {
+    fbb_.AddElement<double>(WPNWarheadProfile::VT_NOMINAL_BURST_HEIGHT_M, NOMINAL_BURST_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit WPNWarheadProfileBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -526,14 +601,28 @@ inline ::flatbuffers::Offset<WPNWarheadProfile> CreateWPNWarheadProfile(
     double NOMINAL_STANDOFF_M = std::numeric_limits<double>::quiet_NaN(),
     ::flatbuffers::Offset<::flatbuffers::String> TARGET_CLASS_COUPLING = 0,
     double ESTIMATE_UNCERTAINTY_FRAC = std::numeric_limits<double>::quiet_NaN(),
-    ::flatbuffers::Offset<::flatbuffers::String> PROVENANCE_NOTE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> PROVENANCE_NOTE = 0,
+    double YIELD_KT = std::numeric_limits<double>::quiet_NaN(),
+    double MIN_YIELD_KT = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_YIELD_KT = std::numeric_limits<double>::quiet_NaN(),
+    uint16_t MIRV_COUNT = 0,
+    uint16_t DECOY_COUNT = 0,
+    double CEP_M = std::numeric_limits<double>::quiet_NaN(),
+    double NOMINAL_BURST_HEIGHT_M = std::numeric_limits<double>::quiet_NaN()) {
   WPNWarheadProfileBuilder builder_(_fbb);
+  builder_.add_NOMINAL_BURST_HEIGHT_M(NOMINAL_BURST_HEIGHT_M);
+  builder_.add_CEP_M(CEP_M);
+  builder_.add_MAX_YIELD_KT(MAX_YIELD_KT);
+  builder_.add_MIN_YIELD_KT(MIN_YIELD_KT);
+  builder_.add_YIELD_KT(YIELD_KT);
   builder_.add_ESTIMATE_UNCERTAINTY_FRAC(ESTIMATE_UNCERTAINTY_FRAC);
   builder_.add_NOMINAL_STANDOFF_M(NOMINAL_STANDOFF_M);
   builder_.add_LINER_DIAMETER_M(LINER_DIAMETER_M);
   builder_.add_WARHEAD_MASS_KG(WARHEAD_MASS_KG);
   builder_.add_PROVENANCE_NOTE(PROVENANCE_NOTE);
   builder_.add_TARGET_CLASS_COUPLING(TARGET_CLASS_COUPLING);
+  builder_.add_DECOY_COUNT(DECOY_COUNT);
+  builder_.add_MIRV_COUNT(MIRV_COUNT);
   builder_.add_WARHEAD_TYPE(WARHEAD_TYPE);
   return builder_.Finish();
 }
@@ -546,7 +635,14 @@ inline ::flatbuffers::Offset<WPNWarheadProfile> CreateWPNWarheadProfileDirect(
     double NOMINAL_STANDOFF_M = std::numeric_limits<double>::quiet_NaN(),
     const char *TARGET_CLASS_COUPLING = nullptr,
     double ESTIMATE_UNCERTAINTY_FRAC = std::numeric_limits<double>::quiet_NaN(),
-    const char *PROVENANCE_NOTE = nullptr) {
+    const char *PROVENANCE_NOTE = nullptr,
+    double YIELD_KT = std::numeric_limits<double>::quiet_NaN(),
+    double MIN_YIELD_KT = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_YIELD_KT = std::numeric_limits<double>::quiet_NaN(),
+    uint16_t MIRV_COUNT = 0,
+    uint16_t DECOY_COUNT = 0,
+    double CEP_M = std::numeric_limits<double>::quiet_NaN(),
+    double NOMINAL_BURST_HEIGHT_M = std::numeric_limits<double>::quiet_NaN()) {
   auto TARGET_CLASS_COUPLING__ = TARGET_CLASS_COUPLING ? _fbb.CreateString(TARGET_CLASS_COUPLING) : 0;
   auto PROVENANCE_NOTE__ = PROVENANCE_NOTE ? _fbb.CreateString(PROVENANCE_NOTE) : 0;
   return CreateWPNWarheadProfile(
@@ -557,7 +653,14 @@ inline ::flatbuffers::Offset<WPNWarheadProfile> CreateWPNWarheadProfileDirect(
       NOMINAL_STANDOFF_M,
       TARGET_CLASS_COUPLING__,
       ESTIMATE_UNCERTAINTY_FRAC,
-      PROVENANCE_NOTE__);
+      PROVENANCE_NOTE__,
+      YIELD_KT,
+      MIN_YIELD_KT,
+      MAX_YIELD_KT,
+      MIRV_COUNT,
+      DECOY_COUNT,
+      CEP_M,
+      NOMINAL_BURST_HEIGHT_M);
 }
 
 /// Directed-energy weapon (HEL / HPM) engagement and emitter parameters.

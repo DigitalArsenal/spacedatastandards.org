@@ -876,16 +876,17 @@ impl ::flatbuffers::SimpleToVerifyInSlice for visualAssetPartKind {}
 pub const ENUM_MIN_VAM_MORPHOLOGY_PROVENANCE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_VAM_MORPHOLOGY_PROVENANCE: i8 = 4;
+pub const ENUM_MAX_VAM_MORPHOLOGY_PROVENANCE: i8 = 5;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_VAM_MORPHOLOGY_PROVENANCE: [vamMorphologyProvenance; 5] = [
+pub const ENUM_VALUES_VAM_MORPHOLOGY_PROVENANCE: [vamMorphologyProvenance; 6] = [
     vamMorphologyProvenance::UNSPECIFIED,
     vamMorphologyProvenance::MANUFACTURER_CAD,
     vamMorphologyProvenance::VERIFIED_NEI,
     vamMorphologyProvenance::GROUND_TELESCOPE_MORPHOLOGY,
     vamMorphologyProvenance::SPECULATIVE_ESTIMATE,
+    vamMorphologyProvenance::SATELLITE_IMAGERY_DERIVED,
 ];
 
 /// What the shape of a model rests on. Append new values only; never reorder or reuse existing values.
@@ -905,15 +906,18 @@ impl vamMorphologyProvenance {
     pub const GROUND_TELESCOPE_MORPHOLOGY: Self = Self(3);
     /// Conjecture. A viewer shows such a model as one.
     pub const SPECULATIVE_ESTIMATE: Self = Self(4);
+    /// Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI).
+    pub const SATELLITE_IMAGERY_DERIVED: Self = Self(5);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_MAX: i8 = 5;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::MANUFACTURER_CAD,
         Self::VERIFIED_NEI,
         Self::GROUND_TELESCOPE_MORPHOLOGY,
         Self::SPECULATIVE_ESTIMATE,
+        Self::SATELLITE_IMAGERY_DERIVED,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -924,6 +928,7 @@ impl vamMorphologyProvenance {
             Self::VERIFIED_NEI => Some("VERIFIED_NEI"),
             Self::GROUND_TELESCOPE_MORPHOLOGY => Some("GROUND_TELESCOPE_MORPHOLOGY"),
             Self::SPECULATIVE_ESTIMATE => Some("SPECULATIVE_ESTIMATE"),
+            Self::SATELLITE_IMAGERY_DERIVED => Some("SATELLITE_IMAGERY_DERIVED"),
             _ => None,
         }
     }

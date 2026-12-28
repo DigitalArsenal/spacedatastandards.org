@@ -29,6 +29,16 @@ const (
 	lamBranchKindESTIMATED_ORBIT      lamBranchKind = 7
 	/// None of the above; the branch's NAME says what it is.
 	lamBranchKindOTHER                lamBranchKind = 8
+	/// An independently targetable reentry vehicle separated from a post-boost bus.
+	lamBranchKindMIRV_RV              lamBranchKind = 9
+	/// A hypersonic boost-glide vehicle separated from its booster.
+	lamBranchKindGLIDE_VEHICLE        lamBranchKind = 10
+	/// A penetration aid or decoy deployed in midcourse.
+	lamBranchKindDECOY                lamBranchKind = 11
+	/// A post-boost vehicle / warhead dispense bus after final main-stage separation.
+	lamBranchKindPOST_BOOST_VEHICLE   lamBranchKind = 12
+	/// A missile-defense or counter-strike interceptor branch.
+	lamBranchKindINTERCEPTOR          lamBranchKind = 13
 )
 
 var EnumNameslamBranchKind = map[lamBranchKind]string{
@@ -41,6 +51,11 @@ var EnumNameslamBranchKind = map[lamBranchKind]string{
 	lamBranchKindSHIP_REENTRY:         "SHIP_REENTRY",
 	lamBranchKindESTIMATED_ORBIT:      "ESTIMATED_ORBIT",
 	lamBranchKindOTHER:                "OTHER",
+	lamBranchKindMIRV_RV:              "MIRV_RV",
+	lamBranchKindGLIDE_VEHICLE:        "GLIDE_VEHICLE",
+	lamBranchKindDECOY:                "DECOY",
+	lamBranchKindPOST_BOOST_VEHICLE:   "POST_BOOST_VEHICLE",
+	lamBranchKindINTERCEPTOR:          "INTERCEPTOR",
 }
 
 var EnumValueslamBranchKind = map[string]lamBranchKind{
@@ -53,6 +68,11 @@ var EnumValueslamBranchKind = map[string]lamBranchKind{
 	"SHIP_REENTRY":         lamBranchKindSHIP_REENTRY,
 	"ESTIMATED_ORBIT":      lamBranchKindESTIMATED_ORBIT,
 	"OTHER":                lamBranchKindOTHER,
+	"MIRV_RV":              lamBranchKindMIRV_RV,
+	"GLIDE_VEHICLE":        lamBranchKindGLIDE_VEHICLE,
+	"DECOY":                lamBranchKindDECOY,
+	"POST_BOOST_VEHICLE":   lamBranchKindPOST_BOOST_VEHICLE,
+	"INTERCEPTOR":          lamBranchKindINTERCEPTOR,
 }
 
 func (v lamBranchKind) String() string {

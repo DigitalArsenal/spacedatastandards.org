@@ -1948,8 +1948,130 @@ func (rcv *LAM) ViewingRecommendationsLength() int {
 }
 
 /// Places to watch from, the best first.
+/// Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated.
+func (rcv *LAM) TARGET_LATITUDE_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(148))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *LAM) TargetLatitudeDeg() float64 {
+	return rcv.TARGET_LATITUDE_DEG()
+}
+
+/// Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated.
+func (rcv *LAM) MutateTARGET_LATITUDE_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(148, n)
+}
+
+func (rcv *LAM) MutateTargetLatitudeDeg(n float64) bool {
+	return rcv.MutateTARGET_LATITUDE_DEG(n)
+}
+
+/// Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated.
+func (rcv *LAM) TARGET_LONGITUDE_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(150))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *LAM) TargetLongitudeDeg() float64 {
+	return rcv.TARGET_LONGITUDE_DEG()
+}
+
+/// Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated.
+func (rcv *LAM) MutateTARGET_LONGITUDE_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(150, n)
+}
+
+func (rcv *LAM) MutateTargetLongitudeDeg(n float64) bool {
+	return rcv.MutateTARGET_LONGITUDE_DEG(n)
+}
+
+/// Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+func (rcv *LAM) TARGET_ALTITUDE_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(152))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *LAM) TargetAltitudeM() float64 {
+	return rcv.TARGET_ALTITUDE_M()
+}
+
+/// Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+func (rcv *LAM) MutateTARGET_ALTITUDE_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(152, n)
+}
+
+func (rcv *LAM) MutateTargetAltitudeM(n float64) bool {
+	return rcv.MutateTARGET_ALTITUDE_M(n)
+}
+
+/// Optional primary target $SIT.ID.
+func (rcv *LAM) TARGET_SITE_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(154))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *LAM) TargetSiteId() []byte {
+	return rcv.TARGET_SITE_ID()
+}
+
+/// Optional primary target $SIT.ID.
+/// Optional primary target entity identifier (e.g. satellite or moving track).
+func (rcv *LAM) TARGET_ENTITY_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(156))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *LAM) TargetEntityId() []byte {
+	return rcv.TARGET_ENTITY_ID()
+}
+
+/// Optional primary target entity identifier (e.g. satellite or moving track).
+/// Optional CIDv1 of the companion $MLS mission milestones timeline record.
+func (rcv *LAM) MILESTONES_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(158))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *LAM) MilestonesCid() []byte {
+	return rcv.MILESTONES_CID()
+}
+
+/// Optional CIDv1 of the companion $MLS mission milestones timeline record.
+/// Optional CIDv1 of the companion $MNV burn/maneuver plan record.
+func (rcv *LAM) MANEUVER_PLAN_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(160))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *LAM) ManeuverPlanCid() []byte {
+	return rcv.MANEUVER_PLAN_CID()
+}
+
+/// Optional CIDv1 of the companion $MNV burn/maneuver plan record.
 func LAMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(72)
+	builder.StartObject(79)
 }
 func LAMAddMESSAGE_ID(builder *flatbuffers.Builder, MESSAGE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(MESSAGE_ID), 0)
@@ -2568,6 +2690,48 @@ func LAMStartVIEWING_RECOMMENDATIONSVector(builder *flatbuffers.Builder, numElem
 }
 func LAMStartViewingRecommendationsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return LAMStartVIEWING_RECOMMENDATIONSVector(builder, numElems)
+}
+func LAMAddTARGET_LATITUDE_DEG(builder *flatbuffers.Builder, TARGET_LATITUDE_DEG float64) {
+	builder.PrependFloat64Slot(72, TARGET_LATITUDE_DEG, float64(math.NaN()))
+}
+func LAMAddTargetLatitudeDeg(builder *flatbuffers.Builder, TARGET_LATITUDE_DEG float64) {
+	LAMAddTARGET_LATITUDE_DEG(builder, TARGET_LATITUDE_DEG)
+}
+func LAMAddTARGET_LONGITUDE_DEG(builder *flatbuffers.Builder, TARGET_LONGITUDE_DEG float64) {
+	builder.PrependFloat64Slot(73, TARGET_LONGITUDE_DEG, float64(math.NaN()))
+}
+func LAMAddTargetLongitudeDeg(builder *flatbuffers.Builder, TARGET_LONGITUDE_DEG float64) {
+	LAMAddTARGET_LONGITUDE_DEG(builder, TARGET_LONGITUDE_DEG)
+}
+func LAMAddTARGET_ALTITUDE_M(builder *flatbuffers.Builder, TARGET_ALTITUDE_M float64) {
+	builder.PrependFloat64Slot(74, TARGET_ALTITUDE_M, float64(math.NaN()))
+}
+func LAMAddTargetAltitudeM(builder *flatbuffers.Builder, TARGET_ALTITUDE_M float64) {
+	LAMAddTARGET_ALTITUDE_M(builder, TARGET_ALTITUDE_M)
+}
+func LAMAddTARGET_SITE_ID(builder *flatbuffers.Builder, TARGET_SITE_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(75, flatbuffers.UOffsetT(TARGET_SITE_ID), 0)
+}
+func LAMAddTargetSiteId(builder *flatbuffers.Builder, TARGET_SITE_ID flatbuffers.UOffsetT) {
+	LAMAddTARGET_SITE_ID(builder, TARGET_SITE_ID)
+}
+func LAMAddTARGET_ENTITY_ID(builder *flatbuffers.Builder, TARGET_ENTITY_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(76, flatbuffers.UOffsetT(TARGET_ENTITY_ID), 0)
+}
+func LAMAddTargetEntityId(builder *flatbuffers.Builder, TARGET_ENTITY_ID flatbuffers.UOffsetT) {
+	LAMAddTARGET_ENTITY_ID(builder, TARGET_ENTITY_ID)
+}
+func LAMAddMILESTONES_CID(builder *flatbuffers.Builder, MILESTONES_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(77, flatbuffers.UOffsetT(MILESTONES_CID), 0)
+}
+func LAMAddMilestonesCid(builder *flatbuffers.Builder, MILESTONES_CID flatbuffers.UOffsetT) {
+	LAMAddMILESTONES_CID(builder, MILESTONES_CID)
+}
+func LAMAddMANEUVER_PLAN_CID(builder *flatbuffers.Builder, MANEUVER_PLAN_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(78, flatbuffers.UOffsetT(MANEUVER_PLAN_CID), 0)
+}
+func LAMAddManeuverPlanCid(builder *flatbuffers.Builder, MANEUVER_PLAN_CID flatbuffers.UOffsetT) {
+	LAMAddMANEUVER_PLAN_CID(builder, MANEUVER_PLAN_CID)
 }
 func LAMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

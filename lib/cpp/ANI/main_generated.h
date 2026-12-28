@@ -13,8 +13,13 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+#include "../PVN/main_generated.h"
+
 struct ANICallout;
 struct ANICalloutBuilder;
+
+struct ANIGroundDetection;
+struct ANIGroundDetectionBuilder;
 
 struct ANI;
 struct ANIBuilder;
@@ -179,6 +184,92 @@ inline const char *EnumNameaniCalloutFeatureType(aniCalloutFeatureType e) {
   return EnumNamesaniCalloutFeatureType()[index];
 }
 
+/// Semantic class of a ground object detected in overhead satellite or aerial imagery.
+/// Append new values only; never reorder or reuse ordinals.
+enum aniGroundObjectClass : int8_t {
+  aniGroundObjectClass_UNSPECIFIED = 0,
+  aniGroundObjectClass_FIXED_WING_FIGHTER = 1,
+  aniGroundObjectClass_FIXED_WING_BOMBER = 2,
+  aniGroundObjectClass_FIXED_WING_TRANSPORT = 3,
+  aniGroundObjectClass_FIXED_WING_ISR_AWACS = 4,
+  aniGroundObjectClass_HELICOPTER = 5,
+  aniGroundObjectClass_UAV = 6,
+  aniGroundObjectClass_TEL_LAUNCHER = 7,
+  aniGroundObjectClass_SAM_BATTERY = 8,
+  aniGroundObjectClass_RADAR_SITE = 9,
+  aniGroundObjectClass_ICBM_SILO_HEADWORKS = 10,
+  aniGroundObjectClass_SURFACE_WARSHIP = 11,
+  aniGroundObjectClass_AIRCRAFT_CARRIER = 12,
+  aniGroundObjectClass_SUBMARINE = 13,
+  aniGroundObjectClass_ARMORED_VEHICLE = 14,
+  aniGroundObjectClass_SUPPORT_VEHICLE = 15,
+  aniGroundObjectClass_HARDENED_AIRCRAFT_SHELTER = 16,
+  aniGroundObjectClass_FUEL_STORAGE_TANK = 17,
+  aniGroundObjectClass_RUNWAY_HELIPAD = 18,
+  aniGroundObjectClass_OTHER_OBJECT = 19,
+  aniGroundObjectClass_MIN = aniGroundObjectClass_UNSPECIFIED,
+  aniGroundObjectClass_MAX = aniGroundObjectClass_OTHER_OBJECT
+};
+
+inline const aniGroundObjectClass (&EnumValuesaniGroundObjectClass())[20] {
+  static const aniGroundObjectClass values[] = {
+    aniGroundObjectClass_UNSPECIFIED,
+    aniGroundObjectClass_FIXED_WING_FIGHTER,
+    aniGroundObjectClass_FIXED_WING_BOMBER,
+    aniGroundObjectClass_FIXED_WING_TRANSPORT,
+    aniGroundObjectClass_FIXED_WING_ISR_AWACS,
+    aniGroundObjectClass_HELICOPTER,
+    aniGroundObjectClass_UAV,
+    aniGroundObjectClass_TEL_LAUNCHER,
+    aniGroundObjectClass_SAM_BATTERY,
+    aniGroundObjectClass_RADAR_SITE,
+    aniGroundObjectClass_ICBM_SILO_HEADWORKS,
+    aniGroundObjectClass_SURFACE_WARSHIP,
+    aniGroundObjectClass_AIRCRAFT_CARRIER,
+    aniGroundObjectClass_SUBMARINE,
+    aniGroundObjectClass_ARMORED_VEHICLE,
+    aniGroundObjectClass_SUPPORT_VEHICLE,
+    aniGroundObjectClass_HARDENED_AIRCRAFT_SHELTER,
+    aniGroundObjectClass_FUEL_STORAGE_TANK,
+    aniGroundObjectClass_RUNWAY_HELIPAD,
+    aniGroundObjectClass_OTHER_OBJECT
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesaniGroundObjectClass() {
+  static const char * const names[21] = {
+    "UNSPECIFIED",
+    "FIXED_WING_FIGHTER",
+    "FIXED_WING_BOMBER",
+    "FIXED_WING_TRANSPORT",
+    "FIXED_WING_ISR_AWACS",
+    "HELICOPTER",
+    "UAV",
+    "TEL_LAUNCHER",
+    "SAM_BATTERY",
+    "RADAR_SITE",
+    "ICBM_SILO_HEADWORKS",
+    "SURFACE_WARSHIP",
+    "AIRCRAFT_CARRIER",
+    "SUBMARINE",
+    "ARMORED_VEHICLE",
+    "SUPPORT_VEHICLE",
+    "HARDENED_AIRCRAFT_SHELTER",
+    "FUEL_STORAGE_TANK",
+    "RUNWAY_HELIPAD",
+    "OTHER_OBJECT",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameaniGroundObjectClass(aniGroundObjectClass e) {
+  if (::flatbuffers::IsOutRange(e, aniGroundObjectClass_UNSPECIFIED, aniGroundObjectClass_OTHER_OBJECT)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesaniGroundObjectClass()[index];
+}
+
 /// One labelled feature of the picture, with its measured size. NaN means not stated.
 struct ANICallout FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef ANICalloutBuilder Builder;
@@ -326,6 +417,428 @@ inline ::flatbuffers::Offset<ANICallout> CreateANICalloutDirect(
       NOTES__);
 }
 
+/// One georeferenced oriented ground-object detection extracted from overhead satellite imagery,
+/// optionally linked to its matched and footprint-scaled 3D visual asset ($VAM / $PVD).
+struct ANIGroundDetection FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ANIGroundDetectionBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_DETECTION_ID = 4,
+    VT_OBJECT_CLASS = 6,
+    VT_LABEL = 8,
+    VT_SUBTYPE_LABEL = 10,
+    VT_CONFIDENCE = 12,
+    VT_CENTER_LAT_DEG = 14,
+    VT_CENTER_LON_DEG = 16,
+    VT_ELEVATION_M = 18,
+    VT_HEADING_DEG = 20,
+    VT_LENGTH_M = 22,
+    VT_WIDTH_M = 24,
+    VT_HEIGHT_M = 26,
+    VT_WINGSPAN_M = 28,
+    VT_FOOTPRINT_LON_LAT_DEG = 30,
+    VT_PIXEL_OBB_XYWHR = 32,
+    VT_GDI_ID = 34,
+    VT_GDI_CID = 36,
+    VT_SITE_ID = 38,
+    VT_VAM_ID = 40,
+    VT_VAM_CID = 42,
+    VT_VAM_VARIANT_ID = 44,
+    VT_PVD_VEHICLE_ID = 46,
+    VT_MODEL_SCALE_FACTOR = 48,
+    VT_MODEL_SCALE_XYZ = 50,
+    VT_MODEL_FIT_RESIDUAL_M = 52,
+    VT_DETECTOR_MODEL_ID = 54,
+    VT_NOTES = 56
+  };
+  /// Stable detection identifier within this $ANI record.
+  const ::flatbuffers::String *DETECTION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DETECTION_ID);
+  }
+  /// Semantic ground object class.
+  aniGroundObjectClass OBJECT_CLASS() const {
+    return static_cast<aniGroundObjectClass>(GetField<int8_t>(VT_OBJECT_CLASS, 0));
+  }
+  /// Raw detector class label (e.g. "plane", "ship", "large-vehicle", "tel-launcher").
+  const ::flatbuffers::String *LABEL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LABEL);
+  }
+  /// Fine-grained classification subtype (e.g. "B-52H", "F-35A", "Arleigh Burke", "DF-41 TEL").
+  const ::flatbuffers::String *SUBTYPE_LABEL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SUBTYPE_LABEL);
+  }
+  /// Detection / classification confidence in [0, 1]. NaN when not stated.
+  float CONFIDENCE() const {
+    return GetField<float>(VT_CONFIDENCE, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Detection centroid geodetic latitude, WGS-84 degrees north. NaN when not stated.
+  double CENTER_LAT_DEG() const {
+    return GetField<double>(VT_CENTER_LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Detection centroid geodetic longitude, WGS-84 degrees east. NaN when not stated.
+  double CENTER_LON_DEG() const {
+    return GetField<double>(VT_CENTER_LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Local ground elevation at detection centroid above WGS-84 ellipsoid, m. NaN when not stated.
+  double ELEVATION_M() const {
+    return GetField<double>(VT_ELEVATION_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Oriented major-axis heading clockwise from true north, degrees [0, 360). NaN when not stated.
+  float HEADING_DEG() const {
+    return GetField<float>(VT_HEADING_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Estimated physical length along major axis, m. NaN when not stated.
+  float LENGTH_M() const {
+    return GetField<float>(VT_LENGTH_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Estimated physical width / beam across minor axis, m. NaN when not stated.
+  float WIDTH_M() const {
+    return GetField<float>(VT_WIDTH_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Estimated physical height above ground, m. NaN when not stated.
+  float HEIGHT_M() const {
+    return GetField<float>(VT_HEIGHT_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Estimated aircraft wingspan (when applicable), m. NaN when not stated.
+  float WINGSPAN_M() const {
+    return GetField<float>(VT_WINGSPAN_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Oriented bounding polygon vertices as consecutive [lon, lat, ...] WGS-84 degree pairs.
+  const ::flatbuffers::Vector<double> *FOOTPRINT_LON_LAT_DEG() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_FOOTPRINT_LON_LAT_DEG);
+  }
+  /// Image-space oriented bounding box [cx_px, cy_px, w_px, h_px, angle_rad].
+  const ::flatbuffers::Vector<float> *PIXEL_OBB_XYWHR() const {
+    return GetPointer<const ::flatbuffers::Vector<float> *>(VT_PIXEL_OBB_XYWHR);
+  }
+  /// Source $GDI ground imagery record identifier from which this detection was extracted.
+  const ::flatbuffers::String *GDI_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GDI_ID);
+  }
+  /// Optional CIDv1 of the source $GDI record.
+  const ::flatbuffers::String *GDI_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GDI_CID);
+  }
+  /// Associated military base or launch site $SIT.ID where the object was observed.
+  const ::flatbuffers::String *SITE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SITE_ID);
+  }
+  /// Matched 3D visual asset manifest $VAM.ID instantiated for this detection.
+  const ::flatbuffers::String *VAM_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VAM_ID);
+  }
+  /// Optional CIDv1 of the matched $VAM record.
+  const ::flatbuffers::String *VAM_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VAM_CID);
+  }
+  /// Selected $VAM variant identifier.
+  const ::flatbuffers::String *VAM_VARIANT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VAM_VARIANT_ID);
+  }
+  /// Optional matched $PVD procedural/parametric vehicle definition identifier.
+  const ::flatbuffers::String *PVD_VEHICLE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PVD_VEHICLE_ID);
+  }
+  /// Uniform scale factor applied to fit the canonical 3D model to the detected footprint. NaN when unscaled.
+  float MODEL_SCALE_FACTOR() const {
+    return GetField<float>(VT_MODEL_SCALE_FACTOR, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Optional non-uniform [sx, sy, sz] scale vector applied to fit length/width/height.
+  const ::flatbuffers::Vector<float> *MODEL_SCALE_XYZ() const {
+    return GetPointer<const ::flatbuffers::Vector<float> *>(VT_MODEL_SCALE_XYZ);
+  }
+  /// Residual RMS dimensional fit error between the resized 3D model and measured footprint, m. NaN when not stated.
+  float MODEL_FIT_RESIDUAL_M() const {
+    return GetField<float>(VT_MODEL_FIT_RESIDUAL_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Identifier of the ONNX/WASM detector or classifier model that produced this detection.
+  const ::flatbuffers::String *DETECTOR_MODEL_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DETECTOR_MODEL_ID);
+  }
+  /// Additional analyst or automated pipeline notes.
+  const ::flatbuffers::String *NOTES() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NOTES);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_DETECTION_ID) &&
+           verifier.VerifyString(DETECTION_ID()) &&
+           VerifyField<int8_t>(verifier, VT_OBJECT_CLASS, 1) &&
+           VerifyOffset(verifier, VT_LABEL) &&
+           verifier.VerifyString(LABEL()) &&
+           VerifyOffset(verifier, VT_SUBTYPE_LABEL) &&
+           verifier.VerifyString(SUBTYPE_LABEL()) &&
+           VerifyField<float>(verifier, VT_CONFIDENCE, 4) &&
+           VerifyField<double>(verifier, VT_CENTER_LAT_DEG, 8) &&
+           VerifyField<double>(verifier, VT_CENTER_LON_DEG, 8) &&
+           VerifyField<double>(verifier, VT_ELEVATION_M, 8) &&
+           VerifyField<float>(verifier, VT_HEADING_DEG, 4) &&
+           VerifyField<float>(verifier, VT_LENGTH_M, 4) &&
+           VerifyField<float>(verifier, VT_WIDTH_M, 4) &&
+           VerifyField<float>(verifier, VT_HEIGHT_M, 4) &&
+           VerifyField<float>(verifier, VT_WINGSPAN_M, 4) &&
+           VerifyOffset(verifier, VT_FOOTPRINT_LON_LAT_DEG) &&
+           verifier.VerifyVector(FOOTPRINT_LON_LAT_DEG()) &&
+           VerifyOffset(verifier, VT_PIXEL_OBB_XYWHR) &&
+           verifier.VerifyVector(PIXEL_OBB_XYWHR()) &&
+           VerifyOffset(verifier, VT_GDI_ID) &&
+           verifier.VerifyString(GDI_ID()) &&
+           VerifyOffset(verifier, VT_GDI_CID) &&
+           verifier.VerifyString(GDI_CID()) &&
+           VerifyOffset(verifier, VT_SITE_ID) &&
+           verifier.VerifyString(SITE_ID()) &&
+           VerifyOffset(verifier, VT_VAM_ID) &&
+           verifier.VerifyString(VAM_ID()) &&
+           VerifyOffset(verifier, VT_VAM_CID) &&
+           verifier.VerifyString(VAM_CID()) &&
+           VerifyOffset(verifier, VT_VAM_VARIANT_ID) &&
+           verifier.VerifyString(VAM_VARIANT_ID()) &&
+           VerifyOffset(verifier, VT_PVD_VEHICLE_ID) &&
+           verifier.VerifyString(PVD_VEHICLE_ID()) &&
+           VerifyField<float>(verifier, VT_MODEL_SCALE_FACTOR, 4) &&
+           VerifyOffset(verifier, VT_MODEL_SCALE_XYZ) &&
+           verifier.VerifyVector(MODEL_SCALE_XYZ()) &&
+           VerifyField<float>(verifier, VT_MODEL_FIT_RESIDUAL_M, 4) &&
+           VerifyOffset(verifier, VT_DETECTOR_MODEL_ID) &&
+           verifier.VerifyString(DETECTOR_MODEL_ID()) &&
+           VerifyOffset(verifier, VT_NOTES) &&
+           verifier.VerifyString(NOTES()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ANIGroundDetectionBuilder {
+  typedef ANIGroundDetection Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_DETECTION_ID(::flatbuffers::Offset<::flatbuffers::String> DETECTION_ID) {
+    fbb_.AddOffset(ANIGroundDetection::VT_DETECTION_ID, DETECTION_ID);
+  }
+  void add_OBJECT_CLASS(aniGroundObjectClass OBJECT_CLASS) {
+    fbb_.AddElement<int8_t>(ANIGroundDetection::VT_OBJECT_CLASS, static_cast<int8_t>(OBJECT_CLASS), 0);
+  }
+  void add_LABEL(::flatbuffers::Offset<::flatbuffers::String> LABEL) {
+    fbb_.AddOffset(ANIGroundDetection::VT_LABEL, LABEL);
+  }
+  void add_SUBTYPE_LABEL(::flatbuffers::Offset<::flatbuffers::String> SUBTYPE_LABEL) {
+    fbb_.AddOffset(ANIGroundDetection::VT_SUBTYPE_LABEL, SUBTYPE_LABEL);
+  }
+  void add_CONFIDENCE(float CONFIDENCE) {
+    fbb_.AddElement<float>(ANIGroundDetection::VT_CONFIDENCE, CONFIDENCE, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_CENTER_LAT_DEG(double CENTER_LAT_DEG) {
+    fbb_.AddElement<double>(ANIGroundDetection::VT_CENTER_LAT_DEG, CENTER_LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CENTER_LON_DEG(double CENTER_LON_DEG) {
+    fbb_.AddElement<double>(ANIGroundDetection::VT_CENTER_LON_DEG, CENTER_LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ELEVATION_M(double ELEVATION_M) {
+    fbb_.AddElement<double>(ANIGroundDetection::VT_ELEVATION_M, ELEVATION_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_HEADING_DEG(float HEADING_DEG) {
+    fbb_.AddElement<float>(ANIGroundDetection::VT_HEADING_DEG, HEADING_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_LENGTH_M(float LENGTH_M) {
+    fbb_.AddElement<float>(ANIGroundDetection::VT_LENGTH_M, LENGTH_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_WIDTH_M(float WIDTH_M) {
+    fbb_.AddElement<float>(ANIGroundDetection::VT_WIDTH_M, WIDTH_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_HEIGHT_M(float HEIGHT_M) {
+    fbb_.AddElement<float>(ANIGroundDetection::VT_HEIGHT_M, HEIGHT_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_WINGSPAN_M(float WINGSPAN_M) {
+    fbb_.AddElement<float>(ANIGroundDetection::VT_WINGSPAN_M, WINGSPAN_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_FOOTPRINT_LON_LAT_DEG(::flatbuffers::Offset<::flatbuffers::Vector<double>> FOOTPRINT_LON_LAT_DEG) {
+    fbb_.AddOffset(ANIGroundDetection::VT_FOOTPRINT_LON_LAT_DEG, FOOTPRINT_LON_LAT_DEG);
+  }
+  void add_PIXEL_OBB_XYWHR(::flatbuffers::Offset<::flatbuffers::Vector<float>> PIXEL_OBB_XYWHR) {
+    fbb_.AddOffset(ANIGroundDetection::VT_PIXEL_OBB_XYWHR, PIXEL_OBB_XYWHR);
+  }
+  void add_GDI_ID(::flatbuffers::Offset<::flatbuffers::String> GDI_ID) {
+    fbb_.AddOffset(ANIGroundDetection::VT_GDI_ID, GDI_ID);
+  }
+  void add_GDI_CID(::flatbuffers::Offset<::flatbuffers::String> GDI_CID) {
+    fbb_.AddOffset(ANIGroundDetection::VT_GDI_CID, GDI_CID);
+  }
+  void add_SITE_ID(::flatbuffers::Offset<::flatbuffers::String> SITE_ID) {
+    fbb_.AddOffset(ANIGroundDetection::VT_SITE_ID, SITE_ID);
+  }
+  void add_VAM_ID(::flatbuffers::Offset<::flatbuffers::String> VAM_ID) {
+    fbb_.AddOffset(ANIGroundDetection::VT_VAM_ID, VAM_ID);
+  }
+  void add_VAM_CID(::flatbuffers::Offset<::flatbuffers::String> VAM_CID) {
+    fbb_.AddOffset(ANIGroundDetection::VT_VAM_CID, VAM_CID);
+  }
+  void add_VAM_VARIANT_ID(::flatbuffers::Offset<::flatbuffers::String> VAM_VARIANT_ID) {
+    fbb_.AddOffset(ANIGroundDetection::VT_VAM_VARIANT_ID, VAM_VARIANT_ID);
+  }
+  void add_PVD_VEHICLE_ID(::flatbuffers::Offset<::flatbuffers::String> PVD_VEHICLE_ID) {
+    fbb_.AddOffset(ANIGroundDetection::VT_PVD_VEHICLE_ID, PVD_VEHICLE_ID);
+  }
+  void add_MODEL_SCALE_FACTOR(float MODEL_SCALE_FACTOR) {
+    fbb_.AddElement<float>(ANIGroundDetection::VT_MODEL_SCALE_FACTOR, MODEL_SCALE_FACTOR, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_MODEL_SCALE_XYZ(::flatbuffers::Offset<::flatbuffers::Vector<float>> MODEL_SCALE_XYZ) {
+    fbb_.AddOffset(ANIGroundDetection::VT_MODEL_SCALE_XYZ, MODEL_SCALE_XYZ);
+  }
+  void add_MODEL_FIT_RESIDUAL_M(float MODEL_FIT_RESIDUAL_M) {
+    fbb_.AddElement<float>(ANIGroundDetection::VT_MODEL_FIT_RESIDUAL_M, MODEL_FIT_RESIDUAL_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_DETECTOR_MODEL_ID(::flatbuffers::Offset<::flatbuffers::String> DETECTOR_MODEL_ID) {
+    fbb_.AddOffset(ANIGroundDetection::VT_DETECTOR_MODEL_ID, DETECTOR_MODEL_ID);
+  }
+  void add_NOTES(::flatbuffers::Offset<::flatbuffers::String> NOTES) {
+    fbb_.AddOffset(ANIGroundDetection::VT_NOTES, NOTES);
+  }
+  explicit ANIGroundDetectionBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ANIGroundDetection> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ANIGroundDetection>(end);
+    fbb_.Required(o, ANIGroundDetection::VT_DETECTION_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ANIGroundDetection> CreateANIGroundDetection(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> DETECTION_ID = 0,
+    aniGroundObjectClass OBJECT_CLASS = aniGroundObjectClass_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> LABEL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SUBTYPE_LABEL = 0,
+    float CONFIDENCE = std::numeric_limits<float>::quiet_NaN(),
+    double CENTER_LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double CENTER_LON_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ELEVATION_M = std::numeric_limits<double>::quiet_NaN(),
+    float HEADING_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float LENGTH_M = std::numeric_limits<float>::quiet_NaN(),
+    float WIDTH_M = std::numeric_limits<float>::quiet_NaN(),
+    float HEIGHT_M = std::numeric_limits<float>::quiet_NaN(),
+    float WINGSPAN_M = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> FOOTPRINT_LON_LAT_DEG = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<float>> PIXEL_OBB_XYWHR = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> GDI_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> GDI_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SITE_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> VAM_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> VAM_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> VAM_VARIANT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PVD_VEHICLE_ID = 0,
+    float MODEL_SCALE_FACTOR = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<float>> MODEL_SCALE_XYZ = 0,
+    float MODEL_FIT_RESIDUAL_M = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> DETECTOR_MODEL_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0) {
+  ANIGroundDetectionBuilder builder_(_fbb);
+  builder_.add_ELEVATION_M(ELEVATION_M);
+  builder_.add_CENTER_LON_DEG(CENTER_LON_DEG);
+  builder_.add_CENTER_LAT_DEG(CENTER_LAT_DEG);
+  builder_.add_NOTES(NOTES);
+  builder_.add_DETECTOR_MODEL_ID(DETECTOR_MODEL_ID);
+  builder_.add_MODEL_FIT_RESIDUAL_M(MODEL_FIT_RESIDUAL_M);
+  builder_.add_MODEL_SCALE_XYZ(MODEL_SCALE_XYZ);
+  builder_.add_MODEL_SCALE_FACTOR(MODEL_SCALE_FACTOR);
+  builder_.add_PVD_VEHICLE_ID(PVD_VEHICLE_ID);
+  builder_.add_VAM_VARIANT_ID(VAM_VARIANT_ID);
+  builder_.add_VAM_CID(VAM_CID);
+  builder_.add_VAM_ID(VAM_ID);
+  builder_.add_SITE_ID(SITE_ID);
+  builder_.add_GDI_CID(GDI_CID);
+  builder_.add_GDI_ID(GDI_ID);
+  builder_.add_PIXEL_OBB_XYWHR(PIXEL_OBB_XYWHR);
+  builder_.add_FOOTPRINT_LON_LAT_DEG(FOOTPRINT_LON_LAT_DEG);
+  builder_.add_WINGSPAN_M(WINGSPAN_M);
+  builder_.add_HEIGHT_M(HEIGHT_M);
+  builder_.add_WIDTH_M(WIDTH_M);
+  builder_.add_LENGTH_M(LENGTH_M);
+  builder_.add_HEADING_DEG(HEADING_DEG);
+  builder_.add_CONFIDENCE(CONFIDENCE);
+  builder_.add_SUBTYPE_LABEL(SUBTYPE_LABEL);
+  builder_.add_LABEL(LABEL);
+  builder_.add_DETECTION_ID(DETECTION_ID);
+  builder_.add_OBJECT_CLASS(OBJECT_CLASS);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ANIGroundDetection> CreateANIGroundDetectionDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *DETECTION_ID = nullptr,
+    aniGroundObjectClass OBJECT_CLASS = aniGroundObjectClass_UNSPECIFIED,
+    const char *LABEL = nullptr,
+    const char *SUBTYPE_LABEL = nullptr,
+    float CONFIDENCE = std::numeric_limits<float>::quiet_NaN(),
+    double CENTER_LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double CENTER_LON_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ELEVATION_M = std::numeric_limits<double>::quiet_NaN(),
+    float HEADING_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float LENGTH_M = std::numeric_limits<float>::quiet_NaN(),
+    float WIDTH_M = std::numeric_limits<float>::quiet_NaN(),
+    float HEIGHT_M = std::numeric_limits<float>::quiet_NaN(),
+    float WINGSPAN_M = std::numeric_limits<float>::quiet_NaN(),
+    const std::vector<double> *FOOTPRINT_LON_LAT_DEG = nullptr,
+    const std::vector<float> *PIXEL_OBB_XYWHR = nullptr,
+    const char *GDI_ID = nullptr,
+    const char *GDI_CID = nullptr,
+    const char *SITE_ID = nullptr,
+    const char *VAM_ID = nullptr,
+    const char *VAM_CID = nullptr,
+    const char *VAM_VARIANT_ID = nullptr,
+    const char *PVD_VEHICLE_ID = nullptr,
+    float MODEL_SCALE_FACTOR = std::numeric_limits<float>::quiet_NaN(),
+    const std::vector<float> *MODEL_SCALE_XYZ = nullptr,
+    float MODEL_FIT_RESIDUAL_M = std::numeric_limits<float>::quiet_NaN(),
+    const char *DETECTOR_MODEL_ID = nullptr,
+    const char *NOTES = nullptr) {
+  auto DETECTION_ID__ = DETECTION_ID ? _fbb.CreateString(DETECTION_ID) : 0;
+  auto LABEL__ = LABEL ? _fbb.CreateString(LABEL) : 0;
+  auto SUBTYPE_LABEL__ = SUBTYPE_LABEL ? _fbb.CreateString(SUBTYPE_LABEL) : 0;
+  auto FOOTPRINT_LON_LAT_DEG__ = FOOTPRINT_LON_LAT_DEG ? _fbb.CreateVector<double>(*FOOTPRINT_LON_LAT_DEG) : 0;
+  auto PIXEL_OBB_XYWHR__ = PIXEL_OBB_XYWHR ? _fbb.CreateVector<float>(*PIXEL_OBB_XYWHR) : 0;
+  auto GDI_ID__ = GDI_ID ? _fbb.CreateString(GDI_ID) : 0;
+  auto GDI_CID__ = GDI_CID ? _fbb.CreateString(GDI_CID) : 0;
+  auto SITE_ID__ = SITE_ID ? _fbb.CreateString(SITE_ID) : 0;
+  auto VAM_ID__ = VAM_ID ? _fbb.CreateString(VAM_ID) : 0;
+  auto VAM_CID__ = VAM_CID ? _fbb.CreateString(VAM_CID) : 0;
+  auto VAM_VARIANT_ID__ = VAM_VARIANT_ID ? _fbb.CreateString(VAM_VARIANT_ID) : 0;
+  auto PVD_VEHICLE_ID__ = PVD_VEHICLE_ID ? _fbb.CreateString(PVD_VEHICLE_ID) : 0;
+  auto MODEL_SCALE_XYZ__ = MODEL_SCALE_XYZ ? _fbb.CreateVector<float>(*MODEL_SCALE_XYZ) : 0;
+  auto DETECTOR_MODEL_ID__ = DETECTOR_MODEL_ID ? _fbb.CreateString(DETECTOR_MODEL_ID) : 0;
+  auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
+  return CreateANIGroundDetection(
+      _fbb,
+      DETECTION_ID__,
+      OBJECT_CLASS,
+      LABEL__,
+      SUBTYPE_LABEL__,
+      CONFIDENCE,
+      CENTER_LAT_DEG,
+      CENTER_LON_DEG,
+      ELEVATION_M,
+      HEADING_DEG,
+      LENGTH_M,
+      WIDTH_M,
+      HEIGHT_M,
+      WINGSPAN_M,
+      FOOTPRINT_LON_LAT_DEG__,
+      PIXEL_OBB_XYWHR__,
+      GDI_ID__,
+      GDI_CID__,
+      SITE_ID__,
+      VAM_ID__,
+      VAM_CID__,
+      VAM_VARIANT_ID__,
+      PVD_VEHICLE_ID__,
+      MODEL_SCALE_FACTOR,
+      MODEL_SCALE_XYZ__,
+      MODEL_FIT_RESIDUAL_M,
+      DETECTOR_MODEL_ID__,
+      NOTES__);
+}
+
 /// Analytic Imagery Product
 struct ANI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef ANIBuilder Builder;
@@ -359,7 +872,11 @@ struct ANI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_IMAGE_URI = 56,
     VT_LICENSE_CLASS = 58,
     VT_SOURCE_CITATION = 60,
-    VT_CALLOUTS = 62
+    VT_CALLOUTS = 62,
+    VT_SITE_ID = 64,
+    VT_GDI_CID = 66,
+    VT_PROVENANCE = 68,
+    VT_GROUND_DETECTIONS = 70
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -481,6 +998,22 @@ struct ANI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<ANICallout>> *CALLOUTS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ANICallout>> *>(VT_CALLOUTS);
   }
+  /// Associated ground site or military base $SIT.ID analyzed by this product.
+  const ::flatbuffers::String *SITE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SITE_ID);
+  }
+  /// Optional CIDv1 of the source $GDI ground imagery record.
+  const ::flatbuffers::String *GDI_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GDI_CID);
+  }
+  /// Provenance of the imagery and analytic pipeline.
+  const PVN *PROVENANCE() const {
+    return GetPointer<const PVN *>(VT_PROVENANCE);
+  }
+  /// Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ANIGroundDetection>> *GROUND_DETECTIONS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ANIGroundDetection>> *>(VT_GROUND_DETECTIONS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -534,6 +1067,15 @@ struct ANI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_CALLOUTS) &&
            verifier.VerifyVector(CALLOUTS()) &&
            verifier.VerifyVectorOfTables(CALLOUTS()) &&
+           VerifyOffset(verifier, VT_SITE_ID) &&
+           verifier.VerifyString(SITE_ID()) &&
+           VerifyOffset(verifier, VT_GDI_CID) &&
+           verifier.VerifyString(GDI_CID()) &&
+           VerifyOffset(verifier, VT_PROVENANCE) &&
+           verifier.VerifyTable(PROVENANCE()) &&
+           VerifyOffset(verifier, VT_GROUND_DETECTIONS) &&
+           verifier.VerifyVector(GROUND_DETECTIONS()) &&
+           verifier.VerifyVectorOfTables(GROUND_DETECTIONS()) &&
            verifier.EndTable();
   }
 };
@@ -632,6 +1174,18 @@ struct ANIBuilder {
   void add_CALLOUTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ANICallout>>> CALLOUTS) {
     fbb_.AddOffset(ANI::VT_CALLOUTS, CALLOUTS);
   }
+  void add_SITE_ID(::flatbuffers::Offset<::flatbuffers::String> SITE_ID) {
+    fbb_.AddOffset(ANI::VT_SITE_ID, SITE_ID);
+  }
+  void add_GDI_CID(::flatbuffers::Offset<::flatbuffers::String> GDI_CID) {
+    fbb_.AddOffset(ANI::VT_GDI_CID, GDI_CID);
+  }
+  void add_PROVENANCE(::flatbuffers::Offset<PVN> PROVENANCE) {
+    fbb_.AddOffset(ANI::VT_PROVENANCE, PROVENANCE);
+  }
+  void add_GROUND_DETECTIONS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ANIGroundDetection>>> GROUND_DETECTIONS) {
+    fbb_.AddOffset(ANI::VT_GROUND_DETECTIONS, GROUND_DETECTIONS);
+  }
   explicit ANIBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -674,7 +1228,11 @@ inline ::flatbuffers::Offset<ANI> CreateANI(
     ::flatbuffers::Offset<::flatbuffers::String> IMAGE_URI = 0,
     ::flatbuffers::Offset<::flatbuffers::String> LICENSE_CLASS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SOURCE_CITATION = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ANICallout>>> CALLOUTS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ANICallout>>> CALLOUTS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SITE_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> GDI_CID = 0,
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ANIGroundDetection>>> GROUND_DETECTIONS = 0) {
   ANIBuilder builder_(_fbb);
   builder_.add_TARGET_GSD_CM(TARGET_GSD_CM);
   builder_.add_IMAGER_TARGET_RANGE_KM(IMAGER_TARGET_RANGE_KM);
@@ -684,6 +1242,10 @@ inline ::flatbuffers::Offset<ANI> CreateANI(
   builder_.add_FOV(FOV);
   builder_.add_DEC(DEC);
   builder_.add_RA(RA);
+  builder_.add_GROUND_DETECTIONS(GROUND_DETECTIONS);
+  builder_.add_PROVENANCE(PROVENANCE);
+  builder_.add_GDI_CID(GDI_CID);
+  builder_.add_SITE_ID(SITE_ID);
   builder_.add_CALLOUTS(CALLOUTS);
   builder_.add_SOURCE_CITATION(SOURCE_CITATION);
   builder_.add_LICENSE_CLASS(LICENSE_CLASS);
@@ -740,7 +1302,11 @@ inline ::flatbuffers::Offset<ANI> CreateANIDirect(
     const char *IMAGE_URI = nullptr,
     const char *LICENSE_CLASS = nullptr,
     const char *SOURCE_CITATION = nullptr,
-    const std::vector<::flatbuffers::Offset<ANICallout>> *CALLOUTS = nullptr) {
+    const std::vector<::flatbuffers::Offset<ANICallout>> *CALLOUTS = nullptr,
+    const char *SITE_ID = nullptr,
+    const char *GDI_CID = nullptr,
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    const std::vector<::flatbuffers::Offset<ANIGroundDetection>> *GROUND_DETECTIONS = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto SOURCE_ID__ = SOURCE_ID ? _fbb.CreateString(SOURCE_ID) : 0;
   auto SOURCE_TYPE__ = SOURCE_TYPE ? _fbb.CreateString(SOURCE_TYPE) : 0;
@@ -759,6 +1325,9 @@ inline ::flatbuffers::Offset<ANI> CreateANIDirect(
   auto LICENSE_CLASS__ = LICENSE_CLASS ? _fbb.CreateString(LICENSE_CLASS) : 0;
   auto SOURCE_CITATION__ = SOURCE_CITATION ? _fbb.CreateString(SOURCE_CITATION) : 0;
   auto CALLOUTS__ = CALLOUTS ? _fbb.CreateVector<::flatbuffers::Offset<ANICallout>>(*CALLOUTS) : 0;
+  auto SITE_ID__ = SITE_ID ? _fbb.CreateString(SITE_ID) : 0;
+  auto GDI_CID__ = GDI_CID ? _fbb.CreateString(GDI_CID) : 0;
+  auto GROUND_DETECTIONS__ = GROUND_DETECTIONS ? _fbb.CreateVector<::flatbuffers::Offset<ANIGroundDetection>>(*GROUND_DETECTIONS) : 0;
   return CreateANI(
       _fbb,
       ID__,
@@ -790,7 +1359,11 @@ inline ::flatbuffers::Offset<ANI> CreateANIDirect(
       IMAGE_URI__,
       LICENSE_CLASS__,
       SOURCE_CITATION__,
-      CALLOUTS__);
+      CALLOUTS__,
+      SITE_ID__,
+      GDI_CID__,
+      PROVENANCE,
+      GROUND_DETECTIONS__);
 }
 
 inline const ANI *GetANI(const void *buf) {

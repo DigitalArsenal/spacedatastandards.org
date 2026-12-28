@@ -193,6 +193,31 @@ public final class ANI extends com.google.flatbuffers.Table {
   public int CALLOUTSLength() { int o = __offset(62); return o != 0 ? __vector_len(o) : 0; }
   public ANICallout.Vector calloutsVector() { return calloutsVector(new ANICallout.Vector()); }
   public ANICallout.Vector calloutsVector(ANICallout.Vector obj) { int o = __offset(62); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Associated ground site or military base $SIT.ID analyzed by this product.
+   */
+  public String SITE_ID() { int o = __offset(64); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SITE_IDAsByteBuffer() { return __vector_as_bytebuffer(64, 1); }
+  public ByteBuffer SITE_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 64, 1); }
+  /**
+   * Optional CIDv1 of the source $GDI ground imagery record.
+   */
+  public String GDI_CID() { int o = __offset(66); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer GDI_CIDAsByteBuffer() { return __vector_as_bytebuffer(66, 1); }
+  public ByteBuffer GDI_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 66, 1); }
+  /**
+   * Provenance of the imagery and analytic pipeline.
+   */
+  public PVN PROVENANCE() { return PROVENANCE(new PVN()); }
+  public PVN PROVENANCE(PVN obj) { int o = __offset(68); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings.
+   */
+  public ANIGroundDetection GROUND_DETECTIONS(int j) { return GROUND_DETECTIONS(new ANIGroundDetection(), j); }
+  public ANIGroundDetection GROUND_DETECTIONS(ANIGroundDetection obj, int j) { int o = __offset(70); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int GROUND_DETECTIONSLength() { int o = __offset(70); return o != 0 ? __vector_len(o) : 0; }
+  public ANIGroundDetection.Vector groundDetectionsVector() { return groundDetectionsVector(new ANIGroundDetection.Vector()); }
+  public ANIGroundDetection.Vector groundDetectionsVector(ANIGroundDetection.Vector obj) { int o = __offset(70); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createANI(FlatBufferBuilder builder,
       int IDOffset,
@@ -224,8 +249,12 @@ public final class ANI extends com.google.flatbuffers.Table {
       int IMAGE_URIOffset,
       int LICENSE_CLASSOffset,
       int SOURCE_CITATIONOffset,
-      int CALLOUTSOffset) {
-    builder.startTable(30);
+      int CALLOUTSOffset,
+      int SITE_IDOffset,
+      int GDI_CIDOffset,
+      int PROVENANCEOffset,
+      int GROUND_DETECTIONSOffset) {
+    builder.startTable(34);
     ANI.addTargetGsdCm(builder, TARGET_GSD_CM);
     ANI.addImagerTargetRangeKm(builder, IMAGER_TARGET_RANGE_KM);
     ANI.addQuality(builder, QUALITY);
@@ -234,6 +263,10 @@ public final class ANI extends com.google.flatbuffers.Table {
     ANI.addFov(builder, FOV);
     ANI.addDec(builder, DEC);
     ANI.addRa(builder, RA);
+    ANI.addGroundDetections(builder, GROUND_DETECTIONSOffset);
+    ANI.addProvenance(builder, PROVENANCEOffset);
+    ANI.addGdiCid(builder, GDI_CIDOffset);
+    ANI.addSiteId(builder, SITE_IDOffset);
     ANI.addCallouts(builder, CALLOUTSOffset);
     ANI.addSourceCitation(builder, SOURCE_CITATIONOffset);
     ANI.addLicenseClass(builder, LICENSE_CLASSOffset);
@@ -259,7 +292,7 @@ public final class ANI extends com.google.flatbuffers.Table {
     return ANI.endANI(builder);
   }
 
-  public static void startANI(FlatBufferBuilder builder) { builder.startTable(30); }
+  public static void startANI(FlatBufferBuilder builder) { builder.startTable(34); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addSourceId(FlatBufferBuilder builder, int SOURCE_IDOffset) { builder.addOffset(1, SOURCE_IDOffset, 0); }
   public static void addSourceType(FlatBufferBuilder builder, int SOURCE_TYPEOffset) { builder.addOffset(2, SOURCE_TYPEOffset, 0); }
@@ -298,6 +331,12 @@ public final class ANI extends com.google.flatbuffers.Table {
   public static void addCallouts(FlatBufferBuilder builder, int CALLOUTSOffset) { builder.addOffset(29, CALLOUTSOffset, 0); }
   public static int createCalloutsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startCalloutsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addSiteId(FlatBufferBuilder builder, int SITE_IDOffset) { builder.addOffset(30, SITE_IDOffset, 0); }
+  public static void addGdiCid(FlatBufferBuilder builder, int GDI_CIDOffset) { builder.addOffset(31, GDI_CIDOffset, 0); }
+  public static void addProvenance(FlatBufferBuilder builder, int PROVENANCEOffset) { builder.addOffset(32, PROVENANCEOffset, 0); }
+  public static void addGroundDetections(FlatBufferBuilder builder, int GROUND_DETECTIONSOffset) { builder.addOffset(33, GROUND_DETECTIONSOffset, 0); }
+  public static int createGroundDetectionsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startGroundDetectionsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endANI(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

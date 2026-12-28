@@ -14,6 +14,17 @@ class lamMissionPhase
     const ORBIT_INSERTION = 7;
     const ABORT = 8;
     const COMPLETE = 9;
+    const POWERED_GLIDE = 10;
+    const HYPERSONIC_GLIDE = 11;
+    const MIDCOURSE_COAST = 12;
+    const PBV_DEPLOYMENT = 13;
+    const MIRV_SEPARATION = 14;
+    const REENTRY = 15;
+    const TERMINAL = 16;
+    const INTERCEPT = 17;
+    const IMPACT = 18;
+    const CRUISE = 19;
+    const DETONATION = 20;
 
     private static $names = array(
         lamMissionPhase::UNKNOWN=>"UNKNOWN",
@@ -26,6 +37,17 @@ class lamMissionPhase
         lamMissionPhase::ORBIT_INSERTION=>"ORBIT_INSERTION",
         lamMissionPhase::ABORT=>"ABORT",
         lamMissionPhase::COMPLETE=>"COMPLETE",
+        lamMissionPhase::POWERED_GLIDE=>"POWERED_GLIDE",
+        lamMissionPhase::HYPERSONIC_GLIDE=>"HYPERSONIC_GLIDE",
+        lamMissionPhase::MIDCOURSE_COAST=>"MIDCOURSE_COAST",
+        lamMissionPhase::PBV_DEPLOYMENT=>"PBV_DEPLOYMENT",
+        lamMissionPhase::MIRV_SEPARATION=>"MIRV_SEPARATION",
+        lamMissionPhase::REENTRY=>"REENTRY",
+        lamMissionPhase::TERMINAL=>"TERMINAL",
+        lamMissionPhase::INTERCEPT=>"INTERCEPT",
+        lamMissionPhase::IMPACT=>"IMPACT",
+        lamMissionPhase::CRUISE=>"CRUISE",
+        lamMissionPhase::DETONATION=>"DETONATION",
     );
 
     public static function Name($e)

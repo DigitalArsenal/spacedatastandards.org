@@ -24,7 +24,12 @@
         "CO_ORBITAL_INTERCEPTOR",
         "HYPERSONIC_GLIDE",
         "MIDCOURSE_INTERCEPTOR",
-        "OWA_STRIKE_DRONE"
+        "OWA_STRIKE_DRONE",
+        "HYPERSONIC_CRUISE",
+        "ICBM",
+        "SLBM",
+        "MIRV_RV",
+        "ABM_ENDO_INTERCEPTOR"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -91,6 +96,21 @@
         },
         "OWA_STRIKE_DRONE": {
           "value": 20
+        },
+        "HYPERSONIC_CRUISE": {
+          "value": 21
+        },
+        "ICBM": {
+          "value": 22
+        },
+        "SLBM": {
+          "value": 23
+        },
+        "MIRV_RV": {
+          "value": 24
+        },
+        "ABM_ENDO_INTERCEPTOR": {
+          "value": 25
         }
       }
     },
@@ -232,7 +252,12 @@
         "MIDCOURSE_COAST",
         "DIVERT_ATTITUDE_CONTROL",
         "ACQUISITION",
-        "VIRTUAL_INTERCEPT"
+        "VIRTUAL_INTERCEPT",
+        "HYPERSONIC_GLIDE",
+        "POST_BOOST_DISPENSE",
+        "REENTRY",
+        "IMPACT",
+        "DETONATION"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -278,6 +303,21 @@
         },
         "VIRTUAL_INTERCEPT": {
           "value": 13
+        },
+        "HYPERSONIC_GLIDE": {
+          "value": 14
+        },
+        "POST_BOOST_DISPENSE": {
+          "value": 15
+        },
+        "REENTRY": {
+          "value": 16
+        },
+        "IMPACT": {
+          "value": 17
+        },
+        "DETONATION": {
+          "value": 18
         }
       }
     },
@@ -353,7 +393,11 @@
         "PENETRATOR",
         "KINETIC_HTK",
         "SUBMUNITION",
-        "OTHER"
+        "OTHER",
+        "NUCLEAR_FISSION",
+        "THERMONUCLEAR",
+        "ENHANCED_RADIATION",
+        "NUCLEAR_EMP"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -393,6 +437,18 @@
         },
         "OTHER": {
           "value": 11
+        },
+        "NUCLEAR_FISSION": {
+          "value": 12
+        },
+        "THERMONUCLEAR": {
+          "value": 13
+        },
+        "ENHANCED_RADIATION": {
+          "value": 14
+        },
+        "NUCLEAR_EMP": {
+          "value": 15
         }
       }
     },
@@ -478,6 +534,18 @@
             },
             "OTHER": {
               "value": 11
+            },
+            "NUCLEAR_FISSION": {
+              "value": 12
+            },
+            "THERMONUCLEAR": {
+              "value": 13
+            },
+            "ENHANCED_RADIATION": {
+              "value": 14
+            },
+            "NUCLEAR_EMP": {
+              "value": 15
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -515,6 +583,89 @@
           "type": "string",
           "description": "Source citation or public-estimate provenance note.",
           "x-flatbuffer-type": "string"
+        },
+        "YIELD_KT": {
+          "type": "number",
+          "description": "Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MIN_YIELD_KT": {
+          "type": "number",
+          "description": "Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_YIELD_KT": {
+          "type": "number",
+          "description": "Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MIRV_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.",
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        },
+        "DECOY_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated.",
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        },
+        "CEP_M": {
+          "type": "number",
+          "description": "Circular error probable (CEP), m. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NOMINAL_BURST_HEIGHT_M": {
+          "type": "number",
+          "description": "Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MSLAeroPolarPoint": {
+      "type": "object",
+      "description": "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for missile/glide atmospheric flight.\nNaN means not stated.",
+      "properties": {
+        "MACH": {
+          "type": "number",
+          "description": "Freestream Mach number.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ALPHA_DEG": {
+          "type": "number",
+          "description": "Angle of attack, degrees.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CD": {
+          "type": "number",
+          "description": "Drag coefficient referenced to REFERENCE_AREA_M2.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CL": {
+          "type": "number",
+          "description": "Lift coefficient referenced to REFERENCE_AREA_M2.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "L_OVER_D": {
+          "type": "number",
+          "description": "Lift-to-drag ratio at this flight condition.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false
@@ -819,6 +970,66 @@
           "$ref": "#/definitions/MSLTestFlight",
           "description": "Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).",
           "x-flatbuffer-type": "MSLTestFlight"
+        },
+        "ROC_ID": {
+          "type": "string",
+          "description": "Identifier of the paired $ROC multi-stage propulsion configuration.",
+          "x-flatbuffer-type": "string"
+        },
+        "ROC_CID": {
+          "type": "string",
+          "description": "Optional CIDv1 of the paired $ROC propulsion record.",
+          "x-flatbuffer-type": "string"
+        },
+        "MIN_RANGE_KM": {
+          "type": "number",
+          "description": "Minimum operational engagement range, km. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_RANGE_KM": {
+          "type": "number",
+          "description": "Maximum operational range, km. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "APOGEE_KM": {
+          "type": "number",
+          "description": "Nominal ballistic trajectory apogee altitude, km. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CEP_M": {
+          "type": "number",
+          "description": "Circular error probable (CEP), m. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "REFERENCE_AREA_M2": {
+          "type": "number",
+          "description": "Aerodynamic reference cross-sectional area, m^2. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DRAG_COEFFICIENT": {
+          "type": "number",
+          "description": "Nominal zero-lift drag coefficient. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HYPERSONIC_L_OVER_D": {
+          "type": "number",
+          "description": "Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AERO_POLAR": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MSLAeroPolarPoint"
+          },
+          "description": "Tabulated aerodynamic polar across Mach and angle-of-attack regimes.",
+          "x-flatbuffer-type": "[MSLAeroPolarPoint]"
         }
       },
       "additionalProperties": false

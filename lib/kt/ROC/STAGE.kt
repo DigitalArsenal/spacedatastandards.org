@@ -183,6 +183,78 @@ class STAGE : Table() {
             val o = __offset(30)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Outer diameter of the stage, m. NaN: not stated.
+     */
+    val diameterM : Double
+        get() {
+            val o = __offset(32)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Overall length of the stage, m. NaN: not stated.
+     */
+    val lengthM : Double
+        get() {
+            val o = __offset(34)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Aerodynamic reference cross-sectional area, m^2. NaN: not stated.
+     */
+    val referenceAreaM2 : Double
+        get() {
+            val o = __offset(36)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.
+     */
+    val dragCoefficient : Double
+        get() {
+            val o = __offset(38)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.
+     */
+    val ignitionDelayS : Double
+        get() {
+            val o = __offset(40)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Delay after burnout before stage jettison / separation, s. NaN: not stated.
+     */
+    val separationOffsetS : Double
+        get() {
+            val o = __offset(42)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * True when this stage separates and drops after burnout.
+     */
+    val dropOnBurnout : Boolean
+        get() {
+            val o = __offset(44)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else true
+        }
+    /**
+     * Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
+     */
+    fun aeroPolar(j: Int) : ROCAeroPolarPoint? = aeroPolar(ROCAeroPolarPoint(), j)
+    fun aeroPolar(obj: ROCAeroPolarPoint, j: Int) : ROCAeroPolarPoint? {
+        val o = __offset(46)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val aeroPolarLength : Int
+        get() {
+            val o = __offset(46); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSTAGE(_bb: ByteBuffer): STAGE = getRootAsSTAGE(_bb, STAGE())
@@ -190,13 +262,20 @@ class STAGE : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSTAGE(builder: FlatBufferBuilder, stageNumber: Int, enginesOffset: Int, fuelTypeOffset: Int, thrust: Double, burnDuration: Double, propellantMassKg: Double, dryMassKg: Double, figureSourcesOffset: Int, reusable: Boolean, recoveryMode: Byte, ratedReuseCycles: UShort, manufacturerEpmIdOffset: Int, compatiblePartnerStagesOffset: Int, hypersonicLOverD: Double) : Int {
-            builder.startTable(14)
+        fun createSTAGE(builder: FlatBufferBuilder, stageNumber: Int, enginesOffset: Int, fuelTypeOffset: Int, thrust: Double, burnDuration: Double, propellantMassKg: Double, dryMassKg: Double, figureSourcesOffset: Int, reusable: Boolean, recoveryMode: Byte, ratedReuseCycles: UShort, manufacturerEpmIdOffset: Int, compatiblePartnerStagesOffset: Int, hypersonicLOverD: Double, diameterM: Double, lengthM: Double, referenceAreaM2: Double, dragCoefficient: Double, ignitionDelayS: Double, separationOffsetS: Double, dropOnBurnout: Boolean, aeroPolarOffset: Int) : Int {
+            builder.startTable(22)
+            addSEPARATIONOFFSETS(builder, separationOffsetS)
+            addIGNITIONDELAYS(builder, ignitionDelayS)
+            addDRAGCOEFFICIENT(builder, dragCoefficient)
+            addREFERENCEAREAM2(builder, referenceAreaM2)
+            addLENGTHM(builder, lengthM)
+            addDIAMETERM(builder, diameterM)
             addHYPERSONICLOVERD(builder, hypersonicLOverD)
             addDRYMASSKG(builder, dryMassKg)
             addPROPELLANTMASSKG(builder, propellantMassKg)
             addBURNDURATION(builder, burnDuration)
             addTHRUST(builder, thrust)
+            addAEROPOLAR(builder, aeroPolarOffset)
             addCOMPATIBLEPARTNERSTAGES(builder, compatiblePartnerStagesOffset)
             addMANUFACTUREREPMID(builder, manufacturerEpmIdOffset)
             addFIGURESOURCES(builder, figureSourcesOffset)
@@ -204,11 +283,12 @@ class STAGE : Table() {
             addENGINES(builder, enginesOffset)
             addSTAGENUMBER(builder, stageNumber)
             addRATEDREUSECYCLES(builder, ratedReuseCycles)
+            addDROPONBURNOUT(builder, dropOnBurnout)
             addRECOVERYMODE(builder, recoveryMode)
             addREUSABLE(builder, reusable)
             return endSTAGE(builder)
         }
-        fun startSTAGE(builder: FlatBufferBuilder) = builder.startTable(14)
+        fun startSTAGE(builder: FlatBufferBuilder) = builder.startTable(22)
         fun addSTAGENUMBER(builder: FlatBufferBuilder, stageNumber: Int) = builder.addInt(0, stageNumber, 0)
         fun addENGINES(builder: FlatBufferBuilder, engines: Int) = builder.addOffset(1, engines, 0)
         fun createEnginesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
@@ -247,6 +327,22 @@ class STAGE : Table() {
         }
         fun startCompatiblePartnerStagesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addHYPERSONICLOVERD(builder: FlatBufferBuilder, hypersonicLOverD: Double) = builder.addDouble(13, hypersonicLOverD, Double.NaN)
+        fun addDIAMETERM(builder: FlatBufferBuilder, diameterM: Double) = builder.addDouble(14, diameterM, Double.NaN)
+        fun addLENGTHM(builder: FlatBufferBuilder, lengthM: Double) = builder.addDouble(15, lengthM, Double.NaN)
+        fun addREFERENCEAREAM2(builder: FlatBufferBuilder, referenceAreaM2: Double) = builder.addDouble(16, referenceAreaM2, Double.NaN)
+        fun addDRAGCOEFFICIENT(builder: FlatBufferBuilder, dragCoefficient: Double) = builder.addDouble(17, dragCoefficient, Double.NaN)
+        fun addIGNITIONDELAYS(builder: FlatBufferBuilder, ignitionDelayS: Double) = builder.addDouble(18, ignitionDelayS, Double.NaN)
+        fun addSEPARATIONOFFSETS(builder: FlatBufferBuilder, separationOffsetS: Double) = builder.addDouble(19, separationOffsetS, Double.NaN)
+        fun addDROPONBURNOUT(builder: FlatBufferBuilder, dropOnBurnout: Boolean) = builder.addBoolean(20, dropOnBurnout, true)
+        fun addAEROPOLAR(builder: FlatBufferBuilder, aeroPolar: Int) = builder.addOffset(21, aeroPolar, 0)
+        fun createAeroPolarVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startAeroPolarVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endSTAGE(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -35,7 +35,7 @@
     },
     "vamMorphologyProvenance" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "MANUFACTURER_CAD", "VERIFIED_NEI", "GROUND_TELESCOPE_MORPHOLOGY", "SPECULATIVE_ESTIMATE"]
+      "enum": ["UNSPECIFIED", "MANUFACTURER_CAD", "VERIFIED_NEI", "GROUND_TELESCOPE_MORPHOLOGY", "SPECULATIVE_ESTIMATE", "SATELLITE_IMAGERY_DERIVED"]
     },
     "VAMVector3" : {
       "type" : "object",

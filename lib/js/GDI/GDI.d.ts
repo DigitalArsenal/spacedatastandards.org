@@ -2,6 +2,7 @@ import * as flatbuffers from 'flatbuffers';
 import { GDIBoundingBox, GDIBoundingBoxT } from './GDIBoundingBox.js';
 import { GDIRing, GDIRingT } from './GDIRing.js';
 import { GDIStream, GDIStreamT } from './GDIStream.js';
+import { PVN, PVNT } from './PVN.js';
 import { gdiEpochMethod } from './gdiEpochMethod.js';
 import { gdiModality } from './gdiModality.js';
 import { imageFormat } from './imageFormat.js';
@@ -202,6 +203,31 @@ export declare class GDI implements flatbuffers.IUnpackableObject<GDIT> {
      */
     EPHEMERIS_REF(): string | null;
     EPHEMERIS_REF(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Full structured provenance and license metadata for this imagery product.
+     */
+    PROVENANCE(obj?: PVN): PVN | null;
+    /**
+     * NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated).
+     */
+    IMAGER_NORAD_CAT_ID(): number;
+    /**
+     * COSPAR international designator or platform identifier of the imaging satellite.
+     */
+    IMAGER_OBJECT_ID(): string | null;
+    IMAGER_OBJECT_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Sensor off-nadir look angle at capture time, degrees. NaN when not stated.
+     */
+    OFF_NADIR_DEG(): number;
+    /**
+     * Solar elevation angle above local horizon at capture time, degrees. NaN when not stated.
+     */
+    SUN_ELEVATION_DEG(): number;
+    /**
+     * Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
+     */
+    SUN_AZIMUTH_DEG(): number;
     static startGDI(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addIdSensor(builder: flatbuffers.Builder, ID_SENSOROffset: flatbuffers.Offset): void;
@@ -249,6 +275,12 @@ export declare class GDI implements flatbuffers.IUnpackableObject<GDIT> {
     static addEpochSource(builder: flatbuffers.Builder, EPOCH_SOURCE: gdiEpochMethod): void;
     static addPoseFitRmsPx(builder: flatbuffers.Builder, POSE_FIT_RMS_PX: number): void;
     static addEphemerisRef(builder: flatbuffers.Builder, EPHEMERIS_REFOffset: flatbuffers.Offset): void;
+    static addProvenance(builder: flatbuffers.Builder, PROVENANCEOffset: flatbuffers.Offset): void;
+    static addImagerNoradCatId(builder: flatbuffers.Builder, IMAGER_NORAD_CAT_ID: number): void;
+    static addImagerObjectId(builder: flatbuffers.Builder, IMAGER_OBJECT_IDOffset: flatbuffers.Offset): void;
+    static addOffNadirDeg(builder: flatbuffers.Builder, OFF_NADIR_DEG: number): void;
+    static addSunElevationDeg(builder: flatbuffers.Builder, SUN_ELEVATION_DEG: number): void;
+    static addSunAzimuthDeg(builder: flatbuffers.Builder, SUN_AZIMUTH_DEG: number): void;
     static endGDI(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishGDIBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedGDIBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -294,7 +326,13 @@ export declare class GDIT implements flatbuffers.IGeneratedObject {
     EPOCH_SOURCE: gdiEpochMethod;
     POSE_FIT_RMS_PX: number;
     EPHEMERIS_REF: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, ID_SENSOR?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, IMAGE_TIME?: string | Uint8Array | null, FILENAME?: string | Uint8Array | null, FORMAT?: imageFormat, FILESIZE?: bigint, CHECKSUM_VALUE?: string | Uint8Array | null, REGION_GEO_JSON?: string | Uint8Array | null, REGION_TEXT?: string | Uint8Array | null, REGION?: string | Uint8Array | null, REGION_TYPE?: string | Uint8Array | null, REGION_NDIMS?: number, REGION_SRID?: number, SUBJECT_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TRANSACTION_ID?: string | Uint8Array | null, TAGS?: (string)[], KEYWORDS?: (string)[], NOTES?: string | Uint8Array | null, STREAMS?: (GDIStreamT)[], PREVIEW_URL?: string | Uint8Array | null, BOUNDS?: GDIBoundingBoxT | null, FOOTPRINT?: (GDIRingT)[], VALID_FROM?: string | Uint8Array | null, VALID_UNTIL?: string | Uint8Array | null, PROVIDER_ID?: string | Uint8Array | null, PROVIDER_NAME?: string | Uint8Array | null, MODALITY?: gdiModality, ATTRIBUTION?: string | Uint8Array | null, LICENSE?: string | Uint8Array | null, LICENSE_URL?: string | Uint8Array | null, CLOUD_COVER_PCT?: number, GROUND_SAMPLE_DISTANCE_M?: number, IMAGE_TIME_UNCERTAINTY_S?: number, EPOCH_SOURCE?: gdiEpochMethod, POSE_FIT_RMS_PX?: number, EPHEMERIS_REF?: string | Uint8Array | null);
+    PROVENANCE: PVNT | null;
+    IMAGER_NORAD_CAT_ID: number;
+    IMAGER_OBJECT_ID: string | Uint8Array | null;
+    OFF_NADIR_DEG: number;
+    SUN_ELEVATION_DEG: number;
+    SUN_AZIMUTH_DEG: number;
+    constructor(ID?: string | Uint8Array | null, ID_SENSOR?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, IMAGE_TIME?: string | Uint8Array | null, FILENAME?: string | Uint8Array | null, FORMAT?: imageFormat, FILESIZE?: bigint, CHECKSUM_VALUE?: string | Uint8Array | null, REGION_GEO_JSON?: string | Uint8Array | null, REGION_TEXT?: string | Uint8Array | null, REGION?: string | Uint8Array | null, REGION_TYPE?: string | Uint8Array | null, REGION_NDIMS?: number, REGION_SRID?: number, SUBJECT_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TRANSACTION_ID?: string | Uint8Array | null, TAGS?: (string)[], KEYWORDS?: (string)[], NOTES?: string | Uint8Array | null, STREAMS?: (GDIStreamT)[], PREVIEW_URL?: string | Uint8Array | null, BOUNDS?: GDIBoundingBoxT | null, FOOTPRINT?: (GDIRingT)[], VALID_FROM?: string | Uint8Array | null, VALID_UNTIL?: string | Uint8Array | null, PROVIDER_ID?: string | Uint8Array | null, PROVIDER_NAME?: string | Uint8Array | null, MODALITY?: gdiModality, ATTRIBUTION?: string | Uint8Array | null, LICENSE?: string | Uint8Array | null, LICENSE_URL?: string | Uint8Array | null, CLOUD_COVER_PCT?: number, GROUND_SAMPLE_DISTANCE_M?: number, IMAGE_TIME_UNCERTAINTY_S?: number, EPOCH_SOURCE?: gdiEpochMethod, POSE_FIT_RMS_PX?: number, EPHEMERIS_REF?: string | Uint8Array | null, PROVENANCE?: PVNT | null, IMAGER_NORAD_CAT_ID?: number, IMAGER_OBJECT_ID?: string | Uint8Array | null, OFF_NADIR_DEG?: number, SUN_ELEVATION_DEG?: number, SUN_AZIMUTH_DEG?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=GDI.d.ts.map

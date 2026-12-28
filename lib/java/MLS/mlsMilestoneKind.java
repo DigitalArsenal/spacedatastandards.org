@@ -47,8 +47,60 @@ public final class mlsMilestoneKind {
    * A stated milestone of a kind not listed here; NAME says what it is.
    */
   public static final byte OTHER = 9;
+  /**
+   * Primary rocket booster ascent burn phase.
+   */
+  public static final byte BOOST = 10;
+  /**
+   * Sustained powered atmospheric or upper-stage flight phase.
+   */
+  public static final byte POWERED_FLIGHT = 11;
+  /**
+   * Exo-atmospheric ballistic midcourse coast phase.
+   */
+  public static final byte MIDCOURSE_COAST = 12;
+  /**
+   * Atmospheric hypersonic boost-glide phase.
+   */
+  public static final byte HYPERSONIC_GLIDE = 13;
+  /**
+   * Sustained air-breathing cruise phase.
+   */
+  public static final byte CRUISE = 14;
+  /**
+   * Post-boost vehicle bus activation and attitude/targeting deployment.
+   */
+  public static final byte PBV_DEPLOYMENT = 15;
+  /**
+   * Reentry vehicle / MIRV separation from the post-boost bus.
+   */
+  public static final byte MIRV_SEPARATION = 16;
+  /**
+   * Atmospheric reentry phase from entry interface through deceleration.
+   */
+  public static final byte REENTRY = 17;
+  /**
+   * Terminal guidance / dive / homing phase.
+   */
+  public static final byte TERMINAL = 18;
+  /**
+   * Defensive or offensive kinetic/proximity intercept event.
+   */
+  public static final byte INTERCEPT = 19;
+  /**
+   * Kinetic or surface impact event.
+   */
+  public static final byte IMPACT = 20;
+  /**
+   * Warhead detonation event.
+   */
+  public static final byte DETONATION = 21;
+  /**
+   * Discrete propulsion burn segment (links via RECORD_CID to $MNV).
+   */
+  public static final byte BURN = 22;
 
-  public static final String[] names = { "UNSPECIFIED", "LIFTOFF", "STAGING", "ORBIT_INSERTION", "TLI", "FLYBY", "ENTRY_INTERFACE", "LANDING", "SPLASHDOWN", "OTHER", };
+  public static final String[] names = { "UNSPECIFIED", "LIFTOFF", "STAGING", "ORBIT_INSERTION", "TLI", "FLYBY", "ENTRY_INTERFACE", "LANDING", "SPLASHDOWN", "OTHER", "BOOST", "POWERED_FLIGHT", "MIDCOURSE_COAST", "HYPERSONIC_GLIDE", "CRUISE", "PBV_DEPLOYMENT", "MIRV_SEPARATION", "REENTRY", "TERMINAL", "INTERCEPT", "IMPACT", "DETONATION", "BURN", };
 
   public static String name(int e) { return names[e]; }
 }

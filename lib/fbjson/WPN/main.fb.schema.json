@@ -136,7 +136,11 @@
         "PENETRATOR",
         "KINETIC_HTK",
         "SUBMUNITION",
-        "OTHER"
+        "OTHER",
+        "NUCLEAR_FISSION",
+        "THERMONUCLEAR",
+        "ENHANCED_RADIATION",
+        "NUCLEAR_EMP"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -176,6 +180,18 @@
         },
         "OTHER": {
           "value": 11
+        },
+        "NUCLEAR_FISSION": {
+          "value": 12
+        },
+        "THERMONUCLEAR": {
+          "value": 13
+        },
+        "ENHANCED_RADIATION": {
+          "value": 14
+        },
+        "NUCLEAR_EMP": {
+          "value": 15
         }
       }
     },
@@ -363,6 +379,18 @@
             },
             "OTHER": {
               "value": 11
+            },
+            "NUCLEAR_FISSION": {
+              "value": 12
+            },
+            "THERMONUCLEAR": {
+              "value": 13
+            },
+            "ENHANCED_RADIATION": {
+              "value": 14
+            },
+            "NUCLEAR_EMP": {
+              "value": 15
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -400,6 +428,52 @@
           "type": "string",
           "description": "Source citation or public-estimate provenance note.",
           "x-flatbuffer-type": "string"
+        },
+        "YIELD_KT": {
+          "type": "number",
+          "description": "Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MIN_YIELD_KT": {
+          "type": "number",
+          "description": "Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_YIELD_KT": {
+          "type": "number",
+          "description": "Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MIRV_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.",
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        },
+        "DECOY_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Number of penetration aids / decoys carried by the payload bus. 0 means none or not stated.",
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        },
+        "CEP_M": {
+          "type": "number",
+          "description": "Circular error probable (CEP), m. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NOMINAL_BURST_HEIGHT_M": {
+          "type": "number",
+          "description": "Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false

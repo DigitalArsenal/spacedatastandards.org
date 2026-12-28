@@ -748,8 +748,129 @@ func (rcv *GDI) EphemerisRef() []byte {
 
 /// Spacecraft ephemeris or state vector used for the camera position: the CID
 /// of its record, or its publisher's identifier or URL. Absent means not stated.
+/// Full structured provenance and license metadata for this imagery product.
+func (rcv *GDI) PROVENANCE(obj *PVN) *PVN {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(PVN)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *GDI) Provenance(obj *PVN) *PVN {
+	return rcv.PROVENANCE(obj)
+}
+
+/// Full structured provenance and license metadata for this imagery product.
+/// NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated).
+func (rcv *GDI) IMAGER_NORAD_CAT_ID() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(82))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *GDI) ImagerNoradCatId() uint32 {
+	return rcv.IMAGER_NORAD_CAT_ID()
+}
+
+/// NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated).
+func (rcv *GDI) MutateIMAGER_NORAD_CAT_ID(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(82, n)
+}
+
+func (rcv *GDI) MutateImagerNoradCatId(n uint32) bool {
+	return rcv.MutateIMAGER_NORAD_CAT_ID(n)
+}
+
+/// COSPAR international designator or platform identifier of the imaging satellite.
+func (rcv *GDI) IMAGER_OBJECT_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GDI) ImagerObjectId() []byte {
+	return rcv.IMAGER_OBJECT_ID()
+}
+
+/// COSPAR international designator or platform identifier of the imaging satellite.
+/// Sensor off-nadir look angle at capture time, degrees. NaN when not stated.
+func (rcv *GDI) OFF_NADIR_DEG() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *GDI) OffNadirDeg() float32 {
+	return rcv.OFF_NADIR_DEG()
+}
+
+/// Sensor off-nadir look angle at capture time, degrees. NaN when not stated.
+func (rcv *GDI) MutateOFF_NADIR_DEG(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(86, n)
+}
+
+func (rcv *GDI) MutateOffNadirDeg(n float32) bool {
+	return rcv.MutateOFF_NADIR_DEG(n)
+}
+
+/// Solar elevation angle above local horizon at capture time, degrees. NaN when not stated.
+func (rcv *GDI) SUN_ELEVATION_DEG() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *GDI) SunElevationDeg() float32 {
+	return rcv.SUN_ELEVATION_DEG()
+}
+
+/// Solar elevation angle above local horizon at capture time, degrees. NaN when not stated.
+func (rcv *GDI) MutateSUN_ELEVATION_DEG(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(88, n)
+}
+
+func (rcv *GDI) MutateSunElevationDeg(n float32) bool {
+	return rcv.MutateSUN_ELEVATION_DEG(n)
+}
+
+/// Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
+func (rcv *GDI) SUN_AZIMUTH_DEG() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(90))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *GDI) SunAzimuthDeg() float32 {
+	return rcv.SUN_AZIMUTH_DEG()
+}
+
+/// Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
+func (rcv *GDI) MutateSUN_AZIMUTH_DEG(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(90, n)
+}
+
+func (rcv *GDI) MutateSunAzimuthDeg(n float32) bool {
+	return rcv.MutateSUN_AZIMUTH_DEG(n)
+}
+
 func GDIStart(builder *flatbuffers.Builder) {
-	builder.StartObject(38)
+	builder.StartObject(44)
 }
 func GDIAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1002,6 +1123,42 @@ func GDIAddEPHEMERIS_REF(builder *flatbuffers.Builder, EPHEMERIS_REF flatbuffers
 }
 func GDIAddEphemerisRef(builder *flatbuffers.Builder, EPHEMERIS_REF flatbuffers.UOffsetT) {
 	GDIAddEPHEMERIS_REF(builder, EPHEMERIS_REF)
+}
+func GDIAddPROVENANCE(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(38, flatbuffers.UOffsetT(PROVENANCE), 0)
+}
+func GDIAddProvenance(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffsetT) {
+	GDIAddPROVENANCE(builder, PROVENANCE)
+}
+func GDIAddIMAGER_NORAD_CAT_ID(builder *flatbuffers.Builder, IMAGER_NORAD_CAT_ID uint32) {
+	builder.PrependUint32Slot(39, IMAGER_NORAD_CAT_ID, 0)
+}
+func GDIAddImagerNoradCatId(builder *flatbuffers.Builder, IMAGER_NORAD_CAT_ID uint32) {
+	GDIAddIMAGER_NORAD_CAT_ID(builder, IMAGER_NORAD_CAT_ID)
+}
+func GDIAddIMAGER_OBJECT_ID(builder *flatbuffers.Builder, IMAGER_OBJECT_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(40, flatbuffers.UOffsetT(IMAGER_OBJECT_ID), 0)
+}
+func GDIAddImagerObjectId(builder *flatbuffers.Builder, IMAGER_OBJECT_ID flatbuffers.UOffsetT) {
+	GDIAddIMAGER_OBJECT_ID(builder, IMAGER_OBJECT_ID)
+}
+func GDIAddOFF_NADIR_DEG(builder *flatbuffers.Builder, OFF_NADIR_DEG float32) {
+	builder.PrependFloat32Slot(41, OFF_NADIR_DEG, float32(math.NaN()))
+}
+func GDIAddOffNadirDeg(builder *flatbuffers.Builder, OFF_NADIR_DEG float32) {
+	GDIAddOFF_NADIR_DEG(builder, OFF_NADIR_DEG)
+}
+func GDIAddSUN_ELEVATION_DEG(builder *flatbuffers.Builder, SUN_ELEVATION_DEG float32) {
+	builder.PrependFloat32Slot(42, SUN_ELEVATION_DEG, float32(math.NaN()))
+}
+func GDIAddSunElevationDeg(builder *flatbuffers.Builder, SUN_ELEVATION_DEG float32) {
+	GDIAddSUN_ELEVATION_DEG(builder, SUN_ELEVATION_DEG)
+}
+func GDIAddSUN_AZIMUTH_DEG(builder *flatbuffers.Builder, SUN_AZIMUTH_DEG float32) {
+	builder.PrependFloat32Slot(43, SUN_AZIMUTH_DEG, float32(math.NaN()))
+}
+func GDIAddSunAzimuthDeg(builder *flatbuffers.Builder, SUN_AZIMUTH_DEG float32) {
+	GDIAddSUN_AZIMUTH_DEG(builder, SUN_AZIMUTH_DEG)
 }
 func GDIEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

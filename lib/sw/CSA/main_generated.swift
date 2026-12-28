@@ -18,8 +18,10 @@ public enum csaEventKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable
   case debrisCloud = 1
   ///  An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE.
   case rfDenialArea = 2
+  ///  A blast or nuclear detonation: EVENT is a $BLT.
+  case blastDetonation = 3
 
-  public static var max: csaEventKind { return .rfDenialArea }
+  public static var max: csaEventKind { return .blastDetonation }
   public static var min: csaEventKind { return .unspecified }
 }
 
@@ -32,8 +34,12 @@ public enum csaAffectedKind: Int8, FlatbuffersVectorInitializable, Enum, Verifia
   case unspecified = 0
   case spaceObject = 1
   case groundSite = 2
+  ///  An individual building or urban structure footprint affected by a blast event.
+  case buildingStructure = 3
+  ///  A gridded urban population cell affected by a blast or fallout zone.
+  case urbanPopulationCell = 4
 
-  public static var max: csaAffectedKind { return .groundSite }
+  public static var max: csaAffectedKind { return .urbanPopulationCell }
   public static var min: csaAffectedKind { return .unspecified }
 }
 

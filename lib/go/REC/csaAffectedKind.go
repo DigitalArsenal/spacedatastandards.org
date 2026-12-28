@@ -8,21 +8,29 @@ import "strconv"
 type csaAffectedKind int8
 
 const (
-	csaAffectedKindUNSPECIFIED  csaAffectedKind = 0
-	csaAffectedKindSPACE_OBJECT csaAffectedKind = 1
-	csaAffectedKindGROUND_SITE  csaAffectedKind = 2
+	csaAffectedKindUNSPECIFIED           csaAffectedKind = 0
+	csaAffectedKindSPACE_OBJECT          csaAffectedKind = 1
+	csaAffectedKindGROUND_SITE           csaAffectedKind = 2
+	/// An individual building or urban structure footprint affected by a blast event.
+	csaAffectedKindBUILDING_STRUCTURE    csaAffectedKind = 3
+	/// A gridded urban population cell affected by a blast or fallout zone.
+	csaAffectedKindURBAN_POPULATION_CELL csaAffectedKind = 4
 )
 
 var EnumNamescsaAffectedKind = map[csaAffectedKind]string{
-	csaAffectedKindUNSPECIFIED:  "UNSPECIFIED",
-	csaAffectedKindSPACE_OBJECT: "SPACE_OBJECT",
-	csaAffectedKindGROUND_SITE:  "GROUND_SITE",
+	csaAffectedKindUNSPECIFIED:           "UNSPECIFIED",
+	csaAffectedKindSPACE_OBJECT:          "SPACE_OBJECT",
+	csaAffectedKindGROUND_SITE:           "GROUND_SITE",
+	csaAffectedKindBUILDING_STRUCTURE:    "BUILDING_STRUCTURE",
+	csaAffectedKindURBAN_POPULATION_CELL: "URBAN_POPULATION_CELL",
 }
 
 var EnumValuescsaAffectedKind = map[string]csaAffectedKind{
-	"UNSPECIFIED":  csaAffectedKindUNSPECIFIED,
-	"SPACE_OBJECT": csaAffectedKindSPACE_OBJECT,
-	"GROUND_SITE":  csaAffectedKindGROUND_SITE,
+	"UNSPECIFIED":           csaAffectedKindUNSPECIFIED,
+	"SPACE_OBJECT":          csaAffectedKindSPACE_OBJECT,
+	"GROUND_SITE":           csaAffectedKindGROUND_SITE,
+	"BUILDING_STRUCTURE":    csaAffectedKindBUILDING_STRUCTURE,
+	"URBAN_POPULATION_CELL": csaAffectedKindURBAN_POPULATION_CELL,
 }
 
 func (v csaAffectedKind) String() string {

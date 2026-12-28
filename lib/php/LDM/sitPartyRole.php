@@ -12,12 +12,15 @@ class sitPartyRole
     const OWNER = 2;
     /// Licenses and inspects the site
     const REGULATOR = 3;
+    /// Higher military command, service branch, or operational formation exercising authority over the site
+    const COMMAND = 4;
 
     private static $names = array(
         sitPartyRole::UNSPECIFIED=>"UNSPECIFIED",
         sitPartyRole::OPERATOR=>"OPERATOR",
         sitPartyRole::OWNER=>"OWNER",
         sitPartyRole::REGULATOR=>"REGULATOR",
+        sitPartyRole::COMMAND=>"COMMAND",
     );
 
     public static function Name($e)

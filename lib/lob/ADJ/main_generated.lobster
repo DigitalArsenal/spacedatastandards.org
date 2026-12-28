@@ -23,6 +23,12 @@ enum adjPhenomenology:
     adjPhenomenology_DEBRIS_IMPACT = 8
     /// Multi-domain air, surface, or ground kinetic/EW engagement.
     adjPhenomenology_MULTI_DOMAIN_ENGAGEMENT = 9
+    /// Conventional high-explosive or thermobaric surface/air detonation ($BLT).
+    adjPhenomenology_CONVENTIONAL_BLAST = 10
+    /// Nuclear fission or thermonuclear detonation ($BLT).
+    adjPhenomenology_NUCLEAR_DETONATION = 11
+    /// High-altitude or localized nuclear electromagnetic pulse ($BLT).
+    adjPhenomenology_NUCLEAR_EMP = 12
 
 /// Resolution disposition of an adjudicated engagement. Append new values only.
 enum adjOutcome:
@@ -112,13 +118,16 @@ class ADJEngagement : flatbuffers.handle
     /// Short structured summary note for AAR timeline display.
     def SUMMARY() -> string:
         return flatbuffers.field_string(buf_, pos_, 44)
+    /// Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.
+    def BLAST_EVENT_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 46)
 
 def GetRootAsADJEngagement(buf:string): return ADJEngagement { buf, flatbuffers.indirect(buf, 0) }
 
 struct ADJEngagementBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(21)
+        b_.StartObject(22)
         return this
     def add_EVENT_ID(EVENT_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, EVENT_ID)
@@ -182,6 +191,9 @@ struct ADJEngagementBuilder:
         return this
     def add_SUMMARY(SUMMARY:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(20, SUMMARY)
+        return this
+    def add_BLAST_EVENT_CID(BLAST_EVENT_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, BLAST_EVENT_CID)
         return this
     def end():
         return b_.EndObject()

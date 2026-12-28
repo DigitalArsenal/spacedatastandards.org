@@ -91,7 +91,20 @@
         "ENTRY_INTERFACE",
         "LANDING",
         "SPLASHDOWN",
-        "OTHER"
+        "OTHER",
+        "BOOST",
+        "POWERED_FLIGHT",
+        "MIDCOURSE_COAST",
+        "HYPERSONIC_GLIDE",
+        "CRUISE",
+        "PBV_DEPLOYMENT",
+        "MIRV_SEPARATION",
+        "REENTRY",
+        "TERMINAL",
+        "INTERCEPT",
+        "IMPACT",
+        "DETONATION",
+        "BURN"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -135,6 +148,58 @@
         "OTHER": {
           "value": 9,
           "description": "A stated milestone of a kind not listed here; NAME says what it is."
+        },
+        "BOOST": {
+          "value": 10,
+          "description": "Primary rocket booster ascent burn phase."
+        },
+        "POWERED_FLIGHT": {
+          "value": 11,
+          "description": "Sustained powered atmospheric or upper-stage flight phase."
+        },
+        "MIDCOURSE_COAST": {
+          "value": 12,
+          "description": "Exo-atmospheric ballistic midcourse coast phase."
+        },
+        "HYPERSONIC_GLIDE": {
+          "value": 13,
+          "description": "Atmospheric hypersonic boost-glide phase."
+        },
+        "CRUISE": {
+          "value": 14,
+          "description": "Sustained air-breathing cruise phase."
+        },
+        "PBV_DEPLOYMENT": {
+          "value": 15,
+          "description": "Post-boost vehicle bus activation and attitude/targeting deployment."
+        },
+        "MIRV_SEPARATION": {
+          "value": 16,
+          "description": "Reentry vehicle / MIRV separation from the post-boost bus."
+        },
+        "REENTRY": {
+          "value": 17,
+          "description": "Atmospheric reentry phase from entry interface through deceleration."
+        },
+        "TERMINAL": {
+          "value": 18,
+          "description": "Terminal guidance / dive / homing phase."
+        },
+        "INTERCEPT": {
+          "value": 19,
+          "description": "Defensive or offensive kinetic/proximity intercept event."
+        },
+        "IMPACT": {
+          "value": 20,
+          "description": "Kinetic or surface impact event."
+        },
+        "DETONATION": {
+          "value": 21,
+          "description": "Warhead detonation event."
+        },
+        "BURN": {
+          "value": 22,
+          "description": "Discrete propulsion burn segment (links via RECORD_CID to $MNV)."
         }
       }
     },
@@ -374,6 +439,58 @@
             "OTHER": {
               "value": 9,
               "description": "A stated milestone of a kind not listed here; NAME says what it is."
+            },
+            "BOOST": {
+              "value": 10,
+              "description": "Primary rocket booster ascent burn phase."
+            },
+            "POWERED_FLIGHT": {
+              "value": 11,
+              "description": "Sustained powered atmospheric or upper-stage flight phase."
+            },
+            "MIDCOURSE_COAST": {
+              "value": 12,
+              "description": "Exo-atmospheric ballistic midcourse coast phase."
+            },
+            "HYPERSONIC_GLIDE": {
+              "value": 13,
+              "description": "Atmospheric hypersonic boost-glide phase."
+            },
+            "CRUISE": {
+              "value": 14,
+              "description": "Sustained air-breathing cruise phase."
+            },
+            "PBV_DEPLOYMENT": {
+              "value": 15,
+              "description": "Post-boost vehicle bus activation and attitude/targeting deployment."
+            },
+            "MIRV_SEPARATION": {
+              "value": 16,
+              "description": "Reentry vehicle / MIRV separation from the post-boost bus."
+            },
+            "REENTRY": {
+              "value": 17,
+              "description": "Atmospheric reentry phase from entry interface through deceleration."
+            },
+            "TERMINAL": {
+              "value": 18,
+              "description": "Terminal guidance / dive / homing phase."
+            },
+            "INTERCEPT": {
+              "value": 19,
+              "description": "Defensive or offensive kinetic/proximity intercept event."
+            },
+            "IMPACT": {
+              "value": 20,
+              "description": "Kinetic or surface impact event."
+            },
+            "DETONATION": {
+              "value": 21,
+              "description": "Warhead detonation event."
+            },
+            "BURN": {
+              "value": 22,
+              "description": "Discrete propulsion burn segment (links via RECORD_CID to $MNV)."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"

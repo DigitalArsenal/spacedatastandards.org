@@ -5,6 +5,7 @@ import 'dart:typed_data' show Uint8List;
 import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
+import '../GJN/main_generated.dart';
 
 enum ModuleType {
   ENGINE(0),
@@ -54,7 +55,15 @@ enum ModuleType {
   THERMAL_LOUVER(44),
   STRUCTURAL_PIER(45),
   STRUCTURAL_SPAN(46),
-  STRUCTURAL_GIRDER(47);
+  STRUCTURAL_GIRDER(47),
+  BUILDING_ROOF(48),
+  BUILDING_FACADE(49),
+  BUILDING_CORE(50),
+  BUILDING_FOUNDATION(51),
+  RUNWAY_SURFACE(52),
+  SILO_DOOR(53),
+  REVETMENT(54),
+  HARDENED_BUNKER(55);
 
   final int value;
   const ModuleType(this.value);
@@ -109,6 +118,14 @@ enum ModuleType {
       case 45: return ModuleType.STRUCTURAL_PIER;
       case 46: return ModuleType.STRUCTURAL_SPAN;
       case 47: return ModuleType.STRUCTURAL_GIRDER;
+      case 48: return ModuleType.BUILDING_ROOF;
+      case 49: return ModuleType.BUILDING_FACADE;
+      case 50: return ModuleType.BUILDING_CORE;
+      case 51: return ModuleType.BUILDING_FOUNDATION;
+      case 52: return ModuleType.RUNWAY_SURFACE;
+      case 53: return ModuleType.SILO_DOOR;
+      case 54: return ModuleType.REVETMENT;
+      case 55: return ModuleType.HARDENED_BUNKER;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -117,7 +134,7 @@ enum ModuleType {
       value == null ? null : ModuleType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 47;
+  static const int maxValue = 55;
   static const fb.Reader<ModuleType> reader = _ModuleTypeReader();
 }
 
@@ -274,7 +291,13 @@ enum DestructionCause {
   RF_COMMS_DENIED(10),
   CYBER_BUS_TAKEOVER(11),
   STRUCTURAL_MEMBER_SEVERANCE(12),
-  PIER_COLLAPSE(13);
+  PIER_COLLAPSE(13),
+  BLAST_OVERPRESSURE(14),
+  THERMAL_FLASH(15),
+  CRATER_EXCAVATION(16),
+  DEBRIS_STRIKE(17),
+  GROUND_SHOCK(18),
+  EMP_DAMAGE(19);
 
   final int value;
   const DestructionCause(this.value);
@@ -295,6 +318,12 @@ enum DestructionCause {
       case 11: return DestructionCause.CYBER_BUS_TAKEOVER;
       case 12: return DestructionCause.STRUCTURAL_MEMBER_SEVERANCE;
       case 13: return DestructionCause.PIER_COLLAPSE;
+      case 14: return DestructionCause.BLAST_OVERPRESSURE;
+      case 15: return DestructionCause.THERMAL_FLASH;
+      case 16: return DestructionCause.CRATER_EXCAVATION;
+      case 17: return DestructionCause.DEBRIS_STRIKE;
+      case 18: return DestructionCause.GROUND_SHOCK;
+      case 19: return DestructionCause.EMP_DAMAGE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -303,7 +332,7 @@ enum DestructionCause {
       value == null ? null : DestructionCause.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 13;
+  static const int maxValue = 19;
   static const fb.Reader<DestructionCause> reader = _DestructionCauseReader();
 }
 
@@ -318,6 +347,295 @@ class _DestructionCauseReader extends fb.Reader<DestructionCause> {
       DestructionCause.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Structural damage tier for an affected building or facility footprint. Append new values only.
+enum dmgStructuralDamageClass {
+  UNSPECIFIED(0),
+  INTACT(1),
+  LIGHT_FACADE(2),
+  MODERATE_ROOF_BREACH(3),
+  HEAVY_PARTIAL_COLLAPSE(4),
+  SEVERE_RUBBLE(5),
+  VAPORIZED_CRATER(6);
+
+  final int value;
+  const dmgStructuralDamageClass(this.value);
+
+  factory dmgStructuralDamageClass.fromValue(int value) {
+    switch (value) {
+      case 0: return dmgStructuralDamageClass.UNSPECIFIED;
+      case 1: return dmgStructuralDamageClass.INTACT;
+      case 2: return dmgStructuralDamageClass.LIGHT_FACADE;
+      case 3: return dmgStructuralDamageClass.MODERATE_ROOF_BREACH;
+      case 4: return dmgStructuralDamageClass.HEAVY_PARTIAL_COLLAPSE;
+      case 5: return dmgStructuralDamageClass.SEVERE_RUBBLE;
+      case 6: return dmgStructuralDamageClass.VAPORIZED_CRATER;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static dmgStructuralDamageClass? _createOrNull(int? value) =>
+      value == null ? null : dmgStructuralDamageClass.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<dmgStructuralDamageClass> reader = _dmgStructuralDamageClassReader();
+}
+
+class _dmgStructuralDamageClassReader extends fb.Reader<dmgStructuralDamageClass> {
+  const _dmgStructuralDamageClassReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  dmgStructuralDamageClass read(fb.BufferContext bc, int offset) =>
+      dmgStructuralDamageClass.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Per-building or per-structure physical deformation state driven by a $BLT detonation event.
+class DMGBuildingDeformation {
+  DMGBuildingDeformation._(this._bc, this._bcOffset);
+  factory DMGBuildingDeformation(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<DMGBuildingDeformation> reader = _DMGBuildingDeformationReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Stable building or structure identifier (e.g. Overture/OSM/RealityEdge building ID).
+  String? get BUILDING_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get buildingId => BUILDING_ID;
+  ///  Building centroid geodetic latitude, degrees north. NaN when not stated.
+  double get LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get latitudeDeg => LATITUDE_DEG;
+  ///  Building centroid geodetic longitude, degrees east. NaN when not stated.
+  double get LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get longitudeDeg => LONGITUDE_DEG;
+  ///  Ground range from detonation ground zero, m. NaN when not stated.
+  double get DISTANCE_FROM_GZ_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get distanceFromGzM => DISTANCE_FROM_GZ_M;
+  ///  Peak incident blast overpressure at the building, kPa. NaN when not stated.
+  double get PEAK_OVERPRESSURE_KPA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get peakOverpressureKpa => PEAK_OVERPRESSURE_KPA;
+  ///  Peak dynamic (wind) blast pressure at the building, kPa. NaN when not stated.
+  double get DYNAMIC_PRESSURE_KPA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get dynamicPressureKpa => DYNAMIC_PRESSURE_KPA;
+  ///  Incident thermal fluence at the building, J/cm^2. NaN when not stated.
+  double get THERMAL_FLUENCE_J_PER_CM2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get thermalFluenceJPerCm2 => THERMAL_FLUENCE_J_PER_CM2;
+  ///  Assigned structural damage classification.
+  dmgStructuralDamageClass get DAMAGE_CLASS => dmgStructuralDamageClass.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 18, 0));
+  dmgStructuralDamageClass get damageClass => DAMAGE_CLASS;
+  ///  Vertical height retention factor in [0, 1] (1 = intact height, 0 = flattened/vaporized).
+  double get HEIGHT_SCALE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 20, 1.0);
+  double get heightScale => HEIGHT_SCALE;
+  ///  Structural lean / topple tilt angle away from ground zero, radians.
+  double get TILT_RAD => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 22, 0.0);
+  double get tiltRad => TILT_RAD;
+  ///  Azimuth direction of structural lean / topple (clockwise from true north), radians.
+  double get TILT_AZIMUTH_RAD => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 24, 0.0);
+  double get tiltAzimuthRad => TILT_AZIMUTH_RAD;
+  ///  Fraction of structure converted to collapsed rubble in [0, 1].
+  double get RUBBLE_FRACTION => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 26, 0.0);
+  double get rubbleFraction => RUBBLE_FRACTION;
+  ///  Surface thermal charring / scorch intensity in [0, 1].
+  double get SCORCH_FRACTION => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 28, 0.0);
+  double get scorchFraction => SCORCH_FRACTION;
+  ///  Local crater subsidence depth under this structure, m.
+  double get CRATER_DEPTH_M => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 30, 0.0);
+  double get craterDepthM => CRATER_DEPTH_M;
+  ///  Optional GeoJSON polygon footprint of the affected structure.
+  GJN? get FOOTPRINT => GJN.reader.vTableGetNullable(_bc, _bcOffset, 32);
+
+  @override
+  String toString() {
+    return 'DMGBuildingDeformation{buildingId: ${buildingId}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, distanceFromGzM: ${distanceFromGzM}, peakOverpressureKpa: ${peakOverpressureKpa}, dynamicPressureKpa: ${dynamicPressureKpa}, thermalFluenceJPerCm2: ${thermalFluenceJPerCm2}, damageClass: ${damageClass}, heightScale: ${heightScale}, tiltRad: ${tiltRad}, tiltAzimuthRad: ${tiltAzimuthRad}, rubbleFraction: ${rubbleFraction}, scorchFraction: ${scorchFraction}, craterDepthM: ${craterDepthM}, FOOTPRINT: ${FOOTPRINT}}';
+  }
+}
+
+class _DMGBuildingDeformationReader extends fb.TableReader<DMGBuildingDeformation> {
+  const _DMGBuildingDeformationReader();
+
+  @override
+  DMGBuildingDeformation createObject(fb.BufferContext bc, int offset) =>
+    DMGBuildingDeformation._(bc, offset);
+}
+
+class DMGBuildingDeformationBuilder {
+  DMGBuildingDeformationBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(15);
+  }
+
+  int addBuildingIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addLatitudeDeg(double? LATITUDE_DEG) {
+    fbBuilder.addFloat64(1, LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addLongitudeDeg(double? LONGITUDE_DEG) {
+    fbBuilder.addFloat64(2, LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addDistanceFromGzM(double? DISTANCE_FROM_GZ_M) {
+    fbBuilder.addFloat64(3, DISTANCE_FROM_GZ_M);
+    return fbBuilder.offset;
+  }
+  int addPeakOverpressureKpa(double? PEAK_OVERPRESSURE_KPA) {
+    fbBuilder.addFloat64(4, PEAK_OVERPRESSURE_KPA);
+    return fbBuilder.offset;
+  }
+  int addDynamicPressureKpa(double? DYNAMIC_PRESSURE_KPA) {
+    fbBuilder.addFloat64(5, DYNAMIC_PRESSURE_KPA);
+    return fbBuilder.offset;
+  }
+  int addThermalFluenceJPerCm2(double? THERMAL_FLUENCE_J_PER_CM2) {
+    fbBuilder.addFloat64(6, THERMAL_FLUENCE_J_PER_CM2);
+    return fbBuilder.offset;
+  }
+  int addDamageClass(dmgStructuralDamageClass? DAMAGE_CLASS) {
+    fbBuilder.addInt8(7, DAMAGE_CLASS?.value);
+    return fbBuilder.offset;
+  }
+  int addHeightScale(double? HEIGHT_SCALE) {
+    fbBuilder.addFloat32(8, HEIGHT_SCALE);
+    return fbBuilder.offset;
+  }
+  int addTiltRad(double? TILT_RAD) {
+    fbBuilder.addFloat32(9, TILT_RAD);
+    return fbBuilder.offset;
+  }
+  int addTiltAzimuthRad(double? TILT_AZIMUTH_RAD) {
+    fbBuilder.addFloat32(10, TILT_AZIMUTH_RAD);
+    return fbBuilder.offset;
+  }
+  int addRubbleFraction(double? RUBBLE_FRACTION) {
+    fbBuilder.addFloat32(11, RUBBLE_FRACTION);
+    return fbBuilder.offset;
+  }
+  int addScorchFraction(double? SCORCH_FRACTION) {
+    fbBuilder.addFloat32(12, SCORCH_FRACTION);
+    return fbBuilder.offset;
+  }
+  int addCraterDepthM(double? CRATER_DEPTH_M) {
+    fbBuilder.addFloat32(13, CRATER_DEPTH_M);
+    return fbBuilder.offset;
+  }
+  int addFootprintOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class DMGBuildingDeformationObjectBuilder extends fb.ObjectBuilder {
+  final String? _BUILDING_ID;
+  final double? _LATITUDE_DEG;
+  final double? _LONGITUDE_DEG;
+  final double? _DISTANCE_FROM_GZ_M;
+  final double? _PEAK_OVERPRESSURE_KPA;
+  final double? _DYNAMIC_PRESSURE_KPA;
+  final double? _THERMAL_FLUENCE_J_PER_CM2;
+  final dmgStructuralDamageClass? _DAMAGE_CLASS;
+  final double? _HEIGHT_SCALE;
+  final double? _TILT_RAD;
+  final double? _TILT_AZIMUTH_RAD;
+  final double? _RUBBLE_FRACTION;
+  final double? _SCORCH_FRACTION;
+  final double? _CRATER_DEPTH_M;
+  final GJNObjectBuilder? _FOOTPRINT;
+
+  DMGBuildingDeformationObjectBuilder({
+    String? BUILDING_ID,
+    String? buildingId,
+    double? LATITUDE_DEG,
+    double? latitudeDeg,
+    double? LONGITUDE_DEG,
+    double? longitudeDeg,
+    double? DISTANCE_FROM_GZ_M,
+    double? distanceFromGzM,
+    double? PEAK_OVERPRESSURE_KPA,
+    double? peakOverpressureKpa,
+    double? DYNAMIC_PRESSURE_KPA,
+    double? dynamicPressureKpa,
+    double? THERMAL_FLUENCE_J_PER_CM2,
+    double? thermalFluenceJPerCm2,
+    dmgStructuralDamageClass? DAMAGE_CLASS,
+    dmgStructuralDamageClass? damageClass,
+    double? HEIGHT_SCALE,
+    double? heightScale,
+    double? TILT_RAD,
+    double? tiltRad,
+    double? TILT_AZIMUTH_RAD,
+    double? tiltAzimuthRad,
+    double? RUBBLE_FRACTION,
+    double? rubbleFraction,
+    double? SCORCH_FRACTION,
+    double? scorchFraction,
+    double? CRATER_DEPTH_M,
+    double? craterDepthM,
+    GJNObjectBuilder? FOOTPRINT,
+  })
+      : _BUILDING_ID = buildingId ?? BUILDING_ID,
+        _LATITUDE_DEG = latitudeDeg ?? LATITUDE_DEG,
+        _LONGITUDE_DEG = longitudeDeg ?? LONGITUDE_DEG,
+        _DISTANCE_FROM_GZ_M = distanceFromGzM ?? DISTANCE_FROM_GZ_M,
+        _PEAK_OVERPRESSURE_KPA = peakOverpressureKpa ?? PEAK_OVERPRESSURE_KPA,
+        _DYNAMIC_PRESSURE_KPA = dynamicPressureKpa ?? DYNAMIC_PRESSURE_KPA,
+        _THERMAL_FLUENCE_J_PER_CM2 = thermalFluenceJPerCm2 ?? THERMAL_FLUENCE_J_PER_CM2,
+        _DAMAGE_CLASS = damageClass ?? DAMAGE_CLASS,
+        _HEIGHT_SCALE = heightScale ?? HEIGHT_SCALE,
+        _TILT_RAD = tiltRad ?? TILT_RAD,
+        _TILT_AZIMUTH_RAD = tiltAzimuthRad ?? TILT_AZIMUTH_RAD,
+        _RUBBLE_FRACTION = rubbleFraction ?? RUBBLE_FRACTION,
+        _SCORCH_FRACTION = scorchFraction ?? SCORCH_FRACTION,
+        _CRATER_DEPTH_M = craterDepthM ?? CRATER_DEPTH_M,
+        _FOOTPRINT = FOOTPRINT;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? BUILDING_IDOffset = _BUILDING_ID == null ? null
+        : fbBuilder.writeString(_BUILDING_ID!);
+    final int? FOOTPRINTOffset = _FOOTPRINT?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(15);
+    fbBuilder.addOffset(0, BUILDING_IDOffset);
+    fbBuilder.addFloat64(1, _LATITUDE_DEG);
+    fbBuilder.addFloat64(2, _LONGITUDE_DEG);
+    fbBuilder.addFloat64(3, _DISTANCE_FROM_GZ_M);
+    fbBuilder.addFloat64(4, _PEAK_OVERPRESSURE_KPA);
+    fbBuilder.addFloat64(5, _DYNAMIC_PRESSURE_KPA);
+    fbBuilder.addFloat64(6, _THERMAL_FLUENCE_J_PER_CM2);
+    fbBuilder.addInt8(7, _DAMAGE_CLASS?.value);
+    fbBuilder.addFloat32(8, _HEIGHT_SCALE);
+    fbBuilder.addFloat32(9, _TILT_RAD);
+    fbBuilder.addFloat32(10, _TILT_AZIMUTH_RAD);
+    fbBuilder.addFloat32(11, _RUBBLE_FRACTION);
+    fbBuilder.addFloat32(12, _SCORCH_FRACTION);
+    fbBuilder.addFloat32(13, _CRATER_DEPTH_M);
+    fbBuilder.addOffset(14, FOOTPRINTOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Per-subsystem health and degradation record (ground, air, naval, or spacecraft).
 class DMGSubsystemState {
   DMGSubsystemState._(this._bc, this._bcOffset);
@@ -506,10 +824,16 @@ class DMG {
   String? get adjudicationCid => ADJUDICATION_CID;
   ///  Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).
   List<DMGSubsystemState>? get SUBSYSTEMS => const fb.ListReader<DMGSubsystemState>(DMGSubsystemState.reader).vTableGetNullable(_bc, _bcOffset, 46);
+  ///  Optional CIDv1 of the originating $BLT blast/detonation event record.
+  String? get BLAST_EVENT_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 48);
+  String? get blastEventCid => BLAST_EVENT_CID;
+  ///  Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
+  List<DMGBuildingDeformation>? get BUILDING_DEFORMATIONS => const fb.ListReader<DMGBuildingDeformation>(DMGBuildingDeformation.reader).vTableGetNullable(_bc, _bcOffset, 50);
+  List<DMGBuildingDeformation>? get buildingDeformations => BUILDING_DEFORMATIONS;
 
   @override
   String toString() {
-    return 'DMG{overallHealth: ${overallHealth}, MOBILITY: ${MOBILITY}, FIREPOWER: ${FIREPOWER}, moduleCount: ${moduleCount}, crewCount: ${crewCount}, fireCount: ${fireCount}, floodCount: ${floodCount}, isDestroyed: ${isDestroyed}, destructionCause: ${destructionCause}, EXTINGUISHERS: ${EXTINGUISHERS}, repairActive: ${repairActive}, reloadMultiplier: ${reloadMultiplier}, accuracyMultiplier: ${accuracyMultiplier}, crewAlive: ${crewAlive}, crewWounded: ${crewWounded}, RESERVED: ${RESERVED}, entityId: ${entityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, adjudicationCid: ${adjudicationCid}, SUBSYSTEMS: ${SUBSYSTEMS}}';
+    return 'DMG{overallHealth: ${overallHealth}, MOBILITY: ${MOBILITY}, FIREPOWER: ${FIREPOWER}, moduleCount: ${moduleCount}, crewCount: ${crewCount}, fireCount: ${fireCount}, floodCount: ${floodCount}, isDestroyed: ${isDestroyed}, destructionCause: ${destructionCause}, EXTINGUISHERS: ${EXTINGUISHERS}, repairActive: ${repairActive}, reloadMultiplier: ${reloadMultiplier}, accuracyMultiplier: ${accuracyMultiplier}, crewAlive: ${crewAlive}, crewWounded: ${crewWounded}, RESERVED: ${RESERVED}, entityId: ${entityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, adjudicationCid: ${adjudicationCid}, SUBSYSTEMS: ${SUBSYSTEMS}, blastEventCid: ${blastEventCid}, buildingDeformations: ${buildingDeformations}}';
   }
 }
 
@@ -527,7 +851,7 @@ class DMGBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(22);
+    fbBuilder.startTable(24);
   }
 
   int addOverallHealth(double? OVERALL_HEALTH) {
@@ -618,6 +942,14 @@ class DMGBuilder {
     fbBuilder.addOffset(21, offset);
     return fbBuilder.offset;
   }
+  int addBlastEventCidOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
+  int addBuildingDeformationsOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -647,6 +979,8 @@ class DMGObjectBuilder extends fb.ObjectBuilder {
   final String? _FACTION_ID;
   final String? _ADJUDICATION_CID;
   final List<DMGSubsystemStateObjectBuilder>? _SUBSYSTEMS;
+  final String? _BLAST_EVENT_CID;
+  final List<DMGBuildingDeformationObjectBuilder>? _BUILDING_DEFORMATIONS;
 
   DMGObjectBuilder({
     double? OVERALL_HEALTH,
@@ -687,6 +1021,10 @@ class DMGObjectBuilder extends fb.ObjectBuilder {
     String? ADJUDICATION_CID,
     String? adjudicationCid,
     List<DMGSubsystemStateObjectBuilder>? SUBSYSTEMS,
+    String? BLAST_EVENT_CID,
+    String? blastEventCid,
+    List<DMGBuildingDeformationObjectBuilder>? BUILDING_DEFORMATIONS,
+    List<DMGBuildingDeformationObjectBuilder>? buildingDeformations,
   })
       : _OVERALL_HEALTH = overallHealth ?? OVERALL_HEALTH,
         _MOBILITY = MOBILITY,
@@ -709,7 +1047,9 @@ class DMGObjectBuilder extends fb.ObjectBuilder {
         _REFERENCE_FRAME = referenceFrame ?? REFERENCE_FRAME,
         _FACTION_ID = factionId ?? FACTION_ID,
         _ADJUDICATION_CID = adjudicationCid ?? ADJUDICATION_CID,
-        _SUBSYSTEMS = SUBSYSTEMS;
+        _SUBSYSTEMS = SUBSYSTEMS,
+        _BLAST_EVENT_CID = blastEventCid ?? BLAST_EVENT_CID,
+        _BUILDING_DEFORMATIONS = buildingDeformations ?? BUILDING_DEFORMATIONS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -728,7 +1068,11 @@ class DMGObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_ADJUDICATION_CID!);
     final int? SUBSYSTEMSOffset = _SUBSYSTEMS == null ? null
         : fbBuilder.writeList(_SUBSYSTEMS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(22);
+    final int? BLAST_EVENT_CIDOffset = _BLAST_EVENT_CID == null ? null
+        : fbBuilder.writeString(_BLAST_EVENT_CID!);
+    final int? BUILDING_DEFORMATIONSOffset = _BUILDING_DEFORMATIONS == null ? null
+        : fbBuilder.writeList(_BUILDING_DEFORMATIONS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(24);
     fbBuilder.addFloat32(0, _OVERALL_HEALTH);
     fbBuilder.addFloat32(1, _MOBILITY);
     fbBuilder.addFloat32(2, _FIREPOWER);
@@ -751,6 +1095,8 @@ class DMGObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(19, FACTION_IDOffset);
     fbBuilder.addOffset(20, ADJUDICATION_CIDOffset);
     fbBuilder.addOffset(21, SUBSYSTEMSOffset);
+    fbBuilder.addOffset(22, BLAST_EVENT_CIDOffset);
+    fbBuilder.addOffset(23, BUILDING_DEFORMATIONSOffset);
     return fbBuilder.endTable();
   }
 

@@ -13,6 +13,11 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+#include "../GJN/main_generated.h"
+
+struct DMGBuildingDeformation;
+struct DMGBuildingDeformationBuilder;
+
 struct DMGSubsystemState;
 struct DMGSubsystemStateBuilder;
 
@@ -68,11 +73,19 @@ enum ModuleType : int8_t {
   ModuleType_STRUCTURAL_PIER = 45,
   ModuleType_STRUCTURAL_SPAN = 46,
   ModuleType_STRUCTURAL_GIRDER = 47,
+  ModuleType_BUILDING_ROOF = 48,
+  ModuleType_BUILDING_FACADE = 49,
+  ModuleType_BUILDING_CORE = 50,
+  ModuleType_BUILDING_FOUNDATION = 51,
+  ModuleType_RUNWAY_SURFACE = 52,
+  ModuleType_SILO_DOOR = 53,
+  ModuleType_REVETMENT = 54,
+  ModuleType_HARDENED_BUNKER = 55,
   ModuleType_MIN = ModuleType_ENGINE,
-  ModuleType_MAX = ModuleType_STRUCTURAL_GIRDER
+  ModuleType_MAX = ModuleType_HARDENED_BUNKER
 };
 
-inline const ModuleType (&EnumValuesModuleType())[48] {
+inline const ModuleType (&EnumValuesModuleType())[56] {
   static const ModuleType values[] = {
     ModuleType_ENGINE,
     ModuleType_TRANSMISSION,
@@ -121,13 +134,21 @@ inline const ModuleType (&EnumValuesModuleType())[48] {
     ModuleType_THERMAL_LOUVER,
     ModuleType_STRUCTURAL_PIER,
     ModuleType_STRUCTURAL_SPAN,
-    ModuleType_STRUCTURAL_GIRDER
+    ModuleType_STRUCTURAL_GIRDER,
+    ModuleType_BUILDING_ROOF,
+    ModuleType_BUILDING_FACADE,
+    ModuleType_BUILDING_CORE,
+    ModuleType_BUILDING_FOUNDATION,
+    ModuleType_RUNWAY_SURFACE,
+    ModuleType_SILO_DOOR,
+    ModuleType_REVETMENT,
+    ModuleType_HARDENED_BUNKER
   };
   return values;
 }
 
 inline const char * const *EnumNamesModuleType() {
-  static const char * const names[49] = {
+  static const char * const names[57] = {
     "ENGINE",
     "TRANSMISSION",
     "FUEL_TANK",
@@ -176,13 +197,21 @@ inline const char * const *EnumNamesModuleType() {
     "STRUCTURAL_PIER",
     "STRUCTURAL_SPAN",
     "STRUCTURAL_GIRDER",
+    "BUILDING_ROOF",
+    "BUILDING_FACADE",
+    "BUILDING_CORE",
+    "BUILDING_FOUNDATION",
+    "RUNWAY_SURFACE",
+    "SILO_DOOR",
+    "REVETMENT",
+    "HARDENED_BUNKER",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameModuleType(ModuleType e) {
-  if (::flatbuffers::IsOutRange(e, ModuleType_ENGINE, ModuleType_STRUCTURAL_GIRDER)) return "";
+  if (::flatbuffers::IsOutRange(e, ModuleType_ENGINE, ModuleType_HARDENED_BUNKER)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesModuleType()[index];
 }
@@ -331,11 +360,17 @@ enum DestructionCause : int8_t {
   DestructionCause_CYBER_BUS_TAKEOVER = 11,
   DestructionCause_STRUCTURAL_MEMBER_SEVERANCE = 12,
   DestructionCause_PIER_COLLAPSE = 13,
+  DestructionCause_BLAST_OVERPRESSURE = 14,
+  DestructionCause_THERMAL_FLASH = 15,
+  DestructionCause_CRATER_EXCAVATION = 16,
+  DestructionCause_DEBRIS_STRIKE = 17,
+  DestructionCause_GROUND_SHOCK = 18,
+  DestructionCause_EMP_DAMAGE = 19,
   DestructionCause_MIN = DestructionCause_NONE,
-  DestructionCause_MAX = DestructionCause_PIER_COLLAPSE
+  DestructionCause_MAX = DestructionCause_EMP_DAMAGE
 };
 
-inline const DestructionCause (&EnumValuesDestructionCause())[14] {
+inline const DestructionCause (&EnumValuesDestructionCause())[20] {
   static const DestructionCause values[] = {
     DestructionCause_NONE,
     DestructionCause_AMMO_DETONATION,
@@ -350,13 +385,19 @@ inline const DestructionCause (&EnumValuesDestructionCause())[14] {
     DestructionCause_RF_COMMS_DENIED,
     DestructionCause_CYBER_BUS_TAKEOVER,
     DestructionCause_STRUCTURAL_MEMBER_SEVERANCE,
-    DestructionCause_PIER_COLLAPSE
+    DestructionCause_PIER_COLLAPSE,
+    DestructionCause_BLAST_OVERPRESSURE,
+    DestructionCause_THERMAL_FLASH,
+    DestructionCause_CRATER_EXCAVATION,
+    DestructionCause_DEBRIS_STRIKE,
+    DestructionCause_GROUND_SHOCK,
+    DestructionCause_EMP_DAMAGE
   };
   return values;
 }
 
 inline const char * const *EnumNamesDestructionCause() {
-  static const char * const names[15] = {
+  static const char * const names[21] = {
     "NONE",
     "AMMO_DETONATION",
     "FUEL_FIRE",
@@ -371,15 +412,305 @@ inline const char * const *EnumNamesDestructionCause() {
     "CYBER_BUS_TAKEOVER",
     "STRUCTURAL_MEMBER_SEVERANCE",
     "PIER_COLLAPSE",
+    "BLAST_OVERPRESSURE",
+    "THERMAL_FLASH",
+    "CRATER_EXCAVATION",
+    "DEBRIS_STRIKE",
+    "GROUND_SHOCK",
+    "EMP_DAMAGE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameDestructionCause(DestructionCause e) {
-  if (::flatbuffers::IsOutRange(e, DestructionCause_NONE, DestructionCause_PIER_COLLAPSE)) return "";
+  if (::flatbuffers::IsOutRange(e, DestructionCause_NONE, DestructionCause_EMP_DAMAGE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesDestructionCause()[index];
+}
+
+/// Structural damage tier for an affected building or facility footprint. Append new values only.
+enum dmgStructuralDamageClass : int8_t {
+  dmgStructuralDamageClass_UNSPECIFIED = 0,
+  dmgStructuralDamageClass_INTACT = 1,
+  dmgStructuralDamageClass_LIGHT_FACADE = 2,
+  dmgStructuralDamageClass_MODERATE_ROOF_BREACH = 3,
+  dmgStructuralDamageClass_HEAVY_PARTIAL_COLLAPSE = 4,
+  dmgStructuralDamageClass_SEVERE_RUBBLE = 5,
+  dmgStructuralDamageClass_VAPORIZED_CRATER = 6,
+  dmgStructuralDamageClass_MIN = dmgStructuralDamageClass_UNSPECIFIED,
+  dmgStructuralDamageClass_MAX = dmgStructuralDamageClass_VAPORIZED_CRATER
+};
+
+inline const dmgStructuralDamageClass (&EnumValuesdmgStructuralDamageClass())[7] {
+  static const dmgStructuralDamageClass values[] = {
+    dmgStructuralDamageClass_UNSPECIFIED,
+    dmgStructuralDamageClass_INTACT,
+    dmgStructuralDamageClass_LIGHT_FACADE,
+    dmgStructuralDamageClass_MODERATE_ROOF_BREACH,
+    dmgStructuralDamageClass_HEAVY_PARTIAL_COLLAPSE,
+    dmgStructuralDamageClass_SEVERE_RUBBLE,
+    dmgStructuralDamageClass_VAPORIZED_CRATER
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesdmgStructuralDamageClass() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "INTACT",
+    "LIGHT_FACADE",
+    "MODERATE_ROOF_BREACH",
+    "HEAVY_PARTIAL_COLLAPSE",
+    "SEVERE_RUBBLE",
+    "VAPORIZED_CRATER",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamedmgStructuralDamageClass(dmgStructuralDamageClass e) {
+  if (::flatbuffers::IsOutRange(e, dmgStructuralDamageClass_UNSPECIFIED, dmgStructuralDamageClass_VAPORIZED_CRATER)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesdmgStructuralDamageClass()[index];
+}
+
+/// Per-building or per-structure physical deformation state driven by a $BLT detonation event.
+struct DMGBuildingDeformation FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef DMGBuildingDeformationBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_BUILDING_ID = 4,
+    VT_LATITUDE_DEG = 6,
+    VT_LONGITUDE_DEG = 8,
+    VT_DISTANCE_FROM_GZ_M = 10,
+    VT_PEAK_OVERPRESSURE_KPA = 12,
+    VT_DYNAMIC_PRESSURE_KPA = 14,
+    VT_THERMAL_FLUENCE_J_PER_CM2 = 16,
+    VT_DAMAGE_CLASS = 18,
+    VT_HEIGHT_SCALE = 20,
+    VT_TILT_RAD = 22,
+    VT_TILT_AZIMUTH_RAD = 24,
+    VT_RUBBLE_FRACTION = 26,
+    VT_SCORCH_FRACTION = 28,
+    VT_CRATER_DEPTH_M = 30,
+    VT_FOOTPRINT = 32
+  };
+  /// Stable building or structure identifier (e.g. Overture/OSM/RealityEdge building ID).
+  const ::flatbuffers::String *BUILDING_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BUILDING_ID);
+  }
+  /// Building centroid geodetic latitude, degrees north. NaN when not stated.
+  double LATITUDE_DEG() const {
+    return GetField<double>(VT_LATITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Building centroid geodetic longitude, degrees east. NaN when not stated.
+  double LONGITUDE_DEG() const {
+    return GetField<double>(VT_LONGITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Ground range from detonation ground zero, m. NaN when not stated.
+  double DISTANCE_FROM_GZ_M() const {
+    return GetField<double>(VT_DISTANCE_FROM_GZ_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Peak incident blast overpressure at the building, kPa. NaN when not stated.
+  double PEAK_OVERPRESSURE_KPA() const {
+    return GetField<double>(VT_PEAK_OVERPRESSURE_KPA, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Peak dynamic (wind) blast pressure at the building, kPa. NaN when not stated.
+  double DYNAMIC_PRESSURE_KPA() const {
+    return GetField<double>(VT_DYNAMIC_PRESSURE_KPA, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Incident thermal fluence at the building, J/cm^2. NaN when not stated.
+  double THERMAL_FLUENCE_J_PER_CM2() const {
+    return GetField<double>(VT_THERMAL_FLUENCE_J_PER_CM2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Assigned structural damage classification.
+  dmgStructuralDamageClass DAMAGE_CLASS() const {
+    return static_cast<dmgStructuralDamageClass>(GetField<int8_t>(VT_DAMAGE_CLASS, 0));
+  }
+  /// Vertical height retention factor in [0, 1] (1 = intact height, 0 = flattened/vaporized).
+  float HEIGHT_SCALE() const {
+    return GetField<float>(VT_HEIGHT_SCALE, 1.0f);
+  }
+  /// Structural lean / topple tilt angle away from ground zero, radians.
+  float TILT_RAD() const {
+    return GetField<float>(VT_TILT_RAD, 0.0f);
+  }
+  /// Azimuth direction of structural lean / topple (clockwise from true north), radians.
+  float TILT_AZIMUTH_RAD() const {
+    return GetField<float>(VT_TILT_AZIMUTH_RAD, 0.0f);
+  }
+  /// Fraction of structure converted to collapsed rubble in [0, 1].
+  float RUBBLE_FRACTION() const {
+    return GetField<float>(VT_RUBBLE_FRACTION, 0.0f);
+  }
+  /// Surface thermal charring / scorch intensity in [0, 1].
+  float SCORCH_FRACTION() const {
+    return GetField<float>(VT_SCORCH_FRACTION, 0.0f);
+  }
+  /// Local crater subsidence depth under this structure, m.
+  float CRATER_DEPTH_M() const {
+    return GetField<float>(VT_CRATER_DEPTH_M, 0.0f);
+  }
+  /// Optional GeoJSON polygon footprint of the affected structure.
+  const GJN *FOOTPRINT() const {
+    return GetPointer<const GJN *>(VT_FOOTPRINT);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_BUILDING_ID) &&
+           verifier.VerifyString(BUILDING_ID()) &&
+           VerifyField<double>(verifier, VT_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_LONGITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_DISTANCE_FROM_GZ_M, 8) &&
+           VerifyField<double>(verifier, VT_PEAK_OVERPRESSURE_KPA, 8) &&
+           VerifyField<double>(verifier, VT_DYNAMIC_PRESSURE_KPA, 8) &&
+           VerifyField<double>(verifier, VT_THERMAL_FLUENCE_J_PER_CM2, 8) &&
+           VerifyField<int8_t>(verifier, VT_DAMAGE_CLASS, 1) &&
+           VerifyField<float>(verifier, VT_HEIGHT_SCALE, 4) &&
+           VerifyField<float>(verifier, VT_TILT_RAD, 4) &&
+           VerifyField<float>(verifier, VT_TILT_AZIMUTH_RAD, 4) &&
+           VerifyField<float>(verifier, VT_RUBBLE_FRACTION, 4) &&
+           VerifyField<float>(verifier, VT_SCORCH_FRACTION, 4) &&
+           VerifyField<float>(verifier, VT_CRATER_DEPTH_M, 4) &&
+           VerifyOffset(verifier, VT_FOOTPRINT) &&
+           verifier.VerifyTable(FOOTPRINT()) &&
+           verifier.EndTable();
+  }
+};
+
+struct DMGBuildingDeformationBuilder {
+  typedef DMGBuildingDeformation Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_BUILDING_ID(::flatbuffers::Offset<::flatbuffers::String> BUILDING_ID) {
+    fbb_.AddOffset(DMGBuildingDeformation::VT_BUILDING_ID, BUILDING_ID);
+  }
+  void add_LATITUDE_DEG(double LATITUDE_DEG) {
+    fbb_.AddElement<double>(DMGBuildingDeformation::VT_LATITUDE_DEG, LATITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LONGITUDE_DEG(double LONGITUDE_DEG) {
+    fbb_.AddElement<double>(DMGBuildingDeformation::VT_LONGITUDE_DEG, LONGITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DISTANCE_FROM_GZ_M(double DISTANCE_FROM_GZ_M) {
+    fbb_.AddElement<double>(DMGBuildingDeformation::VT_DISTANCE_FROM_GZ_M, DISTANCE_FROM_GZ_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PEAK_OVERPRESSURE_KPA(double PEAK_OVERPRESSURE_KPA) {
+    fbb_.AddElement<double>(DMGBuildingDeformation::VT_PEAK_OVERPRESSURE_KPA, PEAK_OVERPRESSURE_KPA, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DYNAMIC_PRESSURE_KPA(double DYNAMIC_PRESSURE_KPA) {
+    fbb_.AddElement<double>(DMGBuildingDeformation::VT_DYNAMIC_PRESSURE_KPA, DYNAMIC_PRESSURE_KPA, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_THERMAL_FLUENCE_J_PER_CM2(double THERMAL_FLUENCE_J_PER_CM2) {
+    fbb_.AddElement<double>(DMGBuildingDeformation::VT_THERMAL_FLUENCE_J_PER_CM2, THERMAL_FLUENCE_J_PER_CM2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DAMAGE_CLASS(dmgStructuralDamageClass DAMAGE_CLASS) {
+    fbb_.AddElement<int8_t>(DMGBuildingDeformation::VT_DAMAGE_CLASS, static_cast<int8_t>(DAMAGE_CLASS), 0);
+  }
+  void add_HEIGHT_SCALE(float HEIGHT_SCALE) {
+    fbb_.AddElement<float>(DMGBuildingDeformation::VT_HEIGHT_SCALE, HEIGHT_SCALE, 1.0f);
+  }
+  void add_TILT_RAD(float TILT_RAD) {
+    fbb_.AddElement<float>(DMGBuildingDeformation::VT_TILT_RAD, TILT_RAD, 0.0f);
+  }
+  void add_TILT_AZIMUTH_RAD(float TILT_AZIMUTH_RAD) {
+    fbb_.AddElement<float>(DMGBuildingDeformation::VT_TILT_AZIMUTH_RAD, TILT_AZIMUTH_RAD, 0.0f);
+  }
+  void add_RUBBLE_FRACTION(float RUBBLE_FRACTION) {
+    fbb_.AddElement<float>(DMGBuildingDeformation::VT_RUBBLE_FRACTION, RUBBLE_FRACTION, 0.0f);
+  }
+  void add_SCORCH_FRACTION(float SCORCH_FRACTION) {
+    fbb_.AddElement<float>(DMGBuildingDeformation::VT_SCORCH_FRACTION, SCORCH_FRACTION, 0.0f);
+  }
+  void add_CRATER_DEPTH_M(float CRATER_DEPTH_M) {
+    fbb_.AddElement<float>(DMGBuildingDeformation::VT_CRATER_DEPTH_M, CRATER_DEPTH_M, 0.0f);
+  }
+  void add_FOOTPRINT(::flatbuffers::Offset<GJN> FOOTPRINT) {
+    fbb_.AddOffset(DMGBuildingDeformation::VT_FOOTPRINT, FOOTPRINT);
+  }
+  explicit DMGBuildingDeformationBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<DMGBuildingDeformation> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<DMGBuildingDeformation>(end);
+    fbb_.Required(o, DMGBuildingDeformation::VT_BUILDING_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<DMGBuildingDeformation> CreateDMGBuildingDeformation(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> BUILDING_ID = 0,
+    double LATITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double DISTANCE_FROM_GZ_M = std::numeric_limits<double>::quiet_NaN(),
+    double PEAK_OVERPRESSURE_KPA = std::numeric_limits<double>::quiet_NaN(),
+    double DYNAMIC_PRESSURE_KPA = std::numeric_limits<double>::quiet_NaN(),
+    double THERMAL_FLUENCE_J_PER_CM2 = std::numeric_limits<double>::quiet_NaN(),
+    dmgStructuralDamageClass DAMAGE_CLASS = dmgStructuralDamageClass_UNSPECIFIED,
+    float HEIGHT_SCALE = 1.0f,
+    float TILT_RAD = 0.0f,
+    float TILT_AZIMUTH_RAD = 0.0f,
+    float RUBBLE_FRACTION = 0.0f,
+    float SCORCH_FRACTION = 0.0f,
+    float CRATER_DEPTH_M = 0.0f,
+    ::flatbuffers::Offset<GJN> FOOTPRINT = 0) {
+  DMGBuildingDeformationBuilder builder_(_fbb);
+  builder_.add_THERMAL_FLUENCE_J_PER_CM2(THERMAL_FLUENCE_J_PER_CM2);
+  builder_.add_DYNAMIC_PRESSURE_KPA(DYNAMIC_PRESSURE_KPA);
+  builder_.add_PEAK_OVERPRESSURE_KPA(PEAK_OVERPRESSURE_KPA);
+  builder_.add_DISTANCE_FROM_GZ_M(DISTANCE_FROM_GZ_M);
+  builder_.add_LONGITUDE_DEG(LONGITUDE_DEG);
+  builder_.add_LATITUDE_DEG(LATITUDE_DEG);
+  builder_.add_FOOTPRINT(FOOTPRINT);
+  builder_.add_CRATER_DEPTH_M(CRATER_DEPTH_M);
+  builder_.add_SCORCH_FRACTION(SCORCH_FRACTION);
+  builder_.add_RUBBLE_FRACTION(RUBBLE_FRACTION);
+  builder_.add_TILT_AZIMUTH_RAD(TILT_AZIMUTH_RAD);
+  builder_.add_TILT_RAD(TILT_RAD);
+  builder_.add_HEIGHT_SCALE(HEIGHT_SCALE);
+  builder_.add_BUILDING_ID(BUILDING_ID);
+  builder_.add_DAMAGE_CLASS(DAMAGE_CLASS);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<DMGBuildingDeformation> CreateDMGBuildingDeformationDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *BUILDING_ID = nullptr,
+    double LATITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double DISTANCE_FROM_GZ_M = std::numeric_limits<double>::quiet_NaN(),
+    double PEAK_OVERPRESSURE_KPA = std::numeric_limits<double>::quiet_NaN(),
+    double DYNAMIC_PRESSURE_KPA = std::numeric_limits<double>::quiet_NaN(),
+    double THERMAL_FLUENCE_J_PER_CM2 = std::numeric_limits<double>::quiet_NaN(),
+    dmgStructuralDamageClass DAMAGE_CLASS = dmgStructuralDamageClass_UNSPECIFIED,
+    float HEIGHT_SCALE = 1.0f,
+    float TILT_RAD = 0.0f,
+    float TILT_AZIMUTH_RAD = 0.0f,
+    float RUBBLE_FRACTION = 0.0f,
+    float SCORCH_FRACTION = 0.0f,
+    float CRATER_DEPTH_M = 0.0f,
+    ::flatbuffers::Offset<GJN> FOOTPRINT = 0) {
+  auto BUILDING_ID__ = BUILDING_ID ? _fbb.CreateString(BUILDING_ID) : 0;
+  return CreateDMGBuildingDeformation(
+      _fbb,
+      BUILDING_ID__,
+      LATITUDE_DEG,
+      LONGITUDE_DEG,
+      DISTANCE_FROM_GZ_M,
+      PEAK_OVERPRESSURE_KPA,
+      DYNAMIC_PRESSURE_KPA,
+      THERMAL_FLUENCE_J_PER_CM2,
+      DAMAGE_CLASS,
+      HEIGHT_SCALE,
+      TILT_RAD,
+      TILT_AZIMUTH_RAD,
+      RUBBLE_FRACTION,
+      SCORCH_FRACTION,
+      CRATER_DEPTH_M,
+      FOOTPRINT);
 }
 
 /// Per-subsystem health and degradation record (ground, air, naval, or spacecraft).
@@ -528,7 +859,9 @@ struct DMG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_REFERENCE_FRAME = 40,
     VT_FACTION_ID = 42,
     VT_ADJUDICATION_CID = 44,
-    VT_SUBSYSTEMS = 46
+    VT_SUBSYSTEMS = 46,
+    VT_BLAST_EVENT_CID = 48,
+    VT_BUILDING_DEFORMATIONS = 50
   };
   float OVERALL_HEALTH() const {
     return GetField<float>(VT_OVERALL_HEALTH, 0.0f);
@@ -602,6 +935,14 @@ struct DMG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<DMGSubsystemState>> *SUBSYSTEMS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<DMGSubsystemState>> *>(VT_SUBSYSTEMS);
   }
+  /// Optional CIDv1 of the originating $BLT blast/detonation event record.
+  const ::flatbuffers::String *BLAST_EVENT_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BLAST_EVENT_CID);
+  }
+  /// Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<DMGBuildingDeformation>> *BUILDING_DEFORMATIONS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<DMGBuildingDeformation>> *>(VT_BUILDING_DEFORMATIONS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -635,6 +976,11 @@ struct DMG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_SUBSYSTEMS) &&
            verifier.VerifyVector(SUBSYSTEMS()) &&
            verifier.VerifyVectorOfTables(SUBSYSTEMS()) &&
+           VerifyOffset(verifier, VT_BLAST_EVENT_CID) &&
+           verifier.VerifyString(BLAST_EVENT_CID()) &&
+           VerifyOffset(verifier, VT_BUILDING_DEFORMATIONS) &&
+           verifier.VerifyVector(BUILDING_DEFORMATIONS()) &&
+           verifier.VerifyVectorOfTables(BUILDING_DEFORMATIONS()) &&
            verifier.EndTable();
   }
 };
@@ -709,6 +1055,12 @@ struct DMGBuilder {
   void add_SUBSYSTEMS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DMGSubsystemState>>> SUBSYSTEMS) {
     fbb_.AddOffset(DMG::VT_SUBSYSTEMS, SUBSYSTEMS);
   }
+  void add_BLAST_EVENT_CID(::flatbuffers::Offset<::flatbuffers::String> BLAST_EVENT_CID) {
+    fbb_.AddOffset(DMG::VT_BLAST_EVENT_CID, BLAST_EVENT_CID);
+  }
+  void add_BUILDING_DEFORMATIONS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DMGBuildingDeformation>>> BUILDING_DEFORMATIONS) {
+    fbb_.AddOffset(DMG::VT_BUILDING_DEFORMATIONS, BUILDING_DEFORMATIONS);
+  }
   explicit DMGBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -743,8 +1095,12 @@ inline ::flatbuffers::Offset<DMG> CreateDMG(
     ::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME = 0,
     ::flatbuffers::Offset<::flatbuffers::String> FACTION_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> ADJUDICATION_CID = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DMGSubsystemState>>> SUBSYSTEMS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DMGSubsystemState>>> SUBSYSTEMS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> BLAST_EVENT_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DMGBuildingDeformation>>> BUILDING_DEFORMATIONS = 0) {
   DMGBuilder builder_(_fbb);
+  builder_.add_BUILDING_DEFORMATIONS(BUILDING_DEFORMATIONS);
+  builder_.add_BLAST_EVENT_CID(BLAST_EVENT_CID);
   builder_.add_SUBSYSTEMS(SUBSYSTEMS);
   builder_.add_ADJUDICATION_CID(ADJUDICATION_CID);
   builder_.add_FACTION_ID(FACTION_ID);
@@ -793,7 +1149,9 @@ inline ::flatbuffers::Offset<DMG> CreateDMGDirect(
     const char *REFERENCE_FRAME = nullptr,
     const char *FACTION_ID = nullptr,
     const char *ADJUDICATION_CID = nullptr,
-    const std::vector<::flatbuffers::Offset<DMGSubsystemState>> *SUBSYSTEMS = nullptr) {
+    const std::vector<::flatbuffers::Offset<DMGSubsystemState>> *SUBSYSTEMS = nullptr,
+    const char *BLAST_EVENT_CID = nullptr,
+    const std::vector<::flatbuffers::Offset<DMGBuildingDeformation>> *BUILDING_DEFORMATIONS = nullptr) {
   auto RESERVED__ = RESERVED ? _fbb.CreateVector<uint8_t>(*RESERVED) : 0;
   auto ENTITY_ID__ = ENTITY_ID ? _fbb.CreateString(ENTITY_ID) : 0;
   auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
@@ -801,6 +1159,8 @@ inline ::flatbuffers::Offset<DMG> CreateDMGDirect(
   auto FACTION_ID__ = FACTION_ID ? _fbb.CreateString(FACTION_ID) : 0;
   auto ADJUDICATION_CID__ = ADJUDICATION_CID ? _fbb.CreateString(ADJUDICATION_CID) : 0;
   auto SUBSYSTEMS__ = SUBSYSTEMS ? _fbb.CreateVector<::flatbuffers::Offset<DMGSubsystemState>>(*SUBSYSTEMS) : 0;
+  auto BLAST_EVENT_CID__ = BLAST_EVENT_CID ? _fbb.CreateString(BLAST_EVENT_CID) : 0;
+  auto BUILDING_DEFORMATIONS__ = BUILDING_DEFORMATIONS ? _fbb.CreateVector<::flatbuffers::Offset<DMGBuildingDeformation>>(*BUILDING_DEFORMATIONS) : 0;
   return CreateDMG(
       _fbb,
       OVERALL_HEALTH,
@@ -824,7 +1184,9 @@ inline ::flatbuffers::Offset<DMG> CreateDMGDirect(
       REFERENCE_FRAME__,
       FACTION_ID__,
       ADJUDICATION_CID__,
-      SUBSYSTEMS__);
+      SUBSYSTEMS__,
+      BLAST_EVENT_CID__,
+      BUILDING_DEFORMATIONS__);
 }
 
 inline const DMG *GetDMG(const void *buf) {

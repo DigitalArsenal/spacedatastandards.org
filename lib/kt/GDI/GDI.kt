@@ -511,6 +511,64 @@ class GDI : Table() {
         }
     val ephemerisRefAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(78, 1)
     fun ephemerisRefInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 78, 1)
+    /**
+     * Full structured provenance and license metadata for this imagery product.
+     */
+    val provenance : PVN? get() = provenance(PVN())
+    fun provenance(obj: PVN) : PVN? {
+        val o = __offset(80)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated).
+     */
+    val imagerNoradCatId : UInt
+        get() {
+            val o = __offset(82)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
+    /**
+     * COSPAR international designator or platform identifier of the imaging satellite.
+     */
+    val imagerObjectId : String?
+        get() {
+            val o = __offset(84)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val imagerObjectIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(84, 1)
+    fun imagerObjectIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 84, 1)
+    /**
+     * Sensor off-nadir look angle at capture time, degrees. NaN when not stated.
+     */
+    val offNadirDeg : Float
+        get() {
+            val o = __offset(86)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
+    /**
+     * Solar elevation angle above local horizon at capture time, degrees. NaN when not stated.
+     */
+    val sunElevationDeg : Float
+        get() {
+            val o = __offset(88)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
+    /**
+     * Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
+     */
+    val sunAzimuthDeg : Float
+        get() {
+            val o = __offset(90)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsGDI(_bb: ByteBuffer): GDI = getRootAsGDI(_bb, GDI())
@@ -519,13 +577,19 @@ class GDI : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun GDIBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$GDI")
-        fun createGDI(builder: FlatBufferBuilder, idOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, imageTimeOffset: Int, filenameOffset: Int, format: Byte, filesize: Long, checksumValueOffset: Int, regionGeoJsonOffset: Int, regionTextOffset: Int, regionOffset: Int, regionTypeOffset: Int, regionNdims: UByte, regionSrid: UShort, subjectIdOffset: Int, nameOffset: Int, transactionIdOffset: Int, tagsOffset: Int, keywordsOffset: Int, notesOffset: Int, streamsOffset: Int, previewUrlOffset: Int, boundsOffset: Int, footprintOffset: Int, validFromOffset: Int, validUntilOffset: Int, providerIdOffset: Int, providerNameOffset: Int, modality: Byte, attributionOffset: Int, licenseOffset: Int, licenseUrlOffset: Int, cloudCoverPct: Double, groundSampleDistanceM: Double, imageTimeUncertaintyS: Double, epochSource: Byte, poseFitRmsPx: Double, ephemerisRefOffset: Int) : Int {
-            builder.startTable(38)
+        fun createGDI(builder: FlatBufferBuilder, idOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, imageTimeOffset: Int, filenameOffset: Int, format: Byte, filesize: Long, checksumValueOffset: Int, regionGeoJsonOffset: Int, regionTextOffset: Int, regionOffset: Int, regionTypeOffset: Int, regionNdims: UByte, regionSrid: UShort, subjectIdOffset: Int, nameOffset: Int, transactionIdOffset: Int, tagsOffset: Int, keywordsOffset: Int, notesOffset: Int, streamsOffset: Int, previewUrlOffset: Int, boundsOffset: Int, footprintOffset: Int, validFromOffset: Int, validUntilOffset: Int, providerIdOffset: Int, providerNameOffset: Int, modality: Byte, attributionOffset: Int, licenseOffset: Int, licenseUrlOffset: Int, cloudCoverPct: Double, groundSampleDistanceM: Double, imageTimeUncertaintyS: Double, epochSource: Byte, poseFitRmsPx: Double, ephemerisRefOffset: Int, provenanceOffset: Int, imagerNoradCatId: UInt, imagerObjectIdOffset: Int, offNadirDeg: Float, sunElevationDeg: Float, sunAzimuthDeg: Float) : Int {
+            builder.startTable(44)
             addPOSEFITRMSPX(builder, poseFitRmsPx)
             addIMAGETIMEUNCERTAINTYS(builder, imageTimeUncertaintyS)
             addGROUNDSAMPLEDISTANCEM(builder, groundSampleDistanceM)
             addCLOUDCOVERPCT(builder, cloudCoverPct)
             addFILESIZE(builder, filesize)
+            addSUNAZIMUTHDEG(builder, sunAzimuthDeg)
+            addSUNELEVATIONDEG(builder, sunElevationDeg)
+            addOFFNADIRDEG(builder, offNadirDeg)
+            addIMAGEROBJECTID(builder, imagerObjectIdOffset)
+            addIMAGERNORADCATID(builder, imagerNoradCatId)
+            addPROVENANCE(builder, provenanceOffset)
             addEPHEMERISREF(builder, ephemerisRefOffset)
             addLICENSEURL(builder, licenseUrlOffset)
             addLICENSE(builder, licenseOffset)
@@ -561,7 +625,7 @@ class GDI : Table() {
             addFORMAT(builder, format)
             return endGDI(builder)
         }
-        fun startGDI(builder: FlatBufferBuilder) = builder.startTable(38)
+        fun startGDI(builder: FlatBufferBuilder) = builder.startTable(44)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addIDSENSOR(builder: FlatBufferBuilder, idSensor: Int) = builder.addOffset(1, idSensor, 0)
         fun addORIGSENSORID(builder: FlatBufferBuilder, origSensorId: Int) = builder.addOffset(2, origSensorId, 0)
@@ -632,6 +696,12 @@ class GDI : Table() {
         fun addEPOCHSOURCE(builder: FlatBufferBuilder, epochSource: Byte) = builder.addByte(35, epochSource, 0)
         fun addPOSEFITRMSPX(builder: FlatBufferBuilder, poseFitRmsPx: Double) = builder.addDouble(36, poseFitRmsPx, Double.NaN)
         fun addEPHEMERISREF(builder: FlatBufferBuilder, ephemerisRef: Int) = builder.addOffset(37, ephemerisRef, 0)
+        fun addPROVENANCE(builder: FlatBufferBuilder, provenance: Int) = builder.addOffset(38, provenance, 0)
+        fun addIMAGERNORADCATID(builder: FlatBufferBuilder, imagerNoradCatId: UInt) = builder.addInt(39, imagerNoradCatId.toInt(), 0)
+        fun addIMAGEROBJECTID(builder: FlatBufferBuilder, imagerObjectId: Int) = builder.addOffset(40, imagerObjectId, 0)
+        fun addOFFNADIRDEG(builder: FlatBufferBuilder, offNadirDeg: Float) = builder.addFloat(41, offNadirDeg, Double.NaN)
+        fun addSUNELEVATIONDEG(builder: FlatBufferBuilder, sunElevationDeg: Float) = builder.addFloat(42, sunElevationDeg, Double.NaN)
+        fun addSUNAZIMUTHDEG(builder: FlatBufferBuilder, sunAzimuthDeg: Float) = builder.addFloat(43, sunAzimuthDeg, Double.NaN)
         fun endGDI(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

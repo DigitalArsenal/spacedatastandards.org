@@ -141,6 +141,42 @@ class lamAscentEvent : Table() {
         get() {
             val o = __offset(22); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event.
+     */
+    val endEpoch : String?
+        get() {
+            val o = __offset(24)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val endEpochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(24, 1)
+    fun endEpochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 24, 1)
+    /**
+     * Duration of the event or phase span in seconds. NaN means not stated or instantaneous.
+     */
+    val durationS : Double
+        get() {
+            val o = __offset(26)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping).
+     */
+    val parentEventId : String?
+        get() {
+            val o = __offset(28)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val parentEventIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(28, 1)
+    fun parentEventIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 28, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAslamAscentEvent(_bb: ByteBuffer): lamAscentEvent = getRootAslamAscentEvent(_bb, lamAscentEvent())
@@ -148,12 +184,15 @@ class lamAscentEvent : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createlamAscentEvent(builder: FlatBufferBuilder, eventIdOffset: Int, eventTypeOffset: Int, epochOffset: Int, timeFromLaunchS: Double, phase: Byte, altitudeM: Double, speedMPerS: Double, massKg: Double, descriptionOffset: Int, vamPartIdsOffset: Int) : Int {
-            builder.startTable(10)
+        fun createlamAscentEvent(builder: FlatBufferBuilder, eventIdOffset: Int, eventTypeOffset: Int, epochOffset: Int, timeFromLaunchS: Double, phase: Byte, altitudeM: Double, speedMPerS: Double, massKg: Double, descriptionOffset: Int, vamPartIdsOffset: Int, endEpochOffset: Int, durationS: Double, parentEventIdOffset: Int) : Int {
+            builder.startTable(13)
+            addDURATIONS(builder, durationS)
             addMASSKG(builder, massKg)
             addSPEEDMPERS(builder, speedMPerS)
             addALTITUDEM(builder, altitudeM)
             addTIMEFROMLAUNCHS(builder, timeFromLaunchS)
+            addPARENTEVENTID(builder, parentEventIdOffset)
+            addENDEPOCH(builder, endEpochOffset)
             addVAMPARTIDS(builder, vamPartIdsOffset)
             addDESCRIPTION(builder, descriptionOffset)
             addEPOCH(builder, epochOffset)
@@ -162,7 +201,7 @@ class lamAscentEvent : Table() {
             addPHASE(builder, phase)
             return endlamAscentEvent(builder)
         }
-        fun startlamAscentEvent(builder: FlatBufferBuilder) = builder.startTable(10)
+        fun startlamAscentEvent(builder: FlatBufferBuilder) = builder.startTable(13)
         fun addEVENTID(builder: FlatBufferBuilder, eventId: Int) = builder.addOffset(0, eventId, 0)
         fun addEVENTTYPE(builder: FlatBufferBuilder, eventType: Int) = builder.addOffset(1, eventType, 0)
         fun addEPOCH(builder: FlatBufferBuilder, epoch: Int) = builder.addOffset(2, epoch, 0)
@@ -181,6 +220,9 @@ class lamAscentEvent : Table() {
             return builder.endVector()
         }
         fun startVamPartIdsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addENDEPOCH(builder: FlatBufferBuilder, endEpoch: Int) = builder.addOffset(10, endEpoch, 0)
+        fun addDURATIONS(builder: FlatBufferBuilder, durationS: Double) = builder.addDouble(11, durationS, Double.NaN)
+        fun addPARENTEVENTID(builder: FlatBufferBuilder, parentEventId: Int) = builder.addOffset(12, parentEventId, 0)
         fun endlamAscentEvent(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

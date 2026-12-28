@@ -16,6 +16,8 @@ const (
 	sitPartyRoleOWNER       sitPartyRole = 2
 	/// Licenses and inspects the site
 	sitPartyRoleREGULATOR   sitPartyRole = 3
+	/// Higher military command, service branch, or operational formation exercising authority over the site
+	sitPartyRoleCOMMAND     sitPartyRole = 4
 )
 
 var EnumNamessitPartyRole = map[sitPartyRole]string{
@@ -23,6 +25,7 @@ var EnumNamessitPartyRole = map[sitPartyRole]string{
 	sitPartyRoleOPERATOR:    "OPERATOR",
 	sitPartyRoleOWNER:       "OWNER",
 	sitPartyRoleREGULATOR:   "REGULATOR",
+	sitPartyRoleCOMMAND:     "COMMAND",
 }
 
 var EnumValuessitPartyRole = map[string]sitPartyRole{
@@ -30,6 +33,7 @@ var EnumValuessitPartyRole = map[string]sitPartyRole{
 	"OPERATOR":    sitPartyRoleOPERATOR,
 	"OWNER":       sitPartyRoleOWNER,
 	"REGULATOR":   sitPartyRoleREGULATOR,
+	"COMMAND":     sitPartyRoleCOMMAND,
 }
 
 func (v sitPartyRole) String() string {

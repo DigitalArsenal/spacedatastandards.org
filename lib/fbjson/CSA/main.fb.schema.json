@@ -8535,7 +8535,8 @@
       "enum": [
         "UNSPECIFIED",
         "DEBRIS_CLOUD",
-        "RF_DENIAL_AREA"
+        "RF_DENIAL_AREA",
+        "BLAST_DETONATION"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -8550,6 +8551,10 @@
         "RF_DENIAL_AREA": {
           "value": 2,
           "description": "An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE."
+        },
+        "BLAST_DETONATION": {
+          "value": 3,
+          "description": "A blast or nuclear detonation: EVENT is a $BLT."
         }
       }
     },
@@ -8558,7 +8563,9 @@
       "enum": [
         "UNSPECIFIED",
         "SPACE_OBJECT",
-        "GROUND_SITE"
+        "GROUND_SITE",
+        "BUILDING_STRUCTURE",
+        "URBAN_POPULATION_CELL"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -8571,6 +8578,14 @@
         },
         "GROUND_SITE": {
           "value": 2
+        },
+        "BUILDING_STRUCTURE": {
+          "value": 3,
+          "description": "An individual building or urban structure footprint affected by a blast event."
+        },
+        "URBAN_POPULATION_CELL": {
+          "value": 4,
+          "description": "A gridded urban population cell affected by a blast or fallout zone."
         }
       }
     },
@@ -38011,6 +38026,14 @@
             },
             "GROUND_SITE": {
               "value": 2
+            },
+            "BUILDING_STRUCTURE": {
+              "value": 3,
+              "description": "An individual building or urban structure footprint affected by a blast event."
+            },
+            "URBAN_POPULATION_CELL": {
+              "value": 4,
+              "description": "A gridded urban population cell affected by a blast or fallout zone."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -38186,6 +38209,10 @@
             "RF_DENIAL_AREA": {
               "value": 2,
               "description": "An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE."
+            },
+            "BLAST_DETONATION": {
+              "value": 3,
+              "description": "A blast or nuclear detonation: EVENT is a $BLT."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"

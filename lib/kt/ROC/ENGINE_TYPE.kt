@@ -12,5 +12,25 @@ class ENGINE_TYPE private constructor() {
         const val ION: Byte = 3
         const val NUCLEAR_THERMAL: Byte = 4
         const val OTHER: Byte = 5
+        /**
+         * Air-breathing turbojet engine.
+         */
+        const val TURBOJET: Byte = 6
+        /**
+         * Air-breathing turbofan engine.
+         */
+        const val TURBOFAN: Byte = 7
+        /**
+         * Air-breathing ramjet engine.
+         */
+        const val RAMJET: Byte = 8
+        /**
+         * Air-breathing supersonic combustion ramjet engine.
+         */
+        const val SCRAMJET: Byte = 9
+        /**
+         * Dual-mode ramjet/scramjet propulsion system.
+         */
+        const val DUAL_MODE_SCRAMJET: Byte = 10
     }
 }

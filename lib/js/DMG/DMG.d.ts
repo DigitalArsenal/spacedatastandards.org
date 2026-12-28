@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { DMGBuildingDeformation, DMGBuildingDeformationT } from './DMGBuildingDeformation.js';
 import { DMGSubsystemState, DMGSubsystemStateT } from './DMGSubsystemState.js';
 /**
  * Damage Models
@@ -58,6 +59,16 @@ export declare class DMG implements flatbuffers.IUnpackableObject<DMGT> {
      */
     SUBSYSTEMS(index: number, obj?: DMGSubsystemState): DMGSubsystemState | null;
     subsystemsLength(): number;
+    /**
+     * Optional CIDv1 of the originating $BLT blast/detonation event record.
+     */
+    BLAST_EVENT_CID(): string | null;
+    BLAST_EVENT_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
+     */
+    BUILDING_DEFORMATIONS(index: number, obj?: DMGBuildingDeformation): DMGBuildingDeformation | null;
+    buildingDeformationsLength(): number;
     static startDMG(builder: flatbuffers.Builder): void;
     static addOverallHealth(builder: flatbuffers.Builder, OVERALL_HEALTH: number): void;
     static addMobility(builder: flatbuffers.Builder, MOBILITY: number): void;
@@ -85,10 +96,14 @@ export declare class DMG implements flatbuffers.IUnpackableObject<DMGT> {
     static addSubsystems(builder: flatbuffers.Builder, SUBSYSTEMSOffset: flatbuffers.Offset): void;
     static createSubsystemsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startSubsystemsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addBlastEventCid(builder: flatbuffers.Builder, BLAST_EVENT_CIDOffset: flatbuffers.Offset): void;
+    static addBuildingDeformations(builder: flatbuffers.Builder, BUILDING_DEFORMATIONSOffset: flatbuffers.Offset): void;
+    static createBuildingDeformationsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startBuildingDeformationsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endDMG(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishDMGBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedDMGBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createDMG(builder: flatbuffers.Builder, OVERALL_HEALTH: number, MOBILITY: number, FIREPOWER: number, MODULE_COUNT: number, CREW_COUNT: number, FIRE_COUNT: number, FLOOD_COUNT: number, IS_DESTROYED: number, DESTRUCTION_CAUSE: number, EXTINGUISHERS: number, REPAIR_ACTIVE: number, RELOAD_MULTIPLIER: number, ACCURACY_MULTIPLIER: number, CREW_ALIVE: number, CREW_WOUNDED: number, RESERVEDOffset: flatbuffers.Offset, ENTITY_IDOffset: flatbuffers.Offset, EPOCHOffset: flatbuffers.Offset, REFERENCE_FRAMEOffset: flatbuffers.Offset, FACTION_IDOffset: flatbuffers.Offset, ADJUDICATION_CIDOffset: flatbuffers.Offset, SUBSYSTEMSOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createDMG(builder: flatbuffers.Builder, OVERALL_HEALTH: number, MOBILITY: number, FIREPOWER: number, MODULE_COUNT: number, CREW_COUNT: number, FIRE_COUNT: number, FLOOD_COUNT: number, IS_DESTROYED: number, DESTRUCTION_CAUSE: number, EXTINGUISHERS: number, REPAIR_ACTIVE: number, RELOAD_MULTIPLIER: number, ACCURACY_MULTIPLIER: number, CREW_ALIVE: number, CREW_WOUNDED: number, RESERVEDOffset: flatbuffers.Offset, ENTITY_IDOffset: flatbuffers.Offset, EPOCHOffset: flatbuffers.Offset, REFERENCE_FRAMEOffset: flatbuffers.Offset, FACTION_IDOffset: flatbuffers.Offset, ADJUDICATION_CIDOffset: flatbuffers.Offset, SUBSYSTEMSOffset: flatbuffers.Offset, BLAST_EVENT_CIDOffset: flatbuffers.Offset, BUILDING_DEFORMATIONSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): DMGT;
     unpackTo(_o: DMGT): void;
 }
@@ -115,7 +130,9 @@ export declare class DMGT implements flatbuffers.IGeneratedObject {
     FACTION_ID: string | Uint8Array | null;
     ADJUDICATION_CID: string | Uint8Array | null;
     SUBSYSTEMS: (DMGSubsystemStateT)[];
-    constructor(OVERALL_HEALTH?: number, MOBILITY?: number, FIREPOWER?: number, MODULE_COUNT?: number, CREW_COUNT?: number, FIRE_COUNT?: number, FLOOD_COUNT?: number, IS_DESTROYED?: number, DESTRUCTION_CAUSE?: number, EXTINGUISHERS?: number, REPAIR_ACTIVE?: number, RELOAD_MULTIPLIER?: number, ACCURACY_MULTIPLIER?: number, CREW_ALIVE?: number, CREW_WOUNDED?: number, RESERVED?: (number)[], ENTITY_ID?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, REFERENCE_FRAME?: string | Uint8Array | null, FACTION_ID?: string | Uint8Array | null, ADJUDICATION_CID?: string | Uint8Array | null, SUBSYSTEMS?: (DMGSubsystemStateT)[]);
+    BLAST_EVENT_CID: string | Uint8Array | null;
+    BUILDING_DEFORMATIONS: (DMGBuildingDeformationT)[];
+    constructor(OVERALL_HEALTH?: number, MOBILITY?: number, FIREPOWER?: number, MODULE_COUNT?: number, CREW_COUNT?: number, FIRE_COUNT?: number, FLOOD_COUNT?: number, IS_DESTROYED?: number, DESTRUCTION_CAUSE?: number, EXTINGUISHERS?: number, REPAIR_ACTIVE?: number, RELOAD_MULTIPLIER?: number, ACCURACY_MULTIPLIER?: number, CREW_ALIVE?: number, CREW_WOUNDED?: number, RESERVED?: (number)[], ENTITY_ID?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, REFERENCE_FRAME?: string | Uint8Array | null, FACTION_ID?: string | Uint8Array | null, ADJUDICATION_CID?: string | Uint8Array | null, SUBSYSTEMS?: (DMGSubsystemStateT)[], BLAST_EVENT_CID?: string | Uint8Array | null, BUILDING_DEFORMATIONS?: (DMGBuildingDeformationT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=DMG.d.ts.map

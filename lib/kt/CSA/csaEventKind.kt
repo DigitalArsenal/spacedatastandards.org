@@ -15,5 +15,9 @@ class csaEventKind private constructor() {
          * An RF denial area: EVENT is a $CVP of INTERFERENCE_ZONE.
          */
         const val RF_DENIAL_AREA: Byte = 2
+        /**
+         * A blast or nuclear detonation: EVENT is a $BLT.
+         */
+        const val BLAST_DETONATION: Byte = 3
     }
 }

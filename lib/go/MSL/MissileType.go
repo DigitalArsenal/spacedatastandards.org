@@ -28,6 +28,11 @@ const (
 	MissileTypeHYPERSONIC_GLIDE       MissileType = 18
 	MissileTypeMIDCOURSE_INTERCEPTOR  MissileType = 19
 	MissileTypeOWA_STRIKE_DRONE       MissileType = 20
+	MissileTypeHYPERSONIC_CRUISE      MissileType = 21
+	MissileTypeICBM                   MissileType = 22
+	MissileTypeSLBM                   MissileType = 23
+	MissileTypeMIRV_RV                MissileType = 24
+	MissileTypeABM_ENDO_INTERCEPTOR   MissileType = 25
 )
 
 var EnumNamesMissileType = map[MissileType]string{
@@ -52,6 +57,11 @@ var EnumNamesMissileType = map[MissileType]string{
 	MissileTypeHYPERSONIC_GLIDE:       "HYPERSONIC_GLIDE",
 	MissileTypeMIDCOURSE_INTERCEPTOR:  "MIDCOURSE_INTERCEPTOR",
 	MissileTypeOWA_STRIKE_DRONE:       "OWA_STRIKE_DRONE",
+	MissileTypeHYPERSONIC_CRUISE:      "HYPERSONIC_CRUISE",
+	MissileTypeICBM:                   "ICBM",
+	MissileTypeSLBM:                   "SLBM",
+	MissileTypeMIRV_RV:                "MIRV_RV",
+	MissileTypeABM_ENDO_INTERCEPTOR:   "ABM_ENDO_INTERCEPTOR",
 }
 
 var EnumValuesMissileType = map[string]MissileType{
@@ -76,6 +86,11 @@ var EnumValuesMissileType = map[string]MissileType{
 	"HYPERSONIC_GLIDE":       MissileTypeHYPERSONIC_GLIDE,
 	"MIDCOURSE_INTERCEPTOR":  MissileTypeMIDCOURSE_INTERCEPTOR,
 	"OWA_STRIKE_DRONE":       MissileTypeOWA_STRIKE_DRONE,
+	"HYPERSONIC_CRUISE":      MissileTypeHYPERSONIC_CRUISE,
+	"ICBM":                   MissileTypeICBM,
+	"SLBM":                   MissileTypeSLBM,
+	"MIRV_RV":                MissileTypeMIRV_RV,
+	"ABM_ENDO_INTERCEPTOR":   MissileTypeABM_ENDO_INTERCEPTOR,
 }
 
 func (v MissileType) String() string {

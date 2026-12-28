@@ -13,7 +13,10 @@
         "GNSS_DENIAL_SPOOF",
         "CYBER_TTC_DISRUPTION",
         "DEBRIS_IMPACT",
-        "MULTI_DOMAIN_ENGAGEMENT"
+        "MULTI_DOMAIN_ENGAGEMENT",
+        "CONVENTIONAL_BLAST",
+        "NUCLEAR_DETONATION",
+        "NUCLEAR_EMP"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -57,6 +60,18 @@
         "MULTI_DOMAIN_ENGAGEMENT": {
           "value": 9,
           "description": "Multi-domain air, surface, or ground kinetic/EW engagement."
+        },
+        "CONVENTIONAL_BLAST": {
+          "value": 10,
+          "description": "Conventional high-explosive or thermobaric surface/air detonation ($BLT)."
+        },
+        "NUCLEAR_DETONATION": {
+          "value": 11,
+          "description": "Nuclear fission or thermonuclear detonation ($BLT)."
+        },
+        "NUCLEAR_EMP": {
+          "value": 12,
+          "description": "High-altitude or localized nuclear electromagnetic pulse ($BLT)."
         }
       }
     },
@@ -180,6 +195,18 @@
             "MULTI_DOMAIN_ENGAGEMENT": {
               "value": 9,
               "description": "Multi-domain air, surface, or ground kinetic/EW engagement."
+            },
+            "CONVENTIONAL_BLAST": {
+              "value": 10,
+              "description": "Conventional high-explosive or thermobaric surface/air detonation ($BLT)."
+            },
+            "NUCLEAR_DETONATION": {
+              "value": 11,
+              "description": "Nuclear fission or thermonuclear detonation ($BLT)."
+            },
+            "NUCLEAR_EMP": {
+              "value": 12,
+              "description": "High-altitude or localized nuclear electromagnetic pulse ($BLT)."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -294,6 +321,11 @@
         "SUMMARY": {
           "type": "string",
           "description": "Short structured summary note for AAR timeline display.",
+          "x-flatbuffer-type": "string"
+        },
+        "BLAST_EVENT_CID": {
+          "type": "string",
+          "description": "Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.",
           "x-flatbuffer-type": "string"
         }
       },

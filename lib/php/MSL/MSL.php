@@ -450,22 +450,126 @@ class MSL extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Identifier of the paired $ROC multi-stage propulsion configuration.
+    public function getROC_ID()
+    {
+        $o = $this->__offset(96);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Optional CIDv1 of the paired $ROC propulsion record.
+    public function getROC_CID()
+    {
+        $o = $this->__offset(98);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Minimum operational engagement range, km. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getMIN_RANGE_KM()
+    {
+        $o = $this->__offset(100);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Maximum operational range, km. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getMAX_RANGE_KM()
+    {
+        $o = $this->__offset(102);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Nominal ballistic trajectory apogee altitude, km. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getAPOGEE_KM()
+    {
+        $o = $this->__offset(104);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Circular error probable (CEP), m. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getCEP_M()
+    {
+        $o = $this->__offset(106);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Aerodynamic reference cross-sectional area, m^2. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getREFERENCE_AREA_M2()
+    {
+        $o = $this->__offset(108);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Nominal zero-lift drag coefficient. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getDRAG_COEFFICIENT()
+    {
+        $o = $this->__offset(110);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getHYPERSONIC_L_OVER_D()
+    {
+        $o = $this->__offset(112);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Tabulated aerodynamic polar across Mach and angle-of-attack regimes.
+    /**
+     * @returnVectorOffset
+     */
+    public function getAERO_POLAR($j)
+    {
+        $o = $this->__offset(114);
+        $obj = new MSLAeroPolarPoint();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getAERO_POLARLength()
+    {
+        $o = $this->__offset(114);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startMSL(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(46);
+        $builder->StartObject(56);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return MSL
      */
-    public static function createMSL(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $ATTITUDE_X, $ATTITUDE_Y, $ATTITUDE_Z, $ATTITUDE_W, $OMEGA_X, $OMEGA_Y, $OMEGA_Z, $MASS, $MASS_INITIAL, $TARGET_POSITION_X, $TARGET_POSITION_Y, $TARGET_POSITION_Z, $TARGET_VELOCITY_X, $TARGET_VELOCITY_Y, $TARGET_VELOCITY_Z, $MISS_DISTANCE, $SEEKER, $MOTOR, $GUIDANCE_CMD, $PHASE, $GUIDANCE_LAW, $TYPE, $ARMED, $TIME_OF_FLIGHT, $MAX_G, $RESERVED, $ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $TARGET_ENTITY_ID, $ORDER_ID, $DATALINK_MODE, $DATALINK_STATUS, $RELAY_ENTITY_ID, $DATALINK_LATENCY_MS, $TERMINAL_AIMPOINT_ID, $SEEKER_FOV_DEG, $WARHEAD_PROFILE, $TEST_FLIGHT)
+    public static function createMSL(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $ATTITUDE_X, $ATTITUDE_Y, $ATTITUDE_Z, $ATTITUDE_W, $OMEGA_X, $OMEGA_Y, $OMEGA_Z, $MASS, $MASS_INITIAL, $TARGET_POSITION_X, $TARGET_POSITION_Y, $TARGET_POSITION_Z, $TARGET_VELOCITY_X, $TARGET_VELOCITY_Y, $TARGET_VELOCITY_Z, $MISS_DISTANCE, $SEEKER, $MOTOR, $GUIDANCE_CMD, $PHASE, $GUIDANCE_LAW, $TYPE, $ARMED, $TIME_OF_FLIGHT, $MAX_G, $RESERVED, $ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $TARGET_ENTITY_ID, $ORDER_ID, $DATALINK_MODE, $DATALINK_STATUS, $RELAY_ENTITY_ID, $DATALINK_LATENCY_MS, $TERMINAL_AIMPOINT_ID, $SEEKER_FOV_DEG, $WARHEAD_PROFILE, $TEST_FLIGHT, $ROC_ID, $ROC_CID, $MIN_RANGE_KM, $MAX_RANGE_KM, $APOGEE_KM, $CEP_M, $REFERENCE_AREA_M2, $DRAG_COEFFICIENT, $HYPERSONIC_L_OVER_D, $AERO_POLAR)
     {
-        $builder->startObject(46);
+        $builder->startObject(56);
         self::addPOSITION_X($builder, $POSITION_X);
         self::addPOSITION_Y($builder, $POSITION_Y);
         self::addPOSITION_Z($builder, $POSITION_Z);
@@ -512,6 +616,16 @@ class MSL extends Table
         self::addSEEKER_FOV_DEG($builder, $SEEKER_FOV_DEG);
         self::addWARHEAD_PROFILE($builder, $WARHEAD_PROFILE);
         self::addTEST_FLIGHT($builder, $TEST_FLIGHT);
+        self::addROC_ID($builder, $ROC_ID);
+        self::addROC_CID($builder, $ROC_CID);
+        self::addMIN_RANGE_KM($builder, $MIN_RANGE_KM);
+        self::addMAX_RANGE_KM($builder, $MAX_RANGE_KM);
+        self::addAPOGEE_KM($builder, $APOGEE_KM);
+        self::addCEP_M($builder, $CEP_M);
+        self::addREFERENCE_AREA_M2($builder, $REFERENCE_AREA_M2);
+        self::addDRAG_COEFFICIENT($builder, $DRAG_COEFFICIENT);
+        self::addHYPERSONIC_L_OVER_D($builder, $HYPERSONIC_L_OVER_D);
+        self::addAERO_POLAR($builder, $AERO_POLAR);
         $o = $builder->endObject();
         return $o;
     }
@@ -998,6 +1112,130 @@ class MSL extends Table
     public static function addTEST_FLIGHT(FlatBufferBuilder $builder, $TEST_FLIGHT)
     {
         $builder->addOffsetX(45, $TEST_FLIGHT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addROC_ID(FlatBufferBuilder $builder, $ROC_ID)
+    {
+        $builder->addOffsetX(46, $ROC_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addROC_CID(FlatBufferBuilder $builder, $ROC_CID)
+    {
+        $builder->addOffsetX(47, $ROC_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMIN_RANGE_KM(FlatBufferBuilder $builder, $MIN_RANGE_KM)
+    {
+        $builder->addDoubleX(48, $MIN_RANGE_KM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMAX_RANGE_KM(FlatBufferBuilder $builder, $MAX_RANGE_KM)
+    {
+        $builder->addDoubleX(49, $MAX_RANGE_KM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addAPOGEE_KM(FlatBufferBuilder $builder, $APOGEE_KM)
+    {
+        $builder->addDoubleX(50, $APOGEE_KM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addCEP_M(FlatBufferBuilder $builder, $CEP_M)
+    {
+        $builder->addDoubleX(51, $CEP_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addREFERENCE_AREA_M2(FlatBufferBuilder $builder, $REFERENCE_AREA_M2)
+    {
+        $builder->addDoubleX(52, $REFERENCE_AREA_M2, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDRAG_COEFFICIENT(FlatBufferBuilder $builder, $DRAG_COEFFICIENT)
+    {
+        $builder->addDoubleX(53, $DRAG_COEFFICIENT, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addHYPERSONIC_L_OVER_D(FlatBufferBuilder $builder, $HYPERSONIC_L_OVER_D)
+    {
+        $builder->addDoubleX(54, $HYPERSONIC_L_OVER_D, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addAERO_POLAR(FlatBufferBuilder $builder, $AERO_POLAR)
+    {
+        $builder->addOffsetX(55, $AERO_POLAR, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createAERO_POLARVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startAERO_POLARVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

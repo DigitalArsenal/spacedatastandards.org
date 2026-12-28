@@ -1,5 +1,5 @@
-// Hash: 862d215ea1f602eac5ad67f519d970c1a1b846a9bac67ea5bbb8cf2425964cb9
-// Version: 0.0.4
+// Hash: 6679886153fe16e65fbe2f034cad431a94fc110a7304b30cb11e05d2f89a5431
+// Version: 0.0.5
 // -----------------------------------END_HEADER
 enum MissileType : byte {
   AAM_IR = 0,         // Air-to-air infrared
@@ -23,6 +23,11 @@ enum MissileType : byte {
   HYPERSONIC_GLIDE = 18,      // Hypersonic glide vehicle
   MIDCOURSE_INTERCEPTOR = 19, // Exo-atmospheric / midcourse hit-to-kill missile-defense interceptor
   OWA_STRIKE_DRONE = 20,      // One-way attack long-range strike drone
+  HYPERSONIC_CRUISE = 21,     // Air-breathing scramjet/ramjet hypersonic cruise missile
+  ICBM = 22,                  // Intercontinental ballistic missile
+  SLBM = 23,                  // Submarine-launched ballistic missile
+  MIRV_RV = 24,               // Multiple independently targetable reentry vehicle
+  ABM_ENDO_INTERCEPTOR = 25,  // Endo-atmospheric anti-ballistic missile interceptor
 }
 
 enum SeekerType : byte {
@@ -72,6 +77,11 @@ enum MissilePhase : byte {
   DIVERT_ATTITUDE_CONTROL = 11, // Divert and attitude control propulsion firing
   ACQUISITION = 12,   // Target acquisition phase
   VIRTUAL_INTERCEPT = 13, // Simulated / virtual intercept test objective (no kinetic impact)
+  HYPERSONIC_GLIDE = 14, // Atmospheric hypersonic glide phase
+  POST_BOOST_DISPENSE = 15, // Post-boost vehicle bus maneuvering and RV dispense
+  REENTRY = 16,       // Atmospheric reentry phase
+  IMPACT = 17,        // Surface impact
+  DETONATION = 18,    // Warhead detonation
 }
 
 /// Operator datalink relay architecture for MITL / command-updated weapons.
@@ -109,6 +119,10 @@ enum mslWarheadKind : byte {
   KINETIC_HTK = 9,
   SUBMUNITION = 10,
   OTHER = 11,
+  NUCLEAR_FISSION = 12,
+  THERMONUCLEAR = 13,
+  ENHANCED_RADIATION = 14,
+  NUCLEAR_EMP = 15,
 }
 
 /// Public or approximated warhead effect profile on a missile or OWA payload.
@@ -128,6 +142,35 @@ table MSLWarheadProfile {
   ESTIMATE_UNCERTAINTY_FRAC:double = nan;
   /// Source citation or public-estimate provenance note.
   PROVENANCE_NOTE:string;
+  /// Nominal explosive yield in kilotons TNT equivalent. NaN means not stated.
+  YIELD_KT:double = nan;
+  /// Minimum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  MIN_YIELD_KT:double = nan;
+  /// Maximum selectable or published yield in kilotons TNT equivalent. NaN means not stated.
+  MAX_YIELD_KT:double = nan;
+  /// Number of independently targetable reentry vehicles (MIRVs). 0 means single warhead or not stated.
+  MIRV_COUNT:uint16 = 0;
+  /// Number of penetration aids / decoys carried by the post-boost vehicle. 0 means none or not stated.
+  DECOY_COUNT:uint16 = 0;
+  /// Circular error probable (CEP), m. NaN means not stated.
+  CEP_M:double = nan;
+  /// Nominal detonation burst height above ground level, m (0 = surface burst). NaN means not stated.
+  NOMINAL_BURST_HEIGHT_M:double = nan;
+}
+
+/// One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for missile/glide atmospheric flight.
+/// NaN means not stated.
+table MSLAeroPolarPoint {
+  /// Freestream Mach number.
+  MACH:double = nan;
+  /// Angle of attack, degrees.
+  ALPHA_DEG:double = nan;
+  /// Drag coefficient referenced to REFERENCE_AREA_M2.
+  CD:double = nan;
+  /// Lift coefficient referenced to REFERENCE_AREA_M2.
+  CL:double = nan;
+  /// Lift-to-drag ratio at this flight condition.
+  L_OVER_D:double = nan;
 }
 
 /// Flight-test and virtual-intercept metadata for suborbital or exo-atmospheric test flights.
@@ -220,6 +263,26 @@ table MSL {
   WARHEAD_PROFILE:MSLWarheadProfile;
   /// Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
   TEST_FLIGHT:MSLTestFlight;
+  /// Identifier of the paired $ROC multi-stage propulsion configuration.
+  ROC_ID:string;
+  /// Optional CIDv1 of the paired $ROC propulsion record.
+  ROC_CID:string;
+  /// Minimum operational engagement range, km. NaN means not stated.
+  MIN_RANGE_KM:double = nan;
+  /// Maximum operational range, km. NaN means not stated.
+  MAX_RANGE_KM:double = nan;
+  /// Nominal ballistic trajectory apogee altitude, km. NaN means not stated.
+  APOGEE_KM:double = nan;
+  /// Circular error probable (CEP), m. NaN means not stated.
+  CEP_M:double = nan;
+  /// Aerodynamic reference cross-sectional area, m^2. NaN means not stated.
+  REFERENCE_AREA_M2:double = nan;
+  /// Nominal zero-lift drag coefficient. NaN means not stated.
+  DRAG_COEFFICIENT:double = nan;
+  /// Nominal hypersonic lift-to-drag ratio for boost-glide or maneuvering reentry vehicles. NaN means not stated.
+  HYPERSONIC_L_OVER_D:double = nan;
+  /// Tabulated aerodynamic polar across Mach and angle-of-attack regimes.
+  AERO_POLAR:[MSLAeroPolarPoint];
 }
 
 root_type MSL;

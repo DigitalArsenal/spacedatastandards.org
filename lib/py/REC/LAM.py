@@ -1265,8 +1265,64 @@ class LAM(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(146))
         return o == 0
 
+    # Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated.
+    # LAM
+    def TARGET_LATITUDE_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(148))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated.
+    # LAM
+    def TARGET_LONGITUDE_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(150))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+    # LAM
+    def TARGET_ALTITUDE_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(152))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Optional primary target $SIT.ID.
+    # LAM
+    def TARGET_SITE_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(154))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Optional primary target entity identifier (e.g. satellite or moving track).
+    # LAM
+    def TARGET_ENTITY_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(156))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Optional CIDv1 of the companion $MLS mission milestones timeline record.
+    # LAM
+    def MILESTONES_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(158))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Optional CIDv1 of the companion $MNV burn/maneuver plan record.
+    # LAM
+    def MANEUVER_PLAN_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(160))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def LAMStart(builder):
-    builder.StartObject(72)
+    builder.StartObject(79)
 
 def Start(builder):
     LAMStart(builder)
@@ -2147,6 +2203,48 @@ def LAMCreateVIEWING_RECOMMENDATIONSVector(builder, data):
 def CreateVIEWING_RECOMMENDATIONSVector(builder, data):
     return LAMCreateVIEWING_RECOMMENDATIONSVector(builder, data)
 
+def LAMAddTARGET_LATITUDE_DEG(builder, TARGET_LATITUDE_DEG):
+    builder.PrependFloat64Slot(72, TARGET_LATITUDE_DEG, float('nan'))
+
+def AddTARGET_LATITUDE_DEG(builder, TARGET_LATITUDE_DEG):
+    LAMAddTARGET_LATITUDE_DEG(builder, TARGET_LATITUDE_DEG)
+
+def LAMAddTARGET_LONGITUDE_DEG(builder, TARGET_LONGITUDE_DEG):
+    builder.PrependFloat64Slot(73, TARGET_LONGITUDE_DEG, float('nan'))
+
+def AddTARGET_LONGITUDE_DEG(builder, TARGET_LONGITUDE_DEG):
+    LAMAddTARGET_LONGITUDE_DEG(builder, TARGET_LONGITUDE_DEG)
+
+def LAMAddTARGET_ALTITUDE_M(builder, TARGET_ALTITUDE_M):
+    builder.PrependFloat64Slot(74, TARGET_ALTITUDE_M, float('nan'))
+
+def AddTARGET_ALTITUDE_M(builder, TARGET_ALTITUDE_M):
+    LAMAddTARGET_ALTITUDE_M(builder, TARGET_ALTITUDE_M)
+
+def LAMAddTARGET_SITE_ID(builder, TARGET_SITE_ID):
+    builder.PrependUOffsetTRelativeSlot(75, flatbuffers.number_types.UOffsetTFlags.py_type(TARGET_SITE_ID), 0)
+
+def AddTARGET_SITE_ID(builder, TARGET_SITE_ID):
+    LAMAddTARGET_SITE_ID(builder, TARGET_SITE_ID)
+
+def LAMAddTARGET_ENTITY_ID(builder, TARGET_ENTITY_ID):
+    builder.PrependUOffsetTRelativeSlot(76, flatbuffers.number_types.UOffsetTFlags.py_type(TARGET_ENTITY_ID), 0)
+
+def AddTARGET_ENTITY_ID(builder, TARGET_ENTITY_ID):
+    LAMAddTARGET_ENTITY_ID(builder, TARGET_ENTITY_ID)
+
+def LAMAddMILESTONES_CID(builder, MILESTONES_CID):
+    builder.PrependUOffsetTRelativeSlot(77, flatbuffers.number_types.UOffsetTFlags.py_type(MILESTONES_CID), 0)
+
+def AddMILESTONES_CID(builder, MILESTONES_CID):
+    LAMAddMILESTONES_CID(builder, MILESTONES_CID)
+
+def LAMAddMANEUVER_PLAN_CID(builder, MANEUVER_PLAN_CID):
+    builder.PrependUOffsetTRelativeSlot(78, flatbuffers.number_types.UOffsetTFlags.py_type(MANEUVER_PLAN_CID), 0)
+
+def AddMANEUVER_PLAN_CID(builder, MANEUVER_PLAN_CID):
+    LAMAddMANEUVER_PLAN_CID(builder, MANEUVER_PLAN_CID)
+
 def LAMEnd(builder):
     return builder.EndObject()
 
@@ -2256,6 +2354,13 @@ class LAMT(object):
         PLUME_OPTICAL_STATES = None,
         PLUME_VISIBILITY_GRID = None,
         VIEWING_RECOMMENDATIONS = None,
+        TARGET_LATITUDE_DEG = float('nan'),
+        TARGET_LONGITUDE_DEG = float('nan'),
+        TARGET_ALTITUDE_M = float('nan'),
+        TARGET_SITE_ID = None,
+        TARGET_ENTITY_ID = None,
+        MILESTONES_CID = None,
+        MANEUVER_PLAN_CID = None,
     ):
         self.MESSAGE_ID = MESSAGE_ID  # type: Optional[str]
         self.CREATION_DATE = CREATION_DATE  # type: Optional[str]
@@ -2329,6 +2434,13 @@ class LAMT(object):
         self.PLUME_OPTICAL_STATES = PLUME_OPTICAL_STATES  # type: Optional[List[PlumeOpticalState.PlumeOpticalStateT]]
         self.PLUME_VISIBILITY_GRID = PLUME_VISIBILITY_GRID  # type: Optional[List[LaunchPlumeVisibilityCell.LaunchPlumeVisibilityCellT]]
         self.VIEWING_RECOMMENDATIONS = VIEWING_RECOMMENDATIONS  # type: Optional[List[LaunchViewingRecommendation.LaunchViewingRecommendationT]]
+        self.TARGET_LATITUDE_DEG = TARGET_LATITUDE_DEG  # type: float
+        self.TARGET_LONGITUDE_DEG = TARGET_LONGITUDE_DEG  # type: float
+        self.TARGET_ALTITUDE_M = TARGET_ALTITUDE_M  # type: float
+        self.TARGET_SITE_ID = TARGET_SITE_ID  # type: Optional[str]
+        self.TARGET_ENTITY_ID = TARGET_ENTITY_ID  # type: Optional[str]
+        self.MILESTONES_CID = MILESTONES_CID  # type: Optional[str]
+        self.MANEUVER_PLAN_CID = MANEUVER_PLAN_CID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -2624,6 +2736,13 @@ class LAMT(object):
                 else:
                     launchViewingRecommendation_ = LaunchViewingRecommendation.LaunchViewingRecommendationT.InitFromObj(LAM.VIEWING_RECOMMENDATIONS(i))
                     self.VIEWING_RECOMMENDATIONS.append(launchViewingRecommendation_)
+        self.TARGET_LATITUDE_DEG = LAM.TARGET_LATITUDE_DEG()
+        self.TARGET_LONGITUDE_DEG = LAM.TARGET_LONGITUDE_DEG()
+        self.TARGET_ALTITUDE_M = LAM.TARGET_ALTITUDE_M()
+        self.TARGET_SITE_ID = LAM.TARGET_SITE_ID()
+        self.TARGET_ENTITY_ID = LAM.TARGET_ENTITY_ID()
+        self.MILESTONES_CID = LAM.MILESTONES_CID()
+        self.MANEUVER_PLAN_CID = LAM.MANEUVER_PLAN_CID()
 
     # LAMT
     def Pack(self, builder):
@@ -2933,6 +3052,14 @@ class LAMT(object):
             for i in reversed(range(len(self.VIEWING_RECOMMENDATIONS))):
                 builder.PrependUOffsetTRelative(VIEWING_RECOMMENDATIONSlist[i])
             VIEWING_RECOMMENDATIONS = builder.EndVector()
+        if self.TARGET_SITE_ID is not None:
+            TARGET_SITE_ID = builder.CreateString(self.TARGET_SITE_ID)
+        if self.TARGET_ENTITY_ID is not None:
+            TARGET_ENTITY_ID = builder.CreateString(self.TARGET_ENTITY_ID)
+        if self.MILESTONES_CID is not None:
+            MILESTONES_CID = builder.CreateString(self.MILESTONES_CID)
+        if self.MANEUVER_PLAN_CID is not None:
+            MANEUVER_PLAN_CID = builder.CreateString(self.MANEUVER_PLAN_CID)
         LAMStart(builder)
         if self.MESSAGE_ID is not None:
             LAMAddMESSAGE_ID(builder, MESSAGE_ID)
@@ -3066,5 +3193,16 @@ class LAMT(object):
             LAMAddPLUME_VISIBILITY_GRID(builder, PLUME_VISIBILITY_GRID)
         if self.VIEWING_RECOMMENDATIONS is not None:
             LAMAddVIEWING_RECOMMENDATIONS(builder, VIEWING_RECOMMENDATIONS)
+        LAMAddTARGET_LATITUDE_DEG(builder, self.TARGET_LATITUDE_DEG)
+        LAMAddTARGET_LONGITUDE_DEG(builder, self.TARGET_LONGITUDE_DEG)
+        LAMAddTARGET_ALTITUDE_M(builder, self.TARGET_ALTITUDE_M)
+        if self.TARGET_SITE_ID is not None:
+            LAMAddTARGET_SITE_ID(builder, TARGET_SITE_ID)
+        if self.TARGET_ENTITY_ID is not None:
+            LAMAddTARGET_ENTITY_ID(builder, TARGET_ENTITY_ID)
+        if self.MILESTONES_CID is not None:
+            LAMAddMILESTONES_CID(builder, MILESTONES_CID)
+        if self.MANEUVER_PLAN_CID is not None:
+            LAMAddMANEUVER_PLAN_CID(builder, MANEUVER_PLAN_CID)
         LAM = LAMEnd(builder)
         return LAM

@@ -88,6 +88,36 @@ public final class lamTrajectoryBranch extends com.google.flatbuffers.Table {
    */
   public OEM TRAJECTORY_OEM() { return TRAJECTORY_OEM(new OEM()); }
   public OEM TRAJECTORY_OEM(OEM obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Target geodetic latitude for this branch, degrees north. NaN means not stated.
+   */
+  public double TARGET_LATITUDE_DEG() { int o = __offset(20); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Target geodetic longitude for this branch, degrees east. NaN means not stated.
+   */
+  public double TARGET_LONGITUDE_DEG() { int o = __offset(22); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+   */
+  public double TARGET_ALTITUDE_M() { int o = __offset(24); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Optional target $SIT.ID for this branch.
+   */
+  public String TARGET_SITE_ID() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer TARGET_SITE_IDAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
+  public ByteBuffer TARGET_SITE_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
+  /**
+   * Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.
+   */
+  public double WARHEAD_YIELD_KT() { int o = __offset(28); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.
+   */
+  public double DETONATION_HEIGHT_M() { int o = __offset(30); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.
+   */
+  public double SEPARATION_TIME_S() { int o = __offset(32); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createlamTrajectoryBranch(FlatBufferBuilder builder,
       int BRANCH_IDOffset,
@@ -97,8 +127,22 @@ public final class lamTrajectoryBranch extends com.google.flatbuffers.Table {
       int LATITUDE_DEGOffset,
       int LONGITUDE_DEGOffset,
       int ALTITUDE_MOffset,
-      int TRAJECTORY_OEMOffset) {
-    builder.startTable(8);
+      int TRAJECTORY_OEMOffset,
+      double TARGET_LATITUDE_DEG,
+      double TARGET_LONGITUDE_DEG,
+      double TARGET_ALTITUDE_M,
+      int TARGET_SITE_IDOffset,
+      double WARHEAD_YIELD_KT,
+      double DETONATION_HEIGHT_M,
+      double SEPARATION_TIME_S) {
+    builder.startTable(15);
+    lamTrajectoryBranch.addSeparationTimeS(builder, SEPARATION_TIME_S);
+    lamTrajectoryBranch.addDetonationHeightM(builder, DETONATION_HEIGHT_M);
+    lamTrajectoryBranch.addWarheadYieldKt(builder, WARHEAD_YIELD_KT);
+    lamTrajectoryBranch.addTargetAltitudeM(builder, TARGET_ALTITUDE_M);
+    lamTrajectoryBranch.addTargetLongitudeDeg(builder, TARGET_LONGITUDE_DEG);
+    lamTrajectoryBranch.addTargetLatitudeDeg(builder, TARGET_LATITUDE_DEG);
+    lamTrajectoryBranch.addTargetSiteId(builder, TARGET_SITE_IDOffset);
     lamTrajectoryBranch.addTrajectoryOem(builder, TRAJECTORY_OEMOffset);
     lamTrajectoryBranch.addAltitudeM(builder, ALTITUDE_MOffset);
     lamTrajectoryBranch.addLongitudeDeg(builder, LONGITUDE_DEGOffset);
@@ -110,7 +154,7 @@ public final class lamTrajectoryBranch extends com.google.flatbuffers.Table {
     return lamTrajectoryBranch.endlamTrajectoryBranch(builder);
   }
 
-  public static void startlamTrajectoryBranch(FlatBufferBuilder builder) { builder.startTable(8); }
+  public static void startlamTrajectoryBranch(FlatBufferBuilder builder) { builder.startTable(15); }
   public static void addBranchId(FlatBufferBuilder builder, int BRANCH_IDOffset) { builder.addOffset(0, BRANCH_IDOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, byte KIND) { builder.addByte(1, KIND, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(2, NAMEOffset, 0); }
@@ -127,6 +171,13 @@ public final class lamTrajectoryBranch extends com.google.flatbuffers.Table {
   public static int createAltitudeMVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
   public static void startAltitudeMVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
   public static void addTrajectoryOem(FlatBufferBuilder builder, int TRAJECTORY_OEMOffset) { builder.addOffset(7, TRAJECTORY_OEMOffset, 0); }
+  public static void addTargetLatitudeDeg(FlatBufferBuilder builder, double TARGET_LATITUDE_DEG) { builder.addDouble(8, TARGET_LATITUDE_DEG, Double.NaN); }
+  public static void addTargetLongitudeDeg(FlatBufferBuilder builder, double TARGET_LONGITUDE_DEG) { builder.addDouble(9, TARGET_LONGITUDE_DEG, Double.NaN); }
+  public static void addTargetAltitudeM(FlatBufferBuilder builder, double TARGET_ALTITUDE_M) { builder.addDouble(10, TARGET_ALTITUDE_M, Double.NaN); }
+  public static void addTargetSiteId(FlatBufferBuilder builder, int TARGET_SITE_IDOffset) { builder.addOffset(11, TARGET_SITE_IDOffset, 0); }
+  public static void addWarheadYieldKt(FlatBufferBuilder builder, double WARHEAD_YIELD_KT) { builder.addDouble(12, WARHEAD_YIELD_KT, Double.NaN); }
+  public static void addDetonationHeightM(FlatBufferBuilder builder, double DETONATION_HEIGHT_M) { builder.addDouble(13, DETONATION_HEIGHT_M, Double.NaN); }
+  public static void addSeparationTimeS(FlatBufferBuilder builder, double SEPARATION_TIME_S) { builder.addDouble(14, SEPARATION_TIME_S, Double.NaN); }
   public static int endlamTrajectoryBranch(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // BRANCH_ID

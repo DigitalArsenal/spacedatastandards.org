@@ -1,6 +1,43 @@
 {
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "definitions": {
+    "GJNGeometryType": {
+      "type": "string",
+      "enum": [
+        "POINT",
+        "MULTI_POINT",
+        "LINE_STRING",
+        "MULTI_LINE_STRING",
+        "POLYGON",
+        "MULTI_POLYGON",
+        "GEOMETRY_COLLECTION"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "POINT": {
+          "value": 0
+        },
+        "MULTI_POINT": {
+          "value": 1
+        },
+        "LINE_STRING": {
+          "value": 2
+        },
+        "MULTI_LINE_STRING": {
+          "value": 3
+        },
+        "POLYGON": {
+          "value": 4
+        },
+        "MULTI_POLYGON": {
+          "value": 5
+        },
+        "GEOMETRY_COLLECTION": {
+          "value": 6
+        }
+      }
+    },
     "ModuleType": {
       "type": "string",
       "enum": [
@@ -51,7 +88,15 @@
         "THERMAL_LOUVER",
         "STRUCTURAL_PIER",
         "STRUCTURAL_SPAN",
-        "STRUCTURAL_GIRDER"
+        "STRUCTURAL_GIRDER",
+        "BUILDING_ROOF",
+        "BUILDING_FACADE",
+        "BUILDING_CORE",
+        "BUILDING_FOUNDATION",
+        "RUNWAY_SURFACE",
+        "SILO_DOOR",
+        "REVETMENT",
+        "HARDENED_BUNKER"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -199,6 +244,30 @@
         },
         "STRUCTURAL_GIRDER": {
           "value": 47
+        },
+        "BUILDING_ROOF": {
+          "value": 48
+        },
+        "BUILDING_FACADE": {
+          "value": 49
+        },
+        "BUILDING_CORE": {
+          "value": 50
+        },
+        "BUILDING_FOUNDATION": {
+          "value": 51
+        },
+        "RUNWAY_SURFACE": {
+          "value": 52
+        },
+        "SILO_DOOR": {
+          "value": 53
+        },
+        "REVETMENT": {
+          "value": 54
+        },
+        "HARDENED_BUNKER": {
+          "value": 55
         }
       }
     },
@@ -321,7 +390,13 @@
         "RF_COMMS_DENIED",
         "CYBER_BUS_TAKEOVER",
         "STRUCTURAL_MEMBER_SEVERANCE",
-        "PIER_COLLAPSE"
+        "PIER_COLLAPSE",
+        "BLAST_OVERPRESSURE",
+        "THERMAL_FLASH",
+        "CRATER_EXCAVATION",
+        "DEBRIS_STRIKE",
+        "GROUND_SHOCK",
+        "EMP_DAMAGE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -367,8 +442,480 @@
         },
         "PIER_COLLAPSE": {
           "value": 13
+        },
+        "BLAST_OVERPRESSURE": {
+          "value": 14
+        },
+        "THERMAL_FLASH": {
+          "value": 15
+        },
+        "CRATER_EXCAVATION": {
+          "value": 16
+        },
+        "DEBRIS_STRIKE": {
+          "value": 17
+        },
+        "GROUND_SHOCK": {
+          "value": 18
+        },
+        "EMP_DAMAGE": {
+          "value": 19
         }
       }
+    },
+    "dmgStructuralDamageClass": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "INTACT",
+        "LIGHT_FACADE",
+        "MODERATE_ROOF_BREACH",
+        "HEAVY_PARTIAL_COLLAPSE",
+        "SEVERE_RUBBLE",
+        "VAPORIZED_CRATER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "INTACT": {
+          "value": 1
+        },
+        "LIGHT_FACADE": {
+          "value": 2
+        },
+        "MODERATE_ROOF_BREACH": {
+          "value": 3
+        },
+        "HEAVY_PARTIAL_COLLAPSE": {
+          "value": 4
+        },
+        "SEVERE_RUBBLE": {
+          "value": 5
+        },
+        "VAPORIZED_CRATER": {
+          "value": 6
+        }
+      }
+    },
+    "GJNPosition": {
+      "type": "object",
+      "description": "A single position (longitude, latitude, optional altitude)",
+      "properties": {
+        "LONGITUDE": {
+          "type": "number",
+          "description": "Longitude in decimal degrees (WGS84)",
+          "x-flatbuffer-type": "double"
+        },
+        "LATITUDE": {
+          "type": "number",
+          "description": "Latitude in decimal degrees (WGS84)",
+          "x-flatbuffer-type": "double"
+        },
+        "ALTITUDE": {
+          "type": "number",
+          "description": "Altitude in meters above WGS84 ellipsoid (optional)",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_ALTITUDE": {
+          "type": "boolean",
+          "description": "True if altitude was explicitly provided (distinguishes 0 from absent)",
+          "x-flatbuffer-type": "bool"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNLinearRing": {
+      "type": "object",
+      "description": "A linear ring is a closed LineString with 4+ positions (first = last)",
+      "properties": {
+        "POSITIONS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNPosition"
+          },
+          "description": "Ordered positions forming the ring",
+          "x-flatbuffer-type": "[GJNPosition]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNPolygonRings": {
+      "type": "object",
+      "description": "A polygon represented as an array of rings (outer boundary + holes)",
+      "properties": {
+        "RINGS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNLinearRing"
+          },
+          "description": "Rings: first is outer boundary, rest are holes",
+          "x-flatbuffer-type": "[GJNLinearRing]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNGeometry": {
+      "type": "object",
+      "description": "GeoJSON Geometry object",
+      "properties": {
+        "TYPE": {
+          "$ref": "#/definitions/GJNGeometryType",
+          "description": "Geometry type",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "POINT": {
+              "value": 0
+            },
+            "MULTI_POINT": {
+              "value": 1
+            },
+            "LINE_STRING": {
+              "value": 2
+            },
+            "MULTI_LINE_STRING": {
+              "value": 3
+            },
+            "POLYGON": {
+              "value": 4
+            },
+            "MULTI_POLYGON": {
+              "value": 5
+            },
+            "GEOMETRY_COLLECTION": {
+              "value": 6
+            }
+          }
+        },
+        "POINT": {
+          "$ref": "#/definitions/GJNPosition",
+          "description": "Single position (for Point)",
+          "x-flatbuffer-type": "GJNPosition"
+        },
+        "POSITIONS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNPosition"
+          },
+          "description": "Array of positions (for MultiPoint, LineString)",
+          "x-flatbuffer-type": "[GJNPosition]"
+        },
+        "RINGS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNLinearRing"
+          },
+          "description": "Array of position arrays (for MultiLineString, Polygon rings)",
+          "x-flatbuffer-type": "[GJNLinearRing]"
+        },
+        "POLYGON_RINGS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNPolygonRings"
+          },
+          "description": "Array of polygons each as array of rings (for MultiPolygon)",
+          "x-flatbuffer-type": "[GJNPolygonRings]"
+        },
+        "GEOMETRIES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNGeometry"
+          },
+          "description": "Child geometries (for GeometryCollection)",
+          "x-flatbuffer-type": "[GJNGeometry]"
+        },
+        "BBOX": {
+          "$ref": "#/definitions/GJNBoundingBox",
+          "description": "Bounding box (optional, per RFC 7946 Section 5)",
+          "x-flatbuffer-type": "GJNBoundingBox"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNProperty": {
+      "type": "object",
+      "description": "A key-value property entry for Feature properties",
+      "properties": {
+        "KEY": {
+          "type": "string",
+          "description": "Property key",
+          "x-flatbuffer-type": "string"
+        },
+        "VALUE": {
+          "type": "string",
+          "description": "Property value as string",
+          "x-flatbuffer-type": "string"
+        },
+        "NUM_VALUE": {
+          "type": "number",
+          "description": "Property value as number (use if numeric)",
+          "x-flatbuffer-type": "double"
+        },
+        "IS_NUMERIC": {
+          "type": "boolean",
+          "description": "True if NUM_VALUE should be used instead of VALUE",
+          "x-flatbuffer-type": "bool"
+        },
+        "IS_BOOL": {
+          "type": "boolean",
+          "description": "True if this property value is a boolean",
+          "x-flatbuffer-type": "bool"
+        },
+        "BOOL_VALUE": {
+          "type": "boolean",
+          "description": "Boolean value (use when IS_BOOL is true)",
+          "x-flatbuffer-type": "bool"
+        },
+        "IS_NULL": {
+          "type": "boolean",
+          "description": "True if this property value is JSON null",
+          "x-flatbuffer-type": "bool"
+        },
+        "JSON_VALUE": {
+          "type": "string",
+          "description": "Raw JSON string for complex values (objects, arrays)",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNFeature": {
+      "type": "object",
+      "description": "GeoJSON Feature object",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Feature identifier (optional, string form)",
+          "x-flatbuffer-type": "string"
+        },
+        "GEOMETRY": {
+          "$ref": "#/definitions/GJNGeometry",
+          "description": "Geometry of the feature",
+          "x-flatbuffer-type": "GJNGeometry"
+        },
+        "PROPERTIES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNProperty"
+          },
+          "description": "Properties as key-value pairs",
+          "x-flatbuffer-type": "[GJNProperty]"
+        },
+        "NUM_ID": {
+          "type": "number",
+          "description": "Numeric feature identifier (use when ID_IS_NUMERIC is true)",
+          "x-flatbuffer-type": "double"
+        },
+        "ID_IS_NUMERIC": {
+          "type": "boolean",
+          "description": "True if the feature id is numeric rather than string",
+          "x-flatbuffer-type": "bool"
+        },
+        "HAS_GEOMETRY": {
+          "type": "boolean",
+          "description": "True if the feature has a geometry (false means geometry was JSON null)",
+          "x-flatbuffer-type": "bool"
+        },
+        "PROPERTIES_IS_NULL": {
+          "type": "boolean",
+          "description": "True if properties was JSON null (vs empty object)",
+          "x-flatbuffer-type": "bool"
+        },
+        "BBOX": {
+          "$ref": "#/definitions/GJNBoundingBox",
+          "description": "Bounding box (optional, per RFC 7946 Section 5)",
+          "x-flatbuffer-type": "GJNBoundingBox"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNBoundingBox": {
+      "type": "object",
+      "description": "GeoJSON Bounding Box [west, south, east, north] or [west, south, min-alt, east, north, max-alt]",
+      "properties": {
+        "WEST": {
+          "type": "number",
+          "description": "Western longitude",
+          "x-flatbuffer-type": "double"
+        },
+        "SOUTH": {
+          "type": "number",
+          "description": "Southern latitude",
+          "x-flatbuffer-type": "double"
+        },
+        "EAST": {
+          "type": "number",
+          "description": "Eastern longitude",
+          "x-flatbuffer-type": "double"
+        },
+        "NORTH": {
+          "type": "number",
+          "description": "Northern latitude",
+          "x-flatbuffer-type": "double"
+        },
+        "MIN_ALTITUDE": {
+          "type": "number",
+          "description": "Minimum altitude (optional)",
+          "x-flatbuffer-type": "double"
+        },
+        "MAX_ALTITUDE": {
+          "type": "number",
+          "description": "Maximum altitude (optional)",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_ALTITUDE": {
+          "type": "boolean",
+          "description": "True if the bbox includes altitude (6 values vs 4)",
+          "x-flatbuffer-type": "bool"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJN": {
+      "type": "object",
+      "description": "GeoJSON FeatureCollection",
+      "properties": {
+        "FEATURES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNFeature"
+          },
+          "description": "Features in the collection",
+          "x-flatbuffer-type": "[GJNFeature]"
+        },
+        "BBOX": {
+          "$ref": "#/definitions/GJNBoundingBox",
+          "description": "Bounding box (optional)",
+          "x-flatbuffer-type": "GJNBoundingBox"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DMGBuildingDeformation": {
+      "type": "object",
+      "description": "Per-building or per-structure physical deformation state driven by a $BLT detonation event.",
+      "properties": {
+        "BUILDING_ID": {
+          "type": "string",
+          "description": "Stable building or structure identifier (e.g. Overture/OSM/RealityEdge building ID).",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "LATITUDE_DEG": {
+          "type": "number",
+          "description": "Building centroid geodetic latitude, degrees north. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LONGITUDE_DEG": {
+          "type": "number",
+          "description": "Building centroid geodetic longitude, degrees east. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DISTANCE_FROM_GZ_M": {
+          "type": "number",
+          "description": "Ground range from detonation ground zero, m. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PEAK_OVERPRESSURE_KPA": {
+          "type": "number",
+          "description": "Peak incident blast overpressure at the building, kPa. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DYNAMIC_PRESSURE_KPA": {
+          "type": "number",
+          "description": "Peak dynamic (wind) blast pressure at the building, kPa. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "THERMAL_FLUENCE_J_PER_CM2": {
+          "type": "number",
+          "description": "Incident thermal fluence at the building, J/cm^2. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DAMAGE_CLASS": {
+          "$ref": "#/definitions/dmgStructuralDamageClass",
+          "description": "Assigned structural damage classification.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "INTACT": {
+              "value": 1
+            },
+            "LIGHT_FACADE": {
+              "value": 2
+            },
+            "MODERATE_ROOF_BREACH": {
+              "value": 3
+            },
+            "HEAVY_PARTIAL_COLLAPSE": {
+              "value": 4
+            },
+            "SEVERE_RUBBLE": {
+              "value": 5
+            },
+            "VAPORIZED_CRATER": {
+              "value": 6
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "HEIGHT_SCALE": {
+          "type": "number",
+          "description": "Vertical height retention factor in [0, 1] (1 = intact height, 0 = flattened/vaporized).",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "1.0"
+        },
+        "TILT_RAD": {
+          "type": "number",
+          "description": "Structural lean / topple tilt angle away from ground zero, radians.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TILT_AZIMUTH_RAD": {
+          "type": "number",
+          "description": "Azimuth direction of structural lean / topple (clockwise from true north), radians.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RUBBLE_FRACTION": {
+          "type": "number",
+          "description": "Fraction of structure converted to collapsed rubble in [0, 1].",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SCORCH_FRACTION": {
+          "type": "number",
+          "description": "Surface thermal charring / scorch intensity in [0, 1].",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CRATER_DEPTH_M": {
+          "type": "number",
+          "description": "Local crater subsidence depth under this structure, m.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FOOTPRINT": {
+          "$ref": "#/definitions/GJN",
+          "description": "Optional GeoJSON polygon footprint of the affected structure.",
+          "x-flatbuffer-type": "GJN"
+        }
+      },
+      "required": [
+        "BUILDING_ID"
+      ],
+      "additionalProperties": false
     },
     "DMGSubsystemState": {
       "type": "object",
@@ -523,6 +1070,30 @@
             },
             "STRUCTURAL_GIRDER": {
               "value": 47
+            },
+            "BUILDING_ROOF": {
+              "value": 48
+            },
+            "BUILDING_FACADE": {
+              "value": 49
+            },
+            "BUILDING_CORE": {
+              "value": 50
+            },
+            "BUILDING_FOUNDATION": {
+              "value": 51
+            },
+            "RUNWAY_SURFACE": {
+              "value": 52
+            },
+            "SILO_DOOR": {
+              "value": 53
+            },
+            "REVETMENT": {
+              "value": 54
+            },
+            "HARDENED_BUNKER": {
+              "value": 55
             }
           },
           "x-flatbuffer-default": "ENGINE"
@@ -606,6 +1177,24 @@
             },
             "PIER_COLLAPSE": {
               "value": 13
+            },
+            "BLAST_OVERPRESSURE": {
+              "value": 14
+            },
+            "THERMAL_FLASH": {
+              "value": 15
+            },
+            "CRATER_EXCAVATION": {
+              "value": 16
+            },
+            "DEBRIS_STRIKE": {
+              "value": 17
+            },
+            "GROUND_SHOCK": {
+              "value": 18
+            },
+            "EMP_DAMAGE": {
+              "value": 19
             }
           },
           "x-flatbuffer-default": "NONE"
@@ -748,6 +1337,19 @@
           },
           "description": "Per-subsystem health states (including spacecraft bus, solar array, EPS, ADCS, payloads, TT&C).",
           "x-flatbuffer-type": "[DMGSubsystemState]"
+        },
+        "BLAST_EVENT_CID": {
+          "type": "string",
+          "description": "Optional CIDv1 of the originating $BLT blast/detonation event record.",
+          "x-flatbuffer-type": "string"
+        },
+        "BUILDING_DEFORMATIONS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DMGBuildingDeformation"
+          },
+          "description": "Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.",
+          "x-flatbuffer-type": "[DMGBuildingDeformation]"
         }
       },
       "additionalProperties": false

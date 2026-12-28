@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Launch-ascent event.
@@ -237,8 +238,58 @@ func (rcv *lamAscentEvent) VamPartIdsLength() int {
 
 /// VAMPart.ID of each vehicle part the event moves, in the $VAM of the
 /// vehicle, such as the stage or fairing that separates.
+/// End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event.
+func (rcv *lamAscentEvent) END_EPOCH() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *lamAscentEvent) EndEpoch() []byte {
+	return rcv.END_EPOCH()
+}
+
+/// End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event.
+/// Duration of the event or phase span in seconds. NaN means not stated or instantaneous.
+func (rcv *lamAscentEvent) DURATION_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *lamAscentEvent) DurationS() float64 {
+	return rcv.DURATION_S()
+}
+
+/// Duration of the event or phase span in seconds. NaN means not stated or instantaneous.
+func (rcv *lamAscentEvent) MutateDURATION_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(26, n)
+}
+
+func (rcv *lamAscentEvent) MutateDurationS(n float64) bool {
+	return rcv.MutateDURATION_S(n)
+}
+
+/// Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping).
+func (rcv *lamAscentEvent) PARENT_EVENT_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *lamAscentEvent) ParentEventId() []byte {
+	return rcv.PARENT_EVENT_ID()
+}
+
+/// Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping).
 func lamAscentEventStart(builder *flatbuffers.Builder) {
-	builder.StartObject(10)
+	builder.StartObject(13)
 }
 func lamAscentEventAddEVENT_ID(builder *flatbuffers.Builder, EVENT_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(EVENT_ID), 0)
@@ -305,6 +356,24 @@ func lamAscentEventStartVAM_PART_IDSVector(builder *flatbuffers.Builder, numElem
 }
 func lamAscentEventStartVamPartIdsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return lamAscentEventStartVAM_PART_IDSVector(builder, numElems)
+}
+func lamAscentEventAddEND_EPOCH(builder *flatbuffers.Builder, END_EPOCH flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(10, flatbuffers.UOffsetT(END_EPOCH), 0)
+}
+func lamAscentEventAddEndEpoch(builder *flatbuffers.Builder, END_EPOCH flatbuffers.UOffsetT) {
+	lamAscentEventAddEND_EPOCH(builder, END_EPOCH)
+}
+func lamAscentEventAddDURATION_S(builder *flatbuffers.Builder, DURATION_S float64) {
+	builder.PrependFloat64Slot(11, DURATION_S, float64(math.NaN()))
+}
+func lamAscentEventAddDurationS(builder *flatbuffers.Builder, DURATION_S float64) {
+	lamAscentEventAddDURATION_S(builder, DURATION_S)
+}
+func lamAscentEventAddPARENT_EVENT_ID(builder *flatbuffers.Builder, PARENT_EVENT_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(12, flatbuffers.UOffsetT(PARENT_EVENT_ID), 0)
+}
+func lamAscentEventAddParentEventId(builder *flatbuffers.Builder, PARENT_EVENT_ID flatbuffers.UOffsetT) {
+	lamAscentEventAddPARENT_EVENT_ID(builder, PARENT_EVENT_ID)
 }
 func lamAscentEventEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

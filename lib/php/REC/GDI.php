@@ -396,22 +396,77 @@ class GDI extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Full structured provenance and license metadata for this imagery product.
+    public function getPROVENANCE()
+    {
+        $obj = new PVN();
+        $o = $this->__offset(80);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated).
+    /**
+     * @return uint
+     */
+    public function getIMAGER_NORAD_CAT_ID()
+    {
+        $o = $this->__offset(82);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
+    /// COSPAR international designator or platform identifier of the imaging satellite.
+    public function getIMAGER_OBJECT_ID()
+    {
+        $o = $this->__offset(84);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Sensor off-nadir look angle at capture time, degrees. NaN when not stated.
+    /**
+     * @return float
+     */
+    public function getOFF_NADIR_DEG()
+    {
+        $o = $this->__offset(86);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
+    /// Solar elevation angle above local horizon at capture time, degrees. NaN when not stated.
+    /**
+     * @return float
+     */
+    public function getSUN_ELEVATION_DEG()
+    {
+        $o = $this->__offset(88);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
+    /// Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
+    /**
+     * @return float
+     */
+    public function getSUN_AZIMUTH_DEG()
+    {
+        $o = $this->__offset(90);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startGDI(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(38);
+        $builder->StartObject(44);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return GDI
      */
-    public static function createGDI(FlatBufferBuilder $builder, $ID, $ID_SENSOR, $ORIG_SENSOR_ID, $IMAGE_TIME, $FILENAME, $FORMAT, $FILESIZE, $CHECKSUM_VALUE, $REGION_GEO_JSON, $REGION_TEXT, $REGION, $REGION_TYPE, $REGION_NDIMS, $REGION_SRID, $SUBJECT_ID, $NAME, $TRANSACTION_ID, $TAGS, $KEYWORDS, $NOTES, $STREAMS, $PREVIEW_URL, $BOUNDS, $FOOTPRINT, $VALID_FROM, $VALID_UNTIL, $PROVIDER_ID, $PROVIDER_NAME, $MODALITY, $ATTRIBUTION, $LICENSE, $LICENSE_URL, $CLOUD_COVER_PCT, $GROUND_SAMPLE_DISTANCE_M, $IMAGE_TIME_UNCERTAINTY_S, $EPOCH_SOURCE, $POSE_FIT_RMS_PX, $EPHEMERIS_REF)
+    public static function createGDI(FlatBufferBuilder $builder, $ID, $ID_SENSOR, $ORIG_SENSOR_ID, $IMAGE_TIME, $FILENAME, $FORMAT, $FILESIZE, $CHECKSUM_VALUE, $REGION_GEO_JSON, $REGION_TEXT, $REGION, $REGION_TYPE, $REGION_NDIMS, $REGION_SRID, $SUBJECT_ID, $NAME, $TRANSACTION_ID, $TAGS, $KEYWORDS, $NOTES, $STREAMS, $PREVIEW_URL, $BOUNDS, $FOOTPRINT, $VALID_FROM, $VALID_UNTIL, $PROVIDER_ID, $PROVIDER_NAME, $MODALITY, $ATTRIBUTION, $LICENSE, $LICENSE_URL, $CLOUD_COVER_PCT, $GROUND_SAMPLE_DISTANCE_M, $IMAGE_TIME_UNCERTAINTY_S, $EPOCH_SOURCE, $POSE_FIT_RMS_PX, $EPHEMERIS_REF, $PROVENANCE, $IMAGER_NORAD_CAT_ID, $IMAGER_OBJECT_ID, $OFF_NADIR_DEG, $SUN_ELEVATION_DEG, $SUN_AZIMUTH_DEG)
     {
-        $builder->startObject(38);
+        $builder->startObject(44);
         self::addID($builder, $ID);
         self::addID_SENSOR($builder, $ID_SENSOR);
         self::addORIG_SENSOR_ID($builder, $ORIG_SENSOR_ID);
@@ -450,6 +505,12 @@ class GDI extends Table
         self::addEPOCH_SOURCE($builder, $EPOCH_SOURCE);
         self::addPOSE_FIT_RMS_PX($builder, $POSE_FIT_RMS_PX);
         self::addEPHEMERIS_REF($builder, $EPHEMERIS_REF);
+        self::addPROVENANCE($builder, $PROVENANCE);
+        self::addIMAGER_NORAD_CAT_ID($builder, $IMAGER_NORAD_CAT_ID);
+        self::addIMAGER_OBJECT_ID($builder, $IMAGER_OBJECT_ID);
+        self::addOFF_NADIR_DEG($builder, $OFF_NADIR_DEG);
+        self::addSUN_ELEVATION_DEG($builder, $SUN_ELEVATION_DEG);
+        self::addSUN_AZIMUTH_DEG($builder, $SUN_AZIMUTH_DEG);
         $o = $builder->endObject();
         return $o;
     }
@@ -928,6 +989,66 @@ class GDI extends Table
     public static function addEPHEMERIS_REF(FlatBufferBuilder $builder, $EPHEMERIS_REF)
     {
         $builder->addOffsetX(37, $EPHEMERIS_REF, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPROVENANCE(FlatBufferBuilder $builder, $PROVENANCE)
+    {
+        $builder->addOffsetX(38, $PROVENANCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addIMAGER_NORAD_CAT_ID(FlatBufferBuilder $builder, $IMAGER_NORAD_CAT_ID)
+    {
+        $builder->addUintX(39, $IMAGER_NORAD_CAT_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addIMAGER_OBJECT_ID(FlatBufferBuilder $builder, $IMAGER_OBJECT_ID)
+    {
+        $builder->addOffsetX(40, $IMAGER_OBJECT_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addOFF_NADIR_DEG(FlatBufferBuilder $builder, $OFF_NADIR_DEG)
+    {
+        $builder->addFloatX(41, $OFF_NADIR_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addSUN_ELEVATION_DEG(FlatBufferBuilder $builder, $SUN_ELEVATION_DEG)
+    {
+        $builder->addFloatX(42, $SUN_ELEVATION_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addSUN_AZIMUTH_DEG(FlatBufferBuilder $builder, $SUN_AZIMUTH_DEG)
+    {
+        $builder->addFloatX(43, $SUN_AZIMUTH_DEG, NAN);
     }
 
     /**

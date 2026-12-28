@@ -24,6 +24,12 @@ class adjPhenomenology
     const DEBRIS_IMPACT = 8;
     /// Multi-domain air, surface, or ground kinetic/EW engagement.
     const MULTI_DOMAIN_ENGAGEMENT = 9;
+    /// Conventional high-explosive or thermobaric surface/air detonation ($BLT).
+    const CONVENTIONAL_BLAST = 10;
+    /// Nuclear fission or thermonuclear detonation ($BLT).
+    const NUCLEAR_DETONATION = 11;
+    /// High-altitude or localized nuclear electromagnetic pulse ($BLT).
+    const NUCLEAR_EMP = 12;
 
     private static $names = array(
         adjPhenomenology::UNSPECIFIED=>"UNSPECIFIED",
@@ -36,6 +42,9 @@ class adjPhenomenology
         adjPhenomenology::CYBER_TTC_DISRUPTION=>"CYBER_TTC_DISRUPTION",
         adjPhenomenology::DEBRIS_IMPACT=>"DEBRIS_IMPACT",
         adjPhenomenology::MULTI_DOMAIN_ENGAGEMENT=>"MULTI_DOMAIN_ENGAGEMENT",
+        adjPhenomenology::CONVENTIONAL_BLAST=>"CONVENTIONAL_BLAST",
+        adjPhenomenology::NUCLEAR_DETONATION=>"NUCLEAR_DETONATION",
+        adjPhenomenology::NUCLEAR_EMP=>"NUCLEAR_EMP",
     );
 
     public static function Name($e)

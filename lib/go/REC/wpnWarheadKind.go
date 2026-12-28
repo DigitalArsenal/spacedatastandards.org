@@ -21,6 +21,10 @@ const (
 	wpnWarheadKindKINETIC_HTK          wpnWarheadKind = 9
 	wpnWarheadKindSUBMUNITION          wpnWarheadKind = 10
 	wpnWarheadKindOTHER                wpnWarheadKind = 11
+	wpnWarheadKindNUCLEAR_FISSION      wpnWarheadKind = 12
+	wpnWarheadKindTHERMONUCLEAR        wpnWarheadKind = 13
+	wpnWarheadKindENHANCED_RADIATION   wpnWarheadKind = 14
+	wpnWarheadKindNUCLEAR_EMP          wpnWarheadKind = 15
 )
 
 var EnumNameswpnWarheadKind = map[wpnWarheadKind]string{
@@ -36,6 +40,10 @@ var EnumNameswpnWarheadKind = map[wpnWarheadKind]string{
 	wpnWarheadKindKINETIC_HTK:          "KINETIC_HTK",
 	wpnWarheadKindSUBMUNITION:          "SUBMUNITION",
 	wpnWarheadKindOTHER:                "OTHER",
+	wpnWarheadKindNUCLEAR_FISSION:      "NUCLEAR_FISSION",
+	wpnWarheadKindTHERMONUCLEAR:        "THERMONUCLEAR",
+	wpnWarheadKindENHANCED_RADIATION:   "ENHANCED_RADIATION",
+	wpnWarheadKindNUCLEAR_EMP:          "NUCLEAR_EMP",
 }
 
 var EnumValueswpnWarheadKind = map[string]wpnWarheadKind{
@@ -51,6 +59,10 @@ var EnumValueswpnWarheadKind = map[string]wpnWarheadKind{
 	"KINETIC_HTK":          wpnWarheadKindKINETIC_HTK,
 	"SUBMUNITION":          wpnWarheadKindSUBMUNITION,
 	"OTHER":                wpnWarheadKindOTHER,
+	"NUCLEAR_FISSION":      wpnWarheadKindNUCLEAR_FISSION,
+	"THERMONUCLEAR":        wpnWarheadKindTHERMONUCLEAR,
+	"ENHANCED_RADIATION":   wpnWarheadKindENHANCED_RADIATION,
+	"NUCLEAR_EMP":          wpnWarheadKindNUCLEAR_EMP,
 }
 
 func (v wpnWarheadKind) String() string {

@@ -44,6 +44,9 @@ struct RectennaReceiverBuilder;
 struct OffshoreConstraints;
 struct OffshoreConstraintsBuilder;
 
+struct SITAssetInventory;
+struct SITAssetInventoryBuilder;
+
 struct SIT;
 struct SITBuilder;
 
@@ -103,11 +106,25 @@ enum SiteType : int8_t {
   /// makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a
   /// factory that stays in place is a MANUFACTURING_FACILITY
   SiteType_EXPEDITIONARY_MANUFACTURING_UNIT = 34,
+  /// A hardened underground missile launch silo or silo complex
+  SiteType_ICBM_SILO = 35,
+  /// A ballistic missile submarine homeport or strategic naval base
+  SiteType_SSBN_BASE = 36,
+  /// A fixed land-based missile defense interceptor site
+  SiteType_AEGIS_ASHORE_SITE = 37,
+  /// A military airbase or bomber/fighter airfield
+  SiteType_AIRBASE = 38,
+  /// A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex
+  SiteType_MISSILE_GARRISON = 39,
+  /// An anti-ballistic missile or strategic air-defense interceptor site
+  SiteType_ABM_DEFENSE_SITE = 40,
+  /// A military naval base or surface fleet port
+  SiteType_NAVAL_BASE = 41,
   SiteType_MIN = SiteType_LAUNCH_SITE,
-  SiteType_MAX = SiteType_EXPEDITIONARY_MANUFACTURING_UNIT
+  SiteType_MAX = SiteType_NAVAL_BASE
 };
 
-inline const SiteType (&EnumValuesSiteType())[35] {
+inline const SiteType (&EnumValuesSiteType())[42] {
   static const SiteType values[] = {
     SiteType_LAUNCH_SITE,
     SiteType_OBSERVATION_STATION,
@@ -143,13 +160,20 @@ inline const SiteType (&EnumValuesSiteType())[35] {
     SiteType_DF_ARRAY_SITE,
     SiteType_NAVAL_SHIPYARD,
     SiteType_DRY_DOCK,
-    SiteType_EXPEDITIONARY_MANUFACTURING_UNIT
+    SiteType_EXPEDITIONARY_MANUFACTURING_UNIT,
+    SiteType_ICBM_SILO,
+    SiteType_SSBN_BASE,
+    SiteType_AEGIS_ASHORE_SITE,
+    SiteType_AIRBASE,
+    SiteType_MISSILE_GARRISON,
+    SiteType_ABM_DEFENSE_SITE,
+    SiteType_NAVAL_BASE
   };
   return values;
 }
 
 inline const char * const *EnumNamesSiteType() {
-  static const char * const names[36] = {
+  static const char * const names[43] = {
     "LAUNCH_SITE",
     "OBSERVATION_STATION",
     "HOBBYIST_OBSERVER",
@@ -185,13 +209,20 @@ inline const char * const *EnumNamesSiteType() {
     "NAVAL_SHIPYARD",
     "DRY_DOCK",
     "EXPEDITIONARY_MANUFACTURING_UNIT",
+    "ICBM_SILO",
+    "SSBN_BASE",
+    "AEGIS_ASHORE_SITE",
+    "AIRBASE",
+    "MISSILE_GARRISON",
+    "ABM_DEFENSE_SITE",
+    "NAVAL_BASE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameSiteType(SiteType e) {
-  if (::flatbuffers::IsOutRange(e, SiteType_LAUNCH_SITE, SiteType_EXPEDITIONARY_MANUFACTURING_UNIT)) return "";
+  if (::flatbuffers::IsOutRange(e, SiteType_LAUNCH_SITE, SiteType_NAVAL_BASE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesSiteType()[index];
 }
@@ -325,33 +356,37 @@ enum sitPartyRole : int8_t {
   sitPartyRole_OWNER = 2,
   /// Licenses and inspects the site
   sitPartyRole_REGULATOR = 3,
+  /// Higher military command, service branch, or operational formation exercising authority over the site
+  sitPartyRole_COMMAND = 4,
   sitPartyRole_MIN = sitPartyRole_UNSPECIFIED,
-  sitPartyRole_MAX = sitPartyRole_REGULATOR
+  sitPartyRole_MAX = sitPartyRole_COMMAND
 };
 
-inline const sitPartyRole (&EnumValuessitPartyRole())[4] {
+inline const sitPartyRole (&EnumValuessitPartyRole())[5] {
   static const sitPartyRole values[] = {
     sitPartyRole_UNSPECIFIED,
     sitPartyRole_OPERATOR,
     sitPartyRole_OWNER,
-    sitPartyRole_REGULATOR
+    sitPartyRole_REGULATOR,
+    sitPartyRole_COMMAND
   };
   return values;
 }
 
 inline const char * const *EnumNamessitPartyRole() {
-  static const char * const names[5] = {
+  static const char * const names[6] = {
     "UNSPECIFIED",
     "OPERATOR",
     "OWNER",
     "REGULATOR",
+    "COMMAND",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamesitPartyRole(sitPartyRole e) {
-  if (::flatbuffers::IsOutRange(e, sitPartyRole_UNSPECIFIED, sitPartyRole_REGULATOR)) return "";
+  if (::flatbuffers::IsOutRange(e, sitPartyRole_UNSPECIFIED, sitPartyRole_COMMAND)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamessitPartyRole()[index];
 }
@@ -1478,6 +1513,206 @@ inline ::flatbuffers::Offset<OffshoreConstraints> CreateOffshoreConstraintsDirec
       MAX_WIND_SWELL_MS);
 }
 
+/// One hosted armament, launch vehicle, or materiel inventory slot at a site.
+struct SITAssetInventory FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SITAssetInventoryBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_SLOT_ID = 4,
+    VT_ASSET_STANDARD = 6,
+    VT_ASSET_RECORD_ID = 8,
+    VT_ASSET_CID = 10,
+    VT_ASSET_NAME = 12,
+    VT_INITIAL_COUNT = 14,
+    VT_REMAINING_COUNT = 16,
+    VT_READY_COUNT = 18,
+    VT_BASELINE_EPOCH = 20,
+    VT_AS_OF_EPOCH = 22,
+    VT_CITATION = 24
+  };
+  /// Stable slot identifier within this site record.
+  const ::flatbuffers::String *SLOT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SLOT_ID);
+  }
+  /// Four-character SDS standard code of the hosted asset record (e.g. "$MSL", "$ROC", "$WPN", "$VAM").
+  const ::flatbuffers::String *ASSET_STANDARD() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ASSET_STANDARD);
+  }
+  /// Identifier of the hosted asset record in ASSET_STANDARD.
+  const ::flatbuffers::String *ASSET_RECORD_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ASSET_RECORD_ID);
+  }
+  /// Optional CIDv1 pinning the exact hosted asset record bytes.
+  const ::flatbuffers::String *ASSET_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ASSET_CID);
+  }
+  /// Display name of the hosted armament, vehicle, or system.
+  const ::flatbuffers::String *ASSET_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ASSET_NAME);
+  }
+  /// Baseline / initial quantity hosted at this site at BASELINE_EPOCH (0 means unspecified or empty).
+  uint32_t INITIAL_COUNT() const {
+    return GetField<uint32_t>(VT_INITIAL_COUNT, 0);
+  }
+  /// Remaining quantity currently available at AS_OF_EPOCH (used for Mod/Sim expenditure and reset).
+  uint32_t REMAINING_COUNT() const {
+    return GetField<uint32_t>(VT_REMAINING_COUNT, 0);
+  }
+  /// Ready-to-launch or operationally available quantity at AS_OF_EPOCH.
+  uint32_t READY_COUNT() const {
+    return GetField<uint32_t>(VT_READY_COUNT, 0);
+  }
+  /// ISO 8601 UTC epoch when INITIAL_COUNT was established.
+  const ::flatbuffers::String *BASELINE_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BASELINE_EPOCH);
+  }
+  /// ISO 8601 UTC epoch of the current REMAINING_COUNT / READY_COUNT state.
+  const ::flatbuffers::String *AS_OF_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_AS_OF_EPOCH);
+  }
+  /// Provenance citation for the inventory count.
+  const SITCitation *CITATION() const {
+    return GetPointer<const SITCitation *>(VT_CITATION);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_SLOT_ID) &&
+           verifier.VerifyString(SLOT_ID()) &&
+           VerifyOffsetRequired(verifier, VT_ASSET_STANDARD) &&
+           verifier.VerifyString(ASSET_STANDARD()) &&
+           VerifyOffsetRequired(verifier, VT_ASSET_RECORD_ID) &&
+           verifier.VerifyString(ASSET_RECORD_ID()) &&
+           VerifyOffset(verifier, VT_ASSET_CID) &&
+           verifier.VerifyString(ASSET_CID()) &&
+           VerifyOffset(verifier, VT_ASSET_NAME) &&
+           verifier.VerifyString(ASSET_NAME()) &&
+           VerifyField<uint32_t>(verifier, VT_INITIAL_COUNT, 4) &&
+           VerifyField<uint32_t>(verifier, VT_REMAINING_COUNT, 4) &&
+           VerifyField<uint32_t>(verifier, VT_READY_COUNT, 4) &&
+           VerifyOffset(verifier, VT_BASELINE_EPOCH) &&
+           verifier.VerifyString(BASELINE_EPOCH()) &&
+           VerifyOffset(verifier, VT_AS_OF_EPOCH) &&
+           verifier.VerifyString(AS_OF_EPOCH()) &&
+           VerifyOffset(verifier, VT_CITATION) &&
+           verifier.VerifyTable(CITATION()) &&
+           verifier.EndTable();
+  }
+};
+
+struct SITAssetInventoryBuilder {
+  typedef SITAssetInventory Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_SLOT_ID(::flatbuffers::Offset<::flatbuffers::String> SLOT_ID) {
+    fbb_.AddOffset(SITAssetInventory::VT_SLOT_ID, SLOT_ID);
+  }
+  void add_ASSET_STANDARD(::flatbuffers::Offset<::flatbuffers::String> ASSET_STANDARD) {
+    fbb_.AddOffset(SITAssetInventory::VT_ASSET_STANDARD, ASSET_STANDARD);
+  }
+  void add_ASSET_RECORD_ID(::flatbuffers::Offset<::flatbuffers::String> ASSET_RECORD_ID) {
+    fbb_.AddOffset(SITAssetInventory::VT_ASSET_RECORD_ID, ASSET_RECORD_ID);
+  }
+  void add_ASSET_CID(::flatbuffers::Offset<::flatbuffers::String> ASSET_CID) {
+    fbb_.AddOffset(SITAssetInventory::VT_ASSET_CID, ASSET_CID);
+  }
+  void add_ASSET_NAME(::flatbuffers::Offset<::flatbuffers::String> ASSET_NAME) {
+    fbb_.AddOffset(SITAssetInventory::VT_ASSET_NAME, ASSET_NAME);
+  }
+  void add_INITIAL_COUNT(uint32_t INITIAL_COUNT) {
+    fbb_.AddElement<uint32_t>(SITAssetInventory::VT_INITIAL_COUNT, INITIAL_COUNT, 0);
+  }
+  void add_REMAINING_COUNT(uint32_t REMAINING_COUNT) {
+    fbb_.AddElement<uint32_t>(SITAssetInventory::VT_REMAINING_COUNT, REMAINING_COUNT, 0);
+  }
+  void add_READY_COUNT(uint32_t READY_COUNT) {
+    fbb_.AddElement<uint32_t>(SITAssetInventory::VT_READY_COUNT, READY_COUNT, 0);
+  }
+  void add_BASELINE_EPOCH(::flatbuffers::Offset<::flatbuffers::String> BASELINE_EPOCH) {
+    fbb_.AddOffset(SITAssetInventory::VT_BASELINE_EPOCH, BASELINE_EPOCH);
+  }
+  void add_AS_OF_EPOCH(::flatbuffers::Offset<::flatbuffers::String> AS_OF_EPOCH) {
+    fbb_.AddOffset(SITAssetInventory::VT_AS_OF_EPOCH, AS_OF_EPOCH);
+  }
+  void add_CITATION(::flatbuffers::Offset<SITCitation> CITATION) {
+    fbb_.AddOffset(SITAssetInventory::VT_CITATION, CITATION);
+  }
+  explicit SITAssetInventoryBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SITAssetInventory> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SITAssetInventory>(end);
+    fbb_.Required(o, SITAssetInventory::VT_SLOT_ID);
+    fbb_.Required(o, SITAssetInventory::VT_ASSET_STANDARD);
+    fbb_.Required(o, SITAssetInventory::VT_ASSET_RECORD_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SITAssetInventory> CreateSITAssetInventory(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> SLOT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ASSET_STANDARD = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ASSET_RECORD_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ASSET_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ASSET_NAME = 0,
+    uint32_t INITIAL_COUNT = 0,
+    uint32_t REMAINING_COUNT = 0,
+    uint32_t READY_COUNT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> BASELINE_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> AS_OF_EPOCH = 0,
+    ::flatbuffers::Offset<SITCitation> CITATION = 0) {
+  SITAssetInventoryBuilder builder_(_fbb);
+  builder_.add_CITATION(CITATION);
+  builder_.add_AS_OF_EPOCH(AS_OF_EPOCH);
+  builder_.add_BASELINE_EPOCH(BASELINE_EPOCH);
+  builder_.add_READY_COUNT(READY_COUNT);
+  builder_.add_REMAINING_COUNT(REMAINING_COUNT);
+  builder_.add_INITIAL_COUNT(INITIAL_COUNT);
+  builder_.add_ASSET_NAME(ASSET_NAME);
+  builder_.add_ASSET_CID(ASSET_CID);
+  builder_.add_ASSET_RECORD_ID(ASSET_RECORD_ID);
+  builder_.add_ASSET_STANDARD(ASSET_STANDARD);
+  builder_.add_SLOT_ID(SLOT_ID);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SITAssetInventory> CreateSITAssetInventoryDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *SLOT_ID = nullptr,
+    const char *ASSET_STANDARD = nullptr,
+    const char *ASSET_RECORD_ID = nullptr,
+    const char *ASSET_CID = nullptr,
+    const char *ASSET_NAME = nullptr,
+    uint32_t INITIAL_COUNT = 0,
+    uint32_t REMAINING_COUNT = 0,
+    uint32_t READY_COUNT = 0,
+    const char *BASELINE_EPOCH = nullptr,
+    const char *AS_OF_EPOCH = nullptr,
+    ::flatbuffers::Offset<SITCitation> CITATION = 0) {
+  auto SLOT_ID__ = SLOT_ID ? _fbb.CreateString(SLOT_ID) : 0;
+  auto ASSET_STANDARD__ = ASSET_STANDARD ? _fbb.CreateString(ASSET_STANDARD) : 0;
+  auto ASSET_RECORD_ID__ = ASSET_RECORD_ID ? _fbb.CreateString(ASSET_RECORD_ID) : 0;
+  auto ASSET_CID__ = ASSET_CID ? _fbb.CreateString(ASSET_CID) : 0;
+  auto ASSET_NAME__ = ASSET_NAME ? _fbb.CreateString(ASSET_NAME) : 0;
+  auto BASELINE_EPOCH__ = BASELINE_EPOCH ? _fbb.CreateString(BASELINE_EPOCH) : 0;
+  auto AS_OF_EPOCH__ = AS_OF_EPOCH ? _fbb.CreateString(AS_OF_EPOCH) : 0;
+  return CreateSITAssetInventory(
+      _fbb,
+      SLOT_ID__,
+      ASSET_STANDARD__,
+      ASSET_RECORD_ID__,
+      ASSET_CID__,
+      ASSET_NAME__,
+      INITIAL_COUNT,
+      REMAINING_COUNT,
+      READY_COUNT,
+      BASELINE_EPOCH__,
+      AS_OF_EPOCH__,
+      CITATION);
+}
+
 /// Site Information Message
 struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef SITBuilder Builder;
@@ -1528,7 +1763,8 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_MOBILITY_TYPE = 90,
     VT_OFFSHORE_CONSTRAINTS = 92,
     VT_ARRAY_ELEMENT_COUNT = 94,
-    VT_MAX_SUBARRAY_COUNT = 96
+    VT_MAX_SUBARRAY_COUNT = 96,
+    VT_ASSET_INVENTORY = 98
   };
   /// Unique identifier for the site, BE_NUMBER
   const ::flatbuffers::String *ID() const {
@@ -1738,6 +1974,10 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint16_t MAX_SUBARRAY_COUNT() const {
     return GetField<uint16_t>(VT_MAX_SUBARRAY_COUNT, 0);
   }
+  /// Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<SITAssetInventory>> *ASSET_INVENTORY() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SITAssetInventory>> *>(VT_ASSET_INVENTORY);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1830,6 +2070,9 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(OFFSHORE_CONSTRAINTS()) &&
            VerifyField<uint32_t>(verifier, VT_ARRAY_ELEMENT_COUNT, 4) &&
            VerifyField<uint16_t>(verifier, VT_MAX_SUBARRAY_COUNT, 2) &&
+           VerifyOffset(verifier, VT_ASSET_INVENTORY) &&
+           verifier.VerifyVector(ASSET_INVENTORY()) &&
+           verifier.VerifyVectorOfTables(ASSET_INVENTORY()) &&
            verifier.EndTable();
   }
 };
@@ -1979,6 +2222,9 @@ struct SITBuilder {
   void add_MAX_SUBARRAY_COUNT(uint16_t MAX_SUBARRAY_COUNT) {
     fbb_.AddElement<uint16_t>(SIT::VT_MAX_SUBARRAY_COUNT, MAX_SUBARRAY_COUNT, 0);
   }
+  void add_ASSET_INVENTORY(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SITAssetInventory>>> ASSET_INVENTORY) {
+    fbb_.AddOffset(SIT::VT_ASSET_INVENTORY, ASSET_INVENTORY);
+  }
   explicit SITBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2038,8 +2284,10 @@ inline ::flatbuffers::Offset<SIT> CreateSIT(
     SiteMobilityType MOBILITY_TYPE = SiteMobilityType_FIXED,
     ::flatbuffers::Offset<OffshoreConstraints> OFFSHORE_CONSTRAINTS = 0,
     uint32_t ARRAY_ELEMENT_COUNT = 0,
-    uint16_t MAX_SUBARRAY_COUNT = 0) {
+    uint16_t MAX_SUBARRAY_COUNT = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SITAssetInventory>>> ASSET_INVENTORY = 0) {
   SITBuilder builder_(_fbb);
+  builder_.add_ASSET_INVENTORY(ASSET_INVENTORY);
   builder_.add_ARRAY_ELEMENT_COUNT(ARRAY_ELEMENT_COUNT);
   builder_.add_OFFSHORE_CONSTRAINTS(OFFSHORE_CONSTRAINTS);
   builder_.add_RECTENNA_RECEIVER(RECTENNA_RECEIVER);
@@ -2138,7 +2386,8 @@ inline ::flatbuffers::Offset<SIT> CreateSITDirect(
     SiteMobilityType MOBILITY_TYPE = SiteMobilityType_FIXED,
     ::flatbuffers::Offset<OffshoreConstraints> OFFSHORE_CONSTRAINTS = 0,
     uint32_t ARRAY_ELEMENT_COUNT = 0,
-    uint16_t MAX_SUBARRAY_COUNT = 0) {
+    uint16_t MAX_SUBARRAY_COUNT = 0,
+    const std::vector<::flatbuffers::Offset<SITAssetInventory>> *ASSET_INVENTORY = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto ABBREVIATION__ = ABBREVIATION ? _fbb.CreateString(ABBREVIATION) : 0;
@@ -2168,6 +2417,7 @@ inline ::flatbuffers::Offset<SIT> CreateSITDirect(
   auto CENTER_NAME__ = CENTER_NAME ? _fbb.CreateString(CENTER_NAME) : 0;
   auto MISSION__ = MISSION ? _fbb.CreateString(MISSION) : 0;
   auto EVENT_EPOCH__ = EVENT_EPOCH ? _fbb.CreateString(EVENT_EPOCH) : 0;
+  auto ASSET_INVENTORY__ = ASSET_INVENTORY ? _fbb.CreateVector<::flatbuffers::Offset<SITAssetInventory>>(*ASSET_INVENTORY) : 0;
   return CreateSIT(
       _fbb,
       ID__,
@@ -2216,7 +2466,8 @@ inline ::flatbuffers::Offset<SIT> CreateSITDirect(
       MOBILITY_TYPE,
       OFFSHORE_CONSTRAINTS,
       ARRAY_ELEMENT_COUNT,
-      MAX_SUBARRAY_COUNT);
+      MAX_SUBARRAY_COUNT,
+      ASSET_INVENTORY__);
 }
 
 inline const SIT *GetSIT(const void *buf) {

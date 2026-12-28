@@ -53,7 +53,12 @@ enum ENGINE_TYPE {
   HYBRID(2),
   ION(3),
   NUCLEAR_THERMAL(4),
-  OTHER(5);
+  OTHER(5),
+  TURBOJET(6),
+  TURBOFAN(7),
+  RAMJET(8),
+  SCRAMJET(9),
+  DUAL_MODE_SCRAMJET(10);
 
   final int value;
   const ENGINE_TYPE(this.value);
@@ -66,6 +71,11 @@ enum ENGINE_TYPE {
       case 3: return ENGINE_TYPE.ION;
       case 4: return ENGINE_TYPE.NUCLEAR_THERMAL;
       case 5: return ENGINE_TYPE.OTHER;
+      case 6: return ENGINE_TYPE.TURBOJET;
+      case 7: return ENGINE_TYPE.TURBOFAN;
+      case 8: return ENGINE_TYPE.RAMJET;
+      case 9: return ENGINE_TYPE.SCRAMJET;
+      case 10: return ENGINE_TYPE.DUAL_MODE_SCRAMJET;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -74,7 +84,7 @@ enum ENGINE_TYPE {
       value == null ? null : ENGINE_TYPE.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 5;
+  static const int maxValue = 10;
   static const fb.Reader<ENGINE_TYPE> reader = _ENGINE_TYPEReader();
 }
 
@@ -618,6 +628,124 @@ class ROCEquipmentBayObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.
+///  NaN means not stated.
+class ROCAeroPolarPoint {
+  ROCAeroPolarPoint._(this._bc, this._bcOffset);
+  factory ROCAeroPolarPoint(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ROCAeroPolarPoint> reader = _ROCAeroPolarPointReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Freestream Mach number.
+  double get MACH => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
+  ///  Angle of attack, degrees.
+  double get ALPHA_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get alphaDeg => ALPHA_DEG;
+  ///  Drag coefficient referenced to REFERENCE_AREA_M2.
+  double get CD => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  ///  Lift coefficient referenced to REFERENCE_AREA_M2.
+  double get CL => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  ///  Lift-to-drag ratio at this flight condition.
+  double get L_OVER_D => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get lOverD => L_OVER_D;
+
+  @override
+  String toString() {
+    return 'ROCAeroPolarPoint{MACH: ${MACH}, alphaDeg: ${alphaDeg}, CD: ${CD}, CL: ${CL}, lOverD: ${lOverD}}';
+  }
+}
+
+class _ROCAeroPolarPointReader extends fb.TableReader<ROCAeroPolarPoint> {
+  const _ROCAeroPolarPointReader();
+
+  @override
+  ROCAeroPolarPoint createObject(fb.BufferContext bc, int offset) =>
+    ROCAeroPolarPoint._(bc, offset);
+}
+
+class ROCAeroPolarPointBuilder {
+  ROCAeroPolarPointBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addMach(double? MACH) {
+    fbBuilder.addFloat64(0, MACH);
+    return fbBuilder.offset;
+  }
+  int addAlphaDeg(double? ALPHA_DEG) {
+    fbBuilder.addFloat64(1, ALPHA_DEG);
+    return fbBuilder.offset;
+  }
+  int addCd(double? CD) {
+    fbBuilder.addFloat64(2, CD);
+    return fbBuilder.offset;
+  }
+  int addCl(double? CL) {
+    fbBuilder.addFloat64(3, CL);
+    return fbBuilder.offset;
+  }
+  int addLOverD(double? L_OVER_D) {
+    fbBuilder.addFloat64(4, L_OVER_D);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ROCAeroPolarPointObjectBuilder extends fb.ObjectBuilder {
+  final double? _MACH;
+  final double? _ALPHA_DEG;
+  final double? _CD;
+  final double? _CL;
+  final double? _L_OVER_D;
+
+  ROCAeroPolarPointObjectBuilder({
+    double? MACH,
+    double? ALPHA_DEG,
+    double? alphaDeg,
+    double? CD,
+    double? CL,
+    double? L_OVER_D,
+    double? lOverD,
+  })
+      : _MACH = MACH,
+        _ALPHA_DEG = alphaDeg ?? ALPHA_DEG,
+        _CD = CD,
+        _CL = CL,
+        _L_OVER_D = lOverD ?? L_OVER_D;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(5);
+    fbBuilder.addFloat64(0, _MACH);
+    fbBuilder.addFloat64(1, _ALPHA_DEG);
+    fbBuilder.addFloat64(2, _CD);
+    fbBuilder.addFloat64(3, _CL);
+    fbBuilder.addFloat64(4, _L_OVER_D);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  The source of one or more figures of the table that carries this entry.
 ///  A figure without an entry has no source, and a reader that needs a
 ///  sourced figure refuses it.
@@ -801,10 +929,34 @@ class STAGE {
   ///  stated.
   double get HYPERSONIC_L_OVER_D => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, double.nan);
   double get hypersonicLOverD => HYPERSONIC_L_OVER_D;
+  ///  Outer diameter of the stage, m. NaN: not stated.
+  double get DIAMETER_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 32, double.nan);
+  double get diameterM => DIAMETER_M;
+  ///  Overall length of the stage, m. NaN: not stated.
+  double get LENGTH_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 34, double.nan);
+  double get lengthM => LENGTH_M;
+  ///  Aerodynamic reference cross-sectional area, m^2. NaN: not stated.
+  double get REFERENCE_AREA_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, double.nan);
+  double get referenceAreaM2 => REFERENCE_AREA_M2;
+  ///  Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated.
+  double get DRAG_COEFFICIENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 38, double.nan);
+  double get dragCoefficient => DRAG_COEFFICIENT;
+  ///  Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated.
+  double get IGNITION_DELAY_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 40, double.nan);
+  double get ignitionDelayS => IGNITION_DELAY_S;
+  ///  Delay after burnout before stage jettison / separation, s. NaN: not stated.
+  double get SEPARATION_OFFSET_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 42, double.nan);
+  double get separationOffsetS => SEPARATION_OFFSET_S;
+  ///  True when this stage separates and drops after burnout.
+  bool get DROP_ON_BURNOUT => const fb.BoolReader().vTableGet(_bc, _bcOffset, 44, true);
+  bool get dropOnBurnout => DROP_ON_BURNOUT;
+  ///  Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
+  List<ROCAeroPolarPoint>? get AERO_POLAR => const fb.ListReader<ROCAeroPolarPoint>(ROCAeroPolarPoint.reader).vTableGetNullable(_bc, _bcOffset, 46);
+  List<ROCAeroPolarPoint>? get aeroPolar => AERO_POLAR;
 
   @override
   String toString() {
-    return 'STAGE{stageNumber: ${stageNumber}, ENGINES: ${ENGINES}, fuelType: ${fuelType}, THRUST: ${THRUST}, burnDuration: ${burnDuration}, propellantMassKg: ${propellantMassKg}, dryMassKg: ${dryMassKg}, figureSources: ${figureSources}, REUSABLE: ${REUSABLE}, recoveryMode: ${recoveryMode}, ratedReuseCycles: ${ratedReuseCycles}, manufacturerEpmId: ${manufacturerEpmId}, compatiblePartnerStages: ${compatiblePartnerStages}, hypersonicLOverD: ${hypersonicLOverD}}';
+    return 'STAGE{stageNumber: ${stageNumber}, ENGINES: ${ENGINES}, fuelType: ${fuelType}, THRUST: ${THRUST}, burnDuration: ${burnDuration}, propellantMassKg: ${propellantMassKg}, dryMassKg: ${dryMassKg}, figureSources: ${figureSources}, REUSABLE: ${REUSABLE}, recoveryMode: ${recoveryMode}, ratedReuseCycles: ${ratedReuseCycles}, manufacturerEpmId: ${manufacturerEpmId}, compatiblePartnerStages: ${compatiblePartnerStages}, hypersonicLOverD: ${hypersonicLOverD}, diameterM: ${diameterM}, lengthM: ${lengthM}, referenceAreaM2: ${referenceAreaM2}, dragCoefficient: ${dragCoefficient}, ignitionDelayS: ${ignitionDelayS}, separationOffsetS: ${separationOffsetS}, dropOnBurnout: ${dropOnBurnout}, aeroPolar: ${aeroPolar}}';
   }
 }
 
@@ -822,7 +974,7 @@ class STAGEBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(14);
+    fbBuilder.startTable(22);
   }
 
   int addStageNumber(int? STAGE_NUMBER) {
@@ -881,6 +1033,38 @@ class STAGEBuilder {
     fbBuilder.addFloat64(13, HYPERSONIC_L_OVER_D);
     return fbBuilder.offset;
   }
+  int addDiameterM(double? DIAMETER_M) {
+    fbBuilder.addFloat64(14, DIAMETER_M);
+    return fbBuilder.offset;
+  }
+  int addLengthM(double? LENGTH_M) {
+    fbBuilder.addFloat64(15, LENGTH_M);
+    return fbBuilder.offset;
+  }
+  int addReferenceAreaM2(double? REFERENCE_AREA_M2) {
+    fbBuilder.addFloat64(16, REFERENCE_AREA_M2);
+    return fbBuilder.offset;
+  }
+  int addDragCoefficient(double? DRAG_COEFFICIENT) {
+    fbBuilder.addFloat64(17, DRAG_COEFFICIENT);
+    return fbBuilder.offset;
+  }
+  int addIgnitionDelayS(double? IGNITION_DELAY_S) {
+    fbBuilder.addFloat64(18, IGNITION_DELAY_S);
+    return fbBuilder.offset;
+  }
+  int addSeparationOffsetS(double? SEPARATION_OFFSET_S) {
+    fbBuilder.addFloat64(19, SEPARATION_OFFSET_S);
+    return fbBuilder.offset;
+  }
+  int addDropOnBurnout(bool? DROP_ON_BURNOUT) {
+    fbBuilder.addBool(20, DROP_ON_BURNOUT);
+    return fbBuilder.offset;
+  }
+  int addAeroPolarOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -902,6 +1086,14 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
   final String? _MANUFACTURER_EPM_ID;
   final List<String>? _COMPATIBLE_PARTNER_STAGES;
   final double? _HYPERSONIC_L_OVER_D;
+  final double? _DIAMETER_M;
+  final double? _LENGTH_M;
+  final double? _REFERENCE_AREA_M2;
+  final double? _DRAG_COEFFICIENT;
+  final double? _IGNITION_DELAY_S;
+  final double? _SEPARATION_OFFSET_S;
+  final bool? _DROP_ON_BURNOUT;
+  final List<ROCAeroPolarPointObjectBuilder>? _AERO_POLAR;
 
   STAGEObjectBuilder({
     int? STAGE_NUMBER,
@@ -929,6 +1121,22 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
     List<String>? compatiblePartnerStages,
     double? HYPERSONIC_L_OVER_D,
     double? hypersonicLOverD,
+    double? DIAMETER_M,
+    double? diameterM,
+    double? LENGTH_M,
+    double? lengthM,
+    double? REFERENCE_AREA_M2,
+    double? referenceAreaM2,
+    double? DRAG_COEFFICIENT,
+    double? dragCoefficient,
+    double? IGNITION_DELAY_S,
+    double? ignitionDelayS,
+    double? SEPARATION_OFFSET_S,
+    double? separationOffsetS,
+    bool? DROP_ON_BURNOUT,
+    bool? dropOnBurnout,
+    List<ROCAeroPolarPointObjectBuilder>? AERO_POLAR,
+    List<ROCAeroPolarPointObjectBuilder>? aeroPolar,
   })
       : _STAGE_NUMBER = stageNumber ?? STAGE_NUMBER,
         _ENGINES = ENGINES,
@@ -943,7 +1151,15 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
         _RATED_REUSE_CYCLES = ratedReuseCycles ?? RATED_REUSE_CYCLES,
         _MANUFACTURER_EPM_ID = manufacturerEpmId ?? MANUFACTURER_EPM_ID,
         _COMPATIBLE_PARTNER_STAGES = compatiblePartnerStages ?? COMPATIBLE_PARTNER_STAGES,
-        _HYPERSONIC_L_OVER_D = hypersonicLOverD ?? HYPERSONIC_L_OVER_D;
+        _HYPERSONIC_L_OVER_D = hypersonicLOverD ?? HYPERSONIC_L_OVER_D,
+        _DIAMETER_M = diameterM ?? DIAMETER_M,
+        _LENGTH_M = lengthM ?? LENGTH_M,
+        _REFERENCE_AREA_M2 = referenceAreaM2 ?? REFERENCE_AREA_M2,
+        _DRAG_COEFFICIENT = dragCoefficient ?? DRAG_COEFFICIENT,
+        _IGNITION_DELAY_S = ignitionDelayS ?? IGNITION_DELAY_S,
+        _SEPARATION_OFFSET_S = separationOffsetS ?? SEPARATION_OFFSET_S,
+        _DROP_ON_BURNOUT = dropOnBurnout ?? DROP_ON_BURNOUT,
+        _AERO_POLAR = aeroPolar ?? AERO_POLAR;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -958,7 +1174,9 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_MANUFACTURER_EPM_ID!);
     final int? COMPATIBLE_PARTNER_STAGESOffset = _COMPATIBLE_PARTNER_STAGES == null ? null
         : fbBuilder.writeList(_COMPATIBLE_PARTNER_STAGES!.map(fbBuilder.writeString).toList());
-    fbBuilder.startTable(14);
+    final int? AERO_POLAROffset = _AERO_POLAR == null ? null
+        : fbBuilder.writeList(_AERO_POLAR!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(22);
     fbBuilder.addInt32(0, _STAGE_NUMBER);
     fbBuilder.addOffset(1, ENGINESOffset);
     fbBuilder.addOffset(2, FUEL_TYPEOffset);
@@ -973,6 +1191,14 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(11, MANUFACTURER_EPM_IDOffset);
     fbBuilder.addOffset(12, COMPATIBLE_PARTNER_STAGESOffset);
     fbBuilder.addFloat64(13, _HYPERSONIC_L_OVER_D);
+    fbBuilder.addFloat64(14, _DIAMETER_M);
+    fbBuilder.addFloat64(15, _LENGTH_M);
+    fbBuilder.addFloat64(16, _REFERENCE_AREA_M2);
+    fbBuilder.addFloat64(17, _DRAG_COEFFICIENT);
+    fbBuilder.addFloat64(18, _IGNITION_DELAY_S);
+    fbBuilder.addFloat64(19, _SEPARATION_OFFSET_S);
+    fbBuilder.addBool(20, _DROP_ON_BURNOUT);
+    fbBuilder.addOffset(21, AERO_POLAROffset);
     return fbBuilder.endTable();
   }
 

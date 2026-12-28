@@ -17,6 +17,11 @@ class MissilePhase
     const DIVERT_ATTITUDE_CONTROL = 11;
     const ACQUISITION = 12;
     const VIRTUAL_INTERCEPT = 13;
+    const HYPERSONIC_GLIDE = 14;
+    const POST_BOOST_DISPENSE = 15;
+    const REENTRY = 16;
+    const IMPACT = 17;
+    const DETONATION = 18;
 
     private static $names = array(
         MissilePhase::CAPTIVE=>"CAPTIVE",
@@ -33,6 +38,11 @@ class MissilePhase
         MissilePhase::DIVERT_ATTITUDE_CONTROL=>"DIVERT_ATTITUDE_CONTROL",
         MissilePhase::ACQUISITION=>"ACQUISITION",
         MissilePhase::VIRTUAL_INTERCEPT=>"VIRTUAL_INTERCEPT",
+        MissilePhase::HYPERSONIC_GLIDE=>"HYPERSONIC_GLIDE",
+        MissilePhase::POST_BOOST_DISPENSE=>"POST_BOOST_DISPENSE",
+        MissilePhase::REENTRY=>"REENTRY",
+        MissilePhase::IMPACT=>"IMPACT",
+        MissilePhase::DETONATION=>"DETONATION",
     );
 
     public static function Name($e)

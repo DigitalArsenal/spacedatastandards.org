@@ -76,6 +76,38 @@ public enum aniCalloutFeatureType: Int8, FlatbuffersVectorInitializable, Enum, V
 }
 
 
+///  Semantic class of a ground object detected in overhead satellite or aerial imagery.
+///  Append new values only; never reorder or reuse ordinals.
+public enum aniGroundObjectClass: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case fixedWingFighter = 1
+  case fixedWingBomber = 2
+  case fixedWingTransport = 3
+  case fixedWingIsrAwacs = 4
+  case helicopter = 5
+  case uav = 6
+  case telLauncher = 7
+  case samBattery = 8
+  case radarSite = 9
+  case icbmSiloHeadworks = 10
+  case surfaceWarship = 11
+  case aircraftCarrier = 12
+  case submarine = 13
+  case armoredVehicle = 14
+  case supportVehicle = 15
+  case hardenedAircraftShelter = 16
+  case fuelStorageTank = 17
+  case runwayHelipad = 18
+  case otherObject = 19
+
+  public static var max: aniGroundObjectClass { return .otherObject }
+  public static var min: aniGroundObjectClass { return .unspecified }
+}
+
+
 ///  One labelled feature of the picture, with its measured size. NaN means not stated.
 public struct ANICallout: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -163,6 +195,241 @@ public struct ANICallout: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   }
 }
 
+///  One georeferenced oriented ground-object detection extracted from overhead satellite imagery,
+///  optionally linked to its matched and footprint-scaled 3D visual asset ($VAM / $PVD).
+public struct ANIGroundDetection: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ANI" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ANIGroundDetection.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let DETECTION_ID: VOffset = 4
+    static let OBJECT_CLASS: VOffset = 6
+    static let LABEL: VOffset = 8
+    static let SUBTYPE_LABEL: VOffset = 10
+    static let CONFIDENCE: VOffset = 12
+    static let CENTER_LAT_DEG: VOffset = 14
+    static let CENTER_LON_DEG: VOffset = 16
+    static let ELEVATION_M: VOffset = 18
+    static let HEADING_DEG: VOffset = 20
+    static let LENGTH_M: VOffset = 22
+    static let WIDTH_M: VOffset = 24
+    static let HEIGHT_M: VOffset = 26
+    static let WINGSPAN_M: VOffset = 28
+    static let FOOTPRINT_LON_LAT_DEG: VOffset = 30
+    static let PIXEL_OBB_XYWHR: VOffset = 32
+    static let GDI_ID: VOffset = 34
+    static let GDI_CID: VOffset = 36
+    static let SITE_ID: VOffset = 38
+    static let VAM_ID: VOffset = 40
+    static let VAM_CID: VOffset = 42
+    static let VAM_VARIANT_ID: VOffset = 44
+    static let PVD_VEHICLE_ID: VOffset = 46
+    static let MODEL_SCALE_FACTOR: VOffset = 48
+    static let MODEL_SCALE_XYZ: VOffset = 50
+    static let MODEL_FIT_RESIDUAL_M: VOffset = 52
+    static let DETECTOR_MODEL_ID: VOffset = 54
+    static let NOTES: VOffset = 56
+  }
+
+  ///  Stable detection identifier within this $ANI record.
+  public var DETECTION_ID: String! { let o = _accessor.offset(VT.DETECTION_ID); return _accessor.string(at: o) }
+  public var DETECTION_IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.DETECTION_ID) }
+  ///  Semantic ground object class.
+  public var OBJECT_CLASS: aniGroundObjectClass { let o = _accessor.offset(VT.OBJECT_CLASS); return o == 0 ? .unspecified : aniGroundObjectClass(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Raw detector class label (e.g. "plane", "ship", "large-vehicle", "tel-launcher").
+  public var LABEL: String? { let o = _accessor.offset(VT.LABEL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LABELSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LABEL) }
+  ///  Fine-grained classification subtype (e.g. "B-52H", "F-35A", "Arleigh Burke", "DF-41 TEL").
+  public var SUBTYPE_LABEL: String? { let o = _accessor.offset(VT.SUBTYPE_LABEL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SUBTYPE_LABELSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SUBTYPE_LABEL) }
+  ///  Detection / classification confidence in [0, 1]. NaN when not stated.
+  public var CONFIDENCE: Float32 { let o = _accessor.offset(VT.CONFIDENCE); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Detection centroid geodetic latitude, WGS-84 degrees north. NaN when not stated.
+  public var CENTER_LAT_DEG: Double { let o = _accessor.offset(VT.CENTER_LAT_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Detection centroid geodetic longitude, WGS-84 degrees east. NaN when not stated.
+  public var CENTER_LON_DEG: Double { let o = _accessor.offset(VT.CENTER_LON_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Local ground elevation at detection centroid above WGS-84 ellipsoid, m. NaN when not stated.
+  public var ELEVATION_M: Double { let o = _accessor.offset(VT.ELEVATION_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Oriented major-axis heading clockwise from true north, degrees [0, 360). NaN when not stated.
+  public var HEADING_DEG: Float32 { let o = _accessor.offset(VT.HEADING_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Estimated physical length along major axis, m. NaN when not stated.
+  public var LENGTH_M: Float32 { let o = _accessor.offset(VT.LENGTH_M); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Estimated physical width / beam across minor axis, m. NaN when not stated.
+  public var WIDTH_M: Float32 { let o = _accessor.offset(VT.WIDTH_M); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Estimated physical height above ground, m. NaN when not stated.
+  public var HEIGHT_M: Float32 { let o = _accessor.offset(VT.HEIGHT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Estimated aircraft wingspan (when applicable), m. NaN when not stated.
+  public var WINGSPAN_M: Float32 { let o = _accessor.offset(VT.WINGSPAN_M); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Oriented bounding polygon vertices as consecutive [lon, lat, ...] WGS-84 degree pairs.
+  public var FOOTPRINT_LON_LAT_DEG: FlatbufferVector<Double> { return _accessor.vector(at: VT.FOOTPRINT_LON_LAT_DEG, byteSize: 8) }
+  public func withUnsafePointerToFootprintLonLatDeg<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.FOOTPRINT_LON_LAT_DEG, body: body) }
+  ///  Image-space oriented bounding box [cx_px, cy_px, w_px, h_px, angle_rad].
+  public var PIXEL_OBB_XYWHR: FlatbufferVector<Float32> { return _accessor.vector(at: VT.PIXEL_OBB_XYWHR, byteSize: 4) }
+  public func withUnsafePointerToPixelObbXywhr<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.PIXEL_OBB_XYWHR, body: body) }
+  ///  Source $GDI ground imagery record identifier from which this detection was extracted.
+  public var GDI_ID: String? { let o = _accessor.offset(VT.GDI_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GDI_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GDI_ID) }
+  ///  Optional CIDv1 of the source $GDI record.
+  public var GDI_CID: String? { let o = _accessor.offset(VT.GDI_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GDI_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GDI_CID) }
+  ///  Associated military base or launch site $SIT.ID where the object was observed.
+  public var SITE_ID: String? { let o = _accessor.offset(VT.SITE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SITE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SITE_ID) }
+  ///  Matched 3D visual asset manifest $VAM.ID instantiated for this detection.
+  public var VAM_ID: String? { let o = _accessor.offset(VT.VAM_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VAM_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VAM_ID) }
+  ///  Optional CIDv1 of the matched $VAM record.
+  public var VAM_CID: String? { let o = _accessor.offset(VT.VAM_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VAM_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VAM_CID) }
+  ///  Selected $VAM variant identifier.
+  public var VAM_VARIANT_ID: String? { let o = _accessor.offset(VT.VAM_VARIANT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VAM_VARIANT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VAM_VARIANT_ID) }
+  ///  Optional matched $PVD procedural/parametric vehicle definition identifier.
+  public var PVD_VEHICLE_ID: String? { let o = _accessor.offset(VT.PVD_VEHICLE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PVD_VEHICLE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PVD_VEHICLE_ID) }
+  ///  Uniform scale factor applied to fit the canonical 3D model to the detected footprint. NaN when unscaled.
+  public var MODEL_SCALE_FACTOR: Float32 { let o = _accessor.offset(VT.MODEL_SCALE_FACTOR); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Optional non-uniform [sx, sy, sz] scale vector applied to fit length/width/height.
+  public var MODEL_SCALE_XYZ: FlatbufferVector<Float32> { return _accessor.vector(at: VT.MODEL_SCALE_XYZ, byteSize: 4) }
+  public func withUnsafePointerToModelScaleXyz<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.MODEL_SCALE_XYZ, body: body) }
+  ///  Residual RMS dimensional fit error between the resized 3D model and measured footprint, m. NaN when not stated.
+  public var MODEL_FIT_RESIDUAL_M: Float32 { let o = _accessor.offset(VT.MODEL_FIT_RESIDUAL_M); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Identifier of the ONNX/WASM detector or classifier model that produced this detection.
+  public var DETECTOR_MODEL_ID: String? { let o = _accessor.offset(VT.DETECTOR_MODEL_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DETECTOR_MODEL_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DETECTOR_MODEL_ID) }
+  ///  Additional analyst or automated pipeline notes.
+  public var NOTES: String? { let o = _accessor.offset(VT.NOTES); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NOTESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTES) }
+  public static func startANIGroundDetection(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 27) }
+  public static func add(DETECTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DETECTION_ID, at: VT.DETECTION_ID) }
+  public static func add(OBJECT_CLASS: aniGroundObjectClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBJECT_CLASS.rawValue, def: 0, at: VT.OBJECT_CLASS) }
+  public static func add(LABEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LABEL, at: VT.LABEL) }
+  public static func add(SUBTYPE_LABEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUBTYPE_LABEL, at: VT.SUBTYPE_LABEL) }
+  public static func add(CONFIDENCE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CONFIDENCE, def: .nan, at: VT.CONFIDENCE) }
+  public static func add(CENTER_LAT_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_LAT_DEG, def: .nan, at: VT.CENTER_LAT_DEG) }
+  public static func add(CENTER_LON_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_LON_DEG, def: .nan, at: VT.CENTER_LON_DEG) }
+  public static func add(ELEVATION_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ELEVATION_M, def: .nan, at: VT.ELEVATION_M) }
+  public static func add(HEADING_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HEADING_DEG, def: .nan, at: VT.HEADING_DEG) }
+  public static func add(LENGTH_M: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LENGTH_M, def: .nan, at: VT.LENGTH_M) }
+  public static func add(WIDTH_M: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIDTH_M, def: .nan, at: VT.WIDTH_M) }
+  public static func add(HEIGHT_M: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HEIGHT_M, def: .nan, at: VT.HEIGHT_M) }
+  public static func add(WINGSPAN_M: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WINGSPAN_M, def: .nan, at: VT.WINGSPAN_M) }
+  public static func addVectorOf(FOOTPRINT_LON_LAT_DEG: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FOOTPRINT_LON_LAT_DEG, at: VT.FOOTPRINT_LON_LAT_DEG) }
+  public static func addVectorOf(PIXEL_OBB_XYWHR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PIXEL_OBB_XYWHR, at: VT.PIXEL_OBB_XYWHR) }
+  public static func add(GDI_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GDI_ID, at: VT.GDI_ID) }
+  public static func add(GDI_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GDI_CID, at: VT.GDI_CID) }
+  public static func add(SITE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SITE_ID, at: VT.SITE_ID) }
+  public static func add(VAM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VAM_ID, at: VT.VAM_ID) }
+  public static func add(VAM_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VAM_CID, at: VT.VAM_CID) }
+  public static func add(VAM_VARIANT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VAM_VARIANT_ID, at: VT.VAM_VARIANT_ID) }
+  public static func add(PVD_VEHICLE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PVD_VEHICLE_ID, at: VT.PVD_VEHICLE_ID) }
+  public static func add(MODEL_SCALE_FACTOR: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MODEL_SCALE_FACTOR, def: .nan, at: VT.MODEL_SCALE_FACTOR) }
+  public static func addVectorOf(MODEL_SCALE_XYZ: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODEL_SCALE_XYZ, at: VT.MODEL_SCALE_XYZ) }
+  public static func add(MODEL_FIT_RESIDUAL_M: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MODEL_FIT_RESIDUAL_M, def: .nan, at: VT.MODEL_FIT_RESIDUAL_M) }
+  public static func add(DETECTOR_MODEL_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DETECTOR_MODEL_ID, at: VT.DETECTOR_MODEL_ID) }
+  public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
+  public static func endANIGroundDetection(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createANIGroundDetection(
+    _ fbb: inout FlatBufferBuilder,
+    DETECTION_IDOffset DETECTION_ID: Offset,
+    OBJECT_CLASS: aniGroundObjectClass = .unspecified,
+    LABELOffset LABEL: Offset = Offset(),
+    SUBTYPE_LABELOffset SUBTYPE_LABEL: Offset = Offset(),
+    CONFIDENCE: Float32 = .nan,
+    CENTER_LAT_DEG: Double = .nan,
+    CENTER_LON_DEG: Double = .nan,
+    ELEVATION_M: Double = .nan,
+    HEADING_DEG: Float32 = .nan,
+    LENGTH_M: Float32 = .nan,
+    WIDTH_M: Float32 = .nan,
+    HEIGHT_M: Float32 = .nan,
+    WINGSPAN_M: Float32 = .nan,
+    FOOTPRINT_LON_LAT_DEGVectorOffset FOOTPRINT_LON_LAT_DEG: Offset = Offset(),
+    PIXEL_OBB_XYWHRVectorOffset PIXEL_OBB_XYWHR: Offset = Offset(),
+    GDI_IDOffset GDI_ID: Offset = Offset(),
+    GDI_CIDOffset GDI_CID: Offset = Offset(),
+    SITE_IDOffset SITE_ID: Offset = Offset(),
+    VAM_IDOffset VAM_ID: Offset = Offset(),
+    VAM_CIDOffset VAM_CID: Offset = Offset(),
+    VAM_VARIANT_IDOffset VAM_VARIANT_ID: Offset = Offset(),
+    PVD_VEHICLE_IDOffset PVD_VEHICLE_ID: Offset = Offset(),
+    MODEL_SCALE_FACTOR: Float32 = .nan,
+    MODEL_SCALE_XYZVectorOffset MODEL_SCALE_XYZ: Offset = Offset(),
+    MODEL_FIT_RESIDUAL_M: Float32 = .nan,
+    DETECTOR_MODEL_IDOffset DETECTOR_MODEL_ID: Offset = Offset(),
+    NOTESOffset NOTES: Offset = Offset()
+  ) -> Offset {
+    let __start = ANIGroundDetection.startANIGroundDetection(&fbb)
+    ANIGroundDetection.add(DETECTION_ID: DETECTION_ID, &fbb)
+    ANIGroundDetection.add(OBJECT_CLASS: OBJECT_CLASS, &fbb)
+    ANIGroundDetection.add(LABEL: LABEL, &fbb)
+    ANIGroundDetection.add(SUBTYPE_LABEL: SUBTYPE_LABEL, &fbb)
+    ANIGroundDetection.add(CONFIDENCE: CONFIDENCE, &fbb)
+    ANIGroundDetection.add(CENTER_LAT_DEG: CENTER_LAT_DEG, &fbb)
+    ANIGroundDetection.add(CENTER_LON_DEG: CENTER_LON_DEG, &fbb)
+    ANIGroundDetection.add(ELEVATION_M: ELEVATION_M, &fbb)
+    ANIGroundDetection.add(HEADING_DEG: HEADING_DEG, &fbb)
+    ANIGroundDetection.add(LENGTH_M: LENGTH_M, &fbb)
+    ANIGroundDetection.add(WIDTH_M: WIDTH_M, &fbb)
+    ANIGroundDetection.add(HEIGHT_M: HEIGHT_M, &fbb)
+    ANIGroundDetection.add(WINGSPAN_M: WINGSPAN_M, &fbb)
+    ANIGroundDetection.addVectorOf(FOOTPRINT_LON_LAT_DEG: FOOTPRINT_LON_LAT_DEG, &fbb)
+    ANIGroundDetection.addVectorOf(PIXEL_OBB_XYWHR: PIXEL_OBB_XYWHR, &fbb)
+    ANIGroundDetection.add(GDI_ID: GDI_ID, &fbb)
+    ANIGroundDetection.add(GDI_CID: GDI_CID, &fbb)
+    ANIGroundDetection.add(SITE_ID: SITE_ID, &fbb)
+    ANIGroundDetection.add(VAM_ID: VAM_ID, &fbb)
+    ANIGroundDetection.add(VAM_CID: VAM_CID, &fbb)
+    ANIGroundDetection.add(VAM_VARIANT_ID: VAM_VARIANT_ID, &fbb)
+    ANIGroundDetection.add(PVD_VEHICLE_ID: PVD_VEHICLE_ID, &fbb)
+    ANIGroundDetection.add(MODEL_SCALE_FACTOR: MODEL_SCALE_FACTOR, &fbb)
+    ANIGroundDetection.addVectorOf(MODEL_SCALE_XYZ: MODEL_SCALE_XYZ, &fbb)
+    ANIGroundDetection.add(MODEL_FIT_RESIDUAL_M: MODEL_FIT_RESIDUAL_M, &fbb)
+    ANIGroundDetection.add(DETECTOR_MODEL_ID: DETECTOR_MODEL_ID, &fbb)
+    ANIGroundDetection.add(NOTES: NOTES, &fbb)
+    return ANIGroundDetection.endANIGroundDetection(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.DETECTION_ID, fieldName: "DETECTION_ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OBJECT_CLASS, fieldName: "OBJECT_CLASS", required: false, type: aniGroundObjectClass.self)
+    try _v.visit(field: VT.LABEL, fieldName: "LABEL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SUBTYPE_LABEL, fieldName: "SUBTYPE_LABEL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CONFIDENCE, fieldName: "CONFIDENCE", required: false, type: Float32.self)
+    try _v.visit(field: VT.CENTER_LAT_DEG, fieldName: "CENTER_LAT_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.CENTER_LON_DEG, fieldName: "CENTER_LON_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.ELEVATION_M, fieldName: "ELEVATION_M", required: false, type: Double.self)
+    try _v.visit(field: VT.HEADING_DEG, fieldName: "HEADING_DEG", required: false, type: Float32.self)
+    try _v.visit(field: VT.LENGTH_M, fieldName: "LENGTH_M", required: false, type: Float32.self)
+    try _v.visit(field: VT.WIDTH_M, fieldName: "WIDTH_M", required: false, type: Float32.self)
+    try _v.visit(field: VT.HEIGHT_M, fieldName: "HEIGHT_M", required: false, type: Float32.self)
+    try _v.visit(field: VT.WINGSPAN_M, fieldName: "WINGSPAN_M", required: false, type: Float32.self)
+    try _v.visit(field: VT.FOOTPRINT_LON_LAT_DEG, fieldName: "FOOTPRINT_LON_LAT_DEG", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.PIXEL_OBB_XYWHR, fieldName: "PIXEL_OBB_XYWHR", required: false, type: ForwardOffset<Vector<Float32, Float32>>.self)
+    try _v.visit(field: VT.GDI_ID, fieldName: "GDI_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.GDI_CID, fieldName: "GDI_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SITE_ID, fieldName: "SITE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.VAM_ID, fieldName: "VAM_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.VAM_CID, fieldName: "VAM_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.VAM_VARIANT_ID, fieldName: "VAM_VARIANT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PVD_VEHICLE_ID, fieldName: "PVD_VEHICLE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MODEL_SCALE_FACTOR, fieldName: "MODEL_SCALE_FACTOR", required: false, type: Float32.self)
+    try _v.visit(field: VT.MODEL_SCALE_XYZ, fieldName: "MODEL_SCALE_XYZ", required: false, type: ForwardOffset<Vector<Float32, Float32>>.self)
+    try _v.visit(field: VT.MODEL_FIT_RESIDUAL_M, fieldName: "MODEL_FIT_RESIDUAL_M", required: false, type: Float32.self)
+    try _v.visit(field: VT.DETECTOR_MODEL_ID, fieldName: "DETECTOR_MODEL_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Analytic Imagery Product
 public struct ANI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -206,6 +473,10 @@ public struct ANI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let LICENSE_CLASS: VOffset = 58
     static let SOURCE_CITATION: VOffset = 60
     static let CALLOUTS: VOffset = 62
+    static let SITE_ID: VOffset = 64
+    static let GDI_CID: VOffset = 66
+    static let PROVENANCE: VOffset = 68
+    static let GROUND_DETECTIONS: VOffset = 70
   }
 
   ///  Unique identifier
@@ -284,7 +555,17 @@ public struct ANI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var SOURCE_CITATIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_CITATION) }
   ///  Labelled features of the picture
   public var CALLOUTS: FlatbufferVector<ANICallout> { return _accessor.vector(at: VT.CALLOUTS, byteSize: 4) }
-  public static func startANI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
+  ///  Associated ground site or military base $SIT.ID analyzed by this product.
+  public var SITE_ID: String? { let o = _accessor.offset(VT.SITE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SITE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SITE_ID) }
+  ///  Optional CIDv1 of the source $GDI ground imagery record.
+  public var GDI_CID: String? { let o = _accessor.offset(VT.GDI_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GDI_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GDI_CID) }
+  ///  Provenance of the imagery and analytic pipeline.
+  public var PROVENANCE: PVN? { let o = _accessor.offset(VT.PROVENANCE); return o == 0 ? nil : PVN(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings.
+  public var GROUND_DETECTIONS: FlatbufferVector<ANIGroundDetection> { return _accessor.vector(at: VT.GROUND_DETECTIONS, byteSize: 4) }
+  public static func startANI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 34) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(SOURCE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_ID, at: VT.SOURCE_ID) }
   public static func add(SOURCE_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_TYPE, at: VT.SOURCE_TYPE) }
@@ -315,6 +596,10 @@ public struct ANI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(LICENSE_CLASS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LICENSE_CLASS, at: VT.LICENSE_CLASS) }
   public static func add(SOURCE_CITATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_CITATION, at: VT.SOURCE_CITATION) }
   public static func addVectorOf(CALLOUTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CALLOUTS, at: VT.CALLOUTS) }
+  public static func add(SITE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SITE_ID, at: VT.SITE_ID) }
+  public static func add(GDI_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GDI_CID, at: VT.GDI_CID) }
+  public static func add(PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE, at: VT.PROVENANCE) }
+  public static func addVectorOf(GROUND_DETECTIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GROUND_DETECTIONS, at: VT.GROUND_DETECTIONS) }
   public static func endANI(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createANI(
     _ fbb: inout FlatBufferBuilder,
@@ -347,7 +632,11 @@ public struct ANI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     IMAGE_URIOffset IMAGE_URI: Offset = Offset(),
     LICENSE_CLASSOffset LICENSE_CLASS: Offset = Offset(),
     SOURCE_CITATIONOffset SOURCE_CITATION: Offset = Offset(),
-    CALLOUTSVectorOffset CALLOUTS: Offset = Offset()
+    CALLOUTSVectorOffset CALLOUTS: Offset = Offset(),
+    SITE_IDOffset SITE_ID: Offset = Offset(),
+    GDI_CIDOffset GDI_CID: Offset = Offset(),
+    PROVENANCEOffset PROVENANCE: Offset = Offset(),
+    GROUND_DETECTIONSVectorOffset GROUND_DETECTIONS: Offset = Offset()
   ) -> Offset {
     let __start = ANI.startANI(&fbb)
     ANI.add(ID: ID, &fbb)
@@ -380,6 +669,10 @@ public struct ANI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ANI.add(LICENSE_CLASS: LICENSE_CLASS, &fbb)
     ANI.add(SOURCE_CITATION: SOURCE_CITATION, &fbb)
     ANI.addVectorOf(CALLOUTS: CALLOUTS, &fbb)
+    ANI.add(SITE_ID: SITE_ID, &fbb)
+    ANI.add(GDI_CID: GDI_CID, &fbb)
+    ANI.add(PROVENANCE: PROVENANCE, &fbb)
+    ANI.addVectorOf(GROUND_DETECTIONS: GROUND_DETECTIONS, &fbb)
     return ANI.endANI(&fbb, start: __start)
   }
 
@@ -415,6 +708,10 @@ public struct ANI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.LICENSE_CLASS, fieldName: "LICENSE_CLASS", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SOURCE_CITATION, fieldName: "SOURCE_CITATION", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.CALLOUTS, fieldName: "CALLOUTS", required: false, type: ForwardOffset<Vector<ForwardOffset<ANICallout>, ANICallout>>.self)
+    try _v.visit(field: VT.SITE_ID, fieldName: "SITE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.GDI_CID, fieldName: "GDI_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: false, type: ForwardOffset<PVN>.self)
+    try _v.visit(field: VT.GROUND_DETECTIONS, fieldName: "GROUND_DETECTIONS", required: false, type: ForwardOffset<Vector<ForwardOffset<ANIGroundDetection>, ANIGroundDetection>>.self)
     _v.finish()
   }
 }

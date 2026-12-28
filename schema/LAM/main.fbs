@@ -1,5 +1,5 @@
-// Hash: 6386ee99bf3f3028744572fb7b6387f81e93a2a2e7f8eed157387e1ddf5105fa
-// Version: 1.100.7
+// Hash: 242c9475d5419037330c7b1a47724bcfe4438c6575ebff3a4ddc6b1d295076f0
+// Version: 1.100.8
 // -----------------------------------END_HEADER
 include "../ATM/main.fbs";
 include "../AVL/main.fbs";
@@ -98,7 +98,18 @@ enum lamMissionPhase : byte {
   COAST,
   ORBIT_INSERTION,
   ABORT,
-  COMPLETE
+  COMPLETE,
+  POWERED_GLIDE,
+  HYPERSONIC_GLIDE,
+  MIDCOURSE_COAST,
+  PBV_DEPLOYMENT,
+  MIRV_SEPARATION,
+  REENTRY,
+  TERMINAL,
+  INTERCEPT,
+  IMPACT,
+  CRUISE,
+  DETONATION
 }
 
 /// Launch-ascent constraint status.
@@ -133,6 +144,12 @@ table lamAscentEvent {
   /// VAMPart.ID of each vehicle part the event moves, in the $VAM of the
   /// vehicle, such as the stage or fairing that separates.
   VAM_PART_IDS:[string];
+  /// End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event.
+  END_EPOCH:string;
+  /// Duration of the event or phase span in seconds. NaN means not stated or instantaneous.
+  DURATION_S:double = nan;
+  /// Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping).
+  PARENT_EVENT_ID:string;
 }
 
 /// Launch-ascent constraint violation.
@@ -315,7 +332,17 @@ enum lamBranchKind : byte {
   /// The orbit after insertion, propagated from INSERTION.
   ESTIMATED_ORBIT,
   /// None of the above; the branch's NAME says what it is.
-  OTHER
+  OTHER,
+  /// An independently targetable reentry vehicle separated from a post-boost bus.
+  MIRV_RV,
+  /// A hypersonic boost-glide vehicle separated from its booster.
+  GLIDE_VEHICLE,
+  /// A penetration aid or decoy deployed in midcourse.
+  DECOY,
+  /// A post-boost vehicle / warhead dispense bus after final main-stage separation.
+  POST_BOOST_VEHICLE,
+  /// A missile-defense or counter-strike interceptor branch.
+  INTERCEPTOR
 }
 
 /// How the trajectory estimate on this LAM used a hazard polygon. Ordinals
@@ -420,6 +447,20 @@ table lamTrajectoryBranch {
   ALTITUDE_M:[double];
   /// Ephemeris of the branch.
   TRAJECTORY_OEM:OEM;
+  /// Target geodetic latitude for this branch, degrees north. NaN means not stated.
+  TARGET_LATITUDE_DEG:double = nan;
+  /// Target geodetic longitude for this branch, degrees east. NaN means not stated.
+  TARGET_LONGITUDE_DEG:double = nan;
+  /// Target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+  TARGET_ALTITUDE_M:double = nan;
+  /// Optional target $SIT.ID for this branch.
+  TARGET_SITE_ID:string;
+  /// Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.
+  WARHEAD_YIELD_KT:double = nan;
+  /// Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.
+  DETONATION_HEIGHT_M:double = nan;
+  /// Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.
+  SEPARATION_TIME_S:double = nan;
 }
 
 /// The launch azimuth fitted to the hazard polygons whose ESTIMATE_ROLE is
@@ -636,6 +677,20 @@ table LAM {
   PLUME_VISIBILITY_GRID:[LaunchPlumeVisibilityCell];
   /// Places to watch from, the best first.
   VIEWING_RECOMMENDATIONS:[LaunchViewingRecommendation];
+  /// Primary surface target geodetic latitude, degrees north. NaN means orbital or not stated.
+  TARGET_LATITUDE_DEG:double = nan;
+  /// Primary surface target geodetic longitude, degrees east. NaN means orbital or not stated.
+  TARGET_LONGITUDE_DEG:double = nan;
+  /// Primary surface target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+  TARGET_ALTITUDE_M:double = nan;
+  /// Optional primary target $SIT.ID.
+  TARGET_SITE_ID:string;
+  /// Optional primary target entity identifier (e.g. satellite or moving track).
+  TARGET_ENTITY_ID:string;
+  /// Optional CIDv1 of the companion $MLS mission milestones timeline record.
+  MILESTONES_CID:string;
+  /// Optional CIDv1 of the companion $MNV burn/maneuver plan record.
+  MANEUVER_PLAN_CID:string;
 }
 
 root_type LAM;

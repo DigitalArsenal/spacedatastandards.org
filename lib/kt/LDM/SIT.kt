@@ -644,6 +644,22 @@ class SIT : Table() {
             val o = __offset(96)
             return if(o != 0) bb.getShort(o + bb_pos).toUShort() else 0u
         }
+    /**
+     * Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
+     */
+    fun assetInventory(j: Int) : SITAssetInventory? = assetInventory(SITAssetInventory(), j)
+    fun assetInventory(obj: SITAssetInventory, j: Int) : SITAssetInventory? {
+        val o = __offset(98)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val assetInventoryLength : Int
+        get() {
+            val o = __offset(98); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSIT(_bb: ByteBuffer): SIT = getRootAsSIT(_bb, SIT())
@@ -652,8 +668,9 @@ class SIT : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SITBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SIT")
-        fun createSIT(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, abbreviationOffset: Int, siteType: Byte, catcodeOffset: Int, networkOffset: Int, latitude: Float, longitude: Float, altitude: Float, geometryOffset: Int, centerPointGeometryOffset: Int, classificationOffset: Int, ctrIdOffset: Int, createdByOffset: Int, descriptionOffset: Int, modelUrlOffset: Int, sourceOffset: Int, taskable: Boolean, operationalStatusOffset: Int, establishmentDateOffset: Int, contactInfoOffset: Int, environmentalImpactOffset: Int, accessibilityInfraOffset: Int, integratedDevicesOffset: Int, lifecycleStatus: Byte, lifecycleStatusDateOffset: Int, statusVerifiedAtOffset: Int, statusEvidenceOffset: Int, siteKindOffset: Int, descriptionLanguageOffset: Int, descriptionCitationOffset: Int, positionCitationOffset: Int, externalReferencesOffset: Int, partiesOffset: Int, quantitiesOffset: Int, provenanceOffset: Int, centerNameOffset: Int, referenceFrameOffset: Int, missionOffset: Int, eventEpochOffset: Int, dryDockSpecOffset: Int, integrationBayCount: Int, rectennaReceiverOffset: Int, mobilityType: Byte, offshoreConstraintsOffset: Int, arrayElementCount: UInt, maxSubarrayCount: UShort) : Int {
-            builder.startTable(47)
+        fun createSIT(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, abbreviationOffset: Int, siteType: Byte, catcodeOffset: Int, networkOffset: Int, latitude: Float, longitude: Float, altitude: Float, geometryOffset: Int, centerPointGeometryOffset: Int, classificationOffset: Int, ctrIdOffset: Int, createdByOffset: Int, descriptionOffset: Int, modelUrlOffset: Int, sourceOffset: Int, taskable: Boolean, operationalStatusOffset: Int, establishmentDateOffset: Int, contactInfoOffset: Int, environmentalImpactOffset: Int, accessibilityInfraOffset: Int, integratedDevicesOffset: Int, lifecycleStatus: Byte, lifecycleStatusDateOffset: Int, statusVerifiedAtOffset: Int, statusEvidenceOffset: Int, siteKindOffset: Int, descriptionLanguageOffset: Int, descriptionCitationOffset: Int, positionCitationOffset: Int, externalReferencesOffset: Int, partiesOffset: Int, quantitiesOffset: Int, provenanceOffset: Int, centerNameOffset: Int, referenceFrameOffset: Int, missionOffset: Int, eventEpochOffset: Int, dryDockSpecOffset: Int, integrationBayCount: Int, rectennaReceiverOffset: Int, mobilityType: Byte, offshoreConstraintsOffset: Int, arrayElementCount: UInt, maxSubarrayCount: UShort, assetInventoryOffset: Int) : Int {
+            builder.startTable(48)
+            addASSETINVENTORY(builder, assetInventoryOffset)
             addARRAYELEMENTCOUNT(builder, arrayElementCount)
             addOFFSHORECONSTRAINTS(builder, offshoreConstraintsOffset)
             addRECTENNARECEIVER(builder, rectennaReceiverOffset)
@@ -703,7 +720,7 @@ class SIT : Table() {
             addSITETYPE(builder, siteType)
             return endSIT(builder)
         }
-        fun startSIT(builder: FlatBufferBuilder) = builder.startTable(47)
+        fun startSIT(builder: FlatBufferBuilder) = builder.startTable(48)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addABBREVIATION(builder: FlatBufferBuilder, abbreviation: Int) = builder.addOffset(2, abbreviation, 0)
@@ -799,6 +816,15 @@ class SIT : Table() {
         fun addOFFSHORECONSTRAINTS(builder: FlatBufferBuilder, offshoreConstraints: Int) = builder.addOffset(44, offshoreConstraints, 0)
         fun addARRAYELEMENTCOUNT(builder: FlatBufferBuilder, arrayElementCount: UInt) = builder.addInt(45, arrayElementCount.toInt(), 0)
         fun addMAXSUBARRAYCOUNT(builder: FlatBufferBuilder, maxSubarrayCount: UShort) = builder.addShort(46, maxSubarrayCount.toShort(), 0)
+        fun addASSETINVENTORY(builder: FlatBufferBuilder, assetInventory: Int) = builder.addOffset(47, assetInventory, 0)
+        fun createAssetInventoryVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startAssetInventoryVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endSIT(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

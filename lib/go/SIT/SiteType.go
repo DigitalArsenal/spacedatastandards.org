@@ -62,6 +62,20 @@ const (
 	/// makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a
 	/// factory that stays in place is a MANUFACTURING_FACILITY
 	SiteTypeEXPEDITIONARY_MANUFACTURING_UNIT SiteType = 34
+	/// A hardened underground missile launch silo or silo complex
+	SiteTypeICBM_SILO                        SiteType = 35
+	/// A ballistic missile submarine homeport or strategic naval base
+	SiteTypeSSBN_BASE                        SiteType = 36
+	/// A fixed land-based missile defense interceptor site
+	SiteTypeAEGIS_ASHORE_SITE                SiteType = 37
+	/// A military airbase or bomber/fighter airfield
+	SiteTypeAIRBASE                          SiteType = 38
+	/// A mobile missile garrison, brigade base, or transporter-erector-launcher deployment complex
+	SiteTypeMISSILE_GARRISON                 SiteType = 39
+	/// An anti-ballistic missile or strategic air-defense interceptor site
+	SiteTypeABM_DEFENSE_SITE                 SiteType = 40
+	/// A military naval base or surface fleet port
+	SiteTypeNAVAL_BASE                       SiteType = 41
 )
 
 var EnumNamesSiteType = map[SiteType]string{
@@ -100,6 +114,13 @@ var EnumNamesSiteType = map[SiteType]string{
 	SiteTypeNAVAL_SHIPYARD:                   "NAVAL_SHIPYARD",
 	SiteTypeDRY_DOCK:                         "DRY_DOCK",
 	SiteTypeEXPEDITIONARY_MANUFACTURING_UNIT: "EXPEDITIONARY_MANUFACTURING_UNIT",
+	SiteTypeICBM_SILO:                        "ICBM_SILO",
+	SiteTypeSSBN_BASE:                        "SSBN_BASE",
+	SiteTypeAEGIS_ASHORE_SITE:                "AEGIS_ASHORE_SITE",
+	SiteTypeAIRBASE:                          "AIRBASE",
+	SiteTypeMISSILE_GARRISON:                 "MISSILE_GARRISON",
+	SiteTypeABM_DEFENSE_SITE:                 "ABM_DEFENSE_SITE",
+	SiteTypeNAVAL_BASE:                       "NAVAL_BASE",
 }
 
 var EnumValuesSiteType = map[string]SiteType{
@@ -138,6 +159,13 @@ var EnumValuesSiteType = map[string]SiteType{
 	"NAVAL_SHIPYARD":                   SiteTypeNAVAL_SHIPYARD,
 	"DRY_DOCK":                         SiteTypeDRY_DOCK,
 	"EXPEDITIONARY_MANUFACTURING_UNIT": SiteTypeEXPEDITIONARY_MANUFACTURING_UNIT,
+	"ICBM_SILO":                        SiteTypeICBM_SILO,
+	"SSBN_BASE":                        SiteTypeSSBN_BASE,
+	"AEGIS_ASHORE_SITE":                SiteTypeAEGIS_ASHORE_SITE,
+	"AIRBASE":                          SiteTypeAIRBASE,
+	"MISSILE_GARRISON":                 SiteTypeMISSILE_GARRISON,
+	"ABM_DEFENSE_SITE":                 SiteTypeABM_DEFENSE_SITE,
+	"NAVAL_BASE":                       SiteTypeNAVAL_BASE,
 }
 
 func (v SiteType) String() string {

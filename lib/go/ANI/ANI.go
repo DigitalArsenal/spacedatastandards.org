@@ -655,8 +655,88 @@ func (rcv *ANI) CalloutsLength() int {
 }
 
 /// Labelled features of the picture
+/// Associated ground site or military base $SIT.ID analyzed by this product.
+func (rcv *ANI) SITE_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ANI) SiteId() []byte {
+	return rcv.SITE_ID()
+}
+
+/// Associated ground site or military base $SIT.ID analyzed by this product.
+/// Optional CIDv1 of the source $GDI ground imagery record.
+func (rcv *ANI) GDI_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ANI) GdiCid() []byte {
+	return rcv.GDI_CID()
+}
+
+/// Optional CIDv1 of the source $GDI ground imagery record.
+/// Provenance of the imagery and analytic pipeline.
+func (rcv *ANI) PROVENANCE(obj *PVN) *PVN {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(PVN)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *ANI) Provenance(obj *PVN) *PVN {
+	return rcv.PROVENANCE(obj)
+}
+
+/// Provenance of the imagery and analytic pipeline.
+/// Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings.
+func (rcv *ANI) GROUND_DETECTIONS(obj *ANIGroundDetection, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(ANIGroundDetection)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *ANI) GroundDetections(obj *ANIGroundDetection, j int) bool {
+	return rcv.GROUND_DETECTIONS(obj, j)
+}
+
+func (rcv *ANI) GROUND_DETECTIONSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ANI) GroundDetectionsLength() int {
+	return rcv.GROUND_DETECTIONSLength()
+}
+
+/// Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings.
 func ANIStart(builder *flatbuffers.Builder) {
-	builder.StartObject(30)
+	builder.StartObject(34)
 }
 func ANIAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -861,6 +941,36 @@ func ANIStartCALLOUTSVector(builder *flatbuffers.Builder, numElems int) flatbuff
 }
 func ANIStartCalloutsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return ANIStartCALLOUTSVector(builder, numElems)
+}
+func ANIAddSITE_ID(builder *flatbuffers.Builder, SITE_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(30, flatbuffers.UOffsetT(SITE_ID), 0)
+}
+func ANIAddSiteId(builder *flatbuffers.Builder, SITE_ID flatbuffers.UOffsetT) {
+	ANIAddSITE_ID(builder, SITE_ID)
+}
+func ANIAddGDI_CID(builder *flatbuffers.Builder, GDI_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(31, flatbuffers.UOffsetT(GDI_CID), 0)
+}
+func ANIAddGdiCid(builder *flatbuffers.Builder, GDI_CID flatbuffers.UOffsetT) {
+	ANIAddGDI_CID(builder, GDI_CID)
+}
+func ANIAddPROVENANCE(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(32, flatbuffers.UOffsetT(PROVENANCE), 0)
+}
+func ANIAddProvenance(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffsetT) {
+	ANIAddPROVENANCE(builder, PROVENANCE)
+}
+func ANIAddGROUND_DETECTIONS(builder *flatbuffers.Builder, GROUND_DETECTIONS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(33, flatbuffers.UOffsetT(GROUND_DETECTIONS), 0)
+}
+func ANIAddGroundDetections(builder *flatbuffers.Builder, GROUND_DETECTIONS flatbuffers.UOffsetT) {
+	ANIAddGROUND_DETECTIONS(builder, GROUND_DETECTIONS)
+}
+func ANIStartGROUND_DETECTIONSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func ANIStartGroundDetectionsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ANIStartGROUND_DETECTIONSVector(builder, numElems)
 }
 func ANIEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

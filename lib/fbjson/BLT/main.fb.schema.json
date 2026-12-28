@@ -1,0 +1,1035 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "pvnSourceKind": {
+      "type": "string",
+      "enum": [
+        "Unspecified",
+        "ElementSet",
+        "Ephemeris",
+        "Observation",
+        "Reference",
+        "Forecast",
+        "Model"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Unspecified": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "ElementSet": {
+          "value": 1,
+          "description": "Element sets of a catalog"
+        },
+        "Ephemeris": {
+          "value": 2,
+          "description": "Ephemerides: states over time, from an operator or a precise-orbit service"
+        },
+        "Observation": {
+          "value": 3,
+          "description": "Observations (ranges, angles, other measurements) that states are estimated from"
+        },
+        "Reference": {
+          "value": 4,
+          "description": "Reference registers of sites and facilities (status, dates, identity)"
+        },
+        "Forecast": {
+          "value": 5,
+          "description": "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+        },
+        "Model": {
+          "value": 6,
+          "description": "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
+        }
+      }
+    },
+    "pvnLicenseClass": {
+      "type": "string",
+      "enum": [
+        "Unspecified",
+        "Reproducible",
+        "CiteOnly",
+        "ShareAlike",
+        "NonCommercial"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Unspecified": {
+          "value": 0,
+          "description": "Not stated. Never a grant: treated as CiteOnly."
+        },
+        "Reproducible": {
+          "value": 1,
+          "description": "The records may be republished, with the credit the terms ask."
+        },
+        "CiteOnly": {
+          "value": 2,
+          "description": "The records are computed on and cited, never republished."
+        },
+        "ShareAlike": {
+          "value": 3,
+          "description": "The records may be republished under the same terms, which every derived record carries."
+        },
+        "NonCommercial": {
+          "value": 4,
+          "description": "The records may be republished for non-commercial use only."
+        }
+      }
+    },
+    "GJNGeometryType": {
+      "type": "string",
+      "enum": [
+        "POINT",
+        "MULTI_POINT",
+        "LINE_STRING",
+        "MULTI_LINE_STRING",
+        "POLYGON",
+        "MULTI_POLYGON",
+        "GEOMETRY_COLLECTION"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "POINT": {
+          "value": 0
+        },
+        "MULTI_POINT": {
+          "value": 1
+        },
+        "LINE_STRING": {
+          "value": 2
+        },
+        "MULTI_LINE_STRING": {
+          "value": 3
+        },
+        "POLYGON": {
+          "value": 4
+        },
+        "MULTI_POLYGON": {
+          "value": 5
+        },
+        "GEOMETRY_COLLECTION": {
+          "value": 6
+        }
+      }
+    },
+    "bltDetonationKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONVENTIONAL_HE",
+        "THERMOBARIC",
+        "NUCLEAR_SURFACE_BURST",
+        "NUCLEAR_AIRBURST",
+        "NUCLEAR_SUBSURFACE_BURST",
+        "NUCLEAR_HIGH_ALTITUDE",
+        "NUCLEAR_UNDERWATER_BURST",
+        "HYPERVELOCITY_KINETIC"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "CONVENTIONAL_HE": {
+          "value": 1
+        },
+        "THERMOBARIC": {
+          "value": 2
+        },
+        "NUCLEAR_SURFACE_BURST": {
+          "value": 3
+        },
+        "NUCLEAR_AIRBURST": {
+          "value": 4
+        },
+        "NUCLEAR_SUBSURFACE_BURST": {
+          "value": 5
+        },
+        "NUCLEAR_HIGH_ALTITUDE": {
+          "value": 6
+        },
+        "NUCLEAR_UNDERWATER_BURST": {
+          "value": 7
+        },
+        "HYPERVELOCITY_KINETIC": {
+          "value": 8
+        }
+      }
+    },
+    "bltZoneKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "FIREBALL",
+        "CRATER_APPARENT",
+        "CRATER_LIP",
+        "OVERPRESSURE_20_PSI",
+        "OVERPRESSURE_10_PSI",
+        "OVERPRESSURE_5_PSI",
+        "OVERPRESSURE_2_PSI",
+        "OVERPRESSURE_1_PSI",
+        "THERMAL_THIRD_DEGREE",
+        "THERMAL_SECOND_DEGREE",
+        "THERMAL_FIRST_DEGREE",
+        "RADIATION_500_REM",
+        "RADIATION_100_REM",
+        "FALLOUT_PLUME",
+        "CUSTOM_CONTOUR"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "FIREBALL": {
+          "value": 1
+        },
+        "CRATER_APPARENT": {
+          "value": 2
+        },
+        "CRATER_LIP": {
+          "value": 3
+        },
+        "OVERPRESSURE_20_PSI": {
+          "value": 4
+        },
+        "OVERPRESSURE_10_PSI": {
+          "value": 5
+        },
+        "OVERPRESSURE_5_PSI": {
+          "value": 6
+        },
+        "OVERPRESSURE_2_PSI": {
+          "value": 7
+        },
+        "OVERPRESSURE_1_PSI": {
+          "value": 8
+        },
+        "THERMAL_THIRD_DEGREE": {
+          "value": 9
+        },
+        "THERMAL_SECOND_DEGREE": {
+          "value": 10
+        },
+        "THERMAL_FIRST_DEGREE": {
+          "value": 11
+        },
+        "RADIATION_500_REM": {
+          "value": 12
+        },
+        "RADIATION_100_REM": {
+          "value": 13
+        },
+        "FALLOUT_PLUME": {
+          "value": 14
+        },
+        "CUSTOM_CONTOUR": {
+          "value": 15
+        }
+      }
+    },
+    "PVNSourceReceipt": {
+      "type": "object",
+      "description": "One retrieval of the source identified by the enclosing PVN.",
+      "properties": {
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "RFC 3339 UTC time of retrieval with three fractional digits.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_BYTES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Number of bytes covered by SOURCE_SHA256, including only the bytes\nreceived for a range request.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "Public location of the retrieved material, free of access credentials.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_VERSION": {
+          "type": "string",
+          "description": "Verbatim revision, edition or update marker when the source supplies one.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVN": {
+      "type": "object",
+      "description": "Product Provenance",
+      "properties": {
+        "SOURCE_ID": {
+          "type": "string",
+          "description": "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_KIND": {
+          "$ref": "#/definitions/pvnSourceKind",
+          "description": "What kind of data the source supplies.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Unspecified": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "ElementSet": {
+              "value": 1,
+              "description": "Element sets of a catalog"
+            },
+            "Ephemeris": {
+              "value": 2,
+              "description": "Ephemerides: states over time, from an operator or a precise-orbit service"
+            },
+            "Observation": {
+              "value": 3,
+              "description": "Observations (ranges, angles, other measurements) that states are estimated from"
+            },
+            "Reference": {
+              "value": 4,
+              "description": "Reference registers of sites and facilities (status, dates, identity)"
+            },
+            "Forecast": {
+              "value": 5,
+              "description": "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+            },
+            "Model": {
+              "value": 6,
+              "description": "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
+            }
+          },
+          "x-flatbuffer-default": "Unspecified"
+        },
+        "ORIGINATOR": {
+          "type": "string",
+          "description": "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage.",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVIDER_ID": {
+          "type": "string",
+          "description": "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data.",
+          "x-flatbuffer-type": "string"
+        },
+        "PRODUCER": {
+          "type": "string",
+          "description": "Identifier of the software that made the product from the source data,\nwith its version when it has one.",
+          "x-flatbuffer-type": "string"
+        },
+        "LICENSE_CLASS": {
+          "$ref": "#/definitions/pvnLicenseClass",
+          "description": "What the source's terms permit for the product.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Unspecified": {
+              "value": 0,
+              "description": "Not stated. Never a grant: treated as CiteOnly."
+            },
+            "Reproducible": {
+              "value": 1,
+              "description": "The records may be republished, with the credit the terms ask."
+            },
+            "CiteOnly": {
+              "value": 2,
+              "description": "The records are computed on and cited, never republished."
+            },
+            "ShareAlike": {
+              "value": 3,
+              "description": "The records may be republished under the same terms, which every derived record carries."
+            },
+            "NonCommercial": {
+              "value": 4,
+              "description": "The records may be republished for non-commercial use only."
+            }
+          },
+          "x-flatbuffer-default": "Unspecified"
+        },
+        "LICENSE_ID": {
+          "type": "string",
+          "description": "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register.",
+          "x-flatbuffer-type": "string"
+        },
+        "LINEAGE": {
+          "type": "string",
+          "description": "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL).",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_VERSION": {
+          "type": "string",
+          "description": "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp.",
+          "x-flatbuffer-type": "string"
+        },
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "RFC 3339 UTC fixed-millisecond time the source material was retrieved.\nFor several retrievals this is the latest time in SOURCE_RECEIPTS.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_BYTES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "PRODUCER_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_RECEIPTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PVNSourceReceipt"
+          },
+          "description": "An absent or empty vector leaves the scalar fields above in effect\nfor one retrieval.\nFor several retrievals, list every capture of the same SOURCE_ID\nand SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.\nOrder by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,\nascending by UTF-8 bytes with an absent revision treated as empty.\nLeave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and\nSOURCE_BYTES at zero. Each digest and length describes one retrieval.",
+          "x-flatbuffer-type": "[PVNSourceReceipt]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNPosition": {
+      "type": "object",
+      "description": "A single position (longitude, latitude, optional altitude)",
+      "properties": {
+        "LONGITUDE": {
+          "type": "number",
+          "description": "Longitude in decimal degrees (WGS84)",
+          "x-flatbuffer-type": "double"
+        },
+        "LATITUDE": {
+          "type": "number",
+          "description": "Latitude in decimal degrees (WGS84)",
+          "x-flatbuffer-type": "double"
+        },
+        "ALTITUDE": {
+          "type": "number",
+          "description": "Altitude in meters above WGS84 ellipsoid (optional)",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_ALTITUDE": {
+          "type": "boolean",
+          "description": "True if altitude was explicitly provided (distinguishes 0 from absent)",
+          "x-flatbuffer-type": "bool"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNLinearRing": {
+      "type": "object",
+      "description": "A linear ring is a closed LineString with 4+ positions (first = last)",
+      "properties": {
+        "POSITIONS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNPosition"
+          },
+          "description": "Ordered positions forming the ring",
+          "x-flatbuffer-type": "[GJNPosition]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNPolygonRings": {
+      "type": "object",
+      "description": "A polygon represented as an array of rings (outer boundary + holes)",
+      "properties": {
+        "RINGS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNLinearRing"
+          },
+          "description": "Rings: first is outer boundary, rest are holes",
+          "x-flatbuffer-type": "[GJNLinearRing]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNGeometry": {
+      "type": "object",
+      "description": "GeoJSON Geometry object",
+      "properties": {
+        "TYPE": {
+          "$ref": "#/definitions/GJNGeometryType",
+          "description": "Geometry type",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "POINT": {
+              "value": 0
+            },
+            "MULTI_POINT": {
+              "value": 1
+            },
+            "LINE_STRING": {
+              "value": 2
+            },
+            "MULTI_LINE_STRING": {
+              "value": 3
+            },
+            "POLYGON": {
+              "value": 4
+            },
+            "MULTI_POLYGON": {
+              "value": 5
+            },
+            "GEOMETRY_COLLECTION": {
+              "value": 6
+            }
+          }
+        },
+        "POINT": {
+          "$ref": "#/definitions/GJNPosition",
+          "description": "Single position (for Point)",
+          "x-flatbuffer-type": "GJNPosition"
+        },
+        "POSITIONS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNPosition"
+          },
+          "description": "Array of positions (for MultiPoint, LineString)",
+          "x-flatbuffer-type": "[GJNPosition]"
+        },
+        "RINGS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNLinearRing"
+          },
+          "description": "Array of position arrays (for MultiLineString, Polygon rings)",
+          "x-flatbuffer-type": "[GJNLinearRing]"
+        },
+        "POLYGON_RINGS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNPolygonRings"
+          },
+          "description": "Array of polygons each as array of rings (for MultiPolygon)",
+          "x-flatbuffer-type": "[GJNPolygonRings]"
+        },
+        "GEOMETRIES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNGeometry"
+          },
+          "description": "Child geometries (for GeometryCollection)",
+          "x-flatbuffer-type": "[GJNGeometry]"
+        },
+        "BBOX": {
+          "$ref": "#/definitions/GJNBoundingBox",
+          "description": "Bounding box (optional, per RFC 7946 Section 5)",
+          "x-flatbuffer-type": "GJNBoundingBox"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNProperty": {
+      "type": "object",
+      "description": "A key-value property entry for Feature properties",
+      "properties": {
+        "KEY": {
+          "type": "string",
+          "description": "Property key",
+          "x-flatbuffer-type": "string"
+        },
+        "VALUE": {
+          "type": "string",
+          "description": "Property value as string",
+          "x-flatbuffer-type": "string"
+        },
+        "NUM_VALUE": {
+          "type": "number",
+          "description": "Property value as number (use if numeric)",
+          "x-flatbuffer-type": "double"
+        },
+        "IS_NUMERIC": {
+          "type": "boolean",
+          "description": "True if NUM_VALUE should be used instead of VALUE",
+          "x-flatbuffer-type": "bool"
+        },
+        "IS_BOOL": {
+          "type": "boolean",
+          "description": "True if this property value is a boolean",
+          "x-flatbuffer-type": "bool"
+        },
+        "BOOL_VALUE": {
+          "type": "boolean",
+          "description": "Boolean value (use when IS_BOOL is true)",
+          "x-flatbuffer-type": "bool"
+        },
+        "IS_NULL": {
+          "type": "boolean",
+          "description": "True if this property value is JSON null",
+          "x-flatbuffer-type": "bool"
+        },
+        "JSON_VALUE": {
+          "type": "string",
+          "description": "Raw JSON string for complex values (objects, arrays)",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNFeature": {
+      "type": "object",
+      "description": "GeoJSON Feature object",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Feature identifier (optional, string form)",
+          "x-flatbuffer-type": "string"
+        },
+        "GEOMETRY": {
+          "$ref": "#/definitions/GJNGeometry",
+          "description": "Geometry of the feature",
+          "x-flatbuffer-type": "GJNGeometry"
+        },
+        "PROPERTIES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNProperty"
+          },
+          "description": "Properties as key-value pairs",
+          "x-flatbuffer-type": "[GJNProperty]"
+        },
+        "NUM_ID": {
+          "type": "number",
+          "description": "Numeric feature identifier (use when ID_IS_NUMERIC is true)",
+          "x-flatbuffer-type": "double"
+        },
+        "ID_IS_NUMERIC": {
+          "type": "boolean",
+          "description": "True if the feature id is numeric rather than string",
+          "x-flatbuffer-type": "bool"
+        },
+        "HAS_GEOMETRY": {
+          "type": "boolean",
+          "description": "True if the feature has a geometry (false means geometry was JSON null)",
+          "x-flatbuffer-type": "bool"
+        },
+        "PROPERTIES_IS_NULL": {
+          "type": "boolean",
+          "description": "True if properties was JSON null (vs empty object)",
+          "x-flatbuffer-type": "bool"
+        },
+        "BBOX": {
+          "$ref": "#/definitions/GJNBoundingBox",
+          "description": "Bounding box (optional, per RFC 7946 Section 5)",
+          "x-flatbuffer-type": "GJNBoundingBox"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNBoundingBox": {
+      "type": "object",
+      "description": "GeoJSON Bounding Box [west, south, east, north] or [west, south, min-alt, east, north, max-alt]",
+      "properties": {
+        "WEST": {
+          "type": "number",
+          "description": "Western longitude",
+          "x-flatbuffer-type": "double"
+        },
+        "SOUTH": {
+          "type": "number",
+          "description": "Southern latitude",
+          "x-flatbuffer-type": "double"
+        },
+        "EAST": {
+          "type": "number",
+          "description": "Eastern longitude",
+          "x-flatbuffer-type": "double"
+        },
+        "NORTH": {
+          "type": "number",
+          "description": "Northern latitude",
+          "x-flatbuffer-type": "double"
+        },
+        "MIN_ALTITUDE": {
+          "type": "number",
+          "description": "Minimum altitude (optional)",
+          "x-flatbuffer-type": "double"
+        },
+        "MAX_ALTITUDE": {
+          "type": "number",
+          "description": "Maximum altitude (optional)",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_ALTITUDE": {
+          "type": "boolean",
+          "description": "True if the bbox includes altitude (6 values vs 4)",
+          "x-flatbuffer-type": "bool"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJN": {
+      "type": "object",
+      "description": "GeoJSON FeatureCollection",
+      "properties": {
+        "FEATURES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNFeature"
+          },
+          "description": "Features in the collection",
+          "x-flatbuffer-type": "[GJNFeature]"
+        },
+        "BBOX": {
+          "$ref": "#/definitions/GJNBoundingBox",
+          "description": "Bounding box (optional)",
+          "x-flatbuffer-type": "GJNBoundingBox"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BLTZone": {
+      "type": "object",
+      "description": "One spatial effect contour or damage ring produced by the detonation.",
+      "properties": {
+        "ZONE_KIND": {
+          "$ref": "#/definitions/bltZoneKind",
+          "description": "Physical effect category of this contour.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "FIREBALL": {
+              "value": 1
+            },
+            "CRATER_APPARENT": {
+              "value": 2
+            },
+            "CRATER_LIP": {
+              "value": 3
+            },
+            "OVERPRESSURE_20_PSI": {
+              "value": 4
+            },
+            "OVERPRESSURE_10_PSI": {
+              "value": 5
+            },
+            "OVERPRESSURE_5_PSI": {
+              "value": 6
+            },
+            "OVERPRESSURE_2_PSI": {
+              "value": 7
+            },
+            "OVERPRESSURE_1_PSI": {
+              "value": 8
+            },
+            "THERMAL_THIRD_DEGREE": {
+              "value": 9
+            },
+            "THERMAL_SECOND_DEGREE": {
+              "value": 10
+            },
+            "THERMAL_FIRST_DEGREE": {
+              "value": 11
+            },
+            "RADIATION_500_REM": {
+              "value": 12
+            },
+            "RADIATION_100_REM": {
+              "value": 13
+            },
+            "FALLOUT_PLUME": {
+              "value": 14
+            },
+            "CUSTOM_CONTOUR": {
+              "value": 15
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "LABEL": {
+          "type": "string",
+          "description": "Human-readable contour label (e.g. \"5 psi overpressure\", \"3rd-degree thermal\").",
+          "x-flatbuffer-type": "string"
+        },
+        "RADIUS_M": {
+          "type": "number",
+          "description": "Equivalent circular radius from ground zero, m. NaN when non-circular or not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "THRESHOLD_VALUE": {
+          "type": "number",
+          "description": "Threshold physical quantity defining this contour (e.g. 34.47 for 5 psi in kPa). NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "THRESHOLD_UNITS": {
+          "type": "string",
+          "description": "Units for THRESHOLD_VALUE (e.g. \"kPa\", \"psi\", \"J/cm^2\", \"Sv\", \"Gy/h\").",
+          "x-flatbuffer-type": "string"
+        },
+        "FOOTPRINT": {
+          "$ref": "#/definitions/GJN",
+          "description": "Optional GeoJSON polygon or multipolygon footprint (e.g. terrain-masked or wind-sheared fallout plume).",
+          "x-flatbuffer-type": "GJN"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BLT": {
+      "type": "object",
+      "description": "Blast and Detonation Phenomenology ($BLT)",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Globally unique identifier for this detonation event.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "NOTIONAL": {
+          "type": "boolean",
+          "description": "True when this event is from a simulation, study, or exercise.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "DETONATION_KIND": {
+          "$ref": "#/definitions/bltDetonationKind",
+          "description": "Physical detonation class and burst regime.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "CONVENTIONAL_HE": {
+              "value": 1
+            },
+            "THERMOBARIC": {
+              "value": 2
+            },
+            "NUCLEAR_SURFACE_BURST": {
+              "value": 3
+            },
+            "NUCLEAR_AIRBURST": {
+              "value": 4
+            },
+            "NUCLEAR_SUBSURFACE_BURST": {
+              "value": 5
+            },
+            "NUCLEAR_HIGH_ALTITUDE": {
+              "value": 6
+            },
+            "NUCLEAR_UNDERWATER_BURST": {
+              "value": 7
+            },
+            "HYPERVELOCITY_KINETIC": {
+              "value": 8
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "EPOCH": {
+          "type": "string",
+          "description": "Detonation epoch in ISO 8601 UTC format.",
+          "x-flatbuffer-type": "string"
+        },
+        "LATITUDE_DEG": {
+          "type": "number",
+          "description": "Ground zero geodetic latitude, WGS-84 degrees north. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LONGITUDE_DEG": {
+          "type": "number",
+          "description": "Ground zero geodetic longitude, WGS-84 degrees east. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BURST_HEIGHT_M": {
+          "type": "number",
+          "description": "Height of burst above local terrain surface, m (0 = surface burst, negative = subsurface). NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TERRAIN_ELEVATION_M": {
+          "type": "number",
+          "description": "Local terrain elevation at ground zero above WGS-84 ellipsoid, m. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "YIELD_KT": {
+          "type": "number",
+          "description": "Explosive yield in kilotons TNT equivalent (1 kt = 4.184e12 J). NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TNT_EQUIVALENT_KG": {
+          "type": "number",
+          "description": "TNT-equivalent charge mass in kilograms (useful for conventional munitions). NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FISSION_FRACTION": {
+          "type": "number",
+          "description": "Fission yield fraction in [0, 1] for thermonuclear devices (governs prompt radiation and fallout). NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FIREBALL_MAX_RADIUS_M": {
+          "type": "number",
+          "description": "Maximum luminous fireball radius, m. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FIREBALL_DURATION_S": {
+          "type": "number",
+          "description": "Luminous fireball duration (second thermal pulse end), s. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CLOUD_TOP_ALTITUDE_M": {
+          "type": "number",
+          "description": "Stabilized mushroom/plume cloud top altitude above ground level, m. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CLOUD_BASE_ALTITUDE_M": {
+          "type": "number",
+          "description": "Stabilized mushroom cloud cap base altitude above ground level, m. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CLOUD_CAP_RADIUS_M": {
+          "type": "number",
+          "description": "Stabilized mushroom cloud cap outer radius, m. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CLOUD_STEM_RADIUS_M": {
+          "type": "number",
+          "description": "Stabilized cloud stem radius, m. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CLOUD_STABILIZATION_TIME_S": {
+          "type": "number",
+          "description": "Time from detonation to stabilized cloud top, s. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SHOCKWAVE_DURATION_S": {
+          "type": "number",
+          "description": "Positive-phase blast wave duration at reference overpressure, s. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CRATER_RADIUS_M": {
+          "type": "number",
+          "description": "Apparent excavated crater radius (surface/near-surface bursts), m. 0 or NaN for airbursts.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CRATER_DEPTH_M": {
+          "type": "number",
+          "description": "Apparent excavated crater depth, m. 0 or NaN for airbursts.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CRATER_LIP_HEIGHT_M": {
+          "type": "number",
+          "description": "Raised crater ejecta lip height above original terrain, m. 0 or NaN for airbursts.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EMP_PEAK_FIELD_V_PER_M": {
+          "type": "number",
+          "description": "Peak electromagnetic pulse (E1) electric field strength at ground zero, V/m. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WIND_SPEED_MPS": {
+          "type": "number",
+          "description": "Ambient tropospheric wind speed used for cloud drift and fallout shear, m/s. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WIND_BEARING_DEG": {
+          "type": "number",
+          "description": "Ambient wind heading (direction wind blows toward), degrees clockwise from true north. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ORIGINATING_LAM_CID": {
+          "type": "string",
+          "description": "Optional CIDv1 of the originating $LAM launch/trajectory record.",
+          "x-flatbuffer-type": "string"
+        },
+        "ORIGINATING_MSL_ID": {
+          "type": "string",
+          "description": "Optional originating $MSL missile or RV entity identifier.",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_SITE_ID": {
+          "type": "string",
+          "description": "Optional target $SIT.ID at or near ground zero.",
+          "x-flatbuffer-type": "string"
+        },
+        "MODEL_NAME": {
+          "type": "string",
+          "description": "Name of the physical blast effects model (e.g. \"Glasstone-Dolan-1977\", \"Kinney-Graham\").",
+          "x-flatbuffer-type": "string"
+        },
+        "MODEL_VERSION": {
+          "type": "string",
+          "description": "Version of the blast effects model or producing module.",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVENANCE": {
+          "$ref": "#/definitions/PVN",
+          "description": "Source provenance and producing module metadata.",
+          "x-flatbuffer-type": "PVN"
+        },
+        "ZONES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/BLTZone"
+          },
+          "description": "Concentric and wind-sheared physical effect zones.",
+          "x-flatbuffer-type": "[BLTZone]"
+        },
+        "NOTES": {
+          "type": "string",
+          "description": "Additional engineering notes or caveats.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "ID"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/BLT",
+  "x-flatbuffer-root-type": "BLT",
+  "x-flatbuffer-file-identifier": "$BLT"
+}

@@ -12,3 +12,5 @@ class sitPartyRole(object):
     OWNER = 2
     # Licenses and inspects the site
     REGULATOR = 3
+    # Higher military command, service branch, or operational formation exercising authority over the site
+    COMMAND = 4

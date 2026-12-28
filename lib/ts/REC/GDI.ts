@@ -7,6 +7,7 @@ import * as flatbuffers from 'flatbuffers';
 import { GDIBoundingBox, GDIBoundingBoxT } from './GDIBoundingBox.js';
 import { GDIRing, GDIRingT } from './GDIRing.js';
 import { GDIStream, GDIStreamT } from './GDIStream.js';
+import { PVN, PVNT } from './PVN.js';
 import { gdiEpochMethod } from './gdiEpochMethod.js';
 import { gdiModality } from './gdiModality.js';
 import { imageFormat } from './imageFormat.js';
@@ -417,8 +418,58 @@ EPHEMERIS_REF(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Full structured provenance and license metadata for this imagery product.
+ */
+PROVENANCE(obj?:PVN):PVN|null {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? (obj || new PVN()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * NORAD catalog number of the imaging satellite (0 when aerial/composite/not stated).
+ */
+IMAGER_NORAD_CAT_ID():number {
+  const offset = this.bb!.__offset(this.bb_pos, 82);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * COSPAR international designator or platform identifier of the imaging satellite.
+ */
+IMAGER_OBJECT_ID():string|null
+IMAGER_OBJECT_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+IMAGER_OBJECT_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Sensor off-nadir look angle at capture time, degrees. NaN when not stated.
+ */
+OFF_NADIR_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 86);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Solar elevation angle above local horizon at capture time, degrees. NaN when not stated.
+ */
+SUN_ELEVATION_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 88);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
+ */
+SUN_AZIMUTH_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 90);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
 static startGDI(builder:flatbuffers.Builder) {
-  builder.startObject(38);
+  builder.startObject(44);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -621,6 +672,30 @@ static addEphemerisRef(builder:flatbuffers.Builder, EPHEMERIS_REFOffset:flatbuff
   builder.addFieldOffset(37, EPHEMERIS_REFOffset, 0);
 }
 
+static addProvenance(builder:flatbuffers.Builder, PROVENANCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(38, PROVENANCEOffset, 0);
+}
+
+static addImagerNoradCatId(builder:flatbuffers.Builder, IMAGER_NORAD_CAT_ID:number) {
+  builder.addFieldInt32(39, IMAGER_NORAD_CAT_ID, 0);
+}
+
+static addImagerObjectId(builder:flatbuffers.Builder, IMAGER_OBJECT_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(40, IMAGER_OBJECT_IDOffset, 0);
+}
+
+static addOffNadirDeg(builder:flatbuffers.Builder, OFF_NADIR_DEG:number) {
+  builder.addFieldFloat32(41, OFF_NADIR_DEG, NaN);
+}
+
+static addSunElevationDeg(builder:flatbuffers.Builder, SUN_ELEVATION_DEG:number) {
+  builder.addFieldFloat32(42, SUN_ELEVATION_DEG, NaN);
+}
+
+static addSunAzimuthDeg(builder:flatbuffers.Builder, SUN_AZIMUTH_DEG:number) {
+  builder.addFieldFloat32(43, SUN_AZIMUTH_DEG, NaN);
+}
+
 static endGDI(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -674,7 +749,13 @@ unpack(): GDIT {
     this.IMAGE_TIME_UNCERTAINTY_S(),
     this.EPOCH_SOURCE(),
     this.POSE_FIT_RMS_PX(),
-    this.EPHEMERIS_REF()
+    this.EPHEMERIS_REF(),
+    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null),
+    this.IMAGER_NORAD_CAT_ID(),
+    this.IMAGER_OBJECT_ID(),
+    this.OFF_NADIR_DEG(),
+    this.SUN_ELEVATION_DEG(),
+    this.SUN_AZIMUTH_DEG()
   );
 }
 
@@ -718,6 +799,12 @@ unpackTo(_o: GDIT): void {
   _o.EPOCH_SOURCE = this.EPOCH_SOURCE();
   _o.POSE_FIT_RMS_PX = this.POSE_FIT_RMS_PX();
   _o.EPHEMERIS_REF = this.EPHEMERIS_REF();
+  _o.PROVENANCE = (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null);
+  _o.IMAGER_NORAD_CAT_ID = this.IMAGER_NORAD_CAT_ID();
+  _o.IMAGER_OBJECT_ID = this.IMAGER_OBJECT_ID();
+  _o.OFF_NADIR_DEG = this.OFF_NADIR_DEG();
+  _o.SUN_ELEVATION_DEG = this.SUN_ELEVATION_DEG();
+  _o.SUN_AZIMUTH_DEG = this.SUN_AZIMUTH_DEG();
 }
 }
 
@@ -760,7 +847,13 @@ constructor(
   public IMAGE_TIME_UNCERTAINTY_S: number = NaN,
   public EPOCH_SOURCE: gdiEpochMethod = gdiEpochMethod.UNSPECIFIED,
   public POSE_FIT_RMS_PX: number = NaN,
-  public EPHEMERIS_REF: string|Uint8Array|null = null
+  public EPHEMERIS_REF: string|Uint8Array|null = null,
+  public PROVENANCE: PVNT|null = null,
+  public IMAGER_NORAD_CAT_ID: number = 0,
+  public IMAGER_OBJECT_ID: string|Uint8Array|null = null,
+  public OFF_NADIR_DEG: number = NaN,
+  public SUN_ELEVATION_DEG: number = NaN,
+  public SUN_AZIMUTH_DEG: number = NaN
 ){}
 
 
@@ -793,6 +886,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const LICENSE = (this.LICENSE !== null ? builder.createString(this.LICENSE!) : 0);
   const LICENSE_URL = (this.LICENSE_URL !== null ? builder.createString(this.LICENSE_URL!) : 0);
   const EPHEMERIS_REF = (this.EPHEMERIS_REF !== null ? builder.createString(this.EPHEMERIS_REF!) : 0);
+  const PROVENANCE = (this.PROVENANCE !== null ? this.PROVENANCE!.pack(builder) : 0);
+  const IMAGER_OBJECT_ID = (this.IMAGER_OBJECT_ID !== null ? builder.createString(this.IMAGER_OBJECT_ID!) : 0);
 
   GDI.startGDI(builder);
   GDI.addId(builder, ID);
@@ -833,6 +928,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   GDI.addEpochSource(builder, this.EPOCH_SOURCE);
   GDI.addPoseFitRmsPx(builder, this.POSE_FIT_RMS_PX);
   GDI.addEphemerisRef(builder, EPHEMERIS_REF);
+  GDI.addProvenance(builder, PROVENANCE);
+  GDI.addImagerNoradCatId(builder, this.IMAGER_NORAD_CAT_ID);
+  GDI.addImagerObjectId(builder, IMAGER_OBJECT_ID);
+  GDI.addOffNadirDeg(builder, this.OFF_NADIR_DEG);
+  GDI.addSunElevationDeg(builder, this.SUN_ELEVATION_DEG);
+  GDI.addSunAzimuthDeg(builder, this.SUN_AZIMUTH_DEG);
 
   return GDI.endGDI(builder);
 }

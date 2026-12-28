@@ -340,8 +340,62 @@ class ANI(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
         return o == 0
 
+    # Associated ground site or military base $SIT.ID analyzed by this product.
+    # ANI
+    def SITE_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Optional CIDv1 of the source $GDI ground imagery record.
+    # ANI
+    def GDI_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Provenance of the imagery and analytic pipeline.
+    # ANI
+    def PROVENANCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from PVN import PVN
+            obj = PVN()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings.
+    # ANI
+    def GROUND_DETECTIONS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from ANIGroundDetection import ANIGroundDetection
+            obj = ANIGroundDetection()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # ANI
+    def GROUND_DETECTIONSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ANI
+    def GROUND_DETECTIONSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        return o == 0
+
 def ANIStart(builder):
-    builder.StartObject(30)
+    builder.StartObject(34)
 
 def Start(builder):
     ANIStart(builder)
@@ -582,6 +636,42 @@ def ANICreateCALLOUTSVector(builder, data):
 def CreateCALLOUTSVector(builder, data):
     return ANICreateCALLOUTSVector(builder, data)
 
+def ANIAddSITE_ID(builder, SITE_ID):
+    builder.PrependUOffsetTRelativeSlot(30, flatbuffers.number_types.UOffsetTFlags.py_type(SITE_ID), 0)
+
+def AddSITE_ID(builder, SITE_ID):
+    ANIAddSITE_ID(builder, SITE_ID)
+
+def ANIAddGDI_CID(builder, GDI_CID):
+    builder.PrependUOffsetTRelativeSlot(31, flatbuffers.number_types.UOffsetTFlags.py_type(GDI_CID), 0)
+
+def AddGDI_CID(builder, GDI_CID):
+    ANIAddGDI_CID(builder, GDI_CID)
+
+def ANIAddPROVENANCE(builder, PROVENANCE):
+    builder.PrependUOffsetTRelativeSlot(32, flatbuffers.number_types.UOffsetTFlags.py_type(PROVENANCE), 0)
+
+def AddPROVENANCE(builder, PROVENANCE):
+    ANIAddPROVENANCE(builder, PROVENANCE)
+
+def ANIAddGROUND_DETECTIONS(builder, GROUND_DETECTIONS):
+    builder.PrependUOffsetTRelativeSlot(33, flatbuffers.number_types.UOffsetTFlags.py_type(GROUND_DETECTIONS), 0)
+
+def AddGROUND_DETECTIONS(builder, GROUND_DETECTIONS):
+    ANIAddGROUND_DETECTIONS(builder, GROUND_DETECTIONS)
+
+def ANIStartGROUND_DETECTIONSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartGROUND_DETECTIONSVector(builder, numElems):
+    return ANIStartGROUND_DETECTIONSVector(builder, numElems)
+
+def ANICreateGROUND_DETECTIONSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateGROUND_DETECTIONSVector(builder, data):
+    return ANICreateGROUND_DETECTIONSVector(builder, data)
+
 def ANIEnd(builder):
     return builder.EndObject()
 
@@ -589,8 +679,10 @@ def End(builder):
     return ANIEnd(builder)
 
 import ANICallout
+import ANIGroundDetection
+import PVN
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -629,6 +721,10 @@ class ANIT(object):
         LICENSE_CLASS = None,
         SOURCE_CITATION = None,
         CALLOUTS = None,
+        SITE_ID = None,
+        GDI_CID = None,
+        PROVENANCE = None,
+        GROUND_DETECTIONS = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.SOURCE_ID = SOURCE_ID  # type: Optional[str]
@@ -660,6 +756,10 @@ class ANIT(object):
         self.LICENSE_CLASS = LICENSE_CLASS  # type: Optional[str]
         self.SOURCE_CITATION = SOURCE_CITATION  # type: Optional[str]
         self.CALLOUTS = CALLOUTS  # type: Optional[List[ANICallout.ANICalloutT]]
+        self.SITE_ID = SITE_ID  # type: Optional[str]
+        self.GDI_CID = GDI_CID  # type: Optional[str]
+        self.PROVENANCE = PROVENANCE  # type: Optional[PVN.PVNT]
+        self.GROUND_DETECTIONS = GROUND_DETECTIONS  # type: Optional[List[ANIGroundDetection.ANIGroundDetectionT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -734,6 +834,18 @@ class ANIT(object):
                 else:
                     aNICallout_ = ANICallout.ANICalloutT.InitFromObj(ANI.CALLOUTS(i))
                     self.CALLOUTS.append(aNICallout_)
+        self.SITE_ID = ANI.SITE_ID()
+        self.GDI_CID = ANI.GDI_CID()
+        if ANI.PROVENANCE() is not None:
+            self.PROVENANCE = PVN.PVNT.InitFromObj(ANI.PROVENANCE())
+        if not ANI.GROUND_DETECTIONSIsNone():
+            self.GROUND_DETECTIONS = []
+            for i in range(ANI.GROUND_DETECTIONSLength()):
+                if ANI.GROUND_DETECTIONS(i) is None:
+                    self.GROUND_DETECTIONS.append(None)
+                else:
+                    aNIGroundDetection_ = ANIGroundDetection.ANIGroundDetectionT.InitFromObj(ANI.GROUND_DETECTIONS(i))
+                    self.GROUND_DETECTIONS.append(aNIGroundDetection_)
 
     # ANIT
     def Pack(self, builder):
@@ -797,6 +909,20 @@ class ANIT(object):
             for i in reversed(range(len(self.CALLOUTS))):
                 builder.PrependUOffsetTRelative(CALLOUTSlist[i])
             CALLOUTS = builder.EndVector()
+        if self.SITE_ID is not None:
+            SITE_ID = builder.CreateString(self.SITE_ID)
+        if self.GDI_CID is not None:
+            GDI_CID = builder.CreateString(self.GDI_CID)
+        if self.PROVENANCE is not None:
+            PROVENANCE = self.PROVENANCE.Pack(builder)
+        if self.GROUND_DETECTIONS is not None:
+            GROUND_DETECTIONSlist = []
+            for i in range(len(self.GROUND_DETECTIONS)):
+                GROUND_DETECTIONSlist.append(self.GROUND_DETECTIONS[i].Pack(builder))
+            ANIStartGROUND_DETECTIONSVector(builder, len(self.GROUND_DETECTIONS))
+            for i in reversed(range(len(self.GROUND_DETECTIONS))):
+                builder.PrependUOffsetTRelative(GROUND_DETECTIONSlist[i])
+            GROUND_DETECTIONS = builder.EndVector()
         ANIStart(builder)
         if self.ID is not None:
             ANIAddID(builder, ID)
@@ -846,5 +972,13 @@ class ANIT(object):
             ANIAddSOURCE_CITATION(builder, SOURCE_CITATION)
         if self.CALLOUTS is not None:
             ANIAddCALLOUTS(builder, CALLOUTS)
+        if self.SITE_ID is not None:
+            ANIAddSITE_ID(builder, SITE_ID)
+        if self.GDI_CID is not None:
+            ANIAddGDI_CID(builder, GDI_CID)
+        if self.PROVENANCE is not None:
+            ANIAddPROVENANCE(builder, PROVENANCE)
+        if self.GROUND_DETECTIONS is not None:
+            ANIAddGROUND_DETECTIONS(builder, GROUND_DETECTIONS)
         ANI = ANIEnd(builder)
         return ANI

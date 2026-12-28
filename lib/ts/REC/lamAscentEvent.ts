@@ -124,8 +124,36 @@ vamPartIdsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * End epoch of a phase span in ISO 8601 UTC format. Empty for an instantaneous event.
+ */
+END_EPOCH():string|null
+END_EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+END_EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Duration of the event or phase span in seconds. NaN means not stated or instantaneous.
+ */
+DURATION_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Optional parent EVENT_ID for nested phase/sub-event hierarchy (e.g. Gantt lane grouping).
+ */
+PARENT_EVENT_ID():string|null
+PARENT_EVENT_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PARENT_EVENT_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startlamAscentEvent(builder:flatbuffers.Builder) {
-  builder.startObject(10);
+  builder.startObject(13);
 }
 
 static addEventId(builder:flatbuffers.Builder, EVENT_IDOffset:flatbuffers.Offset) {
@@ -180,12 +208,24 @@ static startVamPartIdsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addEndEpoch(builder:flatbuffers.Builder, END_EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(10, END_EPOCHOffset, 0);
+}
+
+static addDurationS(builder:flatbuffers.Builder, DURATION_S:number) {
+  builder.addFieldFloat64(11, DURATION_S, NaN);
+}
+
+static addParentEventId(builder:flatbuffers.Builder, PARENT_EVENT_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(12, PARENT_EVENT_IDOffset, 0);
+}
+
 static endlamAscentEvent(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createlamAscentEvent(builder:flatbuffers.Builder, EVENT_IDOffset:flatbuffers.Offset, EVENT_TYPEOffset:flatbuffers.Offset, EPOCHOffset:flatbuffers.Offset, TIME_FROM_LAUNCH_S:number, PHASE:lamMissionPhase, ALTITUDE_M:number, SPEED_M_PER_S:number, MASS_KG:number, DESCRIPTIONOffset:flatbuffers.Offset, VAM_PART_IDSOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createlamAscentEvent(builder:flatbuffers.Builder, EVENT_IDOffset:flatbuffers.Offset, EVENT_TYPEOffset:flatbuffers.Offset, EPOCHOffset:flatbuffers.Offset, TIME_FROM_LAUNCH_S:number, PHASE:lamMissionPhase, ALTITUDE_M:number, SPEED_M_PER_S:number, MASS_KG:number, DESCRIPTIONOffset:flatbuffers.Offset, VAM_PART_IDSOffset:flatbuffers.Offset, END_EPOCHOffset:flatbuffers.Offset, DURATION_S:number, PARENT_EVENT_IDOffset:flatbuffers.Offset):flatbuffers.Offset {
   lamAscentEvent.startlamAscentEvent(builder);
   lamAscentEvent.addEventId(builder, EVENT_IDOffset);
   lamAscentEvent.addEventType(builder, EVENT_TYPEOffset);
@@ -197,6 +237,9 @@ static createlamAscentEvent(builder:flatbuffers.Builder, EVENT_IDOffset:flatbuff
   lamAscentEvent.addMassKg(builder, MASS_KG);
   lamAscentEvent.addDescription(builder, DESCRIPTIONOffset);
   lamAscentEvent.addVamPartIds(builder, VAM_PART_IDSOffset);
+  lamAscentEvent.addEndEpoch(builder, END_EPOCHOffset);
+  lamAscentEvent.addDurationS(builder, DURATION_S);
+  lamAscentEvent.addParentEventId(builder, PARENT_EVENT_IDOffset);
   return lamAscentEvent.endlamAscentEvent(builder);
 }
 
@@ -211,7 +254,10 @@ unpack(): lamAscentEventT {
     this.SPEED_M_PER_S(),
     this.MASS_KG(),
     this.DESCRIPTION(),
-    this.bb!.createScalarList<string>(this.VAM_PART_IDS.bind(this), this.vamPartIdsLength())
+    this.bb!.createScalarList<string>(this.VAM_PART_IDS.bind(this), this.vamPartIdsLength()),
+    this.END_EPOCH(),
+    this.DURATION_S(),
+    this.PARENT_EVENT_ID()
   );
 }
 
@@ -227,6 +273,9 @@ unpackTo(_o: lamAscentEventT): void {
   _o.MASS_KG = this.MASS_KG();
   _o.DESCRIPTION = this.DESCRIPTION();
   _o.VAM_PART_IDS = this.bb!.createScalarList<string>(this.VAM_PART_IDS.bind(this), this.vamPartIdsLength());
+  _o.END_EPOCH = this.END_EPOCH();
+  _o.DURATION_S = this.DURATION_S();
+  _o.PARENT_EVENT_ID = this.PARENT_EVENT_ID();
 }
 }
 
@@ -241,7 +290,10 @@ constructor(
   public SPEED_M_PER_S: number = 0.0,
   public MASS_KG: number = 0.0,
   public DESCRIPTION: string|Uint8Array|null = null,
-  public VAM_PART_IDS: (string)[] = []
+  public VAM_PART_IDS: (string)[] = [],
+  public END_EPOCH: string|Uint8Array|null = null,
+  public DURATION_S: number = NaN,
+  public PARENT_EVENT_ID: string|Uint8Array|null = null
 ){}
 
 
@@ -251,6 +303,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const EPOCH = (this.EPOCH !== null ? builder.createString(this.EPOCH!) : 0);
   const DESCRIPTION = (this.DESCRIPTION !== null ? builder.createString(this.DESCRIPTION!) : 0);
   const VAM_PART_IDS = lamAscentEvent.createVamPartIdsVector(builder, builder.createObjectOffsetList(this.VAM_PART_IDS));
+  const END_EPOCH = (this.END_EPOCH !== null ? builder.createString(this.END_EPOCH!) : 0);
+  const PARENT_EVENT_ID = (this.PARENT_EVENT_ID !== null ? builder.createString(this.PARENT_EVENT_ID!) : 0);
 
   return lamAscentEvent.createlamAscentEvent(builder,
     EVENT_ID,
@@ -262,7 +316,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.SPEED_M_PER_S,
     this.MASS_KG,
     DESCRIPTION,
-    VAM_PART_IDS
+    VAM_PART_IDS,
+    END_EPOCH,
+    this.DURATION_S,
+    PARENT_EVENT_ID
   );
 }
 }

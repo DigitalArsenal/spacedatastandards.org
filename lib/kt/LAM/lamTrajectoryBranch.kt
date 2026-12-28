@@ -149,6 +149,68 @@ class lamTrajectoryBranch : Table() {
             null
         }
     }
+    /**
+     * Target geodetic latitude for this branch, degrees north. NaN means not stated.
+     */
+    val targetLatitudeDeg : Double
+        get() {
+            val o = __offset(20)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Target geodetic longitude for this branch, degrees east. NaN means not stated.
+     */
+    val targetLongitudeDeg : Double
+        get() {
+            val o = __offset(22)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Target altitude above WGS-84 ellipsoid, m. NaN means not stated.
+     */
+    val targetAltitudeM : Double
+        get() {
+            val o = __offset(24)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Optional target $SIT.ID for this branch.
+     */
+    val targetSiteId : String?
+        get() {
+            val o = __offset(26)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val targetSiteIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(26, 1)
+    fun targetSiteIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 26, 1)
+    /**
+     * Explosive yield carried by this branch in kilotons TNT equivalent. NaN means not stated.
+     */
+    val warheadYieldKt : Double
+        get() {
+            val o = __offset(28)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Planned detonation height above terrain, m (0 = surface burst). NaN means not stated.
+     */
+    val detonationHeightM : Double
+        get() {
+            val o = __offset(30)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Time from launch when this branch separates from its parent vehicle, s. NaN means not stated.
+     */
+    val separationTimeS : Double
+        get() {
+            val o = __offset(32)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAslamTrajectoryBranch(_bb: ByteBuffer): lamTrajectoryBranch = getRootAslamTrajectoryBranch(_bb, lamTrajectoryBranch())
@@ -156,8 +218,15 @@ class lamTrajectoryBranch : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createlamTrajectoryBranch(builder: FlatBufferBuilder, branchIdOffset: Int, kind: Byte, nameOffset: Int, timeFromLaunchSOffset: Int, latitudeDegOffset: Int, longitudeDegOffset: Int, altitudeMOffset: Int, trajectoryOemOffset: Int) : Int {
-            builder.startTable(8)
+        fun createlamTrajectoryBranch(builder: FlatBufferBuilder, branchIdOffset: Int, kind: Byte, nameOffset: Int, timeFromLaunchSOffset: Int, latitudeDegOffset: Int, longitudeDegOffset: Int, altitudeMOffset: Int, trajectoryOemOffset: Int, targetLatitudeDeg: Double, targetLongitudeDeg: Double, targetAltitudeM: Double, targetSiteIdOffset: Int, warheadYieldKt: Double, detonationHeightM: Double, separationTimeS: Double) : Int {
+            builder.startTable(15)
+            addSEPARATIONTIMES(builder, separationTimeS)
+            addDETONATIONHEIGHTM(builder, detonationHeightM)
+            addWARHEADYIELDKT(builder, warheadYieldKt)
+            addTARGETALTITUDEM(builder, targetAltitudeM)
+            addTARGETLONGITUDEDEG(builder, targetLongitudeDeg)
+            addTARGETLATITUDEDEG(builder, targetLatitudeDeg)
+            addTARGETSITEID(builder, targetSiteIdOffset)
             addTRAJECTORYOEM(builder, trajectoryOemOffset)
             addALTITUDEM(builder, altitudeMOffset)
             addLONGITUDEDEG(builder, longitudeDegOffset)
@@ -168,7 +237,7 @@ class lamTrajectoryBranch : Table() {
             addKIND(builder, kind)
             return endlamTrajectoryBranch(builder)
         }
-        fun startlamTrajectoryBranch(builder: FlatBufferBuilder) = builder.startTable(8)
+        fun startlamTrajectoryBranch(builder: FlatBufferBuilder) = builder.startTable(15)
         fun addBRANCHID(builder: FlatBufferBuilder, branchId: Int) = builder.addOffset(0, branchId, 0)
         fun addKIND(builder: FlatBufferBuilder, kind: Byte) = builder.addByte(1, kind, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(2, name, 0)
@@ -209,6 +278,13 @@ class lamTrajectoryBranch : Table() {
         }
         fun startAltitudeMVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
         fun addTRAJECTORYOEM(builder: FlatBufferBuilder, trajectoryOem: Int) = builder.addOffset(7, trajectoryOem, 0)
+        fun addTARGETLATITUDEDEG(builder: FlatBufferBuilder, targetLatitudeDeg: Double) = builder.addDouble(8, targetLatitudeDeg, Double.NaN)
+        fun addTARGETLONGITUDEDEG(builder: FlatBufferBuilder, targetLongitudeDeg: Double) = builder.addDouble(9, targetLongitudeDeg, Double.NaN)
+        fun addTARGETALTITUDEM(builder: FlatBufferBuilder, targetAltitudeM: Double) = builder.addDouble(10, targetAltitudeM, Double.NaN)
+        fun addTARGETSITEID(builder: FlatBufferBuilder, targetSiteId: Int) = builder.addOffset(11, targetSiteId, 0)
+        fun addWARHEADYIELDKT(builder: FlatBufferBuilder, warheadYieldKt: Double) = builder.addDouble(12, warheadYieldKt, Double.NaN)
+        fun addDETONATIONHEIGHTM(builder: FlatBufferBuilder, detonationHeightM: Double) = builder.addDouble(13, detonationHeightM, Double.NaN)
+        fun addSEPARATIONTIMES(builder: FlatBufferBuilder, separationTimeS: Double) = builder.addDouble(14, separationTimeS, Double.NaN)
         fun endlamTrajectoryBranch(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

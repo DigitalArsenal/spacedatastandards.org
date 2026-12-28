@@ -40,6 +40,26 @@ export declare enum lamBranchKind {
     /**
      * None of the above; the branch's NAME says what it is.
      */
-    OTHER = 8
+    OTHER = 8,
+    /**
+     * An independently targetable reentry vehicle separated from a post-boost bus.
+     */
+    MIRV_RV = 9,
+    /**
+     * A hypersonic boost-glide vehicle separated from its booster.
+     */
+    GLIDE_VEHICLE = 10,
+    /**
+     * A penetration aid or decoy deployed in midcourse.
+     */
+    DECOY = 11,
+    /**
+     * A post-boost vehicle / warhead dispense bus after final main-stage separation.
+     */
+    POST_BOOST_VEHICLE = 12,
+    /**
+     * A missile-defense or counter-strike interceptor branch.
+     */
+    INTERCEPTOR = 13
 }
 //# sourceMappingURL=lamBranchKind.d.ts.map

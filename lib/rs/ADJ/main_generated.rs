@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_ADJ_PHENOMENOLOGY: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_ADJ_PHENOMENOLOGY: i8 = 9;
+pub const ENUM_MAX_ADJ_PHENOMENOLOGY: i8 = 12;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_ADJ_PHENOMENOLOGY: [adjPhenomenology; 10] = [
+pub const ENUM_VALUES_ADJ_PHENOMENOLOGY: [adjPhenomenology; 13] = [
     adjPhenomenology::UNSPECIFIED,
     adjPhenomenology::CO_ORBITAL_KINETIC,
     adjPhenomenology::DIRECT_ASCENT_INTERCEPT,
@@ -21,6 +21,9 @@ pub const ENUM_VALUES_ADJ_PHENOMENOLOGY: [adjPhenomenology; 10] = [
     adjPhenomenology::CYBER_TTC_DISRUPTION,
     adjPhenomenology::DEBRIS_IMPACT,
     adjPhenomenology::MULTI_DOMAIN_ENGAGEMENT,
+    adjPhenomenology::CONVENTIONAL_BLAST,
+    adjPhenomenology::NUCLEAR_DETONATION,
+    adjPhenomenology::NUCLEAR_EMP,
 ];
 
 /// Combat or disruption phenomenology resolved by an engagement event. Append new values only.
@@ -50,9 +53,15 @@ impl adjPhenomenology {
     pub const DEBRIS_IMPACT: Self = Self(8);
     /// Multi-domain air, surface, or ground kinetic/EW engagement.
     pub const MULTI_DOMAIN_ENGAGEMENT: Self = Self(9);
+    /// Conventional high-explosive or thermobaric surface/air detonation ($BLT).
+    pub const CONVENTIONAL_BLAST: Self = Self(10);
+    /// Nuclear fission or thermonuclear detonation ($BLT).
+    pub const NUCLEAR_DETONATION: Self = Self(11);
+    /// High-altitude or localized nuclear electromagnetic pulse ($BLT).
+    pub const NUCLEAR_EMP: Self = Self(12);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 9;
+    pub const ENUM_MAX: i8 = 12;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::CO_ORBITAL_KINETIC,
@@ -64,6 +73,9 @@ impl adjPhenomenology {
         Self::CYBER_TTC_DISRUPTION,
         Self::DEBRIS_IMPACT,
         Self::MULTI_DOMAIN_ENGAGEMENT,
+        Self::CONVENTIONAL_BLAST,
+        Self::NUCLEAR_DETONATION,
+        Self::NUCLEAR_EMP,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -79,6 +91,9 @@ impl adjPhenomenology {
             Self::CYBER_TTC_DISRUPTION => Some("CYBER_TTC_DISRUPTION"),
             Self::DEBRIS_IMPACT => Some("DEBRIS_IMPACT"),
             Self::MULTI_DOMAIN_ENGAGEMENT => Some("MULTI_DOMAIN_ENGAGEMENT"),
+            Self::CONVENTIONAL_BLAST => Some("CONVENTIONAL_BLAST"),
+            Self::NUCLEAR_DETONATION => Some("NUCLEAR_DETONATION"),
+            Self::NUCLEAR_EMP => Some("NUCLEAR_EMP"),
             _ => None,
         }
     }
@@ -297,6 +312,7 @@ impl<'a> ADJEngagement<'a> {
     pub const VT_CONSEQUENCE_CSA_CID: ::flatbuffers::VOffsetT = 40;
     pub const VT_RF_LINK_RFL_CID: ::flatbuffers::VOffsetT = 42;
     pub const VT_SUMMARY: ::flatbuffers::VOffsetT = 44;
+    pub const VT_BLAST_EVENT_CID: ::flatbuffers::VOffsetT = 46;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -313,6 +329,7 @@ impl<'a> ADJEngagement<'a> {
         builder.add_JS_RATIO_DB(args.JS_RATIO_DB);
         builder.add_MISS_DISTANCE_M(args.MISS_DISTANCE_M);
         builder.add_EVENT_EPOCH_TAI_MS(args.EVENT_EPOCH_TAI_MS);
+        if let Some(x) = args.BLAST_EVENT_CID { builder.add_BLAST_EVENT_CID(x); }
         if let Some(x) = args.SUMMARY { builder.add_SUMMARY(x); }
         if let Some(x) = args.RF_LINK_RFL_CID { builder.add_RF_LINK_RFL_CID(x); }
         if let Some(x) = args.CONSEQUENCE_CSA_CID { builder.add_CONSEQUENCE_CSA_CID(x); }
@@ -379,6 +396,9 @@ impl<'a> ADJEngagement<'a> {
         let SUMMARY = self.SUMMARY().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let BLAST_EVENT_CID = self.BLAST_EVENT_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         ADJEngagementT {
             EVENT_ID,
             TRIGGER_ORDER_ID,
@@ -401,6 +421,7 @@ impl<'a> ADJEngagement<'a> {
             CONSEQUENCE_CSA_CID,
             RF_LINK_RFL_CID,
             SUMMARY,
+            BLAST_EVENT_CID,
         }
     }
 
@@ -592,6 +613,15 @@ impl<'a> ADJEngagement<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADJEngagement::VT_SUMMARY, None)}
     }
+
+    /// Optional CIDv1 of the generated $BLT blast/detonation phenomenology record.
+    #[inline]
+    pub fn BLAST_EVENT_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADJEngagement::VT_BLAST_EVENT_CID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ADJEngagement<'_> {
@@ -621,6 +651,7 @@ impl ::flatbuffers::Verifiable for ADJEngagement<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CONSEQUENCE_CSA_CID", Self::VT_CONSEQUENCE_CSA_CID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RF_LINK_RFL_CID", Self::VT_RF_LINK_RFL_CID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SUMMARY", Self::VT_SUMMARY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BLAST_EVENT_CID", Self::VT_BLAST_EVENT_CID, false)?
             .finish();
         Ok(())
     }
@@ -648,6 +679,7 @@ pub struct ADJEngagementArgs<'a> {
     pub CONSEQUENCE_CSA_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub RF_LINK_RFL_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SUMMARY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub BLAST_EVENT_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for ADJEngagementArgs<'a> {
@@ -675,6 +707,7 @@ impl<'a> Default for ADJEngagementArgs<'a> {
             CONSEQUENCE_CSA_CID: None,
             RF_LINK_RFL_CID: None,
             SUMMARY: None,
+            BLAST_EVENT_CID: None,
         }
     }
 }
@@ -791,6 +824,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ADJEngagementBuilder<'a, 'b, 
     }
 
     #[inline]
+    pub fn add_BLAST_EVENT_CID(&mut self, BLAST_EVENT_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADJEngagement::VT_BLAST_EVENT_CID, BLAST_EVENT_CID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ADJEngagementBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ADJEngagementBuilder {
@@ -832,6 +870,7 @@ impl ::core::fmt::Debug for ADJEngagement<'_> {
         ds.field("CONSEQUENCE_CSA_CID", &self.CONSEQUENCE_CSA_CID());
         ds.field("RF_LINK_RFL_CID", &self.RF_LINK_RFL_CID());
         ds.field("SUMMARY", &self.SUMMARY());
+        ds.field("BLAST_EVENT_CID", &self.BLAST_EVENT_CID());
         ds.finish()
     }
 }
@@ -860,6 +899,7 @@ pub struct ADJEngagementT {
     pub CONSEQUENCE_CSA_CID: Option<alloc::string::String>,
     pub RF_LINK_RFL_CID: Option<alloc::string::String>,
     pub SUMMARY: Option<alloc::string::String>,
+    pub BLAST_EVENT_CID: Option<alloc::string::String>,
 }
 
 impl Default for ADJEngagementT {
@@ -886,6 +926,7 @@ impl Default for ADJEngagementT {
             CONSEQUENCE_CSA_CID: None,
             RF_LINK_RFL_CID: None,
             SUMMARY: None,
+            BLAST_EVENT_CID: None,
         }
     }
 }
@@ -940,6 +981,9 @@ impl ADJEngagementT {
         let SUMMARY = self.SUMMARY.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let BLAST_EVENT_CID = self.BLAST_EVENT_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         ADJEngagement::create(_fbb, &ADJEngagementArgs{
             EVENT_ID,
             TRIGGER_ORDER_ID,
@@ -962,6 +1006,7 @@ impl ADJEngagementT {
             CONSEQUENCE_CSA_CID,
             RF_LINK_RFL_CID,
             SUMMARY,
+            BLAST_EVENT_CID,
         })
     }
 }

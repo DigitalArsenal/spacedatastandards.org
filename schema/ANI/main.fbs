@@ -1,6 +1,8 @@
-// Hash: c1c9cdaaba0324340e751aa8b58e975e373937cda523f68c217eb277947d1884
-// Version: 0.0.4
+// Hash: 0808c4b1f525c7171776b7c71b2bb81975dd243732543faa1c14107f471c1b59
+// Version: 0.0.5
 // -----------------------------------END_HEADER
+include "../PVN/main.fbs";
+
 enum analyticProfile : byte {
   SPECTRAL,
   PHOTOMETRIC,
@@ -66,6 +68,90 @@ table ANICallout {
   NOTES:string;
 }
 
+/// Semantic class of a ground object detected in overhead satellite or aerial imagery.
+/// Append new values only; never reorder or reuse ordinals.
+enum aniGroundObjectClass : byte {
+  UNSPECIFIED = 0,
+  FIXED_WING_FIGHTER = 1,
+  FIXED_WING_BOMBER = 2,
+  FIXED_WING_TRANSPORT = 3,
+  FIXED_WING_ISR_AWACS = 4,
+  HELICOPTER = 5,
+  UAV = 6,
+  TEL_LAUNCHER = 7,
+  SAM_BATTERY = 8,
+  RADAR_SITE = 9,
+  ICBM_SILO_HEADWORKS = 10,
+  SURFACE_WARSHIP = 11,
+  AIRCRAFT_CARRIER = 12,
+  SUBMARINE = 13,
+  ARMORED_VEHICLE = 14,
+  SUPPORT_VEHICLE = 15,
+  HARDENED_AIRCRAFT_SHELTER = 16,
+  FUEL_STORAGE_TANK = 17,
+  RUNWAY_HELIPAD = 18,
+  OTHER_OBJECT = 19
+}
+
+/// One georeferenced oriented ground-object detection extracted from overhead satellite imagery,
+/// optionally linked to its matched and footprint-scaled 3D visual asset ($VAM / $PVD).
+table ANIGroundDetection {
+  /// Stable detection identifier within this $ANI record.
+  DETECTION_ID:string (required);
+  /// Semantic ground object class.
+  OBJECT_CLASS:aniGroundObjectClass = UNSPECIFIED;
+  /// Raw detector class label (e.g. "plane", "ship", "large-vehicle", "tel-launcher").
+  LABEL:string;
+  /// Fine-grained classification subtype (e.g. "B-52H", "F-35A", "Arleigh Burke", "DF-41 TEL").
+  SUBTYPE_LABEL:string;
+  /// Detection / classification confidence in [0, 1]. NaN when not stated.
+  CONFIDENCE:float = nan;
+  /// Detection centroid geodetic latitude, WGS-84 degrees north. NaN when not stated.
+  CENTER_LAT_DEG:double = nan;
+  /// Detection centroid geodetic longitude, WGS-84 degrees east. NaN when not stated.
+  CENTER_LON_DEG:double = nan;
+  /// Local ground elevation at detection centroid above WGS-84 ellipsoid, m. NaN when not stated.
+  ELEVATION_M:double = nan;
+  /// Oriented major-axis heading clockwise from true north, degrees [0, 360). NaN when not stated.
+  HEADING_DEG:float = nan;
+  /// Estimated physical length along major axis, m. NaN when not stated.
+  LENGTH_M:float = nan;
+  /// Estimated physical width / beam across minor axis, m. NaN when not stated.
+  WIDTH_M:float = nan;
+  /// Estimated physical height above ground, m. NaN when not stated.
+  HEIGHT_M:float = nan;
+  /// Estimated aircraft wingspan (when applicable), m. NaN when not stated.
+  WINGSPAN_M:float = nan;
+  /// Oriented bounding polygon vertices as consecutive [lon, lat, ...] WGS-84 degree pairs.
+  FOOTPRINT_LON_LAT_DEG:[double];
+  /// Image-space oriented bounding box [cx_px, cy_px, w_px, h_px, angle_rad].
+  PIXEL_OBB_XYWHR:[float];
+  /// Source $GDI ground imagery record identifier from which this detection was extracted.
+  GDI_ID:string;
+  /// Optional CIDv1 of the source $GDI record.
+  GDI_CID:string;
+  /// Associated military base or launch site $SIT.ID where the object was observed.
+  SITE_ID:string;
+  /// Matched 3D visual asset manifest $VAM.ID instantiated for this detection.
+  VAM_ID:string;
+  /// Optional CIDv1 of the matched $VAM record.
+  VAM_CID:string;
+  /// Selected $VAM variant identifier.
+  VAM_VARIANT_ID:string;
+  /// Optional matched $PVD procedural/parametric vehicle definition identifier.
+  PVD_VEHICLE_ID:string;
+  /// Uniform scale factor applied to fit the canonical 3D model to the detected footprint. NaN when unscaled.
+  MODEL_SCALE_FACTOR:float = nan;
+  /// Optional non-uniform [sx, sy, sz] scale vector applied to fit length/width/height.
+  MODEL_SCALE_XYZ:[float];
+  /// Residual RMS dimensional fit error between the resized 3D model and measured footprint, m. NaN when not stated.
+  MODEL_FIT_RESIDUAL_M:float = nan;
+  /// Identifier of the ONNX/WASM detector or classifier model that produced this detection.
+  DETECTOR_MODEL_ID:string;
+  /// Additional analyst or automated pipeline notes.
+  NOTES:string;
+}
+
 /// Analytic Imagery Product
 table ANI {
   /// Unique identifier
@@ -128,6 +214,14 @@ table ANI {
   SOURCE_CITATION:string;
   /// Labelled features of the picture
   CALLOUTS:[ANICallout];
+  /// Associated ground site or military base $SIT.ID analyzed by this product.
+  SITE_ID:string;
+  /// Optional CIDv1 of the source $GDI ground imagery record.
+  GDI_CID:string;
+  /// Provenance of the imagery and analytic pipeline.
+  PROVENANCE:PVN;
+  /// Oriented ground-object detections with imagery provenance and matched/scaled 3D model bindings.
+  GROUND_DETECTIONS:[ANIGroundDetection];
 }
 
 root_type ANI;
