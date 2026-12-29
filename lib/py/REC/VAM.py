@@ -208,8 +208,164 @@ class VAM(object):
             return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
         return 0
 
+    # Named mechanical attach sockets for multi-part assembly and snapping.
+    # VAM
+    def ATTACH_SOCKETS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from VAMAttachSocket import VAMAttachSocket
+            obj = VAMAttachSocket()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # VAM
+    def ATTACH_SOCKETSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # VAM
+    def ATTACH_SOCKETSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        return o == 0
+
+    # Engine nozzle exit anchors for plume and thrust-vector alignment.
+    # VAM
+    def NOZZLE_EXITS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from VAMNozzleExit import VAMNozzleExit
+            obj = VAMNozzleExit()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # VAM
+    def NOZZLE_EXITSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # VAM
+    def NOZZLE_EXITSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        return o == 0
+
+    # Reaction control system thruster port anchors.
+    # VAM
+    def RCS_THRUSTER_PORTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from VAMRcsPort import VAMRcsPort
+            obj = VAMRcsPort()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # VAM
+    def RCS_THRUSTER_PORTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # VAM
+    def RCS_THRUSTER_PORTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        return o == 0
+
+    # Parachute riser attachment points.
+    # VAM
+    def CHUTE_RISER_ANCHORS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from VAMChuteAnchor import VAMChuteAnchor
+            obj = VAMChuteAnchor()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # VAM
+    def CHUTE_RISER_ANCHORSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # VAM
+    def CHUTE_RISER_ANCHORSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        return o == 0
+
+    # Landing leg pivot anchors.
+    # VAM
+    def LEG_PIVOTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from VAMLegPivot import VAMLegPivot
+            obj = VAMLegPivot()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # VAM
+    def LEG_PIVOTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # VAM
+    def LEG_PIVOTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        return o == 0
+
+    # Interactive operator stations (seats, hatches, lifts, eyepieces).
+    # VAM
+    def STATIONS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from VAMStation import VAMStation
+            obj = VAMStation()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # VAM
+    def STATIONSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # VAM
+    def STATIONSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        return o == 0
+
 def VAMStart(builder):
-    builder.StartObject(16)
+    builder.StartObject(22)
 
 def Start(builder):
     VAMStart(builder)
@@ -346,15 +502,129 @@ def VAMAddMORPHOLOGY_PROVENANCE(builder, MORPHOLOGY_PROVENANCE):
 def AddMORPHOLOGY_PROVENANCE(builder, MORPHOLOGY_PROVENANCE):
     VAMAddMORPHOLOGY_PROVENANCE(builder, MORPHOLOGY_PROVENANCE)
 
+def VAMAddATTACH_SOCKETS(builder, ATTACH_SOCKETS):
+    builder.PrependUOffsetTRelativeSlot(16, flatbuffers.number_types.UOffsetTFlags.py_type(ATTACH_SOCKETS), 0)
+
+def AddATTACH_SOCKETS(builder, ATTACH_SOCKETS):
+    VAMAddATTACH_SOCKETS(builder, ATTACH_SOCKETS)
+
+def VAMStartATTACH_SOCKETSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartATTACH_SOCKETSVector(builder, numElems):
+    return VAMStartATTACH_SOCKETSVector(builder, numElems)
+
+def VAMCreateATTACH_SOCKETSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateATTACH_SOCKETSVector(builder, data):
+    return VAMCreateATTACH_SOCKETSVector(builder, data)
+
+def VAMAddNOZZLE_EXITS(builder, NOZZLE_EXITS):
+    builder.PrependUOffsetTRelativeSlot(17, flatbuffers.number_types.UOffsetTFlags.py_type(NOZZLE_EXITS), 0)
+
+def AddNOZZLE_EXITS(builder, NOZZLE_EXITS):
+    VAMAddNOZZLE_EXITS(builder, NOZZLE_EXITS)
+
+def VAMStartNOZZLE_EXITSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartNOZZLE_EXITSVector(builder, numElems):
+    return VAMStartNOZZLE_EXITSVector(builder, numElems)
+
+def VAMCreateNOZZLE_EXITSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateNOZZLE_EXITSVector(builder, data):
+    return VAMCreateNOZZLE_EXITSVector(builder, data)
+
+def VAMAddRCS_THRUSTER_PORTS(builder, RCS_THRUSTER_PORTS):
+    builder.PrependUOffsetTRelativeSlot(18, flatbuffers.number_types.UOffsetTFlags.py_type(RCS_THRUSTER_PORTS), 0)
+
+def AddRCS_THRUSTER_PORTS(builder, RCS_THRUSTER_PORTS):
+    VAMAddRCS_THRUSTER_PORTS(builder, RCS_THRUSTER_PORTS)
+
+def VAMStartRCS_THRUSTER_PORTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartRCS_THRUSTER_PORTSVector(builder, numElems):
+    return VAMStartRCS_THRUSTER_PORTSVector(builder, numElems)
+
+def VAMCreateRCS_THRUSTER_PORTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateRCS_THRUSTER_PORTSVector(builder, data):
+    return VAMCreateRCS_THRUSTER_PORTSVector(builder, data)
+
+def VAMAddCHUTE_RISER_ANCHORS(builder, CHUTE_RISER_ANCHORS):
+    builder.PrependUOffsetTRelativeSlot(19, flatbuffers.number_types.UOffsetTFlags.py_type(CHUTE_RISER_ANCHORS), 0)
+
+def AddCHUTE_RISER_ANCHORS(builder, CHUTE_RISER_ANCHORS):
+    VAMAddCHUTE_RISER_ANCHORS(builder, CHUTE_RISER_ANCHORS)
+
+def VAMStartCHUTE_RISER_ANCHORSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartCHUTE_RISER_ANCHORSVector(builder, numElems):
+    return VAMStartCHUTE_RISER_ANCHORSVector(builder, numElems)
+
+def VAMCreateCHUTE_RISER_ANCHORSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateCHUTE_RISER_ANCHORSVector(builder, data):
+    return VAMCreateCHUTE_RISER_ANCHORSVector(builder, data)
+
+def VAMAddLEG_PIVOTS(builder, LEG_PIVOTS):
+    builder.PrependUOffsetTRelativeSlot(20, flatbuffers.number_types.UOffsetTFlags.py_type(LEG_PIVOTS), 0)
+
+def AddLEG_PIVOTS(builder, LEG_PIVOTS):
+    VAMAddLEG_PIVOTS(builder, LEG_PIVOTS)
+
+def VAMStartLEG_PIVOTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartLEG_PIVOTSVector(builder, numElems):
+    return VAMStartLEG_PIVOTSVector(builder, numElems)
+
+def VAMCreateLEG_PIVOTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateLEG_PIVOTSVector(builder, data):
+    return VAMCreateLEG_PIVOTSVector(builder, data)
+
+def VAMAddSTATIONS(builder, STATIONS):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(STATIONS), 0)
+
+def AddSTATIONS(builder, STATIONS):
+    VAMAddSTATIONS(builder, STATIONS)
+
+def VAMStartSTATIONSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartSTATIONSVector(builder, numElems):
+    return VAMStartSTATIONSVector(builder, numElems)
+
+def VAMCreateSTATIONSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateSTATIONSVector(builder, data):
+    return VAMCreateSTATIONSVector(builder, data)
+
 def VAMEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return VAMEnd(builder)
 
+import VAMAttachSocket
+import VAMChuteAnchor
+import VAMLegPivot
 import VAMMetadataOnlyReview
+import VAMNozzleExit
 import VAMPart
+import VAMRcsPort
 import VAMReview
+import VAMStation
 import VAMVariant
 try:
     from typing import List, Optional
@@ -382,6 +652,12 @@ class VAMT(object):
         METADATA_REVIEW = None,
         PARTS = None,
         MORPHOLOGY_PROVENANCE = 0,
+        ATTACH_SOCKETS = None,
+        NOZZLE_EXITS = None,
+        RCS_THRUSTER_PORTS = None,
+        CHUTE_RISER_ANCHORS = None,
+        LEG_PIVOTS = None,
+        STATIONS = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.VERSION = VERSION  # type: Optional[str]
@@ -399,6 +675,12 @@ class VAMT(object):
         self.METADATA_REVIEW = METADATA_REVIEW  # type: Optional[VAMMetadataOnlyReview.VAMMetadataOnlyReviewT]
         self.PARTS = PARTS  # type: Optional[List[VAMPart.VAMPartT]]
         self.MORPHOLOGY_PROVENANCE = MORPHOLOGY_PROVENANCE  # type: int
+        self.ATTACH_SOCKETS = ATTACH_SOCKETS  # type: Optional[List[VAMAttachSocket.VAMAttachSocketT]]
+        self.NOZZLE_EXITS = NOZZLE_EXITS  # type: Optional[List[VAMNozzleExit.VAMNozzleExitT]]
+        self.RCS_THRUSTER_PORTS = RCS_THRUSTER_PORTS  # type: Optional[List[VAMRcsPort.VAMRcsPortT]]
+        self.CHUTE_RISER_ANCHORS = CHUTE_RISER_ANCHORS  # type: Optional[List[VAMChuteAnchor.VAMChuteAnchorT]]
+        self.LEG_PIVOTS = LEG_PIVOTS  # type: Optional[List[VAMLegPivot.VAMLegPivotT]]
+        self.STATIONS = STATIONS  # type: Optional[List[VAMStation.VAMStationT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -456,6 +738,54 @@ class VAMT(object):
                     vAMPart_ = VAMPart.VAMPartT.InitFromObj(VAM.PARTS(i))
                     self.PARTS.append(vAMPart_)
         self.MORPHOLOGY_PROVENANCE = VAM.MORPHOLOGY_PROVENANCE()
+        if not VAM.ATTACH_SOCKETSIsNone():
+            self.ATTACH_SOCKETS = []
+            for i in range(VAM.ATTACH_SOCKETSLength()):
+                if VAM.ATTACH_SOCKETS(i) is None:
+                    self.ATTACH_SOCKETS.append(None)
+                else:
+                    vAMAttachSocket_ = VAMAttachSocket.VAMAttachSocketT.InitFromObj(VAM.ATTACH_SOCKETS(i))
+                    self.ATTACH_SOCKETS.append(vAMAttachSocket_)
+        if not VAM.NOZZLE_EXITSIsNone():
+            self.NOZZLE_EXITS = []
+            for i in range(VAM.NOZZLE_EXITSLength()):
+                if VAM.NOZZLE_EXITS(i) is None:
+                    self.NOZZLE_EXITS.append(None)
+                else:
+                    vAMNozzleExit_ = VAMNozzleExit.VAMNozzleExitT.InitFromObj(VAM.NOZZLE_EXITS(i))
+                    self.NOZZLE_EXITS.append(vAMNozzleExit_)
+        if not VAM.RCS_THRUSTER_PORTSIsNone():
+            self.RCS_THRUSTER_PORTS = []
+            for i in range(VAM.RCS_THRUSTER_PORTSLength()):
+                if VAM.RCS_THRUSTER_PORTS(i) is None:
+                    self.RCS_THRUSTER_PORTS.append(None)
+                else:
+                    vAMRcsPort_ = VAMRcsPort.VAMRcsPortT.InitFromObj(VAM.RCS_THRUSTER_PORTS(i))
+                    self.RCS_THRUSTER_PORTS.append(vAMRcsPort_)
+        if not VAM.CHUTE_RISER_ANCHORSIsNone():
+            self.CHUTE_RISER_ANCHORS = []
+            for i in range(VAM.CHUTE_RISER_ANCHORSLength()):
+                if VAM.CHUTE_RISER_ANCHORS(i) is None:
+                    self.CHUTE_RISER_ANCHORS.append(None)
+                else:
+                    vAMChuteAnchor_ = VAMChuteAnchor.VAMChuteAnchorT.InitFromObj(VAM.CHUTE_RISER_ANCHORS(i))
+                    self.CHUTE_RISER_ANCHORS.append(vAMChuteAnchor_)
+        if not VAM.LEG_PIVOTSIsNone():
+            self.LEG_PIVOTS = []
+            for i in range(VAM.LEG_PIVOTSLength()):
+                if VAM.LEG_PIVOTS(i) is None:
+                    self.LEG_PIVOTS.append(None)
+                else:
+                    vAMLegPivot_ = VAMLegPivot.VAMLegPivotT.InitFromObj(VAM.LEG_PIVOTS(i))
+                    self.LEG_PIVOTS.append(vAMLegPivot_)
+        if not VAM.STATIONSIsNone():
+            self.STATIONS = []
+            for i in range(VAM.STATIONSLength()):
+                if VAM.STATIONS(i) is None:
+                    self.STATIONS.append(None)
+                else:
+                    vAMStation_ = VAMStation.VAMStationT.InitFromObj(VAM.STATIONS(i))
+                    self.STATIONS.append(vAMStation_)
 
     # VAMT
     def Pack(self, builder):
@@ -505,6 +835,54 @@ class VAMT(object):
             for i in reversed(range(len(self.PARTS))):
                 builder.PrependUOffsetTRelative(PARTSlist[i])
             PARTS = builder.EndVector()
+        if self.ATTACH_SOCKETS is not None:
+            ATTACH_SOCKETSlist = []
+            for i in range(len(self.ATTACH_SOCKETS)):
+                ATTACH_SOCKETSlist.append(self.ATTACH_SOCKETS[i].Pack(builder))
+            VAMStartATTACH_SOCKETSVector(builder, len(self.ATTACH_SOCKETS))
+            for i in reversed(range(len(self.ATTACH_SOCKETS))):
+                builder.PrependUOffsetTRelative(ATTACH_SOCKETSlist[i])
+            ATTACH_SOCKETS = builder.EndVector()
+        if self.NOZZLE_EXITS is not None:
+            NOZZLE_EXITSlist = []
+            for i in range(len(self.NOZZLE_EXITS)):
+                NOZZLE_EXITSlist.append(self.NOZZLE_EXITS[i].Pack(builder))
+            VAMStartNOZZLE_EXITSVector(builder, len(self.NOZZLE_EXITS))
+            for i in reversed(range(len(self.NOZZLE_EXITS))):
+                builder.PrependUOffsetTRelative(NOZZLE_EXITSlist[i])
+            NOZZLE_EXITS = builder.EndVector()
+        if self.RCS_THRUSTER_PORTS is not None:
+            RCS_THRUSTER_PORTSlist = []
+            for i in range(len(self.RCS_THRUSTER_PORTS)):
+                RCS_THRUSTER_PORTSlist.append(self.RCS_THRUSTER_PORTS[i].Pack(builder))
+            VAMStartRCS_THRUSTER_PORTSVector(builder, len(self.RCS_THRUSTER_PORTS))
+            for i in reversed(range(len(self.RCS_THRUSTER_PORTS))):
+                builder.PrependUOffsetTRelative(RCS_THRUSTER_PORTSlist[i])
+            RCS_THRUSTER_PORTS = builder.EndVector()
+        if self.CHUTE_RISER_ANCHORS is not None:
+            CHUTE_RISER_ANCHORSlist = []
+            for i in range(len(self.CHUTE_RISER_ANCHORS)):
+                CHUTE_RISER_ANCHORSlist.append(self.CHUTE_RISER_ANCHORS[i].Pack(builder))
+            VAMStartCHUTE_RISER_ANCHORSVector(builder, len(self.CHUTE_RISER_ANCHORS))
+            for i in reversed(range(len(self.CHUTE_RISER_ANCHORS))):
+                builder.PrependUOffsetTRelative(CHUTE_RISER_ANCHORSlist[i])
+            CHUTE_RISER_ANCHORS = builder.EndVector()
+        if self.LEG_PIVOTS is not None:
+            LEG_PIVOTSlist = []
+            for i in range(len(self.LEG_PIVOTS)):
+                LEG_PIVOTSlist.append(self.LEG_PIVOTS[i].Pack(builder))
+            VAMStartLEG_PIVOTSVector(builder, len(self.LEG_PIVOTS))
+            for i in reversed(range(len(self.LEG_PIVOTS))):
+                builder.PrependUOffsetTRelative(LEG_PIVOTSlist[i])
+            LEG_PIVOTS = builder.EndVector()
+        if self.STATIONS is not None:
+            STATIONSlist = []
+            for i in range(len(self.STATIONS)):
+                STATIONSlist.append(self.STATIONS[i].Pack(builder))
+            VAMStartSTATIONSVector(builder, len(self.STATIONS))
+            for i in reversed(range(len(self.STATIONS))):
+                builder.PrependUOffsetTRelative(STATIONSlist[i])
+            STATIONS = builder.EndVector()
         VAMStart(builder)
         if self.ID is not None:
             VAMAddID(builder, ID)
@@ -536,5 +914,17 @@ class VAMT(object):
         if self.PARTS is not None:
             VAMAddPARTS(builder, PARTS)
         VAMAddMORPHOLOGY_PROVENANCE(builder, self.MORPHOLOGY_PROVENANCE)
+        if self.ATTACH_SOCKETS is not None:
+            VAMAddATTACH_SOCKETS(builder, ATTACH_SOCKETS)
+        if self.NOZZLE_EXITS is not None:
+            VAMAddNOZZLE_EXITS(builder, NOZZLE_EXITS)
+        if self.RCS_THRUSTER_PORTS is not None:
+            VAMAddRCS_THRUSTER_PORTS(builder, RCS_THRUSTER_PORTS)
+        if self.CHUTE_RISER_ANCHORS is not None:
+            VAMAddCHUTE_RISER_ANCHORS(builder, CHUTE_RISER_ANCHORS)
+        if self.LEG_PIVOTS is not None:
+            VAMAddLEG_PIVOTS(builder, LEG_PIVOTS)
+        if self.STATIONS is not None:
+            VAMAddSTATIONS(builder, STATIONS)
         VAM = VAMEnd(builder)
         return VAM

@@ -121,8 +121,36 @@ public final class PVSControls extends com.google.flatbuffers.Table {
    */
   public boolean FIRE_PRIMARY() { int o = __offset(48); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public boolean FIRE_SECONDARY() { int o = __offset(50); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * True triggers the next staging event in the compiled assembly.
+   */
+  public boolean STAGE_TRIGGER() { int o = __offset(52); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * True initiates launch escape / flight abort sequence.
+   */
+  public boolean ABORT_TRIGGER() { int o = __offset(54); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * True commands release of pad hold-down clamps once thrust permits.
+   */
+  public boolean RELEASE_CLAMPS() { int o = __offset(56); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * True commands next parachute stage deployment.
+   */
+  public boolean DEPLOY_CHUTES() { int o = __offset(58); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * True enables reaction control thrusters.
+   */
+  public boolean RCS_ENABLED() { int o = __offset(60); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Bitmask of active $VAS flight action groups (bit i = group i).
+   */
+  public long ACTION_GROUP_MASK() { int o = __offset(62); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  /**
+   * Aerodynamic grid-fin / body-flap control authority gain [0, 1].
+   */
+  public float GRID_FIN_GAIN() { int o = __offset(64); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
 
-  public static void startPVSControls(FlatBufferBuilder builder) { builder.startTable(24); }
+  public static void startPVSControls(FlatBufferBuilder builder) { builder.startTable(31); }
   public static void addPitch(FlatBufferBuilder builder, float PITCH) { builder.addFloat(0, PITCH, 0.0f); }
   public static void addRoll(FlatBufferBuilder builder, float ROLL) { builder.addFloat(1, ROLL, 0.0f); }
   public static void addYaw(FlatBufferBuilder builder, float YAW) { builder.addFloat(2, YAW, 0.0f); }
@@ -149,6 +177,13 @@ public final class PVSControls extends com.google.flatbuffers.Table {
   public static void addTurretPitchRad(FlatBufferBuilder builder, float TURRET_PITCH_RAD) { builder.addFloat(21, TURRET_PITCH_RAD, Float.NaN); }
   public static void addFirePrimary(FlatBufferBuilder builder, boolean FIRE_PRIMARY) { builder.addBoolean(22, FIRE_PRIMARY, false); }
   public static void addFireSecondary(FlatBufferBuilder builder, boolean FIRE_SECONDARY) { builder.addBoolean(23, FIRE_SECONDARY, false); }
+  public static void addStageTrigger(FlatBufferBuilder builder, boolean STAGE_TRIGGER) { builder.addBoolean(24, STAGE_TRIGGER, false); }
+  public static void addAbortTrigger(FlatBufferBuilder builder, boolean ABORT_TRIGGER) { builder.addBoolean(25, ABORT_TRIGGER, false); }
+  public static void addReleaseClamps(FlatBufferBuilder builder, boolean RELEASE_CLAMPS) { builder.addBoolean(26, RELEASE_CLAMPS, false); }
+  public static void addDeployChutes(FlatBufferBuilder builder, boolean DEPLOY_CHUTES) { builder.addBoolean(27, DEPLOY_CHUTES, false); }
+  public static void addRcsEnabled(FlatBufferBuilder builder, boolean RCS_ENABLED) { builder.addBoolean(28, RCS_ENABLED, false); }
+  public static void addActionGroupMask(FlatBufferBuilder builder, long ACTION_GROUP_MASK) { builder.addInt(29, (int) ACTION_GROUP_MASK, (int) 0L); }
+  public static void addGridFinGain(FlatBufferBuilder builder, float GRID_FIN_GAIN) { builder.addFloat(30, GRID_FIN_GAIN, Float.NaN); }
   public static int endPVSControls(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

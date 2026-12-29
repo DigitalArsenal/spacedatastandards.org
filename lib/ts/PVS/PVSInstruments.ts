@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { PVSVector, PVSVectorT } from './PVSVector.js';
 import { pvsAltitudeDatum } from './pvsAltitudeDatum.js';
 
 
@@ -239,8 +240,63 @@ TIME_TO_ARRIVAL_S():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * Freestream aerodynamic dynamic pressure, Pa.
+ */
+DYNAMIC_PRESSURE_PA():number {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Convective stagnation heat flux (Sutton-Graves), W/m^2.
+ */
+STAGNATION_HEAT_FLUX_W_M2():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Active flight stage index (0 = liftoff stage); -1 when unstaged.
+ */
+ACTIVE_STAGE_INDEX():number {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.readInt16(this.bb_pos + offset) : -1;
+}
+
+/**
+ * Current thrust-to-weight ratio relative to local gravity.
+ */
+TWR_CURRENT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Unit navball direction vectors in body axes (computed in WASM, zero JS orbital math).
+ */
+PROGRADE_BODY(obj?:PVSVector):PVSVector|null {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? (obj || new PVSVector()).__init(this.bb_pos + offset, this.bb!) : null;
+}
+
+RADIAL_OUT_BODY(obj?:PVSVector):PVSVector|null {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? (obj || new PVSVector()).__init(this.bb_pos + offset, this.bb!) : null;
+}
+
+NORMAL_BODY(obj?:PVSVector):PVSVector|null {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? (obj || new PVSVector()).__init(this.bb_pos + offset, this.bb!) : null;
+}
+
+TARGET_BODY(obj?:PVSVector):PVSVector|null {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? (obj || new PVSVector()).__init(this.bb_pos + offset, this.bb!) : null;
+}
+
 static startPVSInstruments(builder:flatbuffers.Builder) {
-  builder.startObject(28);
+  builder.startObject(36);
 }
 
 static addIndicatedAirspeedMS(builder:flatbuffers.Builder, INDICATED_AIRSPEED_M_S:number) {
@@ -355,43 +411,43 @@ static addTimeToArrivalS(builder:flatbuffers.Builder, TIME_TO_ARRIVAL_S:number) 
   builder.addFieldFloat64(27, TIME_TO_ARRIVAL_S, NaN);
 }
 
+static addDynamicPressurePa(builder:flatbuffers.Builder, DYNAMIC_PRESSURE_PA:number) {
+  builder.addFieldFloat64(28, DYNAMIC_PRESSURE_PA, NaN);
+}
+
+static addStagnationHeatFluxWM2(builder:flatbuffers.Builder, STAGNATION_HEAT_FLUX_W_M2:number) {
+  builder.addFieldFloat64(29, STAGNATION_HEAT_FLUX_W_M2, NaN);
+}
+
+static addActiveStageIndex(builder:flatbuffers.Builder, ACTIVE_STAGE_INDEX:number) {
+  builder.addFieldInt16(30, ACTIVE_STAGE_INDEX, -1);
+}
+
+static addTwrCurrent(builder:flatbuffers.Builder, TWR_CURRENT:number) {
+  builder.addFieldFloat32(31, TWR_CURRENT, NaN);
+}
+
+static addProgradeBody(builder:flatbuffers.Builder, PROGRADE_BODYOffset:flatbuffers.Offset) {
+  builder.addFieldStruct(32, PROGRADE_BODYOffset, 0);
+}
+
+static addRadialOutBody(builder:flatbuffers.Builder, RADIAL_OUT_BODYOffset:flatbuffers.Offset) {
+  builder.addFieldStruct(33, RADIAL_OUT_BODYOffset, 0);
+}
+
+static addNormalBody(builder:flatbuffers.Builder, NORMAL_BODYOffset:flatbuffers.Offset) {
+  builder.addFieldStruct(34, NORMAL_BODYOffset, 0);
+}
+
+static addTargetBody(builder:flatbuffers.Builder, TARGET_BODYOffset:flatbuffers.Offset) {
+  builder.addFieldStruct(35, TARGET_BODYOffset, 0);
+}
+
 static endPVSInstruments(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createPVSInstruments(builder:flatbuffers.Builder, INDICATED_AIRSPEED_M_S:number, TRUE_AIRSPEED_M_S:number, MACH:number, GROUND_SPEED_M_S:number, FORWARD_SPEED_M_S:number, VERTICAL_SPEED_M_S:number, ALTITUDE_M:number, ALTITUDE_DATUM:pvsAltitudeDatum, HEIGHT_ABOVE_GROUND_M:number, ANGLE_OF_ATTACK_RAD:number, SIDESLIP_RAD:number, LOAD_FACTOR_G:number, HEADING_RAD:number, PITCH_RAD:number, ROLL_RAD:number, TRACK_RAD:number, MASS_KG:number, FUEL_KG:number, FUEL_FRACTION:number, DELTA_V_LEFT_M_S:number, PERIAPSIS_ALTITUDE_M:number, APOAPSIS_ALTITUDE_M:number, TIME_TO_PERIAPSIS_S:number, TIME_TO_APOAPSIS_S:number, INERTIAL_SPEED_M_S:number, TARGET_DISTANCE_M:number, TARGET_SPEED_M_S:number, TIME_TO_ARRIVAL_S:number):flatbuffers.Offset {
-  PVSInstruments.startPVSInstruments(builder);
-  PVSInstruments.addIndicatedAirspeedMS(builder, INDICATED_AIRSPEED_M_S);
-  PVSInstruments.addTrueAirspeedMS(builder, TRUE_AIRSPEED_M_S);
-  PVSInstruments.addMach(builder, MACH);
-  PVSInstruments.addGroundSpeedMS(builder, GROUND_SPEED_M_S);
-  PVSInstruments.addForwardSpeedMS(builder, FORWARD_SPEED_M_S);
-  PVSInstruments.addVerticalSpeedMS(builder, VERTICAL_SPEED_M_S);
-  PVSInstruments.addAltitudeM(builder, ALTITUDE_M);
-  PVSInstruments.addAltitudeDatum(builder, ALTITUDE_DATUM);
-  PVSInstruments.addHeightAboveGroundM(builder, HEIGHT_ABOVE_GROUND_M);
-  PVSInstruments.addAngleOfAttackRad(builder, ANGLE_OF_ATTACK_RAD);
-  PVSInstruments.addSideslipRad(builder, SIDESLIP_RAD);
-  PVSInstruments.addLoadFactorG(builder, LOAD_FACTOR_G);
-  PVSInstruments.addHeadingRad(builder, HEADING_RAD);
-  PVSInstruments.addPitchRad(builder, PITCH_RAD);
-  PVSInstruments.addRollRad(builder, ROLL_RAD);
-  PVSInstruments.addTrackRad(builder, TRACK_RAD);
-  PVSInstruments.addMassKg(builder, MASS_KG);
-  PVSInstruments.addFuelKg(builder, FUEL_KG);
-  PVSInstruments.addFuelFraction(builder, FUEL_FRACTION);
-  PVSInstruments.addDeltaVLeftMS(builder, DELTA_V_LEFT_M_S);
-  PVSInstruments.addPeriapsisAltitudeM(builder, PERIAPSIS_ALTITUDE_M);
-  PVSInstruments.addApoapsisAltitudeM(builder, APOAPSIS_ALTITUDE_M);
-  PVSInstruments.addTimeToPeriapsisS(builder, TIME_TO_PERIAPSIS_S);
-  PVSInstruments.addTimeToApoapsisS(builder, TIME_TO_APOAPSIS_S);
-  PVSInstruments.addInertialSpeedMS(builder, INERTIAL_SPEED_M_S);
-  PVSInstruments.addTargetDistanceM(builder, TARGET_DISTANCE_M);
-  PVSInstruments.addTargetSpeedMS(builder, TARGET_SPEED_M_S);
-  PVSInstruments.addTimeToArrivalS(builder, TIME_TO_ARRIVAL_S);
-  return PVSInstruments.endPVSInstruments(builder);
-}
 
 unpack(): PVSInstrumentsT {
   return new PVSInstrumentsT(
@@ -422,7 +478,15 @@ unpack(): PVSInstrumentsT {
     this.INERTIAL_SPEED_M_S(),
     this.TARGET_DISTANCE_M(),
     this.TARGET_SPEED_M_S(),
-    this.TIME_TO_ARRIVAL_S()
+    this.TIME_TO_ARRIVAL_S(),
+    this.DYNAMIC_PRESSURE_PA(),
+    this.STAGNATION_HEAT_FLUX_W_M2(),
+    this.ACTIVE_STAGE_INDEX(),
+    this.TWR_CURRENT(),
+    (this.PROGRADE_BODY() !== null ? this.PROGRADE_BODY()!.unpack() : null),
+    (this.RADIAL_OUT_BODY() !== null ? this.RADIAL_OUT_BODY()!.unpack() : null),
+    (this.NORMAL_BODY() !== null ? this.NORMAL_BODY()!.unpack() : null),
+    (this.TARGET_BODY() !== null ? this.TARGET_BODY()!.unpack() : null)
   );
 }
 
@@ -456,6 +520,14 @@ unpackTo(_o: PVSInstrumentsT): void {
   _o.TARGET_DISTANCE_M = this.TARGET_DISTANCE_M();
   _o.TARGET_SPEED_M_S = this.TARGET_SPEED_M_S();
   _o.TIME_TO_ARRIVAL_S = this.TIME_TO_ARRIVAL_S();
+  _o.DYNAMIC_PRESSURE_PA = this.DYNAMIC_PRESSURE_PA();
+  _o.STAGNATION_HEAT_FLUX_W_M2 = this.STAGNATION_HEAT_FLUX_W_M2();
+  _o.ACTIVE_STAGE_INDEX = this.ACTIVE_STAGE_INDEX();
+  _o.TWR_CURRENT = this.TWR_CURRENT();
+  _o.PROGRADE_BODY = (this.PROGRADE_BODY() !== null ? this.PROGRADE_BODY()!.unpack() : null);
+  _o.RADIAL_OUT_BODY = (this.RADIAL_OUT_BODY() !== null ? this.RADIAL_OUT_BODY()!.unpack() : null);
+  _o.NORMAL_BODY = (this.NORMAL_BODY() !== null ? this.NORMAL_BODY()!.unpack() : null);
+  _o.TARGET_BODY = (this.TARGET_BODY() !== null ? this.TARGET_BODY()!.unpack() : null);
 }
 }
 
@@ -488,40 +560,57 @@ constructor(
   public INERTIAL_SPEED_M_S: number = NaN,
   public TARGET_DISTANCE_M: number = NaN,
   public TARGET_SPEED_M_S: number = NaN,
-  public TIME_TO_ARRIVAL_S: number = NaN
+  public TIME_TO_ARRIVAL_S: number = NaN,
+  public DYNAMIC_PRESSURE_PA: number = NaN,
+  public STAGNATION_HEAT_FLUX_W_M2: number = NaN,
+  public ACTIVE_STAGE_INDEX: number = -1,
+  public TWR_CURRENT: number = NaN,
+  public PROGRADE_BODY: PVSVectorT|null = null,
+  public RADIAL_OUT_BODY: PVSVectorT|null = null,
+  public NORMAL_BODY: PVSVectorT|null = null,
+  public TARGET_BODY: PVSVectorT|null = null
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
-  return PVSInstruments.createPVSInstruments(builder,
-    this.INDICATED_AIRSPEED_M_S,
-    this.TRUE_AIRSPEED_M_S,
-    this.MACH,
-    this.GROUND_SPEED_M_S,
-    this.FORWARD_SPEED_M_S,
-    this.VERTICAL_SPEED_M_S,
-    this.ALTITUDE_M,
-    this.ALTITUDE_DATUM,
-    this.HEIGHT_ABOVE_GROUND_M,
-    this.ANGLE_OF_ATTACK_RAD,
-    this.SIDESLIP_RAD,
-    this.LOAD_FACTOR_G,
-    this.HEADING_RAD,
-    this.PITCH_RAD,
-    this.ROLL_RAD,
-    this.TRACK_RAD,
-    this.MASS_KG,
-    this.FUEL_KG,
-    this.FUEL_FRACTION,
-    this.DELTA_V_LEFT_M_S,
-    this.PERIAPSIS_ALTITUDE_M,
-    this.APOAPSIS_ALTITUDE_M,
-    this.TIME_TO_PERIAPSIS_S,
-    this.TIME_TO_APOAPSIS_S,
-    this.INERTIAL_SPEED_M_S,
-    this.TARGET_DISTANCE_M,
-    this.TARGET_SPEED_M_S,
-    this.TIME_TO_ARRIVAL_S
-  );
+  PVSInstruments.startPVSInstruments(builder);
+  PVSInstruments.addIndicatedAirspeedMS(builder, this.INDICATED_AIRSPEED_M_S);
+  PVSInstruments.addTrueAirspeedMS(builder, this.TRUE_AIRSPEED_M_S);
+  PVSInstruments.addMach(builder, this.MACH);
+  PVSInstruments.addGroundSpeedMS(builder, this.GROUND_SPEED_M_S);
+  PVSInstruments.addForwardSpeedMS(builder, this.FORWARD_SPEED_M_S);
+  PVSInstruments.addVerticalSpeedMS(builder, this.VERTICAL_SPEED_M_S);
+  PVSInstruments.addAltitudeM(builder, this.ALTITUDE_M);
+  PVSInstruments.addAltitudeDatum(builder, this.ALTITUDE_DATUM);
+  PVSInstruments.addHeightAboveGroundM(builder, this.HEIGHT_ABOVE_GROUND_M);
+  PVSInstruments.addAngleOfAttackRad(builder, this.ANGLE_OF_ATTACK_RAD);
+  PVSInstruments.addSideslipRad(builder, this.SIDESLIP_RAD);
+  PVSInstruments.addLoadFactorG(builder, this.LOAD_FACTOR_G);
+  PVSInstruments.addHeadingRad(builder, this.HEADING_RAD);
+  PVSInstruments.addPitchRad(builder, this.PITCH_RAD);
+  PVSInstruments.addRollRad(builder, this.ROLL_RAD);
+  PVSInstruments.addTrackRad(builder, this.TRACK_RAD);
+  PVSInstruments.addMassKg(builder, this.MASS_KG);
+  PVSInstruments.addFuelKg(builder, this.FUEL_KG);
+  PVSInstruments.addFuelFraction(builder, this.FUEL_FRACTION);
+  PVSInstruments.addDeltaVLeftMS(builder, this.DELTA_V_LEFT_M_S);
+  PVSInstruments.addPeriapsisAltitudeM(builder, this.PERIAPSIS_ALTITUDE_M);
+  PVSInstruments.addApoapsisAltitudeM(builder, this.APOAPSIS_ALTITUDE_M);
+  PVSInstruments.addTimeToPeriapsisS(builder, this.TIME_TO_PERIAPSIS_S);
+  PVSInstruments.addTimeToApoapsisS(builder, this.TIME_TO_APOAPSIS_S);
+  PVSInstruments.addInertialSpeedMS(builder, this.INERTIAL_SPEED_M_S);
+  PVSInstruments.addTargetDistanceM(builder, this.TARGET_DISTANCE_M);
+  PVSInstruments.addTargetSpeedMS(builder, this.TARGET_SPEED_M_S);
+  PVSInstruments.addTimeToArrivalS(builder, this.TIME_TO_ARRIVAL_S);
+  PVSInstruments.addDynamicPressurePa(builder, this.DYNAMIC_PRESSURE_PA);
+  PVSInstruments.addStagnationHeatFluxWM2(builder, this.STAGNATION_HEAT_FLUX_W_M2);
+  PVSInstruments.addActiveStageIndex(builder, this.ACTIVE_STAGE_INDEX);
+  PVSInstruments.addTwrCurrent(builder, this.TWR_CURRENT);
+  PVSInstruments.addProgradeBody(builder, (this.PROGRADE_BODY !== null ? this.PROGRADE_BODY!.pack(builder) : 0));
+  PVSInstruments.addRadialOutBody(builder, (this.RADIAL_OUT_BODY !== null ? this.RADIAL_OUT_BODY!.pack(builder) : 0));
+  PVSInstruments.addNormalBody(builder, (this.NORMAL_BODY !== null ? this.NORMAL_BODY!.pack(builder) : 0));
+  PVSInstruments.addTargetBody(builder, (this.TARGET_BODY !== null ? this.TARGET_BODY!.pack(builder) : 0));
+
+  return PVSInstruments.endPVSInstruments(builder);
 }
 }

@@ -1,0 +1,394 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "pvnSourceKind" : {
+      "type" : "string",
+      "enum": ["Unspecified", "ElementSet", "Ephemeris", "Observation", "Reference", "Forecast", "Model"]
+    },
+    "pvnLicenseClass" : {
+      "type" : "string",
+      "enum": ["Unspecified", "Reproducible", "CiteOnly", "ShareAlike", "NonCommercial"]
+    },
+    "wldPlaceRule" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "BODY_FIXED", "PARENT_RELATIVE", "STATION_BOUND", "TRAJECTORY", "PILOTED"]
+    },
+    "wldDeliveryMode" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "THERE_BEFORE", "CAME_ALONG", "ASSEMBLED_IN_PLACE"]
+    },
+    "wldEntityStatus" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "NOMINAL", "STOWED", "DEPLOYED", "DOCKED", "DEGRADED", "WRECKED", "DECOMMISSIONED"]
+    },
+    "PVNSourceReceipt" : {
+      "type" : "object",
+      "description" : "One retrieval of the source identified by the enclosing PVN.",
+      "properties" : {
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "RFC 3339 UTC time of retrieval with three fractional digits."
+              },
+        "SOURCE_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters."
+              },
+        "SOURCE_BYTES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Number of bytes covered by SOURCE_SHA256, including only the bytes\nreceived for a range request."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Public location of the retrieved material, free of access credentials."
+              },
+        "SOURCE_VERSION" : {
+                "type" : "string",
+                "description" : "Verbatim revision, edition or update marker when the source supplies one."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVN" : {
+      "type" : "object",
+      "description" : "Product Provenance",
+      "properties" : {
+        "SOURCE_ID" : {
+                "type" : "string",
+                "description" : "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources."
+              },
+        "SOURCE_KIND" : {
+                "$ref" : "#/definitions/pvnSourceKind",
+                "description" : "What kind of data the source supplies."
+              },
+        "ORIGINATOR" : {
+                "type" : "string",
+                "description" : "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage."
+              },
+        "PROVIDER_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data."
+              },
+        "PRODUCER" : {
+                "type" : "string",
+                "description" : "Identifier of the software that made the product from the source data,\nwith its version when it has one."
+              },
+        "LICENSE_CLASS" : {
+                "$ref" : "#/definitions/pvnLicenseClass",
+                "description" : "What the source's terms permit for the product."
+              },
+        "LICENSE_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register."
+              },
+        "LINEAGE" : {
+                "type" : "string",
+                "description" : "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL)."
+              },
+        "SOURCE_VERSION" : {
+                "type" : "string",
+                "description" : "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp."
+              },
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "RFC 3339 UTC fixed-millisecond time the source material was retrieved.\nFor several retrievals this is the latest time in SOURCE_RECEIPTS."
+              },
+        "SOURCE_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes."
+              },
+        "SOURCE_BYTES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated."
+              },
+        "PRODUCER_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+              },
+        "SOURCE_RECEIPTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PVNSourceReceipt"},
+                "description" : "An absent or empty vector leaves the scalar fields above in effect\nfor one retrieval.\nFor several retrievals, list every capture of the same SOURCE_ID\nand SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.\nOrder by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,\nascending by UTF-8 bytes with an absent revision treated as empty.\nLeave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and\nSOURCE_BYTES at zero. Each digest and length describes one retrieval."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "WLDVector3" : {
+      "type" : "object",
+      "description" : "Three-component double vector in SI meters.",
+      "properties" : {
+        "X" : {
+                "type" : "number"
+              },
+        "Y" : {
+                "type" : "number"
+              },
+        "Z" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "WLDQuaternion" : {
+      "type" : "object",
+      "description" : "Unit quaternion (W scalar part).",
+      "properties" : {
+        "X" : {
+                "type" : "number"
+              },
+        "Y" : {
+                "type" : "number"
+              },
+        "Z" : {
+                "type" : "number"
+              },
+        "W" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "WLDMechanismState" : {
+      "type" : "object",
+      "description" : "State of one articulated mechanism or hatch on a world entity.",
+      "properties" : {
+        "MECHANISM_ID" : {
+                "type" : "string",
+                "description" : "Mechanism identifier matching VAM/PVS node or station name."
+              },
+        "VALUE" : {
+                "type" : "number",
+                "description" : "Current normalized position or angle (0 stowed to 1 deployed, or rad)."
+              },
+        "TARGET_VALUE" : {
+                "type" : "number",
+                "description" : "Target value for an in-progress motion."
+              },
+        "START_EPOCH_TAI_S" : {
+                "type" : "number",
+                "description" : "Motion start and end epochs in TAI seconds since J2000."
+              },
+        "END_EPOCH_TAI_S" : {
+                "type" : "number"
+              },
+        "LOCKED" : {
+                "type" : "boolean",
+                "description" : "True when safety interlocks prevent motion."
+              }
+      },
+      "required" : ["MECHANISM_ID"],
+      "additionalProperties" : false
+    },
+    "WLDRoomState" : {
+      "type" : "object",
+      "description" : "Pressurized room or airlock state inside a cabin, station, or habitat.",
+      "properties" : {
+        "ROOM_ID" : {
+                "type" : "string"
+              },
+        "PRESSURE_PA" : {
+                "type" : "number"
+              },
+        "TEMPERATURE_K" : {
+                "type" : "number"
+              },
+        "OXYGEN_FRACTION" : {
+                "type" : "number"
+              },
+        "CO2_PA" : {
+                "type" : "number"
+              },
+        "POWERED" : {
+                "type" : "boolean"
+              }
+      },
+      "required" : ["ROOM_ID"],
+      "additionalProperties" : false
+    },
+    "WLDResourceStore" : {
+      "type" : "object",
+      "description" : "One consumable resource store (propellant, battery energy, O2, water, CO2).",
+      "properties" : {
+        "RESOURCE_KEY" : {
+                "type" : "string"
+              },
+        "QUANTITY" : {
+                "type" : "number"
+              },
+        "CAPACITY" : {
+                "type" : "number"
+              },
+        "UNITS" : {
+                "type" : "string"
+              },
+        "NET_RATE_PER_S" : {
+                "type" : "number"
+              }
+      },
+      "required" : ["RESOURCE_KEY"],
+      "additionalProperties" : false
+    },
+    "WLDEntity" : {
+      "type" : "object",
+      "description" : "One persistent entity in the world state.",
+      "properties" : {
+        "ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Stable unique identifier within the world."
+              },
+        "NAME" : {
+                "type" : "string",
+                "description" : "Human-readable display name."
+              },
+        "ENTITY_KIND" : {
+                "type" : "string",
+                "description" : "Canonical domain kind (e.g. \"LAUNCH_VEHICLE\", \"STATION\", \"OUTPOST_HAB\", \"SOLAR_ARRAY\", \"ROVER\", \"PERSON\", \"REFLECTOR\")."
+              },
+        "STATUS" : {
+                "$ref" : "#/definitions/wldEntityStatus"
+              },
+        "PLACE_RULE" : {
+                "$ref" : "#/definitions/wldPlaceRule"
+              },
+        "DELIVERY_MODE" : {
+                "$ref" : "#/definitions/wldDeliveryMode"
+              },
+        "BODY_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "NAIF ID of the central body (399 Earth, 301 Moon, 499 Mars). 0 if unset."
+              },
+        "FRAME_NAME" : {
+                "type" : "string",
+                "description" : "Body-fixed frame name (e.g. \"WGS84\", \"MOON_ME\", \"IAU_MARS\")."
+              },
+        "PARENT_ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Parent entity ID for PARENT_RELATIVE or STATION_BOUND placement."
+              },
+        "STATION_ID" : {
+                "type" : "string",
+                "description" : "Named VAMStation on PARENT_ENTITY_ID when STATION_BOUND."
+              },
+        "POSITION_M" : {
+                "$ref" : "#/definitions/WLDVector3",
+                "description" : "Position in body-fixed or parent-local frame, m."
+              },
+        "VELOCITY_M_S" : {
+                "$ref" : "#/definitions/WLDVector3",
+                "description" : "Velocity in body-fixed or parent-local frame, m/s."
+              },
+        "ORIENTATION" : {
+                "$ref" : "#/definitions/WLDQuaternion",
+                "description" : "Orientation quaternion (entity-to-parent or entity-to-body-fixed)."
+              },
+        "VAS_CID" : {
+                "type" : "string",
+                "description" : "Content addresses of linked canonical definitions."
+              },
+        "ROC_CID" : {
+                "type" : "string"
+              },
+        "VAM_CID" : {
+                "type" : "string"
+              },
+        "PVD_VEHICLE_ID" : {
+                "type" : "string"
+              },
+        "SIT_ID" : {
+                "type" : "string"
+              },
+        "DMG_CID" : {
+                "type" : "string"
+              },
+        "PHYSICS_HOST_PEER_ID" : {
+                "type" : "string",
+                "description" : "Active physics host peer ID (co-op authority)."
+              },
+        "SEAT_HOLDER_PEER_ID" : {
+                "type" : "string",
+                "description" : "Current seated operator peer ID (empty when unattended)."
+              },
+        "CONNECTED_ENTITY_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Linked outpost power/propellant/comms grid entity IDs."
+              },
+        "MECHANISMS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/WLDMechanismState"}
+              },
+        "ROOMS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/WLDRoomState"}
+              },
+        "STORES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/WLDResourceStore"}
+              },
+        "LAST_ORDER_SEQUENCE" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Last order sequence number that mutated this entity."
+              }
+      },
+      "required" : ["ENTITY_ID"],
+      "additionalProperties" : false
+    },
+    "WLD" : {
+      "type" : "object",
+      "description" : "Persistent World State ($WLD)",
+      "properties" : {
+        "ID" : {
+                "type" : "string",
+                "description" : "Unique world identifier."
+              },
+        "SCENARIO_ID" : {
+                "type" : "string",
+                "description" : "Linked scenario identifier ($SCN.ID)."
+              },
+        "EPOCH_TAI_S" : {
+                "type" : "number",
+                "description" : "World epoch in TAI seconds after J2000 (JD 2451545.0 TAI)."
+              },
+        "EPOCH_UTC" : {
+                "type" : "string",
+                "description" : "ISO 8601 UTC timestamp matching EPOCH_TAI_S."
+              },
+        "IS_CHECKPOINT" : {
+                "type" : "boolean",
+                "description" : "True for a complete world checkpoint; false for a delta containing only mutated entities."
+              },
+        "PARENT_WLD_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the prior $WLD checkpoint this record builds on."
+              },
+        "LAST_ORDER_SEQUENCE" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Highest $ORD sequence number folded into this state."
+              },
+        "LAST_ORDER_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the last folded $ORD record."
+              },
+        "STATE_HASH_SHA256" : {
+                "type" : "string",
+                "description" : "Deterministic SHA-256 hex digest of canonical folded state."
+              },
+        "ENTITIES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/WLDEntity"},
+                "description" : "World entities (complete list for checkpoints, changed entities for deltas)."
+              },
+        "REMOVED_ENTITY_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Entity IDs removed in a delta record."
+              },
+        "PROVENANCE" : {
+                "$ref" : "#/definitions/PVN"
+              },
+        "NOTES" : {
+                "type" : "string"
+              }
+      },
+      "required" : ["ID"],
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/WLD"
+}

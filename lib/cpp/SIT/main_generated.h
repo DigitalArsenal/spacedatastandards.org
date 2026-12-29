@@ -47,6 +47,9 @@ struct OffshoreConstraintsBuilder;
 struct SITAssetInventory;
 struct SITAssetInventoryBuilder;
 
+struct SITLaunchPadSpec;
+struct SITLaunchPadSpecBuilder;
+
 struct SIT;
 struct SITBuilder;
 
@@ -1713,6 +1716,228 @@ inline ::flatbuffers::Offset<SITAssetInventory> CreateSITAssetInventoryDirect(
       CITATION);
 }
 
+/// Orbital launch pad geometry, safety corridor, and recovery hardware specifications.
+/// All quantities in SI units; NaN / -1 mean not stated.
+struct SITLaunchPadSpec FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SITLaunchPadSpecBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_MOUNT_HEIGHT_M = 4,
+    VT_FLAME_TRENCH_AZIMUTH_DEG = 6,
+    VT_CLAMP_RADIUS_M = 8,
+    VT_CLAMP_COUNT = 10,
+    VT_TOWER_OFFSET_EAST_M = 12,
+    VT_TOWER_OFFSET_NORTH_M = 14,
+    VT_TOWER_HEIGHT_M = 16,
+    VT_CATCH_ARM_MIN_HEIGHT_M = 18,
+    VT_CATCH_ARM_MAX_HEIGHT_M = 20,
+    VT_DELUGE_FLOW_RATE_M3_S = 22,
+    VT_LAUNCH_AZIMUTH_MIN_DEG = 24,
+    VT_LAUNCH_AZIMUTH_MAX_DEG = 26,
+    VT_PAD_VAM_CID = 28,
+    VT_CITATION = 30
+  };
+  /// Launch mount elevation above local terrain surface, m.
+  double MOUNT_HEIGHT_M() const {
+    return GetField<double>(VT_MOUNT_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Primary flame-trench exhaust exit azimuth, degrees clockwise from true north.
+  double FLAME_TRENCH_AZIMUTH_DEG() const {
+    return GetField<double>(VT_FLAME_TRENCH_AZIMUTH_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Hold-down clamp ring radius from pad centerline, m.
+  double CLAMP_RADIUS_M() const {
+    return GetField<double>(VT_CLAMP_RADIUS_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Number of pad hold-down clamps. -1: not stated.
+  int16_t CLAMP_COUNT() const {
+    return GetField<int16_t>(VT_CLAMP_COUNT, -1);
+  }
+  /// Service/catch tower offset east and north of pad centerline, m.
+  double TOWER_OFFSET_EAST_M() const {
+    return GetField<double>(VT_TOWER_OFFSET_EAST_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  double TOWER_OFFSET_NORTH_M() const {
+    return GetField<double>(VT_TOWER_OFFSET_NORTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Service/catch tower total height above pad deck, m.
+  double TOWER_HEIGHT_M() const {
+    return GetField<double>(VT_TOWER_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Booster catch-arm vertical travel bounds above pad deck, m.
+  double CATCH_ARM_MIN_HEIGHT_M() const {
+    return GetField<double>(VT_CATCH_ARM_MIN_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  double CATCH_ARM_MAX_HEIGHT_M() const {
+    return GetField<double>(VT_CATCH_ARM_MAX_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Sound-suppression water deluge volumetric flow rate, m^3/s.
+  double DELUGE_FLOW_RATE_M3_S() const {
+    return GetField<double>(VT_DELUGE_FLOW_RATE_M3_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Permitted launch flight azimuth corridor, degrees clockwise from true north.
+  double LAUNCH_AZIMUTH_MIN_DEG() const {
+    return GetField<double>(VT_LAUNCH_AZIMUTH_MIN_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  double LAUNCH_AZIMUTH_MAX_DEG() const {
+    return GetField<double>(VT_LAUNCH_AZIMUTH_MAX_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// CIDv1 of the canonical pad complex 3D $VAM asset.
+  const ::flatbuffers::String *PAD_VAM_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PAD_VAM_CID);
+  }
+  /// Source citation supporting these launch pad figures.
+  const SITCitation *CITATION() const {
+    return GetPointer<const SITCitation *>(VT_CITATION);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_MOUNT_HEIGHT_M, 8) &&
+           VerifyField<double>(verifier, VT_FLAME_TRENCH_AZIMUTH_DEG, 8) &&
+           VerifyField<double>(verifier, VT_CLAMP_RADIUS_M, 8) &&
+           VerifyField<int16_t>(verifier, VT_CLAMP_COUNT, 2) &&
+           VerifyField<double>(verifier, VT_TOWER_OFFSET_EAST_M, 8) &&
+           VerifyField<double>(verifier, VT_TOWER_OFFSET_NORTH_M, 8) &&
+           VerifyField<double>(verifier, VT_TOWER_HEIGHT_M, 8) &&
+           VerifyField<double>(verifier, VT_CATCH_ARM_MIN_HEIGHT_M, 8) &&
+           VerifyField<double>(verifier, VT_CATCH_ARM_MAX_HEIGHT_M, 8) &&
+           VerifyField<double>(verifier, VT_DELUGE_FLOW_RATE_M3_S, 8) &&
+           VerifyField<double>(verifier, VT_LAUNCH_AZIMUTH_MIN_DEG, 8) &&
+           VerifyField<double>(verifier, VT_LAUNCH_AZIMUTH_MAX_DEG, 8) &&
+           VerifyOffset(verifier, VT_PAD_VAM_CID) &&
+           verifier.VerifyString(PAD_VAM_CID()) &&
+           VerifyOffset(verifier, VT_CITATION) &&
+           verifier.VerifyTable(CITATION()) &&
+           verifier.EndTable();
+  }
+};
+
+struct SITLaunchPadSpecBuilder {
+  typedef SITLaunchPadSpec Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_MOUNT_HEIGHT_M(double MOUNT_HEIGHT_M) {
+    fbb_.AddElement<double>(SITLaunchPadSpec::VT_MOUNT_HEIGHT_M, MOUNT_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FLAME_TRENCH_AZIMUTH_DEG(double FLAME_TRENCH_AZIMUTH_DEG) {
+    fbb_.AddElement<double>(SITLaunchPadSpec::VT_FLAME_TRENCH_AZIMUTH_DEG, FLAME_TRENCH_AZIMUTH_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CLAMP_RADIUS_M(double CLAMP_RADIUS_M) {
+    fbb_.AddElement<double>(SITLaunchPadSpec::VT_CLAMP_RADIUS_M, CLAMP_RADIUS_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CLAMP_COUNT(int16_t CLAMP_COUNT) {
+    fbb_.AddElement<int16_t>(SITLaunchPadSpec::VT_CLAMP_COUNT, CLAMP_COUNT, -1);
+  }
+  void add_TOWER_OFFSET_EAST_M(double TOWER_OFFSET_EAST_M) {
+    fbb_.AddElement<double>(SITLaunchPadSpec::VT_TOWER_OFFSET_EAST_M, TOWER_OFFSET_EAST_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TOWER_OFFSET_NORTH_M(double TOWER_OFFSET_NORTH_M) {
+    fbb_.AddElement<double>(SITLaunchPadSpec::VT_TOWER_OFFSET_NORTH_M, TOWER_OFFSET_NORTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TOWER_HEIGHT_M(double TOWER_HEIGHT_M) {
+    fbb_.AddElement<double>(SITLaunchPadSpec::VT_TOWER_HEIGHT_M, TOWER_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CATCH_ARM_MIN_HEIGHT_M(double CATCH_ARM_MIN_HEIGHT_M) {
+    fbb_.AddElement<double>(SITLaunchPadSpec::VT_CATCH_ARM_MIN_HEIGHT_M, CATCH_ARM_MIN_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CATCH_ARM_MAX_HEIGHT_M(double CATCH_ARM_MAX_HEIGHT_M) {
+    fbb_.AddElement<double>(SITLaunchPadSpec::VT_CATCH_ARM_MAX_HEIGHT_M, CATCH_ARM_MAX_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DELUGE_FLOW_RATE_M3_S(double DELUGE_FLOW_RATE_M3_S) {
+    fbb_.AddElement<double>(SITLaunchPadSpec::VT_DELUGE_FLOW_RATE_M3_S, DELUGE_FLOW_RATE_M3_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LAUNCH_AZIMUTH_MIN_DEG(double LAUNCH_AZIMUTH_MIN_DEG) {
+    fbb_.AddElement<double>(SITLaunchPadSpec::VT_LAUNCH_AZIMUTH_MIN_DEG, LAUNCH_AZIMUTH_MIN_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LAUNCH_AZIMUTH_MAX_DEG(double LAUNCH_AZIMUTH_MAX_DEG) {
+    fbb_.AddElement<double>(SITLaunchPadSpec::VT_LAUNCH_AZIMUTH_MAX_DEG, LAUNCH_AZIMUTH_MAX_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PAD_VAM_CID(::flatbuffers::Offset<::flatbuffers::String> PAD_VAM_CID) {
+    fbb_.AddOffset(SITLaunchPadSpec::VT_PAD_VAM_CID, PAD_VAM_CID);
+  }
+  void add_CITATION(::flatbuffers::Offset<SITCitation> CITATION) {
+    fbb_.AddOffset(SITLaunchPadSpec::VT_CITATION, CITATION);
+  }
+  explicit SITLaunchPadSpecBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SITLaunchPadSpec> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SITLaunchPadSpec>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SITLaunchPadSpec> CreateSITLaunchPadSpec(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double MOUNT_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    double FLAME_TRENCH_AZIMUTH_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double CLAMP_RADIUS_M = std::numeric_limits<double>::quiet_NaN(),
+    int16_t CLAMP_COUNT = -1,
+    double TOWER_OFFSET_EAST_M = std::numeric_limits<double>::quiet_NaN(),
+    double TOWER_OFFSET_NORTH_M = std::numeric_limits<double>::quiet_NaN(),
+    double TOWER_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    double CATCH_ARM_MIN_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    double CATCH_ARM_MAX_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    double DELUGE_FLOW_RATE_M3_S = std::numeric_limits<double>::quiet_NaN(),
+    double LAUNCH_AZIMUTH_MIN_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LAUNCH_AZIMUTH_MAX_DEG = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> PAD_VAM_CID = 0,
+    ::flatbuffers::Offset<SITCitation> CITATION = 0) {
+  SITLaunchPadSpecBuilder builder_(_fbb);
+  builder_.add_LAUNCH_AZIMUTH_MAX_DEG(LAUNCH_AZIMUTH_MAX_DEG);
+  builder_.add_LAUNCH_AZIMUTH_MIN_DEG(LAUNCH_AZIMUTH_MIN_DEG);
+  builder_.add_DELUGE_FLOW_RATE_M3_S(DELUGE_FLOW_RATE_M3_S);
+  builder_.add_CATCH_ARM_MAX_HEIGHT_M(CATCH_ARM_MAX_HEIGHT_M);
+  builder_.add_CATCH_ARM_MIN_HEIGHT_M(CATCH_ARM_MIN_HEIGHT_M);
+  builder_.add_TOWER_HEIGHT_M(TOWER_HEIGHT_M);
+  builder_.add_TOWER_OFFSET_NORTH_M(TOWER_OFFSET_NORTH_M);
+  builder_.add_TOWER_OFFSET_EAST_M(TOWER_OFFSET_EAST_M);
+  builder_.add_CLAMP_RADIUS_M(CLAMP_RADIUS_M);
+  builder_.add_FLAME_TRENCH_AZIMUTH_DEG(FLAME_TRENCH_AZIMUTH_DEG);
+  builder_.add_MOUNT_HEIGHT_M(MOUNT_HEIGHT_M);
+  builder_.add_CITATION(CITATION);
+  builder_.add_PAD_VAM_CID(PAD_VAM_CID);
+  builder_.add_CLAMP_COUNT(CLAMP_COUNT);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SITLaunchPadSpec> CreateSITLaunchPadSpecDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double MOUNT_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    double FLAME_TRENCH_AZIMUTH_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double CLAMP_RADIUS_M = std::numeric_limits<double>::quiet_NaN(),
+    int16_t CLAMP_COUNT = -1,
+    double TOWER_OFFSET_EAST_M = std::numeric_limits<double>::quiet_NaN(),
+    double TOWER_OFFSET_NORTH_M = std::numeric_limits<double>::quiet_NaN(),
+    double TOWER_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    double CATCH_ARM_MIN_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    double CATCH_ARM_MAX_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    double DELUGE_FLOW_RATE_M3_S = std::numeric_limits<double>::quiet_NaN(),
+    double LAUNCH_AZIMUTH_MIN_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LAUNCH_AZIMUTH_MAX_DEG = std::numeric_limits<double>::quiet_NaN(),
+    const char *PAD_VAM_CID = nullptr,
+    ::flatbuffers::Offset<SITCitation> CITATION = 0) {
+  auto PAD_VAM_CID__ = PAD_VAM_CID ? _fbb.CreateString(PAD_VAM_CID) : 0;
+  return CreateSITLaunchPadSpec(
+      _fbb,
+      MOUNT_HEIGHT_M,
+      FLAME_TRENCH_AZIMUTH_DEG,
+      CLAMP_RADIUS_M,
+      CLAMP_COUNT,
+      TOWER_OFFSET_EAST_M,
+      TOWER_OFFSET_NORTH_M,
+      TOWER_HEIGHT_M,
+      CATCH_ARM_MIN_HEIGHT_M,
+      CATCH_ARM_MAX_HEIGHT_M,
+      DELUGE_FLOW_RATE_M3_S,
+      LAUNCH_AZIMUTH_MIN_DEG,
+      LAUNCH_AZIMUTH_MAX_DEG,
+      PAD_VAM_CID__,
+      CITATION);
+}
+
 /// Site Information Message
 struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef SITBuilder Builder;
@@ -1764,7 +1989,8 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_OFFSHORE_CONSTRAINTS = 92,
     VT_ARRAY_ELEMENT_COUNT = 94,
     VT_MAX_SUBARRAY_COUNT = 96,
-    VT_ASSET_INVENTORY = 98
+    VT_ASSET_INVENTORY = 98,
+    VT_LAUNCH_PAD_SPEC = 100
   };
   /// Unique identifier for the site, BE_NUMBER
   const ::flatbuffers::String *ID() const {
@@ -1978,6 +2204,10 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<SITAssetInventory>> *ASSET_INVENTORY() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SITAssetInventory>> *>(VT_ASSET_INVENTORY);
   }
+  /// Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.
+  const SITLaunchPadSpec *LAUNCH_PAD_SPEC() const {
+    return GetPointer<const SITLaunchPadSpec *>(VT_LAUNCH_PAD_SPEC);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2073,6 +2303,8 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_ASSET_INVENTORY) &&
            verifier.VerifyVector(ASSET_INVENTORY()) &&
            verifier.VerifyVectorOfTables(ASSET_INVENTORY()) &&
+           VerifyOffset(verifier, VT_LAUNCH_PAD_SPEC) &&
+           verifier.VerifyTable(LAUNCH_PAD_SPEC()) &&
            verifier.EndTable();
   }
 };
@@ -2225,6 +2457,9 @@ struct SITBuilder {
   void add_ASSET_INVENTORY(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SITAssetInventory>>> ASSET_INVENTORY) {
     fbb_.AddOffset(SIT::VT_ASSET_INVENTORY, ASSET_INVENTORY);
   }
+  void add_LAUNCH_PAD_SPEC(::flatbuffers::Offset<SITLaunchPadSpec> LAUNCH_PAD_SPEC) {
+    fbb_.AddOffset(SIT::VT_LAUNCH_PAD_SPEC, LAUNCH_PAD_SPEC);
+  }
   explicit SITBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2285,8 +2520,10 @@ inline ::flatbuffers::Offset<SIT> CreateSIT(
     ::flatbuffers::Offset<OffshoreConstraints> OFFSHORE_CONSTRAINTS = 0,
     uint32_t ARRAY_ELEMENT_COUNT = 0,
     uint16_t MAX_SUBARRAY_COUNT = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SITAssetInventory>>> ASSET_INVENTORY = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SITAssetInventory>>> ASSET_INVENTORY = 0,
+    ::flatbuffers::Offset<SITLaunchPadSpec> LAUNCH_PAD_SPEC = 0) {
   SITBuilder builder_(_fbb);
+  builder_.add_LAUNCH_PAD_SPEC(LAUNCH_PAD_SPEC);
   builder_.add_ASSET_INVENTORY(ASSET_INVENTORY);
   builder_.add_ARRAY_ELEMENT_COUNT(ARRAY_ELEMENT_COUNT);
   builder_.add_OFFSHORE_CONSTRAINTS(OFFSHORE_CONSTRAINTS);
@@ -2387,7 +2624,8 @@ inline ::flatbuffers::Offset<SIT> CreateSITDirect(
     ::flatbuffers::Offset<OffshoreConstraints> OFFSHORE_CONSTRAINTS = 0,
     uint32_t ARRAY_ELEMENT_COUNT = 0,
     uint16_t MAX_SUBARRAY_COUNT = 0,
-    const std::vector<::flatbuffers::Offset<SITAssetInventory>> *ASSET_INVENTORY = nullptr) {
+    const std::vector<::flatbuffers::Offset<SITAssetInventory>> *ASSET_INVENTORY = nullptr,
+    ::flatbuffers::Offset<SITLaunchPadSpec> LAUNCH_PAD_SPEC = 0) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto ABBREVIATION__ = ABBREVIATION ? _fbb.CreateString(ABBREVIATION) : 0;
@@ -2467,7 +2705,8 @@ inline ::flatbuffers::Offset<SIT> CreateSITDirect(
       OFFSHORE_CONSTRAINTS,
       ARRAY_ELEMENT_COUNT,
       MAX_SUBARRAY_COUNT,
-      ASSET_INVENTORY__);
+      ASSET_INVENTORY__,
+      LAUNCH_PAD_SPEC);
 }
 
 inline const SIT *GetSIT(const void *buf) {

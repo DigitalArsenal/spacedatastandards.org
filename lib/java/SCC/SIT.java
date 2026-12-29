@@ -323,6 +323,11 @@ public final class SIT extends com.google.flatbuffers.Table {
   public int ASSET_INVENTORYLength() { int o = __offset(98); return o != 0 ? __vector_len(o) : 0; }
   public SITAssetInventory.Vector assetInventoryVector() { return assetInventoryVector(new SITAssetInventory.Vector()); }
   public SITAssetInventory.Vector assetInventoryVector(SITAssetInventory.Vector obj) { int o = __offset(98); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.
+   */
+  public SITLaunchPadSpec LAUNCH_PAD_SPEC() { return LAUNCH_PAD_SPEC(new SITLaunchPadSpec()); }
+  public SITLaunchPadSpec LAUNCH_PAD_SPEC(SITLaunchPadSpec obj) { int o = __offset(100); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createSIT(FlatBufferBuilder builder,
       int IDOffset,
@@ -372,8 +377,10 @@ public final class SIT extends com.google.flatbuffers.Table {
       int OFFSHORE_CONSTRAINTSOffset,
       long ARRAY_ELEMENT_COUNT,
       int MAX_SUBARRAY_COUNT,
-      int ASSET_INVENTORYOffset) {
-    builder.startTable(48);
+      int ASSET_INVENTORYOffset,
+      int LAUNCH_PAD_SPECOffset) {
+    builder.startTable(49);
+    SIT.addLaunchPadSpec(builder, LAUNCH_PAD_SPECOffset);
     SIT.addAssetInventory(builder, ASSET_INVENTORYOffset);
     SIT.addArrayElementCount(builder, ARRAY_ELEMENT_COUNT);
     SIT.addOffshoreConstraints(builder, OFFSHORE_CONSTRAINTSOffset);
@@ -425,7 +432,7 @@ public final class SIT extends com.google.flatbuffers.Table {
     return SIT.endSIT(builder);
   }
 
-  public static void startSIT(FlatBufferBuilder builder) { builder.startTable(48); }
+  public static void startSIT(FlatBufferBuilder builder) { builder.startTable(49); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addAbbreviation(FlatBufferBuilder builder, int ABBREVIATIONOffset) { builder.addOffset(2, ABBREVIATIONOffset, 0); }
@@ -488,6 +495,7 @@ public final class SIT extends com.google.flatbuffers.Table {
   public static void addAssetInventory(FlatBufferBuilder builder, int ASSET_INVENTORYOffset) { builder.addOffset(47, ASSET_INVENTORYOffset, 0); }
   public static int createAssetInventoryVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startAssetInventoryVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addLaunchPadSpec(FlatBufferBuilder builder, int LAUNCH_PAD_SPECOffset) { builder.addOffset(48, LAUNCH_PAD_SPECOffset, 0); }
   public static int endSIT(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

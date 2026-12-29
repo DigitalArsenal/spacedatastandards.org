@@ -135,21 +135,39 @@ class VAMMetrics extends Table
     }
 
     /**
+     * @return uint
+     */
+    public function getJOINT_COUNT()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
+    /**
+     * @return uint
+     */
+    public function getSKIN_COUNT()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
+    /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startVAMMetrics(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(11);
+        $builder->StartObject(13);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return VAMMetrics
      */
-    public static function createVAMMetrics(FlatBufferBuilder $builder, $TRIANGLE_COUNT, $VERTEX_COUNT, $PRIMITIVE_COUNT, $DRAW_CALL_COUNT, $MATERIAL_COUNT, $TEXTURE_COUNT, $TEXTURE_BYTES, $ANIMATION_COUNT, $BOUNDING_BOX_MIN, $BOUNDING_BOX_MAX, $DIMENSIONS_METERS)
+    public static function createVAMMetrics(FlatBufferBuilder $builder, $TRIANGLE_COUNT, $VERTEX_COUNT, $PRIMITIVE_COUNT, $DRAW_CALL_COUNT, $MATERIAL_COUNT, $TEXTURE_COUNT, $TEXTURE_BYTES, $ANIMATION_COUNT, $BOUNDING_BOX_MIN, $BOUNDING_BOX_MAX, $DIMENSIONS_METERS, $JOINT_COUNT, $SKIN_COUNT)
     {
-        $builder->startObject(11);
+        $builder->startObject(13);
         self::addTRIANGLE_COUNT($builder, $TRIANGLE_COUNT);
         self::addVERTEX_COUNT($builder, $VERTEX_COUNT);
         self::addPRIMITIVE_COUNT($builder, $PRIMITIVE_COUNT);
@@ -161,6 +179,8 @@ class VAMMetrics extends Table
         self::addBOUNDING_BOX_MIN($builder, $BOUNDING_BOX_MIN);
         self::addBOUNDING_BOX_MAX($builder, $BOUNDING_BOX_MAX);
         self::addDIMENSIONS_METERS($builder, $DIMENSIONS_METERS);
+        self::addJOINT_COUNT($builder, $JOINT_COUNT);
+        self::addSKIN_COUNT($builder, $SKIN_COUNT);
         $o = $builder->endObject();
         return $o;
     }
@@ -273,6 +293,26 @@ class VAMMetrics extends Table
     public static function addDIMENSIONS_METERS(FlatBufferBuilder $builder, $DIMENSIONS_METERS)
     {
         $builder->addOffsetX(10, $DIMENSIONS_METERS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addJOINT_COUNT(FlatBufferBuilder $builder, $JOINT_COUNT)
+    {
+        $builder->addUintX(11, $JOINT_COUNT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addSKIN_COUNT(FlatBufferBuilder $builder, $SKIN_COUNT)
+    {
+        $builder->addUintX(12, $SKIN_COUNT, 0);
     }
 
     /**

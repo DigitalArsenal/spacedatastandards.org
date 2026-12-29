@@ -6,15 +6,16 @@ extern crate alloc;
 pub const ENUM_MIN_VISUAL_ASSET_VARIANT_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_VISUAL_ASSET_VARIANT_KIND: i8 = 3;
+pub const ENUM_MAX_VISUAL_ASSET_VARIANT_KIND: i8 = 4;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_VISUAL_ASSET_VARIANT_KIND: [visualAssetVariantKind; 4] = [
+pub const ENUM_VALUES_VISUAL_ASSET_VARIANT_KIND: [visualAssetVariantKind; 5] = [
     visualAssetVariantKind::SOURCE,
     visualAssetVariantKind::OPTIMIZED,
     visualAssetVariantKind::LOD,
     visualAssetVariantKind::ALTERNATE,
+    visualAssetVariantKind::INTERIOR,
 ];
 
 /// Role of one visual asset variant.
@@ -28,14 +29,16 @@ impl visualAssetVariantKind {
     pub const OPTIMIZED: Self = Self(1);
     pub const LOD: Self = Self(2);
     pub const ALTERNATE: Self = Self(3);
+    pub const INTERIOR: Self = Self(4);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_MAX: i8 = 4;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::SOURCE,
         Self::OPTIMIZED,
         Self::LOD,
         Self::ALTERNATE,
+        Self::INTERIOR,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -45,6 +48,7 @@ impl visualAssetVariantKind {
             Self::OPTIMIZED => Some("OPTIMIZED"),
             Self::LOD => Some("LOD"),
             Self::ALTERNATE => Some("ALTERNATE"),
+            Self::INTERIOR => Some("INTERIOR"),
             _ => None,
         }
     }
@@ -758,17 +762,26 @@ impl ::flatbuffers::SimpleToVerifyInSlice for visualAssetReviewerRole {}
 pub const ENUM_MIN_VISUAL_ASSET_PART_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_VISUAL_ASSET_PART_KIND: i8 = 5;
+pub const ENUM_MAX_VISUAL_ASSET_PART_KIND: i8 = 14;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_VISUAL_ASSET_PART_KIND: [visualAssetPartKind; 6] = [
+pub const ENUM_VALUES_VISUAL_ASSET_PART_KIND: [visualAssetPartKind; 15] = [
     visualAssetPartKind::UNSPECIFIED,
     visualAssetPartKind::STAGE,
     visualAssetPartKind::BOOSTER,
     visualAssetPartKind::FAIRING,
     visualAssetPartKind::CAPSULE,
     visualAssetPartKind::OTHER,
+    visualAssetPartKind::ENGINE_CLUSTER,
+    visualAssetPartKind::INTERSTAGE,
+    visualAssetPartKind::GRID_FIN,
+    visualAssetPartKind::LANDING_LEG,
+    visualAssetPartKind::PARACHUTE,
+    visualAssetPartKind::DOCKING_PORT,
+    visualAssetPartKind::ROBOTIC_ARM,
+    visualAssetPartKind::OUTPOST_MODULE,
+    visualAssetPartKind::PAD_STRUCTURE,
 ];
 
 /// What a part of a vehicle model is. Append new values only; never reorder or reuse existing values.
@@ -790,9 +803,18 @@ impl visualAssetPartKind {
     pub const CAPSULE: Self = Self(4);
     /// A part of a kind not listed here; NAME says what it is.
     pub const OTHER: Self = Self(5);
+    pub const ENGINE_CLUSTER: Self = Self(6);
+    pub const INTERSTAGE: Self = Self(7);
+    pub const GRID_FIN: Self = Self(8);
+    pub const LANDING_LEG: Self = Self(9);
+    pub const PARACHUTE: Self = Self(10);
+    pub const DOCKING_PORT: Self = Self(11);
+    pub const ROBOTIC_ARM: Self = Self(12);
+    pub const OUTPOST_MODULE: Self = Self(13);
+    pub const PAD_STRUCTURE: Self = Self(14);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_MAX: i8 = 14;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::STAGE,
@@ -800,6 +822,15 @@ impl visualAssetPartKind {
         Self::FAIRING,
         Self::CAPSULE,
         Self::OTHER,
+        Self::ENGINE_CLUSTER,
+        Self::INTERSTAGE,
+        Self::GRID_FIN,
+        Self::LANDING_LEG,
+        Self::PARACHUTE,
+        Self::DOCKING_PORT,
+        Self::ROBOTIC_ARM,
+        Self::OUTPOST_MODULE,
+        Self::PAD_STRUCTURE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -811,6 +842,15 @@ impl visualAssetPartKind {
             Self::FAIRING => Some("FAIRING"),
             Self::CAPSULE => Some("CAPSULE"),
             Self::OTHER => Some("OTHER"),
+            Self::ENGINE_CLUSTER => Some("ENGINE_CLUSTER"),
+            Self::INTERSTAGE => Some("INTERSTAGE"),
+            Self::GRID_FIN => Some("GRID_FIN"),
+            Self::LANDING_LEG => Some("LANDING_LEG"),
+            Self::PARACHUTE => Some("PARACHUTE"),
+            Self::DOCKING_PORT => Some("DOCKING_PORT"),
+            Self::ROBOTIC_ARM => Some("ROBOTIC_ARM"),
+            Self::OUTPOST_MODULE => Some("OUTPOST_MODULE"),
+            Self::PAD_STRUCTURE => Some("PAD_STRUCTURE"),
             _ => None,
         }
     }
@@ -2576,6 +2616,8 @@ impl<'a> VAMMetrics<'a> {
     pub const VT_BOUNDING_BOX_MIN: ::flatbuffers::VOffsetT = 20;
     pub const VT_BOUNDING_BOX_MAX: ::flatbuffers::VOffsetT = 22;
     pub const VT_DIMENSIONS_METERS: ::flatbuffers::VOffsetT = 24;
+    pub const VT_JOINT_COUNT: ::flatbuffers::VOffsetT = 26;
+    pub const VT_SKIN_COUNT: ::flatbuffers::VOffsetT = 28;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2591,6 +2633,8 @@ impl<'a> VAMMetrics<'a> {
         builder.add_TEXTURE_BYTES(args.TEXTURE_BYTES);
         builder.add_VERTEX_COUNT(args.VERTEX_COUNT);
         builder.add_TRIANGLE_COUNT(args.TRIANGLE_COUNT);
+        builder.add_SKIN_COUNT(args.SKIN_COUNT);
+        builder.add_JOINT_COUNT(args.JOINT_COUNT);
         if let Some(x) = args.DIMENSIONS_METERS { builder.add_DIMENSIONS_METERS(x); }
         if let Some(x) = args.BOUNDING_BOX_MAX { builder.add_BOUNDING_BOX_MAX(x); }
         if let Some(x) = args.BOUNDING_BOX_MIN { builder.add_BOUNDING_BOX_MIN(x); }
@@ -2620,6 +2664,8 @@ impl<'a> VAMMetrics<'a> {
         let DIMENSIONS_METERS = self.DIMENSIONS_METERS().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let JOINT_COUNT = self.JOINT_COUNT();
+        let SKIN_COUNT = self.SKIN_COUNT();
         VAMMetricsT {
             TRIANGLE_COUNT,
             VERTEX_COUNT,
@@ -2632,6 +2678,8 @@ impl<'a> VAMMetrics<'a> {
             BOUNDING_BOX_MIN,
             BOUNDING_BOX_MAX,
             DIMENSIONS_METERS,
+            JOINT_COUNT,
+            SKIN_COUNT,
         }
     }
 
@@ -2722,6 +2770,22 @@ impl<'a> VAMMetrics<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VAMVector3>>(VAMMetrics::VT_DIMENSIONS_METERS, None)}
     }
+
+    #[inline]
+    pub fn JOINT_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(VAMMetrics::VT_JOINT_COUNT, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SKIN_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(VAMMetrics::VT_SKIN_COUNT, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for VAMMetrics<'_> {
@@ -2741,6 +2805,8 @@ impl ::flatbuffers::Verifiable for VAMMetrics<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<VAMVector3>>("BOUNDING_BOX_MIN", Self::VT_BOUNDING_BOX_MIN, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<VAMVector3>>("BOUNDING_BOX_MAX", Self::VT_BOUNDING_BOX_MAX, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<VAMVector3>>("DIMENSIONS_METERS", Self::VT_DIMENSIONS_METERS, false)?
+            .visit_field::<u32>("JOINT_COUNT", Self::VT_JOINT_COUNT, false)?
+            .visit_field::<u32>("SKIN_COUNT", Self::VT_SKIN_COUNT, false)?
             .finish();
         Ok(())
     }
@@ -2758,6 +2824,8 @@ pub struct VAMMetricsArgs<'a> {
     pub BOUNDING_BOX_MIN: Option<::flatbuffers::WIPOffset<VAMVector3<'a>>>,
     pub BOUNDING_BOX_MAX: Option<::flatbuffers::WIPOffset<VAMVector3<'a>>>,
     pub DIMENSIONS_METERS: Option<::flatbuffers::WIPOffset<VAMVector3<'a>>>,
+    pub JOINT_COUNT: u32,
+    pub SKIN_COUNT: u32,
 }
 
 impl<'a> Default for VAMMetricsArgs<'a> {
@@ -2775,6 +2843,8 @@ impl<'a> Default for VAMMetricsArgs<'a> {
             BOUNDING_BOX_MIN: None,
             BOUNDING_BOX_MAX: None,
             DIMENSIONS_METERS: None,
+            JOINT_COUNT: 0,
+            SKIN_COUNT: 0,
         }
     }
 }
@@ -2841,6 +2911,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> VAMMetricsBuilder<'a, 'b, A> 
     }
 
     #[inline]
+    pub fn add_JOINT_COUNT(&mut self, JOINT_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(VAMMetrics::VT_JOINT_COUNT, JOINT_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_SKIN_COUNT(&mut self, SKIN_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(VAMMetrics::VT_SKIN_COUNT, SKIN_COUNT, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> VAMMetricsBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         VAMMetricsBuilder {
@@ -2870,6 +2950,8 @@ impl ::core::fmt::Debug for VAMMetrics<'_> {
         ds.field("BOUNDING_BOX_MIN", &self.BOUNDING_BOX_MIN());
         ds.field("BOUNDING_BOX_MAX", &self.BOUNDING_BOX_MAX());
         ds.field("DIMENSIONS_METERS", &self.DIMENSIONS_METERS());
+        ds.field("JOINT_COUNT", &self.JOINT_COUNT());
+        ds.field("SKIN_COUNT", &self.SKIN_COUNT());
         ds.finish()
     }
 }
@@ -2888,6 +2970,8 @@ pub struct VAMMetricsT {
     pub BOUNDING_BOX_MIN: Option<alloc::boxed::Box<VAMVector3T>>,
     pub BOUNDING_BOX_MAX: Option<alloc::boxed::Box<VAMVector3T>>,
     pub DIMENSIONS_METERS: Option<alloc::boxed::Box<VAMVector3T>>,
+    pub JOINT_COUNT: u32,
+    pub SKIN_COUNT: u32,
 }
 
 impl Default for VAMMetricsT {
@@ -2904,6 +2988,8 @@ impl Default for VAMMetricsT {
             BOUNDING_BOX_MIN: None,
             BOUNDING_BOX_MAX: None,
             DIMENSIONS_METERS: None,
+            JOINT_COUNT: 0,
+            SKIN_COUNT: 0,
         }
     }
 }
@@ -2930,6 +3016,8 @@ impl VAMMetricsT {
         let DIMENSIONS_METERS = self.DIMENSIONS_METERS.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let JOINT_COUNT = self.JOINT_COUNT;
+        let SKIN_COUNT = self.SKIN_COUNT;
         VAMMetrics::create(_fbb, &VAMMetricsArgs{
             TRIANGLE_COUNT,
             VERTEX_COUNT,
@@ -2942,6 +3030,8 @@ impl VAMMetricsT {
             BOUNDING_BOX_MIN,
             BOUNDING_BOX_MAX,
             DIMENSIONS_METERS,
+            JOINT_COUNT,
+            SKIN_COUNT,
         })
     }
 }
@@ -6451,6 +6541,1828 @@ impl VAMPartT {
     }
 }
 
+pub enum VAMAttachSocketOffset {}
+
+/// Named mechanical attach socket on a 3D hardware model (model meters, canonical +Y up / +Z forward).
+#[derive(Copy, Clone, PartialEq)]
+pub struct VAMAttachSocket<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for VAMAttachSocket<'a> {
+    type Inner = VAMAttachSocket<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> VAMAttachSocket<'a> {
+    pub const VT_SOCKET_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PART_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_GLTF_NODE_NAME: ::flatbuffers::VOffsetT = 8;
+    pub const VT_INTERFACE_CLASS: ::flatbuffers::VOffsetT = 10;
+    pub const VT_DIAMETER_M: ::flatbuffers::VOffsetT = 12;
+    pub const VT_POSITION_M: ::flatbuffers::VOffsetT = 14;
+    pub const VT_NORMAL: ::flatbuffers::VOffsetT = 16;
+    pub const VT_ORIENTATION: ::flatbuffers::VOffsetT = 18;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        VAMAttachSocket { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args VAMAttachSocketArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<VAMAttachSocket<'bldr>> {
+        let mut builder = VAMAttachSocketBuilder::new(_fbb);
+        builder.add_DIAMETER_M(args.DIAMETER_M);
+        if let Some(x) = args.ORIENTATION { builder.add_ORIENTATION(x); }
+        if let Some(x) = args.NORMAL { builder.add_NORMAL(x); }
+        if let Some(x) = args.POSITION_M { builder.add_POSITION_M(x); }
+        if let Some(x) = args.INTERFACE_CLASS { builder.add_INTERFACE_CLASS(x); }
+        if let Some(x) = args.GLTF_NODE_NAME { builder.add_GLTF_NODE_NAME(x); }
+        if let Some(x) = args.PART_ID { builder.add_PART_ID(x); }
+        if let Some(x) = args.SOCKET_ID { builder.add_SOCKET_ID(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> VAMAttachSocketT {
+        let SOCKET_ID = {
+            let x = self.SOCKET_ID();
+            alloc::string::ToString::to_string(x)
+        };
+        let PART_ID = self.PART_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let GLTF_NODE_NAME = self.GLTF_NODE_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let INTERFACE_CLASS = self.INTERFACE_CLASS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DIAMETER_M = self.DIAMETER_M();
+        let POSITION_M = self.POSITION_M().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let NORMAL = self.NORMAL().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let ORIENTATION = self.ORIENTATION().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        VAMAttachSocketT {
+            SOCKET_ID,
+            PART_ID,
+            GLTF_NODE_NAME,
+            INTERFACE_CLASS,
+            DIAMETER_M,
+            POSITION_M,
+            NORMAL,
+            ORIENTATION,
+        }
+    }
+
+    #[inline]
+    pub fn SOCKET_ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMAttachSocket::VT_SOCKET_ID, None).unwrap()}
+    }
+
+    #[inline]
+    pub fn PART_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMAttachSocket::VT_PART_ID, None)}
+    }
+
+    #[inline]
+    pub fn GLTF_NODE_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMAttachSocket::VT_GLTF_NODE_NAME, None)}
+    }
+
+    #[inline]
+    pub fn INTERFACE_CLASS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMAttachSocket::VT_INTERFACE_CLASS, None)}
+    }
+
+    #[inline]
+    pub fn DIAMETER_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(VAMAttachSocket::VT_DIAMETER_M, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn POSITION_M(&self) -> Option<VAMVector3<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VAMVector3>>(VAMAttachSocket::VT_POSITION_M, None)}
+    }
+
+    #[inline]
+    pub fn NORMAL(&self) -> Option<VAMVector3<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VAMVector3>>(VAMAttachSocket::VT_NORMAL, None)}
+    }
+
+    #[inline]
+    pub fn ORIENTATION(&self) -> Option<VAMQuaternion<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VAMQuaternion>>(VAMAttachSocket::VT_ORIENTATION, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for VAMAttachSocket<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOCKET_ID", Self::VT_SOCKET_ID, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PART_ID", Self::VT_PART_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GLTF_NODE_NAME", Self::VT_GLTF_NODE_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INTERFACE_CLASS", Self::VT_INTERFACE_CLASS, false)?
+            .visit_field::<f64>("DIAMETER_M", Self::VT_DIAMETER_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<VAMVector3>>("POSITION_M", Self::VT_POSITION_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<VAMVector3>>("NORMAL", Self::VT_NORMAL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<VAMQuaternion>>("ORIENTATION", Self::VT_ORIENTATION, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct VAMAttachSocketArgs<'a> {
+    pub SOCKET_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PART_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub GLTF_NODE_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub INTERFACE_CLASS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DIAMETER_M: f64,
+    pub POSITION_M: Option<::flatbuffers::WIPOffset<VAMVector3<'a>>>,
+    pub NORMAL: Option<::flatbuffers::WIPOffset<VAMVector3<'a>>>,
+    pub ORIENTATION: Option<::flatbuffers::WIPOffset<VAMQuaternion<'a>>>,
+}
+
+impl<'a> Default for VAMAttachSocketArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        VAMAttachSocketArgs {
+            SOCKET_ID: None, // required field
+            PART_ID: None,
+            GLTF_NODE_NAME: None,
+            INTERFACE_CLASS: None,
+            DIAMETER_M: f64::NAN,
+            POSITION_M: None,
+            NORMAL: None,
+            ORIENTATION: None,
+        }
+    }
+}
+
+pub struct VAMAttachSocketBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> VAMAttachSocketBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_SOCKET_ID(&mut self, SOCKET_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMAttachSocket::VT_SOCKET_ID, SOCKET_ID);
+    }
+
+    #[inline]
+    pub fn add_PART_ID(&mut self, PART_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMAttachSocket::VT_PART_ID, PART_ID);
+    }
+
+    #[inline]
+    pub fn add_GLTF_NODE_NAME(&mut self, GLTF_NODE_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMAttachSocket::VT_GLTF_NODE_NAME, GLTF_NODE_NAME);
+    }
+
+    #[inline]
+    pub fn add_INTERFACE_CLASS(&mut self, INTERFACE_CLASS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMAttachSocket::VT_INTERFACE_CLASS, INTERFACE_CLASS);
+    }
+
+    #[inline]
+    pub fn add_DIAMETER_M(&mut self, DIAMETER_M: f64) {
+        self.fbb_.push_slot::<f64>(VAMAttachSocket::VT_DIAMETER_M, DIAMETER_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_POSITION_M(&mut self, POSITION_M: ::flatbuffers::WIPOffset<VAMVector3<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<VAMVector3>>(VAMAttachSocket::VT_POSITION_M, POSITION_M);
+    }
+
+    #[inline]
+    pub fn add_NORMAL(&mut self, NORMAL: ::flatbuffers::WIPOffset<VAMVector3<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<VAMVector3>>(VAMAttachSocket::VT_NORMAL, NORMAL);
+    }
+
+    #[inline]
+    pub fn add_ORIENTATION(&mut self, ORIENTATION: ::flatbuffers::WIPOffset<VAMQuaternion<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<VAMQuaternion>>(VAMAttachSocket::VT_ORIENTATION, ORIENTATION);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> VAMAttachSocketBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        VAMAttachSocketBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<VAMAttachSocket<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, VAMAttachSocket::VT_SOCKET_ID,"SOCKET_ID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for VAMAttachSocket<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("VAMAttachSocket");
+        ds.field("SOCKET_ID", &self.SOCKET_ID());
+        ds.field("PART_ID", &self.PART_ID());
+        ds.field("GLTF_NODE_NAME", &self.GLTF_NODE_NAME());
+        ds.field("INTERFACE_CLASS", &self.INTERFACE_CLASS());
+        ds.field("DIAMETER_M", &self.DIAMETER_M());
+        ds.field("POSITION_M", &self.POSITION_M());
+        ds.field("NORMAL", &self.NORMAL());
+        ds.field("ORIENTATION", &self.ORIENTATION());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct VAMAttachSocketT {
+    pub SOCKET_ID: alloc::string::String,
+    pub PART_ID: Option<alloc::string::String>,
+    pub GLTF_NODE_NAME: Option<alloc::string::String>,
+    pub INTERFACE_CLASS: Option<alloc::string::String>,
+    pub DIAMETER_M: f64,
+    pub POSITION_M: Option<alloc::boxed::Box<VAMVector3T>>,
+    pub NORMAL: Option<alloc::boxed::Box<VAMVector3T>>,
+    pub ORIENTATION: Option<alloc::boxed::Box<VAMQuaternionT>>,
+}
+
+impl Default for VAMAttachSocketT {
+    fn default() -> Self {
+        Self {
+            SOCKET_ID: alloc::string::ToString::to_string(""),
+            PART_ID: None,
+            GLTF_NODE_NAME: None,
+            INTERFACE_CLASS: None,
+            DIAMETER_M: f64::NAN,
+            POSITION_M: None,
+            NORMAL: None,
+            ORIENTATION: None,
+        }
+    }
+}
+
+impl VAMAttachSocketT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<VAMAttachSocket<'b>> {
+        let SOCKET_ID = Some({
+            let x = &self.SOCKET_ID;
+            _fbb.create_string(x)
+        });
+        let PART_ID = self.PART_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let GLTF_NODE_NAME = self.GLTF_NODE_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let INTERFACE_CLASS = self.INTERFACE_CLASS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DIAMETER_M = self.DIAMETER_M;
+        let POSITION_M = self.POSITION_M.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let NORMAL = self.NORMAL.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let ORIENTATION = self.ORIENTATION.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        VAMAttachSocket::create(_fbb, &VAMAttachSocketArgs{
+            SOCKET_ID,
+            PART_ID,
+            GLTF_NODE_NAME,
+            INTERFACE_CLASS,
+            DIAMETER_M,
+            POSITION_M,
+            NORMAL,
+            ORIENTATION,
+        })
+    }
+}
+
+pub enum VAMNozzleExitOffset {}
+
+/// Engine nozzle exit anchor on a 3D model for plume rendering and thrust alignment.
+#[derive(Copy, Clone, PartialEq)]
+pub struct VAMNozzleExit<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for VAMNozzleExit<'a> {
+    type Inner = VAMNozzleExit<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> VAMNozzleExit<'a> {
+    pub const VT_NOZZLE_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PART_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_GLTF_NODE_NAME: ::flatbuffers::VOffsetT = 8;
+    pub const VT_ENGINE_INDEX: ::flatbuffers::VOffsetT = 10;
+    pub const VT_POSITION_M: ::flatbuffers::VOffsetT = 12;
+    pub const VT_THRUST_AXIS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_EXIT_RADIUS_M: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        VAMNozzleExit { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args VAMNozzleExitArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<VAMNozzleExit<'bldr>> {
+        let mut builder = VAMNozzleExitBuilder::new(_fbb);
+        builder.add_EXIT_RADIUS_M(args.EXIT_RADIUS_M);
+        if let Some(x) = args.THRUST_AXIS { builder.add_THRUST_AXIS(x); }
+        if let Some(x) = args.POSITION_M { builder.add_POSITION_M(x); }
+        builder.add_ENGINE_INDEX(args.ENGINE_INDEX);
+        if let Some(x) = args.GLTF_NODE_NAME { builder.add_GLTF_NODE_NAME(x); }
+        if let Some(x) = args.PART_ID { builder.add_PART_ID(x); }
+        if let Some(x) = args.NOZZLE_ID { builder.add_NOZZLE_ID(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> VAMNozzleExitT {
+        let NOZZLE_ID = {
+            let x = self.NOZZLE_ID();
+            alloc::string::ToString::to_string(x)
+        };
+        let PART_ID = self.PART_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let GLTF_NODE_NAME = self.GLTF_NODE_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ENGINE_INDEX = self.ENGINE_INDEX();
+        let POSITION_M = self.POSITION_M().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let THRUST_AXIS = self.THRUST_AXIS().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let EXIT_RADIUS_M = self.EXIT_RADIUS_M();
+        VAMNozzleExitT {
+            NOZZLE_ID,
+            PART_ID,
+            GLTF_NODE_NAME,
+            ENGINE_INDEX,
+            POSITION_M,
+            THRUST_AXIS,
+            EXIT_RADIUS_M,
+        }
+    }
+
+    #[inline]
+    pub fn NOZZLE_ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMNozzleExit::VT_NOZZLE_ID, None).unwrap()}
+    }
+
+    #[inline]
+    pub fn PART_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMNozzleExit::VT_PART_ID, None)}
+    }
+
+    #[inline]
+    pub fn GLTF_NODE_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMNozzleExit::VT_GLTF_NODE_NAME, None)}
+    }
+
+    #[inline]
+    pub fn ENGINE_INDEX(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(VAMNozzleExit::VT_ENGINE_INDEX, Some(-1)).unwrap()}
+    }
+
+    #[inline]
+    pub fn POSITION_M(&self) -> Option<VAMVector3<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VAMVector3>>(VAMNozzleExit::VT_POSITION_M, None)}
+    }
+
+    #[inline]
+    pub fn THRUST_AXIS(&self) -> Option<VAMVector3<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VAMVector3>>(VAMNozzleExit::VT_THRUST_AXIS, None)}
+    }
+
+    #[inline]
+    pub fn EXIT_RADIUS_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(VAMNozzleExit::VT_EXIT_RADIUS_M, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for VAMNozzleExit<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOZZLE_ID", Self::VT_NOZZLE_ID, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PART_ID", Self::VT_PART_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GLTF_NODE_NAME", Self::VT_GLTF_NODE_NAME, false)?
+            .visit_field::<i32>("ENGINE_INDEX", Self::VT_ENGINE_INDEX, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<VAMVector3>>("POSITION_M", Self::VT_POSITION_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<VAMVector3>>("THRUST_AXIS", Self::VT_THRUST_AXIS, false)?
+            .visit_field::<f64>("EXIT_RADIUS_M", Self::VT_EXIT_RADIUS_M, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct VAMNozzleExitArgs<'a> {
+    pub NOZZLE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PART_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub GLTF_NODE_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ENGINE_INDEX: i32,
+    pub POSITION_M: Option<::flatbuffers::WIPOffset<VAMVector3<'a>>>,
+    pub THRUST_AXIS: Option<::flatbuffers::WIPOffset<VAMVector3<'a>>>,
+    pub EXIT_RADIUS_M: f64,
+}
+
+impl<'a> Default for VAMNozzleExitArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        VAMNozzleExitArgs {
+            NOZZLE_ID: None, // required field
+            PART_ID: None,
+            GLTF_NODE_NAME: None,
+            ENGINE_INDEX: -1,
+            POSITION_M: None,
+            THRUST_AXIS: None,
+            EXIT_RADIUS_M: f64::NAN,
+        }
+    }
+}
+
+pub struct VAMNozzleExitBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> VAMNozzleExitBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_NOZZLE_ID(&mut self, NOZZLE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMNozzleExit::VT_NOZZLE_ID, NOZZLE_ID);
+    }
+
+    #[inline]
+    pub fn add_PART_ID(&mut self, PART_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMNozzleExit::VT_PART_ID, PART_ID);
+    }
+
+    #[inline]
+    pub fn add_GLTF_NODE_NAME(&mut self, GLTF_NODE_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMNozzleExit::VT_GLTF_NODE_NAME, GLTF_NODE_NAME);
+    }
+
+    #[inline]
+    pub fn add_ENGINE_INDEX(&mut self, ENGINE_INDEX: i32) {
+        self.fbb_.push_slot::<i32>(VAMNozzleExit::VT_ENGINE_INDEX, ENGINE_INDEX, -1);
+    }
+
+    #[inline]
+    pub fn add_POSITION_M(&mut self, POSITION_M: ::flatbuffers::WIPOffset<VAMVector3<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<VAMVector3>>(VAMNozzleExit::VT_POSITION_M, POSITION_M);
+    }
+
+    #[inline]
+    pub fn add_THRUST_AXIS(&mut self, THRUST_AXIS: ::flatbuffers::WIPOffset<VAMVector3<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<VAMVector3>>(VAMNozzleExit::VT_THRUST_AXIS, THRUST_AXIS);
+    }
+
+    #[inline]
+    pub fn add_EXIT_RADIUS_M(&mut self, EXIT_RADIUS_M: f64) {
+        self.fbb_.push_slot::<f64>(VAMNozzleExit::VT_EXIT_RADIUS_M, EXIT_RADIUS_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> VAMNozzleExitBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        VAMNozzleExitBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<VAMNozzleExit<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, VAMNozzleExit::VT_NOZZLE_ID,"NOZZLE_ID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for VAMNozzleExit<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("VAMNozzleExit");
+        ds.field("NOZZLE_ID", &self.NOZZLE_ID());
+        ds.field("PART_ID", &self.PART_ID());
+        ds.field("GLTF_NODE_NAME", &self.GLTF_NODE_NAME());
+        ds.field("ENGINE_INDEX", &self.ENGINE_INDEX());
+        ds.field("POSITION_M", &self.POSITION_M());
+        ds.field("THRUST_AXIS", &self.THRUST_AXIS());
+        ds.field("EXIT_RADIUS_M", &self.EXIT_RADIUS_M());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct VAMNozzleExitT {
+    pub NOZZLE_ID: alloc::string::String,
+    pub PART_ID: Option<alloc::string::String>,
+    pub GLTF_NODE_NAME: Option<alloc::string::String>,
+    pub ENGINE_INDEX: i32,
+    pub POSITION_M: Option<alloc::boxed::Box<VAMVector3T>>,
+    pub THRUST_AXIS: Option<alloc::boxed::Box<VAMVector3T>>,
+    pub EXIT_RADIUS_M: f64,
+}
+
+impl Default for VAMNozzleExitT {
+    fn default() -> Self {
+        Self {
+            NOZZLE_ID: alloc::string::ToString::to_string(""),
+            PART_ID: None,
+            GLTF_NODE_NAME: None,
+            ENGINE_INDEX: -1,
+            POSITION_M: None,
+            THRUST_AXIS: None,
+            EXIT_RADIUS_M: f64::NAN,
+        }
+    }
+}
+
+impl VAMNozzleExitT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<VAMNozzleExit<'b>> {
+        let NOZZLE_ID = Some({
+            let x = &self.NOZZLE_ID;
+            _fbb.create_string(x)
+        });
+        let PART_ID = self.PART_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let GLTF_NODE_NAME = self.GLTF_NODE_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ENGINE_INDEX = self.ENGINE_INDEX;
+        let POSITION_M = self.POSITION_M.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let THRUST_AXIS = self.THRUST_AXIS.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let EXIT_RADIUS_M = self.EXIT_RADIUS_M;
+        VAMNozzleExit::create(_fbb, &VAMNozzleExitArgs{
+            NOZZLE_ID,
+            PART_ID,
+            GLTF_NODE_NAME,
+            ENGINE_INDEX,
+            POSITION_M,
+            THRUST_AXIS,
+            EXIT_RADIUS_M,
+        })
+    }
+}
+
+pub enum VAMRcsPortOffset {}
+
+/// Reaction control thruster port anchor on a 3D model.
+#[derive(Copy, Clone, PartialEq)]
+pub struct VAMRcsPort<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for VAMRcsPort<'a> {
+    type Inner = VAMRcsPort<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> VAMRcsPort<'a> {
+    pub const VT_PORT_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PART_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_GLTF_NODE_NAME: ::flatbuffers::VOffsetT = 8;
+    pub const VT_POSITION_M: ::flatbuffers::VOffsetT = 10;
+    pub const VT_THRUST_AXIS: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        VAMRcsPort { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args VAMRcsPortArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<VAMRcsPort<'bldr>> {
+        let mut builder = VAMRcsPortBuilder::new(_fbb);
+        if let Some(x) = args.THRUST_AXIS { builder.add_THRUST_AXIS(x); }
+        if let Some(x) = args.POSITION_M { builder.add_POSITION_M(x); }
+        if let Some(x) = args.GLTF_NODE_NAME { builder.add_GLTF_NODE_NAME(x); }
+        if let Some(x) = args.PART_ID { builder.add_PART_ID(x); }
+        if let Some(x) = args.PORT_ID { builder.add_PORT_ID(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> VAMRcsPortT {
+        let PORT_ID = {
+            let x = self.PORT_ID();
+            alloc::string::ToString::to_string(x)
+        };
+        let PART_ID = self.PART_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let GLTF_NODE_NAME = self.GLTF_NODE_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let POSITION_M = self.POSITION_M().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let THRUST_AXIS = self.THRUST_AXIS().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        VAMRcsPortT {
+            PORT_ID,
+            PART_ID,
+            GLTF_NODE_NAME,
+            POSITION_M,
+            THRUST_AXIS,
+        }
+    }
+
+    #[inline]
+    pub fn PORT_ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMRcsPort::VT_PORT_ID, None).unwrap()}
+    }
+
+    #[inline]
+    pub fn PART_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMRcsPort::VT_PART_ID, None)}
+    }
+
+    #[inline]
+    pub fn GLTF_NODE_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMRcsPort::VT_GLTF_NODE_NAME, None)}
+    }
+
+    #[inline]
+    pub fn POSITION_M(&self) -> Option<VAMVector3<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VAMVector3>>(VAMRcsPort::VT_POSITION_M, None)}
+    }
+
+    #[inline]
+    pub fn THRUST_AXIS(&self) -> Option<VAMVector3<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VAMVector3>>(VAMRcsPort::VT_THRUST_AXIS, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for VAMRcsPort<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PORT_ID", Self::VT_PORT_ID, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PART_ID", Self::VT_PART_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GLTF_NODE_NAME", Self::VT_GLTF_NODE_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<VAMVector3>>("POSITION_M", Self::VT_POSITION_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<VAMVector3>>("THRUST_AXIS", Self::VT_THRUST_AXIS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct VAMRcsPortArgs<'a> {
+    pub PORT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PART_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub GLTF_NODE_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub POSITION_M: Option<::flatbuffers::WIPOffset<VAMVector3<'a>>>,
+    pub THRUST_AXIS: Option<::flatbuffers::WIPOffset<VAMVector3<'a>>>,
+}
+
+impl<'a> Default for VAMRcsPortArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        VAMRcsPortArgs {
+            PORT_ID: None, // required field
+            PART_ID: None,
+            GLTF_NODE_NAME: None,
+            POSITION_M: None,
+            THRUST_AXIS: None,
+        }
+    }
+}
+
+pub struct VAMRcsPortBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> VAMRcsPortBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_PORT_ID(&mut self, PORT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMRcsPort::VT_PORT_ID, PORT_ID);
+    }
+
+    #[inline]
+    pub fn add_PART_ID(&mut self, PART_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMRcsPort::VT_PART_ID, PART_ID);
+    }
+
+    #[inline]
+    pub fn add_GLTF_NODE_NAME(&mut self, GLTF_NODE_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMRcsPort::VT_GLTF_NODE_NAME, GLTF_NODE_NAME);
+    }
+
+    #[inline]
+    pub fn add_POSITION_M(&mut self, POSITION_M: ::flatbuffers::WIPOffset<VAMVector3<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<VAMVector3>>(VAMRcsPort::VT_POSITION_M, POSITION_M);
+    }
+
+    #[inline]
+    pub fn add_THRUST_AXIS(&mut self, THRUST_AXIS: ::flatbuffers::WIPOffset<VAMVector3<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<VAMVector3>>(VAMRcsPort::VT_THRUST_AXIS, THRUST_AXIS);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> VAMRcsPortBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        VAMRcsPortBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<VAMRcsPort<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, VAMRcsPort::VT_PORT_ID,"PORT_ID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for VAMRcsPort<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("VAMRcsPort");
+        ds.field("PORT_ID", &self.PORT_ID());
+        ds.field("PART_ID", &self.PART_ID());
+        ds.field("GLTF_NODE_NAME", &self.GLTF_NODE_NAME());
+        ds.field("POSITION_M", &self.POSITION_M());
+        ds.field("THRUST_AXIS", &self.THRUST_AXIS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct VAMRcsPortT {
+    pub PORT_ID: alloc::string::String,
+    pub PART_ID: Option<alloc::string::String>,
+    pub GLTF_NODE_NAME: Option<alloc::string::String>,
+    pub POSITION_M: Option<alloc::boxed::Box<VAMVector3T>>,
+    pub THRUST_AXIS: Option<alloc::boxed::Box<VAMVector3T>>,
+}
+
+impl Default for VAMRcsPortT {
+    fn default() -> Self {
+        Self {
+            PORT_ID: alloc::string::ToString::to_string(""),
+            PART_ID: None,
+            GLTF_NODE_NAME: None,
+            POSITION_M: None,
+            THRUST_AXIS: None,
+        }
+    }
+}
+
+impl VAMRcsPortT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<VAMRcsPort<'b>> {
+        let PORT_ID = Some({
+            let x = &self.PORT_ID;
+            _fbb.create_string(x)
+        });
+        let PART_ID = self.PART_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let GLTF_NODE_NAME = self.GLTF_NODE_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let POSITION_M = self.POSITION_M.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let THRUST_AXIS = self.THRUST_AXIS.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        VAMRcsPort::create(_fbb, &VAMRcsPortArgs{
+            PORT_ID,
+            PART_ID,
+            GLTF_NODE_NAME,
+            POSITION_M,
+            THRUST_AXIS,
+        })
+    }
+}
+
+pub enum VAMChuteAnchorOffset {}
+
+/// Parachute riser attachment anchor on a 3D capsule or booster model.
+#[derive(Copy, Clone, PartialEq)]
+pub struct VAMChuteAnchor<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for VAMChuteAnchor<'a> {
+    type Inner = VAMChuteAnchor<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> VAMChuteAnchor<'a> {
+    pub const VT_ANCHOR_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PART_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_GLTF_NODE_NAME: ::flatbuffers::VOffsetT = 8;
+    pub const VT_CHUTE_INDEX: ::flatbuffers::VOffsetT = 10;
+    pub const VT_POSITION_M: ::flatbuffers::VOffsetT = 12;
+    pub const VT_DEPLOY_AXIS: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        VAMChuteAnchor { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args VAMChuteAnchorArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<VAMChuteAnchor<'bldr>> {
+        let mut builder = VAMChuteAnchorBuilder::new(_fbb);
+        if let Some(x) = args.DEPLOY_AXIS { builder.add_DEPLOY_AXIS(x); }
+        if let Some(x) = args.POSITION_M { builder.add_POSITION_M(x); }
+        builder.add_CHUTE_INDEX(args.CHUTE_INDEX);
+        if let Some(x) = args.GLTF_NODE_NAME { builder.add_GLTF_NODE_NAME(x); }
+        if let Some(x) = args.PART_ID { builder.add_PART_ID(x); }
+        if let Some(x) = args.ANCHOR_ID { builder.add_ANCHOR_ID(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> VAMChuteAnchorT {
+        let ANCHOR_ID = {
+            let x = self.ANCHOR_ID();
+            alloc::string::ToString::to_string(x)
+        };
+        let PART_ID = self.PART_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let GLTF_NODE_NAME = self.GLTF_NODE_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CHUTE_INDEX = self.CHUTE_INDEX();
+        let POSITION_M = self.POSITION_M().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let DEPLOY_AXIS = self.DEPLOY_AXIS().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        VAMChuteAnchorT {
+            ANCHOR_ID,
+            PART_ID,
+            GLTF_NODE_NAME,
+            CHUTE_INDEX,
+            POSITION_M,
+            DEPLOY_AXIS,
+        }
+    }
+
+    #[inline]
+    pub fn ANCHOR_ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMChuteAnchor::VT_ANCHOR_ID, None).unwrap()}
+    }
+
+    #[inline]
+    pub fn PART_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMChuteAnchor::VT_PART_ID, None)}
+    }
+
+    #[inline]
+    pub fn GLTF_NODE_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMChuteAnchor::VT_GLTF_NODE_NAME, None)}
+    }
+
+    #[inline]
+    pub fn CHUTE_INDEX(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(VAMChuteAnchor::VT_CHUTE_INDEX, Some(-1)).unwrap()}
+    }
+
+    #[inline]
+    pub fn POSITION_M(&self) -> Option<VAMVector3<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VAMVector3>>(VAMChuteAnchor::VT_POSITION_M, None)}
+    }
+
+    #[inline]
+    pub fn DEPLOY_AXIS(&self) -> Option<VAMVector3<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VAMVector3>>(VAMChuteAnchor::VT_DEPLOY_AXIS, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for VAMChuteAnchor<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ANCHOR_ID", Self::VT_ANCHOR_ID, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PART_ID", Self::VT_PART_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GLTF_NODE_NAME", Self::VT_GLTF_NODE_NAME, false)?
+            .visit_field::<i32>("CHUTE_INDEX", Self::VT_CHUTE_INDEX, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<VAMVector3>>("POSITION_M", Self::VT_POSITION_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<VAMVector3>>("DEPLOY_AXIS", Self::VT_DEPLOY_AXIS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct VAMChuteAnchorArgs<'a> {
+    pub ANCHOR_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PART_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub GLTF_NODE_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CHUTE_INDEX: i32,
+    pub POSITION_M: Option<::flatbuffers::WIPOffset<VAMVector3<'a>>>,
+    pub DEPLOY_AXIS: Option<::flatbuffers::WIPOffset<VAMVector3<'a>>>,
+}
+
+impl<'a> Default for VAMChuteAnchorArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        VAMChuteAnchorArgs {
+            ANCHOR_ID: None, // required field
+            PART_ID: None,
+            GLTF_NODE_NAME: None,
+            CHUTE_INDEX: -1,
+            POSITION_M: None,
+            DEPLOY_AXIS: None,
+        }
+    }
+}
+
+pub struct VAMChuteAnchorBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> VAMChuteAnchorBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_ANCHOR_ID(&mut self, ANCHOR_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMChuteAnchor::VT_ANCHOR_ID, ANCHOR_ID);
+    }
+
+    #[inline]
+    pub fn add_PART_ID(&mut self, PART_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMChuteAnchor::VT_PART_ID, PART_ID);
+    }
+
+    #[inline]
+    pub fn add_GLTF_NODE_NAME(&mut self, GLTF_NODE_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMChuteAnchor::VT_GLTF_NODE_NAME, GLTF_NODE_NAME);
+    }
+
+    #[inline]
+    pub fn add_CHUTE_INDEX(&mut self, CHUTE_INDEX: i32) {
+        self.fbb_.push_slot::<i32>(VAMChuteAnchor::VT_CHUTE_INDEX, CHUTE_INDEX, -1);
+    }
+
+    #[inline]
+    pub fn add_POSITION_M(&mut self, POSITION_M: ::flatbuffers::WIPOffset<VAMVector3<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<VAMVector3>>(VAMChuteAnchor::VT_POSITION_M, POSITION_M);
+    }
+
+    #[inline]
+    pub fn add_DEPLOY_AXIS(&mut self, DEPLOY_AXIS: ::flatbuffers::WIPOffset<VAMVector3<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<VAMVector3>>(VAMChuteAnchor::VT_DEPLOY_AXIS, DEPLOY_AXIS);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> VAMChuteAnchorBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        VAMChuteAnchorBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<VAMChuteAnchor<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, VAMChuteAnchor::VT_ANCHOR_ID,"ANCHOR_ID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for VAMChuteAnchor<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("VAMChuteAnchor");
+        ds.field("ANCHOR_ID", &self.ANCHOR_ID());
+        ds.field("PART_ID", &self.PART_ID());
+        ds.field("GLTF_NODE_NAME", &self.GLTF_NODE_NAME());
+        ds.field("CHUTE_INDEX", &self.CHUTE_INDEX());
+        ds.field("POSITION_M", &self.POSITION_M());
+        ds.field("DEPLOY_AXIS", &self.DEPLOY_AXIS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct VAMChuteAnchorT {
+    pub ANCHOR_ID: alloc::string::String,
+    pub PART_ID: Option<alloc::string::String>,
+    pub GLTF_NODE_NAME: Option<alloc::string::String>,
+    pub CHUTE_INDEX: i32,
+    pub POSITION_M: Option<alloc::boxed::Box<VAMVector3T>>,
+    pub DEPLOY_AXIS: Option<alloc::boxed::Box<VAMVector3T>>,
+}
+
+impl Default for VAMChuteAnchorT {
+    fn default() -> Self {
+        Self {
+            ANCHOR_ID: alloc::string::ToString::to_string(""),
+            PART_ID: None,
+            GLTF_NODE_NAME: None,
+            CHUTE_INDEX: -1,
+            POSITION_M: None,
+            DEPLOY_AXIS: None,
+        }
+    }
+}
+
+impl VAMChuteAnchorT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<VAMChuteAnchor<'b>> {
+        let ANCHOR_ID = Some({
+            let x = &self.ANCHOR_ID;
+            _fbb.create_string(x)
+        });
+        let PART_ID = self.PART_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let GLTF_NODE_NAME = self.GLTF_NODE_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CHUTE_INDEX = self.CHUTE_INDEX;
+        let POSITION_M = self.POSITION_M.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let DEPLOY_AXIS = self.DEPLOY_AXIS.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        VAMChuteAnchor::create(_fbb, &VAMChuteAnchorArgs{
+            ANCHOR_ID,
+            PART_ID,
+            GLTF_NODE_NAME,
+            CHUTE_INDEX,
+            POSITION_M,
+            DEPLOY_AXIS,
+        })
+    }
+}
+
+pub enum VAMLegPivotOffset {}
+
+/// Articulated landing-leg pivot anchor on a 3D booster or lander model.
+#[derive(Copy, Clone, PartialEq)]
+pub struct VAMLegPivot<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for VAMLegPivot<'a> {
+    type Inner = VAMLegPivot<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> VAMLegPivot<'a> {
+    pub const VT_LEG_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PART_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_GLTF_NODE_NAME: ::flatbuffers::VOffsetT = 8;
+    pub const VT_LEG_INDEX: ::flatbuffers::VOffsetT = 10;
+    pub const VT_POSITION_M: ::flatbuffers::VOffsetT = 12;
+    pub const VT_HINGE_AXIS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_STOW_ANGLE_RAD: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        VAMLegPivot { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args VAMLegPivotArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<VAMLegPivot<'bldr>> {
+        let mut builder = VAMLegPivotBuilder::new(_fbb);
+        builder.add_STOW_ANGLE_RAD(args.STOW_ANGLE_RAD);
+        if let Some(x) = args.HINGE_AXIS { builder.add_HINGE_AXIS(x); }
+        if let Some(x) = args.POSITION_M { builder.add_POSITION_M(x); }
+        builder.add_LEG_INDEX(args.LEG_INDEX);
+        if let Some(x) = args.GLTF_NODE_NAME { builder.add_GLTF_NODE_NAME(x); }
+        if let Some(x) = args.PART_ID { builder.add_PART_ID(x); }
+        if let Some(x) = args.LEG_ID { builder.add_LEG_ID(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> VAMLegPivotT {
+        let LEG_ID = {
+            let x = self.LEG_ID();
+            alloc::string::ToString::to_string(x)
+        };
+        let PART_ID = self.PART_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let GLTF_NODE_NAME = self.GLTF_NODE_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let LEG_INDEX = self.LEG_INDEX();
+        let POSITION_M = self.POSITION_M().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let HINGE_AXIS = self.HINGE_AXIS().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let STOW_ANGLE_RAD = self.STOW_ANGLE_RAD();
+        VAMLegPivotT {
+            LEG_ID,
+            PART_ID,
+            GLTF_NODE_NAME,
+            LEG_INDEX,
+            POSITION_M,
+            HINGE_AXIS,
+            STOW_ANGLE_RAD,
+        }
+    }
+
+    #[inline]
+    pub fn LEG_ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMLegPivot::VT_LEG_ID, None).unwrap()}
+    }
+
+    #[inline]
+    pub fn PART_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMLegPivot::VT_PART_ID, None)}
+    }
+
+    #[inline]
+    pub fn GLTF_NODE_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMLegPivot::VT_GLTF_NODE_NAME, None)}
+    }
+
+    #[inline]
+    pub fn LEG_INDEX(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(VAMLegPivot::VT_LEG_INDEX, Some(-1)).unwrap()}
+    }
+
+    #[inline]
+    pub fn POSITION_M(&self) -> Option<VAMVector3<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VAMVector3>>(VAMLegPivot::VT_POSITION_M, None)}
+    }
+
+    #[inline]
+    pub fn HINGE_AXIS(&self) -> Option<VAMVector3<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VAMVector3>>(VAMLegPivot::VT_HINGE_AXIS, None)}
+    }
+
+    #[inline]
+    pub fn STOW_ANGLE_RAD(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(VAMLegPivot::VT_STOW_ANGLE_RAD, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for VAMLegPivot<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LEG_ID", Self::VT_LEG_ID, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PART_ID", Self::VT_PART_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GLTF_NODE_NAME", Self::VT_GLTF_NODE_NAME, false)?
+            .visit_field::<i32>("LEG_INDEX", Self::VT_LEG_INDEX, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<VAMVector3>>("POSITION_M", Self::VT_POSITION_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<VAMVector3>>("HINGE_AXIS", Self::VT_HINGE_AXIS, false)?
+            .visit_field::<f64>("STOW_ANGLE_RAD", Self::VT_STOW_ANGLE_RAD, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct VAMLegPivotArgs<'a> {
+    pub LEG_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PART_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub GLTF_NODE_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LEG_INDEX: i32,
+    pub POSITION_M: Option<::flatbuffers::WIPOffset<VAMVector3<'a>>>,
+    pub HINGE_AXIS: Option<::flatbuffers::WIPOffset<VAMVector3<'a>>>,
+    pub STOW_ANGLE_RAD: f64,
+}
+
+impl<'a> Default for VAMLegPivotArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        VAMLegPivotArgs {
+            LEG_ID: None, // required field
+            PART_ID: None,
+            GLTF_NODE_NAME: None,
+            LEG_INDEX: -1,
+            POSITION_M: None,
+            HINGE_AXIS: None,
+            STOW_ANGLE_RAD: f64::NAN,
+        }
+    }
+}
+
+pub struct VAMLegPivotBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> VAMLegPivotBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_LEG_ID(&mut self, LEG_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMLegPivot::VT_LEG_ID, LEG_ID);
+    }
+
+    #[inline]
+    pub fn add_PART_ID(&mut self, PART_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMLegPivot::VT_PART_ID, PART_ID);
+    }
+
+    #[inline]
+    pub fn add_GLTF_NODE_NAME(&mut self, GLTF_NODE_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMLegPivot::VT_GLTF_NODE_NAME, GLTF_NODE_NAME);
+    }
+
+    #[inline]
+    pub fn add_LEG_INDEX(&mut self, LEG_INDEX: i32) {
+        self.fbb_.push_slot::<i32>(VAMLegPivot::VT_LEG_INDEX, LEG_INDEX, -1);
+    }
+
+    #[inline]
+    pub fn add_POSITION_M(&mut self, POSITION_M: ::flatbuffers::WIPOffset<VAMVector3<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<VAMVector3>>(VAMLegPivot::VT_POSITION_M, POSITION_M);
+    }
+
+    #[inline]
+    pub fn add_HINGE_AXIS(&mut self, HINGE_AXIS: ::flatbuffers::WIPOffset<VAMVector3<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<VAMVector3>>(VAMLegPivot::VT_HINGE_AXIS, HINGE_AXIS);
+    }
+
+    #[inline]
+    pub fn add_STOW_ANGLE_RAD(&mut self, STOW_ANGLE_RAD: f64) {
+        self.fbb_.push_slot::<f64>(VAMLegPivot::VT_STOW_ANGLE_RAD, STOW_ANGLE_RAD, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> VAMLegPivotBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        VAMLegPivotBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<VAMLegPivot<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, VAMLegPivot::VT_LEG_ID,"LEG_ID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for VAMLegPivot<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("VAMLegPivot");
+        ds.field("LEG_ID", &self.LEG_ID());
+        ds.field("PART_ID", &self.PART_ID());
+        ds.field("GLTF_NODE_NAME", &self.GLTF_NODE_NAME());
+        ds.field("LEG_INDEX", &self.LEG_INDEX());
+        ds.field("POSITION_M", &self.POSITION_M());
+        ds.field("HINGE_AXIS", &self.HINGE_AXIS());
+        ds.field("STOW_ANGLE_RAD", &self.STOW_ANGLE_RAD());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct VAMLegPivotT {
+    pub LEG_ID: alloc::string::String,
+    pub PART_ID: Option<alloc::string::String>,
+    pub GLTF_NODE_NAME: Option<alloc::string::String>,
+    pub LEG_INDEX: i32,
+    pub POSITION_M: Option<alloc::boxed::Box<VAMVector3T>>,
+    pub HINGE_AXIS: Option<alloc::boxed::Box<VAMVector3T>>,
+    pub STOW_ANGLE_RAD: f64,
+}
+
+impl Default for VAMLegPivotT {
+    fn default() -> Self {
+        Self {
+            LEG_ID: alloc::string::ToString::to_string(""),
+            PART_ID: None,
+            GLTF_NODE_NAME: None,
+            LEG_INDEX: -1,
+            POSITION_M: None,
+            HINGE_AXIS: None,
+            STOW_ANGLE_RAD: f64::NAN,
+        }
+    }
+}
+
+impl VAMLegPivotT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<VAMLegPivot<'b>> {
+        let LEG_ID = Some({
+            let x = &self.LEG_ID;
+            _fbb.create_string(x)
+        });
+        let PART_ID = self.PART_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let GLTF_NODE_NAME = self.GLTF_NODE_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let LEG_INDEX = self.LEG_INDEX;
+        let POSITION_M = self.POSITION_M.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let HINGE_AXIS = self.HINGE_AXIS.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let STOW_ANGLE_RAD = self.STOW_ANGLE_RAD;
+        VAMLegPivot::create(_fbb, &VAMLegPivotArgs{
+            LEG_ID,
+            PART_ID,
+            GLTF_NODE_NAME,
+            LEG_INDEX,
+            POSITION_M,
+            HINGE_AXIS,
+            STOW_ANGLE_RAD,
+        })
+    }
+}
+
+pub enum VAMStationOffset {}
+
+/// Interactive operator station on a 3D asset (seat, airlock hatch, lift control, telescope eyepiece).
+#[derive(Copy, Clone, PartialEq)]
+pub struct VAMStation<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for VAMStation<'a> {
+    type Inner = VAMStation<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> VAMStation<'a> {
+    pub const VT_STATION_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_KIND: ::flatbuffers::VOffsetT = 6;
+    pub const VT_PART_ID: ::flatbuffers::VOffsetT = 8;
+    pub const VT_GLTF_NODE_NAME: ::flatbuffers::VOffsetT = 10;
+    pub const VT_POSITION_M: ::flatbuffers::VOffsetT = 12;
+    pub const VT_ORIENTATION: ::flatbuffers::VOffsetT = 14;
+    pub const VT_INTERACT_RADIUS_M: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        VAMStation { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args VAMStationArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<VAMStation<'bldr>> {
+        let mut builder = VAMStationBuilder::new(_fbb);
+        builder.add_INTERACT_RADIUS_M(args.INTERACT_RADIUS_M);
+        if let Some(x) = args.ORIENTATION { builder.add_ORIENTATION(x); }
+        if let Some(x) = args.POSITION_M { builder.add_POSITION_M(x); }
+        if let Some(x) = args.GLTF_NODE_NAME { builder.add_GLTF_NODE_NAME(x); }
+        if let Some(x) = args.PART_ID { builder.add_PART_ID(x); }
+        if let Some(x) = args.KIND { builder.add_KIND(x); }
+        if let Some(x) = args.STATION_ID { builder.add_STATION_ID(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> VAMStationT {
+        let STATION_ID = {
+            let x = self.STATION_ID();
+            alloc::string::ToString::to_string(x)
+        };
+        let KIND = self.KIND().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PART_ID = self.PART_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let GLTF_NODE_NAME = self.GLTF_NODE_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let POSITION_M = self.POSITION_M().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let ORIENTATION = self.ORIENTATION().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let INTERACT_RADIUS_M = self.INTERACT_RADIUS_M();
+        VAMStationT {
+            STATION_ID,
+            KIND,
+            PART_ID,
+            GLTF_NODE_NAME,
+            POSITION_M,
+            ORIENTATION,
+            INTERACT_RADIUS_M,
+        }
+    }
+
+    #[inline]
+    pub fn STATION_ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMStation::VT_STATION_ID, None).unwrap()}
+    }
+
+    #[inline]
+    pub fn KIND(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMStation::VT_KIND, None)}
+    }
+
+    #[inline]
+    pub fn PART_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMStation::VT_PART_ID, None)}
+    }
+
+    #[inline]
+    pub fn GLTF_NODE_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMStation::VT_GLTF_NODE_NAME, None)}
+    }
+
+    #[inline]
+    pub fn POSITION_M(&self) -> Option<VAMVector3<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VAMVector3>>(VAMStation::VT_POSITION_M, None)}
+    }
+
+    #[inline]
+    pub fn ORIENTATION(&self) -> Option<VAMQuaternion<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VAMQuaternion>>(VAMStation::VT_ORIENTATION, None)}
+    }
+
+    #[inline]
+    pub fn INTERACT_RADIUS_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(VAMStation::VT_INTERACT_RADIUS_M, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for VAMStation<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STATION_ID", Self::VT_STATION_ID, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("KIND", Self::VT_KIND, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PART_ID", Self::VT_PART_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GLTF_NODE_NAME", Self::VT_GLTF_NODE_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<VAMVector3>>("POSITION_M", Self::VT_POSITION_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<VAMQuaternion>>("ORIENTATION", Self::VT_ORIENTATION, false)?
+            .visit_field::<f64>("INTERACT_RADIUS_M", Self::VT_INTERACT_RADIUS_M, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct VAMStationArgs<'a> {
+    pub STATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub KIND: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PART_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub GLTF_NODE_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub POSITION_M: Option<::flatbuffers::WIPOffset<VAMVector3<'a>>>,
+    pub ORIENTATION: Option<::flatbuffers::WIPOffset<VAMQuaternion<'a>>>,
+    pub INTERACT_RADIUS_M: f64,
+}
+
+impl<'a> Default for VAMStationArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        VAMStationArgs {
+            STATION_ID: None, // required field
+            KIND: None,
+            PART_ID: None,
+            GLTF_NODE_NAME: None,
+            POSITION_M: None,
+            ORIENTATION: None,
+            INTERACT_RADIUS_M: f64::NAN,
+        }
+    }
+}
+
+pub struct VAMStationBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> VAMStationBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_STATION_ID(&mut self, STATION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMStation::VT_STATION_ID, STATION_ID);
+    }
+
+    #[inline]
+    pub fn add_KIND(&mut self, KIND: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMStation::VT_KIND, KIND);
+    }
+
+    #[inline]
+    pub fn add_PART_ID(&mut self, PART_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMStation::VT_PART_ID, PART_ID);
+    }
+
+    #[inline]
+    pub fn add_GLTF_NODE_NAME(&mut self, GLTF_NODE_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMStation::VT_GLTF_NODE_NAME, GLTF_NODE_NAME);
+    }
+
+    #[inline]
+    pub fn add_POSITION_M(&mut self, POSITION_M: ::flatbuffers::WIPOffset<VAMVector3<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<VAMVector3>>(VAMStation::VT_POSITION_M, POSITION_M);
+    }
+
+    #[inline]
+    pub fn add_ORIENTATION(&mut self, ORIENTATION: ::flatbuffers::WIPOffset<VAMQuaternion<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<VAMQuaternion>>(VAMStation::VT_ORIENTATION, ORIENTATION);
+    }
+
+    #[inline]
+    pub fn add_INTERACT_RADIUS_M(&mut self, INTERACT_RADIUS_M: f64) {
+        self.fbb_.push_slot::<f64>(VAMStation::VT_INTERACT_RADIUS_M, INTERACT_RADIUS_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> VAMStationBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        VAMStationBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<VAMStation<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, VAMStation::VT_STATION_ID,"STATION_ID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for VAMStation<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("VAMStation");
+        ds.field("STATION_ID", &self.STATION_ID());
+        ds.field("KIND", &self.KIND());
+        ds.field("PART_ID", &self.PART_ID());
+        ds.field("GLTF_NODE_NAME", &self.GLTF_NODE_NAME());
+        ds.field("POSITION_M", &self.POSITION_M());
+        ds.field("ORIENTATION", &self.ORIENTATION());
+        ds.field("INTERACT_RADIUS_M", &self.INTERACT_RADIUS_M());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct VAMStationT {
+    pub STATION_ID: alloc::string::String,
+    pub KIND: Option<alloc::string::String>,
+    pub PART_ID: Option<alloc::string::String>,
+    pub GLTF_NODE_NAME: Option<alloc::string::String>,
+    pub POSITION_M: Option<alloc::boxed::Box<VAMVector3T>>,
+    pub ORIENTATION: Option<alloc::boxed::Box<VAMQuaternionT>>,
+    pub INTERACT_RADIUS_M: f64,
+}
+
+impl Default for VAMStationT {
+    fn default() -> Self {
+        Self {
+            STATION_ID: alloc::string::ToString::to_string(""),
+            KIND: None,
+            PART_ID: None,
+            GLTF_NODE_NAME: None,
+            POSITION_M: None,
+            ORIENTATION: None,
+            INTERACT_RADIUS_M: f64::NAN,
+        }
+    }
+}
+
+impl VAMStationT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<VAMStation<'b>> {
+        let STATION_ID = Some({
+            let x = &self.STATION_ID;
+            _fbb.create_string(x)
+        });
+        let KIND = self.KIND.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PART_ID = self.PART_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let GLTF_NODE_NAME = self.GLTF_NODE_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let POSITION_M = self.POSITION_M.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let ORIENTATION = self.ORIENTATION.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let INTERACT_RADIUS_M = self.INTERACT_RADIUS_M;
+        VAMStation::create(_fbb, &VAMStationArgs{
+            STATION_ID,
+            KIND,
+            PART_ID,
+            GLTF_NODE_NAME,
+            POSITION_M,
+            ORIENTATION,
+            INTERACT_RADIUS_M,
+        })
+    }
+}
+
 pub enum VAMOffset {}
 
 /// Visual Asset Manifest — ranked visual representations for one stable entity.
@@ -6485,6 +8397,12 @@ impl<'a> VAM<'a> {
     pub const VT_METADATA_REVIEW: ::flatbuffers::VOffsetT = 30;
     pub const VT_PARTS: ::flatbuffers::VOffsetT = 32;
     pub const VT_MORPHOLOGY_PROVENANCE: ::flatbuffers::VOffsetT = 34;
+    pub const VT_ATTACH_SOCKETS: ::flatbuffers::VOffsetT = 36;
+    pub const VT_NOZZLE_EXITS: ::flatbuffers::VOffsetT = 38;
+    pub const VT_RCS_THRUSTER_PORTS: ::flatbuffers::VOffsetT = 40;
+    pub const VT_CHUTE_RISER_ANCHORS: ::flatbuffers::VOffsetT = 42;
+    pub const VT_LEG_PIVOTS: ::flatbuffers::VOffsetT = 44;
+    pub const VT_STATIONS: ::flatbuffers::VOffsetT = 46;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -6497,6 +8415,12 @@ impl<'a> VAM<'a> {
         args: &'args VAMArgs<'args>
     ) -> ::flatbuffers::WIPOffset<VAM<'bldr>> {
         let mut builder = VAMBuilder::new(_fbb);
+        if let Some(x) = args.STATIONS { builder.add_STATIONS(x); }
+        if let Some(x) = args.LEG_PIVOTS { builder.add_LEG_PIVOTS(x); }
+        if let Some(x) = args.CHUTE_RISER_ANCHORS { builder.add_CHUTE_RISER_ANCHORS(x); }
+        if let Some(x) = args.RCS_THRUSTER_PORTS { builder.add_RCS_THRUSTER_PORTS(x); }
+        if let Some(x) = args.NOZZLE_EXITS { builder.add_NOZZLE_EXITS(x); }
+        if let Some(x) = args.ATTACH_SOCKETS { builder.add_ATTACH_SOCKETS(x); }
         if let Some(x) = args.PARTS { builder.add_PARTS(x); }
         if let Some(x) = args.METADATA_REVIEW { builder.add_METADATA_REVIEW(x); }
         if let Some(x) = args.DPM_CID { builder.add_DPM_CID(x); }
@@ -6563,6 +8487,24 @@ impl<'a> VAM<'a> {
             x.iter().map(|t| t.unpack()).collect()
         });
         let MORPHOLOGY_PROVENANCE = self.MORPHOLOGY_PROVENANCE();
+        let ATTACH_SOCKETS = self.ATTACH_SOCKETS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let NOZZLE_EXITS = self.NOZZLE_EXITS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let RCS_THRUSTER_PORTS = self.RCS_THRUSTER_PORTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let CHUTE_RISER_ANCHORS = self.CHUTE_RISER_ANCHORS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let LEG_PIVOTS = self.LEG_PIVOTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let STATIONS = self.STATIONS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         VAMT {
             ID,
             VERSION,
@@ -6580,6 +8522,12 @@ impl<'a> VAM<'a> {
             METADATA_REVIEW,
             PARTS,
             MORPHOLOGY_PROVENANCE,
+            ATTACH_SOCKETS,
+            NOZZLE_EXITS,
+            RCS_THRUSTER_PORTS,
+            CHUTE_RISER_ANCHORS,
+            LEG_PIVOTS,
+            STATIONS,
         }
     }
 
@@ -6720,6 +8668,60 @@ impl<'a> VAM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<vamMorphologyProvenance>(VAM::VT_MORPHOLOGY_PROVENANCE, Some(vamMorphologyProvenance::UNSPECIFIED)).unwrap()}
     }
+
+    /// Named mechanical attach sockets for multi-part assembly and snapping.
+    #[inline]
+    pub fn ATTACH_SOCKETS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMAttachSocket<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMAttachSocket>>>>(VAM::VT_ATTACH_SOCKETS, None)}
+    }
+
+    /// Engine nozzle exit anchors for plume and thrust-vector alignment.
+    #[inline]
+    pub fn NOZZLE_EXITS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMNozzleExit<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMNozzleExit>>>>(VAM::VT_NOZZLE_EXITS, None)}
+    }
+
+    /// Reaction control system thruster port anchors.
+    #[inline]
+    pub fn RCS_THRUSTER_PORTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMRcsPort<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMRcsPort>>>>(VAM::VT_RCS_THRUSTER_PORTS, None)}
+    }
+
+    /// Parachute riser attachment points.
+    #[inline]
+    pub fn CHUTE_RISER_ANCHORS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMChuteAnchor<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMChuteAnchor>>>>(VAM::VT_CHUTE_RISER_ANCHORS, None)}
+    }
+
+    /// Landing leg pivot anchors.
+    #[inline]
+    pub fn LEG_PIVOTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMLegPivot<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMLegPivot>>>>(VAM::VT_LEG_PIVOTS, None)}
+    }
+
+    /// Interactive operator stations (seats, hatches, lifts, eyepieces).
+    #[inline]
+    pub fn STATIONS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMStation<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMStation>>>>(VAM::VT_STATIONS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for VAM<'_> {
@@ -6744,6 +8746,12 @@ impl ::flatbuffers::Verifiable for VAM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<VAMMetadataOnlyReview>>("METADATA_REVIEW", Self::VT_METADATA_REVIEW, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<VAMPart>>>>("PARTS", Self::VT_PARTS, false)?
             .visit_field::<vamMorphologyProvenance>("MORPHOLOGY_PROVENANCE", Self::VT_MORPHOLOGY_PROVENANCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<VAMAttachSocket>>>>("ATTACH_SOCKETS", Self::VT_ATTACH_SOCKETS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<VAMNozzleExit>>>>("NOZZLE_EXITS", Self::VT_NOZZLE_EXITS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<VAMRcsPort>>>>("RCS_THRUSTER_PORTS", Self::VT_RCS_THRUSTER_PORTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<VAMChuteAnchor>>>>("CHUTE_RISER_ANCHORS", Self::VT_CHUTE_RISER_ANCHORS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<VAMLegPivot>>>>("LEG_PIVOTS", Self::VT_LEG_PIVOTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<VAMStation>>>>("STATIONS", Self::VT_STATIONS, false)?
             .finish();
         Ok(())
     }
@@ -6766,6 +8774,12 @@ pub struct VAMArgs<'a> {
     pub METADATA_REVIEW: Option<::flatbuffers::WIPOffset<VAMMetadataOnlyReview<'a>>>,
     pub PARTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMPart<'a>>>>>,
     pub MORPHOLOGY_PROVENANCE: vamMorphologyProvenance,
+    pub ATTACH_SOCKETS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMAttachSocket<'a>>>>>,
+    pub NOZZLE_EXITS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMNozzleExit<'a>>>>>,
+    pub RCS_THRUSTER_PORTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMRcsPort<'a>>>>>,
+    pub CHUTE_RISER_ANCHORS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMChuteAnchor<'a>>>>>,
+    pub LEG_PIVOTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMLegPivot<'a>>>>>,
+    pub STATIONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMStation<'a>>>>>,
 }
 
 impl<'a> Default for VAMArgs<'a> {
@@ -6788,6 +8802,12 @@ impl<'a> Default for VAMArgs<'a> {
             METADATA_REVIEW: None,
             PARTS: None,
             MORPHOLOGY_PROVENANCE: vamMorphologyProvenance::UNSPECIFIED,
+            ATTACH_SOCKETS: None,
+            NOZZLE_EXITS: None,
+            RCS_THRUSTER_PORTS: None,
+            CHUTE_RISER_ANCHORS: None,
+            LEG_PIVOTS: None,
+            STATIONS: None,
         }
     }
 }
@@ -6879,6 +8899,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> VAMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ATTACH_SOCKETS(&mut self, ATTACH_SOCKETS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<VAMAttachSocket<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAM::VT_ATTACH_SOCKETS, ATTACH_SOCKETS);
+    }
+
+    #[inline]
+    pub fn add_NOZZLE_EXITS(&mut self, NOZZLE_EXITS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<VAMNozzleExit<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAM::VT_NOZZLE_EXITS, NOZZLE_EXITS);
+    }
+
+    #[inline]
+    pub fn add_RCS_THRUSTER_PORTS(&mut self, RCS_THRUSTER_PORTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<VAMRcsPort<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAM::VT_RCS_THRUSTER_PORTS, RCS_THRUSTER_PORTS);
+    }
+
+    #[inline]
+    pub fn add_CHUTE_RISER_ANCHORS(&mut self, CHUTE_RISER_ANCHORS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<VAMChuteAnchor<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAM::VT_CHUTE_RISER_ANCHORS, CHUTE_RISER_ANCHORS);
+    }
+
+    #[inline]
+    pub fn add_LEG_PIVOTS(&mut self, LEG_PIVOTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<VAMLegPivot<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAM::VT_LEG_PIVOTS, LEG_PIVOTS);
+    }
+
+    #[inline]
+    pub fn add_STATIONS(&mut self, STATIONS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<VAMStation<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAM::VT_STATIONS, STATIONS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> VAMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         VAMBuilder {
@@ -6915,6 +8965,12 @@ impl ::core::fmt::Debug for VAM<'_> {
         ds.field("METADATA_REVIEW", &self.METADATA_REVIEW());
         ds.field("PARTS", &self.PARTS());
         ds.field("MORPHOLOGY_PROVENANCE", &self.MORPHOLOGY_PROVENANCE());
+        ds.field("ATTACH_SOCKETS", &self.ATTACH_SOCKETS());
+        ds.field("NOZZLE_EXITS", &self.NOZZLE_EXITS());
+        ds.field("RCS_THRUSTER_PORTS", &self.RCS_THRUSTER_PORTS());
+        ds.field("CHUTE_RISER_ANCHORS", &self.CHUTE_RISER_ANCHORS());
+        ds.field("LEG_PIVOTS", &self.LEG_PIVOTS());
+        ds.field("STATIONS", &self.STATIONS());
         ds.finish()
     }
 }
@@ -6938,6 +8994,12 @@ pub struct VAMT {
     pub METADATA_REVIEW: Option<alloc::boxed::Box<VAMMetadataOnlyReviewT>>,
     pub PARTS: Option<alloc::vec::Vec<VAMPartT>>,
     pub MORPHOLOGY_PROVENANCE: vamMorphologyProvenance,
+    pub ATTACH_SOCKETS: Option<alloc::vec::Vec<VAMAttachSocketT>>,
+    pub NOZZLE_EXITS: Option<alloc::vec::Vec<VAMNozzleExitT>>,
+    pub RCS_THRUSTER_PORTS: Option<alloc::vec::Vec<VAMRcsPortT>>,
+    pub CHUTE_RISER_ANCHORS: Option<alloc::vec::Vec<VAMChuteAnchorT>>,
+    pub LEG_PIVOTS: Option<alloc::vec::Vec<VAMLegPivotT>>,
+    pub STATIONS: Option<alloc::vec::Vec<VAMStationT>>,
 }
 
 impl Default for VAMT {
@@ -6959,6 +9021,12 @@ impl Default for VAMT {
             METADATA_REVIEW: None,
             PARTS: None,
             MORPHOLOGY_PROVENANCE: vamMorphologyProvenance::UNSPECIFIED,
+            ATTACH_SOCKETS: None,
+            NOZZLE_EXITS: None,
+            RCS_THRUSTER_PORTS: None,
+            CHUTE_RISER_ANCHORS: None,
+            LEG_PIVOTS: None,
+            STATIONS: None,
         }
     }
 }
@@ -7014,6 +9082,24 @@ impl VAMT {
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
         let MORPHOLOGY_PROVENANCE = self.MORPHOLOGY_PROVENANCE;
+        let ATTACH_SOCKETS = self.ATTACH_SOCKETS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let NOZZLE_EXITS = self.NOZZLE_EXITS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let RCS_THRUSTER_PORTS = self.RCS_THRUSTER_PORTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let CHUTE_RISER_ANCHORS = self.CHUTE_RISER_ANCHORS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let LEG_PIVOTS = self.LEG_PIVOTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let STATIONS = self.STATIONS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         VAM::create(_fbb, &VAMArgs{
             ID,
             VERSION,
@@ -7031,6 +9117,12 @@ impl VAMT {
             METADATA_REVIEW,
             PARTS,
             MORPHOLOGY_PROVENANCE,
+            ATTACH_SOCKETS,
+            NOZZLE_EXITS,
+            RCS_THRUSTER_PORTS,
+            CHUTE_RISER_ANCHORS,
+            LEG_PIVOTS,
+            STATIONS,
         })
     }
 }

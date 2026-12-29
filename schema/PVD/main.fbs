@@ -1,5 +1,5 @@
-// Hash: c8967665858be97ba38119e7357b23a32752c4a26916fb1e34323e9d87550e44
-// Version: 1.381.2
+// Hash: 63894afc2f135cdb566b94ee4e4b476ba1eb81b8eec660765dcb3fecbbd40c6b
+// Version: 1.381.3
 // -----------------------------------END_HEADER
 include "../OPP/main.fbs";
 include "../PVS/main.fbs";
@@ -22,7 +22,15 @@ enum pvdVehicleKind : ubyte {
   ROVER,
   SPACECRAFT,
   /// An armored ground vehicle, such as a tank.
-  ARMORED
+  ARMORED,
+  /// A suited astronaut or ground crew person (#4193).
+  PERSON,
+  /// An Earth surface road vehicle such as a crew astrovan (#4193).
+  ROAD_VEHICLE,
+  /// A multi-stage orbital or suborbital launch vehicle (#4193, #4426).
+  LAUNCH_VEHICLE,
+  /// An articulated pad tower, catch arm, lift, hatch, or orbital robotic arm (#4193, #4426).
+  MECHANISM
 }
 
 /// Which bodies a vehicle suits. Append new values only; never reorder or reuse
@@ -184,6 +192,18 @@ table PVD {
   WEAPONS: [PVDWeapon];
   /// A still picture for a menu, by its $VAM. Absent when there is none yet.
   PREVIEW_IMAGE: OPPAssetRef;
+  /// Linked $VAS assembly ID for compiled multi-part vehicles.
+  ASSEMBLY_ID: string;
+  /// CIDv1 of the $VAS assembly record driving this vehicle.
+  ASSEMBLY_CID: string;
+  /// CIDv1 of the compiled $ROC rocket configuration record.
+  ROC_CID: string;
+  /// Number of discrete flight stages in the vehicle; -1 when not staged.
+  STAGE_COUNT: int16 = -1;
+  /// Number of deployable parachute stages/canopies; -1 when none.
+  PARACHUTE_COUNT: int16 = -1;
+  /// Principal dry moments of inertia (Ixx, Iyy, Izz) about body origin, kg*m^2.
+  EMPTY_INERTIA_KG_M2: PVSVector;
 }
 
 root_type PVD;

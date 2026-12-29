@@ -302,22 +302,112 @@ class STAGE extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Rated axial structural load limit of this stage, N. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getMAX_AXIAL_LOAD_N()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Rated lateral bending moment limit of this stage, N*m. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getMAX_BENDING_MOMENT_NM()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Rated maximum dynamic pressure limit, Pa. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getMAX_DYNAMIC_PRESSURE_PA()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Rated stagnation heat flux limit, W/m^2. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getMAX_HEAT_FLUX_W_M2()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Separation impulse applied when this stage jettisons, N*s. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getSEPARATION_IMPULSE_NS()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Published stage unit cost, USD. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getUNIT_COST_USD()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Calendar year of UNIT_COST_USD. -1: not stated.
+    /**
+     * @return short
+     */
+    public function getCOST_YEAR()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getShort($o + $this->bb_pos) : -1;
+    }
+
+    /// Mechanical mating interfaces supported by this stage.
+    /**
+     * @returnVectorOffset
+     */
+    public function getATTACH_INTERFACES($j)
+    {
+        $o = $this->__offset(62);
+        $obj = new ROCAttachInterface();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getATTACH_INTERFACESLength()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSTAGE(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(22);
+        $builder->StartObject(30);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return STAGE
      */
-    public static function createSTAGE(FlatBufferBuilder $builder, $STAGE_NUMBER, $ENGINES, $FUEL_TYPE, $THRUST, $BURN_DURATION, $PROPELLANT_MASS_KG, $DRY_MASS_KG, $FIGURE_SOURCES, $REUSABLE, $RECOVERY_MODE, $RATED_REUSE_CYCLES, $MANUFACTURER_EPM_ID, $COMPATIBLE_PARTNER_STAGES, $HYPERSONIC_L_OVER_D, $DIAMETER_M, $LENGTH_M, $REFERENCE_AREA_M2, $DRAG_COEFFICIENT, $IGNITION_DELAY_S, $SEPARATION_OFFSET_S, $DROP_ON_BURNOUT, $AERO_POLAR)
+    public static function createSTAGE(FlatBufferBuilder $builder, $STAGE_NUMBER, $ENGINES, $FUEL_TYPE, $THRUST, $BURN_DURATION, $PROPELLANT_MASS_KG, $DRY_MASS_KG, $FIGURE_SOURCES, $REUSABLE, $RECOVERY_MODE, $RATED_REUSE_CYCLES, $MANUFACTURER_EPM_ID, $COMPATIBLE_PARTNER_STAGES, $HYPERSONIC_L_OVER_D, $DIAMETER_M, $LENGTH_M, $REFERENCE_AREA_M2, $DRAG_COEFFICIENT, $IGNITION_DELAY_S, $SEPARATION_OFFSET_S, $DROP_ON_BURNOUT, $AERO_POLAR, $MAX_AXIAL_LOAD_N, $MAX_BENDING_MOMENT_NM, $MAX_DYNAMIC_PRESSURE_PA, $MAX_HEAT_FLUX_W_M2, $SEPARATION_IMPULSE_NS, $UNIT_COST_USD, $COST_YEAR, $ATTACH_INTERFACES)
     {
-        $builder->startObject(22);
+        $builder->startObject(30);
         self::addSTAGE_NUMBER($builder, $STAGE_NUMBER);
         self::addENGINES($builder, $ENGINES);
         self::addFUEL_TYPE($builder, $FUEL_TYPE);
@@ -340,6 +430,14 @@ class STAGE extends Table
         self::addSEPARATION_OFFSET_S($builder, $SEPARATION_OFFSET_S);
         self::addDROP_ON_BURNOUT($builder, $DROP_ON_BURNOUT);
         self::addAERO_POLAR($builder, $AERO_POLAR);
+        self::addMAX_AXIAL_LOAD_N($builder, $MAX_AXIAL_LOAD_N);
+        self::addMAX_BENDING_MOMENT_NM($builder, $MAX_BENDING_MOMENT_NM);
+        self::addMAX_DYNAMIC_PRESSURE_PA($builder, $MAX_DYNAMIC_PRESSURE_PA);
+        self::addMAX_HEAT_FLUX_W_M2($builder, $MAX_HEAT_FLUX_W_M2);
+        self::addSEPARATION_IMPULSE_NS($builder, $SEPARATION_IMPULSE_NS);
+        self::addUNIT_COST_USD($builder, $UNIT_COST_USD);
+        self::addCOST_YEAR($builder, $COST_YEAR);
+        self::addATTACH_INTERFACES($builder, $ATTACH_INTERFACES);
         $o = $builder->endObject();
         return $o;
     }
@@ -656,6 +754,110 @@ class STAGE extends Table
      * @return void
      */
     public static function startAERO_POLARVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMAX_AXIAL_LOAD_N(FlatBufferBuilder $builder, $MAX_AXIAL_LOAD_N)
+    {
+        $builder->addDoubleX(22, $MAX_AXIAL_LOAD_N, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMAX_BENDING_MOMENT_NM(FlatBufferBuilder $builder, $MAX_BENDING_MOMENT_NM)
+    {
+        $builder->addDoubleX(23, $MAX_BENDING_MOMENT_NM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMAX_DYNAMIC_PRESSURE_PA(FlatBufferBuilder $builder, $MAX_DYNAMIC_PRESSURE_PA)
+    {
+        $builder->addDoubleX(24, $MAX_DYNAMIC_PRESSURE_PA, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMAX_HEAT_FLUX_W_M2(FlatBufferBuilder $builder, $MAX_HEAT_FLUX_W_M2)
+    {
+        $builder->addDoubleX(25, $MAX_HEAT_FLUX_W_M2, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSEPARATION_IMPULSE_NS(FlatBufferBuilder $builder, $SEPARATION_IMPULSE_NS)
+    {
+        $builder->addDoubleX(26, $SEPARATION_IMPULSE_NS, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addUNIT_COST_USD(FlatBufferBuilder $builder, $UNIT_COST_USD)
+    {
+        $builder->addDoubleX(27, $UNIT_COST_USD, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param short
+     * @return void
+     */
+    public static function addCOST_YEAR(FlatBufferBuilder $builder, $COST_YEAR)
+    {
+        $builder->addShortX(28, $COST_YEAR, -1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addATTACH_INTERFACES(FlatBufferBuilder $builder, $ATTACH_INTERFACES)
+    {
+        $builder->addOffsetX(29, $ATTACH_INTERFACES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createATTACH_INTERFACESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startATTACH_INTERFACESVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
     }

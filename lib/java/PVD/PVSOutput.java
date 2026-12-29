@@ -147,8 +147,46 @@ public final class PVSOutput extends com.google.flatbuffers.Table {
   public int SHOTSLength() { int o = __offset(56); return o != 0 ? __vector_len(o) : 0; }
   public PVSShot.Vector shotsVector() { return shotsVector(new PVSShot.Vector()); }
   public PVSShot.Vector shotsVector(PVSShot.Vector obj) { int o = __offset(56); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Stage, booster, or fairing separations occurring during this step.
+   */
+  public PVSStageSeparationEvent STAGE_SEPARATION_EVENTS(int j) { return STAGE_SEPARATION_EVENTS(new PVSStageSeparationEvent(), j); }
+  public PVSStageSeparationEvent STAGE_SEPARATION_EVENTS(PVSStageSeparationEvent obj, int j) { int o = __offset(58); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int STAGE_SEPARATION_EVENTSLength() { int o = __offset(58); return o != 0 ? __vector_len(o) : 0; }
+  public PVSStageSeparationEvent.Vector stageSeparationEventsVector() { return stageSeparationEventsVector(new PVSStageSeparationEvent.Vector()); }
+  public PVSStageSeparationEvent.Vector stageSeparationEventsVector(PVSStageSeparationEvent.Vector obj) { int o = __offset(58); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Lightweight structural/thermal/impact failure triggers feeding $BLT/$DMG.
+   */
+  public PVSBreakupEvent BREAKUP_EVENTS(int j) { return BREAKUP_EVENTS(new PVSBreakupEvent(), j); }
+  public PVSBreakupEvent BREAKUP_EVENTS(PVSBreakupEvent obj, int j) { int o = __offset(60); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int BREAKUP_EVENTSLength() { int o = __offset(60); return o != 0 ? __vector_len(o) : 0; }
+  public PVSBreakupEvent.Vector breakupEventsVector() { return breakupEventsVector(new PVSBreakupEvent.Vector()); }
+  public PVSBreakupEvent.Vector breakupEventsVector(PVSBreakupEvent.Vector obj) { int o = __offset(60); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Live parachute canopy states for single-draw ParachuteBatch rendering.
+   */
+  public PVSParachuteState PARACHUTE_STATES(int j) { return PARACHUTE_STATES(new PVSParachuteState(), j); }
+  public PVSParachuteState PARACHUTE_STATES(PVSParachuteState obj, int j) { int o = __offset(62); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int PARACHUTE_STATESLength() { int o = __offset(62); return o != 0 ? __vector_len(o) : 0; }
+  public PVSParachuteState.Vector parachuteStatesVector() { return parachuteStatesVector(new PVSParachuteState.Vector()); }
+  public PVSParachuteState.Vector parachuteStatesVector(PVSParachuteState.Vector obj) { int o = __offset(62); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Ocean splashdown buoyancy and uprighting state when over water.
+   */
+  public PVSBuoyancyState BUOYANCY_STATE() { return BUOYANCY_STATE(new PVSBuoyancyState()); }
+  public PVSBuoyancyState BUOYANCY_STATE(PVSBuoyancyState obj) { int o = __offset(64); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Booster tower catch corridor and capture state.
+   */
+  public PVSCatchState CATCH_STATE() { return CATCH_STATE(new PVSCatchState()); }
+  public PVSCatchState CATCH_STATE(PVSCatchState obj) { int o = __offset(66); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * True while pad hold-down clamps mechanically restrain the vehicle.
+   */
+  public boolean CLAMPS_LOCKED() { int o = __offset(68); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
-  public static void startPVSOutput(FlatBufferBuilder builder) { builder.startTable(27); }
+  public static void startPVSOutput(FlatBufferBuilder builder) { builder.startTable(33); }
   public static void addSimTimeS(FlatBufferBuilder builder, double SIM_TIME_S) { builder.addDouble(0, SIM_TIME_S, 0.0); }
   public static void addEpochTaiS(FlatBufferBuilder builder, double EPOCH_TAI_S) { builder.addDouble(1, EPOCH_TAI_S, Double.NaN); }
   public static void addCenterNaifId(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.addInt(2, CENTER_NAIF_ID, 0); }
@@ -192,6 +230,18 @@ public final class PVSOutput extends com.google.flatbuffers.Table {
   public static void addShots(FlatBufferBuilder builder, int SHOTSOffset) { builder.addOffset(26, SHOTSOffset, 0); }
   public static int createShotsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startShotsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addStageSeparationEvents(FlatBufferBuilder builder, int STAGE_SEPARATION_EVENTSOffset) { builder.addOffset(27, STAGE_SEPARATION_EVENTSOffset, 0); }
+  public static int createStageSeparationEventsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startStageSeparationEventsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addBreakupEvents(FlatBufferBuilder builder, int BREAKUP_EVENTSOffset) { builder.addOffset(28, BREAKUP_EVENTSOffset, 0); }
+  public static int createBreakupEventsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startBreakupEventsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addParachuteStates(FlatBufferBuilder builder, int PARACHUTE_STATESOffset) { builder.addOffset(29, PARACHUTE_STATESOffset, 0); }
+  public static int createParachuteStatesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startParachuteStatesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addBuoyancyState(FlatBufferBuilder builder, int BUOYANCY_STATEOffset) { builder.addOffset(30, BUOYANCY_STATEOffset, 0); }
+  public static void addCatchState(FlatBufferBuilder builder, int CATCH_STATEOffset) { builder.addOffset(31, CATCH_STATEOffset, 0); }
+  public static void addClampsLocked(FlatBufferBuilder builder, boolean CLAMPS_LOCKED) { builder.addBoolean(32, CLAMPS_LOCKED, false); }
   public static int endPVSOutput(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

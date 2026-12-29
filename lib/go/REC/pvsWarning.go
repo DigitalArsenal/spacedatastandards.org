@@ -50,6 +50,18 @@ const (
 	pvsWarningNO_CLOSED_ORBIT     pvsWarning = 19
 	/// So fast that Newtonian motion no longer holds.
 	pvsWarningNEAR_LIGHT_SPEED    pvsWarning = 20
+	/// Aerothermal heat flux exceeded structural thermal limit.
+	pvsWarningOVERHEAT            pvsWarning = 21
+	/// Structural axial or bending Margin of Safety went negative.
+	pvsWarningSTRUCTURAL_OVERLOAD pvsWarning = 22
+	/// Parachute deployed outside its dynamic-pressure or speed envelope.
+	pvsWarningCHUTE_SHRED         pvsWarning = 23
+	/// Launch escape or abort sequence is active.
+	pvsWarningABORT_ACTIVE        pvsWarning = 24
+	/// Engines running while pad hold-down clamps remain engaged.
+	pvsWarningPAD_CLAMPED         pvsWarning = 25
+	/// Trajectory or catch approach outside safety corridor.
+	pvsWarningOUT_OF_CORRIDOR     pvsWarning = 26
 )
 
 var EnumNamespvsWarning = map[pvsWarning]string{
@@ -74,6 +86,12 @@ var EnumNamespvsWarning = map[pvsWarning]string{
 	pvsWarningIMPACT_COURSE:       "IMPACT_COURSE",
 	pvsWarningNO_CLOSED_ORBIT:     "NO_CLOSED_ORBIT",
 	pvsWarningNEAR_LIGHT_SPEED:    "NEAR_LIGHT_SPEED",
+	pvsWarningOVERHEAT:            "OVERHEAT",
+	pvsWarningSTRUCTURAL_OVERLOAD: "STRUCTURAL_OVERLOAD",
+	pvsWarningCHUTE_SHRED:         "CHUTE_SHRED",
+	pvsWarningABORT_ACTIVE:        "ABORT_ACTIVE",
+	pvsWarningPAD_CLAMPED:         "PAD_CLAMPED",
+	pvsWarningOUT_OF_CORRIDOR:     "OUT_OF_CORRIDOR",
 }
 
 var EnumValuespvsWarning = map[string]pvsWarning{
@@ -98,6 +116,12 @@ var EnumValuespvsWarning = map[string]pvsWarning{
 	"IMPACT_COURSE":       pvsWarningIMPACT_COURSE,
 	"NO_CLOSED_ORBIT":     pvsWarningNO_CLOSED_ORBIT,
 	"NEAR_LIGHT_SPEED":    pvsWarningNEAR_LIGHT_SPEED,
+	"OVERHEAT":            pvsWarningOVERHEAT,
+	"STRUCTURAL_OVERLOAD": pvsWarningSTRUCTURAL_OVERLOAD,
+	"CHUTE_SHRED":         pvsWarningCHUTE_SHRED,
+	"ABORT_ACTIVE":        pvsWarningABORT_ACTIVE,
+	"PAD_CLAMPED":         pvsWarningPAD_CLAMPED,
+	"OUT_OF_CORRIDOR":     pvsWarningOUT_OF_CORRIDOR,
 }
 
 func (v pvsWarning) String() string {

@@ -18,28 +18,44 @@ import "strconv"
 type pvdVehicleKind byte
 
 const (
-	pvdVehicleKindUNSPECIFIED pvdVehicleKind = 0
-	pvdVehicleKindAIRCRAFT    pvdVehicleKind = 1
-	pvdVehicleKindROVER       pvdVehicleKind = 2
-	pvdVehicleKindSPACECRAFT  pvdVehicleKind = 3
+	pvdVehicleKindUNSPECIFIED    pvdVehicleKind = 0
+	pvdVehicleKindAIRCRAFT       pvdVehicleKind = 1
+	pvdVehicleKindROVER          pvdVehicleKind = 2
+	pvdVehicleKindSPACECRAFT     pvdVehicleKind = 3
 	/// An armored ground vehicle, such as a tank.
-	pvdVehicleKindARMORED     pvdVehicleKind = 4
+	pvdVehicleKindARMORED        pvdVehicleKind = 4
+	/// A suited astronaut or ground crew person (#4193).
+	pvdVehicleKindPERSON         pvdVehicleKind = 5
+	/// An Earth surface road vehicle such as a crew astrovan (#4193).
+	pvdVehicleKindROAD_VEHICLE   pvdVehicleKind = 6
+	/// A multi-stage orbital or suborbital launch vehicle (#4193, #4426).
+	pvdVehicleKindLAUNCH_VEHICLE pvdVehicleKind = 7
+	/// An articulated pad tower, catch arm, lift, hatch, or orbital robotic arm (#4193, #4426).
+	pvdVehicleKindMECHANISM      pvdVehicleKind = 8
 )
 
 var EnumNamespvdVehicleKind = map[pvdVehicleKind]string{
-	pvdVehicleKindUNSPECIFIED: "UNSPECIFIED",
-	pvdVehicleKindAIRCRAFT:    "AIRCRAFT",
-	pvdVehicleKindROVER:       "ROVER",
-	pvdVehicleKindSPACECRAFT:  "SPACECRAFT",
-	pvdVehicleKindARMORED:     "ARMORED",
+	pvdVehicleKindUNSPECIFIED:    "UNSPECIFIED",
+	pvdVehicleKindAIRCRAFT:       "AIRCRAFT",
+	pvdVehicleKindROVER:          "ROVER",
+	pvdVehicleKindSPACECRAFT:     "SPACECRAFT",
+	pvdVehicleKindARMORED:        "ARMORED",
+	pvdVehicleKindPERSON:         "PERSON",
+	pvdVehicleKindROAD_VEHICLE:   "ROAD_VEHICLE",
+	pvdVehicleKindLAUNCH_VEHICLE: "LAUNCH_VEHICLE",
+	pvdVehicleKindMECHANISM:      "MECHANISM",
 }
 
 var EnumValuespvdVehicleKind = map[string]pvdVehicleKind{
-	"UNSPECIFIED": pvdVehicleKindUNSPECIFIED,
-	"AIRCRAFT":    pvdVehicleKindAIRCRAFT,
-	"ROVER":       pvdVehicleKindROVER,
-	"SPACECRAFT":  pvdVehicleKindSPACECRAFT,
-	"ARMORED":     pvdVehicleKindARMORED,
+	"UNSPECIFIED":    pvdVehicleKindUNSPECIFIED,
+	"AIRCRAFT":       pvdVehicleKindAIRCRAFT,
+	"ROVER":          pvdVehicleKindROVER,
+	"SPACECRAFT":     pvdVehicleKindSPACECRAFT,
+	"ARMORED":        pvdVehicleKindARMORED,
+	"PERSON":         pvdVehicleKindPERSON,
+	"ROAD_VEHICLE":   pvdVehicleKindROAD_VEHICLE,
+	"LAUNCH_VEHICLE": pvdVehicleKindLAUNCH_VEHICLE,
+	"MECHANISM":      pvdVehicleKindMECHANISM,
 }
 
 func (v pvdVehicleKind) String() string {

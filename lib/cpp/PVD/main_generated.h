@@ -46,35 +46,51 @@ enum pvdVehicleKind : uint8_t {
   pvdVehicleKind_SPACECRAFT = 3,
   /// An armored ground vehicle, such as a tank.
   pvdVehicleKind_ARMORED = 4,
+  /// A suited astronaut or ground crew person (#4193).
+  pvdVehicleKind_PERSON = 5,
+  /// An Earth surface road vehicle such as a crew astrovan (#4193).
+  pvdVehicleKind_ROAD_VEHICLE = 6,
+  /// A multi-stage orbital or suborbital launch vehicle (#4193, #4426).
+  pvdVehicleKind_LAUNCH_VEHICLE = 7,
+  /// An articulated pad tower, catch arm, lift, hatch, or orbital robotic arm (#4193, #4426).
+  pvdVehicleKind_MECHANISM = 8,
   pvdVehicleKind_MIN = pvdVehicleKind_UNSPECIFIED,
-  pvdVehicleKind_MAX = pvdVehicleKind_ARMORED
+  pvdVehicleKind_MAX = pvdVehicleKind_MECHANISM
 };
 
-inline const pvdVehicleKind (&EnumValuespvdVehicleKind())[5] {
+inline const pvdVehicleKind (&EnumValuespvdVehicleKind())[9] {
   static const pvdVehicleKind values[] = {
     pvdVehicleKind_UNSPECIFIED,
     pvdVehicleKind_AIRCRAFT,
     pvdVehicleKind_ROVER,
     pvdVehicleKind_SPACECRAFT,
-    pvdVehicleKind_ARMORED
+    pvdVehicleKind_ARMORED,
+    pvdVehicleKind_PERSON,
+    pvdVehicleKind_ROAD_VEHICLE,
+    pvdVehicleKind_LAUNCH_VEHICLE,
+    pvdVehicleKind_MECHANISM
   };
   return values;
 }
 
 inline const char * const *EnumNamespvdVehicleKind() {
-  static const char * const names[6] = {
+  static const char * const names[10] = {
     "UNSPECIFIED",
     "AIRCRAFT",
     "ROVER",
     "SPACECRAFT",
     "ARMORED",
+    "PERSON",
+    "ROAD_VEHICLE",
+    "LAUNCH_VEHICLE",
+    "MECHANISM",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamepvdVehicleKind(pvdVehicleKind e) {
-  if (::flatbuffers::IsOutRange(e, pvdVehicleKind_UNSPECIFIED, pvdVehicleKind_ARMORED)) return "";
+  if (::flatbuffers::IsOutRange(e, pvdVehicleKind_UNSPECIFIED, pvdVehicleKind_MECHANISM)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespvdVehicleKind()[index];
 }
@@ -588,7 +604,13 @@ struct PVD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_DRIVE_KIND = 80,
     VT_ROLE = 82,
     VT_WEAPONS = 84,
-    VT_PREVIEW_IMAGE = 86
+    VT_PREVIEW_IMAGE = 86,
+    VT_ASSEMBLY_ID = 88,
+    VT_ASSEMBLY_CID = 90,
+    VT_ROC_CID = 92,
+    VT_STAGE_COUNT = 94,
+    VT_PARACHUTE_COUNT = 96,
+    VT_EMPTY_INERTIA_KG_M2 = 98
   };
   /// Unique within the module; PVSStartState.VEHICLE_ID names it.
   const ::flatbuffers::String *VEHICLE_ID() const {
@@ -753,6 +775,30 @@ struct PVD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const OPPAssetRef *PREVIEW_IMAGE() const {
     return GetPointer<const OPPAssetRef *>(VT_PREVIEW_IMAGE);
   }
+  /// Linked $VAS assembly ID for compiled multi-part vehicles.
+  const ::flatbuffers::String *ASSEMBLY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ASSEMBLY_ID);
+  }
+  /// CIDv1 of the $VAS assembly record driving this vehicle.
+  const ::flatbuffers::String *ASSEMBLY_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ASSEMBLY_CID);
+  }
+  /// CIDv1 of the compiled $ROC rocket configuration record.
+  const ::flatbuffers::String *ROC_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ROC_CID);
+  }
+  /// Number of discrete flight stages in the vehicle; -1 when not staged.
+  int16_t STAGE_COUNT() const {
+    return GetField<int16_t>(VT_STAGE_COUNT, -1);
+  }
+  /// Number of deployable parachute stages/canopies; -1 when none.
+  int16_t PARACHUTE_COUNT() const {
+    return GetField<int16_t>(VT_PARACHUTE_COUNT, -1);
+  }
+  /// Principal dry moments of inertia (Ixx, Iyy, Izz) about body origin, kg*m^2.
+  const PVSVector *EMPTY_INERTIA_KG_M2() const {
+    return GetStruct<const PVSVector *>(VT_EMPTY_INERTIA_KG_M2);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -817,6 +863,15 @@ struct PVD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfTables(WEAPONS()) &&
            VerifyOffset(verifier, VT_PREVIEW_IMAGE) &&
            verifier.VerifyTable(PREVIEW_IMAGE()) &&
+           VerifyOffset(verifier, VT_ASSEMBLY_ID) &&
+           verifier.VerifyString(ASSEMBLY_ID()) &&
+           VerifyOffset(verifier, VT_ASSEMBLY_CID) &&
+           verifier.VerifyString(ASSEMBLY_CID()) &&
+           VerifyOffset(verifier, VT_ROC_CID) &&
+           verifier.VerifyString(ROC_CID()) &&
+           VerifyField<int16_t>(verifier, VT_STAGE_COUNT, 2) &&
+           VerifyField<int16_t>(verifier, VT_PARACHUTE_COUNT, 2) &&
+           VerifyField<PVSVector>(verifier, VT_EMPTY_INERTIA_KG_M2, 8) &&
            verifier.EndTable();
   }
 };
@@ -951,6 +1006,24 @@ struct PVDBuilder {
   void add_PREVIEW_IMAGE(::flatbuffers::Offset<OPPAssetRef> PREVIEW_IMAGE) {
     fbb_.AddOffset(PVD::VT_PREVIEW_IMAGE, PREVIEW_IMAGE);
   }
+  void add_ASSEMBLY_ID(::flatbuffers::Offset<::flatbuffers::String> ASSEMBLY_ID) {
+    fbb_.AddOffset(PVD::VT_ASSEMBLY_ID, ASSEMBLY_ID);
+  }
+  void add_ASSEMBLY_CID(::flatbuffers::Offset<::flatbuffers::String> ASSEMBLY_CID) {
+    fbb_.AddOffset(PVD::VT_ASSEMBLY_CID, ASSEMBLY_CID);
+  }
+  void add_ROC_CID(::flatbuffers::Offset<::flatbuffers::String> ROC_CID) {
+    fbb_.AddOffset(PVD::VT_ROC_CID, ROC_CID);
+  }
+  void add_STAGE_COUNT(int16_t STAGE_COUNT) {
+    fbb_.AddElement<int16_t>(PVD::VT_STAGE_COUNT, STAGE_COUNT, -1);
+  }
+  void add_PARACHUTE_COUNT(int16_t PARACHUTE_COUNT) {
+    fbb_.AddElement<int16_t>(PVD::VT_PARACHUTE_COUNT, PARACHUTE_COUNT, -1);
+  }
+  void add_EMPTY_INERTIA_KG_M2(const PVSVector *EMPTY_INERTIA_KG_M2) {
+    fbb_.AddStruct(PVD::VT_EMPTY_INERTIA_KG_M2, EMPTY_INERTIA_KG_M2);
+  }
   explicit PVDBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1007,7 +1080,13 @@ inline ::flatbuffers::Offset<PVD> CreatePVD(
     ::flatbuffers::Offset<::flatbuffers::String> DRIVE_KIND = 0,
     ::flatbuffers::Offset<::flatbuffers::String> ROLE = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVDWeapon>>> WEAPONS = 0,
-    ::flatbuffers::Offset<OPPAssetRef> PREVIEW_IMAGE = 0) {
+    ::flatbuffers::Offset<OPPAssetRef> PREVIEW_IMAGE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ASSEMBLY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ASSEMBLY_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ROC_CID = 0,
+    int16_t STAGE_COUNT = -1,
+    int16_t PARACHUTE_COUNT = -1,
+    const PVSVector *EMPTY_INERTIA_KG_M2 = nullptr) {
   PVDBuilder builder_(_fbb);
   builder_.add_ARMOR_MM(ARMOR_MM);
   builder_.add_POWER_W(POWER_W);
@@ -1026,6 +1105,10 @@ inline ::flatbuffers::Offset<PVD> CreatePVD(
   builder_.add_FUEL_CAPACITY_KG(FUEL_CAPACITY_KG);
   builder_.add_MAXIMUM_MASS_KG(MAXIMUM_MASS_KG);
   builder_.add_EMPTY_MASS_KG(EMPTY_MASS_KG);
+  builder_.add_EMPTY_INERTIA_KG_M2(EMPTY_INERTIA_KG_M2);
+  builder_.add_ROC_CID(ROC_CID);
+  builder_.add_ASSEMBLY_CID(ASSEMBLY_CID);
+  builder_.add_ASSEMBLY_ID(ASSEMBLY_ID);
   builder_.add_PREVIEW_IMAGE(PREVIEW_IMAGE);
   builder_.add_WEAPONS(WEAPONS);
   builder_.add_ROLE(ROLE);
@@ -1047,6 +1130,8 @@ inline ::flatbuffers::Offset<PVD> CreatePVD(
   builder_.add_MODULE_VERSION(MODULE_VERSION);
   builder_.add_MODULE_ID(MODULE_ID);
   builder_.add_VEHICLE_ID(VEHICLE_ID);
+  builder_.add_PARACHUTE_COUNT(PARACHUTE_COUNT);
+  builder_.add_STAGE_COUNT(STAGE_COUNT);
   builder_.add_FUEL_UNLIMITED(FUEL_UNLIMITED);
   builder_.add_BODY_RULE(BODY_RULE);
   builder_.add_REALITY(REALITY);
@@ -1097,7 +1182,13 @@ inline ::flatbuffers::Offset<PVD> CreatePVDDirect(
     const char *DRIVE_KIND = nullptr,
     const char *ROLE = nullptr,
     const std::vector<::flatbuffers::Offset<PVDWeapon>> *WEAPONS = nullptr,
-    ::flatbuffers::Offset<OPPAssetRef> PREVIEW_IMAGE = 0) {
+    ::flatbuffers::Offset<OPPAssetRef> PREVIEW_IMAGE = 0,
+    const char *ASSEMBLY_ID = nullptr,
+    const char *ASSEMBLY_CID = nullptr,
+    const char *ROC_CID = nullptr,
+    int16_t STAGE_COUNT = -1,
+    int16_t PARACHUTE_COUNT = -1,
+    const PVSVector *EMPTY_INERTIA_KG_M2 = nullptr) {
   auto VEHICLE_ID__ = VEHICLE_ID ? _fbb.CreateString(VEHICLE_ID) : 0;
   auto MODULE_ID__ = MODULE_ID ? _fbb.CreateString(MODULE_ID) : 0;
   auto MODULE_VERSION__ = MODULE_VERSION ? _fbb.CreateString(MODULE_VERSION) : 0;
@@ -1111,6 +1202,9 @@ inline ::flatbuffers::Offset<PVD> CreatePVDDirect(
   auto DRIVE_KIND__ = DRIVE_KIND ? _fbb.CreateString(DRIVE_KIND) : 0;
   auto ROLE__ = ROLE ? _fbb.CreateString(ROLE) : 0;
   auto WEAPONS__ = WEAPONS ? _fbb.CreateVector<::flatbuffers::Offset<PVDWeapon>>(*WEAPONS) : 0;
+  auto ASSEMBLY_ID__ = ASSEMBLY_ID ? _fbb.CreateString(ASSEMBLY_ID) : 0;
+  auto ASSEMBLY_CID__ = ASSEMBLY_CID ? _fbb.CreateString(ASSEMBLY_CID) : 0;
+  auto ROC_CID__ = ROC_CID ? _fbb.CreateString(ROC_CID) : 0;
   return CreatePVD(
       _fbb,
       VEHICLE_ID__,
@@ -1154,7 +1248,13 @@ inline ::flatbuffers::Offset<PVD> CreatePVDDirect(
       DRIVE_KIND__,
       ROLE__,
       WEAPONS__,
-      PREVIEW_IMAGE);
+      PREVIEW_IMAGE,
+      ASSEMBLY_ID__,
+      ASSEMBLY_CID__,
+      ROC_CID__,
+      STAGE_COUNT,
+      PARACHUTE_COUNT,
+      EMPTY_INERTIA_KG_M2);
 }
 
 inline const PVD *GetPVD(const void *buf) {

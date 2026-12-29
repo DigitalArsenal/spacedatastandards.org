@@ -20,6 +20,14 @@ class pvdVehicleKind
     const SPACECRAFT = 3;
     /// An armored ground vehicle, such as a tank.
     const ARMORED = 4;
+    /// A suited astronaut or ground crew person (#4193).
+    const PERSON = 5;
+    /// An Earth surface road vehicle such as a crew astrovan (#4193).
+    const ROAD_VEHICLE = 6;
+    /// A multi-stage orbital or suborbital launch vehicle (#4193, #4426).
+    const LAUNCH_VEHICLE = 7;
+    /// An articulated pad tower, catch arm, lift, hatch, or orbital robotic arm (#4193, #4426).
+    const MECHANISM = 8;
 
     private static $names = array(
         pvdVehicleKind::UNSPECIFIED=>"UNSPECIFIED",
@@ -27,6 +35,10 @@ class pvdVehicleKind
         pvdVehicleKind::ROVER=>"ROVER",
         pvdVehicleKind::SPACECRAFT=>"SPACECRAFT",
         pvdVehicleKind::ARMORED=>"ARMORED",
+        pvdVehicleKind::PERSON=>"PERSON",
+        pvdVehicleKind::ROAD_VEHICLE=>"ROAD_VEHICLE",
+        pvdVehicleKind::LAUNCH_VEHICLE=>"LAUNCH_VEHICLE",
+        pvdVehicleKind::MECHANISM=>"MECHANISM",
     );
 
     public static function Name($e)

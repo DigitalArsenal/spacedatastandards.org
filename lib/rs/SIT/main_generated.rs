@@ -3771,6 +3771,488 @@ impl SITAssetInventoryT {
     }
 }
 
+pub enum SITLaunchPadSpecOffset {}
+
+/// Orbital launch pad geometry, safety corridor, and recovery hardware specifications.
+/// All quantities in SI units; NaN / -1 mean not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SITLaunchPadSpec<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SITLaunchPadSpec<'a> {
+    type Inner = SITLaunchPadSpec<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SITLaunchPadSpec<'a> {
+    pub const VT_MOUNT_HEIGHT_M: ::flatbuffers::VOffsetT = 4;
+    pub const VT_FLAME_TRENCH_AZIMUTH_DEG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_CLAMP_RADIUS_M: ::flatbuffers::VOffsetT = 8;
+    pub const VT_CLAMP_COUNT: ::flatbuffers::VOffsetT = 10;
+    pub const VT_TOWER_OFFSET_EAST_M: ::flatbuffers::VOffsetT = 12;
+    pub const VT_TOWER_OFFSET_NORTH_M: ::flatbuffers::VOffsetT = 14;
+    pub const VT_TOWER_HEIGHT_M: ::flatbuffers::VOffsetT = 16;
+    pub const VT_CATCH_ARM_MIN_HEIGHT_M: ::flatbuffers::VOffsetT = 18;
+    pub const VT_CATCH_ARM_MAX_HEIGHT_M: ::flatbuffers::VOffsetT = 20;
+    pub const VT_DELUGE_FLOW_RATE_M3_S: ::flatbuffers::VOffsetT = 22;
+    pub const VT_LAUNCH_AZIMUTH_MIN_DEG: ::flatbuffers::VOffsetT = 24;
+    pub const VT_LAUNCH_AZIMUTH_MAX_DEG: ::flatbuffers::VOffsetT = 26;
+    pub const VT_PAD_VAM_CID: ::flatbuffers::VOffsetT = 28;
+    pub const VT_CITATION: ::flatbuffers::VOffsetT = 30;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SITLaunchPadSpec { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SITLaunchPadSpecArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SITLaunchPadSpec<'bldr>> {
+        let mut builder = SITLaunchPadSpecBuilder::new(_fbb);
+        builder.add_LAUNCH_AZIMUTH_MAX_DEG(args.LAUNCH_AZIMUTH_MAX_DEG);
+        builder.add_LAUNCH_AZIMUTH_MIN_DEG(args.LAUNCH_AZIMUTH_MIN_DEG);
+        builder.add_DELUGE_FLOW_RATE_M3_S(args.DELUGE_FLOW_RATE_M3_S);
+        builder.add_CATCH_ARM_MAX_HEIGHT_M(args.CATCH_ARM_MAX_HEIGHT_M);
+        builder.add_CATCH_ARM_MIN_HEIGHT_M(args.CATCH_ARM_MIN_HEIGHT_M);
+        builder.add_TOWER_HEIGHT_M(args.TOWER_HEIGHT_M);
+        builder.add_TOWER_OFFSET_NORTH_M(args.TOWER_OFFSET_NORTH_M);
+        builder.add_TOWER_OFFSET_EAST_M(args.TOWER_OFFSET_EAST_M);
+        builder.add_CLAMP_RADIUS_M(args.CLAMP_RADIUS_M);
+        builder.add_FLAME_TRENCH_AZIMUTH_DEG(args.FLAME_TRENCH_AZIMUTH_DEG);
+        builder.add_MOUNT_HEIGHT_M(args.MOUNT_HEIGHT_M);
+        if let Some(x) = args.CITATION { builder.add_CITATION(x); }
+        if let Some(x) = args.PAD_VAM_CID { builder.add_PAD_VAM_CID(x); }
+        builder.add_CLAMP_COUNT(args.CLAMP_COUNT);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SITLaunchPadSpecT {
+        let MOUNT_HEIGHT_M = self.MOUNT_HEIGHT_M();
+        let FLAME_TRENCH_AZIMUTH_DEG = self.FLAME_TRENCH_AZIMUTH_DEG();
+        let CLAMP_RADIUS_M = self.CLAMP_RADIUS_M();
+        let CLAMP_COUNT = self.CLAMP_COUNT();
+        let TOWER_OFFSET_EAST_M = self.TOWER_OFFSET_EAST_M();
+        let TOWER_OFFSET_NORTH_M = self.TOWER_OFFSET_NORTH_M();
+        let TOWER_HEIGHT_M = self.TOWER_HEIGHT_M();
+        let CATCH_ARM_MIN_HEIGHT_M = self.CATCH_ARM_MIN_HEIGHT_M();
+        let CATCH_ARM_MAX_HEIGHT_M = self.CATCH_ARM_MAX_HEIGHT_M();
+        let DELUGE_FLOW_RATE_M3_S = self.DELUGE_FLOW_RATE_M3_S();
+        let LAUNCH_AZIMUTH_MIN_DEG = self.LAUNCH_AZIMUTH_MIN_DEG();
+        let LAUNCH_AZIMUTH_MAX_DEG = self.LAUNCH_AZIMUTH_MAX_DEG();
+        let PAD_VAM_CID = self.PAD_VAM_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CITATION = self.CITATION().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        SITLaunchPadSpecT {
+            MOUNT_HEIGHT_M,
+            FLAME_TRENCH_AZIMUTH_DEG,
+            CLAMP_RADIUS_M,
+            CLAMP_COUNT,
+            TOWER_OFFSET_EAST_M,
+            TOWER_OFFSET_NORTH_M,
+            TOWER_HEIGHT_M,
+            CATCH_ARM_MIN_HEIGHT_M,
+            CATCH_ARM_MAX_HEIGHT_M,
+            DELUGE_FLOW_RATE_M3_S,
+            LAUNCH_AZIMUTH_MIN_DEG,
+            LAUNCH_AZIMUTH_MAX_DEG,
+            PAD_VAM_CID,
+            CITATION,
+        }
+    }
+
+    /// Launch mount elevation above local terrain surface, m.
+    #[inline]
+    pub fn MOUNT_HEIGHT_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SITLaunchPadSpec::VT_MOUNT_HEIGHT_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Primary flame-trench exhaust exit azimuth, degrees clockwise from true north.
+    #[inline]
+    pub fn FLAME_TRENCH_AZIMUTH_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SITLaunchPadSpec::VT_FLAME_TRENCH_AZIMUTH_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Hold-down clamp ring radius from pad centerline, m.
+    #[inline]
+    pub fn CLAMP_RADIUS_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SITLaunchPadSpec::VT_CLAMP_RADIUS_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Number of pad hold-down clamps. -1: not stated.
+    #[inline]
+    pub fn CLAMP_COUNT(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(SITLaunchPadSpec::VT_CLAMP_COUNT, Some(-1)).unwrap()}
+    }
+
+    /// Service/catch tower offset east and north of pad centerline, m.
+    #[inline]
+    pub fn TOWER_OFFSET_EAST_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SITLaunchPadSpec::VT_TOWER_OFFSET_EAST_M, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn TOWER_OFFSET_NORTH_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SITLaunchPadSpec::VT_TOWER_OFFSET_NORTH_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Service/catch tower total height above pad deck, m.
+    #[inline]
+    pub fn TOWER_HEIGHT_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SITLaunchPadSpec::VT_TOWER_HEIGHT_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Booster catch-arm vertical travel bounds above pad deck, m.
+    #[inline]
+    pub fn CATCH_ARM_MIN_HEIGHT_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SITLaunchPadSpec::VT_CATCH_ARM_MIN_HEIGHT_M, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn CATCH_ARM_MAX_HEIGHT_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SITLaunchPadSpec::VT_CATCH_ARM_MAX_HEIGHT_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Sound-suppression water deluge volumetric flow rate, m^3/s.
+    #[inline]
+    pub fn DELUGE_FLOW_RATE_M3_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SITLaunchPadSpec::VT_DELUGE_FLOW_RATE_M3_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Permitted launch flight azimuth corridor, degrees clockwise from true north.
+    #[inline]
+    pub fn LAUNCH_AZIMUTH_MIN_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SITLaunchPadSpec::VT_LAUNCH_AZIMUTH_MIN_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn LAUNCH_AZIMUTH_MAX_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SITLaunchPadSpec::VT_LAUNCH_AZIMUTH_MAX_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// CIDv1 of the canonical pad complex 3D $VAM asset.
+    #[inline]
+    pub fn PAD_VAM_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SITLaunchPadSpec::VT_PAD_VAM_CID, None)}
+    }
+
+    /// Source citation supporting these launch pad figures.
+    #[inline]
+    pub fn CITATION(&self) -> Option<SITCitation<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SITCitation>>(SITLaunchPadSpec::VT_CITATION, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SITLaunchPadSpec<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("MOUNT_HEIGHT_M", Self::VT_MOUNT_HEIGHT_M, false)?
+            .visit_field::<f64>("FLAME_TRENCH_AZIMUTH_DEG", Self::VT_FLAME_TRENCH_AZIMUTH_DEG, false)?
+            .visit_field::<f64>("CLAMP_RADIUS_M", Self::VT_CLAMP_RADIUS_M, false)?
+            .visit_field::<i16>("CLAMP_COUNT", Self::VT_CLAMP_COUNT, false)?
+            .visit_field::<f64>("TOWER_OFFSET_EAST_M", Self::VT_TOWER_OFFSET_EAST_M, false)?
+            .visit_field::<f64>("TOWER_OFFSET_NORTH_M", Self::VT_TOWER_OFFSET_NORTH_M, false)?
+            .visit_field::<f64>("TOWER_HEIGHT_M", Self::VT_TOWER_HEIGHT_M, false)?
+            .visit_field::<f64>("CATCH_ARM_MIN_HEIGHT_M", Self::VT_CATCH_ARM_MIN_HEIGHT_M, false)?
+            .visit_field::<f64>("CATCH_ARM_MAX_HEIGHT_M", Self::VT_CATCH_ARM_MAX_HEIGHT_M, false)?
+            .visit_field::<f64>("DELUGE_FLOW_RATE_M3_S", Self::VT_DELUGE_FLOW_RATE_M3_S, false)?
+            .visit_field::<f64>("LAUNCH_AZIMUTH_MIN_DEG", Self::VT_LAUNCH_AZIMUTH_MIN_DEG, false)?
+            .visit_field::<f64>("LAUNCH_AZIMUTH_MAX_DEG", Self::VT_LAUNCH_AZIMUTH_MAX_DEG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PAD_VAM_CID", Self::VT_PAD_VAM_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<SITCitation>>("CITATION", Self::VT_CITATION, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SITLaunchPadSpecArgs<'a> {
+    pub MOUNT_HEIGHT_M: f64,
+    pub FLAME_TRENCH_AZIMUTH_DEG: f64,
+    pub CLAMP_RADIUS_M: f64,
+    pub CLAMP_COUNT: i16,
+    pub TOWER_OFFSET_EAST_M: f64,
+    pub TOWER_OFFSET_NORTH_M: f64,
+    pub TOWER_HEIGHT_M: f64,
+    pub CATCH_ARM_MIN_HEIGHT_M: f64,
+    pub CATCH_ARM_MAX_HEIGHT_M: f64,
+    pub DELUGE_FLOW_RATE_M3_S: f64,
+    pub LAUNCH_AZIMUTH_MIN_DEG: f64,
+    pub LAUNCH_AZIMUTH_MAX_DEG: f64,
+    pub PAD_VAM_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CITATION: Option<::flatbuffers::WIPOffset<SITCitation<'a>>>,
+}
+
+impl<'a> Default for SITLaunchPadSpecArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SITLaunchPadSpecArgs {
+            MOUNT_HEIGHT_M: f64::NAN,
+            FLAME_TRENCH_AZIMUTH_DEG: f64::NAN,
+            CLAMP_RADIUS_M: f64::NAN,
+            CLAMP_COUNT: -1,
+            TOWER_OFFSET_EAST_M: f64::NAN,
+            TOWER_OFFSET_NORTH_M: f64::NAN,
+            TOWER_HEIGHT_M: f64::NAN,
+            CATCH_ARM_MIN_HEIGHT_M: f64::NAN,
+            CATCH_ARM_MAX_HEIGHT_M: f64::NAN,
+            DELUGE_FLOW_RATE_M3_S: f64::NAN,
+            LAUNCH_AZIMUTH_MIN_DEG: f64::NAN,
+            LAUNCH_AZIMUTH_MAX_DEG: f64::NAN,
+            PAD_VAM_CID: None,
+            CITATION: None,
+        }
+    }
+}
+
+pub struct SITLaunchPadSpecBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SITLaunchPadSpecBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_MOUNT_HEIGHT_M(&mut self, MOUNT_HEIGHT_M: f64) {
+        self.fbb_.push_slot::<f64>(SITLaunchPadSpec::VT_MOUNT_HEIGHT_M, MOUNT_HEIGHT_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FLAME_TRENCH_AZIMUTH_DEG(&mut self, FLAME_TRENCH_AZIMUTH_DEG: f64) {
+        self.fbb_.push_slot::<f64>(SITLaunchPadSpec::VT_FLAME_TRENCH_AZIMUTH_DEG, FLAME_TRENCH_AZIMUTH_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CLAMP_RADIUS_M(&mut self, CLAMP_RADIUS_M: f64) {
+        self.fbb_.push_slot::<f64>(SITLaunchPadSpec::VT_CLAMP_RADIUS_M, CLAMP_RADIUS_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CLAMP_COUNT(&mut self, CLAMP_COUNT: i16) {
+        self.fbb_.push_slot::<i16>(SITLaunchPadSpec::VT_CLAMP_COUNT, CLAMP_COUNT, -1);
+    }
+
+    #[inline]
+    pub fn add_TOWER_OFFSET_EAST_M(&mut self, TOWER_OFFSET_EAST_M: f64) {
+        self.fbb_.push_slot::<f64>(SITLaunchPadSpec::VT_TOWER_OFFSET_EAST_M, TOWER_OFFSET_EAST_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TOWER_OFFSET_NORTH_M(&mut self, TOWER_OFFSET_NORTH_M: f64) {
+        self.fbb_.push_slot::<f64>(SITLaunchPadSpec::VT_TOWER_OFFSET_NORTH_M, TOWER_OFFSET_NORTH_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TOWER_HEIGHT_M(&mut self, TOWER_HEIGHT_M: f64) {
+        self.fbb_.push_slot::<f64>(SITLaunchPadSpec::VT_TOWER_HEIGHT_M, TOWER_HEIGHT_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CATCH_ARM_MIN_HEIGHT_M(&mut self, CATCH_ARM_MIN_HEIGHT_M: f64) {
+        self.fbb_.push_slot::<f64>(SITLaunchPadSpec::VT_CATCH_ARM_MIN_HEIGHT_M, CATCH_ARM_MIN_HEIGHT_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CATCH_ARM_MAX_HEIGHT_M(&mut self, CATCH_ARM_MAX_HEIGHT_M: f64) {
+        self.fbb_.push_slot::<f64>(SITLaunchPadSpec::VT_CATCH_ARM_MAX_HEIGHT_M, CATCH_ARM_MAX_HEIGHT_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DELUGE_FLOW_RATE_M3_S(&mut self, DELUGE_FLOW_RATE_M3_S: f64) {
+        self.fbb_.push_slot::<f64>(SITLaunchPadSpec::VT_DELUGE_FLOW_RATE_M3_S, DELUGE_FLOW_RATE_M3_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LAUNCH_AZIMUTH_MIN_DEG(&mut self, LAUNCH_AZIMUTH_MIN_DEG: f64) {
+        self.fbb_.push_slot::<f64>(SITLaunchPadSpec::VT_LAUNCH_AZIMUTH_MIN_DEG, LAUNCH_AZIMUTH_MIN_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LAUNCH_AZIMUTH_MAX_DEG(&mut self, LAUNCH_AZIMUTH_MAX_DEG: f64) {
+        self.fbb_.push_slot::<f64>(SITLaunchPadSpec::VT_LAUNCH_AZIMUTH_MAX_DEG, LAUNCH_AZIMUTH_MAX_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PAD_VAM_CID(&mut self, PAD_VAM_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SITLaunchPadSpec::VT_PAD_VAM_CID, PAD_VAM_CID);
+    }
+
+    #[inline]
+    pub fn add_CITATION(&mut self, CITATION: ::flatbuffers::WIPOffset<SITCitation<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<SITCitation>>(SITLaunchPadSpec::VT_CITATION, CITATION);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SITLaunchPadSpecBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SITLaunchPadSpecBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SITLaunchPadSpec<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SITLaunchPadSpec<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SITLaunchPadSpec");
+        ds.field("MOUNT_HEIGHT_M", &self.MOUNT_HEIGHT_M());
+        ds.field("FLAME_TRENCH_AZIMUTH_DEG", &self.FLAME_TRENCH_AZIMUTH_DEG());
+        ds.field("CLAMP_RADIUS_M", &self.CLAMP_RADIUS_M());
+        ds.field("CLAMP_COUNT", &self.CLAMP_COUNT());
+        ds.field("TOWER_OFFSET_EAST_M", &self.TOWER_OFFSET_EAST_M());
+        ds.field("TOWER_OFFSET_NORTH_M", &self.TOWER_OFFSET_NORTH_M());
+        ds.field("TOWER_HEIGHT_M", &self.TOWER_HEIGHT_M());
+        ds.field("CATCH_ARM_MIN_HEIGHT_M", &self.CATCH_ARM_MIN_HEIGHT_M());
+        ds.field("CATCH_ARM_MAX_HEIGHT_M", &self.CATCH_ARM_MAX_HEIGHT_M());
+        ds.field("DELUGE_FLOW_RATE_M3_S", &self.DELUGE_FLOW_RATE_M3_S());
+        ds.field("LAUNCH_AZIMUTH_MIN_DEG", &self.LAUNCH_AZIMUTH_MIN_DEG());
+        ds.field("LAUNCH_AZIMUTH_MAX_DEG", &self.LAUNCH_AZIMUTH_MAX_DEG());
+        ds.field("PAD_VAM_CID", &self.PAD_VAM_CID());
+        ds.field("CITATION", &self.CITATION());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SITLaunchPadSpecT {
+    pub MOUNT_HEIGHT_M: f64,
+    pub FLAME_TRENCH_AZIMUTH_DEG: f64,
+    pub CLAMP_RADIUS_M: f64,
+    pub CLAMP_COUNT: i16,
+    pub TOWER_OFFSET_EAST_M: f64,
+    pub TOWER_OFFSET_NORTH_M: f64,
+    pub TOWER_HEIGHT_M: f64,
+    pub CATCH_ARM_MIN_HEIGHT_M: f64,
+    pub CATCH_ARM_MAX_HEIGHT_M: f64,
+    pub DELUGE_FLOW_RATE_M3_S: f64,
+    pub LAUNCH_AZIMUTH_MIN_DEG: f64,
+    pub LAUNCH_AZIMUTH_MAX_DEG: f64,
+    pub PAD_VAM_CID: Option<alloc::string::String>,
+    pub CITATION: Option<alloc::boxed::Box<SITCitationT>>,
+}
+
+impl Default for SITLaunchPadSpecT {
+    fn default() -> Self {
+        Self {
+            MOUNT_HEIGHT_M: f64::NAN,
+            FLAME_TRENCH_AZIMUTH_DEG: f64::NAN,
+            CLAMP_RADIUS_M: f64::NAN,
+            CLAMP_COUNT: -1,
+            TOWER_OFFSET_EAST_M: f64::NAN,
+            TOWER_OFFSET_NORTH_M: f64::NAN,
+            TOWER_HEIGHT_M: f64::NAN,
+            CATCH_ARM_MIN_HEIGHT_M: f64::NAN,
+            CATCH_ARM_MAX_HEIGHT_M: f64::NAN,
+            DELUGE_FLOW_RATE_M3_S: f64::NAN,
+            LAUNCH_AZIMUTH_MIN_DEG: f64::NAN,
+            LAUNCH_AZIMUTH_MAX_DEG: f64::NAN,
+            PAD_VAM_CID: None,
+            CITATION: None,
+        }
+    }
+}
+
+impl SITLaunchPadSpecT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SITLaunchPadSpec<'b>> {
+        let MOUNT_HEIGHT_M = self.MOUNT_HEIGHT_M;
+        let FLAME_TRENCH_AZIMUTH_DEG = self.FLAME_TRENCH_AZIMUTH_DEG;
+        let CLAMP_RADIUS_M = self.CLAMP_RADIUS_M;
+        let CLAMP_COUNT = self.CLAMP_COUNT;
+        let TOWER_OFFSET_EAST_M = self.TOWER_OFFSET_EAST_M;
+        let TOWER_OFFSET_NORTH_M = self.TOWER_OFFSET_NORTH_M;
+        let TOWER_HEIGHT_M = self.TOWER_HEIGHT_M;
+        let CATCH_ARM_MIN_HEIGHT_M = self.CATCH_ARM_MIN_HEIGHT_M;
+        let CATCH_ARM_MAX_HEIGHT_M = self.CATCH_ARM_MAX_HEIGHT_M;
+        let DELUGE_FLOW_RATE_M3_S = self.DELUGE_FLOW_RATE_M3_S;
+        let LAUNCH_AZIMUTH_MIN_DEG = self.LAUNCH_AZIMUTH_MIN_DEG;
+        let LAUNCH_AZIMUTH_MAX_DEG = self.LAUNCH_AZIMUTH_MAX_DEG;
+        let PAD_VAM_CID = self.PAD_VAM_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CITATION = self.CITATION.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        SITLaunchPadSpec::create(_fbb, &SITLaunchPadSpecArgs{
+            MOUNT_HEIGHT_M,
+            FLAME_TRENCH_AZIMUTH_DEG,
+            CLAMP_RADIUS_M,
+            CLAMP_COUNT,
+            TOWER_OFFSET_EAST_M,
+            TOWER_OFFSET_NORTH_M,
+            TOWER_HEIGHT_M,
+            CATCH_ARM_MIN_HEIGHT_M,
+            CATCH_ARM_MAX_HEIGHT_M,
+            DELUGE_FLOW_RATE_M3_S,
+            LAUNCH_AZIMUTH_MIN_DEG,
+            LAUNCH_AZIMUTH_MAX_DEG,
+            PAD_VAM_CID,
+            CITATION,
+        })
+    }
+}
+
 pub enum SITOffset {}
 
 /// Site Information Message
@@ -3837,6 +4319,7 @@ impl<'a> SIT<'a> {
     pub const VT_ARRAY_ELEMENT_COUNT: ::flatbuffers::VOffsetT = 94;
     pub const VT_MAX_SUBARRAY_COUNT: ::flatbuffers::VOffsetT = 96;
     pub const VT_ASSET_INVENTORY: ::flatbuffers::VOffsetT = 98;
+    pub const VT_LAUNCH_PAD_SPEC: ::flatbuffers::VOffsetT = 100;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -3849,6 +4332,7 @@ impl<'a> SIT<'a> {
         args: &'args SITArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SIT<'bldr>> {
         let mut builder = SITBuilder::new(_fbb);
+        if let Some(x) = args.LAUNCH_PAD_SPEC { builder.add_LAUNCH_PAD_SPEC(x); }
         if let Some(x) = args.ASSET_INVENTORY { builder.add_ASSET_INVENTORY(x); }
         builder.add_ARRAY_ELEMENT_COUNT(args.ARRAY_ELEMENT_COUNT);
         if let Some(x) = args.OFFSHORE_CONSTRAINTS { builder.add_OFFSHORE_CONSTRAINTS(x); }
@@ -4025,6 +4509,9 @@ impl<'a> SIT<'a> {
         let ASSET_INVENTORY = self.ASSET_INVENTORY().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let LAUNCH_PAD_SPEC = self.LAUNCH_PAD_SPEC().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         SITT {
             ID,
             NAME,
@@ -4074,6 +4561,7 @@ impl<'a> SIT<'a> {
             ARRAY_ELEMENT_COUNT,
             MAX_SUBARRAY_COUNT,
             ASSET_INVENTORY,
+            LAUNCH_PAD_SPEC,
         }
     }
 
@@ -4528,6 +5016,15 @@ impl<'a> SIT<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SITAssetInventory>>>>(SIT::VT_ASSET_INVENTORY, None)}
     }
+
+    /// Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.
+    #[inline]
+    pub fn LAUNCH_PAD_SPEC(&self) -> Option<SITLaunchPadSpec<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SITLaunchPadSpec>>(SIT::VT_LAUNCH_PAD_SPEC, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SIT<'_> {
@@ -4584,6 +5081,7 @@ impl ::flatbuffers::Verifiable for SIT<'_> {
             .visit_field::<u32>("ARRAY_ELEMENT_COUNT", Self::VT_ARRAY_ELEMENT_COUNT, false)?
             .visit_field::<u16>("MAX_SUBARRAY_COUNT", Self::VT_MAX_SUBARRAY_COUNT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SITAssetInventory>>>>("ASSET_INVENTORY", Self::VT_ASSET_INVENTORY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<SITLaunchPadSpec>>("LAUNCH_PAD_SPEC", Self::VT_LAUNCH_PAD_SPEC, false)?
             .finish();
         Ok(())
     }
@@ -4638,6 +5136,7 @@ pub struct SITArgs<'a> {
     pub ARRAY_ELEMENT_COUNT: u32,
     pub MAX_SUBARRAY_COUNT: u16,
     pub ASSET_INVENTORY: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SITAssetInventory<'a>>>>>,
+    pub LAUNCH_PAD_SPEC: Option<::flatbuffers::WIPOffset<SITLaunchPadSpec<'a>>>,
 }
 
 impl<'a> Default for SITArgs<'a> {
@@ -4692,6 +5191,7 @@ impl<'a> Default for SITArgs<'a> {
             ARRAY_ELEMENT_COUNT: 0,
             MAX_SUBARRAY_COUNT: 0,
             ASSET_INVENTORY: None,
+            LAUNCH_PAD_SPEC: None,
         }
     }
 }
@@ -4943,6 +5443,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SITBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_LAUNCH_PAD_SPEC(&mut self, LAUNCH_PAD_SPEC: ::flatbuffers::WIPOffset<SITLaunchPadSpec<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<SITLaunchPadSpec>>(SIT::VT_LAUNCH_PAD_SPEC, LAUNCH_PAD_SPEC);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SITBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SITBuilder {
@@ -5009,6 +5514,7 @@ impl ::core::fmt::Debug for SIT<'_> {
         ds.field("ARRAY_ELEMENT_COUNT", &self.ARRAY_ELEMENT_COUNT());
         ds.field("MAX_SUBARRAY_COUNT", &self.MAX_SUBARRAY_COUNT());
         ds.field("ASSET_INVENTORY", &self.ASSET_INVENTORY());
+        ds.field("LAUNCH_PAD_SPEC", &self.LAUNCH_PAD_SPEC());
         ds.finish()
     }
 }
@@ -5064,6 +5570,7 @@ pub struct SITT {
     pub ARRAY_ELEMENT_COUNT: u32,
     pub MAX_SUBARRAY_COUNT: u16,
     pub ASSET_INVENTORY: Option<alloc::vec::Vec<SITAssetInventoryT>>,
+    pub LAUNCH_PAD_SPEC: Option<alloc::boxed::Box<SITLaunchPadSpecT>>,
 }
 
 impl Default for SITT {
@@ -5117,6 +5624,7 @@ impl Default for SITT {
             ARRAY_ELEMENT_COUNT: 0,
             MAX_SUBARRAY_COUNT: 0,
             ASSET_INVENTORY: None,
+            LAUNCH_PAD_SPEC: None,
         }
     }
 }
@@ -5250,6 +5758,9 @@ impl SITT {
         let ASSET_INVENTORY = self.ASSET_INVENTORY.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let LAUNCH_PAD_SPEC = self.LAUNCH_PAD_SPEC.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         SIT::create(_fbb, &SITArgs{
             ID,
             NAME,
@@ -5299,6 +5810,7 @@ impl SITT {
             ARRAY_ELEMENT_COUNT,
             MAX_SUBARRAY_COUNT,
             ASSET_INVENTORY,
+            LAUNCH_PAD_SPEC,
         })
     }
 }

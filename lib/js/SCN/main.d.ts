@@ -106,6 +106,7 @@ export * from './SITDryDockSpec.js';
 export * from './siteLifecycleStatus.js';
 export * from './SiteMobilityType.js';
 export * from './SiteType.js';
+export * from './SITLaunchPadSpec.js';
 export * from './SITParty.js';
 export * from './sitPartyRole.js';
 export * from './SITQuantity.js';

@@ -6,6 +6,14 @@ enum spcProductKind:
     spcProductKind_UNSPECIFIED = 0
     spcProductKind_BUS = 1
     spcProductKind_PAYLOAD = 2
+    /// Rocket stage or propellant tank assembly.
+    spcProductKind_LAUNCH_STAGE = 3
+    /// Rocket engine, thruster, or solid motor assembly.
+    spcProductKind_PROPULSION = 4
+    /// Fairing, interstage, adapter, decoupler, or truss module.
+    spcProductKind_STRUCTURE = 5
+    /// Parachute pack, heat shield, grid fin, or landing leg assembly.
+    spcProductKind_RECOVERY = 6
 
 /// Whether the record is a product to select or a reference design.
 enum spcProductRole:
@@ -105,6 +113,10 @@ class SPCSolar
 class SPCSensing
 
 class SPCActuation
+
+class SPCStructural
+
+class SPCRecovery
 
 class SPC
 
@@ -1095,6 +1107,119 @@ struct SPCActuationBuilder:
     def end():
         return b_.EndObject()
 
+/// Structural load ratings and alloy properties for launch and vehicle hardware.
+class SPCStructural : flatbuffers.handle
+    /// Primary structural alloy or composite (e.g. "Al-Li 2195", "304L", "CFRP").
+    def MATERIAL_ALLOY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def MAX_AXIAL_LOAD_N() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    def MAX_BENDING_MOMENT_NM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    def MAX_DYNAMIC_PRESSURE_PA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    def MAX_HEAT_FLUX_W_M2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    def DIAMETER_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    def LENGTH_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    def WALL_THICKNESS_MM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    def SEPARATION_IMPULSE_NS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+
+def GetRootAsSPCStructural(buf:string): return SPCStructural { buf, flatbuffers.indirect(buf, 0) }
+
+struct SPCStructuralBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(9)
+        return this
+    def add_MATERIAL_ALLOY(MATERIAL_ALLOY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, MATERIAL_ALLOY)
+        return this
+    def add_MAX_AXIAL_LOAD_N(MAX_AXIAL_LOAD_N:float):
+        b_.PrependFloat64Slot(1, MAX_AXIAL_LOAD_N, nan)
+        return this
+    def add_MAX_BENDING_MOMENT_NM(MAX_BENDING_MOMENT_NM:float):
+        b_.PrependFloat64Slot(2, MAX_BENDING_MOMENT_NM, nan)
+        return this
+    def add_MAX_DYNAMIC_PRESSURE_PA(MAX_DYNAMIC_PRESSURE_PA:float):
+        b_.PrependFloat64Slot(3, MAX_DYNAMIC_PRESSURE_PA, nan)
+        return this
+    def add_MAX_HEAT_FLUX_W_M2(MAX_HEAT_FLUX_W_M2:float):
+        b_.PrependFloat64Slot(4, MAX_HEAT_FLUX_W_M2, nan)
+        return this
+    def add_DIAMETER_M(DIAMETER_M:float):
+        b_.PrependFloat64Slot(5, DIAMETER_M, nan)
+        return this
+    def add_LENGTH_M(LENGTH_M:float):
+        b_.PrependFloat64Slot(6, LENGTH_M, nan)
+        return this
+    def add_WALL_THICKNESS_MM(WALL_THICKNESS_MM:float):
+        b_.PrependFloat64Slot(7, WALL_THICKNESS_MM, nan)
+        return this
+    def add_SEPARATION_IMPULSE_NS(SEPARATION_IMPULSE_NS:float):
+        b_.PrependFloat64Slot(8, SEPARATION_IMPULSE_NS, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Recovery subsystem ratings (parachutes, landing legs, splashdown buoyancy).
+class SPCRecovery : flatbuffers.handle
+    /// Recovery architecture (e.g. "DROGUE_MAIN_CHUTE", "CRUSHABLE_LEG", "GRID_FIN").
+    def RECOVERY_TYPE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def CHUTE_STAGE_COUNT() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 6, -1)
+    def DEPLOY_ALTITUDE_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    def DEPLOY_SPEED_LIMIT_M_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    def CANOPY_CD_AREA_M2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    def INFLATION_TIME_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    def STRUT_CRUSH_ENERGY_J() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    def BUOYANCY_VOLUME_M3() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+
+def GetRootAsSPCRecovery(buf:string): return SPCRecovery { buf, flatbuffers.indirect(buf, 0) }
+
+struct SPCRecoveryBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(8)
+        return this
+    def add_RECOVERY_TYPE(RECOVERY_TYPE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, RECOVERY_TYPE)
+        return this
+    def add_CHUTE_STAGE_COUNT(CHUTE_STAGE_COUNT:int):
+        b_.PrependInt16Slot(1, CHUTE_STAGE_COUNT, -1)
+        return this
+    def add_DEPLOY_ALTITUDE_M(DEPLOY_ALTITUDE_M:float):
+        b_.PrependFloat64Slot(2, DEPLOY_ALTITUDE_M, nan)
+        return this
+    def add_DEPLOY_SPEED_LIMIT_M_S(DEPLOY_SPEED_LIMIT_M_S:float):
+        b_.PrependFloat64Slot(3, DEPLOY_SPEED_LIMIT_M_S, nan)
+        return this
+    def add_CANOPY_CD_AREA_M2(CANOPY_CD_AREA_M2:float):
+        b_.PrependFloat64Slot(4, CANOPY_CD_AREA_M2, nan)
+        return this
+    def add_INFLATION_TIME_S(INFLATION_TIME_S:float):
+        b_.PrependFloat64Slot(5, INFLATION_TIME_S, nan)
+        return this
+    def add_STRUT_CRUSH_ENERGY_J(STRUT_CRUSH_ENERGY_J:float):
+        b_.PrependFloat64Slot(6, STRUT_CRUSH_ENERGY_J, nan)
+        return this
+    def add_BUOYANCY_VOLUME_M3(BUOYANCY_VOLUME_M3:float):
+        b_.PrependFloat64Slot(7, BUOYANCY_VOLUME_M3, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
 class SPC : flatbuffers.handle
     /// Product identifier, lowercase letters, digits and hyphens. Joins $OPP.ID and, for a bus, $BUS.ID.
     def ID() -> string:
@@ -1167,13 +1292,28 @@ class SPC : flatbuffers.handle
     def MODEL_3D() -> SPCModel3D?:
         let o = flatbuffers.field_table(buf_, pos_, 50)
         return if o: SPCModel3D { buf_, o } else: nil
+    /// Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here).
+    def ROC_REF_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 52)
+    def STRUCTURAL() -> SPCStructural?:
+        let o = flatbuffers.field_table(buf_, pos_, 54)
+        return if o: SPCStructural { buf_, o } else: nil
+    def RECOVERY() -> SPCRecovery?:
+        let o = flatbuffers.field_table(buf_, pos_, 56)
+        return if o: SPCRecovery { buf_, o } else: nil
+    /// Published unit cost, USD. NaN: not stated.
+    def UNIT_COST_USD() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 58, nan)
+    /// Calendar year of UNIT_COST_USD. -1: not stated.
+    def COST_YEAR() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 60, -1)
 
 def GetRootAsSPC(buf:string): return SPC { buf, flatbuffers.indirect(buf, 0) }
 
 struct SPCBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(24)
+        b_.StartObject(29)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -1246,6 +1386,21 @@ struct SPCBuilder:
         return this
     def add_MODEL_3D(MODEL_3D:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(23, MODEL_3D)
+        return this
+    def add_ROC_REF_ID(ROC_REF_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, ROC_REF_ID)
+        return this
+    def add_STRUCTURAL(STRUCTURAL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(25, STRUCTURAL)
+        return this
+    def add_RECOVERY(RECOVERY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(26, RECOVERY)
+        return this
+    def add_UNIT_COST_USD(UNIT_COST_USD:float):
+        b_.PrependFloat64Slot(27, UNIT_COST_USD, nan)
+        return this
+    def add_COST_YEAR(COST_YEAR:int):
+        b_.PrependInt16Slot(28, COST_YEAR, -1)
         return this
     def end():
         return b_.EndObject()

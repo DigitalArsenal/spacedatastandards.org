@@ -126,69 +126,35 @@ public final class PVSInstruments extends com.google.flatbuffers.Table {
    * Until TRANSFER_TO_TARGET is in orbit there, s.
    */
   public double TIME_TO_ARRIVAL_S() { int o = __offset(58); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Freestream aerodynamic dynamic pressure, Pa.
+   */
+  public double DYNAMIC_PRESSURE_PA() { int o = __offset(60); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Convective stagnation heat flux (Sutton-Graves), W/m^2.
+   */
+  public double STAGNATION_HEAT_FLUX_W_M2() { int o = __offset(62); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Active flight stage index (0 = liftoff stage); -1 when unstaged.
+   */
+  public short ACTIVE_STAGE_INDEX() { int o = __offset(64); return o != 0 ? bb.getShort(o + bb_pos) : -1; }
+  /**
+   * Current thrust-to-weight ratio relative to local gravity.
+   */
+  public float TWR_CURRENT() { int o = __offset(66); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * Unit navball direction vectors in body axes (computed in WASM, zero JS orbital math).
+   */
+  public PVSVector PROGRADE_BODY() { return PROGRADE_BODY(new PVSVector()); }
+  public PVSVector PROGRADE_BODY(PVSVector obj) { int o = __offset(68); return o != 0 ? obj.__assign(o + bb_pos, bb) : null; }
+  public PVSVector RADIAL_OUT_BODY() { return RADIAL_OUT_BODY(new PVSVector()); }
+  public PVSVector RADIAL_OUT_BODY(PVSVector obj) { int o = __offset(70); return o != 0 ? obj.__assign(o + bb_pos, bb) : null; }
+  public PVSVector NORMAL_BODY() { return NORMAL_BODY(new PVSVector()); }
+  public PVSVector NORMAL_BODY(PVSVector obj) { int o = __offset(72); return o != 0 ? obj.__assign(o + bb_pos, bb) : null; }
+  public PVSVector TARGET_BODY() { return TARGET_BODY(new PVSVector()); }
+  public PVSVector TARGET_BODY(PVSVector obj) { int o = __offset(74); return o != 0 ? obj.__assign(o + bb_pos, bb) : null; }
 
-  public static int createPVSInstruments(FlatBufferBuilder builder,
-      float INDICATED_AIRSPEED_M_S,
-      float TRUE_AIRSPEED_M_S,
-      float MACH,
-      float GROUND_SPEED_M_S,
-      float FORWARD_SPEED_M_S,
-      float VERTICAL_SPEED_M_S,
-      double ALTITUDE_M,
-      int ALTITUDE_DATUM,
-      double HEIGHT_ABOVE_GROUND_M,
-      float ANGLE_OF_ATTACK_RAD,
-      float SIDESLIP_RAD,
-      float LOAD_FACTOR_G,
-      float HEADING_RAD,
-      float PITCH_RAD,
-      float ROLL_RAD,
-      float TRACK_RAD,
-      double MASS_KG,
-      double FUEL_KG,
-      float FUEL_FRACTION,
-      float DELTA_V_LEFT_M_S,
-      double PERIAPSIS_ALTITUDE_M,
-      double APOAPSIS_ALTITUDE_M,
-      double TIME_TO_PERIAPSIS_S,
-      double TIME_TO_APOAPSIS_S,
-      double INERTIAL_SPEED_M_S,
-      double TARGET_DISTANCE_M,
-      double TARGET_SPEED_M_S,
-      double TIME_TO_ARRIVAL_S) {
-    builder.startTable(28);
-    PVSInstruments.addTimeToArrivalS(builder, TIME_TO_ARRIVAL_S);
-    PVSInstruments.addTargetSpeedMS(builder, TARGET_SPEED_M_S);
-    PVSInstruments.addTargetDistanceM(builder, TARGET_DISTANCE_M);
-    PVSInstruments.addInertialSpeedMS(builder, INERTIAL_SPEED_M_S);
-    PVSInstruments.addTimeToApoapsisS(builder, TIME_TO_APOAPSIS_S);
-    PVSInstruments.addTimeToPeriapsisS(builder, TIME_TO_PERIAPSIS_S);
-    PVSInstruments.addApoapsisAltitudeM(builder, APOAPSIS_ALTITUDE_M);
-    PVSInstruments.addPeriapsisAltitudeM(builder, PERIAPSIS_ALTITUDE_M);
-    PVSInstruments.addFuelKg(builder, FUEL_KG);
-    PVSInstruments.addMassKg(builder, MASS_KG);
-    PVSInstruments.addHeightAboveGroundM(builder, HEIGHT_ABOVE_GROUND_M);
-    PVSInstruments.addAltitudeM(builder, ALTITUDE_M);
-    PVSInstruments.addDeltaVLeftMS(builder, DELTA_V_LEFT_M_S);
-    PVSInstruments.addFuelFraction(builder, FUEL_FRACTION);
-    PVSInstruments.addTrackRad(builder, TRACK_RAD);
-    PVSInstruments.addRollRad(builder, ROLL_RAD);
-    PVSInstruments.addPitchRad(builder, PITCH_RAD);
-    PVSInstruments.addHeadingRad(builder, HEADING_RAD);
-    PVSInstruments.addLoadFactorG(builder, LOAD_FACTOR_G);
-    PVSInstruments.addSideslipRad(builder, SIDESLIP_RAD);
-    PVSInstruments.addAngleOfAttackRad(builder, ANGLE_OF_ATTACK_RAD);
-    PVSInstruments.addVerticalSpeedMS(builder, VERTICAL_SPEED_M_S);
-    PVSInstruments.addForwardSpeedMS(builder, FORWARD_SPEED_M_S);
-    PVSInstruments.addGroundSpeedMS(builder, GROUND_SPEED_M_S);
-    PVSInstruments.addMach(builder, MACH);
-    PVSInstruments.addTrueAirspeedMS(builder, TRUE_AIRSPEED_M_S);
-    PVSInstruments.addIndicatedAirspeedMS(builder, INDICATED_AIRSPEED_M_S);
-    PVSInstruments.addAltitudeDatum(builder, ALTITUDE_DATUM);
-    return PVSInstruments.endPVSInstruments(builder);
-  }
-
-  public static void startPVSInstruments(FlatBufferBuilder builder) { builder.startTable(28); }
+  public static void startPVSInstruments(FlatBufferBuilder builder) { builder.startTable(36); }
   public static void addIndicatedAirspeedMS(FlatBufferBuilder builder, float INDICATED_AIRSPEED_M_S) { builder.addFloat(0, INDICATED_AIRSPEED_M_S, Float.NaN); }
   public static void addTrueAirspeedMS(FlatBufferBuilder builder, float TRUE_AIRSPEED_M_S) { builder.addFloat(1, TRUE_AIRSPEED_M_S, Float.NaN); }
   public static void addMach(FlatBufferBuilder builder, float MACH) { builder.addFloat(2, MACH, Float.NaN); }
@@ -217,6 +183,14 @@ public final class PVSInstruments extends com.google.flatbuffers.Table {
   public static void addTargetDistanceM(FlatBufferBuilder builder, double TARGET_DISTANCE_M) { builder.addDouble(25, TARGET_DISTANCE_M, Double.NaN); }
   public static void addTargetSpeedMS(FlatBufferBuilder builder, double TARGET_SPEED_M_S) { builder.addDouble(26, TARGET_SPEED_M_S, Double.NaN); }
   public static void addTimeToArrivalS(FlatBufferBuilder builder, double TIME_TO_ARRIVAL_S) { builder.addDouble(27, TIME_TO_ARRIVAL_S, Double.NaN); }
+  public static void addDynamicPressurePa(FlatBufferBuilder builder, double DYNAMIC_PRESSURE_PA) { builder.addDouble(28, DYNAMIC_PRESSURE_PA, Double.NaN); }
+  public static void addStagnationHeatFluxWM2(FlatBufferBuilder builder, double STAGNATION_HEAT_FLUX_W_M2) { builder.addDouble(29, STAGNATION_HEAT_FLUX_W_M2, Double.NaN); }
+  public static void addActiveStageIndex(FlatBufferBuilder builder, short ACTIVE_STAGE_INDEX) { builder.addShort(30, ACTIVE_STAGE_INDEX, -1); }
+  public static void addTwrCurrent(FlatBufferBuilder builder, float TWR_CURRENT) { builder.addFloat(31, TWR_CURRENT, Float.NaN); }
+  public static void addProgradeBody(FlatBufferBuilder builder, int PROGRADE_BODYOffset) { builder.addStruct(32, PROGRADE_BODYOffset, 0); }
+  public static void addRadialOutBody(FlatBufferBuilder builder, int RADIAL_OUT_BODYOffset) { builder.addStruct(33, RADIAL_OUT_BODYOffset, 0); }
+  public static void addNormalBody(FlatBufferBuilder builder, int NORMAL_BODYOffset) { builder.addStruct(34, NORMAL_BODYOffset, 0); }
+  public static void addTargetBody(FlatBufferBuilder builder, int TARGET_BODYOffset) { builder.addStruct(35, TARGET_BODYOffset, 0); }
   public static int endPVSInstruments(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

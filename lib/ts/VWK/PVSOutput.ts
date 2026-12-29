@@ -5,12 +5,17 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { CelestialFrame } from './CelestialFrame.js';
+import { PVSBreakupEvent, PVSBreakupEventT } from './PVSBreakupEvent.js';
+import { PVSBuoyancyState, PVSBuoyancyStateT } from './PVSBuoyancyState.js';
+import { PVSCatchState, PVSCatchStateT } from './PVSCatchState.js';
 import { PVSControls, PVSControlsT } from './PVSControls.js';
 import { PVSEngine, PVSEngineT } from './PVSEngine.js';
 import { PVSInstruments, PVSInstrumentsT } from './PVSInstruments.js';
+import { PVSParachuteState, PVSParachuteStateT } from './PVSParachuteState.js';
 import { PVSPart, PVSPartT } from './PVSPart.js';
 import { PVSQuaternion, PVSQuaternionT } from './PVSQuaternion.js';
 import { PVSShot, PVSShotT } from './PVSShot.js';
+import { PVSStageSeparationEvent, PVSStageSeparationEventT } from './PVSStageSeparationEvent.js';
 import { PVSVector, PVSVectorT } from './PVSVector.js';
 import { PVSWeaponState, PVSWeaponStateT } from './PVSWeaponState.js';
 import { PVSWheel, PVSWheelT } from './PVSWheel.js';
@@ -273,8 +278,71 @@ shotsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Stage, booster, or fairing separations occurring during this step.
+ */
+STAGE_SEPARATION_EVENTS(index: number, obj?:PVSStageSeparationEvent):PVSStageSeparationEvent|null {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? (obj || new PVSStageSeparationEvent()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+stageSeparationEventsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Lightweight structural/thermal/impact failure triggers feeding $BLT/$DMG.
+ */
+BREAKUP_EVENTS(index: number, obj?:PVSBreakupEvent):PVSBreakupEvent|null {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? (obj || new PVSBreakupEvent()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+breakupEventsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Live parachute canopy states for single-draw ParachuteBatch rendering.
+ */
+PARACHUTE_STATES(index: number, obj?:PVSParachuteState):PVSParachuteState|null {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? (obj || new PVSParachuteState()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+parachuteStatesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Ocean splashdown buoyancy and uprighting state when over water.
+ */
+BUOYANCY_STATE(obj?:PVSBuoyancyState):PVSBuoyancyState|null {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? (obj || new PVSBuoyancyState()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Booster tower catch corridor and capture state.
+ */
+CATCH_STATE(obj?:PVSCatchState):PVSCatchState|null {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? (obj || new PVSCatchState()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * True while pad hold-down clamps mechanically restrain the vehicle.
+ */
+CLAMPS_LOCKED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startPVSOutput(builder:flatbuffers.Builder) {
-  builder.startObject(27);
+  builder.startObject(33);
 }
 
 static addSimTimeS(builder:flatbuffers.Builder, SIM_TIME_S:number) {
@@ -469,6 +537,66 @@ static startShotsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addStageSeparationEvents(builder:flatbuffers.Builder, STAGE_SEPARATION_EVENTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(27, STAGE_SEPARATION_EVENTSOffset, 0);
+}
+
+static createStageSeparationEventsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startStageSeparationEventsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addBreakupEvents(builder:flatbuffers.Builder, BREAKUP_EVENTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(28, BREAKUP_EVENTSOffset, 0);
+}
+
+static createBreakupEventsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startBreakupEventsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addParachuteStates(builder:flatbuffers.Builder, PARACHUTE_STATESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(29, PARACHUTE_STATESOffset, 0);
+}
+
+static createParachuteStatesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startParachuteStatesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addBuoyancyState(builder:flatbuffers.Builder, BUOYANCY_STATEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(30, BUOYANCY_STATEOffset, 0);
+}
+
+static addCatchState(builder:flatbuffers.Builder, CATCH_STATEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(31, CATCH_STATEOffset, 0);
+}
+
+static addClampsLocked(builder:flatbuffers.Builder, CLAMPS_LOCKED:boolean) {
+  builder.addFieldInt8(32, +CLAMPS_LOCKED, +false);
+}
+
 static endPVSOutput(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -503,7 +631,13 @@ unpack(): PVSOutputT {
     this.GROUND_PATCH_ID(),
     this.bb!.createScalarList<number>(this.CHECKPOINT.bind(this), this.checkpointLength()),
     this.bb!.createObjList<PVSWeaponState, PVSWeaponStateT>(this.WEAPONS.bind(this), this.weaponsLength()),
-    this.bb!.createObjList<PVSShot, PVSShotT>(this.SHOTS.bind(this), this.shotsLength())
+    this.bb!.createObjList<PVSShot, PVSShotT>(this.SHOTS.bind(this), this.shotsLength()),
+    this.bb!.createObjList<PVSStageSeparationEvent, PVSStageSeparationEventT>(this.STAGE_SEPARATION_EVENTS.bind(this), this.stageSeparationEventsLength()),
+    this.bb!.createObjList<PVSBreakupEvent, PVSBreakupEventT>(this.BREAKUP_EVENTS.bind(this), this.breakupEventsLength()),
+    this.bb!.createObjList<PVSParachuteState, PVSParachuteStateT>(this.PARACHUTE_STATES.bind(this), this.parachuteStatesLength()),
+    (this.BUOYANCY_STATE() !== null ? this.BUOYANCY_STATE()!.unpack() : null),
+    (this.CATCH_STATE() !== null ? this.CATCH_STATE()!.unpack() : null),
+    this.CLAMPS_LOCKED()
   );
 }
 
@@ -536,6 +670,12 @@ unpackTo(_o: PVSOutputT): void {
   _o.CHECKPOINT = this.bb!.createScalarList<number>(this.CHECKPOINT.bind(this), this.checkpointLength());
   _o.WEAPONS = this.bb!.createObjList<PVSWeaponState, PVSWeaponStateT>(this.WEAPONS.bind(this), this.weaponsLength());
   _o.SHOTS = this.bb!.createObjList<PVSShot, PVSShotT>(this.SHOTS.bind(this), this.shotsLength());
+  _o.STAGE_SEPARATION_EVENTS = this.bb!.createObjList<PVSStageSeparationEvent, PVSStageSeparationEventT>(this.STAGE_SEPARATION_EVENTS.bind(this), this.stageSeparationEventsLength());
+  _o.BREAKUP_EVENTS = this.bb!.createObjList<PVSBreakupEvent, PVSBreakupEventT>(this.BREAKUP_EVENTS.bind(this), this.breakupEventsLength());
+  _o.PARACHUTE_STATES = this.bb!.createObjList<PVSParachuteState, PVSParachuteStateT>(this.PARACHUTE_STATES.bind(this), this.parachuteStatesLength());
+  _o.BUOYANCY_STATE = (this.BUOYANCY_STATE() !== null ? this.BUOYANCY_STATE()!.unpack() : null);
+  _o.CATCH_STATE = (this.CATCH_STATE() !== null ? this.CATCH_STATE()!.unpack() : null);
+  _o.CLAMPS_LOCKED = this.CLAMPS_LOCKED();
 }
 }
 
@@ -567,7 +707,13 @@ constructor(
   public GROUND_PATCH_ID: number = 0,
   public CHECKPOINT: (number)[] = [],
   public WEAPONS: (PVSWeaponStateT)[] = [],
-  public SHOTS: (PVSShotT)[] = []
+  public SHOTS: (PVSShotT)[] = [],
+  public STAGE_SEPARATION_EVENTS: (PVSStageSeparationEventT)[] = [],
+  public BREAKUP_EVENTS: (PVSBreakupEventT)[] = [],
+  public PARACHUTE_STATES: (PVSParachuteStateT)[] = [],
+  public BUOYANCY_STATE: PVSBuoyancyStateT|null = null,
+  public CATCH_STATE: PVSCatchStateT|null = null,
+  public CLAMPS_LOCKED: boolean = false
 ){}
 
 
@@ -581,6 +727,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const CHECKPOINT = PVSOutput.createCheckpointVector(builder, this.CHECKPOINT);
   const WEAPONS = PVSOutput.createWeaponsVector(builder, builder.createObjectOffsetList(this.WEAPONS));
   const SHOTS = PVSOutput.createShotsVector(builder, builder.createObjectOffsetList(this.SHOTS));
+  const STAGE_SEPARATION_EVENTS = PVSOutput.createStageSeparationEventsVector(builder, builder.createObjectOffsetList(this.STAGE_SEPARATION_EVENTS));
+  const BREAKUP_EVENTS = PVSOutput.createBreakupEventsVector(builder, builder.createObjectOffsetList(this.BREAKUP_EVENTS));
+  const PARACHUTE_STATES = PVSOutput.createParachuteStatesVector(builder, builder.createObjectOffsetList(this.PARACHUTE_STATES));
+  const BUOYANCY_STATE = (this.BUOYANCY_STATE !== null ? this.BUOYANCY_STATE!.pack(builder) : 0);
+  const CATCH_STATE = (this.CATCH_STATE !== null ? this.CATCH_STATE!.pack(builder) : 0);
 
   PVSOutput.startPVSOutput(builder);
   PVSOutput.addSimTimeS(builder, this.SIM_TIME_S);
@@ -610,6 +761,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PVSOutput.addCheckpoint(builder, CHECKPOINT);
   PVSOutput.addWeapons(builder, WEAPONS);
   PVSOutput.addShots(builder, SHOTS);
+  PVSOutput.addStageSeparationEvents(builder, STAGE_SEPARATION_EVENTS);
+  PVSOutput.addBreakupEvents(builder, BREAKUP_EVENTS);
+  PVSOutput.addParachuteStates(builder, PARACHUTE_STATES);
+  PVSOutput.addBuoyancyState(builder, BUOYANCY_STATE);
+  PVSOutput.addCatchState(builder, CATCH_STATE);
+  PVSOutput.addClampsLocked(builder, this.CLAMPS_LOCKED);
 
   return PVSOutput.endPVSOutput(builder);
 }

@@ -174,6 +174,33 @@ export declare class PVD implements flatbuffers.IUnpackableObject<PVDT> {
      * A still picture for a menu, by its $VAM. Absent when there is none yet.
      */
     PREVIEW_IMAGE(obj?: OPPAssetRef): OPPAssetRef | null;
+    /**
+     * Linked $VAS assembly ID for compiled multi-part vehicles.
+     */
+    ASSEMBLY_ID(): string | null;
+    ASSEMBLY_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * CIDv1 of the $VAS assembly record driving this vehicle.
+     */
+    ASSEMBLY_CID(): string | null;
+    ASSEMBLY_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * CIDv1 of the compiled $ROC rocket configuration record.
+     */
+    ROC_CID(): string | null;
+    ROC_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Number of discrete flight stages in the vehicle; -1 when not staged.
+     */
+    STAGE_COUNT(): number;
+    /**
+     * Number of deployable parachute stages/canopies; -1 when none.
+     */
+    PARACHUTE_COUNT(): number;
+    /**
+     * Principal dry moments of inertia (Ixx, Iyy, Izz) about body origin, kg*m^2.
+     */
+    EMPTY_INERTIA_KG_M2(obj?: PVSVector): PVSVector | null;
     static startPVD(builder: flatbuffers.Builder): void;
     static addVehicleId(builder: flatbuffers.Builder, VEHICLE_IDOffset: flatbuffers.Offset): void;
     static addModuleId(builder: flatbuffers.Builder, MODULE_IDOffset: flatbuffers.Offset): void;
@@ -231,6 +258,12 @@ export declare class PVD implements flatbuffers.IUnpackableObject<PVDT> {
     static createWeaponsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startWeaponsVector(builder: flatbuffers.Builder, numElems: number): void;
     static addPreviewImage(builder: flatbuffers.Builder, PREVIEW_IMAGEOffset: flatbuffers.Offset): void;
+    static addAssemblyId(builder: flatbuffers.Builder, ASSEMBLY_IDOffset: flatbuffers.Offset): void;
+    static addAssemblyCid(builder: flatbuffers.Builder, ASSEMBLY_CIDOffset: flatbuffers.Offset): void;
+    static addRocCid(builder: flatbuffers.Builder, ROC_CIDOffset: flatbuffers.Offset): void;
+    static addStageCount(builder: flatbuffers.Builder, STAGE_COUNT: number): void;
+    static addParachuteCount(builder: flatbuffers.Builder, PARACHUTE_COUNT: number): void;
+    static addEmptyInertiaKgM2(builder: flatbuffers.Builder, EMPTY_INERTIA_KG_M2Offset: flatbuffers.Offset): void;
     static endPVD(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishPVDBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedPVDBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -280,7 +313,13 @@ export declare class PVDT implements flatbuffers.IGeneratedObject {
     ROLE: string | Uint8Array | null;
     WEAPONS: (PVDWeaponT)[];
     PREVIEW_IMAGE: OPPAssetRefT | null;
-    constructor(VEHICLE_ID?: string | Uint8Array | null, MODULE_ID?: string | Uint8Array | null, MODULE_VERSION?: string | Uint8Array | null, NAME?: string | Uint8Array | null, KIND?: pvdVehicleKind, SUMMARY?: string | Uint8Array | null, MANUFACTURER?: string | Uint8Array | null, REALITY?: pvdReality, ASSUMPTIONS?: (string)[], SOURCES?: (PVDSourceT)[], BODY_RULE?: pvdBodyRule, BODY_NAIF_IDS?: (number)[], MODEL?: OPPAssetRefT | null, MODEL_ORIGIN_M?: PVSVectorT | null, MODEL_TO_BODY?: PVSQuaternionT | null, EYE_POINT_M?: PVSVectorT | null, EMPTY_MASS_KG?: number, MAXIMUM_MASS_KG?: number, FUEL_CAPACITY_KG?: number, FUEL_UNLIMITED?: boolean, THRUST_N?: number, BOOST_THRUST_N?: number, EXHAUST_SPEED_M_S?: number, LENGTH_M?: number, WIDTH_M?: number, HEIGHT_M?: number, ENGINE_COUNT?: number, WHEEL_COUNT?: number, RECOMMENDED_STEP_S?: number, LONGEST_STEP_S?: number, START_HEIGHT_M?: number, START_SPEED_M_S?: number, RUNWAY_LENGTH_M?: number, WHEELS?: (PVDWheelT)[], TOP_SPEED_M_S?: number, POWER_W?: number, ARMOR_MM?: number, CREW_COUNT?: number, DRIVE_KIND?: string | Uint8Array | null, ROLE?: string | Uint8Array | null, WEAPONS?: (PVDWeaponT)[], PREVIEW_IMAGE?: OPPAssetRefT | null);
+    ASSEMBLY_ID: string | Uint8Array | null;
+    ASSEMBLY_CID: string | Uint8Array | null;
+    ROC_CID: string | Uint8Array | null;
+    STAGE_COUNT: number;
+    PARACHUTE_COUNT: number;
+    EMPTY_INERTIA_KG_M2: PVSVectorT | null;
+    constructor(VEHICLE_ID?: string | Uint8Array | null, MODULE_ID?: string | Uint8Array | null, MODULE_VERSION?: string | Uint8Array | null, NAME?: string | Uint8Array | null, KIND?: pvdVehicleKind, SUMMARY?: string | Uint8Array | null, MANUFACTURER?: string | Uint8Array | null, REALITY?: pvdReality, ASSUMPTIONS?: (string)[], SOURCES?: (PVDSourceT)[], BODY_RULE?: pvdBodyRule, BODY_NAIF_IDS?: (number)[], MODEL?: OPPAssetRefT | null, MODEL_ORIGIN_M?: PVSVectorT | null, MODEL_TO_BODY?: PVSQuaternionT | null, EYE_POINT_M?: PVSVectorT | null, EMPTY_MASS_KG?: number, MAXIMUM_MASS_KG?: number, FUEL_CAPACITY_KG?: number, FUEL_UNLIMITED?: boolean, THRUST_N?: number, BOOST_THRUST_N?: number, EXHAUST_SPEED_M_S?: number, LENGTH_M?: number, WIDTH_M?: number, HEIGHT_M?: number, ENGINE_COUNT?: number, WHEEL_COUNT?: number, RECOMMENDED_STEP_S?: number, LONGEST_STEP_S?: number, START_HEIGHT_M?: number, START_SPEED_M_S?: number, RUNWAY_LENGTH_M?: number, WHEELS?: (PVDWheelT)[], TOP_SPEED_M_S?: number, POWER_W?: number, ARMOR_MM?: number, CREW_COUNT?: number, DRIVE_KIND?: string | Uint8Array | null, ROLE?: string | Uint8Array | null, WEAPONS?: (PVDWeaponT)[], PREVIEW_IMAGE?: OPPAssetRefT | null, ASSEMBLY_ID?: string | Uint8Array | null, ASSEMBLY_CID?: string | Uint8Array | null, ROC_CID?: string | Uint8Array | null, STAGE_COUNT?: number, PARACHUTE_COUNT?: number, EMPTY_INERTIA_KG_M2?: PVSVectorT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PVD.d.ts.map

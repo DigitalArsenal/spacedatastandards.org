@@ -526,22 +526,30 @@ class SIT extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.
+    public function getLAUNCH_PAD_SPEC()
+    {
+        $obj = new SITLaunchPadSpec();
+        $o = $this->__offset(100);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSIT(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(48);
+        $builder->StartObject(49);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SIT
      */
-    public static function createSIT(FlatBufferBuilder $builder, $ID, $NAME, $ABBREVIATION, $SITE_TYPE, $CATCODE, $NETWORK, $LATITUDE, $LONGITUDE, $ALTITUDE, $GEOMETRY, $CENTER_POINT_GEOMETRY, $CLASSIFICATION, $CTR_ID, $CREATED_BY, $DESCRIPTION, $MODEL_URL, $SOURCE, $TASKABLE, $OPERATIONAL_STATUS, $ESTABLISHMENT_DATE, $CONTACT_INFO, $ENVIRONMENTAL_IMPACT, $ACCESSIBILITY_INFRA, $INTEGRATED_DEVICES, $LIFECYCLE_STATUS, $LIFECYCLE_STATUS_DATE, $STATUS_VERIFIED_AT, $STATUS_EVIDENCE, $SITE_KIND, $DESCRIPTION_LANGUAGE, $DESCRIPTION_CITATION, $POSITION_CITATION, $EXTERNAL_REFERENCES, $PARTIES, $QUANTITIES, $PROVENANCE, $CENTER_NAME, $REFERENCE_FRAME, $MISSION, $EVENT_EPOCH, $DRY_DOCK_SPEC, $INTEGRATION_BAY_COUNT, $RECTENNA_RECEIVER, $MOBILITY_TYPE, $OFFSHORE_CONSTRAINTS, $ARRAY_ELEMENT_COUNT, $MAX_SUBARRAY_COUNT, $ASSET_INVENTORY)
+    public static function createSIT(FlatBufferBuilder $builder, $ID, $NAME, $ABBREVIATION, $SITE_TYPE, $CATCODE, $NETWORK, $LATITUDE, $LONGITUDE, $ALTITUDE, $GEOMETRY, $CENTER_POINT_GEOMETRY, $CLASSIFICATION, $CTR_ID, $CREATED_BY, $DESCRIPTION, $MODEL_URL, $SOURCE, $TASKABLE, $OPERATIONAL_STATUS, $ESTABLISHMENT_DATE, $CONTACT_INFO, $ENVIRONMENTAL_IMPACT, $ACCESSIBILITY_INFRA, $INTEGRATED_DEVICES, $LIFECYCLE_STATUS, $LIFECYCLE_STATUS_DATE, $STATUS_VERIFIED_AT, $STATUS_EVIDENCE, $SITE_KIND, $DESCRIPTION_LANGUAGE, $DESCRIPTION_CITATION, $POSITION_CITATION, $EXTERNAL_REFERENCES, $PARTIES, $QUANTITIES, $PROVENANCE, $CENTER_NAME, $REFERENCE_FRAME, $MISSION, $EVENT_EPOCH, $DRY_DOCK_SPEC, $INTEGRATION_BAY_COUNT, $RECTENNA_RECEIVER, $MOBILITY_TYPE, $OFFSHORE_CONSTRAINTS, $ARRAY_ELEMENT_COUNT, $MAX_SUBARRAY_COUNT, $ASSET_INVENTORY, $LAUNCH_PAD_SPEC)
     {
-        $builder->startObject(48);
+        $builder->startObject(49);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addABBREVIATION($builder, $ABBREVIATION);
@@ -590,6 +598,7 @@ class SIT extends Table
         self::addARRAY_ELEMENT_COUNT($builder, $ARRAY_ELEMENT_COUNT);
         self::addMAX_SUBARRAY_COUNT($builder, $MAX_SUBARRAY_COUNT);
         self::addASSET_INVENTORY($builder, $ASSET_INVENTORY);
+        self::addLAUNCH_PAD_SPEC($builder, $LAUNCH_PAD_SPEC);
         $o = $builder->endObject();
         return $o;
     }
@@ -1240,6 +1249,16 @@ class SIT extends Table
     public static function startASSET_INVENTORYVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addLAUNCH_PAD_SPEC(FlatBufferBuilder $builder, $LAUNCH_PAD_SPEC)
+    {
+        $builder->addOffsetX(48, $LAUNCH_PAD_SPEC, 0);
     }
 
     /**

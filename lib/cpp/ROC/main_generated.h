@@ -28,6 +28,9 @@ struct ROCAeroPolarPointBuilder;
 struct ROCFigureSource;
 struct ROCFigureSourceBuilder;
 
+struct ROCAttachInterface;
+struct ROCAttachInterfaceBuilder;
+
 struct STAGE;
 struct STAGEBuilder;
 
@@ -258,7 +261,10 @@ struct ROC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SUSTAINERS = 12,
     VT_HUMAN_RATED = 14,
     VT_LAUNCH_ESCAPE_SYSTEM = 16,
-    VT_EQUIPMENT_BAY = 18
+    VT_EQUIPMENT_BAY = 18,
+    VT_UNIT_COST_USD = 20,
+    VT_COST_YEAR = 22,
+    VT_FIGURE_SOURCES = 24
   };
   /// Rocket Name
   const ::flatbuffers::String *NAME() const {
@@ -294,6 +300,18 @@ struct ROC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ROCEquipmentBay *EQUIPMENT_BAY() const {
     return GetPointer<const ROCEquipmentBay *>(VT_EQUIPMENT_BAY);
   }
+  /// Published launch or vehicle unit cost, USD. NaN: not stated.
+  double UNIT_COST_USD() const {
+    return GetField<double>(VT_UNIT_COST_USD, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Calendar year of UNIT_COST_USD. -1: not stated.
+  int16_t COST_YEAR() const {
+    return GetField<int16_t>(VT_COST_YEAR, -1);
+  }
+  /// Sources supporting top-level ROC figures (including UNIT_COST_USD).
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>> *FIGURE_SOURCES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>> *>(VT_FIGURE_SOURCES);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -314,6 +332,11 @@ struct ROC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(LAUNCH_ESCAPE_SYSTEM()) &&
            VerifyOffset(verifier, VT_EQUIPMENT_BAY) &&
            verifier.VerifyTable(EQUIPMENT_BAY()) &&
+           VerifyField<double>(verifier, VT_UNIT_COST_USD, 8) &&
+           VerifyField<int16_t>(verifier, VT_COST_YEAR, 2) &&
+           VerifyOffset(verifier, VT_FIGURE_SOURCES) &&
+           verifier.VerifyVector(FIGURE_SOURCES()) &&
+           verifier.VerifyVectorOfTables(FIGURE_SOURCES()) &&
            verifier.EndTable();
   }
 };
@@ -346,6 +369,15 @@ struct ROCBuilder {
   void add_EQUIPMENT_BAY(::flatbuffers::Offset<ROCEquipmentBay> EQUIPMENT_BAY) {
     fbb_.AddOffset(ROC::VT_EQUIPMENT_BAY, EQUIPMENT_BAY);
   }
+  void add_UNIT_COST_USD(double UNIT_COST_USD) {
+    fbb_.AddElement<double>(ROC::VT_UNIT_COST_USD, UNIT_COST_USD, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_COST_YEAR(int16_t COST_YEAR) {
+    fbb_.AddElement<int16_t>(ROC::VT_COST_YEAR, COST_YEAR, -1);
+  }
+  void add_FIGURE_SOURCES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>>> FIGURE_SOURCES) {
+    fbb_.AddOffset(ROC::VT_FIGURE_SOURCES, FIGURE_SOURCES);
+  }
   explicit ROCBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -366,8 +398,13 @@ inline ::flatbuffers::Offset<ROC> CreateROC(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SUSTAINER>>> SUSTAINERS = 0,
     bool HUMAN_RATED = false,
     ::flatbuffers::Offset<ROCLaunchEscapeSystem> LAUNCH_ESCAPE_SYSTEM = 0,
-    ::flatbuffers::Offset<ROCEquipmentBay> EQUIPMENT_BAY = 0) {
+    ::flatbuffers::Offset<ROCEquipmentBay> EQUIPMENT_BAY = 0,
+    double UNIT_COST_USD = std::numeric_limits<double>::quiet_NaN(),
+    int16_t COST_YEAR = -1,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>>> FIGURE_SOURCES = 0) {
   ROCBuilder builder_(_fbb);
+  builder_.add_UNIT_COST_USD(UNIT_COST_USD);
+  builder_.add_FIGURE_SOURCES(FIGURE_SOURCES);
   builder_.add_EQUIPMENT_BAY(EQUIPMENT_BAY);
   builder_.add_LAUNCH_ESCAPE_SYSTEM(LAUNCH_ESCAPE_SYSTEM);
   builder_.add_SUSTAINERS(SUSTAINERS);
@@ -375,6 +412,7 @@ inline ::flatbuffers::Offset<ROC> CreateROC(
   builder_.add_VARIANT(VARIANT);
   builder_.add_FAMILY(FAMILY);
   builder_.add_NAME(NAME);
+  builder_.add_COST_YEAR(COST_YEAR);
   builder_.add_HUMAN_RATED(HUMAN_RATED);
   return builder_.Finish();
 }
@@ -388,12 +426,16 @@ inline ::flatbuffers::Offset<ROC> CreateROCDirect(
     const std::vector<::flatbuffers::Offset<SUSTAINER>> *SUSTAINERS = nullptr,
     bool HUMAN_RATED = false,
     ::flatbuffers::Offset<ROCLaunchEscapeSystem> LAUNCH_ESCAPE_SYSTEM = 0,
-    ::flatbuffers::Offset<ROCEquipmentBay> EQUIPMENT_BAY = 0) {
+    ::flatbuffers::Offset<ROCEquipmentBay> EQUIPMENT_BAY = 0,
+    double UNIT_COST_USD = std::numeric_limits<double>::quiet_NaN(),
+    int16_t COST_YEAR = -1,
+    const std::vector<::flatbuffers::Offset<ROCFigureSource>> *FIGURE_SOURCES = nullptr) {
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto FAMILY__ = FAMILY ? _fbb.CreateString(FAMILY) : 0;
   auto VARIANT__ = VARIANT ? _fbb.CreateString(VARIANT) : 0;
   auto STAGES__ = STAGES ? _fbb.CreateVector<::flatbuffers::Offset<STAGE>>(*STAGES) : 0;
   auto SUSTAINERS__ = SUSTAINERS ? _fbb.CreateVector<::flatbuffers::Offset<SUSTAINER>>(*SUSTAINERS) : 0;
+  auto FIGURE_SOURCES__ = FIGURE_SOURCES ? _fbb.CreateVector<::flatbuffers::Offset<ROCFigureSource>>(*FIGURE_SOURCES) : 0;
   return CreateROC(
       _fbb,
       NAME__,
@@ -403,7 +445,10 @@ inline ::flatbuffers::Offset<ROC> CreateROCDirect(
       SUSTAINERS__,
       HUMAN_RATED,
       LAUNCH_ESCAPE_SYSTEM,
-      EQUIPMENT_BAY);
+      EQUIPMENT_BAY,
+      UNIT_COST_USD,
+      COST_YEAR,
+      FIGURE_SOURCES__);
 }
 
 /// Launch Escape System
@@ -855,6 +900,142 @@ inline ::flatbuffers::Offset<ROCFigureSource> CreateROCFigureSourceDirect(
       NOTES__);
 }
 
+/// Mechanical mating interface declared on a stage or structural adapter.
+/// 3D socket transforms live on $VAM.ATTACH_SOCKETS; this table carries mating compatibility and load limits.
+struct ROCAttachInterface FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ROCAttachInterfaceBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_NODE_ID = 4,
+    VT_DIAMETER_M = 6,
+    VT_INTERFACE_CLASS = 8,
+    VT_MAX_AXIAL_LOAD_N = 10,
+    VT_MAX_BENDING_MOMENT_NM = 12,
+    VT_IS_DECOUPLER = 14,
+    VT_SEPARATION_IMPULSE_NS = 16
+  };
+  /// Stable socket identifier matching VAMAttachSocket.SOCKET_ID (e.g. "top", "bottom", "radial_0").
+  const ::flatbuffers::String *NODE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NODE_ID);
+  }
+  /// Mating interface outer diameter, m. NaN: not stated.
+  double DIAMETER_M() const {
+    return GetField<double>(VT_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Interface family (e.g. "PAF_1194", "INTERSTAGE_3.66M", "RADIAL_STRAP_ON", "IDSS_REV_F").
+  const ::flatbuffers::String *INTERFACE_CLASS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_INTERFACE_CLASS);
+  }
+  /// Rated axial compressive/tensile load limit, N. NaN: not stated.
+  double MAX_AXIAL_LOAD_N() const {
+    return GetField<double>(VT_MAX_AXIAL_LOAD_N, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Rated bending moment limit, N*m. NaN: not stated.
+  double MAX_BENDING_MOMENT_NM() const {
+    return GetField<double>(VT_MAX_BENDING_MOMENT_NM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// True when this interface includes a separation decoupler mechanism.
+  bool IS_DECOUPLER() const {
+    return GetField<uint8_t>(VT_IS_DECOUPLER, 0) != 0;
+  }
+  /// Separation impulse imparted on decouple, N*s. NaN: not stated.
+  double SEPARATION_IMPULSE_NS() const {
+    return GetField<double>(VT_SEPARATION_IMPULSE_NS, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_NODE_ID) &&
+           verifier.VerifyString(NODE_ID()) &&
+           VerifyField<double>(verifier, VT_DIAMETER_M, 8) &&
+           VerifyOffset(verifier, VT_INTERFACE_CLASS) &&
+           verifier.VerifyString(INTERFACE_CLASS()) &&
+           VerifyField<double>(verifier, VT_MAX_AXIAL_LOAD_N, 8) &&
+           VerifyField<double>(verifier, VT_MAX_BENDING_MOMENT_NM, 8) &&
+           VerifyField<uint8_t>(verifier, VT_IS_DECOUPLER, 1) &&
+           VerifyField<double>(verifier, VT_SEPARATION_IMPULSE_NS, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct ROCAttachInterfaceBuilder {
+  typedef ROCAttachInterface Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_NODE_ID(::flatbuffers::Offset<::flatbuffers::String> NODE_ID) {
+    fbb_.AddOffset(ROCAttachInterface::VT_NODE_ID, NODE_ID);
+  }
+  void add_DIAMETER_M(double DIAMETER_M) {
+    fbb_.AddElement<double>(ROCAttachInterface::VT_DIAMETER_M, DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_INTERFACE_CLASS(::flatbuffers::Offset<::flatbuffers::String> INTERFACE_CLASS) {
+    fbb_.AddOffset(ROCAttachInterface::VT_INTERFACE_CLASS, INTERFACE_CLASS);
+  }
+  void add_MAX_AXIAL_LOAD_N(double MAX_AXIAL_LOAD_N) {
+    fbb_.AddElement<double>(ROCAttachInterface::VT_MAX_AXIAL_LOAD_N, MAX_AXIAL_LOAD_N, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_BENDING_MOMENT_NM(double MAX_BENDING_MOMENT_NM) {
+    fbb_.AddElement<double>(ROCAttachInterface::VT_MAX_BENDING_MOMENT_NM, MAX_BENDING_MOMENT_NM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_IS_DECOUPLER(bool IS_DECOUPLER) {
+    fbb_.AddElement<uint8_t>(ROCAttachInterface::VT_IS_DECOUPLER, static_cast<uint8_t>(IS_DECOUPLER), 0);
+  }
+  void add_SEPARATION_IMPULSE_NS(double SEPARATION_IMPULSE_NS) {
+    fbb_.AddElement<double>(ROCAttachInterface::VT_SEPARATION_IMPULSE_NS, SEPARATION_IMPULSE_NS, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit ROCAttachInterfaceBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ROCAttachInterface> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ROCAttachInterface>(end);
+    fbb_.Required(o, ROCAttachInterface::VT_NODE_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ROCAttachInterface> CreateROCAttachInterface(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> NODE_ID = 0,
+    double DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> INTERFACE_CLASS = 0,
+    double MAX_AXIAL_LOAD_N = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_BENDING_MOMENT_NM = std::numeric_limits<double>::quiet_NaN(),
+    bool IS_DECOUPLER = false,
+    double SEPARATION_IMPULSE_NS = std::numeric_limits<double>::quiet_NaN()) {
+  ROCAttachInterfaceBuilder builder_(_fbb);
+  builder_.add_SEPARATION_IMPULSE_NS(SEPARATION_IMPULSE_NS);
+  builder_.add_MAX_BENDING_MOMENT_NM(MAX_BENDING_MOMENT_NM);
+  builder_.add_MAX_AXIAL_LOAD_N(MAX_AXIAL_LOAD_N);
+  builder_.add_DIAMETER_M(DIAMETER_M);
+  builder_.add_INTERFACE_CLASS(INTERFACE_CLASS);
+  builder_.add_NODE_ID(NODE_ID);
+  builder_.add_IS_DECOUPLER(IS_DECOUPLER);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ROCAttachInterface> CreateROCAttachInterfaceDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *NODE_ID = nullptr,
+    double DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    const char *INTERFACE_CLASS = nullptr,
+    double MAX_AXIAL_LOAD_N = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_BENDING_MOMENT_NM = std::numeric_limits<double>::quiet_NaN(),
+    bool IS_DECOUPLER = false,
+    double SEPARATION_IMPULSE_NS = std::numeric_limits<double>::quiet_NaN()) {
+  auto NODE_ID__ = NODE_ID ? _fbb.CreateString(NODE_ID) : 0;
+  auto INTERFACE_CLASS__ = INTERFACE_CLASS ? _fbb.CreateString(INTERFACE_CLASS) : 0;
+  return CreateROCAttachInterface(
+      _fbb,
+      NODE_ID__,
+      DIAMETER_M,
+      INTERFACE_CLASS__,
+      MAX_AXIAL_LOAD_N,
+      MAX_BENDING_MOMENT_NM,
+      IS_DECOUPLER,
+      SEPARATION_IMPULSE_NS);
+}
+
 /// Stage Details
 struct STAGE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef STAGEBuilder Builder;
@@ -880,7 +1061,15 @@ struct STAGE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_IGNITION_DELAY_S = 40,
     VT_SEPARATION_OFFSET_S = 42,
     VT_DROP_ON_BURNOUT = 44,
-    VT_AERO_POLAR = 46
+    VT_AERO_POLAR = 46,
+    VT_MAX_AXIAL_LOAD_N = 48,
+    VT_MAX_BENDING_MOMENT_NM = 50,
+    VT_MAX_DYNAMIC_PRESSURE_PA = 52,
+    VT_MAX_HEAT_FLUX_W_M2 = 54,
+    VT_SEPARATION_IMPULSE_NS = 56,
+    VT_UNIT_COST_USD = 58,
+    VT_COST_YEAR = 60,
+    VT_ATTACH_INTERFACES = 62
   };
   /// Stage Number, from 1 in the order of ignition. Stages of the same
   /// STAGE_NUMBER ignite together: a core and its strap-on boosters are two
@@ -977,6 +1166,38 @@ struct STAGE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<ROCAeroPolarPoint>> *AERO_POLAR() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ROCAeroPolarPoint>> *>(VT_AERO_POLAR);
   }
+  /// Rated axial structural load limit of this stage, N. NaN: not stated.
+  double MAX_AXIAL_LOAD_N() const {
+    return GetField<double>(VT_MAX_AXIAL_LOAD_N, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Rated lateral bending moment limit of this stage, N*m. NaN: not stated.
+  double MAX_BENDING_MOMENT_NM() const {
+    return GetField<double>(VT_MAX_BENDING_MOMENT_NM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Rated maximum dynamic pressure limit, Pa. NaN: not stated.
+  double MAX_DYNAMIC_PRESSURE_PA() const {
+    return GetField<double>(VT_MAX_DYNAMIC_PRESSURE_PA, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Rated stagnation heat flux limit, W/m^2. NaN: not stated.
+  double MAX_HEAT_FLUX_W_M2() const {
+    return GetField<double>(VT_MAX_HEAT_FLUX_W_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Separation impulse applied when this stage jettisons, N*s. NaN: not stated.
+  double SEPARATION_IMPULSE_NS() const {
+    return GetField<double>(VT_SEPARATION_IMPULSE_NS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Published stage unit cost, USD. NaN: not stated.
+  double UNIT_COST_USD() const {
+    return GetField<double>(VT_UNIT_COST_USD, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Calendar year of UNIT_COST_USD. -1: not stated.
+  int16_t COST_YEAR() const {
+    return GetField<int16_t>(VT_COST_YEAR, -1);
+  }
+  /// Mechanical mating interfaces supported by this stage.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ROCAttachInterface>> *ATTACH_INTERFACES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ROCAttachInterface>> *>(VT_ATTACH_INTERFACES);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1012,6 +1233,16 @@ struct STAGE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_AERO_POLAR) &&
            verifier.VerifyVector(AERO_POLAR()) &&
            verifier.VerifyVectorOfTables(AERO_POLAR()) &&
+           VerifyField<double>(verifier, VT_MAX_AXIAL_LOAD_N, 8) &&
+           VerifyField<double>(verifier, VT_MAX_BENDING_MOMENT_NM, 8) &&
+           VerifyField<double>(verifier, VT_MAX_DYNAMIC_PRESSURE_PA, 8) &&
+           VerifyField<double>(verifier, VT_MAX_HEAT_FLUX_W_M2, 8) &&
+           VerifyField<double>(verifier, VT_SEPARATION_IMPULSE_NS, 8) &&
+           VerifyField<double>(verifier, VT_UNIT_COST_USD, 8) &&
+           VerifyField<int16_t>(verifier, VT_COST_YEAR, 2) &&
+           VerifyOffset(verifier, VT_ATTACH_INTERFACES) &&
+           verifier.VerifyVector(ATTACH_INTERFACES()) &&
+           verifier.VerifyVectorOfTables(ATTACH_INTERFACES()) &&
            verifier.EndTable();
   }
 };
@@ -1086,6 +1317,30 @@ struct STAGEBuilder {
   void add_AERO_POLAR(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCAeroPolarPoint>>> AERO_POLAR) {
     fbb_.AddOffset(STAGE::VT_AERO_POLAR, AERO_POLAR);
   }
+  void add_MAX_AXIAL_LOAD_N(double MAX_AXIAL_LOAD_N) {
+    fbb_.AddElement<double>(STAGE::VT_MAX_AXIAL_LOAD_N, MAX_AXIAL_LOAD_N, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_BENDING_MOMENT_NM(double MAX_BENDING_MOMENT_NM) {
+    fbb_.AddElement<double>(STAGE::VT_MAX_BENDING_MOMENT_NM, MAX_BENDING_MOMENT_NM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_DYNAMIC_PRESSURE_PA(double MAX_DYNAMIC_PRESSURE_PA) {
+    fbb_.AddElement<double>(STAGE::VT_MAX_DYNAMIC_PRESSURE_PA, MAX_DYNAMIC_PRESSURE_PA, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_HEAT_FLUX_W_M2(double MAX_HEAT_FLUX_W_M2) {
+    fbb_.AddElement<double>(STAGE::VT_MAX_HEAT_FLUX_W_M2, MAX_HEAT_FLUX_W_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SEPARATION_IMPULSE_NS(double SEPARATION_IMPULSE_NS) {
+    fbb_.AddElement<double>(STAGE::VT_SEPARATION_IMPULSE_NS, SEPARATION_IMPULSE_NS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_UNIT_COST_USD(double UNIT_COST_USD) {
+    fbb_.AddElement<double>(STAGE::VT_UNIT_COST_USD, UNIT_COST_USD, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_COST_YEAR(int16_t COST_YEAR) {
+    fbb_.AddElement<int16_t>(STAGE::VT_COST_YEAR, COST_YEAR, -1);
+  }
+  void add_ATTACH_INTERFACES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCAttachInterface>>> ATTACH_INTERFACES) {
+    fbb_.AddOffset(STAGE::VT_ATTACH_INTERFACES, ATTACH_INTERFACES);
+  }
   explicit STAGEBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1120,8 +1375,22 @@ inline ::flatbuffers::Offset<STAGE> CreateSTAGE(
     double IGNITION_DELAY_S = std::numeric_limits<double>::quiet_NaN(),
     double SEPARATION_OFFSET_S = std::numeric_limits<double>::quiet_NaN(),
     bool DROP_ON_BURNOUT = true,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCAeroPolarPoint>>> AERO_POLAR = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCAeroPolarPoint>>> AERO_POLAR = 0,
+    double MAX_AXIAL_LOAD_N = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_BENDING_MOMENT_NM = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_DYNAMIC_PRESSURE_PA = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_HEAT_FLUX_W_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double SEPARATION_IMPULSE_NS = std::numeric_limits<double>::quiet_NaN(),
+    double UNIT_COST_USD = std::numeric_limits<double>::quiet_NaN(),
+    int16_t COST_YEAR = -1,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCAttachInterface>>> ATTACH_INTERFACES = 0) {
   STAGEBuilder builder_(_fbb);
+  builder_.add_UNIT_COST_USD(UNIT_COST_USD);
+  builder_.add_SEPARATION_IMPULSE_NS(SEPARATION_IMPULSE_NS);
+  builder_.add_MAX_HEAT_FLUX_W_M2(MAX_HEAT_FLUX_W_M2);
+  builder_.add_MAX_DYNAMIC_PRESSURE_PA(MAX_DYNAMIC_PRESSURE_PA);
+  builder_.add_MAX_BENDING_MOMENT_NM(MAX_BENDING_MOMENT_NM);
+  builder_.add_MAX_AXIAL_LOAD_N(MAX_AXIAL_LOAD_N);
   builder_.add_SEPARATION_OFFSET_S(SEPARATION_OFFSET_S);
   builder_.add_IGNITION_DELAY_S(IGNITION_DELAY_S);
   builder_.add_DRAG_COEFFICIENT(DRAG_COEFFICIENT);
@@ -1133,6 +1402,7 @@ inline ::flatbuffers::Offset<STAGE> CreateSTAGE(
   builder_.add_PROPELLANT_MASS_KG(PROPELLANT_MASS_KG);
   builder_.add_BURN_DURATION(BURN_DURATION);
   builder_.add_THRUST(THRUST);
+  builder_.add_ATTACH_INTERFACES(ATTACH_INTERFACES);
   builder_.add_AERO_POLAR(AERO_POLAR);
   builder_.add_COMPATIBLE_PARTNER_STAGES(COMPATIBLE_PARTNER_STAGES);
   builder_.add_MANUFACTURER_EPM_ID(MANUFACTURER_EPM_ID);
@@ -1140,6 +1410,7 @@ inline ::flatbuffers::Offset<STAGE> CreateSTAGE(
   builder_.add_FUEL_TYPE(FUEL_TYPE);
   builder_.add_ENGINES(ENGINES);
   builder_.add_STAGE_NUMBER(STAGE_NUMBER);
+  builder_.add_COST_YEAR(COST_YEAR);
   builder_.add_RATED_REUSE_CYCLES(RATED_REUSE_CYCLES);
   builder_.add_DROP_ON_BURNOUT(DROP_ON_BURNOUT);
   builder_.add_RECOVERY_MODE(RECOVERY_MODE);
@@ -1170,13 +1441,22 @@ inline ::flatbuffers::Offset<STAGE> CreateSTAGEDirect(
     double IGNITION_DELAY_S = std::numeric_limits<double>::quiet_NaN(),
     double SEPARATION_OFFSET_S = std::numeric_limits<double>::quiet_NaN(),
     bool DROP_ON_BURNOUT = true,
-    const std::vector<::flatbuffers::Offset<ROCAeroPolarPoint>> *AERO_POLAR = nullptr) {
+    const std::vector<::flatbuffers::Offset<ROCAeroPolarPoint>> *AERO_POLAR = nullptr,
+    double MAX_AXIAL_LOAD_N = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_BENDING_MOMENT_NM = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_DYNAMIC_PRESSURE_PA = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_HEAT_FLUX_W_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double SEPARATION_IMPULSE_NS = std::numeric_limits<double>::quiet_NaN(),
+    double UNIT_COST_USD = std::numeric_limits<double>::quiet_NaN(),
+    int16_t COST_YEAR = -1,
+    const std::vector<::flatbuffers::Offset<ROCAttachInterface>> *ATTACH_INTERFACES = nullptr) {
   auto ENGINES__ = ENGINES ? _fbb.CreateVector<::flatbuffers::Offset<ENGINE>>(*ENGINES) : 0;
   auto FUEL_TYPE__ = FUEL_TYPE ? _fbb.CreateString(FUEL_TYPE) : 0;
   auto FIGURE_SOURCES__ = FIGURE_SOURCES ? _fbb.CreateVector<::flatbuffers::Offset<ROCFigureSource>>(*FIGURE_SOURCES) : 0;
   auto MANUFACTURER_EPM_ID__ = MANUFACTURER_EPM_ID ? _fbb.CreateString(MANUFACTURER_EPM_ID) : 0;
   auto COMPATIBLE_PARTNER_STAGES__ = COMPATIBLE_PARTNER_STAGES ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*COMPATIBLE_PARTNER_STAGES) : 0;
   auto AERO_POLAR__ = AERO_POLAR ? _fbb.CreateVector<::flatbuffers::Offset<ROCAeroPolarPoint>>(*AERO_POLAR) : 0;
+  auto ATTACH_INTERFACES__ = ATTACH_INTERFACES ? _fbb.CreateVector<::flatbuffers::Offset<ROCAttachInterface>>(*ATTACH_INTERFACES) : 0;
   return CreateSTAGE(
       _fbb,
       STAGE_NUMBER,
@@ -1200,7 +1480,15 @@ inline ::flatbuffers::Offset<STAGE> CreateSTAGEDirect(
       IGNITION_DELAY_S,
       SEPARATION_OFFSET_S,
       DROP_ON_BURNOUT,
-      AERO_POLAR__);
+      AERO_POLAR__,
+      MAX_AXIAL_LOAD_N,
+      MAX_BENDING_MOMENT_NM,
+      MAX_DYNAMIC_PRESSURE_PA,
+      MAX_HEAT_FLUX_W_M2,
+      SEPARATION_IMPULSE_NS,
+      UNIT_COST_USD,
+      COST_YEAR,
+      ATTACH_INTERFACES__);
 }
 
 /// Sustainer Details
@@ -1306,7 +1594,14 @@ struct ENGINE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ALUMINA_MASS_FRACTION = 36,
     VT_WATER_MASS_FRACTION = 38,
     VT_WATER_AFTERBURNED_MASS_FRACTION = 40,
-    VT_FIGURE_SOURCES = 42
+    VT_FIGURE_SOURCES = 42,
+    VT_MIN_THROTTLE_FRACTION = 44,
+    VT_MAX_GIMBAL_DEG = 46,
+    VT_GIMBAL_RATE_DEG_S = 48,
+    VT_MAX_RESTARTS = 50,
+    VT_DRY_MASS_KG = 52,
+    VT_UNIT_COST_USD = 54,
+    VT_COST_YEAR = 56
   };
   /// Engine Name
   const ::flatbuffers::String *ENGINE_NAME() const {
@@ -1394,6 +1689,34 @@ struct ENGINE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>> *FIGURE_SOURCES() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>> *>(VT_FIGURE_SOURCES);
   }
+  /// Minimum sustainable throttle fraction [0, 1]. NaN: not stated.
+  double MIN_THROTTLE_FRACTION() const {
+    return GetField<double>(VT_MIN_THROTTLE_FRACTION, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Maximum thrust-vectoring gimbal deflection half-angle, degrees. NaN: not stated.
+  double MAX_GIMBAL_DEG() const {
+    return GetField<double>(VT_MAX_GIMBAL_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Maximum gimbal slew rate, degrees/s. NaN: not stated.
+  double GIMBAL_RATE_DEG_S() const {
+    return GetField<double>(VT_GIMBAL_RATE_DEG_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Rated in-flight engine restart count (0 = single burn). -1: not stated.
+  int16_t MAX_RESTARTS() const {
+    return GetField<int16_t>(VT_MAX_RESTARTS, -1);
+  }
+  /// Dry mass of one engine assembly, kg. NaN: not stated.
+  double DRY_MASS_KG() const {
+    return GetField<double>(VT_DRY_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Published unit cost of one engine, USD. NaN: not stated.
+  double UNIT_COST_USD() const {
+    return GetField<double>(VT_UNIT_COST_USD, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Calendar year of UNIT_COST_USD. -1: not stated.
+  int16_t COST_YEAR() const {
+    return GetField<int16_t>(VT_COST_YEAR, -1);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1422,6 +1745,13 @@ struct ENGINE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_FIGURE_SOURCES) &&
            verifier.VerifyVector(FIGURE_SOURCES()) &&
            verifier.VerifyVectorOfTables(FIGURE_SOURCES()) &&
+           VerifyField<double>(verifier, VT_MIN_THROTTLE_FRACTION, 8) &&
+           VerifyField<double>(verifier, VT_MAX_GIMBAL_DEG, 8) &&
+           VerifyField<double>(verifier, VT_GIMBAL_RATE_DEG_S, 8) &&
+           VerifyField<int16_t>(verifier, VT_MAX_RESTARTS, 2) &&
+           VerifyField<double>(verifier, VT_DRY_MASS_KG, 8) &&
+           VerifyField<double>(verifier, VT_UNIT_COST_USD, 8) &&
+           VerifyField<int16_t>(verifier, VT_COST_YEAR, 2) &&
            verifier.EndTable();
   }
 };
@@ -1490,6 +1820,27 @@ struct ENGINEBuilder {
   void add_FIGURE_SOURCES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>>> FIGURE_SOURCES) {
     fbb_.AddOffset(ENGINE::VT_FIGURE_SOURCES, FIGURE_SOURCES);
   }
+  void add_MIN_THROTTLE_FRACTION(double MIN_THROTTLE_FRACTION) {
+    fbb_.AddElement<double>(ENGINE::VT_MIN_THROTTLE_FRACTION, MIN_THROTTLE_FRACTION, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_GIMBAL_DEG(double MAX_GIMBAL_DEG) {
+    fbb_.AddElement<double>(ENGINE::VT_MAX_GIMBAL_DEG, MAX_GIMBAL_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_GIMBAL_RATE_DEG_S(double GIMBAL_RATE_DEG_S) {
+    fbb_.AddElement<double>(ENGINE::VT_GIMBAL_RATE_DEG_S, GIMBAL_RATE_DEG_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_RESTARTS(int16_t MAX_RESTARTS) {
+    fbb_.AddElement<int16_t>(ENGINE::VT_MAX_RESTARTS, MAX_RESTARTS, -1);
+  }
+  void add_DRY_MASS_KG(double DRY_MASS_KG) {
+    fbb_.AddElement<double>(ENGINE::VT_DRY_MASS_KG, DRY_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_UNIT_COST_USD(double UNIT_COST_USD) {
+    fbb_.AddElement<double>(ENGINE::VT_UNIT_COST_USD, UNIT_COST_USD, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_COST_YEAR(int16_t COST_YEAR) {
+    fbb_.AddElement<int16_t>(ENGINE::VT_COST_YEAR, COST_YEAR, -1);
+  }
   explicit ENGINEBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1522,8 +1873,20 @@ inline ::flatbuffers::Offset<ENGINE> CreateENGINE(
     double ALUMINA_MASS_FRACTION = std::numeric_limits<double>::quiet_NaN(),
     double WATER_MASS_FRACTION = std::numeric_limits<double>::quiet_NaN(),
     double WATER_AFTERBURNED_MASS_FRACTION = std::numeric_limits<double>::quiet_NaN(),
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>>> FIGURE_SOURCES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>>> FIGURE_SOURCES = 0,
+    double MIN_THROTTLE_FRACTION = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_GIMBAL_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double GIMBAL_RATE_DEG_S = std::numeric_limits<double>::quiet_NaN(),
+    int16_t MAX_RESTARTS = -1,
+    double DRY_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double UNIT_COST_USD = std::numeric_limits<double>::quiet_NaN(),
+    int16_t COST_YEAR = -1) {
   ENGINEBuilder builder_(_fbb);
+  builder_.add_UNIT_COST_USD(UNIT_COST_USD);
+  builder_.add_DRY_MASS_KG(DRY_MASS_KG);
+  builder_.add_GIMBAL_RATE_DEG_S(GIMBAL_RATE_DEG_S);
+  builder_.add_MAX_GIMBAL_DEG(MAX_GIMBAL_DEG);
+  builder_.add_MIN_THROTTLE_FRACTION(MIN_THROTTLE_FRACTION);
   builder_.add_WATER_AFTERBURNED_MASS_FRACTION(WATER_AFTERBURNED_MASS_FRACTION);
   builder_.add_WATER_MASS_FRACTION(WATER_MASS_FRACTION);
   builder_.add_ALUMINA_MASS_FRACTION(ALUMINA_MASS_FRACTION);
@@ -1543,6 +1906,8 @@ inline ::flatbuffers::Offset<ENGINE> CreateENGINE(
   builder_.add_OXIDIZER(OXIDIZER);
   builder_.add_COUNT(COUNT);
   builder_.add_ENGINE_NAME(ENGINE_NAME);
+  builder_.add_COST_YEAR(COST_YEAR);
+  builder_.add_MAX_RESTARTS(MAX_RESTARTS);
   builder_.add_TYPE(TYPE);
   return builder_.Finish();
 }
@@ -1568,7 +1933,14 @@ inline ::flatbuffers::Offset<ENGINE> CreateENGINEDirect(
     double ALUMINA_MASS_FRACTION = std::numeric_limits<double>::quiet_NaN(),
     double WATER_MASS_FRACTION = std::numeric_limits<double>::quiet_NaN(),
     double WATER_AFTERBURNED_MASS_FRACTION = std::numeric_limits<double>::quiet_NaN(),
-    const std::vector<::flatbuffers::Offset<ROCFigureSource>> *FIGURE_SOURCES = nullptr) {
+    const std::vector<::flatbuffers::Offset<ROCFigureSource>> *FIGURE_SOURCES = nullptr,
+    double MIN_THROTTLE_FRACTION = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_GIMBAL_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double GIMBAL_RATE_DEG_S = std::numeric_limits<double>::quiet_NaN(),
+    int16_t MAX_RESTARTS = -1,
+    double DRY_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double UNIT_COST_USD = std::numeric_limits<double>::quiet_NaN(),
+    int16_t COST_YEAR = -1) {
   auto ENGINE_NAME__ = ENGINE_NAME ? _fbb.CreateString(ENGINE_NAME) : 0;
   auto OXIDIZER__ = OXIDIZER ? _fbb.CreateString(OXIDIZER) : 0;
   auto FUEL__ = FUEL ? _fbb.CreateString(FUEL) : 0;
@@ -1594,7 +1966,14 @@ inline ::flatbuffers::Offset<ENGINE> CreateENGINEDirect(
       ALUMINA_MASS_FRACTION,
       WATER_MASS_FRACTION,
       WATER_AFTERBURNED_MASS_FRACTION,
-      FIGURE_SOURCES__);
+      FIGURE_SOURCES__,
+      MIN_THROTTLE_FRACTION,
+      MAX_GIMBAL_DEG,
+      GIMBAL_RATE_DEG_S,
+      MAX_RESTARTS,
+      DRY_MASS_KG,
+      UNIT_COST_USD,
+      COST_YEAR);
 }
 
 inline const ROC *GetROC(const void *buf) {

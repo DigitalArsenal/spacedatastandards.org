@@ -194,22 +194,142 @@ class VAM extends Table
         return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \vamMorphologyProvenance::UNSPECIFIED;
     }
 
+    /// Named mechanical attach sockets for multi-part assembly and snapping.
+    /**
+     * @returnVectorOffset
+     */
+    public function getATTACH_SOCKETS($j)
+    {
+        $o = $this->__offset(36);
+        $obj = new VAMAttachSocket();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getATTACH_SOCKETSLength()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Engine nozzle exit anchors for plume and thrust-vector alignment.
+    /**
+     * @returnVectorOffset
+     */
+    public function getNOZZLE_EXITS($j)
+    {
+        $o = $this->__offset(38);
+        $obj = new VAMNozzleExit();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getNOZZLE_EXITSLength()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Reaction control system thruster port anchors.
+    /**
+     * @returnVectorOffset
+     */
+    public function getRCS_THRUSTER_PORTS($j)
+    {
+        $o = $this->__offset(40);
+        $obj = new VAMRcsPort();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getRCS_THRUSTER_PORTSLength()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Parachute riser attachment points.
+    /**
+     * @returnVectorOffset
+     */
+    public function getCHUTE_RISER_ANCHORS($j)
+    {
+        $o = $this->__offset(42);
+        $obj = new VAMChuteAnchor();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getCHUTE_RISER_ANCHORSLength()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Landing leg pivot anchors.
+    /**
+     * @returnVectorOffset
+     */
+    public function getLEG_PIVOTS($j)
+    {
+        $o = $this->__offset(44);
+        $obj = new VAMLegPivot();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getLEG_PIVOTSLength()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Interactive operator stations (seats, hatches, lifts, eyepieces).
+    /**
+     * @returnVectorOffset
+     */
+    public function getSTATIONS($j)
+    {
+        $o = $this->__offset(46);
+        $obj = new VAMStation();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSTATIONSLength()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startVAM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(16);
+        $builder->StartObject(22);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return VAM
      */
-    public static function createVAM(FlatBufferBuilder $builder, $ID, $VERSION, $ENTITY_ID, $ENTITY_KIND, $CANONICAL_VARIANT_ID, $ALTERNATE_VARIANT_IDS, $VARIANTS, $REVIEW, $REVIEW_STATE, $CREATED_AT, $UPDATED_AT, $SUPERSEDES_VAM_CID, $DPM_CID, $METADATA_REVIEW, $PARTS, $MORPHOLOGY_PROVENANCE)
+    public static function createVAM(FlatBufferBuilder $builder, $ID, $VERSION, $ENTITY_ID, $ENTITY_KIND, $CANONICAL_VARIANT_ID, $ALTERNATE_VARIANT_IDS, $VARIANTS, $REVIEW, $REVIEW_STATE, $CREATED_AT, $UPDATED_AT, $SUPERSEDES_VAM_CID, $DPM_CID, $METADATA_REVIEW, $PARTS, $MORPHOLOGY_PROVENANCE, $ATTACH_SOCKETS, $NOZZLE_EXITS, $RCS_THRUSTER_PORTS, $CHUTE_RISER_ANCHORS, $LEG_PIVOTS, $STATIONS)
     {
-        $builder->startObject(16);
+        $builder->startObject(22);
         self::addID($builder, $ID);
         self::addVERSION($builder, $VERSION);
         self::addENTITY_ID($builder, $ENTITY_ID);
@@ -226,6 +346,12 @@ class VAM extends Table
         self::addMETADATA_REVIEW($builder, $METADATA_REVIEW);
         self::addPARTS($builder, $PARTS);
         self::addMORPHOLOGY_PROVENANCE($builder, $MORPHOLOGY_PROVENANCE);
+        self::addATTACH_SOCKETS($builder, $ATTACH_SOCKETS);
+        self::addNOZZLE_EXITS($builder, $NOZZLE_EXITS);
+        self::addRCS_THRUSTER_PORTS($builder, $RCS_THRUSTER_PORTS);
+        self::addCHUTE_RISER_ANCHORS($builder, $CHUTE_RISER_ANCHORS);
+        self::addLEG_PIVOTS($builder, $LEG_PIVOTS);
+        self::addSTATIONS($builder, $STATIONS);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         $builder->required($o, 8);  // ENTITY_ID
@@ -462,6 +588,210 @@ class VAM extends Table
     public static function addMORPHOLOGY_PROVENANCE(FlatBufferBuilder $builder, $MORPHOLOGY_PROVENANCE)
     {
         $builder->addSbyteX(15, $MORPHOLOGY_PROVENANCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addATTACH_SOCKETS(FlatBufferBuilder $builder, $ATTACH_SOCKETS)
+    {
+        $builder->addOffsetX(16, $ATTACH_SOCKETS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createATTACH_SOCKETSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startATTACH_SOCKETSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addNOZZLE_EXITS(FlatBufferBuilder $builder, $NOZZLE_EXITS)
+    {
+        $builder->addOffsetX(17, $NOZZLE_EXITS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createNOZZLE_EXITSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startNOZZLE_EXITSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addRCS_THRUSTER_PORTS(FlatBufferBuilder $builder, $RCS_THRUSTER_PORTS)
+    {
+        $builder->addOffsetX(18, $RCS_THRUSTER_PORTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createRCS_THRUSTER_PORTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startRCS_THRUSTER_PORTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCHUTE_RISER_ANCHORS(FlatBufferBuilder $builder, $CHUTE_RISER_ANCHORS)
+    {
+        $builder->addOffsetX(19, $CHUTE_RISER_ANCHORS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createCHUTE_RISER_ANCHORSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startCHUTE_RISER_ANCHORSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addLEG_PIVOTS(FlatBufferBuilder $builder, $LEG_PIVOTS)
+    {
+        $builder->addOffsetX(20, $LEG_PIVOTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createLEG_PIVOTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startLEG_PIVOTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSTATIONS(FlatBufferBuilder $builder, $STATIONS)
+    {
+        $builder->addOffsetX(21, $STATIONS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSTATIONSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSTATIONSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

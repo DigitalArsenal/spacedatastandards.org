@@ -34,6 +34,20 @@ const (
 	/// Flies to PVSControls.TARGET_NAIF_ID, turns around, brakes and enters an
 	/// orbit around it. PVSOutput.TRANSFER_PHASE says how far it is.
 	pvsAssistTRANSFER_TO_TARGET pvsAssist = 10
+	/// Nose along orbital angular momentum (+normal).
+	pvsAssistPOINT_NORMAL       pvsAssist = 11
+	/// Nose against orbital angular momentum (-normal).
+	pvsAssistPOINT_ANTI_NORMAL  pvsAssist = 12
+	/// Closed-loop rocket ascent guidance (pitch program + PEG).
+	pvsAssistASCENT_GUIDANCE    pvsAssist = 13
+	/// Closed-loop powered descent and landing guidance.
+	pvsAssistPOWERED_DESCENT    pvsAssist = 14
+	/// Hover hold over surface or landing pad.
+	pvsAssistHOVER_HOLD         pvsAssist = 15
+	/// Automated booster boostback, entry, and VTVL/catch recovery guidance.
+	pvsAssistBOOSTER_RECOVERY   pvsAssist = 16
+	/// Autonomous surface waypoint route following.
+	pvsAssistFOLLOW_ROUTE       pvsAssist = 17
 )
 
 var EnumNamespvsAssist = map[pvsAssist]string{
@@ -48,6 +62,13 @@ var EnumNamespvsAssist = map[pvsAssist]string{
 	pvsAssistPOINT_FROM_CENTER:  "POINT_FROM_CENTER",
 	pvsAssistPOINT_TO_TARGET:    "POINT_TO_TARGET",
 	pvsAssistTRANSFER_TO_TARGET: "TRANSFER_TO_TARGET",
+	pvsAssistPOINT_NORMAL:       "POINT_NORMAL",
+	pvsAssistPOINT_ANTI_NORMAL:  "POINT_ANTI_NORMAL",
+	pvsAssistASCENT_GUIDANCE:    "ASCENT_GUIDANCE",
+	pvsAssistPOWERED_DESCENT:    "POWERED_DESCENT",
+	pvsAssistHOVER_HOLD:         "HOVER_HOLD",
+	pvsAssistBOOSTER_RECOVERY:   "BOOSTER_RECOVERY",
+	pvsAssistFOLLOW_ROUTE:       "FOLLOW_ROUTE",
 }
 
 var EnumValuespvsAssist = map[string]pvsAssist{
@@ -62,6 +83,13 @@ var EnumValuespvsAssist = map[string]pvsAssist{
 	"POINT_FROM_CENTER":  pvsAssistPOINT_FROM_CENTER,
 	"POINT_TO_TARGET":    pvsAssistPOINT_TO_TARGET,
 	"TRANSFER_TO_TARGET": pvsAssistTRANSFER_TO_TARGET,
+	"POINT_NORMAL":       pvsAssistPOINT_NORMAL,
+	"POINT_ANTI_NORMAL":  pvsAssistPOINT_ANTI_NORMAL,
+	"ASCENT_GUIDANCE":    pvsAssistASCENT_GUIDANCE,
+	"POWERED_DESCENT":    pvsAssistPOWERED_DESCENT,
+	"HOVER_HOLD":         pvsAssistHOVER_HOLD,
+	"BOOSTER_RECOVERY":   pvsAssistBOOSTER_RECOVERY,
+	"FOLLOW_ROUTE":       pvsAssistFOLLOW_ROUTE,
 }
 
 func (v pvsAssist) String() string {

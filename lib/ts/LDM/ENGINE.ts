@@ -206,8 +206,64 @@ figureSourcesLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Minimum sustainable throttle fraction [0, 1]. NaN: not stated.
+ */
+MIN_THROTTLE_FRACTION():number {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Maximum thrust-vectoring gimbal deflection half-angle, degrees. NaN: not stated.
+ */
+MAX_GIMBAL_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Maximum gimbal slew rate, degrees/s. NaN: not stated.
+ */
+GIMBAL_RATE_DEG_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Rated in-flight engine restart count (0 = single burn). -1: not stated.
+ */
+MAX_RESTARTS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.readInt16(this.bb_pos + offset) : -1;
+}
+
+/**
+ * Dry mass of one engine assembly, kg. NaN: not stated.
+ */
+DRY_MASS_KG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Published unit cost of one engine, USD. NaN: not stated.
+ */
+UNIT_COST_USD():number {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Calendar year of UNIT_COST_USD. -1: not stated.
+ */
+COST_YEAR():number {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.readInt16(this.bb_pos + offset) : -1;
+}
+
 static startENGINE(builder:flatbuffers.Builder) {
-  builder.startObject(20);
+  builder.startObject(27);
 }
 
 static addEngineName(builder:flatbuffers.Builder, ENGINE_NAMEOffset:flatbuffers.Offset) {
@@ -302,12 +358,40 @@ static startFigureSourcesVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addMinThrottleFraction(builder:flatbuffers.Builder, MIN_THROTTLE_FRACTION:number) {
+  builder.addFieldFloat64(20, MIN_THROTTLE_FRACTION, NaN);
+}
+
+static addMaxGimbalDeg(builder:flatbuffers.Builder, MAX_GIMBAL_DEG:number) {
+  builder.addFieldFloat64(21, MAX_GIMBAL_DEG, NaN);
+}
+
+static addGimbalRateDegS(builder:flatbuffers.Builder, GIMBAL_RATE_DEG_S:number) {
+  builder.addFieldFloat64(22, GIMBAL_RATE_DEG_S, NaN);
+}
+
+static addMaxRestarts(builder:flatbuffers.Builder, MAX_RESTARTS:number) {
+  builder.addFieldInt16(23, MAX_RESTARTS, -1);
+}
+
+static addDryMassKg(builder:flatbuffers.Builder, DRY_MASS_KG:number) {
+  builder.addFieldFloat64(24, DRY_MASS_KG, NaN);
+}
+
+static addUnitCostUsd(builder:flatbuffers.Builder, UNIT_COST_USD:number) {
+  builder.addFieldFloat64(25, UNIT_COST_USD, NaN);
+}
+
+static addCostYear(builder:flatbuffers.Builder, COST_YEAR:number) {
+  builder.addFieldInt16(26, COST_YEAR, -1);
+}
+
 static endENGINE(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createENGINE(builder:flatbuffers.Builder, ENGINE_NAMEOffset:flatbuffers.Offset, TYPE:ENGINE_TYPE, THRUST:number, COUNT:number, THRUST_SEA_LEVEL_N:number, THRUST_VACUUM_N:number, SPECIFIC_IMPULSE_SEA_LEVEL_S:number, SPECIFIC_IMPULSE_VACUUM_S:number, NOZZLE_EXIT_DIAMETER_M:number, NOZZLE_EXIT_PRESSURE_PA:number, EXHAUST_EXIT_TEMPERATURE_K:number, EXHAUST_SPECIFIC_HEAT_RATIO:number, EXHAUST_HEAT_RELEASE_J_PER_KG:number, OXIDIZEROffset:flatbuffers.Offset, FUELOffset:flatbuffers.Offset, SOOT_MASS_FRACTION:number, ALUMINA_MASS_FRACTION:number, WATER_MASS_FRACTION:number, WATER_AFTERBURNED_MASS_FRACTION:number, FIGURE_SOURCESOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createENGINE(builder:flatbuffers.Builder, ENGINE_NAMEOffset:flatbuffers.Offset, TYPE:ENGINE_TYPE, THRUST:number, COUNT:number, THRUST_SEA_LEVEL_N:number, THRUST_VACUUM_N:number, SPECIFIC_IMPULSE_SEA_LEVEL_S:number, SPECIFIC_IMPULSE_VACUUM_S:number, NOZZLE_EXIT_DIAMETER_M:number, NOZZLE_EXIT_PRESSURE_PA:number, EXHAUST_EXIT_TEMPERATURE_K:number, EXHAUST_SPECIFIC_HEAT_RATIO:number, EXHAUST_HEAT_RELEASE_J_PER_KG:number, OXIDIZEROffset:flatbuffers.Offset, FUELOffset:flatbuffers.Offset, SOOT_MASS_FRACTION:number, ALUMINA_MASS_FRACTION:number, WATER_MASS_FRACTION:number, WATER_AFTERBURNED_MASS_FRACTION:number, FIGURE_SOURCESOffset:flatbuffers.Offset, MIN_THROTTLE_FRACTION:number, MAX_GIMBAL_DEG:number, GIMBAL_RATE_DEG_S:number, MAX_RESTARTS:number, DRY_MASS_KG:number, UNIT_COST_USD:number, COST_YEAR:number):flatbuffers.Offset {
   ENGINE.startENGINE(builder);
   ENGINE.addEngineName(builder, ENGINE_NAMEOffset);
   ENGINE.addType(builder, TYPE);
@@ -329,6 +413,13 @@ static createENGINE(builder:flatbuffers.Builder, ENGINE_NAMEOffset:flatbuffers.O
   ENGINE.addWaterMassFraction(builder, WATER_MASS_FRACTION);
   ENGINE.addWaterAfterburnedMassFraction(builder, WATER_AFTERBURNED_MASS_FRACTION);
   ENGINE.addFigureSources(builder, FIGURE_SOURCESOffset);
+  ENGINE.addMinThrottleFraction(builder, MIN_THROTTLE_FRACTION);
+  ENGINE.addMaxGimbalDeg(builder, MAX_GIMBAL_DEG);
+  ENGINE.addGimbalRateDegS(builder, GIMBAL_RATE_DEG_S);
+  ENGINE.addMaxRestarts(builder, MAX_RESTARTS);
+  ENGINE.addDryMassKg(builder, DRY_MASS_KG);
+  ENGINE.addUnitCostUsd(builder, UNIT_COST_USD);
+  ENGINE.addCostYear(builder, COST_YEAR);
   return ENGINE.endENGINE(builder);
 }
 
@@ -353,7 +444,14 @@ unpack(): ENGINET {
     this.ALUMINA_MASS_FRACTION(),
     this.WATER_MASS_FRACTION(),
     this.WATER_AFTERBURNED_MASS_FRACTION(),
-    this.bb!.createObjList<ROCFigureSource, ROCFigureSourceT>(this.FIGURE_SOURCES.bind(this), this.figureSourcesLength())
+    this.bb!.createObjList<ROCFigureSource, ROCFigureSourceT>(this.FIGURE_SOURCES.bind(this), this.figureSourcesLength()),
+    this.MIN_THROTTLE_FRACTION(),
+    this.MAX_GIMBAL_DEG(),
+    this.GIMBAL_RATE_DEG_S(),
+    this.MAX_RESTARTS(),
+    this.DRY_MASS_KG(),
+    this.UNIT_COST_USD(),
+    this.COST_YEAR()
   );
 }
 
@@ -379,6 +477,13 @@ unpackTo(_o: ENGINET): void {
   _o.WATER_MASS_FRACTION = this.WATER_MASS_FRACTION();
   _o.WATER_AFTERBURNED_MASS_FRACTION = this.WATER_AFTERBURNED_MASS_FRACTION();
   _o.FIGURE_SOURCES = this.bb!.createObjList<ROCFigureSource, ROCFigureSourceT>(this.FIGURE_SOURCES.bind(this), this.figureSourcesLength());
+  _o.MIN_THROTTLE_FRACTION = this.MIN_THROTTLE_FRACTION();
+  _o.MAX_GIMBAL_DEG = this.MAX_GIMBAL_DEG();
+  _o.GIMBAL_RATE_DEG_S = this.GIMBAL_RATE_DEG_S();
+  _o.MAX_RESTARTS = this.MAX_RESTARTS();
+  _o.DRY_MASS_KG = this.DRY_MASS_KG();
+  _o.UNIT_COST_USD = this.UNIT_COST_USD();
+  _o.COST_YEAR = this.COST_YEAR();
 }
 }
 
@@ -403,7 +508,14 @@ constructor(
   public ALUMINA_MASS_FRACTION: number = NaN,
   public WATER_MASS_FRACTION: number = NaN,
   public WATER_AFTERBURNED_MASS_FRACTION: number = NaN,
-  public FIGURE_SOURCES: (ROCFigureSourceT)[] = []
+  public FIGURE_SOURCES: (ROCFigureSourceT)[] = [],
+  public MIN_THROTTLE_FRACTION: number = NaN,
+  public MAX_GIMBAL_DEG: number = NaN,
+  public GIMBAL_RATE_DEG_S: number = NaN,
+  public MAX_RESTARTS: number = -1,
+  public DRY_MASS_KG: number = NaN,
+  public UNIT_COST_USD: number = NaN,
+  public COST_YEAR: number = -1
 ){}
 
 
@@ -433,7 +545,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.ALUMINA_MASS_FRACTION,
     this.WATER_MASS_FRACTION,
     this.WATER_AFTERBURNED_MASS_FRACTION,
-    FIGURE_SOURCES
+    FIGURE_SOURCES,
+    this.MIN_THROTTLE_FRACTION,
+    this.MAX_GIMBAL_DEG,
+    this.GIMBAL_RATE_DEG_S,
+    this.MAX_RESTARTS,
+    this.DRY_MASS_KG,
+    this.UNIT_COST_USD,
+    this.COST_YEAR
   );
 }
 }

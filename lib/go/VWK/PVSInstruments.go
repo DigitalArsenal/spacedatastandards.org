@@ -657,8 +657,166 @@ func (rcv *PVSInstruments) MutateTimeToArrivalS(n float64) bool {
 	return rcv.MutateTIME_TO_ARRIVAL_S(n)
 }
 
+/// Freestream aerodynamic dynamic pressure, Pa.
+func (rcv *PVSInstruments) DYNAMIC_PRESSURE_PA() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PVSInstruments) DynamicPressurePa() float64 {
+	return rcv.DYNAMIC_PRESSURE_PA()
+}
+
+/// Freestream aerodynamic dynamic pressure, Pa.
+func (rcv *PVSInstruments) MutateDYNAMIC_PRESSURE_PA(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(60, n)
+}
+
+func (rcv *PVSInstruments) MutateDynamicPressurePa(n float64) bool {
+	return rcv.MutateDYNAMIC_PRESSURE_PA(n)
+}
+
+/// Convective stagnation heat flux (Sutton-Graves), W/m^2.
+func (rcv *PVSInstruments) STAGNATION_HEAT_FLUX_W_M2() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PVSInstruments) StagnationHeatFluxWM2() float64 {
+	return rcv.STAGNATION_HEAT_FLUX_W_M2()
+}
+
+/// Convective stagnation heat flux (Sutton-Graves), W/m^2.
+func (rcv *PVSInstruments) MutateSTAGNATION_HEAT_FLUX_W_M2(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(62, n)
+}
+
+func (rcv *PVSInstruments) MutateStagnationHeatFluxWM2(n float64) bool {
+	return rcv.MutateSTAGNATION_HEAT_FLUX_W_M2(n)
+}
+
+/// Active flight stage index (0 = liftoff stage); -1 when unstaged.
+func (rcv *PVSInstruments) ACTIVE_STAGE_INDEX() int16 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return rcv._tab.GetInt16(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *PVSInstruments) ActiveStageIndex() int16 {
+	return rcv.ACTIVE_STAGE_INDEX()
+}
+
+/// Active flight stage index (0 = liftoff stage); -1 when unstaged.
+func (rcv *PVSInstruments) MutateACTIVE_STAGE_INDEX(n int16) bool {
+	return rcv._tab.MutateInt16Slot(64, n)
+}
+
+func (rcv *PVSInstruments) MutateActiveStageIndex(n int16) bool {
+	return rcv.MutateACTIVE_STAGE_INDEX(n)
+}
+
+/// Current thrust-to-weight ratio relative to local gravity.
+func (rcv *PVSInstruments) TWR_CURRENT() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *PVSInstruments) TwrCurrent() float32 {
+	return rcv.TWR_CURRENT()
+}
+
+/// Current thrust-to-weight ratio relative to local gravity.
+func (rcv *PVSInstruments) MutateTWR_CURRENT(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(66, n)
+}
+
+func (rcv *PVSInstruments) MutateTwrCurrent(n float32) bool {
+	return rcv.MutateTWR_CURRENT(n)
+}
+
+/// Unit navball direction vectors in body axes (computed in WASM, zero JS orbital math).
+func (rcv *PVSInstruments) PROGRADE_BODY(obj *PVSVector) *PVSVector {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		x := o + rcv._tab.Pos
+		if obj == nil {
+			obj = new(PVSVector)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *PVSInstruments) ProgradeBody(obj *PVSVector) *PVSVector {
+	return rcv.PROGRADE_BODY(obj)
+}
+
+/// Unit navball direction vectors in body axes (computed in WASM, zero JS orbital math).
+func (rcv *PVSInstruments) RADIAL_OUT_BODY(obj *PVSVector) *PVSVector {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		x := o + rcv._tab.Pos
+		if obj == nil {
+			obj = new(PVSVector)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *PVSInstruments) RadialOutBody(obj *PVSVector) *PVSVector {
+	return rcv.RADIAL_OUT_BODY(obj)
+}
+
+func (rcv *PVSInstruments) NORMAL_BODY(obj *PVSVector) *PVSVector {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		x := o + rcv._tab.Pos
+		if obj == nil {
+			obj = new(PVSVector)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *PVSInstruments) NormalBody(obj *PVSVector) *PVSVector {
+	return rcv.NORMAL_BODY(obj)
+}
+
+func (rcv *PVSInstruments) TARGET_BODY(obj *PVSVector) *PVSVector {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		x := o + rcv._tab.Pos
+		if obj == nil {
+			obj = new(PVSVector)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *PVSInstruments) TargetBody(obj *PVSVector) *PVSVector {
+	return rcv.TARGET_BODY(obj)
+}
+
 func PVSInstrumentsStart(builder *flatbuffers.Builder) {
-	builder.StartObject(28)
+	builder.StartObject(36)
 }
 func PVSInstrumentsAddINDICATED_AIRSPEED_M_S(builder *flatbuffers.Builder, INDICATED_AIRSPEED_M_S float32) {
 	builder.PrependFloat32Slot(0, INDICATED_AIRSPEED_M_S, float32(math.NaN()))
@@ -827,6 +985,54 @@ func PVSInstrumentsAddTIME_TO_ARRIVAL_S(builder *flatbuffers.Builder, TIME_TO_AR
 }
 func PVSInstrumentsAddTimeToArrivalS(builder *flatbuffers.Builder, TIME_TO_ARRIVAL_S float64) {
 	PVSInstrumentsAddTIME_TO_ARRIVAL_S(builder, TIME_TO_ARRIVAL_S)
+}
+func PVSInstrumentsAddDYNAMIC_PRESSURE_PA(builder *flatbuffers.Builder, DYNAMIC_PRESSURE_PA float64) {
+	builder.PrependFloat64Slot(28, DYNAMIC_PRESSURE_PA, float64(math.NaN()))
+}
+func PVSInstrumentsAddDynamicPressurePa(builder *flatbuffers.Builder, DYNAMIC_PRESSURE_PA float64) {
+	PVSInstrumentsAddDYNAMIC_PRESSURE_PA(builder, DYNAMIC_PRESSURE_PA)
+}
+func PVSInstrumentsAddSTAGNATION_HEAT_FLUX_W_M2(builder *flatbuffers.Builder, STAGNATION_HEAT_FLUX_W_M2 float64) {
+	builder.PrependFloat64Slot(29, STAGNATION_HEAT_FLUX_W_M2, float64(math.NaN()))
+}
+func PVSInstrumentsAddStagnationHeatFluxWM2(builder *flatbuffers.Builder, STAGNATION_HEAT_FLUX_W_M2 float64) {
+	PVSInstrumentsAddSTAGNATION_HEAT_FLUX_W_M2(builder, STAGNATION_HEAT_FLUX_W_M2)
+}
+func PVSInstrumentsAddACTIVE_STAGE_INDEX(builder *flatbuffers.Builder, ACTIVE_STAGE_INDEX int16) {
+	builder.PrependInt16Slot(30, ACTIVE_STAGE_INDEX, -1)
+}
+func PVSInstrumentsAddActiveStageIndex(builder *flatbuffers.Builder, ACTIVE_STAGE_INDEX int16) {
+	PVSInstrumentsAddACTIVE_STAGE_INDEX(builder, ACTIVE_STAGE_INDEX)
+}
+func PVSInstrumentsAddTWR_CURRENT(builder *flatbuffers.Builder, TWR_CURRENT float32) {
+	builder.PrependFloat32Slot(31, TWR_CURRENT, float32(math.NaN()))
+}
+func PVSInstrumentsAddTwrCurrent(builder *flatbuffers.Builder, TWR_CURRENT float32) {
+	PVSInstrumentsAddTWR_CURRENT(builder, TWR_CURRENT)
+}
+func PVSInstrumentsAddPROGRADE_BODY(builder *flatbuffers.Builder, PROGRADE_BODY flatbuffers.UOffsetT) {
+	builder.PrependStructSlot(32, flatbuffers.UOffsetT(PROGRADE_BODY), 0)
+}
+func PVSInstrumentsAddProgradeBody(builder *flatbuffers.Builder, PROGRADE_BODY flatbuffers.UOffsetT) {
+	PVSInstrumentsAddPROGRADE_BODY(builder, PROGRADE_BODY)
+}
+func PVSInstrumentsAddRADIAL_OUT_BODY(builder *flatbuffers.Builder, RADIAL_OUT_BODY flatbuffers.UOffsetT) {
+	builder.PrependStructSlot(33, flatbuffers.UOffsetT(RADIAL_OUT_BODY), 0)
+}
+func PVSInstrumentsAddRadialOutBody(builder *flatbuffers.Builder, RADIAL_OUT_BODY flatbuffers.UOffsetT) {
+	PVSInstrumentsAddRADIAL_OUT_BODY(builder, RADIAL_OUT_BODY)
+}
+func PVSInstrumentsAddNORMAL_BODY(builder *flatbuffers.Builder, NORMAL_BODY flatbuffers.UOffsetT) {
+	builder.PrependStructSlot(34, flatbuffers.UOffsetT(NORMAL_BODY), 0)
+}
+func PVSInstrumentsAddNormalBody(builder *flatbuffers.Builder, NORMAL_BODY flatbuffers.UOffsetT) {
+	PVSInstrumentsAddNORMAL_BODY(builder, NORMAL_BODY)
+}
+func PVSInstrumentsAddTARGET_BODY(builder *flatbuffers.Builder, TARGET_BODY flatbuffers.UOffsetT) {
+	builder.PrependStructSlot(35, flatbuffers.UOffsetT(TARGET_BODY), 0)
+}
+func PVSInstrumentsAddTargetBody(builder *flatbuffers.Builder, TARGET_BODY flatbuffers.UOffsetT) {
+	PVSInstrumentsAddTARGET_BODY(builder, TARGET_BODY)
 }
 func PVSInstrumentsEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

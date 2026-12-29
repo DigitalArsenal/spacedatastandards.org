@@ -213,8 +213,64 @@ class ENGINE(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
         return o == 0
 
+    # Minimum sustainable throttle fraction [0, 1]. NaN: not stated.
+    # ENGINE
+    def MIN_THROTTLE_FRACTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Maximum thrust-vectoring gimbal deflection half-angle, degrees. NaN: not stated.
+    # ENGINE
+    def MAX_GIMBAL_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Maximum gimbal slew rate, degrees/s. NaN: not stated.
+    # ENGINE
+    def GIMBAL_RATE_DEG_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Rated in-flight engine restart count (0 = single burn). -1: not stated.
+    # ENGINE
+    def MAX_RESTARTS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int16Flags, o + self._tab.Pos)
+        return -1
+
+    # Dry mass of one engine assembly, kg. NaN: not stated.
+    # ENGINE
+    def DRY_MASS_KG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Published unit cost of one engine, USD. NaN: not stated.
+    # ENGINE
+    def UNIT_COST_USD(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Calendar year of UNIT_COST_USD. -1: not stated.
+    # ENGINE
+    def COST_YEAR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int16Flags, o + self._tab.Pos)
+        return -1
+
 def ENGINEStart(builder):
-    builder.StartObject(20)
+    builder.StartObject(27)
 
 def Start(builder):
     ENGINEStart(builder)
@@ -351,6 +407,48 @@ def ENGINECreateFIGURE_SOURCESVector(builder, data):
 def CreateFIGURE_SOURCESVector(builder, data):
     return ENGINECreateFIGURE_SOURCESVector(builder, data)
 
+def ENGINEAddMIN_THROTTLE_FRACTION(builder, MIN_THROTTLE_FRACTION):
+    builder.PrependFloat64Slot(20, MIN_THROTTLE_FRACTION, float('nan'))
+
+def AddMIN_THROTTLE_FRACTION(builder, MIN_THROTTLE_FRACTION):
+    ENGINEAddMIN_THROTTLE_FRACTION(builder, MIN_THROTTLE_FRACTION)
+
+def ENGINEAddMAX_GIMBAL_DEG(builder, MAX_GIMBAL_DEG):
+    builder.PrependFloat64Slot(21, MAX_GIMBAL_DEG, float('nan'))
+
+def AddMAX_GIMBAL_DEG(builder, MAX_GIMBAL_DEG):
+    ENGINEAddMAX_GIMBAL_DEG(builder, MAX_GIMBAL_DEG)
+
+def ENGINEAddGIMBAL_RATE_DEG_S(builder, GIMBAL_RATE_DEG_S):
+    builder.PrependFloat64Slot(22, GIMBAL_RATE_DEG_S, float('nan'))
+
+def AddGIMBAL_RATE_DEG_S(builder, GIMBAL_RATE_DEG_S):
+    ENGINEAddGIMBAL_RATE_DEG_S(builder, GIMBAL_RATE_DEG_S)
+
+def ENGINEAddMAX_RESTARTS(builder, MAX_RESTARTS):
+    builder.PrependInt16Slot(23, MAX_RESTARTS, -1)
+
+def AddMAX_RESTARTS(builder, MAX_RESTARTS):
+    ENGINEAddMAX_RESTARTS(builder, MAX_RESTARTS)
+
+def ENGINEAddDRY_MASS_KG(builder, DRY_MASS_KG):
+    builder.PrependFloat64Slot(24, DRY_MASS_KG, float('nan'))
+
+def AddDRY_MASS_KG(builder, DRY_MASS_KG):
+    ENGINEAddDRY_MASS_KG(builder, DRY_MASS_KG)
+
+def ENGINEAddUNIT_COST_USD(builder, UNIT_COST_USD):
+    builder.PrependFloat64Slot(25, UNIT_COST_USD, float('nan'))
+
+def AddUNIT_COST_USD(builder, UNIT_COST_USD):
+    ENGINEAddUNIT_COST_USD(builder, UNIT_COST_USD)
+
+def ENGINEAddCOST_YEAR(builder, COST_YEAR):
+    builder.PrependInt16Slot(26, COST_YEAR, -1)
+
+def AddCOST_YEAR(builder, COST_YEAR):
+    ENGINEAddCOST_YEAR(builder, COST_YEAR)
+
 def ENGINEEnd(builder):
     return builder.EndObject()
 
@@ -388,6 +486,13 @@ class ENGINET(object):
         WATER_MASS_FRACTION = float('nan'),
         WATER_AFTERBURNED_MASS_FRACTION = float('nan'),
         FIGURE_SOURCES = None,
+        MIN_THROTTLE_FRACTION = float('nan'),
+        MAX_GIMBAL_DEG = float('nan'),
+        GIMBAL_RATE_DEG_S = float('nan'),
+        MAX_RESTARTS = -1,
+        DRY_MASS_KG = float('nan'),
+        UNIT_COST_USD = float('nan'),
+        COST_YEAR = -1,
     ):
         self.ENGINE_NAME = ENGINE_NAME  # type: Optional[str]
         self.TYPE = TYPE  # type: int
@@ -409,6 +514,13 @@ class ENGINET(object):
         self.WATER_MASS_FRACTION = WATER_MASS_FRACTION  # type: float
         self.WATER_AFTERBURNED_MASS_FRACTION = WATER_AFTERBURNED_MASS_FRACTION  # type: float
         self.FIGURE_SOURCES = FIGURE_SOURCES  # type: Optional[List[ROCFigureSource.ROCFigureSourceT]]
+        self.MIN_THROTTLE_FRACTION = MIN_THROTTLE_FRACTION  # type: float
+        self.MAX_GIMBAL_DEG = MAX_GIMBAL_DEG  # type: float
+        self.GIMBAL_RATE_DEG_S = GIMBAL_RATE_DEG_S  # type: float
+        self.MAX_RESTARTS = MAX_RESTARTS  # type: int
+        self.DRY_MASS_KG = DRY_MASS_KG  # type: float
+        self.UNIT_COST_USD = UNIT_COST_USD  # type: float
+        self.COST_YEAR = COST_YEAR  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -458,6 +570,13 @@ class ENGINET(object):
                 else:
                     rOCFigureSource_ = ROCFigureSource.ROCFigureSourceT.InitFromObj(ENGINE.FIGURE_SOURCES(i))
                     self.FIGURE_SOURCES.append(rOCFigureSource_)
+        self.MIN_THROTTLE_FRACTION = ENGINE.MIN_THROTTLE_FRACTION()
+        self.MAX_GIMBAL_DEG = ENGINE.MAX_GIMBAL_DEG()
+        self.GIMBAL_RATE_DEG_S = ENGINE.GIMBAL_RATE_DEG_S()
+        self.MAX_RESTARTS = ENGINE.MAX_RESTARTS()
+        self.DRY_MASS_KG = ENGINE.DRY_MASS_KG()
+        self.UNIT_COST_USD = ENGINE.UNIT_COST_USD()
+        self.COST_YEAR = ENGINE.COST_YEAR()
 
     # ENGINET
     def Pack(self, builder):
@@ -500,5 +619,12 @@ class ENGINET(object):
         ENGINEAddWATER_AFTERBURNED_MASS_FRACTION(builder, self.WATER_AFTERBURNED_MASS_FRACTION)
         if self.FIGURE_SOURCES is not None:
             ENGINEAddFIGURE_SOURCES(builder, FIGURE_SOURCES)
+        ENGINEAddMIN_THROTTLE_FRACTION(builder, self.MIN_THROTTLE_FRACTION)
+        ENGINEAddMAX_GIMBAL_DEG(builder, self.MAX_GIMBAL_DEG)
+        ENGINEAddGIMBAL_RATE_DEG_S(builder, self.GIMBAL_RATE_DEG_S)
+        ENGINEAddMAX_RESTARTS(builder, self.MAX_RESTARTS)
+        ENGINEAddDRY_MASS_KG(builder, self.DRY_MASS_KG)
+        ENGINEAddUNIT_COST_USD(builder, self.UNIT_COST_USD)
+        ENGINEAddCOST_YEAR(builder, self.COST_YEAR)
         ENGINE = ENGINEEnd(builder)
         return ENGINE

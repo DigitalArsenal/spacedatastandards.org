@@ -467,8 +467,60 @@ class PVD(object):
             return obj
         return None
 
+    # Linked $VAS assembly ID for compiled multi-part vehicles.
+    # PVD
+    def ASSEMBLY_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # CIDv1 of the $VAS assembly record driving this vehicle.
+    # PVD
+    def ASSEMBLY_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # CIDv1 of the compiled $ROC rocket configuration record.
+    # PVD
+    def ROC_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Number of discrete flight stages in the vehicle; -1 when not staged.
+    # PVD
+    def STAGE_COUNT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(94))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int16Flags, o + self._tab.Pos)
+        return -1
+
+    # Number of deployable parachute stages/canopies; -1 when none.
+    # PVD
+    def PARACHUTE_COUNT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(96))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int16Flags, o + self._tab.Pos)
+        return -1
+
+    # Principal dry moments of inertia (Ixx, Iyy, Izz) about body origin, kg*m^2.
+    # PVD
+    def EMPTY_INERTIA_KG_M2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(98))
+        if o != 0:
+            x = o + self._tab.Pos
+            from PVSVector import PVSVector
+            obj = PVSVector()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def PVDStart(builder):
-    builder.StartObject(42)
+    builder.StartObject(48)
 
 def Start(builder):
     PVDStart(builder)
@@ -789,6 +841,42 @@ def PVDAddPREVIEW_IMAGE(builder, PREVIEW_IMAGE):
 def AddPREVIEW_IMAGE(builder, PREVIEW_IMAGE):
     PVDAddPREVIEW_IMAGE(builder, PREVIEW_IMAGE)
 
+def PVDAddASSEMBLY_ID(builder, ASSEMBLY_ID):
+    builder.PrependUOffsetTRelativeSlot(42, flatbuffers.number_types.UOffsetTFlags.py_type(ASSEMBLY_ID), 0)
+
+def AddASSEMBLY_ID(builder, ASSEMBLY_ID):
+    PVDAddASSEMBLY_ID(builder, ASSEMBLY_ID)
+
+def PVDAddASSEMBLY_CID(builder, ASSEMBLY_CID):
+    builder.PrependUOffsetTRelativeSlot(43, flatbuffers.number_types.UOffsetTFlags.py_type(ASSEMBLY_CID), 0)
+
+def AddASSEMBLY_CID(builder, ASSEMBLY_CID):
+    PVDAddASSEMBLY_CID(builder, ASSEMBLY_CID)
+
+def PVDAddROC_CID(builder, ROC_CID):
+    builder.PrependUOffsetTRelativeSlot(44, flatbuffers.number_types.UOffsetTFlags.py_type(ROC_CID), 0)
+
+def AddROC_CID(builder, ROC_CID):
+    PVDAddROC_CID(builder, ROC_CID)
+
+def PVDAddSTAGE_COUNT(builder, STAGE_COUNT):
+    builder.PrependInt16Slot(45, STAGE_COUNT, -1)
+
+def AddSTAGE_COUNT(builder, STAGE_COUNT):
+    PVDAddSTAGE_COUNT(builder, STAGE_COUNT)
+
+def PVDAddPARACHUTE_COUNT(builder, PARACHUTE_COUNT):
+    builder.PrependInt16Slot(46, PARACHUTE_COUNT, -1)
+
+def AddPARACHUTE_COUNT(builder, PARACHUTE_COUNT):
+    PVDAddPARACHUTE_COUNT(builder, PARACHUTE_COUNT)
+
+def PVDAddEMPTY_INERTIA_KG_M2(builder, EMPTY_INERTIA_KG_M2):
+    builder.PrependStructSlot(47, flatbuffers.number_types.UOffsetTFlags.py_type(EMPTY_INERTIA_KG_M2), 0)
+
+def AddEMPTY_INERTIA_KG_M2(builder, EMPTY_INERTIA_KG_M2):
+    PVDAddEMPTY_INERTIA_KG_M2(builder, EMPTY_INERTIA_KG_M2)
+
 def PVDEnd(builder):
     return builder.EndObject()
 
@@ -853,6 +941,12 @@ class PVDT(object):
         ROLE = None,
         WEAPONS = None,
         PREVIEW_IMAGE = None,
+        ASSEMBLY_ID = None,
+        ASSEMBLY_CID = None,
+        ROC_CID = None,
+        STAGE_COUNT = -1,
+        PARACHUTE_COUNT = -1,
+        EMPTY_INERTIA_KG_M2 = None,
     ):
         self.VEHICLE_ID = VEHICLE_ID  # type: Optional[str]
         self.MODULE_ID = MODULE_ID  # type: Optional[str]
@@ -896,6 +990,12 @@ class PVDT(object):
         self.ROLE = ROLE  # type: Optional[str]
         self.WEAPONS = WEAPONS  # type: Optional[List[PVDWeapon.PVDWeaponT]]
         self.PREVIEW_IMAGE = PREVIEW_IMAGE  # type: Optional[OPPAssetRef.OPPAssetRefT]
+        self.ASSEMBLY_ID = ASSEMBLY_ID  # type: Optional[str]
+        self.ASSEMBLY_CID = ASSEMBLY_CID  # type: Optional[str]
+        self.ROC_CID = ROC_CID  # type: Optional[str]
+        self.STAGE_COUNT = STAGE_COUNT  # type: int
+        self.PARACHUTE_COUNT = PARACHUTE_COUNT  # type: int
+        self.EMPTY_INERTIA_KG_M2 = EMPTY_INERTIA_KG_M2  # type: Optional[PVSVector.PVSVectorT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -995,6 +1095,13 @@ class PVDT(object):
                     self.WEAPONS.append(pVDWeapon_)
         if PVD.PREVIEW_IMAGE() is not None:
             self.PREVIEW_IMAGE = OPPAssetRef.OPPAssetRefT.InitFromObj(PVD.PREVIEW_IMAGE())
+        self.ASSEMBLY_ID = PVD.ASSEMBLY_ID()
+        self.ASSEMBLY_CID = PVD.ASSEMBLY_CID()
+        self.ROC_CID = PVD.ROC_CID()
+        self.STAGE_COUNT = PVD.STAGE_COUNT()
+        self.PARACHUTE_COUNT = PVD.PARACHUTE_COUNT()
+        if PVD.EMPTY_INERTIA_KG_M2() is not None:
+            self.EMPTY_INERTIA_KG_M2 = PVSVector.PVSVectorT.InitFromObj(PVD.EMPTY_INERTIA_KG_M2())
 
     # PVDT
     def Pack(self, builder):
@@ -1058,6 +1165,12 @@ class PVDT(object):
             WEAPONS = builder.EndVector()
         if self.PREVIEW_IMAGE is not None:
             PREVIEW_IMAGE = self.PREVIEW_IMAGE.Pack(builder)
+        if self.ASSEMBLY_ID is not None:
+            ASSEMBLY_ID = builder.CreateString(self.ASSEMBLY_ID)
+        if self.ASSEMBLY_CID is not None:
+            ASSEMBLY_CID = builder.CreateString(self.ASSEMBLY_CID)
+        if self.ROC_CID is not None:
+            ROC_CID = builder.CreateString(self.ROC_CID)
         PVDStart(builder)
         if self.VEHICLE_ID is not None:
             PVDAddVEHICLE_ID(builder, VEHICLE_ID)
@@ -1122,5 +1235,16 @@ class PVDT(object):
             PVDAddWEAPONS(builder, WEAPONS)
         if self.PREVIEW_IMAGE is not None:
             PVDAddPREVIEW_IMAGE(builder, PREVIEW_IMAGE)
+        if self.ASSEMBLY_ID is not None:
+            PVDAddASSEMBLY_ID(builder, ASSEMBLY_ID)
+        if self.ASSEMBLY_CID is not None:
+            PVDAddASSEMBLY_CID(builder, ASSEMBLY_CID)
+        if self.ROC_CID is not None:
+            PVDAddROC_CID(builder, ROC_CID)
+        PVDAddSTAGE_COUNT(builder, self.STAGE_COUNT)
+        PVDAddPARACHUTE_COUNT(builder, self.PARACHUTE_COUNT)
+        if self.EMPTY_INERTIA_KG_M2 is not None:
+            EMPTY_INERTIA_KG_M2 = self.EMPTY_INERTIA_KG_M2.Pack(builder)
+            PVDAddEMPTY_INERTIA_KG_M2(builder, EMPTY_INERTIA_KG_M2)
         PVD = PVDEnd(builder)
         return PVD

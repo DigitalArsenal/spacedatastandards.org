@@ -31761,7 +31761,14 @@
         "POINT_TO_CENTER",
         "POINT_FROM_CENTER",
         "POINT_TO_TARGET",
-        "TRANSFER_TO_TARGET"
+        "TRANSFER_TO_TARGET",
+        "POINT_NORMAL",
+        "POINT_ANTI_NORMAL",
+        "ASCENT_GUIDANCE",
+        "POWERED_DESCENT",
+        "HOVER_HOLD",
+        "BOOSTER_RECOVERY",
+        "FOLLOW_ROUTE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
@@ -31809,6 +31816,34 @@
         "TRANSFER_TO_TARGET": {
           "value": 10,
           "description": "Flies to PVSControls.TARGET_NAIF_ID, turns around, brakes and enters an orbit around it. PVSOutput.TRANSFER_PHASE says how far it is."
+        },
+        "POINT_NORMAL": {
+          "value": 11,
+          "description": "Nose along orbital angular momentum (+normal)."
+        },
+        "POINT_ANTI_NORMAL": {
+          "value": 12,
+          "description": "Nose against orbital angular momentum (-normal)."
+        },
+        "ASCENT_GUIDANCE": {
+          "value": 13,
+          "description": "Closed-loop rocket ascent guidance (pitch program + PEG)."
+        },
+        "POWERED_DESCENT": {
+          "value": 14,
+          "description": "Closed-loop powered descent and landing guidance."
+        },
+        "HOVER_HOLD": {
+          "value": 15,
+          "description": "Hover hold over surface or landing pad."
+        },
+        "BOOSTER_RECOVERY": {
+          "value": 16,
+          "description": "Automated booster boostback, entry, and VTVL/catch recovery guidance."
+        },
+        "FOLLOW_ROUTE": {
+          "value": 17,
+          "description": "Autonomous surface waypoint route following."
         }
       }
     },
@@ -31818,7 +31853,11 @@
         "AS_GIVEN",
         "TRIMMED_FLIGHT",
         "ON_WHEELS",
-        "CIRCULAR_ORBIT"
+        "CIRCULAR_ORBIT",
+        "ON_PAD",
+        "ON_LEGS",
+        "DOCKED",
+        "STOWED"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
@@ -31838,6 +31877,22 @@
         "CIRCULAR_ORBIT": {
           "value": 3,
           "description": "In a circular orbit the module works out, from ORBIT_HEIGHT_M, ORBIT_NORMAL_INERTIAL and ORBIT_SIDE_INERTIAL. Position, velocity and attitude are not read."
+        },
+        "ON_PAD": {
+          "value": 4,
+          "description": "Standing vertically clamped on a real launch pad ($SIT.LAUNCH_PAD_SPEC)."
+        },
+        "ON_LEGS": {
+          "value": 5,
+          "description": "Standing on deployed landing legs on a solid celestial body."
+        },
+        "DOCKED": {
+          "value": 6,
+          "description": "Mechanically docked to a target spacecraft or station port."
+        },
+        "STOWED": {
+          "value": 7,
+          "description": "Stowed and tied down inside a carrier payload bay."
         }
       }
     },
@@ -31908,7 +31963,12 @@
         "ON_GROUND",
         "IN_AIR",
         "IN_SPACE",
-        "WRECKED"
+        "WRECKED",
+        "ON_PAD",
+        "ON_LEGS",
+        "DOCKED",
+        "SPLASHED_DOWN",
+        "CAUGHT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
@@ -31931,6 +31991,26 @@
         "WRECKED": {
           "value": 4,
           "description": "Wrecked. The state no longer changes until a new START."
+        },
+        "ON_PAD": {
+          "value": 5,
+          "description": "Clamped on launch pad awaiting liftoff release."
+        },
+        "ON_LEGS": {
+          "value": 6,
+          "description": "Landed and resting on landing legs."
+        },
+        "DOCKED": {
+          "value": 7,
+          "description": "Docked to another orbital spacecraft or station."
+        },
+        "SPLASHED_DOWN": {
+          "value": 8,
+          "description": "Floating on ocean water following splashdown."
+        },
+        "CAUGHT": {
+          "value": 9,
+          "description": "Captured and supported by launch tower catch arms."
         }
       }
     },
@@ -32013,7 +32093,13 @@
         "IN_UNMODELED_AIR",
         "IMPACT_COURSE",
         "NO_CLOSED_ORBIT",
-        "NEAR_LIGHT_SPEED"
+        "NEAR_LIGHT_SPEED",
+        "OVERHEAT",
+        "STRUCTURAL_OVERLOAD",
+        "CHUTE_SHRED",
+        "ABORT_ACTIVE",
+        "PAD_CLAMPED",
+        "OUT_OF_CORRIDOR"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
@@ -32099,6 +32185,30 @@
         "NEAR_LIGHT_SPEED": {
           "value": 20,
           "description": "So fast that Newtonian motion no longer holds."
+        },
+        "OVERHEAT": {
+          "value": 21,
+          "description": "Aerothermal heat flux exceeded structural thermal limit."
+        },
+        "STRUCTURAL_OVERLOAD": {
+          "value": 22,
+          "description": "Structural axial or bending Margin of Safety went negative."
+        },
+        "CHUTE_SHRED": {
+          "value": 23,
+          "description": "Parachute deployed outside its dynamic-pressure or speed envelope."
+        },
+        "ABORT_ACTIVE": {
+          "value": 24,
+          "description": "Launch escape or abort sequence is active."
+        },
+        "PAD_CLAMPED": {
+          "value": 25,
+          "description": "Engines running while pad hold-down clamps remain engaged."
+        },
+        "OUT_OF_CORRIDOR": {
+          "value": 26,
+          "description": "Trajectory or catch approach outside safety corridor."
         }
       }
     },
@@ -32121,7 +32231,21 @@
         "TURRET",
         "BARREL",
         "TRACK_LEFT",
-        "TRACK_RIGHT"
+        "TRACK_RIGHT",
+        "GRID_FIN",
+        "LANDING_LEG",
+        "DOCKING_PORT",
+        "CATCH_ARM",
+        "CREW_ARM",
+        "LIFT",
+        "HATCH",
+        "RAMP",
+        "HOIST",
+        "TIE_DOWN",
+        "PARACHUTE_CANOPY",
+        "FAIRING_HALF",
+        "ROBOTIC_ARM_JOINT",
+        "HOLD_DOWN_CLAMP"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
@@ -32183,6 +32307,48 @@
         },
         "TRACK_RIGHT": {
           "value": 16
+        },
+        "GRID_FIN": {
+          "value": 17
+        },
+        "LANDING_LEG": {
+          "value": 18
+        },
+        "DOCKING_PORT": {
+          "value": 19
+        },
+        "CATCH_ARM": {
+          "value": 20
+        },
+        "CREW_ARM": {
+          "value": 21
+        },
+        "LIFT": {
+          "value": 22
+        },
+        "HATCH": {
+          "value": 23
+        },
+        "RAMP": {
+          "value": 24
+        },
+        "HOIST": {
+          "value": 25
+        },
+        "TIE_DOWN": {
+          "value": 26
+        },
+        "PARACHUTE_CANOPY": {
+          "value": 27
+        },
+        "FAIRING_HALF": {
+          "value": 28
+        },
+        "ROBOTIC_ARM_JOINT": {
+          "value": 29
+        },
+        "HOLD_DOWN_CLAMP": {
+          "value": 30
         }
       }
     },
@@ -32242,6 +32408,113 @@
         }
       }
     },
+    "pvsBreakupCause": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "OVERLOAD_AXIAL",
+        "OVERLOAD_BENDING",
+        "OVERHEAT",
+        "IMPACT",
+        "CHUTE_SHRED",
+        "ENGINE_FAILURE",
+        "RANGE_SAFETY_FTS"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "OVERLOAD_AXIAL": {
+          "value": 1
+        },
+        "OVERLOAD_BENDING": {
+          "value": 2
+        },
+        "OVERHEAT": {
+          "value": 3
+        },
+        "IMPACT": {
+          "value": 4
+        },
+        "CHUTE_SHRED": {
+          "value": 5
+        },
+        "ENGINE_FAILURE": {
+          "value": 6
+        },
+        "RANGE_SAFETY_FTS": {
+          "value": 7
+        }
+      }
+    },
+    "pvsParachutePhase": {
+      "type": "string",
+      "enum": [
+        "STOWED",
+        "DEPLOYING",
+        "INFLATING",
+        "FULL",
+        "SHREDDED",
+        "CUT_AWAY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "STOWED": {
+          "value": 0
+        },
+        "DEPLOYING": {
+          "value": 1
+        },
+        "INFLATING": {
+          "value": 2
+        },
+        "FULL": {
+          "value": 3
+        },
+        "SHREDDED": {
+          "value": 4
+        },
+        "CUT_AWAY": {
+          "value": 5
+        }
+      }
+    },
+    "pvsCatchPhase": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "APPROACH",
+        "IN_CORRIDOR",
+        "ARM_CLOSING",
+        "CAPTURED",
+        "MISSED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "NONE": {
+          "value": 0
+        },
+        "APPROACH": {
+          "value": 1
+        },
+        "IN_CORRIDOR": {
+          "value": 2
+        },
+        "ARM_CLOSING": {
+          "value": 3
+        },
+        "CAPTURED": {
+          "value": 4
+        },
+        "MISSED": {
+          "value": 5
+        }
+      }
+    },
     "pvdVehicleKind": {
       "type": "string",
       "enum": [
@@ -32249,7 +32522,11 @@
         "AIRCRAFT",
         "ROVER",
         "SPACECRAFT",
-        "ARMORED"
+        "ARMORED",
+        "PERSON",
+        "ROAD_VEHICLE",
+        "LAUNCH_VEHICLE",
+        "MECHANISM"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
@@ -32269,6 +32546,22 @@
         "ARMORED": {
           "value": 4,
           "description": "An armored ground vehicle, such as a tank."
+        },
+        "PERSON": {
+          "value": 5,
+          "description": "A suited astronaut or ground crew person (#4193)."
+        },
+        "ROAD_VEHICLE": {
+          "value": 6,
+          "description": "An Earth surface road vehicle such as a crew astrovan (#4193)."
+        },
+        "LAUNCH_VEHICLE": {
+          "value": 7,
+          "description": "A multi-stage orbital or suborbital launch vehicle (#4193, #4426)."
+        },
+        "MECHANISM": {
+          "value": 8,
+          "description": "An articulated pad tower, catch arm, lift, hatch, or orbital robotic arm (#4193, #4426)."
         }
       }
     },
@@ -37630,7 +37923,11 @@
       "enum": [
         "UNSPECIFIED",
         "BUS",
-        "PAYLOAD"
+        "PAYLOAD",
+        "LAUNCH_STAGE",
+        "PROPULSION",
+        "STRUCTURE",
+        "RECOVERY"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -37643,6 +37940,22 @@
         },
         "PAYLOAD": {
           "value": 2
+        },
+        "LAUNCH_STAGE": {
+          "value": 3,
+          "description": "Rocket stage or propellant tank assembly."
+        },
+        "PROPULSION": {
+          "value": 4,
+          "description": "Rocket engine, thruster, or solid motor assembly."
+        },
+        "STRUCTURE": {
+          "value": 5,
+          "description": "Fairing, interstage, adapter, decoupler, or truss module."
+        },
+        "RECOVERY": {
+          "value": 6,
+          "description": "Parachute pack, heat shield, grid fin, or landing leg assembly."
         }
       }
     },
@@ -41920,7 +42233,8 @@
         "SOURCE",
         "OPTIMIZED",
         "LOD",
-        "ALTERNATE"
+        "ALTERNATE",
+        "INTERIOR"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -41936,6 +42250,9 @@
         },
         "ALTERNATE": {
           "value": 3
+        },
+        "INTERIOR": {
+          "value": 4
         }
       }
     },
@@ -42121,7 +42438,16 @@
         "BOOSTER",
         "FAIRING",
         "CAPSULE",
-        "OTHER"
+        "OTHER",
+        "ENGINE_CLUSTER",
+        "INTERSTAGE",
+        "GRID_FIN",
+        "LANDING_LEG",
+        "PARACHUTE",
+        "DOCKING_PORT",
+        "ROBOTIC_ARM",
+        "OUTPOST_MODULE",
+        "PAD_STRUCTURE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -42149,6 +42475,33 @@
         "OTHER": {
           "value": 5,
           "description": "A part of a kind not listed here; NAME says what it is."
+        },
+        "ENGINE_CLUSTER": {
+          "value": 6
+        },
+        "INTERSTAGE": {
+          "value": 7
+        },
+        "GRID_FIN": {
+          "value": 8
+        },
+        "LANDING_LEG": {
+          "value": 9
+        },
+        "PARACHUTE": {
+          "value": 10
+        },
+        "DOCKING_PORT": {
+          "value": 11
+        },
+        "ROBOTIC_ARM": {
+          "value": 12
+        },
+        "OUTPOST_MODULE": {
+          "value": 13
+        },
+        "PAD_STRUCTURE": {
+          "value": 14
         }
       }
     },
@@ -42188,6 +42541,125 @@
         "SATELLITE_IMAGERY_DERIVED": {
           "value": 5,
           "description": "Reconstructed or footprint-fitted directly from overhead satellite imagery ($GDI / $ANI)."
+        }
+      }
+    },
+    "vasAssemblyKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "LAUNCH_VEHICLE",
+        "SPACECRAFT",
+        "ORBITAL_STATION",
+        "SURFACE_OUTPOST",
+        "SUBASSEMBLY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "LAUNCH_VEHICLE": {
+          "value": 1
+        },
+        "SPACECRAFT": {
+          "value": 2
+        },
+        "ORBITAL_STATION": {
+          "value": 3
+        },
+        "SURFACE_OUTPOST": {
+          "value": 4
+        },
+        "SUBASSEMBLY": {
+          "value": 5
+        }
+      }
+    },
+    "vasSymmetryMode": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "RADIAL",
+        "MIRROR"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "NONE": {
+          "value": 0
+        },
+        "RADIAL": {
+          "value": 1
+        },
+        "MIRROR": {
+          "value": 2
+        }
+      }
+    },
+    "vasActionKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "IGNITE_ENGINE",
+        "SHUTDOWN_ENGINE",
+        "DECOUPLE",
+        "DEPLOY_FAIRING",
+        "DEPLOY_PARACHUTE",
+        "DEPLOY_LANDING_LEG",
+        "TOGGLE_RCS",
+        "TOGGLE_SOLAR",
+        "TOGGLE_ANTENNA",
+        "TOGGLE_DOCKING_PORT",
+        "ABORT_ESCAPE",
+        "DEPLOY_GRID_FINS",
+        "CUSTOM"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "IGNITE_ENGINE": {
+          "value": 1
+        },
+        "SHUTDOWN_ENGINE": {
+          "value": 2
+        },
+        "DECOUPLE": {
+          "value": 3
+        },
+        "DEPLOY_FAIRING": {
+          "value": 4
+        },
+        "DEPLOY_PARACHUTE": {
+          "value": 5
+        },
+        "DEPLOY_LANDING_LEG": {
+          "value": 6
+        },
+        "TOGGLE_RCS": {
+          "value": 7
+        },
+        "TOGGLE_SOLAR": {
+          "value": 8
+        },
+        "TOGGLE_ANTENNA": {
+          "value": 9
+        },
+        "TOGGLE_DOCKING_PORT": {
+          "value": 10
+        },
+        "ABORT_ESCAPE": {
+          "value": 11
+        },
+        "DEPLOY_GRID_FINS": {
+          "value": 12
+        },
+        "CUSTOM": {
+          "value": 13
         }
       }
     },
@@ -42821,6 +43293,113 @@
         "NonFungibleToken": {
           "value": 3,
           "description": "A non-fungible token (an attestation of value normally leaves these out)."
+        }
+      }
+    },
+    "wldPlaceRule": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "BODY_FIXED",
+        "PARENT_RELATIVE",
+        "STATION_BOUND",
+        "TRAJECTORY",
+        "PILOTED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "BODY_FIXED": {
+          "value": 1,
+          "description": "Anchored in the celestial body's fixed frame."
+        },
+        "PARENT_RELATIVE": {
+          "value": 2,
+          "description": "Relative to PARENT_ENTITY_ID (seated crew, docked module, stowed rover)."
+        },
+        "STATION_BOUND": {
+          "value": 3,
+          "description": "Bound to a named VAMStation on PARENT_ENTITY_ID."
+        },
+        "TRAJECTORY": {
+          "value": 4,
+          "description": "Following a propagated orbital trajectory ($OCM/$OEM)."
+        },
+        "PILOTED": {
+          "value": 5,
+          "description": "Live piloted actor stepped by a $PVS physics module."
+        }
+      }
+    },
+    "wldDeliveryMode": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "THERE_BEFORE",
+        "CAME_ALONG",
+        "ASSEMBLED_IN_PLACE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "THERE_BEFORE": {
+          "value": 1,
+          "description": "Pre-delivered before crew arrival (cargo flight or existing installation)."
+        },
+        "CAME_ALONG": {
+          "value": 2,
+          "description": "Carried aboard the crewed vehicle and deployed on arrival."
+        },
+        "ASSEMBLED_IN_PLACE": {
+          "value": 3,
+          "description": "Constructed or assembled in place from delivered modules."
+        }
+      }
+    },
+    "wldEntityStatus": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "NOMINAL",
+        "STOWED",
+        "DEPLOYED",
+        "DOCKED",
+        "DEGRADED",
+        "WRECKED",
+        "DECOMMISSIONED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "NOMINAL": {
+          "value": 1
+        },
+        "STOWED": {
+          "value": 2
+        },
+        "DEPLOYED": {
+          "value": 3
+        },
+        "DOCKED": {
+          "value": 4
+        },
+        "DEGRADED": {
+          "value": 5
+        },
+        "WRECKED": {
+          "value": 6
+        },
+        "DECOMMISSIONED": {
+          "value": 7
         }
       }
     },
@@ -44735,7 +45314,9 @@
         "VWK",
         "FIR",
         "SVC",
-        "BLT"
+        "BLT",
+        "VAS",
+        "WLD"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ushort",
@@ -45060,6 +45641,12 @@
         },
         "BLT": {
           "value": 362
+        },
+        "VAS": {
+          "value": 363
+        },
+        "WLD": {
+          "value": 364
         }
       }
     },
@@ -136127,6 +136714,94 @@
       ],
       "additionalProperties": false
     },
+    "SITLaunchPadSpec": {
+      "type": "object",
+      "description": "Orbital launch pad geometry, safety corridor, and recovery hardware specifications.\nAll quantities in SI units; NaN / -1 mean not stated.",
+      "properties": {
+        "MOUNT_HEIGHT_M": {
+          "type": "number",
+          "description": "Launch mount elevation above local terrain surface, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FLAME_TRENCH_AZIMUTH_DEG": {
+          "type": "number",
+          "description": "Primary flame-trench exhaust exit azimuth, degrees clockwise from true north.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CLAMP_RADIUS_M": {
+          "type": "number",
+          "description": "Hold-down clamp ring radius from pad centerline, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CLAMP_COUNT": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Number of pad hold-down clamps. -1: not stated.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "TOWER_OFFSET_EAST_M": {
+          "type": "number",
+          "description": "Service/catch tower offset east and north of pad centerline, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TOWER_OFFSET_NORTH_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TOWER_HEIGHT_M": {
+          "type": "number",
+          "description": "Service/catch tower total height above pad deck, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CATCH_ARM_MIN_HEIGHT_M": {
+          "type": "number",
+          "description": "Booster catch-arm vertical travel bounds above pad deck, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CATCH_ARM_MAX_HEIGHT_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DELUGE_FLOW_RATE_M3_S": {
+          "type": "number",
+          "description": "Sound-suppression water deluge volumetric flow rate, m^3/s.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LAUNCH_AZIMUTH_MIN_DEG": {
+          "type": "number",
+          "description": "Permitted launch flight azimuth corridor, degrees clockwise from true north.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LAUNCH_AZIMUTH_MAX_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PAD_VAM_CID": {
+          "type": "string",
+          "description": "CIDv1 of the canonical pad complex 3D $VAM asset.",
+          "x-flatbuffer-type": "string"
+        },
+        "CITATION": {
+          "$ref": "#/definitions/SITCitation",
+          "description": "Source citation supporting these launch pad figures.",
+          "x-flatbuffer-type": "SITCitation"
+        }
+      },
+      "additionalProperties": false
+    },
     "SIT": {
       "type": "object",
       "description": "Site Information Message",
@@ -136619,6 +137294,11 @@
           },
           "description": "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.",
           "x-flatbuffer-type": "[SITAssetInventory]"
+        },
+        "LAUNCH_PAD_SPEC": {
+          "$ref": "#/definitions/SITLaunchPadSpec",
+          "description": "Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.",
+          "x-flatbuffer-type": "SITLaunchPadSpec"
         }
       },
       "additionalProperties": false
@@ -136673,6 +137353,28 @@
           "$ref": "#/definitions/ROCEquipmentBay",
           "description": "The bay that carries the vehicle's avionics and guidance. Absent: not stated.",
           "x-flatbuffer-type": "ROCEquipmentBay"
+        },
+        "UNIT_COST_USD": {
+          "type": "number",
+          "description": "Published launch or vehicle unit cost, USD. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COST_YEAR": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Calendar year of UNIT_COST_USD. -1: not stated.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "FIGURE_SOURCES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ROCFigureSource"
+          },
+          "description": "Sources supporting top-level ROC figures (including UNIT_COST_USD).",
+          "x-flatbuffer-type": "[ROCFigureSource]"
         }
       },
       "additionalProperties": false
@@ -136885,6 +137587,57 @@
       ],
       "additionalProperties": false
     },
+    "ROCAttachInterface": {
+      "type": "object",
+      "description": "Mechanical mating interface declared on a stage or structural adapter.\n3D socket transforms live on $VAM.ATTACH_SOCKETS; this table carries mating compatibility and load limits.",
+      "properties": {
+        "NODE_ID": {
+          "type": "string",
+          "description": "Stable socket identifier matching VAMAttachSocket.SOCKET_ID (e.g. \"top\", \"bottom\", \"radial_0\").",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "DIAMETER_M": {
+          "type": "number",
+          "description": "Mating interface outer diameter, m. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "INTERFACE_CLASS": {
+          "type": "string",
+          "description": "Interface family (e.g. \"PAF_1194\", \"INTERSTAGE_3.66M\", \"RADIAL_STRAP_ON\", \"IDSS_REV_F\").",
+          "x-flatbuffer-type": "string"
+        },
+        "MAX_AXIAL_LOAD_N": {
+          "type": "number",
+          "description": "Rated axial compressive/tensile load limit, N. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_BENDING_MOMENT_NM": {
+          "type": "number",
+          "description": "Rated bending moment limit, N*m. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IS_DECOUPLER": {
+          "type": "boolean",
+          "description": "True when this interface includes a separation decoupler mechanism.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "SEPARATION_IMPULSE_NS": {
+          "type": "number",
+          "description": "Separation impulse imparted on decouple, N*s. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "required": [
+        "NODE_ID"
+      ],
+      "additionalProperties": false
+    },
     "STAGE": {
       "type": "object",
       "description": "Stage Details",
@@ -137058,6 +137811,58 @@
           },
           "description": "Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.",
           "x-flatbuffer-type": "[ROCAeroPolarPoint]"
+        },
+        "MAX_AXIAL_LOAD_N": {
+          "type": "number",
+          "description": "Rated axial structural load limit of this stage, N. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_BENDING_MOMENT_NM": {
+          "type": "number",
+          "description": "Rated lateral bending moment limit of this stage, N*m. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_DYNAMIC_PRESSURE_PA": {
+          "type": "number",
+          "description": "Rated maximum dynamic pressure limit, Pa. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_HEAT_FLUX_W_M2": {
+          "type": "number",
+          "description": "Rated stagnation heat flux limit, W/m^2. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SEPARATION_IMPULSE_NS": {
+          "type": "number",
+          "description": "Separation impulse applied when this stage jettisons, N*s. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "UNIT_COST_USD": {
+          "type": "number",
+          "description": "Published stage unit cost, USD. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COST_YEAR": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Calendar year of UNIT_COST_USD. -1: not stated.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "ATTACH_INTERFACES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ROCAttachInterface"
+          },
+          "description": "Mechanical mating interfaces supported by this stage.",
+          "x-flatbuffer-type": "[ROCAttachInterface]"
         }
       },
       "additionalProperties": false
@@ -137247,6 +138052,52 @@
           },
           "description": "Sources of the figures from COUNT on.",
           "x-flatbuffer-type": "[ROCFigureSource]"
+        },
+        "MIN_THROTTLE_FRACTION": {
+          "type": "number",
+          "description": "Minimum sustainable throttle fraction [0, 1]. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_GIMBAL_DEG": {
+          "type": "number",
+          "description": "Maximum thrust-vectoring gimbal deflection half-angle, degrees. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "GIMBAL_RATE_DEG_S": {
+          "type": "number",
+          "description": "Maximum gimbal slew rate, degrees/s. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_RESTARTS": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Rated in-flight engine restart count (0 = single burn). -1: not stated.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "DRY_MASS_KG": {
+          "type": "number",
+          "description": "Dry mass of one engine assembly, kg. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "UNIT_COST_USD": {
+          "type": "number",
+          "description": "Published unit cost of one engine, USD. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COST_YEAR": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Calendar year of UNIT_COST_USD. -1: not stated.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
         }
       },
       "additionalProperties": false
@@ -165034,6 +165885,361 @@
       },
       "additionalProperties": false
     },
+    "PVSOceanState": {
+      "type": "object",
+      "description": "Deterministic ocean sea-state summary passed to WASM buoyancy solvers (matches OceanSpectrum.cpp).",
+      "properties": {
+        "OVER_WATER": {
+          "type": "boolean",
+          "description": "True when vehicle position lies over navigable ocean water.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "MEAN_SURFACE_HEIGHT_M": {
+          "type": "number",
+          "description": "Local mean sea-surface elevation above reference ellipsoid, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WAVE_HEIGHT_M": {
+          "type": "number",
+          "description": "Local instantaneous displaced wave height above mean surface, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WAVE_NORMAL_ENU": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Local wave surface outward normal in body-fixed ENU axes.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "WATER_VELOCITY_ENU_M_S": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Local orbital water particle velocity in ENU axes, m/s.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "SIGNIFICANT_WAVE_HEIGHT_M": {
+          "type": "number",
+          "description": "Significant wave height (Hs) driving sea state, m.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "WIND_SPEED_M_S": {
+          "type": "number",
+          "description": "Surface wind speed and heading used by JONSWAP spectrum, m/s and rad.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "WIND_HEADING_RAD": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVSStageSeparationEvent": {
+      "type": "object",
+      "description": "Event emitted when a stage, strap-on booster, or fairing half separates into a live child actor.",
+      "properties": {
+        "CHILD_ACTOR_ID": {
+          "type": "string",
+          "description": "Unique identifier for the newly spawned child actor.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "SUBASSEMBLY_ID": {
+          "type": "string",
+          "description": "Part or sub-assembly ID within the parent $VAS/$VAM.",
+          "x-flatbuffer-type": "string"
+        },
+        "STAGE_INDEX": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Stage index that separated.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "POSITION_FIXED_M": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Initial state of the child actor in the center's fixed frame, m and m/s.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "VELOCITY_FIXED_M_S": {
+          "$ref": "#/definitions/PVSVector",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "BODY_TO_FIXED": {
+          "$ref": "#/definitions/PVSQuaternion",
+          "x-flatbuffer-type": "PVSQuaternion"
+        },
+        "BODY_RATES_FIXED_RAD_S": {
+          "$ref": "#/definitions/PVSVector",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "DRY_MASS_KG": {
+          "type": "number",
+          "description": "Remaining dry and propellant mass of the separated sub-stack, kg.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PROPELLANT_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EVENT_SIM_TIME_S": {
+          "type": "number",
+          "description": "Separation epoch in simulation seconds.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "required": [
+        "CHILD_ACTOR_ID"
+      ],
+      "additionalProperties": false
+    },
+    "PVSBreakupEvent": {
+      "type": "object",
+      "description": "Lightweight breakup trigger emitted on 120 Hz $PVS; downstream blast/damage modules emit full $BLT/$DMG.",
+      "properties": {
+        "EVENT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "CAUSE": {
+          "$ref": "#/definitions/pvsBreakupCause",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "OVERLOAD_AXIAL": {
+              "value": 1
+            },
+            "OVERLOAD_BENDING": {
+              "value": 2
+            },
+            "OVERHEAT": {
+              "value": 3
+            },
+            "IMPACT": {
+              "value": 4
+            },
+            "CHUTE_SHRED": {
+              "value": 5
+            },
+            "ENGINE_FAILURE": {
+              "value": 6
+            },
+            "RANGE_SAFETY_FTS": {
+              "value": 7
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "FAILED_PART_ID": {
+          "type": "string",
+          "description": "Part instance ID where structural or thermal failure initiated.",
+          "x-flatbuffer-type": "string"
+        },
+        "POSITION_FIXED_M": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Location and velocity of breakup in center fixed axes, m and m/s.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "VELOCITY_FIXED_M_S": {
+          "$ref": "#/definitions/PVSVector",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "PROPELLANT_MASS_KG": {
+          "type": "number",
+          "description": "Remaining liquid/solid propellant mass available for deflagration ($BLT), kg.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PROPELLANT_TYPE": {
+          "type": "string",
+          "description": "Propellant chemistry label (e.g. \"LOX/RP-1\", \"LOX/CH4\", \"LOX/LH2\", \"APCP\").",
+          "x-flatbuffer-type": "string"
+        },
+        "FAILURE_ENERGY_J": {
+          "type": "number",
+          "description": "Peak impact or overload energy, J.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EVENT_SIM_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "required": [
+        "EVENT_ID"
+      ],
+      "additionalProperties": false
+    },
+    "PVSParachuteState": {
+      "type": "object",
+      "description": "Live physical state of one parachute canopy for single-draw instanced ParachuteBatch rendering.",
+      "properties": {
+        "CHUTE_INDEX": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "x-flatbuffer-type": "ubyte",
+          "x-flatbuffer-default": "0"
+        },
+        "PHASE": {
+          "$ref": "#/definitions/pvsParachutePhase",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "STOWED": {
+              "value": 0
+            },
+            "DEPLOYING": {
+              "value": 1
+            },
+            "INFLATING": {
+              "value": 2
+            },
+            "FULL": {
+              "value": 3
+            },
+            "SHREDDED": {
+              "value": 4
+            },
+            "CUT_AWAY": {
+              "value": 5
+            }
+          },
+          "x-flatbuffer-default": "STOWED"
+        },
+        "INFLATION_FRACTION": {
+          "type": "number",
+          "description": "Canopy inflation fraction [0, 1].",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "ANCHOR_BODY_M": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Riser attachment point in body axes, m.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "CANOPY_TO_BODY": {
+          "$ref": "#/definitions/PVSQuaternion",
+          "description": "Canopy axis orientation in body axes (from anchor toward canopy apex).",
+          "x-flatbuffer-type": "PVSQuaternion"
+        },
+        "CANOPY_RADIUS_M": {
+          "type": "number",
+          "description": "Effective inflated canopy radius and riser length, m.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "RISER_LENGTH_M": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "TENSION_N": {
+          "type": "number",
+          "description": "Current aerodynamic tension on risers, N.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVSBuoyancyState": {
+      "type": "object",
+      "description": "Live ocean splashdown buoyancy and uprighting state.",
+      "properties": {
+        "SUBMERGED_VOLUME_M3": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DRAFT_M": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "BUOYANCY_FORCE_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "UPRIGHTING_BAGS_INFLATION": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "STABLE_UPRIGHT": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVSCatchState": {
+      "type": "object",
+      "description": "Live booster tower catch-arm state.",
+      "properties": {
+        "PHASE": {
+          "$ref": "#/definitions/pvsCatchPhase",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "NONE": {
+              "value": 0
+            },
+            "APPROACH": {
+              "value": 1
+            },
+            "IN_CORRIDOR": {
+              "value": 2
+            },
+            "ARM_CLOSING": {
+              "value": 3
+            },
+            "CAPTURED": {
+              "value": 4
+            },
+            "MISSED": {
+              "value": 5
+            }
+          },
+          "x-flatbuffer-default": "NONE"
+        },
+        "TOWER_SITE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OFFSET_TOWER_M": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Lateral and vertical offset from nominal catch point, m.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "CLOSING_SPEED_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "ARM_CLOSURE_FRACTION": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
     "PVSStartState": {
       "type": "object",
       "description": "Starts a session, or starts it over.",
@@ -165076,6 +166282,22 @@
             "CIRCULAR_ORBIT": {
               "value": 3,
               "description": "In a circular orbit the module works out, from ORBIT_HEIGHT_M, ORBIT_NORMAL_INERTIAL and ORBIT_SIDE_INERTIAL. Position, velocity and attitude are not read."
+            },
+            "ON_PAD": {
+              "value": 4,
+              "description": "Standing vertically clamped on a real launch pad ($SIT.LAUNCH_PAD_SPEC)."
+            },
+            "ON_LEGS": {
+              "value": 5,
+              "description": "Standing on deployed landing legs on a solid celestial body."
+            },
+            "DOCKED": {
+              "value": 6,
+              "description": "Mechanically docked to a target spacecraft or station port."
+            },
+            "STOWED": {
+              "value": 7,
+              "description": "Stowed and tied down inside a carrier payload bay."
             }
           },
           "x-flatbuffer-default": "AS_GIVEN"
@@ -165128,6 +166350,26 @@
             "maximum": 255
           },
           "description": "PVSOutput.CHECKPOINT of the same module version and vehicle. When it is\ngiven the session goes on from there and only VEHICLE_ID is read beside it.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "ASSEMBLY_CID": {
+          "type": "string",
+          "description": "CIDv1 of a compiled $VAS assembly for data-driven multi-part flight.",
+          "x-flatbuffer-type": "string"
+        },
+        "PAD_SITE_ID": {
+          "type": "string",
+          "description": "Real launch complex $SIT.ID for ON_PAD placement.",
+          "x-flatbuffer-type": "string"
+        },
+        "ASSEMBLY_BYTES": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Optional inline compiled $VAS bytes for offline/unsaved VAB test flights.",
           "x-flatbuffer-type": "[ubyte]"
         }
       },
@@ -165269,6 +166511,34 @@
             "TRANSFER_TO_TARGET": {
               "value": 10,
               "description": "Flies to PVSControls.TARGET_NAIF_ID, turns around, brakes and enters an orbit around it. PVSOutput.TRANSFER_PHASE says how far it is."
+            },
+            "POINT_NORMAL": {
+              "value": 11,
+              "description": "Nose along orbital angular momentum (+normal)."
+            },
+            "POINT_ANTI_NORMAL": {
+              "value": 12,
+              "description": "Nose against orbital angular momentum (-normal)."
+            },
+            "ASCENT_GUIDANCE": {
+              "value": 13,
+              "description": "Closed-loop rocket ascent guidance (pitch program + PEG)."
+            },
+            "POWERED_DESCENT": {
+              "value": 14,
+              "description": "Closed-loop powered descent and landing guidance."
+            },
+            "HOVER_HOLD": {
+              "value": 15,
+              "description": "Hover hold over surface or landing pad."
+            },
+            "BOOSTER_RECOVERY": {
+              "value": 16,
+              "description": "Automated booster boostback, entry, and VTVL/catch recovery guidance."
+            },
+            "FOLLOW_ROUTE": {
+              "value": 17,
+              "description": "Autonomous surface waypoint route following."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -165313,6 +166583,50 @@
           "type": "boolean",
           "x-flatbuffer-type": "bool",
           "x-flatbuffer-default": "false"
+        },
+        "STAGE_TRIGGER": {
+          "type": "boolean",
+          "description": "True triggers the next staging event in the compiled assembly.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ABORT_TRIGGER": {
+          "type": "boolean",
+          "description": "True initiates launch escape / flight abort sequence.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "RELEASE_CLAMPS": {
+          "type": "boolean",
+          "description": "True commands release of pad hold-down clamps once thrust permits.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "DEPLOY_CHUTES": {
+          "type": "boolean",
+          "description": "True commands next parachute stage deployment.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "RCS_ENABLED": {
+          "type": "boolean",
+          "description": "True enables reaction control thrusters.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ACTION_GROUP_MASK": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Bitmask of active $VAS flight action groups (bit i = group i).",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "GRID_FIN_GAIN": {
+          "type": "number",
+          "description": "Aerodynamic grid-fin / body-flap control authority gain [0, 1].",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false
@@ -165638,6 +166952,11 @@
           "description": "Asks for PVSOutput.CHECKPOINT.",
           "x-flatbuffer-type": "bool",
           "x-flatbuffer-default": "false"
+        },
+        "OCEAN": {
+          "$ref": "#/definitions/PVSOceanState",
+          "description": "Deterministic ocean sea-state summary for splashdown buoyancy solvers.",
+          "x-flatbuffer-type": "PVSOceanState"
         }
       },
       "additionalProperties": false
@@ -165825,6 +167144,49 @@
           "description": "Until TRANSFER_TO_TARGET is in orbit there, s.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
+        },
+        "DYNAMIC_PRESSURE_PA": {
+          "type": "number",
+          "description": "Freestream aerodynamic dynamic pressure, Pa.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STAGNATION_HEAT_FLUX_W_M2": {
+          "type": "number",
+          "description": "Convective stagnation heat flux (Sutton-Graves), W/m^2.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ACTIVE_STAGE_INDEX": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Active flight stage index (0 = liftoff stage); -1 when unstaged.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "TWR_CURRENT": {
+          "type": "number",
+          "description": "Current thrust-to-weight ratio relative to local gravity.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "PROGRADE_BODY": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Unit navball direction vectors in body axes (computed in WASM, zero JS orbital math).",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "RADIAL_OUT_BODY": {
+          "$ref": "#/definitions/PVSVector",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "NORMAL_BODY": {
+          "$ref": "#/definitions/PVSVector",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "TARGET_BODY": {
+          "$ref": "#/definitions/PVSVector",
+          "x-flatbuffer-type": "PVSVector"
         }
       },
       "additionalProperties": false
@@ -166013,6 +167375,48 @@
             },
             "TRACK_RIGHT": {
               "value": 16
+            },
+            "GRID_FIN": {
+              "value": 17
+            },
+            "LANDING_LEG": {
+              "value": 18
+            },
+            "DOCKING_PORT": {
+              "value": 19
+            },
+            "CATCH_ARM": {
+              "value": 20
+            },
+            "CREW_ARM": {
+              "value": 21
+            },
+            "LIFT": {
+              "value": 22
+            },
+            "HATCH": {
+              "value": 23
+            },
+            "RAMP": {
+              "value": 24
+            },
+            "HOIST": {
+              "value": 25
+            },
+            "TIE_DOWN": {
+              "value": 26
+            },
+            "PARACHUTE_CANOPY": {
+              "value": 27
+            },
+            "FAIRING_HALF": {
+              "value": 28
+            },
+            "ROBOTIC_ARM_JOINT": {
+              "value": 29
+            },
+            "HOLD_DOWN_CLAMP": {
+              "value": 30
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -166483,6 +167887,26 @@
             "WRECKED": {
               "value": 4,
               "description": "Wrecked. The state no longer changes until a new START."
+            },
+            "ON_PAD": {
+              "value": 5,
+              "description": "Clamped on launch pad awaiting liftoff release."
+            },
+            "ON_LEGS": {
+              "value": 6,
+              "description": "Landed and resting on landing legs."
+            },
+            "DOCKED": {
+              "value": 7,
+              "description": "Docked to another orbital spacecraft or station."
+            },
+            "SPLASHED_DOWN": {
+              "value": 8,
+              "description": "Floating on ocean water following splashdown."
+            },
+            "CAUGHT": {
+              "value": 9,
+              "description": "Captured and supported by launch tower catch arms."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -166606,6 +168030,46 @@
           },
           "description": "Every shot fired during this call. Empty is none.",
           "x-flatbuffer-type": "[PVSShot]"
+        },
+        "STAGE_SEPARATION_EVENTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PVSStageSeparationEvent"
+          },
+          "description": "Stage, booster, or fairing separations occurring during this step.",
+          "x-flatbuffer-type": "[PVSStageSeparationEvent]"
+        },
+        "BREAKUP_EVENTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PVSBreakupEvent"
+          },
+          "description": "Lightweight structural/thermal/impact failure triggers feeding $BLT/$DMG.",
+          "x-flatbuffer-type": "[PVSBreakupEvent]"
+        },
+        "PARACHUTE_STATES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PVSParachuteState"
+          },
+          "description": "Live parachute canopy states for single-draw ParachuteBatch rendering.",
+          "x-flatbuffer-type": "[PVSParachuteState]"
+        },
+        "BUOYANCY_STATE": {
+          "$ref": "#/definitions/PVSBuoyancyState",
+          "description": "Ocean splashdown buoyancy and uprighting state when over water.",
+          "x-flatbuffer-type": "PVSBuoyancyState"
+        },
+        "CATCH_STATE": {
+          "$ref": "#/definitions/PVSCatchState",
+          "description": "Booster tower catch corridor and capture state.",
+          "x-flatbuffer-type": "PVSCatchState"
+        },
+        "CLAMPS_LOCKED": {
+          "type": "boolean",
+          "description": "True while pad hold-down clamps mechanically restrain the vehicle.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
         }
       },
       "additionalProperties": false
@@ -166833,6 +168297,22 @@
             "ARMORED": {
               "value": 4,
               "description": "An armored ground vehicle, such as a tank."
+            },
+            "PERSON": {
+              "value": 5,
+              "description": "A suited astronaut or ground crew person (#4193)."
+            },
+            "ROAD_VEHICLE": {
+              "value": 6,
+              "description": "An Earth surface road vehicle such as a crew astrovan (#4193)."
+            },
+            "LAUNCH_VEHICLE": {
+              "value": 7,
+              "description": "A multi-stage orbital or suborbital launch vehicle (#4193, #4426)."
+            },
+            "MECHANISM": {
+              "value": 8,
+              "description": "An articulated pad tower, catch arm, lift, hatch, or orbital robotic arm (#4193, #4426)."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -167091,6 +168571,42 @@
           "$ref": "#/definitions/OPPAssetRef",
           "description": "A still picture for a menu, by its $VAM. Absent when there is none yet.",
           "x-flatbuffer-type": "OPPAssetRef"
+        },
+        "ASSEMBLY_ID": {
+          "type": "string",
+          "description": "Linked $VAS assembly ID for compiled multi-part vehicles.",
+          "x-flatbuffer-type": "string"
+        },
+        "ASSEMBLY_CID": {
+          "type": "string",
+          "description": "CIDv1 of the $VAS assembly record driving this vehicle.",
+          "x-flatbuffer-type": "string"
+        },
+        "ROC_CID": {
+          "type": "string",
+          "description": "CIDv1 of the compiled $ROC rocket configuration record.",
+          "x-flatbuffer-type": "string"
+        },
+        "STAGE_COUNT": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Number of discrete flight stages in the vehicle; -1 when not staged.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "PARACHUTE_COUNT": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Number of deployable parachute stages/canopies; -1 when none.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "EMPTY_INERTIA_KG_M2": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Principal dry moments of inertia (Ixx, Iyy, Izz) about body origin, kg*m^2.",
+          "x-flatbuffer-type": "PVSVector"
         }
       },
       "required": [
@@ -190859,6 +192375,107 @@
       },
       "additionalProperties": false
     },
+    "SPCStructural": {
+      "type": "object",
+      "description": "Structural load ratings and alloy properties for launch and vehicle hardware.",
+      "properties": {
+        "MATERIAL_ALLOY": {
+          "type": "string",
+          "description": "Primary structural alloy or composite (e.g. \"Al-Li 2195\", \"304L\", \"CFRP\").",
+          "x-flatbuffer-type": "string"
+        },
+        "MAX_AXIAL_LOAD_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_BENDING_MOMENT_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_DYNAMIC_PRESSURE_PA": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_HEAT_FLUX_W_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DIAMETER_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LENGTH_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WALL_THICKNESS_MM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SEPARATION_IMPULSE_NS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SPCRecovery": {
+      "type": "object",
+      "description": "Recovery subsystem ratings (parachutes, landing legs, splashdown buoyancy).",
+      "properties": {
+        "RECOVERY_TYPE": {
+          "type": "string",
+          "description": "Recovery architecture (e.g. \"DROGUE_MAIN_CHUTE\", \"CRUSHABLE_LEG\", \"GRID_FIN\").",
+          "x-flatbuffer-type": "string"
+        },
+        "CHUTE_STAGE_COUNT": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "DEPLOY_ALTITUDE_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DEPLOY_SPEED_LIMIT_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CANOPY_CD_AREA_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "INFLATION_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STRUT_CRUSH_ENERGY_J": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BUOYANCY_VOLUME_M3": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
     "SPC": {
       "type": "object",
       "properties": {
@@ -190881,6 +192498,22 @@
             },
             "PAYLOAD": {
               "value": 2
+            },
+            "LAUNCH_STAGE": {
+              "value": 3,
+              "description": "Rocket stage or propellant tank assembly."
+            },
+            "PROPULSION": {
+              "value": 4,
+              "description": "Rocket engine, thruster, or solid motor assembly."
+            },
+            "STRUCTURE": {
+              "value": 5,
+              "description": "Fairing, interstage, adapter, decoupler, or truss module."
+            },
+            "RECOVERY": {
+              "value": 6,
+              "description": "Parachute pack, heat shield, grid fin, or landing leg assembly."
             }
           }
         },
@@ -190996,6 +192629,33 @@
           "$ref": "#/definitions/SPCModel3D",
           "description": "Our 3D model of the product. Absent: none made.",
           "x-flatbuffer-type": "SPCModel3D"
+        },
+        "ROC_REF_ID": {
+          "type": "string",
+          "description": "Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here).",
+          "x-flatbuffer-type": "string"
+        },
+        "STRUCTURAL": {
+          "$ref": "#/definitions/SPCStructural",
+          "x-flatbuffer-type": "SPCStructural"
+        },
+        "RECOVERY": {
+          "$ref": "#/definitions/SPCRecovery",
+          "x-flatbuffer-type": "SPCRecovery"
+        },
+        "UNIT_COST_USD": {
+          "type": "number",
+          "description": "Published unit cost, USD. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COST_YEAR": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Calendar year of UNIT_COST_USD. -1: not stated.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
         }
       },
       "required": [
@@ -205039,6 +206699,18 @@
         "DIMENSIONS_METERS": {
           "$ref": "#/definitions/VAMVector3",
           "x-flatbuffer-type": "VAMVector3"
+        },
+        "JOINT_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint"
+        },
+        "SKIN_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint"
         }
       },
       "additionalProperties": false
@@ -205133,6 +206805,9 @@
             },
             "ALTERNATE": {
               "value": 3
+            },
+            "INTERIOR": {
+              "value": 4
             }
           },
           "x-flatbuffer-default": "SOURCE"
@@ -205709,6 +207384,33 @@
             "OTHER": {
               "value": 5,
               "description": "A part of a kind not listed here; NAME says what it is."
+            },
+            "ENGINE_CLUSTER": {
+              "value": 6
+            },
+            "INTERSTAGE": {
+              "value": 7
+            },
+            "GRID_FIN": {
+              "value": 8
+            },
+            "LANDING_LEG": {
+              "value": 9
+            },
+            "PARACHUTE": {
+              "value": 10
+            },
+            "DOCKING_PORT": {
+              "value": 11
+            },
+            "ROBOTIC_ARM": {
+              "value": 12
+            },
+            "OUTPOST_MODULE": {
+              "value": 13
+            },
+            "PAD_STRUCTURE": {
+              "value": 14
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -205754,6 +207456,245 @@
       },
       "required": [
         "ID"
+      ],
+      "additionalProperties": false
+    },
+    "VAMAttachSocket": {
+      "type": "object",
+      "description": "Named mechanical attach socket on a 3D hardware model (model meters, canonical +Y up / +Z forward).",
+      "properties": {
+        "SOCKET_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PART_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "GLTF_NODE_NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "INTERFACE_CLASS": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "DIAMETER_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "POSITION_M": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "NORMAL": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "ORIENTATION": {
+          "$ref": "#/definitions/VAMQuaternion",
+          "x-flatbuffer-type": "VAMQuaternion"
+        }
+      },
+      "required": [
+        "SOCKET_ID"
+      ],
+      "additionalProperties": false
+    },
+    "VAMNozzleExit": {
+      "type": "object",
+      "description": "Engine nozzle exit anchor on a 3D model for plume rendering and thrust alignment.",
+      "properties": {
+        "NOZZLE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PART_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "GLTF_NODE_NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ENGINE_INDEX": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "-1"
+        },
+        "POSITION_M": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "THRUST_AXIS": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "EXIT_RADIUS_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "required": [
+        "NOZZLE_ID"
+      ],
+      "additionalProperties": false
+    },
+    "VAMRcsPort": {
+      "type": "object",
+      "description": "Reaction control thruster port anchor on a 3D model.",
+      "properties": {
+        "PORT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PART_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "GLTF_NODE_NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "POSITION_M": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "THRUST_AXIS": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        }
+      },
+      "required": [
+        "PORT_ID"
+      ],
+      "additionalProperties": false
+    },
+    "VAMChuteAnchor": {
+      "type": "object",
+      "description": "Parachute riser attachment anchor on a 3D capsule or booster model.",
+      "properties": {
+        "ANCHOR_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PART_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "GLTF_NODE_NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "CHUTE_INDEX": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "-1"
+        },
+        "POSITION_M": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "DEPLOY_AXIS": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        }
+      },
+      "required": [
+        "ANCHOR_ID"
+      ],
+      "additionalProperties": false
+    },
+    "VAMLegPivot": {
+      "type": "object",
+      "description": "Articulated landing-leg pivot anchor on a 3D booster or lander model.",
+      "properties": {
+        "LEG_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PART_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "GLTF_NODE_NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "LEG_INDEX": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "-1"
+        },
+        "POSITION_M": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "HINGE_AXIS": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "STOW_ANGLE_RAD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "required": [
+        "LEG_ID"
+      ],
+      "additionalProperties": false
+    },
+    "VAMStation": {
+      "type": "object",
+      "description": "Interactive operator station on a 3D asset (seat, airlock hatch, lift control, telescope eyepiece).",
+      "properties": {
+        "STATION_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "KIND": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PART_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "GLTF_NODE_NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "POSITION_M": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "ORIENTATION": {
+          "$ref": "#/definitions/VAMQuaternion",
+          "x-flatbuffer-type": "VAMQuaternion"
+        },
+        "INTERACT_RADIUS_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "required": [
+        "STATION_ID"
       ],
       "additionalProperties": false
     },
@@ -205910,11 +207851,702 @@
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ATTACH_SOCKETS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VAMAttachSocket"
+          },
+          "description": "Named mechanical attach sockets for multi-part assembly and snapping.",
+          "x-flatbuffer-type": "[VAMAttachSocket]"
+        },
+        "NOZZLE_EXITS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VAMNozzleExit"
+          },
+          "description": "Engine nozzle exit anchors for plume and thrust-vector alignment.",
+          "x-flatbuffer-type": "[VAMNozzleExit]"
+        },
+        "RCS_THRUSTER_PORTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VAMRcsPort"
+          },
+          "description": "Reaction control system thruster port anchors.",
+          "x-flatbuffer-type": "[VAMRcsPort]"
+        },
+        "CHUTE_RISER_ANCHORS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VAMChuteAnchor"
+          },
+          "description": "Parachute riser attachment points.",
+          "x-flatbuffer-type": "[VAMChuteAnchor]"
+        },
+        "LEG_PIVOTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VAMLegPivot"
+          },
+          "description": "Landing leg pivot anchors.",
+          "x-flatbuffer-type": "[VAMLegPivot]"
+        },
+        "STATIONS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VAMStation"
+          },
+          "description": "Interactive operator stations (seats, hatches, lifts, eyepieces).",
+          "x-flatbuffer-type": "[VAMStation]"
         }
       },
       "required": [
         "ID",
         "ENTITY_ID"
+      ],
+      "additionalProperties": false
+    },
+    "VASVector3": {
+      "type": "object",
+      "description": "Three-component double vector in SI meters (or kg*m^2 for principal inertia).",
+      "properties": {
+        "X": {
+          "type": "number"
+        },
+        "Y": {
+          "type": "number"
+        },
+        "Z": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "VASQuaternion": {
+      "type": "object",
+      "description": "Unit quaternion (W scalar part).",
+      "properties": {
+        "X": {
+          "type": "number"
+        },
+        "Y": {
+          "type": "number"
+        },
+        "Z": {
+          "type": "number"
+        },
+        "W": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "VASPart": {
+      "type": "object",
+      "description": "One placed real-hardware part instance in the assembly tree.",
+      "properties": {
+        "PART_INSTANCE_ID": {
+          "type": "string",
+          "description": "Unique part instance identifier within this $VAS.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "NAME": {
+          "type": "string",
+          "description": "Human-readable part label (e.g. \"Merlin 1D Cluster (9x)\").",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_STANDARD": {
+          "type": "string",
+          "description": "Canonical SDS code of the catalog part record (e.g. \"ROC\", \"SPC\", \"BUS\", \"PLD\").",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_ID": {
+          "type": "string",
+          "description": "Catalog record identifier within SOURCE_STANDARD.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_CID": {
+          "type": "string",
+          "description": "Optional CIDv1 of the exact signed catalog record on SDN.",
+          "x-flatbuffer-type": "string"
+        },
+        "VAM_CID": {
+          "type": "string",
+          "description": "Optional CIDv1 of the part's $VAM 3D visual asset manifest.",
+          "x-flatbuffer-type": "string"
+        },
+        "PARENT_PART_ID": {
+          "type": "string",
+          "description": "PART_INSTANCE_ID of the parent part; empty for the root part.",
+          "x-flatbuffer-type": "string"
+        },
+        "PARENT_ATTACH_NODE_ID": {
+          "type": "string",
+          "description": "Named attach socket ID on the parent part.",
+          "x-flatbuffer-type": "string"
+        },
+        "CHILD_ATTACH_NODE_ID": {
+          "type": "string",
+          "description": "Named attach socket ID on this child part.",
+          "x-flatbuffer-type": "string"
+        },
+        "SYMMETRY_MODE": {
+          "$ref": "#/definitions/vasSymmetryMode",
+          "description": "Symmetry replication mode and copy count (1 = single instance).",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "NONE": {
+              "value": 0
+            },
+            "RADIAL": {
+              "value": 1
+            },
+            "MIRROR": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "NONE"
+        },
+        "SYMMETRY_COUNT": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "1"
+        },
+        "LOCAL_POSITION_M": {
+          "$ref": "#/definitions/VASVector3",
+          "description": "Local transform in parent frame (or assembly root frame), m and unit quaternion.",
+          "x-flatbuffer-type": "VASVector3"
+        },
+        "LOCAL_ROTATION": {
+          "$ref": "#/definitions/VASQuaternion",
+          "x-flatbuffer-type": "VASQuaternion"
+        },
+        "DIAMETER_OVERRIDE_M": {
+          "type": "number",
+          "description": "Optional outer diameter / length override for opt-in real-alloy parametric tanks, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LENGTH_OVERRIDE_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PROPELLANT_FILL_FRACTION": {
+          "type": "number",
+          "description": "Propellant fill fraction [0, 1] at ignition; NaN for non-propellant parts.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FUEL_CROSSFEED": {
+          "type": "boolean",
+          "description": "True when propellant may crossfeed across this part's attach node.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "STAGE_GROUP_INDEX": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Staging group index (0 = liftoff stage); -1 when not staged.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "PAINT_COLOR_RGBA": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Optional RGBA paint tint (0xRRGGBBAA); 0 leaves default hardware PBR albedo.",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "IS_PARAMETRIC_ALLOY": {
+          "type": "boolean",
+          "description": "True only for opt-in Parametric Structural real-alloy tanks/fairings (Owner D1).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ALLOY_NAME": {
+          "type": "string",
+          "description": "Real aerospace alloy designation (e.g. \"Al-Li 2195\", \"304L Stainless\", \"CFRP\").",
+          "x-flatbuffer-type": "string"
+        },
+        "DRY_MASS_KG": {
+          "type": "number",
+          "description": "Resolved per-instance dry and propellant mass, kg. NaN until compiled.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PROPELLANT_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "required": [
+        "PART_INSTANCE_ID"
+      ],
+      "additionalProperties": false
+    },
+    "VASStageGroup": {
+      "type": "object",
+      "description": "One ordered staging group fired in sequence during launch or flight.",
+      "properties": {
+        "STAGE_INDEX": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Stage activation order (0 = first/liftoff ignition).",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "0"
+        },
+        "LABEL": {
+          "type": "string",
+          "description": "Short label (e.g. \"Liftoff (9x Merlin 1D)\", \"MECO + Stage Sep\").",
+          "x-flatbuffer-type": "string"
+        },
+        "PART_INSTANCE_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Part instances ignited, decoupled, or deployed when this stage triggers.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "IGNITION_DELAY_S": {
+          "type": "number",
+          "description": "Delay after prior stage cutoff before ignition, s. NaN if immediate.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SEPARATION_IMPULSE_NS": {
+          "type": "number",
+          "description": "Separation impulse applied to detached sub-stack, N*s. NaN if none.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HOT_STAGE": {
+          "type": "boolean",
+          "description": "True when upper stage ignites prior to lower stage separation.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "STAGE_DRY_MASS_KG": {
+          "type": "number",
+          "description": "Compiled stage performance budgets (WASM analysis/vehicle-compiler).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STAGE_WET_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STAGE_THRUST_SL_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STAGE_THRUST_VAC_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STAGE_TWR_SL": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STAGE_TWR_VAC": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STAGE_DELTA_V_SL_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STAGE_DELTA_V_VAC_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STAGE_BURN_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "VASActionGroup": {
+      "type": "object",
+      "description": "One flight-key action binding on the assembled vehicle.",
+      "properties": {
+        "GROUP_INDEX": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "0"
+        },
+        "KEY_LABEL": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ACTION_KIND": {
+          "$ref": "#/definitions/vasActionKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "IGNITE_ENGINE": {
+              "value": 1
+            },
+            "SHUTDOWN_ENGINE": {
+              "value": 2
+            },
+            "DECOUPLE": {
+              "value": 3
+            },
+            "DEPLOY_FAIRING": {
+              "value": 4
+            },
+            "DEPLOY_PARACHUTE": {
+              "value": 5
+            },
+            "DEPLOY_LANDING_LEG": {
+              "value": 6
+            },
+            "TOGGLE_RCS": {
+              "value": 7
+            },
+            "TOGGLE_SOLAR": {
+              "value": 8
+            },
+            "TOGGLE_ANTENNA": {
+              "value": 9
+            },
+            "TOGGLE_DOCKING_PORT": {
+              "value": 10
+            },
+            "ABORT_ESCAPE": {
+              "value": 11
+            },
+            "DEPLOY_GRID_FINS": {
+              "value": 12
+            },
+            "CUSTOM": {
+              "value": 13
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "PART_INSTANCE_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "VASMassProperties": {
+      "type": "object",
+      "description": "Compiled aggregate mass, center of mass, inertia, and delta-v properties.",
+      "properties": {
+        "DRY_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WET_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COM_DRY_M": {
+          "$ref": "#/definitions/VASVector3",
+          "x-flatbuffer-type": "VASVector3"
+        },
+        "COM_WET_M": {
+          "$ref": "#/definitions/VASVector3",
+          "x-flatbuffer-type": "VASVector3"
+        },
+        "INERTIA_DRY_KG_M2": {
+          "$ref": "#/definitions/VASVector3",
+          "description": "Principal moments of inertia (Ixx, Iyy, Izz) about CoM, kg*m^2.",
+          "x-flatbuffer-type": "VASVector3"
+        },
+        "INERTIA_WET_KG_M2": {
+          "$ref": "#/definitions/VASVector3",
+          "x-flatbuffer-type": "VASVector3"
+        },
+        "LENGTH_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_DIAMETER_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "REFERENCE_AREA_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TOTAL_DELTA_V_VAC_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LIFTOFF_TWR_SL": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ESTIMATED_COST_USD": {
+          "type": "number",
+          "description": "Published aggregate hardware cost where sourced; NaN if unpublished.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COST_YEAR": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        }
+      },
+      "additionalProperties": false
+    },
+    "VASStructuralSummary": {
+      "type": "object",
+      "description": "Compiled aerodynamic stability and structural/thermal margin summary.",
+      "properties": {
+        "MIN_MARGIN_OF_SAFETY": {
+          "type": "number",
+          "description": "Minimum Margin of Safety across all joints and stages (negative = structural failure).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CRITICAL_PART_INSTANCE_ID": {
+          "type": "string",
+          "description": "PART_INSTANCE_ID governing MIN_MARGIN_OF_SAFETY.",
+          "x-flatbuffer-type": "string"
+        },
+        "MAX_Q_PA": {
+          "type": "number",
+          "description": "Peak evaluated dynamic pressure, Pa.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STATIC_STABILITY_MARGIN_CAL": {
+          "type": "number",
+          "description": "Aerodynamic static stability margin in reference calibers (positive = stable).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CP_AXIAL_M": {
+          "type": "number",
+          "description": "Center of pressure axial station in assembly frame, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_BENDING_MOMENT_NM": {
+          "type": "number",
+          "description": "Peak evaluated root bending moment, N*m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_AXIAL_LOAD_N": {
+          "type": "number",
+          "description": "Peak evaluated axial compressive load, N.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PART_STRESS_RATIOS": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Per-part structural utilization ratios aligned 1:1 with VAS.PARTS ([0..1+]).",
+          "x-flatbuffer-type": "[float]"
+        },
+        "PART_THERMAL_RATIOS": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Per-part thermal utilization ratios aligned 1:1 with VAS.PARTS ([0..1+]).",
+          "x-flatbuffer-type": "[float]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "VAS": {
+      "type": "object",
+      "description": "Vehicle Assembly Specification ($VAS)",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Unique assembly identifier.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "NAME": {
+          "type": "string",
+          "description": "Human-readable vehicle or outpost name.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "VERSION": {
+          "type": "string",
+          "description": "SemVer or revision string for this assembly.",
+          "x-flatbuffer-type": "string"
+        },
+        "ASSEMBLY_KIND": {
+          "$ref": "#/definitions/vasAssemblyKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "LAUNCH_VEHICLE": {
+              "value": 1
+            },
+            "SPACECRAFT": {
+              "value": 2
+            },
+            "ORBITAL_STATION": {
+              "value": 3
+            },
+            "SURFACE_OUTPOST": {
+              "value": 4
+            },
+            "SUBASSEMBLY": {
+              "value": 5
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "DESCRIPTION": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PRESET_VEHICLE_NAME": {
+          "type": "string",
+          "description": "Real-world vehicle preset name if derived from a flown vehicle (e.g. \"Falcon 9 Block 5\").",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_SITE_ID": {
+          "type": "string",
+          "description": "Selected launch complex or target site ($SIT.ID).",
+          "x-flatbuffer-type": "string"
+        },
+        "PARTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VASPart"
+          },
+          "description": "Ordered list of parts forming the assembly DAG.",
+          "x-flatbuffer-type": "[VASPart]"
+        },
+        "STAGE_GROUPS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VASStageGroup"
+          },
+          "description": "Ordered staging sequence.",
+          "x-flatbuffer-type": "[VASStageGroup]"
+        },
+        "ACTION_GROUPS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VASActionGroup"
+          },
+          "description": "Flight-key action bindings.",
+          "x-flatbuffer-type": "[VASActionGroup]"
+        },
+        "MASS_PROPERTIES": {
+          "$ref": "#/definitions/VASMassProperties",
+          "description": "Compiled mass, inertia, and delta-v rollup.",
+          "x-flatbuffer-type": "VASMassProperties"
+        },
+        "STRUCTURAL_SUMMARY": {
+          "$ref": "#/definitions/VASStructuralSummary",
+          "description": "Compiled aero stability and structural margin rollup.",
+          "x-flatbuffer-type": "VASStructuralSummary"
+        },
+        "AERO_POLAR": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ROCAeroPolarPoint"
+          },
+          "description": "Compiled aerodynamic polar table across Mach/AoA regimes.",
+          "x-flatbuffer-type": "[ROCAeroPolarPoint]"
+        },
+        "COMPILED_VAM_CID": {
+          "type": "string",
+          "description": "CIDv1 of the baked runtime $VAM composite asset, if generated.",
+          "x-flatbuffer-type": "string"
+        },
+        "COMPILED_ROC_CID": {
+          "type": "string",
+          "description": "CIDv1 of the compiled $ROC rocket configuration, if generated.",
+          "x-flatbuffer-type": "string"
+        },
+        "AUTHOR_EPM_ID": {
+          "type": "string",
+          "description": "$EPM.ORGANIZATION_ID or author key fingerprint of the builder.",
+          "x-flatbuffer-type": "string"
+        },
+        "CREATED_AT": {
+          "type": "string",
+          "description": "RFC 3339 UTC creation and modification timestamps.",
+          "x-flatbuffer-type": "string"
+        },
+        "UPDATED_AT": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ASSUMPTIONS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Explicit list of any assumed or derived figures carried by parts in this assembly.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "FIGURE_SOURCES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ROCFigureSource"
+          },
+          "description": "Supporting citations for assembly-level figures.",
+          "x-flatbuffer-type": "[ROCFigureSource]"
+        },
+        "PROVENANCE": {
+          "$ref": "#/definitions/PVN",
+          "x-flatbuffer-type": "PVN"
+        }
+      },
+      "required": [
+        "ID",
+        "NAME"
       ],
       "additionalProperties": false
     },
@@ -207833,6 +210465,467 @@
       },
       "required": [
         "WORKSPACE_ID"
+      ],
+      "additionalProperties": false
+    },
+    "WLDVector3": {
+      "type": "object",
+      "description": "Three-component double vector in SI meters.",
+      "properties": {
+        "X": {
+          "type": "number"
+        },
+        "Y": {
+          "type": "number"
+        },
+        "Z": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "WLDQuaternion": {
+      "type": "object",
+      "description": "Unit quaternion (W scalar part).",
+      "properties": {
+        "X": {
+          "type": "number"
+        },
+        "Y": {
+          "type": "number"
+        },
+        "Z": {
+          "type": "number"
+        },
+        "W": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "WLDMechanismState": {
+      "type": "object",
+      "description": "State of one articulated mechanism or hatch on a world entity.",
+      "properties": {
+        "MECHANISM_ID": {
+          "type": "string",
+          "description": "Mechanism identifier matching VAM/PVS node or station name.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "VALUE": {
+          "type": "number",
+          "description": "Current normalized position or angle (0 stowed to 1 deployed, or rad).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TARGET_VALUE": {
+          "type": "number",
+          "description": "Target value for an in-progress motion.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "START_EPOCH_TAI_S": {
+          "type": "number",
+          "description": "Motion start and end epochs in TAI seconds since J2000.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "END_EPOCH_TAI_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LOCKED": {
+          "type": "boolean",
+          "description": "True when safety interlocks prevent motion.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "required": [
+        "MECHANISM_ID"
+      ],
+      "additionalProperties": false
+    },
+    "WLDRoomState": {
+      "type": "object",
+      "description": "Pressurized room or airlock state inside a cabin, station, or habitat.",
+      "properties": {
+        "ROOM_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PRESSURE_PA": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TEMPERATURE_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OXYGEN_FRACTION": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CO2_PA": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "POWERED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        }
+      },
+      "required": [
+        "ROOM_ID"
+      ],
+      "additionalProperties": false
+    },
+    "WLDResourceStore": {
+      "type": "object",
+      "description": "One consumable resource store (propellant, battery energy, O2, water, CO2).",
+      "properties": {
+        "RESOURCE_KEY": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "QUANTITY": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CAPACITY": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "UNITS": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "NET_RATE_PER_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "required": [
+        "RESOURCE_KEY"
+      ],
+      "additionalProperties": false
+    },
+    "WLDEntity": {
+      "type": "object",
+      "description": "One persistent entity in the world state.",
+      "properties": {
+        "ENTITY_ID": {
+          "type": "string",
+          "description": "Stable unique identifier within the world.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "NAME": {
+          "type": "string",
+          "description": "Human-readable display name.",
+          "x-flatbuffer-type": "string"
+        },
+        "ENTITY_KIND": {
+          "type": "string",
+          "description": "Canonical domain kind (e.g. \"LAUNCH_VEHICLE\", \"STATION\", \"OUTPOST_HAB\", \"SOLAR_ARRAY\", \"ROVER\", \"PERSON\", \"REFLECTOR\").",
+          "x-flatbuffer-type": "string"
+        },
+        "STATUS": {
+          "$ref": "#/definitions/wldEntityStatus",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "NOMINAL": {
+              "value": 1
+            },
+            "STOWED": {
+              "value": 2
+            },
+            "DEPLOYED": {
+              "value": 3
+            },
+            "DOCKED": {
+              "value": 4
+            },
+            "DEGRADED": {
+              "value": 5
+            },
+            "WRECKED": {
+              "value": 6
+            },
+            "DECOMMISSIONED": {
+              "value": 7
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "PLACE_RULE": {
+          "$ref": "#/definitions/wldPlaceRule",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "BODY_FIXED": {
+              "value": 1,
+              "description": "Anchored in the celestial body's fixed frame."
+            },
+            "PARENT_RELATIVE": {
+              "value": 2,
+              "description": "Relative to PARENT_ENTITY_ID (seated crew, docked module, stowed rover)."
+            },
+            "STATION_BOUND": {
+              "value": 3,
+              "description": "Bound to a named VAMStation on PARENT_ENTITY_ID."
+            },
+            "TRAJECTORY": {
+              "value": 4,
+              "description": "Following a propagated orbital trajectory ($OCM/$OEM)."
+            },
+            "PILOTED": {
+              "value": 5,
+              "description": "Live piloted actor stepped by a $PVS physics module."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "DELIVERY_MODE": {
+          "$ref": "#/definitions/wldDeliveryMode",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "THERE_BEFORE": {
+              "value": 1,
+              "description": "Pre-delivered before crew arrival (cargo flight or existing installation)."
+            },
+            "CAME_ALONG": {
+              "value": 2,
+              "description": "Carried aboard the crewed vehicle and deployed on arrival."
+            },
+            "ASSEMBLED_IN_PLACE": {
+              "value": 3,
+              "description": "Constructed or assembled in place from delivered modules."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "BODY_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF ID of the central body (399 Earth, 301 Moon, 499 Mars). 0 if unset.",
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "0"
+        },
+        "FRAME_NAME": {
+          "type": "string",
+          "description": "Body-fixed frame name (e.g. \"WGS84\", \"MOON_ME\", \"IAU_MARS\").",
+          "x-flatbuffer-type": "string"
+        },
+        "PARENT_ENTITY_ID": {
+          "type": "string",
+          "description": "Parent entity ID for PARENT_RELATIVE or STATION_BOUND placement.",
+          "x-flatbuffer-type": "string"
+        },
+        "STATION_ID": {
+          "type": "string",
+          "description": "Named VAMStation on PARENT_ENTITY_ID when STATION_BOUND.",
+          "x-flatbuffer-type": "string"
+        },
+        "POSITION_M": {
+          "$ref": "#/definitions/WLDVector3",
+          "description": "Position in body-fixed or parent-local frame, m.",
+          "x-flatbuffer-type": "WLDVector3"
+        },
+        "VELOCITY_M_S": {
+          "$ref": "#/definitions/WLDVector3",
+          "description": "Velocity in body-fixed or parent-local frame, m/s.",
+          "x-flatbuffer-type": "WLDVector3"
+        },
+        "ORIENTATION": {
+          "$ref": "#/definitions/WLDQuaternion",
+          "description": "Orientation quaternion (entity-to-parent or entity-to-body-fixed).",
+          "x-flatbuffer-type": "WLDQuaternion"
+        },
+        "VAS_CID": {
+          "type": "string",
+          "description": "Content addresses of linked canonical definitions.",
+          "x-flatbuffer-type": "string"
+        },
+        "ROC_CID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "VAM_CID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PVD_VEHICLE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "SIT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "DMG_CID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PHYSICS_HOST_PEER_ID": {
+          "type": "string",
+          "description": "Active physics host peer ID (co-op authority).",
+          "x-flatbuffer-type": "string"
+        },
+        "SEAT_HOLDER_PEER_ID": {
+          "type": "string",
+          "description": "Current seated operator peer ID (empty when unattended).",
+          "x-flatbuffer-type": "string"
+        },
+        "CONNECTED_ENTITY_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Linked outpost power/propellant/comms grid entity IDs.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "MECHANISMS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WLDMechanismState"
+          },
+          "x-flatbuffer-type": "[WLDMechanismState]"
+        },
+        "ROOMS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WLDRoomState"
+          },
+          "x-flatbuffer-type": "[WLDRoomState]"
+        },
+        "STORES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WLDResourceStore"
+          },
+          "x-flatbuffer-type": "[WLDResourceStore]"
+        },
+        "LAST_ORDER_SEQUENCE": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Last order sequence number that mutated this entity.",
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
+        }
+      },
+      "required": [
+        "ENTITY_ID"
+      ],
+      "additionalProperties": false
+    },
+    "WLD": {
+      "type": "object",
+      "description": "Persistent World State ($WLD)",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Unique world identifier.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "SCENARIO_ID": {
+          "type": "string",
+          "description": "Linked scenario identifier ($SCN.ID).",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH_TAI_S": {
+          "type": "number",
+          "description": "World epoch in TAI seconds after J2000 (JD 2451545.0 TAI).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EPOCH_UTC": {
+          "type": "string",
+          "description": "ISO 8601 UTC timestamp matching EPOCH_TAI_S.",
+          "x-flatbuffer-type": "string"
+        },
+        "IS_CHECKPOINT": {
+          "type": "boolean",
+          "description": "True for a complete world checkpoint; false for a delta containing only mutated entities.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "PARENT_WLD_CID": {
+          "type": "string",
+          "description": "CIDv1 of the prior $WLD checkpoint this record builds on.",
+          "x-flatbuffer-type": "string"
+        },
+        "LAST_ORDER_SEQUENCE": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Highest $ORD sequence number folded into this state.",
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
+        },
+        "LAST_ORDER_CID": {
+          "type": "string",
+          "description": "CIDv1 of the last folded $ORD record.",
+          "x-flatbuffer-type": "string"
+        },
+        "STATE_HASH_SHA256": {
+          "type": "string",
+          "description": "Deterministic SHA-256 hex digest of canonical folded state.",
+          "x-flatbuffer-type": "string"
+        },
+        "ENTITIES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WLDEntity"
+          },
+          "description": "World entities (complete list for checkpoints, changed entities for deltas).",
+          "x-flatbuffer-type": "[WLDEntity]"
+        },
+        "REMOVED_ENTITY_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Entity IDs removed in a delta record.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "PROVENANCE": {
+          "$ref": "#/definitions/PVN",
+          "x-flatbuffer-type": "PVN"
+        },
+        "NOTES": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "ID"
       ],
       "additionalProperties": false
     },
@@ -215944,6 +219037,12 @@
             },
             "BLT": {
               "value": 362
+            },
+            "VAS": {
+              "value": 363
+            },
+            "WLD": {
+              "value": 364
             }
           },
           "x-flatbuffer-default": "NONE"

@@ -72,6 +72,19 @@ public struct PVSInstruments : IFlatbufferObject
   public double TARGET_SPEED_M_S { get { int o = __p.__offset(56); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Until TRANSFER_TO_TARGET is in orbit there, s.
   public double TIME_TO_ARRIVAL_S { get { int o = __p.__offset(58); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Freestream aerodynamic dynamic pressure, Pa.
+  public double DYNAMIC_PRESSURE_PA { get { int o = __p.__offset(60); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Convective stagnation heat flux (Sutton-Graves), W/m^2.
+  public double STAGNATION_HEAT_FLUX_W_M2 { get { int o = __p.__offset(62); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Active flight stage index (0 = liftoff stage); -1 when unstaged.
+  public short ACTIVE_STAGE_INDEX { get { int o = __p.__offset(64); return o != 0 ? __p.bb.GetShort(o + __p.bb_pos) : (short)-1; } }
+  /// Current thrust-to-weight ratio relative to local gravity.
+  public float TWR_CURRENT { get { int o = __p.__offset(66); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// Unit navball direction vectors in body axes (computed in WASM, zero JS orbital math).
+  public PVSVector? PROGRADE_BODY { get { int o = __p.__offset(68); return o != 0 ? (PVSVector?)(new PVSVector()).__assign(o + __p.bb_pos, __p.bb) : null; } }
+  public PVSVector? RADIAL_OUT_BODY { get { int o = __p.__offset(70); return o != 0 ? (PVSVector?)(new PVSVector()).__assign(o + __p.bb_pos, __p.bb) : null; } }
+  public PVSVector? NORMAL_BODY { get { int o = __p.__offset(72); return o != 0 ? (PVSVector?)(new PVSVector()).__assign(o + __p.bb_pos, __p.bb) : null; } }
+  public PVSVector? TARGET_BODY { get { int o = __p.__offset(74); return o != 0 ? (PVSVector?)(new PVSVector()).__assign(o + __p.bb_pos, __p.bb) : null; } }
 
   public static Offset<PVSInstruments> CreatePVSInstruments(FlatBufferBuilder builder,
       float INDICATED_AIRSPEED_M_S = Single.NaN,
@@ -101,8 +114,18 @@ public struct PVSInstruments : IFlatbufferObject
       double INERTIAL_SPEED_M_S = Double.NaN,
       double TARGET_DISTANCE_M = Double.NaN,
       double TARGET_SPEED_M_S = Double.NaN,
-      double TIME_TO_ARRIVAL_S = Double.NaN) {
-    builder.StartTable(28);
+      double TIME_TO_ARRIVAL_S = Double.NaN,
+      double DYNAMIC_PRESSURE_PA = Double.NaN,
+      double STAGNATION_HEAT_FLUX_W_M2 = Double.NaN,
+      short ACTIVE_STAGE_INDEX = -1,
+      float TWR_CURRENT = Single.NaN,
+      PVSVectorT PROGRADE_BODY = null,
+      PVSVectorT RADIAL_OUT_BODY = null,
+      PVSVectorT NORMAL_BODY = null,
+      PVSVectorT TARGET_BODY = null) {
+    builder.StartTable(36);
+    PVSInstruments.AddSTAGNATION_HEAT_FLUX_W_M2(builder, STAGNATION_HEAT_FLUX_W_M2);
+    PVSInstruments.AddDYNAMIC_PRESSURE_PA(builder, DYNAMIC_PRESSURE_PA);
     PVSInstruments.AddTIME_TO_ARRIVAL_S(builder, TIME_TO_ARRIVAL_S);
     PVSInstruments.AddTARGET_SPEED_M_S(builder, TARGET_SPEED_M_S);
     PVSInstruments.AddTARGET_DISTANCE_M(builder, TARGET_DISTANCE_M);
@@ -115,6 +138,11 @@ public struct PVSInstruments : IFlatbufferObject
     PVSInstruments.AddMASS_KG(builder, MASS_KG);
     PVSInstruments.AddHEIGHT_ABOVE_GROUND_M(builder, HEIGHT_ABOVE_GROUND_M);
     PVSInstruments.AddALTITUDE_M(builder, ALTITUDE_M);
+    PVSInstruments.AddTARGET_BODY(builder, PVSVector.Pack(builder, TARGET_BODY));
+    PVSInstruments.AddNORMAL_BODY(builder, PVSVector.Pack(builder, NORMAL_BODY));
+    PVSInstruments.AddRADIAL_OUT_BODY(builder, PVSVector.Pack(builder, RADIAL_OUT_BODY));
+    PVSInstruments.AddPROGRADE_BODY(builder, PVSVector.Pack(builder, PROGRADE_BODY));
+    PVSInstruments.AddTWR_CURRENT(builder, TWR_CURRENT);
     PVSInstruments.AddDELTA_V_LEFT_M_S(builder, DELTA_V_LEFT_M_S);
     PVSInstruments.AddFUEL_FRACTION(builder, FUEL_FRACTION);
     PVSInstruments.AddTRACK_RAD(builder, TRACK_RAD);
@@ -130,11 +158,12 @@ public struct PVSInstruments : IFlatbufferObject
     PVSInstruments.AddMACH(builder, MACH);
     PVSInstruments.AddTRUE_AIRSPEED_M_S(builder, TRUE_AIRSPEED_M_S);
     PVSInstruments.AddINDICATED_AIRSPEED_M_S(builder, INDICATED_AIRSPEED_M_S);
+    PVSInstruments.AddACTIVE_STAGE_INDEX(builder, ACTIVE_STAGE_INDEX);
     PVSInstruments.AddALTITUDE_DATUM(builder, ALTITUDE_DATUM);
     return PVSInstruments.EndPVSInstruments(builder);
   }
 
-  public static void StartPVSInstruments(FlatBufferBuilder builder) { builder.StartTable(28); }
+  public static void StartPVSInstruments(FlatBufferBuilder builder) { builder.StartTable(36); }
   public static void AddINDICATED_AIRSPEED_M_S(FlatBufferBuilder builder, float INDICATED_AIRSPEED_M_S) { builder.AddFloat(0, INDICATED_AIRSPEED_M_S, Single.NaN); }
   public static void AddTRUE_AIRSPEED_M_S(FlatBufferBuilder builder, float TRUE_AIRSPEED_M_S) { builder.AddFloat(1, TRUE_AIRSPEED_M_S, Single.NaN); }
   public static void AddMACH(FlatBufferBuilder builder, float MACH) { builder.AddFloat(2, MACH, Single.NaN); }
@@ -163,6 +192,14 @@ public struct PVSInstruments : IFlatbufferObject
   public static void AddTARGET_DISTANCE_M(FlatBufferBuilder builder, double TARGET_DISTANCE_M) { builder.AddDouble(25, TARGET_DISTANCE_M, Double.NaN); }
   public static void AddTARGET_SPEED_M_S(FlatBufferBuilder builder, double TARGET_SPEED_M_S) { builder.AddDouble(26, TARGET_SPEED_M_S, Double.NaN); }
   public static void AddTIME_TO_ARRIVAL_S(FlatBufferBuilder builder, double TIME_TO_ARRIVAL_S) { builder.AddDouble(27, TIME_TO_ARRIVAL_S, Double.NaN); }
+  public static void AddDYNAMIC_PRESSURE_PA(FlatBufferBuilder builder, double DYNAMIC_PRESSURE_PA) { builder.AddDouble(28, DYNAMIC_PRESSURE_PA, Double.NaN); }
+  public static void AddSTAGNATION_HEAT_FLUX_W_M2(FlatBufferBuilder builder, double STAGNATION_HEAT_FLUX_W_M2) { builder.AddDouble(29, STAGNATION_HEAT_FLUX_W_M2, Double.NaN); }
+  public static void AddACTIVE_STAGE_INDEX(FlatBufferBuilder builder, short ACTIVE_STAGE_INDEX) { builder.AddShort(30, ACTIVE_STAGE_INDEX, -1); }
+  public static void AddTWR_CURRENT(FlatBufferBuilder builder, float TWR_CURRENT) { builder.AddFloat(31, TWR_CURRENT, Single.NaN); }
+  public static void AddPROGRADE_BODY(FlatBufferBuilder builder, Offset<PVSVector> PROGRADE_BODYOffset) { builder.AddStruct(32, PROGRADE_BODYOffset.Value, 0); }
+  public static void AddRADIAL_OUT_BODY(FlatBufferBuilder builder, Offset<PVSVector> RADIAL_OUT_BODYOffset) { builder.AddStruct(33, RADIAL_OUT_BODYOffset.Value, 0); }
+  public static void AddNORMAL_BODY(FlatBufferBuilder builder, Offset<PVSVector> NORMAL_BODYOffset) { builder.AddStruct(34, NORMAL_BODYOffset.Value, 0); }
+  public static void AddTARGET_BODY(FlatBufferBuilder builder, Offset<PVSVector> TARGET_BODYOffset) { builder.AddStruct(35, TARGET_BODYOffset.Value, 0); }
   public static Offset<PVSInstruments> EndPVSInstruments(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PVSInstruments>(o);
@@ -201,6 +238,14 @@ public struct PVSInstruments : IFlatbufferObject
     _o.TARGET_DISTANCE_M = this.TARGET_DISTANCE_M;
     _o.TARGET_SPEED_M_S = this.TARGET_SPEED_M_S;
     _o.TIME_TO_ARRIVAL_S = this.TIME_TO_ARRIVAL_S;
+    _o.DYNAMIC_PRESSURE_PA = this.DYNAMIC_PRESSURE_PA;
+    _o.STAGNATION_HEAT_FLUX_W_M2 = this.STAGNATION_HEAT_FLUX_W_M2;
+    _o.ACTIVE_STAGE_INDEX = this.ACTIVE_STAGE_INDEX;
+    _o.TWR_CURRENT = this.TWR_CURRENT;
+    _o.PROGRADE_BODY = this.PROGRADE_BODY.HasValue ? this.PROGRADE_BODY.Value.UnPack() : null;
+    _o.RADIAL_OUT_BODY = this.RADIAL_OUT_BODY.HasValue ? this.RADIAL_OUT_BODY.Value.UnPack() : null;
+    _o.NORMAL_BODY = this.NORMAL_BODY.HasValue ? this.NORMAL_BODY.Value.UnPack() : null;
+    _o.TARGET_BODY = this.TARGET_BODY.HasValue ? this.TARGET_BODY.Value.UnPack() : null;
   }
   public static Offset<PVSInstruments> Pack(FlatBufferBuilder builder, PVSInstrumentsT _o) {
     if (_o == null) return default(Offset<PVSInstruments>);
@@ -233,7 +278,15 @@ public struct PVSInstruments : IFlatbufferObject
       _o.INERTIAL_SPEED_M_S,
       _o.TARGET_DISTANCE_M,
       _o.TARGET_SPEED_M_S,
-      _o.TIME_TO_ARRIVAL_S);
+      _o.TIME_TO_ARRIVAL_S,
+      _o.DYNAMIC_PRESSURE_PA,
+      _o.STAGNATION_HEAT_FLUX_W_M2,
+      _o.ACTIVE_STAGE_INDEX,
+      _o.TWR_CURRENT,
+      _o.PROGRADE_BODY,
+      _o.RADIAL_OUT_BODY,
+      _o.NORMAL_BODY,
+      _o.TARGET_BODY);
   }
 }
 
@@ -267,6 +320,14 @@ public class PVSInstrumentsT
   public double TARGET_DISTANCE_M { get; set; }
   public double TARGET_SPEED_M_S { get; set; }
   public double TIME_TO_ARRIVAL_S { get; set; }
+  public double DYNAMIC_PRESSURE_PA { get; set; }
+  public double STAGNATION_HEAT_FLUX_W_M2 { get; set; }
+  public short ACTIVE_STAGE_INDEX { get; set; }
+  public float TWR_CURRENT { get; set; }
+  public PVSVectorT PROGRADE_BODY { get; set; }
+  public PVSVectorT RADIAL_OUT_BODY { get; set; }
+  public PVSVectorT NORMAL_BODY { get; set; }
+  public PVSVectorT TARGET_BODY { get; set; }
 
   public PVSInstrumentsT() {
     this.INDICATED_AIRSPEED_M_S = Single.NaN;
@@ -297,6 +358,14 @@ public class PVSInstrumentsT
     this.TARGET_DISTANCE_M = Double.NaN;
     this.TARGET_SPEED_M_S = Double.NaN;
     this.TIME_TO_ARRIVAL_S = Double.NaN;
+    this.DYNAMIC_PRESSURE_PA = Double.NaN;
+    this.STAGNATION_HEAT_FLUX_W_M2 = Double.NaN;
+    this.ACTIVE_STAGE_INDEX = -1;
+    this.TWR_CURRENT = Single.NaN;
+    this.PROGRADE_BODY = new PVSVectorT();
+    this.RADIAL_OUT_BODY = new PVSVectorT();
+    this.NORMAL_BODY = new PVSVectorT();
+    this.TARGET_BODY = new PVSVectorT();
   }
 }
 
@@ -334,6 +403,14 @@ static public class PVSInstrumentsVerify
       && verifier.VerifyField(tablePos, 54 /*TARGET_DISTANCE_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 56 /*TARGET_SPEED_M_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 58 /*TIME_TO_ARRIVAL_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 60 /*DYNAMIC_PRESSURE_PA*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 62 /*STAGNATION_HEAT_FLUX_W_M2*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 64 /*ACTIVE_STAGE_INDEX*/, 2 /*short*/, 2, false)
+      && verifier.VerifyField(tablePos, 66 /*TWR_CURRENT*/, 4 /*float*/, 4, false)
+      && verifier.VerifyField(tablePos, 68 /*PROGRADE_BODY*/, 24 /*PVSVector*/, 8, false)
+      && verifier.VerifyField(tablePos, 70 /*RADIAL_OUT_BODY*/, 24 /*PVSVector*/, 8, false)
+      && verifier.VerifyField(tablePos, 72 /*NORMAL_BODY*/, 24 /*PVSVector*/, 8, false)
+      && verifier.VerifyField(tablePos, 74 /*TARGET_BODY*/, 24 /*PVSVector*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

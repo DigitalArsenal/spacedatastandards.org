@@ -141,6 +141,42 @@ public final class STAGE extends com.google.flatbuffers.Table {
   public int AERO_POLARLength() { int o = __offset(46); return o != 0 ? __vector_len(o) : 0; }
   public ROCAeroPolarPoint.Vector aeroPolarVector() { return aeroPolarVector(new ROCAeroPolarPoint.Vector()); }
   public ROCAeroPolarPoint.Vector aeroPolarVector(ROCAeroPolarPoint.Vector obj) { int o = __offset(46); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Rated axial structural load limit of this stage, N. NaN: not stated.
+   */
+  public double MAX_AXIAL_LOAD_N() { int o = __offset(48); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Rated lateral bending moment limit of this stage, N*m. NaN: not stated.
+   */
+  public double MAX_BENDING_MOMENT_NM() { int o = __offset(50); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Rated maximum dynamic pressure limit, Pa. NaN: not stated.
+   */
+  public double MAX_DYNAMIC_PRESSURE_PA() { int o = __offset(52); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Rated stagnation heat flux limit, W/m^2. NaN: not stated.
+   */
+  public double MAX_HEAT_FLUX_W_M2() { int o = __offset(54); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Separation impulse applied when this stage jettisons, N*s. NaN: not stated.
+   */
+  public double SEPARATION_IMPULSE_NS() { int o = __offset(56); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Published stage unit cost, USD. NaN: not stated.
+   */
+  public double UNIT_COST_USD() { int o = __offset(58); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Calendar year of UNIT_COST_USD. -1: not stated.
+   */
+  public short COST_YEAR() { int o = __offset(60); return o != 0 ? bb.getShort(o + bb_pos) : -1; }
+  /**
+   * Mechanical mating interfaces supported by this stage.
+   */
+  public ROCAttachInterface ATTACH_INTERFACES(int j) { return ATTACH_INTERFACES(new ROCAttachInterface(), j); }
+  public ROCAttachInterface ATTACH_INTERFACES(ROCAttachInterface obj, int j) { int o = __offset(62); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int ATTACH_INTERFACESLength() { int o = __offset(62); return o != 0 ? __vector_len(o) : 0; }
+  public ROCAttachInterface.Vector attachInterfacesVector() { return attachInterfacesVector(new ROCAttachInterface.Vector()); }
+  public ROCAttachInterface.Vector attachInterfacesVector(ROCAttachInterface.Vector obj) { int o = __offset(62); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createSTAGE(FlatBufferBuilder builder,
       int STAGE_NUMBER,
@@ -164,8 +200,22 @@ public final class STAGE extends com.google.flatbuffers.Table {
       double IGNITION_DELAY_S,
       double SEPARATION_OFFSET_S,
       boolean DROP_ON_BURNOUT,
-      int AERO_POLAROffset) {
-    builder.startTable(22);
+      int AERO_POLAROffset,
+      double MAX_AXIAL_LOAD_N,
+      double MAX_BENDING_MOMENT_NM,
+      double MAX_DYNAMIC_PRESSURE_PA,
+      double MAX_HEAT_FLUX_W_M2,
+      double SEPARATION_IMPULSE_NS,
+      double UNIT_COST_USD,
+      short COST_YEAR,
+      int ATTACH_INTERFACESOffset) {
+    builder.startTable(30);
+    STAGE.addUnitCostUsd(builder, UNIT_COST_USD);
+    STAGE.addSeparationImpulseNs(builder, SEPARATION_IMPULSE_NS);
+    STAGE.addMaxHeatFluxWM2(builder, MAX_HEAT_FLUX_W_M2);
+    STAGE.addMaxDynamicPressurePa(builder, MAX_DYNAMIC_PRESSURE_PA);
+    STAGE.addMaxBendingMomentNm(builder, MAX_BENDING_MOMENT_NM);
+    STAGE.addMaxAxialLoadN(builder, MAX_AXIAL_LOAD_N);
     STAGE.addSeparationOffsetS(builder, SEPARATION_OFFSET_S);
     STAGE.addIgnitionDelayS(builder, IGNITION_DELAY_S);
     STAGE.addDragCoefficient(builder, DRAG_COEFFICIENT);
@@ -177,6 +227,7 @@ public final class STAGE extends com.google.flatbuffers.Table {
     STAGE.addPropellantMassKg(builder, PROPELLANT_MASS_KG);
     STAGE.addBurnDuration(builder, BURN_DURATION);
     STAGE.addThrust(builder, THRUST);
+    STAGE.addAttachInterfaces(builder, ATTACH_INTERFACESOffset);
     STAGE.addAeroPolar(builder, AERO_POLAROffset);
     STAGE.addCompatiblePartnerStages(builder, COMPATIBLE_PARTNER_STAGESOffset);
     STAGE.addManufacturerEpmId(builder, MANUFACTURER_EPM_IDOffset);
@@ -184,6 +235,7 @@ public final class STAGE extends com.google.flatbuffers.Table {
     STAGE.addFuelType(builder, FUEL_TYPEOffset);
     STAGE.addEngines(builder, ENGINESOffset);
     STAGE.addStageNumber(builder, STAGE_NUMBER);
+    STAGE.addCostYear(builder, COST_YEAR);
     STAGE.addRatedReuseCycles(builder, RATED_REUSE_CYCLES);
     STAGE.addDropOnBurnout(builder, DROP_ON_BURNOUT);
     STAGE.addRecoveryMode(builder, RECOVERY_MODE);
@@ -191,7 +243,7 @@ public final class STAGE extends com.google.flatbuffers.Table {
     return STAGE.endSTAGE(builder);
   }
 
-  public static void startSTAGE(FlatBufferBuilder builder) { builder.startTable(22); }
+  public static void startSTAGE(FlatBufferBuilder builder) { builder.startTable(30); }
   public static void addStageNumber(FlatBufferBuilder builder, int STAGE_NUMBER) { builder.addInt(0, STAGE_NUMBER, 0); }
   public static void addEngines(FlatBufferBuilder builder, int ENGINESOffset) { builder.addOffset(1, ENGINESOffset, 0); }
   public static int createEnginesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
@@ -222,6 +274,16 @@ public final class STAGE extends com.google.flatbuffers.Table {
   public static void addAeroPolar(FlatBufferBuilder builder, int AERO_POLAROffset) { builder.addOffset(21, AERO_POLAROffset, 0); }
   public static int createAeroPolarVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startAeroPolarVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addMaxAxialLoadN(FlatBufferBuilder builder, double MAX_AXIAL_LOAD_N) { builder.addDouble(22, MAX_AXIAL_LOAD_N, Double.NaN); }
+  public static void addMaxBendingMomentNm(FlatBufferBuilder builder, double MAX_BENDING_MOMENT_NM) { builder.addDouble(23, MAX_BENDING_MOMENT_NM, Double.NaN); }
+  public static void addMaxDynamicPressurePa(FlatBufferBuilder builder, double MAX_DYNAMIC_PRESSURE_PA) { builder.addDouble(24, MAX_DYNAMIC_PRESSURE_PA, Double.NaN); }
+  public static void addMaxHeatFluxWM2(FlatBufferBuilder builder, double MAX_HEAT_FLUX_W_M2) { builder.addDouble(25, MAX_HEAT_FLUX_W_M2, Double.NaN); }
+  public static void addSeparationImpulseNs(FlatBufferBuilder builder, double SEPARATION_IMPULSE_NS) { builder.addDouble(26, SEPARATION_IMPULSE_NS, Double.NaN); }
+  public static void addUnitCostUsd(FlatBufferBuilder builder, double UNIT_COST_USD) { builder.addDouble(27, UNIT_COST_USD, Double.NaN); }
+  public static void addCostYear(FlatBufferBuilder builder, short COST_YEAR) { builder.addShort(28, COST_YEAR, -1); }
+  public static void addAttachInterfaces(FlatBufferBuilder builder, int ATTACH_INTERFACESOffset) { builder.addOffset(29, ATTACH_INTERFACESOffset, 0); }
+  public static int createAttachInterfacesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startAttachInterfacesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endSTAGE(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

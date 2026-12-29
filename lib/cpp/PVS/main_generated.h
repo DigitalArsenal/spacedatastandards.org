@@ -20,6 +20,24 @@ struct PVSVector;
 
 struct PVSQuaternion;
 
+struct PVSOceanState;
+struct PVSOceanStateBuilder;
+
+struct PVSStageSeparationEvent;
+struct PVSStageSeparationEventBuilder;
+
+struct PVSBreakupEvent;
+struct PVSBreakupEventBuilder;
+
+struct PVSParachuteState;
+struct PVSParachuteStateBuilder;
+
+struct PVSBuoyancyState;
+struct PVSBuoyancyStateBuilder;
+
+struct PVSCatchState;
+struct PVSCatchStateBuilder;
+
 struct PVSStartState;
 struct PVSStartStateBuilder;
 
@@ -93,11 +111,25 @@ enum pvsAssist : uint8_t {
   /// Flies to PVSControls.TARGET_NAIF_ID, turns around, brakes and enters an
   /// orbit around it. PVSOutput.TRANSFER_PHASE says how far it is.
   pvsAssist_TRANSFER_TO_TARGET = 10,
+  /// Nose along orbital angular momentum (+normal).
+  pvsAssist_POINT_NORMAL = 11,
+  /// Nose against orbital angular momentum (-normal).
+  pvsAssist_POINT_ANTI_NORMAL = 12,
+  /// Closed-loop rocket ascent guidance (pitch program + PEG).
+  pvsAssist_ASCENT_GUIDANCE = 13,
+  /// Closed-loop powered descent and landing guidance.
+  pvsAssist_POWERED_DESCENT = 14,
+  /// Hover hold over surface or landing pad.
+  pvsAssist_HOVER_HOLD = 15,
+  /// Automated booster boostback, entry, and VTVL/catch recovery guidance.
+  pvsAssist_BOOSTER_RECOVERY = 16,
+  /// Autonomous surface waypoint route following.
+  pvsAssist_FOLLOW_ROUTE = 17,
   pvsAssist_MIN = pvsAssist_UNSPECIFIED,
-  pvsAssist_MAX = pvsAssist_TRANSFER_TO_TARGET
+  pvsAssist_MAX = pvsAssist_FOLLOW_ROUTE
 };
 
-inline const pvsAssist (&EnumValuespvsAssist())[11] {
+inline const pvsAssist (&EnumValuespvsAssist())[18] {
   static const pvsAssist values[] = {
     pvsAssist_UNSPECIFIED,
     pvsAssist_OFF,
@@ -109,13 +141,20 @@ inline const pvsAssist (&EnumValuespvsAssist())[11] {
     pvsAssist_POINT_TO_CENTER,
     pvsAssist_POINT_FROM_CENTER,
     pvsAssist_POINT_TO_TARGET,
-    pvsAssist_TRANSFER_TO_TARGET
+    pvsAssist_TRANSFER_TO_TARGET,
+    pvsAssist_POINT_NORMAL,
+    pvsAssist_POINT_ANTI_NORMAL,
+    pvsAssist_ASCENT_GUIDANCE,
+    pvsAssist_POWERED_DESCENT,
+    pvsAssist_HOVER_HOLD,
+    pvsAssist_BOOSTER_RECOVERY,
+    pvsAssist_FOLLOW_ROUTE
   };
   return values;
 }
 
 inline const char * const *EnumNamespvsAssist() {
-  static const char * const names[12] = {
+  static const char * const names[19] = {
     "UNSPECIFIED",
     "OFF",
     "DAMP_RATES",
@@ -127,13 +166,20 @@ inline const char * const *EnumNamespvsAssist() {
     "POINT_FROM_CENTER",
     "POINT_TO_TARGET",
     "TRANSFER_TO_TARGET",
+    "POINT_NORMAL",
+    "POINT_ANTI_NORMAL",
+    "ASCENT_GUIDANCE",
+    "POWERED_DESCENT",
+    "HOVER_HOLD",
+    "BOOSTER_RECOVERY",
+    "FOLLOW_ROUTE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamepvsAssist(pvsAssist e) {
-  if (::flatbuffers::IsOutRange(e, pvsAssist_UNSPECIFIED, pvsAssist_TRANSFER_TO_TARGET)) return "";
+  if (::flatbuffers::IsOutRange(e, pvsAssist_UNSPECIFIED, pvsAssist_FOLLOW_ROUTE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespvsAssist()[index];
 }
@@ -155,33 +201,49 @@ enum pvsPlacement : uint8_t {
   /// ORBIT_NORMAL_INERTIAL and ORBIT_SIDE_INERTIAL. Position, velocity and
   /// attitude are not read.
   pvsPlacement_CIRCULAR_ORBIT = 3,
+  /// Standing vertically clamped on a real launch pad ($SIT.LAUNCH_PAD_SPEC).
+  pvsPlacement_ON_PAD = 4,
+  /// Standing on deployed landing legs on a solid celestial body.
+  pvsPlacement_ON_LEGS = 5,
+  /// Mechanically docked to a target spacecraft or station port.
+  pvsPlacement_DOCKED = 6,
+  /// Stowed and tied down inside a carrier payload bay.
+  pvsPlacement_STOWED = 7,
   pvsPlacement_MIN = pvsPlacement_AS_GIVEN,
-  pvsPlacement_MAX = pvsPlacement_CIRCULAR_ORBIT
+  pvsPlacement_MAX = pvsPlacement_STOWED
 };
 
-inline const pvsPlacement (&EnumValuespvsPlacement())[4] {
+inline const pvsPlacement (&EnumValuespvsPlacement())[8] {
   static const pvsPlacement values[] = {
     pvsPlacement_AS_GIVEN,
     pvsPlacement_TRIMMED_FLIGHT,
     pvsPlacement_ON_WHEELS,
-    pvsPlacement_CIRCULAR_ORBIT
+    pvsPlacement_CIRCULAR_ORBIT,
+    pvsPlacement_ON_PAD,
+    pvsPlacement_ON_LEGS,
+    pvsPlacement_DOCKED,
+    pvsPlacement_STOWED
   };
   return values;
 }
 
 inline const char * const *EnumNamespvsPlacement() {
-  static const char * const names[5] = {
+  static const char * const names[9] = {
     "AS_GIVEN",
     "TRIMMED_FLIGHT",
     "ON_WHEELS",
     "CIRCULAR_ORBIT",
+    "ON_PAD",
+    "ON_LEGS",
+    "DOCKED",
+    "STOWED",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamepvsPlacement(pvsPlacement e) {
-  if (::flatbuffers::IsOutRange(e, pvsPlacement_AS_GIVEN, pvsPlacement_CIRCULAR_ORBIT)) return "";
+  if (::flatbuffers::IsOutRange(e, pvsPlacement_AS_GIVEN, pvsPlacement_STOWED)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespvsPlacement()[index];
 }
@@ -283,35 +345,55 @@ enum pvsPhase : uint8_t {
   pvsPhase_IN_SPACE = 3,
   /// Wrecked. The state no longer changes until a new START.
   pvsPhase_WRECKED = 4,
+  /// Clamped on launch pad awaiting liftoff release.
+  pvsPhase_ON_PAD = 5,
+  /// Landed and resting on landing legs.
+  pvsPhase_ON_LEGS = 6,
+  /// Docked to another orbital spacecraft or station.
+  pvsPhase_DOCKED = 7,
+  /// Floating on ocean water following splashdown.
+  pvsPhase_SPLASHED_DOWN = 8,
+  /// Captured and supported by launch tower catch arms.
+  pvsPhase_CAUGHT = 9,
   pvsPhase_MIN = pvsPhase_UNSPECIFIED,
-  pvsPhase_MAX = pvsPhase_WRECKED
+  pvsPhase_MAX = pvsPhase_CAUGHT
 };
 
-inline const pvsPhase (&EnumValuespvsPhase())[5] {
+inline const pvsPhase (&EnumValuespvsPhase())[10] {
   static const pvsPhase values[] = {
     pvsPhase_UNSPECIFIED,
     pvsPhase_ON_GROUND,
     pvsPhase_IN_AIR,
     pvsPhase_IN_SPACE,
-    pvsPhase_WRECKED
+    pvsPhase_WRECKED,
+    pvsPhase_ON_PAD,
+    pvsPhase_ON_LEGS,
+    pvsPhase_DOCKED,
+    pvsPhase_SPLASHED_DOWN,
+    pvsPhase_CAUGHT
   };
   return values;
 }
 
 inline const char * const *EnumNamespvsPhase() {
-  static const char * const names[6] = {
+  static const char * const names[11] = {
     "UNSPECIFIED",
     "ON_GROUND",
     "IN_AIR",
     "IN_SPACE",
     "WRECKED",
+    "ON_PAD",
+    "ON_LEGS",
+    "DOCKED",
+    "SPLASHED_DOWN",
+    "CAUGHT",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamepvsPhase(pvsPhase e) {
-  if (::flatbuffers::IsOutRange(e, pvsPhase_UNSPECIFIED, pvsPhase_WRECKED)) return "";
+  if (::flatbuffers::IsOutRange(e, pvsPhase_UNSPECIFIED, pvsPhase_CAUGHT)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespvsPhase()[index];
 }
@@ -442,11 +524,23 @@ enum pvsWarning : uint8_t {
   pvsWarning_NO_CLOSED_ORBIT = 19,
   /// So fast that Newtonian motion no longer holds.
   pvsWarning_NEAR_LIGHT_SPEED = 20,
+  /// Aerothermal heat flux exceeded structural thermal limit.
+  pvsWarning_OVERHEAT = 21,
+  /// Structural axial or bending Margin of Safety went negative.
+  pvsWarning_STRUCTURAL_OVERLOAD = 22,
+  /// Parachute deployed outside its dynamic-pressure or speed envelope.
+  pvsWarning_CHUTE_SHRED = 23,
+  /// Launch escape or abort sequence is active.
+  pvsWarning_ABORT_ACTIVE = 24,
+  /// Engines running while pad hold-down clamps remain engaged.
+  pvsWarning_PAD_CLAMPED = 25,
+  /// Trajectory or catch approach outside safety corridor.
+  pvsWarning_OUT_OF_CORRIDOR = 26,
   pvsWarning_MIN = pvsWarning_UNSPECIFIED,
-  pvsWarning_MAX = pvsWarning_NEAR_LIGHT_SPEED
+  pvsWarning_MAX = pvsWarning_OUT_OF_CORRIDOR
 };
 
-inline const pvsWarning (&EnumValuespvsWarning())[21] {
+inline const pvsWarning (&EnumValuespvsWarning())[27] {
   static const pvsWarning values[] = {
     pvsWarning_UNSPECIFIED,
     pvsWarning_STALL,
@@ -468,13 +562,19 @@ inline const pvsWarning (&EnumValuespvsWarning())[21] {
     pvsWarning_IN_UNMODELED_AIR,
     pvsWarning_IMPACT_COURSE,
     pvsWarning_NO_CLOSED_ORBIT,
-    pvsWarning_NEAR_LIGHT_SPEED
+    pvsWarning_NEAR_LIGHT_SPEED,
+    pvsWarning_OVERHEAT,
+    pvsWarning_STRUCTURAL_OVERLOAD,
+    pvsWarning_CHUTE_SHRED,
+    pvsWarning_ABORT_ACTIVE,
+    pvsWarning_PAD_CLAMPED,
+    pvsWarning_OUT_OF_CORRIDOR
   };
   return values;
 }
 
 inline const char * const *EnumNamespvsWarning() {
-  static const char * const names[22] = {
+  static const char * const names[28] = {
     "UNSPECIFIED",
     "STALL",
     "OVERSPEED",
@@ -496,13 +596,19 @@ inline const char * const *EnumNamespvsWarning() {
     "IMPACT_COURSE",
     "NO_CLOSED_ORBIT",
     "NEAR_LIGHT_SPEED",
+    "OVERHEAT",
+    "STRUCTURAL_OVERLOAD",
+    "CHUTE_SHRED",
+    "ABORT_ACTIVE",
+    "PAD_CLAMPED",
+    "OUT_OF_CORRIDOR",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamepvsWarning(pvsWarning e) {
-  if (::flatbuffers::IsOutRange(e, pvsWarning_UNSPECIFIED, pvsWarning_NEAR_LIGHT_SPEED)) return "";
+  if (::flatbuffers::IsOutRange(e, pvsWarning_UNSPECIFIED, pvsWarning_OUT_OF_CORRIDOR)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespvsWarning()[index];
 }
@@ -534,11 +640,25 @@ enum pvsPartKind : uint8_t {
   /// The track on the left and on the right side of a tracked vehicle.
   pvsPartKind_TRACK_LEFT = 15,
   pvsPartKind_TRACK_RIGHT = 16,
+  pvsPartKind_GRID_FIN = 17,
+  pvsPartKind_LANDING_LEG = 18,
+  pvsPartKind_DOCKING_PORT = 19,
+  pvsPartKind_CATCH_ARM = 20,
+  pvsPartKind_CREW_ARM = 21,
+  pvsPartKind_LIFT = 22,
+  pvsPartKind_HATCH = 23,
+  pvsPartKind_RAMP = 24,
+  pvsPartKind_HOIST = 25,
+  pvsPartKind_TIE_DOWN = 26,
+  pvsPartKind_PARACHUTE_CANOPY = 27,
+  pvsPartKind_FAIRING_HALF = 28,
+  pvsPartKind_ROBOTIC_ARM_JOINT = 29,
+  pvsPartKind_HOLD_DOWN_CLAMP = 30,
   pvsPartKind_MIN = pvsPartKind_UNSPECIFIED,
-  pvsPartKind_MAX = pvsPartKind_TRACK_RIGHT
+  pvsPartKind_MAX = pvsPartKind_HOLD_DOWN_CLAMP
 };
 
-inline const pvsPartKind (&EnumValuespvsPartKind())[17] {
+inline const pvsPartKind (&EnumValuespvsPartKind())[31] {
   static const pvsPartKind values[] = {
     pvsPartKind_UNSPECIFIED,
     pvsPartKind_ELEVATOR,
@@ -556,13 +676,27 @@ inline const pvsPartKind (&EnumValuespvsPartKind())[17] {
     pvsPartKind_TURRET,
     pvsPartKind_BARREL,
     pvsPartKind_TRACK_LEFT,
-    pvsPartKind_TRACK_RIGHT
+    pvsPartKind_TRACK_RIGHT,
+    pvsPartKind_GRID_FIN,
+    pvsPartKind_LANDING_LEG,
+    pvsPartKind_DOCKING_PORT,
+    pvsPartKind_CATCH_ARM,
+    pvsPartKind_CREW_ARM,
+    pvsPartKind_LIFT,
+    pvsPartKind_HATCH,
+    pvsPartKind_RAMP,
+    pvsPartKind_HOIST,
+    pvsPartKind_TIE_DOWN,
+    pvsPartKind_PARACHUTE_CANOPY,
+    pvsPartKind_FAIRING_HALF,
+    pvsPartKind_ROBOTIC_ARM_JOINT,
+    pvsPartKind_HOLD_DOWN_CLAMP
   };
   return values;
 }
 
 inline const char * const *EnumNamespvsPartKind() {
-  static const char * const names[18] = {
+  static const char * const names[32] = {
     "UNSPECIFIED",
     "ELEVATOR",
     "AILERON",
@@ -580,13 +714,27 @@ inline const char * const *EnumNamespvsPartKind() {
     "BARREL",
     "TRACK_LEFT",
     "TRACK_RIGHT",
+    "GRID_FIN",
+    "LANDING_LEG",
+    "DOCKING_PORT",
+    "CATCH_ARM",
+    "CREW_ARM",
+    "LIFT",
+    "HATCH",
+    "RAMP",
+    "HOIST",
+    "TIE_DOWN",
+    "PARACHUTE_CANOPY",
+    "FAIRING_HALF",
+    "ROBOTIC_ARM_JOINT",
+    "HOLD_DOWN_CLAMP",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamepvsPartKind(pvsPartKind e) {
-  if (::flatbuffers::IsOutRange(e, pvsPartKind_UNSPECIFIED, pvsPartKind_TRACK_RIGHT)) return "";
+  if (::flatbuffers::IsOutRange(e, pvsPartKind_UNSPECIFIED, pvsPartKind_HOLD_DOWN_CLAMP)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespvsPartKind()[index];
 }
@@ -670,6 +818,141 @@ inline const char *EnumNamepvsProjectileKind(pvsProjectileKind e) {
   if (::flatbuffers::IsOutRange(e, pvsProjectileKind_UNSPECIFIED, pvsProjectileKind_LASER)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespvsProjectileKind()[index];
+}
+
+/// Physical cause of a vehicle structural failure or breakup. Append new values only.
+enum pvsBreakupCause : uint8_t {
+  pvsBreakupCause_UNSPECIFIED = 0,
+  pvsBreakupCause_OVERLOAD_AXIAL = 1,
+  pvsBreakupCause_OVERLOAD_BENDING = 2,
+  pvsBreakupCause_OVERHEAT = 3,
+  pvsBreakupCause_IMPACT = 4,
+  pvsBreakupCause_CHUTE_SHRED = 5,
+  pvsBreakupCause_ENGINE_FAILURE = 6,
+  pvsBreakupCause_RANGE_SAFETY_FTS = 7,
+  pvsBreakupCause_MIN = pvsBreakupCause_UNSPECIFIED,
+  pvsBreakupCause_MAX = pvsBreakupCause_RANGE_SAFETY_FTS
+};
+
+inline const pvsBreakupCause (&EnumValuespvsBreakupCause())[8] {
+  static const pvsBreakupCause values[] = {
+    pvsBreakupCause_UNSPECIFIED,
+    pvsBreakupCause_OVERLOAD_AXIAL,
+    pvsBreakupCause_OVERLOAD_BENDING,
+    pvsBreakupCause_OVERHEAT,
+    pvsBreakupCause_IMPACT,
+    pvsBreakupCause_CHUTE_SHRED,
+    pvsBreakupCause_ENGINE_FAILURE,
+    pvsBreakupCause_RANGE_SAFETY_FTS
+  };
+  return values;
+}
+
+inline const char * const *EnumNamespvsBreakupCause() {
+  static const char * const names[9] = {
+    "UNSPECIFIED",
+    "OVERLOAD_AXIAL",
+    "OVERLOAD_BENDING",
+    "OVERHEAT",
+    "IMPACT",
+    "CHUTE_SHRED",
+    "ENGINE_FAILURE",
+    "RANGE_SAFETY_FTS",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamepvsBreakupCause(pvsBreakupCause e) {
+  if (::flatbuffers::IsOutRange(e, pvsBreakupCause_UNSPECIFIED, pvsBreakupCause_RANGE_SAFETY_FTS)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamespvsBreakupCause()[index];
+}
+
+/// Deployment state of one parachute stage or canopy. Append new values only.
+enum pvsParachutePhase : uint8_t {
+  pvsParachutePhase_STOWED = 0,
+  pvsParachutePhase_DEPLOYING = 1,
+  pvsParachutePhase_INFLATING = 2,
+  pvsParachutePhase_FULL = 3,
+  pvsParachutePhase_SHREDDED = 4,
+  pvsParachutePhase_CUT_AWAY = 5,
+  pvsParachutePhase_MIN = pvsParachutePhase_STOWED,
+  pvsParachutePhase_MAX = pvsParachutePhase_CUT_AWAY
+};
+
+inline const pvsParachutePhase (&EnumValuespvsParachutePhase())[6] {
+  static const pvsParachutePhase values[] = {
+    pvsParachutePhase_STOWED,
+    pvsParachutePhase_DEPLOYING,
+    pvsParachutePhase_INFLATING,
+    pvsParachutePhase_FULL,
+    pvsParachutePhase_SHREDDED,
+    pvsParachutePhase_CUT_AWAY
+  };
+  return values;
+}
+
+inline const char * const *EnumNamespvsParachutePhase() {
+  static const char * const names[7] = {
+    "STOWED",
+    "DEPLOYING",
+    "INFLATING",
+    "FULL",
+    "SHREDDED",
+    "CUT_AWAY",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamepvsParachutePhase(pvsParachutePhase e) {
+  if (::flatbuffers::IsOutRange(e, pvsParachutePhase_STOWED, pvsParachutePhase_CUT_AWAY)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamespvsParachutePhase()[index];
+}
+
+/// Capture state of a booster tower catch sequence. Append new values only.
+enum pvsCatchPhase : uint8_t {
+  pvsCatchPhase_NONE = 0,
+  pvsCatchPhase_APPROACH = 1,
+  pvsCatchPhase_IN_CORRIDOR = 2,
+  pvsCatchPhase_ARM_CLOSING = 3,
+  pvsCatchPhase_CAPTURED = 4,
+  pvsCatchPhase_MISSED = 5,
+  pvsCatchPhase_MIN = pvsCatchPhase_NONE,
+  pvsCatchPhase_MAX = pvsCatchPhase_MISSED
+};
+
+inline const pvsCatchPhase (&EnumValuespvsCatchPhase())[6] {
+  static const pvsCatchPhase values[] = {
+    pvsCatchPhase_NONE,
+    pvsCatchPhase_APPROACH,
+    pvsCatchPhase_IN_CORRIDOR,
+    pvsCatchPhase_ARM_CLOSING,
+    pvsCatchPhase_CAPTURED,
+    pvsCatchPhase_MISSED
+  };
+  return values;
+}
+
+inline const char * const *EnumNamespvsCatchPhase() {
+  static const char * const names[7] = {
+    "NONE",
+    "APPROACH",
+    "IN_CORRIDOR",
+    "ARM_CLOSING",
+    "CAPTURED",
+    "MISSED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamepvsCatchPhase(pvsCatchPhase e) {
+  if (::flatbuffers::IsOutRange(e, pvsCatchPhase_NONE, pvsCatchPhase_MISSED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamespvsCatchPhase()[index];
 }
 
 /// Piloted Vehicle Step (PVS)
@@ -783,6 +1066,758 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) PVSQuaternion FLATBUFFERS_FINAL_CLASS {
 };
 FLATBUFFERS_STRUCT_END(PVSQuaternion, 32);
 
+/// Deterministic ocean sea-state summary passed to WASM buoyancy solvers (matches OceanSpectrum.cpp).
+struct PVSOceanState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PVSOceanStateBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_OVER_WATER = 4,
+    VT_MEAN_SURFACE_HEIGHT_M = 6,
+    VT_WAVE_HEIGHT_M = 8,
+    VT_WAVE_NORMAL_ENU = 10,
+    VT_WATER_VELOCITY_ENU_M_S = 12,
+    VT_SIGNIFICANT_WAVE_HEIGHT_M = 14,
+    VT_WIND_SPEED_M_S = 16,
+    VT_WIND_HEADING_RAD = 18
+  };
+  /// True when vehicle position lies over navigable ocean water.
+  bool OVER_WATER() const {
+    return GetField<uint8_t>(VT_OVER_WATER, 0) != 0;
+  }
+  /// Local mean sea-surface elevation above reference ellipsoid, m.
+  double MEAN_SURFACE_HEIGHT_M() const {
+    return GetField<double>(VT_MEAN_SURFACE_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Local instantaneous displaced wave height above mean surface, m.
+  double WAVE_HEIGHT_M() const {
+    return GetField<double>(VT_WAVE_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Local wave surface outward normal in body-fixed ENU axes.
+  const PVSVector *WAVE_NORMAL_ENU() const {
+    return GetStruct<const PVSVector *>(VT_WAVE_NORMAL_ENU);
+  }
+  /// Local orbital water particle velocity in ENU axes, m/s.
+  const PVSVector *WATER_VELOCITY_ENU_M_S() const {
+    return GetStruct<const PVSVector *>(VT_WATER_VELOCITY_ENU_M_S);
+  }
+  /// Significant wave height (Hs) driving sea state, m.
+  float SIGNIFICANT_WAVE_HEIGHT_M() const {
+    return GetField<float>(VT_SIGNIFICANT_WAVE_HEIGHT_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Surface wind speed and heading used by JONSWAP spectrum, m/s and rad.
+  float WIND_SPEED_M_S() const {
+    return GetField<float>(VT_WIND_SPEED_M_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  float WIND_HEADING_RAD() const {
+    return GetField<float>(VT_WIND_HEADING_RAD, std::numeric_limits<float>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint8_t>(verifier, VT_OVER_WATER, 1) &&
+           VerifyField<double>(verifier, VT_MEAN_SURFACE_HEIGHT_M, 8) &&
+           VerifyField<double>(verifier, VT_WAVE_HEIGHT_M, 8) &&
+           VerifyField<PVSVector>(verifier, VT_WAVE_NORMAL_ENU, 8) &&
+           VerifyField<PVSVector>(verifier, VT_WATER_VELOCITY_ENU_M_S, 8) &&
+           VerifyField<float>(verifier, VT_SIGNIFICANT_WAVE_HEIGHT_M, 4) &&
+           VerifyField<float>(verifier, VT_WIND_SPEED_M_S, 4) &&
+           VerifyField<float>(verifier, VT_WIND_HEADING_RAD, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct PVSOceanStateBuilder {
+  typedef PVSOceanState Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_OVER_WATER(bool OVER_WATER) {
+    fbb_.AddElement<uint8_t>(PVSOceanState::VT_OVER_WATER, static_cast<uint8_t>(OVER_WATER), 0);
+  }
+  void add_MEAN_SURFACE_HEIGHT_M(double MEAN_SURFACE_HEIGHT_M) {
+    fbb_.AddElement<double>(PVSOceanState::VT_MEAN_SURFACE_HEIGHT_M, MEAN_SURFACE_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_WAVE_HEIGHT_M(double WAVE_HEIGHT_M) {
+    fbb_.AddElement<double>(PVSOceanState::VT_WAVE_HEIGHT_M, WAVE_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_WAVE_NORMAL_ENU(const PVSVector *WAVE_NORMAL_ENU) {
+    fbb_.AddStruct(PVSOceanState::VT_WAVE_NORMAL_ENU, WAVE_NORMAL_ENU);
+  }
+  void add_WATER_VELOCITY_ENU_M_S(const PVSVector *WATER_VELOCITY_ENU_M_S) {
+    fbb_.AddStruct(PVSOceanState::VT_WATER_VELOCITY_ENU_M_S, WATER_VELOCITY_ENU_M_S);
+  }
+  void add_SIGNIFICANT_WAVE_HEIGHT_M(float SIGNIFICANT_WAVE_HEIGHT_M) {
+    fbb_.AddElement<float>(PVSOceanState::VT_SIGNIFICANT_WAVE_HEIGHT_M, SIGNIFICANT_WAVE_HEIGHT_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_WIND_SPEED_M_S(float WIND_SPEED_M_S) {
+    fbb_.AddElement<float>(PVSOceanState::VT_WIND_SPEED_M_S, WIND_SPEED_M_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_WIND_HEADING_RAD(float WIND_HEADING_RAD) {
+    fbb_.AddElement<float>(PVSOceanState::VT_WIND_HEADING_RAD, WIND_HEADING_RAD, std::numeric_limits<float>::quiet_NaN());
+  }
+  explicit PVSOceanStateBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<PVSOceanState> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<PVSOceanState>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<PVSOceanState> CreatePVSOceanState(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    bool OVER_WATER = false,
+    double MEAN_SURFACE_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    double WAVE_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    const PVSVector *WAVE_NORMAL_ENU = nullptr,
+    const PVSVector *WATER_VELOCITY_ENU_M_S = nullptr,
+    float SIGNIFICANT_WAVE_HEIGHT_M = std::numeric_limits<float>::quiet_NaN(),
+    float WIND_SPEED_M_S = std::numeric_limits<float>::quiet_NaN(),
+    float WIND_HEADING_RAD = std::numeric_limits<float>::quiet_NaN()) {
+  PVSOceanStateBuilder builder_(_fbb);
+  builder_.add_WAVE_HEIGHT_M(WAVE_HEIGHT_M);
+  builder_.add_MEAN_SURFACE_HEIGHT_M(MEAN_SURFACE_HEIGHT_M);
+  builder_.add_WIND_HEADING_RAD(WIND_HEADING_RAD);
+  builder_.add_WIND_SPEED_M_S(WIND_SPEED_M_S);
+  builder_.add_SIGNIFICANT_WAVE_HEIGHT_M(SIGNIFICANT_WAVE_HEIGHT_M);
+  builder_.add_WATER_VELOCITY_ENU_M_S(WATER_VELOCITY_ENU_M_S);
+  builder_.add_WAVE_NORMAL_ENU(WAVE_NORMAL_ENU);
+  builder_.add_OVER_WATER(OVER_WATER);
+  return builder_.Finish();
+}
+
+/// Event emitted when a stage, strap-on booster, or fairing half separates into a live child actor.
+struct PVSStageSeparationEvent FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PVSStageSeparationEventBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_CHILD_ACTOR_ID = 4,
+    VT_SUBASSEMBLY_ID = 6,
+    VT_STAGE_INDEX = 8,
+    VT_POSITION_FIXED_M = 10,
+    VT_VELOCITY_FIXED_M_S = 12,
+    VT_BODY_TO_FIXED = 14,
+    VT_BODY_RATES_FIXED_RAD_S = 16,
+    VT_DRY_MASS_KG = 18,
+    VT_PROPELLANT_MASS_KG = 20,
+    VT_EVENT_SIM_TIME_S = 22
+  };
+  /// Unique identifier for the newly spawned child actor.
+  const ::flatbuffers::String *CHILD_ACTOR_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CHILD_ACTOR_ID);
+  }
+  /// Part or sub-assembly ID within the parent $VAS/$VAM.
+  const ::flatbuffers::String *SUBASSEMBLY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SUBASSEMBLY_ID);
+  }
+  /// Stage index that separated.
+  int16_t STAGE_INDEX() const {
+    return GetField<int16_t>(VT_STAGE_INDEX, -1);
+  }
+  /// Initial state of the child actor in the center's fixed frame, m and m/s.
+  const PVSVector *POSITION_FIXED_M() const {
+    return GetStruct<const PVSVector *>(VT_POSITION_FIXED_M);
+  }
+  const PVSVector *VELOCITY_FIXED_M_S() const {
+    return GetStruct<const PVSVector *>(VT_VELOCITY_FIXED_M_S);
+  }
+  const PVSQuaternion *BODY_TO_FIXED() const {
+    return GetStruct<const PVSQuaternion *>(VT_BODY_TO_FIXED);
+  }
+  const PVSVector *BODY_RATES_FIXED_RAD_S() const {
+    return GetStruct<const PVSVector *>(VT_BODY_RATES_FIXED_RAD_S);
+  }
+  /// Remaining dry and propellant mass of the separated sub-stack, kg.
+  double DRY_MASS_KG() const {
+    return GetField<double>(VT_DRY_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  double PROPELLANT_MASS_KG() const {
+    return GetField<double>(VT_PROPELLANT_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Separation epoch in simulation seconds.
+  double EVENT_SIM_TIME_S() const {
+    return GetField<double>(VT_EVENT_SIM_TIME_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_CHILD_ACTOR_ID) &&
+           verifier.VerifyString(CHILD_ACTOR_ID()) &&
+           VerifyOffset(verifier, VT_SUBASSEMBLY_ID) &&
+           verifier.VerifyString(SUBASSEMBLY_ID()) &&
+           VerifyField<int16_t>(verifier, VT_STAGE_INDEX, 2) &&
+           VerifyField<PVSVector>(verifier, VT_POSITION_FIXED_M, 8) &&
+           VerifyField<PVSVector>(verifier, VT_VELOCITY_FIXED_M_S, 8) &&
+           VerifyField<PVSQuaternion>(verifier, VT_BODY_TO_FIXED, 8) &&
+           VerifyField<PVSVector>(verifier, VT_BODY_RATES_FIXED_RAD_S, 8) &&
+           VerifyField<double>(verifier, VT_DRY_MASS_KG, 8) &&
+           VerifyField<double>(verifier, VT_PROPELLANT_MASS_KG, 8) &&
+           VerifyField<double>(verifier, VT_EVENT_SIM_TIME_S, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct PVSStageSeparationEventBuilder {
+  typedef PVSStageSeparationEvent Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_CHILD_ACTOR_ID(::flatbuffers::Offset<::flatbuffers::String> CHILD_ACTOR_ID) {
+    fbb_.AddOffset(PVSStageSeparationEvent::VT_CHILD_ACTOR_ID, CHILD_ACTOR_ID);
+  }
+  void add_SUBASSEMBLY_ID(::flatbuffers::Offset<::flatbuffers::String> SUBASSEMBLY_ID) {
+    fbb_.AddOffset(PVSStageSeparationEvent::VT_SUBASSEMBLY_ID, SUBASSEMBLY_ID);
+  }
+  void add_STAGE_INDEX(int16_t STAGE_INDEX) {
+    fbb_.AddElement<int16_t>(PVSStageSeparationEvent::VT_STAGE_INDEX, STAGE_INDEX, -1);
+  }
+  void add_POSITION_FIXED_M(const PVSVector *POSITION_FIXED_M) {
+    fbb_.AddStruct(PVSStageSeparationEvent::VT_POSITION_FIXED_M, POSITION_FIXED_M);
+  }
+  void add_VELOCITY_FIXED_M_S(const PVSVector *VELOCITY_FIXED_M_S) {
+    fbb_.AddStruct(PVSStageSeparationEvent::VT_VELOCITY_FIXED_M_S, VELOCITY_FIXED_M_S);
+  }
+  void add_BODY_TO_FIXED(const PVSQuaternion *BODY_TO_FIXED) {
+    fbb_.AddStruct(PVSStageSeparationEvent::VT_BODY_TO_FIXED, BODY_TO_FIXED);
+  }
+  void add_BODY_RATES_FIXED_RAD_S(const PVSVector *BODY_RATES_FIXED_RAD_S) {
+    fbb_.AddStruct(PVSStageSeparationEvent::VT_BODY_RATES_FIXED_RAD_S, BODY_RATES_FIXED_RAD_S);
+  }
+  void add_DRY_MASS_KG(double DRY_MASS_KG) {
+    fbb_.AddElement<double>(PVSStageSeparationEvent::VT_DRY_MASS_KG, DRY_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PROPELLANT_MASS_KG(double PROPELLANT_MASS_KG) {
+    fbb_.AddElement<double>(PVSStageSeparationEvent::VT_PROPELLANT_MASS_KG, PROPELLANT_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EVENT_SIM_TIME_S(double EVENT_SIM_TIME_S) {
+    fbb_.AddElement<double>(PVSStageSeparationEvent::VT_EVENT_SIM_TIME_S, EVENT_SIM_TIME_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit PVSStageSeparationEventBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<PVSStageSeparationEvent> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<PVSStageSeparationEvent>(end);
+    fbb_.Required(o, PVSStageSeparationEvent::VT_CHILD_ACTOR_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<PVSStageSeparationEvent> CreatePVSStageSeparationEvent(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> CHILD_ACTOR_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SUBASSEMBLY_ID = 0,
+    int16_t STAGE_INDEX = -1,
+    const PVSVector *POSITION_FIXED_M = nullptr,
+    const PVSVector *VELOCITY_FIXED_M_S = nullptr,
+    const PVSQuaternion *BODY_TO_FIXED = nullptr,
+    const PVSVector *BODY_RATES_FIXED_RAD_S = nullptr,
+    double DRY_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double PROPELLANT_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double EVENT_SIM_TIME_S = std::numeric_limits<double>::quiet_NaN()) {
+  PVSStageSeparationEventBuilder builder_(_fbb);
+  builder_.add_EVENT_SIM_TIME_S(EVENT_SIM_TIME_S);
+  builder_.add_PROPELLANT_MASS_KG(PROPELLANT_MASS_KG);
+  builder_.add_DRY_MASS_KG(DRY_MASS_KG);
+  builder_.add_BODY_RATES_FIXED_RAD_S(BODY_RATES_FIXED_RAD_S);
+  builder_.add_BODY_TO_FIXED(BODY_TO_FIXED);
+  builder_.add_VELOCITY_FIXED_M_S(VELOCITY_FIXED_M_S);
+  builder_.add_POSITION_FIXED_M(POSITION_FIXED_M);
+  builder_.add_SUBASSEMBLY_ID(SUBASSEMBLY_ID);
+  builder_.add_CHILD_ACTOR_ID(CHILD_ACTOR_ID);
+  builder_.add_STAGE_INDEX(STAGE_INDEX);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<PVSStageSeparationEvent> CreatePVSStageSeparationEventDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *CHILD_ACTOR_ID = nullptr,
+    const char *SUBASSEMBLY_ID = nullptr,
+    int16_t STAGE_INDEX = -1,
+    const PVSVector *POSITION_FIXED_M = nullptr,
+    const PVSVector *VELOCITY_FIXED_M_S = nullptr,
+    const PVSQuaternion *BODY_TO_FIXED = nullptr,
+    const PVSVector *BODY_RATES_FIXED_RAD_S = nullptr,
+    double DRY_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double PROPELLANT_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double EVENT_SIM_TIME_S = std::numeric_limits<double>::quiet_NaN()) {
+  auto CHILD_ACTOR_ID__ = CHILD_ACTOR_ID ? _fbb.CreateString(CHILD_ACTOR_ID) : 0;
+  auto SUBASSEMBLY_ID__ = SUBASSEMBLY_ID ? _fbb.CreateString(SUBASSEMBLY_ID) : 0;
+  return CreatePVSStageSeparationEvent(
+      _fbb,
+      CHILD_ACTOR_ID__,
+      SUBASSEMBLY_ID__,
+      STAGE_INDEX,
+      POSITION_FIXED_M,
+      VELOCITY_FIXED_M_S,
+      BODY_TO_FIXED,
+      BODY_RATES_FIXED_RAD_S,
+      DRY_MASS_KG,
+      PROPELLANT_MASS_KG,
+      EVENT_SIM_TIME_S);
+}
+
+/// Lightweight breakup trigger emitted on 120 Hz $PVS; downstream blast/damage modules emit full $BLT/$DMG.
+struct PVSBreakupEvent FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PVSBreakupEventBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_EVENT_ID = 4,
+    VT_CAUSE = 6,
+    VT_FAILED_PART_ID = 8,
+    VT_POSITION_FIXED_M = 10,
+    VT_VELOCITY_FIXED_M_S = 12,
+    VT_PROPELLANT_MASS_KG = 14,
+    VT_PROPELLANT_TYPE = 16,
+    VT_FAILURE_ENERGY_J = 18,
+    VT_EVENT_SIM_TIME_S = 20
+  };
+  const ::flatbuffers::String *EVENT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EVENT_ID);
+  }
+  pvsBreakupCause CAUSE() const {
+    return static_cast<pvsBreakupCause>(GetField<uint8_t>(VT_CAUSE, 0));
+  }
+  /// Part instance ID where structural or thermal failure initiated.
+  const ::flatbuffers::String *FAILED_PART_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FAILED_PART_ID);
+  }
+  /// Location and velocity of breakup in center fixed axes, m and m/s.
+  const PVSVector *POSITION_FIXED_M() const {
+    return GetStruct<const PVSVector *>(VT_POSITION_FIXED_M);
+  }
+  const PVSVector *VELOCITY_FIXED_M_S() const {
+    return GetStruct<const PVSVector *>(VT_VELOCITY_FIXED_M_S);
+  }
+  /// Remaining liquid/solid propellant mass available for deflagration ($BLT), kg.
+  double PROPELLANT_MASS_KG() const {
+    return GetField<double>(VT_PROPELLANT_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Propellant chemistry label (e.g. "LOX/RP-1", "LOX/CH4", "LOX/LH2", "APCP").
+  const ::flatbuffers::String *PROPELLANT_TYPE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROPELLANT_TYPE);
+  }
+  /// Peak impact or overload energy, J.
+  double FAILURE_ENERGY_J() const {
+    return GetField<double>(VT_FAILURE_ENERGY_J, std::numeric_limits<double>::quiet_NaN());
+  }
+  double EVENT_SIM_TIME_S() const {
+    return GetField<double>(VT_EVENT_SIM_TIME_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_EVENT_ID) &&
+           verifier.VerifyString(EVENT_ID()) &&
+           VerifyField<uint8_t>(verifier, VT_CAUSE, 1) &&
+           VerifyOffset(verifier, VT_FAILED_PART_ID) &&
+           verifier.VerifyString(FAILED_PART_ID()) &&
+           VerifyField<PVSVector>(verifier, VT_POSITION_FIXED_M, 8) &&
+           VerifyField<PVSVector>(verifier, VT_VELOCITY_FIXED_M_S, 8) &&
+           VerifyField<double>(verifier, VT_PROPELLANT_MASS_KG, 8) &&
+           VerifyOffset(verifier, VT_PROPELLANT_TYPE) &&
+           verifier.VerifyString(PROPELLANT_TYPE()) &&
+           VerifyField<double>(verifier, VT_FAILURE_ENERGY_J, 8) &&
+           VerifyField<double>(verifier, VT_EVENT_SIM_TIME_S, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct PVSBreakupEventBuilder {
+  typedef PVSBreakupEvent Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_EVENT_ID(::flatbuffers::Offset<::flatbuffers::String> EVENT_ID) {
+    fbb_.AddOffset(PVSBreakupEvent::VT_EVENT_ID, EVENT_ID);
+  }
+  void add_CAUSE(pvsBreakupCause CAUSE) {
+    fbb_.AddElement<uint8_t>(PVSBreakupEvent::VT_CAUSE, static_cast<uint8_t>(CAUSE), 0);
+  }
+  void add_FAILED_PART_ID(::flatbuffers::Offset<::flatbuffers::String> FAILED_PART_ID) {
+    fbb_.AddOffset(PVSBreakupEvent::VT_FAILED_PART_ID, FAILED_PART_ID);
+  }
+  void add_POSITION_FIXED_M(const PVSVector *POSITION_FIXED_M) {
+    fbb_.AddStruct(PVSBreakupEvent::VT_POSITION_FIXED_M, POSITION_FIXED_M);
+  }
+  void add_VELOCITY_FIXED_M_S(const PVSVector *VELOCITY_FIXED_M_S) {
+    fbb_.AddStruct(PVSBreakupEvent::VT_VELOCITY_FIXED_M_S, VELOCITY_FIXED_M_S);
+  }
+  void add_PROPELLANT_MASS_KG(double PROPELLANT_MASS_KG) {
+    fbb_.AddElement<double>(PVSBreakupEvent::VT_PROPELLANT_MASS_KG, PROPELLANT_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PROPELLANT_TYPE(::flatbuffers::Offset<::flatbuffers::String> PROPELLANT_TYPE) {
+    fbb_.AddOffset(PVSBreakupEvent::VT_PROPELLANT_TYPE, PROPELLANT_TYPE);
+  }
+  void add_FAILURE_ENERGY_J(double FAILURE_ENERGY_J) {
+    fbb_.AddElement<double>(PVSBreakupEvent::VT_FAILURE_ENERGY_J, FAILURE_ENERGY_J, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EVENT_SIM_TIME_S(double EVENT_SIM_TIME_S) {
+    fbb_.AddElement<double>(PVSBreakupEvent::VT_EVENT_SIM_TIME_S, EVENT_SIM_TIME_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit PVSBreakupEventBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<PVSBreakupEvent> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<PVSBreakupEvent>(end);
+    fbb_.Required(o, PVSBreakupEvent::VT_EVENT_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<PVSBreakupEvent> CreatePVSBreakupEvent(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> EVENT_ID = 0,
+    pvsBreakupCause CAUSE = pvsBreakupCause_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> FAILED_PART_ID = 0,
+    const PVSVector *POSITION_FIXED_M = nullptr,
+    const PVSVector *VELOCITY_FIXED_M_S = nullptr,
+    double PROPELLANT_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> PROPELLANT_TYPE = 0,
+    double FAILURE_ENERGY_J = std::numeric_limits<double>::quiet_NaN(),
+    double EVENT_SIM_TIME_S = std::numeric_limits<double>::quiet_NaN()) {
+  PVSBreakupEventBuilder builder_(_fbb);
+  builder_.add_EVENT_SIM_TIME_S(EVENT_SIM_TIME_S);
+  builder_.add_FAILURE_ENERGY_J(FAILURE_ENERGY_J);
+  builder_.add_PROPELLANT_MASS_KG(PROPELLANT_MASS_KG);
+  builder_.add_PROPELLANT_TYPE(PROPELLANT_TYPE);
+  builder_.add_VELOCITY_FIXED_M_S(VELOCITY_FIXED_M_S);
+  builder_.add_POSITION_FIXED_M(POSITION_FIXED_M);
+  builder_.add_FAILED_PART_ID(FAILED_PART_ID);
+  builder_.add_EVENT_ID(EVENT_ID);
+  builder_.add_CAUSE(CAUSE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<PVSBreakupEvent> CreatePVSBreakupEventDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *EVENT_ID = nullptr,
+    pvsBreakupCause CAUSE = pvsBreakupCause_UNSPECIFIED,
+    const char *FAILED_PART_ID = nullptr,
+    const PVSVector *POSITION_FIXED_M = nullptr,
+    const PVSVector *VELOCITY_FIXED_M_S = nullptr,
+    double PROPELLANT_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    const char *PROPELLANT_TYPE = nullptr,
+    double FAILURE_ENERGY_J = std::numeric_limits<double>::quiet_NaN(),
+    double EVENT_SIM_TIME_S = std::numeric_limits<double>::quiet_NaN()) {
+  auto EVENT_ID__ = EVENT_ID ? _fbb.CreateString(EVENT_ID) : 0;
+  auto FAILED_PART_ID__ = FAILED_PART_ID ? _fbb.CreateString(FAILED_PART_ID) : 0;
+  auto PROPELLANT_TYPE__ = PROPELLANT_TYPE ? _fbb.CreateString(PROPELLANT_TYPE) : 0;
+  return CreatePVSBreakupEvent(
+      _fbb,
+      EVENT_ID__,
+      CAUSE,
+      FAILED_PART_ID__,
+      POSITION_FIXED_M,
+      VELOCITY_FIXED_M_S,
+      PROPELLANT_MASS_KG,
+      PROPELLANT_TYPE__,
+      FAILURE_ENERGY_J,
+      EVENT_SIM_TIME_S);
+}
+
+/// Live physical state of one parachute canopy for single-draw instanced ParachuteBatch rendering.
+struct PVSParachuteState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PVSParachuteStateBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_CHUTE_INDEX = 4,
+    VT_PHASE = 6,
+    VT_INFLATION_FRACTION = 8,
+    VT_ANCHOR_BODY_M = 10,
+    VT_CANOPY_TO_BODY = 12,
+    VT_CANOPY_RADIUS_M = 14,
+    VT_RISER_LENGTH_M = 16,
+    VT_TENSION_N = 18
+  };
+  uint8_t CHUTE_INDEX() const {
+    return GetField<uint8_t>(VT_CHUTE_INDEX, 0);
+  }
+  pvsParachutePhase PHASE() const {
+    return static_cast<pvsParachutePhase>(GetField<uint8_t>(VT_PHASE, 0));
+  }
+  /// Canopy inflation fraction [0, 1].
+  float INFLATION_FRACTION() const {
+    return GetField<float>(VT_INFLATION_FRACTION, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Riser attachment point in body axes, m.
+  const PVSVector *ANCHOR_BODY_M() const {
+    return GetStruct<const PVSVector *>(VT_ANCHOR_BODY_M);
+  }
+  /// Canopy axis orientation in body axes (from anchor toward canopy apex).
+  const PVSQuaternion *CANOPY_TO_BODY() const {
+    return GetStruct<const PVSQuaternion *>(VT_CANOPY_TO_BODY);
+  }
+  /// Effective inflated canopy radius and riser length, m.
+  float CANOPY_RADIUS_M() const {
+    return GetField<float>(VT_CANOPY_RADIUS_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  float RISER_LENGTH_M() const {
+    return GetField<float>(VT_RISER_LENGTH_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Current aerodynamic tension on risers, N.
+  double TENSION_N() const {
+    return GetField<double>(VT_TENSION_N, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint8_t>(verifier, VT_CHUTE_INDEX, 1) &&
+           VerifyField<uint8_t>(verifier, VT_PHASE, 1) &&
+           VerifyField<float>(verifier, VT_INFLATION_FRACTION, 4) &&
+           VerifyField<PVSVector>(verifier, VT_ANCHOR_BODY_M, 8) &&
+           VerifyField<PVSQuaternion>(verifier, VT_CANOPY_TO_BODY, 8) &&
+           VerifyField<float>(verifier, VT_CANOPY_RADIUS_M, 4) &&
+           VerifyField<float>(verifier, VT_RISER_LENGTH_M, 4) &&
+           VerifyField<double>(verifier, VT_TENSION_N, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct PVSParachuteStateBuilder {
+  typedef PVSParachuteState Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_CHUTE_INDEX(uint8_t CHUTE_INDEX) {
+    fbb_.AddElement<uint8_t>(PVSParachuteState::VT_CHUTE_INDEX, CHUTE_INDEX, 0);
+  }
+  void add_PHASE(pvsParachutePhase PHASE) {
+    fbb_.AddElement<uint8_t>(PVSParachuteState::VT_PHASE, static_cast<uint8_t>(PHASE), 0);
+  }
+  void add_INFLATION_FRACTION(float INFLATION_FRACTION) {
+    fbb_.AddElement<float>(PVSParachuteState::VT_INFLATION_FRACTION, INFLATION_FRACTION, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_ANCHOR_BODY_M(const PVSVector *ANCHOR_BODY_M) {
+    fbb_.AddStruct(PVSParachuteState::VT_ANCHOR_BODY_M, ANCHOR_BODY_M);
+  }
+  void add_CANOPY_TO_BODY(const PVSQuaternion *CANOPY_TO_BODY) {
+    fbb_.AddStruct(PVSParachuteState::VT_CANOPY_TO_BODY, CANOPY_TO_BODY);
+  }
+  void add_CANOPY_RADIUS_M(float CANOPY_RADIUS_M) {
+    fbb_.AddElement<float>(PVSParachuteState::VT_CANOPY_RADIUS_M, CANOPY_RADIUS_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_RISER_LENGTH_M(float RISER_LENGTH_M) {
+    fbb_.AddElement<float>(PVSParachuteState::VT_RISER_LENGTH_M, RISER_LENGTH_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_TENSION_N(double TENSION_N) {
+    fbb_.AddElement<double>(PVSParachuteState::VT_TENSION_N, TENSION_N, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit PVSParachuteStateBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<PVSParachuteState> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<PVSParachuteState>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<PVSParachuteState> CreatePVSParachuteState(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint8_t CHUTE_INDEX = 0,
+    pvsParachutePhase PHASE = pvsParachutePhase_STOWED,
+    float INFLATION_FRACTION = std::numeric_limits<float>::quiet_NaN(),
+    const PVSVector *ANCHOR_BODY_M = nullptr,
+    const PVSQuaternion *CANOPY_TO_BODY = nullptr,
+    float CANOPY_RADIUS_M = std::numeric_limits<float>::quiet_NaN(),
+    float RISER_LENGTH_M = std::numeric_limits<float>::quiet_NaN(),
+    double TENSION_N = std::numeric_limits<double>::quiet_NaN()) {
+  PVSParachuteStateBuilder builder_(_fbb);
+  builder_.add_TENSION_N(TENSION_N);
+  builder_.add_RISER_LENGTH_M(RISER_LENGTH_M);
+  builder_.add_CANOPY_RADIUS_M(CANOPY_RADIUS_M);
+  builder_.add_CANOPY_TO_BODY(CANOPY_TO_BODY);
+  builder_.add_ANCHOR_BODY_M(ANCHOR_BODY_M);
+  builder_.add_INFLATION_FRACTION(INFLATION_FRACTION);
+  builder_.add_PHASE(PHASE);
+  builder_.add_CHUTE_INDEX(CHUTE_INDEX);
+  return builder_.Finish();
+}
+
+/// Live ocean splashdown buoyancy and uprighting state.
+struct PVSBuoyancyState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PVSBuoyancyStateBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_SUBMERGED_VOLUME_M3 = 4,
+    VT_DRAFT_M = 6,
+    VT_BUOYANCY_FORCE_N = 8,
+    VT_UPRIGHTING_BAGS_INFLATION = 10,
+    VT_STABLE_UPRIGHT = 12
+  };
+  double SUBMERGED_VOLUME_M3() const {
+    return GetField<double>(VT_SUBMERGED_VOLUME_M3, std::numeric_limits<double>::quiet_NaN());
+  }
+  float DRAFT_M() const {
+    return GetField<float>(VT_DRAFT_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  double BUOYANCY_FORCE_N() const {
+    return GetField<double>(VT_BUOYANCY_FORCE_N, std::numeric_limits<double>::quiet_NaN());
+  }
+  float UPRIGHTING_BAGS_INFLATION() const {
+    return GetField<float>(VT_UPRIGHTING_BAGS_INFLATION, std::numeric_limits<float>::quiet_NaN());
+  }
+  bool STABLE_UPRIGHT() const {
+    return GetField<uint8_t>(VT_STABLE_UPRIGHT, 0) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_SUBMERGED_VOLUME_M3, 8) &&
+           VerifyField<float>(verifier, VT_DRAFT_M, 4) &&
+           VerifyField<double>(verifier, VT_BUOYANCY_FORCE_N, 8) &&
+           VerifyField<float>(verifier, VT_UPRIGHTING_BAGS_INFLATION, 4) &&
+           VerifyField<uint8_t>(verifier, VT_STABLE_UPRIGHT, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct PVSBuoyancyStateBuilder {
+  typedef PVSBuoyancyState Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_SUBMERGED_VOLUME_M3(double SUBMERGED_VOLUME_M3) {
+    fbb_.AddElement<double>(PVSBuoyancyState::VT_SUBMERGED_VOLUME_M3, SUBMERGED_VOLUME_M3, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DRAFT_M(float DRAFT_M) {
+    fbb_.AddElement<float>(PVSBuoyancyState::VT_DRAFT_M, DRAFT_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_BUOYANCY_FORCE_N(double BUOYANCY_FORCE_N) {
+    fbb_.AddElement<double>(PVSBuoyancyState::VT_BUOYANCY_FORCE_N, BUOYANCY_FORCE_N, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_UPRIGHTING_BAGS_INFLATION(float UPRIGHTING_BAGS_INFLATION) {
+    fbb_.AddElement<float>(PVSBuoyancyState::VT_UPRIGHTING_BAGS_INFLATION, UPRIGHTING_BAGS_INFLATION, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_STABLE_UPRIGHT(bool STABLE_UPRIGHT) {
+    fbb_.AddElement<uint8_t>(PVSBuoyancyState::VT_STABLE_UPRIGHT, static_cast<uint8_t>(STABLE_UPRIGHT), 0);
+  }
+  explicit PVSBuoyancyStateBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<PVSBuoyancyState> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<PVSBuoyancyState>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<PVSBuoyancyState> CreatePVSBuoyancyState(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double SUBMERGED_VOLUME_M3 = std::numeric_limits<double>::quiet_NaN(),
+    float DRAFT_M = std::numeric_limits<float>::quiet_NaN(),
+    double BUOYANCY_FORCE_N = std::numeric_limits<double>::quiet_NaN(),
+    float UPRIGHTING_BAGS_INFLATION = std::numeric_limits<float>::quiet_NaN(),
+    bool STABLE_UPRIGHT = false) {
+  PVSBuoyancyStateBuilder builder_(_fbb);
+  builder_.add_BUOYANCY_FORCE_N(BUOYANCY_FORCE_N);
+  builder_.add_SUBMERGED_VOLUME_M3(SUBMERGED_VOLUME_M3);
+  builder_.add_UPRIGHTING_BAGS_INFLATION(UPRIGHTING_BAGS_INFLATION);
+  builder_.add_DRAFT_M(DRAFT_M);
+  builder_.add_STABLE_UPRIGHT(STABLE_UPRIGHT);
+  return builder_.Finish();
+}
+
+/// Live booster tower catch-arm state.
+struct PVSCatchState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PVSCatchStateBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_PHASE = 4,
+    VT_TOWER_SITE_ID = 6,
+    VT_OFFSET_TOWER_M = 8,
+    VT_CLOSING_SPEED_M_S = 10,
+    VT_ARM_CLOSURE_FRACTION = 12
+  };
+  pvsCatchPhase PHASE() const {
+    return static_cast<pvsCatchPhase>(GetField<uint8_t>(VT_PHASE, 0));
+  }
+  const ::flatbuffers::String *TOWER_SITE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TOWER_SITE_ID);
+  }
+  /// Lateral and vertical offset from nominal catch point, m.
+  const PVSVector *OFFSET_TOWER_M() const {
+    return GetStruct<const PVSVector *>(VT_OFFSET_TOWER_M);
+  }
+  float CLOSING_SPEED_M_S() const {
+    return GetField<float>(VT_CLOSING_SPEED_M_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  float ARM_CLOSURE_FRACTION() const {
+    return GetField<float>(VT_ARM_CLOSURE_FRACTION, std::numeric_limits<float>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint8_t>(verifier, VT_PHASE, 1) &&
+           VerifyOffset(verifier, VT_TOWER_SITE_ID) &&
+           verifier.VerifyString(TOWER_SITE_ID()) &&
+           VerifyField<PVSVector>(verifier, VT_OFFSET_TOWER_M, 8) &&
+           VerifyField<float>(verifier, VT_CLOSING_SPEED_M_S, 4) &&
+           VerifyField<float>(verifier, VT_ARM_CLOSURE_FRACTION, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct PVSCatchStateBuilder {
+  typedef PVSCatchState Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_PHASE(pvsCatchPhase PHASE) {
+    fbb_.AddElement<uint8_t>(PVSCatchState::VT_PHASE, static_cast<uint8_t>(PHASE), 0);
+  }
+  void add_TOWER_SITE_ID(::flatbuffers::Offset<::flatbuffers::String> TOWER_SITE_ID) {
+    fbb_.AddOffset(PVSCatchState::VT_TOWER_SITE_ID, TOWER_SITE_ID);
+  }
+  void add_OFFSET_TOWER_M(const PVSVector *OFFSET_TOWER_M) {
+    fbb_.AddStruct(PVSCatchState::VT_OFFSET_TOWER_M, OFFSET_TOWER_M);
+  }
+  void add_CLOSING_SPEED_M_S(float CLOSING_SPEED_M_S) {
+    fbb_.AddElement<float>(PVSCatchState::VT_CLOSING_SPEED_M_S, CLOSING_SPEED_M_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_ARM_CLOSURE_FRACTION(float ARM_CLOSURE_FRACTION) {
+    fbb_.AddElement<float>(PVSCatchState::VT_ARM_CLOSURE_FRACTION, ARM_CLOSURE_FRACTION, std::numeric_limits<float>::quiet_NaN());
+  }
+  explicit PVSCatchStateBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<PVSCatchState> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<PVSCatchState>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<PVSCatchState> CreatePVSCatchState(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    pvsCatchPhase PHASE = pvsCatchPhase_NONE,
+    ::flatbuffers::Offset<::flatbuffers::String> TOWER_SITE_ID = 0,
+    const PVSVector *OFFSET_TOWER_M = nullptr,
+    float CLOSING_SPEED_M_S = std::numeric_limits<float>::quiet_NaN(),
+    float ARM_CLOSURE_FRACTION = std::numeric_limits<float>::quiet_NaN()) {
+  PVSCatchStateBuilder builder_(_fbb);
+  builder_.add_ARM_CLOSURE_FRACTION(ARM_CLOSURE_FRACTION);
+  builder_.add_CLOSING_SPEED_M_S(CLOSING_SPEED_M_S);
+  builder_.add_OFFSET_TOWER_M(OFFSET_TOWER_M);
+  builder_.add_TOWER_SITE_ID(TOWER_SITE_ID);
+  builder_.add_PHASE(PHASE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<PVSCatchState> CreatePVSCatchStateDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    pvsCatchPhase PHASE = pvsCatchPhase_NONE,
+    const char *TOWER_SITE_ID = nullptr,
+    const PVSVector *OFFSET_TOWER_M = nullptr,
+    float CLOSING_SPEED_M_S = std::numeric_limits<float>::quiet_NaN(),
+    float ARM_CLOSURE_FRACTION = std::numeric_limits<float>::quiet_NaN()) {
+  auto TOWER_SITE_ID__ = TOWER_SITE_ID ? _fbb.CreateString(TOWER_SITE_ID) : 0;
+  return CreatePVSCatchState(
+      _fbb,
+      PHASE,
+      TOWER_SITE_ID__,
+      OFFSET_TOWER_M,
+      CLOSING_SPEED_M_S,
+      ARM_CLOSURE_FRACTION);
+}
+
 /// Starts a session, or starts it over.
 struct PVSStartState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef PVSStartStateBuilder Builder;
@@ -799,7 +1834,10 @@ struct PVSStartState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ORBIT_NORMAL_INERTIAL = 22,
     VT_ORBIT_SIDE_INERTIAL = 24,
     VT_FUEL_FRACTION = 26,
-    VT_CHECKPOINT = 28
+    VT_CHECKPOINT = 28,
+    VT_ASSEMBLY_CID = 30,
+    VT_PAD_SITE_ID = 32,
+    VT_ASSEMBLY_BYTES = 34
   };
   /// PVD.VEHICLE_ID of the vehicle to simulate.
   const ::flatbuffers::String *VEHICLE_ID() const {
@@ -855,6 +1893,18 @@ struct PVSStartState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *CHECKPOINT() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_CHECKPOINT);
   }
+  /// CIDv1 of a compiled $VAS assembly for data-driven multi-part flight.
+  const ::flatbuffers::String *ASSEMBLY_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ASSEMBLY_CID);
+  }
+  /// Real launch complex $SIT.ID for ON_PAD placement.
+  const ::flatbuffers::String *PAD_SITE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PAD_SITE_ID);
+  }
+  /// Optional inline compiled $VAS bytes for offline/unsaved VAB test flights.
+  const ::flatbuffers::Vector<uint8_t> *ASSEMBLY_BYTES() const {
+    return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_ASSEMBLY_BYTES);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -873,6 +1923,12 @@ struct PVSStartState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<float>(verifier, VT_FUEL_FRACTION, 4) &&
            VerifyOffset(verifier, VT_CHECKPOINT) &&
            verifier.VerifyVector(CHECKPOINT()) &&
+           VerifyOffset(verifier, VT_ASSEMBLY_CID) &&
+           verifier.VerifyString(ASSEMBLY_CID()) &&
+           VerifyOffset(verifier, VT_PAD_SITE_ID) &&
+           verifier.VerifyString(PAD_SITE_ID()) &&
+           VerifyOffset(verifier, VT_ASSEMBLY_BYTES) &&
+           verifier.VerifyVector(ASSEMBLY_BYTES()) &&
            verifier.EndTable();
   }
 };
@@ -920,6 +1976,15 @@ struct PVSStartStateBuilder {
   void add_CHECKPOINT(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CHECKPOINT) {
     fbb_.AddOffset(PVSStartState::VT_CHECKPOINT, CHECKPOINT);
   }
+  void add_ASSEMBLY_CID(::flatbuffers::Offset<::flatbuffers::String> ASSEMBLY_CID) {
+    fbb_.AddOffset(PVSStartState::VT_ASSEMBLY_CID, ASSEMBLY_CID);
+  }
+  void add_PAD_SITE_ID(::flatbuffers::Offset<::flatbuffers::String> PAD_SITE_ID) {
+    fbb_.AddOffset(PVSStartState::VT_PAD_SITE_ID, PAD_SITE_ID);
+  }
+  void add_ASSEMBLY_BYTES(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> ASSEMBLY_BYTES) {
+    fbb_.AddOffset(PVSStartState::VT_ASSEMBLY_BYTES, ASSEMBLY_BYTES);
+  }
   explicit PVSStartStateBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -945,10 +2010,16 @@ inline ::flatbuffers::Offset<PVSStartState> CreatePVSStartState(
     const PVSVector *ORBIT_NORMAL_INERTIAL = nullptr,
     const PVSVector *ORBIT_SIDE_INERTIAL = nullptr,
     float FUEL_FRACTION = std::numeric_limits<float>::quiet_NaN(),
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CHECKPOINT = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CHECKPOINT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ASSEMBLY_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PAD_SITE_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> ASSEMBLY_BYTES = 0) {
   PVSStartStateBuilder builder_(_fbb);
   builder_.add_ORBIT_HEIGHT_M(ORBIT_HEIGHT_M);
   builder_.add_EPOCH_TAI_S(EPOCH_TAI_S);
+  builder_.add_ASSEMBLY_BYTES(ASSEMBLY_BYTES);
+  builder_.add_PAD_SITE_ID(PAD_SITE_ID);
+  builder_.add_ASSEMBLY_CID(ASSEMBLY_CID);
   builder_.add_CHECKPOINT(CHECKPOINT);
   builder_.add_FUEL_FRACTION(FUEL_FRACTION);
   builder_.add_ORBIT_SIDE_INERTIAL(ORBIT_SIDE_INERTIAL);
@@ -977,9 +2048,15 @@ inline ::flatbuffers::Offset<PVSStartState> CreatePVSStartStateDirect(
     const PVSVector *ORBIT_NORMAL_INERTIAL = nullptr,
     const PVSVector *ORBIT_SIDE_INERTIAL = nullptr,
     float FUEL_FRACTION = std::numeric_limits<float>::quiet_NaN(),
-    const std::vector<uint8_t> *CHECKPOINT = nullptr) {
+    const std::vector<uint8_t> *CHECKPOINT = nullptr,
+    const char *ASSEMBLY_CID = nullptr,
+    const char *PAD_SITE_ID = nullptr,
+    const std::vector<uint8_t> *ASSEMBLY_BYTES = nullptr) {
   auto VEHICLE_ID__ = VEHICLE_ID ? _fbb.CreateString(VEHICLE_ID) : 0;
   auto CHECKPOINT__ = CHECKPOINT ? _fbb.CreateVector<uint8_t>(*CHECKPOINT) : 0;
+  auto ASSEMBLY_CID__ = ASSEMBLY_CID ? _fbb.CreateString(ASSEMBLY_CID) : 0;
+  auto PAD_SITE_ID__ = PAD_SITE_ID ? _fbb.CreateString(PAD_SITE_ID) : 0;
+  auto ASSEMBLY_BYTES__ = ASSEMBLY_BYTES ? _fbb.CreateVector<uint8_t>(*ASSEMBLY_BYTES) : 0;
   return CreatePVSStartState(
       _fbb,
       VEHICLE_ID__,
@@ -994,7 +2071,10 @@ inline ::flatbuffers::Offset<PVSStartState> CreatePVSStartStateDirect(
       ORBIT_NORMAL_INERTIAL,
       ORBIT_SIDE_INERTIAL,
       FUEL_FRACTION,
-      CHECKPOINT__);
+      CHECKPOINT__,
+      ASSEMBLY_CID__,
+      PAD_SITE_ID__,
+      ASSEMBLY_BYTES__);
 }
 
 /// The pilot's controls, held over the whole call. The table is sent as a whole:
@@ -1025,7 +2105,14 @@ struct PVSControls FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_TURRET_YAW_RAD = 44,
     VT_TURRET_PITCH_RAD = 46,
     VT_FIRE_PRIMARY = 48,
-    VT_FIRE_SECONDARY = 50
+    VT_FIRE_SECONDARY = 50,
+    VT_STAGE_TRIGGER = 52,
+    VT_ABORT_TRIGGER = 54,
+    VT_RELEASE_CLAMPS = 56,
+    VT_DEPLOY_CHUTES = 58,
+    VT_RCS_ENABLED = 60,
+    VT_ACTION_GROUP_MASK = 62,
+    VT_GRID_FIN_GAIN = 64
   };
   /// -1 to 1; positive raises the nose.
   float PITCH() const {
@@ -1124,6 +2211,34 @@ struct PVSControls FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   bool FIRE_SECONDARY() const {
     return GetField<uint8_t>(VT_FIRE_SECONDARY, 0) != 0;
   }
+  /// True triggers the next staging event in the compiled assembly.
+  bool STAGE_TRIGGER() const {
+    return GetField<uint8_t>(VT_STAGE_TRIGGER, 0) != 0;
+  }
+  /// True initiates launch escape / flight abort sequence.
+  bool ABORT_TRIGGER() const {
+    return GetField<uint8_t>(VT_ABORT_TRIGGER, 0) != 0;
+  }
+  /// True commands release of pad hold-down clamps once thrust permits.
+  bool RELEASE_CLAMPS() const {
+    return GetField<uint8_t>(VT_RELEASE_CLAMPS, 0) != 0;
+  }
+  /// True commands next parachute stage deployment.
+  bool DEPLOY_CHUTES() const {
+    return GetField<uint8_t>(VT_DEPLOY_CHUTES, 0) != 0;
+  }
+  /// True enables reaction control thrusters.
+  bool RCS_ENABLED() const {
+    return GetField<uint8_t>(VT_RCS_ENABLED, 0) != 0;
+  }
+  /// Bitmask of active $VAS flight action groups (bit i = group i).
+  uint32_t ACTION_GROUP_MASK() const {
+    return GetField<uint32_t>(VT_ACTION_GROUP_MASK, 0);
+  }
+  /// Aerodynamic grid-fin / body-flap control authority gain [0, 1].
+  float GRID_FIN_GAIN() const {
+    return GetField<float>(VT_GRID_FIN_GAIN, std::numeric_limits<float>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1152,6 +2267,13 @@ struct PVSControls FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<float>(verifier, VT_TURRET_PITCH_RAD, 4) &&
            VerifyField<uint8_t>(verifier, VT_FIRE_PRIMARY, 1) &&
            VerifyField<uint8_t>(verifier, VT_FIRE_SECONDARY, 1) &&
+           VerifyField<uint8_t>(verifier, VT_STAGE_TRIGGER, 1) &&
+           VerifyField<uint8_t>(verifier, VT_ABORT_TRIGGER, 1) &&
+           VerifyField<uint8_t>(verifier, VT_RELEASE_CLAMPS, 1) &&
+           VerifyField<uint8_t>(verifier, VT_DEPLOY_CHUTES, 1) &&
+           VerifyField<uint8_t>(verifier, VT_RCS_ENABLED, 1) &&
+           VerifyField<uint32_t>(verifier, VT_ACTION_GROUP_MASK, 4) &&
+           VerifyField<float>(verifier, VT_GRID_FIN_GAIN, 4) &&
            verifier.EndTable();
   }
 };
@@ -1232,6 +2354,27 @@ struct PVSControlsBuilder {
   void add_FIRE_SECONDARY(bool FIRE_SECONDARY) {
     fbb_.AddElement<uint8_t>(PVSControls::VT_FIRE_SECONDARY, static_cast<uint8_t>(FIRE_SECONDARY), 0);
   }
+  void add_STAGE_TRIGGER(bool STAGE_TRIGGER) {
+    fbb_.AddElement<uint8_t>(PVSControls::VT_STAGE_TRIGGER, static_cast<uint8_t>(STAGE_TRIGGER), 0);
+  }
+  void add_ABORT_TRIGGER(bool ABORT_TRIGGER) {
+    fbb_.AddElement<uint8_t>(PVSControls::VT_ABORT_TRIGGER, static_cast<uint8_t>(ABORT_TRIGGER), 0);
+  }
+  void add_RELEASE_CLAMPS(bool RELEASE_CLAMPS) {
+    fbb_.AddElement<uint8_t>(PVSControls::VT_RELEASE_CLAMPS, static_cast<uint8_t>(RELEASE_CLAMPS), 0);
+  }
+  void add_DEPLOY_CHUTES(bool DEPLOY_CHUTES) {
+    fbb_.AddElement<uint8_t>(PVSControls::VT_DEPLOY_CHUTES, static_cast<uint8_t>(DEPLOY_CHUTES), 0);
+  }
+  void add_RCS_ENABLED(bool RCS_ENABLED) {
+    fbb_.AddElement<uint8_t>(PVSControls::VT_RCS_ENABLED, static_cast<uint8_t>(RCS_ENABLED), 0);
+  }
+  void add_ACTION_GROUP_MASK(uint32_t ACTION_GROUP_MASK) {
+    fbb_.AddElement<uint32_t>(PVSControls::VT_ACTION_GROUP_MASK, ACTION_GROUP_MASK, 0);
+  }
+  void add_GRID_FIN_GAIN(float GRID_FIN_GAIN) {
+    fbb_.AddElement<float>(PVSControls::VT_GRID_FIN_GAIN, GRID_FIN_GAIN, std::numeric_limits<float>::quiet_NaN());
+  }
   explicit PVSControlsBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1268,8 +2411,17 @@ inline ::flatbuffers::Offset<PVSControls> CreatePVSControls(
     float TURRET_YAW_RAD = std::numeric_limits<float>::quiet_NaN(),
     float TURRET_PITCH_RAD = std::numeric_limits<float>::quiet_NaN(),
     bool FIRE_PRIMARY = false,
-    bool FIRE_SECONDARY = false) {
+    bool FIRE_SECONDARY = false,
+    bool STAGE_TRIGGER = false,
+    bool ABORT_TRIGGER = false,
+    bool RELEASE_CLAMPS = false,
+    bool DEPLOY_CHUTES = false,
+    bool RCS_ENABLED = false,
+    uint32_t ACTION_GROUP_MASK = 0,
+    float GRID_FIN_GAIN = std::numeric_limits<float>::quiet_NaN()) {
   PVSControlsBuilder builder_(_fbb);
+  builder_.add_GRID_FIN_GAIN(GRID_FIN_GAIN);
+  builder_.add_ACTION_GROUP_MASK(ACTION_GROUP_MASK);
   builder_.add_TURRET_PITCH_RAD(TURRET_PITCH_RAD);
   builder_.add_TURRET_YAW_RAD(TURRET_YAW_RAD);
   builder_.add_TURRET_PITCH_RATE(TURRET_PITCH_RATE);
@@ -1288,6 +2440,11 @@ inline ::flatbuffers::Offset<PVSControls> CreatePVSControls(
   builder_.add_YAW(YAW);
   builder_.add_ROLL(ROLL);
   builder_.add_PITCH(PITCH);
+  builder_.add_RCS_ENABLED(RCS_ENABLED);
+  builder_.add_DEPLOY_CHUTES(DEPLOY_CHUTES);
+  builder_.add_RELEASE_CLAMPS(RELEASE_CLAMPS);
+  builder_.add_ABORT_TRIGGER(ABORT_TRIGGER);
+  builder_.add_STAGE_TRIGGER(STAGE_TRIGGER);
   builder_.add_FIRE_SECONDARY(FIRE_SECONDARY);
   builder_.add_FIRE_PRIMARY(FIRE_PRIMARY);
   builder_.add_ASSIST(ASSIST);
@@ -1322,7 +2479,14 @@ inline ::flatbuffers::Offset<PVSControls> CreatePVSControlsDirect(
     float TURRET_YAW_RAD = std::numeric_limits<float>::quiet_NaN(),
     float TURRET_PITCH_RAD = std::numeric_limits<float>::quiet_NaN(),
     bool FIRE_PRIMARY = false,
-    bool FIRE_SECONDARY = false) {
+    bool FIRE_SECONDARY = false,
+    bool STAGE_TRIGGER = false,
+    bool ABORT_TRIGGER = false,
+    bool RELEASE_CLAMPS = false,
+    bool DEPLOY_CHUTES = false,
+    bool RCS_ENABLED = false,
+    uint32_t ACTION_GROUP_MASK = 0,
+    float GRID_FIN_GAIN = std::numeric_limits<float>::quiet_NaN()) {
   auto ENGINE_THROTTLES__ = ENGINE_THROTTLES ? _fbb.CreateVector<float>(*ENGINE_THROTTLES) : 0;
   return CreatePVSControls(
       _fbb,
@@ -1349,7 +2513,14 @@ inline ::flatbuffers::Offset<PVSControls> CreatePVSControlsDirect(
       TURRET_YAW_RAD,
       TURRET_PITCH_RAD,
       FIRE_PRIMARY,
-      FIRE_SECONDARY);
+      FIRE_SECONDARY,
+      STAGE_TRIGGER,
+      ABORT_TRIGGER,
+      RELEASE_CLAMPS,
+      DEPLOY_CHUTES,
+      RCS_ENABLED,
+      ACTION_GROUP_MASK,
+      GRID_FIN_GAIN);
 }
 
 /// A body that attracts the vehicle, at the start of the call it is sent on. From
@@ -1955,7 +3126,8 @@ struct PVSInput FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_GRAVITY_FIXED_M_S2 = 18,
     VT_AIR = 20,
     VT_GROUND = 22,
-    VT_WANT_CHECKPOINT = 24
+    VT_WANT_CHECKPOINT = 24,
+    VT_OCEAN = 26
   };
   /// Present on the first call of a session and to start over. The state is set
   /// first and then stepped; with STEP_COUNT 0 it is only set.
@@ -2007,6 +3179,10 @@ struct PVSInput FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   bool WANT_CHECKPOINT() const {
     return GetField<uint8_t>(VT_WANT_CHECKPOINT, 0) != 0;
   }
+  /// Deterministic ocean sea-state summary for splashdown buoyancy solvers.
+  const PVSOceanState *OCEAN() const {
+    return GetPointer<const PVSOceanState *>(VT_OCEAN);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2027,6 +3203,8 @@ struct PVSInput FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_GROUND) &&
            verifier.VerifyTable(GROUND()) &&
            VerifyField<uint8_t>(verifier, VT_WANT_CHECKPOINT, 1) &&
+           VerifyOffset(verifier, VT_OCEAN) &&
+           verifier.VerifyTable(OCEAN()) &&
            verifier.EndTable();
   }
 };
@@ -2068,6 +3246,9 @@ struct PVSInputBuilder {
   void add_WANT_CHECKPOINT(bool WANT_CHECKPOINT) {
     fbb_.AddElement<uint8_t>(PVSInput::VT_WANT_CHECKPOINT, static_cast<uint8_t>(WANT_CHECKPOINT), 0);
   }
+  void add_OCEAN(::flatbuffers::Offset<PVSOceanState> OCEAN) {
+    fbb_.AddOffset(PVSInput::VT_OCEAN, OCEAN);
+  }
   explicit PVSInputBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2091,10 +3272,12 @@ inline ::flatbuffers::Offset<PVSInput> CreatePVSInput(
     const PVSVector *GRAVITY_FIXED_M_S2 = nullptr,
     ::flatbuffers::Offset<PVSAir> AIR = 0,
     ::flatbuffers::Offset<PVSGround> GROUND = 0,
-    bool WANT_CHECKPOINT = false) {
+    bool WANT_CHECKPOINT = false,
+    ::flatbuffers::Offset<PVSOceanState> OCEAN = 0) {
   PVSInputBuilder builder_(_fbb);
   builder_.add_STEP_S(STEP_S);
   builder_.add_SIM_TIME_S(SIM_TIME_S);
+  builder_.add_OCEAN(OCEAN);
   builder_.add_GROUND(GROUND);
   builder_.add_AIR(AIR);
   builder_.add_GRAVITY_FIXED_M_S2(GRAVITY_FIXED_M_S2);
@@ -2119,7 +3302,8 @@ inline ::flatbuffers::Offset<PVSInput> CreatePVSInputDirect(
     const PVSVector *GRAVITY_FIXED_M_S2 = nullptr,
     ::flatbuffers::Offset<PVSAir> AIR = 0,
     ::flatbuffers::Offset<PVSGround> GROUND = 0,
-    bool WANT_CHECKPOINT = false) {
+    bool WANT_CHECKPOINT = false,
+    ::flatbuffers::Offset<PVSOceanState> OCEAN = 0) {
   auto BODIES__ = BODIES ? _fbb.CreateVector<::flatbuffers::Offset<PVSBody>>(*BODIES) : 0;
   return CreatePVSInput(
       _fbb,
@@ -2133,7 +3317,8 @@ inline ::flatbuffers::Offset<PVSInput> CreatePVSInputDirect(
       GRAVITY_FIXED_M_S2,
       AIR,
       GROUND,
-      WANT_CHECKPOINT);
+      WANT_CHECKPOINT,
+      OCEAN);
 }
 
 /// What the pilot's instruments show, computed by the module.
@@ -2167,7 +3352,15 @@ struct PVSInstruments FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_INERTIAL_SPEED_M_S = 52,
     VT_TARGET_DISTANCE_M = 54,
     VT_TARGET_SPEED_M_S = 56,
-    VT_TIME_TO_ARRIVAL_S = 58
+    VT_TIME_TO_ARRIVAL_S = 58,
+    VT_DYNAMIC_PRESSURE_PA = 60,
+    VT_STAGNATION_HEAT_FLUX_W_M2 = 62,
+    VT_ACTIVE_STAGE_INDEX = 64,
+    VT_TWR_CURRENT = 66,
+    VT_PROGRADE_BODY = 68,
+    VT_RADIAL_OUT_BODY = 70,
+    VT_NORMAL_BODY = 72,
+    VT_TARGET_BODY = 74
   };
   float INDICATED_AIRSPEED_M_S() const {
     return GetField<float>(VT_INDICATED_AIRSPEED_M_S, std::numeric_limits<float>::quiet_NaN());
@@ -2280,6 +3473,35 @@ struct PVSInstruments FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double TIME_TO_ARRIVAL_S() const {
     return GetField<double>(VT_TIME_TO_ARRIVAL_S, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Freestream aerodynamic dynamic pressure, Pa.
+  double DYNAMIC_PRESSURE_PA() const {
+    return GetField<double>(VT_DYNAMIC_PRESSURE_PA, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Convective stagnation heat flux (Sutton-Graves), W/m^2.
+  double STAGNATION_HEAT_FLUX_W_M2() const {
+    return GetField<double>(VT_STAGNATION_HEAT_FLUX_W_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Active flight stage index (0 = liftoff stage); -1 when unstaged.
+  int16_t ACTIVE_STAGE_INDEX() const {
+    return GetField<int16_t>(VT_ACTIVE_STAGE_INDEX, -1);
+  }
+  /// Current thrust-to-weight ratio relative to local gravity.
+  float TWR_CURRENT() const {
+    return GetField<float>(VT_TWR_CURRENT, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Unit navball direction vectors in body axes (computed in WASM, zero JS orbital math).
+  const PVSVector *PROGRADE_BODY() const {
+    return GetStruct<const PVSVector *>(VT_PROGRADE_BODY);
+  }
+  const PVSVector *RADIAL_OUT_BODY() const {
+    return GetStruct<const PVSVector *>(VT_RADIAL_OUT_BODY);
+  }
+  const PVSVector *NORMAL_BODY() const {
+    return GetStruct<const PVSVector *>(VT_NORMAL_BODY);
+  }
+  const PVSVector *TARGET_BODY() const {
+    return GetStruct<const PVSVector *>(VT_TARGET_BODY);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2311,6 +3533,14 @@ struct PVSInstruments FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_TARGET_DISTANCE_M, 8) &&
            VerifyField<double>(verifier, VT_TARGET_SPEED_M_S, 8) &&
            VerifyField<double>(verifier, VT_TIME_TO_ARRIVAL_S, 8) &&
+           VerifyField<double>(verifier, VT_DYNAMIC_PRESSURE_PA, 8) &&
+           VerifyField<double>(verifier, VT_STAGNATION_HEAT_FLUX_W_M2, 8) &&
+           VerifyField<int16_t>(verifier, VT_ACTIVE_STAGE_INDEX, 2) &&
+           VerifyField<float>(verifier, VT_TWR_CURRENT, 4) &&
+           VerifyField<PVSVector>(verifier, VT_PROGRADE_BODY, 8) &&
+           VerifyField<PVSVector>(verifier, VT_RADIAL_OUT_BODY, 8) &&
+           VerifyField<PVSVector>(verifier, VT_NORMAL_BODY, 8) &&
+           VerifyField<PVSVector>(verifier, VT_TARGET_BODY, 8) &&
            verifier.EndTable();
   }
 };
@@ -2403,6 +3633,30 @@ struct PVSInstrumentsBuilder {
   void add_TIME_TO_ARRIVAL_S(double TIME_TO_ARRIVAL_S) {
     fbb_.AddElement<double>(PVSInstruments::VT_TIME_TO_ARRIVAL_S, TIME_TO_ARRIVAL_S, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_DYNAMIC_PRESSURE_PA(double DYNAMIC_PRESSURE_PA) {
+    fbb_.AddElement<double>(PVSInstruments::VT_DYNAMIC_PRESSURE_PA, DYNAMIC_PRESSURE_PA, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STAGNATION_HEAT_FLUX_W_M2(double STAGNATION_HEAT_FLUX_W_M2) {
+    fbb_.AddElement<double>(PVSInstruments::VT_STAGNATION_HEAT_FLUX_W_M2, STAGNATION_HEAT_FLUX_W_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ACTIVE_STAGE_INDEX(int16_t ACTIVE_STAGE_INDEX) {
+    fbb_.AddElement<int16_t>(PVSInstruments::VT_ACTIVE_STAGE_INDEX, ACTIVE_STAGE_INDEX, -1);
+  }
+  void add_TWR_CURRENT(float TWR_CURRENT) {
+    fbb_.AddElement<float>(PVSInstruments::VT_TWR_CURRENT, TWR_CURRENT, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_PROGRADE_BODY(const PVSVector *PROGRADE_BODY) {
+    fbb_.AddStruct(PVSInstruments::VT_PROGRADE_BODY, PROGRADE_BODY);
+  }
+  void add_RADIAL_OUT_BODY(const PVSVector *RADIAL_OUT_BODY) {
+    fbb_.AddStruct(PVSInstruments::VT_RADIAL_OUT_BODY, RADIAL_OUT_BODY);
+  }
+  void add_NORMAL_BODY(const PVSVector *NORMAL_BODY) {
+    fbb_.AddStruct(PVSInstruments::VT_NORMAL_BODY, NORMAL_BODY);
+  }
+  void add_TARGET_BODY(const PVSVector *TARGET_BODY) {
+    fbb_.AddStruct(PVSInstruments::VT_TARGET_BODY, TARGET_BODY);
+  }
   explicit PVSInstrumentsBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2443,8 +3697,18 @@ inline ::flatbuffers::Offset<PVSInstruments> CreatePVSInstruments(
     double INERTIAL_SPEED_M_S = std::numeric_limits<double>::quiet_NaN(),
     double TARGET_DISTANCE_M = std::numeric_limits<double>::quiet_NaN(),
     double TARGET_SPEED_M_S = std::numeric_limits<double>::quiet_NaN(),
-    double TIME_TO_ARRIVAL_S = std::numeric_limits<double>::quiet_NaN()) {
+    double TIME_TO_ARRIVAL_S = std::numeric_limits<double>::quiet_NaN(),
+    double DYNAMIC_PRESSURE_PA = std::numeric_limits<double>::quiet_NaN(),
+    double STAGNATION_HEAT_FLUX_W_M2 = std::numeric_limits<double>::quiet_NaN(),
+    int16_t ACTIVE_STAGE_INDEX = -1,
+    float TWR_CURRENT = std::numeric_limits<float>::quiet_NaN(),
+    const PVSVector *PROGRADE_BODY = nullptr,
+    const PVSVector *RADIAL_OUT_BODY = nullptr,
+    const PVSVector *NORMAL_BODY = nullptr,
+    const PVSVector *TARGET_BODY = nullptr) {
   PVSInstrumentsBuilder builder_(_fbb);
+  builder_.add_STAGNATION_HEAT_FLUX_W_M2(STAGNATION_HEAT_FLUX_W_M2);
+  builder_.add_DYNAMIC_PRESSURE_PA(DYNAMIC_PRESSURE_PA);
   builder_.add_TIME_TO_ARRIVAL_S(TIME_TO_ARRIVAL_S);
   builder_.add_TARGET_SPEED_M_S(TARGET_SPEED_M_S);
   builder_.add_TARGET_DISTANCE_M(TARGET_DISTANCE_M);
@@ -2457,6 +3721,11 @@ inline ::flatbuffers::Offset<PVSInstruments> CreatePVSInstruments(
   builder_.add_MASS_KG(MASS_KG);
   builder_.add_HEIGHT_ABOVE_GROUND_M(HEIGHT_ABOVE_GROUND_M);
   builder_.add_ALTITUDE_M(ALTITUDE_M);
+  builder_.add_TARGET_BODY(TARGET_BODY);
+  builder_.add_NORMAL_BODY(NORMAL_BODY);
+  builder_.add_RADIAL_OUT_BODY(RADIAL_OUT_BODY);
+  builder_.add_PROGRADE_BODY(PROGRADE_BODY);
+  builder_.add_TWR_CURRENT(TWR_CURRENT);
   builder_.add_DELTA_V_LEFT_M_S(DELTA_V_LEFT_M_S);
   builder_.add_FUEL_FRACTION(FUEL_FRACTION);
   builder_.add_TRACK_RAD(TRACK_RAD);
@@ -2472,6 +3741,7 @@ inline ::flatbuffers::Offset<PVSInstruments> CreatePVSInstruments(
   builder_.add_MACH(MACH);
   builder_.add_TRUE_AIRSPEED_M_S(TRUE_AIRSPEED_M_S);
   builder_.add_INDICATED_AIRSPEED_M_S(INDICATED_AIRSPEED_M_S);
+  builder_.add_ACTIVE_STAGE_INDEX(ACTIVE_STAGE_INDEX);
   builder_.add_ALTITUDE_DATUM(ALTITUDE_DATUM);
   return builder_.Finish();
 }
@@ -3035,7 +4305,13 @@ struct PVSOutput FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_GROUND_PATCH_ID = 50,
     VT_CHECKPOINT = 52,
     VT_WEAPONS = 54,
-    VT_SHOTS = 56
+    VT_SHOTS = 56,
+    VT_STAGE_SEPARATION_EVENTS = 58,
+    VT_BREAKUP_EVENTS = 60,
+    VT_PARACHUTE_STATES = 62,
+    VT_BUOYANCY_STATE = 64,
+    VT_CATCH_STATE = 66,
+    VT_CLAMPS_LOCKED = 68
   };
   double SIM_TIME_S() const {
     return GetField<double>(VT_SIM_TIME_S, 0.0);
@@ -3140,6 +4416,30 @@ struct PVSOutput FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<PVSShot>> *SHOTS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PVSShot>> *>(VT_SHOTS);
   }
+  /// Stage, booster, or fairing separations occurring during this step.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<PVSStageSeparationEvent>> *STAGE_SEPARATION_EVENTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PVSStageSeparationEvent>> *>(VT_STAGE_SEPARATION_EVENTS);
+  }
+  /// Lightweight structural/thermal/impact failure triggers feeding $BLT/$DMG.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<PVSBreakupEvent>> *BREAKUP_EVENTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PVSBreakupEvent>> *>(VT_BREAKUP_EVENTS);
+  }
+  /// Live parachute canopy states for single-draw ParachuteBatch rendering.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<PVSParachuteState>> *PARACHUTE_STATES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PVSParachuteState>> *>(VT_PARACHUTE_STATES);
+  }
+  /// Ocean splashdown buoyancy and uprighting state when over water.
+  const PVSBuoyancyState *BUOYANCY_STATE() const {
+    return GetPointer<const PVSBuoyancyState *>(VT_BUOYANCY_STATE);
+  }
+  /// Booster tower catch corridor and capture state.
+  const PVSCatchState *CATCH_STATE() const {
+    return GetPointer<const PVSCatchState *>(VT_CATCH_STATE);
+  }
+  /// True while pad hold-down clamps mechanically restrain the vehicle.
+  bool CLAMPS_LOCKED() const {
+    return GetField<uint8_t>(VT_CLAMPS_LOCKED, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -3184,6 +4484,20 @@ struct PVSOutput FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_SHOTS) &&
            verifier.VerifyVector(SHOTS()) &&
            verifier.VerifyVectorOfTables(SHOTS()) &&
+           VerifyOffset(verifier, VT_STAGE_SEPARATION_EVENTS) &&
+           verifier.VerifyVector(STAGE_SEPARATION_EVENTS()) &&
+           verifier.VerifyVectorOfTables(STAGE_SEPARATION_EVENTS()) &&
+           VerifyOffset(verifier, VT_BREAKUP_EVENTS) &&
+           verifier.VerifyVector(BREAKUP_EVENTS()) &&
+           verifier.VerifyVectorOfTables(BREAKUP_EVENTS()) &&
+           VerifyOffset(verifier, VT_PARACHUTE_STATES) &&
+           verifier.VerifyVector(PARACHUTE_STATES()) &&
+           verifier.VerifyVectorOfTables(PARACHUTE_STATES()) &&
+           VerifyOffset(verifier, VT_BUOYANCY_STATE) &&
+           verifier.VerifyTable(BUOYANCY_STATE()) &&
+           VerifyOffset(verifier, VT_CATCH_STATE) &&
+           verifier.VerifyTable(CATCH_STATE()) &&
+           VerifyField<uint8_t>(verifier, VT_CLAMPS_LOCKED, 1) &&
            verifier.EndTable();
   }
 };
@@ -3273,6 +4587,24 @@ struct PVSOutputBuilder {
   void add_SHOTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVSShot>>> SHOTS) {
     fbb_.AddOffset(PVSOutput::VT_SHOTS, SHOTS);
   }
+  void add_STAGE_SEPARATION_EVENTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVSStageSeparationEvent>>> STAGE_SEPARATION_EVENTS) {
+    fbb_.AddOffset(PVSOutput::VT_STAGE_SEPARATION_EVENTS, STAGE_SEPARATION_EVENTS);
+  }
+  void add_BREAKUP_EVENTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVSBreakupEvent>>> BREAKUP_EVENTS) {
+    fbb_.AddOffset(PVSOutput::VT_BREAKUP_EVENTS, BREAKUP_EVENTS);
+  }
+  void add_PARACHUTE_STATES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVSParachuteState>>> PARACHUTE_STATES) {
+    fbb_.AddOffset(PVSOutput::VT_PARACHUTE_STATES, PARACHUTE_STATES);
+  }
+  void add_BUOYANCY_STATE(::flatbuffers::Offset<PVSBuoyancyState> BUOYANCY_STATE) {
+    fbb_.AddOffset(PVSOutput::VT_BUOYANCY_STATE, BUOYANCY_STATE);
+  }
+  void add_CATCH_STATE(::flatbuffers::Offset<PVSCatchState> CATCH_STATE) {
+    fbb_.AddOffset(PVSOutput::VT_CATCH_STATE, CATCH_STATE);
+  }
+  void add_CLAMPS_LOCKED(bool CLAMPS_LOCKED) {
+    fbb_.AddElement<uint8_t>(PVSOutput::VT_CLAMPS_LOCKED, static_cast<uint8_t>(CLAMPS_LOCKED), 0);
+  }
   explicit PVSOutputBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -3312,10 +4644,21 @@ inline ::flatbuffers::Offset<PVSOutput> CreatePVSOutput(
     uint32_t GROUND_PATCH_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CHECKPOINT = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVSWeaponState>>> WEAPONS = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVSShot>>> SHOTS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVSShot>>> SHOTS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVSStageSeparationEvent>>> STAGE_SEPARATION_EVENTS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVSBreakupEvent>>> BREAKUP_EVENTS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVSParachuteState>>> PARACHUTE_STATES = 0,
+    ::flatbuffers::Offset<PVSBuoyancyState> BUOYANCY_STATE = 0,
+    ::flatbuffers::Offset<PVSCatchState> CATCH_STATE = 0,
+    bool CLAMPS_LOCKED = false) {
   PVSOutputBuilder builder_(_fbb);
   builder_.add_EPOCH_TAI_S(EPOCH_TAI_S);
   builder_.add_SIM_TIME_S(SIM_TIME_S);
+  builder_.add_CATCH_STATE(CATCH_STATE);
+  builder_.add_BUOYANCY_STATE(BUOYANCY_STATE);
+  builder_.add_PARACHUTE_STATES(PARACHUTE_STATES);
+  builder_.add_BREAKUP_EVENTS(BREAKUP_EVENTS);
+  builder_.add_STAGE_SEPARATION_EVENTS(STAGE_SEPARATION_EVENTS);
   builder_.add_SHOTS(SHOTS);
   builder_.add_WEAPONS(WEAPONS);
   builder_.add_CHECKPOINT(CHECKPOINT);
@@ -3336,6 +4679,7 @@ inline ::flatbuffers::Offset<PVSOutput> CreatePVSOutput(
   builder_.add_VELOCITY_FIXED_M_S(VELOCITY_FIXED_M_S);
   builder_.add_POSITION_FIXED_M(POSITION_FIXED_M);
   builder_.add_CENTER_NAIF_ID(CENTER_NAIF_ID);
+  builder_.add_CLAMPS_LOCKED(CLAMPS_LOCKED);
   builder_.add_AIR_BASIS(AIR_BASIS);
   builder_.add_TRANSFER_PHASE(TRANSFER_PHASE);
   builder_.add_PHASE(PHASE);
@@ -3372,7 +4716,13 @@ inline ::flatbuffers::Offset<PVSOutput> CreatePVSOutputDirect(
     uint32_t GROUND_PATCH_ID = 0,
     const std::vector<uint8_t> *CHECKPOINT = nullptr,
     const std::vector<::flatbuffers::Offset<PVSWeaponState>> *WEAPONS = nullptr,
-    const std::vector<::flatbuffers::Offset<PVSShot>> *SHOTS = nullptr) {
+    const std::vector<::flatbuffers::Offset<PVSShot>> *SHOTS = nullptr,
+    const std::vector<::flatbuffers::Offset<PVSStageSeparationEvent>> *STAGE_SEPARATION_EVENTS = nullptr,
+    const std::vector<::flatbuffers::Offset<PVSBreakupEvent>> *BREAKUP_EVENTS = nullptr,
+    const std::vector<::flatbuffers::Offset<PVSParachuteState>> *PARACHUTE_STATES = nullptr,
+    ::flatbuffers::Offset<PVSBuoyancyState> BUOYANCY_STATE = 0,
+    ::flatbuffers::Offset<PVSCatchState> CATCH_STATE = 0,
+    bool CLAMPS_LOCKED = false) {
   auto ENGINES__ = ENGINES ? _fbb.CreateVector<::flatbuffers::Offset<PVSEngine>>(*ENGINES) : 0;
   auto WHEELS__ = WHEELS ? _fbb.CreateVector<::flatbuffers::Offset<PVSWheel>>(*WHEELS) : 0;
   auto PARTS__ = PARTS ? _fbb.CreateVector<::flatbuffers::Offset<PVSPart>>(*PARTS) : 0;
@@ -3380,6 +4730,9 @@ inline ::flatbuffers::Offset<PVSOutput> CreatePVSOutputDirect(
   auto CHECKPOINT__ = CHECKPOINT ? _fbb.CreateVector<uint8_t>(*CHECKPOINT) : 0;
   auto WEAPONS__ = WEAPONS ? _fbb.CreateVector<::flatbuffers::Offset<PVSWeaponState>>(*WEAPONS) : 0;
   auto SHOTS__ = SHOTS ? _fbb.CreateVector<::flatbuffers::Offset<PVSShot>>(*SHOTS) : 0;
+  auto STAGE_SEPARATION_EVENTS__ = STAGE_SEPARATION_EVENTS ? _fbb.CreateVector<::flatbuffers::Offset<PVSStageSeparationEvent>>(*STAGE_SEPARATION_EVENTS) : 0;
+  auto BREAKUP_EVENTS__ = BREAKUP_EVENTS ? _fbb.CreateVector<::flatbuffers::Offset<PVSBreakupEvent>>(*BREAKUP_EVENTS) : 0;
+  auto PARACHUTE_STATES__ = PARACHUTE_STATES ? _fbb.CreateVector<::flatbuffers::Offset<PVSParachuteState>>(*PARACHUTE_STATES) : 0;
   return CreatePVSOutput(
       _fbb,
       SIM_TIME_S,
@@ -3408,7 +4761,13 @@ inline ::flatbuffers::Offset<PVSOutput> CreatePVSOutputDirect(
       GROUND_PATCH_ID,
       CHECKPOINT__,
       WEAPONS__,
-      SHOTS__);
+      SHOTS__,
+      STAGE_SEPARATION_EVENTS__,
+      BREAKUP_EVENTS__,
+      PARACHUTE_STATES__,
+      BUOYANCY_STATE,
+      CATCH_STATE,
+      CLAMPS_LOCKED);
 }
 
 /// Piloted Vehicle Step

@@ -1,0 +1,831 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "pvnSourceKind": {
+      "type": "string",
+      "enum": [
+        "Unspecified",
+        "ElementSet",
+        "Ephemeris",
+        "Observation",
+        "Reference",
+        "Forecast",
+        "Model"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Unspecified": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "ElementSet": {
+          "value": 1,
+          "description": "Element sets of a catalog"
+        },
+        "Ephemeris": {
+          "value": 2,
+          "description": "Ephemerides: states over time, from an operator or a precise-orbit service"
+        },
+        "Observation": {
+          "value": 3,
+          "description": "Observations (ranges, angles, other measurements) that states are estimated from"
+        },
+        "Reference": {
+          "value": 4,
+          "description": "Reference registers of sites and facilities (status, dates, identity)"
+        },
+        "Forecast": {
+          "value": 5,
+          "description": "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+        },
+        "Model": {
+          "value": 6,
+          "description": "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
+        }
+      }
+    },
+    "pvnLicenseClass": {
+      "type": "string",
+      "enum": [
+        "Unspecified",
+        "Reproducible",
+        "CiteOnly",
+        "ShareAlike",
+        "NonCommercial"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Unspecified": {
+          "value": 0,
+          "description": "Not stated. Never a grant: treated as CiteOnly."
+        },
+        "Reproducible": {
+          "value": 1,
+          "description": "The records may be republished, with the credit the terms ask."
+        },
+        "CiteOnly": {
+          "value": 2,
+          "description": "The records are computed on and cited, never republished."
+        },
+        "ShareAlike": {
+          "value": 3,
+          "description": "The records may be republished under the same terms, which every derived record carries."
+        },
+        "NonCommercial": {
+          "value": 4,
+          "description": "The records may be republished for non-commercial use only."
+        }
+      }
+    },
+    "wldPlaceRule": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "BODY_FIXED",
+        "PARENT_RELATIVE",
+        "STATION_BOUND",
+        "TRAJECTORY",
+        "PILOTED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "BODY_FIXED": {
+          "value": 1,
+          "description": "Anchored in the celestial body's fixed frame."
+        },
+        "PARENT_RELATIVE": {
+          "value": 2,
+          "description": "Relative to PARENT_ENTITY_ID (seated crew, docked module, stowed rover)."
+        },
+        "STATION_BOUND": {
+          "value": 3,
+          "description": "Bound to a named VAMStation on PARENT_ENTITY_ID."
+        },
+        "TRAJECTORY": {
+          "value": 4,
+          "description": "Following a propagated orbital trajectory ($OCM/$OEM)."
+        },
+        "PILOTED": {
+          "value": 5,
+          "description": "Live piloted actor stepped by a $PVS physics module."
+        }
+      }
+    },
+    "wldDeliveryMode": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "THERE_BEFORE",
+        "CAME_ALONG",
+        "ASSEMBLED_IN_PLACE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "THERE_BEFORE": {
+          "value": 1,
+          "description": "Pre-delivered before crew arrival (cargo flight or existing installation)."
+        },
+        "CAME_ALONG": {
+          "value": 2,
+          "description": "Carried aboard the crewed vehicle and deployed on arrival."
+        },
+        "ASSEMBLED_IN_PLACE": {
+          "value": 3,
+          "description": "Constructed or assembled in place from delivered modules."
+        }
+      }
+    },
+    "wldEntityStatus": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "NOMINAL",
+        "STOWED",
+        "DEPLOYED",
+        "DOCKED",
+        "DEGRADED",
+        "WRECKED",
+        "DECOMMISSIONED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "NOMINAL": {
+          "value": 1
+        },
+        "STOWED": {
+          "value": 2
+        },
+        "DEPLOYED": {
+          "value": 3
+        },
+        "DOCKED": {
+          "value": 4
+        },
+        "DEGRADED": {
+          "value": 5
+        },
+        "WRECKED": {
+          "value": 6
+        },
+        "DECOMMISSIONED": {
+          "value": 7
+        }
+      }
+    },
+    "PVNSourceReceipt": {
+      "type": "object",
+      "description": "One retrieval of the source identified by the enclosing PVN.",
+      "properties": {
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "RFC 3339 UTC time of retrieval with three fractional digits.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_BYTES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Number of bytes covered by SOURCE_SHA256, including only the bytes\nreceived for a range request.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "Public location of the retrieved material, free of access credentials.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_VERSION": {
+          "type": "string",
+          "description": "Verbatim revision, edition or update marker when the source supplies one.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVN": {
+      "type": "object",
+      "description": "Product Provenance",
+      "properties": {
+        "SOURCE_ID": {
+          "type": "string",
+          "description": "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_KIND": {
+          "$ref": "#/definitions/pvnSourceKind",
+          "description": "What kind of data the source supplies.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Unspecified": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "ElementSet": {
+              "value": 1,
+              "description": "Element sets of a catalog"
+            },
+            "Ephemeris": {
+              "value": 2,
+              "description": "Ephemerides: states over time, from an operator or a precise-orbit service"
+            },
+            "Observation": {
+              "value": 3,
+              "description": "Observations (ranges, angles, other measurements) that states are estimated from"
+            },
+            "Reference": {
+              "value": 4,
+              "description": "Reference registers of sites and facilities (status, dates, identity)"
+            },
+            "Forecast": {
+              "value": 5,
+              "description": "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+            },
+            "Model": {
+              "value": 6,
+              "description": "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
+            }
+          },
+          "x-flatbuffer-default": "Unspecified"
+        },
+        "ORIGINATOR": {
+          "type": "string",
+          "description": "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage.",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVIDER_ID": {
+          "type": "string",
+          "description": "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data.",
+          "x-flatbuffer-type": "string"
+        },
+        "PRODUCER": {
+          "type": "string",
+          "description": "Identifier of the software that made the product from the source data,\nwith its version when it has one.",
+          "x-flatbuffer-type": "string"
+        },
+        "LICENSE_CLASS": {
+          "$ref": "#/definitions/pvnLicenseClass",
+          "description": "What the source's terms permit for the product.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Unspecified": {
+              "value": 0,
+              "description": "Not stated. Never a grant: treated as CiteOnly."
+            },
+            "Reproducible": {
+              "value": 1,
+              "description": "The records may be republished, with the credit the terms ask."
+            },
+            "CiteOnly": {
+              "value": 2,
+              "description": "The records are computed on and cited, never republished."
+            },
+            "ShareAlike": {
+              "value": 3,
+              "description": "The records may be republished under the same terms, which every derived record carries."
+            },
+            "NonCommercial": {
+              "value": 4,
+              "description": "The records may be republished for non-commercial use only."
+            }
+          },
+          "x-flatbuffer-default": "Unspecified"
+        },
+        "LICENSE_ID": {
+          "type": "string",
+          "description": "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register.",
+          "x-flatbuffer-type": "string"
+        },
+        "LINEAGE": {
+          "type": "string",
+          "description": "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL).",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_VERSION": {
+          "type": "string",
+          "description": "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp.",
+          "x-flatbuffer-type": "string"
+        },
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "RFC 3339 UTC fixed-millisecond time the source material was retrieved.\nFor several retrievals this is the latest time in SOURCE_RECEIPTS.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_BYTES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "PRODUCER_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_RECEIPTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PVNSourceReceipt"
+          },
+          "description": "An absent or empty vector leaves the scalar fields above in effect\nfor one retrieval.\nFor several retrievals, list every capture of the same SOURCE_ID\nand SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.\nOrder by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,\nascending by UTF-8 bytes with an absent revision treated as empty.\nLeave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and\nSOURCE_BYTES at zero. Each digest and length describes one retrieval.",
+          "x-flatbuffer-type": "[PVNSourceReceipt]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "WLDVector3": {
+      "type": "object",
+      "description": "Three-component double vector in SI meters.",
+      "properties": {
+        "X": {
+          "type": "number"
+        },
+        "Y": {
+          "type": "number"
+        },
+        "Z": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "WLDQuaternion": {
+      "type": "object",
+      "description": "Unit quaternion (W scalar part).",
+      "properties": {
+        "X": {
+          "type": "number"
+        },
+        "Y": {
+          "type": "number"
+        },
+        "Z": {
+          "type": "number"
+        },
+        "W": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "WLDMechanismState": {
+      "type": "object",
+      "description": "State of one articulated mechanism or hatch on a world entity.",
+      "properties": {
+        "MECHANISM_ID": {
+          "type": "string",
+          "description": "Mechanism identifier matching VAM/PVS node or station name.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "VALUE": {
+          "type": "number",
+          "description": "Current normalized position or angle (0 stowed to 1 deployed, or rad).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TARGET_VALUE": {
+          "type": "number",
+          "description": "Target value for an in-progress motion.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "START_EPOCH_TAI_S": {
+          "type": "number",
+          "description": "Motion start and end epochs in TAI seconds since J2000.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "END_EPOCH_TAI_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LOCKED": {
+          "type": "boolean",
+          "description": "True when safety interlocks prevent motion.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "required": [
+        "MECHANISM_ID"
+      ],
+      "additionalProperties": false
+    },
+    "WLDRoomState": {
+      "type": "object",
+      "description": "Pressurized room or airlock state inside a cabin, station, or habitat.",
+      "properties": {
+        "ROOM_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PRESSURE_PA": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TEMPERATURE_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OXYGEN_FRACTION": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CO2_PA": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "POWERED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        }
+      },
+      "required": [
+        "ROOM_ID"
+      ],
+      "additionalProperties": false
+    },
+    "WLDResourceStore": {
+      "type": "object",
+      "description": "One consumable resource store (propellant, battery energy, O2, water, CO2).",
+      "properties": {
+        "RESOURCE_KEY": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "QUANTITY": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CAPACITY": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "UNITS": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "NET_RATE_PER_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "required": [
+        "RESOURCE_KEY"
+      ],
+      "additionalProperties": false
+    },
+    "WLDEntity": {
+      "type": "object",
+      "description": "One persistent entity in the world state.",
+      "properties": {
+        "ENTITY_ID": {
+          "type": "string",
+          "description": "Stable unique identifier within the world.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "NAME": {
+          "type": "string",
+          "description": "Human-readable display name.",
+          "x-flatbuffer-type": "string"
+        },
+        "ENTITY_KIND": {
+          "type": "string",
+          "description": "Canonical domain kind (e.g. \"LAUNCH_VEHICLE\", \"STATION\", \"OUTPOST_HAB\", \"SOLAR_ARRAY\", \"ROVER\", \"PERSON\", \"REFLECTOR\").",
+          "x-flatbuffer-type": "string"
+        },
+        "STATUS": {
+          "$ref": "#/definitions/wldEntityStatus",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "NOMINAL": {
+              "value": 1
+            },
+            "STOWED": {
+              "value": 2
+            },
+            "DEPLOYED": {
+              "value": 3
+            },
+            "DOCKED": {
+              "value": 4
+            },
+            "DEGRADED": {
+              "value": 5
+            },
+            "WRECKED": {
+              "value": 6
+            },
+            "DECOMMISSIONED": {
+              "value": 7
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "PLACE_RULE": {
+          "$ref": "#/definitions/wldPlaceRule",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "BODY_FIXED": {
+              "value": 1,
+              "description": "Anchored in the celestial body's fixed frame."
+            },
+            "PARENT_RELATIVE": {
+              "value": 2,
+              "description": "Relative to PARENT_ENTITY_ID (seated crew, docked module, stowed rover)."
+            },
+            "STATION_BOUND": {
+              "value": 3,
+              "description": "Bound to a named VAMStation on PARENT_ENTITY_ID."
+            },
+            "TRAJECTORY": {
+              "value": 4,
+              "description": "Following a propagated orbital trajectory ($OCM/$OEM)."
+            },
+            "PILOTED": {
+              "value": 5,
+              "description": "Live piloted actor stepped by a $PVS physics module."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "DELIVERY_MODE": {
+          "$ref": "#/definitions/wldDeliveryMode",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "THERE_BEFORE": {
+              "value": 1,
+              "description": "Pre-delivered before crew arrival (cargo flight or existing installation)."
+            },
+            "CAME_ALONG": {
+              "value": 2,
+              "description": "Carried aboard the crewed vehicle and deployed on arrival."
+            },
+            "ASSEMBLED_IN_PLACE": {
+              "value": 3,
+              "description": "Constructed or assembled in place from delivered modules."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "BODY_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF ID of the central body (399 Earth, 301 Moon, 499 Mars). 0 if unset.",
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "0"
+        },
+        "FRAME_NAME": {
+          "type": "string",
+          "description": "Body-fixed frame name (e.g. \"WGS84\", \"MOON_ME\", \"IAU_MARS\").",
+          "x-flatbuffer-type": "string"
+        },
+        "PARENT_ENTITY_ID": {
+          "type": "string",
+          "description": "Parent entity ID for PARENT_RELATIVE or STATION_BOUND placement.",
+          "x-flatbuffer-type": "string"
+        },
+        "STATION_ID": {
+          "type": "string",
+          "description": "Named VAMStation on PARENT_ENTITY_ID when STATION_BOUND.",
+          "x-flatbuffer-type": "string"
+        },
+        "POSITION_M": {
+          "$ref": "#/definitions/WLDVector3",
+          "description": "Position in body-fixed or parent-local frame, m.",
+          "x-flatbuffer-type": "WLDVector3"
+        },
+        "VELOCITY_M_S": {
+          "$ref": "#/definitions/WLDVector3",
+          "description": "Velocity in body-fixed or parent-local frame, m/s.",
+          "x-flatbuffer-type": "WLDVector3"
+        },
+        "ORIENTATION": {
+          "$ref": "#/definitions/WLDQuaternion",
+          "description": "Orientation quaternion (entity-to-parent or entity-to-body-fixed).",
+          "x-flatbuffer-type": "WLDQuaternion"
+        },
+        "VAS_CID": {
+          "type": "string",
+          "description": "Content addresses of linked canonical definitions.",
+          "x-flatbuffer-type": "string"
+        },
+        "ROC_CID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "VAM_CID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PVD_VEHICLE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "SIT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "DMG_CID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PHYSICS_HOST_PEER_ID": {
+          "type": "string",
+          "description": "Active physics host peer ID (co-op authority).",
+          "x-flatbuffer-type": "string"
+        },
+        "SEAT_HOLDER_PEER_ID": {
+          "type": "string",
+          "description": "Current seated operator peer ID (empty when unattended).",
+          "x-flatbuffer-type": "string"
+        },
+        "CONNECTED_ENTITY_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Linked outpost power/propellant/comms grid entity IDs.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "MECHANISMS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WLDMechanismState"
+          },
+          "x-flatbuffer-type": "[WLDMechanismState]"
+        },
+        "ROOMS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WLDRoomState"
+          },
+          "x-flatbuffer-type": "[WLDRoomState]"
+        },
+        "STORES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WLDResourceStore"
+          },
+          "x-flatbuffer-type": "[WLDResourceStore]"
+        },
+        "LAST_ORDER_SEQUENCE": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Last order sequence number that mutated this entity.",
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
+        }
+      },
+      "required": [
+        "ENTITY_ID"
+      ],
+      "additionalProperties": false
+    },
+    "WLD": {
+      "type": "object",
+      "description": "Persistent World State ($WLD)",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Unique world identifier.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "SCENARIO_ID": {
+          "type": "string",
+          "description": "Linked scenario identifier ($SCN.ID).",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH_TAI_S": {
+          "type": "number",
+          "description": "World epoch in TAI seconds after J2000 (JD 2451545.0 TAI).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EPOCH_UTC": {
+          "type": "string",
+          "description": "ISO 8601 UTC timestamp matching EPOCH_TAI_S.",
+          "x-flatbuffer-type": "string"
+        },
+        "IS_CHECKPOINT": {
+          "type": "boolean",
+          "description": "True for a complete world checkpoint; false for a delta containing only mutated entities.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "PARENT_WLD_CID": {
+          "type": "string",
+          "description": "CIDv1 of the prior $WLD checkpoint this record builds on.",
+          "x-flatbuffer-type": "string"
+        },
+        "LAST_ORDER_SEQUENCE": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Highest $ORD sequence number folded into this state.",
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
+        },
+        "LAST_ORDER_CID": {
+          "type": "string",
+          "description": "CIDv1 of the last folded $ORD record.",
+          "x-flatbuffer-type": "string"
+        },
+        "STATE_HASH_SHA256": {
+          "type": "string",
+          "description": "Deterministic SHA-256 hex digest of canonical folded state.",
+          "x-flatbuffer-type": "string"
+        },
+        "ENTITIES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WLDEntity"
+          },
+          "description": "World entities (complete list for checkpoints, changed entities for deltas).",
+          "x-flatbuffer-type": "[WLDEntity]"
+        },
+        "REMOVED_ENTITY_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Entity IDs removed in a delta record.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "PROVENANCE": {
+          "$ref": "#/definitions/PVN",
+          "x-flatbuffer-type": "PVN"
+        },
+        "NOTES": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "ID"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/WLD",
+  "x-flatbuffer-root-type": "WLD",
+  "x-flatbuffer-file-identifier": "$WLD"
+}

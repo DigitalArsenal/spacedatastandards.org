@@ -24,8 +24,28 @@ public final class pvsPhase {
    * Wrecked. The state no longer changes until a new START.
    */
   public static final int WRECKED = 4;
+  /**
+   * Clamped on launch pad awaiting liftoff release.
+   */
+  public static final int ON_PAD = 5;
+  /**
+   * Landed and resting on landing legs.
+   */
+  public static final int ON_LEGS = 6;
+  /**
+   * Docked to another orbital spacecraft or station.
+   */
+  public static final int DOCKED = 7;
+  /**
+   * Floating on ocean water following splashdown.
+   */
+  public static final int SPLASHED_DOWN = 8;
+  /**
+   * Captured and supported by launch tower catch arms.
+   */
+  public static final int CAUGHT = 9;
 
-  public static final String[] names = { "UNSPECIFIED", "ON_GROUND", "IN_AIR", "IN_SPACE", "WRECKED", };
+  public static final String[] names = { "UNSPECIFIED", "ON_GROUND", "IN_AIR", "IN_SPACE", "WRECKED", "ON_PAD", "ON_LEGS", "DOCKED", "SPLASHED_DOWN", "CAUGHT", };
 
   public static String name(int e) { return names[e]; }
 }

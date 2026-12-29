@@ -102,6 +102,24 @@ public struct VAM : IFlatbufferObject
   public int PARTSLength { get { int o = __p.__offset(32); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// What the shape of the model rests on.
   public vamMorphologyProvenance MORPHOLOGY_PROVENANCE { get { int o = __p.__offset(34); return o != 0 ? (vamMorphologyProvenance)__p.bb.GetSbyte(o + __p.bb_pos) : vamMorphologyProvenance.UNSPECIFIED; } }
+  /// Named mechanical attach sockets for multi-part assembly and snapping.
+  public VAMAttachSocket? ATTACH_SOCKETS(int j) { int o = __p.__offset(36); return o != 0 ? (VAMAttachSocket?)(new VAMAttachSocket()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int ATTACH_SOCKETSLength { get { int o = __p.__offset(36); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Engine nozzle exit anchors for plume and thrust-vector alignment.
+  public VAMNozzleExit? NOZZLE_EXITS(int j) { int o = __p.__offset(38); return o != 0 ? (VAMNozzleExit?)(new VAMNozzleExit()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int NOZZLE_EXITSLength { get { int o = __p.__offset(38); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Reaction control system thruster port anchors.
+  public VAMRcsPort? RCS_THRUSTER_PORTS(int j) { int o = __p.__offset(40); return o != 0 ? (VAMRcsPort?)(new VAMRcsPort()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int RCS_THRUSTER_PORTSLength { get { int o = __p.__offset(40); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Parachute riser attachment points.
+  public VAMChuteAnchor? CHUTE_RISER_ANCHORS(int j) { int o = __p.__offset(42); return o != 0 ? (VAMChuteAnchor?)(new VAMChuteAnchor()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int CHUTE_RISER_ANCHORSLength { get { int o = __p.__offset(42); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Landing leg pivot anchors.
+  public VAMLegPivot? LEG_PIVOTS(int j) { int o = __p.__offset(44); return o != 0 ? (VAMLegPivot?)(new VAMLegPivot()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int LEG_PIVOTSLength { get { int o = __p.__offset(44); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Interactive operator stations (seats, hatches, lifts, eyepieces).
+  public VAMStation? STATIONS(int j) { int o = __p.__offset(46); return o != 0 ? (VAMStation?)(new VAMStation()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int STATIONSLength { get { int o = __p.__offset(46); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<VAM> CreateVAM(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -119,8 +137,20 @@ public struct VAM : IFlatbufferObject
       StringOffset DPM_CIDOffset = default(StringOffset),
       Offset<VAMMetadataOnlyReview> METADATA_REVIEWOffset = default(Offset<VAMMetadataOnlyReview>),
       VectorOffset PARTSOffset = default(VectorOffset),
-      vamMorphologyProvenance MORPHOLOGY_PROVENANCE = vamMorphologyProvenance.UNSPECIFIED) {
-    builder.StartTable(16);
+      vamMorphologyProvenance MORPHOLOGY_PROVENANCE = vamMorphologyProvenance.UNSPECIFIED,
+      VectorOffset ATTACH_SOCKETSOffset = default(VectorOffset),
+      VectorOffset NOZZLE_EXITSOffset = default(VectorOffset),
+      VectorOffset RCS_THRUSTER_PORTSOffset = default(VectorOffset),
+      VectorOffset CHUTE_RISER_ANCHORSOffset = default(VectorOffset),
+      VectorOffset LEG_PIVOTSOffset = default(VectorOffset),
+      VectorOffset STATIONSOffset = default(VectorOffset)) {
+    builder.StartTable(22);
+    VAM.AddSTATIONS(builder, STATIONSOffset);
+    VAM.AddLEG_PIVOTS(builder, LEG_PIVOTSOffset);
+    VAM.AddCHUTE_RISER_ANCHORS(builder, CHUTE_RISER_ANCHORSOffset);
+    VAM.AddRCS_THRUSTER_PORTS(builder, RCS_THRUSTER_PORTSOffset);
+    VAM.AddNOZZLE_EXITS(builder, NOZZLE_EXITSOffset);
+    VAM.AddATTACH_SOCKETS(builder, ATTACH_SOCKETSOffset);
     VAM.AddPARTS(builder, PARTSOffset);
     VAM.AddMETADATA_REVIEW(builder, METADATA_REVIEWOffset);
     VAM.AddDPM_CID(builder, DPM_CIDOffset);
@@ -140,7 +170,7 @@ public struct VAM : IFlatbufferObject
     return VAM.EndVAM(builder);
   }
 
-  public static void StartVAM(FlatBufferBuilder builder) { builder.StartTable(16); }
+  public static void StartVAM(FlatBufferBuilder builder) { builder.StartTable(22); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddVERSION(FlatBufferBuilder builder, StringOffset VERSIONOffset) { builder.AddOffset(1, VERSIONOffset.Value, 0); }
   public static void AddENTITY_ID(FlatBufferBuilder builder, StringOffset ENTITY_IDOffset) { builder.AddOffset(2, ENTITY_IDOffset.Value, 0); }
@@ -172,6 +202,42 @@ public struct VAM : IFlatbufferObject
   public static VectorOffset CreatePARTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<VAMPart>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartPARTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddMORPHOLOGY_PROVENANCE(FlatBufferBuilder builder, vamMorphologyProvenance MORPHOLOGY_PROVENANCE) { builder.AddSbyte(15, (sbyte)MORPHOLOGY_PROVENANCE, 0); }
+  public static void AddATTACH_SOCKETS(FlatBufferBuilder builder, VectorOffset ATTACH_SOCKETSOffset) { builder.AddOffset(16, ATTACH_SOCKETSOffset.Value, 0); }
+  public static VectorOffset CreateATTACH_SOCKETSVector(FlatBufferBuilder builder, Offset<VAMAttachSocket>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateATTACH_SOCKETSVectorBlock(FlatBufferBuilder builder, Offset<VAMAttachSocket>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateATTACH_SOCKETSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<VAMAttachSocket>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateATTACH_SOCKETSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<VAMAttachSocket>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartATTACH_SOCKETSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddNOZZLE_EXITS(FlatBufferBuilder builder, VectorOffset NOZZLE_EXITSOffset) { builder.AddOffset(17, NOZZLE_EXITSOffset.Value, 0); }
+  public static VectorOffset CreateNOZZLE_EXITSVector(FlatBufferBuilder builder, Offset<VAMNozzleExit>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateNOZZLE_EXITSVectorBlock(FlatBufferBuilder builder, Offset<VAMNozzleExit>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateNOZZLE_EXITSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<VAMNozzleExit>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateNOZZLE_EXITSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<VAMNozzleExit>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartNOZZLE_EXITSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddRCS_THRUSTER_PORTS(FlatBufferBuilder builder, VectorOffset RCS_THRUSTER_PORTSOffset) { builder.AddOffset(18, RCS_THRUSTER_PORTSOffset.Value, 0); }
+  public static VectorOffset CreateRCS_THRUSTER_PORTSVector(FlatBufferBuilder builder, Offset<VAMRcsPort>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateRCS_THRUSTER_PORTSVectorBlock(FlatBufferBuilder builder, Offset<VAMRcsPort>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateRCS_THRUSTER_PORTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<VAMRcsPort>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateRCS_THRUSTER_PORTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<VAMRcsPort>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartRCS_THRUSTER_PORTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddCHUTE_RISER_ANCHORS(FlatBufferBuilder builder, VectorOffset CHUTE_RISER_ANCHORSOffset) { builder.AddOffset(19, CHUTE_RISER_ANCHORSOffset.Value, 0); }
+  public static VectorOffset CreateCHUTE_RISER_ANCHORSVector(FlatBufferBuilder builder, Offset<VAMChuteAnchor>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateCHUTE_RISER_ANCHORSVectorBlock(FlatBufferBuilder builder, Offset<VAMChuteAnchor>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCHUTE_RISER_ANCHORSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<VAMChuteAnchor>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCHUTE_RISER_ANCHORSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<VAMChuteAnchor>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartCHUTE_RISER_ANCHORSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddLEG_PIVOTS(FlatBufferBuilder builder, VectorOffset LEG_PIVOTSOffset) { builder.AddOffset(20, LEG_PIVOTSOffset.Value, 0); }
+  public static VectorOffset CreateLEG_PIVOTSVector(FlatBufferBuilder builder, Offset<VAMLegPivot>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateLEG_PIVOTSVectorBlock(FlatBufferBuilder builder, Offset<VAMLegPivot>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateLEG_PIVOTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<VAMLegPivot>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateLEG_PIVOTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<VAMLegPivot>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartLEG_PIVOTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddSTATIONS(FlatBufferBuilder builder, VectorOffset STATIONSOffset) { builder.AddOffset(21, STATIONSOffset.Value, 0); }
+  public static VectorOffset CreateSTATIONSVector(FlatBufferBuilder builder, Offset<VAMStation>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateSTATIONSVectorBlock(FlatBufferBuilder builder, Offset<VAMStation>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSTATIONSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<VAMStation>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSTATIONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<VAMStation>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSTATIONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<VAM> EndVAM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -205,6 +271,18 @@ public struct VAM : IFlatbufferObject
     _o.PARTS = new List<VAMPartT>();
     for (var _j = 0; _j < this.PARTSLength; ++_j) {_o.PARTS.Add(this.PARTS(_j).HasValue ? this.PARTS(_j).Value.UnPack() : null);}
     _o.MORPHOLOGY_PROVENANCE = this.MORPHOLOGY_PROVENANCE;
+    _o.ATTACH_SOCKETS = new List<VAMAttachSocketT>();
+    for (var _j = 0; _j < this.ATTACH_SOCKETSLength; ++_j) {_o.ATTACH_SOCKETS.Add(this.ATTACH_SOCKETS(_j).HasValue ? this.ATTACH_SOCKETS(_j).Value.UnPack() : null);}
+    _o.NOZZLE_EXITS = new List<VAMNozzleExitT>();
+    for (var _j = 0; _j < this.NOZZLE_EXITSLength; ++_j) {_o.NOZZLE_EXITS.Add(this.NOZZLE_EXITS(_j).HasValue ? this.NOZZLE_EXITS(_j).Value.UnPack() : null);}
+    _o.RCS_THRUSTER_PORTS = new List<VAMRcsPortT>();
+    for (var _j = 0; _j < this.RCS_THRUSTER_PORTSLength; ++_j) {_o.RCS_THRUSTER_PORTS.Add(this.RCS_THRUSTER_PORTS(_j).HasValue ? this.RCS_THRUSTER_PORTS(_j).Value.UnPack() : null);}
+    _o.CHUTE_RISER_ANCHORS = new List<VAMChuteAnchorT>();
+    for (var _j = 0; _j < this.CHUTE_RISER_ANCHORSLength; ++_j) {_o.CHUTE_RISER_ANCHORS.Add(this.CHUTE_RISER_ANCHORS(_j).HasValue ? this.CHUTE_RISER_ANCHORS(_j).Value.UnPack() : null);}
+    _o.LEG_PIVOTS = new List<VAMLegPivotT>();
+    for (var _j = 0; _j < this.LEG_PIVOTSLength; ++_j) {_o.LEG_PIVOTS.Add(this.LEG_PIVOTS(_j).HasValue ? this.LEG_PIVOTS(_j).Value.UnPack() : null);}
+    _o.STATIONS = new List<VAMStationT>();
+    for (var _j = 0; _j < this.STATIONSLength; ++_j) {_o.STATIONS.Add(this.STATIONS(_j).HasValue ? this.STATIONS(_j).Value.UnPack() : null);}
   }
   public static Offset<VAM> Pack(FlatBufferBuilder builder, VAMT _o) {
     if (_o == null) return default(Offset<VAM>);
@@ -237,6 +315,42 @@ public struct VAM : IFlatbufferObject
       for (var _j = 0; _j < __PARTS.Length; ++_j) { __PARTS[_j] = VAMPart.Pack(builder, _o.PARTS[_j]); }
       _PARTS = CreatePARTSVector(builder, __PARTS);
     }
+    var _ATTACH_SOCKETS = default(VectorOffset);
+    if (_o.ATTACH_SOCKETS != null) {
+      var __ATTACH_SOCKETS = new Offset<VAMAttachSocket>[_o.ATTACH_SOCKETS.Count];
+      for (var _j = 0; _j < __ATTACH_SOCKETS.Length; ++_j) { __ATTACH_SOCKETS[_j] = VAMAttachSocket.Pack(builder, _o.ATTACH_SOCKETS[_j]); }
+      _ATTACH_SOCKETS = CreateATTACH_SOCKETSVector(builder, __ATTACH_SOCKETS);
+    }
+    var _NOZZLE_EXITS = default(VectorOffset);
+    if (_o.NOZZLE_EXITS != null) {
+      var __NOZZLE_EXITS = new Offset<VAMNozzleExit>[_o.NOZZLE_EXITS.Count];
+      for (var _j = 0; _j < __NOZZLE_EXITS.Length; ++_j) { __NOZZLE_EXITS[_j] = VAMNozzleExit.Pack(builder, _o.NOZZLE_EXITS[_j]); }
+      _NOZZLE_EXITS = CreateNOZZLE_EXITSVector(builder, __NOZZLE_EXITS);
+    }
+    var _RCS_THRUSTER_PORTS = default(VectorOffset);
+    if (_o.RCS_THRUSTER_PORTS != null) {
+      var __RCS_THRUSTER_PORTS = new Offset<VAMRcsPort>[_o.RCS_THRUSTER_PORTS.Count];
+      for (var _j = 0; _j < __RCS_THRUSTER_PORTS.Length; ++_j) { __RCS_THRUSTER_PORTS[_j] = VAMRcsPort.Pack(builder, _o.RCS_THRUSTER_PORTS[_j]); }
+      _RCS_THRUSTER_PORTS = CreateRCS_THRUSTER_PORTSVector(builder, __RCS_THRUSTER_PORTS);
+    }
+    var _CHUTE_RISER_ANCHORS = default(VectorOffset);
+    if (_o.CHUTE_RISER_ANCHORS != null) {
+      var __CHUTE_RISER_ANCHORS = new Offset<VAMChuteAnchor>[_o.CHUTE_RISER_ANCHORS.Count];
+      for (var _j = 0; _j < __CHUTE_RISER_ANCHORS.Length; ++_j) { __CHUTE_RISER_ANCHORS[_j] = VAMChuteAnchor.Pack(builder, _o.CHUTE_RISER_ANCHORS[_j]); }
+      _CHUTE_RISER_ANCHORS = CreateCHUTE_RISER_ANCHORSVector(builder, __CHUTE_RISER_ANCHORS);
+    }
+    var _LEG_PIVOTS = default(VectorOffset);
+    if (_o.LEG_PIVOTS != null) {
+      var __LEG_PIVOTS = new Offset<VAMLegPivot>[_o.LEG_PIVOTS.Count];
+      for (var _j = 0; _j < __LEG_PIVOTS.Length; ++_j) { __LEG_PIVOTS[_j] = VAMLegPivot.Pack(builder, _o.LEG_PIVOTS[_j]); }
+      _LEG_PIVOTS = CreateLEG_PIVOTSVector(builder, __LEG_PIVOTS);
+    }
+    var _STATIONS = default(VectorOffset);
+    if (_o.STATIONS != null) {
+      var __STATIONS = new Offset<VAMStation>[_o.STATIONS.Count];
+      for (var _j = 0; _j < __STATIONS.Length; ++_j) { __STATIONS[_j] = VAMStation.Pack(builder, _o.STATIONS[_j]); }
+      _STATIONS = CreateSTATIONSVector(builder, __STATIONS);
+    }
     return CreateVAM(
       builder,
       _ID,
@@ -254,7 +368,13 @@ public struct VAM : IFlatbufferObject
       _DPM_CID,
       _METADATA_REVIEW,
       _PARTS,
-      _o.MORPHOLOGY_PROVENANCE);
+      _o.MORPHOLOGY_PROVENANCE,
+      _ATTACH_SOCKETS,
+      _NOZZLE_EXITS,
+      _RCS_THRUSTER_PORTS,
+      _CHUTE_RISER_ANCHORS,
+      _LEG_PIVOTS,
+      _STATIONS);
   }
 }
 
@@ -276,6 +396,12 @@ public class VAMT
   public VAMMetadataOnlyReviewT METADATA_REVIEW { get; set; }
   public List<VAMPartT> PARTS { get; set; }
   public vamMorphologyProvenance MORPHOLOGY_PROVENANCE { get; set; }
+  public List<VAMAttachSocketT> ATTACH_SOCKETS { get; set; }
+  public List<VAMNozzleExitT> NOZZLE_EXITS { get; set; }
+  public List<VAMRcsPortT> RCS_THRUSTER_PORTS { get; set; }
+  public List<VAMChuteAnchorT> CHUTE_RISER_ANCHORS { get; set; }
+  public List<VAMLegPivotT> LEG_PIVOTS { get; set; }
+  public List<VAMStationT> STATIONS { get; set; }
 
   public VAMT() {
     this.ID = null;
@@ -294,6 +420,12 @@ public class VAMT
     this.METADATA_REVIEW = null;
     this.PARTS = null;
     this.MORPHOLOGY_PROVENANCE = vamMorphologyProvenance.UNSPECIFIED;
+    this.ATTACH_SOCKETS = null;
+    this.NOZZLE_EXITS = null;
+    this.RCS_THRUSTER_PORTS = null;
+    this.CHUTE_RISER_ANCHORS = null;
+    this.LEG_PIVOTS = null;
+    this.STATIONS = null;
   }
   public static VAMT DeserializeFromBinary(byte[] fbBuffer) {
     return VAM.GetRootAsVAM(new ByteBuffer(fbBuffer)).UnPack();
@@ -327,6 +459,12 @@ static public class VAMVerify
       && verifier.VerifyTable(tablePos, 30 /*METADATA_REVIEW*/, VAMMetadataOnlyReviewVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 32 /*PARTS*/, VAMPartVerify.Verify, false)
       && verifier.VerifyField(tablePos, 34 /*MORPHOLOGY_PROVENANCE*/, 1 /*vamMorphologyProvenance*/, 1, false)
+      && verifier.VerifyVectorOfTables(tablePos, 36 /*ATTACH_SOCKETS*/, VAMAttachSocketVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 38 /*NOZZLE_EXITS*/, VAMNozzleExitVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 40 /*RCS_THRUSTER_PORTS*/, VAMRcsPortVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 42 /*CHUTE_RISER_ANCHORS*/, VAMChuteAnchorVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 44 /*LEG_PIVOTS*/, VAMLegPivotVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 46 /*STATIONS*/, VAMStationVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

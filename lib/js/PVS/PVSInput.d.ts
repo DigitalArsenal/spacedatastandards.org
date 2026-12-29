@@ -3,6 +3,7 @@ import { PVSAir, PVSAirT } from './PVSAir.js';
 import { PVSBody, PVSBodyT } from './PVSBody.js';
 import { PVSControls, PVSControlsT } from './PVSControls.js';
 import { PVSGround, PVSGroundT } from './PVSGround.js';
+import { PVSOceanState, PVSOceanStateT } from './PVSOceanState.js';
 import { PVSStartState, PVSStartStateT } from './PVSStartState.js';
 import { PVSVector, PVSVectorT } from './PVSVector.js';
 /**
@@ -59,6 +60,10 @@ export declare class PVSInput implements flatbuffers.IUnpackableObject<PVSInputT
      * Asks for PVSOutput.CHECKPOINT.
      */
     WANT_CHECKPOINT(): boolean;
+    /**
+     * Deterministic ocean sea-state summary for splashdown buoyancy solvers.
+     */
+    OCEAN(obj?: PVSOceanState): PVSOceanState | null;
     static startPVSInput(builder: flatbuffers.Builder): void;
     static addStart(builder: flatbuffers.Builder, STARTOffset: flatbuffers.Offset): void;
     static addSimTimeS(builder: flatbuffers.Builder, SIM_TIME_S: number): void;
@@ -73,6 +78,7 @@ export declare class PVSInput implements flatbuffers.IUnpackableObject<PVSInputT
     static addAir(builder: flatbuffers.Builder, AIROffset: flatbuffers.Offset): void;
     static addGround(builder: flatbuffers.Builder, GROUNDOffset: flatbuffers.Offset): void;
     static addWantCheckpoint(builder: flatbuffers.Builder, WANT_CHECKPOINT: boolean): void;
+    static addOcean(builder: flatbuffers.Builder, OCEANOffset: flatbuffers.Offset): void;
     static endPVSInput(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): PVSInputT;
     unpackTo(_o: PVSInputT): void;
@@ -89,7 +95,8 @@ export declare class PVSInputT implements flatbuffers.IGeneratedObject {
     AIR: PVSAirT | null;
     GROUND: PVSGroundT | null;
     WANT_CHECKPOINT: boolean;
-    constructor(START?: PVSStartStateT | null, SIM_TIME_S?: number, STEP_S?: number, STEP_COUNT?: number, CONTROLS?: PVSControlsT | null, CENTER_NAIF_ID?: number, BODIES?: (PVSBodyT)[], GRAVITY_FIXED_M_S2?: PVSVectorT | null, AIR?: PVSAirT | null, GROUND?: PVSGroundT | null, WANT_CHECKPOINT?: boolean);
+    OCEAN: PVSOceanStateT | null;
+    constructor(START?: PVSStartStateT | null, SIM_TIME_S?: number, STEP_S?: number, STEP_COUNT?: number, CONTROLS?: PVSControlsT | null, CENTER_NAIF_ID?: number, BODIES?: (PVSBodyT)[], GRAVITY_FIXED_M_S2?: PVSVectorT | null, AIR?: PVSAirT | null, GROUND?: PVSGroundT | null, WANT_CHECKPOINT?: boolean, OCEAN?: PVSOceanStateT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PVSInput.d.ts.map

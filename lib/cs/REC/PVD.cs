@@ -157,6 +157,36 @@ public struct PVD : IFlatbufferObject
   public int WEAPONSLength { get { int o = __p.__offset(84); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// A still picture for a menu, by its $VAM. Absent when there is none yet.
   public OPPAssetRef? PREVIEW_IMAGE { get { int o = __p.__offset(86); return o != 0 ? (OPPAssetRef?)(new OPPAssetRef()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Linked $VAS assembly ID for compiled multi-part vehicles.
+  public string ASSEMBLY_ID { get { int o = __p.__offset(88); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetASSEMBLY_IDBytes() { return __p.__vector_as_span<byte>(88, 1); }
+#else
+  public ArraySegment<byte>? GetASSEMBLY_IDBytes() { return __p.__vector_as_arraysegment(88); }
+#endif
+  public byte[] GetASSEMBLY_IDArray() { return __p.__vector_as_array<byte>(88); }
+  /// CIDv1 of the $VAS assembly record driving this vehicle.
+  public string ASSEMBLY_CID { get { int o = __p.__offset(90); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetASSEMBLY_CIDBytes() { return __p.__vector_as_span<byte>(90, 1); }
+#else
+  public ArraySegment<byte>? GetASSEMBLY_CIDBytes() { return __p.__vector_as_arraysegment(90); }
+#endif
+  public byte[] GetASSEMBLY_CIDArray() { return __p.__vector_as_array<byte>(90); }
+  /// CIDv1 of the compiled $ROC rocket configuration record.
+  public string ROC_CID { get { int o = __p.__offset(92); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetROC_CIDBytes() { return __p.__vector_as_span<byte>(92, 1); }
+#else
+  public ArraySegment<byte>? GetROC_CIDBytes() { return __p.__vector_as_arraysegment(92); }
+#endif
+  public byte[] GetROC_CIDArray() { return __p.__vector_as_array<byte>(92); }
+  /// Number of discrete flight stages in the vehicle; -1 when not staged.
+  public short STAGE_COUNT { get { int o = __p.__offset(94); return o != 0 ? __p.bb.GetShort(o + __p.bb_pos) : (short)-1; } }
+  /// Number of deployable parachute stages/canopies; -1 when none.
+  public short PARACHUTE_COUNT { get { int o = __p.__offset(96); return o != 0 ? __p.bb.GetShort(o + __p.bb_pos) : (short)-1; } }
+  /// Principal dry moments of inertia (Ixx, Iyy, Izz) about body origin, kg*m^2.
+  public PVSVector? EMPTY_INERTIA_KG_M2 { get { int o = __p.__offset(98); return o != 0 ? (PVSVector?)(new PVSVector()).__assign(o + __p.bb_pos, __p.bb) : null; } }
 
   public static Offset<PVD> CreatePVD(FlatBufferBuilder builder,
       StringOffset VEHICLE_IDOffset = default(StringOffset),
@@ -200,8 +230,14 @@ public struct PVD : IFlatbufferObject
       StringOffset DRIVE_KINDOffset = default(StringOffset),
       StringOffset ROLEOffset = default(StringOffset),
       VectorOffset WEAPONSOffset = default(VectorOffset),
-      Offset<OPPAssetRef> PREVIEW_IMAGEOffset = default(Offset<OPPAssetRef>)) {
-    builder.StartTable(42);
+      Offset<OPPAssetRef> PREVIEW_IMAGEOffset = default(Offset<OPPAssetRef>),
+      StringOffset ASSEMBLY_IDOffset = default(StringOffset),
+      StringOffset ASSEMBLY_CIDOffset = default(StringOffset),
+      StringOffset ROC_CIDOffset = default(StringOffset),
+      short STAGE_COUNT = -1,
+      short PARACHUTE_COUNT = -1,
+      PVSVectorT EMPTY_INERTIA_KG_M2 = null) {
+    builder.StartTable(48);
     PVD.AddARMOR_MM(builder, ARMOR_MM);
     PVD.AddPOWER_W(builder, POWER_W);
     PVD.AddTOP_SPEED_M_S(builder, TOP_SPEED_M_S);
@@ -219,6 +255,10 @@ public struct PVD : IFlatbufferObject
     PVD.AddFUEL_CAPACITY_KG(builder, FUEL_CAPACITY_KG);
     PVD.AddMAXIMUM_MASS_KG(builder, MAXIMUM_MASS_KG);
     PVD.AddEMPTY_MASS_KG(builder, EMPTY_MASS_KG);
+    PVD.AddEMPTY_INERTIA_KG_M2(builder, PVSVector.Pack(builder, EMPTY_INERTIA_KG_M2));
+    PVD.AddROC_CID(builder, ROC_CIDOffset);
+    PVD.AddASSEMBLY_CID(builder, ASSEMBLY_CIDOffset);
+    PVD.AddASSEMBLY_ID(builder, ASSEMBLY_IDOffset);
     PVD.AddPREVIEW_IMAGE(builder, PREVIEW_IMAGEOffset);
     PVD.AddWEAPONS(builder, WEAPONSOffset);
     PVD.AddROLE(builder, ROLEOffset);
@@ -240,6 +280,8 @@ public struct PVD : IFlatbufferObject
     PVD.AddMODULE_VERSION(builder, MODULE_VERSIONOffset);
     PVD.AddMODULE_ID(builder, MODULE_IDOffset);
     PVD.AddVEHICLE_ID(builder, VEHICLE_IDOffset);
+    PVD.AddPARACHUTE_COUNT(builder, PARACHUTE_COUNT);
+    PVD.AddSTAGE_COUNT(builder, STAGE_COUNT);
     PVD.AddFUEL_UNLIMITED(builder, FUEL_UNLIMITED);
     PVD.AddBODY_RULE(builder, BODY_RULE);
     PVD.AddREALITY(builder, REALITY);
@@ -247,7 +289,7 @@ public struct PVD : IFlatbufferObject
     return PVD.EndPVD(builder);
   }
 
-  public static void StartPVD(FlatBufferBuilder builder) { builder.StartTable(42); }
+  public static void StartPVD(FlatBufferBuilder builder) { builder.StartTable(48); }
   public static void AddVEHICLE_ID(FlatBufferBuilder builder, StringOffset VEHICLE_IDOffset) { builder.AddOffset(0, VEHICLE_IDOffset.Value, 0); }
   public static void AddMODULE_ID(FlatBufferBuilder builder, StringOffset MODULE_IDOffset) { builder.AddOffset(1, MODULE_IDOffset.Value, 0); }
   public static void AddMODULE_VERSION(FlatBufferBuilder builder, StringOffset MODULE_VERSIONOffset) { builder.AddOffset(2, MODULE_VERSIONOffset.Value, 0); }
@@ -315,6 +357,12 @@ public struct PVD : IFlatbufferObject
   public static VectorOffset CreateWEAPONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PVDWeapon>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartWEAPONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddPREVIEW_IMAGE(FlatBufferBuilder builder, Offset<OPPAssetRef> PREVIEW_IMAGEOffset) { builder.AddOffset(41, PREVIEW_IMAGEOffset.Value, 0); }
+  public static void AddASSEMBLY_ID(FlatBufferBuilder builder, StringOffset ASSEMBLY_IDOffset) { builder.AddOffset(42, ASSEMBLY_IDOffset.Value, 0); }
+  public static void AddASSEMBLY_CID(FlatBufferBuilder builder, StringOffset ASSEMBLY_CIDOffset) { builder.AddOffset(43, ASSEMBLY_CIDOffset.Value, 0); }
+  public static void AddROC_CID(FlatBufferBuilder builder, StringOffset ROC_CIDOffset) { builder.AddOffset(44, ROC_CIDOffset.Value, 0); }
+  public static void AddSTAGE_COUNT(FlatBufferBuilder builder, short STAGE_COUNT) { builder.AddShort(45, STAGE_COUNT, -1); }
+  public static void AddPARACHUTE_COUNT(FlatBufferBuilder builder, short PARACHUTE_COUNT) { builder.AddShort(46, PARACHUTE_COUNT, -1); }
+  public static void AddEMPTY_INERTIA_KG_M2(FlatBufferBuilder builder, Offset<PVSVector> EMPTY_INERTIA_KG_M2Offset) { builder.AddStruct(47, EMPTY_INERTIA_KG_M2Offset.Value, 0); }
   public static Offset<PVD> EndPVD(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // VEHICLE_ID
@@ -376,6 +424,12 @@ public struct PVD : IFlatbufferObject
     _o.WEAPONS = new List<PVDWeaponT>();
     for (var _j = 0; _j < this.WEAPONSLength; ++_j) {_o.WEAPONS.Add(this.WEAPONS(_j).HasValue ? this.WEAPONS(_j).Value.UnPack() : null);}
     _o.PREVIEW_IMAGE = this.PREVIEW_IMAGE.HasValue ? this.PREVIEW_IMAGE.Value.UnPack() : null;
+    _o.ASSEMBLY_ID = this.ASSEMBLY_ID;
+    _o.ASSEMBLY_CID = this.ASSEMBLY_CID;
+    _o.ROC_CID = this.ROC_CID;
+    _o.STAGE_COUNT = this.STAGE_COUNT;
+    _o.PARACHUTE_COUNT = this.PARACHUTE_COUNT;
+    _o.EMPTY_INERTIA_KG_M2 = this.EMPTY_INERTIA_KG_M2.HasValue ? this.EMPTY_INERTIA_KG_M2.Value.UnPack() : null;
   }
   public static Offset<PVD> Pack(FlatBufferBuilder builder, PVDT _o) {
     if (_o == null) return default(Offset<PVD>);
@@ -418,6 +472,9 @@ public struct PVD : IFlatbufferObject
       _WEAPONS = CreateWEAPONSVector(builder, __WEAPONS);
     }
     var _PREVIEW_IMAGE = _o.PREVIEW_IMAGE == null ? default(Offset<OPPAssetRef>) : OPPAssetRef.Pack(builder, _o.PREVIEW_IMAGE);
+    var _ASSEMBLY_ID = _o.ASSEMBLY_ID == null ? default(StringOffset) : builder.CreateString(_o.ASSEMBLY_ID);
+    var _ASSEMBLY_CID = _o.ASSEMBLY_CID == null ? default(StringOffset) : builder.CreateString(_o.ASSEMBLY_CID);
+    var _ROC_CID = _o.ROC_CID == null ? default(StringOffset) : builder.CreateString(_o.ROC_CID);
     return CreatePVD(
       builder,
       _VEHICLE_ID,
@@ -461,7 +518,13 @@ public struct PVD : IFlatbufferObject
       _DRIVE_KIND,
       _ROLE,
       _WEAPONS,
-      _PREVIEW_IMAGE);
+      _PREVIEW_IMAGE,
+      _ASSEMBLY_ID,
+      _ASSEMBLY_CID,
+      _ROC_CID,
+      _o.STAGE_COUNT,
+      _o.PARACHUTE_COUNT,
+      _o.EMPTY_INERTIA_KG_M2);
   }
 }
 
@@ -509,6 +572,12 @@ public class PVDT
   public string ROLE { get; set; }
   public List<PVDWeaponT> WEAPONS { get; set; }
   public OPPAssetRefT PREVIEW_IMAGE { get; set; }
+  public string ASSEMBLY_ID { get; set; }
+  public string ASSEMBLY_CID { get; set; }
+  public string ROC_CID { get; set; }
+  public short STAGE_COUNT { get; set; }
+  public short PARACHUTE_COUNT { get; set; }
+  public PVSVectorT EMPTY_INERTIA_KG_M2 { get; set; }
 
   public PVDT() {
     this.VEHICLE_ID = null;
@@ -553,6 +622,12 @@ public class PVDT
     this.ROLE = null;
     this.WEAPONS = null;
     this.PREVIEW_IMAGE = null;
+    this.ASSEMBLY_ID = null;
+    this.ASSEMBLY_CID = null;
+    this.ROC_CID = null;
+    this.STAGE_COUNT = -1;
+    this.PARACHUTE_COUNT = -1;
+    this.EMPTY_INERTIA_KG_M2 = new PVSVectorT();
   }
   public static PVDT DeserializeFromBinary(byte[] fbBuffer) {
     return PVD.GetRootAsPVD(new ByteBuffer(fbBuffer)).UnPack();
@@ -612,6 +687,12 @@ static public class PVDVerify
       && verifier.VerifyString(tablePos, 82 /*ROLE*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 84 /*WEAPONS*/, PVDWeaponVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 86 /*PREVIEW_IMAGE*/, OPPAssetRefVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 88 /*ASSEMBLY_ID*/, false)
+      && verifier.VerifyString(tablePos, 90 /*ASSEMBLY_CID*/, false)
+      && verifier.VerifyString(tablePos, 92 /*ROC_CID*/, false)
+      && verifier.VerifyField(tablePos, 94 /*STAGE_COUNT*/, 2 /*short*/, 2, false)
+      && verifier.VerifyField(tablePos, 96 /*PARACHUTE_COUNT*/, 2 /*short*/, 2, false)
+      && verifier.VerifyField(tablePos, 98 /*EMPTY_INERTIA_KG_M2*/, 24 /*PVSVector*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

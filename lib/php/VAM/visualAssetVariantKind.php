@@ -8,12 +8,14 @@ class visualAssetVariantKind
     const OPTIMIZED = 1;
     const LOD = 2;
     const ALTERNATE = 3;
+    const INTERIOR = 4;
 
     private static $names = array(
         visualAssetVariantKind::SOURCE=>"SOURCE",
         visualAssetVariantKind::OPTIMIZED=>"OPTIMIZED",
         visualAssetVariantKind::LOD=>"LOD",
         visualAssetVariantKind::ALTERNATE=>"ALTERNATE",
+        visualAssetVariantKind::INTERIOR=>"INTERIOR",
     );
 
     public static function Name($e)

@@ -7,11 +7,23 @@ class spcProductKind
     const UNSPECIFIED = 0;
     const BUS = 1;
     const PAYLOAD = 2;
+    /// Rocket stage or propellant tank assembly.
+    const LAUNCH_STAGE = 3;
+    /// Rocket engine, thruster, or solid motor assembly.
+    const PROPULSION = 4;
+    /// Fairing, interstage, adapter, decoupler, or truss module.
+    const STRUCTURE = 5;
+    /// Parachute pack, heat shield, grid fin, or landing leg assembly.
+    const RECOVERY = 6;
 
     private static $names = array(
         spcProductKind::UNSPECIFIED=>"UNSPECIFIED",
         spcProductKind::BUS=>"BUS",
         spcProductKind::PAYLOAD=>"PAYLOAD",
+        spcProductKind::LAUNCH_STAGE=>"LAUNCH_STAGE",
+        spcProductKind::PROPULSION=>"PROPULSION",
+        spcProductKind::STRUCTURE=>"STRUCTURE",
+        spcProductKind::RECOVERY=>"RECOVERY",
     );
 
     public static function Name($e)

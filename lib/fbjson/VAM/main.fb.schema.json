@@ -7,7 +7,8 @@
         "SOURCE",
         "OPTIMIZED",
         "LOD",
-        "ALTERNATE"
+        "ALTERNATE",
+        "INTERIOR"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -23,6 +24,9 @@
         },
         "ALTERNATE": {
           "value": 3
+        },
+        "INTERIOR": {
+          "value": 4
         }
       }
     },
@@ -208,7 +212,16 @@
         "BOOSTER",
         "FAIRING",
         "CAPSULE",
-        "OTHER"
+        "OTHER",
+        "ENGINE_CLUSTER",
+        "INTERSTAGE",
+        "GRID_FIN",
+        "LANDING_LEG",
+        "PARACHUTE",
+        "DOCKING_PORT",
+        "ROBOTIC_ARM",
+        "OUTPOST_MODULE",
+        "PAD_STRUCTURE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -236,6 +249,33 @@
         "OTHER": {
           "value": 5,
           "description": "A part of a kind not listed here; NAME says what it is."
+        },
+        "ENGINE_CLUSTER": {
+          "value": 6
+        },
+        "INTERSTAGE": {
+          "value": 7
+        },
+        "GRID_FIN": {
+          "value": 8
+        },
+        "LANDING_LEG": {
+          "value": 9
+        },
+        "PARACHUTE": {
+          "value": 10
+        },
+        "DOCKING_PORT": {
+          "value": 11
+        },
+        "ROBOTIC_ARM": {
+          "value": 12
+        },
+        "OUTPOST_MODULE": {
+          "value": 13
+        },
+        "PAD_STRUCTURE": {
+          "value": 14
         }
       }
     },
@@ -584,6 +624,18 @@
         "DIMENSIONS_METERS": {
           "$ref": "#/definitions/VAMVector3",
           "x-flatbuffer-type": "VAMVector3"
+        },
+        "JOINT_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint"
+        },
+        "SKIN_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint"
         }
       },
       "additionalProperties": false
@@ -678,6 +730,9 @@
             },
             "ALTERNATE": {
               "value": 3
+            },
+            "INTERIOR": {
+              "value": 4
             }
           },
           "x-flatbuffer-default": "SOURCE"
@@ -1254,6 +1309,33 @@
             "OTHER": {
               "value": 5,
               "description": "A part of a kind not listed here; NAME says what it is."
+            },
+            "ENGINE_CLUSTER": {
+              "value": 6
+            },
+            "INTERSTAGE": {
+              "value": 7
+            },
+            "GRID_FIN": {
+              "value": 8
+            },
+            "LANDING_LEG": {
+              "value": 9
+            },
+            "PARACHUTE": {
+              "value": 10
+            },
+            "DOCKING_PORT": {
+              "value": 11
+            },
+            "ROBOTIC_ARM": {
+              "value": 12
+            },
+            "OUTPOST_MODULE": {
+              "value": 13
+            },
+            "PAD_STRUCTURE": {
+              "value": 14
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -1299,6 +1381,245 @@
       },
       "required": [
         "ID"
+      ],
+      "additionalProperties": false
+    },
+    "VAMAttachSocket": {
+      "type": "object",
+      "description": "Named mechanical attach socket on a 3D hardware model (model meters, canonical +Y up / +Z forward).",
+      "properties": {
+        "SOCKET_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PART_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "GLTF_NODE_NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "INTERFACE_CLASS": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "DIAMETER_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "POSITION_M": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "NORMAL": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "ORIENTATION": {
+          "$ref": "#/definitions/VAMQuaternion",
+          "x-flatbuffer-type": "VAMQuaternion"
+        }
+      },
+      "required": [
+        "SOCKET_ID"
+      ],
+      "additionalProperties": false
+    },
+    "VAMNozzleExit": {
+      "type": "object",
+      "description": "Engine nozzle exit anchor on a 3D model for plume rendering and thrust alignment.",
+      "properties": {
+        "NOZZLE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PART_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "GLTF_NODE_NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ENGINE_INDEX": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "-1"
+        },
+        "POSITION_M": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "THRUST_AXIS": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "EXIT_RADIUS_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "required": [
+        "NOZZLE_ID"
+      ],
+      "additionalProperties": false
+    },
+    "VAMRcsPort": {
+      "type": "object",
+      "description": "Reaction control thruster port anchor on a 3D model.",
+      "properties": {
+        "PORT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PART_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "GLTF_NODE_NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "POSITION_M": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "THRUST_AXIS": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        }
+      },
+      "required": [
+        "PORT_ID"
+      ],
+      "additionalProperties": false
+    },
+    "VAMChuteAnchor": {
+      "type": "object",
+      "description": "Parachute riser attachment anchor on a 3D capsule or booster model.",
+      "properties": {
+        "ANCHOR_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PART_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "GLTF_NODE_NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "CHUTE_INDEX": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "-1"
+        },
+        "POSITION_M": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "DEPLOY_AXIS": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        }
+      },
+      "required": [
+        "ANCHOR_ID"
+      ],
+      "additionalProperties": false
+    },
+    "VAMLegPivot": {
+      "type": "object",
+      "description": "Articulated landing-leg pivot anchor on a 3D booster or lander model.",
+      "properties": {
+        "LEG_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PART_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "GLTF_NODE_NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "LEG_INDEX": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "-1"
+        },
+        "POSITION_M": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "HINGE_AXIS": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "STOW_ANGLE_RAD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "required": [
+        "LEG_ID"
+      ],
+      "additionalProperties": false
+    },
+    "VAMStation": {
+      "type": "object",
+      "description": "Interactive operator station on a 3D asset (seat, airlock hatch, lift control, telescope eyepiece).",
+      "properties": {
+        "STATION_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "KIND": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PART_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "GLTF_NODE_NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "POSITION_M": {
+          "$ref": "#/definitions/VAMVector3",
+          "x-flatbuffer-type": "VAMVector3"
+        },
+        "ORIENTATION": {
+          "$ref": "#/definitions/VAMQuaternion",
+          "x-flatbuffer-type": "VAMQuaternion"
+        },
+        "INTERACT_RADIUS_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "required": [
+        "STATION_ID"
       ],
       "additionalProperties": false
     },
@@ -1455,6 +1776,54 @@
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ATTACH_SOCKETS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VAMAttachSocket"
+          },
+          "description": "Named mechanical attach sockets for multi-part assembly and snapping.",
+          "x-flatbuffer-type": "[VAMAttachSocket]"
+        },
+        "NOZZLE_EXITS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VAMNozzleExit"
+          },
+          "description": "Engine nozzle exit anchors for plume and thrust-vector alignment.",
+          "x-flatbuffer-type": "[VAMNozzleExit]"
+        },
+        "RCS_THRUSTER_PORTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VAMRcsPort"
+          },
+          "description": "Reaction control system thruster port anchors.",
+          "x-flatbuffer-type": "[VAMRcsPort]"
+        },
+        "CHUTE_RISER_ANCHORS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VAMChuteAnchor"
+          },
+          "description": "Parachute riser attachment points.",
+          "x-flatbuffer-type": "[VAMChuteAnchor]"
+        },
+        "LEG_PIVOTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VAMLegPivot"
+          },
+          "description": "Landing leg pivot anchors.",
+          "x-flatbuffer-type": "[VAMLegPivot]"
+        },
+        "STATIONS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VAMStation"
+          },
+          "description": "Interactive operator stations (seats, hatches, lifts, eyepieces).",
+          "x-flatbuffer-type": "[VAMStation]"
         }
       },
       "required": [

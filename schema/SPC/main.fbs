@@ -1,5 +1,5 @@
-// Hash: f675872d0938a006e41bec1eaf4f8d0cbf37f95e1626cd9d66c439e33e2e37f5
-// Version: 1.347.2
+// Hash: 4e83872b0e616462ce2259c530a1c2c8117cc315ed34e26ec9f64498c2efa75b
+// Version: 1.347.3
 // -----------------------------------END_HEADER
 // Spacecraft Product (SPC)
 // Description
@@ -59,7 +59,15 @@
 enum spcProductKind : byte {
   UNSPECIFIED = 0,
   BUS = 1,
-  PAYLOAD = 2
+  PAYLOAD = 2,
+  /// Rocket stage or propellant tank assembly.
+  LAUNCH_STAGE = 3,
+  /// Rocket engine, thruster, or solid motor assembly.
+  PROPULSION = 4,
+  /// Fairing, interstage, adapter, decoupler, or truss module.
+  STRUCTURE = 5,
+  /// Parachute pack, heat shield, grid fin, or landing leg assembly.
+  RECOVERY = 6
 }
 
 /// Whether the record is a product to select or a reference design.
@@ -393,6 +401,33 @@ table SPCActuation {
   SPEED_RPM:double = nan;
 }
 
+/// Structural load ratings and alloy properties for launch and vehicle hardware.
+table SPCStructural {
+  /// Primary structural alloy or composite (e.g. "Al-Li 2195", "304L", "CFRP").
+  MATERIAL_ALLOY:string;
+  MAX_AXIAL_LOAD_N:double = nan;
+  MAX_BENDING_MOMENT_NM:double = nan;
+  MAX_DYNAMIC_PRESSURE_PA:double = nan;
+  MAX_HEAT_FLUX_W_M2:double = nan;
+  DIAMETER_M:double = nan;
+  LENGTH_M:double = nan;
+  WALL_THICKNESS_MM:double = nan;
+  SEPARATION_IMPULSE_NS:double = nan;
+}
+
+/// Recovery subsystem ratings (parachutes, landing legs, splashdown buoyancy).
+table SPCRecovery {
+  /// Recovery architecture (e.g. "DROGUE_MAIN_CHUTE", "CRUSHABLE_LEG", "GRID_FIN").
+  RECOVERY_TYPE:string;
+  CHUTE_STAGE_COUNT:int16 = -1;
+  DEPLOY_ALTITUDE_M:double = nan;
+  DEPLOY_SPEED_LIMIT_M_S:double = nan;
+  CANOPY_CD_AREA_M2:double = nan;
+  INFLATION_TIME_S:double = nan;
+  STRUT_CRUSH_ENERGY_J:double = nan;
+  BUOYANCY_VOLUME_M3:double = nan;
+}
+
 table SPC {
   /// Product identifier, lowercase letters, digits and hyphens. Joins $OPP.ID and, for a bus, $BUS.ID.
   ID:string (required);
@@ -427,6 +462,14 @@ table SPC {
   PHOTOS:[SPCPhoto];
   /// Our 3D model of the product. Absent: none made.
   MODEL_3D:SPCModel3D;
+  /// Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here).
+  ROC_REF_ID:string;
+  STRUCTURAL:SPCStructural;
+  RECOVERY:SPCRecovery;
+  /// Published unit cost, USD. NaN: not stated.
+  UNIT_COST_USD:double = nan;
+  /// Calendar year of UNIT_COST_USD. -1: not stated.
+  COST_YEAR:int16 = -1;
 }
 
 root_type SPC;

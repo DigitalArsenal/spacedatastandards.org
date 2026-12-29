@@ -8,11 +8,11 @@ extern crate alloc;
 pub const ENUM_MIN_PVS_ASSIST: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PVS_ASSIST: u8 = 10;
+pub const ENUM_MAX_PVS_ASSIST: u8 = 17;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PVS_ASSIST: [pvsAssist; 11] = [
+pub const ENUM_VALUES_PVS_ASSIST: [pvsAssist; 18] = [
     pvsAssist::UNSPECIFIED,
     pvsAssist::OFF,
     pvsAssist::DAMP_RATES,
@@ -24,6 +24,13 @@ pub const ENUM_VALUES_PVS_ASSIST: [pvsAssist; 11] = [
     pvsAssist::POINT_FROM_CENTER,
     pvsAssist::POINT_TO_TARGET,
     pvsAssist::TRANSFER_TO_TARGET,
+    pvsAssist::POINT_NORMAL,
+    pvsAssist::POINT_ANTI_NORMAL,
+    pvsAssist::ASCENT_GUIDANCE,
+    pvsAssist::POWERED_DESCENT,
+    pvsAssist::HOVER_HOLD,
+    pvsAssist::BOOSTER_RECOVERY,
+    pvsAssist::FOLLOW_ROUTE,
 ];
 
 /// How much the module helps the pilot. Append new values only; never reorder
@@ -59,9 +66,23 @@ impl pvsAssist {
     /// Flies to PVSControls.TARGET_NAIF_ID, turns around, brakes and enters an
     /// orbit around it. PVSOutput.TRANSFER_PHASE says how far it is.
     pub const TRANSFER_TO_TARGET: Self = Self(10);
+    /// Nose along orbital angular momentum (+normal).
+    pub const POINT_NORMAL: Self = Self(11);
+    /// Nose against orbital angular momentum (-normal).
+    pub const POINT_ANTI_NORMAL: Self = Self(12);
+    /// Closed-loop rocket ascent guidance (pitch program + PEG).
+    pub const ASCENT_GUIDANCE: Self = Self(13);
+    /// Closed-loop powered descent and landing guidance.
+    pub const POWERED_DESCENT: Self = Self(14);
+    /// Hover hold over surface or landing pad.
+    pub const HOVER_HOLD: Self = Self(15);
+    /// Automated booster boostback, entry, and VTVL/catch recovery guidance.
+    pub const BOOSTER_RECOVERY: Self = Self(16);
+    /// Autonomous surface waypoint route following.
+    pub const FOLLOW_ROUTE: Self = Self(17);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 10;
+    pub const ENUM_MAX: u8 = 17;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::OFF,
@@ -74,6 +95,13 @@ impl pvsAssist {
         Self::POINT_FROM_CENTER,
         Self::POINT_TO_TARGET,
         Self::TRANSFER_TO_TARGET,
+        Self::POINT_NORMAL,
+        Self::POINT_ANTI_NORMAL,
+        Self::ASCENT_GUIDANCE,
+        Self::POWERED_DESCENT,
+        Self::HOVER_HOLD,
+        Self::BOOSTER_RECOVERY,
+        Self::FOLLOW_ROUTE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -90,6 +118,13 @@ impl pvsAssist {
             Self::POINT_FROM_CENTER => Some("POINT_FROM_CENTER"),
             Self::POINT_TO_TARGET => Some("POINT_TO_TARGET"),
             Self::TRANSFER_TO_TARGET => Some("TRANSFER_TO_TARGET"),
+            Self::POINT_NORMAL => Some("POINT_NORMAL"),
+            Self::POINT_ANTI_NORMAL => Some("POINT_ANTI_NORMAL"),
+            Self::ASCENT_GUIDANCE => Some("ASCENT_GUIDANCE"),
+            Self::POWERED_DESCENT => Some("POWERED_DESCENT"),
+            Self::HOVER_HOLD => Some("HOVER_HOLD"),
+            Self::BOOSTER_RECOVERY => Some("BOOSTER_RECOVERY"),
+            Self::FOLLOW_ROUTE => Some("FOLLOW_ROUTE"),
             _ => None,
         }
     }
@@ -155,15 +190,19 @@ impl ::flatbuffers::SimpleToVerifyInSlice for pvsAssist {}
 pub const ENUM_MIN_PVS_PLACEMENT: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PVS_PLACEMENT: u8 = 3;
+pub const ENUM_MAX_PVS_PLACEMENT: u8 = 7;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PVS_PLACEMENT: [pvsPlacement; 4] = [
+pub const ENUM_VALUES_PVS_PLACEMENT: [pvsPlacement; 8] = [
     pvsPlacement::AS_GIVEN,
     pvsPlacement::TRIMMED_FLIGHT,
     pvsPlacement::ON_WHEELS,
     pvsPlacement::CIRCULAR_ORBIT,
+    pvsPlacement::ON_PAD,
+    pvsPlacement::ON_LEGS,
+    pvsPlacement::DOCKED,
+    pvsPlacement::STOWED,
 ];
 
 /// How PVSStartState places the vehicle. Append new values only; never reorder or
@@ -188,14 +227,26 @@ impl pvsPlacement {
     /// ORBIT_NORMAL_INERTIAL and ORBIT_SIDE_INERTIAL. Position, velocity and
     /// attitude are not read.
     pub const CIRCULAR_ORBIT: Self = Self(3);
+    /// Standing vertically clamped on a real launch pad ($SIT.LAUNCH_PAD_SPEC).
+    pub const ON_PAD: Self = Self(4);
+    /// Standing on deployed landing legs on a solid celestial body.
+    pub const ON_LEGS: Self = Self(5);
+    /// Mechanically docked to a target spacecraft or station port.
+    pub const DOCKED: Self = Self(6);
+    /// Stowed and tied down inside a carrier payload bay.
+    pub const STOWED: Self = Self(7);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 3;
+    pub const ENUM_MAX: u8 = 7;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::AS_GIVEN,
         Self::TRIMMED_FLIGHT,
         Self::ON_WHEELS,
         Self::CIRCULAR_ORBIT,
+        Self::ON_PAD,
+        Self::ON_LEGS,
+        Self::DOCKED,
+        Self::STOWED,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -205,6 +256,10 @@ impl pvsPlacement {
             Self::TRIMMED_FLIGHT => Some("TRIMMED_FLIGHT"),
             Self::ON_WHEELS => Some("ON_WHEELS"),
             Self::CIRCULAR_ORBIT => Some("CIRCULAR_ORBIT"),
+            Self::ON_PAD => Some("ON_PAD"),
+            Self::ON_LEGS => Some("ON_LEGS"),
+            Self::DOCKED => Some("DOCKED"),
+            Self::STOWED => Some("STOWED"),
             _ => None,
         }
     }
@@ -490,16 +545,21 @@ impl ::flatbuffers::SimpleToVerifyInSlice for pvsGroundKind {}
 pub const ENUM_MIN_PVS_PHASE: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PVS_PHASE: u8 = 4;
+pub const ENUM_MAX_PVS_PHASE: u8 = 9;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PVS_PHASE: [pvsPhase; 5] = [
+pub const ENUM_VALUES_PVS_PHASE: [pvsPhase; 10] = [
     pvsPhase::UNSPECIFIED,
     pvsPhase::ON_GROUND,
     pvsPhase::IN_AIR,
     pvsPhase::IN_SPACE,
     pvsPhase::WRECKED,
+    pvsPhase::ON_PAD,
+    pvsPhase::ON_LEGS,
+    pvsPhase::DOCKED,
+    pvsPhase::SPLASHED_DOWN,
+    pvsPhase::CAUGHT,
 ];
 
 /// Where the vehicle is. Append new values only; never reorder or reuse
@@ -519,15 +579,30 @@ impl pvsPhase {
     pub const IN_SPACE: Self = Self(3);
     /// Wrecked. The state no longer changes until a new START.
     pub const WRECKED: Self = Self(4);
+    /// Clamped on launch pad awaiting liftoff release.
+    pub const ON_PAD: Self = Self(5);
+    /// Landed and resting on landing legs.
+    pub const ON_LEGS: Self = Self(6);
+    /// Docked to another orbital spacecraft or station.
+    pub const DOCKED: Self = Self(7);
+    /// Floating on ocean water following splashdown.
+    pub const SPLASHED_DOWN: Self = Self(8);
+    /// Captured and supported by launch tower catch arms.
+    pub const CAUGHT: Self = Self(9);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 4;
+    pub const ENUM_MAX: u8 = 9;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::ON_GROUND,
         Self::IN_AIR,
         Self::IN_SPACE,
         Self::WRECKED,
+        Self::ON_PAD,
+        Self::ON_LEGS,
+        Self::DOCKED,
+        Self::SPLASHED_DOWN,
+        Self::CAUGHT,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -538,6 +613,11 @@ impl pvsPhase {
             Self::IN_AIR => Some("IN_AIR"),
             Self::IN_SPACE => Some("IN_SPACE"),
             Self::WRECKED => Some("WRECKED"),
+            Self::ON_PAD => Some("ON_PAD"),
+            Self::ON_LEGS => Some("ON_LEGS"),
+            Self::DOCKED => Some("DOCKED"),
+            Self::SPLASHED_DOWN => Some("SPLASHED_DOWN"),
+            Self::CAUGHT => Some("CAUGHT"),
             _ => None,
         }
     }
@@ -819,11 +899,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for pvsAirBasis {}
 pub const ENUM_MIN_PVS_WARNING: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PVS_WARNING: u8 = 20;
+pub const ENUM_MAX_PVS_WARNING: u8 = 26;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PVS_WARNING: [pvsWarning; 21] = [
+pub const ENUM_VALUES_PVS_WARNING: [pvsWarning; 27] = [
     pvsWarning::UNSPECIFIED,
     pvsWarning::STALL,
     pvsWarning::OVERSPEED,
@@ -845,6 +925,12 @@ pub const ENUM_VALUES_PVS_WARNING: [pvsWarning; 21] = [
     pvsWarning::IMPACT_COURSE,
     pvsWarning::NO_CLOSED_ORBIT,
     pvsWarning::NEAR_LIGHT_SPEED,
+    pvsWarning::OVERHEAT,
+    pvsWarning::STRUCTURAL_OVERLOAD,
+    pvsWarning::CHUTE_SHRED,
+    pvsWarning::ABORT_ACTIVE,
+    pvsWarning::PAD_CLAMPED,
+    pvsWarning::OUT_OF_CORRIDOR,
 ];
 
 /// Something the pilot must know. Append new values only; never reorder or
@@ -896,9 +982,21 @@ impl pvsWarning {
     pub const NO_CLOSED_ORBIT: Self = Self(19);
     /// So fast that Newtonian motion no longer holds.
     pub const NEAR_LIGHT_SPEED: Self = Self(20);
+    /// Aerothermal heat flux exceeded structural thermal limit.
+    pub const OVERHEAT: Self = Self(21);
+    /// Structural axial or bending Margin of Safety went negative.
+    pub const STRUCTURAL_OVERLOAD: Self = Self(22);
+    /// Parachute deployed outside its dynamic-pressure or speed envelope.
+    pub const CHUTE_SHRED: Self = Self(23);
+    /// Launch escape or abort sequence is active.
+    pub const ABORT_ACTIVE: Self = Self(24);
+    /// Engines running while pad hold-down clamps remain engaged.
+    pub const PAD_CLAMPED: Self = Self(25);
+    /// Trajectory or catch approach outside safety corridor.
+    pub const OUT_OF_CORRIDOR: Self = Self(26);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 20;
+    pub const ENUM_MAX: u8 = 26;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::STALL,
@@ -921,6 +1019,12 @@ impl pvsWarning {
         Self::IMPACT_COURSE,
         Self::NO_CLOSED_ORBIT,
         Self::NEAR_LIGHT_SPEED,
+        Self::OVERHEAT,
+        Self::STRUCTURAL_OVERLOAD,
+        Self::CHUTE_SHRED,
+        Self::ABORT_ACTIVE,
+        Self::PAD_CLAMPED,
+        Self::OUT_OF_CORRIDOR,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -947,6 +1051,12 @@ impl pvsWarning {
             Self::IMPACT_COURSE => Some("IMPACT_COURSE"),
             Self::NO_CLOSED_ORBIT => Some("NO_CLOSED_ORBIT"),
             Self::NEAR_LIGHT_SPEED => Some("NEAR_LIGHT_SPEED"),
+            Self::OVERHEAT => Some("OVERHEAT"),
+            Self::STRUCTURAL_OVERLOAD => Some("STRUCTURAL_OVERLOAD"),
+            Self::CHUTE_SHRED => Some("CHUTE_SHRED"),
+            Self::ABORT_ACTIVE => Some("ABORT_ACTIVE"),
+            Self::PAD_CLAMPED => Some("PAD_CLAMPED"),
+            Self::OUT_OF_CORRIDOR => Some("OUT_OF_CORRIDOR"),
             _ => None,
         }
     }
@@ -1012,11 +1122,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for pvsWarning {}
 pub const ENUM_MIN_PVS_PART_KIND: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PVS_PART_KIND: u8 = 16;
+pub const ENUM_MAX_PVS_PART_KIND: u8 = 30;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PVS_PART_KIND: [pvsPartKind; 17] = [
+pub const ENUM_VALUES_PVS_PART_KIND: [pvsPartKind; 31] = [
     pvsPartKind::UNSPECIFIED,
     pvsPartKind::ELEVATOR,
     pvsPartKind::AILERON,
@@ -1034,6 +1144,20 @@ pub const ENUM_VALUES_PVS_PART_KIND: [pvsPartKind; 17] = [
     pvsPartKind::BARREL,
     pvsPartKind::TRACK_LEFT,
     pvsPartKind::TRACK_RIGHT,
+    pvsPartKind::GRID_FIN,
+    pvsPartKind::LANDING_LEG,
+    pvsPartKind::DOCKING_PORT,
+    pvsPartKind::CATCH_ARM,
+    pvsPartKind::CREW_ARM,
+    pvsPartKind::LIFT,
+    pvsPartKind::HATCH,
+    pvsPartKind::RAMP,
+    pvsPartKind::HOIST,
+    pvsPartKind::TIE_DOWN,
+    pvsPartKind::PARACHUTE_CANOPY,
+    pvsPartKind::FAIRING_HALF,
+    pvsPartKind::ROBOTIC_ARM_JOINT,
+    pvsPartKind::HOLD_DOWN_CLAMP,
 ];
 
 /// What a moving part is. Append new values only; never reorder or reuse
@@ -1068,9 +1192,23 @@ impl pvsPartKind {
     /// The track on the left and on the right side of a tracked vehicle.
     pub const TRACK_LEFT: Self = Self(15);
     pub const TRACK_RIGHT: Self = Self(16);
+    pub const GRID_FIN: Self = Self(17);
+    pub const LANDING_LEG: Self = Self(18);
+    pub const DOCKING_PORT: Self = Self(19);
+    pub const CATCH_ARM: Self = Self(20);
+    pub const CREW_ARM: Self = Self(21);
+    pub const LIFT: Self = Self(22);
+    pub const HATCH: Self = Self(23);
+    pub const RAMP: Self = Self(24);
+    pub const HOIST: Self = Self(25);
+    pub const TIE_DOWN: Self = Self(26);
+    pub const PARACHUTE_CANOPY: Self = Self(27);
+    pub const FAIRING_HALF: Self = Self(28);
+    pub const ROBOTIC_ARM_JOINT: Self = Self(29);
+    pub const HOLD_DOWN_CLAMP: Self = Self(30);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 16;
+    pub const ENUM_MAX: u8 = 30;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::ELEVATOR,
@@ -1089,6 +1227,20 @@ impl pvsPartKind {
         Self::BARREL,
         Self::TRACK_LEFT,
         Self::TRACK_RIGHT,
+        Self::GRID_FIN,
+        Self::LANDING_LEG,
+        Self::DOCKING_PORT,
+        Self::CATCH_ARM,
+        Self::CREW_ARM,
+        Self::LIFT,
+        Self::HATCH,
+        Self::RAMP,
+        Self::HOIST,
+        Self::TIE_DOWN,
+        Self::PARACHUTE_CANOPY,
+        Self::FAIRING_HALF,
+        Self::ROBOTIC_ARM_JOINT,
+        Self::HOLD_DOWN_CLAMP,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -1111,6 +1263,20 @@ impl pvsPartKind {
             Self::BARREL => Some("BARREL"),
             Self::TRACK_LEFT => Some("TRACK_LEFT"),
             Self::TRACK_RIGHT => Some("TRACK_RIGHT"),
+            Self::GRID_FIN => Some("GRID_FIN"),
+            Self::LANDING_LEG => Some("LANDING_LEG"),
+            Self::DOCKING_PORT => Some("DOCKING_PORT"),
+            Self::CATCH_ARM => Some("CATCH_ARM"),
+            Self::CREW_ARM => Some("CREW_ARM"),
+            Self::LIFT => Some("LIFT"),
+            Self::HATCH => Some("HATCH"),
+            Self::RAMP => Some("RAMP"),
+            Self::HOIST => Some("HOIST"),
+            Self::TIE_DOWN => Some("TIE_DOWN"),
+            Self::PARACHUTE_CANOPY => Some("PARACHUTE_CANOPY"),
+            Self::FAIRING_HALF => Some("FAIRING_HALF"),
+            Self::ROBOTIC_ARM_JOINT => Some("ROBOTIC_ARM_JOINT"),
+            Self::HOLD_DOWN_CLAMP => Some("HOLD_DOWN_CLAMP"),
             _ => None,
         }
     }
@@ -1387,6 +1553,350 @@ impl<'a> ::flatbuffers::Verifiable for pvsProjectileKind {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for pvsProjectileKind {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_PVS_BREAKUP_CAUSE: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_PVS_BREAKUP_CAUSE: u8 = 7;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_PVS_BREAKUP_CAUSE: [pvsBreakupCause; 8] = [
+    pvsBreakupCause::UNSPECIFIED,
+    pvsBreakupCause::OVERLOAD_AXIAL,
+    pvsBreakupCause::OVERLOAD_BENDING,
+    pvsBreakupCause::OVERHEAT,
+    pvsBreakupCause::IMPACT,
+    pvsBreakupCause::CHUTE_SHRED,
+    pvsBreakupCause::ENGINE_FAILURE,
+    pvsBreakupCause::RANGE_SAFETY_FTS,
+];
+
+/// Physical cause of a vehicle structural failure or breakup. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct pvsBreakupCause(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl pvsBreakupCause {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const OVERLOAD_AXIAL: Self = Self(1);
+    pub const OVERLOAD_BENDING: Self = Self(2);
+    pub const OVERHEAT: Self = Self(3);
+    pub const IMPACT: Self = Self(4);
+    pub const CHUTE_SHRED: Self = Self(5);
+    pub const ENGINE_FAILURE: Self = Self(6);
+    pub const RANGE_SAFETY_FTS: Self = Self(7);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 7;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::OVERLOAD_AXIAL,
+        Self::OVERLOAD_BENDING,
+        Self::OVERHEAT,
+        Self::IMPACT,
+        Self::CHUTE_SHRED,
+        Self::ENGINE_FAILURE,
+        Self::RANGE_SAFETY_FTS,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::OVERLOAD_AXIAL => Some("OVERLOAD_AXIAL"),
+            Self::OVERLOAD_BENDING => Some("OVERLOAD_BENDING"),
+            Self::OVERHEAT => Some("OVERHEAT"),
+            Self::IMPACT => Some("IMPACT"),
+            Self::CHUTE_SHRED => Some("CHUTE_SHRED"),
+            Self::ENGINE_FAILURE => Some("ENGINE_FAILURE"),
+            Self::RANGE_SAFETY_FTS => Some("RANGE_SAFETY_FTS"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for pvsBreakupCause {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for pvsBreakupCause {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for pvsBreakupCause {
+    type Output = pvsBreakupCause;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for pvsBreakupCause {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for pvsBreakupCause {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for pvsBreakupCause {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_PVS_PARACHUTE_PHASE: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_PVS_PARACHUTE_PHASE: u8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_PVS_PARACHUTE_PHASE: [pvsParachutePhase; 6] = [
+    pvsParachutePhase::STOWED,
+    pvsParachutePhase::DEPLOYING,
+    pvsParachutePhase::INFLATING,
+    pvsParachutePhase::FULL,
+    pvsParachutePhase::SHREDDED,
+    pvsParachutePhase::CUT_AWAY,
+];
+
+/// Deployment state of one parachute stage or canopy. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct pvsParachutePhase(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl pvsParachutePhase {
+    pub const STOWED: Self = Self(0);
+    pub const DEPLOYING: Self = Self(1);
+    pub const INFLATING: Self = Self(2);
+    pub const FULL: Self = Self(3);
+    pub const SHREDDED: Self = Self(4);
+    pub const CUT_AWAY: Self = Self(5);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::STOWED,
+        Self::DEPLOYING,
+        Self::INFLATING,
+        Self::FULL,
+        Self::SHREDDED,
+        Self::CUT_AWAY,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::STOWED => Some("STOWED"),
+            Self::DEPLOYING => Some("DEPLOYING"),
+            Self::INFLATING => Some("INFLATING"),
+            Self::FULL => Some("FULL"),
+            Self::SHREDDED => Some("SHREDDED"),
+            Self::CUT_AWAY => Some("CUT_AWAY"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for pvsParachutePhase {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for pvsParachutePhase {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for pvsParachutePhase {
+    type Output = pvsParachutePhase;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for pvsParachutePhase {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for pvsParachutePhase {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for pvsParachutePhase {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_PVS_CATCH_PHASE: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_PVS_CATCH_PHASE: u8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_PVS_CATCH_PHASE: [pvsCatchPhase; 6] = [
+    pvsCatchPhase::NONE,
+    pvsCatchPhase::APPROACH,
+    pvsCatchPhase::IN_CORRIDOR,
+    pvsCatchPhase::ARM_CLOSING,
+    pvsCatchPhase::CAPTURED,
+    pvsCatchPhase::MISSED,
+];
+
+/// Capture state of a booster tower catch sequence. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct pvsCatchPhase(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl pvsCatchPhase {
+    pub const NONE: Self = Self(0);
+    pub const APPROACH: Self = Self(1);
+    pub const IN_CORRIDOR: Self = Self(2);
+    pub const ARM_CLOSING: Self = Self(3);
+    pub const CAPTURED: Self = Self(4);
+    pub const MISSED: Self = Self(5);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::NONE,
+        Self::APPROACH,
+        Self::IN_CORRIDOR,
+        Self::ARM_CLOSING,
+        Self::CAPTURED,
+        Self::MISSED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::NONE => Some("NONE"),
+            Self::APPROACH => Some("APPROACH"),
+            Self::IN_CORRIDOR => Some("IN_CORRIDOR"),
+            Self::ARM_CLOSING => Some("ARM_CLOSING"),
+            Self::CAPTURED => Some("CAPTURED"),
+            Self::MISSED => Some("MISSED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for pvsCatchPhase {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for pvsCatchPhase {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for pvsCatchPhase {
+    type Output = pvsCatchPhase;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for pvsCatchPhase {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for pvsCatchPhase {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for pvsCatchPhase {}
 
 /// Piloted Vehicle Step (PVS)
 /// Description
@@ -1873,6 +2383,1890 @@ impl PVSQuaternionT {
     }
 }
 
+pub enum PVSOceanStateOffset {}
+
+/// Deterministic ocean sea-state summary passed to WASM buoyancy solvers (matches OceanSpectrum.cpp).
+#[derive(Copy, Clone, PartialEq)]
+pub struct PVSOceanState<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PVSOceanState<'a> {
+    type Inner = PVSOceanState<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PVSOceanState<'a> {
+    pub const VT_OVER_WATER: ::flatbuffers::VOffsetT = 4;
+    pub const VT_MEAN_SURFACE_HEIGHT_M: ::flatbuffers::VOffsetT = 6;
+    pub const VT_WAVE_HEIGHT_M: ::flatbuffers::VOffsetT = 8;
+    pub const VT_WAVE_NORMAL_ENU: ::flatbuffers::VOffsetT = 10;
+    pub const VT_WATER_VELOCITY_ENU_M_S: ::flatbuffers::VOffsetT = 12;
+    pub const VT_SIGNIFICANT_WAVE_HEIGHT_M: ::flatbuffers::VOffsetT = 14;
+    pub const VT_WIND_SPEED_M_S: ::flatbuffers::VOffsetT = 16;
+    pub const VT_WIND_HEADING_RAD: ::flatbuffers::VOffsetT = 18;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PVSOceanState { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PVSOceanStateArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<PVSOceanState<'bldr>> {
+        let mut builder = PVSOceanStateBuilder::new(_fbb);
+        builder.add_WAVE_HEIGHT_M(args.WAVE_HEIGHT_M);
+        builder.add_MEAN_SURFACE_HEIGHT_M(args.MEAN_SURFACE_HEIGHT_M);
+        builder.add_WIND_HEADING_RAD(args.WIND_HEADING_RAD);
+        builder.add_WIND_SPEED_M_S(args.WIND_SPEED_M_S);
+        builder.add_SIGNIFICANT_WAVE_HEIGHT_M(args.SIGNIFICANT_WAVE_HEIGHT_M);
+        if let Some(x) = args.WATER_VELOCITY_ENU_M_S { builder.add_WATER_VELOCITY_ENU_M_S(x); }
+        if let Some(x) = args.WAVE_NORMAL_ENU { builder.add_WAVE_NORMAL_ENU(x); }
+        builder.add_OVER_WATER(args.OVER_WATER);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PVSOceanStateT {
+        let OVER_WATER = self.OVER_WATER();
+        let MEAN_SURFACE_HEIGHT_M = self.MEAN_SURFACE_HEIGHT_M();
+        let WAVE_HEIGHT_M = self.WAVE_HEIGHT_M();
+        let WAVE_NORMAL_ENU = self.WAVE_NORMAL_ENU().map(|x| {
+            x.unpack()
+        });
+        let WATER_VELOCITY_ENU_M_S = self.WATER_VELOCITY_ENU_M_S().map(|x| {
+            x.unpack()
+        });
+        let SIGNIFICANT_WAVE_HEIGHT_M = self.SIGNIFICANT_WAVE_HEIGHT_M();
+        let WIND_SPEED_M_S = self.WIND_SPEED_M_S();
+        let WIND_HEADING_RAD = self.WIND_HEADING_RAD();
+        PVSOceanStateT {
+            OVER_WATER,
+            MEAN_SURFACE_HEIGHT_M,
+            WAVE_HEIGHT_M,
+            WAVE_NORMAL_ENU,
+            WATER_VELOCITY_ENU_M_S,
+            SIGNIFICANT_WAVE_HEIGHT_M,
+            WIND_SPEED_M_S,
+            WIND_HEADING_RAD,
+        }
+    }
+
+    /// True when vehicle position lies over navigable ocean water.
+    #[inline]
+    pub fn OVER_WATER(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVSOceanState::VT_OVER_WATER, Some(false)).unwrap()}
+    }
+
+    /// Local mean sea-surface elevation above reference ellipsoid, m.
+    #[inline]
+    pub fn MEAN_SURFACE_HEIGHT_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVSOceanState::VT_MEAN_SURFACE_HEIGHT_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Local instantaneous displaced wave height above mean surface, m.
+    #[inline]
+    pub fn WAVE_HEIGHT_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVSOceanState::VT_WAVE_HEIGHT_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Local wave surface outward normal in body-fixed ENU axes.
+    #[inline]
+    pub fn WAVE_NORMAL_ENU(&self) -> Option<&'a PVSVector> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSVector>(PVSOceanState::VT_WAVE_NORMAL_ENU, None)}
+    }
+
+    /// Local orbital water particle velocity in ENU axes, m/s.
+    #[inline]
+    pub fn WATER_VELOCITY_ENU_M_S(&self) -> Option<&'a PVSVector> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSVector>(PVSOceanState::VT_WATER_VELOCITY_ENU_M_S, None)}
+    }
+
+    /// Significant wave height (Hs) driving sea state, m.
+    #[inline]
+    pub fn SIGNIFICANT_WAVE_HEIGHT_M(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSOceanState::VT_SIGNIFICANT_WAVE_HEIGHT_M, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Surface wind speed and heading used by JONSWAP spectrum, m/s and rad.
+    #[inline]
+    pub fn WIND_SPEED_M_S(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSOceanState::VT_WIND_SPEED_M_S, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn WIND_HEADING_RAD(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSOceanState::VT_WIND_HEADING_RAD, Some(f32::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PVSOceanState<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<bool>("OVER_WATER", Self::VT_OVER_WATER, false)?
+            .visit_field::<f64>("MEAN_SURFACE_HEIGHT_M", Self::VT_MEAN_SURFACE_HEIGHT_M, false)?
+            .visit_field::<f64>("WAVE_HEIGHT_M", Self::VT_WAVE_HEIGHT_M, false)?
+            .visit_field::<PVSVector>("WAVE_NORMAL_ENU", Self::VT_WAVE_NORMAL_ENU, false)?
+            .visit_field::<PVSVector>("WATER_VELOCITY_ENU_M_S", Self::VT_WATER_VELOCITY_ENU_M_S, false)?
+            .visit_field::<f32>("SIGNIFICANT_WAVE_HEIGHT_M", Self::VT_SIGNIFICANT_WAVE_HEIGHT_M, false)?
+            .visit_field::<f32>("WIND_SPEED_M_S", Self::VT_WIND_SPEED_M_S, false)?
+            .visit_field::<f32>("WIND_HEADING_RAD", Self::VT_WIND_HEADING_RAD, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PVSOceanStateArgs<'a> {
+    pub OVER_WATER: bool,
+    pub MEAN_SURFACE_HEIGHT_M: f64,
+    pub WAVE_HEIGHT_M: f64,
+    pub WAVE_NORMAL_ENU: Option<&'a PVSVector>,
+    pub WATER_VELOCITY_ENU_M_S: Option<&'a PVSVector>,
+    pub SIGNIFICANT_WAVE_HEIGHT_M: f32,
+    pub WIND_SPEED_M_S: f32,
+    pub WIND_HEADING_RAD: f32,
+}
+
+impl<'a> Default for PVSOceanStateArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        PVSOceanStateArgs {
+            OVER_WATER: false,
+            MEAN_SURFACE_HEIGHT_M: f64::NAN,
+            WAVE_HEIGHT_M: f64::NAN,
+            WAVE_NORMAL_ENU: None,
+            WATER_VELOCITY_ENU_M_S: None,
+            SIGNIFICANT_WAVE_HEIGHT_M: f32::NAN,
+            WIND_SPEED_M_S: f32::NAN,
+            WIND_HEADING_RAD: f32::NAN,
+        }
+    }
+}
+
+pub struct PVSOceanStateBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSOceanStateBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_OVER_WATER(&mut self, OVER_WATER: bool) {
+        self.fbb_.push_slot::<bool>(PVSOceanState::VT_OVER_WATER, OVER_WATER, false);
+    }
+
+    #[inline]
+    pub fn add_MEAN_SURFACE_HEIGHT_M(&mut self, MEAN_SURFACE_HEIGHT_M: f64) {
+        self.fbb_.push_slot::<f64>(PVSOceanState::VT_MEAN_SURFACE_HEIGHT_M, MEAN_SURFACE_HEIGHT_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_WAVE_HEIGHT_M(&mut self, WAVE_HEIGHT_M: f64) {
+        self.fbb_.push_slot::<f64>(PVSOceanState::VT_WAVE_HEIGHT_M, WAVE_HEIGHT_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_WAVE_NORMAL_ENU(&mut self, WAVE_NORMAL_ENU: &PVSVector) {
+        self.fbb_.push_slot_always::<&PVSVector>(PVSOceanState::VT_WAVE_NORMAL_ENU, WAVE_NORMAL_ENU);
+    }
+
+    #[inline]
+    pub fn add_WATER_VELOCITY_ENU_M_S(&mut self, WATER_VELOCITY_ENU_M_S: &PVSVector) {
+        self.fbb_.push_slot_always::<&PVSVector>(PVSOceanState::VT_WATER_VELOCITY_ENU_M_S, WATER_VELOCITY_ENU_M_S);
+    }
+
+    #[inline]
+    pub fn add_SIGNIFICANT_WAVE_HEIGHT_M(&mut self, SIGNIFICANT_WAVE_HEIGHT_M: f32) {
+        self.fbb_.push_slot::<f32>(PVSOceanState::VT_SIGNIFICANT_WAVE_HEIGHT_M, SIGNIFICANT_WAVE_HEIGHT_M, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_WIND_SPEED_M_S(&mut self, WIND_SPEED_M_S: f32) {
+        self.fbb_.push_slot::<f32>(PVSOceanState::VT_WIND_SPEED_M_S, WIND_SPEED_M_S, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_WIND_HEADING_RAD(&mut self, WIND_HEADING_RAD: f32) {
+        self.fbb_.push_slot::<f32>(PVSOceanState::VT_WIND_HEADING_RAD, WIND_HEADING_RAD, f32::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSOceanStateBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PVSOceanStateBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PVSOceanState<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PVSOceanState<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PVSOceanState");
+        ds.field("OVER_WATER", &self.OVER_WATER());
+        ds.field("MEAN_SURFACE_HEIGHT_M", &self.MEAN_SURFACE_HEIGHT_M());
+        ds.field("WAVE_HEIGHT_M", &self.WAVE_HEIGHT_M());
+        ds.field("WAVE_NORMAL_ENU", &self.WAVE_NORMAL_ENU());
+        ds.field("WATER_VELOCITY_ENU_M_S", &self.WATER_VELOCITY_ENU_M_S());
+        ds.field("SIGNIFICANT_WAVE_HEIGHT_M", &self.SIGNIFICANT_WAVE_HEIGHT_M());
+        ds.field("WIND_SPEED_M_S", &self.WIND_SPEED_M_S());
+        ds.field("WIND_HEADING_RAD", &self.WIND_HEADING_RAD());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PVSOceanStateT {
+    pub OVER_WATER: bool,
+    pub MEAN_SURFACE_HEIGHT_M: f64,
+    pub WAVE_HEIGHT_M: f64,
+    pub WAVE_NORMAL_ENU: Option<PVSVectorT>,
+    pub WATER_VELOCITY_ENU_M_S: Option<PVSVectorT>,
+    pub SIGNIFICANT_WAVE_HEIGHT_M: f32,
+    pub WIND_SPEED_M_S: f32,
+    pub WIND_HEADING_RAD: f32,
+}
+
+impl Default for PVSOceanStateT {
+    fn default() -> Self {
+        Self {
+            OVER_WATER: false,
+            MEAN_SURFACE_HEIGHT_M: f64::NAN,
+            WAVE_HEIGHT_M: f64::NAN,
+            WAVE_NORMAL_ENU: None,
+            WATER_VELOCITY_ENU_M_S: None,
+            SIGNIFICANT_WAVE_HEIGHT_M: f32::NAN,
+            WIND_SPEED_M_S: f32::NAN,
+            WIND_HEADING_RAD: f32::NAN,
+        }
+    }
+}
+
+impl PVSOceanStateT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PVSOceanState<'b>> {
+        let OVER_WATER = self.OVER_WATER;
+        let MEAN_SURFACE_HEIGHT_M = self.MEAN_SURFACE_HEIGHT_M;
+        let WAVE_HEIGHT_M = self.WAVE_HEIGHT_M;
+        let WAVE_NORMAL_ENU_tmp = self.WAVE_NORMAL_ENU.as_ref().map(|x| x.pack());
+        let WAVE_NORMAL_ENU = WAVE_NORMAL_ENU_tmp.as_ref();
+        let WATER_VELOCITY_ENU_M_S_tmp = self.WATER_VELOCITY_ENU_M_S.as_ref().map(|x| x.pack());
+        let WATER_VELOCITY_ENU_M_S = WATER_VELOCITY_ENU_M_S_tmp.as_ref();
+        let SIGNIFICANT_WAVE_HEIGHT_M = self.SIGNIFICANT_WAVE_HEIGHT_M;
+        let WIND_SPEED_M_S = self.WIND_SPEED_M_S;
+        let WIND_HEADING_RAD = self.WIND_HEADING_RAD;
+        PVSOceanState::create(_fbb, &PVSOceanStateArgs{
+            OVER_WATER,
+            MEAN_SURFACE_HEIGHT_M,
+            WAVE_HEIGHT_M,
+            WAVE_NORMAL_ENU,
+            WATER_VELOCITY_ENU_M_S,
+            SIGNIFICANT_WAVE_HEIGHT_M,
+            WIND_SPEED_M_S,
+            WIND_HEADING_RAD,
+        })
+    }
+}
+
+pub enum PVSStageSeparationEventOffset {}
+
+/// Event emitted when a stage, strap-on booster, or fairing half separates into a live child actor.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PVSStageSeparationEvent<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PVSStageSeparationEvent<'a> {
+    type Inner = PVSStageSeparationEvent<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PVSStageSeparationEvent<'a> {
+    pub const VT_CHILD_ACTOR_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_SUBASSEMBLY_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_STAGE_INDEX: ::flatbuffers::VOffsetT = 8;
+    pub const VT_POSITION_FIXED_M: ::flatbuffers::VOffsetT = 10;
+    pub const VT_VELOCITY_FIXED_M_S: ::flatbuffers::VOffsetT = 12;
+    pub const VT_BODY_TO_FIXED: ::flatbuffers::VOffsetT = 14;
+    pub const VT_BODY_RATES_FIXED_RAD_S: ::flatbuffers::VOffsetT = 16;
+    pub const VT_DRY_MASS_KG: ::flatbuffers::VOffsetT = 18;
+    pub const VT_PROPELLANT_MASS_KG: ::flatbuffers::VOffsetT = 20;
+    pub const VT_EVENT_SIM_TIME_S: ::flatbuffers::VOffsetT = 22;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PVSStageSeparationEvent { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PVSStageSeparationEventArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<PVSStageSeparationEvent<'bldr>> {
+        let mut builder = PVSStageSeparationEventBuilder::new(_fbb);
+        builder.add_EVENT_SIM_TIME_S(args.EVENT_SIM_TIME_S);
+        builder.add_PROPELLANT_MASS_KG(args.PROPELLANT_MASS_KG);
+        builder.add_DRY_MASS_KG(args.DRY_MASS_KG);
+        if let Some(x) = args.BODY_RATES_FIXED_RAD_S { builder.add_BODY_RATES_FIXED_RAD_S(x); }
+        if let Some(x) = args.BODY_TO_FIXED { builder.add_BODY_TO_FIXED(x); }
+        if let Some(x) = args.VELOCITY_FIXED_M_S { builder.add_VELOCITY_FIXED_M_S(x); }
+        if let Some(x) = args.POSITION_FIXED_M { builder.add_POSITION_FIXED_M(x); }
+        if let Some(x) = args.SUBASSEMBLY_ID { builder.add_SUBASSEMBLY_ID(x); }
+        if let Some(x) = args.CHILD_ACTOR_ID { builder.add_CHILD_ACTOR_ID(x); }
+        builder.add_STAGE_INDEX(args.STAGE_INDEX);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PVSStageSeparationEventT {
+        let CHILD_ACTOR_ID = {
+            let x = self.CHILD_ACTOR_ID();
+            alloc::string::ToString::to_string(x)
+        };
+        let SUBASSEMBLY_ID = self.SUBASSEMBLY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STAGE_INDEX = self.STAGE_INDEX();
+        let POSITION_FIXED_M = self.POSITION_FIXED_M().map(|x| {
+            x.unpack()
+        });
+        let VELOCITY_FIXED_M_S = self.VELOCITY_FIXED_M_S().map(|x| {
+            x.unpack()
+        });
+        let BODY_TO_FIXED = self.BODY_TO_FIXED().map(|x| {
+            x.unpack()
+        });
+        let BODY_RATES_FIXED_RAD_S = self.BODY_RATES_FIXED_RAD_S().map(|x| {
+            x.unpack()
+        });
+        let DRY_MASS_KG = self.DRY_MASS_KG();
+        let PROPELLANT_MASS_KG = self.PROPELLANT_MASS_KG();
+        let EVENT_SIM_TIME_S = self.EVENT_SIM_TIME_S();
+        PVSStageSeparationEventT {
+            CHILD_ACTOR_ID,
+            SUBASSEMBLY_ID,
+            STAGE_INDEX,
+            POSITION_FIXED_M,
+            VELOCITY_FIXED_M_S,
+            BODY_TO_FIXED,
+            BODY_RATES_FIXED_RAD_S,
+            DRY_MASS_KG,
+            PROPELLANT_MASS_KG,
+            EVENT_SIM_TIME_S,
+        }
+    }
+
+    /// Unique identifier for the newly spawned child actor.
+    #[inline]
+    pub fn CHILD_ACTOR_ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PVSStageSeparationEvent::VT_CHILD_ACTOR_ID, None).unwrap()}
+    }
+
+    /// Part or sub-assembly ID within the parent $VAS/$VAM.
+    #[inline]
+    pub fn SUBASSEMBLY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PVSStageSeparationEvent::VT_SUBASSEMBLY_ID, None)}
+    }
+
+    /// Stage index that separated.
+    #[inline]
+    pub fn STAGE_INDEX(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(PVSStageSeparationEvent::VT_STAGE_INDEX, Some(-1)).unwrap()}
+    }
+
+    /// Initial state of the child actor in the center's fixed frame, m and m/s.
+    #[inline]
+    pub fn POSITION_FIXED_M(&self) -> Option<&'a PVSVector> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSVector>(PVSStageSeparationEvent::VT_POSITION_FIXED_M, None)}
+    }
+
+    #[inline]
+    pub fn VELOCITY_FIXED_M_S(&self) -> Option<&'a PVSVector> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSVector>(PVSStageSeparationEvent::VT_VELOCITY_FIXED_M_S, None)}
+    }
+
+    #[inline]
+    pub fn BODY_TO_FIXED(&self) -> Option<&'a PVSQuaternion> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSQuaternion>(PVSStageSeparationEvent::VT_BODY_TO_FIXED, None)}
+    }
+
+    #[inline]
+    pub fn BODY_RATES_FIXED_RAD_S(&self) -> Option<&'a PVSVector> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSVector>(PVSStageSeparationEvent::VT_BODY_RATES_FIXED_RAD_S, None)}
+    }
+
+    /// Remaining dry and propellant mass of the separated sub-stack, kg.
+    #[inline]
+    pub fn DRY_MASS_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVSStageSeparationEvent::VT_DRY_MASS_KG, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn PROPELLANT_MASS_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVSStageSeparationEvent::VT_PROPELLANT_MASS_KG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Separation epoch in simulation seconds.
+    #[inline]
+    pub fn EVENT_SIM_TIME_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVSStageSeparationEvent::VT_EVENT_SIM_TIME_S, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PVSStageSeparationEvent<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CHILD_ACTOR_ID", Self::VT_CHILD_ACTOR_ID, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SUBASSEMBLY_ID", Self::VT_SUBASSEMBLY_ID, false)?
+            .visit_field::<i16>("STAGE_INDEX", Self::VT_STAGE_INDEX, false)?
+            .visit_field::<PVSVector>("POSITION_FIXED_M", Self::VT_POSITION_FIXED_M, false)?
+            .visit_field::<PVSVector>("VELOCITY_FIXED_M_S", Self::VT_VELOCITY_FIXED_M_S, false)?
+            .visit_field::<PVSQuaternion>("BODY_TO_FIXED", Self::VT_BODY_TO_FIXED, false)?
+            .visit_field::<PVSVector>("BODY_RATES_FIXED_RAD_S", Self::VT_BODY_RATES_FIXED_RAD_S, false)?
+            .visit_field::<f64>("DRY_MASS_KG", Self::VT_DRY_MASS_KG, false)?
+            .visit_field::<f64>("PROPELLANT_MASS_KG", Self::VT_PROPELLANT_MASS_KG, false)?
+            .visit_field::<f64>("EVENT_SIM_TIME_S", Self::VT_EVENT_SIM_TIME_S, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PVSStageSeparationEventArgs<'a> {
+    pub CHILD_ACTOR_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SUBASSEMBLY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STAGE_INDEX: i16,
+    pub POSITION_FIXED_M: Option<&'a PVSVector>,
+    pub VELOCITY_FIXED_M_S: Option<&'a PVSVector>,
+    pub BODY_TO_FIXED: Option<&'a PVSQuaternion>,
+    pub BODY_RATES_FIXED_RAD_S: Option<&'a PVSVector>,
+    pub DRY_MASS_KG: f64,
+    pub PROPELLANT_MASS_KG: f64,
+    pub EVENT_SIM_TIME_S: f64,
+}
+
+impl<'a> Default for PVSStageSeparationEventArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        PVSStageSeparationEventArgs {
+            CHILD_ACTOR_ID: None, // required field
+            SUBASSEMBLY_ID: None,
+            STAGE_INDEX: -1,
+            POSITION_FIXED_M: None,
+            VELOCITY_FIXED_M_S: None,
+            BODY_TO_FIXED: None,
+            BODY_RATES_FIXED_RAD_S: None,
+            DRY_MASS_KG: f64::NAN,
+            PROPELLANT_MASS_KG: f64::NAN,
+            EVENT_SIM_TIME_S: f64::NAN,
+        }
+    }
+}
+
+pub struct PVSStageSeparationEventBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSStageSeparationEventBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_CHILD_ACTOR_ID(&mut self, CHILD_ACTOR_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVSStageSeparationEvent::VT_CHILD_ACTOR_ID, CHILD_ACTOR_ID);
+    }
+
+    #[inline]
+    pub fn add_SUBASSEMBLY_ID(&mut self, SUBASSEMBLY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVSStageSeparationEvent::VT_SUBASSEMBLY_ID, SUBASSEMBLY_ID);
+    }
+
+    #[inline]
+    pub fn add_STAGE_INDEX(&mut self, STAGE_INDEX: i16) {
+        self.fbb_.push_slot::<i16>(PVSStageSeparationEvent::VT_STAGE_INDEX, STAGE_INDEX, -1);
+    }
+
+    #[inline]
+    pub fn add_POSITION_FIXED_M(&mut self, POSITION_FIXED_M: &PVSVector) {
+        self.fbb_.push_slot_always::<&PVSVector>(PVSStageSeparationEvent::VT_POSITION_FIXED_M, POSITION_FIXED_M);
+    }
+
+    #[inline]
+    pub fn add_VELOCITY_FIXED_M_S(&mut self, VELOCITY_FIXED_M_S: &PVSVector) {
+        self.fbb_.push_slot_always::<&PVSVector>(PVSStageSeparationEvent::VT_VELOCITY_FIXED_M_S, VELOCITY_FIXED_M_S);
+    }
+
+    #[inline]
+    pub fn add_BODY_TO_FIXED(&mut self, BODY_TO_FIXED: &PVSQuaternion) {
+        self.fbb_.push_slot_always::<&PVSQuaternion>(PVSStageSeparationEvent::VT_BODY_TO_FIXED, BODY_TO_FIXED);
+    }
+
+    #[inline]
+    pub fn add_BODY_RATES_FIXED_RAD_S(&mut self, BODY_RATES_FIXED_RAD_S: &PVSVector) {
+        self.fbb_.push_slot_always::<&PVSVector>(PVSStageSeparationEvent::VT_BODY_RATES_FIXED_RAD_S, BODY_RATES_FIXED_RAD_S);
+    }
+
+    #[inline]
+    pub fn add_DRY_MASS_KG(&mut self, DRY_MASS_KG: f64) {
+        self.fbb_.push_slot::<f64>(PVSStageSeparationEvent::VT_DRY_MASS_KG, DRY_MASS_KG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PROPELLANT_MASS_KG(&mut self, PROPELLANT_MASS_KG: f64) {
+        self.fbb_.push_slot::<f64>(PVSStageSeparationEvent::VT_PROPELLANT_MASS_KG, PROPELLANT_MASS_KG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EVENT_SIM_TIME_S(&mut self, EVENT_SIM_TIME_S: f64) {
+        self.fbb_.push_slot::<f64>(PVSStageSeparationEvent::VT_EVENT_SIM_TIME_S, EVENT_SIM_TIME_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSStageSeparationEventBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PVSStageSeparationEventBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PVSStageSeparationEvent<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, PVSStageSeparationEvent::VT_CHILD_ACTOR_ID,"CHILD_ACTOR_ID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PVSStageSeparationEvent<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PVSStageSeparationEvent");
+        ds.field("CHILD_ACTOR_ID", &self.CHILD_ACTOR_ID());
+        ds.field("SUBASSEMBLY_ID", &self.SUBASSEMBLY_ID());
+        ds.field("STAGE_INDEX", &self.STAGE_INDEX());
+        ds.field("POSITION_FIXED_M", &self.POSITION_FIXED_M());
+        ds.field("VELOCITY_FIXED_M_S", &self.VELOCITY_FIXED_M_S());
+        ds.field("BODY_TO_FIXED", &self.BODY_TO_FIXED());
+        ds.field("BODY_RATES_FIXED_RAD_S", &self.BODY_RATES_FIXED_RAD_S());
+        ds.field("DRY_MASS_KG", &self.DRY_MASS_KG());
+        ds.field("PROPELLANT_MASS_KG", &self.PROPELLANT_MASS_KG());
+        ds.field("EVENT_SIM_TIME_S", &self.EVENT_SIM_TIME_S());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PVSStageSeparationEventT {
+    pub CHILD_ACTOR_ID: alloc::string::String,
+    pub SUBASSEMBLY_ID: Option<alloc::string::String>,
+    pub STAGE_INDEX: i16,
+    pub POSITION_FIXED_M: Option<PVSVectorT>,
+    pub VELOCITY_FIXED_M_S: Option<PVSVectorT>,
+    pub BODY_TO_FIXED: Option<PVSQuaternionT>,
+    pub BODY_RATES_FIXED_RAD_S: Option<PVSVectorT>,
+    pub DRY_MASS_KG: f64,
+    pub PROPELLANT_MASS_KG: f64,
+    pub EVENT_SIM_TIME_S: f64,
+}
+
+impl Default for PVSStageSeparationEventT {
+    fn default() -> Self {
+        Self {
+            CHILD_ACTOR_ID: alloc::string::ToString::to_string(""),
+            SUBASSEMBLY_ID: None,
+            STAGE_INDEX: -1,
+            POSITION_FIXED_M: None,
+            VELOCITY_FIXED_M_S: None,
+            BODY_TO_FIXED: None,
+            BODY_RATES_FIXED_RAD_S: None,
+            DRY_MASS_KG: f64::NAN,
+            PROPELLANT_MASS_KG: f64::NAN,
+            EVENT_SIM_TIME_S: f64::NAN,
+        }
+    }
+}
+
+impl PVSStageSeparationEventT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PVSStageSeparationEvent<'b>> {
+        let CHILD_ACTOR_ID = Some({
+            let x = &self.CHILD_ACTOR_ID;
+            _fbb.create_string(x)
+        });
+        let SUBASSEMBLY_ID = self.SUBASSEMBLY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STAGE_INDEX = self.STAGE_INDEX;
+        let POSITION_FIXED_M_tmp = self.POSITION_FIXED_M.as_ref().map(|x| x.pack());
+        let POSITION_FIXED_M = POSITION_FIXED_M_tmp.as_ref();
+        let VELOCITY_FIXED_M_S_tmp = self.VELOCITY_FIXED_M_S.as_ref().map(|x| x.pack());
+        let VELOCITY_FIXED_M_S = VELOCITY_FIXED_M_S_tmp.as_ref();
+        let BODY_TO_FIXED_tmp = self.BODY_TO_FIXED.as_ref().map(|x| x.pack());
+        let BODY_TO_FIXED = BODY_TO_FIXED_tmp.as_ref();
+        let BODY_RATES_FIXED_RAD_S_tmp = self.BODY_RATES_FIXED_RAD_S.as_ref().map(|x| x.pack());
+        let BODY_RATES_FIXED_RAD_S = BODY_RATES_FIXED_RAD_S_tmp.as_ref();
+        let DRY_MASS_KG = self.DRY_MASS_KG;
+        let PROPELLANT_MASS_KG = self.PROPELLANT_MASS_KG;
+        let EVENT_SIM_TIME_S = self.EVENT_SIM_TIME_S;
+        PVSStageSeparationEvent::create(_fbb, &PVSStageSeparationEventArgs{
+            CHILD_ACTOR_ID,
+            SUBASSEMBLY_ID,
+            STAGE_INDEX,
+            POSITION_FIXED_M,
+            VELOCITY_FIXED_M_S,
+            BODY_TO_FIXED,
+            BODY_RATES_FIXED_RAD_S,
+            DRY_MASS_KG,
+            PROPELLANT_MASS_KG,
+            EVENT_SIM_TIME_S,
+        })
+    }
+}
+
+pub enum PVSBreakupEventOffset {}
+
+/// Lightweight breakup trigger emitted on 120 Hz $PVS; downstream blast/damage modules emit full $BLT/$DMG.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PVSBreakupEvent<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PVSBreakupEvent<'a> {
+    type Inner = PVSBreakupEvent<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PVSBreakupEvent<'a> {
+    pub const VT_EVENT_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_CAUSE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_FAILED_PART_ID: ::flatbuffers::VOffsetT = 8;
+    pub const VT_POSITION_FIXED_M: ::flatbuffers::VOffsetT = 10;
+    pub const VT_VELOCITY_FIXED_M_S: ::flatbuffers::VOffsetT = 12;
+    pub const VT_PROPELLANT_MASS_KG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_PROPELLANT_TYPE: ::flatbuffers::VOffsetT = 16;
+    pub const VT_FAILURE_ENERGY_J: ::flatbuffers::VOffsetT = 18;
+    pub const VT_EVENT_SIM_TIME_S: ::flatbuffers::VOffsetT = 20;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PVSBreakupEvent { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PVSBreakupEventArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<PVSBreakupEvent<'bldr>> {
+        let mut builder = PVSBreakupEventBuilder::new(_fbb);
+        builder.add_EVENT_SIM_TIME_S(args.EVENT_SIM_TIME_S);
+        builder.add_FAILURE_ENERGY_J(args.FAILURE_ENERGY_J);
+        builder.add_PROPELLANT_MASS_KG(args.PROPELLANT_MASS_KG);
+        if let Some(x) = args.PROPELLANT_TYPE { builder.add_PROPELLANT_TYPE(x); }
+        if let Some(x) = args.VELOCITY_FIXED_M_S { builder.add_VELOCITY_FIXED_M_S(x); }
+        if let Some(x) = args.POSITION_FIXED_M { builder.add_POSITION_FIXED_M(x); }
+        if let Some(x) = args.FAILED_PART_ID { builder.add_FAILED_PART_ID(x); }
+        if let Some(x) = args.EVENT_ID { builder.add_EVENT_ID(x); }
+        builder.add_CAUSE(args.CAUSE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PVSBreakupEventT {
+        let EVENT_ID = {
+            let x = self.EVENT_ID();
+            alloc::string::ToString::to_string(x)
+        };
+        let CAUSE = self.CAUSE();
+        let FAILED_PART_ID = self.FAILED_PART_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let POSITION_FIXED_M = self.POSITION_FIXED_M().map(|x| {
+            x.unpack()
+        });
+        let VELOCITY_FIXED_M_S = self.VELOCITY_FIXED_M_S().map(|x| {
+            x.unpack()
+        });
+        let PROPELLANT_MASS_KG = self.PROPELLANT_MASS_KG();
+        let PROPELLANT_TYPE = self.PROPELLANT_TYPE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FAILURE_ENERGY_J = self.FAILURE_ENERGY_J();
+        let EVENT_SIM_TIME_S = self.EVENT_SIM_TIME_S();
+        PVSBreakupEventT {
+            EVENT_ID,
+            CAUSE,
+            FAILED_PART_ID,
+            POSITION_FIXED_M,
+            VELOCITY_FIXED_M_S,
+            PROPELLANT_MASS_KG,
+            PROPELLANT_TYPE,
+            FAILURE_ENERGY_J,
+            EVENT_SIM_TIME_S,
+        }
+    }
+
+    #[inline]
+    pub fn EVENT_ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PVSBreakupEvent::VT_EVENT_ID, None).unwrap()}
+    }
+
+    #[inline]
+    pub fn CAUSE(&self) -> pvsBreakupCause {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<pvsBreakupCause>(PVSBreakupEvent::VT_CAUSE, Some(pvsBreakupCause::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Part instance ID where structural or thermal failure initiated.
+    #[inline]
+    pub fn FAILED_PART_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PVSBreakupEvent::VT_FAILED_PART_ID, None)}
+    }
+
+    /// Location and velocity of breakup in center fixed axes, m and m/s.
+    #[inline]
+    pub fn POSITION_FIXED_M(&self) -> Option<&'a PVSVector> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSVector>(PVSBreakupEvent::VT_POSITION_FIXED_M, None)}
+    }
+
+    #[inline]
+    pub fn VELOCITY_FIXED_M_S(&self) -> Option<&'a PVSVector> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSVector>(PVSBreakupEvent::VT_VELOCITY_FIXED_M_S, None)}
+    }
+
+    /// Remaining liquid/solid propellant mass available for deflagration ($BLT), kg.
+    #[inline]
+    pub fn PROPELLANT_MASS_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVSBreakupEvent::VT_PROPELLANT_MASS_KG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Propellant chemistry label (e.g. "LOX/RP-1", "LOX/CH4", "LOX/LH2", "APCP").
+    #[inline]
+    pub fn PROPELLANT_TYPE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PVSBreakupEvent::VT_PROPELLANT_TYPE, None)}
+    }
+
+    /// Peak impact or overload energy, J.
+    #[inline]
+    pub fn FAILURE_ENERGY_J(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVSBreakupEvent::VT_FAILURE_ENERGY_J, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn EVENT_SIM_TIME_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVSBreakupEvent::VT_EVENT_SIM_TIME_S, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PVSBreakupEvent<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EVENT_ID", Self::VT_EVENT_ID, true)?
+            .visit_field::<pvsBreakupCause>("CAUSE", Self::VT_CAUSE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FAILED_PART_ID", Self::VT_FAILED_PART_ID, false)?
+            .visit_field::<PVSVector>("POSITION_FIXED_M", Self::VT_POSITION_FIXED_M, false)?
+            .visit_field::<PVSVector>("VELOCITY_FIXED_M_S", Self::VT_VELOCITY_FIXED_M_S, false)?
+            .visit_field::<f64>("PROPELLANT_MASS_KG", Self::VT_PROPELLANT_MASS_KG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROPELLANT_TYPE", Self::VT_PROPELLANT_TYPE, false)?
+            .visit_field::<f64>("FAILURE_ENERGY_J", Self::VT_FAILURE_ENERGY_J, false)?
+            .visit_field::<f64>("EVENT_SIM_TIME_S", Self::VT_EVENT_SIM_TIME_S, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PVSBreakupEventArgs<'a> {
+    pub EVENT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CAUSE: pvsBreakupCause,
+    pub FAILED_PART_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub POSITION_FIXED_M: Option<&'a PVSVector>,
+    pub VELOCITY_FIXED_M_S: Option<&'a PVSVector>,
+    pub PROPELLANT_MASS_KG: f64,
+    pub PROPELLANT_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FAILURE_ENERGY_J: f64,
+    pub EVENT_SIM_TIME_S: f64,
+}
+
+impl<'a> Default for PVSBreakupEventArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        PVSBreakupEventArgs {
+            EVENT_ID: None, // required field
+            CAUSE: pvsBreakupCause::UNSPECIFIED,
+            FAILED_PART_ID: None,
+            POSITION_FIXED_M: None,
+            VELOCITY_FIXED_M_S: None,
+            PROPELLANT_MASS_KG: f64::NAN,
+            PROPELLANT_TYPE: None,
+            FAILURE_ENERGY_J: f64::NAN,
+            EVENT_SIM_TIME_S: f64::NAN,
+        }
+    }
+}
+
+pub struct PVSBreakupEventBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSBreakupEventBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_EVENT_ID(&mut self, EVENT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVSBreakupEvent::VT_EVENT_ID, EVENT_ID);
+    }
+
+    #[inline]
+    pub fn add_CAUSE(&mut self, CAUSE: pvsBreakupCause) {
+        self.fbb_.push_slot::<pvsBreakupCause>(PVSBreakupEvent::VT_CAUSE, CAUSE, pvsBreakupCause::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_FAILED_PART_ID(&mut self, FAILED_PART_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVSBreakupEvent::VT_FAILED_PART_ID, FAILED_PART_ID);
+    }
+
+    #[inline]
+    pub fn add_POSITION_FIXED_M(&mut self, POSITION_FIXED_M: &PVSVector) {
+        self.fbb_.push_slot_always::<&PVSVector>(PVSBreakupEvent::VT_POSITION_FIXED_M, POSITION_FIXED_M);
+    }
+
+    #[inline]
+    pub fn add_VELOCITY_FIXED_M_S(&mut self, VELOCITY_FIXED_M_S: &PVSVector) {
+        self.fbb_.push_slot_always::<&PVSVector>(PVSBreakupEvent::VT_VELOCITY_FIXED_M_S, VELOCITY_FIXED_M_S);
+    }
+
+    #[inline]
+    pub fn add_PROPELLANT_MASS_KG(&mut self, PROPELLANT_MASS_KG: f64) {
+        self.fbb_.push_slot::<f64>(PVSBreakupEvent::VT_PROPELLANT_MASS_KG, PROPELLANT_MASS_KG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PROPELLANT_TYPE(&mut self, PROPELLANT_TYPE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVSBreakupEvent::VT_PROPELLANT_TYPE, PROPELLANT_TYPE);
+    }
+
+    #[inline]
+    pub fn add_FAILURE_ENERGY_J(&mut self, FAILURE_ENERGY_J: f64) {
+        self.fbb_.push_slot::<f64>(PVSBreakupEvent::VT_FAILURE_ENERGY_J, FAILURE_ENERGY_J, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EVENT_SIM_TIME_S(&mut self, EVENT_SIM_TIME_S: f64) {
+        self.fbb_.push_slot::<f64>(PVSBreakupEvent::VT_EVENT_SIM_TIME_S, EVENT_SIM_TIME_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSBreakupEventBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PVSBreakupEventBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PVSBreakupEvent<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, PVSBreakupEvent::VT_EVENT_ID,"EVENT_ID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PVSBreakupEvent<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PVSBreakupEvent");
+        ds.field("EVENT_ID", &self.EVENT_ID());
+        ds.field("CAUSE", &self.CAUSE());
+        ds.field("FAILED_PART_ID", &self.FAILED_PART_ID());
+        ds.field("POSITION_FIXED_M", &self.POSITION_FIXED_M());
+        ds.field("VELOCITY_FIXED_M_S", &self.VELOCITY_FIXED_M_S());
+        ds.field("PROPELLANT_MASS_KG", &self.PROPELLANT_MASS_KG());
+        ds.field("PROPELLANT_TYPE", &self.PROPELLANT_TYPE());
+        ds.field("FAILURE_ENERGY_J", &self.FAILURE_ENERGY_J());
+        ds.field("EVENT_SIM_TIME_S", &self.EVENT_SIM_TIME_S());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PVSBreakupEventT {
+    pub EVENT_ID: alloc::string::String,
+    pub CAUSE: pvsBreakupCause,
+    pub FAILED_PART_ID: Option<alloc::string::String>,
+    pub POSITION_FIXED_M: Option<PVSVectorT>,
+    pub VELOCITY_FIXED_M_S: Option<PVSVectorT>,
+    pub PROPELLANT_MASS_KG: f64,
+    pub PROPELLANT_TYPE: Option<alloc::string::String>,
+    pub FAILURE_ENERGY_J: f64,
+    pub EVENT_SIM_TIME_S: f64,
+}
+
+impl Default for PVSBreakupEventT {
+    fn default() -> Self {
+        Self {
+            EVENT_ID: alloc::string::ToString::to_string(""),
+            CAUSE: pvsBreakupCause::UNSPECIFIED,
+            FAILED_PART_ID: None,
+            POSITION_FIXED_M: None,
+            VELOCITY_FIXED_M_S: None,
+            PROPELLANT_MASS_KG: f64::NAN,
+            PROPELLANT_TYPE: None,
+            FAILURE_ENERGY_J: f64::NAN,
+            EVENT_SIM_TIME_S: f64::NAN,
+        }
+    }
+}
+
+impl PVSBreakupEventT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PVSBreakupEvent<'b>> {
+        let EVENT_ID = Some({
+            let x = &self.EVENT_ID;
+            _fbb.create_string(x)
+        });
+        let CAUSE = self.CAUSE;
+        let FAILED_PART_ID = self.FAILED_PART_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let POSITION_FIXED_M_tmp = self.POSITION_FIXED_M.as_ref().map(|x| x.pack());
+        let POSITION_FIXED_M = POSITION_FIXED_M_tmp.as_ref();
+        let VELOCITY_FIXED_M_S_tmp = self.VELOCITY_FIXED_M_S.as_ref().map(|x| x.pack());
+        let VELOCITY_FIXED_M_S = VELOCITY_FIXED_M_S_tmp.as_ref();
+        let PROPELLANT_MASS_KG = self.PROPELLANT_MASS_KG;
+        let PROPELLANT_TYPE = self.PROPELLANT_TYPE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FAILURE_ENERGY_J = self.FAILURE_ENERGY_J;
+        let EVENT_SIM_TIME_S = self.EVENT_SIM_TIME_S;
+        PVSBreakupEvent::create(_fbb, &PVSBreakupEventArgs{
+            EVENT_ID,
+            CAUSE,
+            FAILED_PART_ID,
+            POSITION_FIXED_M,
+            VELOCITY_FIXED_M_S,
+            PROPELLANT_MASS_KG,
+            PROPELLANT_TYPE,
+            FAILURE_ENERGY_J,
+            EVENT_SIM_TIME_S,
+        })
+    }
+}
+
+pub enum PVSParachuteStateOffset {}
+
+/// Live physical state of one parachute canopy for single-draw instanced ParachuteBatch rendering.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PVSParachuteState<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PVSParachuteState<'a> {
+    type Inner = PVSParachuteState<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PVSParachuteState<'a> {
+    pub const VT_CHUTE_INDEX: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PHASE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_INFLATION_FRACTION: ::flatbuffers::VOffsetT = 8;
+    pub const VT_ANCHOR_BODY_M: ::flatbuffers::VOffsetT = 10;
+    pub const VT_CANOPY_TO_BODY: ::flatbuffers::VOffsetT = 12;
+    pub const VT_CANOPY_RADIUS_M: ::flatbuffers::VOffsetT = 14;
+    pub const VT_RISER_LENGTH_M: ::flatbuffers::VOffsetT = 16;
+    pub const VT_TENSION_N: ::flatbuffers::VOffsetT = 18;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PVSParachuteState { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PVSParachuteStateArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<PVSParachuteState<'bldr>> {
+        let mut builder = PVSParachuteStateBuilder::new(_fbb);
+        builder.add_TENSION_N(args.TENSION_N);
+        builder.add_RISER_LENGTH_M(args.RISER_LENGTH_M);
+        builder.add_CANOPY_RADIUS_M(args.CANOPY_RADIUS_M);
+        if let Some(x) = args.CANOPY_TO_BODY { builder.add_CANOPY_TO_BODY(x); }
+        if let Some(x) = args.ANCHOR_BODY_M { builder.add_ANCHOR_BODY_M(x); }
+        builder.add_INFLATION_FRACTION(args.INFLATION_FRACTION);
+        builder.add_PHASE(args.PHASE);
+        builder.add_CHUTE_INDEX(args.CHUTE_INDEX);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PVSParachuteStateT {
+        let CHUTE_INDEX = self.CHUTE_INDEX();
+        let PHASE = self.PHASE();
+        let INFLATION_FRACTION = self.INFLATION_FRACTION();
+        let ANCHOR_BODY_M = self.ANCHOR_BODY_M().map(|x| {
+            x.unpack()
+        });
+        let CANOPY_TO_BODY = self.CANOPY_TO_BODY().map(|x| {
+            x.unpack()
+        });
+        let CANOPY_RADIUS_M = self.CANOPY_RADIUS_M();
+        let RISER_LENGTH_M = self.RISER_LENGTH_M();
+        let TENSION_N = self.TENSION_N();
+        PVSParachuteStateT {
+            CHUTE_INDEX,
+            PHASE,
+            INFLATION_FRACTION,
+            ANCHOR_BODY_M,
+            CANOPY_TO_BODY,
+            CANOPY_RADIUS_M,
+            RISER_LENGTH_M,
+            TENSION_N,
+        }
+    }
+
+    #[inline]
+    pub fn CHUTE_INDEX(&self) -> u8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u8>(PVSParachuteState::VT_CHUTE_INDEX, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn PHASE(&self) -> pvsParachutePhase {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<pvsParachutePhase>(PVSParachuteState::VT_PHASE, Some(pvsParachutePhase::STOWED)).unwrap()}
+    }
+
+    /// Canopy inflation fraction [0, 1].
+    #[inline]
+    pub fn INFLATION_FRACTION(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSParachuteState::VT_INFLATION_FRACTION, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Riser attachment point in body axes, m.
+    #[inline]
+    pub fn ANCHOR_BODY_M(&self) -> Option<&'a PVSVector> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSVector>(PVSParachuteState::VT_ANCHOR_BODY_M, None)}
+    }
+
+    /// Canopy axis orientation in body axes (from anchor toward canopy apex).
+    #[inline]
+    pub fn CANOPY_TO_BODY(&self) -> Option<&'a PVSQuaternion> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSQuaternion>(PVSParachuteState::VT_CANOPY_TO_BODY, None)}
+    }
+
+    /// Effective inflated canopy radius and riser length, m.
+    #[inline]
+    pub fn CANOPY_RADIUS_M(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSParachuteState::VT_CANOPY_RADIUS_M, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn RISER_LENGTH_M(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSParachuteState::VT_RISER_LENGTH_M, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Current aerodynamic tension on risers, N.
+    #[inline]
+    pub fn TENSION_N(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVSParachuteState::VT_TENSION_N, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PVSParachuteState<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<u8>("CHUTE_INDEX", Self::VT_CHUTE_INDEX, false)?
+            .visit_field::<pvsParachutePhase>("PHASE", Self::VT_PHASE, false)?
+            .visit_field::<f32>("INFLATION_FRACTION", Self::VT_INFLATION_FRACTION, false)?
+            .visit_field::<PVSVector>("ANCHOR_BODY_M", Self::VT_ANCHOR_BODY_M, false)?
+            .visit_field::<PVSQuaternion>("CANOPY_TO_BODY", Self::VT_CANOPY_TO_BODY, false)?
+            .visit_field::<f32>("CANOPY_RADIUS_M", Self::VT_CANOPY_RADIUS_M, false)?
+            .visit_field::<f32>("RISER_LENGTH_M", Self::VT_RISER_LENGTH_M, false)?
+            .visit_field::<f64>("TENSION_N", Self::VT_TENSION_N, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PVSParachuteStateArgs<'a> {
+    pub CHUTE_INDEX: u8,
+    pub PHASE: pvsParachutePhase,
+    pub INFLATION_FRACTION: f32,
+    pub ANCHOR_BODY_M: Option<&'a PVSVector>,
+    pub CANOPY_TO_BODY: Option<&'a PVSQuaternion>,
+    pub CANOPY_RADIUS_M: f32,
+    pub RISER_LENGTH_M: f32,
+    pub TENSION_N: f64,
+}
+
+impl<'a> Default for PVSParachuteStateArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        PVSParachuteStateArgs {
+            CHUTE_INDEX: 0,
+            PHASE: pvsParachutePhase::STOWED,
+            INFLATION_FRACTION: f32::NAN,
+            ANCHOR_BODY_M: None,
+            CANOPY_TO_BODY: None,
+            CANOPY_RADIUS_M: f32::NAN,
+            RISER_LENGTH_M: f32::NAN,
+            TENSION_N: f64::NAN,
+        }
+    }
+}
+
+pub struct PVSParachuteStateBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSParachuteStateBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_CHUTE_INDEX(&mut self, CHUTE_INDEX: u8) {
+        self.fbb_.push_slot::<u8>(PVSParachuteState::VT_CHUTE_INDEX, CHUTE_INDEX, 0);
+    }
+
+    #[inline]
+    pub fn add_PHASE(&mut self, PHASE: pvsParachutePhase) {
+        self.fbb_.push_slot::<pvsParachutePhase>(PVSParachuteState::VT_PHASE, PHASE, pvsParachutePhase::STOWED);
+    }
+
+    #[inline]
+    pub fn add_INFLATION_FRACTION(&mut self, INFLATION_FRACTION: f32) {
+        self.fbb_.push_slot::<f32>(PVSParachuteState::VT_INFLATION_FRACTION, INFLATION_FRACTION, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_ANCHOR_BODY_M(&mut self, ANCHOR_BODY_M: &PVSVector) {
+        self.fbb_.push_slot_always::<&PVSVector>(PVSParachuteState::VT_ANCHOR_BODY_M, ANCHOR_BODY_M);
+    }
+
+    #[inline]
+    pub fn add_CANOPY_TO_BODY(&mut self, CANOPY_TO_BODY: &PVSQuaternion) {
+        self.fbb_.push_slot_always::<&PVSQuaternion>(PVSParachuteState::VT_CANOPY_TO_BODY, CANOPY_TO_BODY);
+    }
+
+    #[inline]
+    pub fn add_CANOPY_RADIUS_M(&mut self, CANOPY_RADIUS_M: f32) {
+        self.fbb_.push_slot::<f32>(PVSParachuteState::VT_CANOPY_RADIUS_M, CANOPY_RADIUS_M, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_RISER_LENGTH_M(&mut self, RISER_LENGTH_M: f32) {
+        self.fbb_.push_slot::<f32>(PVSParachuteState::VT_RISER_LENGTH_M, RISER_LENGTH_M, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_TENSION_N(&mut self, TENSION_N: f64) {
+        self.fbb_.push_slot::<f64>(PVSParachuteState::VT_TENSION_N, TENSION_N, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSParachuteStateBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PVSParachuteStateBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PVSParachuteState<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PVSParachuteState<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PVSParachuteState");
+        ds.field("CHUTE_INDEX", &self.CHUTE_INDEX());
+        ds.field("PHASE", &self.PHASE());
+        ds.field("INFLATION_FRACTION", &self.INFLATION_FRACTION());
+        ds.field("ANCHOR_BODY_M", &self.ANCHOR_BODY_M());
+        ds.field("CANOPY_TO_BODY", &self.CANOPY_TO_BODY());
+        ds.field("CANOPY_RADIUS_M", &self.CANOPY_RADIUS_M());
+        ds.field("RISER_LENGTH_M", &self.RISER_LENGTH_M());
+        ds.field("TENSION_N", &self.TENSION_N());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PVSParachuteStateT {
+    pub CHUTE_INDEX: u8,
+    pub PHASE: pvsParachutePhase,
+    pub INFLATION_FRACTION: f32,
+    pub ANCHOR_BODY_M: Option<PVSVectorT>,
+    pub CANOPY_TO_BODY: Option<PVSQuaternionT>,
+    pub CANOPY_RADIUS_M: f32,
+    pub RISER_LENGTH_M: f32,
+    pub TENSION_N: f64,
+}
+
+impl Default for PVSParachuteStateT {
+    fn default() -> Self {
+        Self {
+            CHUTE_INDEX: 0,
+            PHASE: pvsParachutePhase::STOWED,
+            INFLATION_FRACTION: f32::NAN,
+            ANCHOR_BODY_M: None,
+            CANOPY_TO_BODY: None,
+            CANOPY_RADIUS_M: f32::NAN,
+            RISER_LENGTH_M: f32::NAN,
+            TENSION_N: f64::NAN,
+        }
+    }
+}
+
+impl PVSParachuteStateT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PVSParachuteState<'b>> {
+        let CHUTE_INDEX = self.CHUTE_INDEX;
+        let PHASE = self.PHASE;
+        let INFLATION_FRACTION = self.INFLATION_FRACTION;
+        let ANCHOR_BODY_M_tmp = self.ANCHOR_BODY_M.as_ref().map(|x| x.pack());
+        let ANCHOR_BODY_M = ANCHOR_BODY_M_tmp.as_ref();
+        let CANOPY_TO_BODY_tmp = self.CANOPY_TO_BODY.as_ref().map(|x| x.pack());
+        let CANOPY_TO_BODY = CANOPY_TO_BODY_tmp.as_ref();
+        let CANOPY_RADIUS_M = self.CANOPY_RADIUS_M;
+        let RISER_LENGTH_M = self.RISER_LENGTH_M;
+        let TENSION_N = self.TENSION_N;
+        PVSParachuteState::create(_fbb, &PVSParachuteStateArgs{
+            CHUTE_INDEX,
+            PHASE,
+            INFLATION_FRACTION,
+            ANCHOR_BODY_M,
+            CANOPY_TO_BODY,
+            CANOPY_RADIUS_M,
+            RISER_LENGTH_M,
+            TENSION_N,
+        })
+    }
+}
+
+pub enum PVSBuoyancyStateOffset {}
+
+/// Live ocean splashdown buoyancy and uprighting state.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PVSBuoyancyState<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PVSBuoyancyState<'a> {
+    type Inner = PVSBuoyancyState<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PVSBuoyancyState<'a> {
+    pub const VT_SUBMERGED_VOLUME_M3: ::flatbuffers::VOffsetT = 4;
+    pub const VT_DRAFT_M: ::flatbuffers::VOffsetT = 6;
+    pub const VT_BUOYANCY_FORCE_N: ::flatbuffers::VOffsetT = 8;
+    pub const VT_UPRIGHTING_BAGS_INFLATION: ::flatbuffers::VOffsetT = 10;
+    pub const VT_STABLE_UPRIGHT: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PVSBuoyancyState { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PVSBuoyancyStateArgs
+    ) -> ::flatbuffers::WIPOffset<PVSBuoyancyState<'bldr>> {
+        let mut builder = PVSBuoyancyStateBuilder::new(_fbb);
+        builder.add_BUOYANCY_FORCE_N(args.BUOYANCY_FORCE_N);
+        builder.add_SUBMERGED_VOLUME_M3(args.SUBMERGED_VOLUME_M3);
+        builder.add_UPRIGHTING_BAGS_INFLATION(args.UPRIGHTING_BAGS_INFLATION);
+        builder.add_DRAFT_M(args.DRAFT_M);
+        builder.add_STABLE_UPRIGHT(args.STABLE_UPRIGHT);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PVSBuoyancyStateT {
+        let SUBMERGED_VOLUME_M3 = self.SUBMERGED_VOLUME_M3();
+        let DRAFT_M = self.DRAFT_M();
+        let BUOYANCY_FORCE_N = self.BUOYANCY_FORCE_N();
+        let UPRIGHTING_BAGS_INFLATION = self.UPRIGHTING_BAGS_INFLATION();
+        let STABLE_UPRIGHT = self.STABLE_UPRIGHT();
+        PVSBuoyancyStateT {
+            SUBMERGED_VOLUME_M3,
+            DRAFT_M,
+            BUOYANCY_FORCE_N,
+            UPRIGHTING_BAGS_INFLATION,
+            STABLE_UPRIGHT,
+        }
+    }
+
+    #[inline]
+    pub fn SUBMERGED_VOLUME_M3(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVSBuoyancyState::VT_SUBMERGED_VOLUME_M3, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn DRAFT_M(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSBuoyancyState::VT_DRAFT_M, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn BUOYANCY_FORCE_N(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVSBuoyancyState::VT_BUOYANCY_FORCE_N, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn UPRIGHTING_BAGS_INFLATION(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSBuoyancyState::VT_UPRIGHTING_BAGS_INFLATION, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn STABLE_UPRIGHT(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVSBuoyancyState::VT_STABLE_UPRIGHT, Some(false)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PVSBuoyancyState<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("SUBMERGED_VOLUME_M3", Self::VT_SUBMERGED_VOLUME_M3, false)?
+            .visit_field::<f32>("DRAFT_M", Self::VT_DRAFT_M, false)?
+            .visit_field::<f64>("BUOYANCY_FORCE_N", Self::VT_BUOYANCY_FORCE_N, false)?
+            .visit_field::<f32>("UPRIGHTING_BAGS_INFLATION", Self::VT_UPRIGHTING_BAGS_INFLATION, false)?
+            .visit_field::<bool>("STABLE_UPRIGHT", Self::VT_STABLE_UPRIGHT, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PVSBuoyancyStateArgs {
+    pub SUBMERGED_VOLUME_M3: f64,
+    pub DRAFT_M: f32,
+    pub BUOYANCY_FORCE_N: f64,
+    pub UPRIGHTING_BAGS_INFLATION: f32,
+    pub STABLE_UPRIGHT: bool,
+}
+
+impl<'a> Default for PVSBuoyancyStateArgs {
+    #[inline]
+    fn default() -> Self {
+        PVSBuoyancyStateArgs {
+            SUBMERGED_VOLUME_M3: f64::NAN,
+            DRAFT_M: f32::NAN,
+            BUOYANCY_FORCE_N: f64::NAN,
+            UPRIGHTING_BAGS_INFLATION: f32::NAN,
+            STABLE_UPRIGHT: false,
+        }
+    }
+}
+
+pub struct PVSBuoyancyStateBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSBuoyancyStateBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_SUBMERGED_VOLUME_M3(&mut self, SUBMERGED_VOLUME_M3: f64) {
+        self.fbb_.push_slot::<f64>(PVSBuoyancyState::VT_SUBMERGED_VOLUME_M3, SUBMERGED_VOLUME_M3, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DRAFT_M(&mut self, DRAFT_M: f32) {
+        self.fbb_.push_slot::<f32>(PVSBuoyancyState::VT_DRAFT_M, DRAFT_M, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_BUOYANCY_FORCE_N(&mut self, BUOYANCY_FORCE_N: f64) {
+        self.fbb_.push_slot::<f64>(PVSBuoyancyState::VT_BUOYANCY_FORCE_N, BUOYANCY_FORCE_N, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_UPRIGHTING_BAGS_INFLATION(&mut self, UPRIGHTING_BAGS_INFLATION: f32) {
+        self.fbb_.push_slot::<f32>(PVSBuoyancyState::VT_UPRIGHTING_BAGS_INFLATION, UPRIGHTING_BAGS_INFLATION, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_STABLE_UPRIGHT(&mut self, STABLE_UPRIGHT: bool) {
+        self.fbb_.push_slot::<bool>(PVSBuoyancyState::VT_STABLE_UPRIGHT, STABLE_UPRIGHT, false);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSBuoyancyStateBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PVSBuoyancyStateBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PVSBuoyancyState<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PVSBuoyancyState<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PVSBuoyancyState");
+        ds.field("SUBMERGED_VOLUME_M3", &self.SUBMERGED_VOLUME_M3());
+        ds.field("DRAFT_M", &self.DRAFT_M());
+        ds.field("BUOYANCY_FORCE_N", &self.BUOYANCY_FORCE_N());
+        ds.field("UPRIGHTING_BAGS_INFLATION", &self.UPRIGHTING_BAGS_INFLATION());
+        ds.field("STABLE_UPRIGHT", &self.STABLE_UPRIGHT());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PVSBuoyancyStateT {
+    pub SUBMERGED_VOLUME_M3: f64,
+    pub DRAFT_M: f32,
+    pub BUOYANCY_FORCE_N: f64,
+    pub UPRIGHTING_BAGS_INFLATION: f32,
+    pub STABLE_UPRIGHT: bool,
+}
+
+impl Default for PVSBuoyancyStateT {
+    fn default() -> Self {
+        Self {
+            SUBMERGED_VOLUME_M3: f64::NAN,
+            DRAFT_M: f32::NAN,
+            BUOYANCY_FORCE_N: f64::NAN,
+            UPRIGHTING_BAGS_INFLATION: f32::NAN,
+            STABLE_UPRIGHT: false,
+        }
+    }
+}
+
+impl PVSBuoyancyStateT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PVSBuoyancyState<'b>> {
+        let SUBMERGED_VOLUME_M3 = self.SUBMERGED_VOLUME_M3;
+        let DRAFT_M = self.DRAFT_M;
+        let BUOYANCY_FORCE_N = self.BUOYANCY_FORCE_N;
+        let UPRIGHTING_BAGS_INFLATION = self.UPRIGHTING_BAGS_INFLATION;
+        let STABLE_UPRIGHT = self.STABLE_UPRIGHT;
+        PVSBuoyancyState::create(_fbb, &PVSBuoyancyStateArgs{
+            SUBMERGED_VOLUME_M3,
+            DRAFT_M,
+            BUOYANCY_FORCE_N,
+            UPRIGHTING_BAGS_INFLATION,
+            STABLE_UPRIGHT,
+        })
+    }
+}
+
+pub enum PVSCatchStateOffset {}
+
+/// Live booster tower catch-arm state.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PVSCatchState<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PVSCatchState<'a> {
+    type Inner = PVSCatchState<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PVSCatchState<'a> {
+    pub const VT_PHASE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_TOWER_SITE_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_OFFSET_TOWER_M: ::flatbuffers::VOffsetT = 8;
+    pub const VT_CLOSING_SPEED_M_S: ::flatbuffers::VOffsetT = 10;
+    pub const VT_ARM_CLOSURE_FRACTION: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PVSCatchState { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PVSCatchStateArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<PVSCatchState<'bldr>> {
+        let mut builder = PVSCatchStateBuilder::new(_fbb);
+        builder.add_ARM_CLOSURE_FRACTION(args.ARM_CLOSURE_FRACTION);
+        builder.add_CLOSING_SPEED_M_S(args.CLOSING_SPEED_M_S);
+        if let Some(x) = args.OFFSET_TOWER_M { builder.add_OFFSET_TOWER_M(x); }
+        if let Some(x) = args.TOWER_SITE_ID { builder.add_TOWER_SITE_ID(x); }
+        builder.add_PHASE(args.PHASE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PVSCatchStateT {
+        let PHASE = self.PHASE();
+        let TOWER_SITE_ID = self.TOWER_SITE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OFFSET_TOWER_M = self.OFFSET_TOWER_M().map(|x| {
+            x.unpack()
+        });
+        let CLOSING_SPEED_M_S = self.CLOSING_SPEED_M_S();
+        let ARM_CLOSURE_FRACTION = self.ARM_CLOSURE_FRACTION();
+        PVSCatchStateT {
+            PHASE,
+            TOWER_SITE_ID,
+            OFFSET_TOWER_M,
+            CLOSING_SPEED_M_S,
+            ARM_CLOSURE_FRACTION,
+        }
+    }
+
+    #[inline]
+    pub fn PHASE(&self) -> pvsCatchPhase {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<pvsCatchPhase>(PVSCatchState::VT_PHASE, Some(pvsCatchPhase::NONE)).unwrap()}
+    }
+
+    #[inline]
+    pub fn TOWER_SITE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PVSCatchState::VT_TOWER_SITE_ID, None)}
+    }
+
+    /// Lateral and vertical offset from nominal catch point, m.
+    #[inline]
+    pub fn OFFSET_TOWER_M(&self) -> Option<&'a PVSVector> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSVector>(PVSCatchState::VT_OFFSET_TOWER_M, None)}
+    }
+
+    #[inline]
+    pub fn CLOSING_SPEED_M_S(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSCatchState::VT_CLOSING_SPEED_M_S, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn ARM_CLOSURE_FRACTION(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSCatchState::VT_ARM_CLOSURE_FRACTION, Some(f32::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PVSCatchState<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<pvsCatchPhase>("PHASE", Self::VT_PHASE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TOWER_SITE_ID", Self::VT_TOWER_SITE_ID, false)?
+            .visit_field::<PVSVector>("OFFSET_TOWER_M", Self::VT_OFFSET_TOWER_M, false)?
+            .visit_field::<f32>("CLOSING_SPEED_M_S", Self::VT_CLOSING_SPEED_M_S, false)?
+            .visit_field::<f32>("ARM_CLOSURE_FRACTION", Self::VT_ARM_CLOSURE_FRACTION, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PVSCatchStateArgs<'a> {
+    pub PHASE: pvsCatchPhase,
+    pub TOWER_SITE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OFFSET_TOWER_M: Option<&'a PVSVector>,
+    pub CLOSING_SPEED_M_S: f32,
+    pub ARM_CLOSURE_FRACTION: f32,
+}
+
+impl<'a> Default for PVSCatchStateArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        PVSCatchStateArgs {
+            PHASE: pvsCatchPhase::NONE,
+            TOWER_SITE_ID: None,
+            OFFSET_TOWER_M: None,
+            CLOSING_SPEED_M_S: f32::NAN,
+            ARM_CLOSURE_FRACTION: f32::NAN,
+        }
+    }
+}
+
+pub struct PVSCatchStateBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSCatchStateBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_PHASE(&mut self, PHASE: pvsCatchPhase) {
+        self.fbb_.push_slot::<pvsCatchPhase>(PVSCatchState::VT_PHASE, PHASE, pvsCatchPhase::NONE);
+    }
+
+    #[inline]
+    pub fn add_TOWER_SITE_ID(&mut self, TOWER_SITE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVSCatchState::VT_TOWER_SITE_ID, TOWER_SITE_ID);
+    }
+
+    #[inline]
+    pub fn add_OFFSET_TOWER_M(&mut self, OFFSET_TOWER_M: &PVSVector) {
+        self.fbb_.push_slot_always::<&PVSVector>(PVSCatchState::VT_OFFSET_TOWER_M, OFFSET_TOWER_M);
+    }
+
+    #[inline]
+    pub fn add_CLOSING_SPEED_M_S(&mut self, CLOSING_SPEED_M_S: f32) {
+        self.fbb_.push_slot::<f32>(PVSCatchState::VT_CLOSING_SPEED_M_S, CLOSING_SPEED_M_S, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_ARM_CLOSURE_FRACTION(&mut self, ARM_CLOSURE_FRACTION: f32) {
+        self.fbb_.push_slot::<f32>(PVSCatchState::VT_ARM_CLOSURE_FRACTION, ARM_CLOSURE_FRACTION, f32::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSCatchStateBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PVSCatchStateBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PVSCatchState<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PVSCatchState<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PVSCatchState");
+        ds.field("PHASE", &self.PHASE());
+        ds.field("TOWER_SITE_ID", &self.TOWER_SITE_ID());
+        ds.field("OFFSET_TOWER_M", &self.OFFSET_TOWER_M());
+        ds.field("CLOSING_SPEED_M_S", &self.CLOSING_SPEED_M_S());
+        ds.field("ARM_CLOSURE_FRACTION", &self.ARM_CLOSURE_FRACTION());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PVSCatchStateT {
+    pub PHASE: pvsCatchPhase,
+    pub TOWER_SITE_ID: Option<alloc::string::String>,
+    pub OFFSET_TOWER_M: Option<PVSVectorT>,
+    pub CLOSING_SPEED_M_S: f32,
+    pub ARM_CLOSURE_FRACTION: f32,
+}
+
+impl Default for PVSCatchStateT {
+    fn default() -> Self {
+        Self {
+            PHASE: pvsCatchPhase::NONE,
+            TOWER_SITE_ID: None,
+            OFFSET_TOWER_M: None,
+            CLOSING_SPEED_M_S: f32::NAN,
+            ARM_CLOSURE_FRACTION: f32::NAN,
+        }
+    }
+}
+
+impl PVSCatchStateT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PVSCatchState<'b>> {
+        let PHASE = self.PHASE;
+        let TOWER_SITE_ID = self.TOWER_SITE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OFFSET_TOWER_M_tmp = self.OFFSET_TOWER_M.as_ref().map(|x| x.pack());
+        let OFFSET_TOWER_M = OFFSET_TOWER_M_tmp.as_ref();
+        let CLOSING_SPEED_M_S = self.CLOSING_SPEED_M_S;
+        let ARM_CLOSURE_FRACTION = self.ARM_CLOSURE_FRACTION;
+        PVSCatchState::create(_fbb, &PVSCatchStateArgs{
+            PHASE,
+            TOWER_SITE_ID,
+            OFFSET_TOWER_M,
+            CLOSING_SPEED_M_S,
+            ARM_CLOSURE_FRACTION,
+        })
+    }
+}
+
 pub enum PVSStartStateOffset {}
 
 /// Starts a session, or starts it over.
@@ -1904,6 +4298,9 @@ impl<'a> PVSStartState<'a> {
     pub const VT_ORBIT_SIDE_INERTIAL: ::flatbuffers::VOffsetT = 24;
     pub const VT_FUEL_FRACTION: ::flatbuffers::VOffsetT = 26;
     pub const VT_CHECKPOINT: ::flatbuffers::VOffsetT = 28;
+    pub const VT_ASSEMBLY_CID: ::flatbuffers::VOffsetT = 30;
+    pub const VT_PAD_SITE_ID: ::flatbuffers::VOffsetT = 32;
+    pub const VT_ASSEMBLY_BYTES: ::flatbuffers::VOffsetT = 34;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1918,6 +4315,9 @@ impl<'a> PVSStartState<'a> {
         let mut builder = PVSStartStateBuilder::new(_fbb);
         builder.add_ORBIT_HEIGHT_M(args.ORBIT_HEIGHT_M);
         builder.add_EPOCH_TAI_S(args.EPOCH_TAI_S);
+        if let Some(x) = args.ASSEMBLY_BYTES { builder.add_ASSEMBLY_BYTES(x); }
+        if let Some(x) = args.PAD_SITE_ID { builder.add_PAD_SITE_ID(x); }
+        if let Some(x) = args.ASSEMBLY_CID { builder.add_ASSEMBLY_CID(x); }
         if let Some(x) = args.CHECKPOINT { builder.add_CHECKPOINT(x); }
         builder.add_FUEL_FRACTION(args.FUEL_FRACTION);
         if let Some(x) = args.ORBIT_SIDE_INERTIAL { builder.add_ORBIT_SIDE_INERTIAL(x); }
@@ -1962,6 +4362,15 @@ impl<'a> PVSStartState<'a> {
         let CHECKPOINT = self.CHECKPOINT().map(|x| {
             x.into_iter().collect()
         });
+        let ASSEMBLY_CID = self.ASSEMBLY_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PAD_SITE_ID = self.PAD_SITE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ASSEMBLY_BYTES = self.ASSEMBLY_BYTES().map(|x| {
+            x.into_iter().collect()
+        });
         PVSStartStateT {
             VEHICLE_ID,
             EPOCH_TAI_S,
@@ -1976,6 +4385,9 @@ impl<'a> PVSStartState<'a> {
             ORBIT_SIDE_INERTIAL,
             FUEL_FRACTION,
             CHECKPOINT,
+            ASSEMBLY_CID,
+            PAD_SITE_ID,
+            ASSEMBLY_BYTES,
         }
     }
 
@@ -2097,6 +4509,33 @@ impl<'a> PVSStartState<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(PVSStartState::VT_CHECKPOINT, None)}
     }
+
+    /// CIDv1 of a compiled $VAS assembly for data-driven multi-part flight.
+    #[inline]
+    pub fn ASSEMBLY_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PVSStartState::VT_ASSEMBLY_CID, None)}
+    }
+
+    /// Real launch complex $SIT.ID for ON_PAD placement.
+    #[inline]
+    pub fn PAD_SITE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PVSStartState::VT_PAD_SITE_ID, None)}
+    }
+
+    /// Optional inline compiled $VAS bytes for offline/unsaved VAB test flights.
+    #[inline]
+    pub fn ASSEMBLY_BYTES(&self) -> Option<::flatbuffers::Vector<'a, u8>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(PVSStartState::VT_ASSEMBLY_BYTES, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PVSStartState<'_> {
@@ -2118,6 +4557,9 @@ impl ::flatbuffers::Verifiable for PVSStartState<'_> {
             .visit_field::<PVSVector>("ORBIT_SIDE_INERTIAL", Self::VT_ORBIT_SIDE_INERTIAL, false)?
             .visit_field::<f32>("FUEL_FRACTION", Self::VT_FUEL_FRACTION, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("CHECKPOINT", Self::VT_CHECKPOINT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ASSEMBLY_CID", Self::VT_ASSEMBLY_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PAD_SITE_ID", Self::VT_PAD_SITE_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("ASSEMBLY_BYTES", Self::VT_ASSEMBLY_BYTES, false)?
             .finish();
         Ok(())
     }
@@ -2137,6 +4579,9 @@ pub struct PVSStartStateArgs<'a> {
     pub ORBIT_SIDE_INERTIAL: Option<&'a PVSVector>,
     pub FUEL_FRACTION: f32,
     pub CHECKPOINT: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub ASSEMBLY_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PAD_SITE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ASSEMBLY_BYTES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
 }
 
 impl<'a> Default for PVSStartStateArgs<'a> {
@@ -2156,6 +4601,9 @@ impl<'a> Default for PVSStartStateArgs<'a> {
             ORBIT_SIDE_INERTIAL: None,
             FUEL_FRACTION: f32::NAN,
             CHECKPOINT: None,
+            ASSEMBLY_CID: None,
+            PAD_SITE_ID: None,
+            ASSEMBLY_BYTES: None,
         }
     }
 }
@@ -2232,6 +4680,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSStartStateBuilder<'a, 'b, 
     }
 
     #[inline]
+    pub fn add_ASSEMBLY_CID(&mut self, ASSEMBLY_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVSStartState::VT_ASSEMBLY_CID, ASSEMBLY_CID);
+    }
+
+    #[inline]
+    pub fn add_PAD_SITE_ID(&mut self, PAD_SITE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVSStartState::VT_PAD_SITE_ID, PAD_SITE_ID);
+    }
+
+    #[inline]
+    pub fn add_ASSEMBLY_BYTES(&mut self, ASSEMBLY_BYTES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , u8>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVSStartState::VT_ASSEMBLY_BYTES, ASSEMBLY_BYTES);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSStartStateBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PVSStartStateBuilder {
@@ -2263,6 +4726,9 @@ impl ::core::fmt::Debug for PVSStartState<'_> {
         ds.field("ORBIT_SIDE_INERTIAL", &self.ORBIT_SIDE_INERTIAL());
         ds.field("FUEL_FRACTION", &self.FUEL_FRACTION());
         ds.field("CHECKPOINT", &self.CHECKPOINT());
+        ds.field("ASSEMBLY_CID", &self.ASSEMBLY_CID());
+        ds.field("PAD_SITE_ID", &self.PAD_SITE_ID());
+        ds.field("ASSEMBLY_BYTES", &self.ASSEMBLY_BYTES());
         ds.finish()
     }
 }
@@ -2283,6 +4749,9 @@ pub struct PVSStartStateT {
     pub ORBIT_SIDE_INERTIAL: Option<PVSVectorT>,
     pub FUEL_FRACTION: f32,
     pub CHECKPOINT: Option<alloc::vec::Vec<u8>>,
+    pub ASSEMBLY_CID: Option<alloc::string::String>,
+    pub PAD_SITE_ID: Option<alloc::string::String>,
+    pub ASSEMBLY_BYTES: Option<alloc::vec::Vec<u8>>,
 }
 
 impl Default for PVSStartStateT {
@@ -2301,6 +4770,9 @@ impl Default for PVSStartStateT {
             ORBIT_SIDE_INERTIAL: None,
             FUEL_FRACTION: f32::NAN,
             CHECKPOINT: None,
+            ASSEMBLY_CID: None,
+            PAD_SITE_ID: None,
+            ASSEMBLY_BYTES: None,
         }
     }
 }
@@ -2333,6 +4805,15 @@ impl PVSStartStateT {
         let CHECKPOINT = self.CHECKPOINT.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let ASSEMBLY_CID = self.ASSEMBLY_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PAD_SITE_ID = self.PAD_SITE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ASSEMBLY_BYTES = self.ASSEMBLY_BYTES.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
         PVSStartState::create(_fbb, &PVSStartStateArgs{
             VEHICLE_ID,
             EPOCH_TAI_S,
@@ -2347,6 +4828,9 @@ impl PVSStartStateT {
             ORBIT_SIDE_INERTIAL,
             FUEL_FRACTION,
             CHECKPOINT,
+            ASSEMBLY_CID,
+            PAD_SITE_ID,
+            ASSEMBLY_BYTES,
         })
     }
 }
@@ -2394,6 +4878,13 @@ impl<'a> PVSControls<'a> {
     pub const VT_TURRET_PITCH_RAD: ::flatbuffers::VOffsetT = 46;
     pub const VT_FIRE_PRIMARY: ::flatbuffers::VOffsetT = 48;
     pub const VT_FIRE_SECONDARY: ::flatbuffers::VOffsetT = 50;
+    pub const VT_STAGE_TRIGGER: ::flatbuffers::VOffsetT = 52;
+    pub const VT_ABORT_TRIGGER: ::flatbuffers::VOffsetT = 54;
+    pub const VT_RELEASE_CLAMPS: ::flatbuffers::VOffsetT = 56;
+    pub const VT_DEPLOY_CHUTES: ::flatbuffers::VOffsetT = 58;
+    pub const VT_RCS_ENABLED: ::flatbuffers::VOffsetT = 60;
+    pub const VT_ACTION_GROUP_MASK: ::flatbuffers::VOffsetT = 62;
+    pub const VT_GRID_FIN_GAIN: ::flatbuffers::VOffsetT = 64;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2406,6 +4897,8 @@ impl<'a> PVSControls<'a> {
         args: &'args PVSControlsArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PVSControls<'bldr>> {
         let mut builder = PVSControlsBuilder::new(_fbb);
+        builder.add_GRID_FIN_GAIN(args.GRID_FIN_GAIN);
+        builder.add_ACTION_GROUP_MASK(args.ACTION_GROUP_MASK);
         builder.add_TURRET_PITCH_RAD(args.TURRET_PITCH_RAD);
         builder.add_TURRET_YAW_RAD(args.TURRET_YAW_RAD);
         builder.add_TURRET_PITCH_RATE(args.TURRET_PITCH_RATE);
@@ -2424,6 +4917,11 @@ impl<'a> PVSControls<'a> {
         builder.add_YAW(args.YAW);
         builder.add_ROLL(args.ROLL);
         builder.add_PITCH(args.PITCH);
+        builder.add_RCS_ENABLED(args.RCS_ENABLED);
+        builder.add_DEPLOY_CHUTES(args.DEPLOY_CHUTES);
+        builder.add_RELEASE_CLAMPS(args.RELEASE_CLAMPS);
+        builder.add_ABORT_TRIGGER(args.ABORT_TRIGGER);
+        builder.add_STAGE_TRIGGER(args.STAGE_TRIGGER);
         builder.add_FIRE_SECONDARY(args.FIRE_SECONDARY);
         builder.add_FIRE_PRIMARY(args.FIRE_PRIMARY);
         builder.add_ASSIST(args.ASSIST);
@@ -2462,6 +4960,13 @@ impl<'a> PVSControls<'a> {
         let TURRET_PITCH_RAD = self.TURRET_PITCH_RAD();
         let FIRE_PRIMARY = self.FIRE_PRIMARY();
         let FIRE_SECONDARY = self.FIRE_SECONDARY();
+        let STAGE_TRIGGER = self.STAGE_TRIGGER();
+        let ABORT_TRIGGER = self.ABORT_TRIGGER();
+        let RELEASE_CLAMPS = self.RELEASE_CLAMPS();
+        let DEPLOY_CHUTES = self.DEPLOY_CHUTES();
+        let RCS_ENABLED = self.RCS_ENABLED();
+        let ACTION_GROUP_MASK = self.ACTION_GROUP_MASK();
+        let GRID_FIN_GAIN = self.GRID_FIN_GAIN();
         PVSControlsT {
             PITCH,
             ROLL,
@@ -2487,6 +4992,13 @@ impl<'a> PVSControls<'a> {
             TURRET_PITCH_RAD,
             FIRE_PRIMARY,
             FIRE_SECONDARY,
+            STAGE_TRIGGER,
+            ABORT_TRIGGER,
+            RELEASE_CLAMPS,
+            DEPLOY_CHUTES,
+            RCS_ENABLED,
+            ACTION_GROUP_MASK,
+            GRID_FIN_GAIN,
         }
     }
 
@@ -2706,6 +5218,69 @@ impl<'a> PVSControls<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(PVSControls::VT_FIRE_SECONDARY, Some(false)).unwrap()}
     }
+
+    /// True triggers the next staging event in the compiled assembly.
+    #[inline]
+    pub fn STAGE_TRIGGER(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVSControls::VT_STAGE_TRIGGER, Some(false)).unwrap()}
+    }
+
+    /// True initiates launch escape / flight abort sequence.
+    #[inline]
+    pub fn ABORT_TRIGGER(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVSControls::VT_ABORT_TRIGGER, Some(false)).unwrap()}
+    }
+
+    /// True commands release of pad hold-down clamps once thrust permits.
+    #[inline]
+    pub fn RELEASE_CLAMPS(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVSControls::VT_RELEASE_CLAMPS, Some(false)).unwrap()}
+    }
+
+    /// True commands next parachute stage deployment.
+    #[inline]
+    pub fn DEPLOY_CHUTES(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVSControls::VT_DEPLOY_CHUTES, Some(false)).unwrap()}
+    }
+
+    /// True enables reaction control thrusters.
+    #[inline]
+    pub fn RCS_ENABLED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVSControls::VT_RCS_ENABLED, Some(false)).unwrap()}
+    }
+
+    /// Bitmask of active $VAS flight action groups (bit i = group i).
+    #[inline]
+    pub fn ACTION_GROUP_MASK(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(PVSControls::VT_ACTION_GROUP_MASK, Some(0)).unwrap()}
+    }
+
+    /// Aerodynamic grid-fin / body-flap control authority gain [0, 1].
+    #[inline]
+    pub fn GRID_FIN_GAIN(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSControls::VT_GRID_FIN_GAIN, Some(f32::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PVSControls<'_> {
@@ -2738,6 +5313,13 @@ impl ::flatbuffers::Verifiable for PVSControls<'_> {
             .visit_field::<f32>("TURRET_PITCH_RAD", Self::VT_TURRET_PITCH_RAD, false)?
             .visit_field::<bool>("FIRE_PRIMARY", Self::VT_FIRE_PRIMARY, false)?
             .visit_field::<bool>("FIRE_SECONDARY", Self::VT_FIRE_SECONDARY, false)?
+            .visit_field::<bool>("STAGE_TRIGGER", Self::VT_STAGE_TRIGGER, false)?
+            .visit_field::<bool>("ABORT_TRIGGER", Self::VT_ABORT_TRIGGER, false)?
+            .visit_field::<bool>("RELEASE_CLAMPS", Self::VT_RELEASE_CLAMPS, false)?
+            .visit_field::<bool>("DEPLOY_CHUTES", Self::VT_DEPLOY_CHUTES, false)?
+            .visit_field::<bool>("RCS_ENABLED", Self::VT_RCS_ENABLED, false)?
+            .visit_field::<u32>("ACTION_GROUP_MASK", Self::VT_ACTION_GROUP_MASK, false)?
+            .visit_field::<f32>("GRID_FIN_GAIN", Self::VT_GRID_FIN_GAIN, false)?
             .finish();
         Ok(())
     }
@@ -2768,6 +5350,13 @@ pub struct PVSControlsArgs<'a> {
     pub TURRET_PITCH_RAD: f32,
     pub FIRE_PRIMARY: bool,
     pub FIRE_SECONDARY: bool,
+    pub STAGE_TRIGGER: bool,
+    pub ABORT_TRIGGER: bool,
+    pub RELEASE_CLAMPS: bool,
+    pub DEPLOY_CHUTES: bool,
+    pub RCS_ENABLED: bool,
+    pub ACTION_GROUP_MASK: u32,
+    pub GRID_FIN_GAIN: f32,
 }
 
 impl<'a> Default for PVSControlsArgs<'a> {
@@ -2798,6 +5387,13 @@ impl<'a> Default for PVSControlsArgs<'a> {
             TURRET_PITCH_RAD: f32::NAN,
             FIRE_PRIMARY: false,
             FIRE_SECONDARY: false,
+            STAGE_TRIGGER: false,
+            ABORT_TRIGGER: false,
+            RELEASE_CLAMPS: false,
+            DEPLOY_CHUTES: false,
+            RCS_ENABLED: false,
+            ACTION_GROUP_MASK: 0,
+            GRID_FIN_GAIN: f32::NAN,
         }
     }
 }
@@ -2929,6 +5525,41 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSControlsBuilder<'a, 'b, A>
     }
 
     #[inline]
+    pub fn add_STAGE_TRIGGER(&mut self, STAGE_TRIGGER: bool) {
+        self.fbb_.push_slot::<bool>(PVSControls::VT_STAGE_TRIGGER, STAGE_TRIGGER, false);
+    }
+
+    #[inline]
+    pub fn add_ABORT_TRIGGER(&mut self, ABORT_TRIGGER: bool) {
+        self.fbb_.push_slot::<bool>(PVSControls::VT_ABORT_TRIGGER, ABORT_TRIGGER, false);
+    }
+
+    #[inline]
+    pub fn add_RELEASE_CLAMPS(&mut self, RELEASE_CLAMPS: bool) {
+        self.fbb_.push_slot::<bool>(PVSControls::VT_RELEASE_CLAMPS, RELEASE_CLAMPS, false);
+    }
+
+    #[inline]
+    pub fn add_DEPLOY_CHUTES(&mut self, DEPLOY_CHUTES: bool) {
+        self.fbb_.push_slot::<bool>(PVSControls::VT_DEPLOY_CHUTES, DEPLOY_CHUTES, false);
+    }
+
+    #[inline]
+    pub fn add_RCS_ENABLED(&mut self, RCS_ENABLED: bool) {
+        self.fbb_.push_slot::<bool>(PVSControls::VT_RCS_ENABLED, RCS_ENABLED, false);
+    }
+
+    #[inline]
+    pub fn add_ACTION_GROUP_MASK(&mut self, ACTION_GROUP_MASK: u32) {
+        self.fbb_.push_slot::<u32>(PVSControls::VT_ACTION_GROUP_MASK, ACTION_GROUP_MASK, 0);
+    }
+
+    #[inline]
+    pub fn add_GRID_FIN_GAIN(&mut self, GRID_FIN_GAIN: f32) {
+        self.fbb_.push_slot::<f32>(PVSControls::VT_GRID_FIN_GAIN, GRID_FIN_GAIN, f32::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSControlsBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PVSControlsBuilder {
@@ -2971,6 +5602,13 @@ impl ::core::fmt::Debug for PVSControls<'_> {
         ds.field("TURRET_PITCH_RAD", &self.TURRET_PITCH_RAD());
         ds.field("FIRE_PRIMARY", &self.FIRE_PRIMARY());
         ds.field("FIRE_SECONDARY", &self.FIRE_SECONDARY());
+        ds.field("STAGE_TRIGGER", &self.STAGE_TRIGGER());
+        ds.field("ABORT_TRIGGER", &self.ABORT_TRIGGER());
+        ds.field("RELEASE_CLAMPS", &self.RELEASE_CLAMPS());
+        ds.field("DEPLOY_CHUTES", &self.DEPLOY_CHUTES());
+        ds.field("RCS_ENABLED", &self.RCS_ENABLED());
+        ds.field("ACTION_GROUP_MASK", &self.ACTION_GROUP_MASK());
+        ds.field("GRID_FIN_GAIN", &self.GRID_FIN_GAIN());
         ds.finish()
     }
 }
@@ -3002,6 +5640,13 @@ pub struct PVSControlsT {
     pub TURRET_PITCH_RAD: f32,
     pub FIRE_PRIMARY: bool,
     pub FIRE_SECONDARY: bool,
+    pub STAGE_TRIGGER: bool,
+    pub ABORT_TRIGGER: bool,
+    pub RELEASE_CLAMPS: bool,
+    pub DEPLOY_CHUTES: bool,
+    pub RCS_ENABLED: bool,
+    pub ACTION_GROUP_MASK: u32,
+    pub GRID_FIN_GAIN: f32,
 }
 
 impl Default for PVSControlsT {
@@ -3031,6 +5676,13 @@ impl Default for PVSControlsT {
             TURRET_PITCH_RAD: f32::NAN,
             FIRE_PRIMARY: false,
             FIRE_SECONDARY: false,
+            STAGE_TRIGGER: false,
+            ABORT_TRIGGER: false,
+            RELEASE_CLAMPS: false,
+            DEPLOY_CHUTES: false,
+            RCS_ENABLED: false,
+            ACTION_GROUP_MASK: 0,
+            GRID_FIN_GAIN: f32::NAN,
         }
     }
 }
@@ -3067,6 +5719,13 @@ impl PVSControlsT {
         let TURRET_PITCH_RAD = self.TURRET_PITCH_RAD;
         let FIRE_PRIMARY = self.FIRE_PRIMARY;
         let FIRE_SECONDARY = self.FIRE_SECONDARY;
+        let STAGE_TRIGGER = self.STAGE_TRIGGER;
+        let ABORT_TRIGGER = self.ABORT_TRIGGER;
+        let RELEASE_CLAMPS = self.RELEASE_CLAMPS;
+        let DEPLOY_CHUTES = self.DEPLOY_CHUTES;
+        let RCS_ENABLED = self.RCS_ENABLED;
+        let ACTION_GROUP_MASK = self.ACTION_GROUP_MASK;
+        let GRID_FIN_GAIN = self.GRID_FIN_GAIN;
         PVSControls::create(_fbb, &PVSControlsArgs{
             PITCH,
             ROLL,
@@ -3092,6 +5751,13 @@ impl PVSControlsT {
             TURRET_PITCH_RAD,
             FIRE_PRIMARY,
             FIRE_SECONDARY,
+            STAGE_TRIGGER,
+            ABORT_TRIGGER,
+            RELEASE_CLAMPS,
+            DEPLOY_CHUTES,
+            RCS_ENABLED,
+            ACTION_GROUP_MASK,
+            GRID_FIN_GAIN,
         })
     }
 }
@@ -4604,6 +7270,7 @@ impl<'a> PVSInput<'a> {
     pub const VT_AIR: ::flatbuffers::VOffsetT = 20;
     pub const VT_GROUND: ::flatbuffers::VOffsetT = 22;
     pub const VT_WANT_CHECKPOINT: ::flatbuffers::VOffsetT = 24;
+    pub const VT_OCEAN: ::flatbuffers::VOffsetT = 26;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -4618,6 +7285,7 @@ impl<'a> PVSInput<'a> {
         let mut builder = PVSInputBuilder::new(_fbb);
         builder.add_STEP_S(args.STEP_S);
         builder.add_SIM_TIME_S(args.SIM_TIME_S);
+        if let Some(x) = args.OCEAN { builder.add_OCEAN(x); }
         if let Some(x) = args.GROUND { builder.add_GROUND(x); }
         if let Some(x) = args.AIR { builder.add_AIR(x); }
         if let Some(x) = args.GRAVITY_FIXED_M_S2 { builder.add_GRAVITY_FIXED_M_S2(x); }
@@ -4654,6 +7322,9 @@ impl<'a> PVSInput<'a> {
             alloc::boxed::Box::new(x.unpack())
         });
         let WANT_CHECKPOINT = self.WANT_CHECKPOINT();
+        let OCEAN = self.OCEAN().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         PVSInputT {
             START,
             SIM_TIME_S,
@@ -4666,6 +7337,7 @@ impl<'a> PVSInput<'a> {
             AIR,
             GROUND,
             WANT_CHECKPOINT,
+            OCEAN,
         }
     }
 
@@ -4773,6 +7445,15 @@ impl<'a> PVSInput<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(PVSInput::VT_WANT_CHECKPOINT, Some(false)).unwrap()}
     }
+
+    /// Deterministic ocean sea-state summary for splashdown buoyancy solvers.
+    #[inline]
+    pub fn OCEAN(&self) -> Option<PVSOceanState<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<PVSOceanState>>(PVSInput::VT_OCEAN, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PVSInput<'_> {
@@ -4792,6 +7473,7 @@ impl ::flatbuffers::Verifiable for PVSInput<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<PVSAir>>("AIR", Self::VT_AIR, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<PVSGround>>("GROUND", Self::VT_GROUND, false)?
             .visit_field::<bool>("WANT_CHECKPOINT", Self::VT_WANT_CHECKPOINT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<PVSOceanState>>("OCEAN", Self::VT_OCEAN, false)?
             .finish();
         Ok(())
     }
@@ -4809,6 +7491,7 @@ pub struct PVSInputArgs<'a> {
     pub AIR: Option<::flatbuffers::WIPOffset<PVSAir<'a>>>,
     pub GROUND: Option<::flatbuffers::WIPOffset<PVSGround<'a>>>,
     pub WANT_CHECKPOINT: bool,
+    pub OCEAN: Option<::flatbuffers::WIPOffset<PVSOceanState<'a>>>,
 }
 
 impl<'a> Default for PVSInputArgs<'a> {
@@ -4826,6 +7509,7 @@ impl<'a> Default for PVSInputArgs<'a> {
             AIR: None,
             GROUND: None,
             WANT_CHECKPOINT: false,
+            OCEAN: None,
         }
     }
 }
@@ -4892,6 +7576,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSInputBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_OCEAN(&mut self, OCEAN: ::flatbuffers::WIPOffset<PVSOceanState<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<PVSOceanState>>(PVSInput::VT_OCEAN, OCEAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSInputBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PVSInputBuilder {
@@ -4921,6 +7610,7 @@ impl ::core::fmt::Debug for PVSInput<'_> {
         ds.field("AIR", &self.AIR());
         ds.field("GROUND", &self.GROUND());
         ds.field("WANT_CHECKPOINT", &self.WANT_CHECKPOINT());
+        ds.field("OCEAN", &self.OCEAN());
         ds.finish()
     }
 }
@@ -4939,6 +7629,7 @@ pub struct PVSInputT {
     pub AIR: Option<alloc::boxed::Box<PVSAirT>>,
     pub GROUND: Option<alloc::boxed::Box<PVSGroundT>>,
     pub WANT_CHECKPOINT: bool,
+    pub OCEAN: Option<alloc::boxed::Box<PVSOceanStateT>>,
 }
 
 impl Default for PVSInputT {
@@ -4955,6 +7646,7 @@ impl Default for PVSInputT {
             AIR: None,
             GROUND: None,
             WANT_CHECKPOINT: false,
+            OCEAN: None,
         }
     }
 }
@@ -4986,6 +7678,9 @@ impl PVSInputT {
             x.pack(_fbb)
         });
         let WANT_CHECKPOINT = self.WANT_CHECKPOINT;
+        let OCEAN = self.OCEAN.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         PVSInput::create(_fbb, &PVSInputArgs{
             START,
             SIM_TIME_S,
@@ -4998,6 +7693,7 @@ impl PVSInputT {
             AIR,
             GROUND,
             WANT_CHECKPOINT,
+            OCEAN,
         })
     }
 }
@@ -5048,6 +7744,14 @@ impl<'a> PVSInstruments<'a> {
     pub const VT_TARGET_DISTANCE_M: ::flatbuffers::VOffsetT = 54;
     pub const VT_TARGET_SPEED_M_S: ::flatbuffers::VOffsetT = 56;
     pub const VT_TIME_TO_ARRIVAL_S: ::flatbuffers::VOffsetT = 58;
+    pub const VT_DYNAMIC_PRESSURE_PA: ::flatbuffers::VOffsetT = 60;
+    pub const VT_STAGNATION_HEAT_FLUX_W_M2: ::flatbuffers::VOffsetT = 62;
+    pub const VT_ACTIVE_STAGE_INDEX: ::flatbuffers::VOffsetT = 64;
+    pub const VT_TWR_CURRENT: ::flatbuffers::VOffsetT = 66;
+    pub const VT_PROGRADE_BODY: ::flatbuffers::VOffsetT = 68;
+    pub const VT_RADIAL_OUT_BODY: ::flatbuffers::VOffsetT = 70;
+    pub const VT_NORMAL_BODY: ::flatbuffers::VOffsetT = 72;
+    pub const VT_TARGET_BODY: ::flatbuffers::VOffsetT = 74;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -5057,9 +7761,11 @@ impl<'a> PVSInstruments<'a> {
     #[allow(unused_mut)]
     pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
         _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
-        args: &'args PVSInstrumentsArgs
+        args: &'args PVSInstrumentsArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PVSInstruments<'bldr>> {
         let mut builder = PVSInstrumentsBuilder::new(_fbb);
+        builder.add_STAGNATION_HEAT_FLUX_W_M2(args.STAGNATION_HEAT_FLUX_W_M2);
+        builder.add_DYNAMIC_PRESSURE_PA(args.DYNAMIC_PRESSURE_PA);
         builder.add_TIME_TO_ARRIVAL_S(args.TIME_TO_ARRIVAL_S);
         builder.add_TARGET_SPEED_M_S(args.TARGET_SPEED_M_S);
         builder.add_TARGET_DISTANCE_M(args.TARGET_DISTANCE_M);
@@ -5072,6 +7778,11 @@ impl<'a> PVSInstruments<'a> {
         builder.add_MASS_KG(args.MASS_KG);
         builder.add_HEIGHT_ABOVE_GROUND_M(args.HEIGHT_ABOVE_GROUND_M);
         builder.add_ALTITUDE_M(args.ALTITUDE_M);
+        if let Some(x) = args.TARGET_BODY { builder.add_TARGET_BODY(x); }
+        if let Some(x) = args.NORMAL_BODY { builder.add_NORMAL_BODY(x); }
+        if let Some(x) = args.RADIAL_OUT_BODY { builder.add_RADIAL_OUT_BODY(x); }
+        if let Some(x) = args.PROGRADE_BODY { builder.add_PROGRADE_BODY(x); }
+        builder.add_TWR_CURRENT(args.TWR_CURRENT);
         builder.add_DELTA_V_LEFT_M_S(args.DELTA_V_LEFT_M_S);
         builder.add_FUEL_FRACTION(args.FUEL_FRACTION);
         builder.add_TRACK_RAD(args.TRACK_RAD);
@@ -5087,6 +7798,7 @@ impl<'a> PVSInstruments<'a> {
         builder.add_MACH(args.MACH);
         builder.add_TRUE_AIRSPEED_M_S(args.TRUE_AIRSPEED_M_S);
         builder.add_INDICATED_AIRSPEED_M_S(args.INDICATED_AIRSPEED_M_S);
+        builder.add_ACTIVE_STAGE_INDEX(args.ACTIVE_STAGE_INDEX);
         builder.add_ALTITUDE_DATUM(args.ALTITUDE_DATUM);
         builder.finish()
     }
@@ -5120,6 +7832,22 @@ impl<'a> PVSInstruments<'a> {
         let TARGET_DISTANCE_M = self.TARGET_DISTANCE_M();
         let TARGET_SPEED_M_S = self.TARGET_SPEED_M_S();
         let TIME_TO_ARRIVAL_S = self.TIME_TO_ARRIVAL_S();
+        let DYNAMIC_PRESSURE_PA = self.DYNAMIC_PRESSURE_PA();
+        let STAGNATION_HEAT_FLUX_W_M2 = self.STAGNATION_HEAT_FLUX_W_M2();
+        let ACTIVE_STAGE_INDEX = self.ACTIVE_STAGE_INDEX();
+        let TWR_CURRENT = self.TWR_CURRENT();
+        let PROGRADE_BODY = self.PROGRADE_BODY().map(|x| {
+            x.unpack()
+        });
+        let RADIAL_OUT_BODY = self.RADIAL_OUT_BODY().map(|x| {
+            x.unpack()
+        });
+        let NORMAL_BODY = self.NORMAL_BODY().map(|x| {
+            x.unpack()
+        });
+        let TARGET_BODY = self.TARGET_BODY().map(|x| {
+            x.unpack()
+        });
         PVSInstrumentsT {
             INDICATED_AIRSPEED_M_S,
             TRUE_AIRSPEED_M_S,
@@ -5149,6 +7877,14 @@ impl<'a> PVSInstruments<'a> {
             TARGET_DISTANCE_M,
             TARGET_SPEED_M_S,
             TIME_TO_ARRIVAL_S,
+            DYNAMIC_PRESSURE_PA,
+            STAGNATION_HEAT_FLUX_W_M2,
+            ACTIVE_STAGE_INDEX,
+            TWR_CURRENT,
+            PROGRADE_BODY,
+            RADIAL_OUT_BODY,
+            NORMAL_BODY,
+            TARGET_BODY,
         }
     }
 
@@ -5402,6 +8138,75 @@ impl<'a> PVSInstruments<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(PVSInstruments::VT_TIME_TO_ARRIVAL_S, Some(f64::NAN)).unwrap()}
     }
+
+    /// Freestream aerodynamic dynamic pressure, Pa.
+    #[inline]
+    pub fn DYNAMIC_PRESSURE_PA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVSInstruments::VT_DYNAMIC_PRESSURE_PA, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Convective stagnation heat flux (Sutton-Graves), W/m^2.
+    #[inline]
+    pub fn STAGNATION_HEAT_FLUX_W_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVSInstruments::VT_STAGNATION_HEAT_FLUX_W_M2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Active flight stage index (0 = liftoff stage); -1 when unstaged.
+    #[inline]
+    pub fn ACTIVE_STAGE_INDEX(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(PVSInstruments::VT_ACTIVE_STAGE_INDEX, Some(-1)).unwrap()}
+    }
+
+    /// Current thrust-to-weight ratio relative to local gravity.
+    #[inline]
+    pub fn TWR_CURRENT(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSInstruments::VT_TWR_CURRENT, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Unit navball direction vectors in body axes (computed in WASM, zero JS orbital math).
+    #[inline]
+    pub fn PROGRADE_BODY(&self) -> Option<&'a PVSVector> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSVector>(PVSInstruments::VT_PROGRADE_BODY, None)}
+    }
+
+    #[inline]
+    pub fn RADIAL_OUT_BODY(&self) -> Option<&'a PVSVector> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSVector>(PVSInstruments::VT_RADIAL_OUT_BODY, None)}
+    }
+
+    #[inline]
+    pub fn NORMAL_BODY(&self) -> Option<&'a PVSVector> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSVector>(PVSInstruments::VT_NORMAL_BODY, None)}
+    }
+
+    #[inline]
+    pub fn TARGET_BODY(&self) -> Option<&'a PVSVector> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSVector>(PVSInstruments::VT_TARGET_BODY, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PVSInstruments<'_> {
@@ -5438,12 +8243,20 @@ impl ::flatbuffers::Verifiable for PVSInstruments<'_> {
             .visit_field::<f64>("TARGET_DISTANCE_M", Self::VT_TARGET_DISTANCE_M, false)?
             .visit_field::<f64>("TARGET_SPEED_M_S", Self::VT_TARGET_SPEED_M_S, false)?
             .visit_field::<f64>("TIME_TO_ARRIVAL_S", Self::VT_TIME_TO_ARRIVAL_S, false)?
+            .visit_field::<f64>("DYNAMIC_PRESSURE_PA", Self::VT_DYNAMIC_PRESSURE_PA, false)?
+            .visit_field::<f64>("STAGNATION_HEAT_FLUX_W_M2", Self::VT_STAGNATION_HEAT_FLUX_W_M2, false)?
+            .visit_field::<i16>("ACTIVE_STAGE_INDEX", Self::VT_ACTIVE_STAGE_INDEX, false)?
+            .visit_field::<f32>("TWR_CURRENT", Self::VT_TWR_CURRENT, false)?
+            .visit_field::<PVSVector>("PROGRADE_BODY", Self::VT_PROGRADE_BODY, false)?
+            .visit_field::<PVSVector>("RADIAL_OUT_BODY", Self::VT_RADIAL_OUT_BODY, false)?
+            .visit_field::<PVSVector>("NORMAL_BODY", Self::VT_NORMAL_BODY, false)?
+            .visit_field::<PVSVector>("TARGET_BODY", Self::VT_TARGET_BODY, false)?
             .finish();
         Ok(())
     }
 }
 
-pub struct PVSInstrumentsArgs {
+pub struct PVSInstrumentsArgs<'a> {
     pub INDICATED_AIRSPEED_M_S: f32,
     pub TRUE_AIRSPEED_M_S: f32,
     pub MACH: f32,
@@ -5472,9 +8285,17 @@ pub struct PVSInstrumentsArgs {
     pub TARGET_DISTANCE_M: f64,
     pub TARGET_SPEED_M_S: f64,
     pub TIME_TO_ARRIVAL_S: f64,
+    pub DYNAMIC_PRESSURE_PA: f64,
+    pub STAGNATION_HEAT_FLUX_W_M2: f64,
+    pub ACTIVE_STAGE_INDEX: i16,
+    pub TWR_CURRENT: f32,
+    pub PROGRADE_BODY: Option<&'a PVSVector>,
+    pub RADIAL_OUT_BODY: Option<&'a PVSVector>,
+    pub NORMAL_BODY: Option<&'a PVSVector>,
+    pub TARGET_BODY: Option<&'a PVSVector>,
 }
 
-impl<'a> Default for PVSInstrumentsArgs {
+impl<'a> Default for PVSInstrumentsArgs<'a> {
     #[inline]
     fn default() -> Self {
         PVSInstrumentsArgs {
@@ -5506,6 +8327,14 @@ impl<'a> Default for PVSInstrumentsArgs {
             TARGET_DISTANCE_M: f64::NAN,
             TARGET_SPEED_M_S: f64::NAN,
             TIME_TO_ARRIVAL_S: f64::NAN,
+            DYNAMIC_PRESSURE_PA: f64::NAN,
+            STAGNATION_HEAT_FLUX_W_M2: f64::NAN,
+            ACTIVE_STAGE_INDEX: -1,
+            TWR_CURRENT: f32::NAN,
+            PROGRADE_BODY: None,
+            RADIAL_OUT_BODY: None,
+            NORMAL_BODY: None,
+            TARGET_BODY: None,
         }
     }
 }
@@ -5657,6 +8486,46 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSInstrumentsBuilder<'a, 'b,
     }
 
     #[inline]
+    pub fn add_DYNAMIC_PRESSURE_PA(&mut self, DYNAMIC_PRESSURE_PA: f64) {
+        self.fbb_.push_slot::<f64>(PVSInstruments::VT_DYNAMIC_PRESSURE_PA, DYNAMIC_PRESSURE_PA, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STAGNATION_HEAT_FLUX_W_M2(&mut self, STAGNATION_HEAT_FLUX_W_M2: f64) {
+        self.fbb_.push_slot::<f64>(PVSInstruments::VT_STAGNATION_HEAT_FLUX_W_M2, STAGNATION_HEAT_FLUX_W_M2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ACTIVE_STAGE_INDEX(&mut self, ACTIVE_STAGE_INDEX: i16) {
+        self.fbb_.push_slot::<i16>(PVSInstruments::VT_ACTIVE_STAGE_INDEX, ACTIVE_STAGE_INDEX, -1);
+    }
+
+    #[inline]
+    pub fn add_TWR_CURRENT(&mut self, TWR_CURRENT: f32) {
+        self.fbb_.push_slot::<f32>(PVSInstruments::VT_TWR_CURRENT, TWR_CURRENT, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_PROGRADE_BODY(&mut self, PROGRADE_BODY: &PVSVector) {
+        self.fbb_.push_slot_always::<&PVSVector>(PVSInstruments::VT_PROGRADE_BODY, PROGRADE_BODY);
+    }
+
+    #[inline]
+    pub fn add_RADIAL_OUT_BODY(&mut self, RADIAL_OUT_BODY: &PVSVector) {
+        self.fbb_.push_slot_always::<&PVSVector>(PVSInstruments::VT_RADIAL_OUT_BODY, RADIAL_OUT_BODY);
+    }
+
+    #[inline]
+    pub fn add_NORMAL_BODY(&mut self, NORMAL_BODY: &PVSVector) {
+        self.fbb_.push_slot_always::<&PVSVector>(PVSInstruments::VT_NORMAL_BODY, NORMAL_BODY);
+    }
+
+    #[inline]
+    pub fn add_TARGET_BODY(&mut self, TARGET_BODY: &PVSVector) {
+        self.fbb_.push_slot_always::<&PVSVector>(PVSInstruments::VT_TARGET_BODY, TARGET_BODY);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSInstrumentsBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PVSInstrumentsBuilder {
@@ -5703,6 +8572,14 @@ impl ::core::fmt::Debug for PVSInstruments<'_> {
         ds.field("TARGET_DISTANCE_M", &self.TARGET_DISTANCE_M());
         ds.field("TARGET_SPEED_M_S", &self.TARGET_SPEED_M_S());
         ds.field("TIME_TO_ARRIVAL_S", &self.TIME_TO_ARRIVAL_S());
+        ds.field("DYNAMIC_PRESSURE_PA", &self.DYNAMIC_PRESSURE_PA());
+        ds.field("STAGNATION_HEAT_FLUX_W_M2", &self.STAGNATION_HEAT_FLUX_W_M2());
+        ds.field("ACTIVE_STAGE_INDEX", &self.ACTIVE_STAGE_INDEX());
+        ds.field("TWR_CURRENT", &self.TWR_CURRENT());
+        ds.field("PROGRADE_BODY", &self.PROGRADE_BODY());
+        ds.field("RADIAL_OUT_BODY", &self.RADIAL_OUT_BODY());
+        ds.field("NORMAL_BODY", &self.NORMAL_BODY());
+        ds.field("TARGET_BODY", &self.TARGET_BODY());
         ds.finish()
     }
 }
@@ -5738,6 +8615,14 @@ pub struct PVSInstrumentsT {
     pub TARGET_DISTANCE_M: f64,
     pub TARGET_SPEED_M_S: f64,
     pub TIME_TO_ARRIVAL_S: f64,
+    pub DYNAMIC_PRESSURE_PA: f64,
+    pub STAGNATION_HEAT_FLUX_W_M2: f64,
+    pub ACTIVE_STAGE_INDEX: i16,
+    pub TWR_CURRENT: f32,
+    pub PROGRADE_BODY: Option<PVSVectorT>,
+    pub RADIAL_OUT_BODY: Option<PVSVectorT>,
+    pub NORMAL_BODY: Option<PVSVectorT>,
+    pub TARGET_BODY: Option<PVSVectorT>,
 }
 
 impl Default for PVSInstrumentsT {
@@ -5771,6 +8656,14 @@ impl Default for PVSInstrumentsT {
             TARGET_DISTANCE_M: f64::NAN,
             TARGET_SPEED_M_S: f64::NAN,
             TIME_TO_ARRIVAL_S: f64::NAN,
+            DYNAMIC_PRESSURE_PA: f64::NAN,
+            STAGNATION_HEAT_FLUX_W_M2: f64::NAN,
+            ACTIVE_STAGE_INDEX: -1,
+            TWR_CURRENT: f32::NAN,
+            PROGRADE_BODY: None,
+            RADIAL_OUT_BODY: None,
+            NORMAL_BODY: None,
+            TARGET_BODY: None,
         }
     }
 }
@@ -5808,6 +8701,18 @@ impl PVSInstrumentsT {
         let TARGET_DISTANCE_M = self.TARGET_DISTANCE_M;
         let TARGET_SPEED_M_S = self.TARGET_SPEED_M_S;
         let TIME_TO_ARRIVAL_S = self.TIME_TO_ARRIVAL_S;
+        let DYNAMIC_PRESSURE_PA = self.DYNAMIC_PRESSURE_PA;
+        let STAGNATION_HEAT_FLUX_W_M2 = self.STAGNATION_HEAT_FLUX_W_M2;
+        let ACTIVE_STAGE_INDEX = self.ACTIVE_STAGE_INDEX;
+        let TWR_CURRENT = self.TWR_CURRENT;
+        let PROGRADE_BODY_tmp = self.PROGRADE_BODY.as_ref().map(|x| x.pack());
+        let PROGRADE_BODY = PROGRADE_BODY_tmp.as_ref();
+        let RADIAL_OUT_BODY_tmp = self.RADIAL_OUT_BODY.as_ref().map(|x| x.pack());
+        let RADIAL_OUT_BODY = RADIAL_OUT_BODY_tmp.as_ref();
+        let NORMAL_BODY_tmp = self.NORMAL_BODY.as_ref().map(|x| x.pack());
+        let NORMAL_BODY = NORMAL_BODY_tmp.as_ref();
+        let TARGET_BODY_tmp = self.TARGET_BODY.as_ref().map(|x| x.pack());
+        let TARGET_BODY = TARGET_BODY_tmp.as_ref();
         PVSInstruments::create(_fbb, &PVSInstrumentsArgs{
             INDICATED_AIRSPEED_M_S,
             TRUE_AIRSPEED_M_S,
@@ -5837,6 +8742,14 @@ impl PVSInstrumentsT {
             TARGET_DISTANCE_M,
             TARGET_SPEED_M_S,
             TIME_TO_ARRIVAL_S,
+            DYNAMIC_PRESSURE_PA,
+            STAGNATION_HEAT_FLUX_W_M2,
+            ACTIVE_STAGE_INDEX,
+            TWR_CURRENT,
+            PROGRADE_BODY,
+            RADIAL_OUT_BODY,
+            NORMAL_BODY,
+            TARGET_BODY,
         })
     }
 }
@@ -7314,6 +10227,12 @@ impl<'a> PVSOutput<'a> {
     pub const VT_CHECKPOINT: ::flatbuffers::VOffsetT = 52;
     pub const VT_WEAPONS: ::flatbuffers::VOffsetT = 54;
     pub const VT_SHOTS: ::flatbuffers::VOffsetT = 56;
+    pub const VT_STAGE_SEPARATION_EVENTS: ::flatbuffers::VOffsetT = 58;
+    pub const VT_BREAKUP_EVENTS: ::flatbuffers::VOffsetT = 60;
+    pub const VT_PARACHUTE_STATES: ::flatbuffers::VOffsetT = 62;
+    pub const VT_BUOYANCY_STATE: ::flatbuffers::VOffsetT = 64;
+    pub const VT_CATCH_STATE: ::flatbuffers::VOffsetT = 66;
+    pub const VT_CLAMPS_LOCKED: ::flatbuffers::VOffsetT = 68;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -7328,6 +10247,11 @@ impl<'a> PVSOutput<'a> {
         let mut builder = PVSOutputBuilder::new(_fbb);
         builder.add_EPOCH_TAI_S(args.EPOCH_TAI_S);
         builder.add_SIM_TIME_S(args.SIM_TIME_S);
+        if let Some(x) = args.CATCH_STATE { builder.add_CATCH_STATE(x); }
+        if let Some(x) = args.BUOYANCY_STATE { builder.add_BUOYANCY_STATE(x); }
+        if let Some(x) = args.PARACHUTE_STATES { builder.add_PARACHUTE_STATES(x); }
+        if let Some(x) = args.BREAKUP_EVENTS { builder.add_BREAKUP_EVENTS(x); }
+        if let Some(x) = args.STAGE_SEPARATION_EVENTS { builder.add_STAGE_SEPARATION_EVENTS(x); }
         if let Some(x) = args.SHOTS { builder.add_SHOTS(x); }
         if let Some(x) = args.WEAPONS { builder.add_WEAPONS(x); }
         if let Some(x) = args.CHECKPOINT { builder.add_CHECKPOINT(x); }
@@ -7348,6 +10272,7 @@ impl<'a> PVSOutput<'a> {
         if let Some(x) = args.VELOCITY_FIXED_M_S { builder.add_VELOCITY_FIXED_M_S(x); }
         if let Some(x) = args.POSITION_FIXED_M { builder.add_POSITION_FIXED_M(x); }
         builder.add_CENTER_NAIF_ID(args.CENTER_NAIF_ID);
+        builder.add_CLAMPS_LOCKED(args.CLAMPS_LOCKED);
         builder.add_AIR_BASIS(args.AIR_BASIS);
         builder.add_TRANSFER_PHASE(args.TRANSFER_PHASE);
         builder.add_PHASE(args.PHASE);
@@ -7420,6 +10345,22 @@ impl<'a> PVSOutput<'a> {
         let SHOTS = self.SHOTS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let STAGE_SEPARATION_EVENTS = self.STAGE_SEPARATION_EVENTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let BREAKUP_EVENTS = self.BREAKUP_EVENTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let PARACHUTE_STATES = self.PARACHUTE_STATES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let BUOYANCY_STATE = self.BUOYANCY_STATE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let CATCH_STATE = self.CATCH_STATE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let CLAMPS_LOCKED = self.CLAMPS_LOCKED();
         PVSOutputT {
             SIM_TIME_S,
             EPOCH_TAI_S,
@@ -7448,6 +10389,12 @@ impl<'a> PVSOutput<'a> {
             CHECKPOINT,
             WEAPONS,
             SHOTS,
+            STAGE_SEPARATION_EVENTS,
+            BREAKUP_EVENTS,
+            PARACHUTE_STATES,
+            BUOYANCY_STATE,
+            CATCH_STATE,
+            CLAMPS_LOCKED,
         }
     }
 
@@ -7688,6 +10635,60 @@ impl<'a> PVSOutput<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSShot>>>>(PVSOutput::VT_SHOTS, None)}
     }
+
+    /// Stage, booster, or fairing separations occurring during this step.
+    #[inline]
+    pub fn STAGE_SEPARATION_EVENTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSStageSeparationEvent<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSStageSeparationEvent>>>>(PVSOutput::VT_STAGE_SEPARATION_EVENTS, None)}
+    }
+
+    /// Lightweight structural/thermal/impact failure triggers feeding $BLT/$DMG.
+    #[inline]
+    pub fn BREAKUP_EVENTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSBreakupEvent<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSBreakupEvent>>>>(PVSOutput::VT_BREAKUP_EVENTS, None)}
+    }
+
+    /// Live parachute canopy states for single-draw ParachuteBatch rendering.
+    #[inline]
+    pub fn PARACHUTE_STATES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSParachuteState<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSParachuteState>>>>(PVSOutput::VT_PARACHUTE_STATES, None)}
+    }
+
+    /// Ocean splashdown buoyancy and uprighting state when over water.
+    #[inline]
+    pub fn BUOYANCY_STATE(&self) -> Option<PVSBuoyancyState<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<PVSBuoyancyState>>(PVSOutput::VT_BUOYANCY_STATE, None)}
+    }
+
+    /// Booster tower catch corridor and capture state.
+    #[inline]
+    pub fn CATCH_STATE(&self) -> Option<PVSCatchState<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<PVSCatchState>>(PVSOutput::VT_CATCH_STATE, None)}
+    }
+
+    /// True while pad hold-down clamps mechanically restrain the vehicle.
+    #[inline]
+    pub fn CLAMPS_LOCKED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVSOutput::VT_CLAMPS_LOCKED, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PVSOutput<'_> {
@@ -7723,6 +10724,12 @@ impl ::flatbuffers::Verifiable for PVSOutput<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("CHECKPOINT", Self::VT_CHECKPOINT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PVSWeaponState>>>>("WEAPONS", Self::VT_WEAPONS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PVSShot>>>>("SHOTS", Self::VT_SHOTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PVSStageSeparationEvent>>>>("STAGE_SEPARATION_EVENTS", Self::VT_STAGE_SEPARATION_EVENTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PVSBreakupEvent>>>>("BREAKUP_EVENTS", Self::VT_BREAKUP_EVENTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PVSParachuteState>>>>("PARACHUTE_STATES", Self::VT_PARACHUTE_STATES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<PVSBuoyancyState>>("BUOYANCY_STATE", Self::VT_BUOYANCY_STATE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<PVSCatchState>>("CATCH_STATE", Self::VT_CATCH_STATE, false)?
+            .visit_field::<bool>("CLAMPS_LOCKED", Self::VT_CLAMPS_LOCKED, false)?
             .finish();
         Ok(())
     }
@@ -7756,6 +10763,12 @@ pub struct PVSOutputArgs<'a> {
     pub CHECKPOINT: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
     pub WEAPONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSWeaponState<'a>>>>>,
     pub SHOTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSShot<'a>>>>>,
+    pub STAGE_SEPARATION_EVENTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSStageSeparationEvent<'a>>>>>,
+    pub BREAKUP_EVENTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSBreakupEvent<'a>>>>>,
+    pub PARACHUTE_STATES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVSParachuteState<'a>>>>>,
+    pub BUOYANCY_STATE: Option<::flatbuffers::WIPOffset<PVSBuoyancyState<'a>>>,
+    pub CATCH_STATE: Option<::flatbuffers::WIPOffset<PVSCatchState<'a>>>,
+    pub CLAMPS_LOCKED: bool,
 }
 
 impl<'a> Default for PVSOutputArgs<'a> {
@@ -7789,6 +10802,12 @@ impl<'a> Default for PVSOutputArgs<'a> {
             CHECKPOINT: None,
             WEAPONS: None,
             SHOTS: None,
+            STAGE_SEPARATION_EVENTS: None,
+            BREAKUP_EVENTS: None,
+            PARACHUTE_STATES: None,
+            BUOYANCY_STATE: None,
+            CATCH_STATE: None,
+            CLAMPS_LOCKED: false,
         }
     }
 }
@@ -7935,6 +10954,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSOutputBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_STAGE_SEPARATION_EVENTS(&mut self, STAGE_SEPARATION_EVENTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<PVSStageSeparationEvent<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVSOutput::VT_STAGE_SEPARATION_EVENTS, STAGE_SEPARATION_EVENTS);
+    }
+
+    #[inline]
+    pub fn add_BREAKUP_EVENTS(&mut self, BREAKUP_EVENTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<PVSBreakupEvent<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVSOutput::VT_BREAKUP_EVENTS, BREAKUP_EVENTS);
+    }
+
+    #[inline]
+    pub fn add_PARACHUTE_STATES(&mut self, PARACHUTE_STATES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<PVSParachuteState<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVSOutput::VT_PARACHUTE_STATES, PARACHUTE_STATES);
+    }
+
+    #[inline]
+    pub fn add_BUOYANCY_STATE(&mut self, BUOYANCY_STATE: ::flatbuffers::WIPOffset<PVSBuoyancyState<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<PVSBuoyancyState>>(PVSOutput::VT_BUOYANCY_STATE, BUOYANCY_STATE);
+    }
+
+    #[inline]
+    pub fn add_CATCH_STATE(&mut self, CATCH_STATE: ::flatbuffers::WIPOffset<PVSCatchState<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<PVSCatchState>>(PVSOutput::VT_CATCH_STATE, CATCH_STATE);
+    }
+
+    #[inline]
+    pub fn add_CLAMPS_LOCKED(&mut self, CLAMPS_LOCKED: bool) {
+        self.fbb_.push_slot::<bool>(PVSOutput::VT_CLAMPS_LOCKED, CLAMPS_LOCKED, false);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSOutputBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PVSOutputBuilder {
@@ -7980,6 +11029,12 @@ impl ::core::fmt::Debug for PVSOutput<'_> {
         ds.field("CHECKPOINT", &self.CHECKPOINT());
         ds.field("WEAPONS", &self.WEAPONS());
         ds.field("SHOTS", &self.SHOTS());
+        ds.field("STAGE_SEPARATION_EVENTS", &self.STAGE_SEPARATION_EVENTS());
+        ds.field("BREAKUP_EVENTS", &self.BREAKUP_EVENTS());
+        ds.field("PARACHUTE_STATES", &self.PARACHUTE_STATES());
+        ds.field("BUOYANCY_STATE", &self.BUOYANCY_STATE());
+        ds.field("CATCH_STATE", &self.CATCH_STATE());
+        ds.field("CLAMPS_LOCKED", &self.CLAMPS_LOCKED());
         ds.finish()
     }
 }
@@ -8014,6 +11069,12 @@ pub struct PVSOutputT {
     pub CHECKPOINT: Option<alloc::vec::Vec<u8>>,
     pub WEAPONS: Option<alloc::vec::Vec<PVSWeaponStateT>>,
     pub SHOTS: Option<alloc::vec::Vec<PVSShotT>>,
+    pub STAGE_SEPARATION_EVENTS: Option<alloc::vec::Vec<PVSStageSeparationEventT>>,
+    pub BREAKUP_EVENTS: Option<alloc::vec::Vec<PVSBreakupEventT>>,
+    pub PARACHUTE_STATES: Option<alloc::vec::Vec<PVSParachuteStateT>>,
+    pub BUOYANCY_STATE: Option<alloc::boxed::Box<PVSBuoyancyStateT>>,
+    pub CATCH_STATE: Option<alloc::boxed::Box<PVSCatchStateT>>,
+    pub CLAMPS_LOCKED: bool,
 }
 
 impl Default for PVSOutputT {
@@ -8046,6 +11107,12 @@ impl Default for PVSOutputT {
             CHECKPOINT: None,
             WEAPONS: None,
             SHOTS: None,
+            STAGE_SEPARATION_EVENTS: None,
+            BREAKUP_EVENTS: None,
+            PARACHUTE_STATES: None,
+            BUOYANCY_STATE: None,
+            CATCH_STATE: None,
+            CLAMPS_LOCKED: false,
         }
     }
 }
@@ -8109,6 +11176,22 @@ impl PVSOutputT {
         let SHOTS = self.SHOTS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let STAGE_SEPARATION_EVENTS = self.STAGE_SEPARATION_EVENTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let BREAKUP_EVENTS = self.BREAKUP_EVENTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let PARACHUTE_STATES = self.PARACHUTE_STATES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let BUOYANCY_STATE = self.BUOYANCY_STATE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let CATCH_STATE = self.CATCH_STATE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let CLAMPS_LOCKED = self.CLAMPS_LOCKED;
         PVSOutput::create(_fbb, &PVSOutputArgs{
             SIM_TIME_S,
             EPOCH_TAI_S,
@@ -8137,6 +11220,12 @@ impl PVSOutputT {
             CHECKPOINT,
             WEAPONS,
             SHOTS,
+            STAGE_SEPARATION_EVENTS,
+            BREAKUP_EVENTS,
+            PARACHUTE_STATES,
+            BUOYANCY_STATE,
+            CATCH_STATE,
+            CLAMPS_LOCKED,
         })
     }
 }

@@ -54,5 +54,33 @@ class pvsAssist private constructor() {
          * orbit around it. PVSOutput.TRANSFER_PHASE says how far it is.
          */
         const val TRANSFER_TO_TARGET: UByte = 10u
+        /**
+         * Nose along orbital angular momentum (+normal).
+         */
+        const val POINT_NORMAL: UByte = 11u
+        /**
+         * Nose against orbital angular momentum (-normal).
+         */
+        const val POINT_ANTI_NORMAL: UByte = 12u
+        /**
+         * Closed-loop rocket ascent guidance (pitch program + PEG).
+         */
+        const val ASCENT_GUIDANCE: UByte = 13u
+        /**
+         * Closed-loop powered descent and landing guidance.
+         */
+        const val POWERED_DESCENT: UByte = 14u
+        /**
+         * Hover hold over surface or landing pad.
+         */
+        const val HOVER_HOLD: UByte = 15u
+        /**
+         * Automated booster boostback, entry, and VTVL/catch recovery guidance.
+         */
+        const val BOOSTER_RECOVERY: UByte = 16u
+        /**
+         * Autonomous surface waypoint route following.
+         */
+        const val FOLLOW_ROUTE: UByte = 17u
     }
 }

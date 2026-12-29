@@ -74,6 +74,20 @@ public struct PVSControls : IFlatbufferObject
   /// True fires the main weapon, or the secondary one, whenever it is ready.
   public bool FIRE_PRIMARY { get { int o = __p.__offset(48); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
   public bool FIRE_SECONDARY { get { int o = __p.__offset(50); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// True triggers the next staging event in the compiled assembly.
+  public bool STAGE_TRIGGER { get { int o = __p.__offset(52); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// True initiates launch escape / flight abort sequence.
+  public bool ABORT_TRIGGER { get { int o = __p.__offset(54); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// True commands release of pad hold-down clamps once thrust permits.
+  public bool RELEASE_CLAMPS { get { int o = __p.__offset(56); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// True commands next parachute stage deployment.
+  public bool DEPLOY_CHUTES { get { int o = __p.__offset(58); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// True enables reaction control thrusters.
+  public bool RCS_ENABLED { get { int o = __p.__offset(60); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Bitmask of active $VAS flight action groups (bit i = group i).
+  public uint ACTION_GROUP_MASK { get { int o = __p.__offset(62); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  /// Aerodynamic grid-fin / body-flap control authority gain [0, 1].
+  public float GRID_FIN_GAIN { get { int o = __p.__offset(64); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
 
   public static Offset<PVSControls> CreatePVSControls(FlatBufferBuilder builder,
       float PITCH = 0.0f,
@@ -99,8 +113,17 @@ public struct PVSControls : IFlatbufferObject
       float TURRET_YAW_RAD = Single.NaN,
       float TURRET_PITCH_RAD = Single.NaN,
       bool FIRE_PRIMARY = false,
-      bool FIRE_SECONDARY = false) {
-    builder.StartTable(24);
+      bool FIRE_SECONDARY = false,
+      bool STAGE_TRIGGER = false,
+      bool ABORT_TRIGGER = false,
+      bool RELEASE_CLAMPS = false,
+      bool DEPLOY_CHUTES = false,
+      bool RCS_ENABLED = false,
+      uint ACTION_GROUP_MASK = 0,
+      float GRID_FIN_GAIN = Single.NaN) {
+    builder.StartTable(31);
+    PVSControls.AddGRID_FIN_GAIN(builder, GRID_FIN_GAIN);
+    PVSControls.AddACTION_GROUP_MASK(builder, ACTION_GROUP_MASK);
     PVSControls.AddTURRET_PITCH_RAD(builder, TURRET_PITCH_RAD);
     PVSControls.AddTURRET_YAW_RAD(builder, TURRET_YAW_RAD);
     PVSControls.AddTURRET_PITCH_RATE(builder, TURRET_PITCH_RATE);
@@ -119,6 +142,11 @@ public struct PVSControls : IFlatbufferObject
     PVSControls.AddYAW(builder, YAW);
     PVSControls.AddROLL(builder, ROLL);
     PVSControls.AddPITCH(builder, PITCH);
+    PVSControls.AddRCS_ENABLED(builder, RCS_ENABLED);
+    PVSControls.AddDEPLOY_CHUTES(builder, DEPLOY_CHUTES);
+    PVSControls.AddRELEASE_CLAMPS(builder, RELEASE_CLAMPS);
+    PVSControls.AddABORT_TRIGGER(builder, ABORT_TRIGGER);
+    PVSControls.AddSTAGE_TRIGGER(builder, STAGE_TRIGGER);
     PVSControls.AddFIRE_SECONDARY(builder, FIRE_SECONDARY);
     PVSControls.AddFIRE_PRIMARY(builder, FIRE_PRIMARY);
     PVSControls.AddASSIST(builder, ASSIST);
@@ -128,7 +156,7 @@ public struct PVSControls : IFlatbufferObject
     return PVSControls.EndPVSControls(builder);
   }
 
-  public static void StartPVSControls(FlatBufferBuilder builder) { builder.StartTable(24); }
+  public static void StartPVSControls(FlatBufferBuilder builder) { builder.StartTable(31); }
   public static void AddPITCH(FlatBufferBuilder builder, float PITCH) { builder.AddFloat(0, PITCH, 0.0f); }
   public static void AddROLL(FlatBufferBuilder builder, float ROLL) { builder.AddFloat(1, ROLL, 0.0f); }
   public static void AddYAW(FlatBufferBuilder builder, float YAW) { builder.AddFloat(2, YAW, 0.0f); }
@@ -158,6 +186,13 @@ public struct PVSControls : IFlatbufferObject
   public static void AddTURRET_PITCH_RAD(FlatBufferBuilder builder, float TURRET_PITCH_RAD) { builder.AddFloat(21, TURRET_PITCH_RAD, Single.NaN); }
   public static void AddFIRE_PRIMARY(FlatBufferBuilder builder, bool FIRE_PRIMARY) { builder.AddBool(22, FIRE_PRIMARY, false); }
   public static void AddFIRE_SECONDARY(FlatBufferBuilder builder, bool FIRE_SECONDARY) { builder.AddBool(23, FIRE_SECONDARY, false); }
+  public static void AddSTAGE_TRIGGER(FlatBufferBuilder builder, bool STAGE_TRIGGER) { builder.AddBool(24, STAGE_TRIGGER, false); }
+  public static void AddABORT_TRIGGER(FlatBufferBuilder builder, bool ABORT_TRIGGER) { builder.AddBool(25, ABORT_TRIGGER, false); }
+  public static void AddRELEASE_CLAMPS(FlatBufferBuilder builder, bool RELEASE_CLAMPS) { builder.AddBool(26, RELEASE_CLAMPS, false); }
+  public static void AddDEPLOY_CHUTES(FlatBufferBuilder builder, bool DEPLOY_CHUTES) { builder.AddBool(27, DEPLOY_CHUTES, false); }
+  public static void AddRCS_ENABLED(FlatBufferBuilder builder, bool RCS_ENABLED) { builder.AddBool(28, RCS_ENABLED, false); }
+  public static void AddACTION_GROUP_MASK(FlatBufferBuilder builder, uint ACTION_GROUP_MASK) { builder.AddUint(29, ACTION_GROUP_MASK, 0); }
+  public static void AddGRID_FIN_GAIN(FlatBufferBuilder builder, float GRID_FIN_GAIN) { builder.AddFloat(30, GRID_FIN_GAIN, Single.NaN); }
   public static Offset<PVSControls> EndPVSControls(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PVSControls>(o);
@@ -193,6 +228,13 @@ public struct PVSControls : IFlatbufferObject
     _o.TURRET_PITCH_RAD = this.TURRET_PITCH_RAD;
     _o.FIRE_PRIMARY = this.FIRE_PRIMARY;
     _o.FIRE_SECONDARY = this.FIRE_SECONDARY;
+    _o.STAGE_TRIGGER = this.STAGE_TRIGGER;
+    _o.ABORT_TRIGGER = this.ABORT_TRIGGER;
+    _o.RELEASE_CLAMPS = this.RELEASE_CLAMPS;
+    _o.DEPLOY_CHUTES = this.DEPLOY_CHUTES;
+    _o.RCS_ENABLED = this.RCS_ENABLED;
+    _o.ACTION_GROUP_MASK = this.ACTION_GROUP_MASK;
+    _o.GRID_FIN_GAIN = this.GRID_FIN_GAIN;
   }
   public static Offset<PVSControls> Pack(FlatBufferBuilder builder, PVSControlsT _o) {
     if (_o == null) return default(Offset<PVSControls>);
@@ -226,7 +268,14 @@ public struct PVSControls : IFlatbufferObject
       _o.TURRET_YAW_RAD,
       _o.TURRET_PITCH_RAD,
       _o.FIRE_PRIMARY,
-      _o.FIRE_SECONDARY);
+      _o.FIRE_SECONDARY,
+      _o.STAGE_TRIGGER,
+      _o.ABORT_TRIGGER,
+      _o.RELEASE_CLAMPS,
+      _o.DEPLOY_CHUTES,
+      _o.RCS_ENABLED,
+      _o.ACTION_GROUP_MASK,
+      _o.GRID_FIN_GAIN);
   }
 }
 
@@ -256,6 +305,13 @@ public class PVSControlsT
   public float TURRET_PITCH_RAD { get; set; }
   public bool FIRE_PRIMARY { get; set; }
   public bool FIRE_SECONDARY { get; set; }
+  public bool STAGE_TRIGGER { get; set; }
+  public bool ABORT_TRIGGER { get; set; }
+  public bool RELEASE_CLAMPS { get; set; }
+  public bool DEPLOY_CHUTES { get; set; }
+  public bool RCS_ENABLED { get; set; }
+  public uint ACTION_GROUP_MASK { get; set; }
+  public float GRID_FIN_GAIN { get; set; }
 
   public PVSControlsT() {
     this.PITCH = 0.0f;
@@ -282,6 +338,13 @@ public class PVSControlsT
     this.TURRET_PITCH_RAD = Single.NaN;
     this.FIRE_PRIMARY = false;
     this.FIRE_SECONDARY = false;
+    this.STAGE_TRIGGER = false;
+    this.ABORT_TRIGGER = false;
+    this.RELEASE_CLAMPS = false;
+    this.DEPLOY_CHUTES = false;
+    this.RCS_ENABLED = false;
+    this.ACTION_GROUP_MASK = 0;
+    this.GRID_FIN_GAIN = Single.NaN;
   }
 }
 
@@ -315,6 +378,13 @@ static public class PVSControlsVerify
       && verifier.VerifyField(tablePos, 46 /*TURRET_PITCH_RAD*/, 4 /*float*/, 4, false)
       && verifier.VerifyField(tablePos, 48 /*FIRE_PRIMARY*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 50 /*FIRE_SECONDARY*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 52 /*STAGE_TRIGGER*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 54 /*ABORT_TRIGGER*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 56 /*RELEASE_CLAMPS*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 58 /*DEPLOY_CHUTES*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 60 /*RCS_ENABLED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 62 /*ACTION_GROUP_MASK*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyField(tablePos, 64 /*GRID_FIN_GAIN*/, 4 /*float*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

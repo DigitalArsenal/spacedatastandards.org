@@ -397,8 +397,62 @@ PREVIEW_IMAGE(obj?:OPPAssetRef):OPPAssetRef|null {
   return offset ? (obj || new OPPAssetRef()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Linked $VAS assembly ID for compiled multi-part vehicles.
+ */
+ASSEMBLY_ID():string|null
+ASSEMBLY_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ASSEMBLY_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 88);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * CIDv1 of the $VAS assembly record driving this vehicle.
+ */
+ASSEMBLY_CID():string|null
+ASSEMBLY_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ASSEMBLY_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 90);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * CIDv1 of the compiled $ROC rocket configuration record.
+ */
+ROC_CID():string|null
+ROC_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ROC_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 92);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Number of discrete flight stages in the vehicle; -1 when not staged.
+ */
+STAGE_COUNT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 94);
+  return offset ? this.bb!.readInt16(this.bb_pos + offset) : -1;
+}
+
+/**
+ * Number of deployable parachute stages/canopies; -1 when none.
+ */
+PARACHUTE_COUNT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 96);
+  return offset ? this.bb!.readInt16(this.bb_pos + offset) : -1;
+}
+
+/**
+ * Principal dry moments of inertia (Ixx, Iyy, Izz) about body origin, kg*m^2.
+ */
+EMPTY_INERTIA_KG_M2(obj?:PVSVector):PVSVector|null {
+  const offset = this.bb!.__offset(this.bb_pos, 98);
+  return offset ? (obj || new PVSVector()).__init(this.bb_pos + offset, this.bb!) : null;
+}
+
 static startPVD(builder:flatbuffers.Builder) {
-  builder.startObject(42);
+  builder.startObject(48);
 }
 
 static addVehicleId(builder:flatbuffers.Builder, VEHICLE_IDOffset:flatbuffers.Offset) {
@@ -634,6 +688,30 @@ static addPreviewImage(builder:flatbuffers.Builder, PREVIEW_IMAGEOffset:flatbuff
   builder.addFieldOffset(41, PREVIEW_IMAGEOffset, 0);
 }
 
+static addAssemblyId(builder:flatbuffers.Builder, ASSEMBLY_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(42, ASSEMBLY_IDOffset, 0);
+}
+
+static addAssemblyCid(builder:flatbuffers.Builder, ASSEMBLY_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(43, ASSEMBLY_CIDOffset, 0);
+}
+
+static addRocCid(builder:flatbuffers.Builder, ROC_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(44, ROC_CIDOffset, 0);
+}
+
+static addStageCount(builder:flatbuffers.Builder, STAGE_COUNT:number) {
+  builder.addFieldInt16(45, STAGE_COUNT, -1);
+}
+
+static addParachuteCount(builder:flatbuffers.Builder, PARACHUTE_COUNT:number) {
+  builder.addFieldInt16(46, PARACHUTE_COUNT, -1);
+}
+
+static addEmptyInertiaKgM2(builder:flatbuffers.Builder, EMPTY_INERTIA_KG_M2Offset:flatbuffers.Offset) {
+  builder.addFieldStruct(47, EMPTY_INERTIA_KG_M2Offset, 0);
+}
+
 static endPVD(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // VEHICLE_ID
@@ -693,7 +771,13 @@ unpack(): PVDT {
     this.DRIVE_KIND(),
     this.ROLE(),
     this.bb!.createObjList<PVDWeapon, PVDWeaponT>(this.WEAPONS.bind(this), this.weaponsLength()),
-    (this.PREVIEW_IMAGE() !== null ? this.PREVIEW_IMAGE()!.unpack() : null)
+    (this.PREVIEW_IMAGE() !== null ? this.PREVIEW_IMAGE()!.unpack() : null),
+    this.ASSEMBLY_ID(),
+    this.ASSEMBLY_CID(),
+    this.ROC_CID(),
+    this.STAGE_COUNT(),
+    this.PARACHUTE_COUNT(),
+    (this.EMPTY_INERTIA_KG_M2() !== null ? this.EMPTY_INERTIA_KG_M2()!.unpack() : null)
   );
 }
 
@@ -741,6 +825,12 @@ unpackTo(_o: PVDT): void {
   _o.ROLE = this.ROLE();
   _o.WEAPONS = this.bb!.createObjList<PVDWeapon, PVDWeaponT>(this.WEAPONS.bind(this), this.weaponsLength());
   _o.PREVIEW_IMAGE = (this.PREVIEW_IMAGE() !== null ? this.PREVIEW_IMAGE()!.unpack() : null);
+  _o.ASSEMBLY_ID = this.ASSEMBLY_ID();
+  _o.ASSEMBLY_CID = this.ASSEMBLY_CID();
+  _o.ROC_CID = this.ROC_CID();
+  _o.STAGE_COUNT = this.STAGE_COUNT();
+  _o.PARACHUTE_COUNT = this.PARACHUTE_COUNT();
+  _o.EMPTY_INERTIA_KG_M2 = (this.EMPTY_INERTIA_KG_M2() !== null ? this.EMPTY_INERTIA_KG_M2()!.unpack() : null);
 }
 }
 
@@ -787,7 +877,13 @@ constructor(
   public DRIVE_KIND: string|Uint8Array|null = null,
   public ROLE: string|Uint8Array|null = null,
   public WEAPONS: (PVDWeaponT)[] = [],
-  public PREVIEW_IMAGE: OPPAssetRefT|null = null
+  public PREVIEW_IMAGE: OPPAssetRefT|null = null,
+  public ASSEMBLY_ID: string|Uint8Array|null = null,
+  public ASSEMBLY_CID: string|Uint8Array|null = null,
+  public ROC_CID: string|Uint8Array|null = null,
+  public STAGE_COUNT: number = -1,
+  public PARACHUTE_COUNT: number = -1,
+  public EMPTY_INERTIA_KG_M2: PVSVectorT|null = null
 ){}
 
 
@@ -807,6 +903,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ROLE = (this.ROLE !== null ? builder.createString(this.ROLE!) : 0);
   const WEAPONS = PVD.createWeaponsVector(builder, builder.createObjectOffsetList(this.WEAPONS));
   const PREVIEW_IMAGE = (this.PREVIEW_IMAGE !== null ? this.PREVIEW_IMAGE!.pack(builder) : 0);
+  const ASSEMBLY_ID = (this.ASSEMBLY_ID !== null ? builder.createString(this.ASSEMBLY_ID!) : 0);
+  const ASSEMBLY_CID = (this.ASSEMBLY_CID !== null ? builder.createString(this.ASSEMBLY_CID!) : 0);
+  const ROC_CID = (this.ROC_CID !== null ? builder.createString(this.ROC_CID!) : 0);
 
   PVD.startPVD(builder);
   PVD.addVehicleId(builder, VEHICLE_ID);
@@ -851,6 +950,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PVD.addRole(builder, ROLE);
   PVD.addWeapons(builder, WEAPONS);
   PVD.addPreviewImage(builder, PREVIEW_IMAGE);
+  PVD.addAssemblyId(builder, ASSEMBLY_ID);
+  PVD.addAssemblyCid(builder, ASSEMBLY_CID);
+  PVD.addRocCid(builder, ROC_CID);
+  PVD.addStageCount(builder, this.STAGE_COUNT);
+  PVD.addParachuteCount(builder, this.PARACHUTE_COUNT);
+  PVD.addEmptyInertiaKgM2(builder, (this.EMPTY_INERTIA_KG_M2 !== null ? this.EMPTY_INERTIA_KG_M2!.pack(builder) : 0));
 
   return PVD.endPVD(builder);
 }

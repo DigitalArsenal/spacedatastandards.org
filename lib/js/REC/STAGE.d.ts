@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { ENGINE, ENGINET } from './ENGINE.js';
 import { ROCAeroPolarPoint, ROCAeroPolarPointT } from './ROCAeroPolarPoint.js';
+import { ROCAttachInterface, ROCAttachInterfaceT } from './ROCAttachInterface.js';
 import { ROCFigureSource, ROCFigureSourceT } from './ROCFigureSource.js';
 import { StageRecoveryMode } from './StageRecoveryMode.js';
 /**
@@ -114,6 +115,39 @@ export declare class STAGE implements flatbuffers.IUnpackableObject<STAGET> {
      */
     AERO_POLAR(index: number, obj?: ROCAeroPolarPoint): ROCAeroPolarPoint | null;
     aeroPolarLength(): number;
+    /**
+     * Rated axial structural load limit of this stage, N. NaN: not stated.
+     */
+    MAX_AXIAL_LOAD_N(): number;
+    /**
+     * Rated lateral bending moment limit of this stage, N*m. NaN: not stated.
+     */
+    MAX_BENDING_MOMENT_NM(): number;
+    /**
+     * Rated maximum dynamic pressure limit, Pa. NaN: not stated.
+     */
+    MAX_DYNAMIC_PRESSURE_PA(): number;
+    /**
+     * Rated stagnation heat flux limit, W/m^2. NaN: not stated.
+     */
+    MAX_HEAT_FLUX_W_M2(): number;
+    /**
+     * Separation impulse applied when this stage jettisons, N*s. NaN: not stated.
+     */
+    SEPARATION_IMPULSE_NS(): number;
+    /**
+     * Published stage unit cost, USD. NaN: not stated.
+     */
+    UNIT_COST_USD(): number;
+    /**
+     * Calendar year of UNIT_COST_USD. -1: not stated.
+     */
+    COST_YEAR(): number;
+    /**
+     * Mechanical mating interfaces supported by this stage.
+     */
+    ATTACH_INTERFACES(index: number, obj?: ROCAttachInterface): ROCAttachInterface | null;
+    attachInterfacesLength(): number;
     static startSTAGE(builder: flatbuffers.Builder): void;
     static addStageNumber(builder: flatbuffers.Builder, STAGE_NUMBER: number): void;
     static addEngines(builder: flatbuffers.Builder, ENGINESOffset: flatbuffers.Offset): void;
@@ -145,8 +179,18 @@ export declare class STAGE implements flatbuffers.IUnpackableObject<STAGET> {
     static addAeroPolar(builder: flatbuffers.Builder, AERO_POLAROffset: flatbuffers.Offset): void;
     static createAeroPolarVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startAeroPolarVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addMaxAxialLoadN(builder: flatbuffers.Builder, MAX_AXIAL_LOAD_N: number): void;
+    static addMaxBendingMomentNm(builder: flatbuffers.Builder, MAX_BENDING_MOMENT_NM: number): void;
+    static addMaxDynamicPressurePa(builder: flatbuffers.Builder, MAX_DYNAMIC_PRESSURE_PA: number): void;
+    static addMaxHeatFluxWM2(builder: flatbuffers.Builder, MAX_HEAT_FLUX_W_M2: number): void;
+    static addSeparationImpulseNs(builder: flatbuffers.Builder, SEPARATION_IMPULSE_NS: number): void;
+    static addUnitCostUsd(builder: flatbuffers.Builder, UNIT_COST_USD: number): void;
+    static addCostYear(builder: flatbuffers.Builder, COST_YEAR: number): void;
+    static addAttachInterfaces(builder: flatbuffers.Builder, ATTACH_INTERFACESOffset: flatbuffers.Offset): void;
+    static createAttachInterfacesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startAttachInterfacesVector(builder: flatbuffers.Builder, numElems: number): void;
     static endSTAGE(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createSTAGE(builder: flatbuffers.Builder, STAGE_NUMBER: number, ENGINESOffset: flatbuffers.Offset, FUEL_TYPEOffset: flatbuffers.Offset, THRUST: number, BURN_DURATION: number, PROPELLANT_MASS_KG: number, DRY_MASS_KG: number, FIGURE_SOURCESOffset: flatbuffers.Offset, REUSABLE: boolean, RECOVERY_MODE: StageRecoveryMode, RATED_REUSE_CYCLES: number, MANUFACTURER_EPM_IDOffset: flatbuffers.Offset, COMPATIBLE_PARTNER_STAGESOffset: flatbuffers.Offset, HYPERSONIC_L_OVER_D: number, DIAMETER_M: number, LENGTH_M: number, REFERENCE_AREA_M2: number, DRAG_COEFFICIENT: number, IGNITION_DELAY_S: number, SEPARATION_OFFSET_S: number, DROP_ON_BURNOUT: boolean, AERO_POLAROffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createSTAGE(builder: flatbuffers.Builder, STAGE_NUMBER: number, ENGINESOffset: flatbuffers.Offset, FUEL_TYPEOffset: flatbuffers.Offset, THRUST: number, BURN_DURATION: number, PROPELLANT_MASS_KG: number, DRY_MASS_KG: number, FIGURE_SOURCESOffset: flatbuffers.Offset, REUSABLE: boolean, RECOVERY_MODE: StageRecoveryMode, RATED_REUSE_CYCLES: number, MANUFACTURER_EPM_IDOffset: flatbuffers.Offset, COMPATIBLE_PARTNER_STAGESOffset: flatbuffers.Offset, HYPERSONIC_L_OVER_D: number, DIAMETER_M: number, LENGTH_M: number, REFERENCE_AREA_M2: number, DRAG_COEFFICIENT: number, IGNITION_DELAY_S: number, SEPARATION_OFFSET_S: number, DROP_ON_BURNOUT: boolean, AERO_POLAROffset: flatbuffers.Offset, MAX_AXIAL_LOAD_N: number, MAX_BENDING_MOMENT_NM: number, MAX_DYNAMIC_PRESSURE_PA: number, MAX_HEAT_FLUX_W_M2: number, SEPARATION_IMPULSE_NS: number, UNIT_COST_USD: number, COST_YEAR: number, ATTACH_INTERFACESOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): STAGET;
     unpackTo(_o: STAGET): void;
 }
@@ -173,7 +217,15 @@ export declare class STAGET implements flatbuffers.IGeneratedObject {
     SEPARATION_OFFSET_S: number;
     DROP_ON_BURNOUT: boolean;
     AERO_POLAR: (ROCAeroPolarPointT)[];
-    constructor(STAGE_NUMBER?: number, ENGINES?: (ENGINET)[], FUEL_TYPE?: string | Uint8Array | null, THRUST?: number, BURN_DURATION?: number, PROPELLANT_MASS_KG?: number, DRY_MASS_KG?: number, FIGURE_SOURCES?: (ROCFigureSourceT)[], REUSABLE?: boolean, RECOVERY_MODE?: StageRecoveryMode, RATED_REUSE_CYCLES?: number, MANUFACTURER_EPM_ID?: string | Uint8Array | null, COMPATIBLE_PARTNER_STAGES?: (string)[], HYPERSONIC_L_OVER_D?: number, DIAMETER_M?: number, LENGTH_M?: number, REFERENCE_AREA_M2?: number, DRAG_COEFFICIENT?: number, IGNITION_DELAY_S?: number, SEPARATION_OFFSET_S?: number, DROP_ON_BURNOUT?: boolean, AERO_POLAR?: (ROCAeroPolarPointT)[]);
+    MAX_AXIAL_LOAD_N: number;
+    MAX_BENDING_MOMENT_NM: number;
+    MAX_DYNAMIC_PRESSURE_PA: number;
+    MAX_HEAT_FLUX_W_M2: number;
+    SEPARATION_IMPULSE_NS: number;
+    UNIT_COST_USD: number;
+    COST_YEAR: number;
+    ATTACH_INTERFACES: (ROCAttachInterfaceT)[];
+    constructor(STAGE_NUMBER?: number, ENGINES?: (ENGINET)[], FUEL_TYPE?: string | Uint8Array | null, THRUST?: number, BURN_DURATION?: number, PROPELLANT_MASS_KG?: number, DRY_MASS_KG?: number, FIGURE_SOURCES?: (ROCFigureSourceT)[], REUSABLE?: boolean, RECOVERY_MODE?: StageRecoveryMode, RATED_REUSE_CYCLES?: number, MANUFACTURER_EPM_ID?: string | Uint8Array | null, COMPATIBLE_PARTNER_STAGES?: (string)[], HYPERSONIC_L_OVER_D?: number, DIAMETER_M?: number, LENGTH_M?: number, REFERENCE_AREA_M2?: number, DRAG_COEFFICIENT?: number, IGNITION_DELAY_S?: number, SEPARATION_OFFSET_S?: number, DROP_ON_BURNOUT?: boolean, AERO_POLAR?: (ROCAeroPolarPointT)[], MAX_AXIAL_LOAD_N?: number, MAX_BENDING_MOMENT_NM?: number, MAX_DYNAMIC_PRESSURE_PA?: number, MAX_HEAT_FLUX_W_M2?: number, SEPARATION_IMPULSE_NS?: number, UNIT_COST_USD?: number, COST_YEAR?: number, ATTACH_INTERFACES?: (ROCAttachInterfaceT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=STAGE.d.ts.map

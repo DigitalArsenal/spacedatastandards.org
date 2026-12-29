@@ -17,8 +17,9 @@ public enum visualAssetVariantKind: Int8, FlatbuffersVectorInitializable, Enum, 
   case optimized = 1
   case lod = 2
   case alternate = 3
+  case interior = 4
 
-  public static var max: visualAssetVariantKind { return .alternate }
+  public static var max: visualAssetVariantKind { return .interior }
   public static var min: visualAssetVariantKind { return .source }
 }
 
@@ -136,8 +137,17 @@ public enum visualAssetPartKind: Int8, FlatbuffersVectorInitializable, Enum, Ver
   case capsule = 4
   ///  A part of a kind not listed here; NAME says what it is.
   case other = 5
+  case engineCluster = 6
+  case interstage = 7
+  case gridFin = 8
+  case landingLeg = 9
+  case parachute = 10
+  case dockingPort = 11
+  case roboticArm = 12
+  case outpostModule = 13
+  case padStructure = 14
 
-  public static var max: visualAssetPartKind { return .other }
+  public static var max: visualAssetPartKind { return .padStructure }
   public static var min: visualAssetPartKind { return .unspecified }
 }
 
@@ -576,6 +586,8 @@ public struct VAMMetrics: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     static let BOUNDING_BOX_MIN: VOffset = 20
     static let BOUNDING_BOX_MAX: VOffset = 22
     static let DIMENSIONS_METERS: VOffset = 24
+    static let JOINT_COUNT: VOffset = 26
+    static let SKIN_COUNT: VOffset = 28
   }
 
   public var TRIANGLE_COUNT: UInt64 { let o = _accessor.offset(VT.TRIANGLE_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
@@ -589,7 +601,9 @@ public struct VAMMetrics: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   public var BOUNDING_BOX_MIN: VAMVector3? { let o = _accessor.offset(VT.BOUNDING_BOX_MIN); return o == 0 ? nil : VAMVector3(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var BOUNDING_BOX_MAX: VAMVector3? { let o = _accessor.offset(VT.BOUNDING_BOX_MAX); return o == 0 ? nil : VAMVector3(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var DIMENSIONS_METERS: VAMVector3? { let o = _accessor.offset(VT.DIMENSIONS_METERS); return o == 0 ? nil : VAMVector3(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startVAMMetrics(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  public var JOINT_COUNT: UInt32 { let o = _accessor.offset(VT.JOINT_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public var SKIN_COUNT: UInt32 { let o = _accessor.offset(VT.SKIN_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startVAMMetrics(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
   public static func add(TRIANGLE_COUNT: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRIANGLE_COUNT, def: 0, at: VT.TRIANGLE_COUNT) }
   public static func add(VERTEX_COUNT: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VERTEX_COUNT, def: 0, at: VT.VERTEX_COUNT) }
   public static func add(PRIMITIVE_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PRIMITIVE_COUNT, def: 0, at: VT.PRIMITIVE_COUNT) }
@@ -601,6 +615,8 @@ public struct VAMMetrics: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   public static func add(BOUNDING_BOX_MIN: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BOUNDING_BOX_MIN, at: VT.BOUNDING_BOX_MIN) }
   public static func add(BOUNDING_BOX_MAX: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BOUNDING_BOX_MAX, at: VT.BOUNDING_BOX_MAX) }
   public static func add(DIMENSIONS_METERS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DIMENSIONS_METERS, at: VT.DIMENSIONS_METERS) }
+  public static func add(JOINT_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: JOINT_COUNT, def: 0, at: VT.JOINT_COUNT) }
+  public static func add(SKIN_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SKIN_COUNT, def: 0, at: VT.SKIN_COUNT) }
   public static func endVAMMetrics(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createVAMMetrics(
     _ fbb: inout FlatBufferBuilder,
@@ -614,7 +630,9 @@ public struct VAMMetrics: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     ANIMATION_COUNT: UInt32 = 0,
     BOUNDING_BOX_MINOffset BOUNDING_BOX_MIN: Offset = Offset(),
     BOUNDING_BOX_MAXOffset BOUNDING_BOX_MAX: Offset = Offset(),
-    DIMENSIONS_METERSOffset DIMENSIONS_METERS: Offset = Offset()
+    DIMENSIONS_METERSOffset DIMENSIONS_METERS: Offset = Offset(),
+    JOINT_COUNT: UInt32 = 0,
+    SKIN_COUNT: UInt32 = 0
   ) -> Offset {
     let __start = VAMMetrics.startVAMMetrics(&fbb)
     VAMMetrics.add(TRIANGLE_COUNT: TRIANGLE_COUNT, &fbb)
@@ -628,6 +646,8 @@ public struct VAMMetrics: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     VAMMetrics.add(BOUNDING_BOX_MIN: BOUNDING_BOX_MIN, &fbb)
     VAMMetrics.add(BOUNDING_BOX_MAX: BOUNDING_BOX_MAX, &fbb)
     VAMMetrics.add(DIMENSIONS_METERS: DIMENSIONS_METERS, &fbb)
+    VAMMetrics.add(JOINT_COUNT: JOINT_COUNT, &fbb)
+    VAMMetrics.add(SKIN_COUNT: SKIN_COUNT, &fbb)
     return VAMMetrics.endVAMMetrics(&fbb, start: __start)
   }
 
@@ -644,6 +664,8 @@ public struct VAMMetrics: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     try _v.visit(field: VT.BOUNDING_BOX_MIN, fieldName: "BOUNDING_BOX_MIN", required: false, type: ForwardOffset<VAMVector3>.self)
     try _v.visit(field: VT.BOUNDING_BOX_MAX, fieldName: "BOUNDING_BOX_MAX", required: false, type: ForwardOffset<VAMVector3>.self)
     try _v.visit(field: VT.DIMENSIONS_METERS, fieldName: "DIMENSIONS_METERS", required: false, type: ForwardOffset<VAMVector3>.self)
+    try _v.visit(field: VT.JOINT_COUNT, fieldName: "JOINT_COUNT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.SKIN_COUNT, fieldName: "SKIN_COUNT", required: false, type: UInt32.self)
     _v.finish()
   }
 }
@@ -1520,6 +1542,446 @@ public struct VAMPart: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   }
 }
 
+///  Named mechanical attach socket on a 3D hardware model (model meters, canonical +Y up / +Z forward).
+public struct VAMAttachSocket: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$VAM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: VAMAttachSocket.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let SOCKET_ID: VOffset = 4
+    static let PART_ID: VOffset = 6
+    static let GLTF_NODE_NAME: VOffset = 8
+    static let INTERFACE_CLASS: VOffset = 10
+    static let DIAMETER_M: VOffset = 12
+    static let POSITION_M: VOffset = 14
+    static let NORMAL: VOffset = 16
+    static let ORIENTATION: VOffset = 18
+  }
+
+  public var SOCKET_ID: String! { let o = _accessor.offset(VT.SOCKET_ID); return _accessor.string(at: o) }
+  public var SOCKET_IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.SOCKET_ID) }
+  public var PART_ID: String? { let o = _accessor.offset(VT.PART_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PART_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PART_ID) }
+  public var GLTF_NODE_NAME: String? { let o = _accessor.offset(VT.GLTF_NODE_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GLTF_NODE_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GLTF_NODE_NAME) }
+  public var INTERFACE_CLASS: String? { let o = _accessor.offset(VT.INTERFACE_CLASS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INTERFACE_CLASSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INTERFACE_CLASS) }
+  public var DIAMETER_M: Double { let o = _accessor.offset(VT.DIAMETER_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var POSITION_M: VAMVector3? { let o = _accessor.offset(VT.POSITION_M); return o == 0 ? nil : VAMVector3(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var NORMAL: VAMVector3? { let o = _accessor.offset(VT.NORMAL); return o == 0 ? nil : VAMVector3(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var ORIENTATION: VAMQuaternion? { let o = _accessor.offset(VT.ORIENTATION); return o == 0 ? nil : VAMQuaternion(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startVAMAttachSocket(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  public static func add(SOCKET_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOCKET_ID, at: VT.SOCKET_ID) }
+  public static func add(PART_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PART_ID, at: VT.PART_ID) }
+  public static func add(GLTF_NODE_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GLTF_NODE_NAME, at: VT.GLTF_NODE_NAME) }
+  public static func add(INTERFACE_CLASS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INTERFACE_CLASS, at: VT.INTERFACE_CLASS) }
+  public static func add(DIAMETER_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DIAMETER_M, def: .nan, at: VT.DIAMETER_M) }
+  public static func add(POSITION_M: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: POSITION_M, at: VT.POSITION_M) }
+  public static func add(NORMAL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NORMAL, at: VT.NORMAL) }
+  public static func add(ORIENTATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIENTATION, at: VT.ORIENTATION) }
+  public static func endVAMAttachSocket(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createVAMAttachSocket(
+    _ fbb: inout FlatBufferBuilder,
+    SOCKET_IDOffset SOCKET_ID: Offset,
+    PART_IDOffset PART_ID: Offset = Offset(),
+    GLTF_NODE_NAMEOffset GLTF_NODE_NAME: Offset = Offset(),
+    INTERFACE_CLASSOffset INTERFACE_CLASS: Offset = Offset(),
+    DIAMETER_M: Double = .nan,
+    POSITION_MOffset POSITION_M: Offset = Offset(),
+    NORMALOffset NORMAL: Offset = Offset(),
+    ORIENTATIONOffset ORIENTATION: Offset = Offset()
+  ) -> Offset {
+    let __start = VAMAttachSocket.startVAMAttachSocket(&fbb)
+    VAMAttachSocket.add(SOCKET_ID: SOCKET_ID, &fbb)
+    VAMAttachSocket.add(PART_ID: PART_ID, &fbb)
+    VAMAttachSocket.add(GLTF_NODE_NAME: GLTF_NODE_NAME, &fbb)
+    VAMAttachSocket.add(INTERFACE_CLASS: INTERFACE_CLASS, &fbb)
+    VAMAttachSocket.add(DIAMETER_M: DIAMETER_M, &fbb)
+    VAMAttachSocket.add(POSITION_M: POSITION_M, &fbb)
+    VAMAttachSocket.add(NORMAL: NORMAL, &fbb)
+    VAMAttachSocket.add(ORIENTATION: ORIENTATION, &fbb)
+    return VAMAttachSocket.endVAMAttachSocket(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.SOCKET_ID, fieldName: "SOCKET_ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PART_ID, fieldName: "PART_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.GLTF_NODE_NAME, fieldName: "GLTF_NODE_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.INTERFACE_CLASS, fieldName: "INTERFACE_CLASS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DIAMETER_M, fieldName: "DIAMETER_M", required: false, type: Double.self)
+    try _v.visit(field: VT.POSITION_M, fieldName: "POSITION_M", required: false, type: ForwardOffset<VAMVector3>.self)
+    try _v.visit(field: VT.NORMAL, fieldName: "NORMAL", required: false, type: ForwardOffset<VAMVector3>.self)
+    try _v.visit(field: VT.ORIENTATION, fieldName: "ORIENTATION", required: false, type: ForwardOffset<VAMQuaternion>.self)
+    _v.finish()
+  }
+}
+
+///  Engine nozzle exit anchor on a 3D model for plume rendering and thrust alignment.
+public struct VAMNozzleExit: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$VAM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: VAMNozzleExit.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let NOZZLE_ID: VOffset = 4
+    static let PART_ID: VOffset = 6
+    static let GLTF_NODE_NAME: VOffset = 8
+    static let ENGINE_INDEX: VOffset = 10
+    static let POSITION_M: VOffset = 12
+    static let THRUST_AXIS: VOffset = 14
+    static let EXIT_RADIUS_M: VOffset = 16
+  }
+
+  public var NOZZLE_ID: String! { let o = _accessor.offset(VT.NOZZLE_ID); return _accessor.string(at: o) }
+  public var NOZZLE_IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.NOZZLE_ID) }
+  public var PART_ID: String? { let o = _accessor.offset(VT.PART_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PART_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PART_ID) }
+  public var GLTF_NODE_NAME: String? { let o = _accessor.offset(VT.GLTF_NODE_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GLTF_NODE_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GLTF_NODE_NAME) }
+  public var ENGINE_INDEX: Int32 { let o = _accessor.offset(VT.ENGINE_INDEX); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public var POSITION_M: VAMVector3? { let o = _accessor.offset(VT.POSITION_M); return o == 0 ? nil : VAMVector3(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var THRUST_AXIS: VAMVector3? { let o = _accessor.offset(VT.THRUST_AXIS); return o == 0 ? nil : VAMVector3(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var EXIT_RADIUS_M: Double { let o = _accessor.offset(VT.EXIT_RADIUS_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startVAMNozzleExit(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(NOZZLE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOZZLE_ID, at: VT.NOZZLE_ID) }
+  public static func add(PART_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PART_ID, at: VT.PART_ID) }
+  public static func add(GLTF_NODE_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GLTF_NODE_NAME, at: VT.GLTF_NODE_NAME) }
+  public static func add(ENGINE_INDEX: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENGINE_INDEX, def: -1, at: VT.ENGINE_INDEX) }
+  public static func add(POSITION_M: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: POSITION_M, at: VT.POSITION_M) }
+  public static func add(THRUST_AXIS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: THRUST_AXIS, at: VT.THRUST_AXIS) }
+  public static func add(EXIT_RADIUS_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXIT_RADIUS_M, def: .nan, at: VT.EXIT_RADIUS_M) }
+  public static func endVAMNozzleExit(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createVAMNozzleExit(
+    _ fbb: inout FlatBufferBuilder,
+    NOZZLE_IDOffset NOZZLE_ID: Offset,
+    PART_IDOffset PART_ID: Offset = Offset(),
+    GLTF_NODE_NAMEOffset GLTF_NODE_NAME: Offset = Offset(),
+    ENGINE_INDEX: Int32 = -1,
+    POSITION_MOffset POSITION_M: Offset = Offset(),
+    THRUST_AXISOffset THRUST_AXIS: Offset = Offset(),
+    EXIT_RADIUS_M: Double = .nan
+  ) -> Offset {
+    let __start = VAMNozzleExit.startVAMNozzleExit(&fbb)
+    VAMNozzleExit.add(NOZZLE_ID: NOZZLE_ID, &fbb)
+    VAMNozzleExit.add(PART_ID: PART_ID, &fbb)
+    VAMNozzleExit.add(GLTF_NODE_NAME: GLTF_NODE_NAME, &fbb)
+    VAMNozzleExit.add(ENGINE_INDEX: ENGINE_INDEX, &fbb)
+    VAMNozzleExit.add(POSITION_M: POSITION_M, &fbb)
+    VAMNozzleExit.add(THRUST_AXIS: THRUST_AXIS, &fbb)
+    VAMNozzleExit.add(EXIT_RADIUS_M: EXIT_RADIUS_M, &fbb)
+    return VAMNozzleExit.endVAMNozzleExit(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.NOZZLE_ID, fieldName: "NOZZLE_ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PART_ID, fieldName: "PART_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.GLTF_NODE_NAME, fieldName: "GLTF_NODE_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ENGINE_INDEX, fieldName: "ENGINE_INDEX", required: false, type: Int32.self)
+    try _v.visit(field: VT.POSITION_M, fieldName: "POSITION_M", required: false, type: ForwardOffset<VAMVector3>.self)
+    try _v.visit(field: VT.THRUST_AXIS, fieldName: "THRUST_AXIS", required: false, type: ForwardOffset<VAMVector3>.self)
+    try _v.visit(field: VT.EXIT_RADIUS_M, fieldName: "EXIT_RADIUS_M", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  Reaction control thruster port anchor on a 3D model.
+public struct VAMRcsPort: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$VAM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: VAMRcsPort.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let PORT_ID: VOffset = 4
+    static let PART_ID: VOffset = 6
+    static let GLTF_NODE_NAME: VOffset = 8
+    static let POSITION_M: VOffset = 10
+    static let THRUST_AXIS: VOffset = 12
+  }
+
+  public var PORT_ID: String! { let o = _accessor.offset(VT.PORT_ID); return _accessor.string(at: o) }
+  public var PORT_IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.PORT_ID) }
+  public var PART_ID: String? { let o = _accessor.offset(VT.PART_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PART_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PART_ID) }
+  public var GLTF_NODE_NAME: String? { let o = _accessor.offset(VT.GLTF_NODE_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GLTF_NODE_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GLTF_NODE_NAME) }
+  public var POSITION_M: VAMVector3? { let o = _accessor.offset(VT.POSITION_M); return o == 0 ? nil : VAMVector3(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var THRUST_AXIS: VAMVector3? { let o = _accessor.offset(VT.THRUST_AXIS); return o == 0 ? nil : VAMVector3(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startVAMRcsPort(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(PORT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PORT_ID, at: VT.PORT_ID) }
+  public static func add(PART_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PART_ID, at: VT.PART_ID) }
+  public static func add(GLTF_NODE_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GLTF_NODE_NAME, at: VT.GLTF_NODE_NAME) }
+  public static func add(POSITION_M: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: POSITION_M, at: VT.POSITION_M) }
+  public static func add(THRUST_AXIS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: THRUST_AXIS, at: VT.THRUST_AXIS) }
+  public static func endVAMRcsPort(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createVAMRcsPort(
+    _ fbb: inout FlatBufferBuilder,
+    PORT_IDOffset PORT_ID: Offset,
+    PART_IDOffset PART_ID: Offset = Offset(),
+    GLTF_NODE_NAMEOffset GLTF_NODE_NAME: Offset = Offset(),
+    POSITION_MOffset POSITION_M: Offset = Offset(),
+    THRUST_AXISOffset THRUST_AXIS: Offset = Offset()
+  ) -> Offset {
+    let __start = VAMRcsPort.startVAMRcsPort(&fbb)
+    VAMRcsPort.add(PORT_ID: PORT_ID, &fbb)
+    VAMRcsPort.add(PART_ID: PART_ID, &fbb)
+    VAMRcsPort.add(GLTF_NODE_NAME: GLTF_NODE_NAME, &fbb)
+    VAMRcsPort.add(POSITION_M: POSITION_M, &fbb)
+    VAMRcsPort.add(THRUST_AXIS: THRUST_AXIS, &fbb)
+    return VAMRcsPort.endVAMRcsPort(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.PORT_ID, fieldName: "PORT_ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PART_ID, fieldName: "PART_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.GLTF_NODE_NAME, fieldName: "GLTF_NODE_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.POSITION_M, fieldName: "POSITION_M", required: false, type: ForwardOffset<VAMVector3>.self)
+    try _v.visit(field: VT.THRUST_AXIS, fieldName: "THRUST_AXIS", required: false, type: ForwardOffset<VAMVector3>.self)
+    _v.finish()
+  }
+}
+
+///  Parachute riser attachment anchor on a 3D capsule or booster model.
+public struct VAMChuteAnchor: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$VAM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: VAMChuteAnchor.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let ANCHOR_ID: VOffset = 4
+    static let PART_ID: VOffset = 6
+    static let GLTF_NODE_NAME: VOffset = 8
+    static let CHUTE_INDEX: VOffset = 10
+    static let POSITION_M: VOffset = 12
+    static let DEPLOY_AXIS: VOffset = 14
+  }
+
+  public var ANCHOR_ID: String! { let o = _accessor.offset(VT.ANCHOR_ID); return _accessor.string(at: o) }
+  public var ANCHOR_IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.ANCHOR_ID) }
+  public var PART_ID: String? { let o = _accessor.offset(VT.PART_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PART_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PART_ID) }
+  public var GLTF_NODE_NAME: String? { let o = _accessor.offset(VT.GLTF_NODE_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GLTF_NODE_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GLTF_NODE_NAME) }
+  public var CHUTE_INDEX: Int32 { let o = _accessor.offset(VT.CHUTE_INDEX); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public var POSITION_M: VAMVector3? { let o = _accessor.offset(VT.POSITION_M); return o == 0 ? nil : VAMVector3(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var DEPLOY_AXIS: VAMVector3? { let o = _accessor.offset(VT.DEPLOY_AXIS); return o == 0 ? nil : VAMVector3(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startVAMChuteAnchor(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(ANCHOR_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ANCHOR_ID, at: VT.ANCHOR_ID) }
+  public static func add(PART_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PART_ID, at: VT.PART_ID) }
+  public static func add(GLTF_NODE_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GLTF_NODE_NAME, at: VT.GLTF_NODE_NAME) }
+  public static func add(CHUTE_INDEX: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CHUTE_INDEX, def: -1, at: VT.CHUTE_INDEX) }
+  public static func add(POSITION_M: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: POSITION_M, at: VT.POSITION_M) }
+  public static func add(DEPLOY_AXIS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DEPLOY_AXIS, at: VT.DEPLOY_AXIS) }
+  public static func endVAMChuteAnchor(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createVAMChuteAnchor(
+    _ fbb: inout FlatBufferBuilder,
+    ANCHOR_IDOffset ANCHOR_ID: Offset,
+    PART_IDOffset PART_ID: Offset = Offset(),
+    GLTF_NODE_NAMEOffset GLTF_NODE_NAME: Offset = Offset(),
+    CHUTE_INDEX: Int32 = -1,
+    POSITION_MOffset POSITION_M: Offset = Offset(),
+    DEPLOY_AXISOffset DEPLOY_AXIS: Offset = Offset()
+  ) -> Offset {
+    let __start = VAMChuteAnchor.startVAMChuteAnchor(&fbb)
+    VAMChuteAnchor.add(ANCHOR_ID: ANCHOR_ID, &fbb)
+    VAMChuteAnchor.add(PART_ID: PART_ID, &fbb)
+    VAMChuteAnchor.add(GLTF_NODE_NAME: GLTF_NODE_NAME, &fbb)
+    VAMChuteAnchor.add(CHUTE_INDEX: CHUTE_INDEX, &fbb)
+    VAMChuteAnchor.add(POSITION_M: POSITION_M, &fbb)
+    VAMChuteAnchor.add(DEPLOY_AXIS: DEPLOY_AXIS, &fbb)
+    return VAMChuteAnchor.endVAMChuteAnchor(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.ANCHOR_ID, fieldName: "ANCHOR_ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PART_ID, fieldName: "PART_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.GLTF_NODE_NAME, fieldName: "GLTF_NODE_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CHUTE_INDEX, fieldName: "CHUTE_INDEX", required: false, type: Int32.self)
+    try _v.visit(field: VT.POSITION_M, fieldName: "POSITION_M", required: false, type: ForwardOffset<VAMVector3>.self)
+    try _v.visit(field: VT.DEPLOY_AXIS, fieldName: "DEPLOY_AXIS", required: false, type: ForwardOffset<VAMVector3>.self)
+    _v.finish()
+  }
+}
+
+///  Articulated landing-leg pivot anchor on a 3D booster or lander model.
+public struct VAMLegPivot: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$VAM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: VAMLegPivot.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let LEG_ID: VOffset = 4
+    static let PART_ID: VOffset = 6
+    static let GLTF_NODE_NAME: VOffset = 8
+    static let LEG_INDEX: VOffset = 10
+    static let POSITION_M: VOffset = 12
+    static let HINGE_AXIS: VOffset = 14
+    static let STOW_ANGLE_RAD: VOffset = 16
+  }
+
+  public var LEG_ID: String! { let o = _accessor.offset(VT.LEG_ID); return _accessor.string(at: o) }
+  public var LEG_IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.LEG_ID) }
+  public var PART_ID: String? { let o = _accessor.offset(VT.PART_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PART_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PART_ID) }
+  public var GLTF_NODE_NAME: String? { let o = _accessor.offset(VT.GLTF_NODE_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GLTF_NODE_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GLTF_NODE_NAME) }
+  public var LEG_INDEX: Int32 { let o = _accessor.offset(VT.LEG_INDEX); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public var POSITION_M: VAMVector3? { let o = _accessor.offset(VT.POSITION_M); return o == 0 ? nil : VAMVector3(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var HINGE_AXIS: VAMVector3? { let o = _accessor.offset(VT.HINGE_AXIS); return o == 0 ? nil : VAMVector3(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var STOW_ANGLE_RAD: Double { let o = _accessor.offset(VT.STOW_ANGLE_RAD); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startVAMLegPivot(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(LEG_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LEG_ID, at: VT.LEG_ID) }
+  public static func add(PART_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PART_ID, at: VT.PART_ID) }
+  public static func add(GLTF_NODE_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GLTF_NODE_NAME, at: VT.GLTF_NODE_NAME) }
+  public static func add(LEG_INDEX: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LEG_INDEX, def: -1, at: VT.LEG_INDEX) }
+  public static func add(POSITION_M: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: POSITION_M, at: VT.POSITION_M) }
+  public static func add(HINGE_AXIS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HINGE_AXIS, at: VT.HINGE_AXIS) }
+  public static func add(STOW_ANGLE_RAD: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STOW_ANGLE_RAD, def: .nan, at: VT.STOW_ANGLE_RAD) }
+  public static func endVAMLegPivot(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createVAMLegPivot(
+    _ fbb: inout FlatBufferBuilder,
+    LEG_IDOffset LEG_ID: Offset,
+    PART_IDOffset PART_ID: Offset = Offset(),
+    GLTF_NODE_NAMEOffset GLTF_NODE_NAME: Offset = Offset(),
+    LEG_INDEX: Int32 = -1,
+    POSITION_MOffset POSITION_M: Offset = Offset(),
+    HINGE_AXISOffset HINGE_AXIS: Offset = Offset(),
+    STOW_ANGLE_RAD: Double = .nan
+  ) -> Offset {
+    let __start = VAMLegPivot.startVAMLegPivot(&fbb)
+    VAMLegPivot.add(LEG_ID: LEG_ID, &fbb)
+    VAMLegPivot.add(PART_ID: PART_ID, &fbb)
+    VAMLegPivot.add(GLTF_NODE_NAME: GLTF_NODE_NAME, &fbb)
+    VAMLegPivot.add(LEG_INDEX: LEG_INDEX, &fbb)
+    VAMLegPivot.add(POSITION_M: POSITION_M, &fbb)
+    VAMLegPivot.add(HINGE_AXIS: HINGE_AXIS, &fbb)
+    VAMLegPivot.add(STOW_ANGLE_RAD: STOW_ANGLE_RAD, &fbb)
+    return VAMLegPivot.endVAMLegPivot(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.LEG_ID, fieldName: "LEG_ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PART_ID, fieldName: "PART_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.GLTF_NODE_NAME, fieldName: "GLTF_NODE_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LEG_INDEX, fieldName: "LEG_INDEX", required: false, type: Int32.self)
+    try _v.visit(field: VT.POSITION_M, fieldName: "POSITION_M", required: false, type: ForwardOffset<VAMVector3>.self)
+    try _v.visit(field: VT.HINGE_AXIS, fieldName: "HINGE_AXIS", required: false, type: ForwardOffset<VAMVector3>.self)
+    try _v.visit(field: VT.STOW_ANGLE_RAD, fieldName: "STOW_ANGLE_RAD", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  Interactive operator station on a 3D asset (seat, airlock hatch, lift control, telescope eyepiece).
+public struct VAMStation: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$VAM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: VAMStation.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let STATION_ID: VOffset = 4
+    static let KIND: VOffset = 6
+    static let PART_ID: VOffset = 8
+    static let GLTF_NODE_NAME: VOffset = 10
+    static let POSITION_M: VOffset = 12
+    static let ORIENTATION: VOffset = 14
+    static let INTERACT_RADIUS_M: VOffset = 16
+  }
+
+  public var STATION_ID: String! { let o = _accessor.offset(VT.STATION_ID); return _accessor.string(at: o) }
+  public var STATION_IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.STATION_ID) }
+  public var KIND: String? { let o = _accessor.offset(VT.KIND); return o == 0 ? nil : _accessor.string(at: o) }
+  public var KINDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.KIND) }
+  public var PART_ID: String? { let o = _accessor.offset(VT.PART_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PART_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PART_ID) }
+  public var GLTF_NODE_NAME: String? { let o = _accessor.offset(VT.GLTF_NODE_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GLTF_NODE_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GLTF_NODE_NAME) }
+  public var POSITION_M: VAMVector3? { let o = _accessor.offset(VT.POSITION_M); return o == 0 ? nil : VAMVector3(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var ORIENTATION: VAMQuaternion? { let o = _accessor.offset(VT.ORIENTATION); return o == 0 ? nil : VAMQuaternion(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var INTERACT_RADIUS_M: Double { let o = _accessor.offset(VT.INTERACT_RADIUS_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startVAMStation(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(STATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STATION_ID, at: VT.STATION_ID) }
+  public static func add(KIND: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: KIND, at: VT.KIND) }
+  public static func add(PART_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PART_ID, at: VT.PART_ID) }
+  public static func add(GLTF_NODE_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GLTF_NODE_NAME, at: VT.GLTF_NODE_NAME) }
+  public static func add(POSITION_M: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: POSITION_M, at: VT.POSITION_M) }
+  public static func add(ORIENTATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIENTATION, at: VT.ORIENTATION) }
+  public static func add(INTERACT_RADIUS_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INTERACT_RADIUS_M, def: .nan, at: VT.INTERACT_RADIUS_M) }
+  public static func endVAMStation(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createVAMStation(
+    _ fbb: inout FlatBufferBuilder,
+    STATION_IDOffset STATION_ID: Offset,
+    KINDOffset KIND: Offset = Offset(),
+    PART_IDOffset PART_ID: Offset = Offset(),
+    GLTF_NODE_NAMEOffset GLTF_NODE_NAME: Offset = Offset(),
+    POSITION_MOffset POSITION_M: Offset = Offset(),
+    ORIENTATIONOffset ORIENTATION: Offset = Offset(),
+    INTERACT_RADIUS_M: Double = .nan
+  ) -> Offset {
+    let __start = VAMStation.startVAMStation(&fbb)
+    VAMStation.add(STATION_ID: STATION_ID, &fbb)
+    VAMStation.add(KIND: KIND, &fbb)
+    VAMStation.add(PART_ID: PART_ID, &fbb)
+    VAMStation.add(GLTF_NODE_NAME: GLTF_NODE_NAME, &fbb)
+    VAMStation.add(POSITION_M: POSITION_M, &fbb)
+    VAMStation.add(ORIENTATION: ORIENTATION, &fbb)
+    VAMStation.add(INTERACT_RADIUS_M: INTERACT_RADIUS_M, &fbb)
+    return VAMStation.endVAMStation(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.STATION_ID, fieldName: "STATION_ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.KIND, fieldName: "KIND", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PART_ID, fieldName: "PART_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.GLTF_NODE_NAME, fieldName: "GLTF_NODE_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.POSITION_M, fieldName: "POSITION_M", required: false, type: ForwardOffset<VAMVector3>.self)
+    try _v.visit(field: VT.ORIENTATION, fieldName: "ORIENTATION", required: false, type: ForwardOffset<VAMQuaternion>.self)
+    try _v.visit(field: VT.INTERACT_RADIUS_M, fieldName: "INTERACT_RADIUS_M", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 ///  Visual Asset Manifest — ranked visual representations for one stable entity.
 public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -1549,6 +2011,12 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let METADATA_REVIEW: VOffset = 30
     static let PARTS: VOffset = 32
     static let MORPHOLOGY_PROVENANCE: VOffset = 34
+    static let ATTACH_SOCKETS: VOffset = 36
+    static let NOZZLE_EXITS: VOffset = 38
+    static let RCS_THRUSTER_PORTS: VOffset = 40
+    static let CHUTE_RISER_ANCHORS: VOffset = 42
+    static let LEG_PIVOTS: VOffset = 44
+    static let STATIONS: VOffset = 46
   }
 
   public var ID: String! { let o = _accessor.offset(VT.ID); return _accessor.string(at: o) }
@@ -1586,7 +2054,19 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var PARTS: FlatbufferVector<VAMPart> { return _accessor.vector(at: VT.PARTS, byteSize: 4) }
   ///  What the shape of the model rests on.
   public var MORPHOLOGY_PROVENANCE: vamMorphologyProvenance { let o = _accessor.offset(VT.MORPHOLOGY_PROVENANCE); return o == 0 ? .unspecified : vamMorphologyProvenance(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
-  public static func startVAM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 16) }
+  ///  Named mechanical attach sockets for multi-part assembly and snapping.
+  public var ATTACH_SOCKETS: FlatbufferVector<VAMAttachSocket> { return _accessor.vector(at: VT.ATTACH_SOCKETS, byteSize: 4) }
+  ///  Engine nozzle exit anchors for plume and thrust-vector alignment.
+  public var NOZZLE_EXITS: FlatbufferVector<VAMNozzleExit> { return _accessor.vector(at: VT.NOZZLE_EXITS, byteSize: 4) }
+  ///  Reaction control system thruster port anchors.
+  public var RCS_THRUSTER_PORTS: FlatbufferVector<VAMRcsPort> { return _accessor.vector(at: VT.RCS_THRUSTER_PORTS, byteSize: 4) }
+  ///  Parachute riser attachment points.
+  public var CHUTE_RISER_ANCHORS: FlatbufferVector<VAMChuteAnchor> { return _accessor.vector(at: VT.CHUTE_RISER_ANCHORS, byteSize: 4) }
+  ///  Landing leg pivot anchors.
+  public var LEG_PIVOTS: FlatbufferVector<VAMLegPivot> { return _accessor.vector(at: VT.LEG_PIVOTS, byteSize: 4) }
+  ///  Interactive operator stations (seats, hatches, lifts, eyepieces).
+  public var STATIONS: FlatbufferVector<VAMStation> { return _accessor.vector(at: VT.STATIONS, byteSize: 4) }
+  public static func startVAM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(VERSION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VERSION, at: VT.VERSION) }
   public static func add(ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENTITY_ID, at: VT.ENTITY_ID) }
@@ -1603,6 +2083,12 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(METADATA_REVIEW: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: METADATA_REVIEW, at: VT.METADATA_REVIEW) }
   public static func addVectorOf(PARTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARTS, at: VT.PARTS) }
   public static func add(MORPHOLOGY_PROVENANCE: vamMorphologyProvenance, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MORPHOLOGY_PROVENANCE.rawValue, def: 0, at: VT.MORPHOLOGY_PROVENANCE) }
+  public static func addVectorOf(ATTACH_SOCKETS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATTACH_SOCKETS, at: VT.ATTACH_SOCKETS) }
+  public static func addVectorOf(NOZZLE_EXITS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOZZLE_EXITS, at: VT.NOZZLE_EXITS) }
+  public static func addVectorOf(RCS_THRUSTER_PORTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RCS_THRUSTER_PORTS, at: VT.RCS_THRUSTER_PORTS) }
+  public static func addVectorOf(CHUTE_RISER_ANCHORS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CHUTE_RISER_ANCHORS, at: VT.CHUTE_RISER_ANCHORS) }
+  public static func addVectorOf(LEG_PIVOTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LEG_PIVOTS, at: VT.LEG_PIVOTS) }
+  public static func addVectorOf(STATIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STATIONS, at: VT.STATIONS) }
   public static func endVAM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 8]); return end }
   public static func createVAM(
     _ fbb: inout FlatBufferBuilder,
@@ -1621,7 +2107,13 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DPM_CIDOffset DPM_CID: Offset = Offset(),
     METADATA_REVIEWOffset METADATA_REVIEW: Offset = Offset(),
     PARTSVectorOffset PARTS: Offset = Offset(),
-    MORPHOLOGY_PROVENANCE: vamMorphologyProvenance = .unspecified
+    MORPHOLOGY_PROVENANCE: vamMorphologyProvenance = .unspecified,
+    ATTACH_SOCKETSVectorOffset ATTACH_SOCKETS: Offset = Offset(),
+    NOZZLE_EXITSVectorOffset NOZZLE_EXITS: Offset = Offset(),
+    RCS_THRUSTER_PORTSVectorOffset RCS_THRUSTER_PORTS: Offset = Offset(),
+    CHUTE_RISER_ANCHORSVectorOffset CHUTE_RISER_ANCHORS: Offset = Offset(),
+    LEG_PIVOTSVectorOffset LEG_PIVOTS: Offset = Offset(),
+    STATIONSVectorOffset STATIONS: Offset = Offset()
   ) -> Offset {
     let __start = VAM.startVAM(&fbb)
     VAM.add(ID: ID, &fbb)
@@ -1640,6 +2132,12 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     VAM.add(METADATA_REVIEW: METADATA_REVIEW, &fbb)
     VAM.addVectorOf(PARTS: PARTS, &fbb)
     VAM.add(MORPHOLOGY_PROVENANCE: MORPHOLOGY_PROVENANCE, &fbb)
+    VAM.addVectorOf(ATTACH_SOCKETS: ATTACH_SOCKETS, &fbb)
+    VAM.addVectorOf(NOZZLE_EXITS: NOZZLE_EXITS, &fbb)
+    VAM.addVectorOf(RCS_THRUSTER_PORTS: RCS_THRUSTER_PORTS, &fbb)
+    VAM.addVectorOf(CHUTE_RISER_ANCHORS: CHUTE_RISER_ANCHORS, &fbb)
+    VAM.addVectorOf(LEG_PIVOTS: LEG_PIVOTS, &fbb)
+    VAM.addVectorOf(STATIONS: STATIONS, &fbb)
     return VAM.endVAM(&fbb, start: __start)
   }
 
@@ -1661,6 +2159,12 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.METADATA_REVIEW, fieldName: "METADATA_REVIEW", required: false, type: ForwardOffset<VAMMetadataOnlyReview>.self)
     try _v.visit(field: VT.PARTS, fieldName: "PARTS", required: false, type: ForwardOffset<Vector<ForwardOffset<VAMPart>, VAMPart>>.self)
     try _v.visit(field: VT.MORPHOLOGY_PROVENANCE, fieldName: "MORPHOLOGY_PROVENANCE", required: false, type: vamMorphologyProvenance.self)
+    try _v.visit(field: VT.ATTACH_SOCKETS, fieldName: "ATTACH_SOCKETS", required: false, type: ForwardOffset<Vector<ForwardOffset<VAMAttachSocket>, VAMAttachSocket>>.self)
+    try _v.visit(field: VT.NOZZLE_EXITS, fieldName: "NOZZLE_EXITS", required: false, type: ForwardOffset<Vector<ForwardOffset<VAMNozzleExit>, VAMNozzleExit>>.self)
+    try _v.visit(field: VT.RCS_THRUSTER_PORTS, fieldName: "RCS_THRUSTER_PORTS", required: false, type: ForwardOffset<Vector<ForwardOffset<VAMRcsPort>, VAMRcsPort>>.self)
+    try _v.visit(field: VT.CHUTE_RISER_ANCHORS, fieldName: "CHUTE_RISER_ANCHORS", required: false, type: ForwardOffset<Vector<ForwardOffset<VAMChuteAnchor>, VAMChuteAnchor>>.self)
+    try _v.visit(field: VT.LEG_PIVOTS, fieldName: "LEG_PIVOTS", required: false, type: ForwardOffset<Vector<ForwardOffset<VAMLegPivot>, VAMLegPivot>>.self)
+    try _v.visit(field: VT.STATIONS, fieldName: "STATIONS", required: false, type: ForwardOffset<Vector<ForwardOffset<VAMStation>, VAMStation>>.self)
     _v.finish()
   }
 }

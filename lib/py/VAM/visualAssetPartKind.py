@@ -16,3 +16,12 @@ class visualAssetPartKind(object):
     CAPSULE = 4
     # A part of a kind not listed here; NAME says what it is.
     OTHER = 5
+    ENGINE_CLUSTER = 6
+    INTERSTAGE = 7
+    GRID_FIN = 8
+    LANDING_LEG = 9
+    PARACHUTE = 10
+    DOCKING_PORT = 11
+    ROBOTIC_ARM = 12
+    OUTPOST_MODULE = 13
+    PAD_STRUCTURE = 14

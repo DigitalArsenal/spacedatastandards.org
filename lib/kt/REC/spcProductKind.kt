@@ -9,5 +9,21 @@ class spcProductKind private constructor() {
         const val UNSPECIFIED: Byte = 0
         const val BUS: Byte = 1
         const val PAYLOAD: Byte = 2
+        /**
+         * Rocket stage or propellant tank assembly.
+         */
+        const val LAUNCH_STAGE: Byte = 3
+        /**
+         * Rocket engine, thruster, or solid motor assembly.
+         */
+        const val PROPULSION: Byte = 4
+        /**
+         * Fairing, interstage, adapter, decoupler, or truss module.
+         */
+        const val STRUCTURE: Byte = 5
+        /**
+         * Parachute pack, heat shield, grid fin, or landing leg assembly.
+         */
+        const val RECOVERY: Byte = 6
     }
 }

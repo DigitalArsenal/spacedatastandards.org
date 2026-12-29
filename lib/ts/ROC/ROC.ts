@@ -5,6 +5,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { ROCEquipmentBay, ROCEquipmentBayT } from './ROCEquipmentBay.js';
+import { ROCFigureSource, ROCFigureSourceT } from './ROCFigureSource.js';
 import { ROCLaunchEscapeSystem, ROCLaunchEscapeSystemT } from './ROCLaunchEscapeSystem.js';
 import { STAGE, STAGET } from './STAGE.js';
 import { SUSTAINER, SUSTAINERT } from './SUSTAINER.js';
@@ -117,8 +118,37 @@ EQUIPMENT_BAY(obj?:ROCEquipmentBay):ROCEquipmentBay|null {
   return offset ? (obj || new ROCEquipmentBay()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Published launch or vehicle unit cost, USD. NaN: not stated.
+ */
+UNIT_COST_USD():number {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Calendar year of UNIT_COST_USD. -1: not stated.
+ */
+COST_YEAR():number {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.readInt16(this.bb_pos + offset) : -1;
+}
+
+/**
+ * Sources supporting top-level ROC figures (including UNIT_COST_USD).
+ */
+FIGURE_SOURCES(index: number, obj?:ROCFigureSource):ROCFigureSource|null {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? (obj || new ROCFigureSource()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+figureSourcesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startROC(builder:flatbuffers.Builder) {
-  builder.startObject(8);
+  builder.startObject(11);
 }
 
 static addName(builder:flatbuffers.Builder, NAMEOffset:flatbuffers.Offset) {
@@ -177,6 +207,30 @@ static addEquipmentBay(builder:flatbuffers.Builder, EQUIPMENT_BAYOffset:flatbuff
   builder.addFieldOffset(7, EQUIPMENT_BAYOffset, 0);
 }
 
+static addUnitCostUsd(builder:flatbuffers.Builder, UNIT_COST_USD:number) {
+  builder.addFieldFloat64(8, UNIT_COST_USD, NaN);
+}
+
+static addCostYear(builder:flatbuffers.Builder, COST_YEAR:number) {
+  builder.addFieldInt16(9, COST_YEAR, -1);
+}
+
+static addFigureSources(builder:flatbuffers.Builder, FIGURE_SOURCESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(10, FIGURE_SOURCESOffset, 0);
+}
+
+static createFigureSourcesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startFigureSourcesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endROC(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -200,7 +254,10 @@ unpack(): ROCT {
     this.bb!.createObjList<SUSTAINER, SUSTAINERT>(this.SUSTAINERS.bind(this), this.sustainersLength()),
     this.HUMAN_RATED(),
     (this.LAUNCH_ESCAPE_SYSTEM() !== null ? this.LAUNCH_ESCAPE_SYSTEM()!.unpack() : null),
-    (this.EQUIPMENT_BAY() !== null ? this.EQUIPMENT_BAY()!.unpack() : null)
+    (this.EQUIPMENT_BAY() !== null ? this.EQUIPMENT_BAY()!.unpack() : null),
+    this.UNIT_COST_USD(),
+    this.COST_YEAR(),
+    this.bb!.createObjList<ROCFigureSource, ROCFigureSourceT>(this.FIGURE_SOURCES.bind(this), this.figureSourcesLength())
   );
 }
 
@@ -214,6 +271,9 @@ unpackTo(_o: ROCT): void {
   _o.HUMAN_RATED = this.HUMAN_RATED();
   _o.LAUNCH_ESCAPE_SYSTEM = (this.LAUNCH_ESCAPE_SYSTEM() !== null ? this.LAUNCH_ESCAPE_SYSTEM()!.unpack() : null);
   _o.EQUIPMENT_BAY = (this.EQUIPMENT_BAY() !== null ? this.EQUIPMENT_BAY()!.unpack() : null);
+  _o.UNIT_COST_USD = this.UNIT_COST_USD();
+  _o.COST_YEAR = this.COST_YEAR();
+  _o.FIGURE_SOURCES = this.bb!.createObjList<ROCFigureSource, ROCFigureSourceT>(this.FIGURE_SOURCES.bind(this), this.figureSourcesLength());
 }
 }
 
@@ -226,7 +286,10 @@ constructor(
   public SUSTAINERS: (SUSTAINERT)[] = [],
   public HUMAN_RATED: boolean = false,
   public LAUNCH_ESCAPE_SYSTEM: ROCLaunchEscapeSystemT|null = null,
-  public EQUIPMENT_BAY: ROCEquipmentBayT|null = null
+  public EQUIPMENT_BAY: ROCEquipmentBayT|null = null,
+  public UNIT_COST_USD: number = NaN,
+  public COST_YEAR: number = -1,
+  public FIGURE_SOURCES: (ROCFigureSourceT)[] = []
 ){}
 
 
@@ -238,6 +301,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SUSTAINERS = ROC.createSustainersVector(builder, builder.createObjectOffsetList(this.SUSTAINERS));
   const LAUNCH_ESCAPE_SYSTEM = (this.LAUNCH_ESCAPE_SYSTEM !== null ? this.LAUNCH_ESCAPE_SYSTEM!.pack(builder) : 0);
   const EQUIPMENT_BAY = (this.EQUIPMENT_BAY !== null ? this.EQUIPMENT_BAY!.pack(builder) : 0);
+  const FIGURE_SOURCES = ROC.createFigureSourcesVector(builder, builder.createObjectOffsetList(this.FIGURE_SOURCES));
 
   ROC.startROC(builder);
   ROC.addName(builder, NAME);
@@ -248,6 +312,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   ROC.addHumanRated(builder, this.HUMAN_RATED);
   ROC.addLaunchEscapeSystem(builder, LAUNCH_ESCAPE_SYSTEM);
   ROC.addEquipmentBay(builder, EQUIPMENT_BAY);
+  ROC.addUnitCostUsd(builder, this.UNIT_COST_USD);
+  ROC.addCostYear(builder, this.COST_YEAR);
+  ROC.addFigureSources(builder, FIGURE_SOURCES);
 
   return ROC.endROC(builder);
 }

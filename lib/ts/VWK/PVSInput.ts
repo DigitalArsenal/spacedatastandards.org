@@ -8,6 +8,7 @@ import { PVSAir, PVSAirT } from './PVSAir.js';
 import { PVSBody, PVSBodyT } from './PVSBody.js';
 import { PVSControls, PVSControlsT } from './PVSControls.js';
 import { PVSGround, PVSGroundT } from './PVSGround.js';
+import { PVSOceanState, PVSOceanStateT } from './PVSOceanState.js';
 import { PVSStartState, PVSStartStateT } from './PVSStartState.js';
 import { PVSVector, PVSVectorT } from './PVSVector.js';
 
@@ -126,8 +127,16 @@ WANT_CHECKPOINT():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * Deterministic ocean sea-state summary for splashdown buoyancy solvers.
+ */
+OCEAN(obj?:PVSOceanState):PVSOceanState|null {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? (obj || new PVSOceanState()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startPVSInput(builder:flatbuffers.Builder) {
-  builder.startObject(11);
+  builder.startObject(12);
 }
 
 static addStart(builder:flatbuffers.Builder, STARTOffset:flatbuffers.Offset) {
@@ -186,6 +195,10 @@ static addWantCheckpoint(builder:flatbuffers.Builder, WANT_CHECKPOINT:boolean) {
   builder.addFieldInt8(10, +WANT_CHECKPOINT, +false);
 }
 
+static addOcean(builder:flatbuffers.Builder, OCEANOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(11, OCEANOffset, 0);
+}
+
 static endPVSInput(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -204,7 +217,8 @@ unpack(): PVSInputT {
     (this.GRAVITY_FIXED_M_S2() !== null ? this.GRAVITY_FIXED_M_S2()!.unpack() : null),
     (this.AIR() !== null ? this.AIR()!.unpack() : null),
     (this.GROUND() !== null ? this.GROUND()!.unpack() : null),
-    this.WANT_CHECKPOINT()
+    this.WANT_CHECKPOINT(),
+    (this.OCEAN() !== null ? this.OCEAN()!.unpack() : null)
   );
 }
 
@@ -221,6 +235,7 @@ unpackTo(_o: PVSInputT): void {
   _o.AIR = (this.AIR() !== null ? this.AIR()!.unpack() : null);
   _o.GROUND = (this.GROUND() !== null ? this.GROUND()!.unpack() : null);
   _o.WANT_CHECKPOINT = this.WANT_CHECKPOINT();
+  _o.OCEAN = (this.OCEAN() !== null ? this.OCEAN()!.unpack() : null);
 }
 }
 
@@ -236,7 +251,8 @@ constructor(
   public GRAVITY_FIXED_M_S2: PVSVectorT|null = null,
   public AIR: PVSAirT|null = null,
   public GROUND: PVSGroundT|null = null,
-  public WANT_CHECKPOINT: boolean = false
+  public WANT_CHECKPOINT: boolean = false,
+  public OCEAN: PVSOceanStateT|null = null
 ){}
 
 
@@ -246,6 +262,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const BODIES = PVSInput.createBodiesVector(builder, builder.createObjectOffsetList(this.BODIES));
   const AIR = (this.AIR !== null ? this.AIR!.pack(builder) : 0);
   const GROUND = (this.GROUND !== null ? this.GROUND!.pack(builder) : 0);
+  const OCEAN = (this.OCEAN !== null ? this.OCEAN!.pack(builder) : 0);
 
   PVSInput.startPVSInput(builder);
   PVSInput.addStart(builder, START);
@@ -259,6 +276,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PVSInput.addAir(builder, AIR);
   PVSInput.addGround(builder, GROUND);
   PVSInput.addWantCheckpoint(builder, this.WANT_CHECKPOINT);
+  PVSInput.addOcean(builder, OCEAN);
 
   return PVSInput.endPVSInput(builder);
 }

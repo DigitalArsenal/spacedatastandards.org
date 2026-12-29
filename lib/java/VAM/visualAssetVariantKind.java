@@ -10,8 +10,9 @@ public final class visualAssetVariantKind {
   public static final byte OPTIMIZED = 1;
   public static final byte LOD = 2;
   public static final byte ALTERNATE = 3;
+  public static final byte INTERIOR = 4;
 
-  public static final String[] names = { "SOURCE", "OPTIMIZED", "LOD", "ALTERNATE", };
+  public static final String[] names = { "SOURCE", "OPTIMIZED", "LOD", "ALTERNATE", "INTERIOR", };
 
   public static String name(int e) { return names[e]; }
 }

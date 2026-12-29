@@ -23,6 +23,14 @@ const (
 	/// ORBIT_NORMAL_INERTIAL and ORBIT_SIDE_INERTIAL. Position, velocity and
 	/// attitude are not read.
 	pvsPlacementCIRCULAR_ORBIT pvsPlacement = 3
+	/// Standing vertically clamped on a real launch pad ($SIT.LAUNCH_PAD_SPEC).
+	pvsPlacementON_PAD         pvsPlacement = 4
+	/// Standing on deployed landing legs on a solid celestial body.
+	pvsPlacementON_LEGS        pvsPlacement = 5
+	/// Mechanically docked to a target spacecraft or station port.
+	pvsPlacementDOCKED         pvsPlacement = 6
+	/// Stowed and tied down inside a carrier payload bay.
+	pvsPlacementSTOWED         pvsPlacement = 7
 )
 
 var EnumNamespvsPlacement = map[pvsPlacement]string{
@@ -30,6 +38,10 @@ var EnumNamespvsPlacement = map[pvsPlacement]string{
 	pvsPlacementTRIMMED_FLIGHT: "TRIMMED_FLIGHT",
 	pvsPlacementON_WHEELS:      "ON_WHEELS",
 	pvsPlacementCIRCULAR_ORBIT: "CIRCULAR_ORBIT",
+	pvsPlacementON_PAD:         "ON_PAD",
+	pvsPlacementON_LEGS:        "ON_LEGS",
+	pvsPlacementDOCKED:         "DOCKED",
+	pvsPlacementSTOWED:         "STOWED",
 }
 
 var EnumValuespvsPlacement = map[string]pvsPlacement{
@@ -37,6 +49,10 @@ var EnumValuespvsPlacement = map[string]pvsPlacement{
 	"TRIMMED_FLIGHT": pvsPlacementTRIMMED_FLIGHT,
 	"ON_WHEELS":      pvsPlacementON_WHEELS,
 	"CIRCULAR_ORBIT": pvsPlacementCIRCULAR_ORBIT,
+	"ON_PAD":         pvsPlacementON_PAD,
+	"ON_LEGS":        pvsPlacementON_LEGS,
+	"DOCKED":         pvsPlacementDOCKED,
+	"STOWED":         pvsPlacementSTOWED,
 }
 
 func (v pvsPlacement) String() string {

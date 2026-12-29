@@ -337,8 +337,88 @@ func (rcv *PVSStartState) MutateCheckpoint(j int, n byte) bool {
 	return rcv.MutateCHECKPOINT(j, n)
 }
 
+/// CIDv1 of a compiled $VAS assembly for data-driven multi-part flight.
+func (rcv *PVSStartState) ASSEMBLY_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PVSStartState) AssemblyCid() []byte {
+	return rcv.ASSEMBLY_CID()
+}
+
+/// CIDv1 of a compiled $VAS assembly for data-driven multi-part flight.
+/// Real launch complex $SIT.ID for ON_PAD placement.
+func (rcv *PVSStartState) PAD_SITE_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PVSStartState) PadSiteId() []byte {
+	return rcv.PAD_SITE_ID()
+}
+
+/// Real launch complex $SIT.ID for ON_PAD placement.
+/// Optional inline compiled $VAS bytes for offline/unsaved VAB test flights.
+func (rcv *PVSStartState) ASSEMBLY_BYTES(j int) byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetByte(a + flatbuffers.UOffsetT(j*1))
+	}
+	return 0
+}
+
+func (rcv *PVSStartState) AssemblyBytes(j int) byte {
+	return rcv.ASSEMBLY_BYTES(j)
+}
+
+func (rcv *PVSStartState) ASSEMBLY_BYTESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PVSStartState) AssemblyBytesLength() int {
+	return rcv.ASSEMBLY_BYTESLength()
+}
+
+func (rcv *PVSStartState) ASSEMBLY_BYTESBytes() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PVSStartState) AssemblyBytesBytes() []byte {
+	return rcv.ASSEMBLY_BYTESBytes()
+}
+
+/// Optional inline compiled $VAS bytes for offline/unsaved VAB test flights.
+func (rcv *PVSStartState) MutateASSEMBLY_BYTES(j int, n byte) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateByte(a+flatbuffers.UOffsetT(j*1), n)
+	}
+	return false
+}
+
+func (rcv *PVSStartState) MutateAssemblyBytes(j int, n byte) bool {
+	return rcv.MutateASSEMBLY_BYTES(j, n)
+}
+
 func PVSStartStateStart(builder *flatbuffers.Builder) {
-	builder.StartObject(13)
+	builder.StartObject(16)
 }
 func PVSStartStateAddVEHICLE_ID(builder *flatbuffers.Builder, VEHICLE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(VEHICLE_ID), 0)
@@ -423,6 +503,30 @@ func PVSStartStateStartCHECKPOINTVector(builder *flatbuffers.Builder, numElems i
 }
 func PVSStartStateStartCheckpointVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return PVSStartStateStartCHECKPOINTVector(builder, numElems)
+}
+func PVSStartStateAddASSEMBLY_CID(builder *flatbuffers.Builder, ASSEMBLY_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(13, flatbuffers.UOffsetT(ASSEMBLY_CID), 0)
+}
+func PVSStartStateAddAssemblyCid(builder *flatbuffers.Builder, ASSEMBLY_CID flatbuffers.UOffsetT) {
+	PVSStartStateAddASSEMBLY_CID(builder, ASSEMBLY_CID)
+}
+func PVSStartStateAddPAD_SITE_ID(builder *flatbuffers.Builder, PAD_SITE_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(14, flatbuffers.UOffsetT(PAD_SITE_ID), 0)
+}
+func PVSStartStateAddPadSiteId(builder *flatbuffers.Builder, PAD_SITE_ID flatbuffers.UOffsetT) {
+	PVSStartStateAddPAD_SITE_ID(builder, PAD_SITE_ID)
+}
+func PVSStartStateAddASSEMBLY_BYTES(builder *flatbuffers.Builder, ASSEMBLY_BYTES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(15, flatbuffers.UOffsetT(ASSEMBLY_BYTES), 0)
+}
+func PVSStartStateAddAssemblyBytes(builder *flatbuffers.Builder, ASSEMBLY_BYTES flatbuffers.UOffsetT) {
+	PVSStartStateAddASSEMBLY_BYTES(builder, ASSEMBLY_BYTES)
+}
+func PVSStartStateStartASSEMBLY_BYTESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func PVSStartStateStartAssemblyBytesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PVSStartStateStartASSEMBLY_BYTESVector(builder, numElems)
 }
 func PVSStartStateEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

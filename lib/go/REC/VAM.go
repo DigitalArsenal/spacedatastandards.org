@@ -343,8 +343,206 @@ func (rcv *VAM) MutateMorphologyProvenance(n vamMorphologyProvenance) bool {
 	return rcv.MutateMORPHOLOGY_PROVENANCE(n)
 }
 
+/// Named mechanical attach sockets for multi-part assembly and snapping.
+func (rcv *VAM) ATTACH_SOCKETS(obj *VAMAttachSocket, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(VAMAttachSocket)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *VAM) AttachSockets(obj *VAMAttachSocket, j int) bool {
+	return rcv.ATTACH_SOCKETS(obj, j)
+}
+
+func (rcv *VAM) ATTACH_SOCKETSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *VAM) AttachSocketsLength() int {
+	return rcv.ATTACH_SOCKETSLength()
+}
+
+/// Named mechanical attach sockets for multi-part assembly and snapping.
+/// Engine nozzle exit anchors for plume and thrust-vector alignment.
+func (rcv *VAM) NOZZLE_EXITS(obj *VAMNozzleExit, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(VAMNozzleExit)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *VAM) NozzleExits(obj *VAMNozzleExit, j int) bool {
+	return rcv.NOZZLE_EXITS(obj, j)
+}
+
+func (rcv *VAM) NOZZLE_EXITSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *VAM) NozzleExitsLength() int {
+	return rcv.NOZZLE_EXITSLength()
+}
+
+/// Engine nozzle exit anchors for plume and thrust-vector alignment.
+/// Reaction control system thruster port anchors.
+func (rcv *VAM) RCS_THRUSTER_PORTS(obj *VAMRcsPort, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(VAMRcsPort)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *VAM) RcsThrusterPorts(obj *VAMRcsPort, j int) bool {
+	return rcv.RCS_THRUSTER_PORTS(obj, j)
+}
+
+func (rcv *VAM) RCS_THRUSTER_PORTSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *VAM) RcsThrusterPortsLength() int {
+	return rcv.RCS_THRUSTER_PORTSLength()
+}
+
+/// Reaction control system thruster port anchors.
+/// Parachute riser attachment points.
+func (rcv *VAM) CHUTE_RISER_ANCHORS(obj *VAMChuteAnchor, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(VAMChuteAnchor)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *VAM) ChuteRiserAnchors(obj *VAMChuteAnchor, j int) bool {
+	return rcv.CHUTE_RISER_ANCHORS(obj, j)
+}
+
+func (rcv *VAM) CHUTE_RISER_ANCHORSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *VAM) ChuteRiserAnchorsLength() int {
+	return rcv.CHUTE_RISER_ANCHORSLength()
+}
+
+/// Parachute riser attachment points.
+/// Landing leg pivot anchors.
+func (rcv *VAM) LEG_PIVOTS(obj *VAMLegPivot, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(VAMLegPivot)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *VAM) LegPivots(obj *VAMLegPivot, j int) bool {
+	return rcv.LEG_PIVOTS(obj, j)
+}
+
+func (rcv *VAM) LEG_PIVOTSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *VAM) LegPivotsLength() int {
+	return rcv.LEG_PIVOTSLength()
+}
+
+/// Landing leg pivot anchors.
+/// Interactive operator stations (seats, hatches, lifts, eyepieces).
+func (rcv *VAM) STATIONS(obj *VAMStation, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(VAMStation)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *VAM) Stations(obj *VAMStation, j int) bool {
+	return rcv.STATIONS(obj, j)
+}
+
+func (rcv *VAM) STATIONSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *VAM) StationsLength() int {
+	return rcv.STATIONSLength()
+}
+
+/// Interactive operator stations (seats, hatches, lifts, eyepieces).
 func VAMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(16)
+	builder.StartObject(22)
 }
 func VAMAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -459,6 +657,78 @@ func VAMAddMORPHOLOGY_PROVENANCE(builder *flatbuffers.Builder, MORPHOLOGY_PROVEN
 }
 func VAMAddMorphologyProvenance(builder *flatbuffers.Builder, MORPHOLOGY_PROVENANCE vamMorphologyProvenance) {
 	VAMAddMORPHOLOGY_PROVENANCE(builder, MORPHOLOGY_PROVENANCE)
+}
+func VAMAddATTACH_SOCKETS(builder *flatbuffers.Builder, ATTACH_SOCKETS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(16, flatbuffers.UOffsetT(ATTACH_SOCKETS), 0)
+}
+func VAMAddAttachSockets(builder *flatbuffers.Builder, ATTACH_SOCKETS flatbuffers.UOffsetT) {
+	VAMAddATTACH_SOCKETS(builder, ATTACH_SOCKETS)
+}
+func VAMStartATTACH_SOCKETSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func VAMStartAttachSocketsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return VAMStartATTACH_SOCKETSVector(builder, numElems)
+}
+func VAMAddNOZZLE_EXITS(builder *flatbuffers.Builder, NOZZLE_EXITS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(17, flatbuffers.UOffsetT(NOZZLE_EXITS), 0)
+}
+func VAMAddNozzleExits(builder *flatbuffers.Builder, NOZZLE_EXITS flatbuffers.UOffsetT) {
+	VAMAddNOZZLE_EXITS(builder, NOZZLE_EXITS)
+}
+func VAMStartNOZZLE_EXITSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func VAMStartNozzleExitsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return VAMStartNOZZLE_EXITSVector(builder, numElems)
+}
+func VAMAddRCS_THRUSTER_PORTS(builder *flatbuffers.Builder, RCS_THRUSTER_PORTS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(18, flatbuffers.UOffsetT(RCS_THRUSTER_PORTS), 0)
+}
+func VAMAddRcsThrusterPorts(builder *flatbuffers.Builder, RCS_THRUSTER_PORTS flatbuffers.UOffsetT) {
+	VAMAddRCS_THRUSTER_PORTS(builder, RCS_THRUSTER_PORTS)
+}
+func VAMStartRCS_THRUSTER_PORTSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func VAMStartRcsThrusterPortsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return VAMStartRCS_THRUSTER_PORTSVector(builder, numElems)
+}
+func VAMAddCHUTE_RISER_ANCHORS(builder *flatbuffers.Builder, CHUTE_RISER_ANCHORS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(19, flatbuffers.UOffsetT(CHUTE_RISER_ANCHORS), 0)
+}
+func VAMAddChuteRiserAnchors(builder *flatbuffers.Builder, CHUTE_RISER_ANCHORS flatbuffers.UOffsetT) {
+	VAMAddCHUTE_RISER_ANCHORS(builder, CHUTE_RISER_ANCHORS)
+}
+func VAMStartCHUTE_RISER_ANCHORSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func VAMStartChuteRiserAnchorsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return VAMStartCHUTE_RISER_ANCHORSVector(builder, numElems)
+}
+func VAMAddLEG_PIVOTS(builder *flatbuffers.Builder, LEG_PIVOTS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(20, flatbuffers.UOffsetT(LEG_PIVOTS), 0)
+}
+func VAMAddLegPivots(builder *flatbuffers.Builder, LEG_PIVOTS flatbuffers.UOffsetT) {
+	VAMAddLEG_PIVOTS(builder, LEG_PIVOTS)
+}
+func VAMStartLEG_PIVOTSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func VAMStartLegPivotsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return VAMStartLEG_PIVOTSVector(builder, numElems)
+}
+func VAMAddSTATIONS(builder *flatbuffers.Builder, STATIONS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(STATIONS), 0)
+}
+func VAMAddStations(builder *flatbuffers.Builder, STATIONS flatbuffers.UOffsetT) {
+	VAMAddSTATIONS(builder, STATIONS)
+}
+func VAMStartSTATIONSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func VAMStartStationsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return VAMStartSTATIONSVector(builder, numElems)
 }
 func VAMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

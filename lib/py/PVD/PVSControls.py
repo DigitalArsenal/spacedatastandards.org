@@ -247,8 +247,64 @@ class PVSControls(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # True triggers the next staging event in the compiled assembly.
+    # PVSControls
+    def STAGE_TRIGGER(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # True initiates launch escape / flight abort sequence.
+    # PVSControls
+    def ABORT_TRIGGER(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # True commands release of pad hold-down clamps once thrust permits.
+    # PVSControls
+    def RELEASE_CLAMPS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # True commands next parachute stage deployment.
+    # PVSControls
+    def DEPLOY_CHUTES(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # True enables reaction control thrusters.
+    # PVSControls
+    def RCS_ENABLED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Bitmask of active $VAS flight action groups (bit i = group i).
+    # PVSControls
+    def ACTION_GROUP_MASK(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
+    # Aerodynamic grid-fin / body-flap control authority gain [0, 1].
+    # PVSControls
+    def GRID_FIN_GAIN(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
 def PVSControlsStart(builder):
-    builder.StartObject(24)
+    builder.StartObject(31)
 
 def Start(builder):
     PVSControlsStart(builder)
@@ -413,6 +469,48 @@ def PVSControlsAddFIRE_SECONDARY(builder, FIRE_SECONDARY):
 def AddFIRE_SECONDARY(builder, FIRE_SECONDARY):
     PVSControlsAddFIRE_SECONDARY(builder, FIRE_SECONDARY)
 
+def PVSControlsAddSTAGE_TRIGGER(builder, STAGE_TRIGGER):
+    builder.PrependBoolSlot(24, STAGE_TRIGGER, 0)
+
+def AddSTAGE_TRIGGER(builder, STAGE_TRIGGER):
+    PVSControlsAddSTAGE_TRIGGER(builder, STAGE_TRIGGER)
+
+def PVSControlsAddABORT_TRIGGER(builder, ABORT_TRIGGER):
+    builder.PrependBoolSlot(25, ABORT_TRIGGER, 0)
+
+def AddABORT_TRIGGER(builder, ABORT_TRIGGER):
+    PVSControlsAddABORT_TRIGGER(builder, ABORT_TRIGGER)
+
+def PVSControlsAddRELEASE_CLAMPS(builder, RELEASE_CLAMPS):
+    builder.PrependBoolSlot(26, RELEASE_CLAMPS, 0)
+
+def AddRELEASE_CLAMPS(builder, RELEASE_CLAMPS):
+    PVSControlsAddRELEASE_CLAMPS(builder, RELEASE_CLAMPS)
+
+def PVSControlsAddDEPLOY_CHUTES(builder, DEPLOY_CHUTES):
+    builder.PrependBoolSlot(27, DEPLOY_CHUTES, 0)
+
+def AddDEPLOY_CHUTES(builder, DEPLOY_CHUTES):
+    PVSControlsAddDEPLOY_CHUTES(builder, DEPLOY_CHUTES)
+
+def PVSControlsAddRCS_ENABLED(builder, RCS_ENABLED):
+    builder.PrependBoolSlot(28, RCS_ENABLED, 0)
+
+def AddRCS_ENABLED(builder, RCS_ENABLED):
+    PVSControlsAddRCS_ENABLED(builder, RCS_ENABLED)
+
+def PVSControlsAddACTION_GROUP_MASK(builder, ACTION_GROUP_MASK):
+    builder.PrependUint32Slot(29, ACTION_GROUP_MASK, 0)
+
+def AddACTION_GROUP_MASK(builder, ACTION_GROUP_MASK):
+    PVSControlsAddACTION_GROUP_MASK(builder, ACTION_GROUP_MASK)
+
+def PVSControlsAddGRID_FIN_GAIN(builder, GRID_FIN_GAIN):
+    builder.PrependFloat32Slot(30, GRID_FIN_GAIN, float('nan'))
+
+def AddGRID_FIN_GAIN(builder, GRID_FIN_GAIN):
+    PVSControlsAddGRID_FIN_GAIN(builder, GRID_FIN_GAIN)
+
 def PVSControlsEnd(builder):
     return builder.EndObject()
 
@@ -454,6 +552,13 @@ class PVSControlsT(object):
         TURRET_PITCH_RAD = float('nan'),
         FIRE_PRIMARY = False,
         FIRE_SECONDARY = False,
+        STAGE_TRIGGER = False,
+        ABORT_TRIGGER = False,
+        RELEASE_CLAMPS = False,
+        DEPLOY_CHUTES = False,
+        RCS_ENABLED = False,
+        ACTION_GROUP_MASK = 0,
+        GRID_FIN_GAIN = float('nan'),
     ):
         self.PITCH = PITCH  # type: float
         self.ROLL = ROLL  # type: float
@@ -479,6 +584,13 @@ class PVSControlsT(object):
         self.TURRET_PITCH_RAD = TURRET_PITCH_RAD  # type: float
         self.FIRE_PRIMARY = FIRE_PRIMARY  # type: bool
         self.FIRE_SECONDARY = FIRE_SECONDARY  # type: bool
+        self.STAGE_TRIGGER = STAGE_TRIGGER  # type: bool
+        self.ABORT_TRIGGER = ABORT_TRIGGER  # type: bool
+        self.RELEASE_CLAMPS = RELEASE_CLAMPS  # type: bool
+        self.DEPLOY_CHUTES = DEPLOY_CHUTES  # type: bool
+        self.RCS_ENABLED = RCS_ENABLED  # type: bool
+        self.ACTION_GROUP_MASK = ACTION_GROUP_MASK  # type: int
+        self.GRID_FIN_GAIN = GRID_FIN_GAIN  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -532,6 +644,13 @@ class PVSControlsT(object):
         self.TURRET_PITCH_RAD = PVSControls.TURRET_PITCH_RAD()
         self.FIRE_PRIMARY = PVSControls.FIRE_PRIMARY()
         self.FIRE_SECONDARY = PVSControls.FIRE_SECONDARY()
+        self.STAGE_TRIGGER = PVSControls.STAGE_TRIGGER()
+        self.ABORT_TRIGGER = PVSControls.ABORT_TRIGGER()
+        self.RELEASE_CLAMPS = PVSControls.RELEASE_CLAMPS()
+        self.DEPLOY_CHUTES = PVSControls.DEPLOY_CHUTES()
+        self.RCS_ENABLED = PVSControls.RCS_ENABLED()
+        self.ACTION_GROUP_MASK = PVSControls.ACTION_GROUP_MASK()
+        self.GRID_FIN_GAIN = PVSControls.GRID_FIN_GAIN()
 
     # PVSControlsT
     def Pack(self, builder):
@@ -571,5 +690,12 @@ class PVSControlsT(object):
         PVSControlsAddTURRET_PITCH_RAD(builder, self.TURRET_PITCH_RAD)
         PVSControlsAddFIRE_PRIMARY(builder, self.FIRE_PRIMARY)
         PVSControlsAddFIRE_SECONDARY(builder, self.FIRE_SECONDARY)
+        PVSControlsAddSTAGE_TRIGGER(builder, self.STAGE_TRIGGER)
+        PVSControlsAddABORT_TRIGGER(builder, self.ABORT_TRIGGER)
+        PVSControlsAddRELEASE_CLAMPS(builder, self.RELEASE_CLAMPS)
+        PVSControlsAddDEPLOY_CHUTES(builder, self.DEPLOY_CHUTES)
+        PVSControlsAddRCS_ENABLED(builder, self.RCS_ENABLED)
+        PVSControlsAddACTION_GROUP_MASK(builder, self.ACTION_GROUP_MASK)
+        PVSControlsAddGRID_FIN_GAIN(builder, self.GRID_FIN_GAIN)
         PVSControls = PVSControlsEnd(builder)
         return PVSControls

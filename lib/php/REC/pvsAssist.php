@@ -30,6 +30,20 @@ class pvsAssist
     /// Flies to PVSControls.TARGET_NAIF_ID, turns around, brakes and enters an
     /// orbit around it. PVSOutput.TRANSFER_PHASE says how far it is.
     const TRANSFER_TO_TARGET = 10;
+    /// Nose along orbital angular momentum (+normal).
+    const POINT_NORMAL = 11;
+    /// Nose against orbital angular momentum (-normal).
+    const POINT_ANTI_NORMAL = 12;
+    /// Closed-loop rocket ascent guidance (pitch program + PEG).
+    const ASCENT_GUIDANCE = 13;
+    /// Closed-loop powered descent and landing guidance.
+    const POWERED_DESCENT = 14;
+    /// Hover hold over surface or landing pad.
+    const HOVER_HOLD = 15;
+    /// Automated booster boostback, entry, and VTVL/catch recovery guidance.
+    const BOOSTER_RECOVERY = 16;
+    /// Autonomous surface waypoint route following.
+    const FOLLOW_ROUTE = 17;
 
     private static $names = array(
         pvsAssist::UNSPECIFIED=>"UNSPECIFIED",
@@ -43,6 +57,13 @@ class pvsAssist
         pvsAssist::POINT_FROM_CENTER=>"POINT_FROM_CENTER",
         pvsAssist::POINT_TO_TARGET=>"POINT_TO_TARGET",
         pvsAssist::TRANSFER_TO_TARGET=>"TRANSFER_TO_TARGET",
+        pvsAssist::POINT_NORMAL=>"POINT_NORMAL",
+        pvsAssist::POINT_ANTI_NORMAL=>"POINT_ANTI_NORMAL",
+        pvsAssist::ASCENT_GUIDANCE=>"ASCENT_GUIDANCE",
+        pvsAssist::POWERED_DESCENT=>"POWERED_DESCENT",
+        pvsAssist::HOVER_HOLD=>"HOVER_HOLD",
+        pvsAssist::BOOSTER_RECOVERY=>"BOOSTER_RECOVERY",
+        pvsAssist::FOLLOW_ROUTE=>"FOLLOW_ROUTE",
     );
 
     public static function Name($e)

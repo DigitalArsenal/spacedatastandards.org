@@ -55,6 +55,24 @@ struct VAMMetadataOnlyReviewBuilder;
 struct VAMPart;
 struct VAMPartBuilder;
 
+struct VAMAttachSocket;
+struct VAMAttachSocketBuilder;
+
+struct VAMNozzleExit;
+struct VAMNozzleExitBuilder;
+
+struct VAMRcsPort;
+struct VAMRcsPortBuilder;
+
+struct VAMChuteAnchor;
+struct VAMChuteAnchorBuilder;
+
+struct VAMLegPivot;
+struct VAMLegPivotBuilder;
+
+struct VAMStation;
+struct VAMStationBuilder;
+
 struct VAM;
 struct VAMBuilder;
 
@@ -64,33 +82,36 @@ enum visualAssetVariantKind : int8_t {
   visualAssetVariantKind_OPTIMIZED = 1,
   visualAssetVariantKind_LOD = 2,
   visualAssetVariantKind_ALTERNATE = 3,
+  visualAssetVariantKind_INTERIOR = 4,
   visualAssetVariantKind_MIN = visualAssetVariantKind_SOURCE,
-  visualAssetVariantKind_MAX = visualAssetVariantKind_ALTERNATE
+  visualAssetVariantKind_MAX = visualAssetVariantKind_INTERIOR
 };
 
-inline const visualAssetVariantKind (&EnumValuesvisualAssetVariantKind())[4] {
+inline const visualAssetVariantKind (&EnumValuesvisualAssetVariantKind())[5] {
   static const visualAssetVariantKind values[] = {
     visualAssetVariantKind_SOURCE,
     visualAssetVariantKind_OPTIMIZED,
     visualAssetVariantKind_LOD,
-    visualAssetVariantKind_ALTERNATE
+    visualAssetVariantKind_ALTERNATE,
+    visualAssetVariantKind_INTERIOR
   };
   return values;
 }
 
 inline const char * const *EnumNamesvisualAssetVariantKind() {
-  static const char * const names[5] = {
+  static const char * const names[6] = {
     "SOURCE",
     "OPTIMIZED",
     "LOD",
     "ALTERNATE",
+    "INTERIOR",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamevisualAssetVariantKind(visualAssetVariantKind e) {
-  if (::flatbuffers::IsOutRange(e, visualAssetVariantKind_SOURCE, visualAssetVariantKind_ALTERNATE)) return "";
+  if (::flatbuffers::IsOutRange(e, visualAssetVariantKind_SOURCE, visualAssetVariantKind_INTERIOR)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesvisualAssetVariantKind()[index];
 }
@@ -349,37 +370,64 @@ enum visualAssetPartKind : int8_t {
   visualAssetPartKind_CAPSULE = 4,
   /// A part of a kind not listed here; NAME says what it is.
   visualAssetPartKind_OTHER = 5,
+  visualAssetPartKind_ENGINE_CLUSTER = 6,
+  visualAssetPartKind_INTERSTAGE = 7,
+  visualAssetPartKind_GRID_FIN = 8,
+  visualAssetPartKind_LANDING_LEG = 9,
+  visualAssetPartKind_PARACHUTE = 10,
+  visualAssetPartKind_DOCKING_PORT = 11,
+  visualAssetPartKind_ROBOTIC_ARM = 12,
+  visualAssetPartKind_OUTPOST_MODULE = 13,
+  visualAssetPartKind_PAD_STRUCTURE = 14,
   visualAssetPartKind_MIN = visualAssetPartKind_UNSPECIFIED,
-  visualAssetPartKind_MAX = visualAssetPartKind_OTHER
+  visualAssetPartKind_MAX = visualAssetPartKind_PAD_STRUCTURE
 };
 
-inline const visualAssetPartKind (&EnumValuesvisualAssetPartKind())[6] {
+inline const visualAssetPartKind (&EnumValuesvisualAssetPartKind())[15] {
   static const visualAssetPartKind values[] = {
     visualAssetPartKind_UNSPECIFIED,
     visualAssetPartKind_STAGE,
     visualAssetPartKind_BOOSTER,
     visualAssetPartKind_FAIRING,
     visualAssetPartKind_CAPSULE,
-    visualAssetPartKind_OTHER
+    visualAssetPartKind_OTHER,
+    visualAssetPartKind_ENGINE_CLUSTER,
+    visualAssetPartKind_INTERSTAGE,
+    visualAssetPartKind_GRID_FIN,
+    visualAssetPartKind_LANDING_LEG,
+    visualAssetPartKind_PARACHUTE,
+    visualAssetPartKind_DOCKING_PORT,
+    visualAssetPartKind_ROBOTIC_ARM,
+    visualAssetPartKind_OUTPOST_MODULE,
+    visualAssetPartKind_PAD_STRUCTURE
   };
   return values;
 }
 
 inline const char * const *EnumNamesvisualAssetPartKind() {
-  static const char * const names[7] = {
+  static const char * const names[16] = {
     "UNSPECIFIED",
     "STAGE",
     "BOOSTER",
     "FAIRING",
     "CAPSULE",
     "OTHER",
+    "ENGINE_CLUSTER",
+    "INTERSTAGE",
+    "GRID_FIN",
+    "LANDING_LEG",
+    "PARACHUTE",
+    "DOCKING_PORT",
+    "ROBOTIC_ARM",
+    "OUTPOST_MODULE",
+    "PAD_STRUCTURE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamevisualAssetPartKind(visualAssetPartKind e) {
-  if (::flatbuffers::IsOutRange(e, visualAssetPartKind_UNSPECIFIED, visualAssetPartKind_OTHER)) return "";
+  if (::flatbuffers::IsOutRange(e, visualAssetPartKind_UNSPECIFIED, visualAssetPartKind_PAD_STRUCTURE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesvisualAssetPartKind()[index];
 }
@@ -1064,7 +1112,9 @@ struct VAMMetrics FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ANIMATION_COUNT = 18,
     VT_BOUNDING_BOX_MIN = 20,
     VT_BOUNDING_BOX_MAX = 22,
-    VT_DIMENSIONS_METERS = 24
+    VT_DIMENSIONS_METERS = 24,
+    VT_JOINT_COUNT = 26,
+    VT_SKIN_COUNT = 28
   };
   uint64_t TRIANGLE_COUNT() const {
     return GetField<uint64_t>(VT_TRIANGLE_COUNT, 0);
@@ -1099,6 +1149,12 @@ struct VAMMetrics FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const VAMVector3 *DIMENSIONS_METERS() const {
     return GetPointer<const VAMVector3 *>(VT_DIMENSIONS_METERS);
   }
+  uint32_t JOINT_COUNT() const {
+    return GetField<uint32_t>(VT_JOINT_COUNT, 0);
+  }
+  uint32_t SKIN_COUNT() const {
+    return GetField<uint32_t>(VT_SKIN_COUNT, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1116,6 +1172,8 @@ struct VAMMetrics FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(BOUNDING_BOX_MAX()) &&
            VerifyOffset(verifier, VT_DIMENSIONS_METERS) &&
            verifier.VerifyTable(DIMENSIONS_METERS()) &&
+           VerifyField<uint32_t>(verifier, VT_JOINT_COUNT, 4) &&
+           VerifyField<uint32_t>(verifier, VT_SKIN_COUNT, 4) &&
            verifier.EndTable();
   }
 };
@@ -1157,6 +1215,12 @@ struct VAMMetricsBuilder {
   void add_DIMENSIONS_METERS(::flatbuffers::Offset<VAMVector3> DIMENSIONS_METERS) {
     fbb_.AddOffset(VAMMetrics::VT_DIMENSIONS_METERS, DIMENSIONS_METERS);
   }
+  void add_JOINT_COUNT(uint32_t JOINT_COUNT) {
+    fbb_.AddElement<uint32_t>(VAMMetrics::VT_JOINT_COUNT, JOINT_COUNT, 0);
+  }
+  void add_SKIN_COUNT(uint32_t SKIN_COUNT) {
+    fbb_.AddElement<uint32_t>(VAMMetrics::VT_SKIN_COUNT, SKIN_COUNT, 0);
+  }
   explicit VAMMetricsBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1180,11 +1244,15 @@ inline ::flatbuffers::Offset<VAMMetrics> CreateVAMMetrics(
     uint32_t ANIMATION_COUNT = 0,
     ::flatbuffers::Offset<VAMVector3> BOUNDING_BOX_MIN = 0,
     ::flatbuffers::Offset<VAMVector3> BOUNDING_BOX_MAX = 0,
-    ::flatbuffers::Offset<VAMVector3> DIMENSIONS_METERS = 0) {
+    ::flatbuffers::Offset<VAMVector3> DIMENSIONS_METERS = 0,
+    uint32_t JOINT_COUNT = 0,
+    uint32_t SKIN_COUNT = 0) {
   VAMMetricsBuilder builder_(_fbb);
   builder_.add_TEXTURE_BYTES(TEXTURE_BYTES);
   builder_.add_VERTEX_COUNT(VERTEX_COUNT);
   builder_.add_TRIANGLE_COUNT(TRIANGLE_COUNT);
+  builder_.add_SKIN_COUNT(SKIN_COUNT);
+  builder_.add_JOINT_COUNT(JOINT_COUNT);
   builder_.add_DIMENSIONS_METERS(DIMENSIONS_METERS);
   builder_.add_BOUNDING_BOX_MAX(BOUNDING_BOX_MAX);
   builder_.add_BOUNDING_BOX_MIN(BOUNDING_BOX_MIN);
@@ -2800,6 +2868,779 @@ inline ::flatbuffers::Offset<VAMPart> CreateVAMPartDirect(
       ACTIVATION_MILESTONE_ID__);
 }
 
+/// Named mechanical attach socket on a 3D hardware model (model meters, canonical +Y up / +Z forward).
+struct VAMAttachSocket FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef VAMAttachSocketBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_SOCKET_ID = 4,
+    VT_PART_ID = 6,
+    VT_GLTF_NODE_NAME = 8,
+    VT_INTERFACE_CLASS = 10,
+    VT_DIAMETER_M = 12,
+    VT_POSITION_M = 14,
+    VT_NORMAL = 16,
+    VT_ORIENTATION = 18
+  };
+  const ::flatbuffers::String *SOCKET_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOCKET_ID);
+  }
+  const ::flatbuffers::String *PART_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PART_ID);
+  }
+  const ::flatbuffers::String *GLTF_NODE_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GLTF_NODE_NAME);
+  }
+  const ::flatbuffers::String *INTERFACE_CLASS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_INTERFACE_CLASS);
+  }
+  double DIAMETER_M() const {
+    return GetField<double>(VT_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  const VAMVector3 *POSITION_M() const {
+    return GetPointer<const VAMVector3 *>(VT_POSITION_M);
+  }
+  const VAMVector3 *NORMAL() const {
+    return GetPointer<const VAMVector3 *>(VT_NORMAL);
+  }
+  const VAMQuaternion *ORIENTATION() const {
+    return GetPointer<const VAMQuaternion *>(VT_ORIENTATION);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_SOCKET_ID) &&
+           verifier.VerifyString(SOCKET_ID()) &&
+           VerifyOffset(verifier, VT_PART_ID) &&
+           verifier.VerifyString(PART_ID()) &&
+           VerifyOffset(verifier, VT_GLTF_NODE_NAME) &&
+           verifier.VerifyString(GLTF_NODE_NAME()) &&
+           VerifyOffset(verifier, VT_INTERFACE_CLASS) &&
+           verifier.VerifyString(INTERFACE_CLASS()) &&
+           VerifyField<double>(verifier, VT_DIAMETER_M, 8) &&
+           VerifyOffset(verifier, VT_POSITION_M) &&
+           verifier.VerifyTable(POSITION_M()) &&
+           VerifyOffset(verifier, VT_NORMAL) &&
+           verifier.VerifyTable(NORMAL()) &&
+           VerifyOffset(verifier, VT_ORIENTATION) &&
+           verifier.VerifyTable(ORIENTATION()) &&
+           verifier.EndTable();
+  }
+};
+
+struct VAMAttachSocketBuilder {
+  typedef VAMAttachSocket Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_SOCKET_ID(::flatbuffers::Offset<::flatbuffers::String> SOCKET_ID) {
+    fbb_.AddOffset(VAMAttachSocket::VT_SOCKET_ID, SOCKET_ID);
+  }
+  void add_PART_ID(::flatbuffers::Offset<::flatbuffers::String> PART_ID) {
+    fbb_.AddOffset(VAMAttachSocket::VT_PART_ID, PART_ID);
+  }
+  void add_GLTF_NODE_NAME(::flatbuffers::Offset<::flatbuffers::String> GLTF_NODE_NAME) {
+    fbb_.AddOffset(VAMAttachSocket::VT_GLTF_NODE_NAME, GLTF_NODE_NAME);
+  }
+  void add_INTERFACE_CLASS(::flatbuffers::Offset<::flatbuffers::String> INTERFACE_CLASS) {
+    fbb_.AddOffset(VAMAttachSocket::VT_INTERFACE_CLASS, INTERFACE_CLASS);
+  }
+  void add_DIAMETER_M(double DIAMETER_M) {
+    fbb_.AddElement<double>(VAMAttachSocket::VT_DIAMETER_M, DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_POSITION_M(::flatbuffers::Offset<VAMVector3> POSITION_M) {
+    fbb_.AddOffset(VAMAttachSocket::VT_POSITION_M, POSITION_M);
+  }
+  void add_NORMAL(::flatbuffers::Offset<VAMVector3> NORMAL) {
+    fbb_.AddOffset(VAMAttachSocket::VT_NORMAL, NORMAL);
+  }
+  void add_ORIENTATION(::flatbuffers::Offset<VAMQuaternion> ORIENTATION) {
+    fbb_.AddOffset(VAMAttachSocket::VT_ORIENTATION, ORIENTATION);
+  }
+  explicit VAMAttachSocketBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<VAMAttachSocket> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<VAMAttachSocket>(end);
+    fbb_.Required(o, VAMAttachSocket::VT_SOCKET_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<VAMAttachSocket> CreateVAMAttachSocket(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> SOCKET_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PART_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> GLTF_NODE_NAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> INTERFACE_CLASS = 0,
+    double DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<VAMVector3> POSITION_M = 0,
+    ::flatbuffers::Offset<VAMVector3> NORMAL = 0,
+    ::flatbuffers::Offset<VAMQuaternion> ORIENTATION = 0) {
+  VAMAttachSocketBuilder builder_(_fbb);
+  builder_.add_DIAMETER_M(DIAMETER_M);
+  builder_.add_ORIENTATION(ORIENTATION);
+  builder_.add_NORMAL(NORMAL);
+  builder_.add_POSITION_M(POSITION_M);
+  builder_.add_INTERFACE_CLASS(INTERFACE_CLASS);
+  builder_.add_GLTF_NODE_NAME(GLTF_NODE_NAME);
+  builder_.add_PART_ID(PART_ID);
+  builder_.add_SOCKET_ID(SOCKET_ID);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<VAMAttachSocket> CreateVAMAttachSocketDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *SOCKET_ID = nullptr,
+    const char *PART_ID = nullptr,
+    const char *GLTF_NODE_NAME = nullptr,
+    const char *INTERFACE_CLASS = nullptr,
+    double DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<VAMVector3> POSITION_M = 0,
+    ::flatbuffers::Offset<VAMVector3> NORMAL = 0,
+    ::flatbuffers::Offset<VAMQuaternion> ORIENTATION = 0) {
+  auto SOCKET_ID__ = SOCKET_ID ? _fbb.CreateString(SOCKET_ID) : 0;
+  auto PART_ID__ = PART_ID ? _fbb.CreateString(PART_ID) : 0;
+  auto GLTF_NODE_NAME__ = GLTF_NODE_NAME ? _fbb.CreateString(GLTF_NODE_NAME) : 0;
+  auto INTERFACE_CLASS__ = INTERFACE_CLASS ? _fbb.CreateString(INTERFACE_CLASS) : 0;
+  return CreateVAMAttachSocket(
+      _fbb,
+      SOCKET_ID__,
+      PART_ID__,
+      GLTF_NODE_NAME__,
+      INTERFACE_CLASS__,
+      DIAMETER_M,
+      POSITION_M,
+      NORMAL,
+      ORIENTATION);
+}
+
+/// Engine nozzle exit anchor on a 3D model for plume rendering and thrust alignment.
+struct VAMNozzleExit FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef VAMNozzleExitBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_NOZZLE_ID = 4,
+    VT_PART_ID = 6,
+    VT_GLTF_NODE_NAME = 8,
+    VT_ENGINE_INDEX = 10,
+    VT_POSITION_M = 12,
+    VT_THRUST_AXIS = 14,
+    VT_EXIT_RADIUS_M = 16
+  };
+  const ::flatbuffers::String *NOZZLE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NOZZLE_ID);
+  }
+  const ::flatbuffers::String *PART_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PART_ID);
+  }
+  const ::flatbuffers::String *GLTF_NODE_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GLTF_NODE_NAME);
+  }
+  int32_t ENGINE_INDEX() const {
+    return GetField<int32_t>(VT_ENGINE_INDEX, -1);
+  }
+  const VAMVector3 *POSITION_M() const {
+    return GetPointer<const VAMVector3 *>(VT_POSITION_M);
+  }
+  const VAMVector3 *THRUST_AXIS() const {
+    return GetPointer<const VAMVector3 *>(VT_THRUST_AXIS);
+  }
+  double EXIT_RADIUS_M() const {
+    return GetField<double>(VT_EXIT_RADIUS_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_NOZZLE_ID) &&
+           verifier.VerifyString(NOZZLE_ID()) &&
+           VerifyOffset(verifier, VT_PART_ID) &&
+           verifier.VerifyString(PART_ID()) &&
+           VerifyOffset(verifier, VT_GLTF_NODE_NAME) &&
+           verifier.VerifyString(GLTF_NODE_NAME()) &&
+           VerifyField<int32_t>(verifier, VT_ENGINE_INDEX, 4) &&
+           VerifyOffset(verifier, VT_POSITION_M) &&
+           verifier.VerifyTable(POSITION_M()) &&
+           VerifyOffset(verifier, VT_THRUST_AXIS) &&
+           verifier.VerifyTable(THRUST_AXIS()) &&
+           VerifyField<double>(verifier, VT_EXIT_RADIUS_M, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct VAMNozzleExitBuilder {
+  typedef VAMNozzleExit Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_NOZZLE_ID(::flatbuffers::Offset<::flatbuffers::String> NOZZLE_ID) {
+    fbb_.AddOffset(VAMNozzleExit::VT_NOZZLE_ID, NOZZLE_ID);
+  }
+  void add_PART_ID(::flatbuffers::Offset<::flatbuffers::String> PART_ID) {
+    fbb_.AddOffset(VAMNozzleExit::VT_PART_ID, PART_ID);
+  }
+  void add_GLTF_NODE_NAME(::flatbuffers::Offset<::flatbuffers::String> GLTF_NODE_NAME) {
+    fbb_.AddOffset(VAMNozzleExit::VT_GLTF_NODE_NAME, GLTF_NODE_NAME);
+  }
+  void add_ENGINE_INDEX(int32_t ENGINE_INDEX) {
+    fbb_.AddElement<int32_t>(VAMNozzleExit::VT_ENGINE_INDEX, ENGINE_INDEX, -1);
+  }
+  void add_POSITION_M(::flatbuffers::Offset<VAMVector3> POSITION_M) {
+    fbb_.AddOffset(VAMNozzleExit::VT_POSITION_M, POSITION_M);
+  }
+  void add_THRUST_AXIS(::flatbuffers::Offset<VAMVector3> THRUST_AXIS) {
+    fbb_.AddOffset(VAMNozzleExit::VT_THRUST_AXIS, THRUST_AXIS);
+  }
+  void add_EXIT_RADIUS_M(double EXIT_RADIUS_M) {
+    fbb_.AddElement<double>(VAMNozzleExit::VT_EXIT_RADIUS_M, EXIT_RADIUS_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit VAMNozzleExitBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<VAMNozzleExit> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<VAMNozzleExit>(end);
+    fbb_.Required(o, VAMNozzleExit::VT_NOZZLE_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<VAMNozzleExit> CreateVAMNozzleExit(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> NOZZLE_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PART_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> GLTF_NODE_NAME = 0,
+    int32_t ENGINE_INDEX = -1,
+    ::flatbuffers::Offset<VAMVector3> POSITION_M = 0,
+    ::flatbuffers::Offset<VAMVector3> THRUST_AXIS = 0,
+    double EXIT_RADIUS_M = std::numeric_limits<double>::quiet_NaN()) {
+  VAMNozzleExitBuilder builder_(_fbb);
+  builder_.add_EXIT_RADIUS_M(EXIT_RADIUS_M);
+  builder_.add_THRUST_AXIS(THRUST_AXIS);
+  builder_.add_POSITION_M(POSITION_M);
+  builder_.add_ENGINE_INDEX(ENGINE_INDEX);
+  builder_.add_GLTF_NODE_NAME(GLTF_NODE_NAME);
+  builder_.add_PART_ID(PART_ID);
+  builder_.add_NOZZLE_ID(NOZZLE_ID);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<VAMNozzleExit> CreateVAMNozzleExitDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *NOZZLE_ID = nullptr,
+    const char *PART_ID = nullptr,
+    const char *GLTF_NODE_NAME = nullptr,
+    int32_t ENGINE_INDEX = -1,
+    ::flatbuffers::Offset<VAMVector3> POSITION_M = 0,
+    ::flatbuffers::Offset<VAMVector3> THRUST_AXIS = 0,
+    double EXIT_RADIUS_M = std::numeric_limits<double>::quiet_NaN()) {
+  auto NOZZLE_ID__ = NOZZLE_ID ? _fbb.CreateString(NOZZLE_ID) : 0;
+  auto PART_ID__ = PART_ID ? _fbb.CreateString(PART_ID) : 0;
+  auto GLTF_NODE_NAME__ = GLTF_NODE_NAME ? _fbb.CreateString(GLTF_NODE_NAME) : 0;
+  return CreateVAMNozzleExit(
+      _fbb,
+      NOZZLE_ID__,
+      PART_ID__,
+      GLTF_NODE_NAME__,
+      ENGINE_INDEX,
+      POSITION_M,
+      THRUST_AXIS,
+      EXIT_RADIUS_M);
+}
+
+/// Reaction control thruster port anchor on a 3D model.
+struct VAMRcsPort FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef VAMRcsPortBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_PORT_ID = 4,
+    VT_PART_ID = 6,
+    VT_GLTF_NODE_NAME = 8,
+    VT_POSITION_M = 10,
+    VT_THRUST_AXIS = 12
+  };
+  const ::flatbuffers::String *PORT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PORT_ID);
+  }
+  const ::flatbuffers::String *PART_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PART_ID);
+  }
+  const ::flatbuffers::String *GLTF_NODE_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GLTF_NODE_NAME);
+  }
+  const VAMVector3 *POSITION_M() const {
+    return GetPointer<const VAMVector3 *>(VT_POSITION_M);
+  }
+  const VAMVector3 *THRUST_AXIS() const {
+    return GetPointer<const VAMVector3 *>(VT_THRUST_AXIS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_PORT_ID) &&
+           verifier.VerifyString(PORT_ID()) &&
+           VerifyOffset(verifier, VT_PART_ID) &&
+           verifier.VerifyString(PART_ID()) &&
+           VerifyOffset(verifier, VT_GLTF_NODE_NAME) &&
+           verifier.VerifyString(GLTF_NODE_NAME()) &&
+           VerifyOffset(verifier, VT_POSITION_M) &&
+           verifier.VerifyTable(POSITION_M()) &&
+           VerifyOffset(verifier, VT_THRUST_AXIS) &&
+           verifier.VerifyTable(THRUST_AXIS()) &&
+           verifier.EndTable();
+  }
+};
+
+struct VAMRcsPortBuilder {
+  typedef VAMRcsPort Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_PORT_ID(::flatbuffers::Offset<::flatbuffers::String> PORT_ID) {
+    fbb_.AddOffset(VAMRcsPort::VT_PORT_ID, PORT_ID);
+  }
+  void add_PART_ID(::flatbuffers::Offset<::flatbuffers::String> PART_ID) {
+    fbb_.AddOffset(VAMRcsPort::VT_PART_ID, PART_ID);
+  }
+  void add_GLTF_NODE_NAME(::flatbuffers::Offset<::flatbuffers::String> GLTF_NODE_NAME) {
+    fbb_.AddOffset(VAMRcsPort::VT_GLTF_NODE_NAME, GLTF_NODE_NAME);
+  }
+  void add_POSITION_M(::flatbuffers::Offset<VAMVector3> POSITION_M) {
+    fbb_.AddOffset(VAMRcsPort::VT_POSITION_M, POSITION_M);
+  }
+  void add_THRUST_AXIS(::flatbuffers::Offset<VAMVector3> THRUST_AXIS) {
+    fbb_.AddOffset(VAMRcsPort::VT_THRUST_AXIS, THRUST_AXIS);
+  }
+  explicit VAMRcsPortBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<VAMRcsPort> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<VAMRcsPort>(end);
+    fbb_.Required(o, VAMRcsPort::VT_PORT_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<VAMRcsPort> CreateVAMRcsPort(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> PORT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PART_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> GLTF_NODE_NAME = 0,
+    ::flatbuffers::Offset<VAMVector3> POSITION_M = 0,
+    ::flatbuffers::Offset<VAMVector3> THRUST_AXIS = 0) {
+  VAMRcsPortBuilder builder_(_fbb);
+  builder_.add_THRUST_AXIS(THRUST_AXIS);
+  builder_.add_POSITION_M(POSITION_M);
+  builder_.add_GLTF_NODE_NAME(GLTF_NODE_NAME);
+  builder_.add_PART_ID(PART_ID);
+  builder_.add_PORT_ID(PORT_ID);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<VAMRcsPort> CreateVAMRcsPortDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *PORT_ID = nullptr,
+    const char *PART_ID = nullptr,
+    const char *GLTF_NODE_NAME = nullptr,
+    ::flatbuffers::Offset<VAMVector3> POSITION_M = 0,
+    ::flatbuffers::Offset<VAMVector3> THRUST_AXIS = 0) {
+  auto PORT_ID__ = PORT_ID ? _fbb.CreateString(PORT_ID) : 0;
+  auto PART_ID__ = PART_ID ? _fbb.CreateString(PART_ID) : 0;
+  auto GLTF_NODE_NAME__ = GLTF_NODE_NAME ? _fbb.CreateString(GLTF_NODE_NAME) : 0;
+  return CreateVAMRcsPort(
+      _fbb,
+      PORT_ID__,
+      PART_ID__,
+      GLTF_NODE_NAME__,
+      POSITION_M,
+      THRUST_AXIS);
+}
+
+/// Parachute riser attachment anchor on a 3D capsule or booster model.
+struct VAMChuteAnchor FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef VAMChuteAnchorBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_ANCHOR_ID = 4,
+    VT_PART_ID = 6,
+    VT_GLTF_NODE_NAME = 8,
+    VT_CHUTE_INDEX = 10,
+    VT_POSITION_M = 12,
+    VT_DEPLOY_AXIS = 14
+  };
+  const ::flatbuffers::String *ANCHOR_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ANCHOR_ID);
+  }
+  const ::flatbuffers::String *PART_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PART_ID);
+  }
+  const ::flatbuffers::String *GLTF_NODE_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GLTF_NODE_NAME);
+  }
+  int32_t CHUTE_INDEX() const {
+    return GetField<int32_t>(VT_CHUTE_INDEX, -1);
+  }
+  const VAMVector3 *POSITION_M() const {
+    return GetPointer<const VAMVector3 *>(VT_POSITION_M);
+  }
+  const VAMVector3 *DEPLOY_AXIS() const {
+    return GetPointer<const VAMVector3 *>(VT_DEPLOY_AXIS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_ANCHOR_ID) &&
+           verifier.VerifyString(ANCHOR_ID()) &&
+           VerifyOffset(verifier, VT_PART_ID) &&
+           verifier.VerifyString(PART_ID()) &&
+           VerifyOffset(verifier, VT_GLTF_NODE_NAME) &&
+           verifier.VerifyString(GLTF_NODE_NAME()) &&
+           VerifyField<int32_t>(verifier, VT_CHUTE_INDEX, 4) &&
+           VerifyOffset(verifier, VT_POSITION_M) &&
+           verifier.VerifyTable(POSITION_M()) &&
+           VerifyOffset(verifier, VT_DEPLOY_AXIS) &&
+           verifier.VerifyTable(DEPLOY_AXIS()) &&
+           verifier.EndTable();
+  }
+};
+
+struct VAMChuteAnchorBuilder {
+  typedef VAMChuteAnchor Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_ANCHOR_ID(::flatbuffers::Offset<::flatbuffers::String> ANCHOR_ID) {
+    fbb_.AddOffset(VAMChuteAnchor::VT_ANCHOR_ID, ANCHOR_ID);
+  }
+  void add_PART_ID(::flatbuffers::Offset<::flatbuffers::String> PART_ID) {
+    fbb_.AddOffset(VAMChuteAnchor::VT_PART_ID, PART_ID);
+  }
+  void add_GLTF_NODE_NAME(::flatbuffers::Offset<::flatbuffers::String> GLTF_NODE_NAME) {
+    fbb_.AddOffset(VAMChuteAnchor::VT_GLTF_NODE_NAME, GLTF_NODE_NAME);
+  }
+  void add_CHUTE_INDEX(int32_t CHUTE_INDEX) {
+    fbb_.AddElement<int32_t>(VAMChuteAnchor::VT_CHUTE_INDEX, CHUTE_INDEX, -1);
+  }
+  void add_POSITION_M(::flatbuffers::Offset<VAMVector3> POSITION_M) {
+    fbb_.AddOffset(VAMChuteAnchor::VT_POSITION_M, POSITION_M);
+  }
+  void add_DEPLOY_AXIS(::flatbuffers::Offset<VAMVector3> DEPLOY_AXIS) {
+    fbb_.AddOffset(VAMChuteAnchor::VT_DEPLOY_AXIS, DEPLOY_AXIS);
+  }
+  explicit VAMChuteAnchorBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<VAMChuteAnchor> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<VAMChuteAnchor>(end);
+    fbb_.Required(o, VAMChuteAnchor::VT_ANCHOR_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<VAMChuteAnchor> CreateVAMChuteAnchor(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> ANCHOR_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PART_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> GLTF_NODE_NAME = 0,
+    int32_t CHUTE_INDEX = -1,
+    ::flatbuffers::Offset<VAMVector3> POSITION_M = 0,
+    ::flatbuffers::Offset<VAMVector3> DEPLOY_AXIS = 0) {
+  VAMChuteAnchorBuilder builder_(_fbb);
+  builder_.add_DEPLOY_AXIS(DEPLOY_AXIS);
+  builder_.add_POSITION_M(POSITION_M);
+  builder_.add_CHUTE_INDEX(CHUTE_INDEX);
+  builder_.add_GLTF_NODE_NAME(GLTF_NODE_NAME);
+  builder_.add_PART_ID(PART_ID);
+  builder_.add_ANCHOR_ID(ANCHOR_ID);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<VAMChuteAnchor> CreateVAMChuteAnchorDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *ANCHOR_ID = nullptr,
+    const char *PART_ID = nullptr,
+    const char *GLTF_NODE_NAME = nullptr,
+    int32_t CHUTE_INDEX = -1,
+    ::flatbuffers::Offset<VAMVector3> POSITION_M = 0,
+    ::flatbuffers::Offset<VAMVector3> DEPLOY_AXIS = 0) {
+  auto ANCHOR_ID__ = ANCHOR_ID ? _fbb.CreateString(ANCHOR_ID) : 0;
+  auto PART_ID__ = PART_ID ? _fbb.CreateString(PART_ID) : 0;
+  auto GLTF_NODE_NAME__ = GLTF_NODE_NAME ? _fbb.CreateString(GLTF_NODE_NAME) : 0;
+  return CreateVAMChuteAnchor(
+      _fbb,
+      ANCHOR_ID__,
+      PART_ID__,
+      GLTF_NODE_NAME__,
+      CHUTE_INDEX,
+      POSITION_M,
+      DEPLOY_AXIS);
+}
+
+/// Articulated landing-leg pivot anchor on a 3D booster or lander model.
+struct VAMLegPivot FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef VAMLegPivotBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_LEG_ID = 4,
+    VT_PART_ID = 6,
+    VT_GLTF_NODE_NAME = 8,
+    VT_LEG_INDEX = 10,
+    VT_POSITION_M = 12,
+    VT_HINGE_AXIS = 14,
+    VT_STOW_ANGLE_RAD = 16
+  };
+  const ::flatbuffers::String *LEG_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LEG_ID);
+  }
+  const ::flatbuffers::String *PART_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PART_ID);
+  }
+  const ::flatbuffers::String *GLTF_NODE_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GLTF_NODE_NAME);
+  }
+  int32_t LEG_INDEX() const {
+    return GetField<int32_t>(VT_LEG_INDEX, -1);
+  }
+  const VAMVector3 *POSITION_M() const {
+    return GetPointer<const VAMVector3 *>(VT_POSITION_M);
+  }
+  const VAMVector3 *HINGE_AXIS() const {
+    return GetPointer<const VAMVector3 *>(VT_HINGE_AXIS);
+  }
+  double STOW_ANGLE_RAD() const {
+    return GetField<double>(VT_STOW_ANGLE_RAD, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_LEG_ID) &&
+           verifier.VerifyString(LEG_ID()) &&
+           VerifyOffset(verifier, VT_PART_ID) &&
+           verifier.VerifyString(PART_ID()) &&
+           VerifyOffset(verifier, VT_GLTF_NODE_NAME) &&
+           verifier.VerifyString(GLTF_NODE_NAME()) &&
+           VerifyField<int32_t>(verifier, VT_LEG_INDEX, 4) &&
+           VerifyOffset(verifier, VT_POSITION_M) &&
+           verifier.VerifyTable(POSITION_M()) &&
+           VerifyOffset(verifier, VT_HINGE_AXIS) &&
+           verifier.VerifyTable(HINGE_AXIS()) &&
+           VerifyField<double>(verifier, VT_STOW_ANGLE_RAD, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct VAMLegPivotBuilder {
+  typedef VAMLegPivot Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_LEG_ID(::flatbuffers::Offset<::flatbuffers::String> LEG_ID) {
+    fbb_.AddOffset(VAMLegPivot::VT_LEG_ID, LEG_ID);
+  }
+  void add_PART_ID(::flatbuffers::Offset<::flatbuffers::String> PART_ID) {
+    fbb_.AddOffset(VAMLegPivot::VT_PART_ID, PART_ID);
+  }
+  void add_GLTF_NODE_NAME(::flatbuffers::Offset<::flatbuffers::String> GLTF_NODE_NAME) {
+    fbb_.AddOffset(VAMLegPivot::VT_GLTF_NODE_NAME, GLTF_NODE_NAME);
+  }
+  void add_LEG_INDEX(int32_t LEG_INDEX) {
+    fbb_.AddElement<int32_t>(VAMLegPivot::VT_LEG_INDEX, LEG_INDEX, -1);
+  }
+  void add_POSITION_M(::flatbuffers::Offset<VAMVector3> POSITION_M) {
+    fbb_.AddOffset(VAMLegPivot::VT_POSITION_M, POSITION_M);
+  }
+  void add_HINGE_AXIS(::flatbuffers::Offset<VAMVector3> HINGE_AXIS) {
+    fbb_.AddOffset(VAMLegPivot::VT_HINGE_AXIS, HINGE_AXIS);
+  }
+  void add_STOW_ANGLE_RAD(double STOW_ANGLE_RAD) {
+    fbb_.AddElement<double>(VAMLegPivot::VT_STOW_ANGLE_RAD, STOW_ANGLE_RAD, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit VAMLegPivotBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<VAMLegPivot> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<VAMLegPivot>(end);
+    fbb_.Required(o, VAMLegPivot::VT_LEG_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<VAMLegPivot> CreateVAMLegPivot(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> LEG_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PART_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> GLTF_NODE_NAME = 0,
+    int32_t LEG_INDEX = -1,
+    ::flatbuffers::Offset<VAMVector3> POSITION_M = 0,
+    ::flatbuffers::Offset<VAMVector3> HINGE_AXIS = 0,
+    double STOW_ANGLE_RAD = std::numeric_limits<double>::quiet_NaN()) {
+  VAMLegPivotBuilder builder_(_fbb);
+  builder_.add_STOW_ANGLE_RAD(STOW_ANGLE_RAD);
+  builder_.add_HINGE_AXIS(HINGE_AXIS);
+  builder_.add_POSITION_M(POSITION_M);
+  builder_.add_LEG_INDEX(LEG_INDEX);
+  builder_.add_GLTF_NODE_NAME(GLTF_NODE_NAME);
+  builder_.add_PART_ID(PART_ID);
+  builder_.add_LEG_ID(LEG_ID);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<VAMLegPivot> CreateVAMLegPivotDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *LEG_ID = nullptr,
+    const char *PART_ID = nullptr,
+    const char *GLTF_NODE_NAME = nullptr,
+    int32_t LEG_INDEX = -1,
+    ::flatbuffers::Offset<VAMVector3> POSITION_M = 0,
+    ::flatbuffers::Offset<VAMVector3> HINGE_AXIS = 0,
+    double STOW_ANGLE_RAD = std::numeric_limits<double>::quiet_NaN()) {
+  auto LEG_ID__ = LEG_ID ? _fbb.CreateString(LEG_ID) : 0;
+  auto PART_ID__ = PART_ID ? _fbb.CreateString(PART_ID) : 0;
+  auto GLTF_NODE_NAME__ = GLTF_NODE_NAME ? _fbb.CreateString(GLTF_NODE_NAME) : 0;
+  return CreateVAMLegPivot(
+      _fbb,
+      LEG_ID__,
+      PART_ID__,
+      GLTF_NODE_NAME__,
+      LEG_INDEX,
+      POSITION_M,
+      HINGE_AXIS,
+      STOW_ANGLE_RAD);
+}
+
+/// Interactive operator station on a 3D asset (seat, airlock hatch, lift control, telescope eyepiece).
+struct VAMStation FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef VAMStationBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_STATION_ID = 4,
+    VT_KIND = 6,
+    VT_PART_ID = 8,
+    VT_GLTF_NODE_NAME = 10,
+    VT_POSITION_M = 12,
+    VT_ORIENTATION = 14,
+    VT_INTERACT_RADIUS_M = 16
+  };
+  const ::flatbuffers::String *STATION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STATION_ID);
+  }
+  const ::flatbuffers::String *KIND() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_KIND);
+  }
+  const ::flatbuffers::String *PART_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PART_ID);
+  }
+  const ::flatbuffers::String *GLTF_NODE_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GLTF_NODE_NAME);
+  }
+  const VAMVector3 *POSITION_M() const {
+    return GetPointer<const VAMVector3 *>(VT_POSITION_M);
+  }
+  const VAMQuaternion *ORIENTATION() const {
+    return GetPointer<const VAMQuaternion *>(VT_ORIENTATION);
+  }
+  double INTERACT_RADIUS_M() const {
+    return GetField<double>(VT_INTERACT_RADIUS_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_STATION_ID) &&
+           verifier.VerifyString(STATION_ID()) &&
+           VerifyOffset(verifier, VT_KIND) &&
+           verifier.VerifyString(KIND()) &&
+           VerifyOffset(verifier, VT_PART_ID) &&
+           verifier.VerifyString(PART_ID()) &&
+           VerifyOffset(verifier, VT_GLTF_NODE_NAME) &&
+           verifier.VerifyString(GLTF_NODE_NAME()) &&
+           VerifyOffset(verifier, VT_POSITION_M) &&
+           verifier.VerifyTable(POSITION_M()) &&
+           VerifyOffset(verifier, VT_ORIENTATION) &&
+           verifier.VerifyTable(ORIENTATION()) &&
+           VerifyField<double>(verifier, VT_INTERACT_RADIUS_M, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct VAMStationBuilder {
+  typedef VAMStation Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_STATION_ID(::flatbuffers::Offset<::flatbuffers::String> STATION_ID) {
+    fbb_.AddOffset(VAMStation::VT_STATION_ID, STATION_ID);
+  }
+  void add_KIND(::flatbuffers::Offset<::flatbuffers::String> KIND) {
+    fbb_.AddOffset(VAMStation::VT_KIND, KIND);
+  }
+  void add_PART_ID(::flatbuffers::Offset<::flatbuffers::String> PART_ID) {
+    fbb_.AddOffset(VAMStation::VT_PART_ID, PART_ID);
+  }
+  void add_GLTF_NODE_NAME(::flatbuffers::Offset<::flatbuffers::String> GLTF_NODE_NAME) {
+    fbb_.AddOffset(VAMStation::VT_GLTF_NODE_NAME, GLTF_NODE_NAME);
+  }
+  void add_POSITION_M(::flatbuffers::Offset<VAMVector3> POSITION_M) {
+    fbb_.AddOffset(VAMStation::VT_POSITION_M, POSITION_M);
+  }
+  void add_ORIENTATION(::flatbuffers::Offset<VAMQuaternion> ORIENTATION) {
+    fbb_.AddOffset(VAMStation::VT_ORIENTATION, ORIENTATION);
+  }
+  void add_INTERACT_RADIUS_M(double INTERACT_RADIUS_M) {
+    fbb_.AddElement<double>(VAMStation::VT_INTERACT_RADIUS_M, INTERACT_RADIUS_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit VAMStationBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<VAMStation> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<VAMStation>(end);
+    fbb_.Required(o, VAMStation::VT_STATION_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<VAMStation> CreateVAMStation(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> STATION_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> KIND = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PART_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> GLTF_NODE_NAME = 0,
+    ::flatbuffers::Offset<VAMVector3> POSITION_M = 0,
+    ::flatbuffers::Offset<VAMQuaternion> ORIENTATION = 0,
+    double INTERACT_RADIUS_M = std::numeric_limits<double>::quiet_NaN()) {
+  VAMStationBuilder builder_(_fbb);
+  builder_.add_INTERACT_RADIUS_M(INTERACT_RADIUS_M);
+  builder_.add_ORIENTATION(ORIENTATION);
+  builder_.add_POSITION_M(POSITION_M);
+  builder_.add_GLTF_NODE_NAME(GLTF_NODE_NAME);
+  builder_.add_PART_ID(PART_ID);
+  builder_.add_KIND(KIND);
+  builder_.add_STATION_ID(STATION_ID);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<VAMStation> CreateVAMStationDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *STATION_ID = nullptr,
+    const char *KIND = nullptr,
+    const char *PART_ID = nullptr,
+    const char *GLTF_NODE_NAME = nullptr,
+    ::flatbuffers::Offset<VAMVector3> POSITION_M = 0,
+    ::flatbuffers::Offset<VAMQuaternion> ORIENTATION = 0,
+    double INTERACT_RADIUS_M = std::numeric_limits<double>::quiet_NaN()) {
+  auto STATION_ID__ = STATION_ID ? _fbb.CreateString(STATION_ID) : 0;
+  auto KIND__ = KIND ? _fbb.CreateString(KIND) : 0;
+  auto PART_ID__ = PART_ID ? _fbb.CreateString(PART_ID) : 0;
+  auto GLTF_NODE_NAME__ = GLTF_NODE_NAME ? _fbb.CreateString(GLTF_NODE_NAME) : 0;
+  return CreateVAMStation(
+      _fbb,
+      STATION_ID__,
+      KIND__,
+      PART_ID__,
+      GLTF_NODE_NAME__,
+      POSITION_M,
+      ORIENTATION,
+      INTERACT_RADIUS_M);
+}
+
 /// Visual Asset Manifest — ranked visual representations for one stable entity.
 struct VAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef VAMBuilder Builder;
@@ -2819,7 +3660,13 @@ struct VAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_DPM_CID = 28,
     VT_METADATA_REVIEW = 30,
     VT_PARTS = 32,
-    VT_MORPHOLOGY_PROVENANCE = 34
+    VT_MORPHOLOGY_PROVENANCE = 34,
+    VT_ATTACH_SOCKETS = 36,
+    VT_NOZZLE_EXITS = 38,
+    VT_RCS_THRUSTER_PORTS = 40,
+    VT_CHUTE_RISER_ANCHORS = 42,
+    VT_LEG_PIVOTS = 44,
+    VT_STATIONS = 46
   };
   const ::flatbuffers::String *ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_ID);
@@ -2879,6 +3726,30 @@ struct VAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   vamMorphologyProvenance MORPHOLOGY_PROVENANCE() const {
     return static_cast<vamMorphologyProvenance>(GetField<int8_t>(VT_MORPHOLOGY_PROVENANCE, 0));
   }
+  /// Named mechanical attach sockets for multi-part assembly and snapping.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<VAMAttachSocket>> *ATTACH_SOCKETS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<VAMAttachSocket>> *>(VT_ATTACH_SOCKETS);
+  }
+  /// Engine nozzle exit anchors for plume and thrust-vector alignment.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<VAMNozzleExit>> *NOZZLE_EXITS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<VAMNozzleExit>> *>(VT_NOZZLE_EXITS);
+  }
+  /// Reaction control system thruster port anchors.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<VAMRcsPort>> *RCS_THRUSTER_PORTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<VAMRcsPort>> *>(VT_RCS_THRUSTER_PORTS);
+  }
+  /// Parachute riser attachment points.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<VAMChuteAnchor>> *CHUTE_RISER_ANCHORS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<VAMChuteAnchor>> *>(VT_CHUTE_RISER_ANCHORS);
+  }
+  /// Landing leg pivot anchors.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<VAMLegPivot>> *LEG_PIVOTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<VAMLegPivot>> *>(VT_LEG_PIVOTS);
+  }
+  /// Interactive operator stations (seats, hatches, lifts, eyepieces).
+  const ::flatbuffers::Vector<::flatbuffers::Offset<VAMStation>> *STATIONS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<VAMStation>> *>(VT_STATIONS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2915,6 +3786,24 @@ struct VAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(PARTS()) &&
            verifier.VerifyVectorOfTables(PARTS()) &&
            VerifyField<int8_t>(verifier, VT_MORPHOLOGY_PROVENANCE, 1) &&
+           VerifyOffset(verifier, VT_ATTACH_SOCKETS) &&
+           verifier.VerifyVector(ATTACH_SOCKETS()) &&
+           verifier.VerifyVectorOfTables(ATTACH_SOCKETS()) &&
+           VerifyOffset(verifier, VT_NOZZLE_EXITS) &&
+           verifier.VerifyVector(NOZZLE_EXITS()) &&
+           verifier.VerifyVectorOfTables(NOZZLE_EXITS()) &&
+           VerifyOffset(verifier, VT_RCS_THRUSTER_PORTS) &&
+           verifier.VerifyVector(RCS_THRUSTER_PORTS()) &&
+           verifier.VerifyVectorOfTables(RCS_THRUSTER_PORTS()) &&
+           VerifyOffset(verifier, VT_CHUTE_RISER_ANCHORS) &&
+           verifier.VerifyVector(CHUTE_RISER_ANCHORS()) &&
+           verifier.VerifyVectorOfTables(CHUTE_RISER_ANCHORS()) &&
+           VerifyOffset(verifier, VT_LEG_PIVOTS) &&
+           verifier.VerifyVector(LEG_PIVOTS()) &&
+           verifier.VerifyVectorOfTables(LEG_PIVOTS()) &&
+           VerifyOffset(verifier, VT_STATIONS) &&
+           verifier.VerifyVector(STATIONS()) &&
+           verifier.VerifyVectorOfTables(STATIONS()) &&
            verifier.EndTable();
   }
 };
@@ -2971,6 +3860,24 @@ struct VAMBuilder {
   void add_MORPHOLOGY_PROVENANCE(vamMorphologyProvenance MORPHOLOGY_PROVENANCE) {
     fbb_.AddElement<int8_t>(VAM::VT_MORPHOLOGY_PROVENANCE, static_cast<int8_t>(MORPHOLOGY_PROVENANCE), 0);
   }
+  void add_ATTACH_SOCKETS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMAttachSocket>>> ATTACH_SOCKETS) {
+    fbb_.AddOffset(VAM::VT_ATTACH_SOCKETS, ATTACH_SOCKETS);
+  }
+  void add_NOZZLE_EXITS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMNozzleExit>>> NOZZLE_EXITS) {
+    fbb_.AddOffset(VAM::VT_NOZZLE_EXITS, NOZZLE_EXITS);
+  }
+  void add_RCS_THRUSTER_PORTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMRcsPort>>> RCS_THRUSTER_PORTS) {
+    fbb_.AddOffset(VAM::VT_RCS_THRUSTER_PORTS, RCS_THRUSTER_PORTS);
+  }
+  void add_CHUTE_RISER_ANCHORS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMChuteAnchor>>> CHUTE_RISER_ANCHORS) {
+    fbb_.AddOffset(VAM::VT_CHUTE_RISER_ANCHORS, CHUTE_RISER_ANCHORS);
+  }
+  void add_LEG_PIVOTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMLegPivot>>> LEG_PIVOTS) {
+    fbb_.AddOffset(VAM::VT_LEG_PIVOTS, LEG_PIVOTS);
+  }
+  void add_STATIONS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMStation>>> STATIONS) {
+    fbb_.AddOffset(VAM::VT_STATIONS, STATIONS);
+  }
   explicit VAMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -3001,8 +3908,20 @@ inline ::flatbuffers::Offset<VAM> CreateVAM(
     ::flatbuffers::Offset<::flatbuffers::String> DPM_CID = 0,
     ::flatbuffers::Offset<VAMMetadataOnlyReview> METADATA_REVIEW = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMPart>>> PARTS = 0,
-    vamMorphologyProvenance MORPHOLOGY_PROVENANCE = vamMorphologyProvenance_UNSPECIFIED) {
+    vamMorphologyProvenance MORPHOLOGY_PROVENANCE = vamMorphologyProvenance_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMAttachSocket>>> ATTACH_SOCKETS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMNozzleExit>>> NOZZLE_EXITS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMRcsPort>>> RCS_THRUSTER_PORTS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMChuteAnchor>>> CHUTE_RISER_ANCHORS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMLegPivot>>> LEG_PIVOTS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMStation>>> STATIONS = 0) {
   VAMBuilder builder_(_fbb);
+  builder_.add_STATIONS(STATIONS);
+  builder_.add_LEG_PIVOTS(LEG_PIVOTS);
+  builder_.add_CHUTE_RISER_ANCHORS(CHUTE_RISER_ANCHORS);
+  builder_.add_RCS_THRUSTER_PORTS(RCS_THRUSTER_PORTS);
+  builder_.add_NOZZLE_EXITS(NOZZLE_EXITS);
+  builder_.add_ATTACH_SOCKETS(ATTACH_SOCKETS);
   builder_.add_PARTS(PARTS);
   builder_.add_METADATA_REVIEW(METADATA_REVIEW);
   builder_.add_DPM_CID(DPM_CID);
@@ -3039,7 +3958,13 @@ inline ::flatbuffers::Offset<VAM> CreateVAMDirect(
     const char *DPM_CID = nullptr,
     ::flatbuffers::Offset<VAMMetadataOnlyReview> METADATA_REVIEW = 0,
     const std::vector<::flatbuffers::Offset<VAMPart>> *PARTS = nullptr,
-    vamMorphologyProvenance MORPHOLOGY_PROVENANCE = vamMorphologyProvenance_UNSPECIFIED) {
+    vamMorphologyProvenance MORPHOLOGY_PROVENANCE = vamMorphologyProvenance_UNSPECIFIED,
+    const std::vector<::flatbuffers::Offset<VAMAttachSocket>> *ATTACH_SOCKETS = nullptr,
+    const std::vector<::flatbuffers::Offset<VAMNozzleExit>> *NOZZLE_EXITS = nullptr,
+    const std::vector<::flatbuffers::Offset<VAMRcsPort>> *RCS_THRUSTER_PORTS = nullptr,
+    const std::vector<::flatbuffers::Offset<VAMChuteAnchor>> *CHUTE_RISER_ANCHORS = nullptr,
+    const std::vector<::flatbuffers::Offset<VAMLegPivot>> *LEG_PIVOTS = nullptr,
+    const std::vector<::flatbuffers::Offset<VAMStation>> *STATIONS = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto VERSION__ = VERSION ? _fbb.CreateString(VERSION) : 0;
   auto ENTITY_ID__ = ENTITY_ID ? _fbb.CreateString(ENTITY_ID) : 0;
@@ -3052,6 +3977,12 @@ inline ::flatbuffers::Offset<VAM> CreateVAMDirect(
   auto SUPERSEDES_VAM_CID__ = SUPERSEDES_VAM_CID ? _fbb.CreateString(SUPERSEDES_VAM_CID) : 0;
   auto DPM_CID__ = DPM_CID ? _fbb.CreateString(DPM_CID) : 0;
   auto PARTS__ = PARTS ? _fbb.CreateVector<::flatbuffers::Offset<VAMPart>>(*PARTS) : 0;
+  auto ATTACH_SOCKETS__ = ATTACH_SOCKETS ? _fbb.CreateVector<::flatbuffers::Offset<VAMAttachSocket>>(*ATTACH_SOCKETS) : 0;
+  auto NOZZLE_EXITS__ = NOZZLE_EXITS ? _fbb.CreateVector<::flatbuffers::Offset<VAMNozzleExit>>(*NOZZLE_EXITS) : 0;
+  auto RCS_THRUSTER_PORTS__ = RCS_THRUSTER_PORTS ? _fbb.CreateVector<::flatbuffers::Offset<VAMRcsPort>>(*RCS_THRUSTER_PORTS) : 0;
+  auto CHUTE_RISER_ANCHORS__ = CHUTE_RISER_ANCHORS ? _fbb.CreateVector<::flatbuffers::Offset<VAMChuteAnchor>>(*CHUTE_RISER_ANCHORS) : 0;
+  auto LEG_PIVOTS__ = LEG_PIVOTS ? _fbb.CreateVector<::flatbuffers::Offset<VAMLegPivot>>(*LEG_PIVOTS) : 0;
+  auto STATIONS__ = STATIONS ? _fbb.CreateVector<::flatbuffers::Offset<VAMStation>>(*STATIONS) : 0;
   return CreateVAM(
       _fbb,
       ID__,
@@ -3069,7 +4000,13 @@ inline ::flatbuffers::Offset<VAM> CreateVAMDirect(
       DPM_CID__,
       METADATA_REVIEW,
       PARTS__,
-      MORPHOLOGY_PROVENANCE);
+      MORPHOLOGY_PROVENANCE,
+      ATTACH_SOCKETS__,
+      NOZZLE_EXITS__,
+      RCS_THRUSTER_PORTS__,
+      CHUTE_RISER_ANCHORS__,
+      LEG_PIVOTS__,
+      STATIONS__);
 }
 
 inline const VAM *GetVAM(const void *buf) {

@@ -29,5 +29,21 @@ class pvsPlacement private constructor() {
          * attitude are not read.
          */
         const val CIRCULAR_ORBIT: UByte = 3u
+        /**
+         * Standing vertically clamped on a real launch pad ($SIT.LAUNCH_PAD_SPEC).
+         */
+        const val ON_PAD: UByte = 4u
+        /**
+         * Standing on deployed landing legs on a solid celestial body.
+         */
+        const val ON_LEGS: UByte = 5u
+        /**
+         * Mechanically docked to a target spacecraft or station port.
+         */
+        const val DOCKED: UByte = 6u
+        /**
+         * Stowed and tied down inside a carrier payload bay.
+         */
+        const val STOWED: UByte = 7u
     }
 }

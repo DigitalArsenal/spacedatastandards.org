@@ -8,21 +8,37 @@ import "strconv"
 type spcProductKind int8
 
 const (
-	spcProductKindUNSPECIFIED spcProductKind = 0
-	spcProductKindBUS         spcProductKind = 1
-	spcProductKindPAYLOAD     spcProductKind = 2
+	spcProductKindUNSPECIFIED  spcProductKind = 0
+	spcProductKindBUS          spcProductKind = 1
+	spcProductKindPAYLOAD      spcProductKind = 2
+	/// Rocket stage or propellant tank assembly.
+	spcProductKindLAUNCH_STAGE spcProductKind = 3
+	/// Rocket engine, thruster, or solid motor assembly.
+	spcProductKindPROPULSION   spcProductKind = 4
+	/// Fairing, interstage, adapter, decoupler, or truss module.
+	spcProductKindSTRUCTURE    spcProductKind = 5
+	/// Parachute pack, heat shield, grid fin, or landing leg assembly.
+	spcProductKindRECOVERY     spcProductKind = 6
 )
 
 var EnumNamesspcProductKind = map[spcProductKind]string{
-	spcProductKindUNSPECIFIED: "UNSPECIFIED",
-	spcProductKindBUS:         "BUS",
-	spcProductKindPAYLOAD:     "PAYLOAD",
+	spcProductKindUNSPECIFIED:  "UNSPECIFIED",
+	spcProductKindBUS:          "BUS",
+	spcProductKindPAYLOAD:      "PAYLOAD",
+	spcProductKindLAUNCH_STAGE: "LAUNCH_STAGE",
+	spcProductKindPROPULSION:   "PROPULSION",
+	spcProductKindSTRUCTURE:    "STRUCTURE",
+	spcProductKindRECOVERY:     "RECOVERY",
 }
 
 var EnumValuesspcProductKind = map[string]spcProductKind{
-	"UNSPECIFIED": spcProductKindUNSPECIFIED,
-	"BUS":         spcProductKindBUS,
-	"PAYLOAD":     spcProductKindPAYLOAD,
+	"UNSPECIFIED":  spcProductKindUNSPECIFIED,
+	"BUS":          spcProductKindBUS,
+	"PAYLOAD":      spcProductKindPAYLOAD,
+	"LAUNCH_STAGE": spcProductKindLAUNCH_STAGE,
+	"PROPULSION":   spcProductKindPROPULSION,
+	"STRUCTURE":    spcProductKindSTRUCTURE,
+	"RECOVERY":     spcProductKindRECOVERY,
 }
 
 func (v spcProductKind) String() string {

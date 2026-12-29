@@ -54,8 +54,36 @@ public final class pvsAssist {
    * orbit around it. PVSOutput.TRANSFER_PHASE says how far it is.
    */
   public static final int TRANSFER_TO_TARGET = 10;
+  /**
+   * Nose along orbital angular momentum (+normal).
+   */
+  public static final int POINT_NORMAL = 11;
+  /**
+   * Nose against orbital angular momentum (-normal).
+   */
+  public static final int POINT_ANTI_NORMAL = 12;
+  /**
+   * Closed-loop rocket ascent guidance (pitch program + PEG).
+   */
+  public static final int ASCENT_GUIDANCE = 13;
+  /**
+   * Closed-loop powered descent and landing guidance.
+   */
+  public static final int POWERED_DESCENT = 14;
+  /**
+   * Hover hold over surface or landing pad.
+   */
+  public static final int HOVER_HOLD = 15;
+  /**
+   * Automated booster boostback, entry, and VTVL/catch recovery guidance.
+   */
+  public static final int BOOSTER_RECOVERY = 16;
+  /**
+   * Autonomous surface waypoint route following.
+   */
+  public static final int FOLLOW_ROUTE = 17;
 
-  public static final String[] names = { "UNSPECIFIED", "OFF", "DAMP_RATES", "HOLD_ATTITUDE", "HOLD_VELOCITY", "POINT_PROGRADE", "POINT_RETROGRADE", "POINT_TO_CENTER", "POINT_FROM_CENTER", "POINT_TO_TARGET", "TRANSFER_TO_TARGET", };
+  public static final String[] names = { "UNSPECIFIED", "OFF", "DAMP_RATES", "HOLD_ATTITUDE", "HOLD_VELOCITY", "POINT_PROGRADE", "POINT_RETROGRADE", "POINT_TO_CENTER", "POINT_FROM_CENTER", "POINT_TO_TARGET", "TRANSFER_TO_TARGET", "POINT_NORMAL", "POINT_ANTI_NORMAL", "ASCENT_GUIDANCE", "POWERED_DESCENT", "HOVER_HOLD", "BOOSTER_RECOVERY", "FOLLOW_ROUTE", };
 
   public static String name(int e) { return names[e]; }
 }

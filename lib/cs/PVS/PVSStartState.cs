@@ -58,6 +58,31 @@ public struct PVSStartState : IFlatbufferObject
   public ArraySegment<byte>? GetCHECKPOINTBytes() { return __p.__vector_as_arraysegment(28); }
 #endif
   public byte[] GetCHECKPOINTArray() { return __p.__vector_as_array<byte>(28); }
+  /// CIDv1 of a compiled $VAS assembly for data-driven multi-part flight.
+  public string ASSEMBLY_CID { get { int o = __p.__offset(30); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetASSEMBLY_CIDBytes() { return __p.__vector_as_span<byte>(30, 1); }
+#else
+  public ArraySegment<byte>? GetASSEMBLY_CIDBytes() { return __p.__vector_as_arraysegment(30); }
+#endif
+  public byte[] GetASSEMBLY_CIDArray() { return __p.__vector_as_array<byte>(30); }
+  /// Real launch complex $SIT.ID for ON_PAD placement.
+  public string PAD_SITE_ID { get { int o = __p.__offset(32); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPAD_SITE_IDBytes() { return __p.__vector_as_span<byte>(32, 1); }
+#else
+  public ArraySegment<byte>? GetPAD_SITE_IDBytes() { return __p.__vector_as_arraysegment(32); }
+#endif
+  public byte[] GetPAD_SITE_IDArray() { return __p.__vector_as_array<byte>(32); }
+  /// Optional inline compiled $VAS bytes for offline/unsaved VAB test flights.
+  public byte ASSEMBLY_BYTES(int j) { int o = __p.__offset(34); return o != 0 ? __p.bb.Get(__p.__vector(o) + j * 1) : (byte)0; }
+  public int ASSEMBLY_BYTESLength { get { int o = __p.__offset(34); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetASSEMBLY_BYTESBytes() { return __p.__vector_as_span<byte>(34, 1); }
+#else
+  public ArraySegment<byte>? GetASSEMBLY_BYTESBytes() { return __p.__vector_as_arraysegment(34); }
+#endif
+  public byte[] GetASSEMBLY_BYTESArray() { return __p.__vector_as_array<byte>(34); }
 
   public static Offset<PVSStartState> CreatePVSStartState(FlatBufferBuilder builder,
       StringOffset VEHICLE_IDOffset = default(StringOffset),
@@ -72,10 +97,16 @@ public struct PVSStartState : IFlatbufferObject
       PVSVectorT ORBIT_NORMAL_INERTIAL = null,
       PVSVectorT ORBIT_SIDE_INERTIAL = null,
       float FUEL_FRACTION = Single.NaN,
-      VectorOffset CHECKPOINTOffset = default(VectorOffset)) {
-    builder.StartTable(13);
+      VectorOffset CHECKPOINTOffset = default(VectorOffset),
+      StringOffset ASSEMBLY_CIDOffset = default(StringOffset),
+      StringOffset PAD_SITE_IDOffset = default(StringOffset),
+      VectorOffset ASSEMBLY_BYTESOffset = default(VectorOffset)) {
+    builder.StartTable(16);
     PVSStartState.AddORBIT_HEIGHT_M(builder, ORBIT_HEIGHT_M);
     PVSStartState.AddEPOCH_TAI_S(builder, EPOCH_TAI_S);
+    PVSStartState.AddASSEMBLY_BYTES(builder, ASSEMBLY_BYTESOffset);
+    PVSStartState.AddPAD_SITE_ID(builder, PAD_SITE_IDOffset);
+    PVSStartState.AddASSEMBLY_CID(builder, ASSEMBLY_CIDOffset);
     PVSStartState.AddCHECKPOINT(builder, CHECKPOINTOffset);
     PVSStartState.AddFUEL_FRACTION(builder, FUEL_FRACTION);
     PVSStartState.AddORBIT_SIDE_INERTIAL(builder, PVSVector.Pack(builder, ORBIT_SIDE_INERTIAL));
@@ -90,7 +121,7 @@ public struct PVSStartState : IFlatbufferObject
     return PVSStartState.EndPVSStartState(builder);
   }
 
-  public static void StartPVSStartState(FlatBufferBuilder builder) { builder.StartTable(13); }
+  public static void StartPVSStartState(FlatBufferBuilder builder) { builder.StartTable(16); }
   public static void AddVEHICLE_ID(FlatBufferBuilder builder, StringOffset VEHICLE_IDOffset) { builder.AddOffset(0, VEHICLE_IDOffset.Value, 0); }
   public static void AddEPOCH_TAI_S(FlatBufferBuilder builder, double EPOCH_TAI_S) { builder.AddDouble(1, EPOCH_TAI_S, Double.NaN); }
   public static void AddCENTER_NAIF_ID(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.AddInt(2, CENTER_NAIF_ID, 0); }
@@ -109,6 +140,14 @@ public struct PVSStartState : IFlatbufferObject
   public static VectorOffset CreateCHECKPOINTVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateCHECKPOINTVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartCHECKPOINTVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddASSEMBLY_CID(FlatBufferBuilder builder, StringOffset ASSEMBLY_CIDOffset) { builder.AddOffset(13, ASSEMBLY_CIDOffset.Value, 0); }
+  public static void AddPAD_SITE_ID(FlatBufferBuilder builder, StringOffset PAD_SITE_IDOffset) { builder.AddOffset(14, PAD_SITE_IDOffset.Value, 0); }
+  public static void AddASSEMBLY_BYTES(FlatBufferBuilder builder, VectorOffset ASSEMBLY_BYTESOffset) { builder.AddOffset(15, ASSEMBLY_BYTESOffset.Value, 0); }
+  public static VectorOffset CreateASSEMBLY_BYTESVector(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddByte(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateASSEMBLY_BYTESVectorBlock(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateASSEMBLY_BYTESVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateASSEMBLY_BYTESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartASSEMBLY_BYTESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static Offset<PVSStartState> EndPVSStartState(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PVSStartState>(o);
@@ -133,6 +172,10 @@ public struct PVSStartState : IFlatbufferObject
     _o.FUEL_FRACTION = this.FUEL_FRACTION;
     _o.CHECKPOINT = new List<byte>();
     for (var _j = 0; _j < this.CHECKPOINTLength; ++_j) {_o.CHECKPOINT.Add(this.CHECKPOINT(_j));}
+    _o.ASSEMBLY_CID = this.ASSEMBLY_CID;
+    _o.PAD_SITE_ID = this.PAD_SITE_ID;
+    _o.ASSEMBLY_BYTES = new List<byte>();
+    for (var _j = 0; _j < this.ASSEMBLY_BYTESLength; ++_j) {_o.ASSEMBLY_BYTES.Add(this.ASSEMBLY_BYTES(_j));}
   }
   public static Offset<PVSStartState> Pack(FlatBufferBuilder builder, PVSStartStateT _o) {
     if (_o == null) return default(Offset<PVSStartState>);
@@ -141,6 +184,13 @@ public struct PVSStartState : IFlatbufferObject
     if (_o.CHECKPOINT != null) {
       var __CHECKPOINT = _o.CHECKPOINT.ToArray();
       _CHECKPOINT = CreateCHECKPOINTVector(builder, __CHECKPOINT);
+    }
+    var _ASSEMBLY_CID = _o.ASSEMBLY_CID == null ? default(StringOffset) : builder.CreateString(_o.ASSEMBLY_CID);
+    var _PAD_SITE_ID = _o.PAD_SITE_ID == null ? default(StringOffset) : builder.CreateString(_o.PAD_SITE_ID);
+    var _ASSEMBLY_BYTES = default(VectorOffset);
+    if (_o.ASSEMBLY_BYTES != null) {
+      var __ASSEMBLY_BYTES = _o.ASSEMBLY_BYTES.ToArray();
+      _ASSEMBLY_BYTES = CreateASSEMBLY_BYTESVector(builder, __ASSEMBLY_BYTES);
     }
     return CreatePVSStartState(
       builder,
@@ -156,7 +206,10 @@ public struct PVSStartState : IFlatbufferObject
       _o.ORBIT_NORMAL_INERTIAL,
       _o.ORBIT_SIDE_INERTIAL,
       _o.FUEL_FRACTION,
-      _CHECKPOINT);
+      _CHECKPOINT,
+      _ASSEMBLY_CID,
+      _PAD_SITE_ID,
+      _ASSEMBLY_BYTES);
   }
 }
 
@@ -175,6 +228,9 @@ public class PVSStartStateT
   public PVSVectorT ORBIT_SIDE_INERTIAL { get; set; }
   public float FUEL_FRACTION { get; set; }
   public List<byte> CHECKPOINT { get; set; }
+  public string ASSEMBLY_CID { get; set; }
+  public string PAD_SITE_ID { get; set; }
+  public List<byte> ASSEMBLY_BYTES { get; set; }
 
   public PVSStartStateT() {
     this.VEHICLE_ID = null;
@@ -190,6 +246,9 @@ public class PVSStartStateT
     this.ORBIT_SIDE_INERTIAL = new PVSVectorT();
     this.FUEL_FRACTION = Single.NaN;
     this.CHECKPOINT = null;
+    this.ASSEMBLY_CID = null;
+    this.PAD_SITE_ID = null;
+    this.ASSEMBLY_BYTES = null;
   }
 }
 
@@ -212,6 +271,9 @@ static public class PVSStartStateVerify
       && verifier.VerifyField(tablePos, 24 /*ORBIT_SIDE_INERTIAL*/, 24 /*PVSVector*/, 8, false)
       && verifier.VerifyField(tablePos, 26 /*FUEL_FRACTION*/, 4 /*float*/, 4, false)
       && verifier.VerifyVectorOfData(tablePos, 28 /*CHECKPOINT*/, 1 /*byte*/, false)
+      && verifier.VerifyString(tablePos, 30 /*ASSEMBLY_CID*/, false)
+      && verifier.VerifyString(tablePos, 32 /*PAD_SITE_ID*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 34 /*ASSEMBLY_BYTES*/, 1 /*byte*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

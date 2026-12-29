@@ -482,8 +482,162 @@ func (rcv *ENGINE) FigureSourcesLength() int {
 }
 
 /// Sources of the figures from COUNT on.
+/// Minimum sustainable throttle fraction [0, 1]. NaN: not stated.
+func (rcv *ENGINE) MIN_THROTTLE_FRACTION() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) MinThrottleFraction() float64 {
+	return rcv.MIN_THROTTLE_FRACTION()
+}
+
+/// Minimum sustainable throttle fraction [0, 1]. NaN: not stated.
+func (rcv *ENGINE) MutateMIN_THROTTLE_FRACTION(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(44, n)
+}
+
+func (rcv *ENGINE) MutateMinThrottleFraction(n float64) bool {
+	return rcv.MutateMIN_THROTTLE_FRACTION(n)
+}
+
+/// Maximum thrust-vectoring gimbal deflection half-angle, degrees. NaN: not stated.
+func (rcv *ENGINE) MAX_GIMBAL_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) MaxGimbalDeg() float64 {
+	return rcv.MAX_GIMBAL_DEG()
+}
+
+/// Maximum thrust-vectoring gimbal deflection half-angle, degrees. NaN: not stated.
+func (rcv *ENGINE) MutateMAX_GIMBAL_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(46, n)
+}
+
+func (rcv *ENGINE) MutateMaxGimbalDeg(n float64) bool {
+	return rcv.MutateMAX_GIMBAL_DEG(n)
+}
+
+/// Maximum gimbal slew rate, degrees/s. NaN: not stated.
+func (rcv *ENGINE) GIMBAL_RATE_DEG_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) GimbalRateDegS() float64 {
+	return rcv.GIMBAL_RATE_DEG_S()
+}
+
+/// Maximum gimbal slew rate, degrees/s. NaN: not stated.
+func (rcv *ENGINE) MutateGIMBAL_RATE_DEG_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(48, n)
+}
+
+func (rcv *ENGINE) MutateGimbalRateDegS(n float64) bool {
+	return rcv.MutateGIMBAL_RATE_DEG_S(n)
+}
+
+/// Rated in-flight engine restart count (0 = single burn). -1: not stated.
+func (rcv *ENGINE) MAX_RESTARTS() int16 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.GetInt16(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *ENGINE) MaxRestarts() int16 {
+	return rcv.MAX_RESTARTS()
+}
+
+/// Rated in-flight engine restart count (0 = single burn). -1: not stated.
+func (rcv *ENGINE) MutateMAX_RESTARTS(n int16) bool {
+	return rcv._tab.MutateInt16Slot(50, n)
+}
+
+func (rcv *ENGINE) MutateMaxRestarts(n int16) bool {
+	return rcv.MutateMAX_RESTARTS(n)
+}
+
+/// Dry mass of one engine assembly, kg. NaN: not stated.
+func (rcv *ENGINE) DRY_MASS_KG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) DryMassKg() float64 {
+	return rcv.DRY_MASS_KG()
+}
+
+/// Dry mass of one engine assembly, kg. NaN: not stated.
+func (rcv *ENGINE) MutateDRY_MASS_KG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(52, n)
+}
+
+func (rcv *ENGINE) MutateDryMassKg(n float64) bool {
+	return rcv.MutateDRY_MASS_KG(n)
+}
+
+/// Published unit cost of one engine, USD. NaN: not stated.
+func (rcv *ENGINE) UNIT_COST_USD() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) UnitCostUsd() float64 {
+	return rcv.UNIT_COST_USD()
+}
+
+/// Published unit cost of one engine, USD. NaN: not stated.
+func (rcv *ENGINE) MutateUNIT_COST_USD(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(54, n)
+}
+
+func (rcv *ENGINE) MutateUnitCostUsd(n float64) bool {
+	return rcv.MutateUNIT_COST_USD(n)
+}
+
+/// Calendar year of UNIT_COST_USD. -1: not stated.
+func (rcv *ENGINE) COST_YEAR() int16 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.GetInt16(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *ENGINE) CostYear() int16 {
+	return rcv.COST_YEAR()
+}
+
+/// Calendar year of UNIT_COST_USD. -1: not stated.
+func (rcv *ENGINE) MutateCOST_YEAR(n int16) bool {
+	return rcv._tab.MutateInt16Slot(56, n)
+}
+
+func (rcv *ENGINE) MutateCostYear(n int16) bool {
+	return rcv.MutateCOST_YEAR(n)
+}
+
 func ENGINEStart(builder *flatbuffers.Builder) {
-	builder.StartObject(20)
+	builder.StartObject(27)
 }
 func ENGINEAddENGINE_NAME(builder *flatbuffers.Builder, ENGINE_NAME flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ENGINE_NAME), 0)
@@ -610,6 +764,48 @@ func ENGINEStartFIGURE_SOURCESVector(builder *flatbuffers.Builder, numElems int)
 }
 func ENGINEStartFigureSourcesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return ENGINEStartFIGURE_SOURCESVector(builder, numElems)
+}
+func ENGINEAddMIN_THROTTLE_FRACTION(builder *flatbuffers.Builder, MIN_THROTTLE_FRACTION float64) {
+	builder.PrependFloat64Slot(20, MIN_THROTTLE_FRACTION, float64(math.NaN()))
+}
+func ENGINEAddMinThrottleFraction(builder *flatbuffers.Builder, MIN_THROTTLE_FRACTION float64) {
+	ENGINEAddMIN_THROTTLE_FRACTION(builder, MIN_THROTTLE_FRACTION)
+}
+func ENGINEAddMAX_GIMBAL_DEG(builder *flatbuffers.Builder, MAX_GIMBAL_DEG float64) {
+	builder.PrependFloat64Slot(21, MAX_GIMBAL_DEG, float64(math.NaN()))
+}
+func ENGINEAddMaxGimbalDeg(builder *flatbuffers.Builder, MAX_GIMBAL_DEG float64) {
+	ENGINEAddMAX_GIMBAL_DEG(builder, MAX_GIMBAL_DEG)
+}
+func ENGINEAddGIMBAL_RATE_DEG_S(builder *flatbuffers.Builder, GIMBAL_RATE_DEG_S float64) {
+	builder.PrependFloat64Slot(22, GIMBAL_RATE_DEG_S, float64(math.NaN()))
+}
+func ENGINEAddGimbalRateDegS(builder *flatbuffers.Builder, GIMBAL_RATE_DEG_S float64) {
+	ENGINEAddGIMBAL_RATE_DEG_S(builder, GIMBAL_RATE_DEG_S)
+}
+func ENGINEAddMAX_RESTARTS(builder *flatbuffers.Builder, MAX_RESTARTS int16) {
+	builder.PrependInt16Slot(23, MAX_RESTARTS, -1)
+}
+func ENGINEAddMaxRestarts(builder *flatbuffers.Builder, MAX_RESTARTS int16) {
+	ENGINEAddMAX_RESTARTS(builder, MAX_RESTARTS)
+}
+func ENGINEAddDRY_MASS_KG(builder *flatbuffers.Builder, DRY_MASS_KG float64) {
+	builder.PrependFloat64Slot(24, DRY_MASS_KG, float64(math.NaN()))
+}
+func ENGINEAddDryMassKg(builder *flatbuffers.Builder, DRY_MASS_KG float64) {
+	ENGINEAddDRY_MASS_KG(builder, DRY_MASS_KG)
+}
+func ENGINEAddUNIT_COST_USD(builder *flatbuffers.Builder, UNIT_COST_USD float64) {
+	builder.PrependFloat64Slot(25, UNIT_COST_USD, float64(math.NaN()))
+}
+func ENGINEAddUnitCostUsd(builder *flatbuffers.Builder, UNIT_COST_USD float64) {
+	ENGINEAddUNIT_COST_USD(builder, UNIT_COST_USD)
+}
+func ENGINEAddCOST_YEAR(builder *flatbuffers.Builder, COST_YEAR int16) {
+	builder.PrependInt16Slot(26, COST_YEAR, -1)
+}
+func ENGINEAddCostYear(builder *flatbuffers.Builder, COST_YEAR int16) {
+	ENGINEAddCOST_YEAR(builder, COST_YEAR)
 }
 func ENGINEEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

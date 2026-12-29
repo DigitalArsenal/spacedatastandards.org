@@ -157,22 +157,30 @@ class PVSInput extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// Deterministic ocean sea-state summary for splashdown buoyancy solvers.
+    public function getOCEAN()
+    {
+        $obj = new PVSOceanState();
+        $o = $this->__offset(26);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPVSInput(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(11);
+        $builder->StartObject(12);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PVSInput
      */
-    public static function createPVSInput(FlatBufferBuilder $builder, $START, $SIM_TIME_S, $STEP_S, $STEP_COUNT, $CONTROLS, $CENTER_NAIF_ID, $BODIES, $GRAVITY_FIXED_M_S2, $AIR, $GROUND, $WANT_CHECKPOINT)
+    public static function createPVSInput(FlatBufferBuilder $builder, $START, $SIM_TIME_S, $STEP_S, $STEP_COUNT, $CONTROLS, $CENTER_NAIF_ID, $BODIES, $GRAVITY_FIXED_M_S2, $AIR, $GROUND, $WANT_CHECKPOINT, $OCEAN)
     {
-        $builder->startObject(11);
+        $builder->startObject(12);
         self::addSTART($builder, $START);
         self::addSIM_TIME_S($builder, $SIM_TIME_S);
         self::addSTEP_S($builder, $STEP_S);
@@ -184,6 +192,7 @@ class PVSInput extends Table
         self::addAIR($builder, $AIR);
         self::addGROUND($builder, $GROUND);
         self::addWANT_CHECKPOINT($builder, $WANT_CHECKPOINT);
+        self::addOCEAN($builder, $OCEAN);
         $o = $builder->endObject();
         return $o;
     }
@@ -320,6 +329,16 @@ class PVSInput extends Table
     public static function addWANT_CHECKPOINT(FlatBufferBuilder $builder, $WANT_CHECKPOINT)
     {
         $builder->addBoolX(10, $WANT_CHECKPOINT, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addOCEAN(FlatBufferBuilder $builder, $OCEAN)
+    {
+        $builder->addOffsetX(11, $OCEAN, 0);
     }
 
     /**

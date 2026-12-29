@@ -112,6 +112,24 @@ public final class SPC extends com.google.flatbuffers.Table {
    */
   public SPCModel3D MODEL_3D() { return MODEL_3D(new SPCModel3D()); }
   public SPCModel3D MODEL_3D(SPCModel3D obj) { int o = __offset(50); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here).
+   */
+  public String ROC_REF_ID() { int o = __offset(52); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ROC_REF_IDAsByteBuffer() { return __vector_as_bytebuffer(52, 1); }
+  public ByteBuffer ROC_REF_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 52, 1); }
+  public SPCStructural STRUCTURAL() { return STRUCTURAL(new SPCStructural()); }
+  public SPCStructural STRUCTURAL(SPCStructural obj) { int o = __offset(54); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public SPCRecovery RECOVERY() { return RECOVERY(new SPCRecovery()); }
+  public SPCRecovery RECOVERY(SPCRecovery obj) { int o = __offset(56); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Published unit cost, USD. NaN: not stated.
+   */
+  public double UNIT_COST_USD() { int o = __offset(58); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Calendar year of UNIT_COST_USD. -1: not stated.
+   */
+  public short COST_YEAR() { int o = __offset(60); return o != 0 ? bb.getShort(o + bb_pos) : -1; }
 
   public static int createSPC(FlatBufferBuilder builder,
       int IDOffset,
@@ -137,8 +155,17 @@ public final class SPC extends com.google.flatbuffers.Table {
       int ACTUATIONOffset,
       int MAKER_ORGANIZATION_IDOffset,
       int PHOTOSOffset,
-      int MODEL_3DOffset) {
-    builder.startTable(24);
+      int MODEL_3DOffset,
+      int ROC_REF_IDOffset,
+      int STRUCTURALOffset,
+      int RECOVERYOffset,
+      double UNIT_COST_USD,
+      short COST_YEAR) {
+    builder.startTable(29);
+    SPC.addUnitCostUsd(builder, UNIT_COST_USD);
+    SPC.addRecovery(builder, RECOVERYOffset);
+    SPC.addStructural(builder, STRUCTURALOffset);
+    SPC.addRocRefId(builder, ROC_REF_IDOffset);
     SPC.addModel3D(builder, MODEL_3DOffset);
     SPC.addPhotos(builder, PHOTOSOffset);
     SPC.addMakerOrganizationId(builder, MAKER_ORGANIZATION_IDOffset);
@@ -161,12 +188,13 @@ public final class SPC extends com.google.flatbuffers.Table {
     SPC.addMaker(builder, MAKEROffset);
     SPC.addCategory(builder, CATEGORYOffset);
     SPC.addId(builder, IDOffset);
+    SPC.addCostYear(builder, COST_YEAR);
     SPC.addRole(builder, ROLE);
     SPC.addKind(builder, KIND);
     return SPC.endSPC(builder);
   }
 
-  public static void startSPC(FlatBufferBuilder builder) { builder.startTable(24); }
+  public static void startSPC(FlatBufferBuilder builder) { builder.startTable(29); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, byte KIND) { builder.addByte(1, KIND, 0); }
   public static void addRole(FlatBufferBuilder builder, byte ROLE) { builder.addByte(2, ROLE, 0); }
@@ -195,6 +223,11 @@ public final class SPC extends com.google.flatbuffers.Table {
   public static int createPhotosVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startPhotosVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addModel3D(FlatBufferBuilder builder, int MODEL_3DOffset) { builder.addOffset(23, MODEL_3DOffset, 0); }
+  public static void addRocRefId(FlatBufferBuilder builder, int ROC_REF_IDOffset) { builder.addOffset(24, ROC_REF_IDOffset, 0); }
+  public static void addStructural(FlatBufferBuilder builder, int STRUCTURALOffset) { builder.addOffset(25, STRUCTURALOffset, 0); }
+  public static void addRecovery(FlatBufferBuilder builder, int RECOVERYOffset) { builder.addOffset(26, RECOVERYOffset, 0); }
+  public static void addUnitCostUsd(FlatBufferBuilder builder, double UNIT_COST_USD) { builder.addDouble(27, UNIT_COST_USD, Double.NaN); }
+  public static void addCostYear(FlatBufferBuilder builder, short COST_YEAR) { builder.addShort(28, COST_YEAR, -1); }
   public static int endSPC(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

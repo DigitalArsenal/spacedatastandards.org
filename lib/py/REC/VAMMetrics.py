@@ -118,8 +118,22 @@ class VAMMetrics(object):
             return obj
         return None
 
+    # VAMMetrics
+    def JOINT_COUNT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
+    # VAMMetrics
+    def SKIN_COUNT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
 def VAMMetricsStart(builder):
-    builder.StartObject(11)
+    builder.StartObject(13)
 
 def Start(builder):
     VAMMetricsStart(builder)
@@ -190,6 +204,18 @@ def VAMMetricsAddDIMENSIONS_METERS(builder, DIMENSIONS_METERS):
 def AddDIMENSIONS_METERS(builder, DIMENSIONS_METERS):
     VAMMetricsAddDIMENSIONS_METERS(builder, DIMENSIONS_METERS)
 
+def VAMMetricsAddJOINT_COUNT(builder, JOINT_COUNT):
+    builder.PrependUint32Slot(11, JOINT_COUNT, 0)
+
+def AddJOINT_COUNT(builder, JOINT_COUNT):
+    VAMMetricsAddJOINT_COUNT(builder, JOINT_COUNT)
+
+def VAMMetricsAddSKIN_COUNT(builder, SKIN_COUNT):
+    builder.PrependUint32Slot(12, SKIN_COUNT, 0)
+
+def AddSKIN_COUNT(builder, SKIN_COUNT):
+    VAMMetricsAddSKIN_COUNT(builder, SKIN_COUNT)
+
 def VAMMetricsEnd(builder):
     return builder.EndObject()
 
@@ -218,6 +244,8 @@ class VAMMetricsT(object):
         BOUNDING_BOX_MIN = None,
         BOUNDING_BOX_MAX = None,
         DIMENSIONS_METERS = None,
+        JOINT_COUNT = 0,
+        SKIN_COUNT = 0,
     ):
         self.TRIANGLE_COUNT = TRIANGLE_COUNT  # type: int
         self.VERTEX_COUNT = VERTEX_COUNT  # type: int
@@ -230,6 +258,8 @@ class VAMMetricsT(object):
         self.BOUNDING_BOX_MIN = BOUNDING_BOX_MIN  # type: Optional[VAMVector3.VAMVector3T]
         self.BOUNDING_BOX_MAX = BOUNDING_BOX_MAX  # type: Optional[VAMVector3.VAMVector3T]
         self.DIMENSIONS_METERS = DIMENSIONS_METERS  # type: Optional[VAMVector3.VAMVector3T]
+        self.JOINT_COUNT = JOINT_COUNT  # type: int
+        self.SKIN_COUNT = SKIN_COUNT  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -266,6 +296,8 @@ class VAMMetricsT(object):
             self.BOUNDING_BOX_MAX = VAMVector3.VAMVector3T.InitFromObj(VAMMetrics.BOUNDING_BOX_MAX())
         if VAMMetrics.DIMENSIONS_METERS() is not None:
             self.DIMENSIONS_METERS = VAMVector3.VAMVector3T.InitFromObj(VAMMetrics.DIMENSIONS_METERS())
+        self.JOINT_COUNT = VAMMetrics.JOINT_COUNT()
+        self.SKIN_COUNT = VAMMetrics.SKIN_COUNT()
 
     # VAMMetricsT
     def Pack(self, builder):
@@ -290,5 +322,7 @@ class VAMMetricsT(object):
             VAMMetricsAddBOUNDING_BOX_MAX(builder, BOUNDING_BOX_MAX)
         if self.DIMENSIONS_METERS is not None:
             VAMMetricsAddDIMENSIONS_METERS(builder, DIMENSIONS_METERS)
+        VAMMetricsAddJOINT_COUNT(builder, self.JOINT_COUNT)
+        VAMMetricsAddSKIN_COUNT(builder, self.SKIN_COUNT)
         VAMMetrics = VAMMetricsEnd(builder)
         return VAMMetrics

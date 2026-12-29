@@ -472,22 +472,71 @@ class PVD extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Linked $VAS assembly ID for compiled multi-part vehicles.
+    public function getASSEMBLY_ID()
+    {
+        $o = $this->__offset(88);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// CIDv1 of the $VAS assembly record driving this vehicle.
+    public function getASSEMBLY_CID()
+    {
+        $o = $this->__offset(90);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// CIDv1 of the compiled $ROC rocket configuration record.
+    public function getROC_CID()
+    {
+        $o = $this->__offset(92);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Number of discrete flight stages in the vehicle; -1 when not staged.
+    /**
+     * @return short
+     */
+    public function getSTAGE_COUNT()
+    {
+        $o = $this->__offset(94);
+        return $o != 0 ? $this->bb->getShort($o + $this->bb_pos) : -1;
+    }
+
+    /// Number of deployable parachute stages/canopies; -1 when none.
+    /**
+     * @return short
+     */
+    public function getPARACHUTE_COUNT()
+    {
+        $o = $this->__offset(96);
+        return $o != 0 ? $this->bb->getShort($o + $this->bb_pos) : -1;
+    }
+
+    /// Principal dry moments of inertia (Ixx, Iyy, Izz) about body origin, kg*m^2.
+    public function getEMPTY_INERTIA_KG_M2()
+    {
+        $obj = new PVSVector();
+        $o = $this->__offset(98);
+        return $o != 0 ? $obj->init($o + $this->bb_pos, $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPVD(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(42);
+        $builder->StartObject(48);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PVD
      */
-    public static function createPVD(FlatBufferBuilder $builder, $VEHICLE_ID, $MODULE_ID, $MODULE_VERSION, $NAME, $KIND, $SUMMARY, $MANUFACTURER, $REALITY, $ASSUMPTIONS, $SOURCES, $BODY_RULE, $BODY_NAIF_IDS, $MODEL, $MODEL_ORIGIN_M, $MODEL_TO_BODY, $EYE_POINT_M, $EMPTY_MASS_KG, $MAXIMUM_MASS_KG, $FUEL_CAPACITY_KG, $FUEL_UNLIMITED, $THRUST_N, $BOOST_THRUST_N, $EXHAUST_SPEED_M_S, $LENGTH_M, $WIDTH_M, $HEIGHT_M, $ENGINE_COUNT, $WHEEL_COUNT, $RECOMMENDED_STEP_S, $LONGEST_STEP_S, $START_HEIGHT_M, $START_SPEED_M_S, $RUNWAY_LENGTH_M, $WHEELS, $TOP_SPEED_M_S, $POWER_W, $ARMOR_MM, $CREW_COUNT, $DRIVE_KIND, $ROLE, $WEAPONS, $PREVIEW_IMAGE)
+    public static function createPVD(FlatBufferBuilder $builder, $VEHICLE_ID, $MODULE_ID, $MODULE_VERSION, $NAME, $KIND, $SUMMARY, $MANUFACTURER, $REALITY, $ASSUMPTIONS, $SOURCES, $BODY_RULE, $BODY_NAIF_IDS, $MODEL, $MODEL_ORIGIN_M, $MODEL_TO_BODY, $EYE_POINT_M, $EMPTY_MASS_KG, $MAXIMUM_MASS_KG, $FUEL_CAPACITY_KG, $FUEL_UNLIMITED, $THRUST_N, $BOOST_THRUST_N, $EXHAUST_SPEED_M_S, $LENGTH_M, $WIDTH_M, $HEIGHT_M, $ENGINE_COUNT, $WHEEL_COUNT, $RECOMMENDED_STEP_S, $LONGEST_STEP_S, $START_HEIGHT_M, $START_SPEED_M_S, $RUNWAY_LENGTH_M, $WHEELS, $TOP_SPEED_M_S, $POWER_W, $ARMOR_MM, $CREW_COUNT, $DRIVE_KIND, $ROLE, $WEAPONS, $PREVIEW_IMAGE, $ASSEMBLY_ID, $ASSEMBLY_CID, $ROC_CID, $STAGE_COUNT, $PARACHUTE_COUNT, $EMPTY_INERTIA_KG_M2)
     {
-        $builder->startObject(42);
+        $builder->startObject(48);
         self::addVEHICLE_ID($builder, $VEHICLE_ID);
         self::addMODULE_ID($builder, $MODULE_ID);
         self::addMODULE_VERSION($builder, $MODULE_VERSION);
@@ -530,6 +579,12 @@ class PVD extends Table
         self::addROLE($builder, $ROLE);
         self::addWEAPONS($builder, $WEAPONS);
         self::addPREVIEW_IMAGE($builder, $PREVIEW_IMAGE);
+        self::addASSEMBLY_ID($builder, $ASSEMBLY_ID);
+        self::addASSEMBLY_CID($builder, $ASSEMBLY_CID);
+        self::addROC_CID($builder, $ROC_CID);
+        self::addSTAGE_COUNT($builder, $STAGE_COUNT);
+        self::addPARACHUTE_COUNT($builder, $PARACHUTE_COUNT);
+        self::addEMPTY_INERTIA_KG_M2($builder, $EMPTY_INERTIA_KG_M2);
         $o = $builder->endObject();
         $builder->required($o, 4);  // VEHICLE_ID
         $builder->required($o, 10);  // NAME
@@ -1074,6 +1129,66 @@ class PVD extends Table
     public static function addPREVIEW_IMAGE(FlatBufferBuilder $builder, $PREVIEW_IMAGE)
     {
         $builder->addOffsetX(41, $PREVIEW_IMAGE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addASSEMBLY_ID(FlatBufferBuilder $builder, $ASSEMBLY_ID)
+    {
+        $builder->addOffsetX(42, $ASSEMBLY_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addASSEMBLY_CID(FlatBufferBuilder $builder, $ASSEMBLY_CID)
+    {
+        $builder->addOffsetX(43, $ASSEMBLY_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addROC_CID(FlatBufferBuilder $builder, $ROC_CID)
+    {
+        $builder->addOffsetX(44, $ROC_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param short
+     * @return void
+     */
+    public static function addSTAGE_COUNT(FlatBufferBuilder $builder, $STAGE_COUNT)
+    {
+        $builder->addShortX(45, $STAGE_COUNT, -1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param short
+     * @return void
+     */
+    public static function addPARACHUTE_COUNT(FlatBufferBuilder $builder, $PARACHUTE_COUNT)
+    {
+        $builder->addShortX(46, $PARACHUTE_COUNT, -1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addEMPTY_INERTIA_KG_M2(FlatBufferBuilder $builder, $EMPTY_INERTIA_KG_M2)
+    {
+        $builder->addStructX(47, $EMPTY_INERTIA_KG_M2, 0);
     }
 
     /**

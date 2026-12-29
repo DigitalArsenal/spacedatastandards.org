@@ -1,12 +1,13 @@
-// Hash: 7b304164b70d4b24ca2616d7cf33ffcf3aa87511eebb6039db969a50add501eb
-// Version: 1.150.4
+// Hash: 30d5d933a27cdec594dbda6ca56347c243a3986211d534d237773eda0adaf38a
+// Version: 1.150.5
 // -----------------------------------END_HEADER
 /// Role of one visual asset variant.
 enum visualAssetVariantKind : byte {
   SOURCE,
   OPTIMIZED,
   LOD,
-  ALTERNATE
+  ALTERNATE,
+  INTERIOR
 }
 
 /// Lifecycle state. Append new values only; never reorder or reuse existing values.
@@ -76,7 +77,16 @@ enum visualAssetPartKind : byte {
   /// A capsule, crewed or not.
   CAPSULE = 4,
   /// A part of a kind not listed here; NAME says what it is.
-  OTHER = 5
+  OTHER = 5,
+  ENGINE_CLUSTER = 6,
+  INTERSTAGE = 7,
+  GRID_FIN = 8,
+  LANDING_LEG = 9,
+  PARACHUTE = 10,
+  DOCKING_PORT = 11,
+  ROBOTIC_ARM = 12,
+  OUTPOST_MODULE = 13,
+  PAD_STRUCTURE = 14
 }
 
 /// What the shape of a model rests on. Append new values only; never reorder or reuse existing values.
@@ -166,6 +176,8 @@ table VAMMetrics {
   BOUNDING_BOX_MIN:VAMVector3;
   BOUNDING_BOX_MAX:VAMVector3;
   DIMENSIONS_METERS:VAMVector3;
+  JOINT_COUNT:uint;
+  SKIN_COUNT:uint;
 }
 
 /// Validation result for one asset variant.
@@ -340,6 +352,70 @@ table VAMPart {
   ACTIVATION_MILESTONE_ID:string;
 }
 
+/// Named mechanical attach socket on a 3D hardware model (model meters, canonical +Y up / +Z forward).
+table VAMAttachSocket {
+  SOCKET_ID:string (required);
+  PART_ID:string;
+  GLTF_NODE_NAME:string;
+  INTERFACE_CLASS:string;
+  DIAMETER_M:double = nan;
+  POSITION_M:VAMVector3;
+  NORMAL:VAMVector3;
+  ORIENTATION:VAMQuaternion;
+}
+
+/// Engine nozzle exit anchor on a 3D model for plume rendering and thrust alignment.
+table VAMNozzleExit {
+  NOZZLE_ID:string (required);
+  PART_ID:string;
+  GLTF_NODE_NAME:string;
+  ENGINE_INDEX:int32 = -1;
+  POSITION_M:VAMVector3;
+  THRUST_AXIS:VAMVector3;
+  EXIT_RADIUS_M:double = nan;
+}
+
+/// Reaction control thruster port anchor on a 3D model.
+table VAMRcsPort {
+  PORT_ID:string (required);
+  PART_ID:string;
+  GLTF_NODE_NAME:string;
+  POSITION_M:VAMVector3;
+  THRUST_AXIS:VAMVector3;
+}
+
+/// Parachute riser attachment anchor on a 3D capsule or booster model.
+table VAMChuteAnchor {
+  ANCHOR_ID:string (required);
+  PART_ID:string;
+  GLTF_NODE_NAME:string;
+  CHUTE_INDEX:int32 = -1;
+  POSITION_M:VAMVector3;
+  DEPLOY_AXIS:VAMVector3;
+}
+
+/// Articulated landing-leg pivot anchor on a 3D booster or lander model.
+table VAMLegPivot {
+  LEG_ID:string (required);
+  PART_ID:string;
+  GLTF_NODE_NAME:string;
+  LEG_INDEX:int32 = -1;
+  POSITION_M:VAMVector3;
+  HINGE_AXIS:VAMVector3;
+  STOW_ANGLE_RAD:double = nan;
+}
+
+/// Interactive operator station on a 3D asset (seat, airlock hatch, lift control, telescope eyepiece).
+table VAMStation {
+  STATION_ID:string (required);
+  KIND:string;
+  PART_ID:string;
+  GLTF_NODE_NAME:string;
+  POSITION_M:VAMVector3;
+  ORIENTATION:VAMQuaternion;
+  INTERACT_RADIUS_M:double = nan;
+}
+
 /// Visual Asset Manifest — ranked visual representations for one stable entity.
 table VAM {
   ID:string (required);
@@ -368,6 +444,18 @@ table VAM {
   PARTS:[VAMPart];
   /// What the shape of the model rests on.
   MORPHOLOGY_PROVENANCE:vamMorphologyProvenance = UNSPECIFIED;
+  /// Named mechanical attach sockets for multi-part assembly and snapping.
+  ATTACH_SOCKETS:[VAMAttachSocket];
+  /// Engine nozzle exit anchors for plume and thrust-vector alignment.
+  NOZZLE_EXITS:[VAMNozzleExit];
+  /// Reaction control system thruster port anchors.
+  RCS_THRUSTER_PORTS:[VAMRcsPort];
+  /// Parachute riser attachment points.
+  CHUTE_RISER_ANCHORS:[VAMChuteAnchor];
+  /// Landing leg pivot anchors.
+  LEG_PIVOTS:[VAMLegPivot];
+  /// Interactive operator stations (seats, hatches, lifts, eyepieces).
+  STATIONS:[VAMStation];
 }
 
 root_type VAM;

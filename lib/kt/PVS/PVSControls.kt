@@ -226,6 +226,62 @@ class PVSControls : Table() {
             val o = __offset(50)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
+    /**
+     * True triggers the next staging event in the compiled assembly.
+     */
+    val stageTrigger : Boolean
+        get() {
+            val o = __offset(52)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * True initiates launch escape / flight abort sequence.
+     */
+    val abortTrigger : Boolean
+        get() {
+            val o = __offset(54)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * True commands release of pad hold-down clamps once thrust permits.
+     */
+    val releaseClamps : Boolean
+        get() {
+            val o = __offset(56)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * True commands next parachute stage deployment.
+     */
+    val deployChutes : Boolean
+        get() {
+            val o = __offset(58)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * True enables reaction control thrusters.
+     */
+    val rcsEnabled : Boolean
+        get() {
+            val o = __offset(60)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Bitmask of active $VAS flight action groups (bit i = group i).
+     */
+    val actionGroupMask : UInt
+        get() {
+            val o = __offset(62)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
+    /**
+     * Aerodynamic grid-fin / body-flap control authority gain [0, 1].
+     */
+    val gridFinGain : Float
+        get() {
+            val o = __offset(64)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPVSControls(_bb: ByteBuffer): PVSControls = getRootAsPVSControls(_bb, PVSControls())
@@ -233,7 +289,7 @@ class PVSControls : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun startPVSControls(builder: FlatBufferBuilder) = builder.startTable(24)
+        fun startPVSControls(builder: FlatBufferBuilder) = builder.startTable(31)
         fun addPITCH(builder: FlatBufferBuilder, pitch: Float) = builder.addFloat(0, pitch, 0.0)
         fun addROLL(builder: FlatBufferBuilder, roll: Float) = builder.addFloat(1, roll, 0.0)
         fun addYAW(builder: FlatBufferBuilder, yaw: Float) = builder.addFloat(2, yaw, 0.0)
@@ -266,6 +322,13 @@ class PVSControls : Table() {
         fun addTURRETPITCHRAD(builder: FlatBufferBuilder, turretPitchRad: Float) = builder.addFloat(21, turretPitchRad, Double.NaN)
         fun addFIREPRIMARY(builder: FlatBufferBuilder, firePrimary: Boolean) = builder.addBoolean(22, firePrimary, false)
         fun addFIRESECONDARY(builder: FlatBufferBuilder, fireSecondary: Boolean) = builder.addBoolean(23, fireSecondary, false)
+        fun addSTAGETRIGGER(builder: FlatBufferBuilder, stageTrigger: Boolean) = builder.addBoolean(24, stageTrigger, false)
+        fun addABORTTRIGGER(builder: FlatBufferBuilder, abortTrigger: Boolean) = builder.addBoolean(25, abortTrigger, false)
+        fun addRELEASECLAMPS(builder: FlatBufferBuilder, releaseClamps: Boolean) = builder.addBoolean(26, releaseClamps, false)
+        fun addDEPLOYCHUTES(builder: FlatBufferBuilder, deployChutes: Boolean) = builder.addBoolean(27, deployChutes, false)
+        fun addRCSENABLED(builder: FlatBufferBuilder, rcsEnabled: Boolean) = builder.addBoolean(28, rcsEnabled, false)
+        fun addACTIONGROUPMASK(builder: FlatBufferBuilder, actionGroupMask: UInt) = builder.addInt(29, actionGroupMask.toInt(), 0)
+        fun addGRIDFINGAIN(builder: FlatBufferBuilder, gridFinGain: Float) = builder.addFloat(30, gridFinGain, Double.NaN)
         fun endPVSControls(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

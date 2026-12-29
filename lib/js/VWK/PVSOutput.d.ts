@@ -1,11 +1,16 @@
 import * as flatbuffers from 'flatbuffers';
 import { CelestialFrame } from './CelestialFrame.js';
+import { PVSBreakupEvent, PVSBreakupEventT } from './PVSBreakupEvent.js';
+import { PVSBuoyancyState, PVSBuoyancyStateT } from './PVSBuoyancyState.js';
+import { PVSCatchState, PVSCatchStateT } from './PVSCatchState.js';
 import { PVSControls, PVSControlsT } from './PVSControls.js';
 import { PVSEngine, PVSEngineT } from './PVSEngine.js';
 import { PVSInstruments, PVSInstrumentsT } from './PVSInstruments.js';
+import { PVSParachuteState, PVSParachuteStateT } from './PVSParachuteState.js';
 import { PVSPart, PVSPartT } from './PVSPart.js';
 import { PVSQuaternion, PVSQuaternionT } from './PVSQuaternion.js';
 import { PVSShot, PVSShotT } from './PVSShot.js';
+import { PVSStageSeparationEvent, PVSStageSeparationEventT } from './PVSStageSeparationEvent.js';
 import { PVSVector, PVSVectorT } from './PVSVector.js';
 import { PVSWeaponState, PVSWeaponStateT } from './PVSWeaponState.js';
 import { PVSWheel, PVSWheelT } from './PVSWheel.js';
@@ -110,6 +115,33 @@ export declare class PVSOutput implements flatbuffers.IUnpackableObject<PVSOutpu
      */
     SHOTS(index: number, obj?: PVSShot): PVSShot | null;
     shotsLength(): number;
+    /**
+     * Stage, booster, or fairing separations occurring during this step.
+     */
+    STAGE_SEPARATION_EVENTS(index: number, obj?: PVSStageSeparationEvent): PVSStageSeparationEvent | null;
+    stageSeparationEventsLength(): number;
+    /**
+     * Lightweight structural/thermal/impact failure triggers feeding $BLT/$DMG.
+     */
+    BREAKUP_EVENTS(index: number, obj?: PVSBreakupEvent): PVSBreakupEvent | null;
+    breakupEventsLength(): number;
+    /**
+     * Live parachute canopy states for single-draw ParachuteBatch rendering.
+     */
+    PARACHUTE_STATES(index: number, obj?: PVSParachuteState): PVSParachuteState | null;
+    parachuteStatesLength(): number;
+    /**
+     * Ocean splashdown buoyancy and uprighting state when over water.
+     */
+    BUOYANCY_STATE(obj?: PVSBuoyancyState): PVSBuoyancyState | null;
+    /**
+     * Booster tower catch corridor and capture state.
+     */
+    CATCH_STATE(obj?: PVSCatchState): PVSCatchState | null;
+    /**
+     * True while pad hold-down clamps mechanically restrain the vehicle.
+     */
+    CLAMPS_LOCKED(): boolean;
     static startPVSOutput(builder: flatbuffers.Builder): void;
     static addSimTimeS(builder: flatbuffers.Builder, SIM_TIME_S: number): void;
     static addEpochTaiS(builder: flatbuffers.Builder, EPOCH_TAI_S: number): void;
@@ -152,6 +184,18 @@ export declare class PVSOutput implements flatbuffers.IUnpackableObject<PVSOutpu
     static addShots(builder: flatbuffers.Builder, SHOTSOffset: flatbuffers.Offset): void;
     static createShotsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startShotsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addStageSeparationEvents(builder: flatbuffers.Builder, STAGE_SEPARATION_EVENTSOffset: flatbuffers.Offset): void;
+    static createStageSeparationEventsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startStageSeparationEventsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addBreakupEvents(builder: flatbuffers.Builder, BREAKUP_EVENTSOffset: flatbuffers.Offset): void;
+    static createBreakupEventsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startBreakupEventsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addParachuteStates(builder: flatbuffers.Builder, PARACHUTE_STATESOffset: flatbuffers.Offset): void;
+    static createParachuteStatesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startParachuteStatesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addBuoyancyState(builder: flatbuffers.Builder, BUOYANCY_STATEOffset: flatbuffers.Offset): void;
+    static addCatchState(builder: flatbuffers.Builder, CATCH_STATEOffset: flatbuffers.Offset): void;
+    static addClampsLocked(builder: flatbuffers.Builder, CLAMPS_LOCKED: boolean): void;
     static endPVSOutput(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): PVSOutputT;
     unpackTo(_o: PVSOutputT): void;
@@ -184,7 +228,13 @@ export declare class PVSOutputT implements flatbuffers.IGeneratedObject {
     CHECKPOINT: (number)[];
     WEAPONS: (PVSWeaponStateT)[];
     SHOTS: (PVSShotT)[];
-    constructor(SIM_TIME_S?: number, EPOCH_TAI_S?: number, CENTER_NAIF_ID?: number, FIXED_FRAME?: CelestialFrame, INERTIAL_FRAME?: CelestialFrame, POSITION_FIXED_M?: PVSVectorT | null, VELOCITY_FIXED_M_S?: PVSVectorT | null, POSITION_INERTIAL_M?: PVSVectorT | null, VELOCITY_INERTIAL_M_S?: PVSVectorT | null, BODY_TO_FIXED?: PVSQuaternionT | null, BODY_TO_INERTIAL?: PVSQuaternionT | null, BODY_RATES_RAD_S?: PVSVectorT | null, ACCELERATION_INERTIAL_M_S2?: PVSVectorT | null, SPECIFIC_FORCE_BODY_M_S2?: PVSVectorT | null, PHASE?: pvsPhase, INSTRUMENTS?: PVSInstrumentsT | null, ENGINES?: (PVSEngineT)[], WHEELS?: (PVSWheelT)[], PARTS?: (PVSPartT)[], WARNINGS?: (pvsWarning)[], CONTROLS?: PVSControlsT | null, TRANSFER_PHASE?: pvsTransferPhase, AIR_BASIS?: pvsAirBasis, GROUND_PATCH_ID?: number, CHECKPOINT?: (number)[], WEAPONS?: (PVSWeaponStateT)[], SHOTS?: (PVSShotT)[]);
+    STAGE_SEPARATION_EVENTS: (PVSStageSeparationEventT)[];
+    BREAKUP_EVENTS: (PVSBreakupEventT)[];
+    PARACHUTE_STATES: (PVSParachuteStateT)[];
+    BUOYANCY_STATE: PVSBuoyancyStateT | null;
+    CATCH_STATE: PVSCatchStateT | null;
+    CLAMPS_LOCKED: boolean;
+    constructor(SIM_TIME_S?: number, EPOCH_TAI_S?: number, CENTER_NAIF_ID?: number, FIXED_FRAME?: CelestialFrame, INERTIAL_FRAME?: CelestialFrame, POSITION_FIXED_M?: PVSVectorT | null, VELOCITY_FIXED_M_S?: PVSVectorT | null, POSITION_INERTIAL_M?: PVSVectorT | null, VELOCITY_INERTIAL_M_S?: PVSVectorT | null, BODY_TO_FIXED?: PVSQuaternionT | null, BODY_TO_INERTIAL?: PVSQuaternionT | null, BODY_RATES_RAD_S?: PVSVectorT | null, ACCELERATION_INERTIAL_M_S2?: PVSVectorT | null, SPECIFIC_FORCE_BODY_M_S2?: PVSVectorT | null, PHASE?: pvsPhase, INSTRUMENTS?: PVSInstrumentsT | null, ENGINES?: (PVSEngineT)[], WHEELS?: (PVSWheelT)[], PARTS?: (PVSPartT)[], WARNINGS?: (pvsWarning)[], CONTROLS?: PVSControlsT | null, TRANSFER_PHASE?: pvsTransferPhase, AIR_BASIS?: pvsAirBasis, GROUND_PATCH_ID?: number, CHECKPOINT?: (number)[], WEAPONS?: (PVSWeaponStateT)[], SHOTS?: (PVSShotT)[], STAGE_SEPARATION_EVENTS?: (PVSStageSeparationEventT)[], BREAKUP_EVENTS?: (PVSBreakupEventT)[], PARACHUTE_STATES?: (PVSParachuteStateT)[], BUOYANCY_STATE?: PVSBuoyancyStateT | null, CATCH_STATE?: PVSCatchStateT | null, CLAMPS_LOCKED?: boolean);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PVSOutput.d.ts.map

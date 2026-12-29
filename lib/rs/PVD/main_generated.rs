@@ -10,16 +10,20 @@ extern crate alloc;
 pub const ENUM_MIN_PVD_VEHICLE_KIND: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PVD_VEHICLE_KIND: u8 = 4;
+pub const ENUM_MAX_PVD_VEHICLE_KIND: u8 = 8;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PVD_VEHICLE_KIND: [pvdVehicleKind; 5] = [
+pub const ENUM_VALUES_PVD_VEHICLE_KIND: [pvdVehicleKind; 9] = [
     pvdVehicleKind::UNSPECIFIED,
     pvdVehicleKind::AIRCRAFT,
     pvdVehicleKind::ROVER,
     pvdVehicleKind::SPACECRAFT,
     pvdVehicleKind::ARMORED,
+    pvdVehicleKind::PERSON,
+    pvdVehicleKind::ROAD_VEHICLE,
+    pvdVehicleKind::LAUNCH_VEHICLE,
+    pvdVehicleKind::MECHANISM,
 ];
 
 /// Piloted Vehicle Description (PVD)
@@ -45,15 +49,27 @@ impl pvdVehicleKind {
     pub const SPACECRAFT: Self = Self(3);
     /// An armored ground vehicle, such as a tank.
     pub const ARMORED: Self = Self(4);
+    /// A suited astronaut or ground crew person (#4193).
+    pub const PERSON: Self = Self(5);
+    /// An Earth surface road vehicle such as a crew astrovan (#4193).
+    pub const ROAD_VEHICLE: Self = Self(6);
+    /// A multi-stage orbital or suborbital launch vehicle (#4193, #4426).
+    pub const LAUNCH_VEHICLE: Self = Self(7);
+    /// An articulated pad tower, catch arm, lift, hatch, or orbital robotic arm (#4193, #4426).
+    pub const MECHANISM: Self = Self(8);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 4;
+    pub const ENUM_MAX: u8 = 8;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::AIRCRAFT,
         Self::ROVER,
         Self::SPACECRAFT,
         Self::ARMORED,
+        Self::PERSON,
+        Self::ROAD_VEHICLE,
+        Self::LAUNCH_VEHICLE,
+        Self::MECHANISM,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -64,6 +80,10 @@ impl pvdVehicleKind {
             Self::ROVER => Some("ROVER"),
             Self::SPACECRAFT => Some("SPACECRAFT"),
             Self::ARMORED => Some("ARMORED"),
+            Self::PERSON => Some("PERSON"),
+            Self::ROAD_VEHICLE => Some("ROAD_VEHICLE"),
+            Self::LAUNCH_VEHICLE => Some("LAUNCH_VEHICLE"),
+            Self::MECHANISM => Some("MECHANISM"),
             _ => None,
         }
     }
@@ -1316,6 +1336,12 @@ impl<'a> PVD<'a> {
     pub const VT_ROLE: ::flatbuffers::VOffsetT = 82;
     pub const VT_WEAPONS: ::flatbuffers::VOffsetT = 84;
     pub const VT_PREVIEW_IMAGE: ::flatbuffers::VOffsetT = 86;
+    pub const VT_ASSEMBLY_ID: ::flatbuffers::VOffsetT = 88;
+    pub const VT_ASSEMBLY_CID: ::flatbuffers::VOffsetT = 90;
+    pub const VT_ROC_CID: ::flatbuffers::VOffsetT = 92;
+    pub const VT_STAGE_COUNT: ::flatbuffers::VOffsetT = 94;
+    pub const VT_PARACHUTE_COUNT: ::flatbuffers::VOffsetT = 96;
+    pub const VT_EMPTY_INERTIA_KG_M2: ::flatbuffers::VOffsetT = 98;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1345,6 +1371,10 @@ impl<'a> PVD<'a> {
         builder.add_FUEL_CAPACITY_KG(args.FUEL_CAPACITY_KG);
         builder.add_MAXIMUM_MASS_KG(args.MAXIMUM_MASS_KG);
         builder.add_EMPTY_MASS_KG(args.EMPTY_MASS_KG);
+        if let Some(x) = args.EMPTY_INERTIA_KG_M2 { builder.add_EMPTY_INERTIA_KG_M2(x); }
+        if let Some(x) = args.ROC_CID { builder.add_ROC_CID(x); }
+        if let Some(x) = args.ASSEMBLY_CID { builder.add_ASSEMBLY_CID(x); }
+        if let Some(x) = args.ASSEMBLY_ID { builder.add_ASSEMBLY_ID(x); }
         if let Some(x) = args.PREVIEW_IMAGE { builder.add_PREVIEW_IMAGE(x); }
         if let Some(x) = args.WEAPONS { builder.add_WEAPONS(x); }
         if let Some(x) = args.ROLE { builder.add_ROLE(x); }
@@ -1366,6 +1396,8 @@ impl<'a> PVD<'a> {
         if let Some(x) = args.MODULE_VERSION { builder.add_MODULE_VERSION(x); }
         if let Some(x) = args.MODULE_ID { builder.add_MODULE_ID(x); }
         if let Some(x) = args.VEHICLE_ID { builder.add_VEHICLE_ID(x); }
+        builder.add_PARACHUTE_COUNT(args.PARACHUTE_COUNT);
+        builder.add_STAGE_COUNT(args.STAGE_COUNT);
         builder.add_FUEL_UNLIMITED(args.FUEL_UNLIMITED);
         builder.add_BODY_RULE(args.BODY_RULE);
         builder.add_REALITY(args.REALITY);
@@ -1454,6 +1486,20 @@ impl<'a> PVD<'a> {
         let PREVIEW_IMAGE = self.PREVIEW_IMAGE().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let ASSEMBLY_ID = self.ASSEMBLY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ASSEMBLY_CID = self.ASSEMBLY_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ROC_CID = self.ROC_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STAGE_COUNT = self.STAGE_COUNT();
+        let PARACHUTE_COUNT = self.PARACHUTE_COUNT();
+        let EMPTY_INERTIA_KG_M2 = self.EMPTY_INERTIA_KG_M2().map(|x| {
+            x.unpack()
+        });
         PVDT {
             VEHICLE_ID,
             MODULE_ID,
@@ -1497,6 +1543,12 @@ impl<'a> PVD<'a> {
             ROLE,
             WEAPONS,
             PREVIEW_IMAGE,
+            ASSEMBLY_ID,
+            ASSEMBLY_CID,
+            ROC_CID,
+            STAGE_COUNT,
+            PARACHUTE_COUNT,
+            EMPTY_INERTIA_KG_M2,
         }
     }
 
@@ -1872,6 +1924,60 @@ impl<'a> PVD<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<OPPAssetRef>>(PVD::VT_PREVIEW_IMAGE, None)}
     }
+
+    /// Linked $VAS assembly ID for compiled multi-part vehicles.
+    #[inline]
+    pub fn ASSEMBLY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PVD::VT_ASSEMBLY_ID, None)}
+    }
+
+    /// CIDv1 of the $VAS assembly record driving this vehicle.
+    #[inline]
+    pub fn ASSEMBLY_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PVD::VT_ASSEMBLY_CID, None)}
+    }
+
+    /// CIDv1 of the compiled $ROC rocket configuration record.
+    #[inline]
+    pub fn ROC_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PVD::VT_ROC_CID, None)}
+    }
+
+    /// Number of discrete flight stages in the vehicle; -1 when not staged.
+    #[inline]
+    pub fn STAGE_COUNT(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(PVD::VT_STAGE_COUNT, Some(-1)).unwrap()}
+    }
+
+    /// Number of deployable parachute stages/canopies; -1 when none.
+    #[inline]
+    pub fn PARACHUTE_COUNT(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(PVD::VT_PARACHUTE_COUNT, Some(-1)).unwrap()}
+    }
+
+    /// Principal dry moments of inertia (Ixx, Iyy, Izz) about body origin, kg*m^2.
+    #[inline]
+    pub fn EMPTY_INERTIA_KG_M2(&self) -> Option<&'a PVSVector> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<PVSVector>(PVD::VT_EMPTY_INERTIA_KG_M2, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PVD<'_> {
@@ -1922,6 +2028,12 @@ impl ::flatbuffers::Verifiable for PVD<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ROLE", Self::VT_ROLE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PVDWeapon>>>>("WEAPONS", Self::VT_WEAPONS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<OPPAssetRef>>("PREVIEW_IMAGE", Self::VT_PREVIEW_IMAGE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ASSEMBLY_ID", Self::VT_ASSEMBLY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ASSEMBLY_CID", Self::VT_ASSEMBLY_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ROC_CID", Self::VT_ROC_CID, false)?
+            .visit_field::<i16>("STAGE_COUNT", Self::VT_STAGE_COUNT, false)?
+            .visit_field::<i16>("PARACHUTE_COUNT", Self::VT_PARACHUTE_COUNT, false)?
+            .visit_field::<PVSVector>("EMPTY_INERTIA_KG_M2", Self::VT_EMPTY_INERTIA_KG_M2, false)?
             .finish();
         Ok(())
     }
@@ -1970,6 +2082,12 @@ pub struct PVDArgs<'a> {
     pub ROLE: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub WEAPONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVDWeapon<'a>>>>>,
     pub PREVIEW_IMAGE: Option<::flatbuffers::WIPOffset<OPPAssetRef<'a>>>,
+    pub ASSEMBLY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ASSEMBLY_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ROC_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STAGE_COUNT: i16,
+    pub PARACHUTE_COUNT: i16,
+    pub EMPTY_INERTIA_KG_M2: Option<&'a PVSVector>,
 }
 
 impl<'a> Default for PVDArgs<'a> {
@@ -2018,6 +2136,12 @@ impl<'a> Default for PVDArgs<'a> {
             ROLE: None,
             WEAPONS: None,
             PREVIEW_IMAGE: None,
+            ASSEMBLY_ID: None,
+            ASSEMBLY_CID: None,
+            ROC_CID: None,
+            STAGE_COUNT: -1,
+            PARACHUTE_COUNT: -1,
+            EMPTY_INERTIA_KG_M2: None,
         }
     }
 }
@@ -2239,6 +2363,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVDBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ASSEMBLY_ID(&mut self, ASSEMBLY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVD::VT_ASSEMBLY_ID, ASSEMBLY_ID);
+    }
+
+    #[inline]
+    pub fn add_ASSEMBLY_CID(&mut self, ASSEMBLY_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVD::VT_ASSEMBLY_CID, ASSEMBLY_CID);
+    }
+
+    #[inline]
+    pub fn add_ROC_CID(&mut self, ROC_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVD::VT_ROC_CID, ROC_CID);
+    }
+
+    #[inline]
+    pub fn add_STAGE_COUNT(&mut self, STAGE_COUNT: i16) {
+        self.fbb_.push_slot::<i16>(PVD::VT_STAGE_COUNT, STAGE_COUNT, -1);
+    }
+
+    #[inline]
+    pub fn add_PARACHUTE_COUNT(&mut self, PARACHUTE_COUNT: i16) {
+        self.fbb_.push_slot::<i16>(PVD::VT_PARACHUTE_COUNT, PARACHUTE_COUNT, -1);
+    }
+
+    #[inline]
+    pub fn add_EMPTY_INERTIA_KG_M2(&mut self, EMPTY_INERTIA_KG_M2: &PVSVector) {
+        self.fbb_.push_slot_always::<&PVSVector>(PVD::VT_EMPTY_INERTIA_KG_M2, EMPTY_INERTIA_KG_M2);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVDBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PVDBuilder {
@@ -2301,6 +2455,12 @@ impl ::core::fmt::Debug for PVD<'_> {
         ds.field("ROLE", &self.ROLE());
         ds.field("WEAPONS", &self.WEAPONS());
         ds.field("PREVIEW_IMAGE", &self.PREVIEW_IMAGE());
+        ds.field("ASSEMBLY_ID", &self.ASSEMBLY_ID());
+        ds.field("ASSEMBLY_CID", &self.ASSEMBLY_CID());
+        ds.field("ROC_CID", &self.ROC_CID());
+        ds.field("STAGE_COUNT", &self.STAGE_COUNT());
+        ds.field("PARACHUTE_COUNT", &self.PARACHUTE_COUNT());
+        ds.field("EMPTY_INERTIA_KG_M2", &self.EMPTY_INERTIA_KG_M2());
         ds.finish()
     }
 }
@@ -2350,6 +2510,12 @@ pub struct PVDT {
     pub ROLE: Option<alloc::string::String>,
     pub WEAPONS: Option<alloc::vec::Vec<PVDWeaponT>>,
     pub PREVIEW_IMAGE: Option<alloc::boxed::Box<OPPAssetRefT>>,
+    pub ASSEMBLY_ID: Option<alloc::string::String>,
+    pub ASSEMBLY_CID: Option<alloc::string::String>,
+    pub ROC_CID: Option<alloc::string::String>,
+    pub STAGE_COUNT: i16,
+    pub PARACHUTE_COUNT: i16,
+    pub EMPTY_INERTIA_KG_M2: Option<PVSVectorT>,
 }
 
 impl Default for PVDT {
@@ -2397,6 +2563,12 @@ impl Default for PVDT {
             ROLE: None,
             WEAPONS: None,
             PREVIEW_IMAGE: None,
+            ASSEMBLY_ID: None,
+            ASSEMBLY_CID: None,
+            ROC_CID: None,
+            STAGE_COUNT: -1,
+            PARACHUTE_COUNT: -1,
+            EMPTY_INERTIA_KG_M2: None,
         }
     }
 }
@@ -2483,6 +2655,19 @@ impl PVDT {
         let PREVIEW_IMAGE = self.PREVIEW_IMAGE.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let ASSEMBLY_ID = self.ASSEMBLY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ASSEMBLY_CID = self.ASSEMBLY_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ROC_CID = self.ROC_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STAGE_COUNT = self.STAGE_COUNT;
+        let PARACHUTE_COUNT = self.PARACHUTE_COUNT;
+        let EMPTY_INERTIA_KG_M2_tmp = self.EMPTY_INERTIA_KG_M2.as_ref().map(|x| x.pack());
+        let EMPTY_INERTIA_KG_M2 = EMPTY_INERTIA_KG_M2_tmp.as_ref();
         PVD::create(_fbb, &PVDArgs{
             VEHICLE_ID,
             MODULE_ID,
@@ -2526,6 +2711,12 @@ impl PVDT {
             ROLE,
             WEAPONS,
             PREVIEW_IMAGE,
+            ASSEMBLY_ID,
+            ASSEMBLY_CID,
+            ROC_CID,
+            STAGE_COUNT,
+            PARACHUTE_COUNT,
+            EMPTY_INERTIA_KG_M2,
         })
     }
 }

@@ -293,8 +293,27 @@ func (rcv *PVSInput) MutateWantCheckpoint(n bool) bool {
 	return rcv.MutateWANT_CHECKPOINT(n)
 }
 
+/// Deterministic ocean sea-state summary for splashdown buoyancy solvers.
+func (rcv *PVSInput) OCEAN(obj *PVSOceanState) *PVSOceanState {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(PVSOceanState)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *PVSInput) Ocean(obj *PVSOceanState) *PVSOceanState {
+	return rcv.OCEAN(obj)
+}
+
+/// Deterministic ocean sea-state summary for splashdown buoyancy solvers.
 func PVSInputStart(builder *flatbuffers.Builder) {
-	builder.StartObject(11)
+	builder.StartObject(12)
 }
 func PVSInputAddSTART(builder *flatbuffers.Builder, START flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(START), 0)
@@ -367,6 +386,12 @@ func PVSInputAddWANT_CHECKPOINT(builder *flatbuffers.Builder, WANT_CHECKPOINT bo
 }
 func PVSInputAddWantCheckpoint(builder *flatbuffers.Builder, WANT_CHECKPOINT bool) {
 	PVSInputAddWANT_CHECKPOINT(builder, WANT_CHECKPOINT)
+}
+func PVSInputAddOCEAN(builder *flatbuffers.Builder, OCEAN flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(11, flatbuffers.UOffsetT(OCEAN), 0)
+}
+func PVSInputAddOcean(builder *flatbuffers.Builder, OCEAN flatbuffers.UOffsetT) {
+	PVSInputAddOCEAN(builder, OCEAN)
 }
 func PVSInputEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

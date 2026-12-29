@@ -287,6 +287,54 @@ class SPC : Table() {
             null
         }
     }
+    /**
+     * Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here).
+     */
+    val rocRefId : String?
+        get() {
+            val o = __offset(52)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val rocRefIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(52, 1)
+    fun rocRefIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 52, 1)
+    val structural : SPCStructural? get() = structural(SPCStructural())
+    fun structural(obj: SPCStructural) : SPCStructural? {
+        val o = __offset(54)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    val recovery : SPCRecovery? get() = recovery(SPCRecovery())
+    fun recovery(obj: SPCRecovery) : SPCRecovery? {
+        val o = __offset(56)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Published unit cost, USD. NaN: not stated.
+     */
+    val unitCostUsd : Double
+        get() {
+            val o = __offset(58)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Calendar year of UNIT_COST_USD. -1: not stated.
+     */
+    val costYear : Short
+        get() {
+            val o = __offset(60)
+            return if(o != 0) bb.getShort(o + bb_pos) else -1
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSPC(_bb: ByteBuffer): SPC = getRootAsSPC(_bb, SPC())
@@ -295,8 +343,12 @@ class SPC : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SPCBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SPC")
-        fun createSPC(builder: FlatBufferBuilder, idOffset: Int, kind: Byte, role: Byte, categoryOffset: Int, makerOffset: Int, modelOffset: Int, variantOffset: Int, descriptionOffset: Int, conditionsOffset: Int, urlOffset: Int, retrievedUtcOffset: Int, sourcesOffset: Int, massOffset: Int, geometryOffset: Int, powerOffset: Int, interfaceOffset: Int, thermalOffset: Int, radioOffset: Int, solarOffset: Int, sensingOffset: Int, actuationOffset: Int, makerOrganizationIdOffset: Int, photosOffset: Int, model3DOffset: Int) : Int {
-            builder.startTable(24)
+        fun createSPC(builder: FlatBufferBuilder, idOffset: Int, kind: Byte, role: Byte, categoryOffset: Int, makerOffset: Int, modelOffset: Int, variantOffset: Int, descriptionOffset: Int, conditionsOffset: Int, urlOffset: Int, retrievedUtcOffset: Int, sourcesOffset: Int, massOffset: Int, geometryOffset: Int, powerOffset: Int, interfaceOffset: Int, thermalOffset: Int, radioOffset: Int, solarOffset: Int, sensingOffset: Int, actuationOffset: Int, makerOrganizationIdOffset: Int, photosOffset: Int, model3DOffset: Int, rocRefIdOffset: Int, structuralOffset: Int, recoveryOffset: Int, unitCostUsd: Double, costYear: Short) : Int {
+            builder.startTable(29)
+            addUNITCOSTUSD(builder, unitCostUsd)
+            addRECOVERY(builder, recoveryOffset)
+            addSTRUCTURAL(builder, structuralOffset)
+            addROCREFID(builder, rocRefIdOffset)
             addMODEL3D(builder, model3DOffset)
             addPHOTOS(builder, photosOffset)
             addMAKERORGANIZATIONID(builder, makerOrganizationIdOffset)
@@ -319,11 +371,12 @@ class SPC : Table() {
             addMAKER(builder, makerOffset)
             addCATEGORY(builder, categoryOffset)
             addID(builder, idOffset)
+            addCOSTYEAR(builder, costYear)
             addROLE(builder, role)
             addKIND(builder, kind)
             return endSPC(builder)
         }
-        fun startSPC(builder: FlatBufferBuilder) = builder.startTable(24)
+        fun startSPC(builder: FlatBufferBuilder) = builder.startTable(29)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addKIND(builder: FlatBufferBuilder, kind: Byte) = builder.addByte(1, kind, 0)
         fun addROLE(builder: FlatBufferBuilder, role: Byte) = builder.addByte(2, role, 0)
@@ -364,6 +417,11 @@ class SPC : Table() {
         }
         fun startPhotosVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addMODEL3D(builder: FlatBufferBuilder, model3D: Int) = builder.addOffset(23, model3D, 0)
+        fun addROCREFID(builder: FlatBufferBuilder, rocRefId: Int) = builder.addOffset(24, rocRefId, 0)
+        fun addSTRUCTURAL(builder: FlatBufferBuilder, structural: Int) = builder.addOffset(25, structural, 0)
+        fun addRECOVERY(builder: FlatBufferBuilder, recovery: Int) = builder.addOffset(26, recovery, 0)
+        fun addUNITCOSTUSD(builder: FlatBufferBuilder, unitCostUsd: Double) = builder.addDouble(27, unitCostUsd, Double.NaN)
+        fun addCOSTYEAR(builder: FlatBufferBuilder, costYear: Short) = builder.addShort(28, costYear, -1)
         fun endSPC(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

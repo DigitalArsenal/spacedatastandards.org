@@ -130,22 +130,62 @@ class ROC extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Published launch or vehicle unit cost, USD. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getUNIT_COST_USD()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Calendar year of UNIT_COST_USD. -1: not stated.
+    /**
+     * @return short
+     */
+    public function getCOST_YEAR()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->bb->getShort($o + $this->bb_pos) : -1;
+    }
+
+    /// Sources supporting top-level ROC figures (including UNIT_COST_USD).
+    /**
+     * @returnVectorOffset
+     */
+    public function getFIGURE_SOURCES($j)
+    {
+        $o = $this->__offset(24);
+        $obj = new ROCFigureSource();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getFIGURE_SOURCESLength()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startROC(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(8);
+        $builder->StartObject(11);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ROC
      */
-    public static function createROC(FlatBufferBuilder $builder, $NAME, $FAMILY, $VARIANT, $STAGES, $SUSTAINERS, $HUMAN_RATED, $LAUNCH_ESCAPE_SYSTEM, $EQUIPMENT_BAY)
+    public static function createROC(FlatBufferBuilder $builder, $NAME, $FAMILY, $VARIANT, $STAGES, $SUSTAINERS, $HUMAN_RATED, $LAUNCH_ESCAPE_SYSTEM, $EQUIPMENT_BAY, $UNIT_COST_USD, $COST_YEAR, $FIGURE_SOURCES)
     {
-        $builder->startObject(8);
+        $builder->startObject(11);
         self::addNAME($builder, $NAME);
         self::addFAMILY($builder, $FAMILY);
         self::addVARIANT($builder, $VARIANT);
@@ -154,6 +194,9 @@ class ROC extends Table
         self::addHUMAN_RATED($builder, $HUMAN_RATED);
         self::addLAUNCH_ESCAPE_SYSTEM($builder, $LAUNCH_ESCAPE_SYSTEM);
         self::addEQUIPMENT_BAY($builder, $EQUIPMENT_BAY);
+        self::addUNIT_COST_USD($builder, $UNIT_COST_USD);
+        self::addCOST_YEAR($builder, $COST_YEAR);
+        self::addFIGURE_SOURCES($builder, $FIGURE_SOURCES);
         $o = $builder->endObject();
         return $o;
     }
@@ -284,6 +327,60 @@ class ROC extends Table
     public static function addEQUIPMENT_BAY(FlatBufferBuilder $builder, $EQUIPMENT_BAY)
     {
         $builder->addOffsetX(7, $EQUIPMENT_BAY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addUNIT_COST_USD(FlatBufferBuilder $builder, $UNIT_COST_USD)
+    {
+        $builder->addDoubleX(8, $UNIT_COST_USD, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param short
+     * @return void
+     */
+    public static function addCOST_YEAR(FlatBufferBuilder $builder, $COST_YEAR)
+    {
+        $builder->addShortX(9, $COST_YEAR, -1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addFIGURE_SOURCES(FlatBufferBuilder $builder, $FIGURE_SOURCES)
+    {
+        $builder->addOffsetX(10, $FIGURE_SOURCES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createFIGURE_SOURCESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startFIGURE_SOURCESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

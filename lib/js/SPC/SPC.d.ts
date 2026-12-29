@@ -7,9 +7,11 @@ import { SPCModel3D, SPCModel3DT } from './SPCModel3D.js';
 import { SPCPhoto, SPCPhotoT } from './SPCPhoto.js';
 import { SPCPower, SPCPowerT } from './SPCPower.js';
 import { SPCRadio, SPCRadioT } from './SPCRadio.js';
+import { SPCRecovery, SPCRecoveryT } from './SPCRecovery.js';
 import { SPCSensing, SPCSensingT } from './SPCSensing.js';
 import { SPCSolar, SPCSolarT } from './SPCSolar.js';
 import { SPCSource, SPCSourceT } from './SPCSource.js';
+import { SPCStructural, SPCStructuralT } from './SPCStructural.js';
 import { SPCThermal, SPCThermalT } from './SPCThermal.js';
 import { spcProductKind } from './spcProductKind.js';
 import { spcProductRole } from './spcProductRole.js';
@@ -81,6 +83,21 @@ export declare class SPC implements flatbuffers.IUnpackableObject<SPCT> {
      * Our 3D model of the product. Absent: none made.
      */
     MODEL_3D(obj?: SPCModel3D): SPCModel3D | null;
+    /**
+     * Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here).
+     */
+    ROC_REF_ID(): string | null;
+    ROC_REF_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    STRUCTURAL(obj?: SPCStructural): SPCStructural | null;
+    RECOVERY(obj?: SPCRecovery): SPCRecovery | null;
+    /**
+     * Published unit cost, USD. NaN: not stated.
+     */
+    UNIT_COST_USD(): number;
+    /**
+     * Calendar year of UNIT_COST_USD. -1: not stated.
+     */
+    COST_YEAR(): number;
     static startSPC(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addKind(builder: flatbuffers.Builder, KIND: spcProductKind): void;
@@ -110,6 +127,11 @@ export declare class SPC implements flatbuffers.IUnpackableObject<SPCT> {
     static createPhotosVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startPhotosVector(builder: flatbuffers.Builder, numElems: number): void;
     static addModel3D(builder: flatbuffers.Builder, MODEL_3DOffset: flatbuffers.Offset): void;
+    static addRocRefId(builder: flatbuffers.Builder, ROC_REF_IDOffset: flatbuffers.Offset): void;
+    static addStructural(builder: flatbuffers.Builder, STRUCTURALOffset: flatbuffers.Offset): void;
+    static addRecovery(builder: flatbuffers.Builder, RECOVERYOffset: flatbuffers.Offset): void;
+    static addUnitCostUsd(builder: flatbuffers.Builder, UNIT_COST_USD: number): void;
+    static addCostYear(builder: flatbuffers.Builder, COST_YEAR: number): void;
     static endSPC(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSPCBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSPCBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -141,7 +163,12 @@ export declare class SPCT implements flatbuffers.IGeneratedObject {
     MAKER_ORGANIZATION_ID: string | Uint8Array | null;
     PHOTOS: (SPCPhotoT)[];
     MODEL_3D: SPCModel3DT | null;
-    constructor(ID?: string | Uint8Array | null, KIND?: spcProductKind, ROLE?: spcProductRole, CATEGORY?: string | Uint8Array | null, MAKER?: string | Uint8Array | null, MODEL?: string | Uint8Array | null, VARIANT?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, CONDITIONS?: string | Uint8Array | null, URL?: string | Uint8Array | null, RETRIEVED_UTC?: string | Uint8Array | null, SOURCES?: (SPCSourceT)[], MASS?: SPCMassT | null, GEOMETRY?: SPCGeometryT | null, POWER?: SPCPowerT | null, INTERFACE?: SPCInterfaceT | null, THERMAL?: SPCThermalT | null, RADIO?: SPCRadioT | null, SOLAR?: SPCSolarT | null, SENSING?: SPCSensingT | null, ACTUATION?: SPCActuationT | null, MAKER_ORGANIZATION_ID?: string | Uint8Array | null, PHOTOS?: (SPCPhotoT)[], MODEL_3D?: SPCModel3DT | null);
+    ROC_REF_ID: string | Uint8Array | null;
+    STRUCTURAL: SPCStructuralT | null;
+    RECOVERY: SPCRecoveryT | null;
+    UNIT_COST_USD: number;
+    COST_YEAR: number;
+    constructor(ID?: string | Uint8Array | null, KIND?: spcProductKind, ROLE?: spcProductRole, CATEGORY?: string | Uint8Array | null, MAKER?: string | Uint8Array | null, MODEL?: string | Uint8Array | null, VARIANT?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, CONDITIONS?: string | Uint8Array | null, URL?: string | Uint8Array | null, RETRIEVED_UTC?: string | Uint8Array | null, SOURCES?: (SPCSourceT)[], MASS?: SPCMassT | null, GEOMETRY?: SPCGeometryT | null, POWER?: SPCPowerT | null, INTERFACE?: SPCInterfaceT | null, THERMAL?: SPCThermalT | null, RADIO?: SPCRadioT | null, SOLAR?: SPCSolarT | null, SENSING?: SPCSensingT | null, ACTUATION?: SPCActuationT | null, MAKER_ORGANIZATION_ID?: string | Uint8Array | null, PHOTOS?: (SPCPhotoT)[], MODEL_3D?: SPCModel3DT | null, ROC_REF_ID?: string | Uint8Array | null, STRUCTURAL?: SPCStructuralT | null, RECOVERY?: SPCRecoveryT | null, UNIT_COST_USD?: number, COST_YEAR?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SPC.d.ts.map

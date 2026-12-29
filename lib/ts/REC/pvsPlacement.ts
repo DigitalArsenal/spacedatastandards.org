@@ -31,5 +31,25 @@ export enum pvsPlacement {
    * ORBIT_NORMAL_INERTIAL and ORBIT_SIDE_INERTIAL. Position, velocity and
    * attitude are not read.
    */
-  CIRCULAR_ORBIT = 3
+  CIRCULAR_ORBIT = 3,
+
+  /**
+   * Standing vertically clamped on a real launch pad ($SIT.LAUNCH_PAD_SPEC).
+   */
+  ON_PAD = 4,
+
+  /**
+   * Standing on deployed landing legs on a solid celestial body.
+   */
+  ON_LEGS = 5,
+
+  /**
+   * Mechanically docked to a target spacecraft or station port.
+   */
+  DOCKED = 6,
+
+  /**
+   * Stowed and tied down inside a carrier payload bay.
+   */
+  STOWED = 7
 }

@@ -10,5 +10,6 @@ class visualAssetVariantKind private constructor() {
         const val OPTIMIZED: Byte = 1
         const val LOD: Byte = 2
         const val ALTERNATE: Byte = 3
+        const val INTERIOR: Byte = 4
     }
 }

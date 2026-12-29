@@ -518,6 +518,9 @@ impl<'a> ROC<'a> {
     pub const VT_HUMAN_RATED: ::flatbuffers::VOffsetT = 14;
     pub const VT_LAUNCH_ESCAPE_SYSTEM: ::flatbuffers::VOffsetT = 16;
     pub const VT_EQUIPMENT_BAY: ::flatbuffers::VOffsetT = 18;
+    pub const VT_UNIT_COST_USD: ::flatbuffers::VOffsetT = 20;
+    pub const VT_COST_YEAR: ::flatbuffers::VOffsetT = 22;
+    pub const VT_FIGURE_SOURCES: ::flatbuffers::VOffsetT = 24;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -530,6 +533,8 @@ impl<'a> ROC<'a> {
         args: &'args ROCArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ROC<'bldr>> {
         let mut builder = ROCBuilder::new(_fbb);
+        builder.add_UNIT_COST_USD(args.UNIT_COST_USD);
+        if let Some(x) = args.FIGURE_SOURCES { builder.add_FIGURE_SOURCES(x); }
         if let Some(x) = args.EQUIPMENT_BAY { builder.add_EQUIPMENT_BAY(x); }
         if let Some(x) = args.LAUNCH_ESCAPE_SYSTEM { builder.add_LAUNCH_ESCAPE_SYSTEM(x); }
         if let Some(x) = args.SUSTAINERS { builder.add_SUSTAINERS(x); }
@@ -537,6 +542,7 @@ impl<'a> ROC<'a> {
         if let Some(x) = args.VARIANT { builder.add_VARIANT(x); }
         if let Some(x) = args.FAMILY { builder.add_FAMILY(x); }
         if let Some(x) = args.NAME { builder.add_NAME(x); }
+        builder.add_COST_YEAR(args.COST_YEAR);
         builder.add_HUMAN_RATED(args.HUMAN_RATED);
         builder.finish()
     }
@@ -564,6 +570,11 @@ impl<'a> ROC<'a> {
         let EQUIPMENT_BAY = self.EQUIPMENT_BAY().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let UNIT_COST_USD = self.UNIT_COST_USD();
+        let COST_YEAR = self.COST_YEAR();
+        let FIGURE_SOURCES = self.FIGURE_SOURCES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         ROCT {
             NAME,
             FAMILY,
@@ -573,6 +584,9 @@ impl<'a> ROC<'a> {
             HUMAN_RATED,
             LAUNCH_ESCAPE_SYSTEM,
             EQUIPMENT_BAY,
+            UNIT_COST_USD,
+            COST_YEAR,
+            FIGURE_SOURCES,
         }
     }
 
@@ -649,6 +663,33 @@ impl<'a> ROC<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<ROCEquipmentBay>>(ROC::VT_EQUIPMENT_BAY, None)}
     }
+
+    /// Published launch or vehicle unit cost, USD. NaN: not stated.
+    #[inline]
+    pub fn UNIT_COST_USD(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ROC::VT_UNIT_COST_USD, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Calendar year of UNIT_COST_USD. -1: not stated.
+    #[inline]
+    pub fn COST_YEAR(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(ROC::VT_COST_YEAR, Some(-1)).unwrap()}
+    }
+
+    /// Sources supporting top-level ROC figures (including UNIT_COST_USD).
+    #[inline]
+    pub fn FIGURE_SOURCES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCFigureSource<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCFigureSource>>>>(ROC::VT_FIGURE_SOURCES, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ROC<'_> {
@@ -665,6 +706,9 @@ impl ::flatbuffers::Verifiable for ROC<'_> {
             .visit_field::<bool>("HUMAN_RATED", Self::VT_HUMAN_RATED, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<ROCLaunchEscapeSystem>>("LAUNCH_ESCAPE_SYSTEM", Self::VT_LAUNCH_ESCAPE_SYSTEM, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<ROCEquipmentBay>>("EQUIPMENT_BAY", Self::VT_EQUIPMENT_BAY, false)?
+            .visit_field::<f64>("UNIT_COST_USD", Self::VT_UNIT_COST_USD, false)?
+            .visit_field::<i16>("COST_YEAR", Self::VT_COST_YEAR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ROCFigureSource>>>>("FIGURE_SOURCES", Self::VT_FIGURE_SOURCES, false)?
             .finish();
         Ok(())
     }
@@ -679,6 +723,9 @@ pub struct ROCArgs<'a> {
     pub HUMAN_RATED: bool,
     pub LAUNCH_ESCAPE_SYSTEM: Option<::flatbuffers::WIPOffset<ROCLaunchEscapeSystem<'a>>>,
     pub EQUIPMENT_BAY: Option<::flatbuffers::WIPOffset<ROCEquipmentBay<'a>>>,
+    pub UNIT_COST_USD: f64,
+    pub COST_YEAR: i16,
+    pub FIGURE_SOURCES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCFigureSource<'a>>>>>,
 }
 
 impl<'a> Default for ROCArgs<'a> {
@@ -693,6 +740,9 @@ impl<'a> Default for ROCArgs<'a> {
             HUMAN_RATED: false,
             LAUNCH_ESCAPE_SYSTEM: None,
             EQUIPMENT_BAY: None,
+            UNIT_COST_USD: f64::NAN,
+            COST_YEAR: -1,
+            FIGURE_SOURCES: None,
         }
     }
 }
@@ -744,6 +794,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ROCBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_UNIT_COST_USD(&mut self, UNIT_COST_USD: f64) {
+        self.fbb_.push_slot::<f64>(ROC::VT_UNIT_COST_USD, UNIT_COST_USD, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_COST_YEAR(&mut self, COST_YEAR: i16) {
+        self.fbb_.push_slot::<i16>(ROC::VT_COST_YEAR, COST_YEAR, -1);
+    }
+
+    #[inline]
+    pub fn add_FIGURE_SOURCES(&mut self, FIGURE_SOURCES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ROCFigureSource<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ROC::VT_FIGURE_SOURCES, FIGURE_SOURCES);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ROCBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ROCBuilder {
@@ -770,6 +835,9 @@ impl ::core::fmt::Debug for ROC<'_> {
         ds.field("HUMAN_RATED", &self.HUMAN_RATED());
         ds.field("LAUNCH_ESCAPE_SYSTEM", &self.LAUNCH_ESCAPE_SYSTEM());
         ds.field("EQUIPMENT_BAY", &self.EQUIPMENT_BAY());
+        ds.field("UNIT_COST_USD", &self.UNIT_COST_USD());
+        ds.field("COST_YEAR", &self.COST_YEAR());
+        ds.field("FIGURE_SOURCES", &self.FIGURE_SOURCES());
         ds.finish()
     }
 }
@@ -785,6 +853,9 @@ pub struct ROCT {
     pub HUMAN_RATED: bool,
     pub LAUNCH_ESCAPE_SYSTEM: Option<alloc::boxed::Box<ROCLaunchEscapeSystemT>>,
     pub EQUIPMENT_BAY: Option<alloc::boxed::Box<ROCEquipmentBayT>>,
+    pub UNIT_COST_USD: f64,
+    pub COST_YEAR: i16,
+    pub FIGURE_SOURCES: Option<alloc::vec::Vec<ROCFigureSourceT>>,
 }
 
 impl Default for ROCT {
@@ -798,6 +869,9 @@ impl Default for ROCT {
             HUMAN_RATED: false,
             LAUNCH_ESCAPE_SYSTEM: None,
             EQUIPMENT_BAY: None,
+            UNIT_COST_USD: f64::NAN,
+            COST_YEAR: -1,
+            FIGURE_SOURCES: None,
         }
     }
 }
@@ -829,6 +903,11 @@ impl ROCT {
         let EQUIPMENT_BAY = self.EQUIPMENT_BAY.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let UNIT_COST_USD = self.UNIT_COST_USD;
+        let COST_YEAR = self.COST_YEAR;
+        let FIGURE_SOURCES = self.FIGURE_SOURCES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         ROC::create(_fbb, &ROCArgs{
             NAME,
             FAMILY,
@@ -838,6 +917,9 @@ impl ROCT {
             HUMAN_RATED,
             LAUNCH_ESCAPE_SYSTEM,
             EQUIPMENT_BAY,
+            UNIT_COST_USD,
+            COST_YEAR,
+            FIGURE_SOURCES,
         })
     }
 }
@@ -1902,6 +1984,312 @@ impl ROCFigureSourceT {
     }
 }
 
+pub enum ROCAttachInterfaceOffset {}
+
+/// Mechanical mating interface declared on a stage or structural adapter.
+/// 3D socket transforms live on $VAM.ATTACH_SOCKETS; this table carries mating compatibility and load limits.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ROCAttachInterface<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ROCAttachInterface<'a> {
+    type Inner = ROCAttachInterface<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ROCAttachInterface<'a> {
+    pub const VT_NODE_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_DIAMETER_M: ::flatbuffers::VOffsetT = 6;
+    pub const VT_INTERFACE_CLASS: ::flatbuffers::VOffsetT = 8;
+    pub const VT_MAX_AXIAL_LOAD_N: ::flatbuffers::VOffsetT = 10;
+    pub const VT_MAX_BENDING_MOMENT_NM: ::flatbuffers::VOffsetT = 12;
+    pub const VT_IS_DECOUPLER: ::flatbuffers::VOffsetT = 14;
+    pub const VT_SEPARATION_IMPULSE_NS: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ROCAttachInterface { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ROCAttachInterfaceArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ROCAttachInterface<'bldr>> {
+        let mut builder = ROCAttachInterfaceBuilder::new(_fbb);
+        builder.add_SEPARATION_IMPULSE_NS(args.SEPARATION_IMPULSE_NS);
+        builder.add_MAX_BENDING_MOMENT_NM(args.MAX_BENDING_MOMENT_NM);
+        builder.add_MAX_AXIAL_LOAD_N(args.MAX_AXIAL_LOAD_N);
+        builder.add_DIAMETER_M(args.DIAMETER_M);
+        if let Some(x) = args.INTERFACE_CLASS { builder.add_INTERFACE_CLASS(x); }
+        if let Some(x) = args.NODE_ID { builder.add_NODE_ID(x); }
+        builder.add_IS_DECOUPLER(args.IS_DECOUPLER);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ROCAttachInterfaceT {
+        let NODE_ID = {
+            let x = self.NODE_ID();
+            alloc::string::ToString::to_string(x)
+        };
+        let DIAMETER_M = self.DIAMETER_M();
+        let INTERFACE_CLASS = self.INTERFACE_CLASS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MAX_AXIAL_LOAD_N = self.MAX_AXIAL_LOAD_N();
+        let MAX_BENDING_MOMENT_NM = self.MAX_BENDING_MOMENT_NM();
+        let IS_DECOUPLER = self.IS_DECOUPLER();
+        let SEPARATION_IMPULSE_NS = self.SEPARATION_IMPULSE_NS();
+        ROCAttachInterfaceT {
+            NODE_ID,
+            DIAMETER_M,
+            INTERFACE_CLASS,
+            MAX_AXIAL_LOAD_N,
+            MAX_BENDING_MOMENT_NM,
+            IS_DECOUPLER,
+            SEPARATION_IMPULSE_NS,
+        }
+    }
+
+    /// Stable socket identifier matching VAMAttachSocket.SOCKET_ID (e.g. "top", "bottom", "radial_0").
+    #[inline]
+    pub fn NODE_ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ROCAttachInterface::VT_NODE_ID, None).unwrap()}
+    }
+
+    /// Mating interface outer diameter, m. NaN: not stated.
+    #[inline]
+    pub fn DIAMETER_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ROCAttachInterface::VT_DIAMETER_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Interface family (e.g. "PAF_1194", "INTERSTAGE_3.66M", "RADIAL_STRAP_ON", "IDSS_REV_F").
+    #[inline]
+    pub fn INTERFACE_CLASS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ROCAttachInterface::VT_INTERFACE_CLASS, None)}
+    }
+
+    /// Rated axial compressive/tensile load limit, N. NaN: not stated.
+    #[inline]
+    pub fn MAX_AXIAL_LOAD_N(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ROCAttachInterface::VT_MAX_AXIAL_LOAD_N, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Rated bending moment limit, N*m. NaN: not stated.
+    #[inline]
+    pub fn MAX_BENDING_MOMENT_NM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ROCAttachInterface::VT_MAX_BENDING_MOMENT_NM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// True when this interface includes a separation decoupler mechanism.
+    #[inline]
+    pub fn IS_DECOUPLER(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ROCAttachInterface::VT_IS_DECOUPLER, Some(false)).unwrap()}
+    }
+
+    /// Separation impulse imparted on decouple, N*s. NaN: not stated.
+    #[inline]
+    pub fn SEPARATION_IMPULSE_NS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ROCAttachInterface::VT_SEPARATION_IMPULSE_NS, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ROCAttachInterface<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NODE_ID", Self::VT_NODE_ID, true)?
+            .visit_field::<f64>("DIAMETER_M", Self::VT_DIAMETER_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INTERFACE_CLASS", Self::VT_INTERFACE_CLASS, false)?
+            .visit_field::<f64>("MAX_AXIAL_LOAD_N", Self::VT_MAX_AXIAL_LOAD_N, false)?
+            .visit_field::<f64>("MAX_BENDING_MOMENT_NM", Self::VT_MAX_BENDING_MOMENT_NM, false)?
+            .visit_field::<bool>("IS_DECOUPLER", Self::VT_IS_DECOUPLER, false)?
+            .visit_field::<f64>("SEPARATION_IMPULSE_NS", Self::VT_SEPARATION_IMPULSE_NS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ROCAttachInterfaceArgs<'a> {
+    pub NODE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DIAMETER_M: f64,
+    pub INTERFACE_CLASS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MAX_AXIAL_LOAD_N: f64,
+    pub MAX_BENDING_MOMENT_NM: f64,
+    pub IS_DECOUPLER: bool,
+    pub SEPARATION_IMPULSE_NS: f64,
+}
+
+impl<'a> Default for ROCAttachInterfaceArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ROCAttachInterfaceArgs {
+            NODE_ID: None, // required field
+            DIAMETER_M: f64::NAN,
+            INTERFACE_CLASS: None,
+            MAX_AXIAL_LOAD_N: f64::NAN,
+            MAX_BENDING_MOMENT_NM: f64::NAN,
+            IS_DECOUPLER: false,
+            SEPARATION_IMPULSE_NS: f64::NAN,
+        }
+    }
+}
+
+pub struct ROCAttachInterfaceBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ROCAttachInterfaceBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_NODE_ID(&mut self, NODE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ROCAttachInterface::VT_NODE_ID, NODE_ID);
+    }
+
+    #[inline]
+    pub fn add_DIAMETER_M(&mut self, DIAMETER_M: f64) {
+        self.fbb_.push_slot::<f64>(ROCAttachInterface::VT_DIAMETER_M, DIAMETER_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_INTERFACE_CLASS(&mut self, INTERFACE_CLASS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ROCAttachInterface::VT_INTERFACE_CLASS, INTERFACE_CLASS);
+    }
+
+    #[inline]
+    pub fn add_MAX_AXIAL_LOAD_N(&mut self, MAX_AXIAL_LOAD_N: f64) {
+        self.fbb_.push_slot::<f64>(ROCAttachInterface::VT_MAX_AXIAL_LOAD_N, MAX_AXIAL_LOAD_N, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_BENDING_MOMENT_NM(&mut self, MAX_BENDING_MOMENT_NM: f64) {
+        self.fbb_.push_slot::<f64>(ROCAttachInterface::VT_MAX_BENDING_MOMENT_NM, MAX_BENDING_MOMENT_NM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_IS_DECOUPLER(&mut self, IS_DECOUPLER: bool) {
+        self.fbb_.push_slot::<bool>(ROCAttachInterface::VT_IS_DECOUPLER, IS_DECOUPLER, false);
+    }
+
+    #[inline]
+    pub fn add_SEPARATION_IMPULSE_NS(&mut self, SEPARATION_IMPULSE_NS: f64) {
+        self.fbb_.push_slot::<f64>(ROCAttachInterface::VT_SEPARATION_IMPULSE_NS, SEPARATION_IMPULSE_NS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ROCAttachInterfaceBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ROCAttachInterfaceBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ROCAttachInterface<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, ROCAttachInterface::VT_NODE_ID,"NODE_ID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ROCAttachInterface<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ROCAttachInterface");
+        ds.field("NODE_ID", &self.NODE_ID());
+        ds.field("DIAMETER_M", &self.DIAMETER_M());
+        ds.field("INTERFACE_CLASS", &self.INTERFACE_CLASS());
+        ds.field("MAX_AXIAL_LOAD_N", &self.MAX_AXIAL_LOAD_N());
+        ds.field("MAX_BENDING_MOMENT_NM", &self.MAX_BENDING_MOMENT_NM());
+        ds.field("IS_DECOUPLER", &self.IS_DECOUPLER());
+        ds.field("SEPARATION_IMPULSE_NS", &self.SEPARATION_IMPULSE_NS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ROCAttachInterfaceT {
+    pub NODE_ID: alloc::string::String,
+    pub DIAMETER_M: f64,
+    pub INTERFACE_CLASS: Option<alloc::string::String>,
+    pub MAX_AXIAL_LOAD_N: f64,
+    pub MAX_BENDING_MOMENT_NM: f64,
+    pub IS_DECOUPLER: bool,
+    pub SEPARATION_IMPULSE_NS: f64,
+}
+
+impl Default for ROCAttachInterfaceT {
+    fn default() -> Self {
+        Self {
+            NODE_ID: alloc::string::ToString::to_string(""),
+            DIAMETER_M: f64::NAN,
+            INTERFACE_CLASS: None,
+            MAX_AXIAL_LOAD_N: f64::NAN,
+            MAX_BENDING_MOMENT_NM: f64::NAN,
+            IS_DECOUPLER: false,
+            SEPARATION_IMPULSE_NS: f64::NAN,
+        }
+    }
+}
+
+impl ROCAttachInterfaceT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ROCAttachInterface<'b>> {
+        let NODE_ID = Some({
+            let x = &self.NODE_ID;
+            _fbb.create_string(x)
+        });
+        let DIAMETER_M = self.DIAMETER_M;
+        let INTERFACE_CLASS = self.INTERFACE_CLASS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MAX_AXIAL_LOAD_N = self.MAX_AXIAL_LOAD_N;
+        let MAX_BENDING_MOMENT_NM = self.MAX_BENDING_MOMENT_NM;
+        let IS_DECOUPLER = self.IS_DECOUPLER;
+        let SEPARATION_IMPULSE_NS = self.SEPARATION_IMPULSE_NS;
+        ROCAttachInterface::create(_fbb, &ROCAttachInterfaceArgs{
+            NODE_ID,
+            DIAMETER_M,
+            INTERFACE_CLASS,
+            MAX_AXIAL_LOAD_N,
+            MAX_BENDING_MOMENT_NM,
+            IS_DECOUPLER,
+            SEPARATION_IMPULSE_NS,
+        })
+    }
+}
+
 pub enum STAGEOffset {}
 
 /// Stage Details
@@ -1942,6 +2330,14 @@ impl<'a> STAGE<'a> {
     pub const VT_SEPARATION_OFFSET_S: ::flatbuffers::VOffsetT = 42;
     pub const VT_DROP_ON_BURNOUT: ::flatbuffers::VOffsetT = 44;
     pub const VT_AERO_POLAR: ::flatbuffers::VOffsetT = 46;
+    pub const VT_MAX_AXIAL_LOAD_N: ::flatbuffers::VOffsetT = 48;
+    pub const VT_MAX_BENDING_MOMENT_NM: ::flatbuffers::VOffsetT = 50;
+    pub const VT_MAX_DYNAMIC_PRESSURE_PA: ::flatbuffers::VOffsetT = 52;
+    pub const VT_MAX_HEAT_FLUX_W_M2: ::flatbuffers::VOffsetT = 54;
+    pub const VT_SEPARATION_IMPULSE_NS: ::flatbuffers::VOffsetT = 56;
+    pub const VT_UNIT_COST_USD: ::flatbuffers::VOffsetT = 58;
+    pub const VT_COST_YEAR: ::flatbuffers::VOffsetT = 60;
+    pub const VT_ATTACH_INTERFACES: ::flatbuffers::VOffsetT = 62;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1954,6 +2350,12 @@ impl<'a> STAGE<'a> {
         args: &'args STAGEArgs<'args>
     ) -> ::flatbuffers::WIPOffset<STAGE<'bldr>> {
         let mut builder = STAGEBuilder::new(_fbb);
+        builder.add_UNIT_COST_USD(args.UNIT_COST_USD);
+        builder.add_SEPARATION_IMPULSE_NS(args.SEPARATION_IMPULSE_NS);
+        builder.add_MAX_HEAT_FLUX_W_M2(args.MAX_HEAT_FLUX_W_M2);
+        builder.add_MAX_DYNAMIC_PRESSURE_PA(args.MAX_DYNAMIC_PRESSURE_PA);
+        builder.add_MAX_BENDING_MOMENT_NM(args.MAX_BENDING_MOMENT_NM);
+        builder.add_MAX_AXIAL_LOAD_N(args.MAX_AXIAL_LOAD_N);
         builder.add_SEPARATION_OFFSET_S(args.SEPARATION_OFFSET_S);
         builder.add_IGNITION_DELAY_S(args.IGNITION_DELAY_S);
         builder.add_DRAG_COEFFICIENT(args.DRAG_COEFFICIENT);
@@ -1965,6 +2367,7 @@ impl<'a> STAGE<'a> {
         builder.add_PROPELLANT_MASS_KG(args.PROPELLANT_MASS_KG);
         builder.add_BURN_DURATION(args.BURN_DURATION);
         builder.add_THRUST(args.THRUST);
+        if let Some(x) = args.ATTACH_INTERFACES { builder.add_ATTACH_INTERFACES(x); }
         if let Some(x) = args.AERO_POLAR { builder.add_AERO_POLAR(x); }
         if let Some(x) = args.COMPATIBLE_PARTNER_STAGES { builder.add_COMPATIBLE_PARTNER_STAGES(x); }
         if let Some(x) = args.MANUFACTURER_EPM_ID { builder.add_MANUFACTURER_EPM_ID(x); }
@@ -1972,6 +2375,7 @@ impl<'a> STAGE<'a> {
         if let Some(x) = args.FUEL_TYPE { builder.add_FUEL_TYPE(x); }
         if let Some(x) = args.ENGINES { builder.add_ENGINES(x); }
         builder.add_STAGE_NUMBER(args.STAGE_NUMBER);
+        builder.add_COST_YEAR(args.COST_YEAR);
         builder.add_RATED_REUSE_CYCLES(args.RATED_REUSE_CYCLES);
         builder.add_DROP_ON_BURNOUT(args.DROP_ON_BURNOUT);
         builder.add_RECOVERY_MODE(args.RECOVERY_MODE);
@@ -2014,6 +2418,16 @@ impl<'a> STAGE<'a> {
         let AERO_POLAR = self.AERO_POLAR().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let MAX_AXIAL_LOAD_N = self.MAX_AXIAL_LOAD_N();
+        let MAX_BENDING_MOMENT_NM = self.MAX_BENDING_MOMENT_NM();
+        let MAX_DYNAMIC_PRESSURE_PA = self.MAX_DYNAMIC_PRESSURE_PA();
+        let MAX_HEAT_FLUX_W_M2 = self.MAX_HEAT_FLUX_W_M2();
+        let SEPARATION_IMPULSE_NS = self.SEPARATION_IMPULSE_NS();
+        let UNIT_COST_USD = self.UNIT_COST_USD();
+        let COST_YEAR = self.COST_YEAR();
+        let ATTACH_INTERFACES = self.ATTACH_INTERFACES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         STAGET {
             STAGE_NUMBER,
             ENGINES,
@@ -2037,6 +2451,14 @@ impl<'a> STAGE<'a> {
             SEPARATION_OFFSET_S,
             DROP_ON_BURNOUT,
             AERO_POLAR,
+            MAX_AXIAL_LOAD_N,
+            MAX_BENDING_MOMENT_NM,
+            MAX_DYNAMIC_PRESSURE_PA,
+            MAX_HEAT_FLUX_W_M2,
+            SEPARATION_IMPULSE_NS,
+            UNIT_COST_USD,
+            COST_YEAR,
+            ATTACH_INTERFACES,
         }
     }
 
@@ -2244,6 +2666,78 @@ impl<'a> STAGE<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCAeroPolarPoint>>>>(STAGE::VT_AERO_POLAR, None)}
     }
+
+    /// Rated axial structural load limit of this stage, N. NaN: not stated.
+    #[inline]
+    pub fn MAX_AXIAL_LOAD_N(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STAGE::VT_MAX_AXIAL_LOAD_N, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Rated lateral bending moment limit of this stage, N*m. NaN: not stated.
+    #[inline]
+    pub fn MAX_BENDING_MOMENT_NM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STAGE::VT_MAX_BENDING_MOMENT_NM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Rated maximum dynamic pressure limit, Pa. NaN: not stated.
+    #[inline]
+    pub fn MAX_DYNAMIC_PRESSURE_PA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STAGE::VT_MAX_DYNAMIC_PRESSURE_PA, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Rated stagnation heat flux limit, W/m^2. NaN: not stated.
+    #[inline]
+    pub fn MAX_HEAT_FLUX_W_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STAGE::VT_MAX_HEAT_FLUX_W_M2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Separation impulse applied when this stage jettisons, N*s. NaN: not stated.
+    #[inline]
+    pub fn SEPARATION_IMPULSE_NS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STAGE::VT_SEPARATION_IMPULSE_NS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Published stage unit cost, USD. NaN: not stated.
+    #[inline]
+    pub fn UNIT_COST_USD(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STAGE::VT_UNIT_COST_USD, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Calendar year of UNIT_COST_USD. -1: not stated.
+    #[inline]
+    pub fn COST_YEAR(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(STAGE::VT_COST_YEAR, Some(-1)).unwrap()}
+    }
+
+    /// Mechanical mating interfaces supported by this stage.
+    #[inline]
+    pub fn ATTACH_INTERFACES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCAttachInterface<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCAttachInterface>>>>(STAGE::VT_ATTACH_INTERFACES, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for STAGE<'_> {
@@ -2274,6 +2768,14 @@ impl ::flatbuffers::Verifiable for STAGE<'_> {
             .visit_field::<f64>("SEPARATION_OFFSET_S", Self::VT_SEPARATION_OFFSET_S, false)?
             .visit_field::<bool>("DROP_ON_BURNOUT", Self::VT_DROP_ON_BURNOUT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ROCAeroPolarPoint>>>>("AERO_POLAR", Self::VT_AERO_POLAR, false)?
+            .visit_field::<f64>("MAX_AXIAL_LOAD_N", Self::VT_MAX_AXIAL_LOAD_N, false)?
+            .visit_field::<f64>("MAX_BENDING_MOMENT_NM", Self::VT_MAX_BENDING_MOMENT_NM, false)?
+            .visit_field::<f64>("MAX_DYNAMIC_PRESSURE_PA", Self::VT_MAX_DYNAMIC_PRESSURE_PA, false)?
+            .visit_field::<f64>("MAX_HEAT_FLUX_W_M2", Self::VT_MAX_HEAT_FLUX_W_M2, false)?
+            .visit_field::<f64>("SEPARATION_IMPULSE_NS", Self::VT_SEPARATION_IMPULSE_NS, false)?
+            .visit_field::<f64>("UNIT_COST_USD", Self::VT_UNIT_COST_USD, false)?
+            .visit_field::<i16>("COST_YEAR", Self::VT_COST_YEAR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ROCAttachInterface>>>>("ATTACH_INTERFACES", Self::VT_ATTACH_INTERFACES, false)?
             .finish();
         Ok(())
     }
@@ -2302,6 +2804,14 @@ pub struct STAGEArgs<'a> {
     pub SEPARATION_OFFSET_S: f64,
     pub DROP_ON_BURNOUT: bool,
     pub AERO_POLAR: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCAeroPolarPoint<'a>>>>>,
+    pub MAX_AXIAL_LOAD_N: f64,
+    pub MAX_BENDING_MOMENT_NM: f64,
+    pub MAX_DYNAMIC_PRESSURE_PA: f64,
+    pub MAX_HEAT_FLUX_W_M2: f64,
+    pub SEPARATION_IMPULSE_NS: f64,
+    pub UNIT_COST_USD: f64,
+    pub COST_YEAR: i16,
+    pub ATTACH_INTERFACES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCAttachInterface<'a>>>>>,
 }
 
 impl<'a> Default for STAGEArgs<'a> {
@@ -2330,6 +2840,14 @@ impl<'a> Default for STAGEArgs<'a> {
             SEPARATION_OFFSET_S: f64::NAN,
             DROP_ON_BURNOUT: true,
             AERO_POLAR: None,
+            MAX_AXIAL_LOAD_N: f64::NAN,
+            MAX_BENDING_MOMENT_NM: f64::NAN,
+            MAX_DYNAMIC_PRESSURE_PA: f64::NAN,
+            MAX_HEAT_FLUX_W_M2: f64::NAN,
+            SEPARATION_IMPULSE_NS: f64::NAN,
+            UNIT_COST_USD: f64::NAN,
+            COST_YEAR: -1,
+            ATTACH_INTERFACES: None,
         }
     }
 }
@@ -2451,6 +2969,46 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> STAGEBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_MAX_AXIAL_LOAD_N(&mut self, MAX_AXIAL_LOAD_N: f64) {
+        self.fbb_.push_slot::<f64>(STAGE::VT_MAX_AXIAL_LOAD_N, MAX_AXIAL_LOAD_N, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_BENDING_MOMENT_NM(&mut self, MAX_BENDING_MOMENT_NM: f64) {
+        self.fbb_.push_slot::<f64>(STAGE::VT_MAX_BENDING_MOMENT_NM, MAX_BENDING_MOMENT_NM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_DYNAMIC_PRESSURE_PA(&mut self, MAX_DYNAMIC_PRESSURE_PA: f64) {
+        self.fbb_.push_slot::<f64>(STAGE::VT_MAX_DYNAMIC_PRESSURE_PA, MAX_DYNAMIC_PRESSURE_PA, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_HEAT_FLUX_W_M2(&mut self, MAX_HEAT_FLUX_W_M2: f64) {
+        self.fbb_.push_slot::<f64>(STAGE::VT_MAX_HEAT_FLUX_W_M2, MAX_HEAT_FLUX_W_M2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SEPARATION_IMPULSE_NS(&mut self, SEPARATION_IMPULSE_NS: f64) {
+        self.fbb_.push_slot::<f64>(STAGE::VT_SEPARATION_IMPULSE_NS, SEPARATION_IMPULSE_NS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_UNIT_COST_USD(&mut self, UNIT_COST_USD: f64) {
+        self.fbb_.push_slot::<f64>(STAGE::VT_UNIT_COST_USD, UNIT_COST_USD, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_COST_YEAR(&mut self, COST_YEAR: i16) {
+        self.fbb_.push_slot::<i16>(STAGE::VT_COST_YEAR, COST_YEAR, -1);
+    }
+
+    #[inline]
+    pub fn add_ATTACH_INTERFACES(&mut self, ATTACH_INTERFACES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ROCAttachInterface<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(STAGE::VT_ATTACH_INTERFACES, ATTACH_INTERFACES);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> STAGEBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         STAGEBuilder {
@@ -2491,6 +3049,14 @@ impl ::core::fmt::Debug for STAGE<'_> {
         ds.field("SEPARATION_OFFSET_S", &self.SEPARATION_OFFSET_S());
         ds.field("DROP_ON_BURNOUT", &self.DROP_ON_BURNOUT());
         ds.field("AERO_POLAR", &self.AERO_POLAR());
+        ds.field("MAX_AXIAL_LOAD_N", &self.MAX_AXIAL_LOAD_N());
+        ds.field("MAX_BENDING_MOMENT_NM", &self.MAX_BENDING_MOMENT_NM());
+        ds.field("MAX_DYNAMIC_PRESSURE_PA", &self.MAX_DYNAMIC_PRESSURE_PA());
+        ds.field("MAX_HEAT_FLUX_W_M2", &self.MAX_HEAT_FLUX_W_M2());
+        ds.field("SEPARATION_IMPULSE_NS", &self.SEPARATION_IMPULSE_NS());
+        ds.field("UNIT_COST_USD", &self.UNIT_COST_USD());
+        ds.field("COST_YEAR", &self.COST_YEAR());
+        ds.field("ATTACH_INTERFACES", &self.ATTACH_INTERFACES());
         ds.finish()
     }
 }
@@ -2520,6 +3086,14 @@ pub struct STAGET {
     pub SEPARATION_OFFSET_S: f64,
     pub DROP_ON_BURNOUT: bool,
     pub AERO_POLAR: Option<alloc::vec::Vec<ROCAeroPolarPointT>>,
+    pub MAX_AXIAL_LOAD_N: f64,
+    pub MAX_BENDING_MOMENT_NM: f64,
+    pub MAX_DYNAMIC_PRESSURE_PA: f64,
+    pub MAX_HEAT_FLUX_W_M2: f64,
+    pub SEPARATION_IMPULSE_NS: f64,
+    pub UNIT_COST_USD: f64,
+    pub COST_YEAR: i16,
+    pub ATTACH_INTERFACES: Option<alloc::vec::Vec<ROCAttachInterfaceT>>,
 }
 
 impl Default for STAGET {
@@ -2547,6 +3121,14 @@ impl Default for STAGET {
             SEPARATION_OFFSET_S: f64::NAN,
             DROP_ON_BURNOUT: true,
             AERO_POLAR: None,
+            MAX_AXIAL_LOAD_N: f64::NAN,
+            MAX_BENDING_MOMENT_NM: f64::NAN,
+            MAX_DYNAMIC_PRESSURE_PA: f64::NAN,
+            MAX_HEAT_FLUX_W_M2: f64::NAN,
+            SEPARATION_IMPULSE_NS: f64::NAN,
+            UNIT_COST_USD: f64::NAN,
+            COST_YEAR: -1,
+            ATTACH_INTERFACES: None,
         }
     }
 }
@@ -2590,6 +3172,16 @@ impl STAGET {
         let AERO_POLAR = self.AERO_POLAR.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let MAX_AXIAL_LOAD_N = self.MAX_AXIAL_LOAD_N;
+        let MAX_BENDING_MOMENT_NM = self.MAX_BENDING_MOMENT_NM;
+        let MAX_DYNAMIC_PRESSURE_PA = self.MAX_DYNAMIC_PRESSURE_PA;
+        let MAX_HEAT_FLUX_W_M2 = self.MAX_HEAT_FLUX_W_M2;
+        let SEPARATION_IMPULSE_NS = self.SEPARATION_IMPULSE_NS;
+        let UNIT_COST_USD = self.UNIT_COST_USD;
+        let COST_YEAR = self.COST_YEAR;
+        let ATTACH_INTERFACES = self.ATTACH_INTERFACES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         STAGE::create(_fbb, &STAGEArgs{
             STAGE_NUMBER,
             ENGINES,
@@ -2613,6 +3205,14 @@ impl STAGET {
             SEPARATION_OFFSET_S,
             DROP_ON_BURNOUT,
             AERO_POLAR,
+            MAX_AXIAL_LOAD_N,
+            MAX_BENDING_MOMENT_NM,
+            MAX_DYNAMIC_PRESSURE_PA,
+            MAX_HEAT_FLUX_W_M2,
+            SEPARATION_IMPULSE_NS,
+            UNIT_COST_USD,
+            COST_YEAR,
+            ATTACH_INTERFACES,
         })
     }
 }
@@ -2849,6 +3449,13 @@ impl<'a> ENGINE<'a> {
     pub const VT_WATER_MASS_FRACTION: ::flatbuffers::VOffsetT = 38;
     pub const VT_WATER_AFTERBURNED_MASS_FRACTION: ::flatbuffers::VOffsetT = 40;
     pub const VT_FIGURE_SOURCES: ::flatbuffers::VOffsetT = 42;
+    pub const VT_MIN_THROTTLE_FRACTION: ::flatbuffers::VOffsetT = 44;
+    pub const VT_MAX_GIMBAL_DEG: ::flatbuffers::VOffsetT = 46;
+    pub const VT_GIMBAL_RATE_DEG_S: ::flatbuffers::VOffsetT = 48;
+    pub const VT_MAX_RESTARTS: ::flatbuffers::VOffsetT = 50;
+    pub const VT_DRY_MASS_KG: ::flatbuffers::VOffsetT = 52;
+    pub const VT_UNIT_COST_USD: ::flatbuffers::VOffsetT = 54;
+    pub const VT_COST_YEAR: ::flatbuffers::VOffsetT = 56;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2861,6 +3468,11 @@ impl<'a> ENGINE<'a> {
         args: &'args ENGINEArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ENGINE<'bldr>> {
         let mut builder = ENGINEBuilder::new(_fbb);
+        builder.add_UNIT_COST_USD(args.UNIT_COST_USD);
+        builder.add_DRY_MASS_KG(args.DRY_MASS_KG);
+        builder.add_GIMBAL_RATE_DEG_S(args.GIMBAL_RATE_DEG_S);
+        builder.add_MAX_GIMBAL_DEG(args.MAX_GIMBAL_DEG);
+        builder.add_MIN_THROTTLE_FRACTION(args.MIN_THROTTLE_FRACTION);
         builder.add_WATER_AFTERBURNED_MASS_FRACTION(args.WATER_AFTERBURNED_MASS_FRACTION);
         builder.add_WATER_MASS_FRACTION(args.WATER_MASS_FRACTION);
         builder.add_ALUMINA_MASS_FRACTION(args.ALUMINA_MASS_FRACTION);
@@ -2880,6 +3492,8 @@ impl<'a> ENGINE<'a> {
         if let Some(x) = args.OXIDIZER { builder.add_OXIDIZER(x); }
         builder.add_COUNT(args.COUNT);
         if let Some(x) = args.ENGINE_NAME { builder.add_ENGINE_NAME(x); }
+        builder.add_COST_YEAR(args.COST_YEAR);
+        builder.add_MAX_RESTARTS(args.MAX_RESTARTS);
         builder.add_TYPE(args.TYPE);
         builder.finish()
     }
@@ -2913,6 +3527,13 @@ impl<'a> ENGINE<'a> {
         let FIGURE_SOURCES = self.FIGURE_SOURCES().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let MIN_THROTTLE_FRACTION = self.MIN_THROTTLE_FRACTION();
+        let MAX_GIMBAL_DEG = self.MAX_GIMBAL_DEG();
+        let GIMBAL_RATE_DEG_S = self.GIMBAL_RATE_DEG_S();
+        let MAX_RESTARTS = self.MAX_RESTARTS();
+        let DRY_MASS_KG = self.DRY_MASS_KG();
+        let UNIT_COST_USD = self.UNIT_COST_USD();
+        let COST_YEAR = self.COST_YEAR();
         ENGINET {
             ENGINE_NAME,
             TYPE,
@@ -2934,6 +3555,13 @@ impl<'a> ENGINE<'a> {
             WATER_MASS_FRACTION,
             WATER_AFTERBURNED_MASS_FRACTION,
             FIGURE_SOURCES,
+            MIN_THROTTLE_FRACTION,
+            MAX_GIMBAL_DEG,
+            GIMBAL_RATE_DEG_S,
+            MAX_RESTARTS,
+            DRY_MASS_KG,
+            UNIT_COST_USD,
+            COST_YEAR,
         }
     }
 
@@ -3122,6 +3750,69 @@ impl<'a> ENGINE<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCFigureSource>>>>(ENGINE::VT_FIGURE_SOURCES, None)}
     }
+
+    /// Minimum sustainable throttle fraction [0, 1]. NaN: not stated.
+    #[inline]
+    pub fn MIN_THROTTLE_FRACTION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_MIN_THROTTLE_FRACTION, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Maximum thrust-vectoring gimbal deflection half-angle, degrees. NaN: not stated.
+    #[inline]
+    pub fn MAX_GIMBAL_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_MAX_GIMBAL_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Maximum gimbal slew rate, degrees/s. NaN: not stated.
+    #[inline]
+    pub fn GIMBAL_RATE_DEG_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_GIMBAL_RATE_DEG_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Rated in-flight engine restart count (0 = single burn). -1: not stated.
+    #[inline]
+    pub fn MAX_RESTARTS(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(ENGINE::VT_MAX_RESTARTS, Some(-1)).unwrap()}
+    }
+
+    /// Dry mass of one engine assembly, kg. NaN: not stated.
+    #[inline]
+    pub fn DRY_MASS_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_DRY_MASS_KG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Published unit cost of one engine, USD. NaN: not stated.
+    #[inline]
+    pub fn UNIT_COST_USD(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_UNIT_COST_USD, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Calendar year of UNIT_COST_USD. -1: not stated.
+    #[inline]
+    pub fn COST_YEAR(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(ENGINE::VT_COST_YEAR, Some(-1)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ENGINE<'_> {
@@ -3150,6 +3841,13 @@ impl ::flatbuffers::Verifiable for ENGINE<'_> {
             .visit_field::<f64>("WATER_MASS_FRACTION", Self::VT_WATER_MASS_FRACTION, false)?
             .visit_field::<f64>("WATER_AFTERBURNED_MASS_FRACTION", Self::VT_WATER_AFTERBURNED_MASS_FRACTION, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ROCFigureSource>>>>("FIGURE_SOURCES", Self::VT_FIGURE_SOURCES, false)?
+            .visit_field::<f64>("MIN_THROTTLE_FRACTION", Self::VT_MIN_THROTTLE_FRACTION, false)?
+            .visit_field::<f64>("MAX_GIMBAL_DEG", Self::VT_MAX_GIMBAL_DEG, false)?
+            .visit_field::<f64>("GIMBAL_RATE_DEG_S", Self::VT_GIMBAL_RATE_DEG_S, false)?
+            .visit_field::<i16>("MAX_RESTARTS", Self::VT_MAX_RESTARTS, false)?
+            .visit_field::<f64>("DRY_MASS_KG", Self::VT_DRY_MASS_KG, false)?
+            .visit_field::<f64>("UNIT_COST_USD", Self::VT_UNIT_COST_USD, false)?
+            .visit_field::<i16>("COST_YEAR", Self::VT_COST_YEAR, false)?
             .finish();
         Ok(())
     }
@@ -3176,6 +3874,13 @@ pub struct ENGINEArgs<'a> {
     pub WATER_MASS_FRACTION: f64,
     pub WATER_AFTERBURNED_MASS_FRACTION: f64,
     pub FIGURE_SOURCES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCFigureSource<'a>>>>>,
+    pub MIN_THROTTLE_FRACTION: f64,
+    pub MAX_GIMBAL_DEG: f64,
+    pub GIMBAL_RATE_DEG_S: f64,
+    pub MAX_RESTARTS: i16,
+    pub DRY_MASS_KG: f64,
+    pub UNIT_COST_USD: f64,
+    pub COST_YEAR: i16,
 }
 
 impl<'a> Default for ENGINEArgs<'a> {
@@ -3202,6 +3907,13 @@ impl<'a> Default for ENGINEArgs<'a> {
             WATER_MASS_FRACTION: f64::NAN,
             WATER_AFTERBURNED_MASS_FRACTION: f64::NAN,
             FIGURE_SOURCES: None,
+            MIN_THROTTLE_FRACTION: f64::NAN,
+            MAX_GIMBAL_DEG: f64::NAN,
+            GIMBAL_RATE_DEG_S: f64::NAN,
+            MAX_RESTARTS: -1,
+            DRY_MASS_KG: f64::NAN,
+            UNIT_COST_USD: f64::NAN,
+            COST_YEAR: -1,
         }
     }
 }
@@ -3313,6 +4025,41 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ENGINEBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_MIN_THROTTLE_FRACTION(&mut self, MIN_THROTTLE_FRACTION: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_MIN_THROTTLE_FRACTION, MIN_THROTTLE_FRACTION, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_GIMBAL_DEG(&mut self, MAX_GIMBAL_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_MAX_GIMBAL_DEG, MAX_GIMBAL_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_GIMBAL_RATE_DEG_S(&mut self, GIMBAL_RATE_DEG_S: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_GIMBAL_RATE_DEG_S, GIMBAL_RATE_DEG_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_RESTARTS(&mut self, MAX_RESTARTS: i16) {
+        self.fbb_.push_slot::<i16>(ENGINE::VT_MAX_RESTARTS, MAX_RESTARTS, -1);
+    }
+
+    #[inline]
+    pub fn add_DRY_MASS_KG(&mut self, DRY_MASS_KG: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_DRY_MASS_KG, DRY_MASS_KG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_UNIT_COST_USD(&mut self, UNIT_COST_USD: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_UNIT_COST_USD, UNIT_COST_USD, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_COST_YEAR(&mut self, COST_YEAR: i16) {
+        self.fbb_.push_slot::<i16>(ENGINE::VT_COST_YEAR, COST_YEAR, -1);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ENGINEBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ENGINEBuilder {
@@ -3351,6 +4098,13 @@ impl ::core::fmt::Debug for ENGINE<'_> {
         ds.field("WATER_MASS_FRACTION", &self.WATER_MASS_FRACTION());
         ds.field("WATER_AFTERBURNED_MASS_FRACTION", &self.WATER_AFTERBURNED_MASS_FRACTION());
         ds.field("FIGURE_SOURCES", &self.FIGURE_SOURCES());
+        ds.field("MIN_THROTTLE_FRACTION", &self.MIN_THROTTLE_FRACTION());
+        ds.field("MAX_GIMBAL_DEG", &self.MAX_GIMBAL_DEG());
+        ds.field("GIMBAL_RATE_DEG_S", &self.GIMBAL_RATE_DEG_S());
+        ds.field("MAX_RESTARTS", &self.MAX_RESTARTS());
+        ds.field("DRY_MASS_KG", &self.DRY_MASS_KG());
+        ds.field("UNIT_COST_USD", &self.UNIT_COST_USD());
+        ds.field("COST_YEAR", &self.COST_YEAR());
         ds.finish()
     }
 }
@@ -3378,6 +4132,13 @@ pub struct ENGINET {
     pub WATER_MASS_FRACTION: f64,
     pub WATER_AFTERBURNED_MASS_FRACTION: f64,
     pub FIGURE_SOURCES: Option<alloc::vec::Vec<ROCFigureSourceT>>,
+    pub MIN_THROTTLE_FRACTION: f64,
+    pub MAX_GIMBAL_DEG: f64,
+    pub GIMBAL_RATE_DEG_S: f64,
+    pub MAX_RESTARTS: i16,
+    pub DRY_MASS_KG: f64,
+    pub UNIT_COST_USD: f64,
+    pub COST_YEAR: i16,
 }
 
 impl Default for ENGINET {
@@ -3403,6 +4164,13 @@ impl Default for ENGINET {
             WATER_MASS_FRACTION: f64::NAN,
             WATER_AFTERBURNED_MASS_FRACTION: f64::NAN,
             FIGURE_SOURCES: None,
+            MIN_THROTTLE_FRACTION: f64::NAN,
+            MAX_GIMBAL_DEG: f64::NAN,
+            GIMBAL_RATE_DEG_S: f64::NAN,
+            MAX_RESTARTS: -1,
+            DRY_MASS_KG: f64::NAN,
+            UNIT_COST_USD: f64::NAN,
+            COST_YEAR: -1,
         }
     }
 }
@@ -3440,6 +4208,13 @@ impl ENGINET {
         let FIGURE_SOURCES = self.FIGURE_SOURCES.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let MIN_THROTTLE_FRACTION = self.MIN_THROTTLE_FRACTION;
+        let MAX_GIMBAL_DEG = self.MAX_GIMBAL_DEG;
+        let GIMBAL_RATE_DEG_S = self.GIMBAL_RATE_DEG_S;
+        let MAX_RESTARTS = self.MAX_RESTARTS;
+        let DRY_MASS_KG = self.DRY_MASS_KG;
+        let UNIT_COST_USD = self.UNIT_COST_USD;
+        let COST_YEAR = self.COST_YEAR;
         ENGINE::create(_fbb, &ENGINEArgs{
             ENGINE_NAME,
             TYPE,
@@ -3461,6 +4236,13 @@ impl ENGINET {
             WATER_MASS_FRACTION,
             WATER_AFTERBURNED_MASS_FRACTION,
             FIGURE_SOURCES,
+            MIN_THROTTLE_FRACTION,
+            MAX_GIMBAL_DEG,
+            GIMBAL_RATE_DEG_S,
+            MAX_RESTARTS,
+            DRY_MASS_KG,
+            UNIT_COST_USD,
+            COST_YEAR,
         })
     }
 }

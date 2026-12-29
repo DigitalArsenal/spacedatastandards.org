@@ -86,5 +86,29 @@ class pvsWarning private constructor() {
          * So fast that Newtonian motion no longer holds.
          */
         const val NEAR_LIGHT_SPEED: UByte = 20u
+        /**
+         * Aerothermal heat flux exceeded structural thermal limit.
+         */
+        const val OVERHEAT: UByte = 21u
+        /**
+         * Structural axial or bending Margin of Safety went negative.
+         */
+        const val STRUCTURAL_OVERLOAD: UByte = 22u
+        /**
+         * Parachute deployed outside its dynamic-pressure or speed envelope.
+         */
+        const val CHUTE_SHRED: UByte = 23u
+        /**
+         * Launch escape or abort sequence is active.
+         */
+        const val ABORT_ACTIVE: UByte = 24u
+        /**
+         * Engines running while pad hold-down clamps remain engaged.
+         */
+        const val PAD_CLAMPED: UByte = 25u
+        /**
+         * Trajectory or catch approach outside safety corridor.
+         */
+        const val OUT_OF_CORRIDOR: UByte = 26u
     }
 }

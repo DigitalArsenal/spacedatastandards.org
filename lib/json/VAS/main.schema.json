@@ -1,0 +1,989 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "pvnSourceKind" : {
+      "type" : "string",
+      "enum": ["Unspecified", "ElementSet", "Ephemeris", "Observation", "Reference", "Forecast", "Model"]
+    },
+    "pvnLicenseClass" : {
+      "type" : "string",
+      "enum": ["Unspecified", "Reproducible", "CiteOnly", "ShareAlike", "NonCommercial"]
+    },
+    "rocEscapeType" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "TRACTOR_TOWER", "PUSHER_INTEGRATED", "EJECTION_SEAT"]
+    },
+    "ENGINE_TYPE" : {
+      "type" : "string",
+      "enum": ["LIQUID", "SOLID", "HYBRID", "ION", "NUCLEAR_THERMAL", "OTHER", "TURBOJET", "TURBOFAN", "RAMJET", "SCRAMJET", "DUAL_MODE_SCRAMJET"]
+    },
+    "rocFigureBasis" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "PUBLISHED", "MEASURED", "MODELED", "DERIVED", "ASSUMED"]
+    },
+    "StageRecoveryMode" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "EXPENDABLE", "VTVL_PROPULSIVE", "TOWER_CATCH", "WINGED_RUNWAY", "PARACHUTE", "OTHER"]
+    },
+    "vasAssemblyKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "LAUNCH_VEHICLE", "SPACECRAFT", "ORBITAL_STATION", "SURFACE_OUTPOST", "SUBASSEMBLY"]
+    },
+    "vasSymmetryMode" : {
+      "type" : "string",
+      "enum": ["NONE", "RADIAL", "MIRROR"]
+    },
+    "vasActionKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "IGNITE_ENGINE", "SHUTDOWN_ENGINE", "DECOUPLE", "DEPLOY_FAIRING", "DEPLOY_PARACHUTE", "DEPLOY_LANDING_LEG", "TOGGLE_RCS", "TOGGLE_SOLAR", "TOGGLE_ANTENNA", "TOGGLE_DOCKING_PORT", "ABORT_ESCAPE", "DEPLOY_GRID_FINS", "CUSTOM"]
+    },
+    "PVNSourceReceipt" : {
+      "type" : "object",
+      "description" : "One retrieval of the source identified by the enclosing PVN.",
+      "properties" : {
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "RFC 3339 UTC time of retrieval with three fractional digits."
+              },
+        "SOURCE_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters."
+              },
+        "SOURCE_BYTES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Number of bytes covered by SOURCE_SHA256, including only the bytes\nreceived for a range request."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Public location of the retrieved material, free of access credentials."
+              },
+        "SOURCE_VERSION" : {
+                "type" : "string",
+                "description" : "Verbatim revision, edition or update marker when the source supplies one."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVN" : {
+      "type" : "object",
+      "description" : "Product Provenance",
+      "properties" : {
+        "SOURCE_ID" : {
+                "type" : "string",
+                "description" : "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources."
+              },
+        "SOURCE_KIND" : {
+                "$ref" : "#/definitions/pvnSourceKind",
+                "description" : "What kind of data the source supplies."
+              },
+        "ORIGINATOR" : {
+                "type" : "string",
+                "description" : "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage."
+              },
+        "PROVIDER_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data."
+              },
+        "PRODUCER" : {
+                "type" : "string",
+                "description" : "Identifier of the software that made the product from the source data,\nwith its version when it has one."
+              },
+        "LICENSE_CLASS" : {
+                "$ref" : "#/definitions/pvnLicenseClass",
+                "description" : "What the source's terms permit for the product."
+              },
+        "LICENSE_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register."
+              },
+        "LINEAGE" : {
+                "type" : "string",
+                "description" : "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL)."
+              },
+        "SOURCE_VERSION" : {
+                "type" : "string",
+                "description" : "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp."
+              },
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "RFC 3339 UTC fixed-millisecond time the source material was retrieved.\nFor several retrievals this is the latest time in SOURCE_RECEIPTS."
+              },
+        "SOURCE_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes."
+              },
+        "SOURCE_BYTES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated."
+              },
+        "PRODUCER_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+              },
+        "SOURCE_RECEIPTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PVNSourceReceipt"},
+                "description" : "An absent or empty vector leaves the scalar fields above in effect\nfor one retrieval.\nFor several retrievals, list every capture of the same SOURCE_ID\nand SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.\nOrder by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,\nascending by UTF-8 bytes with an absent revision treated as empty.\nLeave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and\nSOURCE_BYTES at zero. Each digest and length describes one retrieval."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ROC" : {
+      "type" : "object",
+      "description" : "Rocket Configuration",
+      "properties" : {
+        "NAME" : {
+                "type" : "string",
+                "description" : "Rocket Name"
+              },
+        "FAMILY" : {
+                "type" : "string",
+                "description" : "Rocket Family"
+              },
+        "VARIANT" : {
+                "type" : "string",
+                "description" : "Rocket Variant"
+              },
+        "STAGES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/STAGE"},
+                "description" : "Stages in the Rocket"
+              },
+        "SUSTAINERS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/SUSTAINER"},
+                "description" : "Sustainers in the Rocket"
+              },
+        "HUMAN_RATED" : {
+                "type" : "boolean",
+                "description" : "True when a source states that the vehicle is rated to carry people.\nFalse: not rated, or not stated."
+              },
+        "LAUNCH_ESCAPE_SYSTEM" : {
+                "$ref" : "#/definitions/ROCLaunchEscapeSystem",
+                "description" : "The system that carries the crew away from a failing vehicle. It is not\none of STAGES. Absent: none, or not stated."
+              },
+        "EQUIPMENT_BAY" : {
+                "$ref" : "#/definitions/ROCEquipmentBay",
+                "description" : "The bay that carries the vehicle's avionics and guidance. Absent: not stated."
+              },
+        "UNIT_COST_USD" : {
+                "type" : "number",
+                "description" : "Published launch or vehicle unit cost, USD. NaN: not stated."
+              },
+        "COST_YEAR" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Calendar year of UNIT_COST_USD. -1: not stated."
+              },
+        "FIGURE_SOURCES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ROCFigureSource"},
+                "description" : "Sources supporting top-level ROC figures (including UNIT_COST_USD)."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ROCLaunchEscapeSystem" : {
+      "type" : "object",
+      "description" : "Launch Escape System",
+      "properties" : {
+        "ESCAPE_TYPE" : {
+                "$ref" : "#/definitions/rocEscapeType",
+                "description" : "How the system pulls or pushes the crew clear."
+              },
+        "PROPELLANT_TYPE" : {
+                "type" : "string",
+                "description" : "Propellant, such as \"SOLID\" or \"NTO/MMH\", as the source names it."
+              },
+        "THRUST_KN" : {
+                "type" : "number",
+                "description" : "Total thrust of the abort motors, kN. NaN: not stated."
+              },
+        "PAD_ABORT_CAPABLE" : {
+                "type" : "boolean",
+                "description" : "True when it can save the crew from the pad, before liftoff."
+              },
+        "MAX_Q_ABORT_CAPABLE" : {
+                "type" : "boolean",
+                "description" : "True when it can save the crew at maximum dynamic pressure."
+              },
+        "JETTISON_ALTITUDE_KM" : {
+                "type" : "number",
+                "description" : "Altitude at which it is jettisoned on a normal ascent, km. NaN: not\nstated, or never jettisoned."
+              },
+        "JETTISON_TIME_S" : {
+                "type" : "number",
+                "description" : "Time after liftoff at which it is jettisoned on a normal ascent, s. NaN:\nnot stated, or never jettisoned."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ROCEquipmentBay" : {
+      "type" : "object",
+      "description" : "Equipment Bay",
+      "properties" : {
+        "NAME" : {
+                "type" : "string",
+                "description" : "Name of the bay, as its maker names it."
+              },
+        "MASS_KG" : {
+                "type" : "number",
+                "description" : "Mass, kg. NaN: not stated."
+              },
+        "HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Height, m. NaN: not stated."
+              },
+        "DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Outer diameter, m. NaN: not stated."
+              },
+        "AVIONICS_NOTES" : {
+                "type" : "string",
+                "description" : "What the bay carries."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ROCAeroPolarPoint" : {
+      "type" : "object",
+      "description" : "One aerodynamic polar point (Mach, angle of attack, Cd, Cl, L/D) for full-force atmospheric flight.\nNaN means not stated.",
+      "properties" : {
+        "MACH" : {
+                "type" : "number",
+                "description" : "Freestream Mach number."
+              },
+        "ALPHA_DEG" : {
+                "type" : "number",
+                "description" : "Angle of attack, degrees."
+              },
+        "CD" : {
+                "type" : "number",
+                "description" : "Drag coefficient referenced to REFERENCE_AREA_M2."
+              },
+        "CL" : {
+                "type" : "number",
+                "description" : "Lift coefficient referenced to REFERENCE_AREA_M2."
+              },
+        "L_OVER_D" : {
+                "type" : "number",
+                "description" : "Lift-to-drag ratio at this flight condition."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ROCFigureSource" : {
+      "type" : "object",
+      "description" : "The source of one or more figures of the table that carries this entry.\nA figure without an entry has no source, and a reader that needs a\nsourced figure refuses it.",
+      "properties" : {
+        "FIELDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "IDL names of the fields this source supports, such as\nSPECIFIC_IMPULSE_VACUUM_S."
+              },
+        "BASIS" : {
+                "$ref" : "#/definitions/rocFigureBasis",
+                "description" : "How the figures were obtained."
+              },
+        "CITATION" : {
+                "type" : "string",
+                "description" : "Title, publisher and date of the document, with its page or table."
+              },
+        "URL" : {
+                "type" : "string",
+                "description" : "Where the document is served."
+              },
+        "NOTES" : {
+                "type" : "string",
+                "description" : "Conversion, derivation or caveat."
+              }
+      },
+      "required" : ["FIELDS", "CITATION"],
+      "additionalProperties" : false
+    },
+    "ROCAttachInterface" : {
+      "type" : "object",
+      "description" : "Mechanical mating interface declared on a stage or structural adapter.\n3D socket transforms live on $VAM.ATTACH_SOCKETS; this table carries mating compatibility and load limits.",
+      "properties" : {
+        "NODE_ID" : {
+                "type" : "string",
+                "description" : "Stable socket identifier matching VAMAttachSocket.SOCKET_ID (e.g. \"top\", \"bottom\", \"radial_0\")."
+              },
+        "DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Mating interface outer diameter, m. NaN: not stated."
+              },
+        "INTERFACE_CLASS" : {
+                "type" : "string",
+                "description" : "Interface family (e.g. \"PAF_1194\", \"INTERSTAGE_3.66M\", \"RADIAL_STRAP_ON\", \"IDSS_REV_F\")."
+              },
+        "MAX_AXIAL_LOAD_N" : {
+                "type" : "number",
+                "description" : "Rated axial compressive/tensile load limit, N. NaN: not stated."
+              },
+        "MAX_BENDING_MOMENT_NM" : {
+                "type" : "number",
+                "description" : "Rated bending moment limit, N*m. NaN: not stated."
+              },
+        "IS_DECOUPLER" : {
+                "type" : "boolean",
+                "description" : "True when this interface includes a separation decoupler mechanism."
+              },
+        "SEPARATION_IMPULSE_NS" : {
+                "type" : "number",
+                "description" : "Separation impulse imparted on decouple, N*s. NaN: not stated."
+              }
+      },
+      "required" : ["NODE_ID"],
+      "additionalProperties" : false
+    },
+    "STAGE" : {
+      "type" : "object",
+      "description" : "Stage Details",
+      "properties" : {
+        "STAGE_NUMBER" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Stage Number, from 1 in the order of ignition. Stages of the same\nSTAGE_NUMBER ignite together: a core and its strap-on boosters are two\nSTAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and\nBURN_DURATION. A stage without strap-ons has its number to itself."
+              },
+        "ENGINES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ENGINE"},
+                "description" : "Engines Used in This Stage"
+              },
+        "FUEL_TYPE" : {
+                "type" : "string",
+                "description" : "Fuel Type Used in This Stage"
+              },
+        "THRUST" : {
+                "type" : "number",
+                "description" : "Thrust Produced by This Stage (in Newtons)"
+              },
+        "BURN_DURATION" : {
+                "type" : "number",
+                "description" : "Duration of the Burn (in Seconds)"
+              },
+        "PROPELLANT_MASS_KG" : {
+                "type" : "number",
+                "description" : "Usable propellant at ignition, kg. NaN: not stated."
+              },
+        "DRY_MASS_KG" : {
+                "type" : "number",
+                "description" : "Mass without usable propellant, kg. NaN: not stated."
+              },
+        "FIGURE_SOURCES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ROCFigureSource"},
+                "description" : "Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D."
+              },
+        "REUSABLE" : {
+                "type" : "boolean",
+                "description" : "True when a source states that the stage is built to fly again. False: it\nis not, or not stated."
+              },
+        "RECOVERY_MODE" : {
+                "$ref" : "#/definitions/StageRecoveryMode",
+                "description" : "How it comes back."
+              },
+        "RATED_REUSE_CYCLES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Number of flights it is rated for. 0: not stated."
+              },
+        "MANUFACTURER_EPM_ID" : {
+                "type" : "string",
+                "description" : "$EPM.ORGANIZATION_ID of the organization that makes the stage, for a\nvehicle whose stages have several makers. Absent: unresolved, never\nfilled by a guess."
+              },
+        "COMPATIBLE_PARTNER_STAGES" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Identifiers of the stages of other makers that it can be mated to."
+              },
+        "HYPERSONIC_L_OVER_D" : {
+                "type" : "number",
+                "description" : "Lift over drag at hypersonic speed, for a stage that glides back. NaN: not\nstated."
+              },
+        "DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Outer diameter of the stage, m. NaN: not stated."
+              },
+        "LENGTH_M" : {
+                "type" : "number",
+                "description" : "Overall length of the stage, m. NaN: not stated."
+              },
+        "REFERENCE_AREA_M2" : {
+                "type" : "number",
+                "description" : "Aerodynamic reference cross-sectional area, m^2. NaN: not stated."
+              },
+        "DRAG_COEFFICIENT" : {
+                "type" : "number",
+                "description" : "Nominal axial drag coefficient referenced to REFERENCE_AREA_M2. NaN: not stated."
+              },
+        "IGNITION_DELAY_S" : {
+                "type" : "number",
+                "description" : "Delay after prior stage burnout or liftoff before ignition, s. NaN: not stated."
+              },
+        "SEPARATION_OFFSET_S" : {
+                "type" : "number",
+                "description" : "Delay after burnout before stage jettison / separation, s. NaN: not stated."
+              },
+        "DROP_ON_BURNOUT" : {
+                "type" : "boolean",
+                "description" : "True when this stage separates and drops after burnout."
+              },
+        "AERO_POLAR" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ROCAeroPolarPoint"},
+                "description" : "Tabulated aerodynamic polar points across Mach / angle-of-attack regimes."
+              },
+        "MAX_AXIAL_LOAD_N" : {
+                "type" : "number",
+                "description" : "Rated axial structural load limit of this stage, N. NaN: not stated."
+              },
+        "MAX_BENDING_MOMENT_NM" : {
+                "type" : "number",
+                "description" : "Rated lateral bending moment limit of this stage, N*m. NaN: not stated."
+              },
+        "MAX_DYNAMIC_PRESSURE_PA" : {
+                "type" : "number",
+                "description" : "Rated maximum dynamic pressure limit, Pa. NaN: not stated."
+              },
+        "MAX_HEAT_FLUX_W_M2" : {
+                "type" : "number",
+                "description" : "Rated stagnation heat flux limit, W/m^2. NaN: not stated."
+              },
+        "SEPARATION_IMPULSE_NS" : {
+                "type" : "number",
+                "description" : "Separation impulse applied when this stage jettisons, N*s. NaN: not stated."
+              },
+        "UNIT_COST_USD" : {
+                "type" : "number",
+                "description" : "Published stage unit cost, USD. NaN: not stated."
+              },
+        "COST_YEAR" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Calendar year of UNIT_COST_USD. -1: not stated."
+              },
+        "ATTACH_INTERFACES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ROCAttachInterface"},
+                "description" : "Mechanical mating interfaces supported by this stage."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "SUSTAINER" : {
+      "type" : "object",
+      "description" : "Sustainer Details",
+      "properties" : {
+        "SUSTAINER_NAME" : {
+                "type" : "string",
+                "description" : "Name of the Sustainer"
+              },
+        "THRUST" : {
+                "type" : "number",
+                "description" : "Thrust Produced by the Sustainer (in Newtons)"
+              },
+        "BURN_DURATION" : {
+                "type" : "number",
+                "description" : "Duration of the Burn (in Seconds)"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ENGINE" : {
+      "type" : "object",
+      "description" : "Engine Details",
+      "properties" : {
+        "ENGINE_NAME" : {
+                "type" : "string",
+                "description" : "Engine Name"
+              },
+        "TYPE" : {
+                "$ref" : "#/definitions/ENGINE_TYPE",
+                "description" : "Type of Engine"
+              },
+        "THRUST" : {
+                "type" : "number",
+                "description" : "Thrust Produced by the Engine (in Newtons)"
+              },
+        "COUNT" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Number of engines like this one that burn together in the stage. -1: not\nstated."
+              },
+        "THRUST_SEA_LEVEL_N" : {
+                "type" : "number",
+                "description" : "Thrust at sea level, N."
+              },
+        "THRUST_VACUUM_N" : {
+                "type" : "number",
+                "description" : "Thrust in vacuum, N."
+              },
+        "SPECIFIC_IMPULSE_SEA_LEVEL_S" : {
+                "type" : "number",
+                "description" : "Specific impulse at sea level (101325 Pa), s."
+              },
+        "SPECIFIC_IMPULSE_VACUUM_S" : {
+                "type" : "number",
+                "description" : "Specific impulse in vacuum, s."
+              },
+        "NOZZLE_EXIT_DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Inner diameter of the nozzle at its exit plane, m."
+              },
+        "NOZZLE_EXIT_PRESSURE_PA" : {
+                "type" : "number",
+                "description" : "Static pressure of the exhaust at the exit plane, Pa."
+              },
+        "EXHAUST_EXIT_TEMPERATURE_K" : {
+                "type" : "number",
+                "description" : "Static temperature of the exhaust at the exit plane, K."
+              },
+        "EXHAUST_SPECIFIC_HEAT_RATIO" : {
+                "type" : "number",
+                "description" : "Ratio of specific heats of the exhaust during its expansion."
+              },
+        "EXHAUST_HEAT_RELEASE_J_PER_KG" : {
+                "type" : "number",
+                "description" : "Heat released per kg of propellant once the exhaust has burned completely\nin air, water as vapour, J/kg."
+              },
+        "OXIDIZER" : {
+                "type" : "string",
+                "description" : "Oxidizer, such as \"LOX\", \"N2O4\" or \"AP\". For a solid motor, the oxidizer\nof the grain."
+              },
+        "FUEL" : {
+                "type" : "string",
+                "description" : "Fuel, such as \"RP-1\", \"LH2\", \"CH4\" or \"Al/PBAN\"."
+              },
+        "SOOT_MASS_FRACTION" : {
+                "type" : "number",
+                "description" : "Soot (black carbon) in the exhaust at the exit plane, kg per kg of\npropellant, any turbine exhaust included."
+              },
+        "ALUMINA_MASS_FRACTION" : {
+                "type" : "number",
+                "description" : "Alumina (Al2O3) in the exhaust, kg per kg of propellant."
+              },
+        "WATER_MASS_FRACTION" : {
+                "type" : "number",
+                "description" : "Water vapour in the exhaust at the exit plane, kg per kg of propellant."
+              },
+        "WATER_AFTERBURNED_MASS_FRACTION" : {
+                "type" : "number",
+                "description" : "Water vapour once the exhaust's hydrogen has burned completely in air, kg\nper kg of propellant. It exceeds WATER_MASS_FRACTION by the oxygen taken\nfrom the air."
+              },
+        "FIGURE_SOURCES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ROCFigureSource"},
+                "description" : "Sources of the figures from COUNT on."
+              },
+        "MIN_THROTTLE_FRACTION" : {
+                "type" : "number",
+                "description" : "Minimum sustainable throttle fraction [0, 1]. NaN: not stated."
+              },
+        "MAX_GIMBAL_DEG" : {
+                "type" : "number",
+                "description" : "Maximum thrust-vectoring gimbal deflection half-angle, degrees. NaN: not stated."
+              },
+        "GIMBAL_RATE_DEG_S" : {
+                "type" : "number",
+                "description" : "Maximum gimbal slew rate, degrees/s. NaN: not stated."
+              },
+        "MAX_RESTARTS" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Rated in-flight engine restart count (0 = single burn). -1: not stated."
+              },
+        "DRY_MASS_KG" : {
+                "type" : "number",
+                "description" : "Dry mass of one engine assembly, kg. NaN: not stated."
+              },
+        "UNIT_COST_USD" : {
+                "type" : "number",
+                "description" : "Published unit cost of one engine, USD. NaN: not stated."
+              },
+        "COST_YEAR" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Calendar year of UNIT_COST_USD. -1: not stated."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "VASVector3" : {
+      "type" : "object",
+      "description" : "Three-component double vector in SI meters (or kg*m^2 for principal inertia).",
+      "properties" : {
+        "X" : {
+                "type" : "number"
+              },
+        "Y" : {
+                "type" : "number"
+              },
+        "Z" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "VASQuaternion" : {
+      "type" : "object",
+      "description" : "Unit quaternion (W scalar part).",
+      "properties" : {
+        "X" : {
+                "type" : "number"
+              },
+        "Y" : {
+                "type" : "number"
+              },
+        "Z" : {
+                "type" : "number"
+              },
+        "W" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "VASPart" : {
+      "type" : "object",
+      "description" : "One placed real-hardware part instance in the assembly tree.",
+      "properties" : {
+        "PART_INSTANCE_ID" : {
+                "type" : "string",
+                "description" : "Unique part instance identifier within this $VAS."
+              },
+        "NAME" : {
+                "type" : "string",
+                "description" : "Human-readable part label (e.g. \"Merlin 1D Cluster (9x)\")."
+              },
+        "SOURCE_STANDARD" : {
+                "type" : "string",
+                "description" : "Canonical SDS code of the catalog part record (e.g. \"ROC\", \"SPC\", \"BUS\", \"PLD\")."
+              },
+        "SOURCE_ID" : {
+                "type" : "string",
+                "description" : "Catalog record identifier within SOURCE_STANDARD."
+              },
+        "SOURCE_CID" : {
+                "type" : "string",
+                "description" : "Optional CIDv1 of the exact signed catalog record on SDN."
+              },
+        "VAM_CID" : {
+                "type" : "string",
+                "description" : "Optional CIDv1 of the part's $VAM 3D visual asset manifest."
+              },
+        "PARENT_PART_ID" : {
+                "type" : "string",
+                "description" : "PART_INSTANCE_ID of the parent part; empty for the root part."
+              },
+        "PARENT_ATTACH_NODE_ID" : {
+                "type" : "string",
+                "description" : "Named attach socket ID on the parent part."
+              },
+        "CHILD_ATTACH_NODE_ID" : {
+                "type" : "string",
+                "description" : "Named attach socket ID on this child part."
+              },
+        "SYMMETRY_MODE" : {
+                "$ref" : "#/definitions/vasSymmetryMode",
+                "description" : "Symmetry replication mode and copy count (1 = single instance)."
+              },
+        "SYMMETRY_COUNT" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767
+              },
+        "LOCAL_POSITION_M" : {
+                "$ref" : "#/definitions/VASVector3",
+                "description" : "Local transform in parent frame (or assembly root frame), m and unit quaternion."
+              },
+        "LOCAL_ROTATION" : {
+                "$ref" : "#/definitions/VASQuaternion"
+              },
+        "DIAMETER_OVERRIDE_M" : {
+                "type" : "number",
+                "description" : "Optional outer diameter / length override for opt-in real-alloy parametric tanks, m."
+              },
+        "LENGTH_OVERRIDE_M" : {
+                "type" : "number"
+              },
+        "PROPELLANT_FILL_FRACTION" : {
+                "type" : "number",
+                "description" : "Propellant fill fraction [0, 1] at ignition; NaN for non-propellant parts."
+              },
+        "FUEL_CROSSFEED" : {
+                "type" : "boolean",
+                "description" : "True when propellant may crossfeed across this part's attach node."
+              },
+        "STAGE_GROUP_INDEX" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Staging group index (0 = liftoff stage); -1 when not staged."
+              },
+        "PAINT_COLOR_RGBA" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Optional RGBA paint tint (0xRRGGBBAA); 0 leaves default hardware PBR albedo."
+              },
+        "IS_PARAMETRIC_ALLOY" : {
+                "type" : "boolean",
+                "description" : "True only for opt-in Parametric Structural real-alloy tanks/fairings (Owner D1)."
+              },
+        "ALLOY_NAME" : {
+                "type" : "string",
+                "description" : "Real aerospace alloy designation (e.g. \"Al-Li 2195\", \"304L Stainless\", \"CFRP\")."
+              },
+        "DRY_MASS_KG" : {
+                "type" : "number",
+                "description" : "Resolved per-instance dry and propellant mass, kg. NaN until compiled."
+              },
+        "PROPELLANT_MASS_KG" : {
+                "type" : "number"
+              }
+      },
+      "required" : ["PART_INSTANCE_ID"],
+      "additionalProperties" : false
+    },
+    "VASStageGroup" : {
+      "type" : "object",
+      "description" : "One ordered staging group fired in sequence during launch or flight.",
+      "properties" : {
+        "STAGE_INDEX" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Stage activation order (0 = first/liftoff ignition)."
+              },
+        "LABEL" : {
+                "type" : "string",
+                "description" : "Short label (e.g. \"Liftoff (9x Merlin 1D)\", \"MECO + Stage Sep\")."
+              },
+        "PART_INSTANCE_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Part instances ignited, decoupled, or deployed when this stage triggers."
+              },
+        "IGNITION_DELAY_S" : {
+                "type" : "number",
+                "description" : "Delay after prior stage cutoff before ignition, s. NaN if immediate."
+              },
+        "SEPARATION_IMPULSE_NS" : {
+                "type" : "number",
+                "description" : "Separation impulse applied to detached sub-stack, N*s. NaN if none."
+              },
+        "HOT_STAGE" : {
+                "type" : "boolean",
+                "description" : "True when upper stage ignites prior to lower stage separation."
+              },
+        "STAGE_DRY_MASS_KG" : {
+                "type" : "number",
+                "description" : "Compiled stage performance budgets (WASM analysis/vehicle-compiler)."
+              },
+        "STAGE_WET_MASS_KG" : {
+                "type" : "number"
+              },
+        "STAGE_THRUST_SL_N" : {
+                "type" : "number"
+              },
+        "STAGE_THRUST_VAC_N" : {
+                "type" : "number"
+              },
+        "STAGE_TWR_SL" : {
+                "type" : "number"
+              },
+        "STAGE_TWR_VAC" : {
+                "type" : "number"
+              },
+        "STAGE_DELTA_V_SL_M_S" : {
+                "type" : "number"
+              },
+        "STAGE_DELTA_V_VAC_M_S" : {
+                "type" : "number"
+              },
+        "STAGE_BURN_TIME_S" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "VASActionGroup" : {
+      "type" : "object",
+      "description" : "One flight-key action binding on the assembled vehicle.",
+      "properties" : {
+        "GROUP_INDEX" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767
+              },
+        "KEY_LABEL" : {
+                "type" : "string"
+              },
+        "ACTION_KIND" : {
+                "$ref" : "#/definitions/vasActionKind"
+              },
+        "PART_INSTANCE_IDS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "VASMassProperties" : {
+      "type" : "object",
+      "description" : "Compiled aggregate mass, center of mass, inertia, and delta-v properties.",
+      "properties" : {
+        "DRY_MASS_KG" : {
+                "type" : "number"
+              },
+        "WET_MASS_KG" : {
+                "type" : "number"
+              },
+        "COM_DRY_M" : {
+                "$ref" : "#/definitions/VASVector3"
+              },
+        "COM_WET_M" : {
+                "$ref" : "#/definitions/VASVector3"
+              },
+        "INERTIA_DRY_KG_M2" : {
+                "$ref" : "#/definitions/VASVector3",
+                "description" : "Principal moments of inertia (Ixx, Iyy, Izz) about CoM, kg*m^2."
+              },
+        "INERTIA_WET_KG_M2" : {
+                "$ref" : "#/definitions/VASVector3"
+              },
+        "LENGTH_M" : {
+                "type" : "number"
+              },
+        "MAX_DIAMETER_M" : {
+                "type" : "number"
+              },
+        "REFERENCE_AREA_M2" : {
+                "type" : "number"
+              },
+        "TOTAL_DELTA_V_VAC_M_S" : {
+                "type" : "number"
+              },
+        "LIFTOFF_TWR_SL" : {
+                "type" : "number"
+              },
+        "ESTIMATED_COST_USD" : {
+                "type" : "number",
+                "description" : "Published aggregate hardware cost where sourced; NaN if unpublished."
+              },
+        "COST_YEAR" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767
+              }
+      },
+      "additionalProperties" : false
+    },
+    "VASStructuralSummary" : {
+      "type" : "object",
+      "description" : "Compiled aerodynamic stability and structural/thermal margin summary.",
+      "properties" : {
+        "MIN_MARGIN_OF_SAFETY" : {
+                "type" : "number",
+                "description" : "Minimum Margin of Safety across all joints and stages (negative = structural failure)."
+              },
+        "CRITICAL_PART_INSTANCE_ID" : {
+                "type" : "string",
+                "description" : "PART_INSTANCE_ID governing MIN_MARGIN_OF_SAFETY."
+              },
+        "MAX_Q_PA" : {
+                "type" : "number",
+                "description" : "Peak evaluated dynamic pressure, Pa."
+              },
+        "STATIC_STABILITY_MARGIN_CAL" : {
+                "type" : "number",
+                "description" : "Aerodynamic static stability margin in reference calibers (positive = stable)."
+              },
+        "CP_AXIAL_M" : {
+                "type" : "number",
+                "description" : "Center of pressure axial station in assembly frame, m."
+              },
+        "MAX_BENDING_MOMENT_NM" : {
+                "type" : "number",
+                "description" : "Peak evaluated root bending moment, N*m."
+              },
+        "MAX_AXIAL_LOAD_N" : {
+                "type" : "number",
+                "description" : "Peak evaluated axial compressive load, N."
+              },
+        "PART_STRESS_RATIOS" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Per-part structural utilization ratios aligned 1:1 with VAS.PARTS ([0..1+])."
+              },
+        "PART_THERMAL_RATIOS" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Per-part thermal utilization ratios aligned 1:1 with VAS.PARTS ([0..1+])."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "VAS" : {
+      "type" : "object",
+      "description" : "Vehicle Assembly Specification ($VAS)",
+      "properties" : {
+        "ID" : {
+                "type" : "string",
+                "description" : "Unique assembly identifier."
+              },
+        "NAME" : {
+                "type" : "string",
+                "description" : "Human-readable vehicle or outpost name."
+              },
+        "VERSION" : {
+                "type" : "string",
+                "description" : "SemVer or revision string for this assembly."
+              },
+        "ASSEMBLY_KIND" : {
+                "$ref" : "#/definitions/vasAssemblyKind"
+              },
+        "DESCRIPTION" : {
+                "type" : "string"
+              },
+        "PRESET_VEHICLE_NAME" : {
+                "type" : "string",
+                "description" : "Real-world vehicle preset name if derived from a flown vehicle (e.g. \"Falcon 9 Block 5\")."
+              },
+        "TARGET_SITE_ID" : {
+                "type" : "string",
+                "description" : "Selected launch complex or target site ($SIT.ID)."
+              },
+        "PARTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/VASPart"},
+                "description" : "Ordered list of parts forming the assembly DAG."
+              },
+        "STAGE_GROUPS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/VASStageGroup"},
+                "description" : "Ordered staging sequence."
+              },
+        "ACTION_GROUPS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/VASActionGroup"},
+                "description" : "Flight-key action bindings."
+              },
+        "MASS_PROPERTIES" : {
+                "$ref" : "#/definitions/VASMassProperties",
+                "description" : "Compiled mass, inertia, and delta-v rollup."
+              },
+        "STRUCTURAL_SUMMARY" : {
+                "$ref" : "#/definitions/VASStructuralSummary",
+                "description" : "Compiled aero stability and structural margin rollup."
+              },
+        "AERO_POLAR" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ROCAeroPolarPoint"},
+                "description" : "Compiled aerodynamic polar table across Mach/AoA regimes."
+              },
+        "COMPILED_VAM_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the baked runtime $VAM composite asset, if generated."
+              },
+        "COMPILED_ROC_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the compiled $ROC rocket configuration, if generated."
+              },
+        "AUTHOR_EPM_ID" : {
+                "type" : "string",
+                "description" : "$EPM.ORGANIZATION_ID or author key fingerprint of the builder."
+              },
+        "CREATED_AT" : {
+                "type" : "string",
+                "description" : "RFC 3339 UTC creation and modification timestamps."
+              },
+        "UPDATED_AT" : {
+                "type" : "string"
+              },
+        "ASSUMPTIONS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Explicit list of any assumed or derived figures carried by parts in this assembly."
+              },
+        "FIGURE_SOURCES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ROCFigureSource"},
+                "description" : "Supporting citations for assembly-level figures."
+              },
+        "PROVENANCE" : {
+                "$ref" : "#/definitions/PVN"
+              }
+      },
+      "required" : ["ID", "NAME"],
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/VAS"
+}

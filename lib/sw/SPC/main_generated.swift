@@ -16,8 +16,16 @@ public enum spcProductKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
   case unspecified = 0
   case bus = 1
   case payload = 2
+  ///  Rocket stage or propellant tank assembly.
+  case launchStage = 3
+  ///  Rocket engine, thruster, or solid motor assembly.
+  case propulsion = 4
+  ///  Fairing, interstage, adapter, decoupler, or truss module.
+  case structure = 5
+  ///  Parachute pack, heat shield, grid fin, or landing leg assembly.
+  case recovery = 6
 
-  public static var max: spcProductKind { return .payload }
+  public static var max: spcProductKind { return .recovery }
   public static var min: spcProductKind { return .unspecified }
 }
 
@@ -1452,6 +1460,172 @@ public struct SPCActuation: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   }
 }
 
+///  Structural load ratings and alloy properties for launch and vehicle hardware.
+public struct SPCStructural: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SPC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SPCStructural.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let MATERIAL_ALLOY: VOffset = 4
+    static let MAX_AXIAL_LOAD_N: VOffset = 6
+    static let MAX_BENDING_MOMENT_NM: VOffset = 8
+    static let MAX_DYNAMIC_PRESSURE_PA: VOffset = 10
+    static let MAX_HEAT_FLUX_W_M2: VOffset = 12
+    static let DIAMETER_M: VOffset = 14
+    static let LENGTH_M: VOffset = 16
+    static let WALL_THICKNESS_MM: VOffset = 18
+    static let SEPARATION_IMPULSE_NS: VOffset = 20
+  }
+
+  ///  Primary structural alloy or composite (e.g. "Al-Li 2195", "304L", "CFRP").
+  public var MATERIAL_ALLOY: String? { let o = _accessor.offset(VT.MATERIAL_ALLOY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MATERIAL_ALLOYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MATERIAL_ALLOY) }
+  public var MAX_AXIAL_LOAD_N: Double { let o = _accessor.offset(VT.MAX_AXIAL_LOAD_N); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var MAX_BENDING_MOMENT_NM: Double { let o = _accessor.offset(VT.MAX_BENDING_MOMENT_NM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var MAX_DYNAMIC_PRESSURE_PA: Double { let o = _accessor.offset(VT.MAX_DYNAMIC_PRESSURE_PA); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var MAX_HEAT_FLUX_W_M2: Double { let o = _accessor.offset(VT.MAX_HEAT_FLUX_W_M2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var DIAMETER_M: Double { let o = _accessor.offset(VT.DIAMETER_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var LENGTH_M: Double { let o = _accessor.offset(VT.LENGTH_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var WALL_THICKNESS_MM: Double { let o = _accessor.offset(VT.WALL_THICKNESS_MM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var SEPARATION_IMPULSE_NS: Double { let o = _accessor.offset(VT.SEPARATION_IMPULSE_NS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSPCStructural(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  public static func add(MATERIAL_ALLOY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MATERIAL_ALLOY, at: VT.MATERIAL_ALLOY) }
+  public static func add(MAX_AXIAL_LOAD_N: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_AXIAL_LOAD_N, def: .nan, at: VT.MAX_AXIAL_LOAD_N) }
+  public static func add(MAX_BENDING_MOMENT_NM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_BENDING_MOMENT_NM, def: .nan, at: VT.MAX_BENDING_MOMENT_NM) }
+  public static func add(MAX_DYNAMIC_PRESSURE_PA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_DYNAMIC_PRESSURE_PA, def: .nan, at: VT.MAX_DYNAMIC_PRESSURE_PA) }
+  public static func add(MAX_HEAT_FLUX_W_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_HEAT_FLUX_W_M2, def: .nan, at: VT.MAX_HEAT_FLUX_W_M2) }
+  public static func add(DIAMETER_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DIAMETER_M, def: .nan, at: VT.DIAMETER_M) }
+  public static func add(LENGTH_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LENGTH_M, def: .nan, at: VT.LENGTH_M) }
+  public static func add(WALL_THICKNESS_MM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WALL_THICKNESS_MM, def: .nan, at: VT.WALL_THICKNESS_MM) }
+  public static func add(SEPARATION_IMPULSE_NS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEPARATION_IMPULSE_NS, def: .nan, at: VT.SEPARATION_IMPULSE_NS) }
+  public static func endSPCStructural(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSPCStructural(
+    _ fbb: inout FlatBufferBuilder,
+    MATERIAL_ALLOYOffset MATERIAL_ALLOY: Offset = Offset(),
+    MAX_AXIAL_LOAD_N: Double = .nan,
+    MAX_BENDING_MOMENT_NM: Double = .nan,
+    MAX_DYNAMIC_PRESSURE_PA: Double = .nan,
+    MAX_HEAT_FLUX_W_M2: Double = .nan,
+    DIAMETER_M: Double = .nan,
+    LENGTH_M: Double = .nan,
+    WALL_THICKNESS_MM: Double = .nan,
+    SEPARATION_IMPULSE_NS: Double = .nan
+  ) -> Offset {
+    let __start = SPCStructural.startSPCStructural(&fbb)
+    SPCStructural.add(MATERIAL_ALLOY: MATERIAL_ALLOY, &fbb)
+    SPCStructural.add(MAX_AXIAL_LOAD_N: MAX_AXIAL_LOAD_N, &fbb)
+    SPCStructural.add(MAX_BENDING_MOMENT_NM: MAX_BENDING_MOMENT_NM, &fbb)
+    SPCStructural.add(MAX_DYNAMIC_PRESSURE_PA: MAX_DYNAMIC_PRESSURE_PA, &fbb)
+    SPCStructural.add(MAX_HEAT_FLUX_W_M2: MAX_HEAT_FLUX_W_M2, &fbb)
+    SPCStructural.add(DIAMETER_M: DIAMETER_M, &fbb)
+    SPCStructural.add(LENGTH_M: LENGTH_M, &fbb)
+    SPCStructural.add(WALL_THICKNESS_MM: WALL_THICKNESS_MM, &fbb)
+    SPCStructural.add(SEPARATION_IMPULSE_NS: SEPARATION_IMPULSE_NS, &fbb)
+    return SPCStructural.endSPCStructural(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.MATERIAL_ALLOY, fieldName: "MATERIAL_ALLOY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MAX_AXIAL_LOAD_N, fieldName: "MAX_AXIAL_LOAD_N", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_BENDING_MOMENT_NM, fieldName: "MAX_BENDING_MOMENT_NM", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_DYNAMIC_PRESSURE_PA, fieldName: "MAX_DYNAMIC_PRESSURE_PA", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_HEAT_FLUX_W_M2, fieldName: "MAX_HEAT_FLUX_W_M2", required: false, type: Double.self)
+    try _v.visit(field: VT.DIAMETER_M, fieldName: "DIAMETER_M", required: false, type: Double.self)
+    try _v.visit(field: VT.LENGTH_M, fieldName: "LENGTH_M", required: false, type: Double.self)
+    try _v.visit(field: VT.WALL_THICKNESS_MM, fieldName: "WALL_THICKNESS_MM", required: false, type: Double.self)
+    try _v.visit(field: VT.SEPARATION_IMPULSE_NS, fieldName: "SEPARATION_IMPULSE_NS", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  Recovery subsystem ratings (parachutes, landing legs, splashdown buoyancy).
+public struct SPCRecovery: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SPC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SPCRecovery.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let RECOVERY_TYPE: VOffset = 4
+    static let CHUTE_STAGE_COUNT: VOffset = 6
+    static let DEPLOY_ALTITUDE_M: VOffset = 8
+    static let DEPLOY_SPEED_LIMIT_M_S: VOffset = 10
+    static let CANOPY_CD_AREA_M2: VOffset = 12
+    static let INFLATION_TIME_S: VOffset = 14
+    static let STRUT_CRUSH_ENERGY_J: VOffset = 16
+    static let BUOYANCY_VOLUME_M3: VOffset = 18
+  }
+
+  ///  Recovery architecture (e.g. "DROGUE_MAIN_CHUTE", "CRUSHABLE_LEG", "GRID_FIN").
+  public var RECOVERY_TYPE: String? { let o = _accessor.offset(VT.RECOVERY_TYPE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RECOVERY_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RECOVERY_TYPE) }
+  public var CHUTE_STAGE_COUNT: Int16 { let o = _accessor.offset(VT.CHUTE_STAGE_COUNT); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  public var DEPLOY_ALTITUDE_M: Double { let o = _accessor.offset(VT.DEPLOY_ALTITUDE_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var DEPLOY_SPEED_LIMIT_M_S: Double { let o = _accessor.offset(VT.DEPLOY_SPEED_LIMIT_M_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var CANOPY_CD_AREA_M2: Double { let o = _accessor.offset(VT.CANOPY_CD_AREA_M2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var INFLATION_TIME_S: Double { let o = _accessor.offset(VT.INFLATION_TIME_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var STRUT_CRUSH_ENERGY_J: Double { let o = _accessor.offset(VT.STRUT_CRUSH_ENERGY_J); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var BUOYANCY_VOLUME_M3: Double { let o = _accessor.offset(VT.BUOYANCY_VOLUME_M3); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSPCRecovery(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  public static func add(RECOVERY_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECOVERY_TYPE, at: VT.RECOVERY_TYPE) }
+  public static func add(CHUTE_STAGE_COUNT: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CHUTE_STAGE_COUNT, def: -1, at: VT.CHUTE_STAGE_COUNT) }
+  public static func add(DEPLOY_ALTITUDE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPLOY_ALTITUDE_M, def: .nan, at: VT.DEPLOY_ALTITUDE_M) }
+  public static func add(DEPLOY_SPEED_LIMIT_M_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPLOY_SPEED_LIMIT_M_S, def: .nan, at: VT.DEPLOY_SPEED_LIMIT_M_S) }
+  public static func add(CANOPY_CD_AREA_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CANOPY_CD_AREA_M2, def: .nan, at: VT.CANOPY_CD_AREA_M2) }
+  public static func add(INFLATION_TIME_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INFLATION_TIME_S, def: .nan, at: VT.INFLATION_TIME_S) }
+  public static func add(STRUT_CRUSH_ENERGY_J: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STRUT_CRUSH_ENERGY_J, def: .nan, at: VT.STRUT_CRUSH_ENERGY_J) }
+  public static func add(BUOYANCY_VOLUME_M3: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BUOYANCY_VOLUME_M3, def: .nan, at: VT.BUOYANCY_VOLUME_M3) }
+  public static func endSPCRecovery(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSPCRecovery(
+    _ fbb: inout FlatBufferBuilder,
+    RECOVERY_TYPEOffset RECOVERY_TYPE: Offset = Offset(),
+    CHUTE_STAGE_COUNT: Int16 = -1,
+    DEPLOY_ALTITUDE_M: Double = .nan,
+    DEPLOY_SPEED_LIMIT_M_S: Double = .nan,
+    CANOPY_CD_AREA_M2: Double = .nan,
+    INFLATION_TIME_S: Double = .nan,
+    STRUT_CRUSH_ENERGY_J: Double = .nan,
+    BUOYANCY_VOLUME_M3: Double = .nan
+  ) -> Offset {
+    let __start = SPCRecovery.startSPCRecovery(&fbb)
+    SPCRecovery.add(RECOVERY_TYPE: RECOVERY_TYPE, &fbb)
+    SPCRecovery.add(CHUTE_STAGE_COUNT: CHUTE_STAGE_COUNT, &fbb)
+    SPCRecovery.add(DEPLOY_ALTITUDE_M: DEPLOY_ALTITUDE_M, &fbb)
+    SPCRecovery.add(DEPLOY_SPEED_LIMIT_M_S: DEPLOY_SPEED_LIMIT_M_S, &fbb)
+    SPCRecovery.add(CANOPY_CD_AREA_M2: CANOPY_CD_AREA_M2, &fbb)
+    SPCRecovery.add(INFLATION_TIME_S: INFLATION_TIME_S, &fbb)
+    SPCRecovery.add(STRUT_CRUSH_ENERGY_J: STRUT_CRUSH_ENERGY_J, &fbb)
+    SPCRecovery.add(BUOYANCY_VOLUME_M3: BUOYANCY_VOLUME_M3, &fbb)
+    return SPCRecovery.endSPCRecovery(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.RECOVERY_TYPE, fieldName: "RECOVERY_TYPE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CHUTE_STAGE_COUNT, fieldName: "CHUTE_STAGE_COUNT", required: false, type: Int16.self)
+    try _v.visit(field: VT.DEPLOY_ALTITUDE_M, fieldName: "DEPLOY_ALTITUDE_M", required: false, type: Double.self)
+    try _v.visit(field: VT.DEPLOY_SPEED_LIMIT_M_S, fieldName: "DEPLOY_SPEED_LIMIT_M_S", required: false, type: Double.self)
+    try _v.visit(field: VT.CANOPY_CD_AREA_M2, fieldName: "CANOPY_CD_AREA_M2", required: false, type: Double.self)
+    try _v.visit(field: VT.INFLATION_TIME_S, fieldName: "INFLATION_TIME_S", required: false, type: Double.self)
+    try _v.visit(field: VT.STRUT_CRUSH_ENERGY_J, fieldName: "STRUT_CRUSH_ENERGY_J", required: false, type: Double.self)
+    try _v.visit(field: VT.BUOYANCY_VOLUME_M3, fieldName: "BUOYANCY_VOLUME_M3", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
   static func validateVersion() { FlatBuffersVersion_25_12_19() }
@@ -1488,6 +1662,11 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let MAKER_ORGANIZATION_ID: VOffset = 46
     static let PHOTOS: VOffset = 48
     static let MODEL_3D: VOffset = 50
+    static let ROC_REF_ID: VOffset = 52
+    static let STRUCTURAL: VOffset = 54
+    static let RECOVERY: VOffset = 56
+    static let UNIT_COST_USD: VOffset = 58
+    static let COST_YEAR: VOffset = 60
   }
 
   ///  Product identifier, lowercase letters, digits and hyphens. Joins $OPP.ID and, for a bus, $BUS.ID.
@@ -1533,7 +1712,16 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var PHOTOS: FlatbufferVector<SPCPhoto> { return _accessor.vector(at: VT.PHOTOS, byteSize: 4) }
   ///  Our 3D model of the product. Absent: none made.
   public var MODEL_3D: SPCModel3D? { let o = _accessor.offset(VT.MODEL_3D); return o == 0 ? nil : SPCModel3D(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startSPC(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
+  ///  Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here).
+  public var ROC_REF_ID: String? { let o = _accessor.offset(VT.ROC_REF_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ROC_REF_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ROC_REF_ID) }
+  public var STRUCTURAL: SPCStructural? { let o = _accessor.offset(VT.STRUCTURAL); return o == 0 ? nil : SPCStructural(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var RECOVERY: SPCRecovery? { let o = _accessor.offset(VT.RECOVERY); return o == 0 ? nil : SPCRecovery(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Published unit cost, USD. NaN: not stated.
+  public var UNIT_COST_USD: Double { let o = _accessor.offset(VT.UNIT_COST_USD); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Calendar year of UNIT_COST_USD. -1: not stated.
+  public var COST_YEAR: Int16 { let o = _accessor.offset(VT.COST_YEAR); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  public static func startSPC(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 29) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(KIND: spcProductKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
   public static func add(ROLE: spcProductRole, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROLE.rawValue, def: 0, at: VT.ROLE) }
@@ -1558,6 +1746,11 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(MAKER_ORGANIZATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MAKER_ORGANIZATION_ID, at: VT.MAKER_ORGANIZATION_ID) }
   public static func addVectorOf(PHOTOS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PHOTOS, at: VT.PHOTOS) }
   public static func add(MODEL_3D: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODEL_3D, at: VT.MODEL_3D) }
+  public static func add(ROC_REF_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROC_REF_ID, at: VT.ROC_REF_ID) }
+  public static func add(STRUCTURAL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STRUCTURAL, at: VT.STRUCTURAL) }
+  public static func add(RECOVERY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECOVERY, at: VT.RECOVERY) }
+  public static func add(UNIT_COST_USD: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: UNIT_COST_USD, def: .nan, at: VT.UNIT_COST_USD) }
+  public static func add(COST_YEAR: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COST_YEAR, def: -1, at: VT.COST_YEAR) }
   public static func endSPC(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createSPC(
     _ fbb: inout FlatBufferBuilder,
@@ -1584,7 +1777,12 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ACTUATIONOffset ACTUATION: Offset = Offset(),
     MAKER_ORGANIZATION_IDOffset MAKER_ORGANIZATION_ID: Offset = Offset(),
     PHOTOSVectorOffset PHOTOS: Offset = Offset(),
-    MODEL_3DOffset MODEL_3D: Offset = Offset()
+    MODEL_3DOffset MODEL_3D: Offset = Offset(),
+    ROC_REF_IDOffset ROC_REF_ID: Offset = Offset(),
+    STRUCTURALOffset STRUCTURAL: Offset = Offset(),
+    RECOVERYOffset RECOVERY: Offset = Offset(),
+    UNIT_COST_USD: Double = .nan,
+    COST_YEAR: Int16 = -1
   ) -> Offset {
     let __start = SPC.startSPC(&fbb)
     SPC.add(ID: ID, &fbb)
@@ -1611,6 +1809,11 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SPC.add(MAKER_ORGANIZATION_ID: MAKER_ORGANIZATION_ID, &fbb)
     SPC.addVectorOf(PHOTOS: PHOTOS, &fbb)
     SPC.add(MODEL_3D: MODEL_3D, &fbb)
+    SPC.add(ROC_REF_ID: ROC_REF_ID, &fbb)
+    SPC.add(STRUCTURAL: STRUCTURAL, &fbb)
+    SPC.add(RECOVERY: RECOVERY, &fbb)
+    SPC.add(UNIT_COST_USD: UNIT_COST_USD, &fbb)
+    SPC.add(COST_YEAR: COST_YEAR, &fbb)
     return SPC.endSPC(&fbb, start: __start)
   }
 
@@ -1640,6 +1843,11 @@ public struct SPC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.MAKER_ORGANIZATION_ID, fieldName: "MAKER_ORGANIZATION_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.PHOTOS, fieldName: "PHOTOS", required: false, type: ForwardOffset<Vector<ForwardOffset<SPCPhoto>, SPCPhoto>>.self)
     try _v.visit(field: VT.MODEL_3D, fieldName: "MODEL_3D", required: false, type: ForwardOffset<SPCModel3D>.self)
+    try _v.visit(field: VT.ROC_REF_ID, fieldName: "ROC_REF_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STRUCTURAL, fieldName: "STRUCTURAL", required: false, type: ForwardOffset<SPCStructural>.self)
+    try _v.visit(field: VT.RECOVERY, fieldName: "RECOVERY", required: false, type: ForwardOffset<SPCRecovery>.self)
+    try _v.visit(field: VT.UNIT_COST_USD, fieldName: "UNIT_COST_USD", required: false, type: Double.self)
+    try _v.visit(field: VT.COST_YEAR, fieldName: "COST_YEAR", required: false, type: Int16.self)
     _v.finish()
   }
 }

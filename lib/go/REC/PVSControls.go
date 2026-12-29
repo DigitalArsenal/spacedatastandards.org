@@ -589,8 +589,162 @@ func (rcv *PVSControls) MutateFireSecondary(n bool) bool {
 	return rcv.MutateFIRE_SECONDARY(n)
 }
 
+/// True triggers the next staging event in the compiled assembly.
+func (rcv *PVSControls) STAGE_TRIGGER() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *PVSControls) StageTrigger() bool {
+	return rcv.STAGE_TRIGGER()
+}
+
+/// True triggers the next staging event in the compiled assembly.
+func (rcv *PVSControls) MutateSTAGE_TRIGGER(n bool) bool {
+	return rcv._tab.MutateBoolSlot(52, n)
+}
+
+func (rcv *PVSControls) MutateStageTrigger(n bool) bool {
+	return rcv.MutateSTAGE_TRIGGER(n)
+}
+
+/// True initiates launch escape / flight abort sequence.
+func (rcv *PVSControls) ABORT_TRIGGER() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *PVSControls) AbortTrigger() bool {
+	return rcv.ABORT_TRIGGER()
+}
+
+/// True initiates launch escape / flight abort sequence.
+func (rcv *PVSControls) MutateABORT_TRIGGER(n bool) bool {
+	return rcv._tab.MutateBoolSlot(54, n)
+}
+
+func (rcv *PVSControls) MutateAbortTrigger(n bool) bool {
+	return rcv.MutateABORT_TRIGGER(n)
+}
+
+/// True commands release of pad hold-down clamps once thrust permits.
+func (rcv *PVSControls) RELEASE_CLAMPS() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *PVSControls) ReleaseClamps() bool {
+	return rcv.RELEASE_CLAMPS()
+}
+
+/// True commands release of pad hold-down clamps once thrust permits.
+func (rcv *PVSControls) MutateRELEASE_CLAMPS(n bool) bool {
+	return rcv._tab.MutateBoolSlot(56, n)
+}
+
+func (rcv *PVSControls) MutateReleaseClamps(n bool) bool {
+	return rcv.MutateRELEASE_CLAMPS(n)
+}
+
+/// True commands next parachute stage deployment.
+func (rcv *PVSControls) DEPLOY_CHUTES() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *PVSControls) DeployChutes() bool {
+	return rcv.DEPLOY_CHUTES()
+}
+
+/// True commands next parachute stage deployment.
+func (rcv *PVSControls) MutateDEPLOY_CHUTES(n bool) bool {
+	return rcv._tab.MutateBoolSlot(58, n)
+}
+
+func (rcv *PVSControls) MutateDeployChutes(n bool) bool {
+	return rcv.MutateDEPLOY_CHUTES(n)
+}
+
+/// True enables reaction control thrusters.
+func (rcv *PVSControls) RCS_ENABLED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *PVSControls) RcsEnabled() bool {
+	return rcv.RCS_ENABLED()
+}
+
+/// True enables reaction control thrusters.
+func (rcv *PVSControls) MutateRCS_ENABLED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(60, n)
+}
+
+func (rcv *PVSControls) MutateRcsEnabled(n bool) bool {
+	return rcv.MutateRCS_ENABLED(n)
+}
+
+/// Bitmask of active $VAS flight action groups (bit i = group i).
+func (rcv *PVSControls) ACTION_GROUP_MASK() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *PVSControls) ActionGroupMask() uint32 {
+	return rcv.ACTION_GROUP_MASK()
+}
+
+/// Bitmask of active $VAS flight action groups (bit i = group i).
+func (rcv *PVSControls) MutateACTION_GROUP_MASK(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(62, n)
+}
+
+func (rcv *PVSControls) MutateActionGroupMask(n uint32) bool {
+	return rcv.MutateACTION_GROUP_MASK(n)
+}
+
+/// Aerodynamic grid-fin / body-flap control authority gain [0, 1].
+func (rcv *PVSControls) GRID_FIN_GAIN() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *PVSControls) GridFinGain() float32 {
+	return rcv.GRID_FIN_GAIN()
+}
+
+/// Aerodynamic grid-fin / body-flap control authority gain [0, 1].
+func (rcv *PVSControls) MutateGRID_FIN_GAIN(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(64, n)
+}
+
+func (rcv *PVSControls) MutateGridFinGain(n float32) bool {
+	return rcv.MutateGRID_FIN_GAIN(n)
+}
+
 func PVSControlsStart(builder *flatbuffers.Builder) {
-	builder.StartObject(24)
+	builder.StartObject(31)
 }
 func PVSControlsAddPITCH(builder *flatbuffers.Builder, PITCH float32) {
 	builder.PrependFloat32Slot(0, PITCH, 0.0)
@@ -741,6 +895,48 @@ func PVSControlsAddFIRE_SECONDARY(builder *flatbuffers.Builder, FIRE_SECONDARY b
 }
 func PVSControlsAddFireSecondary(builder *flatbuffers.Builder, FIRE_SECONDARY bool) {
 	PVSControlsAddFIRE_SECONDARY(builder, FIRE_SECONDARY)
+}
+func PVSControlsAddSTAGE_TRIGGER(builder *flatbuffers.Builder, STAGE_TRIGGER bool) {
+	builder.PrependBoolSlot(24, STAGE_TRIGGER, false)
+}
+func PVSControlsAddStageTrigger(builder *flatbuffers.Builder, STAGE_TRIGGER bool) {
+	PVSControlsAddSTAGE_TRIGGER(builder, STAGE_TRIGGER)
+}
+func PVSControlsAddABORT_TRIGGER(builder *flatbuffers.Builder, ABORT_TRIGGER bool) {
+	builder.PrependBoolSlot(25, ABORT_TRIGGER, false)
+}
+func PVSControlsAddAbortTrigger(builder *flatbuffers.Builder, ABORT_TRIGGER bool) {
+	PVSControlsAddABORT_TRIGGER(builder, ABORT_TRIGGER)
+}
+func PVSControlsAddRELEASE_CLAMPS(builder *flatbuffers.Builder, RELEASE_CLAMPS bool) {
+	builder.PrependBoolSlot(26, RELEASE_CLAMPS, false)
+}
+func PVSControlsAddReleaseClamps(builder *flatbuffers.Builder, RELEASE_CLAMPS bool) {
+	PVSControlsAddRELEASE_CLAMPS(builder, RELEASE_CLAMPS)
+}
+func PVSControlsAddDEPLOY_CHUTES(builder *flatbuffers.Builder, DEPLOY_CHUTES bool) {
+	builder.PrependBoolSlot(27, DEPLOY_CHUTES, false)
+}
+func PVSControlsAddDeployChutes(builder *flatbuffers.Builder, DEPLOY_CHUTES bool) {
+	PVSControlsAddDEPLOY_CHUTES(builder, DEPLOY_CHUTES)
+}
+func PVSControlsAddRCS_ENABLED(builder *flatbuffers.Builder, RCS_ENABLED bool) {
+	builder.PrependBoolSlot(28, RCS_ENABLED, false)
+}
+func PVSControlsAddRcsEnabled(builder *flatbuffers.Builder, RCS_ENABLED bool) {
+	PVSControlsAddRCS_ENABLED(builder, RCS_ENABLED)
+}
+func PVSControlsAddACTION_GROUP_MASK(builder *flatbuffers.Builder, ACTION_GROUP_MASK uint32) {
+	builder.PrependUint32Slot(29, ACTION_GROUP_MASK, 0)
+}
+func PVSControlsAddActionGroupMask(builder *flatbuffers.Builder, ACTION_GROUP_MASK uint32) {
+	PVSControlsAddACTION_GROUP_MASK(builder, ACTION_GROUP_MASK)
+}
+func PVSControlsAddGRID_FIN_GAIN(builder *flatbuffers.Builder, GRID_FIN_GAIN float32) {
+	builder.PrependFloat32Slot(30, GRID_FIN_GAIN, float32(math.NaN()))
+}
+func PVSControlsAddGridFinGain(builder *flatbuffers.Builder, GRID_FIN_GAIN float32) {
+	PVSControlsAddGRID_FIN_GAIN(builder, GRID_FIN_GAIN)
 }
 func PVSControlsEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

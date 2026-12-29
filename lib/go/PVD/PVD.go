@@ -946,8 +946,113 @@ func (rcv *PVD) PreviewImage(obj *OPPAssetRef) *OPPAssetRef {
 }
 
 /// A still picture for a menu, by its $VAM. Absent when there is none yet.
+/// Linked $VAS assembly ID for compiled multi-part vehicles.
+func (rcv *PVD) ASSEMBLY_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PVD) AssemblyId() []byte {
+	return rcv.ASSEMBLY_ID()
+}
+
+/// Linked $VAS assembly ID for compiled multi-part vehicles.
+/// CIDv1 of the $VAS assembly record driving this vehicle.
+func (rcv *PVD) ASSEMBLY_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(90))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PVD) AssemblyCid() []byte {
+	return rcv.ASSEMBLY_CID()
+}
+
+/// CIDv1 of the $VAS assembly record driving this vehicle.
+/// CIDv1 of the compiled $ROC rocket configuration record.
+func (rcv *PVD) ROC_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(92))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PVD) RocCid() []byte {
+	return rcv.ROC_CID()
+}
+
+/// CIDv1 of the compiled $ROC rocket configuration record.
+/// Number of discrete flight stages in the vehicle; -1 when not staged.
+func (rcv *PVD) STAGE_COUNT() int16 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(94))
+	if o != 0 {
+		return rcv._tab.GetInt16(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *PVD) StageCount() int16 {
+	return rcv.STAGE_COUNT()
+}
+
+/// Number of discrete flight stages in the vehicle; -1 when not staged.
+func (rcv *PVD) MutateSTAGE_COUNT(n int16) bool {
+	return rcv._tab.MutateInt16Slot(94, n)
+}
+
+func (rcv *PVD) MutateStageCount(n int16) bool {
+	return rcv.MutateSTAGE_COUNT(n)
+}
+
+/// Number of deployable parachute stages/canopies; -1 when none.
+func (rcv *PVD) PARACHUTE_COUNT() int16 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(96))
+	if o != 0 {
+		return rcv._tab.GetInt16(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *PVD) ParachuteCount() int16 {
+	return rcv.PARACHUTE_COUNT()
+}
+
+/// Number of deployable parachute stages/canopies; -1 when none.
+func (rcv *PVD) MutatePARACHUTE_COUNT(n int16) bool {
+	return rcv._tab.MutateInt16Slot(96, n)
+}
+
+func (rcv *PVD) MutateParachuteCount(n int16) bool {
+	return rcv.MutatePARACHUTE_COUNT(n)
+}
+
+/// Principal dry moments of inertia (Ixx, Iyy, Izz) about body origin, kg*m^2.
+func (rcv *PVD) EMPTY_INERTIA_KG_M2(obj *PVSVector) *PVSVector {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(98))
+	if o != 0 {
+		x := o + rcv._tab.Pos
+		if obj == nil {
+			obj = new(PVSVector)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *PVD) EmptyInertiaKgM2(obj *PVSVector) *PVSVector {
+	return rcv.EMPTY_INERTIA_KG_M2(obj)
+}
+
+/// Principal dry moments of inertia (Ixx, Iyy, Izz) about body origin, kg*m^2.
 func PVDStart(builder *flatbuffers.Builder) {
-	builder.StartObject(42)
+	builder.StartObject(48)
 }
 func PVDAddVEHICLE_ID(builder *flatbuffers.Builder, VEHICLE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(VEHICLE_ID), 0)
@@ -1230,6 +1335,42 @@ func PVDAddPREVIEW_IMAGE(builder *flatbuffers.Builder, PREVIEW_IMAGE flatbuffers
 }
 func PVDAddPreviewImage(builder *flatbuffers.Builder, PREVIEW_IMAGE flatbuffers.UOffsetT) {
 	PVDAddPREVIEW_IMAGE(builder, PREVIEW_IMAGE)
+}
+func PVDAddASSEMBLY_ID(builder *flatbuffers.Builder, ASSEMBLY_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(42, flatbuffers.UOffsetT(ASSEMBLY_ID), 0)
+}
+func PVDAddAssemblyId(builder *flatbuffers.Builder, ASSEMBLY_ID flatbuffers.UOffsetT) {
+	PVDAddASSEMBLY_ID(builder, ASSEMBLY_ID)
+}
+func PVDAddASSEMBLY_CID(builder *flatbuffers.Builder, ASSEMBLY_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(43, flatbuffers.UOffsetT(ASSEMBLY_CID), 0)
+}
+func PVDAddAssemblyCid(builder *flatbuffers.Builder, ASSEMBLY_CID flatbuffers.UOffsetT) {
+	PVDAddASSEMBLY_CID(builder, ASSEMBLY_CID)
+}
+func PVDAddROC_CID(builder *flatbuffers.Builder, ROC_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(44, flatbuffers.UOffsetT(ROC_CID), 0)
+}
+func PVDAddRocCid(builder *flatbuffers.Builder, ROC_CID flatbuffers.UOffsetT) {
+	PVDAddROC_CID(builder, ROC_CID)
+}
+func PVDAddSTAGE_COUNT(builder *flatbuffers.Builder, STAGE_COUNT int16) {
+	builder.PrependInt16Slot(45, STAGE_COUNT, -1)
+}
+func PVDAddStageCount(builder *flatbuffers.Builder, STAGE_COUNT int16) {
+	PVDAddSTAGE_COUNT(builder, STAGE_COUNT)
+}
+func PVDAddPARACHUTE_COUNT(builder *flatbuffers.Builder, PARACHUTE_COUNT int16) {
+	builder.PrependInt16Slot(46, PARACHUTE_COUNT, -1)
+}
+func PVDAddParachuteCount(builder *flatbuffers.Builder, PARACHUTE_COUNT int16) {
+	PVDAddPARACHUTE_COUNT(builder, PARACHUTE_COUNT)
+}
+func PVDAddEMPTY_INERTIA_KG_M2(builder *flatbuffers.Builder, EMPTY_INERTIA_KG_M2 flatbuffers.UOffsetT) {
+	builder.PrependStructSlot(47, flatbuffers.UOffsetT(EMPTY_INERTIA_KG_M2), 0)
+}
+func PVDAddEmptyInertiaKgM2(builder *flatbuffers.Builder, EMPTY_INERTIA_KG_M2 flatbuffers.UOffsetT) {
+	PVDAddEMPTY_INERTIA_KG_M2(builder, EMPTY_INERTIA_KG_M2)
 }
 func PVDEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -77,6 +77,8 @@ class ROCAeroPolarPoint
 
 class ROCFigureSource
 
+class ROCAttachInterface
+
 class STAGE
 
 class SUSTAINER
@@ -117,13 +119,24 @@ class ROC : flatbuffers.handle
     def EQUIPMENT_BAY() -> ROCEquipmentBay?:
         let o = flatbuffers.field_table(buf_, pos_, 18)
         return if o: ROCEquipmentBay { buf_, o } else: nil
+    /// Published launch or vehicle unit cost, USD. NaN: not stated.
+    def UNIT_COST_USD() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Calendar year of UNIT_COST_USD. -1: not stated.
+    def COST_YEAR() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 22, -1)
+    /// Sources supporting top-level ROC figures (including UNIT_COST_USD).
+    def FIGURE_SOURCES(i:int) -> ROCFigureSource:
+        return ROCFigureSource { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 24) + i * 4) }
+    def FIGURE_SOURCES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 24)
 
 def GetRootAsROC(buf:string): return ROC { buf, flatbuffers.indirect(buf, 0) }
 
 struct ROCBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(8)
+        b_.StartObject(11)
         return this
     def add_NAME(NAME:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, NAME)
@@ -149,6 +162,15 @@ struct ROCBuilder:
     def add_EQUIPMENT_BAY(EQUIPMENT_BAY:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(7, EQUIPMENT_BAY)
         return this
+    def add_UNIT_COST_USD(UNIT_COST_USD:float):
+        b_.PrependFloat64Slot(8, UNIT_COST_USD, nan)
+        return this
+    def add_COST_YEAR(COST_YEAR:int):
+        b_.PrependInt16Slot(9, COST_YEAR, -1)
+        return this
+    def add_FIGURE_SOURCES(FIGURE_SOURCES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, FIGURE_SOURCES)
+        return this
     def end():
         return b_.EndObject()
 
@@ -162,6 +184,13 @@ def ROCCreateSTAGESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
 def ROCStartSUSTAINERSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def ROCCreateSUSTAINERSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ROCStartFIGURESOURCESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ROCCreateFIGURESOURCESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
@@ -365,6 +394,62 @@ def ROCFigureSourceCreateFIELDSVector(b_:flatbuffers.builder, v_:[flatbuffers.of
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
+/// Mechanical mating interface declared on a stage or structural adapter.
+/// 3D socket transforms live on $VAM.ATTACH_SOCKETS; this table carries mating compatibility and load limits.
+class ROCAttachInterface : flatbuffers.handle
+    /// Stable socket identifier matching VAMAttachSocket.SOCKET_ID (e.g. "top", "bottom", "radial_0").
+    def NODE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Mating interface outer diameter, m. NaN: not stated.
+    def DIAMETER_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Interface family (e.g. "PAF_1194", "INTERSTAGE_3.66M", "RADIAL_STRAP_ON", "IDSS_REV_F").
+    def INTERFACE_CLASS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Rated axial compressive/tensile load limit, N. NaN: not stated.
+    def MAX_AXIAL_LOAD_N() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Rated bending moment limit, N*m. NaN: not stated.
+    def MAX_BENDING_MOMENT_NM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// True when this interface includes a separation decoupler mechanism.
+    def IS_DECOUPLER() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 14, 0))
+    /// Separation impulse imparted on decouple, N*s. NaN: not stated.
+    def SEPARATION_IMPULSE_NS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+
+def GetRootAsROCAttachInterface(buf:string): return ROCAttachInterface { buf, flatbuffers.indirect(buf, 0) }
+
+struct ROCAttachInterfaceBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_NODE_ID(NODE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, NODE_ID)
+        return this
+    def add_DIAMETER_M(DIAMETER_M:float):
+        b_.PrependFloat64Slot(1, DIAMETER_M, nan)
+        return this
+    def add_INTERFACE_CLASS(INTERFACE_CLASS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, INTERFACE_CLASS)
+        return this
+    def add_MAX_AXIAL_LOAD_N(MAX_AXIAL_LOAD_N:float):
+        b_.PrependFloat64Slot(3, MAX_AXIAL_LOAD_N, nan)
+        return this
+    def add_MAX_BENDING_MOMENT_NM(MAX_BENDING_MOMENT_NM:float):
+        b_.PrependFloat64Slot(4, MAX_BENDING_MOMENT_NM, nan)
+        return this
+    def add_IS_DECOUPLER(IS_DECOUPLER:bool):
+        b_.PrependBoolSlot(5, IS_DECOUPLER, 0)
+        return this
+    def add_SEPARATION_IMPULSE_NS(SEPARATION_IMPULSE_NS:float):
+        b_.PrependFloat64Slot(6, SEPARATION_IMPULSE_NS, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Stage Details
 class STAGE : flatbuffers.handle
     /// Stage Number, from 1 in the order of ignition. Stages of the same
@@ -448,13 +533,39 @@ class STAGE : flatbuffers.handle
         return ROCAeroPolarPoint { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 46) + i * 4) }
     def AERO_POLAR_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 46)
+    /// Rated axial structural load limit of this stage, N. NaN: not stated.
+    def MAX_AXIAL_LOAD_N() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 48, nan)
+    /// Rated lateral bending moment limit of this stage, N*m. NaN: not stated.
+    def MAX_BENDING_MOMENT_NM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 50, nan)
+    /// Rated maximum dynamic pressure limit, Pa. NaN: not stated.
+    def MAX_DYNAMIC_PRESSURE_PA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 52, nan)
+    /// Rated stagnation heat flux limit, W/m^2. NaN: not stated.
+    def MAX_HEAT_FLUX_W_M2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 54, nan)
+    /// Separation impulse applied when this stage jettisons, N*s. NaN: not stated.
+    def SEPARATION_IMPULSE_NS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 56, nan)
+    /// Published stage unit cost, USD. NaN: not stated.
+    def UNIT_COST_USD() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 58, nan)
+    /// Calendar year of UNIT_COST_USD. -1: not stated.
+    def COST_YEAR() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 60, -1)
+    /// Mechanical mating interfaces supported by this stage.
+    def ATTACH_INTERFACES(i:int) -> ROCAttachInterface:
+        return ROCAttachInterface { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 62) + i * 4) }
+    def ATTACH_INTERFACES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 62)
 
 def GetRootAsSTAGE(buf:string): return STAGE { buf, flatbuffers.indirect(buf, 0) }
 
 struct STAGEBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(22)
+        b_.StartObject(30)
         return this
     def add_STAGE_NUMBER(STAGE_NUMBER:int):
         b_.PrependInt32Slot(0, STAGE_NUMBER, 0)
@@ -522,6 +633,30 @@ struct STAGEBuilder:
     def add_AERO_POLAR(AERO_POLAR:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(21, AERO_POLAR)
         return this
+    def add_MAX_AXIAL_LOAD_N(MAX_AXIAL_LOAD_N:float):
+        b_.PrependFloat64Slot(22, MAX_AXIAL_LOAD_N, nan)
+        return this
+    def add_MAX_BENDING_MOMENT_NM(MAX_BENDING_MOMENT_NM:float):
+        b_.PrependFloat64Slot(23, MAX_BENDING_MOMENT_NM, nan)
+        return this
+    def add_MAX_DYNAMIC_PRESSURE_PA(MAX_DYNAMIC_PRESSURE_PA:float):
+        b_.PrependFloat64Slot(24, MAX_DYNAMIC_PRESSURE_PA, nan)
+        return this
+    def add_MAX_HEAT_FLUX_W_M2(MAX_HEAT_FLUX_W_M2:float):
+        b_.PrependFloat64Slot(25, MAX_HEAT_FLUX_W_M2, nan)
+        return this
+    def add_SEPARATION_IMPULSE_NS(SEPARATION_IMPULSE_NS:float):
+        b_.PrependFloat64Slot(26, SEPARATION_IMPULSE_NS, nan)
+        return this
+    def add_UNIT_COST_USD(UNIT_COST_USD:float):
+        b_.PrependFloat64Slot(27, UNIT_COST_USD, nan)
+        return this
+    def add_COST_YEAR(COST_YEAR:int):
+        b_.PrependInt16Slot(28, COST_YEAR, -1)
+        return this
+    def add_ATTACH_INTERFACES(ATTACH_INTERFACES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(29, ATTACH_INTERFACES)
+        return this
     def end():
         return b_.EndObject()
 
@@ -549,6 +684,13 @@ def STAGECreateCOMPATIBLEPARTNERSTAGESVector(b_:flatbuffers.builder, v_:[flatbuf
 def STAGEStartAEROPOLARVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def STAGECreateAEROPOLARVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def STAGEStartATTACHINTERFACESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def STAGECreateATTACHINTERFACESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
@@ -654,13 +796,34 @@ class ENGINE : flatbuffers.handle
         return ROCFigureSource { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 42) + i * 4) }
     def FIGURE_SOURCES_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 42)
+    /// Minimum sustainable throttle fraction [0, 1]. NaN: not stated.
+    def MIN_THROTTLE_FRACTION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 44, nan)
+    /// Maximum thrust-vectoring gimbal deflection half-angle, degrees. NaN: not stated.
+    def MAX_GIMBAL_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 46, nan)
+    /// Maximum gimbal slew rate, degrees/s. NaN: not stated.
+    def GIMBAL_RATE_DEG_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 48, nan)
+    /// Rated in-flight engine restart count (0 = single burn). -1: not stated.
+    def MAX_RESTARTS() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 50, -1)
+    /// Dry mass of one engine assembly, kg. NaN: not stated.
+    def DRY_MASS_KG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 52, nan)
+    /// Published unit cost of one engine, USD. NaN: not stated.
+    def UNIT_COST_USD() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 54, nan)
+    /// Calendar year of UNIT_COST_USD. -1: not stated.
+    def COST_YEAR() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 56, -1)
 
 def GetRootAsENGINE(buf:string): return ENGINE { buf, flatbuffers.indirect(buf, 0) }
 
 struct ENGINEBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(20)
+        b_.StartObject(27)
         return this
     def add_ENGINE_NAME(ENGINE_NAME:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ENGINE_NAME)
@@ -721,6 +884,27 @@ struct ENGINEBuilder:
         return this
     def add_FIGURE_SOURCES(FIGURE_SOURCES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(19, FIGURE_SOURCES)
+        return this
+    def add_MIN_THROTTLE_FRACTION(MIN_THROTTLE_FRACTION:float):
+        b_.PrependFloat64Slot(20, MIN_THROTTLE_FRACTION, nan)
+        return this
+    def add_MAX_GIMBAL_DEG(MAX_GIMBAL_DEG:float):
+        b_.PrependFloat64Slot(21, MAX_GIMBAL_DEG, nan)
+        return this
+    def add_GIMBAL_RATE_DEG_S(GIMBAL_RATE_DEG_S:float):
+        b_.PrependFloat64Slot(22, GIMBAL_RATE_DEG_S, nan)
+        return this
+    def add_MAX_RESTARTS(MAX_RESTARTS:int):
+        b_.PrependInt16Slot(23, MAX_RESTARTS, -1)
+        return this
+    def add_DRY_MASS_KG(DRY_MASS_KG:float):
+        b_.PrependFloat64Slot(24, DRY_MASS_KG, nan)
+        return this
+    def add_UNIT_COST_USD(UNIT_COST_USD:float):
+        b_.PrependFloat64Slot(25, UNIT_COST_USD, nan)
+        return this
+    def add_COST_YEAR(COST_YEAR:int):
+        b_.PrependInt16Slot(26, COST_YEAR, -1)
         return this
     def end():
         return b_.EndObject()

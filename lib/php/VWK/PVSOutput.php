@@ -370,22 +370,108 @@ class PVSOutput extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Stage, booster, or fairing separations occurring during this step.
+    /**
+     * @returnVectorOffset
+     */
+    public function getSTAGE_SEPARATION_EVENTS($j)
+    {
+        $o = $this->__offset(58);
+        $obj = new PVSStageSeparationEvent();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSTAGE_SEPARATION_EVENTSLength()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Lightweight structural/thermal/impact failure triggers feeding $BLT/$DMG.
+    /**
+     * @returnVectorOffset
+     */
+    public function getBREAKUP_EVENTS($j)
+    {
+        $o = $this->__offset(60);
+        $obj = new PVSBreakupEvent();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getBREAKUP_EVENTSLength()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Live parachute canopy states for single-draw ParachuteBatch rendering.
+    /**
+     * @returnVectorOffset
+     */
+    public function getPARACHUTE_STATES($j)
+    {
+        $o = $this->__offset(62);
+        $obj = new PVSParachuteState();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getPARACHUTE_STATESLength()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Ocean splashdown buoyancy and uprighting state when over water.
+    public function getBUOYANCY_STATE()
+    {
+        $obj = new PVSBuoyancyState();
+        $o = $this->__offset(64);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Booster tower catch corridor and capture state.
+    public function getCATCH_STATE()
+    {
+        $obj = new PVSCatchState();
+        $o = $this->__offset(66);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// True while pad hold-down clamps mechanically restrain the vehicle.
+    /**
+     * @return bool
+     */
+    public function getCLAMPS_LOCKED()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPVSOutput(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(27);
+        $builder->StartObject(33);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PVSOutput
      */
-    public static function createPVSOutput(FlatBufferBuilder $builder, $SIM_TIME_S, $EPOCH_TAI_S, $CENTER_NAIF_ID, $FIXED_FRAME, $INERTIAL_FRAME, $POSITION_FIXED_M, $VELOCITY_FIXED_M_S, $POSITION_INERTIAL_M, $VELOCITY_INERTIAL_M_S, $BODY_TO_FIXED, $BODY_TO_INERTIAL, $BODY_RATES_RAD_S, $ACCELERATION_INERTIAL_M_S2, $SPECIFIC_FORCE_BODY_M_S2, $PHASE, $INSTRUMENTS, $ENGINES, $WHEELS, $PARTS, $WARNINGS, $CONTROLS, $TRANSFER_PHASE, $AIR_BASIS, $GROUND_PATCH_ID, $CHECKPOINT, $WEAPONS, $SHOTS)
+    public static function createPVSOutput(FlatBufferBuilder $builder, $SIM_TIME_S, $EPOCH_TAI_S, $CENTER_NAIF_ID, $FIXED_FRAME, $INERTIAL_FRAME, $POSITION_FIXED_M, $VELOCITY_FIXED_M_S, $POSITION_INERTIAL_M, $VELOCITY_INERTIAL_M_S, $BODY_TO_FIXED, $BODY_TO_INERTIAL, $BODY_RATES_RAD_S, $ACCELERATION_INERTIAL_M_S2, $SPECIFIC_FORCE_BODY_M_S2, $PHASE, $INSTRUMENTS, $ENGINES, $WHEELS, $PARTS, $WARNINGS, $CONTROLS, $TRANSFER_PHASE, $AIR_BASIS, $GROUND_PATCH_ID, $CHECKPOINT, $WEAPONS, $SHOTS, $STAGE_SEPARATION_EVENTS, $BREAKUP_EVENTS, $PARACHUTE_STATES, $BUOYANCY_STATE, $CATCH_STATE, $CLAMPS_LOCKED)
     {
-        $builder->startObject(27);
+        $builder->startObject(33);
         self::addSIM_TIME_S($builder, $SIM_TIME_S);
         self::addEPOCH_TAI_S($builder, $EPOCH_TAI_S);
         self::addCENTER_NAIF_ID($builder, $CENTER_NAIF_ID);
@@ -413,6 +499,12 @@ class PVSOutput extends Table
         self::addCHECKPOINT($builder, $CHECKPOINT);
         self::addWEAPONS($builder, $WEAPONS);
         self::addSHOTS($builder, $SHOTS);
+        self::addSTAGE_SEPARATION_EVENTS($builder, $STAGE_SEPARATION_EVENTS);
+        self::addBREAKUP_EVENTS($builder, $BREAKUP_EVENTS);
+        self::addPARACHUTE_STATES($builder, $PARACHUTE_STATES);
+        self::addBUOYANCY_STATE($builder, $BUOYANCY_STATE);
+        self::addCATCH_STATE($builder, $CATCH_STATE);
+        self::addCLAMPS_LOCKED($builder, $CLAMPS_LOCKED);
         $o = $builder->endObject();
         return $o;
     }
@@ -853,6 +945,138 @@ class PVSOutput extends Table
     public static function startSHOTSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSTAGE_SEPARATION_EVENTS(FlatBufferBuilder $builder, $STAGE_SEPARATION_EVENTS)
+    {
+        $builder->addOffsetX(27, $STAGE_SEPARATION_EVENTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSTAGE_SEPARATION_EVENTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSTAGE_SEPARATION_EVENTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addBREAKUP_EVENTS(FlatBufferBuilder $builder, $BREAKUP_EVENTS)
+    {
+        $builder->addOffsetX(28, $BREAKUP_EVENTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createBREAKUP_EVENTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startBREAKUP_EVENTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPARACHUTE_STATES(FlatBufferBuilder $builder, $PARACHUTE_STATES)
+    {
+        $builder->addOffsetX(29, $PARACHUTE_STATES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createPARACHUTE_STATESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startPARACHUTE_STATESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addBUOYANCY_STATE(FlatBufferBuilder $builder, $BUOYANCY_STATE)
+    {
+        $builder->addOffsetX(30, $BUOYANCY_STATE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCATCH_STATE(FlatBufferBuilder $builder, $CATCH_STATE)
+    {
+        $builder->addOffsetX(31, $CATCH_STATE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addCLAMPS_LOCKED(FlatBufferBuilder $builder, $CLAMPS_LOCKED)
+    {
+        $builder->addBoolX(32, $CLAMPS_LOCKED, false);
     }
 
     /**

@@ -46,6 +46,8 @@ public struct PVSInput : IFlatbufferObject
   public PVSGround? GROUND { get { int o = __p.__offset(22); return o != 0 ? (PVSGround?)(new PVSGround()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   /// Asks for PVSOutput.CHECKPOINT.
   public bool WANT_CHECKPOINT { get { int o = __p.__offset(24); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Deterministic ocean sea-state summary for splashdown buoyancy solvers.
+  public PVSOceanState? OCEAN { get { int o = __p.__offset(26); return o != 0 ? (PVSOceanState?)(new PVSOceanState()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<PVSInput> CreatePVSInput(FlatBufferBuilder builder,
       Offset<PVSStartState> STARTOffset = default(Offset<PVSStartState>),
@@ -58,10 +60,12 @@ public struct PVSInput : IFlatbufferObject
       PVSVectorT GRAVITY_FIXED_M_S2 = null,
       Offset<PVSAir> AIROffset = default(Offset<PVSAir>),
       Offset<PVSGround> GROUNDOffset = default(Offset<PVSGround>),
-      bool WANT_CHECKPOINT = false) {
-    builder.StartTable(11);
+      bool WANT_CHECKPOINT = false,
+      Offset<PVSOceanState> OCEANOffset = default(Offset<PVSOceanState>)) {
+    builder.StartTable(12);
     PVSInput.AddSTEP_S(builder, STEP_S);
     PVSInput.AddSIM_TIME_S(builder, SIM_TIME_S);
+    PVSInput.AddOCEAN(builder, OCEANOffset);
     PVSInput.AddGROUND(builder, GROUNDOffset);
     PVSInput.AddAIR(builder, AIROffset);
     PVSInput.AddGRAVITY_FIXED_M_S2(builder, PVSVector.Pack(builder, GRAVITY_FIXED_M_S2));
@@ -74,7 +78,7 @@ public struct PVSInput : IFlatbufferObject
     return PVSInput.EndPVSInput(builder);
   }
 
-  public static void StartPVSInput(FlatBufferBuilder builder) { builder.StartTable(11); }
+  public static void StartPVSInput(FlatBufferBuilder builder) { builder.StartTable(12); }
   public static void AddSTART(FlatBufferBuilder builder, Offset<PVSStartState> STARTOffset) { builder.AddOffset(0, STARTOffset.Value, 0); }
   public static void AddSIM_TIME_S(FlatBufferBuilder builder, double SIM_TIME_S) { builder.AddDouble(1, SIM_TIME_S, 0.0); }
   public static void AddSTEP_S(FlatBufferBuilder builder, double STEP_S) { builder.AddDouble(2, STEP_S, Double.NaN); }
@@ -91,6 +95,7 @@ public struct PVSInput : IFlatbufferObject
   public static void AddAIR(FlatBufferBuilder builder, Offset<PVSAir> AIROffset) { builder.AddOffset(8, AIROffset.Value, 0); }
   public static void AddGROUND(FlatBufferBuilder builder, Offset<PVSGround> GROUNDOffset) { builder.AddOffset(9, GROUNDOffset.Value, 0); }
   public static void AddWANT_CHECKPOINT(FlatBufferBuilder builder, bool WANT_CHECKPOINT) { builder.AddBool(10, WANT_CHECKPOINT, false); }
+  public static void AddOCEAN(FlatBufferBuilder builder, Offset<PVSOceanState> OCEANOffset) { builder.AddOffset(11, OCEANOffset.Value, 0); }
   public static Offset<PVSInput> EndPVSInput(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PVSInput>(o);
@@ -113,6 +118,7 @@ public struct PVSInput : IFlatbufferObject
     _o.AIR = this.AIR.HasValue ? this.AIR.Value.UnPack() : null;
     _o.GROUND = this.GROUND.HasValue ? this.GROUND.Value.UnPack() : null;
     _o.WANT_CHECKPOINT = this.WANT_CHECKPOINT;
+    _o.OCEAN = this.OCEAN.HasValue ? this.OCEAN.Value.UnPack() : null;
   }
   public static Offset<PVSInput> Pack(FlatBufferBuilder builder, PVSInputT _o) {
     if (_o == null) return default(Offset<PVSInput>);
@@ -126,6 +132,7 @@ public struct PVSInput : IFlatbufferObject
     }
     var _AIR = _o.AIR == null ? default(Offset<PVSAir>) : PVSAir.Pack(builder, _o.AIR);
     var _GROUND = _o.GROUND == null ? default(Offset<PVSGround>) : PVSGround.Pack(builder, _o.GROUND);
+    var _OCEAN = _o.OCEAN == null ? default(Offset<PVSOceanState>) : PVSOceanState.Pack(builder, _o.OCEAN);
     return CreatePVSInput(
       builder,
       _START,
@@ -138,7 +145,8 @@ public struct PVSInput : IFlatbufferObject
       _o.GRAVITY_FIXED_M_S2,
       _AIR,
       _GROUND,
-      _o.WANT_CHECKPOINT);
+      _o.WANT_CHECKPOINT,
+      _OCEAN);
   }
 }
 
@@ -155,6 +163,7 @@ public class PVSInputT
   public PVSAirT AIR { get; set; }
   public PVSGroundT GROUND { get; set; }
   public bool WANT_CHECKPOINT { get; set; }
+  public PVSOceanStateT OCEAN { get; set; }
 
   public PVSInputT() {
     this.START = null;
@@ -168,6 +177,7 @@ public class PVSInputT
     this.AIR = null;
     this.GROUND = null;
     this.WANT_CHECKPOINT = false;
+    this.OCEAN = null;
   }
 }
 
@@ -188,6 +198,7 @@ static public class PVSInputVerify
       && verifier.VerifyTable(tablePos, 20 /*AIR*/, PVSAirVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 22 /*GROUND*/, PVSGroundVerify.Verify, false)
       && verifier.VerifyField(tablePos, 24 /*WANT_CHECKPOINT*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyTable(tablePos, 26 /*OCEAN*/, PVSOceanStateVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

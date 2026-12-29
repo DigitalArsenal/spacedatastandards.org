@@ -1,7 +1,13 @@
 import * as flatbuffers from 'flatbuffers';
+import { VAMAttachSocket, VAMAttachSocketT } from './VAMAttachSocket.js';
+import { VAMChuteAnchor, VAMChuteAnchorT } from './VAMChuteAnchor.js';
+import { VAMLegPivot, VAMLegPivotT } from './VAMLegPivot.js';
 import { VAMMetadataOnlyReview, VAMMetadataOnlyReviewT } from './VAMMetadataOnlyReview.js';
+import { VAMNozzleExit, VAMNozzleExitT } from './VAMNozzleExit.js';
 import { VAMPart, VAMPartT } from './VAMPart.js';
+import { VAMRcsPort, VAMRcsPortT } from './VAMRcsPort.js';
 import { VAMReview, VAMReviewT } from './VAMReview.js';
+import { VAMStation, VAMStationT } from './VAMStation.js';
 import { VAMVariant, VAMVariantT } from './VAMVariant.js';
 import { vamMorphologyProvenance } from './vamMorphologyProvenance.js';
 import { visualAssetReviewState } from './visualAssetReviewState.js';
@@ -74,6 +80,36 @@ export declare class VAM implements flatbuffers.IUnpackableObject<VAMT> {
      * What the shape of the model rests on.
      */
     MORPHOLOGY_PROVENANCE(): vamMorphologyProvenance;
+    /**
+     * Named mechanical attach sockets for multi-part assembly and snapping.
+     */
+    ATTACH_SOCKETS(index: number, obj?: VAMAttachSocket): VAMAttachSocket | null;
+    attachSocketsLength(): number;
+    /**
+     * Engine nozzle exit anchors for plume and thrust-vector alignment.
+     */
+    NOZZLE_EXITS(index: number, obj?: VAMNozzleExit): VAMNozzleExit | null;
+    nozzleExitsLength(): number;
+    /**
+     * Reaction control system thruster port anchors.
+     */
+    RCS_THRUSTER_PORTS(index: number, obj?: VAMRcsPort): VAMRcsPort | null;
+    rcsThrusterPortsLength(): number;
+    /**
+     * Parachute riser attachment points.
+     */
+    CHUTE_RISER_ANCHORS(index: number, obj?: VAMChuteAnchor): VAMChuteAnchor | null;
+    chuteRiserAnchorsLength(): number;
+    /**
+     * Landing leg pivot anchors.
+     */
+    LEG_PIVOTS(index: number, obj?: VAMLegPivot): VAMLegPivot | null;
+    legPivotsLength(): number;
+    /**
+     * Interactive operator stations (seats, hatches, lifts, eyepieces).
+     */
+    STATIONS(index: number, obj?: VAMStation): VAMStation | null;
+    stationsLength(): number;
     static startVAM(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addVersion(builder: flatbuffers.Builder, VERSIONOffset: flatbuffers.Offset): void;
@@ -97,6 +133,24 @@ export declare class VAM implements flatbuffers.IUnpackableObject<VAMT> {
     static createPartsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startPartsVector(builder: flatbuffers.Builder, numElems: number): void;
     static addMorphologyProvenance(builder: flatbuffers.Builder, MORPHOLOGY_PROVENANCE: vamMorphologyProvenance): void;
+    static addAttachSockets(builder: flatbuffers.Builder, ATTACH_SOCKETSOffset: flatbuffers.Offset): void;
+    static createAttachSocketsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startAttachSocketsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addNozzleExits(builder: flatbuffers.Builder, NOZZLE_EXITSOffset: flatbuffers.Offset): void;
+    static createNozzleExitsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startNozzleExitsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addRcsThrusterPorts(builder: flatbuffers.Builder, RCS_THRUSTER_PORTSOffset: flatbuffers.Offset): void;
+    static createRcsThrusterPortsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startRcsThrusterPortsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addChuteRiserAnchors(builder: flatbuffers.Builder, CHUTE_RISER_ANCHORSOffset: flatbuffers.Offset): void;
+    static createChuteRiserAnchorsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startChuteRiserAnchorsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addLegPivots(builder: flatbuffers.Builder, LEG_PIVOTSOffset: flatbuffers.Offset): void;
+    static createLegPivotsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startLegPivotsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addStations(builder: flatbuffers.Builder, STATIONSOffset: flatbuffers.Offset): void;
+    static createStationsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startStationsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endVAM(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishVAMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedVAMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -120,7 +174,13 @@ export declare class VAMT implements flatbuffers.IGeneratedObject {
     METADATA_REVIEW: VAMMetadataOnlyReviewT | null;
     PARTS: (VAMPartT)[];
     MORPHOLOGY_PROVENANCE: vamMorphologyProvenance;
-    constructor(ID?: string | Uint8Array | null, VERSION?: string | Uint8Array | null, ENTITY_ID?: string | Uint8Array | null, ENTITY_KIND?: string | Uint8Array | null, CANONICAL_VARIANT_ID?: string | Uint8Array | null, ALTERNATE_VARIANT_IDS?: (string)[], VARIANTS?: (VAMVariantT)[], REVIEW?: VAMReviewT | null, REVIEW_STATE?: visualAssetReviewState, CREATED_AT?: string | Uint8Array | null, UPDATED_AT?: string | Uint8Array | null, SUPERSEDES_VAM_CID?: string | Uint8Array | null, DPM_CID?: string | Uint8Array | null, METADATA_REVIEW?: VAMMetadataOnlyReviewT | null, PARTS?: (VAMPartT)[], MORPHOLOGY_PROVENANCE?: vamMorphologyProvenance);
+    ATTACH_SOCKETS: (VAMAttachSocketT)[];
+    NOZZLE_EXITS: (VAMNozzleExitT)[];
+    RCS_THRUSTER_PORTS: (VAMRcsPortT)[];
+    CHUTE_RISER_ANCHORS: (VAMChuteAnchorT)[];
+    LEG_PIVOTS: (VAMLegPivotT)[];
+    STATIONS: (VAMStationT)[];
+    constructor(ID?: string | Uint8Array | null, VERSION?: string | Uint8Array | null, ENTITY_ID?: string | Uint8Array | null, ENTITY_KIND?: string | Uint8Array | null, CANONICAL_VARIANT_ID?: string | Uint8Array | null, ALTERNATE_VARIANT_IDS?: (string)[], VARIANTS?: (VAMVariantT)[], REVIEW?: VAMReviewT | null, REVIEW_STATE?: visualAssetReviewState, CREATED_AT?: string | Uint8Array | null, UPDATED_AT?: string | Uint8Array | null, SUPERSEDES_VAM_CID?: string | Uint8Array | null, DPM_CID?: string | Uint8Array | null, METADATA_REVIEW?: VAMMetadataOnlyReviewT | null, PARTS?: (VAMPartT)[], MORPHOLOGY_PROVENANCE?: vamMorphologyProvenance, ATTACH_SOCKETS?: (VAMAttachSocketT)[], NOZZLE_EXITS?: (VAMNozzleExitT)[], RCS_THRUSTER_PORTS?: (VAMRcsPortT)[], CHUTE_RISER_ANCHORS?: (VAMChuteAnchorT)[], LEG_PIVOTS?: (VAMLegPivotT)[], STATIONS?: (VAMStationT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=VAM.d.ts.map

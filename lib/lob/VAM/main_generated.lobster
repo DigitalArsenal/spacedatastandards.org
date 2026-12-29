@@ -7,6 +7,7 @@ enum visualAssetVariantKind:
     visualAssetVariantKind_OPTIMIZED = 1
     visualAssetVariantKind_LOD = 2
     visualAssetVariantKind_ALTERNATE = 3
+    visualAssetVariantKind_INTERIOR = 4
 
 /// Lifecycle state. Append new values only; never reorder or reuse existing values.
 enum visualAssetReviewState:
@@ -70,6 +71,15 @@ enum visualAssetPartKind:
     visualAssetPartKind_CAPSULE = 4
     /// A part of a kind not listed here; NAME says what it is.
     visualAssetPartKind_OTHER = 5
+    visualAssetPartKind_ENGINE_CLUSTER = 6
+    visualAssetPartKind_INTERSTAGE = 7
+    visualAssetPartKind_GRID_FIN = 8
+    visualAssetPartKind_LANDING_LEG = 9
+    visualAssetPartKind_PARACHUTE = 10
+    visualAssetPartKind_DOCKING_PORT = 11
+    visualAssetPartKind_ROBOTIC_ARM = 12
+    visualAssetPartKind_OUTPOST_MODULE = 13
+    visualAssetPartKind_PAD_STRUCTURE = 14
 
 /// What the shape of a model rests on. Append new values only; never reorder or reuse existing values.
 enum vamMorphologyProvenance:
@@ -113,6 +123,18 @@ class VAMReview
 class VAMMetadataOnlyReview
 
 class VAMPart
+
+class VAMAttachSocket
+
+class VAMNozzleExit
+
+class VAMRcsPort
+
+class VAMChuteAnchor
+
+class VAMLegPivot
+
+class VAMStation
 
 class VAM
 
@@ -387,13 +409,17 @@ class VAMMetrics : flatbuffers.handle
     def DIMENSIONS_METERS() -> VAMVector3?:
         let o = flatbuffers.field_table(buf_, pos_, 24)
         return if o: VAMVector3 { buf_, o } else: nil
+    def JOINT_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 26, 0)
+    def SKIN_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 28, 0)
 
 def GetRootAsVAMMetrics(buf:string): return VAMMetrics { buf, flatbuffers.indirect(buf, 0) }
 
 struct VAMMetricsBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(11)
+        b_.StartObject(13)
         return this
     def add_TRIANGLE_COUNT(TRIANGLE_COUNT:int):
         b_.PrependUint64Slot(0, TRIANGLE_COUNT, 0)
@@ -427,6 +453,12 @@ struct VAMMetricsBuilder:
         return this
     def add_DIMENSIONS_METERS(DIMENSIONS_METERS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(10, DIMENSIONS_METERS)
+        return this
+    def add_JOINT_COUNT(JOINT_COUNT:int):
+        b_.PrependUint32Slot(11, JOINT_COUNT, 0)
+        return this
+    def add_SKIN_COUNT(SKIN_COUNT:int):
+        b_.PrependUint32Slot(12, SKIN_COUNT, 0)
         return this
     def end():
         return b_.EndObject()
@@ -1135,6 +1167,297 @@ struct VAMPartBuilder:
     def end():
         return b_.EndObject()
 
+/// Named mechanical attach socket on a 3D hardware model (model meters, canonical +Y up / +Z forward).
+class VAMAttachSocket : flatbuffers.handle
+    def SOCKET_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def PART_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    def GLTF_NODE_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    def INTERFACE_CLASS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    def DIAMETER_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    def POSITION_M() -> VAMVector3?:
+        let o = flatbuffers.field_table(buf_, pos_, 14)
+        return if o: VAMVector3 { buf_, o } else: nil
+    def NORMAL() -> VAMVector3?:
+        let o = flatbuffers.field_table(buf_, pos_, 16)
+        return if o: VAMVector3 { buf_, o } else: nil
+    def ORIENTATION() -> VAMQuaternion?:
+        let o = flatbuffers.field_table(buf_, pos_, 18)
+        return if o: VAMQuaternion { buf_, o } else: nil
+
+def GetRootAsVAMAttachSocket(buf:string): return VAMAttachSocket { buf, flatbuffers.indirect(buf, 0) }
+
+struct VAMAttachSocketBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(8)
+        return this
+    def add_SOCKET_ID(SOCKET_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, SOCKET_ID)
+        return this
+    def add_PART_ID(PART_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, PART_ID)
+        return this
+    def add_GLTF_NODE_NAME(GLTF_NODE_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, GLTF_NODE_NAME)
+        return this
+    def add_INTERFACE_CLASS(INTERFACE_CLASS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, INTERFACE_CLASS)
+        return this
+    def add_DIAMETER_M(DIAMETER_M:float):
+        b_.PrependFloat64Slot(4, DIAMETER_M, nan)
+        return this
+    def add_POSITION_M(POSITION_M:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, POSITION_M)
+        return this
+    def add_NORMAL(NORMAL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, NORMAL)
+        return this
+    def add_ORIENTATION(ORIENTATION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, ORIENTATION)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Engine nozzle exit anchor on a 3D model for plume rendering and thrust alignment.
+class VAMNozzleExit : flatbuffers.handle
+    def NOZZLE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def PART_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    def GLTF_NODE_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    def ENGINE_INDEX() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 10, -1)
+    def POSITION_M() -> VAMVector3?:
+        let o = flatbuffers.field_table(buf_, pos_, 12)
+        return if o: VAMVector3 { buf_, o } else: nil
+    def THRUST_AXIS() -> VAMVector3?:
+        let o = flatbuffers.field_table(buf_, pos_, 14)
+        return if o: VAMVector3 { buf_, o } else: nil
+    def EXIT_RADIUS_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+
+def GetRootAsVAMNozzleExit(buf:string): return VAMNozzleExit { buf, flatbuffers.indirect(buf, 0) }
+
+struct VAMNozzleExitBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_NOZZLE_ID(NOZZLE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, NOZZLE_ID)
+        return this
+    def add_PART_ID(PART_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, PART_ID)
+        return this
+    def add_GLTF_NODE_NAME(GLTF_NODE_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, GLTF_NODE_NAME)
+        return this
+    def add_ENGINE_INDEX(ENGINE_INDEX:int):
+        b_.PrependInt32Slot(3, ENGINE_INDEX, -1)
+        return this
+    def add_POSITION_M(POSITION_M:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, POSITION_M)
+        return this
+    def add_THRUST_AXIS(THRUST_AXIS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, THRUST_AXIS)
+        return this
+    def add_EXIT_RADIUS_M(EXIT_RADIUS_M:float):
+        b_.PrependFloat64Slot(6, EXIT_RADIUS_M, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Reaction control thruster port anchor on a 3D model.
+class VAMRcsPort : flatbuffers.handle
+    def PORT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def PART_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    def GLTF_NODE_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    def POSITION_M() -> VAMVector3?:
+        let o = flatbuffers.field_table(buf_, pos_, 10)
+        return if o: VAMVector3 { buf_, o } else: nil
+    def THRUST_AXIS() -> VAMVector3?:
+        let o = flatbuffers.field_table(buf_, pos_, 12)
+        return if o: VAMVector3 { buf_, o } else: nil
+
+def GetRootAsVAMRcsPort(buf:string): return VAMRcsPort { buf, flatbuffers.indirect(buf, 0) }
+
+struct VAMRcsPortBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_PORT_ID(PORT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, PORT_ID)
+        return this
+    def add_PART_ID(PART_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, PART_ID)
+        return this
+    def add_GLTF_NODE_NAME(GLTF_NODE_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, GLTF_NODE_NAME)
+        return this
+    def add_POSITION_M(POSITION_M:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, POSITION_M)
+        return this
+    def add_THRUST_AXIS(THRUST_AXIS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, THRUST_AXIS)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Parachute riser attachment anchor on a 3D capsule or booster model.
+class VAMChuteAnchor : flatbuffers.handle
+    def ANCHOR_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def PART_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    def GLTF_NODE_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    def CHUTE_INDEX() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 10, -1)
+    def POSITION_M() -> VAMVector3?:
+        let o = flatbuffers.field_table(buf_, pos_, 12)
+        return if o: VAMVector3 { buf_, o } else: nil
+    def DEPLOY_AXIS() -> VAMVector3?:
+        let o = flatbuffers.field_table(buf_, pos_, 14)
+        return if o: VAMVector3 { buf_, o } else: nil
+
+def GetRootAsVAMChuteAnchor(buf:string): return VAMChuteAnchor { buf, flatbuffers.indirect(buf, 0) }
+
+struct VAMChuteAnchorBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_ANCHOR_ID(ANCHOR_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, ANCHOR_ID)
+        return this
+    def add_PART_ID(PART_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, PART_ID)
+        return this
+    def add_GLTF_NODE_NAME(GLTF_NODE_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, GLTF_NODE_NAME)
+        return this
+    def add_CHUTE_INDEX(CHUTE_INDEX:int):
+        b_.PrependInt32Slot(3, CHUTE_INDEX, -1)
+        return this
+    def add_POSITION_M(POSITION_M:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, POSITION_M)
+        return this
+    def add_DEPLOY_AXIS(DEPLOY_AXIS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, DEPLOY_AXIS)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Articulated landing-leg pivot anchor on a 3D booster or lander model.
+class VAMLegPivot : flatbuffers.handle
+    def LEG_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def PART_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    def GLTF_NODE_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    def LEG_INDEX() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 10, -1)
+    def POSITION_M() -> VAMVector3?:
+        let o = flatbuffers.field_table(buf_, pos_, 12)
+        return if o: VAMVector3 { buf_, o } else: nil
+    def HINGE_AXIS() -> VAMVector3?:
+        let o = flatbuffers.field_table(buf_, pos_, 14)
+        return if o: VAMVector3 { buf_, o } else: nil
+    def STOW_ANGLE_RAD() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+
+def GetRootAsVAMLegPivot(buf:string): return VAMLegPivot { buf, flatbuffers.indirect(buf, 0) }
+
+struct VAMLegPivotBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_LEG_ID(LEG_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, LEG_ID)
+        return this
+    def add_PART_ID(PART_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, PART_ID)
+        return this
+    def add_GLTF_NODE_NAME(GLTF_NODE_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, GLTF_NODE_NAME)
+        return this
+    def add_LEG_INDEX(LEG_INDEX:int):
+        b_.PrependInt32Slot(3, LEG_INDEX, -1)
+        return this
+    def add_POSITION_M(POSITION_M:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, POSITION_M)
+        return this
+    def add_HINGE_AXIS(HINGE_AXIS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, HINGE_AXIS)
+        return this
+    def add_STOW_ANGLE_RAD(STOW_ANGLE_RAD:float):
+        b_.PrependFloat64Slot(6, STOW_ANGLE_RAD, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Interactive operator station on a 3D asset (seat, airlock hatch, lift control, telescope eyepiece).
+class VAMStation : flatbuffers.handle
+    def STATION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def KIND() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    def PART_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    def GLTF_NODE_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    def POSITION_M() -> VAMVector3?:
+        let o = flatbuffers.field_table(buf_, pos_, 12)
+        return if o: VAMVector3 { buf_, o } else: nil
+    def ORIENTATION() -> VAMQuaternion?:
+        let o = flatbuffers.field_table(buf_, pos_, 14)
+        return if o: VAMQuaternion { buf_, o } else: nil
+    def INTERACT_RADIUS_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+
+def GetRootAsVAMStation(buf:string): return VAMStation { buf, flatbuffers.indirect(buf, 0) }
+
+struct VAMStationBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_STATION_ID(STATION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, STATION_ID)
+        return this
+    def add_KIND(KIND:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, KIND)
+        return this
+    def add_PART_ID(PART_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, PART_ID)
+        return this
+    def add_GLTF_NODE_NAME(GLTF_NODE_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, GLTF_NODE_NAME)
+        return this
+    def add_POSITION_M(POSITION_M:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, POSITION_M)
+        return this
+    def add_ORIENTATION(ORIENTATION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, ORIENTATION)
+        return this
+    def add_INTERACT_RADIUS_M(INTERACT_RADIUS_M:float):
+        b_.PrependFloat64Slot(6, INTERACT_RADIUS_M, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Visual Asset Manifest — ranked visual representations for one stable entity.
 class VAM : flatbuffers.handle
     def ID() -> string:
@@ -1187,13 +1510,43 @@ class VAM : flatbuffers.handle
     /// What the shape of the model rests on.
     def MORPHOLOGY_PROVENANCE() -> vamMorphologyProvenance:
         return vamMorphologyProvenance(flatbuffers.field_int8(buf_, pos_, 34, 0))
+    /// Named mechanical attach sockets for multi-part assembly and snapping.
+    def ATTACH_SOCKETS(i:int) -> VAMAttachSocket:
+        return VAMAttachSocket { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 36) + i * 4) }
+    def ATTACH_SOCKETS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 36)
+    /// Engine nozzle exit anchors for plume and thrust-vector alignment.
+    def NOZZLE_EXITS(i:int) -> VAMNozzleExit:
+        return VAMNozzleExit { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 38) + i * 4) }
+    def NOZZLE_EXITS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 38)
+    /// Reaction control system thruster port anchors.
+    def RCS_THRUSTER_PORTS(i:int) -> VAMRcsPort:
+        return VAMRcsPort { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 40) + i * 4) }
+    def RCS_THRUSTER_PORTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 40)
+    /// Parachute riser attachment points.
+    def CHUTE_RISER_ANCHORS(i:int) -> VAMChuteAnchor:
+        return VAMChuteAnchor { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 42) + i * 4) }
+    def CHUTE_RISER_ANCHORS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 42)
+    /// Landing leg pivot anchors.
+    def LEG_PIVOTS(i:int) -> VAMLegPivot:
+        return VAMLegPivot { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 44) + i * 4) }
+    def LEG_PIVOTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 44)
+    /// Interactive operator stations (seats, hatches, lifts, eyepieces).
+    def STATIONS(i:int) -> VAMStation:
+        return VAMStation { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 46) + i * 4) }
+    def STATIONS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 46)
 
 def GetRootAsVAM(buf:string): return VAM { buf, flatbuffers.indirect(buf, 0) }
 
 struct VAMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(16)
+        b_.StartObject(22)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -1243,6 +1596,24 @@ struct VAMBuilder:
     def add_MORPHOLOGY_PROVENANCE(MORPHOLOGY_PROVENANCE:vamMorphologyProvenance):
         b_.PrependInt8Slot(15, MORPHOLOGY_PROVENANCE, 0)
         return this
+    def add_ATTACH_SOCKETS(ATTACH_SOCKETS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(16, ATTACH_SOCKETS)
+        return this
+    def add_NOZZLE_EXITS(NOZZLE_EXITS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(17, NOZZLE_EXITS)
+        return this
+    def add_RCS_THRUSTER_PORTS(RCS_THRUSTER_PORTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(18, RCS_THRUSTER_PORTS)
+        return this
+    def add_CHUTE_RISER_ANCHORS(CHUTE_RISER_ANCHORS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(19, CHUTE_RISER_ANCHORS)
+        return this
+    def add_LEG_PIVOTS(LEG_PIVOTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(20, LEG_PIVOTS)
+        return this
+    def add_STATIONS(STATIONS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, STATIONS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -1263,6 +1634,48 @@ def VAMCreateVARIANTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
 def VAMStartPARTSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def VAMCreatePARTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def VAMStartATTACHSOCKETSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def VAMCreateATTACHSOCKETSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def VAMStartNOZZLEEXITSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def VAMCreateNOZZLEEXITSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def VAMStartRCSTHRUSTERPORTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def VAMCreateRCSTHRUSTERPORTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def VAMStartCHUTERISERANCHORSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def VAMCreateCHUTERISERANCHORSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def VAMStartLEGPIVOTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def VAMCreateLEGPIVOTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def VAMStartSTATIONSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def VAMCreateSTATIONSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

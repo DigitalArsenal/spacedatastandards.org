@@ -41,6 +41,8 @@ public final class VAMMetrics extends com.google.flatbuffers.Table {
   public VAMVector3 BOUNDING_BOX_MAX(VAMVector3 obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public VAMVector3 DIMENSIONS_METERS() { return DIMENSIONS_METERS(new VAMVector3()); }
   public VAMVector3 DIMENSIONS_METERS(VAMVector3 obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public long JOINT_COUNT() { int o = __offset(26); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public long SKIN_COUNT() { int o = __offset(28); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createVAMMetrics(FlatBufferBuilder builder,
       long TRIANGLE_COUNT,
@@ -53,11 +55,15 @@ public final class VAMMetrics extends com.google.flatbuffers.Table {
       long ANIMATION_COUNT,
       int BOUNDING_BOX_MINOffset,
       int BOUNDING_BOX_MAXOffset,
-      int DIMENSIONS_METERSOffset) {
-    builder.startTable(11);
+      int DIMENSIONS_METERSOffset,
+      long JOINT_COUNT,
+      long SKIN_COUNT) {
+    builder.startTable(13);
     VAMMetrics.addTextureBytes(builder, TEXTURE_BYTES);
     VAMMetrics.addVertexCount(builder, VERTEX_COUNT);
     VAMMetrics.addTriangleCount(builder, TRIANGLE_COUNT);
+    VAMMetrics.addSkinCount(builder, SKIN_COUNT);
+    VAMMetrics.addJointCount(builder, JOINT_COUNT);
     VAMMetrics.addDimensionsMeters(builder, DIMENSIONS_METERSOffset);
     VAMMetrics.addBoundingBoxMax(builder, BOUNDING_BOX_MAXOffset);
     VAMMetrics.addBoundingBoxMin(builder, BOUNDING_BOX_MINOffset);
@@ -69,7 +75,7 @@ public final class VAMMetrics extends com.google.flatbuffers.Table {
     return VAMMetrics.endVAMMetrics(builder);
   }
 
-  public static void startVAMMetrics(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startVAMMetrics(FlatBufferBuilder builder) { builder.startTable(13); }
   public static void addTriangleCount(FlatBufferBuilder builder, long TRIANGLE_COUNT) { builder.addLong(0, TRIANGLE_COUNT, 0L); }
   public static void addVertexCount(FlatBufferBuilder builder, long VERTEX_COUNT) { builder.addLong(1, VERTEX_COUNT, 0L); }
   public static void addPrimitiveCount(FlatBufferBuilder builder, long PRIMITIVE_COUNT) { builder.addInt(2, (int) PRIMITIVE_COUNT, (int) 0L); }
@@ -81,6 +87,8 @@ public final class VAMMetrics extends com.google.flatbuffers.Table {
   public static void addBoundingBoxMin(FlatBufferBuilder builder, int BOUNDING_BOX_MINOffset) { builder.addOffset(8, BOUNDING_BOX_MINOffset, 0); }
   public static void addBoundingBoxMax(FlatBufferBuilder builder, int BOUNDING_BOX_MAXOffset) { builder.addOffset(9, BOUNDING_BOX_MAXOffset, 0); }
   public static void addDimensionsMeters(FlatBufferBuilder builder, int DIMENSIONS_METERSOffset) { builder.addOffset(10, DIMENSIONS_METERSOffset, 0); }
+  public static void addJointCount(FlatBufferBuilder builder, long JOINT_COUNT) { builder.addInt(11, (int) JOINT_COUNT, (int) 0L); }
+  public static void addSkinCount(FlatBufferBuilder builder, long SKIN_COUNT) { builder.addInt(12, (int) SKIN_COUNT, (int) 0L); }
   public static int endVAMMetrics(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

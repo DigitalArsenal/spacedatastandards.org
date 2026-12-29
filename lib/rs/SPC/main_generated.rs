@@ -6,14 +6,18 @@ extern crate alloc;
 pub const ENUM_MIN_SPC_PRODUCT_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_SPC_PRODUCT_KIND: i8 = 2;
+pub const ENUM_MAX_SPC_PRODUCT_KIND: i8 = 6;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_SPC_PRODUCT_KIND: [spcProductKind; 3] = [
+pub const ENUM_VALUES_SPC_PRODUCT_KIND: [spcProductKind; 7] = [
     spcProductKind::UNSPECIFIED,
     spcProductKind::BUS,
     spcProductKind::PAYLOAD,
+    spcProductKind::LAUNCH_STAGE,
+    spcProductKind::PROPULSION,
+    spcProductKind::STRUCTURE,
+    spcProductKind::RECOVERY,
 ];
 
 /// Product kind. A bus is a platform; a payload covers every part, component and instrument.
@@ -26,13 +30,25 @@ impl spcProductKind {
     pub const UNSPECIFIED: Self = Self(0);
     pub const BUS: Self = Self(1);
     pub const PAYLOAD: Self = Self(2);
+    /// Rocket stage or propellant tank assembly.
+    pub const LAUNCH_STAGE: Self = Self(3);
+    /// Rocket engine, thruster, or solid motor assembly.
+    pub const PROPULSION: Self = Self(4);
+    /// Fairing, interstage, adapter, decoupler, or truss module.
+    pub const STRUCTURE: Self = Self(5);
+    /// Parachute pack, heat shield, grid fin, or landing leg assembly.
+    pub const RECOVERY: Self = Self(6);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 2;
+    pub const ENUM_MAX: i8 = 6;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::BUS,
         Self::PAYLOAD,
+        Self::LAUNCH_STAGE,
+        Self::PROPULSION,
+        Self::STRUCTURE,
+        Self::RECOVERY,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -41,6 +57,10 @@ impl spcProductKind {
             Self::UNSPECIFIED => Some("UNSPECIFIED"),
             Self::BUS => Some("BUS"),
             Self::PAYLOAD => Some("PAYLOAD"),
+            Self::LAUNCH_STAGE => Some("LAUNCH_STAGE"),
+            Self::PROPULSION => Some("PROPULSION"),
+            Self::STRUCTURE => Some("STRUCTURE"),
+            Self::RECOVERY => Some("RECOVERY"),
             _ => None,
         }
     }
@@ -6054,6 +6074,665 @@ impl SPCActuationT {
     }
 }
 
+pub enum SPCStructuralOffset {}
+
+/// Structural load ratings and alloy properties for launch and vehicle hardware.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SPCStructural<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SPCStructural<'a> {
+    type Inner = SPCStructural<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SPCStructural<'a> {
+    pub const VT_MATERIAL_ALLOY: ::flatbuffers::VOffsetT = 4;
+    pub const VT_MAX_AXIAL_LOAD_N: ::flatbuffers::VOffsetT = 6;
+    pub const VT_MAX_BENDING_MOMENT_NM: ::flatbuffers::VOffsetT = 8;
+    pub const VT_MAX_DYNAMIC_PRESSURE_PA: ::flatbuffers::VOffsetT = 10;
+    pub const VT_MAX_HEAT_FLUX_W_M2: ::flatbuffers::VOffsetT = 12;
+    pub const VT_DIAMETER_M: ::flatbuffers::VOffsetT = 14;
+    pub const VT_LENGTH_M: ::flatbuffers::VOffsetT = 16;
+    pub const VT_WALL_THICKNESS_MM: ::flatbuffers::VOffsetT = 18;
+    pub const VT_SEPARATION_IMPULSE_NS: ::flatbuffers::VOffsetT = 20;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SPCStructural { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SPCStructuralArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SPCStructural<'bldr>> {
+        let mut builder = SPCStructuralBuilder::new(_fbb);
+        builder.add_SEPARATION_IMPULSE_NS(args.SEPARATION_IMPULSE_NS);
+        builder.add_WALL_THICKNESS_MM(args.WALL_THICKNESS_MM);
+        builder.add_LENGTH_M(args.LENGTH_M);
+        builder.add_DIAMETER_M(args.DIAMETER_M);
+        builder.add_MAX_HEAT_FLUX_W_M2(args.MAX_HEAT_FLUX_W_M2);
+        builder.add_MAX_DYNAMIC_PRESSURE_PA(args.MAX_DYNAMIC_PRESSURE_PA);
+        builder.add_MAX_BENDING_MOMENT_NM(args.MAX_BENDING_MOMENT_NM);
+        builder.add_MAX_AXIAL_LOAD_N(args.MAX_AXIAL_LOAD_N);
+        if let Some(x) = args.MATERIAL_ALLOY { builder.add_MATERIAL_ALLOY(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SPCStructuralT {
+        let MATERIAL_ALLOY = self.MATERIAL_ALLOY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MAX_AXIAL_LOAD_N = self.MAX_AXIAL_LOAD_N();
+        let MAX_BENDING_MOMENT_NM = self.MAX_BENDING_MOMENT_NM();
+        let MAX_DYNAMIC_PRESSURE_PA = self.MAX_DYNAMIC_PRESSURE_PA();
+        let MAX_HEAT_FLUX_W_M2 = self.MAX_HEAT_FLUX_W_M2();
+        let DIAMETER_M = self.DIAMETER_M();
+        let LENGTH_M = self.LENGTH_M();
+        let WALL_THICKNESS_MM = self.WALL_THICKNESS_MM();
+        let SEPARATION_IMPULSE_NS = self.SEPARATION_IMPULSE_NS();
+        SPCStructuralT {
+            MATERIAL_ALLOY,
+            MAX_AXIAL_LOAD_N,
+            MAX_BENDING_MOMENT_NM,
+            MAX_DYNAMIC_PRESSURE_PA,
+            MAX_HEAT_FLUX_W_M2,
+            DIAMETER_M,
+            LENGTH_M,
+            WALL_THICKNESS_MM,
+            SEPARATION_IMPULSE_NS,
+        }
+    }
+
+    /// Primary structural alloy or composite (e.g. "Al-Li 2195", "304L", "CFRP").
+    #[inline]
+    pub fn MATERIAL_ALLOY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SPCStructural::VT_MATERIAL_ALLOY, None)}
+    }
+
+    #[inline]
+    pub fn MAX_AXIAL_LOAD_N(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SPCStructural::VT_MAX_AXIAL_LOAD_N, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn MAX_BENDING_MOMENT_NM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SPCStructural::VT_MAX_BENDING_MOMENT_NM, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn MAX_DYNAMIC_PRESSURE_PA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SPCStructural::VT_MAX_DYNAMIC_PRESSURE_PA, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn MAX_HEAT_FLUX_W_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SPCStructural::VT_MAX_HEAT_FLUX_W_M2, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn DIAMETER_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SPCStructural::VT_DIAMETER_M, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn LENGTH_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SPCStructural::VT_LENGTH_M, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn WALL_THICKNESS_MM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SPCStructural::VT_WALL_THICKNESS_MM, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SEPARATION_IMPULSE_NS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SPCStructural::VT_SEPARATION_IMPULSE_NS, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SPCStructural<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MATERIAL_ALLOY", Self::VT_MATERIAL_ALLOY, false)?
+            .visit_field::<f64>("MAX_AXIAL_LOAD_N", Self::VT_MAX_AXIAL_LOAD_N, false)?
+            .visit_field::<f64>("MAX_BENDING_MOMENT_NM", Self::VT_MAX_BENDING_MOMENT_NM, false)?
+            .visit_field::<f64>("MAX_DYNAMIC_PRESSURE_PA", Self::VT_MAX_DYNAMIC_PRESSURE_PA, false)?
+            .visit_field::<f64>("MAX_HEAT_FLUX_W_M2", Self::VT_MAX_HEAT_FLUX_W_M2, false)?
+            .visit_field::<f64>("DIAMETER_M", Self::VT_DIAMETER_M, false)?
+            .visit_field::<f64>("LENGTH_M", Self::VT_LENGTH_M, false)?
+            .visit_field::<f64>("WALL_THICKNESS_MM", Self::VT_WALL_THICKNESS_MM, false)?
+            .visit_field::<f64>("SEPARATION_IMPULSE_NS", Self::VT_SEPARATION_IMPULSE_NS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SPCStructuralArgs<'a> {
+    pub MATERIAL_ALLOY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MAX_AXIAL_LOAD_N: f64,
+    pub MAX_BENDING_MOMENT_NM: f64,
+    pub MAX_DYNAMIC_PRESSURE_PA: f64,
+    pub MAX_HEAT_FLUX_W_M2: f64,
+    pub DIAMETER_M: f64,
+    pub LENGTH_M: f64,
+    pub WALL_THICKNESS_MM: f64,
+    pub SEPARATION_IMPULSE_NS: f64,
+}
+
+impl<'a> Default for SPCStructuralArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SPCStructuralArgs {
+            MATERIAL_ALLOY: None,
+            MAX_AXIAL_LOAD_N: f64::NAN,
+            MAX_BENDING_MOMENT_NM: f64::NAN,
+            MAX_DYNAMIC_PRESSURE_PA: f64::NAN,
+            MAX_HEAT_FLUX_W_M2: f64::NAN,
+            DIAMETER_M: f64::NAN,
+            LENGTH_M: f64::NAN,
+            WALL_THICKNESS_MM: f64::NAN,
+            SEPARATION_IMPULSE_NS: f64::NAN,
+        }
+    }
+}
+
+pub struct SPCStructuralBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SPCStructuralBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_MATERIAL_ALLOY(&mut self, MATERIAL_ALLOY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SPCStructural::VT_MATERIAL_ALLOY, MATERIAL_ALLOY);
+    }
+
+    #[inline]
+    pub fn add_MAX_AXIAL_LOAD_N(&mut self, MAX_AXIAL_LOAD_N: f64) {
+        self.fbb_.push_slot::<f64>(SPCStructural::VT_MAX_AXIAL_LOAD_N, MAX_AXIAL_LOAD_N, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_BENDING_MOMENT_NM(&mut self, MAX_BENDING_MOMENT_NM: f64) {
+        self.fbb_.push_slot::<f64>(SPCStructural::VT_MAX_BENDING_MOMENT_NM, MAX_BENDING_MOMENT_NM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_DYNAMIC_PRESSURE_PA(&mut self, MAX_DYNAMIC_PRESSURE_PA: f64) {
+        self.fbb_.push_slot::<f64>(SPCStructural::VT_MAX_DYNAMIC_PRESSURE_PA, MAX_DYNAMIC_PRESSURE_PA, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_HEAT_FLUX_W_M2(&mut self, MAX_HEAT_FLUX_W_M2: f64) {
+        self.fbb_.push_slot::<f64>(SPCStructural::VT_MAX_HEAT_FLUX_W_M2, MAX_HEAT_FLUX_W_M2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DIAMETER_M(&mut self, DIAMETER_M: f64) {
+        self.fbb_.push_slot::<f64>(SPCStructural::VT_DIAMETER_M, DIAMETER_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LENGTH_M(&mut self, LENGTH_M: f64) {
+        self.fbb_.push_slot::<f64>(SPCStructural::VT_LENGTH_M, LENGTH_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_WALL_THICKNESS_MM(&mut self, WALL_THICKNESS_MM: f64) {
+        self.fbb_.push_slot::<f64>(SPCStructural::VT_WALL_THICKNESS_MM, WALL_THICKNESS_MM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SEPARATION_IMPULSE_NS(&mut self, SEPARATION_IMPULSE_NS: f64) {
+        self.fbb_.push_slot::<f64>(SPCStructural::VT_SEPARATION_IMPULSE_NS, SEPARATION_IMPULSE_NS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SPCStructuralBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SPCStructuralBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SPCStructural<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SPCStructural<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SPCStructural");
+        ds.field("MATERIAL_ALLOY", &self.MATERIAL_ALLOY());
+        ds.field("MAX_AXIAL_LOAD_N", &self.MAX_AXIAL_LOAD_N());
+        ds.field("MAX_BENDING_MOMENT_NM", &self.MAX_BENDING_MOMENT_NM());
+        ds.field("MAX_DYNAMIC_PRESSURE_PA", &self.MAX_DYNAMIC_PRESSURE_PA());
+        ds.field("MAX_HEAT_FLUX_W_M2", &self.MAX_HEAT_FLUX_W_M2());
+        ds.field("DIAMETER_M", &self.DIAMETER_M());
+        ds.field("LENGTH_M", &self.LENGTH_M());
+        ds.field("WALL_THICKNESS_MM", &self.WALL_THICKNESS_MM());
+        ds.field("SEPARATION_IMPULSE_NS", &self.SEPARATION_IMPULSE_NS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SPCStructuralT {
+    pub MATERIAL_ALLOY: Option<alloc::string::String>,
+    pub MAX_AXIAL_LOAD_N: f64,
+    pub MAX_BENDING_MOMENT_NM: f64,
+    pub MAX_DYNAMIC_PRESSURE_PA: f64,
+    pub MAX_HEAT_FLUX_W_M2: f64,
+    pub DIAMETER_M: f64,
+    pub LENGTH_M: f64,
+    pub WALL_THICKNESS_MM: f64,
+    pub SEPARATION_IMPULSE_NS: f64,
+}
+
+impl Default for SPCStructuralT {
+    fn default() -> Self {
+        Self {
+            MATERIAL_ALLOY: None,
+            MAX_AXIAL_LOAD_N: f64::NAN,
+            MAX_BENDING_MOMENT_NM: f64::NAN,
+            MAX_DYNAMIC_PRESSURE_PA: f64::NAN,
+            MAX_HEAT_FLUX_W_M2: f64::NAN,
+            DIAMETER_M: f64::NAN,
+            LENGTH_M: f64::NAN,
+            WALL_THICKNESS_MM: f64::NAN,
+            SEPARATION_IMPULSE_NS: f64::NAN,
+        }
+    }
+}
+
+impl SPCStructuralT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SPCStructural<'b>> {
+        let MATERIAL_ALLOY = self.MATERIAL_ALLOY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MAX_AXIAL_LOAD_N = self.MAX_AXIAL_LOAD_N;
+        let MAX_BENDING_MOMENT_NM = self.MAX_BENDING_MOMENT_NM;
+        let MAX_DYNAMIC_PRESSURE_PA = self.MAX_DYNAMIC_PRESSURE_PA;
+        let MAX_HEAT_FLUX_W_M2 = self.MAX_HEAT_FLUX_W_M2;
+        let DIAMETER_M = self.DIAMETER_M;
+        let LENGTH_M = self.LENGTH_M;
+        let WALL_THICKNESS_MM = self.WALL_THICKNESS_MM;
+        let SEPARATION_IMPULSE_NS = self.SEPARATION_IMPULSE_NS;
+        SPCStructural::create(_fbb, &SPCStructuralArgs{
+            MATERIAL_ALLOY,
+            MAX_AXIAL_LOAD_N,
+            MAX_BENDING_MOMENT_NM,
+            MAX_DYNAMIC_PRESSURE_PA,
+            MAX_HEAT_FLUX_W_M2,
+            DIAMETER_M,
+            LENGTH_M,
+            WALL_THICKNESS_MM,
+            SEPARATION_IMPULSE_NS,
+        })
+    }
+}
+
+pub enum SPCRecoveryOffset {}
+
+/// Recovery subsystem ratings (parachutes, landing legs, splashdown buoyancy).
+#[derive(Copy, Clone, PartialEq)]
+pub struct SPCRecovery<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SPCRecovery<'a> {
+    type Inner = SPCRecovery<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SPCRecovery<'a> {
+    pub const VT_RECOVERY_TYPE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_CHUTE_STAGE_COUNT: ::flatbuffers::VOffsetT = 6;
+    pub const VT_DEPLOY_ALTITUDE_M: ::flatbuffers::VOffsetT = 8;
+    pub const VT_DEPLOY_SPEED_LIMIT_M_S: ::flatbuffers::VOffsetT = 10;
+    pub const VT_CANOPY_CD_AREA_M2: ::flatbuffers::VOffsetT = 12;
+    pub const VT_INFLATION_TIME_S: ::flatbuffers::VOffsetT = 14;
+    pub const VT_STRUT_CRUSH_ENERGY_J: ::flatbuffers::VOffsetT = 16;
+    pub const VT_BUOYANCY_VOLUME_M3: ::flatbuffers::VOffsetT = 18;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SPCRecovery { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SPCRecoveryArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SPCRecovery<'bldr>> {
+        let mut builder = SPCRecoveryBuilder::new(_fbb);
+        builder.add_BUOYANCY_VOLUME_M3(args.BUOYANCY_VOLUME_M3);
+        builder.add_STRUT_CRUSH_ENERGY_J(args.STRUT_CRUSH_ENERGY_J);
+        builder.add_INFLATION_TIME_S(args.INFLATION_TIME_S);
+        builder.add_CANOPY_CD_AREA_M2(args.CANOPY_CD_AREA_M2);
+        builder.add_DEPLOY_SPEED_LIMIT_M_S(args.DEPLOY_SPEED_LIMIT_M_S);
+        builder.add_DEPLOY_ALTITUDE_M(args.DEPLOY_ALTITUDE_M);
+        if let Some(x) = args.RECOVERY_TYPE { builder.add_RECOVERY_TYPE(x); }
+        builder.add_CHUTE_STAGE_COUNT(args.CHUTE_STAGE_COUNT);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SPCRecoveryT {
+        let RECOVERY_TYPE = self.RECOVERY_TYPE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CHUTE_STAGE_COUNT = self.CHUTE_STAGE_COUNT();
+        let DEPLOY_ALTITUDE_M = self.DEPLOY_ALTITUDE_M();
+        let DEPLOY_SPEED_LIMIT_M_S = self.DEPLOY_SPEED_LIMIT_M_S();
+        let CANOPY_CD_AREA_M2 = self.CANOPY_CD_AREA_M2();
+        let INFLATION_TIME_S = self.INFLATION_TIME_S();
+        let STRUT_CRUSH_ENERGY_J = self.STRUT_CRUSH_ENERGY_J();
+        let BUOYANCY_VOLUME_M3 = self.BUOYANCY_VOLUME_M3();
+        SPCRecoveryT {
+            RECOVERY_TYPE,
+            CHUTE_STAGE_COUNT,
+            DEPLOY_ALTITUDE_M,
+            DEPLOY_SPEED_LIMIT_M_S,
+            CANOPY_CD_AREA_M2,
+            INFLATION_TIME_S,
+            STRUT_CRUSH_ENERGY_J,
+            BUOYANCY_VOLUME_M3,
+        }
+    }
+
+    /// Recovery architecture (e.g. "DROGUE_MAIN_CHUTE", "CRUSHABLE_LEG", "GRID_FIN").
+    #[inline]
+    pub fn RECOVERY_TYPE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SPCRecovery::VT_RECOVERY_TYPE, None)}
+    }
+
+    #[inline]
+    pub fn CHUTE_STAGE_COUNT(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(SPCRecovery::VT_CHUTE_STAGE_COUNT, Some(-1)).unwrap()}
+    }
+
+    #[inline]
+    pub fn DEPLOY_ALTITUDE_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SPCRecovery::VT_DEPLOY_ALTITUDE_M, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn DEPLOY_SPEED_LIMIT_M_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SPCRecovery::VT_DEPLOY_SPEED_LIMIT_M_S, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn CANOPY_CD_AREA_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SPCRecovery::VT_CANOPY_CD_AREA_M2, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn INFLATION_TIME_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SPCRecovery::VT_INFLATION_TIME_S, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn STRUT_CRUSH_ENERGY_J(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SPCRecovery::VT_STRUT_CRUSH_ENERGY_J, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn BUOYANCY_VOLUME_M3(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SPCRecovery::VT_BUOYANCY_VOLUME_M3, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SPCRecovery<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RECOVERY_TYPE", Self::VT_RECOVERY_TYPE, false)?
+            .visit_field::<i16>("CHUTE_STAGE_COUNT", Self::VT_CHUTE_STAGE_COUNT, false)?
+            .visit_field::<f64>("DEPLOY_ALTITUDE_M", Self::VT_DEPLOY_ALTITUDE_M, false)?
+            .visit_field::<f64>("DEPLOY_SPEED_LIMIT_M_S", Self::VT_DEPLOY_SPEED_LIMIT_M_S, false)?
+            .visit_field::<f64>("CANOPY_CD_AREA_M2", Self::VT_CANOPY_CD_AREA_M2, false)?
+            .visit_field::<f64>("INFLATION_TIME_S", Self::VT_INFLATION_TIME_S, false)?
+            .visit_field::<f64>("STRUT_CRUSH_ENERGY_J", Self::VT_STRUT_CRUSH_ENERGY_J, false)?
+            .visit_field::<f64>("BUOYANCY_VOLUME_M3", Self::VT_BUOYANCY_VOLUME_M3, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SPCRecoveryArgs<'a> {
+    pub RECOVERY_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CHUTE_STAGE_COUNT: i16,
+    pub DEPLOY_ALTITUDE_M: f64,
+    pub DEPLOY_SPEED_LIMIT_M_S: f64,
+    pub CANOPY_CD_AREA_M2: f64,
+    pub INFLATION_TIME_S: f64,
+    pub STRUT_CRUSH_ENERGY_J: f64,
+    pub BUOYANCY_VOLUME_M3: f64,
+}
+
+impl<'a> Default for SPCRecoveryArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SPCRecoveryArgs {
+            RECOVERY_TYPE: None,
+            CHUTE_STAGE_COUNT: -1,
+            DEPLOY_ALTITUDE_M: f64::NAN,
+            DEPLOY_SPEED_LIMIT_M_S: f64::NAN,
+            CANOPY_CD_AREA_M2: f64::NAN,
+            INFLATION_TIME_S: f64::NAN,
+            STRUT_CRUSH_ENERGY_J: f64::NAN,
+            BUOYANCY_VOLUME_M3: f64::NAN,
+        }
+    }
+}
+
+pub struct SPCRecoveryBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SPCRecoveryBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_RECOVERY_TYPE(&mut self, RECOVERY_TYPE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SPCRecovery::VT_RECOVERY_TYPE, RECOVERY_TYPE);
+    }
+
+    #[inline]
+    pub fn add_CHUTE_STAGE_COUNT(&mut self, CHUTE_STAGE_COUNT: i16) {
+        self.fbb_.push_slot::<i16>(SPCRecovery::VT_CHUTE_STAGE_COUNT, CHUTE_STAGE_COUNT, -1);
+    }
+
+    #[inline]
+    pub fn add_DEPLOY_ALTITUDE_M(&mut self, DEPLOY_ALTITUDE_M: f64) {
+        self.fbb_.push_slot::<f64>(SPCRecovery::VT_DEPLOY_ALTITUDE_M, DEPLOY_ALTITUDE_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DEPLOY_SPEED_LIMIT_M_S(&mut self, DEPLOY_SPEED_LIMIT_M_S: f64) {
+        self.fbb_.push_slot::<f64>(SPCRecovery::VT_DEPLOY_SPEED_LIMIT_M_S, DEPLOY_SPEED_LIMIT_M_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CANOPY_CD_AREA_M2(&mut self, CANOPY_CD_AREA_M2: f64) {
+        self.fbb_.push_slot::<f64>(SPCRecovery::VT_CANOPY_CD_AREA_M2, CANOPY_CD_AREA_M2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_INFLATION_TIME_S(&mut self, INFLATION_TIME_S: f64) {
+        self.fbb_.push_slot::<f64>(SPCRecovery::VT_INFLATION_TIME_S, INFLATION_TIME_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STRUT_CRUSH_ENERGY_J(&mut self, STRUT_CRUSH_ENERGY_J: f64) {
+        self.fbb_.push_slot::<f64>(SPCRecovery::VT_STRUT_CRUSH_ENERGY_J, STRUT_CRUSH_ENERGY_J, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BUOYANCY_VOLUME_M3(&mut self, BUOYANCY_VOLUME_M3: f64) {
+        self.fbb_.push_slot::<f64>(SPCRecovery::VT_BUOYANCY_VOLUME_M3, BUOYANCY_VOLUME_M3, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SPCRecoveryBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SPCRecoveryBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SPCRecovery<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SPCRecovery<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SPCRecovery");
+        ds.field("RECOVERY_TYPE", &self.RECOVERY_TYPE());
+        ds.field("CHUTE_STAGE_COUNT", &self.CHUTE_STAGE_COUNT());
+        ds.field("DEPLOY_ALTITUDE_M", &self.DEPLOY_ALTITUDE_M());
+        ds.field("DEPLOY_SPEED_LIMIT_M_S", &self.DEPLOY_SPEED_LIMIT_M_S());
+        ds.field("CANOPY_CD_AREA_M2", &self.CANOPY_CD_AREA_M2());
+        ds.field("INFLATION_TIME_S", &self.INFLATION_TIME_S());
+        ds.field("STRUT_CRUSH_ENERGY_J", &self.STRUT_CRUSH_ENERGY_J());
+        ds.field("BUOYANCY_VOLUME_M3", &self.BUOYANCY_VOLUME_M3());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SPCRecoveryT {
+    pub RECOVERY_TYPE: Option<alloc::string::String>,
+    pub CHUTE_STAGE_COUNT: i16,
+    pub DEPLOY_ALTITUDE_M: f64,
+    pub DEPLOY_SPEED_LIMIT_M_S: f64,
+    pub CANOPY_CD_AREA_M2: f64,
+    pub INFLATION_TIME_S: f64,
+    pub STRUT_CRUSH_ENERGY_J: f64,
+    pub BUOYANCY_VOLUME_M3: f64,
+}
+
+impl Default for SPCRecoveryT {
+    fn default() -> Self {
+        Self {
+            RECOVERY_TYPE: None,
+            CHUTE_STAGE_COUNT: -1,
+            DEPLOY_ALTITUDE_M: f64::NAN,
+            DEPLOY_SPEED_LIMIT_M_S: f64::NAN,
+            CANOPY_CD_AREA_M2: f64::NAN,
+            INFLATION_TIME_S: f64::NAN,
+            STRUT_CRUSH_ENERGY_J: f64::NAN,
+            BUOYANCY_VOLUME_M3: f64::NAN,
+        }
+    }
+}
+
+impl SPCRecoveryT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SPCRecovery<'b>> {
+        let RECOVERY_TYPE = self.RECOVERY_TYPE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CHUTE_STAGE_COUNT = self.CHUTE_STAGE_COUNT;
+        let DEPLOY_ALTITUDE_M = self.DEPLOY_ALTITUDE_M;
+        let DEPLOY_SPEED_LIMIT_M_S = self.DEPLOY_SPEED_LIMIT_M_S;
+        let CANOPY_CD_AREA_M2 = self.CANOPY_CD_AREA_M2;
+        let INFLATION_TIME_S = self.INFLATION_TIME_S;
+        let STRUT_CRUSH_ENERGY_J = self.STRUT_CRUSH_ENERGY_J;
+        let BUOYANCY_VOLUME_M3 = self.BUOYANCY_VOLUME_M3;
+        SPCRecovery::create(_fbb, &SPCRecoveryArgs{
+            RECOVERY_TYPE,
+            CHUTE_STAGE_COUNT,
+            DEPLOY_ALTITUDE_M,
+            DEPLOY_SPEED_LIMIT_M_S,
+            CANOPY_CD_AREA_M2,
+            INFLATION_TIME_S,
+            STRUT_CRUSH_ENERGY_J,
+            BUOYANCY_VOLUME_M3,
+        })
+    }
+}
+
 pub enum SPCOffset {}
 
 #[derive(Copy, Clone, PartialEq)]
@@ -6095,6 +6774,11 @@ impl<'a> SPC<'a> {
     pub const VT_MAKER_ORGANIZATION_ID: ::flatbuffers::VOffsetT = 46;
     pub const VT_PHOTOS: ::flatbuffers::VOffsetT = 48;
     pub const VT_MODEL_3D: ::flatbuffers::VOffsetT = 50;
+    pub const VT_ROC_REF_ID: ::flatbuffers::VOffsetT = 52;
+    pub const VT_STRUCTURAL: ::flatbuffers::VOffsetT = 54;
+    pub const VT_RECOVERY: ::flatbuffers::VOffsetT = 56;
+    pub const VT_UNIT_COST_USD: ::flatbuffers::VOffsetT = 58;
+    pub const VT_COST_YEAR: ::flatbuffers::VOffsetT = 60;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -6107,6 +6791,10 @@ impl<'a> SPC<'a> {
         args: &'args SPCArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SPC<'bldr>> {
         let mut builder = SPCBuilder::new(_fbb);
+        builder.add_UNIT_COST_USD(args.UNIT_COST_USD);
+        if let Some(x) = args.RECOVERY { builder.add_RECOVERY(x); }
+        if let Some(x) = args.STRUCTURAL { builder.add_STRUCTURAL(x); }
+        if let Some(x) = args.ROC_REF_ID { builder.add_ROC_REF_ID(x); }
         if let Some(x) = args.MODEL_3D { builder.add_MODEL_3D(x); }
         if let Some(x) = args.PHOTOS { builder.add_PHOTOS(x); }
         if let Some(x) = args.MAKER_ORGANIZATION_ID { builder.add_MAKER_ORGANIZATION_ID(x); }
@@ -6129,6 +6817,7 @@ impl<'a> SPC<'a> {
         if let Some(x) = args.MAKER { builder.add_MAKER(x); }
         if let Some(x) = args.CATEGORY { builder.add_CATEGORY(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_COST_YEAR(args.COST_YEAR);
         builder.add_ROLE(args.ROLE);
         builder.add_KIND(args.KIND);
         builder.finish()
@@ -6204,6 +6893,17 @@ impl<'a> SPC<'a> {
         let MODEL_3D = self.MODEL_3D().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let ROC_REF_ID = self.ROC_REF_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STRUCTURAL = self.STRUCTURAL().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let RECOVERY = self.RECOVERY().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let UNIT_COST_USD = self.UNIT_COST_USD();
+        let COST_YEAR = self.COST_YEAR();
         SPCT {
             ID,
             KIND,
@@ -6229,6 +6929,11 @@ impl<'a> SPC<'a> {
             MAKER_ORGANIZATION_ID,
             PHOTOS,
             MODEL_3D,
+            ROC_REF_ID,
+            STRUCTURAL,
+            RECOVERY,
+            UNIT_COST_USD,
+            COST_YEAR,
         }
     }
 
@@ -6432,6 +7137,49 @@ impl<'a> SPC<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SPCModel3D>>(SPC::VT_MODEL_3D, None)}
     }
+
+    /// Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here).
+    #[inline]
+    pub fn ROC_REF_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SPC::VT_ROC_REF_ID, None)}
+    }
+
+    #[inline]
+    pub fn STRUCTURAL(&self) -> Option<SPCStructural<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SPCStructural>>(SPC::VT_STRUCTURAL, None)}
+    }
+
+    #[inline]
+    pub fn RECOVERY(&self) -> Option<SPCRecovery<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SPCRecovery>>(SPC::VT_RECOVERY, None)}
+    }
+
+    /// Published unit cost, USD. NaN: not stated.
+    #[inline]
+    pub fn UNIT_COST_USD(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SPC::VT_UNIT_COST_USD, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Calendar year of UNIT_COST_USD. -1: not stated.
+    #[inline]
+    pub fn COST_YEAR(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(SPC::VT_COST_YEAR, Some(-1)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SPC<'_> {
@@ -6464,6 +7212,11 @@ impl ::flatbuffers::Verifiable for SPC<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MAKER_ORGANIZATION_ID", Self::VT_MAKER_ORGANIZATION_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SPCPhoto>>>>("PHOTOS", Self::VT_PHOTOS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<SPCModel3D>>("MODEL_3D", Self::VT_MODEL_3D, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ROC_REF_ID", Self::VT_ROC_REF_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<SPCStructural>>("STRUCTURAL", Self::VT_STRUCTURAL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<SPCRecovery>>("RECOVERY", Self::VT_RECOVERY, false)?
+            .visit_field::<f64>("UNIT_COST_USD", Self::VT_UNIT_COST_USD, false)?
+            .visit_field::<i16>("COST_YEAR", Self::VT_COST_YEAR, false)?
             .finish();
         Ok(())
     }
@@ -6494,6 +7247,11 @@ pub struct SPCArgs<'a> {
     pub MAKER_ORGANIZATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub PHOTOS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SPCPhoto<'a>>>>>,
     pub MODEL_3D: Option<::flatbuffers::WIPOffset<SPCModel3D<'a>>>,
+    pub ROC_REF_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STRUCTURAL: Option<::flatbuffers::WIPOffset<SPCStructural<'a>>>,
+    pub RECOVERY: Option<::flatbuffers::WIPOffset<SPCRecovery<'a>>>,
+    pub UNIT_COST_USD: f64,
+    pub COST_YEAR: i16,
 }
 
 impl<'a> Default for SPCArgs<'a> {
@@ -6524,6 +7282,11 @@ impl<'a> Default for SPCArgs<'a> {
             MAKER_ORGANIZATION_ID: None,
             PHOTOS: None,
             MODEL_3D: None,
+            ROC_REF_ID: None,
+            STRUCTURAL: None,
+            RECOVERY: None,
+            UNIT_COST_USD: f64::NAN,
+            COST_YEAR: -1,
         }
     }
 }
@@ -6655,6 +7418,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SPCBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ROC_REF_ID(&mut self, ROC_REF_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SPC::VT_ROC_REF_ID, ROC_REF_ID);
+    }
+
+    #[inline]
+    pub fn add_STRUCTURAL(&mut self, STRUCTURAL: ::flatbuffers::WIPOffset<SPCStructural<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<SPCStructural>>(SPC::VT_STRUCTURAL, STRUCTURAL);
+    }
+
+    #[inline]
+    pub fn add_RECOVERY(&mut self, RECOVERY: ::flatbuffers::WIPOffset<SPCRecovery<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<SPCRecovery>>(SPC::VT_RECOVERY, RECOVERY);
+    }
+
+    #[inline]
+    pub fn add_UNIT_COST_USD(&mut self, UNIT_COST_USD: f64) {
+        self.fbb_.push_slot::<f64>(SPC::VT_UNIT_COST_USD, UNIT_COST_USD, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_COST_YEAR(&mut self, COST_YEAR: i16) {
+        self.fbb_.push_slot::<i16>(SPC::VT_COST_YEAR, COST_YEAR, -1);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SPCBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SPCBuilder {
@@ -6698,6 +7486,11 @@ impl ::core::fmt::Debug for SPC<'_> {
         ds.field("MAKER_ORGANIZATION_ID", &self.MAKER_ORGANIZATION_ID());
         ds.field("PHOTOS", &self.PHOTOS());
         ds.field("MODEL_3D", &self.MODEL_3D());
+        ds.field("ROC_REF_ID", &self.ROC_REF_ID());
+        ds.field("STRUCTURAL", &self.STRUCTURAL());
+        ds.field("RECOVERY", &self.RECOVERY());
+        ds.field("UNIT_COST_USD", &self.UNIT_COST_USD());
+        ds.field("COST_YEAR", &self.COST_YEAR());
         ds.finish()
     }
 }
@@ -6729,6 +7522,11 @@ pub struct SPCT {
     pub MAKER_ORGANIZATION_ID: Option<alloc::string::String>,
     pub PHOTOS: Option<alloc::vec::Vec<SPCPhotoT>>,
     pub MODEL_3D: Option<alloc::boxed::Box<SPCModel3DT>>,
+    pub ROC_REF_ID: Option<alloc::string::String>,
+    pub STRUCTURAL: Option<alloc::boxed::Box<SPCStructuralT>>,
+    pub RECOVERY: Option<alloc::boxed::Box<SPCRecoveryT>>,
+    pub UNIT_COST_USD: f64,
+    pub COST_YEAR: i16,
 }
 
 impl Default for SPCT {
@@ -6758,6 +7556,11 @@ impl Default for SPCT {
             MAKER_ORGANIZATION_ID: None,
             PHOTOS: None,
             MODEL_3D: None,
+            ROC_REF_ID: None,
+            STRUCTURAL: None,
+            RECOVERY: None,
+            UNIT_COST_USD: f64::NAN,
+            COST_YEAR: -1,
         }
     }
 }
@@ -6836,6 +7639,17 @@ impl SPCT {
         let MODEL_3D = self.MODEL_3D.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let ROC_REF_ID = self.ROC_REF_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STRUCTURAL = self.STRUCTURAL.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let RECOVERY = self.RECOVERY.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let UNIT_COST_USD = self.UNIT_COST_USD;
+        let COST_YEAR = self.COST_YEAR;
         SPC::create(_fbb, &SPCArgs{
             ID,
             KIND,
@@ -6861,6 +7675,11 @@ impl SPCT {
             MAKER_ORGANIZATION_ID,
             PHOTOS,
             MODEL_3D,
+            ROC_REF_ID,
+            STRUCTURAL,
+            RECOVERY,
+            UNIT_COST_USD,
+            COST_YEAR,
         })
     }
 }

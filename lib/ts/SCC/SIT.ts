@@ -13,6 +13,7 @@ import { RectennaReceiver, RectennaReceiverT } from './RectennaReceiver.js';
 import { SITAssetInventory, SITAssetInventoryT } from './SITAssetInventory.js';
 import { SITCitation, SITCitationT } from './SITCitation.js';
 import { SITDryDockSpec, SITDryDockSpecT } from './SITDryDockSpec.js';
+import { SITLaunchPadSpec, SITLaunchPadSpecT } from './SITLaunchPadSpec.js';
 import { SITParty, SITPartyT } from './SITParty.js';
 import { SITQuantity, SITQuantityT } from './SITQuantity.js';
 import { SITReference, SITReferenceT } from './SITReference.js';
@@ -537,8 +538,16 @@ assetInventoryLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.
+ */
+LAUNCH_PAD_SPEC(obj?:SITLaunchPadSpec):SITLaunchPadSpec|null {
+  const offset = this.bb!.__offset(this.bb_pos, 100);
+  return offset ? (obj || new SITLaunchPadSpec()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startSIT(builder:flatbuffers.Builder) {
-  builder.startObject(48);
+  builder.startObject(49);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -822,6 +831,10 @@ static startAssetInventoryVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addLaunchPadSpec(builder:flatbuffers.Builder, LAUNCH_PAD_SPECOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(48, LAUNCH_PAD_SPECOffset, 0);
+}
+
 static endSIT(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -885,7 +898,8 @@ unpack(): SITT {
     (this.OFFSHORE_CONSTRAINTS() !== null ? this.OFFSHORE_CONSTRAINTS()!.unpack() : null),
     this.ARRAY_ELEMENT_COUNT(),
     this.MAX_SUBARRAY_COUNT(),
-    this.bb!.createObjList<SITAssetInventory, SITAssetInventoryT>(this.ASSET_INVENTORY.bind(this), this.assetInventoryLength())
+    this.bb!.createObjList<SITAssetInventory, SITAssetInventoryT>(this.ASSET_INVENTORY.bind(this), this.assetInventoryLength()),
+    (this.LAUNCH_PAD_SPEC() !== null ? this.LAUNCH_PAD_SPEC()!.unpack() : null)
   );
 }
 
@@ -939,6 +953,7 @@ unpackTo(_o: SITT): void {
   _o.ARRAY_ELEMENT_COUNT = this.ARRAY_ELEMENT_COUNT();
   _o.MAX_SUBARRAY_COUNT = this.MAX_SUBARRAY_COUNT();
   _o.ASSET_INVENTORY = this.bb!.createObjList<SITAssetInventory, SITAssetInventoryT>(this.ASSET_INVENTORY.bind(this), this.assetInventoryLength());
+  _o.LAUNCH_PAD_SPEC = (this.LAUNCH_PAD_SPEC() !== null ? this.LAUNCH_PAD_SPEC()!.unpack() : null);
 }
 }
 
@@ -991,7 +1006,8 @@ constructor(
   public OFFSHORE_CONSTRAINTS: OffshoreConstraintsT|null = null,
   public ARRAY_ELEMENT_COUNT: number = 0,
   public MAX_SUBARRAY_COUNT: number = 0,
-  public ASSET_INVENTORY: (SITAssetInventoryT)[] = []
+  public ASSET_INVENTORY: (SITAssetInventoryT)[] = [],
+  public LAUNCH_PAD_SPEC: SITLaunchPadSpecT|null = null
 ){}
 
 
@@ -1034,6 +1050,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const RECTENNA_RECEIVER = (this.RECTENNA_RECEIVER !== null ? this.RECTENNA_RECEIVER!.pack(builder) : 0);
   const OFFSHORE_CONSTRAINTS = (this.OFFSHORE_CONSTRAINTS !== null ? this.OFFSHORE_CONSTRAINTS!.pack(builder) : 0);
   const ASSET_INVENTORY = SIT.createAssetInventoryVector(builder, builder.createObjectOffsetList(this.ASSET_INVENTORY));
+  const LAUNCH_PAD_SPEC = (this.LAUNCH_PAD_SPEC !== null ? this.LAUNCH_PAD_SPEC!.pack(builder) : 0);
 
   SIT.startSIT(builder);
   SIT.addId(builder, ID);
@@ -1084,6 +1101,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SIT.addArrayElementCount(builder, this.ARRAY_ELEMENT_COUNT);
   SIT.addMaxSubarrayCount(builder, this.MAX_SUBARRAY_COUNT);
   SIT.addAssetInventory(builder, ASSET_INVENTORY);
+  SIT.addLaunchPadSpec(builder, LAUNCH_PAD_SPEC);
 
   return SIT.endSIT(builder);
 }

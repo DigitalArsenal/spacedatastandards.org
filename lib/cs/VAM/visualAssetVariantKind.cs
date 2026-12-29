@@ -9,4 +9,5 @@ public enum visualAssetVariantKind : sbyte
   OPTIMIZED = 1,
   LOD = 2,
   ALTERNATE = 3,
+  INTERIOR = 4,
 };

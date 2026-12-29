@@ -47,4 +47,16 @@ public enum pvsWarning : byte
   NO_CLOSED_ORBIT = 19,
   /// So fast that Newtonian motion no longer holds.
   NEAR_LIGHT_SPEED = 20,
+  /// Aerothermal heat flux exceeded structural thermal limit.
+  OVERHEAT = 21,
+  /// Structural axial or bending Margin of Safety went negative.
+  STRUCTURAL_OVERLOAD = 22,
+  /// Parachute deployed outside its dynamic-pressure or speed envelope.
+  CHUTE_SHRED = 23,
+  /// Launch escape or abort sequence is active.
+  ABORT_ACTIVE = 24,
+  /// Engines running while pad hold-down clamps remain engaged.
+  PAD_CLAMPED = 25,
+  /// Trajectory or catch approach outside safety corridor.
+  OUT_OF_CORRIDOR = 26,
 };

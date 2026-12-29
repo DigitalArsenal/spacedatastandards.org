@@ -235,22 +235,63 @@ class SPC extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here).
+    public function getROC_REF_ID()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    public function getSTRUCTURAL()
+    {
+        $obj = new SPCStructural();
+        $o = $this->__offset(54);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    public function getRECOVERY()
+    {
+        $obj = new SPCRecovery();
+        $o = $this->__offset(56);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Published unit cost, USD. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getUNIT_COST_USD()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Calendar year of UNIT_COST_USD. -1: not stated.
+    /**
+     * @return short
+     */
+    public function getCOST_YEAR()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getShort($o + $this->bb_pos) : -1;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSPC(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(24);
+        $builder->StartObject(29);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SPC
      */
-    public static function createSPC(FlatBufferBuilder $builder, $ID, $KIND, $ROLE, $CATEGORY, $MAKER, $MODEL, $VARIANT, $DESCRIPTION, $CONDITIONS, $URL, $RETRIEVED_UTC, $SOURCES, $MASS, $GEOMETRY, $POWER, $INTERFACE, $THERMAL, $RADIO, $SOLAR, $SENSING, $ACTUATION, $MAKER_ORGANIZATION_ID, $PHOTOS, $MODEL_3D)
+    public static function createSPC(FlatBufferBuilder $builder, $ID, $KIND, $ROLE, $CATEGORY, $MAKER, $MODEL, $VARIANT, $DESCRIPTION, $CONDITIONS, $URL, $RETRIEVED_UTC, $SOURCES, $MASS, $GEOMETRY, $POWER, $INTERFACE, $THERMAL, $RADIO, $SOLAR, $SENSING, $ACTUATION, $MAKER_ORGANIZATION_ID, $PHOTOS, $MODEL_3D, $ROC_REF_ID, $STRUCTURAL, $RECOVERY, $UNIT_COST_USD, $COST_YEAR)
     {
-        $builder->startObject(24);
+        $builder->startObject(29);
         self::addID($builder, $ID);
         self::addKIND($builder, $KIND);
         self::addROLE($builder, $ROLE);
@@ -275,6 +316,11 @@ class SPC extends Table
         self::addMAKER_ORGANIZATION_ID($builder, $MAKER_ORGANIZATION_ID);
         self::addPHOTOS($builder, $PHOTOS);
         self::addMODEL_3D($builder, $MODEL_3D);
+        self::addROC_REF_ID($builder, $ROC_REF_ID);
+        self::addSTRUCTURAL($builder, $STRUCTURAL);
+        self::addRECOVERY($builder, $RECOVERY);
+        self::addUNIT_COST_USD($builder, $UNIT_COST_USD);
+        self::addCOST_YEAR($builder, $COST_YEAR);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         return $o;
@@ -566,6 +612,56 @@ class SPC extends Table
     public static function addMODEL_3D(FlatBufferBuilder $builder, $MODEL_3D)
     {
         $builder->addOffsetX(23, $MODEL_3D, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addROC_REF_ID(FlatBufferBuilder $builder, $ROC_REF_ID)
+    {
+        $builder->addOffsetX(24, $ROC_REF_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSTRUCTURAL(FlatBufferBuilder $builder, $STRUCTURAL)
+    {
+        $builder->addOffsetX(25, $STRUCTURAL, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addRECOVERY(FlatBufferBuilder $builder, $RECOVERY)
+    {
+        $builder->addOffsetX(26, $RECOVERY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addUNIT_COST_USD(FlatBufferBuilder $builder, $UNIT_COST_USD)
+    {
+        $builder->addDoubleX(27, $UNIT_COST_USD, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param short
+     * @return void
+     */
+    public static function addCOST_YEAR(FlatBufferBuilder $builder, $COST_YEAR)
+    {
+        $builder->addShortX(28, $COST_YEAR, -1);
     }
 
     /**

@@ -3,7 +3,7 @@
   "definitions": {
     "spcProductKind" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "BUS", "PAYLOAD"]
+      "enum": ["UNSPECIFIED", "BUS", "PAYLOAD", "LAUNCH_STAGE", "PROPULSION", "STRUCTURE", "RECOVERY"]
     },
     "spcProductRole" : {
       "type" : "string",
@@ -607,6 +607,73 @@
       },
       "additionalProperties" : false
     },
+    "SPCStructural" : {
+      "type" : "object",
+      "description" : "Structural load ratings and alloy properties for launch and vehicle hardware.",
+      "properties" : {
+        "MATERIAL_ALLOY" : {
+                "type" : "string",
+                "description" : "Primary structural alloy or composite (e.g. \"Al-Li 2195\", \"304L\", \"CFRP\")."
+              },
+        "MAX_AXIAL_LOAD_N" : {
+                "type" : "number"
+              },
+        "MAX_BENDING_MOMENT_NM" : {
+                "type" : "number"
+              },
+        "MAX_DYNAMIC_PRESSURE_PA" : {
+                "type" : "number"
+              },
+        "MAX_HEAT_FLUX_W_M2" : {
+                "type" : "number"
+              },
+        "DIAMETER_M" : {
+                "type" : "number"
+              },
+        "LENGTH_M" : {
+                "type" : "number"
+              },
+        "WALL_THICKNESS_MM" : {
+                "type" : "number"
+              },
+        "SEPARATION_IMPULSE_NS" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "SPCRecovery" : {
+      "type" : "object",
+      "description" : "Recovery subsystem ratings (parachutes, landing legs, splashdown buoyancy).",
+      "properties" : {
+        "RECOVERY_TYPE" : {
+                "type" : "string",
+                "description" : "Recovery architecture (e.g. \"DROGUE_MAIN_CHUTE\", \"CRUSHABLE_LEG\", \"GRID_FIN\")."
+              },
+        "CHUTE_STAGE_COUNT" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767
+              },
+        "DEPLOY_ALTITUDE_M" : {
+                "type" : "number"
+              },
+        "DEPLOY_SPEED_LIMIT_M_S" : {
+                "type" : "number"
+              },
+        "CANOPY_CD_AREA_M2" : {
+                "type" : "number"
+              },
+        "INFLATION_TIME_S" : {
+                "type" : "number"
+              },
+        "STRUT_CRUSH_ENERGY_J" : {
+                "type" : "number"
+              },
+        "BUOYANCY_VOLUME_M3" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
     "SPC" : {
       "type" : "object",
       "properties" : {
@@ -689,6 +756,24 @@
         "MODEL_3D" : {
                 "$ref" : "#/definitions/SPCModel3D",
                 "description" : "Our 3D model of the product. Absent: none made."
+              },
+        "ROC_REF_ID" : {
+                "type" : "string",
+                "description" : "Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here)."
+              },
+        "STRUCTURAL" : {
+                "$ref" : "#/definitions/SPCStructural"
+              },
+        "RECOVERY" : {
+                "$ref" : "#/definitions/SPCRecovery"
+              },
+        "UNIT_COST_USD" : {
+                "type" : "number",
+                "description" : "Published unit cost, USD. NaN: not stated."
+              },
+        "COST_YEAR" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Calendar year of UNIT_COST_USD. -1: not stated."
               }
       },
       "required" : ["ID"],
