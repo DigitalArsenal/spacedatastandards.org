@@ -1,5 +1,5 @@
-// Hash: b0ca257e3f9bbe2408445abeac369fb50d86b3b39a881a88df9368f034d60760
-// Version: 1.186.7
+// Hash: acb607f8163665c96aec0991d079cc3858bee8a9940f4e8cf684a0557a5b4f6d
+// Version: 1.186.8
 // -----------------------------------END_HEADER
 include "../RFB/main.fbs";
 include "../TIM/main.fbs";
@@ -125,7 +125,13 @@ enum rflBudgetTerm : byte {
   /// Not a term of a radio link: how well an optical scene, such as a launch plume in twilight, can
   /// be seen from a place, from 0 (not at all) to 1 (best), dimensionless ("1"). It is the METRIC of
   /// a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM.
-  OPTICAL_VISIBILITY_SCORE = 37
+  OPTICAL_VISIBILITY_SCORE = 37,
+  /// Geometric Dilution of Precision (dimensionless) for PNT coverage grids.
+  GDOP = 38,
+  /// Position Dilution of Precision (dimensionless) for PNT coverage grids.
+  PDOP = 39,
+  /// Time Dilution of Precision (dimensionless) for PNT coverage grids.
+  TDOP = 40
 }
 
 /// The single condition that bound the link at a sample epoch — the answer to

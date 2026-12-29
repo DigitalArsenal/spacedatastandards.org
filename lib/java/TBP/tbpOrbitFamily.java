@@ -60,8 +60,28 @@ public final class tbpOrbitFamily {
    * Southern-hemisphere multi-petal pumpkin-shaped CR3BP orbit.
    */
   public static final int PumpkinSouthern = 13;
+  /**
+   * Quasi-periodic Lissajous orbit about a collinear libration point.
+   */
+  public static final int Lissajous = 14;
+  /**
+   * Short-period periodic orbit family about triangular libration points L4 or L5.
+   */
+  public static final int ShortPeriod = 15;
+  /**
+   * Long-period periodic orbit family about triangular libration points L4 or L5.
+   */
+  public static final int LongPeriod = 16;
+  /**
+   * Multi-body Earth-Moon or interplanetary cycler trajectory.
+   */
+  public static final int Cycler = 17;
+  /**
+   * CR3BP-solved resonant multi-body relay orbit.
+   */
+  public static final int Resonant = 18;
 
-  public static final String[] names = { "Unspecified", "HaloNorthern", "HaloSouthern", "PlanarLyapunov", "VerticalLyapunov", "NearRectilinearHalo", "DistantRetrograde", "Butterfly", "Axial", "LongShortPeriod", "TulipNorthern", "TulipSouthern", "PumpkinNorthern", "PumpkinSouthern", };
+  public static final String[] names = { "Unspecified", "HaloNorthern", "HaloSouthern", "PlanarLyapunov", "VerticalLyapunov", "NearRectilinearHalo", "DistantRetrograde", "Butterfly", "Axial", "LongShortPeriod", "TulipNorthern", "TulipSouthern", "PumpkinNorthern", "PumpkinSouthern", "Lissajous", "ShortPeriod", "LongPeriod", "Cycler", "Resonant", };
 
   public static String name(int e) { return names[e]; }
 }

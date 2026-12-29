@@ -36,6 +36,16 @@ const (
 	tbpOrbitFamilyPumpkinNorthern     tbpOrbitFamily = 12
 	/// Southern-hemisphere multi-petal pumpkin-shaped CR3BP orbit.
 	tbpOrbitFamilyPumpkinSouthern     tbpOrbitFamily = 13
+	/// Quasi-periodic Lissajous orbit about a collinear libration point.
+	tbpOrbitFamilyLissajous           tbpOrbitFamily = 14
+	/// Short-period periodic orbit family about triangular libration points L4 or L5.
+	tbpOrbitFamilyShortPeriod         tbpOrbitFamily = 15
+	/// Long-period periodic orbit family about triangular libration points L4 or L5.
+	tbpOrbitFamilyLongPeriod          tbpOrbitFamily = 16
+	/// Multi-body Earth-Moon or interplanetary cycler trajectory.
+	tbpOrbitFamilyCycler              tbpOrbitFamily = 17
+	/// CR3BP-solved resonant multi-body relay orbit.
+	tbpOrbitFamilyResonant            tbpOrbitFamily = 18
 )
 
 var EnumNamestbpOrbitFamily = map[tbpOrbitFamily]string{
@@ -53,6 +63,11 @@ var EnumNamestbpOrbitFamily = map[tbpOrbitFamily]string{
 	tbpOrbitFamilyTulipSouthern:       "TulipSouthern",
 	tbpOrbitFamilyPumpkinNorthern:     "PumpkinNorthern",
 	tbpOrbitFamilyPumpkinSouthern:     "PumpkinSouthern",
+	tbpOrbitFamilyLissajous:           "Lissajous",
+	tbpOrbitFamilyShortPeriod:         "ShortPeriod",
+	tbpOrbitFamilyLongPeriod:          "LongPeriod",
+	tbpOrbitFamilyCycler:              "Cycler",
+	tbpOrbitFamilyResonant:            "Resonant",
 }
 
 var EnumValuestbpOrbitFamily = map[string]tbpOrbitFamily{
@@ -70,6 +85,11 @@ var EnumValuestbpOrbitFamily = map[string]tbpOrbitFamily{
 	"TulipSouthern":       tbpOrbitFamilyTulipSouthern,
 	"PumpkinNorthern":     tbpOrbitFamilyPumpkinNorthern,
 	"PumpkinSouthern":     tbpOrbitFamilyPumpkinSouthern,
+	"Lissajous":           tbpOrbitFamilyLissajous,
+	"ShortPeriod":         tbpOrbitFamilyShortPeriod,
+	"LongPeriod":          tbpOrbitFamilyLongPeriod,
+	"Cycler":              tbpOrbitFamilyCycler,
+	"Resonant":            tbpOrbitFamilyResonant,
 }
 
 func (v tbpOrbitFamily) String() string {

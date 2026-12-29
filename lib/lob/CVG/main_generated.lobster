@@ -175,13 +175,16 @@ class CVG : flatbuffers.handle
     /// ground was taken as smooth, or not stated.
     def TERRAIN_OCCLUDED() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 72, 0))
+    /// NAIF ID of the central body this coverage grid lies on (399 Earth, 301 Moon, 499 Mars).
+    def CENTER_NAIF_ID() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 74, 399)
 
 def GetRootAsCVG(buf:string): return CVG { buf, flatbuffers.indirect(buf, 0) }
 
 struct CVGBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(35)
+        b_.StartObject(36)
         return this
     def add_COVERAGE_ID(COVERAGE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, COVERAGE_ID)
@@ -287,6 +290,9 @@ struct CVGBuilder:
         return this
     def add_TERRAIN_OCCLUDED(TERRAIN_OCCLUDED:bool):
         b_.PrependBoolSlot(34, TERRAIN_OCCLUDED, 0)
+        return this
+    def add_CENTER_NAIF_ID(CENTER_NAIF_ID:int):
+        b_.PrependInt32Slot(35, CENTER_NAIF_ID, 399)
         return this
     def end():
         return b_.EndObject()

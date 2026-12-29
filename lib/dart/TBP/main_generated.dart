@@ -67,7 +67,8 @@ enum tbpProblem {
   Manifolds(12),
   OrbitProperties(13),
   Constellation(14),
-  SurfaceAnalysis(15);
+  SurfaceAnalysis(15),
+  QuasiPeriodicTorus(16);
 
   final int value;
   const tbpProblem(this.value);
@@ -90,6 +91,7 @@ enum tbpProblem {
       case 13: return tbpProblem.OrbitProperties;
       case 14: return tbpProblem.Constellation;
       case 15: return tbpProblem.SurfaceAnalysis;
+      case 16: return tbpProblem.QuasiPeriodicTorus;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -98,7 +100,7 @@ enum tbpProblem {
       value == null ? null : tbpProblem.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 15;
+  static const int maxValue = 16;
   static const fb.Reader<tbpProblem> reader = _tbpProblemReader();
 }
 
@@ -129,7 +131,12 @@ enum tbpOrbitFamily {
   TulipNorthern(10),
   TulipSouthern(11),
   PumpkinNorthern(12),
-  PumpkinSouthern(13);
+  PumpkinSouthern(13),
+  Lissajous(14),
+  ShortPeriod(15),
+  LongPeriod(16),
+  Cycler(17),
+  Resonant(18);
 
   final int value;
   const tbpOrbitFamily(this.value);
@@ -150,6 +157,11 @@ enum tbpOrbitFamily {
       case 11: return tbpOrbitFamily.TulipSouthern;
       case 12: return tbpOrbitFamily.PumpkinNorthern;
       case 13: return tbpOrbitFamily.PumpkinSouthern;
+      case 14: return tbpOrbitFamily.Lissajous;
+      case 15: return tbpOrbitFamily.ShortPeriod;
+      case 16: return tbpOrbitFamily.LongPeriod;
+      case 17: return tbpOrbitFamily.Cycler;
+      case 18: return tbpOrbitFamily.Resonant;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -158,7 +170,7 @@ enum tbpOrbitFamily {
       value == null ? null : tbpOrbitFamily.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 13;
+  static const int maxValue = 18;
   static const fb.Reader<tbpOrbitFamily> reader = _tbpOrbitFamilyReader();
 }
 
@@ -1100,10 +1112,36 @@ class tbpPeriodicOrbit {
   ///  Unit unstable eigenvector of the monodromy matrix (6 values); empty = none.
   List<double>? get UNSTABLE_EIGENVECTOR => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 70);
   List<double>? get unstableEigenvector => UNSTABLE_EIGENVECTOR;
+  ///  Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable.
+  double get AMPLITUDE_IN_PLANE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 72, double.nan);
+  double get amplitudeInPlane => AMPLITUDE_IN_PLANE;
+  ///  Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable.
+  double get AMPLITUDE_OUT_OF_PLANE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 74, double.nan);
+  double get amplitudeOutOfPlane => AMPLITUDE_OUT_OF_PLANE;
+  ///  Initial in-plane oscillation phase angle, rad; NaN = not applicable.
+  double get PHASE_IN_PLANE_RAD => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 76, double.nan);
+  double get phaseInPlaneRad => PHASE_IN_PLANE_RAD;
+  ///  Initial out-of-plane oscillation phase angle, rad; NaN = not applicable.
+  double get PHASE_OUT_OF_PLANE_RAD => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 78, double.nan);
+  double get phaseOutOfPlaneRad => PHASE_OUT_OF_PLANE_RAD;
+  ///  Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed.
+  double get FREQUENCY_IN_PLANE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 80, double.nan);
+  double get frequencyInPlane => FREQUENCY_IN_PLANE;
+  ///  Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed.
+  double get FREQUENCY_OUT_OF_PLANE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 82, double.nan);
+  double get frequencyOutOfPlane => FREQUENCY_OUT_OF_PLANE;
+  ///  Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated.
+  double get Z_EXCLUSION_HALF_ANGLE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 84, double.nan);
+  double get zExclusionHalfAngleDeg => Z_EXCLUSION_HALF_ANGLE_DEG;
+  ///  Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated.
+  double get INCLINATION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 86, double.nan);
+  double get inclinationDeg => INCLINATION_DEG;
+  ///  Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period.
+  int get REVOLUTIONS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 88, 0);
 
   @override
   String toString() {
-    return 'tbpPeriodicOrbit{FAMILY: ${FAMILY}, librationPoint: ${librationPoint}, AMPLITUDE: ${AMPLITUDE}, periluneAltitudeKm: ${periluneAltitudeKm}, apoluneAltitudeKm: ${apoluneAltitudeKm}, initialState: ${initialState}, PERIOD: ${PERIOD}, periodS: ${periodS}, JACOBI: ${JACOBI}, CORRECTED: ${CORRECTED}, CONVERGED: ${CONVERGED}, ITERATIONS: ${ITERATIONS}, TOLERANCE: ${TOLERANCE}, maxIterations: ${maxIterations}, MONODROMY: ${MONODROMY}, floquetReal: ${floquetReal}, floquetImaginary: ${floquetImaginary}, stabilityIndex: ${stabilityIndex}, STABLE: ${STABLE}, TRAJECTORY: ${TRAJECTORY}, PETALS: ${PETALS}, resonanceP: ${resonanceP}, resonanceQ: ${resonanceQ}, pseudoPotential: ${pseudoPotential}, perigeeKm: ${perigeeKm}, apogeeKm: ${apogeeKm}, doublingTime: ${doublingTime}, characteristicExponent: ${characteristicExponent}, maxLunarOccultationS: ${maxLunarOccultationS}, totalLunarOccultationS: ${totalLunarOccultationS}, maxEarthOccultationS: ${maxEarthOccultationS}, totalEarthOccultationS: ${totalEarthOccultationS}, stableEigenvector: ${stableEigenvector}, unstableEigenvector: ${unstableEigenvector}}';
+    return 'tbpPeriodicOrbit{FAMILY: ${FAMILY}, librationPoint: ${librationPoint}, AMPLITUDE: ${AMPLITUDE}, periluneAltitudeKm: ${periluneAltitudeKm}, apoluneAltitudeKm: ${apoluneAltitudeKm}, initialState: ${initialState}, PERIOD: ${PERIOD}, periodS: ${periodS}, JACOBI: ${JACOBI}, CORRECTED: ${CORRECTED}, CONVERGED: ${CONVERGED}, ITERATIONS: ${ITERATIONS}, TOLERANCE: ${TOLERANCE}, maxIterations: ${maxIterations}, MONODROMY: ${MONODROMY}, floquetReal: ${floquetReal}, floquetImaginary: ${floquetImaginary}, stabilityIndex: ${stabilityIndex}, STABLE: ${STABLE}, TRAJECTORY: ${TRAJECTORY}, PETALS: ${PETALS}, resonanceP: ${resonanceP}, resonanceQ: ${resonanceQ}, pseudoPotential: ${pseudoPotential}, perigeeKm: ${perigeeKm}, apogeeKm: ${apogeeKm}, doublingTime: ${doublingTime}, characteristicExponent: ${characteristicExponent}, maxLunarOccultationS: ${maxLunarOccultationS}, totalLunarOccultationS: ${totalLunarOccultationS}, maxEarthOccultationS: ${maxEarthOccultationS}, totalEarthOccultationS: ${totalEarthOccultationS}, stableEigenvector: ${stableEigenvector}, unstableEigenvector: ${unstableEigenvector}, amplitudeInPlane: ${amplitudeInPlane}, amplitudeOutOfPlane: ${amplitudeOutOfPlane}, phaseInPlaneRad: ${phaseInPlaneRad}, phaseOutOfPlaneRad: ${phaseOutOfPlaneRad}, frequencyInPlane: ${frequencyInPlane}, frequencyOutOfPlane: ${frequencyOutOfPlane}, zExclusionHalfAngleDeg: ${zExclusionHalfAngleDeg}, inclinationDeg: ${inclinationDeg}, REVOLUTIONS: ${REVOLUTIONS}}';
   }
 }
 
@@ -1121,7 +1159,7 @@ class tbpPeriodicOrbitBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(34);
+    fbBuilder.startTable(43);
   }
 
   int addFamily(tbpOrbitFamily? FAMILY) {
@@ -1260,6 +1298,42 @@ class tbpPeriodicOrbitBuilder {
     fbBuilder.addOffset(33, offset);
     return fbBuilder.offset;
   }
+  int addAmplitudeInPlane(double? AMPLITUDE_IN_PLANE) {
+    fbBuilder.addFloat64(34, AMPLITUDE_IN_PLANE);
+    return fbBuilder.offset;
+  }
+  int addAmplitudeOutOfPlane(double? AMPLITUDE_OUT_OF_PLANE) {
+    fbBuilder.addFloat64(35, AMPLITUDE_OUT_OF_PLANE);
+    return fbBuilder.offset;
+  }
+  int addPhaseInPlaneRad(double? PHASE_IN_PLANE_RAD) {
+    fbBuilder.addFloat64(36, PHASE_IN_PLANE_RAD);
+    return fbBuilder.offset;
+  }
+  int addPhaseOutOfPlaneRad(double? PHASE_OUT_OF_PLANE_RAD) {
+    fbBuilder.addFloat64(37, PHASE_OUT_OF_PLANE_RAD);
+    return fbBuilder.offset;
+  }
+  int addFrequencyInPlane(double? FREQUENCY_IN_PLANE) {
+    fbBuilder.addFloat64(38, FREQUENCY_IN_PLANE);
+    return fbBuilder.offset;
+  }
+  int addFrequencyOutOfPlane(double? FREQUENCY_OUT_OF_PLANE) {
+    fbBuilder.addFloat64(39, FREQUENCY_OUT_OF_PLANE);
+    return fbBuilder.offset;
+  }
+  int addZExclusionHalfAngleDeg(double? Z_EXCLUSION_HALF_ANGLE_DEG) {
+    fbBuilder.addFloat64(40, Z_EXCLUSION_HALF_ANGLE_DEG);
+    return fbBuilder.offset;
+  }
+  int addInclinationDeg(double? INCLINATION_DEG) {
+    fbBuilder.addFloat64(41, INCLINATION_DEG);
+    return fbBuilder.offset;
+  }
+  int addRevolutions(int? REVOLUTIONS) {
+    fbBuilder.addUint32(42, REVOLUTIONS);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1301,6 +1375,15 @@ class tbpPeriodicOrbitObjectBuilder extends fb.ObjectBuilder {
   final double? _TOTAL_EARTH_OCCULTATION_S;
   final List<double>? _STABLE_EIGENVECTOR;
   final List<double>? _UNSTABLE_EIGENVECTOR;
+  final double? _AMPLITUDE_IN_PLANE;
+  final double? _AMPLITUDE_OUT_OF_PLANE;
+  final double? _PHASE_IN_PLANE_RAD;
+  final double? _PHASE_OUT_OF_PLANE_RAD;
+  final double? _FREQUENCY_IN_PLANE;
+  final double? _FREQUENCY_OUT_OF_PLANE;
+  final double? _Z_EXCLUSION_HALF_ANGLE_DEG;
+  final double? _INCLINATION_DEG;
+  final int? _REVOLUTIONS;
 
   tbpPeriodicOrbitObjectBuilder({
     tbpOrbitFamily? FAMILY,
@@ -1359,6 +1442,23 @@ class tbpPeriodicOrbitObjectBuilder extends fb.ObjectBuilder {
     List<double>? stableEigenvector,
     List<double>? UNSTABLE_EIGENVECTOR,
     List<double>? unstableEigenvector,
+    double? AMPLITUDE_IN_PLANE,
+    double? amplitudeInPlane,
+    double? AMPLITUDE_OUT_OF_PLANE,
+    double? amplitudeOutOfPlane,
+    double? PHASE_IN_PLANE_RAD,
+    double? phaseInPlaneRad,
+    double? PHASE_OUT_OF_PLANE_RAD,
+    double? phaseOutOfPlaneRad,
+    double? FREQUENCY_IN_PLANE,
+    double? frequencyInPlane,
+    double? FREQUENCY_OUT_OF_PLANE,
+    double? frequencyOutOfPlane,
+    double? Z_EXCLUSION_HALF_ANGLE_DEG,
+    double? zExclusionHalfAngleDeg,
+    double? INCLINATION_DEG,
+    double? inclinationDeg,
+    int? REVOLUTIONS,
   })
       : _FAMILY = FAMILY,
         _LIBRATION_POINT = librationPoint ?? LIBRATION_POINT,
@@ -1393,7 +1493,16 @@ class tbpPeriodicOrbitObjectBuilder extends fb.ObjectBuilder {
         _MAX_EARTH_OCCULTATION_S = maxEarthOccultationS ?? MAX_EARTH_OCCULTATION_S,
         _TOTAL_EARTH_OCCULTATION_S = totalEarthOccultationS ?? TOTAL_EARTH_OCCULTATION_S,
         _STABLE_EIGENVECTOR = stableEigenvector ?? STABLE_EIGENVECTOR,
-        _UNSTABLE_EIGENVECTOR = unstableEigenvector ?? UNSTABLE_EIGENVECTOR;
+        _UNSTABLE_EIGENVECTOR = unstableEigenvector ?? UNSTABLE_EIGENVECTOR,
+        _AMPLITUDE_IN_PLANE = amplitudeInPlane ?? AMPLITUDE_IN_PLANE,
+        _AMPLITUDE_OUT_OF_PLANE = amplitudeOutOfPlane ?? AMPLITUDE_OUT_OF_PLANE,
+        _PHASE_IN_PLANE_RAD = phaseInPlaneRad ?? PHASE_IN_PLANE_RAD,
+        _PHASE_OUT_OF_PLANE_RAD = phaseOutOfPlaneRad ?? PHASE_OUT_OF_PLANE_RAD,
+        _FREQUENCY_IN_PLANE = frequencyInPlane ?? FREQUENCY_IN_PLANE,
+        _FREQUENCY_OUT_OF_PLANE = frequencyOutOfPlane ?? FREQUENCY_OUT_OF_PLANE,
+        _Z_EXCLUSION_HALF_ANGLE_DEG = zExclusionHalfAngleDeg ?? Z_EXCLUSION_HALF_ANGLE_DEG,
+        _INCLINATION_DEG = inclinationDeg ?? INCLINATION_DEG,
+        _REVOLUTIONS = REVOLUTIONS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1410,7 +1519,7 @@ class tbpPeriodicOrbitObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListFloat64(_STABLE_EIGENVECTOR!);
     final int? UNSTABLE_EIGENVECTOROffset = _UNSTABLE_EIGENVECTOR == null ? null
         : fbBuilder.writeListFloat64(_UNSTABLE_EIGENVECTOR!);
-    fbBuilder.startTable(34);
+    fbBuilder.startTable(43);
     fbBuilder.addUint8(0, _FAMILY?.value);
     fbBuilder.addUint8(1, _LIBRATION_POINT?.value);
     fbBuilder.addFloat64(2, _AMPLITUDE);
@@ -1445,6 +1554,15 @@ class tbpPeriodicOrbitObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(31, _TOTAL_EARTH_OCCULTATION_S);
     fbBuilder.addOffset(32, STABLE_EIGENVECTOROffset);
     fbBuilder.addOffset(33, UNSTABLE_EIGENVECTOROffset);
+    fbBuilder.addFloat64(34, _AMPLITUDE_IN_PLANE);
+    fbBuilder.addFloat64(35, _AMPLITUDE_OUT_OF_PLANE);
+    fbBuilder.addFloat64(36, _PHASE_IN_PLANE_RAD);
+    fbBuilder.addFloat64(37, _PHASE_OUT_OF_PLANE_RAD);
+    fbBuilder.addFloat64(38, _FREQUENCY_IN_PLANE);
+    fbBuilder.addFloat64(39, _FREQUENCY_OUT_OF_PLANE);
+    fbBuilder.addFloat64(40, _Z_EXCLUSION_HALF_ANGLE_DEG);
+    fbBuilder.addFloat64(41, _INCLINATION_DEG);
+    fbBuilder.addUint32(42, _REVOLUTIONS);
     return fbBuilder.endTable();
   }
 

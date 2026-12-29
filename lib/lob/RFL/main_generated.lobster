@@ -85,6 +85,12 @@ enum rflBudgetTerm:
     /// be seen from a place, from 0 (not at all) to 1 (best), dimensionless ("1"). It is the METRIC of
     /// a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM.
     rflBudgetTerm_OPTICAL_VISIBILITY_SCORE = 37
+    /// Geometric Dilution of Precision (dimensionless) for PNT coverage grids.
+    rflBudgetTerm_GDOP = 38
+    /// Position Dilution of Precision (dimensionless) for PNT coverage grids.
+    rflBudgetTerm_PDOP = 39
+    /// Time Dilution of Precision (dimensionless) for PNT coverage grids.
+    rflBudgetTerm_TDOP = 40
 
 /// The single condition that bound the link at a sample epoch — the answer to
 /// "why is this link not better than it is". Shared by `$ACI` intervals and

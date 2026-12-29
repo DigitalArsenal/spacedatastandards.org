@@ -60,5 +60,25 @@ class tbpOrbitFamily private constructor() {
          * Southern-hemisphere multi-petal pumpkin-shaped CR3BP orbit.
          */
         const val PumpkinSouthern: UByte = 13u
+        /**
+         * Quasi-periodic Lissajous orbit about a collinear libration point.
+         */
+        const val Lissajous: UByte = 14u
+        /**
+         * Short-period periodic orbit family about triangular libration points L4 or L5.
+         */
+        const val ShortPeriod: UByte = 15u
+        /**
+         * Long-period periodic orbit family about triangular libration points L4 or L5.
+         */
+        const val LongPeriod: UByte = 16u
+        /**
+         * Multi-body Earth-Moon or interplanetary cycler trajectory.
+         */
+        const val Cycler: UByte = 17u
+        /**
+         * CR3BP-solved resonant multi-body relay orbit.
+         */
+        const val Resonant: UByte = 18u
     }
 }

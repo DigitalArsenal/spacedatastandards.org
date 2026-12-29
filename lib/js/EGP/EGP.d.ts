@@ -1,7 +1,9 @@
 import * as flatbuffers from 'flatbuffers';
+import { EGPConstellationShell, EGPConstellationShellT } from './EGPConstellationShell.js';
 import { EGPMember, EGPMemberT } from './EGPMember.js';
 import { EGPProvenance, EGPProvenanceT } from './EGPProvenance.js';
 import { EGPQuery, EGPQueryT } from './EGPQuery.js';
+import { EGPRegulatoryFiling, EGPRegulatoryFilingT } from './EGPRegulatoryFiling.js';
 import { EGPWalker, EGPWalkerT } from './EGPWalker.js';
 import { egpMembershipMode } from './egpMembershipMode.js';
 /**
@@ -76,6 +78,16 @@ export declare class EGP implements flatbuffers.IUnpackableObject<EGPT> {
      * GENERATED.
      */
     WALKER(obj?: EGPWalker): EGPWalker | null;
+    /**
+     * Regulatory filings governing this constellation or proposed system.
+     */
+    REGULATORY_FILINGS(index: number, obj?: EGPRegulatoryFiling): EGPRegulatoryFiling | null;
+    regulatoryFilingsLength(): number;
+    /**
+     * Filed or active orbital shell and cislunar population envelopes.
+     */
+    SHELLS(index: number, obj?: EGPConstellationShell): EGPConstellationShell | null;
+    shellsLength(): number;
     static startEGP(builder: flatbuffers.Builder): void;
     static addGroupId(builder: flatbuffers.Builder, GROUP_IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -95,6 +107,12 @@ export declare class EGP implements flatbuffers.IUnpackableObject<EGPT> {
     static startProvenanceVector(builder: flatbuffers.Builder, numElems: number): void;
     static addDatasetCid(builder: flatbuffers.Builder, DATASET_CIDOffset: flatbuffers.Offset): void;
     static addWalker(builder: flatbuffers.Builder, WALKEROffset: flatbuffers.Offset): void;
+    static addRegulatoryFilings(builder: flatbuffers.Builder, REGULATORY_FILINGSOffset: flatbuffers.Offset): void;
+    static createRegulatoryFilingsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startRegulatoryFilingsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addShells(builder: flatbuffers.Builder, SHELLSOffset: flatbuffers.Offset): void;
+    static createShellsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startShellsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endEGP(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishEGPBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedEGPBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -114,7 +132,9 @@ export declare class EGPT implements flatbuffers.IGeneratedObject {
     PROVENANCE: (EGPProvenanceT)[];
     DATASET_CID: string | Uint8Array | null;
     WALKER: EGPWalkerT | null;
-    constructor(GROUP_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, TAGS?: (string)[], MEMBERSHIP_MODE?: egpMembershipMode, MEMBERS?: (EGPMemberT)[], QUERY?: EGPQueryT | null, CREATED_AT?: string | Uint8Array | null, UPDATED_AT?: string | Uint8Array | null, PROVENANCE?: (EGPProvenanceT)[], DATASET_CID?: string | Uint8Array | null, WALKER?: EGPWalkerT | null);
+    REGULATORY_FILINGS: (EGPRegulatoryFilingT)[];
+    SHELLS: (EGPConstellationShellT)[];
+    constructor(GROUP_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, TAGS?: (string)[], MEMBERSHIP_MODE?: egpMembershipMode, MEMBERS?: (EGPMemberT)[], QUERY?: EGPQueryT | null, CREATED_AT?: string | Uint8Array | null, UPDATED_AT?: string | Uint8Array | null, PROVENANCE?: (EGPProvenanceT)[], DATASET_CID?: string | Uint8Array | null, WALKER?: EGPWalkerT | null, REGULATORY_FILINGS?: (EGPRegulatoryFilingT)[], SHELLS?: (EGPConstellationShellT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=EGP.d.ts.map

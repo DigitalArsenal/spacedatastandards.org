@@ -344,8 +344,80 @@ unstableEigenvectorArray():Float64Array|null {
   return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable.
+ */
+AMPLITUDE_IN_PLANE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable.
+ */
+AMPLITUDE_OUT_OF_PLANE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Initial in-plane oscillation phase angle, rad; NaN = not applicable.
+ */
+PHASE_IN_PLANE_RAD():number {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Initial out-of-plane oscillation phase angle, rad; NaN = not applicable.
+ */
+PHASE_OUT_OF_PLANE_RAD():number {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed.
+ */
+FREQUENCY_IN_PLANE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed.
+ */
+FREQUENCY_OUT_OF_PLANE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 82);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated.
+ */
+Z_EXCLUSION_HALF_ANGLE_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated.
+ */
+INCLINATION_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 86);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period.
+ */
+REVOLUTIONS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 88);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
 static starttbpPeriodicOrbit(builder:flatbuffers.Builder) {
-  builder.startObject(34);
+  builder.startObject(43);
 }
 
 static addFamily(builder:flatbuffers.Builder, FAMILY:tbpOrbitFamily) {
@@ -569,6 +641,42 @@ static startUnstableEigenvectorVector(builder:flatbuffers.Builder, numElems:numb
   builder.startVector(8, numElems, 8);
 }
 
+static addAmplitudeInPlane(builder:flatbuffers.Builder, AMPLITUDE_IN_PLANE:number) {
+  builder.addFieldFloat64(34, AMPLITUDE_IN_PLANE, NaN);
+}
+
+static addAmplitudeOutOfPlane(builder:flatbuffers.Builder, AMPLITUDE_OUT_OF_PLANE:number) {
+  builder.addFieldFloat64(35, AMPLITUDE_OUT_OF_PLANE, NaN);
+}
+
+static addPhaseInPlaneRad(builder:flatbuffers.Builder, PHASE_IN_PLANE_RAD:number) {
+  builder.addFieldFloat64(36, PHASE_IN_PLANE_RAD, NaN);
+}
+
+static addPhaseOutOfPlaneRad(builder:flatbuffers.Builder, PHASE_OUT_OF_PLANE_RAD:number) {
+  builder.addFieldFloat64(37, PHASE_OUT_OF_PLANE_RAD, NaN);
+}
+
+static addFrequencyInPlane(builder:flatbuffers.Builder, FREQUENCY_IN_PLANE:number) {
+  builder.addFieldFloat64(38, FREQUENCY_IN_PLANE, NaN);
+}
+
+static addFrequencyOutOfPlane(builder:flatbuffers.Builder, FREQUENCY_OUT_OF_PLANE:number) {
+  builder.addFieldFloat64(39, FREQUENCY_OUT_OF_PLANE, NaN);
+}
+
+static addZExclusionHalfAngleDeg(builder:flatbuffers.Builder, Z_EXCLUSION_HALF_ANGLE_DEG:number) {
+  builder.addFieldFloat64(40, Z_EXCLUSION_HALF_ANGLE_DEG, NaN);
+}
+
+static addInclinationDeg(builder:flatbuffers.Builder, INCLINATION_DEG:number) {
+  builder.addFieldFloat64(41, INCLINATION_DEG, NaN);
+}
+
+static addRevolutions(builder:flatbuffers.Builder, REVOLUTIONS:number) {
+  builder.addFieldInt32(42, REVOLUTIONS, 0);
+}
+
 static endtbpPeriodicOrbit(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -610,7 +718,16 @@ unpack(): tbpPeriodicOrbitT {
     this.MAX_EARTH_OCCULTATION_S(),
     this.TOTAL_EARTH_OCCULTATION_S(),
     this.bb!.createScalarList<number>(this.STABLE_EIGENVECTOR.bind(this), this.stableEigenvectorLength()),
-    this.bb!.createScalarList<number>(this.UNSTABLE_EIGENVECTOR.bind(this), this.unstableEigenvectorLength())
+    this.bb!.createScalarList<number>(this.UNSTABLE_EIGENVECTOR.bind(this), this.unstableEigenvectorLength()),
+    this.AMPLITUDE_IN_PLANE(),
+    this.AMPLITUDE_OUT_OF_PLANE(),
+    this.PHASE_IN_PLANE_RAD(),
+    this.PHASE_OUT_OF_PLANE_RAD(),
+    this.FREQUENCY_IN_PLANE(),
+    this.FREQUENCY_OUT_OF_PLANE(),
+    this.Z_EXCLUSION_HALF_ANGLE_DEG(),
+    this.INCLINATION_DEG(),
+    this.REVOLUTIONS()
   );
 }
 
@@ -650,6 +767,15 @@ unpackTo(_o: tbpPeriodicOrbitT): void {
   _o.TOTAL_EARTH_OCCULTATION_S = this.TOTAL_EARTH_OCCULTATION_S();
   _o.STABLE_EIGENVECTOR = this.bb!.createScalarList<number>(this.STABLE_EIGENVECTOR.bind(this), this.stableEigenvectorLength());
   _o.UNSTABLE_EIGENVECTOR = this.bb!.createScalarList<number>(this.UNSTABLE_EIGENVECTOR.bind(this), this.unstableEigenvectorLength());
+  _o.AMPLITUDE_IN_PLANE = this.AMPLITUDE_IN_PLANE();
+  _o.AMPLITUDE_OUT_OF_PLANE = this.AMPLITUDE_OUT_OF_PLANE();
+  _o.PHASE_IN_PLANE_RAD = this.PHASE_IN_PLANE_RAD();
+  _o.PHASE_OUT_OF_PLANE_RAD = this.PHASE_OUT_OF_PLANE_RAD();
+  _o.FREQUENCY_IN_PLANE = this.FREQUENCY_IN_PLANE();
+  _o.FREQUENCY_OUT_OF_PLANE = this.FREQUENCY_OUT_OF_PLANE();
+  _o.Z_EXCLUSION_HALF_ANGLE_DEG = this.Z_EXCLUSION_HALF_ANGLE_DEG();
+  _o.INCLINATION_DEG = this.INCLINATION_DEG();
+  _o.REVOLUTIONS = this.REVOLUTIONS();
 }
 }
 
@@ -688,7 +814,16 @@ constructor(
   public MAX_EARTH_OCCULTATION_S: number = 0.0,
   public TOTAL_EARTH_OCCULTATION_S: number = 0.0,
   public STABLE_EIGENVECTOR: (number)[] = [],
-  public UNSTABLE_EIGENVECTOR: (number)[] = []
+  public UNSTABLE_EIGENVECTOR: (number)[] = [],
+  public AMPLITUDE_IN_PLANE: number = NaN,
+  public AMPLITUDE_OUT_OF_PLANE: number = NaN,
+  public PHASE_IN_PLANE_RAD: number = NaN,
+  public PHASE_OUT_OF_PLANE_RAD: number = NaN,
+  public FREQUENCY_IN_PLANE: number = NaN,
+  public FREQUENCY_OUT_OF_PLANE: number = NaN,
+  public Z_EXCLUSION_HALF_ANGLE_DEG: number = NaN,
+  public INCLINATION_DEG: number = NaN,
+  public REVOLUTIONS: number = 0
 ){}
 
 
@@ -736,6 +871,15 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   tbpPeriodicOrbit.addTotalEarthOccultationS(builder, this.TOTAL_EARTH_OCCULTATION_S);
   tbpPeriodicOrbit.addStableEigenvector(builder, STABLE_EIGENVECTOR);
   tbpPeriodicOrbit.addUnstableEigenvector(builder, UNSTABLE_EIGENVECTOR);
+  tbpPeriodicOrbit.addAmplitudeInPlane(builder, this.AMPLITUDE_IN_PLANE);
+  tbpPeriodicOrbit.addAmplitudeOutOfPlane(builder, this.AMPLITUDE_OUT_OF_PLANE);
+  tbpPeriodicOrbit.addPhaseInPlaneRad(builder, this.PHASE_IN_PLANE_RAD);
+  tbpPeriodicOrbit.addPhaseOutOfPlaneRad(builder, this.PHASE_OUT_OF_PLANE_RAD);
+  tbpPeriodicOrbit.addFrequencyInPlane(builder, this.FREQUENCY_IN_PLANE);
+  tbpPeriodicOrbit.addFrequencyOutOfPlane(builder, this.FREQUENCY_OUT_OF_PLANE);
+  tbpPeriodicOrbit.addZExclusionHalfAngleDeg(builder, this.Z_EXCLUSION_HALF_ANGLE_DEG);
+  tbpPeriodicOrbit.addInclinationDeg(builder, this.INCLINATION_DEG);
+  tbpPeriodicOrbit.addRevolutions(builder, this.REVOLUTIONS);
 
   return tbpPeriodicOrbit.endtbpPeriodicOrbit(builder);
 }

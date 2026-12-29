@@ -186,8 +186,60 @@ class EGP(object):
             return obj
         return None
 
+    # Regulatory filings governing this constellation or proposed system.
+    # EGP
+    def REGULATORY_FILINGS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from EGPRegulatoryFiling import EGPRegulatoryFiling
+            obj = EGPRegulatoryFiling()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # EGP
+    def REGULATORY_FILINGSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # EGP
+    def REGULATORY_FILINGSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        return o == 0
+
+    # Filed or active orbital shell and cislunar population envelopes.
+    # EGP
+    def SHELLS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from EGPConstellationShell import EGPConstellationShell
+            obj = EGPConstellationShell()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # EGP
+    def SHELLSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # EGP
+    def SHELLSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        return o == 0
+
 def EGPStart(builder):
-    builder.StartObject(12)
+    builder.StartObject(14)
 
 def Start(builder):
     EGPStart(builder)
@@ -300,15 +352,53 @@ def EGPAddWALKER(builder, WALKER):
 def AddWALKER(builder, WALKER):
     EGPAddWALKER(builder, WALKER)
 
+def EGPAddREGULATORY_FILINGS(builder, REGULATORY_FILINGS):
+    builder.PrependUOffsetTRelativeSlot(12, flatbuffers.number_types.UOffsetTFlags.py_type(REGULATORY_FILINGS), 0)
+
+def AddREGULATORY_FILINGS(builder, REGULATORY_FILINGS):
+    EGPAddREGULATORY_FILINGS(builder, REGULATORY_FILINGS)
+
+def EGPStartREGULATORY_FILINGSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartREGULATORY_FILINGSVector(builder, numElems):
+    return EGPStartREGULATORY_FILINGSVector(builder, numElems)
+
+def EGPCreateREGULATORY_FILINGSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateREGULATORY_FILINGSVector(builder, data):
+    return EGPCreateREGULATORY_FILINGSVector(builder, data)
+
+def EGPAddSHELLS(builder, SHELLS):
+    builder.PrependUOffsetTRelativeSlot(13, flatbuffers.number_types.UOffsetTFlags.py_type(SHELLS), 0)
+
+def AddSHELLS(builder, SHELLS):
+    EGPAddSHELLS(builder, SHELLS)
+
+def EGPStartSHELLSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartSHELLSVector(builder, numElems):
+    return EGPStartSHELLSVector(builder, numElems)
+
+def EGPCreateSHELLSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateSHELLSVector(builder, data):
+    return EGPCreateSHELLSVector(builder, data)
+
 def EGPEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return EGPEnd(builder)
 
+import EGPConstellationShell
 import EGPMember
 import EGPProvenance
 import EGPQuery
+import EGPRegulatoryFiling
 import EGPWalker
 try:
     from typing import List, Optional
@@ -332,6 +422,8 @@ class EGPT(object):
         PROVENANCE = None,
         DATASET_CID = None,
         WALKER = None,
+        REGULATORY_FILINGS = None,
+        SHELLS = None,
     ):
         self.GROUP_ID = GROUP_ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -345,6 +437,8 @@ class EGPT(object):
         self.PROVENANCE = PROVENANCE  # type: Optional[List[EGPProvenance.EGPProvenanceT]]
         self.DATASET_CID = DATASET_CID  # type: Optional[str]
         self.WALKER = WALKER  # type: Optional[EGPWalker.EGPWalkerT]
+        self.REGULATORY_FILINGS = REGULATORY_FILINGS  # type: Optional[List[EGPRegulatoryFiling.EGPRegulatoryFilingT]]
+        self.SHELLS = SHELLS  # type: Optional[List[EGPConstellationShell.EGPConstellationShellT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -398,6 +492,22 @@ class EGPT(object):
         self.DATASET_CID = EGP.DATASET_CID()
         if EGP.WALKER() is not None:
             self.WALKER = EGPWalker.EGPWalkerT.InitFromObj(EGP.WALKER())
+        if not EGP.REGULATORY_FILINGSIsNone():
+            self.REGULATORY_FILINGS = []
+            for i in range(EGP.REGULATORY_FILINGSLength()):
+                if EGP.REGULATORY_FILINGS(i) is None:
+                    self.REGULATORY_FILINGS.append(None)
+                else:
+                    eGPRegulatoryFiling_ = EGPRegulatoryFiling.EGPRegulatoryFilingT.InitFromObj(EGP.REGULATORY_FILINGS(i))
+                    self.REGULATORY_FILINGS.append(eGPRegulatoryFiling_)
+        if not EGP.SHELLSIsNone():
+            self.SHELLS = []
+            for i in range(EGP.SHELLSLength()):
+                if EGP.SHELLS(i) is None:
+                    self.SHELLS.append(None)
+                else:
+                    eGPConstellationShell_ = EGPConstellationShell.EGPConstellationShellT.InitFromObj(EGP.SHELLS(i))
+                    self.SHELLS.append(eGPConstellationShell_)
 
     # EGPT
     def Pack(self, builder):
@@ -441,6 +551,22 @@ class EGPT(object):
             DATASET_CID = builder.CreateString(self.DATASET_CID)
         if self.WALKER is not None:
             WALKER = self.WALKER.Pack(builder)
+        if self.REGULATORY_FILINGS is not None:
+            REGULATORY_FILINGSlist = []
+            for i in range(len(self.REGULATORY_FILINGS)):
+                REGULATORY_FILINGSlist.append(self.REGULATORY_FILINGS[i].Pack(builder))
+            EGPStartREGULATORY_FILINGSVector(builder, len(self.REGULATORY_FILINGS))
+            for i in reversed(range(len(self.REGULATORY_FILINGS))):
+                builder.PrependUOffsetTRelative(REGULATORY_FILINGSlist[i])
+            REGULATORY_FILINGS = builder.EndVector()
+        if self.SHELLS is not None:
+            SHELLSlist = []
+            for i in range(len(self.SHELLS)):
+                SHELLSlist.append(self.SHELLS[i].Pack(builder))
+            EGPStartSHELLSVector(builder, len(self.SHELLS))
+            for i in reversed(range(len(self.SHELLS))):
+                builder.PrependUOffsetTRelative(SHELLSlist[i])
+            SHELLS = builder.EndVector()
         EGPStart(builder)
         if self.GROUP_ID is not None:
             EGPAddGROUP_ID(builder, GROUP_ID)
@@ -465,5 +591,9 @@ class EGPT(object):
             EGPAddDATASET_CID(builder, DATASET_CID)
         if self.WALKER is not None:
             EGPAddWALKER(builder, WALKER)
+        if self.REGULATORY_FILINGS is not None:
+            EGPAddREGULATORY_FILINGS(builder, REGULATORY_FILINGS)
+        if self.SHELLS is not None:
+            EGPAddSHELLS(builder, SHELLS)
         EGP = EGPEnd(builder)
         return EGP

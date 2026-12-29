@@ -20,4 +20,6 @@ public enum operationalState : sbyte
   DECAYED = 6,
   /// ?
   UNKNOWN = 7,
+  /// Proposed, filed, or pre-launch planned object (not yet launched).
+  PLANNED = 8,
 };

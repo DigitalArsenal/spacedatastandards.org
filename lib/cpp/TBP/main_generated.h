@@ -123,11 +123,13 @@ enum tbpProblem : uint8_t {
   tbpProblem_Constellation = 14,
   /// Primary-body surface coverage gaps, elevation, occultations, and DOP.
   tbpProblem_SurfaceAnalysis = 15,
+  /// Quasi-periodic 2D invariant torus (Lissajous / quasi-halo) about a libration point.
+  tbpProblem_QuasiPeriodicTorus = 16,
   tbpProblem_MIN = tbpProblem_Unspecified,
-  tbpProblem_MAX = tbpProblem_SurfaceAnalysis
+  tbpProblem_MAX = tbpProblem_QuasiPeriodicTorus
 };
 
-inline const tbpProblem (&EnumValuestbpProblem())[16] {
+inline const tbpProblem (&EnumValuestbpProblem())[17] {
   static const tbpProblem values[] = {
     tbpProblem_Unspecified,
     tbpProblem_Propagation,
@@ -144,13 +146,14 @@ inline const tbpProblem (&EnumValuestbpProblem())[16] {
     tbpProblem_Manifolds,
     tbpProblem_OrbitProperties,
     tbpProblem_Constellation,
-    tbpProblem_SurfaceAnalysis
+    tbpProblem_SurfaceAnalysis,
+    tbpProblem_QuasiPeriodicTorus
   };
   return values;
 }
 
 inline const char * const *EnumNamestbpProblem() {
-  static const char * const names[17] = {
+  static const char * const names[18] = {
     "Unspecified",
     "Propagation",
     "LibrationPoints",
@@ -167,13 +170,14 @@ inline const char * const *EnumNamestbpProblem() {
     "OrbitProperties",
     "Constellation",
     "SurfaceAnalysis",
+    "QuasiPeriodicTorus",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNametbpProblem(tbpProblem e) {
-  if (::flatbuffers::IsOutRange(e, tbpProblem_Unspecified, tbpProblem_SurfaceAnalysis)) return "";
+  if (::flatbuffers::IsOutRange(e, tbpProblem_Unspecified, tbpProblem_QuasiPeriodicTorus)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamestbpProblem()[index];
 }
@@ -208,11 +212,21 @@ enum tbpOrbitFamily : uint8_t {
   tbpOrbitFamily_PumpkinNorthern = 12,
   /// Southern-hemisphere multi-petal pumpkin-shaped CR3BP orbit.
   tbpOrbitFamily_PumpkinSouthern = 13,
+  /// Quasi-periodic Lissajous orbit about a collinear libration point.
+  tbpOrbitFamily_Lissajous = 14,
+  /// Short-period periodic orbit family about triangular libration points L4 or L5.
+  tbpOrbitFamily_ShortPeriod = 15,
+  /// Long-period periodic orbit family about triangular libration points L4 or L5.
+  tbpOrbitFamily_LongPeriod = 16,
+  /// Multi-body Earth-Moon or interplanetary cycler trajectory.
+  tbpOrbitFamily_Cycler = 17,
+  /// CR3BP-solved resonant multi-body relay orbit.
+  tbpOrbitFamily_Resonant = 18,
   tbpOrbitFamily_MIN = tbpOrbitFamily_Unspecified,
-  tbpOrbitFamily_MAX = tbpOrbitFamily_PumpkinSouthern
+  tbpOrbitFamily_MAX = tbpOrbitFamily_Resonant
 };
 
-inline const tbpOrbitFamily (&EnumValuestbpOrbitFamily())[14] {
+inline const tbpOrbitFamily (&EnumValuestbpOrbitFamily())[19] {
   static const tbpOrbitFamily values[] = {
     tbpOrbitFamily_Unspecified,
     tbpOrbitFamily_HaloNorthern,
@@ -227,13 +241,18 @@ inline const tbpOrbitFamily (&EnumValuestbpOrbitFamily())[14] {
     tbpOrbitFamily_TulipNorthern,
     tbpOrbitFamily_TulipSouthern,
     tbpOrbitFamily_PumpkinNorthern,
-    tbpOrbitFamily_PumpkinSouthern
+    tbpOrbitFamily_PumpkinSouthern,
+    tbpOrbitFamily_Lissajous,
+    tbpOrbitFamily_ShortPeriod,
+    tbpOrbitFamily_LongPeriod,
+    tbpOrbitFamily_Cycler,
+    tbpOrbitFamily_Resonant
   };
   return values;
 }
 
 inline const char * const *EnumNamestbpOrbitFamily() {
-  static const char * const names[15] = {
+  static const char * const names[20] = {
     "Unspecified",
     "HaloNorthern",
     "HaloSouthern",
@@ -248,13 +267,18 @@ inline const char * const *EnumNamestbpOrbitFamily() {
     "TulipSouthern",
     "PumpkinNorthern",
     "PumpkinSouthern",
+    "Lissajous",
+    "ShortPeriod",
+    "LongPeriod",
+    "Cycler",
+    "Resonant",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNametbpOrbitFamily(tbpOrbitFamily e) {
-  if (::flatbuffers::IsOutRange(e, tbpOrbitFamily_Unspecified, tbpOrbitFamily_PumpkinSouthern)) return "";
+  if (::flatbuffers::IsOutRange(e, tbpOrbitFamily_Unspecified, tbpOrbitFamily_Resonant)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamestbpOrbitFamily()[index];
 }
@@ -1095,7 +1119,16 @@ struct tbpPeriodicOrbit FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_MAX_EARTH_OCCULTATION_S = 64,
     VT_TOTAL_EARTH_OCCULTATION_S = 66,
     VT_STABLE_EIGENVECTOR = 68,
-    VT_UNSTABLE_EIGENVECTOR = 70
+    VT_UNSTABLE_EIGENVECTOR = 70,
+    VT_AMPLITUDE_IN_PLANE = 72,
+    VT_AMPLITUDE_OUT_OF_PLANE = 74,
+    VT_PHASE_IN_PLANE_RAD = 76,
+    VT_PHASE_OUT_OF_PLANE_RAD = 78,
+    VT_FREQUENCY_IN_PLANE = 80,
+    VT_FREQUENCY_OUT_OF_PLANE = 82,
+    VT_Z_EXCLUSION_HALF_ANGLE_DEG = 84,
+    VT_INCLINATION_DEG = 86,
+    VT_REVOLUTIONS = 88
   };
   tbpOrbitFamily FAMILY() const {
     return static_cast<tbpOrbitFamily>(GetField<uint8_t>(VT_FAMILY, 0));
@@ -1236,6 +1269,42 @@ struct tbpPeriodicOrbit FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<double> *UNSTABLE_EIGENVECTOR() const {
     return GetPointer<const ::flatbuffers::Vector<double> *>(VT_UNSTABLE_EIGENVECTOR);
   }
+  /// Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable.
+  double AMPLITUDE_IN_PLANE() const {
+    return GetField<double>(VT_AMPLITUDE_IN_PLANE, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable.
+  double AMPLITUDE_OUT_OF_PLANE() const {
+    return GetField<double>(VT_AMPLITUDE_OUT_OF_PLANE, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Initial in-plane oscillation phase angle, rad; NaN = not applicable.
+  double PHASE_IN_PLANE_RAD() const {
+    return GetField<double>(VT_PHASE_IN_PLANE_RAD, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Initial out-of-plane oscillation phase angle, rad; NaN = not applicable.
+  double PHASE_OUT_OF_PLANE_RAD() const {
+    return GetField<double>(VT_PHASE_OUT_OF_PLANE_RAD, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed.
+  double FREQUENCY_IN_PLANE() const {
+    return GetField<double>(VT_FREQUENCY_IN_PLANE, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed.
+  double FREQUENCY_OUT_OF_PLANE() const {
+    return GetField<double>(VT_FREQUENCY_OUT_OF_PLANE, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated.
+  double Z_EXCLUSION_HALF_ANGLE_DEG() const {
+    return GetField<double>(VT_Z_EXCLUSION_HALF_ANGLE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated.
+  double INCLINATION_DEG() const {
+    return GetField<double>(VT_INCLINATION_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period.
+  uint32_t REVOLUTIONS() const {
+    return GetField<uint32_t>(VT_REVOLUTIONS, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1280,6 +1349,15 @@ struct tbpPeriodicOrbit FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(STABLE_EIGENVECTOR()) &&
            VerifyOffset(verifier, VT_UNSTABLE_EIGENVECTOR) &&
            verifier.VerifyVector(UNSTABLE_EIGENVECTOR()) &&
+           VerifyField<double>(verifier, VT_AMPLITUDE_IN_PLANE, 8) &&
+           VerifyField<double>(verifier, VT_AMPLITUDE_OUT_OF_PLANE, 8) &&
+           VerifyField<double>(verifier, VT_PHASE_IN_PLANE_RAD, 8) &&
+           VerifyField<double>(verifier, VT_PHASE_OUT_OF_PLANE_RAD, 8) &&
+           VerifyField<double>(verifier, VT_FREQUENCY_IN_PLANE, 8) &&
+           VerifyField<double>(verifier, VT_FREQUENCY_OUT_OF_PLANE, 8) &&
+           VerifyField<double>(verifier, VT_Z_EXCLUSION_HALF_ANGLE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_INCLINATION_DEG, 8) &&
+           VerifyField<uint32_t>(verifier, VT_REVOLUTIONS, 4) &&
            verifier.EndTable();
   }
 };
@@ -1390,6 +1468,33 @@ struct tbpPeriodicOrbitBuilder {
   void add_UNSTABLE_EIGENVECTOR(::flatbuffers::Offset<::flatbuffers::Vector<double>> UNSTABLE_EIGENVECTOR) {
     fbb_.AddOffset(tbpPeriodicOrbit::VT_UNSTABLE_EIGENVECTOR, UNSTABLE_EIGENVECTOR);
   }
+  void add_AMPLITUDE_IN_PLANE(double AMPLITUDE_IN_PLANE) {
+    fbb_.AddElement<double>(tbpPeriodicOrbit::VT_AMPLITUDE_IN_PLANE, AMPLITUDE_IN_PLANE, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_AMPLITUDE_OUT_OF_PLANE(double AMPLITUDE_OUT_OF_PLANE) {
+    fbb_.AddElement<double>(tbpPeriodicOrbit::VT_AMPLITUDE_OUT_OF_PLANE, AMPLITUDE_OUT_OF_PLANE, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PHASE_IN_PLANE_RAD(double PHASE_IN_PLANE_RAD) {
+    fbb_.AddElement<double>(tbpPeriodicOrbit::VT_PHASE_IN_PLANE_RAD, PHASE_IN_PLANE_RAD, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PHASE_OUT_OF_PLANE_RAD(double PHASE_OUT_OF_PLANE_RAD) {
+    fbb_.AddElement<double>(tbpPeriodicOrbit::VT_PHASE_OUT_OF_PLANE_RAD, PHASE_OUT_OF_PLANE_RAD, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FREQUENCY_IN_PLANE(double FREQUENCY_IN_PLANE) {
+    fbb_.AddElement<double>(tbpPeriodicOrbit::VT_FREQUENCY_IN_PLANE, FREQUENCY_IN_PLANE, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FREQUENCY_OUT_OF_PLANE(double FREQUENCY_OUT_OF_PLANE) {
+    fbb_.AddElement<double>(tbpPeriodicOrbit::VT_FREQUENCY_OUT_OF_PLANE, FREQUENCY_OUT_OF_PLANE, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_Z_EXCLUSION_HALF_ANGLE_DEG(double Z_EXCLUSION_HALF_ANGLE_DEG) {
+    fbb_.AddElement<double>(tbpPeriodicOrbit::VT_Z_EXCLUSION_HALF_ANGLE_DEG, Z_EXCLUSION_HALF_ANGLE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_INCLINATION_DEG(double INCLINATION_DEG) {
+    fbb_.AddElement<double>(tbpPeriodicOrbit::VT_INCLINATION_DEG, INCLINATION_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_REVOLUTIONS(uint32_t REVOLUTIONS) {
+    fbb_.AddElement<uint32_t>(tbpPeriodicOrbit::VT_REVOLUTIONS, REVOLUTIONS, 0);
+  }
   explicit tbpPeriodicOrbitBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1436,8 +1541,25 @@ inline ::flatbuffers::Offset<tbpPeriodicOrbit> CreatetbpPeriodicOrbit(
     double MAX_EARTH_OCCULTATION_S = 0.0,
     double TOTAL_EARTH_OCCULTATION_S = 0.0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> STABLE_EIGENVECTOR = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<double>> UNSTABLE_EIGENVECTOR = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> UNSTABLE_EIGENVECTOR = 0,
+    double AMPLITUDE_IN_PLANE = std::numeric_limits<double>::quiet_NaN(),
+    double AMPLITUDE_OUT_OF_PLANE = std::numeric_limits<double>::quiet_NaN(),
+    double PHASE_IN_PLANE_RAD = std::numeric_limits<double>::quiet_NaN(),
+    double PHASE_OUT_OF_PLANE_RAD = std::numeric_limits<double>::quiet_NaN(),
+    double FREQUENCY_IN_PLANE = std::numeric_limits<double>::quiet_NaN(),
+    double FREQUENCY_OUT_OF_PLANE = std::numeric_limits<double>::quiet_NaN(),
+    double Z_EXCLUSION_HALF_ANGLE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double INCLINATION_DEG = std::numeric_limits<double>::quiet_NaN(),
+    uint32_t REVOLUTIONS = 0) {
   tbpPeriodicOrbitBuilder builder_(_fbb);
+  builder_.add_INCLINATION_DEG(INCLINATION_DEG);
+  builder_.add_Z_EXCLUSION_HALF_ANGLE_DEG(Z_EXCLUSION_HALF_ANGLE_DEG);
+  builder_.add_FREQUENCY_OUT_OF_PLANE(FREQUENCY_OUT_OF_PLANE);
+  builder_.add_FREQUENCY_IN_PLANE(FREQUENCY_IN_PLANE);
+  builder_.add_PHASE_OUT_OF_PLANE_RAD(PHASE_OUT_OF_PLANE_RAD);
+  builder_.add_PHASE_IN_PLANE_RAD(PHASE_IN_PLANE_RAD);
+  builder_.add_AMPLITUDE_OUT_OF_PLANE(AMPLITUDE_OUT_OF_PLANE);
+  builder_.add_AMPLITUDE_IN_PLANE(AMPLITUDE_IN_PLANE);
   builder_.add_TOTAL_EARTH_OCCULTATION_S(TOTAL_EARTH_OCCULTATION_S);
   builder_.add_MAX_EARTH_OCCULTATION_S(MAX_EARTH_OCCULTATION_S);
   builder_.add_TOTAL_LUNAR_OCCULTATION_S(TOTAL_LUNAR_OCCULTATION_S);
@@ -1455,6 +1577,7 @@ inline ::flatbuffers::Offset<tbpPeriodicOrbit> CreatetbpPeriodicOrbit(
   builder_.add_APOLUNE_ALTITUDE_KM(APOLUNE_ALTITUDE_KM);
   builder_.add_PERILUNE_ALTITUDE_KM(PERILUNE_ALTITUDE_KM);
   builder_.add_AMPLITUDE(AMPLITUDE);
+  builder_.add_REVOLUTIONS(REVOLUTIONS);
   builder_.add_UNSTABLE_EIGENVECTOR(UNSTABLE_EIGENVECTOR);
   builder_.add_STABLE_EIGENVECTOR(STABLE_EIGENVECTOR);
   builder_.add_RESONANCE_Q(RESONANCE_Q);
@@ -1510,7 +1633,16 @@ inline ::flatbuffers::Offset<tbpPeriodicOrbit> CreatetbpPeriodicOrbitDirect(
     double MAX_EARTH_OCCULTATION_S = 0.0,
     double TOTAL_EARTH_OCCULTATION_S = 0.0,
     const std::vector<double> *STABLE_EIGENVECTOR = nullptr,
-    const std::vector<double> *UNSTABLE_EIGENVECTOR = nullptr) {
+    const std::vector<double> *UNSTABLE_EIGENVECTOR = nullptr,
+    double AMPLITUDE_IN_PLANE = std::numeric_limits<double>::quiet_NaN(),
+    double AMPLITUDE_OUT_OF_PLANE = std::numeric_limits<double>::quiet_NaN(),
+    double PHASE_IN_PLANE_RAD = std::numeric_limits<double>::quiet_NaN(),
+    double PHASE_OUT_OF_PLANE_RAD = std::numeric_limits<double>::quiet_NaN(),
+    double FREQUENCY_IN_PLANE = std::numeric_limits<double>::quiet_NaN(),
+    double FREQUENCY_OUT_OF_PLANE = std::numeric_limits<double>::quiet_NaN(),
+    double Z_EXCLUSION_HALF_ANGLE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double INCLINATION_DEG = std::numeric_limits<double>::quiet_NaN(),
+    uint32_t REVOLUTIONS = 0) {
   auto MONODROMY__ = MONODROMY ? _fbb.CreateVector<double>(*MONODROMY) : 0;
   auto FLOQUET_REAL__ = FLOQUET_REAL ? _fbb.CreateVector<double>(*FLOQUET_REAL) : 0;
   auto FLOQUET_IMAGINARY__ = FLOQUET_IMAGINARY ? _fbb.CreateVector<double>(*FLOQUET_IMAGINARY) : 0;
@@ -1551,7 +1683,16 @@ inline ::flatbuffers::Offset<tbpPeriodicOrbit> CreatetbpPeriodicOrbitDirect(
       MAX_EARTH_OCCULTATION_S,
       TOTAL_EARTH_OCCULTATION_S,
       STABLE_EIGENVECTOR__,
-      UNSTABLE_EIGENVECTOR__);
+      UNSTABLE_EIGENVECTOR__,
+      AMPLITUDE_IN_PLANE,
+      AMPLITUDE_OUT_OF_PLANE,
+      PHASE_IN_PLANE_RAD,
+      PHASE_OUT_OF_PLANE_RAD,
+      FREQUENCY_IN_PLANE,
+      FREQUENCY_OUT_OF_PLANE,
+      Z_EXCLUSION_HALF_ANGLE_DEG,
+      INCLINATION_DEG,
+      REVOLUTIONS);
 }
 
 /// Options for a propagation.

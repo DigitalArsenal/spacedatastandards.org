@@ -5,6 +5,7 @@
 export * from './Band.js';
 export * from './CAT.js';
 export * from './catalogProductKind.js';
+export * from './catOrbitClass.js';
 export * from './CATProduct.js';
 export * from './CATRecommendation.js';
 export * from './CelestialFrame.js';

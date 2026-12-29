@@ -1,5 +1,5 @@
-// Hash: 23a9281ac76ca418abc50fa62922b2b318142d2a0e49e1faf86eb67eb9603490
-// Version: 1.0.12
+// Hash: 2b322d4341853b68767b04687cd9c27130150f97d8c76be4c1b639e0dafbfbd9
+// Version: 1.0.13
 // -----------------------------------END_HEADER
 include "../PLD/main.fbs";
 include "../LCC/main.fbs";
@@ -33,7 +33,32 @@ enum operationalState: byte {
   /// D
   DECAYED,
   /// ?
-  UNKNOWN
+  UNKNOWN,
+  /// Proposed, filed, or pre-launch planned object (not yet launched).
+  PLANNED
+}
+
+/// Orbital regime or multi-body orbit family classification for cataloged or planned objects.
+/// ORDINALS ARE WIRE VALUES. Append new values only.
+enum catOrbitClass: byte {
+  UNSPECIFIED = 0,
+  LEO = 1,
+  MEO = 2,
+  GEO = 3,
+  HEO = 4,
+  HIGH_INCLINATION_GSO = 5,
+  SUPER_SYNCHRONOUS = 6,
+  LUNAR_LOW_ORBIT = 7,
+  DISTANT_RETROGRADE = 8,
+  NRHO = 9,
+  HALO = 10,
+  LISSAJOUS = 11,
+  LYAPUNOV = 12,
+  LAGRANGE_SHORT_PERIOD = 13,
+  LAGRANGE_LONG_PERIOD = 14,
+  CYCLER = 15,
+  RESONANT_MULTIBODY = 16,
+  HELIOCENTRIC = 17
 }
 
 enum dataAvailability: byte {
@@ -234,6 +259,11 @@ table CAT {
   /// which may be neither its builder nor OWNER. Absent means unresolved, never
   /// filled by a guess.
   OPERATIONAL_CONTROL_EPM_ID: string;
+  /// `$EGP.GROUP_ID` of the regulatory filing or constellation envelope group
+  /// this planned or operational spacecraft belongs to.
+  FILING_GROUP_ID: string;
+  /// High-level orbital regime or multi-body orbit family classification.
+  ORBIT_CLASS: catOrbitClass = UNSPECIFIED;
 }
 
 root_type CAT;

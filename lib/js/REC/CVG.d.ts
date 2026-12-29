@@ -215,6 +215,10 @@ export declare class CVG implements flatbuffers.IUnpackableObject<CVGT> {
      * ground was taken as smooth, or not stated.
      */
     TERRAIN_OCCLUDED(): boolean;
+    /**
+     * NAIF ID of the central body this coverage grid lies on (399 Earth, 301 Moon, 499 Mars).
+     */
+    CENTER_NAIF_ID(): number;
     static startCVG(builder: flatbuffers.Builder): void;
     static addCoverageId(builder: flatbuffers.Builder, COVERAGE_IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -335,6 +339,7 @@ export declare class CVG implements flatbuffers.IUnpackableObject<CVGT> {
     static addProvenance(builder: flatbuffers.Builder, PROVENANCEOffset: flatbuffers.Offset): void;
     static addPlumeVisibilityRefId(builder: flatbuffers.Builder, PLUME_VISIBILITY_REF_IDOffset: flatbuffers.Offset): void;
     static addTerrainOccluded(builder: flatbuffers.Builder, TERRAIN_OCCLUDED: boolean): void;
+    static addCenterNaifId(builder: flatbuffers.Builder, CENTER_NAIF_ID: number): void;
     static endCVG(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishCVGBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedCVGBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -377,7 +382,8 @@ export declare class CVGT implements flatbuffers.IGeneratedObject {
     PROVENANCE: CVPProvenanceT | null;
     PLUME_VISIBILITY_REF_ID: string | Uint8Array | null;
     TERRAIN_OCCLUDED: boolean;
-    constructor(COVERAGE_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, GRID_SCHEME?: string | Uint8Array | null, GRID_RESOLUTION?: number, CELL_INDEXES?: (bigint)[], WINDOW_START?: number, WINDOW_STOP?: number, STEP_SIZE?: number, SENSOR_IDS?: (string)[], ASSET_IDS?: (string)[], ACCESS_COUNTS?: (number)[], ACCESS_TOTAL_S?: (number)[], REVISIT_MEAN_S?: (number)[], REVISIT_MAX_S?: (number)[], RESPONSE_MEAN_S?: (number)[], RESPONSE_MAX_S?: (number)[], GAP_MAX_S?: (number)[], COVERAGE_FRACTION?: (number)[], COMPUTED_AT?: bigint, SIGNATURE?: (number)[], METRIC?: rflBudgetTerm, METRIC_UNITS?: string | Uint8Array | null, METRIC_VALUES?: (number)[], GRID_WIDTH?: number, GRID_HEIGHT?: number, CELL_LONGITUDE_DEG?: (number)[], CELL_LATITUDE_DEG?: (number)[], CELL_ALTITUDE_M?: (number)[], ALTITUDE_REFERENCE?: cvpAltitudeReference, FIXED_ALTITUDE_M?: number, CONTRIBUTING_EMITTERS?: (CVPEmitterRefT)[], RECEIVERS?: (CVPReceiverRefT)[], PROVENANCE?: CVPProvenanceT | null, PLUME_VISIBILITY_REF_ID?: string | Uint8Array | null, TERRAIN_OCCLUDED?: boolean);
+    CENTER_NAIF_ID: number;
+    constructor(COVERAGE_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, GRID_SCHEME?: string | Uint8Array | null, GRID_RESOLUTION?: number, CELL_INDEXES?: (bigint)[], WINDOW_START?: number, WINDOW_STOP?: number, STEP_SIZE?: number, SENSOR_IDS?: (string)[], ASSET_IDS?: (string)[], ACCESS_COUNTS?: (number)[], ACCESS_TOTAL_S?: (number)[], REVISIT_MEAN_S?: (number)[], REVISIT_MAX_S?: (number)[], RESPONSE_MEAN_S?: (number)[], RESPONSE_MAX_S?: (number)[], GAP_MAX_S?: (number)[], COVERAGE_FRACTION?: (number)[], COMPUTED_AT?: bigint, SIGNATURE?: (number)[], METRIC?: rflBudgetTerm, METRIC_UNITS?: string | Uint8Array | null, METRIC_VALUES?: (number)[], GRID_WIDTH?: number, GRID_HEIGHT?: number, CELL_LONGITUDE_DEG?: (number)[], CELL_LATITUDE_DEG?: (number)[], CELL_ALTITUDE_M?: (number)[], ALTITUDE_REFERENCE?: cvpAltitudeReference, FIXED_ALTITUDE_M?: number, CONTRIBUTING_EMITTERS?: (CVPEmitterRefT)[], RECEIVERS?: (CVPReceiverRefT)[], PROVENANCE?: CVPProvenanceT | null, PLUME_VISIBILITY_REF_ID?: string | Uint8Array | null, TERRAIN_OCCLUDED?: boolean, CENTER_NAIF_ID?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=CVG.d.ts.map

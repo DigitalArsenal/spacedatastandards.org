@@ -196,6 +196,38 @@ class EGP : Table() {
             null
         }
     }
+    /**
+     * Regulatory filings governing this constellation or proposed system.
+     */
+    fun regulatoryFilings(j: Int) : EGPRegulatoryFiling? = regulatoryFilings(EGPRegulatoryFiling(), j)
+    fun regulatoryFilings(obj: EGPRegulatoryFiling, j: Int) : EGPRegulatoryFiling? {
+        val o = __offset(28)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val regulatoryFilingsLength : Int
+        get() {
+            val o = __offset(28); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Filed or active orbital shell and cislunar population envelopes.
+     */
+    fun shells(j: Int) : EGPConstellationShell? = shells(EGPConstellationShell(), j)
+    fun shells(obj: EGPConstellationShell, j: Int) : EGPConstellationShell? {
+        val o = __offset(30)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val shellsLength : Int
+        get() {
+            val o = __offset(30); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsEGP(_bb: ByteBuffer): EGP = getRootAsEGP(_bb, EGP())
@@ -204,8 +236,10 @@ class EGP : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun EGPBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$EGP")
-        fun createEGP(builder: FlatBufferBuilder, groupIdOffset: Int, nameOffset: Int, descriptionOffset: Int, tagsOffset: Int, membershipMode: Byte, membersOffset: Int, queryOffset: Int, createdAtOffset: Int, updatedAtOffset: Int, provenanceOffset: Int, datasetCidOffset: Int, walkerOffset: Int) : Int {
-            builder.startTable(12)
+        fun createEGP(builder: FlatBufferBuilder, groupIdOffset: Int, nameOffset: Int, descriptionOffset: Int, tagsOffset: Int, membershipMode: Byte, membersOffset: Int, queryOffset: Int, createdAtOffset: Int, updatedAtOffset: Int, provenanceOffset: Int, datasetCidOffset: Int, walkerOffset: Int, regulatoryFilingsOffset: Int, shellsOffset: Int) : Int {
+            builder.startTable(14)
+            addSHELLS(builder, shellsOffset)
+            addREGULATORYFILINGS(builder, regulatoryFilingsOffset)
             addWALKER(builder, walkerOffset)
             addDATASETCID(builder, datasetCidOffset)
             addPROVENANCE(builder, provenanceOffset)
@@ -220,7 +254,7 @@ class EGP : Table() {
             addMEMBERSHIPMODE(builder, membershipMode)
             return endEGP(builder)
         }
-        fun startEGP(builder: FlatBufferBuilder) = builder.startTable(12)
+        fun startEGP(builder: FlatBufferBuilder) = builder.startTable(14)
         fun addGROUPID(builder: FlatBufferBuilder, groupId: Int) = builder.addOffset(0, groupId, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addDESCRIPTION(builder: FlatBufferBuilder, description: Int) = builder.addOffset(2, description, 0)
@@ -257,6 +291,24 @@ class EGP : Table() {
         fun startProvenanceVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addDATASETCID(builder: FlatBufferBuilder, datasetCid: Int) = builder.addOffset(10, datasetCid, 0)
         fun addWALKER(builder: FlatBufferBuilder, walker: Int) = builder.addOffset(11, walker, 0)
+        fun addREGULATORYFILINGS(builder: FlatBufferBuilder, regulatoryFilings: Int) = builder.addOffset(12, regulatoryFilings, 0)
+        fun createRegulatoryFilingsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startRegulatoryFilingsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addSHELLS(builder: FlatBufferBuilder, shells: Int) = builder.addOffset(13, shells, 0)
+        fun createShellsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startShellsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endEGP(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

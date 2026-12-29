@@ -428,8 +428,25 @@ class CAT(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # `$EGP.GROUP_ID` of the regulatory filing or constellation envelope group
+    # this planned or operational spacecraft belongs to.
+    # CAT
+    def FILING_GROUP_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(82))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # High-level orbital regime or multi-body orbit family classification.
+    # CAT
+    def ORBIT_CLASS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
 def CATStart(builder):
-    builder.StartObject(39)
+    builder.StartObject(41)
 
 def Start(builder):
     CATStart(builder)
@@ -704,6 +721,18 @@ def CATAddOPERATIONAL_CONTROL_EPM_ID(builder, OPERATIONAL_CONTROL_EPM_ID):
 def AddOPERATIONAL_CONTROL_EPM_ID(builder, OPERATIONAL_CONTROL_EPM_ID):
     CATAddOPERATIONAL_CONTROL_EPM_ID(builder, OPERATIONAL_CONTROL_EPM_ID)
 
+def CATAddFILING_GROUP_ID(builder, FILING_GROUP_ID):
+    builder.PrependUOffsetTRelativeSlot(39, flatbuffers.number_types.UOffsetTFlags.py_type(FILING_GROUP_ID), 0)
+
+def AddFILING_GROUP_ID(builder, FILING_GROUP_ID):
+    CATAddFILING_GROUP_ID(builder, FILING_GROUP_ID)
+
+def CATAddORBIT_CLASS(builder, ORBIT_CLASS):
+    builder.PrependInt8Slot(40, ORBIT_CLASS, 0)
+
+def AddORBIT_CLASS(builder, ORBIT_CLASS):
+    CATAddORBIT_CLASS(builder, ORBIT_CLASS)
+
 def CATEnd(builder):
     return builder.EndObject()
 
@@ -762,6 +791,8 @@ class CATT(object):
         CATALOG_SHORT_NAME = None,
         MANUFACTURER_EPM_ID = None,
         OPERATIONAL_CONTROL_EPM_ID = None,
+        FILING_GROUP_ID = None,
+        ORBIT_CLASS = 0,
     ):
         self.OBJECT_NAME = OBJECT_NAME  # type: Optional[str]
         self.OBJECT_ID = OBJECT_ID  # type: Optional[str]
@@ -802,6 +833,8 @@ class CATT(object):
         self.CATALOG_SHORT_NAME = CATALOG_SHORT_NAME  # type: Optional[str]
         self.MANUFACTURER_EPM_ID = MANUFACTURER_EPM_ID  # type: Optional[str]
         self.OPERATIONAL_CONTROL_EPM_ID = OPERATIONAL_CONTROL_EPM_ID  # type: Optional[str]
+        self.FILING_GROUP_ID = FILING_GROUP_ID  # type: Optional[str]
+        self.ORBIT_CLASS = ORBIT_CLASS  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -884,6 +917,8 @@ class CATT(object):
         self.CATALOG_SHORT_NAME = CAT.CATALOG_SHORT_NAME()
         self.MANUFACTURER_EPM_ID = CAT.MANUFACTURER_EPM_ID()
         self.OPERATIONAL_CONTROL_EPM_ID = CAT.OPERATIONAL_CONTROL_EPM_ID()
+        self.FILING_GROUP_ID = CAT.FILING_GROUP_ID()
+        self.ORBIT_CLASS = CAT.ORBIT_CLASS()
 
     # CATT
     def Pack(self, builder):
@@ -945,6 +980,8 @@ class CATT(object):
             MANUFACTURER_EPM_ID = builder.CreateString(self.MANUFACTURER_EPM_ID)
         if self.OPERATIONAL_CONTROL_EPM_ID is not None:
             OPERATIONAL_CONTROL_EPM_ID = builder.CreateString(self.OPERATIONAL_CONTROL_EPM_ID)
+        if self.FILING_GROUP_ID is not None:
+            FILING_GROUP_ID = builder.CreateString(self.FILING_GROUP_ID)
         CATStart(builder)
         if self.OBJECT_NAME is not None:
             CATAddOBJECT_NAME(builder, OBJECT_NAME)
@@ -1005,5 +1042,8 @@ class CATT(object):
             CATAddMANUFACTURER_EPM_ID(builder, MANUFACTURER_EPM_ID)
         if self.OPERATIONAL_CONTROL_EPM_ID is not None:
             CATAddOPERATIONAL_CONTROL_EPM_ID(builder, OPERATIONAL_CONTROL_EPM_ID)
+        if self.FILING_GROUP_ID is not None:
+            CATAddFILING_GROUP_ID(builder, FILING_GROUP_ID)
+        CATAddORBIT_CLASS(builder, self.ORBIT_CLASS)
         CAT = CATEnd(builder)
         return CAT

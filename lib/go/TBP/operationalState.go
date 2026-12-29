@@ -23,6 +23,8 @@ const (
 	operationalStateDECAYED               operationalState = 6
 	/// ?
 	operationalStateUNKNOWN               operationalState = 7
+	/// Proposed, filed, or pre-launch planned object (not yet launched).
+	operationalStatePLANNED               operationalState = 8
 )
 
 var EnumNamesoperationalState = map[operationalState]string{
@@ -34,6 +36,7 @@ var EnumNamesoperationalState = map[operationalState]string{
 	operationalStateEXTENDED_MISSION:      "EXTENDED_MISSION",
 	operationalStateDECAYED:               "DECAYED",
 	operationalStateUNKNOWN:               "UNKNOWN",
+	operationalStatePLANNED:               "PLANNED",
 }
 
 var EnumValuesoperationalState = map[string]operationalState{
@@ -45,6 +48,7 @@ var EnumValuesoperationalState = map[string]operationalState{
 	"EXTENDED_MISSION":      operationalStateEXTENDED_MISSION,
 	"DECAYED":               operationalStateDECAYED,
 	"UNKNOWN":               operationalStateUNKNOWN,
+	"PLANNED":               operationalStatePLANNED,
 }
 
 func (v operationalState) String() string {

@@ -100,8 +100,14 @@ public enum rflBudgetTerm: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
   ///  be seen from a place, from 0 (not at all) to 1 (best), dimensionless ("1"). It is the METRIC of
   ///  a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM.
   case opticalVisibilityScore = 37
+  ///  Geometric Dilution of Precision (dimensionless) for PNT coverage grids.
+  case gdop = 38
+  ///  Position Dilution of Precision (dimensionless) for PNT coverage grids.
+  case pdop = 39
+  ///  Time Dilution of Precision (dimensionless) for PNT coverage grids.
+  case tdop = 40
 
-  public static var max: rflBudgetTerm { return .opticalVisibilityScore }
+  public static var max: rflBudgetTerm { return .tdop }
   public static var min: rflBudgetTerm { return .unspecified }
 }
 

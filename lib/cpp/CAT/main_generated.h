@@ -82,11 +82,13 @@ enum operationalState : int8_t {
   operationalState_DECAYED = 6,
   /// ?
   operationalState_UNKNOWN = 7,
+  /// Proposed, filed, or pre-launch planned object (not yet launched).
+  operationalState_PLANNED = 8,
   operationalState_MIN = operationalState_OPERATIONAL,
-  operationalState_MAX = operationalState_UNKNOWN
+  operationalState_MAX = operationalState_PLANNED
 };
 
-inline const operationalState (&EnumValuesoperationalState())[8] {
+inline const operationalState (&EnumValuesoperationalState())[9] {
   static const operationalState values[] = {
     operationalState_OPERATIONAL,
     operationalState_NONOPERATIONAL,
@@ -95,13 +97,14 @@ inline const operationalState (&EnumValuesoperationalState())[8] {
     operationalState_SPARE,
     operationalState_EXTENDED_MISSION,
     operationalState_DECAYED,
-    operationalState_UNKNOWN
+    operationalState_UNKNOWN,
+    operationalState_PLANNED
   };
   return values;
 }
 
 inline const char * const *EnumNamesoperationalState() {
-  static const char * const names[9] = {
+  static const char * const names[10] = {
     "OPERATIONAL",
     "NONOPERATIONAL",
     "PARTIALLY_OPERATIONAL",
@@ -110,15 +113,96 @@ inline const char * const *EnumNamesoperationalState() {
     "EXTENDED_MISSION",
     "DECAYED",
     "UNKNOWN",
+    "PLANNED",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameoperationalState(operationalState e) {
-  if (::flatbuffers::IsOutRange(e, operationalState_OPERATIONAL, operationalState_UNKNOWN)) return "";
+  if (::flatbuffers::IsOutRange(e, operationalState_OPERATIONAL, operationalState_PLANNED)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesoperationalState()[index];
+}
+
+/// Orbital regime or multi-body orbit family classification for cataloged or planned objects.
+/// ORDINALS ARE WIRE VALUES. Append new values only.
+enum catOrbitClass : int8_t {
+  catOrbitClass_UNSPECIFIED = 0,
+  catOrbitClass_LEO = 1,
+  catOrbitClass_MEO = 2,
+  catOrbitClass_GEO = 3,
+  catOrbitClass_HEO = 4,
+  catOrbitClass_HIGH_INCLINATION_GSO = 5,
+  catOrbitClass_SUPER_SYNCHRONOUS = 6,
+  catOrbitClass_LUNAR_LOW_ORBIT = 7,
+  catOrbitClass_DISTANT_RETROGRADE = 8,
+  catOrbitClass_NRHO = 9,
+  catOrbitClass_HALO = 10,
+  catOrbitClass_LISSAJOUS = 11,
+  catOrbitClass_LYAPUNOV = 12,
+  catOrbitClass_LAGRANGE_SHORT_PERIOD = 13,
+  catOrbitClass_LAGRANGE_LONG_PERIOD = 14,
+  catOrbitClass_CYCLER = 15,
+  catOrbitClass_RESONANT_MULTIBODY = 16,
+  catOrbitClass_HELIOCENTRIC = 17,
+  catOrbitClass_MIN = catOrbitClass_UNSPECIFIED,
+  catOrbitClass_MAX = catOrbitClass_HELIOCENTRIC
+};
+
+inline const catOrbitClass (&EnumValuescatOrbitClass())[18] {
+  static const catOrbitClass values[] = {
+    catOrbitClass_UNSPECIFIED,
+    catOrbitClass_LEO,
+    catOrbitClass_MEO,
+    catOrbitClass_GEO,
+    catOrbitClass_HEO,
+    catOrbitClass_HIGH_INCLINATION_GSO,
+    catOrbitClass_SUPER_SYNCHRONOUS,
+    catOrbitClass_LUNAR_LOW_ORBIT,
+    catOrbitClass_DISTANT_RETROGRADE,
+    catOrbitClass_NRHO,
+    catOrbitClass_HALO,
+    catOrbitClass_LISSAJOUS,
+    catOrbitClass_LYAPUNOV,
+    catOrbitClass_LAGRANGE_SHORT_PERIOD,
+    catOrbitClass_LAGRANGE_LONG_PERIOD,
+    catOrbitClass_CYCLER,
+    catOrbitClass_RESONANT_MULTIBODY,
+    catOrbitClass_HELIOCENTRIC
+  };
+  return values;
+}
+
+inline const char * const *EnumNamescatOrbitClass() {
+  static const char * const names[19] = {
+    "UNSPECIFIED",
+    "LEO",
+    "MEO",
+    "GEO",
+    "HEO",
+    "HIGH_INCLINATION_GSO",
+    "SUPER_SYNCHRONOUS",
+    "LUNAR_LOW_ORBIT",
+    "DISTANT_RETROGRADE",
+    "NRHO",
+    "HALO",
+    "LISSAJOUS",
+    "LYAPUNOV",
+    "LAGRANGE_SHORT_PERIOD",
+    "LAGRANGE_LONG_PERIOD",
+    "CYCLER",
+    "RESONANT_MULTIBODY",
+    "HELIOCENTRIC",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamecatOrbitClass(catOrbitClass e) {
+  if (::flatbuffers::IsOutRange(e, catOrbitClass_UNSPECIFIED, catOrbitClass_HELIOCENTRIC)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamescatOrbitClass()[index];
 }
 
 enum dataAvailability : int8_t {
@@ -565,7 +649,9 @@ struct CAT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_DELTA_V_PROVENANCE = 74,
     VT_CATALOG_SHORT_NAME = 76,
     VT_MANUFACTURER_EPM_ID = 78,
-    VT_OPERATIONAL_CONTROL_EPM_ID = 80
+    VT_OPERATIONAL_CONTROL_EPM_ID = 80,
+    VT_FILING_GROUP_ID = 82,
+    VT_ORBIT_CLASS = 84
   };
   /// Satellite Name(s)
   const ::flatbuffers::String *OBJECT_NAME() const {
@@ -756,6 +842,15 @@ struct CAT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *OPERATIONAL_CONTROL_EPM_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_OPERATIONAL_CONTROL_EPM_ID);
   }
+  /// `$EGP.GROUP_ID` of the regulatory filing or constellation envelope group
+  /// this planned or operational spacecraft belongs to.
+  const ::flatbuffers::String *FILING_GROUP_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FILING_GROUP_ID);
+  }
+  /// High-level orbital regime or multi-body orbit family classification.
+  catOrbitClass ORBIT_CLASS() const {
+    return static_cast<catOrbitClass>(GetField<int8_t>(VT_ORBIT_CLASS, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -821,6 +916,9 @@ struct CAT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(MANUFACTURER_EPM_ID()) &&
            VerifyOffset(verifier, VT_OPERATIONAL_CONTROL_EPM_ID) &&
            verifier.VerifyString(OPERATIONAL_CONTROL_EPM_ID()) &&
+           VerifyOffset(verifier, VT_FILING_GROUP_ID) &&
+           verifier.VerifyString(FILING_GROUP_ID()) &&
+           VerifyField<int8_t>(verifier, VT_ORBIT_CLASS, 1) &&
            verifier.EndTable();
   }
 };
@@ -946,6 +1044,12 @@ struct CATBuilder {
   void add_OPERATIONAL_CONTROL_EPM_ID(::flatbuffers::Offset<::flatbuffers::String> OPERATIONAL_CONTROL_EPM_ID) {
     fbb_.AddOffset(CAT::VT_OPERATIONAL_CONTROL_EPM_ID, OPERATIONAL_CONTROL_EPM_ID);
   }
+  void add_FILING_GROUP_ID(::flatbuffers::Offset<::flatbuffers::String> FILING_GROUP_ID) {
+    fbb_.AddOffset(CAT::VT_FILING_GROUP_ID, FILING_GROUP_ID);
+  }
+  void add_ORBIT_CLASS(catOrbitClass ORBIT_CLASS) {
+    fbb_.AddElement<int8_t>(CAT::VT_ORBIT_CLASS, static_cast<int8_t>(ORBIT_CLASS), 0);
+  }
   explicit CATBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -997,7 +1101,9 @@ inline ::flatbuffers::Offset<CAT> CreateCAT(
     ::flatbuffers::Offset<::flatbuffers::String> DELTA_V_PROVENANCE = 0,
     ::flatbuffers::Offset<::flatbuffers::String> CATALOG_SHORT_NAME = 0,
     ::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_EPM_ID = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> OPERATIONAL_CONTROL_EPM_ID = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> OPERATIONAL_CONTROL_EPM_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FILING_GROUP_ID = 0,
+    catOrbitClass ORBIT_CLASS = catOrbitClass_UNSPECIFIED) {
   CATBuilder builder_(_fbb);
   builder_.add_HISTORICAL_DELTA_V_MPS(HISTORICAL_DELTA_V_MPS);
   builder_.add_ESTIMATED_DELTA_V_UNC_MPS(ESTIMATED_DELTA_V_UNC_MPS);
@@ -1009,6 +1115,7 @@ inline ::flatbuffers::Offset<CAT> CreateCAT(
   builder_.add_APOGEE(APOGEE);
   builder_.add_INCLINATION(INCLINATION);
   builder_.add_PERIOD(PERIOD);
+  builder_.add_FILING_GROUP_ID(FILING_GROUP_ID);
   builder_.add_OPERATIONAL_CONTROL_EPM_ID(OPERATIONAL_CONTROL_EPM_ID);
   builder_.add_MANUFACTURER_EPM_ID(MANUFACTURER_EPM_ID);
   builder_.add_CATALOG_SHORT_NAME(CATALOG_SHORT_NAME);
@@ -1031,6 +1138,7 @@ inline ::flatbuffers::Offset<CAT> CreateCAT(
   builder_.add_NORAD_CAT_ID(NORAD_CAT_ID);
   builder_.add_OBJECT_ID(OBJECT_ID);
   builder_.add_OBJECT_NAME(OBJECT_NAME);
+  builder_.add_ORBIT_CLASS(ORBIT_CLASS);
   builder_.add_MASS_TYPE(MASS_TYPE);
   builder_.add_MANEUVERABLE(MANEUVERABLE);
   builder_.add_ORBIT_TYPE(ORBIT_TYPE);
@@ -1081,7 +1189,9 @@ inline ::flatbuffers::Offset<CAT> CreateCATDirect(
     const char *DELTA_V_PROVENANCE = nullptr,
     const char *CATALOG_SHORT_NAME = nullptr,
     const char *MANUFACTURER_EPM_ID = nullptr,
-    const char *OPERATIONAL_CONTROL_EPM_ID = nullptr) {
+    const char *OPERATIONAL_CONTROL_EPM_ID = nullptr,
+    const char *FILING_GROUP_ID = nullptr,
+    catOrbitClass ORBIT_CLASS = catOrbitClass_UNSPECIFIED) {
   auto OBJECT_NAME__ = OBJECT_NAME ? _fbb.CreateString(OBJECT_NAME) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
   auto LAUNCH_DATE__ = LAUNCH_DATE ? _fbb.CreateString(LAUNCH_DATE) : 0;
@@ -1102,6 +1212,7 @@ inline ::flatbuffers::Offset<CAT> CreateCATDirect(
   auto CATALOG_SHORT_NAME__ = CATALOG_SHORT_NAME ? _fbb.CreateString(CATALOG_SHORT_NAME) : 0;
   auto MANUFACTURER_EPM_ID__ = MANUFACTURER_EPM_ID ? _fbb.CreateString(MANUFACTURER_EPM_ID) : 0;
   auto OPERATIONAL_CONTROL_EPM_ID__ = OPERATIONAL_CONTROL_EPM_ID ? _fbb.CreateString(OPERATIONAL_CONTROL_EPM_ID) : 0;
+  auto FILING_GROUP_ID__ = FILING_GROUP_ID ? _fbb.CreateString(FILING_GROUP_ID) : 0;
   return CreateCAT(
       _fbb,
       OBJECT_NAME__,
@@ -1142,7 +1253,9 @@ inline ::flatbuffers::Offset<CAT> CreateCATDirect(
       DELTA_V_PROVENANCE__,
       CATALOG_SHORT_NAME__,
       MANUFACTURER_EPM_ID__,
-      OPERATIONAL_CONTROL_EPM_ID__);
+      OPERATIONAL_CONTROL_EPM_ID__,
+      FILING_GROUP_ID__,
+      ORBIT_CLASS);
 }
 
 inline const CAT *GetCAT(const void *buf) {

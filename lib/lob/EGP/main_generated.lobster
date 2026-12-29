@@ -26,6 +26,39 @@ enum egpWalkerPattern:
     /// Planes spread over RA_OF_ASC_NODE_SPREAD.
     egpWalkerPattern_CUSTOM = 3
 
+/// Lifecycle status of a satellite network regulatory filing.
+/// ORDINALS ARE WIRE VALUES. Append new values only.
+enum egpFilingStatus:
+    egpFilingStatus_UNSPECIFIED = 0
+    egpFilingStatus_DRAFT = 1
+    egpFilingStatus_FILED = 2
+    egpFilingStatus_PENDING = 3
+    egpFilingStatus_GRANTED = 4
+    egpFilingStatus_GRANTED_IN_PART = 5
+    egpFilingStatus_DENIED = 6
+    egpFilingStatus_WITHDRAWN = 7
+    egpFilingStatus_EXPIRED = 8
+
+/// High-level orbital regime / family classification for constellation shells.
+/// ORDINALS ARE WIRE VALUES. Append new values only.
+enum egpOrbitClass:
+    egpOrbitClass_UNSPECIFIED = 0
+    egpOrbitClass_LEO = 1
+    egpOrbitClass_MEO = 2
+    egpOrbitClass_GEO = 3
+    egpOrbitClass_HIGH_INCLINATION_GSO = 4
+    egpOrbitClass_SUPER_SYNCHRONOUS = 5
+    egpOrbitClass_LUNAR_LOW_ORBIT = 6
+    egpOrbitClass_DISTANT_RETROGRADE = 7
+    egpOrbitClass_NRHO = 8
+    egpOrbitClass_HALO = 9
+    egpOrbitClass_LISSAJOUS = 10
+    egpOrbitClass_LYAPUNOV = 11
+    egpOrbitClass_LAGRANGE_SHORT_PERIOD = 12
+    egpOrbitClass_LAGRANGE_LONG_PERIOD = 13
+    egpOrbitClass_CYCLER = 14
+    egpOrbitClass_RESONANT_MULTIBODY = 15
+
 class EGPWalker
 
 class EGPProvenance
@@ -33,6 +66,10 @@ class EGPProvenance
 class EGPQuery
 
 class EGPMember
+
+class EGPRegulatoryFiling
+
+class EGPConstellationShell
 
 class EGP
 
@@ -330,6 +367,199 @@ struct EGPMemberBuilder:
     def end():
         return b_.EndObject()
 
+/// One regulatory application or authorization record governing a constellation group.
+class EGPRegulatoryFiling : flatbuffers.handle
+    /// Issuing regulatory authority code (e.g. "FCC", "ITU", "OFCOM").
+    def AUTHORITY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Official filing or dossier identifier (e.g. "SAT-LOA-...").
+    def FILE_NUMBER() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Optional call sign or network designator assigned by the authority.
+    def CALL_SIGN() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Lifecycle status of the filing.
+    def STATUS() -> egpFilingStatus:
+        return egpFilingStatus(flatbuffers.field_int8(buf_, pos_, 10, 0))
+    /// ISO 8601 UTC date or timestamp the filing was submitted.
+    def FILING_DATE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// ISO 8601 UTC date or timestamp of the regulatory action, if decided.
+    def DECISION_DATE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    /// Optional `$EPM.ORGANIZATION_ID` of the filing applicant.
+    def APPLICANT_EPM_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// Maximum authorized or requested spacecraft count across all shells (0 = unstated).
+    def MAX_SATELLITES() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 18, 0)
+    /// Requested or authorized RF/optical frequency band tags (e.g. "S", "Ku", "Ka", "Optical").
+    def BANDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 20) + i * 4)
+    def BANDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 20)
+    /// Public URL of the primary regulatory filing document.
+    def SOURCE_URL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
+    /// Concise factual note about envelope conditions or waivers.
+    def NOTES() -> string:
+        return flatbuffers.field_string(buf_, pos_, 24)
+
+def GetRootAsEGPRegulatoryFiling(buf:string): return EGPRegulatoryFiling { buf, flatbuffers.indirect(buf, 0) }
+
+struct EGPRegulatoryFilingBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(11)
+        return this
+    def add_AUTHORITY(AUTHORITY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, AUTHORITY)
+        return this
+    def add_FILE_NUMBER(FILE_NUMBER:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, FILE_NUMBER)
+        return this
+    def add_CALL_SIGN(CALL_SIGN:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, CALL_SIGN)
+        return this
+    def add_STATUS(STATUS:egpFilingStatus):
+        b_.PrependInt8Slot(3, STATUS, 0)
+        return this
+    def add_FILING_DATE(FILING_DATE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, FILING_DATE)
+        return this
+    def add_DECISION_DATE(DECISION_DATE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, DECISION_DATE)
+        return this
+    def add_APPLICANT_EPM_ID(APPLICANT_EPM_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, APPLICANT_EPM_ID)
+        return this
+    def add_MAX_SATELLITES(MAX_SATELLITES:int):
+        b_.PrependUint32Slot(7, MAX_SATELLITES, 0)
+        return this
+    def add_BANDS(BANDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, BANDS)
+        return this
+    def add_SOURCE_URL(SOURCE_URL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, SOURCE_URL)
+        return this
+    def add_NOTES(NOTES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, NOTES)
+        return this
+    def end():
+        return b_.EndObject()
+
+def EGPRegulatoryFilingStartBANDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def EGPRegulatoryFilingCreateBANDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+/// One orbital shell or cislunar population envelope within a filed or active constellation.
+class EGPConstellationShell : flatbuffers.handle
+    /// Stable shell identifier within the group (e.g. "A", "B", "D1").
+    def SHELL_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Human-readable shell or segment label.
+    def LABEL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Maximum spacecraft count requested or authorized in this shell (0 = unstated).
+    def MAX_SATELLITES() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 8, 0)
+    /// Active operational spacecraft count or nominal subset within MAX_SATELLITES (0 = unstated).
+    def ACTIVE_SATELLITES() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 10, 0)
+    /// NAIF ID of the central body or system barycenter (399 Earth, 301 Moon, 3 Earth-Moon barycenter).
+    def CENTER_NAIF_ID() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 12, 399)
+    /// Orbital regime or multi-body orbit family of this shell.
+    def ORBIT_CLASS() -> egpOrbitClass:
+        return egpOrbitClass(flatbuffers.field_int8(buf_, pos_, 14, 0))
+    /// Optional libration point name ("L1", "L2", "L3", "L4", "L5") when applicable.
+    def LIBRATION_POINT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// Minimum and maximum shell altitude or perigee bounds, km; NaN = unstated.
+    def ALTITUDE_MIN_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    def ALTITUDE_MAX_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Minimum and maximum apogee altitude bounds for elliptical shells, km; NaN = circular/unstated.
+    def APOGEE_MIN_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    def APOGEE_MAX_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, nan)
+    /// Minimum and maximum inclination bounds, deg; NaN = unstated.
+    def INCLINATION_MIN_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 26, nan)
+    def INCLINATION_MAX_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 28, nan)
+    /// Minimum and maximum orbital period bounds, days; NaN = unstated.
+    def PERIOD_MIN_DAYS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 30, nan)
+    def PERIOD_MAX_DAYS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 32, nan)
+    /// Maximum number of sub-shells allowed inside this envelope (0 = single shell / unstated).
+    def MAX_SUB_SHELLS() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 34, 0)
+
+def GetRootAsEGPConstellationShell(buf:string): return EGPConstellationShell { buf, flatbuffers.indirect(buf, 0) }
+
+struct EGPConstellationShellBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(16)
+        return this
+    def add_SHELL_ID(SHELL_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, SHELL_ID)
+        return this
+    def add_LABEL(LABEL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, LABEL)
+        return this
+    def add_MAX_SATELLITES(MAX_SATELLITES:int):
+        b_.PrependUint32Slot(2, MAX_SATELLITES, 0)
+        return this
+    def add_ACTIVE_SATELLITES(ACTIVE_SATELLITES:int):
+        b_.PrependUint32Slot(3, ACTIVE_SATELLITES, 0)
+        return this
+    def add_CENTER_NAIF_ID(CENTER_NAIF_ID:int):
+        b_.PrependInt32Slot(4, CENTER_NAIF_ID, 399)
+        return this
+    def add_ORBIT_CLASS(ORBIT_CLASS:egpOrbitClass):
+        b_.PrependInt8Slot(5, ORBIT_CLASS, 0)
+        return this
+    def add_LIBRATION_POINT(LIBRATION_POINT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, LIBRATION_POINT)
+        return this
+    def add_ALTITUDE_MIN_KM(ALTITUDE_MIN_KM:float):
+        b_.PrependFloat64Slot(7, ALTITUDE_MIN_KM, nan)
+        return this
+    def add_ALTITUDE_MAX_KM(ALTITUDE_MAX_KM:float):
+        b_.PrependFloat64Slot(8, ALTITUDE_MAX_KM, nan)
+        return this
+    def add_APOGEE_MIN_KM(APOGEE_MIN_KM:float):
+        b_.PrependFloat64Slot(9, APOGEE_MIN_KM, nan)
+        return this
+    def add_APOGEE_MAX_KM(APOGEE_MAX_KM:float):
+        b_.PrependFloat64Slot(10, APOGEE_MAX_KM, nan)
+        return this
+    def add_INCLINATION_MIN_DEG(INCLINATION_MIN_DEG:float):
+        b_.PrependFloat64Slot(11, INCLINATION_MIN_DEG, nan)
+        return this
+    def add_INCLINATION_MAX_DEG(INCLINATION_MAX_DEG:float):
+        b_.PrependFloat64Slot(12, INCLINATION_MAX_DEG, nan)
+        return this
+    def add_PERIOD_MIN_DAYS(PERIOD_MIN_DAYS:float):
+        b_.PrependFloat64Slot(13, PERIOD_MIN_DAYS, nan)
+        return this
+    def add_PERIOD_MAX_DAYS(PERIOD_MAX_DAYS:float):
+        b_.PrependFloat64Slot(14, PERIOD_MAX_DAYS, nan)
+        return this
+    def add_MAX_SUB_SHELLS(MAX_SUB_SHELLS:int):
+        b_.PrependUint16Slot(15, MAX_SUB_SHELLS, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Entity Group
 class EGP : flatbuffers.handle
     /// Publisher-stable identifier of the group. Together with the publishing
@@ -380,13 +610,23 @@ class EGP : flatbuffers.handle
     def WALKER() -> EGPWalker?:
         let o = flatbuffers.field_table(buf_, pos_, 26)
         return if o: EGPWalker { buf_, o } else: nil
+    /// Regulatory filings governing this constellation or proposed system.
+    def REGULATORY_FILINGS(i:int) -> EGPRegulatoryFiling:
+        return EGPRegulatoryFiling { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 28) + i * 4) }
+    def REGULATORY_FILINGS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 28)
+    /// Filed or active orbital shell and cislunar population envelopes.
+    def SHELLS(i:int) -> EGPConstellationShell:
+        return EGPConstellationShell { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 30) + i * 4) }
+    def SHELLS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 30)
 
 def GetRootAsEGP(buf:string): return EGP { buf, flatbuffers.indirect(buf, 0) }
 
 struct EGPBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(12)
+        b_.StartObject(14)
         return this
     def add_GROUP_ID(GROUP_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, GROUP_ID)
@@ -424,6 +664,12 @@ struct EGPBuilder:
     def add_WALKER(WALKER:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(11, WALKER)
         return this
+    def add_REGULATORY_FILINGS(REGULATORY_FILINGS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, REGULATORY_FILINGS)
+        return this
+    def add_SHELLS(SHELLS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, SHELLS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -444,6 +690,20 @@ def EGPCreateMEMBERSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
 def EGPStartPROVENANCEVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def EGPCreatePROVENANCEVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def EGPStartREGULATORYFILINGSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def EGPCreateREGULATORYFILINGSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def EGPStartSHELLSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def EGPCreateSHELLSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

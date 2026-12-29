@@ -31,6 +31,30 @@ enum operationalState:
     operationalState_DECAYED = 6
     /// ?
     operationalState_UNKNOWN = 7
+    /// Proposed, filed, or pre-launch planned object (not yet launched).
+    operationalState_PLANNED = 8
+
+/// Orbital regime or multi-body orbit family classification for cataloged or planned objects.
+/// ORDINALS ARE WIRE VALUES. Append new values only.
+enum catOrbitClass:
+    catOrbitClass_UNSPECIFIED = 0
+    catOrbitClass_LEO = 1
+    catOrbitClass_MEO = 2
+    catOrbitClass_GEO = 3
+    catOrbitClass_HEO = 4
+    catOrbitClass_HIGH_INCLINATION_GSO = 5
+    catOrbitClass_SUPER_SYNCHRONOUS = 6
+    catOrbitClass_LUNAR_LOW_ORBIT = 7
+    catOrbitClass_DISTANT_RETROGRADE = 8
+    catOrbitClass_NRHO = 9
+    catOrbitClass_HALO = 10
+    catOrbitClass_LISSAJOUS = 11
+    catOrbitClass_LYAPUNOV = 12
+    catOrbitClass_LAGRANGE_SHORT_PERIOD = 13
+    catOrbitClass_LAGRANGE_LONG_PERIOD = 14
+    catOrbitClass_CYCLER = 15
+    catOrbitClass_RESONANT_MULTIBODY = 16
+    catOrbitClass_HELIOCENTRIC = 17
 
 enum dataAvailability:
     /// NCE
@@ -339,13 +363,20 @@ class CAT : flatbuffers.handle
     /// filled by a guess.
     def OPERATIONAL_CONTROL_EPM_ID() -> string:
         return flatbuffers.field_string(buf_, pos_, 80)
+    /// `$EGP.GROUP_ID` of the regulatory filing or constellation envelope group
+    /// this planned or operational spacecraft belongs to.
+    def FILING_GROUP_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 82)
+    /// High-level orbital regime or multi-body orbit family classification.
+    def ORBIT_CLASS() -> catOrbitClass:
+        return catOrbitClass(flatbuffers.field_int8(buf_, pos_, 84, 0))
 
 def GetRootAsCAT(buf:string): return CAT { buf, flatbuffers.indirect(buf, 0) }
 
 struct CATBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(39)
+        b_.StartObject(41)
         return this
     def add_OBJECT_NAME(OBJECT_NAME:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, OBJECT_NAME)
@@ -463,6 +494,12 @@ struct CATBuilder:
         return this
     def add_OPERATIONAL_CONTROL_EPM_ID(OPERATIONAL_CONTROL_EPM_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(38, OPERATIONAL_CONTROL_EPM_ID)
+        return this
+    def add_FILING_GROUP_ID(FILING_GROUP_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(39, FILING_GROUP_ID)
+        return this
+    def add_ORBIT_CLASS(ORBIT_CLASS:catOrbitClass):
+        b_.PrependInt8Slot(40, ORBIT_CLASS, 0)
         return this
     def end():
         return b_.EndObject()

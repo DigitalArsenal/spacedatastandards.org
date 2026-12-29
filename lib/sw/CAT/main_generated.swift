@@ -46,9 +46,41 @@ public enum operationalState: Int8, FlatbuffersVectorInitializable, Enum, Verifi
   case decayed = 6
   ///  ?
   case unknown = 7
+  ///  Proposed, filed, or pre-launch planned object (not yet launched).
+  case planned = 8
 
-  public static var max: operationalState { return .unknown }
+  public static var max: operationalState { return .planned }
   public static var min: operationalState { return .operational }
+}
+
+
+///  Orbital regime or multi-body orbit family classification for cataloged or planned objects.
+///  ORDINALS ARE WIRE VALUES. Append new values only.
+public enum catOrbitClass: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case leo = 1
+  case meo = 2
+  case geo = 3
+  case heo = 4
+  case highInclinationGso = 5
+  case superSynchronous = 6
+  case lunarLowOrbit = 7
+  case distantRetrograde = 8
+  case nrho = 9
+  case halo = 10
+  case lissajous = 11
+  case lyapunov = 12
+  case lagrangeShortPeriod = 13
+  case lagrangeLongPeriod = 14
+  case cycler = 15
+  case resonantMultibody = 16
+  case heliocentric = 17
+
+  public static var max: catOrbitClass { return .heliocentric }
+  public static var min: catOrbitClass { return .unspecified }
 }
 
 
@@ -331,6 +363,8 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let CATALOG_SHORT_NAME: VOffset = 76
     static let MANUFACTURER_EPM_ID: VOffset = 78
     static let OPERATIONAL_CONTROL_EPM_ID: VOffset = 80
+    static let FILING_GROUP_ID: VOffset = 82
+    static let ORBIT_CLASS: VOffset = 84
   }
 
   ///  Satellite Name(s)
@@ -461,7 +495,13 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  filled by a guess.
   public var OPERATIONAL_CONTROL_EPM_ID: String? { let o = _accessor.offset(VT.OPERATIONAL_CONTROL_EPM_ID); return o == 0 ? nil : _accessor.string(at: o) }
   public var OPERATIONAL_CONTROL_EPM_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OPERATIONAL_CONTROL_EPM_ID) }
-  public static func startCAT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 39) }
+  ///  `$EGP.GROUP_ID` of the regulatory filing or constellation envelope group
+  ///  this planned or operational spacecraft belongs to.
+  public var FILING_GROUP_ID: String? { let o = _accessor.offset(VT.FILING_GROUP_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FILING_GROUP_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FILING_GROUP_ID) }
+  ///  High-level orbital regime or multi-body orbit family classification.
+  public var ORBIT_CLASS: catOrbitClass { let o = _accessor.offset(VT.ORBIT_CLASS); return o == 0 ? .unspecified : catOrbitClass(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  public static func startCAT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 41) }
   public static func add(OBJECT_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_NAME, at: VT.OBJECT_NAME) }
   public static func add(OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_ID, at: VT.OBJECT_ID) }
   public static func add(NORAD_CAT_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORAD_CAT_ID, def: 0, at: VT.NORAD_CAT_ID) }
@@ -502,6 +542,8 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(CATALOG_SHORT_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CATALOG_SHORT_NAME, at: VT.CATALOG_SHORT_NAME) }
   public static func add(MANUFACTURER_EPM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MANUFACTURER_EPM_ID, at: VT.MANUFACTURER_EPM_ID) }
   public static func add(OPERATIONAL_CONTROL_EPM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OPERATIONAL_CONTROL_EPM_ID, at: VT.OPERATIONAL_CONTROL_EPM_ID) }
+  public static func add(FILING_GROUP_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FILING_GROUP_ID, at: VT.FILING_GROUP_ID) }
+  public static func add(ORBIT_CLASS: catOrbitClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ORBIT_CLASS.rawValue, def: 0, at: VT.ORBIT_CLASS) }
   public static func endCAT(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCAT(
     _ fbb: inout FlatBufferBuilder,
@@ -543,7 +585,9 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DELTA_V_PROVENANCEOffset DELTA_V_PROVENANCE: Offset = Offset(),
     CATALOG_SHORT_NAMEOffset CATALOG_SHORT_NAME: Offset = Offset(),
     MANUFACTURER_EPM_IDOffset MANUFACTURER_EPM_ID: Offset = Offset(),
-    OPERATIONAL_CONTROL_EPM_IDOffset OPERATIONAL_CONTROL_EPM_ID: Offset = Offset()
+    OPERATIONAL_CONTROL_EPM_IDOffset OPERATIONAL_CONTROL_EPM_ID: Offset = Offset(),
+    FILING_GROUP_IDOffset FILING_GROUP_ID: Offset = Offset(),
+    ORBIT_CLASS: catOrbitClass = .unspecified
   ) -> Offset {
     let __start = CAT.startCAT(&fbb)
     CAT.add(OBJECT_NAME: OBJECT_NAME, &fbb)
@@ -585,6 +629,8 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CAT.add(CATALOG_SHORT_NAME: CATALOG_SHORT_NAME, &fbb)
     CAT.add(MANUFACTURER_EPM_ID: MANUFACTURER_EPM_ID, &fbb)
     CAT.add(OPERATIONAL_CONTROL_EPM_ID: OPERATIONAL_CONTROL_EPM_ID, &fbb)
+    CAT.add(FILING_GROUP_ID: FILING_GROUP_ID, &fbb)
+    CAT.add(ORBIT_CLASS: ORBIT_CLASS, &fbb)
     return CAT.endCAT(&fbb, start: __start)
   }
 
@@ -629,6 +675,8 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.CATALOG_SHORT_NAME, fieldName: "CATALOG_SHORT_NAME", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.MANUFACTURER_EPM_ID, fieldName: "MANUFACTURER_EPM_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.OPERATIONAL_CONTROL_EPM_ID, fieldName: "OPERATIONAL_CONTROL_EPM_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FILING_GROUP_ID, fieldName: "FILING_GROUP_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ORBIT_CLASS, fieldName: "ORBIT_CLASS", required: false, type: catOrbitClass.self)
     _v.finish()
   }
 }

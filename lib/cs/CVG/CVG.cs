@@ -244,6 +244,8 @@ public struct CVG : IFlatbufferObject
   /// True when the terrain was taken into account as a horizon. False: the
   /// ground was taken as smooth, or not stated.
   public bool TERRAIN_OCCLUDED { get { int o = __p.__offset(72); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// NAIF ID of the central body this coverage grid lies on (399 Earth, 301 Moon, 499 Mars).
+  public int CENTER_NAIF_ID { get { int o = __p.__offset(74); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)399; } }
 
   public static Offset<CVG> CreateCVG(FlatBufferBuilder builder,
       StringOffset COVERAGE_IDOffset = default(StringOffset),
@@ -280,13 +282,15 @@ public struct CVG : IFlatbufferObject
       VectorOffset RECEIVERSOffset = default(VectorOffset),
       Offset<CVPProvenance> PROVENANCEOffset = default(Offset<CVPProvenance>),
       StringOffset PLUME_VISIBILITY_REF_IDOffset = default(StringOffset),
-      bool TERRAIN_OCCLUDED = false) {
-    builder.StartTable(35);
+      bool TERRAIN_OCCLUDED = false,
+      int CENTER_NAIF_ID = 399) {
+    builder.StartTable(36);
     CVG.AddFIXED_ALTITUDE_M(builder, FIXED_ALTITUDE_M);
     CVG.AddCOMPUTED_AT(builder, COMPUTED_AT);
     CVG.AddSTEP_SIZE(builder, STEP_SIZE);
     CVG.AddWINDOW_STOP(builder, WINDOW_STOP);
     CVG.AddWINDOW_START(builder, WINDOW_START);
+    CVG.AddCENTER_NAIF_ID(builder, CENTER_NAIF_ID);
     CVG.AddPLUME_VISIBILITY_REF_ID(builder, PLUME_VISIBILITY_REF_IDOffset);
     CVG.AddPROVENANCE(builder, PROVENANCEOffset);
     CVG.AddRECEIVERS(builder, RECEIVERSOffset);
@@ -320,7 +324,7 @@ public struct CVG : IFlatbufferObject
     return CVG.EndCVG(builder);
   }
 
-  public static void StartCVG(FlatBufferBuilder builder) { builder.StartTable(35); }
+  public static void StartCVG(FlatBufferBuilder builder) { builder.StartTable(36); }
   public static void AddCOVERAGE_ID(FlatBufferBuilder builder, StringOffset COVERAGE_IDOffset) { builder.AddOffset(0, COVERAGE_IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddGRID_SCHEME(FlatBufferBuilder builder, StringOffset GRID_SCHEMEOffset) { builder.AddOffset(2, GRID_SCHEMEOffset.Value, 0); }
@@ -446,6 +450,7 @@ public struct CVG : IFlatbufferObject
   public static void AddPROVENANCE(FlatBufferBuilder builder, Offset<CVPProvenance> PROVENANCEOffset) { builder.AddOffset(32, PROVENANCEOffset.Value, 0); }
   public static void AddPLUME_VISIBILITY_REF_ID(FlatBufferBuilder builder, StringOffset PLUME_VISIBILITY_REF_IDOffset) { builder.AddOffset(33, PLUME_VISIBILITY_REF_IDOffset.Value, 0); }
   public static void AddTERRAIN_OCCLUDED(FlatBufferBuilder builder, bool TERRAIN_OCCLUDED) { builder.AddBool(34, TERRAIN_OCCLUDED, false); }
+  public static void AddCENTER_NAIF_ID(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.AddInt(35, CENTER_NAIF_ID, 399); }
   public static Offset<CVG> EndCVG(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // COVERAGE_ID
@@ -512,6 +517,7 @@ public struct CVG : IFlatbufferObject
     _o.PROVENANCE = this.PROVENANCE.HasValue ? this.PROVENANCE.Value.UnPack() : null;
     _o.PLUME_VISIBILITY_REF_ID = this.PLUME_VISIBILITY_REF_ID;
     _o.TERRAIN_OCCLUDED = this.TERRAIN_OCCLUDED;
+    _o.CENTER_NAIF_ID = this.CENTER_NAIF_ID;
   }
   public static Offset<CVG> Pack(FlatBufferBuilder builder, CVGT _o) {
     if (_o == null) return default(Offset<CVG>);
@@ -651,7 +657,8 @@ public struct CVG : IFlatbufferObject
       _RECEIVERS,
       _PROVENANCE,
       _PLUME_VISIBILITY_REF_ID,
-      _o.TERRAIN_OCCLUDED);
+      _o.TERRAIN_OCCLUDED,
+      _o.CENTER_NAIF_ID);
   }
 }
 
@@ -692,6 +699,7 @@ public class CVGT
   public CVPProvenanceT PROVENANCE { get; set; }
   public string PLUME_VISIBILITY_REF_ID { get; set; }
   public bool TERRAIN_OCCLUDED { get; set; }
+  public int CENTER_NAIF_ID { get; set; }
 
   public CVGT() {
     this.COVERAGE_ID = null;
@@ -729,6 +737,7 @@ public class CVGT
     this.PROVENANCE = null;
     this.PLUME_VISIBILITY_REF_ID = null;
     this.TERRAIN_OCCLUDED = false;
+    this.CENTER_NAIF_ID = 399;
   }
   public static CVGT DeserializeFromBinary(byte[] fbBuffer) {
     return CVG.GetRootAsCVG(new ByteBuffer(fbBuffer)).UnPack();
@@ -781,6 +790,7 @@ static public class CVGVerify
       && verifier.VerifyTable(tablePos, 68 /*PROVENANCE*/, CVPProvenanceVerify.Verify, false)
       && verifier.VerifyString(tablePos, 70 /*PLUME_VISIBILITY_REF_ID*/, false)
       && verifier.VerifyField(tablePos, 72 /*TERRAIN_OCCLUDED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 74 /*CENTER_NAIF_ID*/, 4 /*int*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -286,6 +286,10 @@ public final class CVG extends com.google.flatbuffers.Table {
    * ground was taken as smooth, or not stated.
    */
   public boolean TERRAIN_OCCLUDED() { int o = __offset(72); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * NAIF ID of the central body this coverage grid lies on (399 Earth, 301 Moon, 499 Mars).
+   */
+  public int CENTER_NAIF_ID() { int o = __offset(74); return o != 0 ? bb.getInt(o + bb_pos) : 399; }
 
   public static int createCVG(FlatBufferBuilder builder,
       int COVERAGE_IDOffset,
@@ -322,13 +326,15 @@ public final class CVG extends com.google.flatbuffers.Table {
       int RECEIVERSOffset,
       int PROVENANCEOffset,
       int PLUME_VISIBILITY_REF_IDOffset,
-      boolean TERRAIN_OCCLUDED) {
-    builder.startTable(35);
+      boolean TERRAIN_OCCLUDED,
+      int CENTER_NAIF_ID) {
+    builder.startTable(36);
     CVG.addFixedAltitudeM(builder, FIXED_ALTITUDE_M);
     CVG.addComputedAt(builder, COMPUTED_AT);
     CVG.addStepSize(builder, STEP_SIZE);
     CVG.addWindowStop(builder, WINDOW_STOP);
     CVG.addWindowStart(builder, WINDOW_START);
+    CVG.addCenterNaifId(builder, CENTER_NAIF_ID);
     CVG.addPlumeVisibilityRefId(builder, PLUME_VISIBILITY_REF_IDOffset);
     CVG.addProvenance(builder, PROVENANCEOffset);
     CVG.addReceivers(builder, RECEIVERSOffset);
@@ -362,7 +368,7 @@ public final class CVG extends com.google.flatbuffers.Table {
     return CVG.endCVG(builder);
   }
 
-  public static void startCVG(FlatBufferBuilder builder) { builder.startTable(35); }
+  public static void startCVG(FlatBufferBuilder builder) { builder.startTable(36); }
   public static void addCoverageId(FlatBufferBuilder builder, int COVERAGE_IDOffset) { builder.addOffset(0, COVERAGE_IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addGridScheme(FlatBufferBuilder builder, int GRID_SCHEMEOffset) { builder.addOffset(2, GRID_SCHEMEOffset, 0); }
@@ -435,6 +441,7 @@ public final class CVG extends com.google.flatbuffers.Table {
   public static void addProvenance(FlatBufferBuilder builder, int PROVENANCEOffset) { builder.addOffset(32, PROVENANCEOffset, 0); }
   public static void addPlumeVisibilityRefId(FlatBufferBuilder builder, int PLUME_VISIBILITY_REF_IDOffset) { builder.addOffset(33, PLUME_VISIBILITY_REF_IDOffset, 0); }
   public static void addTerrainOccluded(FlatBufferBuilder builder, boolean TERRAIN_OCCLUDED) { builder.addBoolean(34, TERRAIN_OCCLUDED, false); }
+  public static void addCenterNaifId(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.addInt(35, CENTER_NAIF_ID, 399); }
   public static int endCVG(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // COVERAGE_ID

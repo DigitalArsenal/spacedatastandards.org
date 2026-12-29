@@ -68,6 +68,8 @@ const (
 	tbpProblemConstellation       tbpProblem = 14
 	/// Primary-body surface coverage gaps, elevation, occultations, and DOP.
 	tbpProblemSurfaceAnalysis     tbpProblem = 15
+	/// Quasi-periodic 2D invariant torus (Lissajous / quasi-halo) about a libration point.
+	tbpProblemQuasiPeriodicTorus  tbpProblem = 16
 )
 
 var EnumNamestbpProblem = map[tbpProblem]string{
@@ -87,6 +89,7 @@ var EnumNamestbpProblem = map[tbpProblem]string{
 	tbpProblemOrbitProperties:     "OrbitProperties",
 	tbpProblemConstellation:       "Constellation",
 	tbpProblemSurfaceAnalysis:     "SurfaceAnalysis",
+	tbpProblemQuasiPeriodicTorus:  "QuasiPeriodicTorus",
 }
 
 var EnumValuestbpProblem = map[string]tbpProblem{
@@ -106,6 +109,7 @@ var EnumValuestbpProblem = map[string]tbpProblem{
 	"OrbitProperties":     tbpProblemOrbitProperties,
 	"Constellation":       tbpProblemConstellation,
 	"SurfaceAnalysis":     tbpProblemSurfaceAnalysis,
+	"QuasiPeriodicTorus":  tbpProblemQuasiPeriodicTorus,
 }
 
 func (v tbpProblem) String() string {

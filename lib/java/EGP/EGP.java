@@ -105,6 +105,22 @@ public final class EGP extends com.google.flatbuffers.Table {
    */
   public EGPWalker WALKER() { return WALKER(new EGPWalker()); }
   public EGPWalker WALKER(EGPWalker obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Regulatory filings governing this constellation or proposed system.
+   */
+  public EGPRegulatoryFiling REGULATORY_FILINGS(int j) { return REGULATORY_FILINGS(new EGPRegulatoryFiling(), j); }
+  public EGPRegulatoryFiling REGULATORY_FILINGS(EGPRegulatoryFiling obj, int j) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int REGULATORY_FILINGSLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
+  public EGPRegulatoryFiling.Vector regulatoryFilingsVector() { return regulatoryFilingsVector(new EGPRegulatoryFiling.Vector()); }
+  public EGPRegulatoryFiling.Vector regulatoryFilingsVector(EGPRegulatoryFiling.Vector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Filed or active orbital shell and cislunar population envelopes.
+   */
+  public EGPConstellationShell SHELLS(int j) { return SHELLS(new EGPConstellationShell(), j); }
+  public EGPConstellationShell SHELLS(EGPConstellationShell obj, int j) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int SHELLSLength() { int o = __offset(30); return o != 0 ? __vector_len(o) : 0; }
+  public EGPConstellationShell.Vector shellsVector() { return shellsVector(new EGPConstellationShell.Vector()); }
+  public EGPConstellationShell.Vector shellsVector(EGPConstellationShell.Vector obj) { int o = __offset(30); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createEGP(FlatBufferBuilder builder,
       int GROUP_IDOffset,
@@ -118,8 +134,12 @@ public final class EGP extends com.google.flatbuffers.Table {
       int UPDATED_ATOffset,
       int PROVENANCEOffset,
       int DATASET_CIDOffset,
-      int WALKEROffset) {
-    builder.startTable(12);
+      int WALKEROffset,
+      int REGULATORY_FILINGSOffset,
+      int SHELLSOffset) {
+    builder.startTable(14);
+    EGP.addShells(builder, SHELLSOffset);
+    EGP.addRegulatoryFilings(builder, REGULATORY_FILINGSOffset);
     EGP.addWalker(builder, WALKEROffset);
     EGP.addDatasetCid(builder, DATASET_CIDOffset);
     EGP.addProvenance(builder, PROVENANCEOffset);
@@ -135,7 +155,7 @@ public final class EGP extends com.google.flatbuffers.Table {
     return EGP.endEGP(builder);
   }
 
-  public static void startEGP(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startEGP(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addGroupId(FlatBufferBuilder builder, int GROUP_IDOffset) { builder.addOffset(0, GROUP_IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addDescription(FlatBufferBuilder builder, int DESCRIPTIONOffset) { builder.addOffset(2, DESCRIPTIONOffset, 0); }
@@ -154,6 +174,12 @@ public final class EGP extends com.google.flatbuffers.Table {
   public static void startProvenanceVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addDatasetCid(FlatBufferBuilder builder, int DATASET_CIDOffset) { builder.addOffset(10, DATASET_CIDOffset, 0); }
   public static void addWalker(FlatBufferBuilder builder, int WALKEROffset) { builder.addOffset(11, WALKEROffset, 0); }
+  public static void addRegulatoryFilings(FlatBufferBuilder builder, int REGULATORY_FILINGSOffset) { builder.addOffset(12, REGULATORY_FILINGSOffset, 0); }
+  public static int createRegulatoryFilingsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startRegulatoryFilingsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addShells(FlatBufferBuilder builder, int SHELLSOffset) { builder.addOffset(13, SHELLSOffset, 0); }
+  public static int createShellsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startShellsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endEGP(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // GROUP_ID

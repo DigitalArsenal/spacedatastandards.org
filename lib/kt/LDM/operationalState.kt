@@ -35,5 +35,9 @@ class operationalState private constructor() {
          * ?
          */
         const val UNKNOWN: Byte = 7
+        /**
+         * Proposed, filed, or pre-launch planned object (not yet launched).
+         */
+        const val PLANNED: Byte = 8
     }
 }

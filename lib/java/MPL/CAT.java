@@ -263,6 +263,17 @@ public final class CAT extends com.google.flatbuffers.Table {
   public String OPERATIONAL_CONTROL_EPM_ID() { int o = __offset(80); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer OPERATIONAL_CONTROL_EPM_IDAsByteBuffer() { return __vector_as_bytebuffer(80, 1); }
   public ByteBuffer OPERATIONAL_CONTROL_EPM_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 80, 1); }
+  /**
+   * `$EGP.GROUP_ID` of the regulatory filing or constellation envelope group
+   * this planned or operational spacecraft belongs to.
+   */
+  public String FILING_GROUP_ID() { int o = __offset(82); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer FILING_GROUP_IDAsByteBuffer() { return __vector_as_bytebuffer(82, 1); }
+  public ByteBuffer FILING_GROUP_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 82, 1); }
+  /**
+   * High-level orbital regime or multi-body orbit family classification.
+   */
+  public byte ORBIT_CLASS() { int o = __offset(84); return o != 0 ? bb.get(o + bb_pos) : 0; }
 
   public static int createCAT(FlatBufferBuilder builder,
       int OBJECT_NAMEOffset,
@@ -303,8 +314,10 @@ public final class CAT extends com.google.flatbuffers.Table {
       int DELTA_V_PROVENANCEOffset,
       int CATALOG_SHORT_NAMEOffset,
       int MANUFACTURER_EPM_IDOffset,
-      int OPERATIONAL_CONTROL_EPM_IDOffset) {
-    builder.startTable(39);
+      int OPERATIONAL_CONTROL_EPM_IDOffset,
+      int FILING_GROUP_IDOffset,
+      byte ORBIT_CLASS) {
+    builder.startTable(41);
     CAT.addHistoricalDeltaVMps(builder, HISTORICAL_DELTA_V_MPS);
     CAT.addEstimatedDeltaVUncMps(builder, ESTIMATED_DELTA_V_UNC_MPS);
     CAT.addEstimatedDeltaVMps(builder, ESTIMATED_DELTA_V_MPS);
@@ -315,6 +328,7 @@ public final class CAT extends com.google.flatbuffers.Table {
     CAT.addApogee(builder, APOGEE);
     CAT.addInclination(builder, INCLINATION);
     CAT.addPeriod(builder, PERIOD);
+    CAT.addFilingGroupId(builder, FILING_GROUP_IDOffset);
     CAT.addOperationalControlEpmId(builder, OPERATIONAL_CONTROL_EPM_IDOffset);
     CAT.addManufacturerEpmId(builder, MANUFACTURER_EPM_IDOffset);
     CAT.addCatalogShortName(builder, CATALOG_SHORT_NAMEOffset);
@@ -337,6 +351,7 @@ public final class CAT extends com.google.flatbuffers.Table {
     CAT.addNoradCatId(builder, NORAD_CAT_ID);
     CAT.addObjectId(builder, OBJECT_IDOffset);
     CAT.addObjectName(builder, OBJECT_NAMEOffset);
+    CAT.addOrbitClass(builder, ORBIT_CLASS);
     CAT.addMassType(builder, MASS_TYPE);
     CAT.addManeuverable(builder, MANEUVERABLE);
     CAT.addOrbitType(builder, ORBIT_TYPE);
@@ -347,7 +362,7 @@ public final class CAT extends com.google.flatbuffers.Table {
     return CAT.endCAT(builder);
   }
 
-  public static void startCAT(FlatBufferBuilder builder) { builder.startTable(39); }
+  public static void startCAT(FlatBufferBuilder builder) { builder.startTable(41); }
   public static void addObjectName(FlatBufferBuilder builder, int OBJECT_NAMEOffset) { builder.addOffset(0, OBJECT_NAMEOffset, 0); }
   public static void addObjectId(FlatBufferBuilder builder, int OBJECT_IDOffset) { builder.addOffset(1, OBJECT_IDOffset, 0); }
   public static void addNoradCatId(FlatBufferBuilder builder, long NORAD_CAT_ID) { builder.addInt(2, (int) NORAD_CAT_ID, (int) 0L); }
@@ -393,6 +408,8 @@ public final class CAT extends com.google.flatbuffers.Table {
   public static void addCatalogShortName(FlatBufferBuilder builder, int CATALOG_SHORT_NAMEOffset) { builder.addOffset(36, CATALOG_SHORT_NAMEOffset, 0); }
   public static void addManufacturerEpmId(FlatBufferBuilder builder, int MANUFACTURER_EPM_IDOffset) { builder.addOffset(37, MANUFACTURER_EPM_IDOffset, 0); }
   public static void addOperationalControlEpmId(FlatBufferBuilder builder, int OPERATIONAL_CONTROL_EPM_IDOffset) { builder.addOffset(38, OPERATIONAL_CONTROL_EPM_IDOffset, 0); }
+  public static void addFilingGroupId(FlatBufferBuilder builder, int FILING_GROUP_IDOffset) { builder.addOffset(39, FILING_GROUP_IDOffset, 0); }
+  public static void addOrbitClass(FlatBufferBuilder builder, byte ORBIT_CLASS) { builder.addByte(40, ORBIT_CLASS, 0); }
   public static int endCAT(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

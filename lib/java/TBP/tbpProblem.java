@@ -98,8 +98,12 @@ public final class tbpProblem {
    * Primary-body surface coverage gaps, elevation, occultations, and DOP.
    */
   public static final int SurfaceAnalysis = 15;
+  /**
+   * Quasi-periodic 2D invariant torus (Lissajous / quasi-halo) about a libration point.
+   */
+  public static final int QuasiPeriodicTorus = 16;
 
-  public static final String[] names = { "Unspecified", "Propagation", "LibrationPoints", "JacobiConstant", "PeriodicOrbit", "HaloFirstGuess", "NearRectilinearHalo", "Transfer", "StationKeeping", "FrameConversion", "Family", "Continuation", "Manifolds", "OrbitProperties", "Constellation", "SurfaceAnalysis", };
+  public static final String[] names = { "Unspecified", "Propagation", "LibrationPoints", "JacobiConstant", "PeriodicOrbit", "HaloFirstGuess", "NearRectilinearHalo", "Transfer", "StationKeeping", "FrameConversion", "Family", "Continuation", "Manifolds", "OrbitProperties", "Constellation", "SurfaceAnalysis", "QuasiPeriodicTorus", };
 
   public static String name(int e) { return names[e]; }
 }

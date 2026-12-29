@@ -25,6 +25,12 @@ struct EGPQueryBuilder;
 struct EGPMember;
 struct EGPMemberBuilder;
 
+struct EGPRegulatoryFiling;
+struct EGPRegulatoryFilingBuilder;
+
+struct EGPConstellationShell;
+struct EGPConstellationShellBuilder;
+
 struct EGP;
 struct EGPBuilder;
 
@@ -113,6 +119,133 @@ inline const char *EnumNameegpWalkerPattern(egpWalkerPattern e) {
   if (::flatbuffers::IsOutRange(e, egpWalkerPattern_UNSPECIFIED, egpWalkerPattern_CUSTOM)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesegpWalkerPattern()[index];
+}
+
+/// Lifecycle status of a satellite network regulatory filing.
+/// ORDINALS ARE WIRE VALUES. Append new values only.
+enum egpFilingStatus : int8_t {
+  egpFilingStatus_UNSPECIFIED = 0,
+  egpFilingStatus_DRAFT = 1,
+  egpFilingStatus_FILED = 2,
+  egpFilingStatus_PENDING = 3,
+  egpFilingStatus_GRANTED = 4,
+  egpFilingStatus_GRANTED_IN_PART = 5,
+  egpFilingStatus_DENIED = 6,
+  egpFilingStatus_WITHDRAWN = 7,
+  egpFilingStatus_EXPIRED = 8,
+  egpFilingStatus_MIN = egpFilingStatus_UNSPECIFIED,
+  egpFilingStatus_MAX = egpFilingStatus_EXPIRED
+};
+
+inline const egpFilingStatus (&EnumValuesegpFilingStatus())[9] {
+  static const egpFilingStatus values[] = {
+    egpFilingStatus_UNSPECIFIED,
+    egpFilingStatus_DRAFT,
+    egpFilingStatus_FILED,
+    egpFilingStatus_PENDING,
+    egpFilingStatus_GRANTED,
+    egpFilingStatus_GRANTED_IN_PART,
+    egpFilingStatus_DENIED,
+    egpFilingStatus_WITHDRAWN,
+    egpFilingStatus_EXPIRED
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesegpFilingStatus() {
+  static const char * const names[10] = {
+    "UNSPECIFIED",
+    "DRAFT",
+    "FILED",
+    "PENDING",
+    "GRANTED",
+    "GRANTED_IN_PART",
+    "DENIED",
+    "WITHDRAWN",
+    "EXPIRED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameegpFilingStatus(egpFilingStatus e) {
+  if (::flatbuffers::IsOutRange(e, egpFilingStatus_UNSPECIFIED, egpFilingStatus_EXPIRED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesegpFilingStatus()[index];
+}
+
+/// High-level orbital regime / family classification for constellation shells.
+/// ORDINALS ARE WIRE VALUES. Append new values only.
+enum egpOrbitClass : int8_t {
+  egpOrbitClass_UNSPECIFIED = 0,
+  egpOrbitClass_LEO = 1,
+  egpOrbitClass_MEO = 2,
+  egpOrbitClass_GEO = 3,
+  egpOrbitClass_HIGH_INCLINATION_GSO = 4,
+  egpOrbitClass_SUPER_SYNCHRONOUS = 5,
+  egpOrbitClass_LUNAR_LOW_ORBIT = 6,
+  egpOrbitClass_DISTANT_RETROGRADE = 7,
+  egpOrbitClass_NRHO = 8,
+  egpOrbitClass_HALO = 9,
+  egpOrbitClass_LISSAJOUS = 10,
+  egpOrbitClass_LYAPUNOV = 11,
+  egpOrbitClass_LAGRANGE_SHORT_PERIOD = 12,
+  egpOrbitClass_LAGRANGE_LONG_PERIOD = 13,
+  egpOrbitClass_CYCLER = 14,
+  egpOrbitClass_RESONANT_MULTIBODY = 15,
+  egpOrbitClass_MIN = egpOrbitClass_UNSPECIFIED,
+  egpOrbitClass_MAX = egpOrbitClass_RESONANT_MULTIBODY
+};
+
+inline const egpOrbitClass (&EnumValuesegpOrbitClass())[16] {
+  static const egpOrbitClass values[] = {
+    egpOrbitClass_UNSPECIFIED,
+    egpOrbitClass_LEO,
+    egpOrbitClass_MEO,
+    egpOrbitClass_GEO,
+    egpOrbitClass_HIGH_INCLINATION_GSO,
+    egpOrbitClass_SUPER_SYNCHRONOUS,
+    egpOrbitClass_LUNAR_LOW_ORBIT,
+    egpOrbitClass_DISTANT_RETROGRADE,
+    egpOrbitClass_NRHO,
+    egpOrbitClass_HALO,
+    egpOrbitClass_LISSAJOUS,
+    egpOrbitClass_LYAPUNOV,
+    egpOrbitClass_LAGRANGE_SHORT_PERIOD,
+    egpOrbitClass_LAGRANGE_LONG_PERIOD,
+    egpOrbitClass_CYCLER,
+    egpOrbitClass_RESONANT_MULTIBODY
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesegpOrbitClass() {
+  static const char * const names[17] = {
+    "UNSPECIFIED",
+    "LEO",
+    "MEO",
+    "GEO",
+    "HIGH_INCLINATION_GSO",
+    "SUPER_SYNCHRONOUS",
+    "LUNAR_LOW_ORBIT",
+    "DISTANT_RETROGRADE",
+    "NRHO",
+    "HALO",
+    "LISSAJOUS",
+    "LYAPUNOV",
+    "LAGRANGE_SHORT_PERIOD",
+    "LAGRANGE_LONG_PERIOD",
+    "CYCLER",
+    "RESONANT_MULTIBODY",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameegpOrbitClass(egpOrbitClass e) {
+  if (::flatbuffers::IsOutRange(e, egpOrbitClass_UNSPECIFIED, egpOrbitClass_RESONANT_MULTIBODY)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesegpOrbitClass()[index];
 }
 
 /// The Walker definition a constellation group's members are generated from.
@@ -828,6 +961,458 @@ inline ::flatbuffers::Offset<EGPMember> CreateEGPMemberDirect(
       NOTES__);
 }
 
+/// One regulatory application or authorization record governing a constellation group.
+struct EGPRegulatoryFiling FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef EGPRegulatoryFilingBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_AUTHORITY = 4,
+    VT_FILE_NUMBER = 6,
+    VT_CALL_SIGN = 8,
+    VT_STATUS = 10,
+    VT_FILING_DATE = 12,
+    VT_DECISION_DATE = 14,
+    VT_APPLICANT_EPM_ID = 16,
+    VT_MAX_SATELLITES = 18,
+    VT_BANDS = 20,
+    VT_SOURCE_URL = 22,
+    VT_NOTES = 24
+  };
+  /// Issuing regulatory authority code (e.g. "FCC", "ITU", "OFCOM").
+  const ::flatbuffers::String *AUTHORITY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_AUTHORITY);
+  }
+  /// Official filing or dossier identifier (e.g. "SAT-LOA-...").
+  const ::flatbuffers::String *FILE_NUMBER() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FILE_NUMBER);
+  }
+  /// Optional call sign or network designator assigned by the authority.
+  const ::flatbuffers::String *CALL_SIGN() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CALL_SIGN);
+  }
+  /// Lifecycle status of the filing.
+  egpFilingStatus STATUS() const {
+    return static_cast<egpFilingStatus>(GetField<int8_t>(VT_STATUS, 0));
+  }
+  /// ISO 8601 UTC date or timestamp the filing was submitted.
+  const ::flatbuffers::String *FILING_DATE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FILING_DATE);
+  }
+  /// ISO 8601 UTC date or timestamp of the regulatory action, if decided.
+  const ::flatbuffers::String *DECISION_DATE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DECISION_DATE);
+  }
+  /// Optional `$EPM.ORGANIZATION_ID` of the filing applicant.
+  const ::flatbuffers::String *APPLICANT_EPM_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_APPLICANT_EPM_ID);
+  }
+  /// Maximum authorized or requested spacecraft count across all shells (0 = unstated).
+  uint32_t MAX_SATELLITES() const {
+    return GetField<uint32_t>(VT_MAX_SATELLITES, 0);
+  }
+  /// Requested or authorized RF/optical frequency band tags (e.g. "S", "Ku", "Ka", "Optical").
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *BANDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_BANDS);
+  }
+  /// Public URL of the primary regulatory filing document.
+  const ::flatbuffers::String *SOURCE_URL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_URL);
+  }
+  /// Concise factual note about envelope conditions or waivers.
+  const ::flatbuffers::String *NOTES() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NOTES);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_AUTHORITY) &&
+           verifier.VerifyString(AUTHORITY()) &&
+           VerifyOffset(verifier, VT_FILE_NUMBER) &&
+           verifier.VerifyString(FILE_NUMBER()) &&
+           VerifyOffset(verifier, VT_CALL_SIGN) &&
+           verifier.VerifyString(CALL_SIGN()) &&
+           VerifyField<int8_t>(verifier, VT_STATUS, 1) &&
+           VerifyOffset(verifier, VT_FILING_DATE) &&
+           verifier.VerifyString(FILING_DATE()) &&
+           VerifyOffset(verifier, VT_DECISION_DATE) &&
+           verifier.VerifyString(DECISION_DATE()) &&
+           VerifyOffset(verifier, VT_APPLICANT_EPM_ID) &&
+           verifier.VerifyString(APPLICANT_EPM_ID()) &&
+           VerifyField<uint32_t>(verifier, VT_MAX_SATELLITES, 4) &&
+           VerifyOffset(verifier, VT_BANDS) &&
+           verifier.VerifyVector(BANDS()) &&
+           verifier.VerifyVectorOfStrings(BANDS()) &&
+           VerifyOffset(verifier, VT_SOURCE_URL) &&
+           verifier.VerifyString(SOURCE_URL()) &&
+           VerifyOffset(verifier, VT_NOTES) &&
+           verifier.VerifyString(NOTES()) &&
+           verifier.EndTable();
+  }
+};
+
+struct EGPRegulatoryFilingBuilder {
+  typedef EGPRegulatoryFiling Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_AUTHORITY(::flatbuffers::Offset<::flatbuffers::String> AUTHORITY) {
+    fbb_.AddOffset(EGPRegulatoryFiling::VT_AUTHORITY, AUTHORITY);
+  }
+  void add_FILE_NUMBER(::flatbuffers::Offset<::flatbuffers::String> FILE_NUMBER) {
+    fbb_.AddOffset(EGPRegulatoryFiling::VT_FILE_NUMBER, FILE_NUMBER);
+  }
+  void add_CALL_SIGN(::flatbuffers::Offset<::flatbuffers::String> CALL_SIGN) {
+    fbb_.AddOffset(EGPRegulatoryFiling::VT_CALL_SIGN, CALL_SIGN);
+  }
+  void add_STATUS(egpFilingStatus STATUS) {
+    fbb_.AddElement<int8_t>(EGPRegulatoryFiling::VT_STATUS, static_cast<int8_t>(STATUS), 0);
+  }
+  void add_FILING_DATE(::flatbuffers::Offset<::flatbuffers::String> FILING_DATE) {
+    fbb_.AddOffset(EGPRegulatoryFiling::VT_FILING_DATE, FILING_DATE);
+  }
+  void add_DECISION_DATE(::flatbuffers::Offset<::flatbuffers::String> DECISION_DATE) {
+    fbb_.AddOffset(EGPRegulatoryFiling::VT_DECISION_DATE, DECISION_DATE);
+  }
+  void add_APPLICANT_EPM_ID(::flatbuffers::Offset<::flatbuffers::String> APPLICANT_EPM_ID) {
+    fbb_.AddOffset(EGPRegulatoryFiling::VT_APPLICANT_EPM_ID, APPLICANT_EPM_ID);
+  }
+  void add_MAX_SATELLITES(uint32_t MAX_SATELLITES) {
+    fbb_.AddElement<uint32_t>(EGPRegulatoryFiling::VT_MAX_SATELLITES, MAX_SATELLITES, 0);
+  }
+  void add_BANDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> BANDS) {
+    fbb_.AddOffset(EGPRegulatoryFiling::VT_BANDS, BANDS);
+  }
+  void add_SOURCE_URL(::flatbuffers::Offset<::flatbuffers::String> SOURCE_URL) {
+    fbb_.AddOffset(EGPRegulatoryFiling::VT_SOURCE_URL, SOURCE_URL);
+  }
+  void add_NOTES(::flatbuffers::Offset<::flatbuffers::String> NOTES) {
+    fbb_.AddOffset(EGPRegulatoryFiling::VT_NOTES, NOTES);
+  }
+  explicit EGPRegulatoryFilingBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<EGPRegulatoryFiling> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<EGPRegulatoryFiling>(end);
+    fbb_.Required(o, EGPRegulatoryFiling::VT_AUTHORITY);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<EGPRegulatoryFiling> CreateEGPRegulatoryFiling(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> AUTHORITY = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FILE_NUMBER = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> CALL_SIGN = 0,
+    egpFilingStatus STATUS = egpFilingStatus_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> FILING_DATE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> DECISION_DATE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> APPLICANT_EPM_ID = 0,
+    uint32_t MAX_SATELLITES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> BANDS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_URL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0) {
+  EGPRegulatoryFilingBuilder builder_(_fbb);
+  builder_.add_NOTES(NOTES);
+  builder_.add_SOURCE_URL(SOURCE_URL);
+  builder_.add_BANDS(BANDS);
+  builder_.add_MAX_SATELLITES(MAX_SATELLITES);
+  builder_.add_APPLICANT_EPM_ID(APPLICANT_EPM_ID);
+  builder_.add_DECISION_DATE(DECISION_DATE);
+  builder_.add_FILING_DATE(FILING_DATE);
+  builder_.add_CALL_SIGN(CALL_SIGN);
+  builder_.add_FILE_NUMBER(FILE_NUMBER);
+  builder_.add_AUTHORITY(AUTHORITY);
+  builder_.add_STATUS(STATUS);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<EGPRegulatoryFiling> CreateEGPRegulatoryFilingDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *AUTHORITY = nullptr,
+    const char *FILE_NUMBER = nullptr,
+    const char *CALL_SIGN = nullptr,
+    egpFilingStatus STATUS = egpFilingStatus_UNSPECIFIED,
+    const char *FILING_DATE = nullptr,
+    const char *DECISION_DATE = nullptr,
+    const char *APPLICANT_EPM_ID = nullptr,
+    uint32_t MAX_SATELLITES = 0,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *BANDS = nullptr,
+    const char *SOURCE_URL = nullptr,
+    const char *NOTES = nullptr) {
+  auto AUTHORITY__ = AUTHORITY ? _fbb.CreateString(AUTHORITY) : 0;
+  auto FILE_NUMBER__ = FILE_NUMBER ? _fbb.CreateString(FILE_NUMBER) : 0;
+  auto CALL_SIGN__ = CALL_SIGN ? _fbb.CreateString(CALL_SIGN) : 0;
+  auto FILING_DATE__ = FILING_DATE ? _fbb.CreateString(FILING_DATE) : 0;
+  auto DECISION_DATE__ = DECISION_DATE ? _fbb.CreateString(DECISION_DATE) : 0;
+  auto APPLICANT_EPM_ID__ = APPLICANT_EPM_ID ? _fbb.CreateString(APPLICANT_EPM_ID) : 0;
+  auto BANDS__ = BANDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*BANDS) : 0;
+  auto SOURCE_URL__ = SOURCE_URL ? _fbb.CreateString(SOURCE_URL) : 0;
+  auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
+  return CreateEGPRegulatoryFiling(
+      _fbb,
+      AUTHORITY__,
+      FILE_NUMBER__,
+      CALL_SIGN__,
+      STATUS,
+      FILING_DATE__,
+      DECISION_DATE__,
+      APPLICANT_EPM_ID__,
+      MAX_SATELLITES,
+      BANDS__,
+      SOURCE_URL__,
+      NOTES__);
+}
+
+/// One orbital shell or cislunar population envelope within a filed or active constellation.
+struct EGPConstellationShell FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef EGPConstellationShellBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_SHELL_ID = 4,
+    VT_LABEL = 6,
+    VT_MAX_SATELLITES = 8,
+    VT_ACTIVE_SATELLITES = 10,
+    VT_CENTER_NAIF_ID = 12,
+    VT_ORBIT_CLASS = 14,
+    VT_LIBRATION_POINT = 16,
+    VT_ALTITUDE_MIN_KM = 18,
+    VT_ALTITUDE_MAX_KM = 20,
+    VT_APOGEE_MIN_KM = 22,
+    VT_APOGEE_MAX_KM = 24,
+    VT_INCLINATION_MIN_DEG = 26,
+    VT_INCLINATION_MAX_DEG = 28,
+    VT_PERIOD_MIN_DAYS = 30,
+    VT_PERIOD_MAX_DAYS = 32,
+    VT_MAX_SUB_SHELLS = 34
+  };
+  /// Stable shell identifier within the group (e.g. "A", "B", "D1").
+  const ::flatbuffers::String *SHELL_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SHELL_ID);
+  }
+  /// Human-readable shell or segment label.
+  const ::flatbuffers::String *LABEL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LABEL);
+  }
+  /// Maximum spacecraft count requested or authorized in this shell (0 = unstated).
+  uint32_t MAX_SATELLITES() const {
+    return GetField<uint32_t>(VT_MAX_SATELLITES, 0);
+  }
+  /// Active operational spacecraft count or nominal subset within MAX_SATELLITES (0 = unstated).
+  uint32_t ACTIVE_SATELLITES() const {
+    return GetField<uint32_t>(VT_ACTIVE_SATELLITES, 0);
+  }
+  /// NAIF ID of the central body or system barycenter (399 Earth, 301 Moon, 3 Earth-Moon barycenter).
+  int32_t CENTER_NAIF_ID() const {
+    return GetField<int32_t>(VT_CENTER_NAIF_ID, 399);
+  }
+  /// Orbital regime or multi-body orbit family of this shell.
+  egpOrbitClass ORBIT_CLASS() const {
+    return static_cast<egpOrbitClass>(GetField<int8_t>(VT_ORBIT_CLASS, 0));
+  }
+  /// Optional libration point name ("L1", "L2", "L3", "L4", "L5") when applicable.
+  const ::flatbuffers::String *LIBRATION_POINT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LIBRATION_POINT);
+  }
+  /// Minimum and maximum shell altitude or perigee bounds, km; NaN = unstated.
+  double ALTITUDE_MIN_KM() const {
+    return GetField<double>(VT_ALTITUDE_MIN_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  double ALTITUDE_MAX_KM() const {
+    return GetField<double>(VT_ALTITUDE_MAX_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Minimum and maximum apogee altitude bounds for elliptical shells, km; NaN = circular/unstated.
+  double APOGEE_MIN_KM() const {
+    return GetField<double>(VT_APOGEE_MIN_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  double APOGEE_MAX_KM() const {
+    return GetField<double>(VT_APOGEE_MAX_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Minimum and maximum inclination bounds, deg; NaN = unstated.
+  double INCLINATION_MIN_DEG() const {
+    return GetField<double>(VT_INCLINATION_MIN_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  double INCLINATION_MAX_DEG() const {
+    return GetField<double>(VT_INCLINATION_MAX_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Minimum and maximum orbital period bounds, days; NaN = unstated.
+  double PERIOD_MIN_DAYS() const {
+    return GetField<double>(VT_PERIOD_MIN_DAYS, std::numeric_limits<double>::quiet_NaN());
+  }
+  double PERIOD_MAX_DAYS() const {
+    return GetField<double>(VT_PERIOD_MAX_DAYS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Maximum number of sub-shells allowed inside this envelope (0 = single shell / unstated).
+  uint16_t MAX_SUB_SHELLS() const {
+    return GetField<uint16_t>(VT_MAX_SUB_SHELLS, 0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_SHELL_ID) &&
+           verifier.VerifyString(SHELL_ID()) &&
+           VerifyOffset(verifier, VT_LABEL) &&
+           verifier.VerifyString(LABEL()) &&
+           VerifyField<uint32_t>(verifier, VT_MAX_SATELLITES, 4) &&
+           VerifyField<uint32_t>(verifier, VT_ACTIVE_SATELLITES, 4) &&
+           VerifyField<int32_t>(verifier, VT_CENTER_NAIF_ID, 4) &&
+           VerifyField<int8_t>(verifier, VT_ORBIT_CLASS, 1) &&
+           VerifyOffset(verifier, VT_LIBRATION_POINT) &&
+           verifier.VerifyString(LIBRATION_POINT()) &&
+           VerifyField<double>(verifier, VT_ALTITUDE_MIN_KM, 8) &&
+           VerifyField<double>(verifier, VT_ALTITUDE_MAX_KM, 8) &&
+           VerifyField<double>(verifier, VT_APOGEE_MIN_KM, 8) &&
+           VerifyField<double>(verifier, VT_APOGEE_MAX_KM, 8) &&
+           VerifyField<double>(verifier, VT_INCLINATION_MIN_DEG, 8) &&
+           VerifyField<double>(verifier, VT_INCLINATION_MAX_DEG, 8) &&
+           VerifyField<double>(verifier, VT_PERIOD_MIN_DAYS, 8) &&
+           VerifyField<double>(verifier, VT_PERIOD_MAX_DAYS, 8) &&
+           VerifyField<uint16_t>(verifier, VT_MAX_SUB_SHELLS, 2) &&
+           verifier.EndTable();
+  }
+};
+
+struct EGPConstellationShellBuilder {
+  typedef EGPConstellationShell Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_SHELL_ID(::flatbuffers::Offset<::flatbuffers::String> SHELL_ID) {
+    fbb_.AddOffset(EGPConstellationShell::VT_SHELL_ID, SHELL_ID);
+  }
+  void add_LABEL(::flatbuffers::Offset<::flatbuffers::String> LABEL) {
+    fbb_.AddOffset(EGPConstellationShell::VT_LABEL, LABEL);
+  }
+  void add_MAX_SATELLITES(uint32_t MAX_SATELLITES) {
+    fbb_.AddElement<uint32_t>(EGPConstellationShell::VT_MAX_SATELLITES, MAX_SATELLITES, 0);
+  }
+  void add_ACTIVE_SATELLITES(uint32_t ACTIVE_SATELLITES) {
+    fbb_.AddElement<uint32_t>(EGPConstellationShell::VT_ACTIVE_SATELLITES, ACTIVE_SATELLITES, 0);
+  }
+  void add_CENTER_NAIF_ID(int32_t CENTER_NAIF_ID) {
+    fbb_.AddElement<int32_t>(EGPConstellationShell::VT_CENTER_NAIF_ID, CENTER_NAIF_ID, 399);
+  }
+  void add_ORBIT_CLASS(egpOrbitClass ORBIT_CLASS) {
+    fbb_.AddElement<int8_t>(EGPConstellationShell::VT_ORBIT_CLASS, static_cast<int8_t>(ORBIT_CLASS), 0);
+  }
+  void add_LIBRATION_POINT(::flatbuffers::Offset<::flatbuffers::String> LIBRATION_POINT) {
+    fbb_.AddOffset(EGPConstellationShell::VT_LIBRATION_POINT, LIBRATION_POINT);
+  }
+  void add_ALTITUDE_MIN_KM(double ALTITUDE_MIN_KM) {
+    fbb_.AddElement<double>(EGPConstellationShell::VT_ALTITUDE_MIN_KM, ALTITUDE_MIN_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ALTITUDE_MAX_KM(double ALTITUDE_MAX_KM) {
+    fbb_.AddElement<double>(EGPConstellationShell::VT_ALTITUDE_MAX_KM, ALTITUDE_MAX_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_APOGEE_MIN_KM(double APOGEE_MIN_KM) {
+    fbb_.AddElement<double>(EGPConstellationShell::VT_APOGEE_MIN_KM, APOGEE_MIN_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_APOGEE_MAX_KM(double APOGEE_MAX_KM) {
+    fbb_.AddElement<double>(EGPConstellationShell::VT_APOGEE_MAX_KM, APOGEE_MAX_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_INCLINATION_MIN_DEG(double INCLINATION_MIN_DEG) {
+    fbb_.AddElement<double>(EGPConstellationShell::VT_INCLINATION_MIN_DEG, INCLINATION_MIN_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_INCLINATION_MAX_DEG(double INCLINATION_MAX_DEG) {
+    fbb_.AddElement<double>(EGPConstellationShell::VT_INCLINATION_MAX_DEG, INCLINATION_MAX_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PERIOD_MIN_DAYS(double PERIOD_MIN_DAYS) {
+    fbb_.AddElement<double>(EGPConstellationShell::VT_PERIOD_MIN_DAYS, PERIOD_MIN_DAYS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PERIOD_MAX_DAYS(double PERIOD_MAX_DAYS) {
+    fbb_.AddElement<double>(EGPConstellationShell::VT_PERIOD_MAX_DAYS, PERIOD_MAX_DAYS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_SUB_SHELLS(uint16_t MAX_SUB_SHELLS) {
+    fbb_.AddElement<uint16_t>(EGPConstellationShell::VT_MAX_SUB_SHELLS, MAX_SUB_SHELLS, 0);
+  }
+  explicit EGPConstellationShellBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<EGPConstellationShell> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<EGPConstellationShell>(end);
+    fbb_.Required(o, EGPConstellationShell::VT_SHELL_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<EGPConstellationShell> CreateEGPConstellationShell(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> SHELL_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> LABEL = 0,
+    uint32_t MAX_SATELLITES = 0,
+    uint32_t ACTIVE_SATELLITES = 0,
+    int32_t CENTER_NAIF_ID = 399,
+    egpOrbitClass ORBIT_CLASS = egpOrbitClass_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> LIBRATION_POINT = 0,
+    double ALTITUDE_MIN_KM = std::numeric_limits<double>::quiet_NaN(),
+    double ALTITUDE_MAX_KM = std::numeric_limits<double>::quiet_NaN(),
+    double APOGEE_MIN_KM = std::numeric_limits<double>::quiet_NaN(),
+    double APOGEE_MAX_KM = std::numeric_limits<double>::quiet_NaN(),
+    double INCLINATION_MIN_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double INCLINATION_MAX_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double PERIOD_MIN_DAYS = std::numeric_limits<double>::quiet_NaN(),
+    double PERIOD_MAX_DAYS = std::numeric_limits<double>::quiet_NaN(),
+    uint16_t MAX_SUB_SHELLS = 0) {
+  EGPConstellationShellBuilder builder_(_fbb);
+  builder_.add_PERIOD_MAX_DAYS(PERIOD_MAX_DAYS);
+  builder_.add_PERIOD_MIN_DAYS(PERIOD_MIN_DAYS);
+  builder_.add_INCLINATION_MAX_DEG(INCLINATION_MAX_DEG);
+  builder_.add_INCLINATION_MIN_DEG(INCLINATION_MIN_DEG);
+  builder_.add_APOGEE_MAX_KM(APOGEE_MAX_KM);
+  builder_.add_APOGEE_MIN_KM(APOGEE_MIN_KM);
+  builder_.add_ALTITUDE_MAX_KM(ALTITUDE_MAX_KM);
+  builder_.add_ALTITUDE_MIN_KM(ALTITUDE_MIN_KM);
+  builder_.add_LIBRATION_POINT(LIBRATION_POINT);
+  builder_.add_CENTER_NAIF_ID(CENTER_NAIF_ID);
+  builder_.add_ACTIVE_SATELLITES(ACTIVE_SATELLITES);
+  builder_.add_MAX_SATELLITES(MAX_SATELLITES);
+  builder_.add_LABEL(LABEL);
+  builder_.add_SHELL_ID(SHELL_ID);
+  builder_.add_MAX_SUB_SHELLS(MAX_SUB_SHELLS);
+  builder_.add_ORBIT_CLASS(ORBIT_CLASS);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<EGPConstellationShell> CreateEGPConstellationShellDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *SHELL_ID = nullptr,
+    const char *LABEL = nullptr,
+    uint32_t MAX_SATELLITES = 0,
+    uint32_t ACTIVE_SATELLITES = 0,
+    int32_t CENTER_NAIF_ID = 399,
+    egpOrbitClass ORBIT_CLASS = egpOrbitClass_UNSPECIFIED,
+    const char *LIBRATION_POINT = nullptr,
+    double ALTITUDE_MIN_KM = std::numeric_limits<double>::quiet_NaN(),
+    double ALTITUDE_MAX_KM = std::numeric_limits<double>::quiet_NaN(),
+    double APOGEE_MIN_KM = std::numeric_limits<double>::quiet_NaN(),
+    double APOGEE_MAX_KM = std::numeric_limits<double>::quiet_NaN(),
+    double INCLINATION_MIN_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double INCLINATION_MAX_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double PERIOD_MIN_DAYS = std::numeric_limits<double>::quiet_NaN(),
+    double PERIOD_MAX_DAYS = std::numeric_limits<double>::quiet_NaN(),
+    uint16_t MAX_SUB_SHELLS = 0) {
+  auto SHELL_ID__ = SHELL_ID ? _fbb.CreateString(SHELL_ID) : 0;
+  auto LABEL__ = LABEL ? _fbb.CreateString(LABEL) : 0;
+  auto LIBRATION_POINT__ = LIBRATION_POINT ? _fbb.CreateString(LIBRATION_POINT) : 0;
+  return CreateEGPConstellationShell(
+      _fbb,
+      SHELL_ID__,
+      LABEL__,
+      MAX_SATELLITES,
+      ACTIVE_SATELLITES,
+      CENTER_NAIF_ID,
+      ORBIT_CLASS,
+      LIBRATION_POINT__,
+      ALTITUDE_MIN_KM,
+      ALTITUDE_MAX_KM,
+      APOGEE_MIN_KM,
+      APOGEE_MAX_KM,
+      INCLINATION_MIN_DEG,
+      INCLINATION_MAX_DEG,
+      PERIOD_MIN_DAYS,
+      PERIOD_MAX_DAYS,
+      MAX_SUB_SHELLS);
+}
+
 /// Entity Group
 struct EGP FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef EGPBuilder Builder;
@@ -843,7 +1428,9 @@ struct EGP FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_UPDATED_AT = 20,
     VT_PROVENANCE = 22,
     VT_DATASET_CID = 24,
-    VT_WALKER = 26
+    VT_WALKER = 26,
+    VT_REGULATORY_FILINGS = 28,
+    VT_SHELLS = 30
   };
   /// Publisher-stable identifier of the group. Together with the publishing
   /// key it is the group's identity across versions.
@@ -897,6 +1484,14 @@ struct EGP FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const EGPWalker *WALKER() const {
     return GetPointer<const EGPWalker *>(VT_WALKER);
   }
+  /// Regulatory filings governing this constellation or proposed system.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<EGPRegulatoryFiling>> *REGULATORY_FILINGS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<EGPRegulatoryFiling>> *>(VT_REGULATORY_FILINGS);
+  }
+  /// Filed or active orbital shell and cislunar population envelopes.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<EGPConstellationShell>> *SHELLS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<EGPConstellationShell>> *>(VT_SHELLS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -926,6 +1521,12 @@ struct EGP FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(DATASET_CID()) &&
            VerifyOffset(verifier, VT_WALKER) &&
            verifier.VerifyTable(WALKER()) &&
+           VerifyOffset(verifier, VT_REGULATORY_FILINGS) &&
+           verifier.VerifyVector(REGULATORY_FILINGS()) &&
+           verifier.VerifyVectorOfTables(REGULATORY_FILINGS()) &&
+           VerifyOffset(verifier, VT_SHELLS) &&
+           verifier.VerifyVector(SHELLS()) &&
+           verifier.VerifyVectorOfTables(SHELLS()) &&
            verifier.EndTable();
   }
 };
@@ -970,6 +1571,12 @@ struct EGPBuilder {
   void add_WALKER(::flatbuffers::Offset<EGPWalker> WALKER) {
     fbb_.AddOffset(EGP::VT_WALKER, WALKER);
   }
+  void add_REGULATORY_FILINGS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EGPRegulatoryFiling>>> REGULATORY_FILINGS) {
+    fbb_.AddOffset(EGP::VT_REGULATORY_FILINGS, REGULATORY_FILINGS);
+  }
+  void add_SHELLS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EGPConstellationShell>>> SHELLS) {
+    fbb_.AddOffset(EGP::VT_SHELLS, SHELLS);
+  }
   explicit EGPBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -997,8 +1604,12 @@ inline ::flatbuffers::Offset<EGP> CreateEGP(
     ::flatbuffers::Offset<::flatbuffers::String> UPDATED_AT = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EGPProvenance>>> PROVENANCE = 0,
     ::flatbuffers::Offset<::flatbuffers::String> DATASET_CID = 0,
-    ::flatbuffers::Offset<EGPWalker> WALKER = 0) {
+    ::flatbuffers::Offset<EGPWalker> WALKER = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EGPRegulatoryFiling>>> REGULATORY_FILINGS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EGPConstellationShell>>> SHELLS = 0) {
   EGPBuilder builder_(_fbb);
+  builder_.add_SHELLS(SHELLS);
+  builder_.add_REGULATORY_FILINGS(REGULATORY_FILINGS);
   builder_.add_WALKER(WALKER);
   builder_.add_DATASET_CID(DATASET_CID);
   builder_.add_PROVENANCE(PROVENANCE);
@@ -1027,7 +1638,9 @@ inline ::flatbuffers::Offset<EGP> CreateEGPDirect(
     const char *UPDATED_AT = nullptr,
     const std::vector<::flatbuffers::Offset<EGPProvenance>> *PROVENANCE = nullptr,
     const char *DATASET_CID = nullptr,
-    ::flatbuffers::Offset<EGPWalker> WALKER = 0) {
+    ::flatbuffers::Offset<EGPWalker> WALKER = 0,
+    const std::vector<::flatbuffers::Offset<EGPRegulatoryFiling>> *REGULATORY_FILINGS = nullptr,
+    const std::vector<::flatbuffers::Offset<EGPConstellationShell>> *SHELLS = nullptr) {
   auto GROUP_ID__ = GROUP_ID ? _fbb.CreateString(GROUP_ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto DESCRIPTION__ = DESCRIPTION ? _fbb.CreateString(DESCRIPTION) : 0;
@@ -1037,6 +1650,8 @@ inline ::flatbuffers::Offset<EGP> CreateEGPDirect(
   auto UPDATED_AT__ = UPDATED_AT ? _fbb.CreateString(UPDATED_AT) : 0;
   auto PROVENANCE__ = PROVENANCE ? _fbb.CreateVector<::flatbuffers::Offset<EGPProvenance>>(*PROVENANCE) : 0;
   auto DATASET_CID__ = DATASET_CID ? _fbb.CreateString(DATASET_CID) : 0;
+  auto REGULATORY_FILINGS__ = REGULATORY_FILINGS ? _fbb.CreateVector<::flatbuffers::Offset<EGPRegulatoryFiling>>(*REGULATORY_FILINGS) : 0;
+  auto SHELLS__ = SHELLS ? _fbb.CreateVector<::flatbuffers::Offset<EGPConstellationShell>>(*SHELLS) : 0;
   return CreateEGP(
       _fbb,
       GROUP_ID__,
@@ -1050,7 +1665,9 @@ inline ::flatbuffers::Offset<EGP> CreateEGPDirect(
       UPDATED_AT__,
       PROVENANCE__,
       DATASET_CID__,
-      WALKER);
+      WALKER,
+      REGULATORY_FILINGS__,
+      SHELLS__);
 }
 
 inline const EGP *GetEGP(const void *buf) {

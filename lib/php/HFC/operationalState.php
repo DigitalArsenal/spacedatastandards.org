@@ -19,6 +19,8 @@ class operationalState
     const DECAYED = 6;
     /// ?
     const UNKNOWN = 7;
+    /// Proposed, filed, or pre-launch planned object (not yet launched).
+    const PLANNED = 8;
 
     private static $names = array(
         operationalState::OPERATIONAL=>"OPERATIONAL",
@@ -29,6 +31,7 @@ class operationalState
         operationalState::EXTENDED_MISSION=>"EXTENDED_MISSION",
         operationalState::DECAYED=>"DECAYED",
         operationalState::UNKNOWN=>"UNKNOWN",
+        operationalState::PLANNED=>"PLANNED",
     );
 
     public static function Name($e)

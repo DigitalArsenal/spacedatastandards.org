@@ -181,6 +181,42 @@ public final class tbpPeriodicOrbit extends com.google.flatbuffers.Table {
   public DoubleVector unstableEigenvectorVector(DoubleVector obj) { int o = __offset(70); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer UNSTABLE_EIGENVECTORAsByteBuffer() { return __vector_as_bytebuffer(70, 8); }
   public ByteBuffer UNSTABLE_EIGENVECTORInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 70, 8); }
+  /**
+   * Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable.
+   */
+  public double AMPLITUDE_IN_PLANE() { int o = __offset(72); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable.
+   */
+  public double AMPLITUDE_OUT_OF_PLANE() { int o = __offset(74); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Initial in-plane oscillation phase angle, rad; NaN = not applicable.
+   */
+  public double PHASE_IN_PLANE_RAD() { int o = __offset(76); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Initial out-of-plane oscillation phase angle, rad; NaN = not applicable.
+   */
+  public double PHASE_OUT_OF_PLANE_RAD() { int o = __offset(78); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed.
+   */
+  public double FREQUENCY_IN_PLANE() { int o = __offset(80); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed.
+   */
+  public double FREQUENCY_OUT_OF_PLANE() { int o = __offset(82); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated.
+   */
+  public double Z_EXCLUSION_HALF_ANGLE_DEG() { int o = __offset(84); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated.
+   */
+  public double INCLINATION_DEG() { int o = __offset(86); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period.
+   */
+  public long REVOLUTIONS() { int o = __offset(88); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createtbpPeriodicOrbit(FlatBufferBuilder builder,
       int FAMILY,
@@ -216,8 +252,25 @@ public final class tbpPeriodicOrbit extends com.google.flatbuffers.Table {
       double MAX_EARTH_OCCULTATION_S,
       double TOTAL_EARTH_OCCULTATION_S,
       int STABLE_EIGENVECTOROffset,
-      int UNSTABLE_EIGENVECTOROffset) {
-    builder.startTable(34);
+      int UNSTABLE_EIGENVECTOROffset,
+      double AMPLITUDE_IN_PLANE,
+      double AMPLITUDE_OUT_OF_PLANE,
+      double PHASE_IN_PLANE_RAD,
+      double PHASE_OUT_OF_PLANE_RAD,
+      double FREQUENCY_IN_PLANE,
+      double FREQUENCY_OUT_OF_PLANE,
+      double Z_EXCLUSION_HALF_ANGLE_DEG,
+      double INCLINATION_DEG,
+      long REVOLUTIONS) {
+    builder.startTable(43);
+    tbpPeriodicOrbit.addInclinationDeg(builder, INCLINATION_DEG);
+    tbpPeriodicOrbit.addZExclusionHalfAngleDeg(builder, Z_EXCLUSION_HALF_ANGLE_DEG);
+    tbpPeriodicOrbit.addFrequencyOutOfPlane(builder, FREQUENCY_OUT_OF_PLANE);
+    tbpPeriodicOrbit.addFrequencyInPlane(builder, FREQUENCY_IN_PLANE);
+    tbpPeriodicOrbit.addPhaseOutOfPlaneRad(builder, PHASE_OUT_OF_PLANE_RAD);
+    tbpPeriodicOrbit.addPhaseInPlaneRad(builder, PHASE_IN_PLANE_RAD);
+    tbpPeriodicOrbit.addAmplitudeOutOfPlane(builder, AMPLITUDE_OUT_OF_PLANE);
+    tbpPeriodicOrbit.addAmplitudeInPlane(builder, AMPLITUDE_IN_PLANE);
     tbpPeriodicOrbit.addTotalEarthOccultationS(builder, TOTAL_EARTH_OCCULTATION_S);
     tbpPeriodicOrbit.addMaxEarthOccultationS(builder, MAX_EARTH_OCCULTATION_S);
     tbpPeriodicOrbit.addTotalLunarOccultationS(builder, TOTAL_LUNAR_OCCULTATION_S);
@@ -235,6 +288,7 @@ public final class tbpPeriodicOrbit extends com.google.flatbuffers.Table {
     tbpPeriodicOrbit.addApoluneAltitudeKm(builder, APOLUNE_ALTITUDE_KM);
     tbpPeriodicOrbit.addPeriluneAltitudeKm(builder, PERILUNE_ALTITUDE_KM);
     tbpPeriodicOrbit.addAmplitude(builder, AMPLITUDE);
+    tbpPeriodicOrbit.addRevolutions(builder, REVOLUTIONS);
     tbpPeriodicOrbit.addUnstableEigenvector(builder, UNSTABLE_EIGENVECTOROffset);
     tbpPeriodicOrbit.addStableEigenvector(builder, STABLE_EIGENVECTOROffset);
     tbpPeriodicOrbit.addResonanceQ(builder, RESONANCE_Q);
@@ -255,7 +309,7 @@ public final class tbpPeriodicOrbit extends com.google.flatbuffers.Table {
     return tbpPeriodicOrbit.endtbpPeriodicOrbit(builder);
   }
 
-  public static void starttbpPeriodicOrbit(FlatBufferBuilder builder) { builder.startTable(34); }
+  public static void starttbpPeriodicOrbit(FlatBufferBuilder builder) { builder.startTable(43); }
   public static void addFamily(FlatBufferBuilder builder, int FAMILY) { builder.addByte(0, (byte) FAMILY, (byte) 0); }
   public static void addLibrationPoint(FlatBufferBuilder builder, int LIBRATION_POINT) { builder.addByte(1, (byte) LIBRATION_POINT, (byte) 0); }
   public static void addAmplitude(FlatBufferBuilder builder, double AMPLITUDE) { builder.addDouble(2, AMPLITUDE, 0.0); }
@@ -300,6 +354,15 @@ public final class tbpPeriodicOrbit extends com.google.flatbuffers.Table {
   public static void addUnstableEigenvector(FlatBufferBuilder builder, int UNSTABLE_EIGENVECTOROffset) { builder.addOffset(33, UNSTABLE_EIGENVECTOROffset, 0); }
   public static int createUnstableEigenvectorVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
   public static void startUnstableEigenvectorVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addAmplitudeInPlane(FlatBufferBuilder builder, double AMPLITUDE_IN_PLANE) { builder.addDouble(34, AMPLITUDE_IN_PLANE, Double.NaN); }
+  public static void addAmplitudeOutOfPlane(FlatBufferBuilder builder, double AMPLITUDE_OUT_OF_PLANE) { builder.addDouble(35, AMPLITUDE_OUT_OF_PLANE, Double.NaN); }
+  public static void addPhaseInPlaneRad(FlatBufferBuilder builder, double PHASE_IN_PLANE_RAD) { builder.addDouble(36, PHASE_IN_PLANE_RAD, Double.NaN); }
+  public static void addPhaseOutOfPlaneRad(FlatBufferBuilder builder, double PHASE_OUT_OF_PLANE_RAD) { builder.addDouble(37, PHASE_OUT_OF_PLANE_RAD, Double.NaN); }
+  public static void addFrequencyInPlane(FlatBufferBuilder builder, double FREQUENCY_IN_PLANE) { builder.addDouble(38, FREQUENCY_IN_PLANE, Double.NaN); }
+  public static void addFrequencyOutOfPlane(FlatBufferBuilder builder, double FREQUENCY_OUT_OF_PLANE) { builder.addDouble(39, FREQUENCY_OUT_OF_PLANE, Double.NaN); }
+  public static void addZExclusionHalfAngleDeg(FlatBufferBuilder builder, double Z_EXCLUSION_HALF_ANGLE_DEG) { builder.addDouble(40, Z_EXCLUSION_HALF_ANGLE_DEG, Double.NaN); }
+  public static void addInclinationDeg(FlatBufferBuilder builder, double INCLINATION_DEG) { builder.addDouble(41, INCLINATION_DEG, Double.NaN); }
+  public static void addRevolutions(FlatBufferBuilder builder, long REVOLUTIONS) { builder.addInt(42, (int) REVOLUTIONS, (int) 0L); }
   public static int endtbpPeriodicOrbit(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

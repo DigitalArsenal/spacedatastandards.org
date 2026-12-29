@@ -2209,7 +2209,8 @@
         "SPARE",
         "EXTENDED_MISSION",
         "DECAYED",
-        "UNKNOWN"
+        "UNKNOWN",
+        "PLANNED"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -2245,6 +2246,91 @@
         "UNKNOWN": {
           "value": 7,
           "description": "?"
+        },
+        "PLANNED": {
+          "value": 8,
+          "description": "Proposed, filed, or pre-launch planned object (not yet launched)."
+        }
+      }
+    },
+    "catOrbitClass": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "LEO",
+        "MEO",
+        "GEO",
+        "HEO",
+        "HIGH_INCLINATION_GSO",
+        "SUPER_SYNCHRONOUS",
+        "LUNAR_LOW_ORBIT",
+        "DISTANT_RETROGRADE",
+        "NRHO",
+        "HALO",
+        "LISSAJOUS",
+        "LYAPUNOV",
+        "LAGRANGE_SHORT_PERIOD",
+        "LAGRANGE_LONG_PERIOD",
+        "CYCLER",
+        "RESONANT_MULTIBODY",
+        "HELIOCENTRIC"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "LEO": {
+          "value": 1
+        },
+        "MEO": {
+          "value": 2
+        },
+        "GEO": {
+          "value": 3
+        },
+        "HEO": {
+          "value": 4
+        },
+        "HIGH_INCLINATION_GSO": {
+          "value": 5
+        },
+        "SUPER_SYNCHRONOUS": {
+          "value": 6
+        },
+        "LUNAR_LOW_ORBIT": {
+          "value": 7
+        },
+        "DISTANT_RETROGRADE": {
+          "value": 8
+        },
+        "NRHO": {
+          "value": 9
+        },
+        "HALO": {
+          "value": 10
+        },
+        "LISSAJOUS": {
+          "value": 11
+        },
+        "LYAPUNOV": {
+          "value": 12
+        },
+        "LAGRANGE_SHORT_PERIOD": {
+          "value": 13
+        },
+        "LAGRANGE_LONG_PERIOD": {
+          "value": 14
+        },
+        "CYCLER": {
+          "value": 15
+        },
+        "RESONANT_MULTIBODY": {
+          "value": 16
+        },
+        "HELIOCENTRIC": {
+          "value": 17
         }
       }
     },
@@ -4344,7 +4430,8 @@
         "Manifolds",
         "OrbitProperties",
         "Constellation",
-        "SurfaceAnalysis"
+        "SurfaceAnalysis",
+        "QuasiPeriodicTorus"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
@@ -4412,6 +4499,10 @@
         "SurfaceAnalysis": {
           "value": 15,
           "description": "Primary-body surface coverage gaps, elevation, occultations, and DOP."
+        },
+        "QuasiPeriodicTorus": {
+          "value": 16,
+          "description": "Quasi-periodic 2D invariant torus (Lissajous / quasi-halo) about a libration point."
         }
       }
     },
@@ -4431,7 +4522,12 @@
         "TulipNorthern",
         "TulipSouthern",
         "PumpkinNorthern",
-        "PumpkinSouthern"
+        "PumpkinSouthern",
+        "Lissajous",
+        "ShortPeriod",
+        "LongPeriod",
+        "Cycler",
+        "Resonant"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
@@ -4490,6 +4586,26 @@
         "PumpkinSouthern": {
           "value": 13,
           "description": "Southern-hemisphere multi-petal pumpkin-shaped CR3BP orbit."
+        },
+        "Lissajous": {
+          "value": 14,
+          "description": "Quasi-periodic Lissajous orbit about a collinear libration point."
+        },
+        "ShortPeriod": {
+          "value": 15,
+          "description": "Short-period periodic orbit family about triangular libration points L4 or L5."
+        },
+        "LongPeriod": {
+          "value": 16,
+          "description": "Long-period periodic orbit family about triangular libration points L4 or L5."
+        },
+        "Cycler": {
+          "value": 17,
+          "description": "Multi-body Earth-Moon or interplanetary cycler trajectory."
+        },
+        "Resonant": {
+          "value": 18,
+          "description": "CR3BP-solved resonant multi-body relay orbit."
         }
       }
     },
@@ -7939,6 +8055,10 @@
             "UNKNOWN": {
               "value": 7,
               "description": "?"
+            },
+            "PLANNED": {
+              "value": 8,
+              "description": "Proposed, filed, or pre-launch planned object (not yet launched)."
             }
           },
           "x-flatbuffer-default": "UNKNOWN"
@@ -8742,6 +8862,74 @@
           "type": "string",
           "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess.",
           "x-flatbuffer-type": "string"
+        },
+        "FILING_GROUP_ID": {
+          "type": "string",
+          "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to.",
+          "x-flatbuffer-type": "string"
+        },
+        "ORBIT_CLASS": {
+          "$ref": "#/definitions/catOrbitClass",
+          "description": "High-level orbital regime or multi-body orbit family classification.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "LEO": {
+              "value": 1
+            },
+            "MEO": {
+              "value": 2
+            },
+            "GEO": {
+              "value": 3
+            },
+            "HEO": {
+              "value": 4
+            },
+            "HIGH_INCLINATION_GSO": {
+              "value": 5
+            },
+            "SUPER_SYNCHRONOUS": {
+              "value": 6
+            },
+            "LUNAR_LOW_ORBIT": {
+              "value": 7
+            },
+            "DISTANT_RETROGRADE": {
+              "value": 8
+            },
+            "NRHO": {
+              "value": 9
+            },
+            "HALO": {
+              "value": 10
+            },
+            "LISSAJOUS": {
+              "value": 11
+            },
+            "LYAPUNOV": {
+              "value": 12
+            },
+            "LAGRANGE_SHORT_PERIOD": {
+              "value": 13
+            },
+            "LAGRANGE_LONG_PERIOD": {
+              "value": 14
+            },
+            "CYCLER": {
+              "value": 15
+            },
+            "RESONANT_MULTIBODY": {
+              "value": 16
+            },
+            "HELIOCENTRIC": {
+              "value": 17
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
         }
       },
       "additionalProperties": false
@@ -17234,6 +17422,26 @@
             "PumpkinSouthern": {
               "value": 13,
               "description": "Southern-hemisphere multi-petal pumpkin-shaped CR3BP orbit."
+            },
+            "Lissajous": {
+              "value": 14,
+              "description": "Quasi-periodic Lissajous orbit about a collinear libration point."
+            },
+            "ShortPeriod": {
+              "value": 15,
+              "description": "Short-period periodic orbit family about triangular libration points L4 or L5."
+            },
+            "LongPeriod": {
+              "value": 16,
+              "description": "Long-period periodic orbit family about triangular libration points L4 or L5."
+            },
+            "Cycler": {
+              "value": 17,
+              "description": "Multi-body Earth-Moon or interplanetary cycler trajectory."
+            },
+            "Resonant": {
+              "value": 18,
+              "description": "CR3BP-solved resonant multi-body relay orbit."
             }
           },
           "x-flatbuffer-default": "Unspecified"
@@ -17444,6 +17652,62 @@
           },
           "description": "Unit unstable eigenvector of the monodromy matrix (6 values); empty = none.",
           "x-flatbuffer-type": "[double]"
+        },
+        "AMPLITUDE_IN_PLANE": {
+          "type": "number",
+          "description": "Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AMPLITUDE_OUT_OF_PLANE": {
+          "type": "number",
+          "description": "Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PHASE_IN_PLANE_RAD": {
+          "type": "number",
+          "description": "Initial in-plane oscillation phase angle, rad; NaN = not applicable.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PHASE_OUT_OF_PLANE_RAD": {
+          "type": "number",
+          "description": "Initial out-of-plane oscillation phase angle, rad; NaN = not applicable.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FREQUENCY_IN_PLANE": {
+          "type": "number",
+          "description": "Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FREQUENCY_OUT_OF_PLANE": {
+          "type": "number",
+          "description": "Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "Z_EXCLUSION_HALF_ANGLE_DEG": {
+          "type": "number",
+          "description": "Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "INCLINATION_DEG": {
+          "type": "number",
+          "description": "Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "REVOLUTIONS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period.",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
         }
       },
       "additionalProperties": false
@@ -18290,6 +18554,10 @@
             "SurfaceAnalysis": {
               "value": 15,
               "description": "Primary-body surface coverage gaps, elevation, occultations, and DOP."
+            },
+            "QuasiPeriodicTorus": {
+              "value": 16,
+              "description": "Quasi-periodic 2D invariant torus (Lissajous / quasi-halo) about a libration point."
             }
           },
           "x-flatbuffer-default": "Unspecified"

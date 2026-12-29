@@ -522,6 +522,14 @@ class CVG : Table() {
             val o = __offset(72)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
+    /**
+     * NAIF ID of the central body this coverage grid lies on (399 Earth, 301 Moon, 499 Mars).
+     */
+    val centerNaifId : Int
+        get() {
+            val o = __offset(74)
+            return if(o != 0) bb.getInt(o + bb_pos) else 399
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCVG(_bb: ByteBuffer): CVG = getRootAsCVG(_bb, CVG())
@@ -530,13 +538,14 @@ class CVG : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun CVGBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$CVG")
-        fun createCVG(builder: FlatBufferBuilder, coverageIdOffset: Int, nameOffset: Int, gridSchemeOffset: Int, gridResolution: UByte, cellIndexesOffset: Int, windowStart: Double, windowStop: Double, stepSize: Double, sensorIdsOffset: Int, assetIdsOffset: Int, accessCountsOffset: Int, accessTotalSOffset: Int, revisitMeanSOffset: Int, revisitMaxSOffset: Int, responseMeanSOffset: Int, responseMaxSOffset: Int, gapMaxSOffset: Int, coverageFractionOffset: Int, computedAt: ULong, signatureOffset: Int, metric: Byte, metricUnitsOffset: Int, metricValuesOffset: Int, gridWidth: UInt, gridHeight: UInt, cellLongitudeDegOffset: Int, cellLatitudeDegOffset: Int, cellAltitudeMOffset: Int, altitudeReference: Byte, fixedAltitudeM: Double, contributingEmittersOffset: Int, receiversOffset: Int, provenanceOffset: Int, plumeVisibilityRefIdOffset: Int, terrainOccluded: Boolean) : Int {
-            builder.startTable(35)
+        fun createCVG(builder: FlatBufferBuilder, coverageIdOffset: Int, nameOffset: Int, gridSchemeOffset: Int, gridResolution: UByte, cellIndexesOffset: Int, windowStart: Double, windowStop: Double, stepSize: Double, sensorIdsOffset: Int, assetIdsOffset: Int, accessCountsOffset: Int, accessTotalSOffset: Int, revisitMeanSOffset: Int, revisitMaxSOffset: Int, responseMeanSOffset: Int, responseMaxSOffset: Int, gapMaxSOffset: Int, coverageFractionOffset: Int, computedAt: ULong, signatureOffset: Int, metric: Byte, metricUnitsOffset: Int, metricValuesOffset: Int, gridWidth: UInt, gridHeight: UInt, cellLongitudeDegOffset: Int, cellLatitudeDegOffset: Int, cellAltitudeMOffset: Int, altitudeReference: Byte, fixedAltitudeM: Double, contributingEmittersOffset: Int, receiversOffset: Int, provenanceOffset: Int, plumeVisibilityRefIdOffset: Int, terrainOccluded: Boolean, centerNaifId: Int) : Int {
+            builder.startTable(36)
             addFIXEDALTITUDEM(builder, fixedAltitudeM)
             addCOMPUTEDAT(builder, computedAt)
             addSTEPSIZE(builder, stepSize)
             addWINDOWSTOP(builder, windowStop)
             addWINDOWSTART(builder, windowStart)
+            addCENTERNAIFID(builder, centerNaifId)
             addPLUMEVISIBILITYREFID(builder, plumeVisibilityRefIdOffset)
             addPROVENANCE(builder, provenanceOffset)
             addRECEIVERS(builder, receiversOffset)
@@ -569,7 +578,7 @@ class CVG : Table() {
             addGRIDRESOLUTION(builder, gridResolution)
             return endCVG(builder)
         }
-        fun startCVG(builder: FlatBufferBuilder) = builder.startTable(35)
+        fun startCVG(builder: FlatBufferBuilder) = builder.startTable(36)
         fun addCOVERAGEID(builder: FlatBufferBuilder, coverageId: Int) = builder.addOffset(0, coverageId, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addGRIDSCHEME(builder: FlatBufferBuilder, gridScheme: Int) = builder.addOffset(2, gridScheme, 0)
@@ -752,6 +761,7 @@ class CVG : Table() {
         fun addPROVENANCE(builder: FlatBufferBuilder, provenance: Int) = builder.addOffset(32, provenance, 0)
         fun addPLUMEVISIBILITYREFID(builder: FlatBufferBuilder, plumeVisibilityRefId: Int) = builder.addOffset(33, plumeVisibilityRefId, 0)
         fun addTERRAINOCCLUDED(builder: FlatBufferBuilder, terrainOccluded: Boolean) = builder.addBoolean(34, terrainOccluded, false)
+        fun addCENTERNAIFID(builder: FlatBufferBuilder, centerNaifId: Int) = builder.addInt(35, centerNaifId, 399)
         fun endCVG(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

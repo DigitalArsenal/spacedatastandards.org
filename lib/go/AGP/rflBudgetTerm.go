@@ -62,6 +62,12 @@ const (
 	/// be seen from a place, from 0 (not at all) to 1 (best), dimensionless ("1"). It is the METRIC of
 	/// a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM.
 	rflBudgetTermOPTICAL_VISIBILITY_SCORE           rflBudgetTerm = 37
+	/// Geometric Dilution of Precision (dimensionless) for PNT coverage grids.
+	rflBudgetTermGDOP                               rflBudgetTerm = 38
+	/// Position Dilution of Precision (dimensionless) for PNT coverage grids.
+	rflBudgetTermPDOP                               rflBudgetTerm = 39
+	/// Time Dilution of Precision (dimensionless) for PNT coverage grids.
+	rflBudgetTermTDOP                               rflBudgetTerm = 40
 )
 
 var EnumNamesrflBudgetTerm = map[rflBudgetTerm]string{
@@ -103,6 +109,9 @@ var EnumNamesrflBudgetTerm = map[rflBudgetTerm]string{
 	rflBudgetTermACM_MARGIN:                         "ACM_MARGIN",
 	rflBudgetTermJAMMER_TO_SIGNAL:                   "JAMMER_TO_SIGNAL",
 	rflBudgetTermOPTICAL_VISIBILITY_SCORE:           "OPTICAL_VISIBILITY_SCORE",
+	rflBudgetTermGDOP:                               "GDOP",
+	rflBudgetTermPDOP:                               "PDOP",
+	rflBudgetTermTDOP:                               "TDOP",
 }
 
 var EnumValuesrflBudgetTerm = map[string]rflBudgetTerm{
@@ -144,6 +153,9 @@ var EnumValuesrflBudgetTerm = map[string]rflBudgetTerm{
 	"ACM_MARGIN":                         rflBudgetTermACM_MARGIN,
 	"JAMMER_TO_SIGNAL":                   rflBudgetTermJAMMER_TO_SIGNAL,
 	"OPTICAL_VISIBILITY_SCORE":           rflBudgetTermOPTICAL_VISIBILITY_SCORE,
+	"GDOP":                               rflBudgetTermGDOP,
+	"PDOP":                               rflBudgetTermPDOP,
+	"TDOP":                               rflBudgetTermTDOP,
 }
 
 func (v rflBudgetTerm) String() string {

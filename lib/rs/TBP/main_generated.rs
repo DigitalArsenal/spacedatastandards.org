@@ -22,11 +22,11 @@ extern crate alloc;
 pub const ENUM_MIN_TBP_PROBLEM: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_TBP_PROBLEM: u8 = 15;
+pub const ENUM_MAX_TBP_PROBLEM: u8 = 16;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_TBP_PROBLEM: [tbpProblem; 16] = [
+pub const ENUM_VALUES_TBP_PROBLEM: [tbpProblem; 17] = [
     tbpProblem::Unspecified,
     tbpProblem::Propagation,
     tbpProblem::LibrationPoints,
@@ -43,6 +43,7 @@ pub const ENUM_VALUES_TBP_PROBLEM: [tbpProblem; 16] = [
     tbpProblem::OrbitProperties,
     tbpProblem::Constellation,
     tbpProblem::SurfaceAnalysis,
+    tbpProblem::QuasiPeriodicTorus,
 ];
 
 /// Three-Body Problem (TBP)
@@ -112,9 +113,11 @@ impl tbpProblem {
     pub const Constellation: Self = Self(14);
     /// Primary-body surface coverage gaps, elevation, occultations, and DOP.
     pub const SurfaceAnalysis: Self = Self(15);
+    /// Quasi-periodic 2D invariant torus (Lissajous / quasi-halo) about a libration point.
+    pub const QuasiPeriodicTorus: Self = Self(16);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 15;
+    pub const ENUM_MAX: u8 = 16;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Unspecified,
         Self::Propagation,
@@ -132,6 +135,7 @@ impl tbpProblem {
         Self::OrbitProperties,
         Self::Constellation,
         Self::SurfaceAnalysis,
+        Self::QuasiPeriodicTorus,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -153,6 +157,7 @@ impl tbpProblem {
             Self::OrbitProperties => Some("OrbitProperties"),
             Self::Constellation => Some("Constellation"),
             Self::SurfaceAnalysis => Some("SurfaceAnalysis"),
+            Self::QuasiPeriodicTorus => Some("QuasiPeriodicTorus"),
             _ => None,
         }
     }
@@ -218,11 +223,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for tbpProblem {}
 pub const ENUM_MIN_TBP_ORBIT_FAMILY: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_TBP_ORBIT_FAMILY: u8 = 13;
+pub const ENUM_MAX_TBP_ORBIT_FAMILY: u8 = 18;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_TBP_ORBIT_FAMILY: [tbpOrbitFamily; 14] = [
+pub const ENUM_VALUES_TBP_ORBIT_FAMILY: [tbpOrbitFamily; 19] = [
     tbpOrbitFamily::Unspecified,
     tbpOrbitFamily::HaloNorthern,
     tbpOrbitFamily::HaloSouthern,
@@ -237,6 +242,11 @@ pub const ENUM_VALUES_TBP_ORBIT_FAMILY: [tbpOrbitFamily; 14] = [
     tbpOrbitFamily::TulipSouthern,
     tbpOrbitFamily::PumpkinNorthern,
     tbpOrbitFamily::PumpkinSouthern,
+    tbpOrbitFamily::Lissajous,
+    tbpOrbitFamily::ShortPeriod,
+    tbpOrbitFamily::LongPeriod,
+    tbpOrbitFamily::Cycler,
+    tbpOrbitFamily::Resonant,
 ];
 
 /// Family of a periodic orbit. Append new values only; never reorder or reuse
@@ -274,9 +284,19 @@ impl tbpOrbitFamily {
     pub const PumpkinNorthern: Self = Self(12);
     /// Southern-hemisphere multi-petal pumpkin-shaped CR3BP orbit.
     pub const PumpkinSouthern: Self = Self(13);
+    /// Quasi-periodic Lissajous orbit about a collinear libration point.
+    pub const Lissajous: Self = Self(14);
+    /// Short-period periodic orbit family about triangular libration points L4 or L5.
+    pub const ShortPeriod: Self = Self(15);
+    /// Long-period periodic orbit family about triangular libration points L4 or L5.
+    pub const LongPeriod: Self = Self(16);
+    /// Multi-body Earth-Moon or interplanetary cycler trajectory.
+    pub const Cycler: Self = Self(17);
+    /// CR3BP-solved resonant multi-body relay orbit.
+    pub const Resonant: Self = Self(18);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 13;
+    pub const ENUM_MAX: u8 = 18;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Unspecified,
         Self::HaloNorthern,
@@ -292,6 +312,11 @@ impl tbpOrbitFamily {
         Self::TulipSouthern,
         Self::PumpkinNorthern,
         Self::PumpkinSouthern,
+        Self::Lissajous,
+        Self::ShortPeriod,
+        Self::LongPeriod,
+        Self::Cycler,
+        Self::Resonant,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -311,6 +336,11 @@ impl tbpOrbitFamily {
             Self::TulipSouthern => Some("TulipSouthern"),
             Self::PumpkinNorthern => Some("PumpkinNorthern"),
             Self::PumpkinSouthern => Some("PumpkinSouthern"),
+            Self::Lissajous => Some("Lissajous"),
+            Self::ShortPeriod => Some("ShortPeriod"),
+            Self::LongPeriod => Some("LongPeriod"),
+            Self::Cycler => Some("Cycler"),
+            Self::Resonant => Some("Resonant"),
             _ => None,
         }
     }
@@ -2305,6 +2335,15 @@ impl<'a> tbpPeriodicOrbit<'a> {
     pub const VT_TOTAL_EARTH_OCCULTATION_S: ::flatbuffers::VOffsetT = 66;
     pub const VT_STABLE_EIGENVECTOR: ::flatbuffers::VOffsetT = 68;
     pub const VT_UNSTABLE_EIGENVECTOR: ::flatbuffers::VOffsetT = 70;
+    pub const VT_AMPLITUDE_IN_PLANE: ::flatbuffers::VOffsetT = 72;
+    pub const VT_AMPLITUDE_OUT_OF_PLANE: ::flatbuffers::VOffsetT = 74;
+    pub const VT_PHASE_IN_PLANE_RAD: ::flatbuffers::VOffsetT = 76;
+    pub const VT_PHASE_OUT_OF_PLANE_RAD: ::flatbuffers::VOffsetT = 78;
+    pub const VT_FREQUENCY_IN_PLANE: ::flatbuffers::VOffsetT = 80;
+    pub const VT_FREQUENCY_OUT_OF_PLANE: ::flatbuffers::VOffsetT = 82;
+    pub const VT_Z_EXCLUSION_HALF_ANGLE_DEG: ::flatbuffers::VOffsetT = 84;
+    pub const VT_INCLINATION_DEG: ::flatbuffers::VOffsetT = 86;
+    pub const VT_REVOLUTIONS: ::flatbuffers::VOffsetT = 88;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2317,6 +2356,14 @@ impl<'a> tbpPeriodicOrbit<'a> {
         args: &'args tbpPeriodicOrbitArgs<'args>
     ) -> ::flatbuffers::WIPOffset<tbpPeriodicOrbit<'bldr>> {
         let mut builder = tbpPeriodicOrbitBuilder::new(_fbb);
+        builder.add_INCLINATION_DEG(args.INCLINATION_DEG);
+        builder.add_Z_EXCLUSION_HALF_ANGLE_DEG(args.Z_EXCLUSION_HALF_ANGLE_DEG);
+        builder.add_FREQUENCY_OUT_OF_PLANE(args.FREQUENCY_OUT_OF_PLANE);
+        builder.add_FREQUENCY_IN_PLANE(args.FREQUENCY_IN_PLANE);
+        builder.add_PHASE_OUT_OF_PLANE_RAD(args.PHASE_OUT_OF_PLANE_RAD);
+        builder.add_PHASE_IN_PLANE_RAD(args.PHASE_IN_PLANE_RAD);
+        builder.add_AMPLITUDE_OUT_OF_PLANE(args.AMPLITUDE_OUT_OF_PLANE);
+        builder.add_AMPLITUDE_IN_PLANE(args.AMPLITUDE_IN_PLANE);
         builder.add_TOTAL_EARTH_OCCULTATION_S(args.TOTAL_EARTH_OCCULTATION_S);
         builder.add_MAX_EARTH_OCCULTATION_S(args.MAX_EARTH_OCCULTATION_S);
         builder.add_TOTAL_LUNAR_OCCULTATION_S(args.TOTAL_LUNAR_OCCULTATION_S);
@@ -2334,6 +2381,7 @@ impl<'a> tbpPeriodicOrbit<'a> {
         builder.add_APOLUNE_ALTITUDE_KM(args.APOLUNE_ALTITUDE_KM);
         builder.add_PERILUNE_ALTITUDE_KM(args.PERILUNE_ALTITUDE_KM);
         builder.add_AMPLITUDE(args.AMPLITUDE);
+        builder.add_REVOLUTIONS(args.REVOLUTIONS);
         if let Some(x) = args.UNSTABLE_EIGENVECTOR { builder.add_UNSTABLE_EIGENVECTOR(x); }
         if let Some(x) = args.STABLE_EIGENVECTOR { builder.add_STABLE_EIGENVECTOR(x); }
         builder.add_RESONANCE_Q(args.RESONANCE_Q);
@@ -2403,6 +2451,15 @@ impl<'a> tbpPeriodicOrbit<'a> {
         let UNSTABLE_EIGENVECTOR = self.UNSTABLE_EIGENVECTOR().map(|x| {
             x.into_iter().collect()
         });
+        let AMPLITUDE_IN_PLANE = self.AMPLITUDE_IN_PLANE();
+        let AMPLITUDE_OUT_OF_PLANE = self.AMPLITUDE_OUT_OF_PLANE();
+        let PHASE_IN_PLANE_RAD = self.PHASE_IN_PLANE_RAD();
+        let PHASE_OUT_OF_PLANE_RAD = self.PHASE_OUT_OF_PLANE_RAD();
+        let FREQUENCY_IN_PLANE = self.FREQUENCY_IN_PLANE();
+        let FREQUENCY_OUT_OF_PLANE = self.FREQUENCY_OUT_OF_PLANE();
+        let Z_EXCLUSION_HALF_ANGLE_DEG = self.Z_EXCLUSION_HALF_ANGLE_DEG();
+        let INCLINATION_DEG = self.INCLINATION_DEG();
+        let REVOLUTIONS = self.REVOLUTIONS();
         tbpPeriodicOrbitT {
             FAMILY,
             LIBRATION_POINT,
@@ -2438,6 +2495,15 @@ impl<'a> tbpPeriodicOrbit<'a> {
             TOTAL_EARTH_OCCULTATION_S,
             STABLE_EIGENVECTOR,
             UNSTABLE_EIGENVECTOR,
+            AMPLITUDE_IN_PLANE,
+            AMPLITUDE_OUT_OF_PLANE,
+            PHASE_IN_PLANE_RAD,
+            PHASE_OUT_OF_PLANE_RAD,
+            FREQUENCY_IN_PLANE,
+            FREQUENCY_OUT_OF_PLANE,
+            Z_EXCLUSION_HALF_ANGLE_DEG,
+            INCLINATION_DEG,
+            REVOLUTIONS,
         }
     }
 
@@ -2749,6 +2815,87 @@ impl<'a> tbpPeriodicOrbit<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(tbpPeriodicOrbit::VT_UNSTABLE_EIGENVECTOR, None)}
     }
+
+    /// Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable.
+    #[inline]
+    pub fn AMPLITUDE_IN_PLANE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(tbpPeriodicOrbit::VT_AMPLITUDE_IN_PLANE, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable.
+    #[inline]
+    pub fn AMPLITUDE_OUT_OF_PLANE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(tbpPeriodicOrbit::VT_AMPLITUDE_OUT_OF_PLANE, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Initial in-plane oscillation phase angle, rad; NaN = not applicable.
+    #[inline]
+    pub fn PHASE_IN_PLANE_RAD(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(tbpPeriodicOrbit::VT_PHASE_IN_PLANE_RAD, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Initial out-of-plane oscillation phase angle, rad; NaN = not applicable.
+    #[inline]
+    pub fn PHASE_OUT_OF_PLANE_RAD(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(tbpPeriodicOrbit::VT_PHASE_OUT_OF_PLANE_RAD, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed.
+    #[inline]
+    pub fn FREQUENCY_IN_PLANE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(tbpPeriodicOrbit::VT_FREQUENCY_IN_PLANE, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed.
+    #[inline]
+    pub fn FREQUENCY_OUT_OF_PLANE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(tbpPeriodicOrbit::VT_FREQUENCY_OUT_OF_PLANE, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated.
+    #[inline]
+    pub fn Z_EXCLUSION_HALF_ANGLE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(tbpPeriodicOrbit::VT_Z_EXCLUSION_HALF_ANGLE_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated.
+    #[inline]
+    pub fn INCLINATION_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(tbpPeriodicOrbit::VT_INCLINATION_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period.
+    #[inline]
+    pub fn REVOLUTIONS(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(tbpPeriodicOrbit::VT_REVOLUTIONS, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for tbpPeriodicOrbit<'_> {
@@ -2791,6 +2938,15 @@ impl ::flatbuffers::Verifiable for tbpPeriodicOrbit<'_> {
             .visit_field::<f64>("TOTAL_EARTH_OCCULTATION_S", Self::VT_TOTAL_EARTH_OCCULTATION_S, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("STABLE_EIGENVECTOR", Self::VT_STABLE_EIGENVECTOR, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("UNSTABLE_EIGENVECTOR", Self::VT_UNSTABLE_EIGENVECTOR, false)?
+            .visit_field::<f64>("AMPLITUDE_IN_PLANE", Self::VT_AMPLITUDE_IN_PLANE, false)?
+            .visit_field::<f64>("AMPLITUDE_OUT_OF_PLANE", Self::VT_AMPLITUDE_OUT_OF_PLANE, false)?
+            .visit_field::<f64>("PHASE_IN_PLANE_RAD", Self::VT_PHASE_IN_PLANE_RAD, false)?
+            .visit_field::<f64>("PHASE_OUT_OF_PLANE_RAD", Self::VT_PHASE_OUT_OF_PLANE_RAD, false)?
+            .visit_field::<f64>("FREQUENCY_IN_PLANE", Self::VT_FREQUENCY_IN_PLANE, false)?
+            .visit_field::<f64>("FREQUENCY_OUT_OF_PLANE", Self::VT_FREQUENCY_OUT_OF_PLANE, false)?
+            .visit_field::<f64>("Z_EXCLUSION_HALF_ANGLE_DEG", Self::VT_Z_EXCLUSION_HALF_ANGLE_DEG, false)?
+            .visit_field::<f64>("INCLINATION_DEG", Self::VT_INCLINATION_DEG, false)?
+            .visit_field::<u32>("REVOLUTIONS", Self::VT_REVOLUTIONS, false)?
             .finish();
         Ok(())
     }
@@ -2831,6 +2987,15 @@ pub struct tbpPeriodicOrbitArgs<'a> {
     pub TOTAL_EARTH_OCCULTATION_S: f64,
     pub STABLE_EIGENVECTOR: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub UNSTABLE_EIGENVECTOR: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub AMPLITUDE_IN_PLANE: f64,
+    pub AMPLITUDE_OUT_OF_PLANE: f64,
+    pub PHASE_IN_PLANE_RAD: f64,
+    pub PHASE_OUT_OF_PLANE_RAD: f64,
+    pub FREQUENCY_IN_PLANE: f64,
+    pub FREQUENCY_OUT_OF_PLANE: f64,
+    pub Z_EXCLUSION_HALF_ANGLE_DEG: f64,
+    pub INCLINATION_DEG: f64,
+    pub REVOLUTIONS: u32,
 }
 
 impl<'a> Default for tbpPeriodicOrbitArgs<'a> {
@@ -2871,6 +3036,15 @@ impl<'a> Default for tbpPeriodicOrbitArgs<'a> {
             TOTAL_EARTH_OCCULTATION_S: 0.0,
             STABLE_EIGENVECTOR: None,
             UNSTABLE_EIGENVECTOR: None,
+            AMPLITUDE_IN_PLANE: f64::NAN,
+            AMPLITUDE_OUT_OF_PLANE: f64::NAN,
+            PHASE_IN_PLANE_RAD: f64::NAN,
+            PHASE_OUT_OF_PLANE_RAD: f64::NAN,
+            FREQUENCY_IN_PLANE: f64::NAN,
+            FREQUENCY_OUT_OF_PLANE: f64::NAN,
+            Z_EXCLUSION_HALF_ANGLE_DEG: f64::NAN,
+            INCLINATION_DEG: f64::NAN,
+            REVOLUTIONS: 0,
         }
     }
 }
@@ -3052,6 +3226,51 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> tbpPeriodicOrbitBuilder<'a, '
     }
 
     #[inline]
+    pub fn add_AMPLITUDE_IN_PLANE(&mut self, AMPLITUDE_IN_PLANE: f64) {
+        self.fbb_.push_slot::<f64>(tbpPeriodicOrbit::VT_AMPLITUDE_IN_PLANE, AMPLITUDE_IN_PLANE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_AMPLITUDE_OUT_OF_PLANE(&mut self, AMPLITUDE_OUT_OF_PLANE: f64) {
+        self.fbb_.push_slot::<f64>(tbpPeriodicOrbit::VT_AMPLITUDE_OUT_OF_PLANE, AMPLITUDE_OUT_OF_PLANE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PHASE_IN_PLANE_RAD(&mut self, PHASE_IN_PLANE_RAD: f64) {
+        self.fbb_.push_slot::<f64>(tbpPeriodicOrbit::VT_PHASE_IN_PLANE_RAD, PHASE_IN_PLANE_RAD, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PHASE_OUT_OF_PLANE_RAD(&mut self, PHASE_OUT_OF_PLANE_RAD: f64) {
+        self.fbb_.push_slot::<f64>(tbpPeriodicOrbit::VT_PHASE_OUT_OF_PLANE_RAD, PHASE_OUT_OF_PLANE_RAD, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FREQUENCY_IN_PLANE(&mut self, FREQUENCY_IN_PLANE: f64) {
+        self.fbb_.push_slot::<f64>(tbpPeriodicOrbit::VT_FREQUENCY_IN_PLANE, FREQUENCY_IN_PLANE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FREQUENCY_OUT_OF_PLANE(&mut self, FREQUENCY_OUT_OF_PLANE: f64) {
+        self.fbb_.push_slot::<f64>(tbpPeriodicOrbit::VT_FREQUENCY_OUT_OF_PLANE, FREQUENCY_OUT_OF_PLANE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_Z_EXCLUSION_HALF_ANGLE_DEG(&mut self, Z_EXCLUSION_HALF_ANGLE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(tbpPeriodicOrbit::VT_Z_EXCLUSION_HALF_ANGLE_DEG, Z_EXCLUSION_HALF_ANGLE_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_INCLINATION_DEG(&mut self, INCLINATION_DEG: f64) {
+        self.fbb_.push_slot::<f64>(tbpPeriodicOrbit::VT_INCLINATION_DEG, INCLINATION_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_REVOLUTIONS(&mut self, REVOLUTIONS: u32) {
+        self.fbb_.push_slot::<u32>(tbpPeriodicOrbit::VT_REVOLUTIONS, REVOLUTIONS, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> tbpPeriodicOrbitBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         tbpPeriodicOrbitBuilder {
@@ -3104,6 +3323,15 @@ impl ::core::fmt::Debug for tbpPeriodicOrbit<'_> {
         ds.field("TOTAL_EARTH_OCCULTATION_S", &self.TOTAL_EARTH_OCCULTATION_S());
         ds.field("STABLE_EIGENVECTOR", &self.STABLE_EIGENVECTOR());
         ds.field("UNSTABLE_EIGENVECTOR", &self.UNSTABLE_EIGENVECTOR());
+        ds.field("AMPLITUDE_IN_PLANE", &self.AMPLITUDE_IN_PLANE());
+        ds.field("AMPLITUDE_OUT_OF_PLANE", &self.AMPLITUDE_OUT_OF_PLANE());
+        ds.field("PHASE_IN_PLANE_RAD", &self.PHASE_IN_PLANE_RAD());
+        ds.field("PHASE_OUT_OF_PLANE_RAD", &self.PHASE_OUT_OF_PLANE_RAD());
+        ds.field("FREQUENCY_IN_PLANE", &self.FREQUENCY_IN_PLANE());
+        ds.field("FREQUENCY_OUT_OF_PLANE", &self.FREQUENCY_OUT_OF_PLANE());
+        ds.field("Z_EXCLUSION_HALF_ANGLE_DEG", &self.Z_EXCLUSION_HALF_ANGLE_DEG());
+        ds.field("INCLINATION_DEG", &self.INCLINATION_DEG());
+        ds.field("REVOLUTIONS", &self.REVOLUTIONS());
         ds.finish()
     }
 }
@@ -3145,6 +3373,15 @@ pub struct tbpPeriodicOrbitT {
     pub TOTAL_EARTH_OCCULTATION_S: f64,
     pub STABLE_EIGENVECTOR: Option<alloc::vec::Vec<f64>>,
     pub UNSTABLE_EIGENVECTOR: Option<alloc::vec::Vec<f64>>,
+    pub AMPLITUDE_IN_PLANE: f64,
+    pub AMPLITUDE_OUT_OF_PLANE: f64,
+    pub PHASE_IN_PLANE_RAD: f64,
+    pub PHASE_OUT_OF_PLANE_RAD: f64,
+    pub FREQUENCY_IN_PLANE: f64,
+    pub FREQUENCY_OUT_OF_PLANE: f64,
+    pub Z_EXCLUSION_HALF_ANGLE_DEG: f64,
+    pub INCLINATION_DEG: f64,
+    pub REVOLUTIONS: u32,
 }
 
 impl Default for tbpPeriodicOrbitT {
@@ -3184,6 +3421,15 @@ impl Default for tbpPeriodicOrbitT {
             TOTAL_EARTH_OCCULTATION_S: 0.0,
             STABLE_EIGENVECTOR: None,
             UNSTABLE_EIGENVECTOR: None,
+            AMPLITUDE_IN_PLANE: f64::NAN,
+            AMPLITUDE_OUT_OF_PLANE: f64::NAN,
+            PHASE_IN_PLANE_RAD: f64::NAN,
+            PHASE_OUT_OF_PLANE_RAD: f64::NAN,
+            FREQUENCY_IN_PLANE: f64::NAN,
+            FREQUENCY_OUT_OF_PLANE: f64::NAN,
+            Z_EXCLUSION_HALF_ANGLE_DEG: f64::NAN,
+            INCLINATION_DEG: f64::NAN,
+            REVOLUTIONS: 0,
         }
     }
 }
@@ -3241,6 +3487,15 @@ impl tbpPeriodicOrbitT {
         let UNSTABLE_EIGENVECTOR = self.UNSTABLE_EIGENVECTOR.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let AMPLITUDE_IN_PLANE = self.AMPLITUDE_IN_PLANE;
+        let AMPLITUDE_OUT_OF_PLANE = self.AMPLITUDE_OUT_OF_PLANE;
+        let PHASE_IN_PLANE_RAD = self.PHASE_IN_PLANE_RAD;
+        let PHASE_OUT_OF_PLANE_RAD = self.PHASE_OUT_OF_PLANE_RAD;
+        let FREQUENCY_IN_PLANE = self.FREQUENCY_IN_PLANE;
+        let FREQUENCY_OUT_OF_PLANE = self.FREQUENCY_OUT_OF_PLANE;
+        let Z_EXCLUSION_HALF_ANGLE_DEG = self.Z_EXCLUSION_HALF_ANGLE_DEG;
+        let INCLINATION_DEG = self.INCLINATION_DEG;
+        let REVOLUTIONS = self.REVOLUTIONS;
         tbpPeriodicOrbit::create(_fbb, &tbpPeriodicOrbitArgs{
             FAMILY,
             LIBRATION_POINT,
@@ -3276,6 +3531,15 @@ impl tbpPeriodicOrbitT {
             TOTAL_EARTH_OCCULTATION_S,
             STABLE_EIGENVECTOR,
             UNSTABLE_EIGENVECTOR,
+            AMPLITUDE_IN_PLANE,
+            AMPLITUDE_OUT_OF_PLANE,
+            PHASE_IN_PLANE_RAD,
+            PHASE_OUT_OF_PLANE_RAD,
+            FREQUENCY_IN_PLANE,
+            FREQUENCY_OUT_OF_PLANE,
+            Z_EXCLUSION_HALF_ANGLE_DEG,
+            INCLINATION_DEG,
+            REVOLUTIONS,
         })
     }
 }

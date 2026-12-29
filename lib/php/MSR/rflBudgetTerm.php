@@ -58,6 +58,12 @@ class rflBudgetTerm
     /// be seen from a place, from 0 (not at all) to 1 (best), dimensionless ("1"). It is the METRIC of
     /// a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM.
     const OPTICAL_VISIBILITY_SCORE = 37;
+    /// Geometric Dilution of Precision (dimensionless) for PNT coverage grids.
+    const GDOP = 38;
+    /// Position Dilution of Precision (dimensionless) for PNT coverage grids.
+    const PDOP = 39;
+    /// Time Dilution of Precision (dimensionless) for PNT coverage grids.
+    const TDOP = 40;
 
     private static $names = array(
         rflBudgetTerm::UNSPECIFIED=>"UNSPECIFIED",
@@ -98,6 +104,9 @@ class rflBudgetTerm
         rflBudgetTerm::ACM_MARGIN=>"ACM_MARGIN",
         rflBudgetTerm::JAMMER_TO_SIGNAL=>"JAMMER_TO_SIGNAL",
         rflBudgetTerm::OPTICAL_VISIBILITY_SCORE=>"OPTICAL_VISIBILITY_SCORE",
+        rflBudgetTerm::GDOP=>"GDOP",
+        rflBudgetTerm::PDOP=>"PDOP",
+        rflBudgetTerm::TDOP=>"TDOP",
     );
 
     public static function Name($e)

@@ -1,5 +1,5 @@
-// Hash: 738e3eb99d3035545cb62e1e7ed74a82188523d2c0f3381835eaf2868faafd49
-// Version: 1.248.1
+// Hash: 7273569739b45d5467feffc6054cbdcb72512294cf5c3fdb6b50210479d8079a
+// Version: 1.248.2
 // -----------------------------------END_HEADER
 include "../RFM/main.fbs";
 include "../MPL/main.fbs";
@@ -66,7 +66,9 @@ enum tbpProblem : ubyte {
   /// Time-phased multi-spacecraft constellation along a periodic CR3BP orbit.
   Constellation,
   /// Primary-body surface coverage gaps, elevation, occultations, and DOP.
-  SurfaceAnalysis
+  SurfaceAnalysis,
+  /// Quasi-periodic 2D invariant torus (Lissajous / quasi-halo) about a libration point.
+  QuasiPeriodicTorus
 }
 
 /// Family of a periodic orbit. Append new values only; never reorder or reuse
@@ -98,7 +100,17 @@ enum tbpOrbitFamily : ubyte {
   /// Northern-hemisphere multi-petal pumpkin-shaped CR3BP orbit.
   PumpkinNorthern,
   /// Southern-hemisphere multi-petal pumpkin-shaped CR3BP orbit.
-  PumpkinSouthern
+  PumpkinSouthern,
+  /// Quasi-periodic Lissajous orbit about a collinear libration point.
+  Lissajous,
+  /// Short-period periodic orbit family about triangular libration points L4 or L5.
+  ShortPeriod,
+  /// Long-period periodic orbit family about triangular libration points L4 or L5.
+  LongPeriod,
+  /// Multi-body Earth-Moon or interplanetary cycler trajectory.
+  Cycler,
+  /// CR3BP-solved resonant multi-body relay orbit.
+  Resonant
 }
 
 /// How a transfer is built. Append new values only; never reorder or reuse
@@ -325,6 +337,24 @@ table tbpPeriodicOrbit {
   STABLE_EIGENVECTOR: [double];
   /// Unit unstable eigenvector of the monodromy matrix (6 values); empty = none.
   UNSTABLE_EIGENVECTOR: [double];
+  /// Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable.
+  AMPLITUDE_IN_PLANE: double = nan;
+  /// Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable.
+  AMPLITUDE_OUT_OF_PLANE: double = nan;
+  /// Initial in-plane oscillation phase angle, rad; NaN = not applicable.
+  PHASE_IN_PLANE_RAD: double = nan;
+  /// Initial out-of-plane oscillation phase angle, rad; NaN = not applicable.
+  PHASE_OUT_OF_PLANE_RAD: double = nan;
+  /// Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed.
+  FREQUENCY_IN_PLANE: double = nan;
+  /// Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed.
+  FREQUENCY_OUT_OF_PLANE: double = nan;
+  /// Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated.
+  Z_EXCLUSION_HALF_ANGLE_DEG: double = nan;
+  /// Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated.
+  INCLINATION_DEG: double = nan;
+  /// Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period.
+  REVOLUTIONS: uint32 = 0;
 }
 
 /// Options for a propagation.
