@@ -21,7 +21,14 @@ enum pvsAssist {
   POINT_TO_CENTER(7),
   POINT_FROM_CENTER(8),
   POINT_TO_TARGET(9),
-  TRANSFER_TO_TARGET(10);
+  TRANSFER_TO_TARGET(10),
+  POINT_NORMAL(11),
+  POINT_ANTI_NORMAL(12),
+  ASCENT_GUIDANCE(13),
+  POWERED_DESCENT(14),
+  HOVER_HOLD(15),
+  BOOSTER_RECOVERY(16),
+  FOLLOW_ROUTE(17);
 
   final int value;
   const pvsAssist(this.value);
@@ -39,6 +46,13 @@ enum pvsAssist {
       case 8: return pvsAssist.POINT_FROM_CENTER;
       case 9: return pvsAssist.POINT_TO_TARGET;
       case 10: return pvsAssist.TRANSFER_TO_TARGET;
+      case 11: return pvsAssist.POINT_NORMAL;
+      case 12: return pvsAssist.POINT_ANTI_NORMAL;
+      case 13: return pvsAssist.ASCENT_GUIDANCE;
+      case 14: return pvsAssist.POWERED_DESCENT;
+      case 15: return pvsAssist.HOVER_HOLD;
+      case 16: return pvsAssist.BOOSTER_RECOVERY;
+      case 17: return pvsAssist.FOLLOW_ROUTE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -47,7 +61,7 @@ enum pvsAssist {
       value == null ? null : pvsAssist.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 10;
+  static const int maxValue = 17;
   static const fb.Reader<pvsAssist> reader = _pvsAssistReader();
 }
 
@@ -68,7 +82,11 @@ enum pvsPlacement {
   AS_GIVEN(0),
   TRIMMED_FLIGHT(1),
   ON_WHEELS(2),
-  CIRCULAR_ORBIT(3);
+  CIRCULAR_ORBIT(3),
+  ON_PAD(4),
+  ON_LEGS(5),
+  DOCKED(6),
+  STOWED(7);
 
   final int value;
   const pvsPlacement(this.value);
@@ -79,6 +97,10 @@ enum pvsPlacement {
       case 1: return pvsPlacement.TRIMMED_FLIGHT;
       case 2: return pvsPlacement.ON_WHEELS;
       case 3: return pvsPlacement.CIRCULAR_ORBIT;
+      case 4: return pvsPlacement.ON_PAD;
+      case 5: return pvsPlacement.ON_LEGS;
+      case 6: return pvsPlacement.DOCKED;
+      case 7: return pvsPlacement.STOWED;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -87,7 +109,7 @@ enum pvsPlacement {
       value == null ? null : pvsPlacement.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 3;
+  static const int maxValue = 7;
   static const fb.Reader<pvsPlacement> reader = _pvsPlacementReader();
 }
 
@@ -191,7 +213,12 @@ enum pvsPhase {
   ON_GROUND(1),
   IN_AIR(2),
   IN_SPACE(3),
-  WRECKED(4);
+  WRECKED(4),
+  ON_PAD(5),
+  ON_LEGS(6),
+  DOCKED(7),
+  SPLASHED_DOWN(8),
+  CAUGHT(9);
 
   final int value;
   const pvsPhase(this.value);
@@ -203,6 +230,11 @@ enum pvsPhase {
       case 2: return pvsPhase.IN_AIR;
       case 3: return pvsPhase.IN_SPACE;
       case 4: return pvsPhase.WRECKED;
+      case 5: return pvsPhase.ON_PAD;
+      case 6: return pvsPhase.ON_LEGS;
+      case 7: return pvsPhase.DOCKED;
+      case 8: return pvsPhase.SPLASHED_DOWN;
+      case 9: return pvsPhase.CAUGHT;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -211,7 +243,7 @@ enum pvsPhase {
       value == null ? null : pvsPhase.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 4;
+  static const int maxValue = 9;
   static const fb.Reader<pvsPhase> reader = _pvsPhaseReader();
 }
 
@@ -329,7 +361,13 @@ enum pvsWarning {
   IN_UNMODELED_AIR(17),
   IMPACT_COURSE(18),
   NO_CLOSED_ORBIT(19),
-  NEAR_LIGHT_SPEED(20);
+  NEAR_LIGHT_SPEED(20),
+  OVERHEAT(21),
+  STRUCTURAL_OVERLOAD(22),
+  CHUTE_SHRED(23),
+  ABORT_ACTIVE(24),
+  PAD_CLAMPED(25),
+  OUT_OF_CORRIDOR(26);
 
   final int value;
   const pvsWarning(this.value);
@@ -357,6 +395,12 @@ enum pvsWarning {
       case 18: return pvsWarning.IMPACT_COURSE;
       case 19: return pvsWarning.NO_CLOSED_ORBIT;
       case 20: return pvsWarning.NEAR_LIGHT_SPEED;
+      case 21: return pvsWarning.OVERHEAT;
+      case 22: return pvsWarning.STRUCTURAL_OVERLOAD;
+      case 23: return pvsWarning.CHUTE_SHRED;
+      case 24: return pvsWarning.ABORT_ACTIVE;
+      case 25: return pvsWarning.PAD_CLAMPED;
+      case 26: return pvsWarning.OUT_OF_CORRIDOR;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -365,7 +409,7 @@ enum pvsWarning {
       value == null ? null : pvsWarning.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 20;
+  static const int maxValue = 26;
   static const fb.Reader<pvsWarning> reader = _pvsWarningReader();
 }
 
@@ -399,7 +443,21 @@ enum pvsPartKind {
   TURRET(13),
   BARREL(14),
   TRACK_LEFT(15),
-  TRACK_RIGHT(16);
+  TRACK_RIGHT(16),
+  GRID_FIN(17),
+  LANDING_LEG(18),
+  DOCKING_PORT(19),
+  CATCH_ARM(20),
+  CREW_ARM(21),
+  LIFT(22),
+  HATCH(23),
+  RAMP(24),
+  HOIST(25),
+  TIE_DOWN(26),
+  PARACHUTE_CANOPY(27),
+  FAIRING_HALF(28),
+  ROBOTIC_ARM_JOINT(29),
+  HOLD_DOWN_CLAMP(30);
 
   final int value;
   const pvsPartKind(this.value);
@@ -423,6 +481,20 @@ enum pvsPartKind {
       case 14: return pvsPartKind.BARREL;
       case 15: return pvsPartKind.TRACK_LEFT;
       case 16: return pvsPartKind.TRACK_RIGHT;
+      case 17: return pvsPartKind.GRID_FIN;
+      case 18: return pvsPartKind.LANDING_LEG;
+      case 19: return pvsPartKind.DOCKING_PORT;
+      case 20: return pvsPartKind.CATCH_ARM;
+      case 21: return pvsPartKind.CREW_ARM;
+      case 22: return pvsPartKind.LIFT;
+      case 23: return pvsPartKind.HATCH;
+      case 24: return pvsPartKind.RAMP;
+      case 25: return pvsPartKind.HOIST;
+      case 26: return pvsPartKind.TIE_DOWN;
+      case 27: return pvsPartKind.PARACHUTE_CANOPY;
+      case 28: return pvsPartKind.FAIRING_HALF;
+      case 29: return pvsPartKind.ROBOTIC_ARM_JOINT;
+      case 30: return pvsPartKind.HOLD_DOWN_CLAMP;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -431,7 +503,7 @@ enum pvsPartKind {
       value == null ? null : pvsPartKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 16;
+  static const int maxValue = 30;
   static const fb.Reader<pvsPartKind> reader = _pvsPartKindReader();
 }
 
@@ -526,6 +598,139 @@ class _pvsProjectileKindReader extends fb.Reader<pvsProjectileKind> {
   @override
   pvsProjectileKind read(fb.BufferContext bc, int offset) =>
       pvsProjectileKind.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  Physical cause of a vehicle structural failure or breakup. Append new values only.
+enum pvsBreakupCause {
+  UNSPECIFIED(0),
+  OVERLOAD_AXIAL(1),
+  OVERLOAD_BENDING(2),
+  OVERHEAT(3),
+  IMPACT(4),
+  CHUTE_SHRED(5),
+  ENGINE_FAILURE(6),
+  RANGE_SAFETY_FTS(7);
+
+  final int value;
+  const pvsBreakupCause(this.value);
+
+  factory pvsBreakupCause.fromValue(int value) {
+    switch (value) {
+      case 0: return pvsBreakupCause.UNSPECIFIED;
+      case 1: return pvsBreakupCause.OVERLOAD_AXIAL;
+      case 2: return pvsBreakupCause.OVERLOAD_BENDING;
+      case 3: return pvsBreakupCause.OVERHEAT;
+      case 4: return pvsBreakupCause.IMPACT;
+      case 5: return pvsBreakupCause.CHUTE_SHRED;
+      case 6: return pvsBreakupCause.ENGINE_FAILURE;
+      case 7: return pvsBreakupCause.RANGE_SAFETY_FTS;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static pvsBreakupCause? _createOrNull(int? value) =>
+      value == null ? null : pvsBreakupCause.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 7;
+  static const fb.Reader<pvsBreakupCause> reader = _pvsBreakupCauseReader();
+}
+
+class _pvsBreakupCauseReader extends fb.Reader<pvsBreakupCause> {
+  const _pvsBreakupCauseReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  pvsBreakupCause read(fb.BufferContext bc, int offset) =>
+      pvsBreakupCause.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  Deployment state of one parachute stage or canopy. Append new values only.
+enum pvsParachutePhase {
+  STOWED(0),
+  DEPLOYING(1),
+  INFLATING(2),
+  FULL(3),
+  SHREDDED(4),
+  CUT_AWAY(5);
+
+  final int value;
+  const pvsParachutePhase(this.value);
+
+  factory pvsParachutePhase.fromValue(int value) {
+    switch (value) {
+      case 0: return pvsParachutePhase.STOWED;
+      case 1: return pvsParachutePhase.DEPLOYING;
+      case 2: return pvsParachutePhase.INFLATING;
+      case 3: return pvsParachutePhase.FULL;
+      case 4: return pvsParachutePhase.SHREDDED;
+      case 5: return pvsParachutePhase.CUT_AWAY;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static pvsParachutePhase? _createOrNull(int? value) =>
+      value == null ? null : pvsParachutePhase.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<pvsParachutePhase> reader = _pvsParachutePhaseReader();
+}
+
+class _pvsParachutePhaseReader extends fb.Reader<pvsParachutePhase> {
+  const _pvsParachutePhaseReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  pvsParachutePhase read(fb.BufferContext bc, int offset) =>
+      pvsParachutePhase.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  Capture state of a booster tower catch sequence. Append new values only.
+enum pvsCatchPhase {
+  NONE(0),
+  APPROACH(1),
+  IN_CORRIDOR(2),
+  ARM_CLOSING(3),
+  CAPTURED(4),
+  MISSED(5);
+
+  final int value;
+  const pvsCatchPhase(this.value);
+
+  factory pvsCatchPhase.fromValue(int value) {
+    switch (value) {
+      case 0: return pvsCatchPhase.NONE;
+      case 1: return pvsCatchPhase.APPROACH;
+      case 2: return pvsCatchPhase.IN_CORRIDOR;
+      case 3: return pvsCatchPhase.ARM_CLOSING;
+      case 4: return pvsCatchPhase.CAPTURED;
+      case 5: return pvsCatchPhase.MISSED;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static pvsCatchPhase? _createOrNull(int? value) =>
+      value == null ? null : pvsCatchPhase.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<pvsCatchPhase> reader = _pvsCatchPhaseReader();
+}
+
+class _pvsCatchPhaseReader extends fb.Reader<pvsCatchPhase> {
+  const _pvsCatchPhaseReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  pvsCatchPhase read(fb.BufferContext bc, int offset) =>
+      pvsCatchPhase.fromValue(const fb.Uint8Reader().read(bc, offset));
 }
 
 ///  Piloted Vehicle Step (PVS)
@@ -729,6 +934,931 @@ class PVSQuaternionObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Deterministic ocean sea-state summary passed to WASM buoyancy solvers (matches OceanSpectrum.cpp).
+class PVSOceanState {
+  PVSOceanState._(this._bc, this._bcOffset);
+  factory PVSOceanState(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PVSOceanState> reader = _PVSOceanStateReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  True when vehicle position lies over navigable ocean water.
+  bool get OVER_WATER => const fb.BoolReader().vTableGet(_bc, _bcOffset, 4, false);
+  bool get overWater => OVER_WATER;
+  ///  Local mean sea-surface elevation above reference ellipsoid, m.
+  double get MEAN_SURFACE_HEIGHT_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get meanSurfaceHeightM => MEAN_SURFACE_HEIGHT_M;
+  ///  Local instantaneous displaced wave height above mean surface, m.
+  double get WAVE_HEIGHT_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get waveHeightM => WAVE_HEIGHT_M;
+  ///  Local wave surface outward normal in body-fixed ENU axes.
+  PVSVector? get WAVE_NORMAL_ENU => PVSVector.reader.vTableGetNullable(_bc, _bcOffset, 10);
+  PVSVector? get waveNormalEnu => WAVE_NORMAL_ENU;
+  ///  Local orbital water particle velocity in ENU axes, m/s.
+  PVSVector? get WATER_VELOCITY_ENU_M_S => PVSVector.reader.vTableGetNullable(_bc, _bcOffset, 12);
+  PVSVector? get waterVelocityEnuMS => WATER_VELOCITY_ENU_M_S;
+  ///  Significant wave height (Hs) driving sea state, m.
+  double get SIGNIFICANT_WAVE_HEIGHT_M => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get significantWaveHeightM => SIGNIFICANT_WAVE_HEIGHT_M;
+  ///  Surface wind speed and heading used by JONSWAP spectrum, m/s and rad.
+  double get WIND_SPEED_M_S => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get windSpeedMS => WIND_SPEED_M_S;
+  double get WIND_HEADING_RAD => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get windHeadingRad => WIND_HEADING_RAD;
+
+  @override
+  String toString() {
+    return 'PVSOceanState{overWater: ${overWater}, meanSurfaceHeightM: ${meanSurfaceHeightM}, waveHeightM: ${waveHeightM}, waveNormalEnu: ${waveNormalEnu}, waterVelocityEnuMS: ${waterVelocityEnuMS}, significantWaveHeightM: ${significantWaveHeightM}, windSpeedMS: ${windSpeedMS}, windHeadingRad: ${windHeadingRad}}';
+  }
+}
+
+class _PVSOceanStateReader extends fb.TableReader<PVSOceanState> {
+  const _PVSOceanStateReader();
+
+  @override
+  PVSOceanState createObject(fb.BufferContext bc, int offset) =>
+    PVSOceanState._(bc, offset);
+}
+
+class PVSOceanStateBuilder {
+  PVSOceanStateBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(8);
+  }
+
+  int addOverWater(bool? OVER_WATER) {
+    fbBuilder.addBool(0, OVER_WATER);
+    return fbBuilder.offset;
+  }
+  int addMeanSurfaceHeightM(double? MEAN_SURFACE_HEIGHT_M) {
+    fbBuilder.addFloat64(1, MEAN_SURFACE_HEIGHT_M);
+    return fbBuilder.offset;
+  }
+  int addWaveHeightM(double? WAVE_HEIGHT_M) {
+    fbBuilder.addFloat64(2, WAVE_HEIGHT_M);
+    return fbBuilder.offset;
+  }
+  int addWaveNormalEnu(int offset) {
+    fbBuilder.addStruct(3, offset);
+    return fbBuilder.offset;
+  }
+  int addWaterVelocityEnuMS(int offset) {
+    fbBuilder.addStruct(4, offset);
+    return fbBuilder.offset;
+  }
+  int addSignificantWaveHeightM(double? SIGNIFICANT_WAVE_HEIGHT_M) {
+    fbBuilder.addFloat32(5, SIGNIFICANT_WAVE_HEIGHT_M);
+    return fbBuilder.offset;
+  }
+  int addWindSpeedMS(double? WIND_SPEED_M_S) {
+    fbBuilder.addFloat32(6, WIND_SPEED_M_S);
+    return fbBuilder.offset;
+  }
+  int addWindHeadingRad(double? WIND_HEADING_RAD) {
+    fbBuilder.addFloat32(7, WIND_HEADING_RAD);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PVSOceanStateObjectBuilder extends fb.ObjectBuilder {
+  final bool? _OVER_WATER;
+  final double? _MEAN_SURFACE_HEIGHT_M;
+  final double? _WAVE_HEIGHT_M;
+  final PVSVectorObjectBuilder? _WAVE_NORMAL_ENU;
+  final PVSVectorObjectBuilder? _WATER_VELOCITY_ENU_M_S;
+  final double? _SIGNIFICANT_WAVE_HEIGHT_M;
+  final double? _WIND_SPEED_M_S;
+  final double? _WIND_HEADING_RAD;
+
+  PVSOceanStateObjectBuilder({
+    bool? OVER_WATER,
+    bool? overWater,
+    double? MEAN_SURFACE_HEIGHT_M,
+    double? meanSurfaceHeightM,
+    double? WAVE_HEIGHT_M,
+    double? waveHeightM,
+    PVSVectorObjectBuilder? WAVE_NORMAL_ENU,
+    PVSVectorObjectBuilder? waveNormalEnu,
+    PVSVectorObjectBuilder? WATER_VELOCITY_ENU_M_S,
+    PVSVectorObjectBuilder? waterVelocityEnuMS,
+    double? SIGNIFICANT_WAVE_HEIGHT_M,
+    double? significantWaveHeightM,
+    double? WIND_SPEED_M_S,
+    double? windSpeedMS,
+    double? WIND_HEADING_RAD,
+    double? windHeadingRad,
+  })
+      : _OVER_WATER = overWater ?? OVER_WATER,
+        _MEAN_SURFACE_HEIGHT_M = meanSurfaceHeightM ?? MEAN_SURFACE_HEIGHT_M,
+        _WAVE_HEIGHT_M = waveHeightM ?? WAVE_HEIGHT_M,
+        _WAVE_NORMAL_ENU = waveNormalEnu ?? WAVE_NORMAL_ENU,
+        _WATER_VELOCITY_ENU_M_S = waterVelocityEnuMS ?? WATER_VELOCITY_ENU_M_S,
+        _SIGNIFICANT_WAVE_HEIGHT_M = significantWaveHeightM ?? SIGNIFICANT_WAVE_HEIGHT_M,
+        _WIND_SPEED_M_S = windSpeedMS ?? WIND_SPEED_M_S,
+        _WIND_HEADING_RAD = windHeadingRad ?? WIND_HEADING_RAD;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(8);
+    fbBuilder.addBool(0, _OVER_WATER);
+    fbBuilder.addFloat64(1, _MEAN_SURFACE_HEIGHT_M);
+    fbBuilder.addFloat64(2, _WAVE_HEIGHT_M);
+    if (_WAVE_NORMAL_ENU != null) {
+      fbBuilder.addStruct(3, _WAVE_NORMAL_ENU!.finish(fbBuilder));
+    }
+    if (_WATER_VELOCITY_ENU_M_S != null) {
+      fbBuilder.addStruct(4, _WATER_VELOCITY_ENU_M_S!.finish(fbBuilder));
+    }
+    fbBuilder.addFloat32(5, _SIGNIFICANT_WAVE_HEIGHT_M);
+    fbBuilder.addFloat32(6, _WIND_SPEED_M_S);
+    fbBuilder.addFloat32(7, _WIND_HEADING_RAD);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Event emitted when a stage, strap-on booster, or fairing half separates into a live child actor.
+class PVSStageSeparationEvent {
+  PVSStageSeparationEvent._(this._bc, this._bcOffset);
+  factory PVSStageSeparationEvent(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PVSStageSeparationEvent> reader = _PVSStageSeparationEventReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Unique identifier for the newly spawned child actor.
+  String? get CHILD_ACTOR_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get childActorId => CHILD_ACTOR_ID;
+  ///  Part or sub-assembly ID within the parent $VAS/$VAM.
+  String? get SUBASSEMBLY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get subassemblyId => SUBASSEMBLY_ID;
+  ///  Stage index that separated.
+  int get STAGE_INDEX => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 8, -1);
+  int get stageIndex => STAGE_INDEX;
+  ///  Initial state of the child actor in the center's fixed frame, m and m/s.
+  PVSVector? get POSITION_FIXED_M => PVSVector.reader.vTableGetNullable(_bc, _bcOffset, 10);
+  PVSVector? get positionFixedM => POSITION_FIXED_M;
+  PVSVector? get VELOCITY_FIXED_M_S => PVSVector.reader.vTableGetNullable(_bc, _bcOffset, 12);
+  PVSVector? get velocityFixedMS => VELOCITY_FIXED_M_S;
+  PVSQuaternion? get BODY_TO_FIXED => PVSQuaternion.reader.vTableGetNullable(_bc, _bcOffset, 14);
+  PVSQuaternion? get bodyToFixed => BODY_TO_FIXED;
+  PVSVector? get BODY_RATES_FIXED_RAD_S => PVSVector.reader.vTableGetNullable(_bc, _bcOffset, 16);
+  PVSVector? get bodyRatesFixedRadS => BODY_RATES_FIXED_RAD_S;
+  ///  Remaining dry and propellant mass of the separated sub-stack, kg.
+  double get DRY_MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get dryMassKg => DRY_MASS_KG;
+  double get PROPELLANT_MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get propellantMassKg => PROPELLANT_MASS_KG;
+  ///  Separation epoch in simulation seconds.
+  double get EVENT_SIM_TIME_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get eventSimTimeS => EVENT_SIM_TIME_S;
+
+  @override
+  String toString() {
+    return 'PVSStageSeparationEvent{childActorId: ${childActorId}, subassemblyId: ${subassemblyId}, stageIndex: ${stageIndex}, positionFixedM: ${positionFixedM}, velocityFixedMS: ${velocityFixedMS}, bodyToFixed: ${bodyToFixed}, bodyRatesFixedRadS: ${bodyRatesFixedRadS}, dryMassKg: ${dryMassKg}, propellantMassKg: ${propellantMassKg}, eventSimTimeS: ${eventSimTimeS}}';
+  }
+}
+
+class _PVSStageSeparationEventReader extends fb.TableReader<PVSStageSeparationEvent> {
+  const _PVSStageSeparationEventReader();
+
+  @override
+  PVSStageSeparationEvent createObject(fb.BufferContext bc, int offset) =>
+    PVSStageSeparationEvent._(bc, offset);
+}
+
+class PVSStageSeparationEventBuilder {
+  PVSStageSeparationEventBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(10);
+  }
+
+  int addChildActorIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addSubassemblyIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addStageIndex(int? STAGE_INDEX) {
+    fbBuilder.addInt16(2, STAGE_INDEX);
+    return fbBuilder.offset;
+  }
+  int addPositionFixedM(int offset) {
+    fbBuilder.addStruct(3, offset);
+    return fbBuilder.offset;
+  }
+  int addVelocityFixedMS(int offset) {
+    fbBuilder.addStruct(4, offset);
+    return fbBuilder.offset;
+  }
+  int addBodyToFixed(int offset) {
+    fbBuilder.addStruct(5, offset);
+    return fbBuilder.offset;
+  }
+  int addBodyRatesFixedRadS(int offset) {
+    fbBuilder.addStruct(6, offset);
+    return fbBuilder.offset;
+  }
+  int addDryMassKg(double? DRY_MASS_KG) {
+    fbBuilder.addFloat64(7, DRY_MASS_KG);
+    return fbBuilder.offset;
+  }
+  int addPropellantMassKg(double? PROPELLANT_MASS_KG) {
+    fbBuilder.addFloat64(8, PROPELLANT_MASS_KG);
+    return fbBuilder.offset;
+  }
+  int addEventSimTimeS(double? EVENT_SIM_TIME_S) {
+    fbBuilder.addFloat64(9, EVENT_SIM_TIME_S);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PVSStageSeparationEventObjectBuilder extends fb.ObjectBuilder {
+  final String? _CHILD_ACTOR_ID;
+  final String? _SUBASSEMBLY_ID;
+  final int? _STAGE_INDEX;
+  final PVSVectorObjectBuilder? _POSITION_FIXED_M;
+  final PVSVectorObjectBuilder? _VELOCITY_FIXED_M_S;
+  final PVSQuaternionObjectBuilder? _BODY_TO_FIXED;
+  final PVSVectorObjectBuilder? _BODY_RATES_FIXED_RAD_S;
+  final double? _DRY_MASS_KG;
+  final double? _PROPELLANT_MASS_KG;
+  final double? _EVENT_SIM_TIME_S;
+
+  PVSStageSeparationEventObjectBuilder({
+    String? CHILD_ACTOR_ID,
+    String? childActorId,
+    String? SUBASSEMBLY_ID,
+    String? subassemblyId,
+    int? STAGE_INDEX,
+    int? stageIndex,
+    PVSVectorObjectBuilder? POSITION_FIXED_M,
+    PVSVectorObjectBuilder? positionFixedM,
+    PVSVectorObjectBuilder? VELOCITY_FIXED_M_S,
+    PVSVectorObjectBuilder? velocityFixedMS,
+    PVSQuaternionObjectBuilder? BODY_TO_FIXED,
+    PVSQuaternionObjectBuilder? bodyToFixed,
+    PVSVectorObjectBuilder? BODY_RATES_FIXED_RAD_S,
+    PVSVectorObjectBuilder? bodyRatesFixedRadS,
+    double? DRY_MASS_KG,
+    double? dryMassKg,
+    double? PROPELLANT_MASS_KG,
+    double? propellantMassKg,
+    double? EVENT_SIM_TIME_S,
+    double? eventSimTimeS,
+  })
+      : _CHILD_ACTOR_ID = childActorId ?? CHILD_ACTOR_ID,
+        _SUBASSEMBLY_ID = subassemblyId ?? SUBASSEMBLY_ID,
+        _STAGE_INDEX = stageIndex ?? STAGE_INDEX,
+        _POSITION_FIXED_M = positionFixedM ?? POSITION_FIXED_M,
+        _VELOCITY_FIXED_M_S = velocityFixedMS ?? VELOCITY_FIXED_M_S,
+        _BODY_TO_FIXED = bodyToFixed ?? BODY_TO_FIXED,
+        _BODY_RATES_FIXED_RAD_S = bodyRatesFixedRadS ?? BODY_RATES_FIXED_RAD_S,
+        _DRY_MASS_KG = dryMassKg ?? DRY_MASS_KG,
+        _PROPELLANT_MASS_KG = propellantMassKg ?? PROPELLANT_MASS_KG,
+        _EVENT_SIM_TIME_S = eventSimTimeS ?? EVENT_SIM_TIME_S;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? CHILD_ACTOR_IDOffset = _CHILD_ACTOR_ID == null ? null
+        : fbBuilder.writeString(_CHILD_ACTOR_ID!);
+    final int? SUBASSEMBLY_IDOffset = _SUBASSEMBLY_ID == null ? null
+        : fbBuilder.writeString(_SUBASSEMBLY_ID!);
+    fbBuilder.startTable(10);
+    fbBuilder.addOffset(0, CHILD_ACTOR_IDOffset);
+    fbBuilder.addOffset(1, SUBASSEMBLY_IDOffset);
+    fbBuilder.addInt16(2, _STAGE_INDEX);
+    if (_POSITION_FIXED_M != null) {
+      fbBuilder.addStruct(3, _POSITION_FIXED_M!.finish(fbBuilder));
+    }
+    if (_VELOCITY_FIXED_M_S != null) {
+      fbBuilder.addStruct(4, _VELOCITY_FIXED_M_S!.finish(fbBuilder));
+    }
+    if (_BODY_TO_FIXED != null) {
+      fbBuilder.addStruct(5, _BODY_TO_FIXED!.finish(fbBuilder));
+    }
+    if (_BODY_RATES_FIXED_RAD_S != null) {
+      fbBuilder.addStruct(6, _BODY_RATES_FIXED_RAD_S!.finish(fbBuilder));
+    }
+    fbBuilder.addFloat64(7, _DRY_MASS_KG);
+    fbBuilder.addFloat64(8, _PROPELLANT_MASS_KG);
+    fbBuilder.addFloat64(9, _EVENT_SIM_TIME_S);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Lightweight breakup trigger emitted on 120 Hz $PVS; downstream blast/damage modules emit full $BLT/$DMG.
+class PVSBreakupEvent {
+  PVSBreakupEvent._(this._bc, this._bcOffset);
+  factory PVSBreakupEvent(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PVSBreakupEvent> reader = _PVSBreakupEventReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  String? get EVENT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get eventId => EVENT_ID;
+  pvsBreakupCause get CAUSE => pvsBreakupCause.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  ///  Part instance ID where structural or thermal failure initiated.
+  String? get FAILED_PART_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get failedPartId => FAILED_PART_ID;
+  ///  Location and velocity of breakup in center fixed axes, m and m/s.
+  PVSVector? get POSITION_FIXED_M => PVSVector.reader.vTableGetNullable(_bc, _bcOffset, 10);
+  PVSVector? get positionFixedM => POSITION_FIXED_M;
+  PVSVector? get VELOCITY_FIXED_M_S => PVSVector.reader.vTableGetNullable(_bc, _bcOffset, 12);
+  PVSVector? get velocityFixedMS => VELOCITY_FIXED_M_S;
+  ///  Remaining liquid/solid propellant mass available for deflagration ($BLT), kg.
+  double get PROPELLANT_MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get propellantMassKg => PROPELLANT_MASS_KG;
+  ///  Propellant chemistry label (e.g. "LOX/RP-1", "LOX/CH4", "LOX/LH2", "APCP").
+  String? get PROPELLANT_TYPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get propellantType => PROPELLANT_TYPE;
+  ///  Peak impact or overload energy, J.
+  double get FAILURE_ENERGY_J => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get failureEnergyJ => FAILURE_ENERGY_J;
+  double get EVENT_SIM_TIME_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get eventSimTimeS => EVENT_SIM_TIME_S;
+
+  @override
+  String toString() {
+    return 'PVSBreakupEvent{eventId: ${eventId}, CAUSE: ${CAUSE}, failedPartId: ${failedPartId}, positionFixedM: ${positionFixedM}, velocityFixedMS: ${velocityFixedMS}, propellantMassKg: ${propellantMassKg}, propellantType: ${propellantType}, failureEnergyJ: ${failureEnergyJ}, eventSimTimeS: ${eventSimTimeS}}';
+  }
+}
+
+class _PVSBreakupEventReader extends fb.TableReader<PVSBreakupEvent> {
+  const _PVSBreakupEventReader();
+
+  @override
+  PVSBreakupEvent createObject(fb.BufferContext bc, int offset) =>
+    PVSBreakupEvent._(bc, offset);
+}
+
+class PVSBreakupEventBuilder {
+  PVSBreakupEventBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(9);
+  }
+
+  int addEventIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addCause(pvsBreakupCause? CAUSE) {
+    fbBuilder.addUint8(1, CAUSE?.value);
+    return fbBuilder.offset;
+  }
+  int addFailedPartIdOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addPositionFixedM(int offset) {
+    fbBuilder.addStruct(3, offset);
+    return fbBuilder.offset;
+  }
+  int addVelocityFixedMS(int offset) {
+    fbBuilder.addStruct(4, offset);
+    return fbBuilder.offset;
+  }
+  int addPropellantMassKg(double? PROPELLANT_MASS_KG) {
+    fbBuilder.addFloat64(5, PROPELLANT_MASS_KG);
+    return fbBuilder.offset;
+  }
+  int addPropellantTypeOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addFailureEnergyJ(double? FAILURE_ENERGY_J) {
+    fbBuilder.addFloat64(7, FAILURE_ENERGY_J);
+    return fbBuilder.offset;
+  }
+  int addEventSimTimeS(double? EVENT_SIM_TIME_S) {
+    fbBuilder.addFloat64(8, EVENT_SIM_TIME_S);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PVSBreakupEventObjectBuilder extends fb.ObjectBuilder {
+  final String? _EVENT_ID;
+  final pvsBreakupCause? _CAUSE;
+  final String? _FAILED_PART_ID;
+  final PVSVectorObjectBuilder? _POSITION_FIXED_M;
+  final PVSVectorObjectBuilder? _VELOCITY_FIXED_M_S;
+  final double? _PROPELLANT_MASS_KG;
+  final String? _PROPELLANT_TYPE;
+  final double? _FAILURE_ENERGY_J;
+  final double? _EVENT_SIM_TIME_S;
+
+  PVSBreakupEventObjectBuilder({
+    String? EVENT_ID,
+    String? eventId,
+    pvsBreakupCause? CAUSE,
+    String? FAILED_PART_ID,
+    String? failedPartId,
+    PVSVectorObjectBuilder? POSITION_FIXED_M,
+    PVSVectorObjectBuilder? positionFixedM,
+    PVSVectorObjectBuilder? VELOCITY_FIXED_M_S,
+    PVSVectorObjectBuilder? velocityFixedMS,
+    double? PROPELLANT_MASS_KG,
+    double? propellantMassKg,
+    String? PROPELLANT_TYPE,
+    String? propellantType,
+    double? FAILURE_ENERGY_J,
+    double? failureEnergyJ,
+    double? EVENT_SIM_TIME_S,
+    double? eventSimTimeS,
+  })
+      : _EVENT_ID = eventId ?? EVENT_ID,
+        _CAUSE = CAUSE,
+        _FAILED_PART_ID = failedPartId ?? FAILED_PART_ID,
+        _POSITION_FIXED_M = positionFixedM ?? POSITION_FIXED_M,
+        _VELOCITY_FIXED_M_S = velocityFixedMS ?? VELOCITY_FIXED_M_S,
+        _PROPELLANT_MASS_KG = propellantMassKg ?? PROPELLANT_MASS_KG,
+        _PROPELLANT_TYPE = propellantType ?? PROPELLANT_TYPE,
+        _FAILURE_ENERGY_J = failureEnergyJ ?? FAILURE_ENERGY_J,
+        _EVENT_SIM_TIME_S = eventSimTimeS ?? EVENT_SIM_TIME_S;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? EVENT_IDOffset = _EVENT_ID == null ? null
+        : fbBuilder.writeString(_EVENT_ID!);
+    final int? FAILED_PART_IDOffset = _FAILED_PART_ID == null ? null
+        : fbBuilder.writeString(_FAILED_PART_ID!);
+    final int? PROPELLANT_TYPEOffset = _PROPELLANT_TYPE == null ? null
+        : fbBuilder.writeString(_PROPELLANT_TYPE!);
+    fbBuilder.startTable(9);
+    fbBuilder.addOffset(0, EVENT_IDOffset);
+    fbBuilder.addUint8(1, _CAUSE?.value);
+    fbBuilder.addOffset(2, FAILED_PART_IDOffset);
+    if (_POSITION_FIXED_M != null) {
+      fbBuilder.addStruct(3, _POSITION_FIXED_M!.finish(fbBuilder));
+    }
+    if (_VELOCITY_FIXED_M_S != null) {
+      fbBuilder.addStruct(4, _VELOCITY_FIXED_M_S!.finish(fbBuilder));
+    }
+    fbBuilder.addFloat64(5, _PROPELLANT_MASS_KG);
+    fbBuilder.addOffset(6, PROPELLANT_TYPEOffset);
+    fbBuilder.addFloat64(7, _FAILURE_ENERGY_J);
+    fbBuilder.addFloat64(8, _EVENT_SIM_TIME_S);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Live physical state of one parachute canopy for single-draw instanced ParachuteBatch rendering.
+class PVSParachuteState {
+  PVSParachuteState._(this._bc, this._bcOffset);
+  factory PVSParachuteState(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PVSParachuteState> reader = _PVSParachuteStateReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  int get CHUTE_INDEX => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get chuteIndex => CHUTE_INDEX;
+  pvsParachutePhase get PHASE => pvsParachutePhase.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  ///  Canopy inflation fraction [0, 1].
+  double get INFLATION_FRACTION => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get inflationFraction => INFLATION_FRACTION;
+  ///  Riser attachment point in body axes, m.
+  PVSVector? get ANCHOR_BODY_M => PVSVector.reader.vTableGetNullable(_bc, _bcOffset, 10);
+  PVSVector? get anchorBodyM => ANCHOR_BODY_M;
+  ///  Canopy axis orientation in body axes (from anchor toward canopy apex).
+  PVSQuaternion? get CANOPY_TO_BODY => PVSQuaternion.reader.vTableGetNullable(_bc, _bcOffset, 12);
+  PVSQuaternion? get canopyToBody => CANOPY_TO_BODY;
+  ///  Effective inflated canopy radius and riser length, m.
+  double get CANOPY_RADIUS_M => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get canopyRadiusM => CANOPY_RADIUS_M;
+  double get RISER_LENGTH_M => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get riserLengthM => RISER_LENGTH_M;
+  ///  Current aerodynamic tension on risers, N.
+  double get TENSION_N => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get tensionN => TENSION_N;
+
+  @override
+  String toString() {
+    return 'PVSParachuteState{chuteIndex: ${chuteIndex}, PHASE: ${PHASE}, inflationFraction: ${inflationFraction}, anchorBodyM: ${anchorBodyM}, canopyToBody: ${canopyToBody}, canopyRadiusM: ${canopyRadiusM}, riserLengthM: ${riserLengthM}, tensionN: ${tensionN}}';
+  }
+}
+
+class _PVSParachuteStateReader extends fb.TableReader<PVSParachuteState> {
+  const _PVSParachuteStateReader();
+
+  @override
+  PVSParachuteState createObject(fb.BufferContext bc, int offset) =>
+    PVSParachuteState._(bc, offset);
+}
+
+class PVSParachuteStateBuilder {
+  PVSParachuteStateBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(8);
+  }
+
+  int addChuteIndex(int? CHUTE_INDEX) {
+    fbBuilder.addUint8(0, CHUTE_INDEX);
+    return fbBuilder.offset;
+  }
+  int addPhase(pvsParachutePhase? PHASE) {
+    fbBuilder.addUint8(1, PHASE?.value);
+    return fbBuilder.offset;
+  }
+  int addInflationFraction(double? INFLATION_FRACTION) {
+    fbBuilder.addFloat32(2, INFLATION_FRACTION);
+    return fbBuilder.offset;
+  }
+  int addAnchorBodyM(int offset) {
+    fbBuilder.addStruct(3, offset);
+    return fbBuilder.offset;
+  }
+  int addCanopyToBody(int offset) {
+    fbBuilder.addStruct(4, offset);
+    return fbBuilder.offset;
+  }
+  int addCanopyRadiusM(double? CANOPY_RADIUS_M) {
+    fbBuilder.addFloat32(5, CANOPY_RADIUS_M);
+    return fbBuilder.offset;
+  }
+  int addRiserLengthM(double? RISER_LENGTH_M) {
+    fbBuilder.addFloat32(6, RISER_LENGTH_M);
+    return fbBuilder.offset;
+  }
+  int addTensionN(double? TENSION_N) {
+    fbBuilder.addFloat64(7, TENSION_N);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PVSParachuteStateObjectBuilder extends fb.ObjectBuilder {
+  final int? _CHUTE_INDEX;
+  final pvsParachutePhase? _PHASE;
+  final double? _INFLATION_FRACTION;
+  final PVSVectorObjectBuilder? _ANCHOR_BODY_M;
+  final PVSQuaternionObjectBuilder? _CANOPY_TO_BODY;
+  final double? _CANOPY_RADIUS_M;
+  final double? _RISER_LENGTH_M;
+  final double? _TENSION_N;
+
+  PVSParachuteStateObjectBuilder({
+    int? CHUTE_INDEX,
+    int? chuteIndex,
+    pvsParachutePhase? PHASE,
+    double? INFLATION_FRACTION,
+    double? inflationFraction,
+    PVSVectorObjectBuilder? ANCHOR_BODY_M,
+    PVSVectorObjectBuilder? anchorBodyM,
+    PVSQuaternionObjectBuilder? CANOPY_TO_BODY,
+    PVSQuaternionObjectBuilder? canopyToBody,
+    double? CANOPY_RADIUS_M,
+    double? canopyRadiusM,
+    double? RISER_LENGTH_M,
+    double? riserLengthM,
+    double? TENSION_N,
+    double? tensionN,
+  })
+      : _CHUTE_INDEX = chuteIndex ?? CHUTE_INDEX,
+        _PHASE = PHASE,
+        _INFLATION_FRACTION = inflationFraction ?? INFLATION_FRACTION,
+        _ANCHOR_BODY_M = anchorBodyM ?? ANCHOR_BODY_M,
+        _CANOPY_TO_BODY = canopyToBody ?? CANOPY_TO_BODY,
+        _CANOPY_RADIUS_M = canopyRadiusM ?? CANOPY_RADIUS_M,
+        _RISER_LENGTH_M = riserLengthM ?? RISER_LENGTH_M,
+        _TENSION_N = tensionN ?? TENSION_N;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(8);
+    fbBuilder.addUint8(0, _CHUTE_INDEX);
+    fbBuilder.addUint8(1, _PHASE?.value);
+    fbBuilder.addFloat32(2, _INFLATION_FRACTION);
+    if (_ANCHOR_BODY_M != null) {
+      fbBuilder.addStruct(3, _ANCHOR_BODY_M!.finish(fbBuilder));
+    }
+    if (_CANOPY_TO_BODY != null) {
+      fbBuilder.addStruct(4, _CANOPY_TO_BODY!.finish(fbBuilder));
+    }
+    fbBuilder.addFloat32(5, _CANOPY_RADIUS_M);
+    fbBuilder.addFloat32(6, _RISER_LENGTH_M);
+    fbBuilder.addFloat64(7, _TENSION_N);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Live ocean splashdown buoyancy and uprighting state.
+class PVSBuoyancyState {
+  PVSBuoyancyState._(this._bc, this._bcOffset);
+  factory PVSBuoyancyState(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PVSBuoyancyState> reader = _PVSBuoyancyStateReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  double get SUBMERGED_VOLUME_M3 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
+  double get submergedVolumeM3 => SUBMERGED_VOLUME_M3;
+  double get DRAFT_M => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get draftM => DRAFT_M;
+  double get BUOYANCY_FORCE_N => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get buoyancyForceN => BUOYANCY_FORCE_N;
+  double get UPRIGHTING_BAGS_INFLATION => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get uprightingBagsInflation => UPRIGHTING_BAGS_INFLATION;
+  bool get STABLE_UPRIGHT => const fb.BoolReader().vTableGet(_bc, _bcOffset, 12, false);
+  bool get stableUpright => STABLE_UPRIGHT;
+
+  @override
+  String toString() {
+    return 'PVSBuoyancyState{submergedVolumeM3: ${submergedVolumeM3}, draftM: ${draftM}, buoyancyForceN: ${buoyancyForceN}, uprightingBagsInflation: ${uprightingBagsInflation}, stableUpright: ${stableUpright}}';
+  }
+}
+
+class _PVSBuoyancyStateReader extends fb.TableReader<PVSBuoyancyState> {
+  const _PVSBuoyancyStateReader();
+
+  @override
+  PVSBuoyancyState createObject(fb.BufferContext bc, int offset) =>
+    PVSBuoyancyState._(bc, offset);
+}
+
+class PVSBuoyancyStateBuilder {
+  PVSBuoyancyStateBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addSubmergedVolumeM3(double? SUBMERGED_VOLUME_M3) {
+    fbBuilder.addFloat64(0, SUBMERGED_VOLUME_M3);
+    return fbBuilder.offset;
+  }
+  int addDraftM(double? DRAFT_M) {
+    fbBuilder.addFloat32(1, DRAFT_M);
+    return fbBuilder.offset;
+  }
+  int addBuoyancyForceN(double? BUOYANCY_FORCE_N) {
+    fbBuilder.addFloat64(2, BUOYANCY_FORCE_N);
+    return fbBuilder.offset;
+  }
+  int addUprightingBagsInflation(double? UPRIGHTING_BAGS_INFLATION) {
+    fbBuilder.addFloat32(3, UPRIGHTING_BAGS_INFLATION);
+    return fbBuilder.offset;
+  }
+  int addStableUpright(bool? STABLE_UPRIGHT) {
+    fbBuilder.addBool(4, STABLE_UPRIGHT);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PVSBuoyancyStateObjectBuilder extends fb.ObjectBuilder {
+  final double? _SUBMERGED_VOLUME_M3;
+  final double? _DRAFT_M;
+  final double? _BUOYANCY_FORCE_N;
+  final double? _UPRIGHTING_BAGS_INFLATION;
+  final bool? _STABLE_UPRIGHT;
+
+  PVSBuoyancyStateObjectBuilder({
+    double? SUBMERGED_VOLUME_M3,
+    double? submergedVolumeM3,
+    double? DRAFT_M,
+    double? draftM,
+    double? BUOYANCY_FORCE_N,
+    double? buoyancyForceN,
+    double? UPRIGHTING_BAGS_INFLATION,
+    double? uprightingBagsInflation,
+    bool? STABLE_UPRIGHT,
+    bool? stableUpright,
+  })
+      : _SUBMERGED_VOLUME_M3 = submergedVolumeM3 ?? SUBMERGED_VOLUME_M3,
+        _DRAFT_M = draftM ?? DRAFT_M,
+        _BUOYANCY_FORCE_N = buoyancyForceN ?? BUOYANCY_FORCE_N,
+        _UPRIGHTING_BAGS_INFLATION = uprightingBagsInflation ?? UPRIGHTING_BAGS_INFLATION,
+        _STABLE_UPRIGHT = stableUpright ?? STABLE_UPRIGHT;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(5);
+    fbBuilder.addFloat64(0, _SUBMERGED_VOLUME_M3);
+    fbBuilder.addFloat32(1, _DRAFT_M);
+    fbBuilder.addFloat64(2, _BUOYANCY_FORCE_N);
+    fbBuilder.addFloat32(3, _UPRIGHTING_BAGS_INFLATION);
+    fbBuilder.addBool(4, _STABLE_UPRIGHT);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Live booster tower catch-arm state.
+class PVSCatchState {
+  PVSCatchState._(this._bc, this._bcOffset);
+  factory PVSCatchState(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PVSCatchState> reader = _PVSCatchStateReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  pvsCatchPhase get PHASE => pvsCatchPhase.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  String? get TOWER_SITE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get towerSiteId => TOWER_SITE_ID;
+  ///  Lateral and vertical offset from nominal catch point, m.
+  PVSVector? get OFFSET_TOWER_M => PVSVector.reader.vTableGetNullable(_bc, _bcOffset, 8);
+  PVSVector? get offsetTowerM => OFFSET_TOWER_M;
+  double get CLOSING_SPEED_M_S => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get closingSpeedMS => CLOSING_SPEED_M_S;
+  double get ARM_CLOSURE_FRACTION => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get armClosureFraction => ARM_CLOSURE_FRACTION;
+
+  @override
+  String toString() {
+    return 'PVSCatchState{PHASE: ${PHASE}, towerSiteId: ${towerSiteId}, offsetTowerM: ${offsetTowerM}, closingSpeedMS: ${closingSpeedMS}, armClosureFraction: ${armClosureFraction}}';
+  }
+}
+
+class _PVSCatchStateReader extends fb.TableReader<PVSCatchState> {
+  const _PVSCatchStateReader();
+
+  @override
+  PVSCatchState createObject(fb.BufferContext bc, int offset) =>
+    PVSCatchState._(bc, offset);
+}
+
+class PVSCatchStateBuilder {
+  PVSCatchStateBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addPhase(pvsCatchPhase? PHASE) {
+    fbBuilder.addUint8(0, PHASE?.value);
+    return fbBuilder.offset;
+  }
+  int addTowerSiteIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addOffsetTowerM(int offset) {
+    fbBuilder.addStruct(2, offset);
+    return fbBuilder.offset;
+  }
+  int addClosingSpeedMS(double? CLOSING_SPEED_M_S) {
+    fbBuilder.addFloat32(3, CLOSING_SPEED_M_S);
+    return fbBuilder.offset;
+  }
+  int addArmClosureFraction(double? ARM_CLOSURE_FRACTION) {
+    fbBuilder.addFloat32(4, ARM_CLOSURE_FRACTION);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PVSCatchStateObjectBuilder extends fb.ObjectBuilder {
+  final pvsCatchPhase? _PHASE;
+  final String? _TOWER_SITE_ID;
+  final PVSVectorObjectBuilder? _OFFSET_TOWER_M;
+  final double? _CLOSING_SPEED_M_S;
+  final double? _ARM_CLOSURE_FRACTION;
+
+  PVSCatchStateObjectBuilder({
+    pvsCatchPhase? PHASE,
+    String? TOWER_SITE_ID,
+    String? towerSiteId,
+    PVSVectorObjectBuilder? OFFSET_TOWER_M,
+    PVSVectorObjectBuilder? offsetTowerM,
+    double? CLOSING_SPEED_M_S,
+    double? closingSpeedMS,
+    double? ARM_CLOSURE_FRACTION,
+    double? armClosureFraction,
+  })
+      : _PHASE = PHASE,
+        _TOWER_SITE_ID = towerSiteId ?? TOWER_SITE_ID,
+        _OFFSET_TOWER_M = offsetTowerM ?? OFFSET_TOWER_M,
+        _CLOSING_SPEED_M_S = closingSpeedMS ?? CLOSING_SPEED_M_S,
+        _ARM_CLOSURE_FRACTION = armClosureFraction ?? ARM_CLOSURE_FRACTION;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? TOWER_SITE_IDOffset = _TOWER_SITE_ID == null ? null
+        : fbBuilder.writeString(_TOWER_SITE_ID!);
+    fbBuilder.startTable(5);
+    fbBuilder.addUint8(0, _PHASE?.value);
+    fbBuilder.addOffset(1, TOWER_SITE_IDOffset);
+    if (_OFFSET_TOWER_M != null) {
+      fbBuilder.addStruct(2, _OFFSET_TOWER_M!.finish(fbBuilder));
+    }
+    fbBuilder.addFloat32(3, _CLOSING_SPEED_M_S);
+    fbBuilder.addFloat32(4, _ARM_CLOSURE_FRACTION);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Starts a session, or starts it over.
 class PVSStartState {
   PVSStartState._(this._bc, this._bcOffset);
@@ -781,10 +1911,19 @@ class PVSStartState {
   ///  PVSOutput.CHECKPOINT of the same module version and vehicle. When it is
   ///  given the session goes on from there and only VEHICLE_ID is read beside it.
   List<int>? get CHECKPOINT => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 28);
+  ///  CIDv1 of a compiled $VAS assembly for data-driven multi-part flight.
+  String? get ASSEMBLY_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 30);
+  String? get assemblyCid => ASSEMBLY_CID;
+  ///  Real launch complex $SIT.ID for ON_PAD placement.
+  String? get PAD_SITE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 32);
+  String? get padSiteId => PAD_SITE_ID;
+  ///  Optional inline compiled $VAS bytes for offline/unsaved VAB test flights.
+  List<int>? get ASSEMBLY_BYTES => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 34);
+  List<int>? get assemblyBytes => ASSEMBLY_BYTES;
 
   @override
   String toString() {
-    return 'PVSStartState{vehicleId: ${vehicleId}, epochTaiS: ${epochTaiS}, centerNaifId: ${centerNaifId}, PLACEMENT: ${PLACEMENT}, positionFixedM: ${positionFixedM}, velocityFixedMS: ${velocityFixedMS}, bodyToFixed: ${bodyToFixed}, bodyRatesFixedRadS: ${bodyRatesFixedRadS}, orbitHeightM: ${orbitHeightM}, orbitNormalInertial: ${orbitNormalInertial}, orbitSideInertial: ${orbitSideInertial}, fuelFraction: ${fuelFraction}, CHECKPOINT: ${CHECKPOINT}}';
+    return 'PVSStartState{vehicleId: ${vehicleId}, epochTaiS: ${epochTaiS}, centerNaifId: ${centerNaifId}, PLACEMENT: ${PLACEMENT}, positionFixedM: ${positionFixedM}, velocityFixedMS: ${velocityFixedMS}, bodyToFixed: ${bodyToFixed}, bodyRatesFixedRadS: ${bodyRatesFixedRadS}, orbitHeightM: ${orbitHeightM}, orbitNormalInertial: ${orbitNormalInertial}, orbitSideInertial: ${orbitSideInertial}, fuelFraction: ${fuelFraction}, CHECKPOINT: ${CHECKPOINT}, assemblyCid: ${assemblyCid}, padSiteId: ${padSiteId}, assemblyBytes: ${assemblyBytes}}';
   }
 }
 
@@ -802,7 +1941,7 @@ class PVSStartStateBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(13);
+    fbBuilder.startTable(16);
   }
 
   int addVehicleIdOffset(int? offset) {
@@ -857,6 +1996,18 @@ class PVSStartStateBuilder {
     fbBuilder.addOffset(12, offset);
     return fbBuilder.offset;
   }
+  int addAssemblyCidOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addPadSiteIdOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
+  int addAssemblyBytesOffset(int? offset) {
+    fbBuilder.addOffset(15, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -877,6 +2028,9 @@ class PVSStartStateObjectBuilder extends fb.ObjectBuilder {
   final PVSVectorObjectBuilder? _ORBIT_SIDE_INERTIAL;
   final double? _FUEL_FRACTION;
   final List<int>? _CHECKPOINT;
+  final String? _ASSEMBLY_CID;
+  final String? _PAD_SITE_ID;
+  final List<int>? _ASSEMBLY_BYTES;
 
   PVSStartStateObjectBuilder({
     String? VEHICLE_ID,
@@ -903,6 +2057,12 @@ class PVSStartStateObjectBuilder extends fb.ObjectBuilder {
     double? FUEL_FRACTION,
     double? fuelFraction,
     List<int>? CHECKPOINT,
+    String? ASSEMBLY_CID,
+    String? assemblyCid,
+    String? PAD_SITE_ID,
+    String? padSiteId,
+    List<int>? ASSEMBLY_BYTES,
+    List<int>? assemblyBytes,
   })
       : _VEHICLE_ID = vehicleId ?? VEHICLE_ID,
         _EPOCH_TAI_S = epochTaiS ?? EPOCH_TAI_S,
@@ -916,7 +2076,10 @@ class PVSStartStateObjectBuilder extends fb.ObjectBuilder {
         _ORBIT_NORMAL_INERTIAL = orbitNormalInertial ?? ORBIT_NORMAL_INERTIAL,
         _ORBIT_SIDE_INERTIAL = orbitSideInertial ?? ORBIT_SIDE_INERTIAL,
         _FUEL_FRACTION = fuelFraction ?? FUEL_FRACTION,
-        _CHECKPOINT = CHECKPOINT;
+        _CHECKPOINT = CHECKPOINT,
+        _ASSEMBLY_CID = assemblyCid ?? ASSEMBLY_CID,
+        _PAD_SITE_ID = padSiteId ?? PAD_SITE_ID,
+        _ASSEMBLY_BYTES = assemblyBytes ?? ASSEMBLY_BYTES;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -925,7 +2088,13 @@ class PVSStartStateObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_VEHICLE_ID!);
     final int? CHECKPOINTOffset = _CHECKPOINT == null ? null
         : fbBuilder.writeListUint8(_CHECKPOINT!);
-    fbBuilder.startTable(13);
+    final int? ASSEMBLY_CIDOffset = _ASSEMBLY_CID == null ? null
+        : fbBuilder.writeString(_ASSEMBLY_CID!);
+    final int? PAD_SITE_IDOffset = _PAD_SITE_ID == null ? null
+        : fbBuilder.writeString(_PAD_SITE_ID!);
+    final int? ASSEMBLY_BYTESOffset = _ASSEMBLY_BYTES == null ? null
+        : fbBuilder.writeListUint8(_ASSEMBLY_BYTES!);
+    fbBuilder.startTable(16);
     fbBuilder.addOffset(0, VEHICLE_IDOffset);
     fbBuilder.addFloat64(1, _EPOCH_TAI_S);
     fbBuilder.addInt32(2, _CENTER_NAIF_ID);
@@ -951,6 +2120,9 @@ class PVSStartStateObjectBuilder extends fb.ObjectBuilder {
     }
     fbBuilder.addFloat32(11, _FUEL_FRACTION);
     fbBuilder.addOffset(12, CHECKPOINTOffset);
+    fbBuilder.addOffset(13, ASSEMBLY_CIDOffset);
+    fbBuilder.addOffset(14, PAD_SITE_IDOffset);
+    fbBuilder.addOffset(15, ASSEMBLY_BYTESOffset);
     return fbBuilder.endTable();
   }
 
@@ -1039,10 +2211,31 @@ class PVSControls {
   bool get firePrimary => FIRE_PRIMARY;
   bool get FIRE_SECONDARY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 50, false);
   bool get fireSecondary => FIRE_SECONDARY;
+  ///  True triggers the next staging event in the compiled assembly.
+  bool get STAGE_TRIGGER => const fb.BoolReader().vTableGet(_bc, _bcOffset, 52, false);
+  bool get stageTrigger => STAGE_TRIGGER;
+  ///  True initiates launch escape / flight abort sequence.
+  bool get ABORT_TRIGGER => const fb.BoolReader().vTableGet(_bc, _bcOffset, 54, false);
+  bool get abortTrigger => ABORT_TRIGGER;
+  ///  True commands release of pad hold-down clamps once thrust permits.
+  bool get RELEASE_CLAMPS => const fb.BoolReader().vTableGet(_bc, _bcOffset, 56, false);
+  bool get releaseClamps => RELEASE_CLAMPS;
+  ///  True commands next parachute stage deployment.
+  bool get DEPLOY_CHUTES => const fb.BoolReader().vTableGet(_bc, _bcOffset, 58, false);
+  bool get deployChutes => DEPLOY_CHUTES;
+  ///  True enables reaction control thrusters.
+  bool get RCS_ENABLED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 60, false);
+  bool get rcsEnabled => RCS_ENABLED;
+  ///  Bitmask of active $VAS flight action groups (bit i = group i).
+  int get ACTION_GROUP_MASK => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 62, 0);
+  int get actionGroupMask => ACTION_GROUP_MASK;
+  ///  Aerodynamic grid-fin / body-flap control authority gain [0, 1].
+  double get GRID_FIN_GAIN => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 64, double.nan);
+  double get gridFinGain => GRID_FIN_GAIN;
 
   @override
   String toString() {
-    return 'PVSControls{PITCH: ${PITCH}, ROLL: ${ROLL}, YAW: ${YAW}, pitchTrim: ${pitchTrim}, THROTTLE: ${THROTTLE}, engineThrottles: ${engineThrottles}, BOOST: ${BOOST}, STEERING: ${STEERING}, DRIVE: ${DRIVE}, brakeLeft: ${brakeLeft}, brakeRight: ${brakeRight}, parkingBrake: ${parkingBrake}, FLAPS: ${FLAPS}, gearDown: ${gearDown}, speedBrake: ${speedBrake}, TRANSLATION: ${TRANSLATION}, ASSIST: ${ASSIST}, targetNaifId: ${targetNaifId}, turretYawRate: ${turretYawRate}, turretPitchRate: ${turretPitchRate}, turretYawRad: ${turretYawRad}, turretPitchRad: ${turretPitchRad}, firePrimary: ${firePrimary}, fireSecondary: ${fireSecondary}}';
+    return 'PVSControls{PITCH: ${PITCH}, ROLL: ${ROLL}, YAW: ${YAW}, pitchTrim: ${pitchTrim}, THROTTLE: ${THROTTLE}, engineThrottles: ${engineThrottles}, BOOST: ${BOOST}, STEERING: ${STEERING}, DRIVE: ${DRIVE}, brakeLeft: ${brakeLeft}, brakeRight: ${brakeRight}, parkingBrake: ${parkingBrake}, FLAPS: ${FLAPS}, gearDown: ${gearDown}, speedBrake: ${speedBrake}, TRANSLATION: ${TRANSLATION}, ASSIST: ${ASSIST}, targetNaifId: ${targetNaifId}, turretYawRate: ${turretYawRate}, turretPitchRate: ${turretPitchRate}, turretYawRad: ${turretYawRad}, turretPitchRad: ${turretPitchRad}, firePrimary: ${firePrimary}, fireSecondary: ${fireSecondary}, stageTrigger: ${stageTrigger}, abortTrigger: ${abortTrigger}, releaseClamps: ${releaseClamps}, deployChutes: ${deployChutes}, rcsEnabled: ${rcsEnabled}, actionGroupMask: ${actionGroupMask}, gridFinGain: ${gridFinGain}}';
   }
 }
 
@@ -1060,7 +2253,7 @@ class PVSControlsBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(24);
+    fbBuilder.startTable(31);
   }
 
   int addPitch(double? PITCH) {
@@ -1159,6 +2352,34 @@ class PVSControlsBuilder {
     fbBuilder.addBool(23, FIRE_SECONDARY);
     return fbBuilder.offset;
   }
+  int addStageTrigger(bool? STAGE_TRIGGER) {
+    fbBuilder.addBool(24, STAGE_TRIGGER);
+    return fbBuilder.offset;
+  }
+  int addAbortTrigger(bool? ABORT_TRIGGER) {
+    fbBuilder.addBool(25, ABORT_TRIGGER);
+    return fbBuilder.offset;
+  }
+  int addReleaseClamps(bool? RELEASE_CLAMPS) {
+    fbBuilder.addBool(26, RELEASE_CLAMPS);
+    return fbBuilder.offset;
+  }
+  int addDeployChutes(bool? DEPLOY_CHUTES) {
+    fbBuilder.addBool(27, DEPLOY_CHUTES);
+    return fbBuilder.offset;
+  }
+  int addRcsEnabled(bool? RCS_ENABLED) {
+    fbBuilder.addBool(28, RCS_ENABLED);
+    return fbBuilder.offset;
+  }
+  int addActionGroupMask(int? ACTION_GROUP_MASK) {
+    fbBuilder.addUint32(29, ACTION_GROUP_MASK);
+    return fbBuilder.offset;
+  }
+  int addGridFinGain(double? GRID_FIN_GAIN) {
+    fbBuilder.addFloat32(30, GRID_FIN_GAIN);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1190,6 +2411,13 @@ class PVSControlsObjectBuilder extends fb.ObjectBuilder {
   final double? _TURRET_PITCH_RAD;
   final bool? _FIRE_PRIMARY;
   final bool? _FIRE_SECONDARY;
+  final bool? _STAGE_TRIGGER;
+  final bool? _ABORT_TRIGGER;
+  final bool? _RELEASE_CLAMPS;
+  final bool? _DEPLOY_CHUTES;
+  final bool? _RCS_ENABLED;
+  final int? _ACTION_GROUP_MASK;
+  final double? _GRID_FIN_GAIN;
 
   PVSControlsObjectBuilder({
     double? PITCH,
@@ -1230,6 +2458,20 @@ class PVSControlsObjectBuilder extends fb.ObjectBuilder {
     bool? firePrimary,
     bool? FIRE_SECONDARY,
     bool? fireSecondary,
+    bool? STAGE_TRIGGER,
+    bool? stageTrigger,
+    bool? ABORT_TRIGGER,
+    bool? abortTrigger,
+    bool? RELEASE_CLAMPS,
+    bool? releaseClamps,
+    bool? DEPLOY_CHUTES,
+    bool? deployChutes,
+    bool? RCS_ENABLED,
+    bool? rcsEnabled,
+    int? ACTION_GROUP_MASK,
+    int? actionGroupMask,
+    double? GRID_FIN_GAIN,
+    double? gridFinGain,
   })
       : _PITCH = PITCH,
         _ROLL = ROLL,
@@ -1254,14 +2496,21 @@ class PVSControlsObjectBuilder extends fb.ObjectBuilder {
         _TURRET_YAW_RAD = turretYawRad ?? TURRET_YAW_RAD,
         _TURRET_PITCH_RAD = turretPitchRad ?? TURRET_PITCH_RAD,
         _FIRE_PRIMARY = firePrimary ?? FIRE_PRIMARY,
-        _FIRE_SECONDARY = fireSecondary ?? FIRE_SECONDARY;
+        _FIRE_SECONDARY = fireSecondary ?? FIRE_SECONDARY,
+        _STAGE_TRIGGER = stageTrigger ?? STAGE_TRIGGER,
+        _ABORT_TRIGGER = abortTrigger ?? ABORT_TRIGGER,
+        _RELEASE_CLAMPS = releaseClamps ?? RELEASE_CLAMPS,
+        _DEPLOY_CHUTES = deployChutes ?? DEPLOY_CHUTES,
+        _RCS_ENABLED = rcsEnabled ?? RCS_ENABLED,
+        _ACTION_GROUP_MASK = actionGroupMask ?? ACTION_GROUP_MASK,
+        _GRID_FIN_GAIN = gridFinGain ?? GRID_FIN_GAIN;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? ENGINE_THROTTLESOffset = _ENGINE_THROTTLES == null ? null
         : fbBuilder.writeListFloat32(_ENGINE_THROTTLES!);
-    fbBuilder.startTable(24);
+    fbBuilder.startTable(31);
     fbBuilder.addFloat32(0, _PITCH);
     fbBuilder.addFloat32(1, _ROLL);
     fbBuilder.addFloat32(2, _YAW);
@@ -1288,6 +2537,13 @@ class PVSControlsObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat32(21, _TURRET_PITCH_RAD);
     fbBuilder.addBool(22, _FIRE_PRIMARY);
     fbBuilder.addBool(23, _FIRE_SECONDARY);
+    fbBuilder.addBool(24, _STAGE_TRIGGER);
+    fbBuilder.addBool(25, _ABORT_TRIGGER);
+    fbBuilder.addBool(26, _RELEASE_CLAMPS);
+    fbBuilder.addBool(27, _DEPLOY_CHUTES);
+    fbBuilder.addBool(28, _RCS_ENABLED);
+    fbBuilder.addUint32(29, _ACTION_GROUP_MASK);
+    fbBuilder.addFloat32(30, _GRID_FIN_GAIN);
     return fbBuilder.endTable();
   }
 
@@ -2071,10 +3327,12 @@ class PVSInput {
   ///  Asks for PVSOutput.CHECKPOINT.
   bool get WANT_CHECKPOINT => const fb.BoolReader().vTableGet(_bc, _bcOffset, 24, false);
   bool get wantCheckpoint => WANT_CHECKPOINT;
+  ///  Deterministic ocean sea-state summary for splashdown buoyancy solvers.
+  PVSOceanState? get OCEAN => PVSOceanState.reader.vTableGetNullable(_bc, _bcOffset, 26);
 
   @override
   String toString() {
-    return 'PVSInput{START: ${START}, simTimeS: ${simTimeS}, stepS: ${stepS}, stepCount: ${stepCount}, CONTROLS: ${CONTROLS}, centerNaifId: ${centerNaifId}, BODIES: ${BODIES}, gravityFixedMS2: ${gravityFixedMS2}, AIR: ${AIR}, GROUND: ${GROUND}, wantCheckpoint: ${wantCheckpoint}}';
+    return 'PVSInput{START: ${START}, simTimeS: ${simTimeS}, stepS: ${stepS}, stepCount: ${stepCount}, CONTROLS: ${CONTROLS}, centerNaifId: ${centerNaifId}, BODIES: ${BODIES}, gravityFixedMS2: ${gravityFixedMS2}, AIR: ${AIR}, GROUND: ${GROUND}, wantCheckpoint: ${wantCheckpoint}, OCEAN: ${OCEAN}}';
   }
 }
 
@@ -2092,7 +3350,7 @@ class PVSInputBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(11);
+    fbBuilder.startTable(12);
   }
 
   int addStartOffset(int? offset) {
@@ -2139,6 +3397,10 @@ class PVSInputBuilder {
     fbBuilder.addBool(10, WANT_CHECKPOINT);
     return fbBuilder.offset;
   }
+  int addOceanOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2157,6 +3419,7 @@ class PVSInputObjectBuilder extends fb.ObjectBuilder {
   final PVSAirObjectBuilder? _AIR;
   final PVSGroundObjectBuilder? _GROUND;
   final bool? _WANT_CHECKPOINT;
+  final PVSOceanStateObjectBuilder? _OCEAN;
 
   PVSInputObjectBuilder({
     PVSStartStateObjectBuilder? START,
@@ -2176,6 +3439,7 @@ class PVSInputObjectBuilder extends fb.ObjectBuilder {
     PVSGroundObjectBuilder? GROUND,
     bool? WANT_CHECKPOINT,
     bool? wantCheckpoint,
+    PVSOceanStateObjectBuilder? OCEAN,
   })
       : _START = START,
         _SIM_TIME_S = simTimeS ?? SIM_TIME_S,
@@ -2187,7 +3451,8 @@ class PVSInputObjectBuilder extends fb.ObjectBuilder {
         _GRAVITY_FIXED_M_S2 = gravityFixedMS2 ?? GRAVITY_FIXED_M_S2,
         _AIR = AIR,
         _GROUND = GROUND,
-        _WANT_CHECKPOINT = wantCheckpoint ?? WANT_CHECKPOINT;
+        _WANT_CHECKPOINT = wantCheckpoint ?? WANT_CHECKPOINT,
+        _OCEAN = OCEAN;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2198,7 +3463,8 @@ class PVSInputObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_BODIES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? AIROffset = _AIR?.getOrCreateOffset(fbBuilder);
     final int? GROUNDOffset = _GROUND?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(11);
+    final int? OCEANOffset = _OCEAN?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(12);
     fbBuilder.addOffset(0, STARTOffset);
     fbBuilder.addFloat64(1, _SIM_TIME_S);
     fbBuilder.addFloat64(2, _STEP_S);
@@ -2212,6 +3478,7 @@ class PVSInputObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(8, AIROffset);
     fbBuilder.addOffset(9, GROUNDOffset);
     fbBuilder.addBool(10, _WANT_CHECKPOINT);
+    fbBuilder.addOffset(11, OCEANOffset);
     return fbBuilder.endTable();
   }
 
@@ -2318,10 +3585,31 @@ class PVSInstruments {
   ///  Until TRANSFER_TO_TARGET is in orbit there, s.
   double get TIME_TO_ARRIVAL_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 58, double.nan);
   double get timeToArrivalS => TIME_TO_ARRIVAL_S;
+  ///  Freestream aerodynamic dynamic pressure, Pa.
+  double get DYNAMIC_PRESSURE_PA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 60, double.nan);
+  double get dynamicPressurePa => DYNAMIC_PRESSURE_PA;
+  ///  Convective stagnation heat flux (Sutton-Graves), W/m^2.
+  double get STAGNATION_HEAT_FLUX_W_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 62, double.nan);
+  double get stagnationHeatFluxWM2 => STAGNATION_HEAT_FLUX_W_M2;
+  ///  Active flight stage index (0 = liftoff stage); -1 when unstaged.
+  int get ACTIVE_STAGE_INDEX => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 64, -1);
+  int get activeStageIndex => ACTIVE_STAGE_INDEX;
+  ///  Current thrust-to-weight ratio relative to local gravity.
+  double get TWR_CURRENT => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 66, double.nan);
+  double get twrCurrent => TWR_CURRENT;
+  ///  Unit navball direction vectors in body axes (computed in WASM, zero JS orbital math).
+  PVSVector? get PROGRADE_BODY => PVSVector.reader.vTableGetNullable(_bc, _bcOffset, 68);
+  PVSVector? get progradeBody => PROGRADE_BODY;
+  PVSVector? get RADIAL_OUT_BODY => PVSVector.reader.vTableGetNullable(_bc, _bcOffset, 70);
+  PVSVector? get radialOutBody => RADIAL_OUT_BODY;
+  PVSVector? get NORMAL_BODY => PVSVector.reader.vTableGetNullable(_bc, _bcOffset, 72);
+  PVSVector? get normalBody => NORMAL_BODY;
+  PVSVector? get TARGET_BODY => PVSVector.reader.vTableGetNullable(_bc, _bcOffset, 74);
+  PVSVector? get targetBody => TARGET_BODY;
 
   @override
   String toString() {
-    return 'PVSInstruments{indicatedAirspeedMS: ${indicatedAirspeedMS}, trueAirspeedMS: ${trueAirspeedMS}, MACH: ${MACH}, groundSpeedMS: ${groundSpeedMS}, forwardSpeedMS: ${forwardSpeedMS}, verticalSpeedMS: ${verticalSpeedMS}, altitudeM: ${altitudeM}, altitudeDatum: ${altitudeDatum}, heightAboveGroundM: ${heightAboveGroundM}, angleOfAttackRad: ${angleOfAttackRad}, sideslipRad: ${sideslipRad}, loadFactorG: ${loadFactorG}, headingRad: ${headingRad}, pitchRad: ${pitchRad}, rollRad: ${rollRad}, trackRad: ${trackRad}, massKg: ${massKg}, fuelKg: ${fuelKg}, fuelFraction: ${fuelFraction}, deltaVLeftMS: ${deltaVLeftMS}, periapsisAltitudeM: ${periapsisAltitudeM}, apoapsisAltitudeM: ${apoapsisAltitudeM}, timeToPeriapsisS: ${timeToPeriapsisS}, timeToApoapsisS: ${timeToApoapsisS}, inertialSpeedMS: ${inertialSpeedMS}, targetDistanceM: ${targetDistanceM}, targetSpeedMS: ${targetSpeedMS}, timeToArrivalS: ${timeToArrivalS}}';
+    return 'PVSInstruments{indicatedAirspeedMS: ${indicatedAirspeedMS}, trueAirspeedMS: ${trueAirspeedMS}, MACH: ${MACH}, groundSpeedMS: ${groundSpeedMS}, forwardSpeedMS: ${forwardSpeedMS}, verticalSpeedMS: ${verticalSpeedMS}, altitudeM: ${altitudeM}, altitudeDatum: ${altitudeDatum}, heightAboveGroundM: ${heightAboveGroundM}, angleOfAttackRad: ${angleOfAttackRad}, sideslipRad: ${sideslipRad}, loadFactorG: ${loadFactorG}, headingRad: ${headingRad}, pitchRad: ${pitchRad}, rollRad: ${rollRad}, trackRad: ${trackRad}, massKg: ${massKg}, fuelKg: ${fuelKg}, fuelFraction: ${fuelFraction}, deltaVLeftMS: ${deltaVLeftMS}, periapsisAltitudeM: ${periapsisAltitudeM}, apoapsisAltitudeM: ${apoapsisAltitudeM}, timeToPeriapsisS: ${timeToPeriapsisS}, timeToApoapsisS: ${timeToApoapsisS}, inertialSpeedMS: ${inertialSpeedMS}, targetDistanceM: ${targetDistanceM}, targetSpeedMS: ${targetSpeedMS}, timeToArrivalS: ${timeToArrivalS}, dynamicPressurePa: ${dynamicPressurePa}, stagnationHeatFluxWM2: ${stagnationHeatFluxWM2}, activeStageIndex: ${activeStageIndex}, twrCurrent: ${twrCurrent}, progradeBody: ${progradeBody}, radialOutBody: ${radialOutBody}, normalBody: ${normalBody}, targetBody: ${targetBody}}';
   }
 }
 
@@ -2339,7 +3627,7 @@ class PVSInstrumentsBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(28);
+    fbBuilder.startTable(36);
   }
 
   int addIndicatedAirspeedMS(double? INDICATED_AIRSPEED_M_S) {
@@ -2454,6 +3742,38 @@ class PVSInstrumentsBuilder {
     fbBuilder.addFloat64(27, TIME_TO_ARRIVAL_S);
     return fbBuilder.offset;
   }
+  int addDynamicPressurePa(double? DYNAMIC_PRESSURE_PA) {
+    fbBuilder.addFloat64(28, DYNAMIC_PRESSURE_PA);
+    return fbBuilder.offset;
+  }
+  int addStagnationHeatFluxWM2(double? STAGNATION_HEAT_FLUX_W_M2) {
+    fbBuilder.addFloat64(29, STAGNATION_HEAT_FLUX_W_M2);
+    return fbBuilder.offset;
+  }
+  int addActiveStageIndex(int? ACTIVE_STAGE_INDEX) {
+    fbBuilder.addInt16(30, ACTIVE_STAGE_INDEX);
+    return fbBuilder.offset;
+  }
+  int addTwrCurrent(double? TWR_CURRENT) {
+    fbBuilder.addFloat32(31, TWR_CURRENT);
+    return fbBuilder.offset;
+  }
+  int addProgradeBody(int offset) {
+    fbBuilder.addStruct(32, offset);
+    return fbBuilder.offset;
+  }
+  int addRadialOutBody(int offset) {
+    fbBuilder.addStruct(33, offset);
+    return fbBuilder.offset;
+  }
+  int addNormalBody(int offset) {
+    fbBuilder.addStruct(34, offset);
+    return fbBuilder.offset;
+  }
+  int addTargetBody(int offset) {
+    fbBuilder.addStruct(35, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2489,6 +3809,14 @@ class PVSInstrumentsObjectBuilder extends fb.ObjectBuilder {
   final double? _TARGET_DISTANCE_M;
   final double? _TARGET_SPEED_M_S;
   final double? _TIME_TO_ARRIVAL_S;
+  final double? _DYNAMIC_PRESSURE_PA;
+  final double? _STAGNATION_HEAT_FLUX_W_M2;
+  final int? _ACTIVE_STAGE_INDEX;
+  final double? _TWR_CURRENT;
+  final PVSVectorObjectBuilder? _PROGRADE_BODY;
+  final PVSVectorObjectBuilder? _RADIAL_OUT_BODY;
+  final PVSVectorObjectBuilder? _NORMAL_BODY;
+  final PVSVectorObjectBuilder? _TARGET_BODY;
 
   PVSInstrumentsObjectBuilder({
     double? INDICATED_AIRSPEED_M_S,
@@ -2546,6 +3874,22 @@ class PVSInstrumentsObjectBuilder extends fb.ObjectBuilder {
     double? targetSpeedMS,
     double? TIME_TO_ARRIVAL_S,
     double? timeToArrivalS,
+    double? DYNAMIC_PRESSURE_PA,
+    double? dynamicPressurePa,
+    double? STAGNATION_HEAT_FLUX_W_M2,
+    double? stagnationHeatFluxWM2,
+    int? ACTIVE_STAGE_INDEX,
+    int? activeStageIndex,
+    double? TWR_CURRENT,
+    double? twrCurrent,
+    PVSVectorObjectBuilder? PROGRADE_BODY,
+    PVSVectorObjectBuilder? progradeBody,
+    PVSVectorObjectBuilder? RADIAL_OUT_BODY,
+    PVSVectorObjectBuilder? radialOutBody,
+    PVSVectorObjectBuilder? NORMAL_BODY,
+    PVSVectorObjectBuilder? normalBody,
+    PVSVectorObjectBuilder? TARGET_BODY,
+    PVSVectorObjectBuilder? targetBody,
   })
       : _INDICATED_AIRSPEED_M_S = indicatedAirspeedMS ?? INDICATED_AIRSPEED_M_S,
         _TRUE_AIRSPEED_M_S = trueAirspeedMS ?? TRUE_AIRSPEED_M_S,
@@ -2574,12 +3918,20 @@ class PVSInstrumentsObjectBuilder extends fb.ObjectBuilder {
         _INERTIAL_SPEED_M_S = inertialSpeedMS ?? INERTIAL_SPEED_M_S,
         _TARGET_DISTANCE_M = targetDistanceM ?? TARGET_DISTANCE_M,
         _TARGET_SPEED_M_S = targetSpeedMS ?? TARGET_SPEED_M_S,
-        _TIME_TO_ARRIVAL_S = timeToArrivalS ?? TIME_TO_ARRIVAL_S;
+        _TIME_TO_ARRIVAL_S = timeToArrivalS ?? TIME_TO_ARRIVAL_S,
+        _DYNAMIC_PRESSURE_PA = dynamicPressurePa ?? DYNAMIC_PRESSURE_PA,
+        _STAGNATION_HEAT_FLUX_W_M2 = stagnationHeatFluxWM2 ?? STAGNATION_HEAT_FLUX_W_M2,
+        _ACTIVE_STAGE_INDEX = activeStageIndex ?? ACTIVE_STAGE_INDEX,
+        _TWR_CURRENT = twrCurrent ?? TWR_CURRENT,
+        _PROGRADE_BODY = progradeBody ?? PROGRADE_BODY,
+        _RADIAL_OUT_BODY = radialOutBody ?? RADIAL_OUT_BODY,
+        _NORMAL_BODY = normalBody ?? NORMAL_BODY,
+        _TARGET_BODY = targetBody ?? TARGET_BODY;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
-    fbBuilder.startTable(28);
+    fbBuilder.startTable(36);
     fbBuilder.addFloat32(0, _INDICATED_AIRSPEED_M_S);
     fbBuilder.addFloat32(1, _TRUE_AIRSPEED_M_S);
     fbBuilder.addFloat32(2, _MACH);
@@ -2608,6 +3960,22 @@ class PVSInstrumentsObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(25, _TARGET_DISTANCE_M);
     fbBuilder.addFloat64(26, _TARGET_SPEED_M_S);
     fbBuilder.addFloat64(27, _TIME_TO_ARRIVAL_S);
+    fbBuilder.addFloat64(28, _DYNAMIC_PRESSURE_PA);
+    fbBuilder.addFloat64(29, _STAGNATION_HEAT_FLUX_W_M2);
+    fbBuilder.addInt16(30, _ACTIVE_STAGE_INDEX);
+    fbBuilder.addFloat32(31, _TWR_CURRENT);
+    if (_PROGRADE_BODY != null) {
+      fbBuilder.addStruct(32, _PROGRADE_BODY!.finish(fbBuilder));
+    }
+    if (_RADIAL_OUT_BODY != null) {
+      fbBuilder.addStruct(33, _RADIAL_OUT_BODY!.finish(fbBuilder));
+    }
+    if (_NORMAL_BODY != null) {
+      fbBuilder.addStruct(34, _NORMAL_BODY!.finish(fbBuilder));
+    }
+    if (_TARGET_BODY != null) {
+      fbBuilder.addStruct(35, _TARGET_BODY!.finish(fbBuilder));
+    }
     return fbBuilder.endTable();
   }
 
@@ -3396,10 +4764,28 @@ class PVSOutput {
   List<PVSWeaponState>? get WEAPONS => const fb.ListReader<PVSWeaponState>(PVSWeaponState.reader).vTableGetNullable(_bc, _bcOffset, 54);
   ///  Every shot fired during this call. Empty is none.
   List<PVSShot>? get SHOTS => const fb.ListReader<PVSShot>(PVSShot.reader).vTableGetNullable(_bc, _bcOffset, 56);
+  ///  Stage, booster, or fairing separations occurring during this step.
+  List<PVSStageSeparationEvent>? get STAGE_SEPARATION_EVENTS => const fb.ListReader<PVSStageSeparationEvent>(PVSStageSeparationEvent.reader).vTableGetNullable(_bc, _bcOffset, 58);
+  List<PVSStageSeparationEvent>? get stageSeparationEvents => STAGE_SEPARATION_EVENTS;
+  ///  Lightweight structural/thermal/impact failure triggers feeding $BLT/$DMG.
+  List<PVSBreakupEvent>? get BREAKUP_EVENTS => const fb.ListReader<PVSBreakupEvent>(PVSBreakupEvent.reader).vTableGetNullable(_bc, _bcOffset, 60);
+  List<PVSBreakupEvent>? get breakupEvents => BREAKUP_EVENTS;
+  ///  Live parachute canopy states for single-draw ParachuteBatch rendering.
+  List<PVSParachuteState>? get PARACHUTE_STATES => const fb.ListReader<PVSParachuteState>(PVSParachuteState.reader).vTableGetNullable(_bc, _bcOffset, 62);
+  List<PVSParachuteState>? get parachuteStates => PARACHUTE_STATES;
+  ///  Ocean splashdown buoyancy and uprighting state when over water.
+  PVSBuoyancyState? get BUOYANCY_STATE => PVSBuoyancyState.reader.vTableGetNullable(_bc, _bcOffset, 64);
+  PVSBuoyancyState? get buoyancyState => BUOYANCY_STATE;
+  ///  Booster tower catch corridor and capture state.
+  PVSCatchState? get CATCH_STATE => PVSCatchState.reader.vTableGetNullable(_bc, _bcOffset, 66);
+  PVSCatchState? get catchState => CATCH_STATE;
+  ///  True while pad hold-down clamps mechanically restrain the vehicle.
+  bool get CLAMPS_LOCKED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 68, false);
+  bool get clampsLocked => CLAMPS_LOCKED;
 
   @override
   String toString() {
-    return 'PVSOutput{simTimeS: ${simTimeS}, epochTaiS: ${epochTaiS}, centerNaifId: ${centerNaifId}, fixedFrame: ${fixedFrame}, inertialFrame: ${inertialFrame}, positionFixedM: ${positionFixedM}, velocityFixedMS: ${velocityFixedMS}, positionInertialM: ${positionInertialM}, velocityInertialMS: ${velocityInertialMS}, bodyToFixed: ${bodyToFixed}, bodyToInertial: ${bodyToInertial}, bodyRatesRadS: ${bodyRatesRadS}, accelerationInertialMS2: ${accelerationInertialMS2}, specificForceBodyMS2: ${specificForceBodyMS2}, PHASE: ${PHASE}, INSTRUMENTS: ${INSTRUMENTS}, ENGINES: ${ENGINES}, WHEELS: ${WHEELS}, PARTS: ${PARTS}, WARNINGS: ${WARNINGS}, CONTROLS: ${CONTROLS}, transferPhase: ${transferPhase}, airBasis: ${airBasis}, groundPatchId: ${groundPatchId}, CHECKPOINT: ${CHECKPOINT}, WEAPONS: ${WEAPONS}, SHOTS: ${SHOTS}}';
+    return 'PVSOutput{simTimeS: ${simTimeS}, epochTaiS: ${epochTaiS}, centerNaifId: ${centerNaifId}, fixedFrame: ${fixedFrame}, inertialFrame: ${inertialFrame}, positionFixedM: ${positionFixedM}, velocityFixedMS: ${velocityFixedMS}, positionInertialM: ${positionInertialM}, velocityInertialMS: ${velocityInertialMS}, bodyToFixed: ${bodyToFixed}, bodyToInertial: ${bodyToInertial}, bodyRatesRadS: ${bodyRatesRadS}, accelerationInertialMS2: ${accelerationInertialMS2}, specificForceBodyMS2: ${specificForceBodyMS2}, PHASE: ${PHASE}, INSTRUMENTS: ${INSTRUMENTS}, ENGINES: ${ENGINES}, WHEELS: ${WHEELS}, PARTS: ${PARTS}, WARNINGS: ${WARNINGS}, CONTROLS: ${CONTROLS}, transferPhase: ${transferPhase}, airBasis: ${airBasis}, groundPatchId: ${groundPatchId}, CHECKPOINT: ${CHECKPOINT}, WEAPONS: ${WEAPONS}, SHOTS: ${SHOTS}, stageSeparationEvents: ${stageSeparationEvents}, breakupEvents: ${breakupEvents}, parachuteStates: ${parachuteStates}, buoyancyState: ${buoyancyState}, catchState: ${catchState}, clampsLocked: ${clampsLocked}}';
   }
 }
 
@@ -3417,7 +4803,7 @@ class PVSOutputBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(27);
+    fbBuilder.startTable(33);
   }
 
   int addSimTimeS(double? SIM_TIME_S) {
@@ -3528,6 +4914,30 @@ class PVSOutputBuilder {
     fbBuilder.addOffset(26, offset);
     return fbBuilder.offset;
   }
+  int addStageSeparationEventsOffset(int? offset) {
+    fbBuilder.addOffset(27, offset);
+    return fbBuilder.offset;
+  }
+  int addBreakupEventsOffset(int? offset) {
+    fbBuilder.addOffset(28, offset);
+    return fbBuilder.offset;
+  }
+  int addParachuteStatesOffset(int? offset) {
+    fbBuilder.addOffset(29, offset);
+    return fbBuilder.offset;
+  }
+  int addBuoyancyStateOffset(int? offset) {
+    fbBuilder.addOffset(30, offset);
+    return fbBuilder.offset;
+  }
+  int addCatchStateOffset(int? offset) {
+    fbBuilder.addOffset(31, offset);
+    return fbBuilder.offset;
+  }
+  int addClampsLocked(bool? CLAMPS_LOCKED) {
+    fbBuilder.addBool(32, CLAMPS_LOCKED);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -3562,6 +4972,12 @@ class PVSOutputObjectBuilder extends fb.ObjectBuilder {
   final List<int>? _CHECKPOINT;
   final List<PVSWeaponStateObjectBuilder>? _WEAPONS;
   final List<PVSShotObjectBuilder>? _SHOTS;
+  final List<PVSStageSeparationEventObjectBuilder>? _STAGE_SEPARATION_EVENTS;
+  final List<PVSBreakupEventObjectBuilder>? _BREAKUP_EVENTS;
+  final List<PVSParachuteStateObjectBuilder>? _PARACHUTE_STATES;
+  final PVSBuoyancyStateObjectBuilder? _BUOYANCY_STATE;
+  final PVSCatchStateObjectBuilder? _CATCH_STATE;
+  final bool? _CLAMPS_LOCKED;
 
   PVSOutputObjectBuilder({
     double? SIM_TIME_S,
@@ -3608,6 +5024,18 @@ class PVSOutputObjectBuilder extends fb.ObjectBuilder {
     List<int>? CHECKPOINT,
     List<PVSWeaponStateObjectBuilder>? WEAPONS,
     List<PVSShotObjectBuilder>? SHOTS,
+    List<PVSStageSeparationEventObjectBuilder>? STAGE_SEPARATION_EVENTS,
+    List<PVSStageSeparationEventObjectBuilder>? stageSeparationEvents,
+    List<PVSBreakupEventObjectBuilder>? BREAKUP_EVENTS,
+    List<PVSBreakupEventObjectBuilder>? breakupEvents,
+    List<PVSParachuteStateObjectBuilder>? PARACHUTE_STATES,
+    List<PVSParachuteStateObjectBuilder>? parachuteStates,
+    PVSBuoyancyStateObjectBuilder? BUOYANCY_STATE,
+    PVSBuoyancyStateObjectBuilder? buoyancyState,
+    PVSCatchStateObjectBuilder? CATCH_STATE,
+    PVSCatchStateObjectBuilder? catchState,
+    bool? CLAMPS_LOCKED,
+    bool? clampsLocked,
   })
       : _SIM_TIME_S = simTimeS ?? SIM_TIME_S,
         _EPOCH_TAI_S = epochTaiS ?? EPOCH_TAI_S,
@@ -3635,7 +5063,13 @@ class PVSOutputObjectBuilder extends fb.ObjectBuilder {
         _GROUND_PATCH_ID = groundPatchId ?? GROUND_PATCH_ID,
         _CHECKPOINT = CHECKPOINT,
         _WEAPONS = WEAPONS,
-        _SHOTS = SHOTS;
+        _SHOTS = SHOTS,
+        _STAGE_SEPARATION_EVENTS = stageSeparationEvents ?? STAGE_SEPARATION_EVENTS,
+        _BREAKUP_EVENTS = breakupEvents ?? BREAKUP_EVENTS,
+        _PARACHUTE_STATES = parachuteStates ?? PARACHUTE_STATES,
+        _BUOYANCY_STATE = buoyancyState ?? BUOYANCY_STATE,
+        _CATCH_STATE = catchState ?? CATCH_STATE,
+        _CLAMPS_LOCKED = clampsLocked ?? CLAMPS_LOCKED;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3656,7 +5090,15 @@ class PVSOutputObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_WEAPONS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? SHOTSOffset = _SHOTS == null ? null
         : fbBuilder.writeList(_SHOTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(27);
+    final int? STAGE_SEPARATION_EVENTSOffset = _STAGE_SEPARATION_EVENTS == null ? null
+        : fbBuilder.writeList(_STAGE_SEPARATION_EVENTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? BREAKUP_EVENTSOffset = _BREAKUP_EVENTS == null ? null
+        : fbBuilder.writeList(_BREAKUP_EVENTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? PARACHUTE_STATESOffset = _PARACHUTE_STATES == null ? null
+        : fbBuilder.writeList(_PARACHUTE_STATES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? BUOYANCY_STATEOffset = _BUOYANCY_STATE?.getOrCreateOffset(fbBuilder);
+    final int? CATCH_STATEOffset = _CATCH_STATE?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(33);
     fbBuilder.addFloat64(0, _SIM_TIME_S);
     fbBuilder.addFloat64(1, _EPOCH_TAI_S);
     fbBuilder.addInt32(2, _CENTER_NAIF_ID);
@@ -3702,6 +5144,12 @@ class PVSOutputObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(24, CHECKPOINTOffset);
     fbBuilder.addOffset(25, WEAPONSOffset);
     fbBuilder.addOffset(26, SHOTSOffset);
+    fbBuilder.addOffset(27, STAGE_SEPARATION_EVENTSOffset);
+    fbBuilder.addOffset(28, BREAKUP_EVENTSOffset);
+    fbBuilder.addOffset(29, PARACHUTE_STATESOffset);
+    fbBuilder.addOffset(30, BUOYANCY_STATEOffset);
+    fbBuilder.addOffset(31, CATCH_STATEOffset);
+    fbBuilder.addBool(32, _CLAMPS_LOCKED);
     return fbBuilder.endTable();
   }
 

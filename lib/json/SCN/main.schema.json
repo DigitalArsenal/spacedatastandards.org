@@ -2800,6 +2800,66 @@
       "required" : ["SLOT_ID", "ASSET_STANDARD", "ASSET_RECORD_ID"],
       "additionalProperties" : false
     },
+    "SITLaunchPadSpec" : {
+      "type" : "object",
+      "description" : "Orbital launch pad geometry, safety corridor, and recovery hardware specifications.\nAll quantities in SI units; NaN / -1 mean not stated.",
+      "properties" : {
+        "MOUNT_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Launch mount elevation above local terrain surface, m."
+              },
+        "FLAME_TRENCH_AZIMUTH_DEG" : {
+                "type" : "number",
+                "description" : "Primary flame-trench exhaust exit azimuth, degrees clockwise from true north."
+              },
+        "CLAMP_RADIUS_M" : {
+                "type" : "number",
+                "description" : "Hold-down clamp ring radius from pad centerline, m."
+              },
+        "CLAMP_COUNT" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Number of pad hold-down clamps. -1: not stated."
+              },
+        "TOWER_OFFSET_EAST_M" : {
+                "type" : "number",
+                "description" : "Service/catch tower offset east and north of pad centerline, m."
+              },
+        "TOWER_OFFSET_NORTH_M" : {
+                "type" : "number"
+              },
+        "TOWER_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Service/catch tower total height above pad deck, m."
+              },
+        "CATCH_ARM_MIN_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Booster catch-arm vertical travel bounds above pad deck, m."
+              },
+        "CATCH_ARM_MAX_HEIGHT_M" : {
+                "type" : "number"
+              },
+        "DELUGE_FLOW_RATE_M3_S" : {
+                "type" : "number",
+                "description" : "Sound-suppression water deluge volumetric flow rate, m^3/s."
+              },
+        "LAUNCH_AZIMUTH_MIN_DEG" : {
+                "type" : "number",
+                "description" : "Permitted launch flight azimuth corridor, degrees clockwise from true north."
+              },
+        "LAUNCH_AZIMUTH_MAX_DEG" : {
+                "type" : "number"
+              },
+        "PAD_VAM_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the canonical pad complex 3D $VAM asset."
+              },
+        "CITATION" : {
+                "$ref" : "#/definitions/SITCitation",
+                "description" : "Source citation supporting these launch pad figures."
+              }
+      },
+      "additionalProperties" : false
+    },
     "SIT" : {
       "type" : "object",
       "description" : "Site Information Message",
@@ -2995,6 +3055,10 @@
         "ASSET_INVENTORY" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/SITAssetInventory"},
                 "description" : "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site."
+              },
+        "LAUNCH_PAD_SPEC" : {
+                "$ref" : "#/definitions/SITLaunchPadSpec",
+                "description" : "Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters."
               }
       },
       "additionalProperties" : false

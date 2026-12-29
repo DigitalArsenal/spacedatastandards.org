@@ -286,6 +286,8 @@ public struct SIT : IFlatbufferObject
   /// Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
   public SITAssetInventory? ASSET_INVENTORY(int j) { int o = __p.__offset(98); return o != 0 ? (SITAssetInventory?)(new SITAssetInventory()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int ASSET_INVENTORYLength { get { int o = __p.__offset(98); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.
+  public SITLaunchPadSpec? LAUNCH_PAD_SPEC { get { int o = __p.__offset(100); return o != 0 ? (SITLaunchPadSpec?)(new SITLaunchPadSpec()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<SIT> CreateSIT(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -335,8 +337,10 @@ public struct SIT : IFlatbufferObject
       Offset<OffshoreConstraints> OFFSHORE_CONSTRAINTSOffset = default(Offset<OffshoreConstraints>),
       uint ARRAY_ELEMENT_COUNT = 0,
       ushort MAX_SUBARRAY_COUNT = 0,
-      VectorOffset ASSET_INVENTORYOffset = default(VectorOffset)) {
-    builder.StartTable(48);
+      VectorOffset ASSET_INVENTORYOffset = default(VectorOffset),
+      Offset<SITLaunchPadSpec> LAUNCH_PAD_SPECOffset = default(Offset<SITLaunchPadSpec>)) {
+    builder.StartTable(49);
+    SIT.AddLAUNCH_PAD_SPEC(builder, LAUNCH_PAD_SPECOffset);
     SIT.AddASSET_INVENTORY(builder, ASSET_INVENTORYOffset);
     SIT.AddARRAY_ELEMENT_COUNT(builder, ARRAY_ELEMENT_COUNT);
     SIT.AddOFFSHORE_CONSTRAINTS(builder, OFFSHORE_CONSTRAINTSOffset);
@@ -388,7 +392,7 @@ public struct SIT : IFlatbufferObject
     return SIT.EndSIT(builder);
   }
 
-  public static void StartSIT(FlatBufferBuilder builder) { builder.StartTable(48); }
+  public static void StartSIT(FlatBufferBuilder builder) { builder.StartTable(49); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddABBREVIATION(FlatBufferBuilder builder, StringOffset ABBREVIATIONOffset) { builder.AddOffset(2, ABBREVIATIONOffset.Value, 0); }
@@ -472,6 +476,7 @@ public struct SIT : IFlatbufferObject
   public static VectorOffset CreateASSET_INVENTORYVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<SITAssetInventory>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateASSET_INVENTORYVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SITAssetInventory>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartASSET_INVENTORYVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddLAUNCH_PAD_SPEC(FlatBufferBuilder builder, Offset<SITLaunchPadSpec> LAUNCH_PAD_SPECOffset) { builder.AddOffset(48, LAUNCH_PAD_SPECOffset.Value, 0); }
   public static Offset<SIT> EndSIT(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SIT>(o);
@@ -539,6 +544,7 @@ public struct SIT : IFlatbufferObject
     _o.MAX_SUBARRAY_COUNT = this.MAX_SUBARRAY_COUNT;
     _o.ASSET_INVENTORY = new List<SITAssetInventoryT>();
     for (var _j = 0; _j < this.ASSET_INVENTORYLength; ++_j) {_o.ASSET_INVENTORY.Add(this.ASSET_INVENTORY(_j).HasValue ? this.ASSET_INVENTORY(_j).Value.UnPack() : null);}
+    _o.LAUNCH_PAD_SPEC = this.LAUNCH_PAD_SPEC.HasValue ? this.LAUNCH_PAD_SPEC.Value.UnPack() : null;
   }
   public static Offset<SIT> Pack(FlatBufferBuilder builder, SITT _o) {
     if (_o == null) return default(Offset<SIT>);
@@ -614,6 +620,7 @@ public struct SIT : IFlatbufferObject
       for (var _j = 0; _j < __ASSET_INVENTORY.Length; ++_j) { __ASSET_INVENTORY[_j] = SITAssetInventory.Pack(builder, _o.ASSET_INVENTORY[_j]); }
       _ASSET_INVENTORY = CreateASSET_INVENTORYVector(builder, __ASSET_INVENTORY);
     }
+    var _LAUNCH_PAD_SPEC = _o.LAUNCH_PAD_SPEC == null ? default(Offset<SITLaunchPadSpec>) : SITLaunchPadSpec.Pack(builder, _o.LAUNCH_PAD_SPEC);
     return CreateSIT(
       builder,
       _ID,
@@ -663,7 +670,8 @@ public struct SIT : IFlatbufferObject
       _OFFSHORE_CONSTRAINTS,
       _o.ARRAY_ELEMENT_COUNT,
       _o.MAX_SUBARRAY_COUNT,
-      _ASSET_INVENTORY);
+      _ASSET_INVENTORY,
+      _LAUNCH_PAD_SPEC);
   }
 }
 
@@ -717,6 +725,7 @@ public class SITT
   public uint ARRAY_ELEMENT_COUNT { get; set; }
   public ushort MAX_SUBARRAY_COUNT { get; set; }
   public List<SITAssetInventoryT> ASSET_INVENTORY { get; set; }
+  public SITLaunchPadSpecT LAUNCH_PAD_SPEC { get; set; }
 
   public SITT() {
     this.ID = null;
@@ -767,6 +776,7 @@ public class SITT
     this.ARRAY_ELEMENT_COUNT = 0;
     this.MAX_SUBARRAY_COUNT = 0;
     this.ASSET_INVENTORY = null;
+    this.LAUNCH_PAD_SPEC = null;
   }
   public static SITT DeserializeFromBinary(byte[] fbBuffer) {
     return SIT.GetRootAsSIT(new ByteBuffer(fbBuffer)).UnPack();
@@ -832,6 +842,7 @@ static public class SITVerify
       && verifier.VerifyField(tablePos, 94 /*ARRAY_ELEMENT_COUNT*/, 4 /*uint*/, 4, false)
       && verifier.VerifyField(tablePos, 96 /*MAX_SUBARRAY_COUNT*/, 2 /*ushort*/, 2, false)
       && verifier.VerifyVectorOfTables(tablePos, 98 /*ASSET_INVENTORY*/, SITAssetInventoryVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 100 /*LAUNCH_PAD_SPEC*/, SITLaunchPadSpecVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

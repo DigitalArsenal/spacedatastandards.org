@@ -255,6 +255,78 @@ class STAGE : Table() {
         get() {
             val o = __offset(46); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Rated axial structural load limit of this stage, N. NaN: not stated.
+     */
+    val maxAxialLoadN : Double
+        get() {
+            val o = __offset(48)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Rated lateral bending moment limit of this stage, N*m. NaN: not stated.
+     */
+    val maxBendingMomentNm : Double
+        get() {
+            val o = __offset(50)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Rated maximum dynamic pressure limit, Pa. NaN: not stated.
+     */
+    val maxDynamicPressurePa : Double
+        get() {
+            val o = __offset(52)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Rated stagnation heat flux limit, W/m^2. NaN: not stated.
+     */
+    val maxHeatFluxWM2 : Double
+        get() {
+            val o = __offset(54)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Separation impulse applied when this stage jettisons, N*s. NaN: not stated.
+     */
+    val separationImpulseNs : Double
+        get() {
+            val o = __offset(56)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Published stage unit cost, USD. NaN: not stated.
+     */
+    val unitCostUsd : Double
+        get() {
+            val o = __offset(58)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Calendar year of UNIT_COST_USD. -1: not stated.
+     */
+    val costYear : Short
+        get() {
+            val o = __offset(60)
+            return if(o != 0) bb.getShort(o + bb_pos) else -1
+        }
+    /**
+     * Mechanical mating interfaces supported by this stage.
+     */
+    fun attachInterfaces(j: Int) : ROCAttachInterface? = attachInterfaces(ROCAttachInterface(), j)
+    fun attachInterfaces(obj: ROCAttachInterface, j: Int) : ROCAttachInterface? {
+        val o = __offset(62)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val attachInterfacesLength : Int
+        get() {
+            val o = __offset(62); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSTAGE(_bb: ByteBuffer): STAGE = getRootAsSTAGE(_bb, STAGE())
@@ -262,8 +334,14 @@ class STAGE : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSTAGE(builder: FlatBufferBuilder, stageNumber: Int, enginesOffset: Int, fuelTypeOffset: Int, thrust: Double, burnDuration: Double, propellantMassKg: Double, dryMassKg: Double, figureSourcesOffset: Int, reusable: Boolean, recoveryMode: Byte, ratedReuseCycles: UShort, manufacturerEpmIdOffset: Int, compatiblePartnerStagesOffset: Int, hypersonicLOverD: Double, diameterM: Double, lengthM: Double, referenceAreaM2: Double, dragCoefficient: Double, ignitionDelayS: Double, separationOffsetS: Double, dropOnBurnout: Boolean, aeroPolarOffset: Int) : Int {
-            builder.startTable(22)
+        fun createSTAGE(builder: FlatBufferBuilder, stageNumber: Int, enginesOffset: Int, fuelTypeOffset: Int, thrust: Double, burnDuration: Double, propellantMassKg: Double, dryMassKg: Double, figureSourcesOffset: Int, reusable: Boolean, recoveryMode: Byte, ratedReuseCycles: UShort, manufacturerEpmIdOffset: Int, compatiblePartnerStagesOffset: Int, hypersonicLOverD: Double, diameterM: Double, lengthM: Double, referenceAreaM2: Double, dragCoefficient: Double, ignitionDelayS: Double, separationOffsetS: Double, dropOnBurnout: Boolean, aeroPolarOffset: Int, maxAxialLoadN: Double, maxBendingMomentNm: Double, maxDynamicPressurePa: Double, maxHeatFluxWM2: Double, separationImpulseNs: Double, unitCostUsd: Double, costYear: Short, attachInterfacesOffset: Int) : Int {
+            builder.startTable(30)
+            addUNITCOSTUSD(builder, unitCostUsd)
+            addSEPARATIONIMPULSENS(builder, separationImpulseNs)
+            addMAXHEATFLUXWM2(builder, maxHeatFluxWM2)
+            addMAXDYNAMICPRESSUREPA(builder, maxDynamicPressurePa)
+            addMAXBENDINGMOMENTNM(builder, maxBendingMomentNm)
+            addMAXAXIALLOADN(builder, maxAxialLoadN)
             addSEPARATIONOFFSETS(builder, separationOffsetS)
             addIGNITIONDELAYS(builder, ignitionDelayS)
             addDRAGCOEFFICIENT(builder, dragCoefficient)
@@ -275,6 +353,7 @@ class STAGE : Table() {
             addPROPELLANTMASSKG(builder, propellantMassKg)
             addBURNDURATION(builder, burnDuration)
             addTHRUST(builder, thrust)
+            addATTACHINTERFACES(builder, attachInterfacesOffset)
             addAEROPOLAR(builder, aeroPolarOffset)
             addCOMPATIBLEPARTNERSTAGES(builder, compatiblePartnerStagesOffset)
             addMANUFACTUREREPMID(builder, manufacturerEpmIdOffset)
@@ -282,13 +361,14 @@ class STAGE : Table() {
             addFUELTYPE(builder, fuelTypeOffset)
             addENGINES(builder, enginesOffset)
             addSTAGENUMBER(builder, stageNumber)
+            addCOSTYEAR(builder, costYear)
             addRATEDREUSECYCLES(builder, ratedReuseCycles)
             addDROPONBURNOUT(builder, dropOnBurnout)
             addRECOVERYMODE(builder, recoveryMode)
             addREUSABLE(builder, reusable)
             return endSTAGE(builder)
         }
-        fun startSTAGE(builder: FlatBufferBuilder) = builder.startTable(22)
+        fun startSTAGE(builder: FlatBufferBuilder) = builder.startTable(30)
         fun addSTAGENUMBER(builder: FlatBufferBuilder, stageNumber: Int) = builder.addInt(0, stageNumber, 0)
         fun addENGINES(builder: FlatBufferBuilder, engines: Int) = builder.addOffset(1, engines, 0)
         fun createEnginesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
@@ -343,6 +423,22 @@ class STAGE : Table() {
             return builder.endVector()
         }
         fun startAeroPolarVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addMAXAXIALLOADN(builder: FlatBufferBuilder, maxAxialLoadN: Double) = builder.addDouble(22, maxAxialLoadN, Double.NaN)
+        fun addMAXBENDINGMOMENTNM(builder: FlatBufferBuilder, maxBendingMomentNm: Double) = builder.addDouble(23, maxBendingMomentNm, Double.NaN)
+        fun addMAXDYNAMICPRESSUREPA(builder: FlatBufferBuilder, maxDynamicPressurePa: Double) = builder.addDouble(24, maxDynamicPressurePa, Double.NaN)
+        fun addMAXHEATFLUXWM2(builder: FlatBufferBuilder, maxHeatFluxWM2: Double) = builder.addDouble(25, maxHeatFluxWM2, Double.NaN)
+        fun addSEPARATIONIMPULSENS(builder: FlatBufferBuilder, separationImpulseNs: Double) = builder.addDouble(26, separationImpulseNs, Double.NaN)
+        fun addUNITCOSTUSD(builder: FlatBufferBuilder, unitCostUsd: Double) = builder.addDouble(27, unitCostUsd, Double.NaN)
+        fun addCOSTYEAR(builder: FlatBufferBuilder, costYear: Short) = builder.addShort(28, costYear, -1)
+        fun addATTACHINTERFACES(builder: FlatBufferBuilder, attachInterfaces: Int) = builder.addOffset(29, attachInterfaces, 0)
+        fun createAttachInterfacesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startAttachInterfacesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endSTAGE(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

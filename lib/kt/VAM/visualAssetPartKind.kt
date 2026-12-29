@@ -30,5 +30,14 @@ class visualAssetPartKind private constructor() {
          * A part of a kind not listed here; NAME says what it is.
          */
         const val OTHER: Byte = 5
+        const val ENGINE_CLUSTER: Byte = 6
+        const val INTERSTAGE: Byte = 7
+        const val GRID_FIN: Byte = 8
+        const val LANDING_LEG: Byte = 9
+        const val PARACHUTE: Byte = 10
+        const val DOCKING_PORT: Byte = 11
+        const val ROBOTIC_ARM: Byte = 12
+        const val OUTPOST_MODULE: Byte = 13
+        const val PAD_STRUCTURE: Byte = 14
     }
 }

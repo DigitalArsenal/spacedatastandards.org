@@ -8861,6 +8861,66 @@
       "required" : ["SLOT_ID", "ASSET_STANDARD", "ASSET_RECORD_ID"],
       "additionalProperties" : false
     },
+    "SITLaunchPadSpec" : {
+      "type" : "object",
+      "description" : "Orbital launch pad geometry, safety corridor, and recovery hardware specifications.\nAll quantities in SI units; NaN / -1 mean not stated.",
+      "properties" : {
+        "MOUNT_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Launch mount elevation above local terrain surface, m."
+              },
+        "FLAME_TRENCH_AZIMUTH_DEG" : {
+                "type" : "number",
+                "description" : "Primary flame-trench exhaust exit azimuth, degrees clockwise from true north."
+              },
+        "CLAMP_RADIUS_M" : {
+                "type" : "number",
+                "description" : "Hold-down clamp ring radius from pad centerline, m."
+              },
+        "CLAMP_COUNT" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Number of pad hold-down clamps. -1: not stated."
+              },
+        "TOWER_OFFSET_EAST_M" : {
+                "type" : "number",
+                "description" : "Service/catch tower offset east and north of pad centerline, m."
+              },
+        "TOWER_OFFSET_NORTH_M" : {
+                "type" : "number"
+              },
+        "TOWER_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Service/catch tower total height above pad deck, m."
+              },
+        "CATCH_ARM_MIN_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Booster catch-arm vertical travel bounds above pad deck, m."
+              },
+        "CATCH_ARM_MAX_HEIGHT_M" : {
+                "type" : "number"
+              },
+        "DELUGE_FLOW_RATE_M3_S" : {
+                "type" : "number",
+                "description" : "Sound-suppression water deluge volumetric flow rate, m^3/s."
+              },
+        "LAUNCH_AZIMUTH_MIN_DEG" : {
+                "type" : "number",
+                "description" : "Permitted launch flight azimuth corridor, degrees clockwise from true north."
+              },
+        "LAUNCH_AZIMUTH_MAX_DEG" : {
+                "type" : "number"
+              },
+        "PAD_VAM_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the canonical pad complex 3D $VAM asset."
+              },
+        "CITATION" : {
+                "$ref" : "#/definitions/SITCitation",
+                "description" : "Source citation supporting these launch pad figures."
+              }
+      },
+      "additionalProperties" : false
+    },
     "SIT" : {
       "type" : "object",
       "description" : "Site Information Message",
@@ -9056,6 +9116,10 @@
         "ASSET_INVENTORY" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/SITAssetInventory"},
                 "description" : "Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site."
+              },
+        "LAUNCH_PAD_SPEC" : {
+                "$ref" : "#/definitions/SITLaunchPadSpec",
+                "description" : "Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters."
               }
       },
       "additionalProperties" : false
@@ -9562,6 +9626,18 @@
         "EQUIPMENT_BAY" : {
                 "$ref" : "#/definitions/ROCEquipmentBay",
                 "description" : "The bay that carries the vehicle's avionics and guidance. Absent: not stated."
+              },
+        "UNIT_COST_USD" : {
+                "type" : "number",
+                "description" : "Published launch or vehicle unit cost, USD. NaN: not stated."
+              },
+        "COST_YEAR" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Calendar year of UNIT_COST_USD. -1: not stated."
+              },
+        "FIGURE_SOURCES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ROCFigureSource"},
+                "description" : "Sources supporting top-level ROC figures (including UNIT_COST_USD)."
               }
       },
       "additionalProperties" : false
@@ -9683,6 +9759,42 @@
       "required" : ["FIELDS", "CITATION"],
       "additionalProperties" : false
     },
+    "ROCAttachInterface" : {
+      "type" : "object",
+      "description" : "Mechanical mating interface declared on a stage or structural adapter.\n3D socket transforms live on $VAM.ATTACH_SOCKETS; this table carries mating compatibility and load limits.",
+      "properties" : {
+        "NODE_ID" : {
+                "type" : "string",
+                "description" : "Stable socket identifier matching VAMAttachSocket.SOCKET_ID (e.g. \"top\", \"bottom\", \"radial_0\")."
+              },
+        "DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Mating interface outer diameter, m. NaN: not stated."
+              },
+        "INTERFACE_CLASS" : {
+                "type" : "string",
+                "description" : "Interface family (e.g. \"PAF_1194\", \"INTERSTAGE_3.66M\", \"RADIAL_STRAP_ON\", \"IDSS_REV_F\")."
+              },
+        "MAX_AXIAL_LOAD_N" : {
+                "type" : "number",
+                "description" : "Rated axial compressive/tensile load limit, N. NaN: not stated."
+              },
+        "MAX_BENDING_MOMENT_NM" : {
+                "type" : "number",
+                "description" : "Rated bending moment limit, N*m. NaN: not stated."
+              },
+        "IS_DECOUPLER" : {
+                "type" : "boolean",
+                "description" : "True when this interface includes a separation decoupler mechanism."
+              },
+        "SEPARATION_IMPULSE_NS" : {
+                "type" : "number",
+                "description" : "Separation impulse imparted on decouple, N*s. NaN: not stated."
+              }
+      },
+      "required" : ["NODE_ID"],
+      "additionalProperties" : false
+    },
     "STAGE" : {
       "type" : "object",
       "description" : "Stage Details",
@@ -9774,6 +9886,38 @@
         "AERO_POLAR" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/ROCAeroPolarPoint"},
                 "description" : "Tabulated aerodynamic polar points across Mach / angle-of-attack regimes."
+              },
+        "MAX_AXIAL_LOAD_N" : {
+                "type" : "number",
+                "description" : "Rated axial structural load limit of this stage, N. NaN: not stated."
+              },
+        "MAX_BENDING_MOMENT_NM" : {
+                "type" : "number",
+                "description" : "Rated lateral bending moment limit of this stage, N*m. NaN: not stated."
+              },
+        "MAX_DYNAMIC_PRESSURE_PA" : {
+                "type" : "number",
+                "description" : "Rated maximum dynamic pressure limit, Pa. NaN: not stated."
+              },
+        "MAX_HEAT_FLUX_W_M2" : {
+                "type" : "number",
+                "description" : "Rated stagnation heat flux limit, W/m^2. NaN: not stated."
+              },
+        "SEPARATION_IMPULSE_NS" : {
+                "type" : "number",
+                "description" : "Separation impulse applied when this stage jettisons, N*s. NaN: not stated."
+              },
+        "UNIT_COST_USD" : {
+                "type" : "number",
+                "description" : "Published stage unit cost, USD. NaN: not stated."
+              },
+        "COST_YEAR" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Calendar year of UNIT_COST_USD. -1: not stated."
+              },
+        "ATTACH_INTERFACES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ROCAttachInterface"},
+                "description" : "Mechanical mating interfaces supported by this stage."
               }
       },
       "additionalProperties" : false
@@ -9880,6 +10024,34 @@
         "FIGURE_SOURCES" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/ROCFigureSource"},
                 "description" : "Sources of the figures from COUNT on."
+              },
+        "MIN_THROTTLE_FRACTION" : {
+                "type" : "number",
+                "description" : "Minimum sustainable throttle fraction [0, 1]. NaN: not stated."
+              },
+        "MAX_GIMBAL_DEG" : {
+                "type" : "number",
+                "description" : "Maximum thrust-vectoring gimbal deflection half-angle, degrees. NaN: not stated."
+              },
+        "GIMBAL_RATE_DEG_S" : {
+                "type" : "number",
+                "description" : "Maximum gimbal slew rate, degrees/s. NaN: not stated."
+              },
+        "MAX_RESTARTS" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Rated in-flight engine restart count (0 = single burn). -1: not stated."
+              },
+        "DRY_MASS_KG" : {
+                "type" : "number",
+                "description" : "Dry mass of one engine assembly, kg. NaN: not stated."
+              },
+        "UNIT_COST_USD" : {
+                "type" : "number",
+                "description" : "Published unit cost of one engine, USD. NaN: not stated."
+              },
+        "COST_YEAR" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Calendar year of UNIT_COST_USD. -1: not stated."
               }
       },
       "additionalProperties" : false

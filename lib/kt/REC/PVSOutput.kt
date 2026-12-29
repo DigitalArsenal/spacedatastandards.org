@@ -318,6 +318,86 @@ class PVSOutput : Table() {
         get() {
             val o = __offset(56); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Stage, booster, or fairing separations occurring during this step.
+     */
+    fun stageSeparationEvents(j: Int) : PVSStageSeparationEvent? = stageSeparationEvents(PVSStageSeparationEvent(), j)
+    fun stageSeparationEvents(obj: PVSStageSeparationEvent, j: Int) : PVSStageSeparationEvent? {
+        val o = __offset(58)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val stageSeparationEventsLength : Int
+        get() {
+            val o = __offset(58); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Lightweight structural/thermal/impact failure triggers feeding $BLT/$DMG.
+     */
+    fun breakupEvents(j: Int) : PVSBreakupEvent? = breakupEvents(PVSBreakupEvent(), j)
+    fun breakupEvents(obj: PVSBreakupEvent, j: Int) : PVSBreakupEvent? {
+        val o = __offset(60)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val breakupEventsLength : Int
+        get() {
+            val o = __offset(60); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Live parachute canopy states for single-draw ParachuteBatch rendering.
+     */
+    fun parachuteStates(j: Int) : PVSParachuteState? = parachuteStates(PVSParachuteState(), j)
+    fun parachuteStates(obj: PVSParachuteState, j: Int) : PVSParachuteState? {
+        val o = __offset(62)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val parachuteStatesLength : Int
+        get() {
+            val o = __offset(62); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Ocean splashdown buoyancy and uprighting state when over water.
+     */
+    val buoyancyState : PVSBuoyancyState? get() = buoyancyState(PVSBuoyancyState())
+    fun buoyancyState(obj: PVSBuoyancyState) : PVSBuoyancyState? {
+        val o = __offset(64)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Booster tower catch corridor and capture state.
+     */
+    val catchState : PVSCatchState? get() = catchState(PVSCatchState())
+    fun catchState(obj: PVSCatchState) : PVSCatchState? {
+        val o = __offset(66)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * True while pad hold-down clamps mechanically restrain the vehicle.
+     */
+    val clampsLocked : Boolean
+        get() {
+            val o = __offset(68)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPVSOutput(_bb: ByteBuffer): PVSOutput = getRootAsPVSOutput(_bb, PVSOutput())
@@ -325,7 +405,7 @@ class PVSOutput : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun startPVSOutput(builder: FlatBufferBuilder) = builder.startTable(27)
+        fun startPVSOutput(builder: FlatBufferBuilder) = builder.startTable(33)
         fun addSIMTIMES(builder: FlatBufferBuilder, simTimeS: Double) = builder.addDouble(0, simTimeS, 0.0)
         fun addEPOCHTAIS(builder: FlatBufferBuilder, epochTaiS: Double) = builder.addDouble(1, epochTaiS, Double.NaN)
         fun addCENTERNAIFID(builder: FlatBufferBuilder, centerNaifId: Int) = builder.addInt(2, centerNaifId, 0)
@@ -411,6 +491,36 @@ class PVSOutput : Table() {
             return builder.endVector()
         }
         fun startShotsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addSTAGESEPARATIONEVENTS(builder: FlatBufferBuilder, stageSeparationEvents: Int) = builder.addOffset(27, stageSeparationEvents, 0)
+        fun createStageSeparationEventsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startStageSeparationEventsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addBREAKUPEVENTS(builder: FlatBufferBuilder, breakupEvents: Int) = builder.addOffset(28, breakupEvents, 0)
+        fun createBreakupEventsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startBreakupEventsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addPARACHUTESTATES(builder: FlatBufferBuilder, parachuteStates: Int) = builder.addOffset(29, parachuteStates, 0)
+        fun createParachuteStatesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startParachuteStatesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addBUOYANCYSTATE(builder: FlatBufferBuilder, buoyancyState: Int) = builder.addOffset(30, buoyancyState, 0)
+        fun addCATCHSTATE(builder: FlatBufferBuilder, catchState: Int) = builder.addOffset(31, catchState, 0)
+        fun addCLAMPSLOCKED(builder: FlatBufferBuilder, clampsLocked: Boolean) = builder.addBoolean(32, clampsLocked, false)
         fun endPVSOutput(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

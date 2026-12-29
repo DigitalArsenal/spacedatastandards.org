@@ -4,9 +4,15 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { VAMAttachSocket, VAMAttachSocketT } from './VAMAttachSocket.js';
+import { VAMChuteAnchor, VAMChuteAnchorT } from './VAMChuteAnchor.js';
+import { VAMLegPivot, VAMLegPivotT } from './VAMLegPivot.js';
 import { VAMMetadataOnlyReview, VAMMetadataOnlyReviewT } from './VAMMetadataOnlyReview.js';
+import { VAMNozzleExit, VAMNozzleExitT } from './VAMNozzleExit.js';
 import { VAMPart, VAMPartT } from './VAMPart.js';
+import { VAMRcsPort, VAMRcsPortT } from './VAMRcsPort.js';
 import { VAMReview, VAMReviewT } from './VAMReview.js';
+import { VAMStation, VAMStationT } from './VAMStation.js';
 import { VAMVariant, VAMVariantT } from './VAMVariant.js';
 import { vamMorphologyProvenance } from './vamMorphologyProvenance.js';
 import { visualAssetReviewState } from './visualAssetReviewState.js';
@@ -182,8 +188,86 @@ MORPHOLOGY_PROVENANCE():vamMorphologyProvenance {
   return offset ? this.bb!.readInt8(this.bb_pos + offset) : vamMorphologyProvenance.UNSPECIFIED;
 }
 
+/**
+ * Named mechanical attach sockets for multi-part assembly and snapping.
+ */
+ATTACH_SOCKETS(index: number, obj?:VAMAttachSocket):VAMAttachSocket|null {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? (obj || new VAMAttachSocket()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+attachSocketsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Engine nozzle exit anchors for plume and thrust-vector alignment.
+ */
+NOZZLE_EXITS(index: number, obj?:VAMNozzleExit):VAMNozzleExit|null {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? (obj || new VAMNozzleExit()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+nozzleExitsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Reaction control system thruster port anchors.
+ */
+RCS_THRUSTER_PORTS(index: number, obj?:VAMRcsPort):VAMRcsPort|null {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? (obj || new VAMRcsPort()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+rcsThrusterPortsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Parachute riser attachment points.
+ */
+CHUTE_RISER_ANCHORS(index: number, obj?:VAMChuteAnchor):VAMChuteAnchor|null {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? (obj || new VAMChuteAnchor()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+chuteRiserAnchorsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Landing leg pivot anchors.
+ */
+LEG_PIVOTS(index: number, obj?:VAMLegPivot):VAMLegPivot|null {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? (obj || new VAMLegPivot()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+legPivotsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Interactive operator stations (seats, hatches, lifts, eyepieces).
+ */
+STATIONS(index: number, obj?:VAMStation):VAMStation|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? (obj || new VAMStation()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+stationsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startVAM(builder:flatbuffers.Builder) {
-  builder.startObject(16);
+  builder.startObject(22);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -286,6 +370,102 @@ static addMorphologyProvenance(builder:flatbuffers.Builder, MORPHOLOGY_PROVENANC
   builder.addFieldInt8(15, MORPHOLOGY_PROVENANCE, vamMorphologyProvenance.UNSPECIFIED);
 }
 
+static addAttachSockets(builder:flatbuffers.Builder, ATTACH_SOCKETSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(16, ATTACH_SOCKETSOffset, 0);
+}
+
+static createAttachSocketsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startAttachSocketsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addNozzleExits(builder:flatbuffers.Builder, NOZZLE_EXITSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(17, NOZZLE_EXITSOffset, 0);
+}
+
+static createNozzleExitsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startNozzleExitsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addRcsThrusterPorts(builder:flatbuffers.Builder, RCS_THRUSTER_PORTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(18, RCS_THRUSTER_PORTSOffset, 0);
+}
+
+static createRcsThrusterPortsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startRcsThrusterPortsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addChuteRiserAnchors(builder:flatbuffers.Builder, CHUTE_RISER_ANCHORSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(19, CHUTE_RISER_ANCHORSOffset, 0);
+}
+
+static createChuteRiserAnchorsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startChuteRiserAnchorsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addLegPivots(builder:flatbuffers.Builder, LEG_PIVOTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(20, LEG_PIVOTSOffset, 0);
+}
+
+static createLegPivotsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startLegPivotsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addStations(builder:flatbuffers.Builder, STATIONSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, STATIONSOffset, 0);
+}
+
+static createStationsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startStationsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endVAM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -319,7 +499,13 @@ unpack(): VAMT {
     this.DPM_CID(),
     (this.METADATA_REVIEW() !== null ? this.METADATA_REVIEW()!.unpack() : null),
     this.bb!.createObjList<VAMPart, VAMPartT>(this.PARTS.bind(this), this.partsLength()),
-    this.MORPHOLOGY_PROVENANCE()
+    this.MORPHOLOGY_PROVENANCE(),
+    this.bb!.createObjList<VAMAttachSocket, VAMAttachSocketT>(this.ATTACH_SOCKETS.bind(this), this.attachSocketsLength()),
+    this.bb!.createObjList<VAMNozzleExit, VAMNozzleExitT>(this.NOZZLE_EXITS.bind(this), this.nozzleExitsLength()),
+    this.bb!.createObjList<VAMRcsPort, VAMRcsPortT>(this.RCS_THRUSTER_PORTS.bind(this), this.rcsThrusterPortsLength()),
+    this.bb!.createObjList<VAMChuteAnchor, VAMChuteAnchorT>(this.CHUTE_RISER_ANCHORS.bind(this), this.chuteRiserAnchorsLength()),
+    this.bb!.createObjList<VAMLegPivot, VAMLegPivotT>(this.LEG_PIVOTS.bind(this), this.legPivotsLength()),
+    this.bb!.createObjList<VAMStation, VAMStationT>(this.STATIONS.bind(this), this.stationsLength())
   );
 }
 
@@ -341,6 +527,12 @@ unpackTo(_o: VAMT): void {
   _o.METADATA_REVIEW = (this.METADATA_REVIEW() !== null ? this.METADATA_REVIEW()!.unpack() : null);
   _o.PARTS = this.bb!.createObjList<VAMPart, VAMPartT>(this.PARTS.bind(this), this.partsLength());
   _o.MORPHOLOGY_PROVENANCE = this.MORPHOLOGY_PROVENANCE();
+  _o.ATTACH_SOCKETS = this.bb!.createObjList<VAMAttachSocket, VAMAttachSocketT>(this.ATTACH_SOCKETS.bind(this), this.attachSocketsLength());
+  _o.NOZZLE_EXITS = this.bb!.createObjList<VAMNozzleExit, VAMNozzleExitT>(this.NOZZLE_EXITS.bind(this), this.nozzleExitsLength());
+  _o.RCS_THRUSTER_PORTS = this.bb!.createObjList<VAMRcsPort, VAMRcsPortT>(this.RCS_THRUSTER_PORTS.bind(this), this.rcsThrusterPortsLength());
+  _o.CHUTE_RISER_ANCHORS = this.bb!.createObjList<VAMChuteAnchor, VAMChuteAnchorT>(this.CHUTE_RISER_ANCHORS.bind(this), this.chuteRiserAnchorsLength());
+  _o.LEG_PIVOTS = this.bb!.createObjList<VAMLegPivot, VAMLegPivotT>(this.LEG_PIVOTS.bind(this), this.legPivotsLength());
+  _o.STATIONS = this.bb!.createObjList<VAMStation, VAMStationT>(this.STATIONS.bind(this), this.stationsLength());
 }
 }
 
@@ -361,7 +553,13 @@ constructor(
   public DPM_CID: string|Uint8Array|null = null,
   public METADATA_REVIEW: VAMMetadataOnlyReviewT|null = null,
   public PARTS: (VAMPartT)[] = [],
-  public MORPHOLOGY_PROVENANCE: vamMorphologyProvenance = vamMorphologyProvenance.UNSPECIFIED
+  public MORPHOLOGY_PROVENANCE: vamMorphologyProvenance = vamMorphologyProvenance.UNSPECIFIED,
+  public ATTACH_SOCKETS: (VAMAttachSocketT)[] = [],
+  public NOZZLE_EXITS: (VAMNozzleExitT)[] = [],
+  public RCS_THRUSTER_PORTS: (VAMRcsPortT)[] = [],
+  public CHUTE_RISER_ANCHORS: (VAMChuteAnchorT)[] = [],
+  public LEG_PIVOTS: (VAMLegPivotT)[] = [],
+  public STATIONS: (VAMStationT)[] = []
 ){}
 
 
@@ -380,6 +578,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const DPM_CID = (this.DPM_CID !== null ? builder.createString(this.DPM_CID!) : 0);
   const METADATA_REVIEW = (this.METADATA_REVIEW !== null ? this.METADATA_REVIEW!.pack(builder) : 0);
   const PARTS = VAM.createPartsVector(builder, builder.createObjectOffsetList(this.PARTS));
+  const ATTACH_SOCKETS = VAM.createAttachSocketsVector(builder, builder.createObjectOffsetList(this.ATTACH_SOCKETS));
+  const NOZZLE_EXITS = VAM.createNozzleExitsVector(builder, builder.createObjectOffsetList(this.NOZZLE_EXITS));
+  const RCS_THRUSTER_PORTS = VAM.createRcsThrusterPortsVector(builder, builder.createObjectOffsetList(this.RCS_THRUSTER_PORTS));
+  const CHUTE_RISER_ANCHORS = VAM.createChuteRiserAnchorsVector(builder, builder.createObjectOffsetList(this.CHUTE_RISER_ANCHORS));
+  const LEG_PIVOTS = VAM.createLegPivotsVector(builder, builder.createObjectOffsetList(this.LEG_PIVOTS));
+  const STATIONS = VAM.createStationsVector(builder, builder.createObjectOffsetList(this.STATIONS));
 
   VAM.startVAM(builder);
   VAM.addId(builder, ID);
@@ -398,6 +602,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   VAM.addMetadataReview(builder, METADATA_REVIEW);
   VAM.addParts(builder, PARTS);
   VAM.addMorphologyProvenance(builder, this.MORPHOLOGY_PROVENANCE);
+  VAM.addAttachSockets(builder, ATTACH_SOCKETS);
+  VAM.addNozzleExits(builder, NOZZLE_EXITS);
+  VAM.addRcsThrusterPorts(builder, RCS_THRUSTER_PORTS);
+  VAM.addChuteRiserAnchors(builder, CHUTE_RISER_ANCHORS);
+  VAM.addLegPivots(builder, LEG_PIVOTS);
+  VAM.addStations(builder, STATIONS);
 
   return VAM.endVAM(builder);
 }

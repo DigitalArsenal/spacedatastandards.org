@@ -145,6 +145,18 @@ class PVSInput : Table() {
             val o = __offset(24)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
+    /**
+     * Deterministic ocean sea-state summary for splashdown buoyancy solvers.
+     */
+    val ocean : PVSOceanState? get() = ocean(PVSOceanState())
+    fun ocean(obj: PVSOceanState) : PVSOceanState? {
+        val o = __offset(26)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPVSInput(_bb: ByteBuffer): PVSInput = getRootAsPVSInput(_bb, PVSInput())
@@ -152,7 +164,7 @@ class PVSInput : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun startPVSInput(builder: FlatBufferBuilder) = builder.startTable(11)
+        fun startPVSInput(builder: FlatBufferBuilder) = builder.startTable(12)
         fun addSTART(builder: FlatBufferBuilder, start: Int) = builder.addOffset(0, start, 0)
         fun addSIMTIMES(builder: FlatBufferBuilder, simTimeS: Double) = builder.addDouble(1, simTimeS, 0.0)
         fun addSTEPS(builder: FlatBufferBuilder, stepS: Double) = builder.addDouble(2, stepS, Double.NaN)
@@ -172,6 +184,7 @@ class PVSInput : Table() {
         fun addAIR(builder: FlatBufferBuilder, air: Int) = builder.addOffset(8, air, 0)
         fun addGROUND(builder: FlatBufferBuilder, ground: Int) = builder.addOffset(9, ground, 0)
         fun addWANTCHECKPOINT(builder: FlatBufferBuilder, wantCheckpoint: Boolean) = builder.addBoolean(10, wantCheckpoint, false)
+        fun addOCEAN(builder: FlatBufferBuilder, ocean: Int) = builder.addOffset(11, ocean, 0)
         fun endPVSInput(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

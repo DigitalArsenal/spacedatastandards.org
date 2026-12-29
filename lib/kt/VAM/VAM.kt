@@ -224,6 +224,102 @@ class VAM : Table() {
             val o = __offset(34)
             return if(o != 0) bb.get(o + bb_pos) else 0
         }
+    /**
+     * Named mechanical attach sockets for multi-part assembly and snapping.
+     */
+    fun attachSockets(j: Int) : VAMAttachSocket? = attachSockets(VAMAttachSocket(), j)
+    fun attachSockets(obj: VAMAttachSocket, j: Int) : VAMAttachSocket? {
+        val o = __offset(36)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val attachSocketsLength : Int
+        get() {
+            val o = __offset(36); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Engine nozzle exit anchors for plume and thrust-vector alignment.
+     */
+    fun nozzleExits(j: Int) : VAMNozzleExit? = nozzleExits(VAMNozzleExit(), j)
+    fun nozzleExits(obj: VAMNozzleExit, j: Int) : VAMNozzleExit? {
+        val o = __offset(38)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val nozzleExitsLength : Int
+        get() {
+            val o = __offset(38); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Reaction control system thruster port anchors.
+     */
+    fun rcsThrusterPorts(j: Int) : VAMRcsPort? = rcsThrusterPorts(VAMRcsPort(), j)
+    fun rcsThrusterPorts(obj: VAMRcsPort, j: Int) : VAMRcsPort? {
+        val o = __offset(40)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val rcsThrusterPortsLength : Int
+        get() {
+            val o = __offset(40); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Parachute riser attachment points.
+     */
+    fun chuteRiserAnchors(j: Int) : VAMChuteAnchor? = chuteRiserAnchors(VAMChuteAnchor(), j)
+    fun chuteRiserAnchors(obj: VAMChuteAnchor, j: Int) : VAMChuteAnchor? {
+        val o = __offset(42)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val chuteRiserAnchorsLength : Int
+        get() {
+            val o = __offset(42); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Landing leg pivot anchors.
+     */
+    fun legPivots(j: Int) : VAMLegPivot? = legPivots(VAMLegPivot(), j)
+    fun legPivots(obj: VAMLegPivot, j: Int) : VAMLegPivot? {
+        val o = __offset(44)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val legPivotsLength : Int
+        get() {
+            val o = __offset(44); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Interactive operator stations (seats, hatches, lifts, eyepieces).
+     */
+    fun stations(j: Int) : VAMStation? = stations(VAMStation(), j)
+    fun stations(obj: VAMStation, j: Int) : VAMStation? {
+        val o = __offset(46)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val stationsLength : Int
+        get() {
+            val o = __offset(46); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsVAM(_bb: ByteBuffer): VAM = getRootAsVAM(_bb, VAM())
@@ -232,8 +328,14 @@ class VAM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun VAMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$VAM")
-        fun createVAM(builder: FlatBufferBuilder, idOffset: Int, versionOffset: Int, entityIdOffset: Int, entityKindOffset: Int, canonicalVariantIdOffset: Int, alternateVariantIdsOffset: Int, variantsOffset: Int, reviewOffset: Int, reviewState: Byte, createdAtOffset: Int, updatedAtOffset: Int, supersedesVamCidOffset: Int, dpmCidOffset: Int, metadataReviewOffset: Int, partsOffset: Int, morphologyProvenance: Byte) : Int {
-            builder.startTable(16)
+        fun createVAM(builder: FlatBufferBuilder, idOffset: Int, versionOffset: Int, entityIdOffset: Int, entityKindOffset: Int, canonicalVariantIdOffset: Int, alternateVariantIdsOffset: Int, variantsOffset: Int, reviewOffset: Int, reviewState: Byte, createdAtOffset: Int, updatedAtOffset: Int, supersedesVamCidOffset: Int, dpmCidOffset: Int, metadataReviewOffset: Int, partsOffset: Int, morphologyProvenance: Byte, attachSocketsOffset: Int, nozzleExitsOffset: Int, rcsThrusterPortsOffset: Int, chuteRiserAnchorsOffset: Int, legPivotsOffset: Int, stationsOffset: Int) : Int {
+            builder.startTable(22)
+            addSTATIONS(builder, stationsOffset)
+            addLEGPIVOTS(builder, legPivotsOffset)
+            addCHUTERISERANCHORS(builder, chuteRiserAnchorsOffset)
+            addRCSTHRUSTERPORTS(builder, rcsThrusterPortsOffset)
+            addNOZZLEEXITS(builder, nozzleExitsOffset)
+            addATTACHSOCKETS(builder, attachSocketsOffset)
             addPARTS(builder, partsOffset)
             addMETADATAREVIEW(builder, metadataReviewOffset)
             addDPMCID(builder, dpmCidOffset)
@@ -252,7 +354,7 @@ class VAM : Table() {
             addREVIEWSTATE(builder, reviewState)
             return endVAM(builder)
         }
-        fun startVAM(builder: FlatBufferBuilder) = builder.startTable(16)
+        fun startVAM(builder: FlatBufferBuilder) = builder.startTable(22)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addVERSION(builder: FlatBufferBuilder, version: Int) = builder.addOffset(1, version, 0)
         fun addENTITYID(builder: FlatBufferBuilder, entityId: Int) = builder.addOffset(2, entityId, 0)
@@ -293,6 +395,60 @@ class VAM : Table() {
         }
         fun startPartsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addMORPHOLOGYPROVENANCE(builder: FlatBufferBuilder, morphologyProvenance: Byte) = builder.addByte(15, morphologyProvenance, 0)
+        fun addATTACHSOCKETS(builder: FlatBufferBuilder, attachSockets: Int) = builder.addOffset(16, attachSockets, 0)
+        fun createAttachSocketsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startAttachSocketsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addNOZZLEEXITS(builder: FlatBufferBuilder, nozzleExits: Int) = builder.addOffset(17, nozzleExits, 0)
+        fun createNozzleExitsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startNozzleExitsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addRCSTHRUSTERPORTS(builder: FlatBufferBuilder, rcsThrusterPorts: Int) = builder.addOffset(18, rcsThrusterPorts, 0)
+        fun createRcsThrusterPortsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startRcsThrusterPortsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addCHUTERISERANCHORS(builder: FlatBufferBuilder, chuteRiserAnchors: Int) = builder.addOffset(19, chuteRiserAnchors, 0)
+        fun createChuteRiserAnchorsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startChuteRiserAnchorsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addLEGPIVOTS(builder: FlatBufferBuilder, legPivots: Int) = builder.addOffset(20, legPivots, 0)
+        fun createLegPivotsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startLegPivotsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addSTATIONS(builder: FlatBufferBuilder, stations: Int) = builder.addOffset(21, stations, 0)
+        fun createStationsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startStationsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endVAM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

@@ -221,6 +221,62 @@ class ENGINE : Table() {
         get() {
             val o = __offset(42); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Minimum sustainable throttle fraction [0, 1]. NaN: not stated.
+     */
+    val minThrottleFraction : Double
+        get() {
+            val o = __offset(44)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Maximum thrust-vectoring gimbal deflection half-angle, degrees. NaN: not stated.
+     */
+    val maxGimbalDeg : Double
+        get() {
+            val o = __offset(46)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Maximum gimbal slew rate, degrees/s. NaN: not stated.
+     */
+    val gimbalRateDegS : Double
+        get() {
+            val o = __offset(48)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Rated in-flight engine restart count (0 = single burn). -1: not stated.
+     */
+    val maxRestarts : Short
+        get() {
+            val o = __offset(50)
+            return if(o != 0) bb.getShort(o + bb_pos) else -1
+        }
+    /**
+     * Dry mass of one engine assembly, kg. NaN: not stated.
+     */
+    val dryMassKg : Double
+        get() {
+            val o = __offset(52)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Published unit cost of one engine, USD. NaN: not stated.
+     */
+    val unitCostUsd : Double
+        get() {
+            val o = __offset(54)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Calendar year of UNIT_COST_USD. -1: not stated.
+     */
+    val costYear : Short
+        get() {
+            val o = __offset(56)
+            return if(o != 0) bb.getShort(o + bb_pos) else -1
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsENGINE(_bb: ByteBuffer): ENGINE = getRootAsENGINE(_bb, ENGINE())
@@ -228,8 +284,13 @@ class ENGINE : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createENGINE(builder: FlatBufferBuilder, engineNameOffset: Int, type: Byte, thrust: Double, count: Int, thrustSeaLevelN: Double, thrustVacuumN: Double, specificImpulseSeaLevelS: Double, specificImpulseVacuumS: Double, nozzleExitDiameterM: Double, nozzleExitPressurePa: Double, exhaustExitTemperatureK: Double, exhaustSpecificHeatRatio: Double, exhaustHeatReleaseJPerKg: Double, oxidizerOffset: Int, fuelOffset: Int, sootMassFraction: Double, aluminaMassFraction: Double, waterMassFraction: Double, waterAfterburnedMassFraction: Double, figureSourcesOffset: Int) : Int {
-            builder.startTable(20)
+        fun createENGINE(builder: FlatBufferBuilder, engineNameOffset: Int, type: Byte, thrust: Double, count: Int, thrustSeaLevelN: Double, thrustVacuumN: Double, specificImpulseSeaLevelS: Double, specificImpulseVacuumS: Double, nozzleExitDiameterM: Double, nozzleExitPressurePa: Double, exhaustExitTemperatureK: Double, exhaustSpecificHeatRatio: Double, exhaustHeatReleaseJPerKg: Double, oxidizerOffset: Int, fuelOffset: Int, sootMassFraction: Double, aluminaMassFraction: Double, waterMassFraction: Double, waterAfterburnedMassFraction: Double, figureSourcesOffset: Int, minThrottleFraction: Double, maxGimbalDeg: Double, gimbalRateDegS: Double, maxRestarts: Short, dryMassKg: Double, unitCostUsd: Double, costYear: Short) : Int {
+            builder.startTable(27)
+            addUNITCOSTUSD(builder, unitCostUsd)
+            addDRYMASSKG(builder, dryMassKg)
+            addGIMBALRATEDEGS(builder, gimbalRateDegS)
+            addMAXGIMBALDEG(builder, maxGimbalDeg)
+            addMINTHROTTLEFRACTION(builder, minThrottleFraction)
             addWATERAFTERBURNEDMASSFRACTION(builder, waterAfterburnedMassFraction)
             addWATERMASSFRACTION(builder, waterMassFraction)
             addALUMINAMASSFRACTION(builder, aluminaMassFraction)
@@ -249,10 +310,12 @@ class ENGINE : Table() {
             addOXIDIZER(builder, oxidizerOffset)
             addCOUNT(builder, count)
             addENGINENAME(builder, engineNameOffset)
+            addCOSTYEAR(builder, costYear)
+            addMAXRESTARTS(builder, maxRestarts)
             addTYPE(builder, type)
             return endENGINE(builder)
         }
-        fun startENGINE(builder: FlatBufferBuilder) = builder.startTable(20)
+        fun startENGINE(builder: FlatBufferBuilder) = builder.startTable(27)
         fun addENGINENAME(builder: FlatBufferBuilder, engineName: Int) = builder.addOffset(0, engineName, 0)
         fun addTYPE(builder: FlatBufferBuilder, type: Byte) = builder.addByte(1, type, 0)
         fun addTHRUST(builder: FlatBufferBuilder, thrust: Double) = builder.addDouble(2, thrust, 0.0)
@@ -281,6 +344,13 @@ class ENGINE : Table() {
             return builder.endVector()
         }
         fun startFigureSourcesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addMINTHROTTLEFRACTION(builder: FlatBufferBuilder, minThrottleFraction: Double) = builder.addDouble(20, minThrottleFraction, Double.NaN)
+        fun addMAXGIMBALDEG(builder: FlatBufferBuilder, maxGimbalDeg: Double) = builder.addDouble(21, maxGimbalDeg, Double.NaN)
+        fun addGIMBALRATEDEGS(builder: FlatBufferBuilder, gimbalRateDegS: Double) = builder.addDouble(22, gimbalRateDegS, Double.NaN)
+        fun addMAXRESTARTS(builder: FlatBufferBuilder, maxRestarts: Short) = builder.addShort(23, maxRestarts, -1)
+        fun addDRYMASSKG(builder: FlatBufferBuilder, dryMassKg: Double) = builder.addDouble(24, dryMassKg, Double.NaN)
+        fun addUNITCOSTUSD(builder: FlatBufferBuilder, unitCostUsd: Double) = builder.addDouble(25, unitCostUsd, Double.NaN)
+        fun addCOSTYEAR(builder: FlatBufferBuilder, costYear: Short) = builder.addShort(26, costYear, -1)
         fun endENGINE(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

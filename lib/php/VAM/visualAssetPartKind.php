@@ -16,6 +16,15 @@ class visualAssetPartKind
     const CAPSULE = 4;
     /// A part of a kind not listed here; NAME says what it is.
     const OTHER = 5;
+    const ENGINE_CLUSTER = 6;
+    const INTERSTAGE = 7;
+    const GRID_FIN = 8;
+    const LANDING_LEG = 9;
+    const PARACHUTE = 10;
+    const DOCKING_PORT = 11;
+    const ROBOTIC_ARM = 12;
+    const OUTPOST_MODULE = 13;
+    const PAD_STRUCTURE = 14;
 
     private static $names = array(
         visualAssetPartKind::UNSPECIFIED=>"UNSPECIFIED",
@@ -24,6 +33,15 @@ class visualAssetPartKind
         visualAssetPartKind::FAIRING=>"FAIRING",
         visualAssetPartKind::CAPSULE=>"CAPSULE",
         visualAssetPartKind::OTHER=>"OTHER",
+        visualAssetPartKind::ENGINE_CLUSTER=>"ENGINE_CLUSTER",
+        visualAssetPartKind::INTERSTAGE=>"INTERSTAGE",
+        visualAssetPartKind::GRID_FIN=>"GRID_FIN",
+        visualAssetPartKind::LANDING_LEG=>"LANDING_LEG",
+        visualAssetPartKind::PARACHUTE=>"PARACHUTE",
+        visualAssetPartKind::DOCKING_PORT=>"DOCKING_PORT",
+        visualAssetPartKind::ROBOTIC_ARM=>"ROBOTIC_ARM",
+        visualAssetPartKind::OUTPOST_MODULE=>"OUTPOST_MODULE",
+        visualAssetPartKind::PAD_STRUCTURE=>"PAD_STRUCTURE",
     );
 
     public static function Name($e)

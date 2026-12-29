@@ -252,8 +252,85 @@ class PVSInstruments(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Freestream aerodynamic dynamic pressure, Pa.
+    # PVSInstruments
+    def DYNAMIC_PRESSURE_PA(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Convective stagnation heat flux (Sutton-Graves), W/m^2.
+    # PVSInstruments
+    def STAGNATION_HEAT_FLUX_W_M2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Active flight stage index (0 = liftoff stage); -1 when unstaged.
+    # PVSInstruments
+    def ACTIVE_STAGE_INDEX(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int16Flags, o + self._tab.Pos)
+        return -1
+
+    # Current thrust-to-weight ratio relative to local gravity.
+    # PVSInstruments
+    def TWR_CURRENT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Unit navball direction vectors in body axes (computed in WASM, zero JS orbital math).
+    # PVSInstruments
+    def PROGRADE_BODY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            x = o + self._tab.Pos
+            from PVSVector import PVSVector
+            obj = PVSVector()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # PVSInstruments
+    def RADIAL_OUT_BODY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            x = o + self._tab.Pos
+            from PVSVector import PVSVector
+            obj = PVSVector()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # PVSInstruments
+    def NORMAL_BODY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            x = o + self._tab.Pos
+            from PVSVector import PVSVector
+            obj = PVSVector()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # PVSInstruments
+    def TARGET_BODY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            x = o + self._tab.Pos
+            from PVSVector import PVSVector
+            obj = PVSVector()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def PVSInstrumentsStart(builder):
-    builder.StartObject(28)
+    builder.StartObject(36)
 
 def Start(builder):
     PVSInstrumentsStart(builder)
@@ -426,12 +503,65 @@ def PVSInstrumentsAddTIME_TO_ARRIVAL_S(builder, TIME_TO_ARRIVAL_S):
 def AddTIME_TO_ARRIVAL_S(builder, TIME_TO_ARRIVAL_S):
     PVSInstrumentsAddTIME_TO_ARRIVAL_S(builder, TIME_TO_ARRIVAL_S)
 
+def PVSInstrumentsAddDYNAMIC_PRESSURE_PA(builder, DYNAMIC_PRESSURE_PA):
+    builder.PrependFloat64Slot(28, DYNAMIC_PRESSURE_PA, float('nan'))
+
+def AddDYNAMIC_PRESSURE_PA(builder, DYNAMIC_PRESSURE_PA):
+    PVSInstrumentsAddDYNAMIC_PRESSURE_PA(builder, DYNAMIC_PRESSURE_PA)
+
+def PVSInstrumentsAddSTAGNATION_HEAT_FLUX_W_M2(builder, STAGNATION_HEAT_FLUX_W_M2):
+    builder.PrependFloat64Slot(29, STAGNATION_HEAT_FLUX_W_M2, float('nan'))
+
+def AddSTAGNATION_HEAT_FLUX_W_M2(builder, STAGNATION_HEAT_FLUX_W_M2):
+    PVSInstrumentsAddSTAGNATION_HEAT_FLUX_W_M2(builder, STAGNATION_HEAT_FLUX_W_M2)
+
+def PVSInstrumentsAddACTIVE_STAGE_INDEX(builder, ACTIVE_STAGE_INDEX):
+    builder.PrependInt16Slot(30, ACTIVE_STAGE_INDEX, -1)
+
+def AddACTIVE_STAGE_INDEX(builder, ACTIVE_STAGE_INDEX):
+    PVSInstrumentsAddACTIVE_STAGE_INDEX(builder, ACTIVE_STAGE_INDEX)
+
+def PVSInstrumentsAddTWR_CURRENT(builder, TWR_CURRENT):
+    builder.PrependFloat32Slot(31, TWR_CURRENT, float('nan'))
+
+def AddTWR_CURRENT(builder, TWR_CURRENT):
+    PVSInstrumentsAddTWR_CURRENT(builder, TWR_CURRENT)
+
+def PVSInstrumentsAddPROGRADE_BODY(builder, PROGRADE_BODY):
+    builder.PrependStructSlot(32, flatbuffers.number_types.UOffsetTFlags.py_type(PROGRADE_BODY), 0)
+
+def AddPROGRADE_BODY(builder, PROGRADE_BODY):
+    PVSInstrumentsAddPROGRADE_BODY(builder, PROGRADE_BODY)
+
+def PVSInstrumentsAddRADIAL_OUT_BODY(builder, RADIAL_OUT_BODY):
+    builder.PrependStructSlot(33, flatbuffers.number_types.UOffsetTFlags.py_type(RADIAL_OUT_BODY), 0)
+
+def AddRADIAL_OUT_BODY(builder, RADIAL_OUT_BODY):
+    PVSInstrumentsAddRADIAL_OUT_BODY(builder, RADIAL_OUT_BODY)
+
+def PVSInstrumentsAddNORMAL_BODY(builder, NORMAL_BODY):
+    builder.PrependStructSlot(34, flatbuffers.number_types.UOffsetTFlags.py_type(NORMAL_BODY), 0)
+
+def AddNORMAL_BODY(builder, NORMAL_BODY):
+    PVSInstrumentsAddNORMAL_BODY(builder, NORMAL_BODY)
+
+def PVSInstrumentsAddTARGET_BODY(builder, TARGET_BODY):
+    builder.PrependStructSlot(35, flatbuffers.number_types.UOffsetTFlags.py_type(TARGET_BODY), 0)
+
+def AddTARGET_BODY(builder, TARGET_BODY):
+    PVSInstrumentsAddTARGET_BODY(builder, TARGET_BODY)
+
 def PVSInstrumentsEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return PVSInstrumentsEnd(builder)
 
+import PVSVector
+try:
+    from typing import Optional
+except:
+    pass
 
 class PVSInstrumentsT(object):
 
@@ -466,6 +596,14 @@ class PVSInstrumentsT(object):
         TARGET_DISTANCE_M = float('nan'),
         TARGET_SPEED_M_S = float('nan'),
         TIME_TO_ARRIVAL_S = float('nan'),
+        DYNAMIC_PRESSURE_PA = float('nan'),
+        STAGNATION_HEAT_FLUX_W_M2 = float('nan'),
+        ACTIVE_STAGE_INDEX = -1,
+        TWR_CURRENT = float('nan'),
+        PROGRADE_BODY = None,
+        RADIAL_OUT_BODY = None,
+        NORMAL_BODY = None,
+        TARGET_BODY = None,
     ):
         self.INDICATED_AIRSPEED_M_S = INDICATED_AIRSPEED_M_S  # type: float
         self.TRUE_AIRSPEED_M_S = TRUE_AIRSPEED_M_S  # type: float
@@ -495,6 +633,14 @@ class PVSInstrumentsT(object):
         self.TARGET_DISTANCE_M = TARGET_DISTANCE_M  # type: float
         self.TARGET_SPEED_M_S = TARGET_SPEED_M_S  # type: float
         self.TIME_TO_ARRIVAL_S = TIME_TO_ARRIVAL_S  # type: float
+        self.DYNAMIC_PRESSURE_PA = DYNAMIC_PRESSURE_PA  # type: float
+        self.STAGNATION_HEAT_FLUX_W_M2 = STAGNATION_HEAT_FLUX_W_M2  # type: float
+        self.ACTIVE_STAGE_INDEX = ACTIVE_STAGE_INDEX  # type: int
+        self.TWR_CURRENT = TWR_CURRENT  # type: float
+        self.PROGRADE_BODY = PROGRADE_BODY  # type: Optional[PVSVector.PVSVectorT]
+        self.RADIAL_OUT_BODY = RADIAL_OUT_BODY  # type: Optional[PVSVector.PVSVectorT]
+        self.NORMAL_BODY = NORMAL_BODY  # type: Optional[PVSVector.PVSVectorT]
+        self.TARGET_BODY = TARGET_BODY  # type: Optional[PVSVector.PVSVectorT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -545,6 +691,18 @@ class PVSInstrumentsT(object):
         self.TARGET_DISTANCE_M = PVSInstruments.TARGET_DISTANCE_M()
         self.TARGET_SPEED_M_S = PVSInstruments.TARGET_SPEED_M_S()
         self.TIME_TO_ARRIVAL_S = PVSInstruments.TIME_TO_ARRIVAL_S()
+        self.DYNAMIC_PRESSURE_PA = PVSInstruments.DYNAMIC_PRESSURE_PA()
+        self.STAGNATION_HEAT_FLUX_W_M2 = PVSInstruments.STAGNATION_HEAT_FLUX_W_M2()
+        self.ACTIVE_STAGE_INDEX = PVSInstruments.ACTIVE_STAGE_INDEX()
+        self.TWR_CURRENT = PVSInstruments.TWR_CURRENT()
+        if PVSInstruments.PROGRADE_BODY() is not None:
+            self.PROGRADE_BODY = PVSVector.PVSVectorT.InitFromObj(PVSInstruments.PROGRADE_BODY())
+        if PVSInstruments.RADIAL_OUT_BODY() is not None:
+            self.RADIAL_OUT_BODY = PVSVector.PVSVectorT.InitFromObj(PVSInstruments.RADIAL_OUT_BODY())
+        if PVSInstruments.NORMAL_BODY() is not None:
+            self.NORMAL_BODY = PVSVector.PVSVectorT.InitFromObj(PVSInstruments.NORMAL_BODY())
+        if PVSInstruments.TARGET_BODY() is not None:
+            self.TARGET_BODY = PVSVector.PVSVectorT.InitFromObj(PVSInstruments.TARGET_BODY())
 
     # PVSInstrumentsT
     def Pack(self, builder):
@@ -577,5 +735,21 @@ class PVSInstrumentsT(object):
         PVSInstrumentsAddTARGET_DISTANCE_M(builder, self.TARGET_DISTANCE_M)
         PVSInstrumentsAddTARGET_SPEED_M_S(builder, self.TARGET_SPEED_M_S)
         PVSInstrumentsAddTIME_TO_ARRIVAL_S(builder, self.TIME_TO_ARRIVAL_S)
+        PVSInstrumentsAddDYNAMIC_PRESSURE_PA(builder, self.DYNAMIC_PRESSURE_PA)
+        PVSInstrumentsAddSTAGNATION_HEAT_FLUX_W_M2(builder, self.STAGNATION_HEAT_FLUX_W_M2)
+        PVSInstrumentsAddACTIVE_STAGE_INDEX(builder, self.ACTIVE_STAGE_INDEX)
+        PVSInstrumentsAddTWR_CURRENT(builder, self.TWR_CURRENT)
+        if self.PROGRADE_BODY is not None:
+            PROGRADE_BODY = self.PROGRADE_BODY.Pack(builder)
+            PVSInstrumentsAddPROGRADE_BODY(builder, PROGRADE_BODY)
+        if self.RADIAL_OUT_BODY is not None:
+            RADIAL_OUT_BODY = self.RADIAL_OUT_BODY.Pack(builder)
+            PVSInstrumentsAddRADIAL_OUT_BODY(builder, RADIAL_OUT_BODY)
+        if self.NORMAL_BODY is not None:
+            NORMAL_BODY = self.NORMAL_BODY.Pack(builder)
+            PVSInstrumentsAddNORMAL_BODY(builder, NORMAL_BODY)
+        if self.TARGET_BODY is not None:
+            TARGET_BODY = self.TARGET_BODY.Pack(builder)
+            PVSInstrumentsAddTARGET_BODY(builder, TARGET_BODY)
         PVSInstruments = PVSInstrumentsEnd(builder)
         return PVSInstruments

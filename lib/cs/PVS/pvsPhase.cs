@@ -15,4 +15,14 @@ public enum pvsPhase : byte
   IN_SPACE = 3,
   /// Wrecked. The state no longer changes until a new START.
   WRECKED = 4,
+  /// Clamped on launch pad awaiting liftoff release.
+  ON_PAD = 5,
+  /// Landed and resting on landing legs.
+  ON_LEGS = 6,
+  /// Docked to another orbital spacecraft or station.
+  DOCKED = 7,
+  /// Floating on ocean water following splashdown.
+  SPLASHED_DOWN = 8,
+  /// Captured and supported by launch tower catch arms.
+  CAUGHT = 9,
 };

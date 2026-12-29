@@ -123,6 +123,34 @@ public final class ENGINE extends com.google.flatbuffers.Table {
   public int FIGURE_SOURCESLength() { int o = __offset(42); return o != 0 ? __vector_len(o) : 0; }
   public ROCFigureSource.Vector figureSourcesVector() { return figureSourcesVector(new ROCFigureSource.Vector()); }
   public ROCFigureSource.Vector figureSourcesVector(ROCFigureSource.Vector obj) { int o = __offset(42); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Minimum sustainable throttle fraction [0, 1]. NaN: not stated.
+   */
+  public double MIN_THROTTLE_FRACTION() { int o = __offset(44); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Maximum thrust-vectoring gimbal deflection half-angle, degrees. NaN: not stated.
+   */
+  public double MAX_GIMBAL_DEG() { int o = __offset(46); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Maximum gimbal slew rate, degrees/s. NaN: not stated.
+   */
+  public double GIMBAL_RATE_DEG_S() { int o = __offset(48); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Rated in-flight engine restart count (0 = single burn). -1: not stated.
+   */
+  public short MAX_RESTARTS() { int o = __offset(50); return o != 0 ? bb.getShort(o + bb_pos) : -1; }
+  /**
+   * Dry mass of one engine assembly, kg. NaN: not stated.
+   */
+  public double DRY_MASS_KG() { int o = __offset(52); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Published unit cost of one engine, USD. NaN: not stated.
+   */
+  public double UNIT_COST_USD() { int o = __offset(54); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Calendar year of UNIT_COST_USD. -1: not stated.
+   */
+  public short COST_YEAR() { int o = __offset(56); return o != 0 ? bb.getShort(o + bb_pos) : -1; }
 
   public static int createENGINE(FlatBufferBuilder builder,
       int ENGINE_NAMEOffset,
@@ -144,8 +172,20 @@ public final class ENGINE extends com.google.flatbuffers.Table {
       double ALUMINA_MASS_FRACTION,
       double WATER_MASS_FRACTION,
       double WATER_AFTERBURNED_MASS_FRACTION,
-      int FIGURE_SOURCESOffset) {
-    builder.startTable(20);
+      int FIGURE_SOURCESOffset,
+      double MIN_THROTTLE_FRACTION,
+      double MAX_GIMBAL_DEG,
+      double GIMBAL_RATE_DEG_S,
+      short MAX_RESTARTS,
+      double DRY_MASS_KG,
+      double UNIT_COST_USD,
+      short COST_YEAR) {
+    builder.startTable(27);
+    ENGINE.addUnitCostUsd(builder, UNIT_COST_USD);
+    ENGINE.addDryMassKg(builder, DRY_MASS_KG);
+    ENGINE.addGimbalRateDegS(builder, GIMBAL_RATE_DEG_S);
+    ENGINE.addMaxGimbalDeg(builder, MAX_GIMBAL_DEG);
+    ENGINE.addMinThrottleFraction(builder, MIN_THROTTLE_FRACTION);
     ENGINE.addWaterAfterburnedMassFraction(builder, WATER_AFTERBURNED_MASS_FRACTION);
     ENGINE.addWaterMassFraction(builder, WATER_MASS_FRACTION);
     ENGINE.addAluminaMassFraction(builder, ALUMINA_MASS_FRACTION);
@@ -165,11 +205,13 @@ public final class ENGINE extends com.google.flatbuffers.Table {
     ENGINE.addOxidizer(builder, OXIDIZEROffset);
     ENGINE.addCount(builder, COUNT);
     ENGINE.addEngineName(builder, ENGINE_NAMEOffset);
+    ENGINE.addCostYear(builder, COST_YEAR);
+    ENGINE.addMaxRestarts(builder, MAX_RESTARTS);
     ENGINE.addType(builder, TYPE);
     return ENGINE.endENGINE(builder);
   }
 
-  public static void startENGINE(FlatBufferBuilder builder) { builder.startTable(20); }
+  public static void startENGINE(FlatBufferBuilder builder) { builder.startTable(27); }
   public static void addEngineName(FlatBufferBuilder builder, int ENGINE_NAMEOffset) { builder.addOffset(0, ENGINE_NAMEOffset, 0); }
   public static void addType(FlatBufferBuilder builder, byte TYPE) { builder.addByte(1, TYPE, 0); }
   public static void addThrust(FlatBufferBuilder builder, double THRUST) { builder.addDouble(2, THRUST, 0.0); }
@@ -192,6 +234,13 @@ public final class ENGINE extends com.google.flatbuffers.Table {
   public static void addFigureSources(FlatBufferBuilder builder, int FIGURE_SOURCESOffset) { builder.addOffset(19, FIGURE_SOURCESOffset, 0); }
   public static int createFigureSourcesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFigureSourcesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addMinThrottleFraction(FlatBufferBuilder builder, double MIN_THROTTLE_FRACTION) { builder.addDouble(20, MIN_THROTTLE_FRACTION, Double.NaN); }
+  public static void addMaxGimbalDeg(FlatBufferBuilder builder, double MAX_GIMBAL_DEG) { builder.addDouble(21, MAX_GIMBAL_DEG, Double.NaN); }
+  public static void addGimbalRateDegS(FlatBufferBuilder builder, double GIMBAL_RATE_DEG_S) { builder.addDouble(22, GIMBAL_RATE_DEG_S, Double.NaN); }
+  public static void addMaxRestarts(FlatBufferBuilder builder, short MAX_RESTARTS) { builder.addShort(23, MAX_RESTARTS, -1); }
+  public static void addDryMassKg(FlatBufferBuilder builder, double DRY_MASS_KG) { builder.addDouble(24, DRY_MASS_KG, Double.NaN); }
+  public static void addUnitCostUsd(FlatBufferBuilder builder, double UNIT_COST_USD) { builder.addDouble(25, UNIT_COST_USD, Double.NaN); }
+  public static void addCostYear(FlatBufferBuilder builder, short COST_YEAR) { builder.addShort(26, COST_YEAR, -1); }
   public static int endENGINE(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

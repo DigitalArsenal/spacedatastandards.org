@@ -1026,8 +1026,27 @@ func (rcv *SIT) AssetInventoryLength() int {
 }
 
 /// Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
+/// Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.
+func (rcv *SIT) LAUNCH_PAD_SPEC(obj *SITLaunchPadSpec) *SITLaunchPadSpec {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(100))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(SITLaunchPadSpec)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SIT) LaunchPadSpec(obj *SITLaunchPadSpec) *SITLaunchPadSpec {
+	return rcv.LAUNCH_PAD_SPEC(obj)
+}
+
+/// Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.
 func SITStart(builder *flatbuffers.Builder) {
-	builder.StartObject(48)
+	builder.StartObject(49)
 }
 func SITAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1358,6 +1377,12 @@ func SITStartASSET_INVENTORYVector(builder *flatbuffers.Builder, numElems int) f
 }
 func SITStartAssetInventoryVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return SITStartASSET_INVENTORYVector(builder, numElems)
+}
+func SITAddLAUNCH_PAD_SPEC(builder *flatbuffers.Builder, LAUNCH_PAD_SPEC flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(48, flatbuffers.UOffsetT(LAUNCH_PAD_SPEC), 0)
+}
+func SITAddLaunchPadSpec(builder *flatbuffers.Builder, LAUNCH_PAD_SPEC flatbuffers.UOffsetT) {
+	SITAddLAUNCH_PAD_SPEC(builder, LAUNCH_PAD_SPEC)
 }
 func SITEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

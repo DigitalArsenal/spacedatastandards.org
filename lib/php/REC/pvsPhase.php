@@ -14,6 +14,16 @@ class pvsPhase
     const IN_SPACE = 3;
     /// Wrecked. The state no longer changes until a new START.
     const WRECKED = 4;
+    /// Clamped on launch pad awaiting liftoff release.
+    const ON_PAD = 5;
+    /// Landed and resting on landing legs.
+    const ON_LEGS = 6;
+    /// Docked to another orbital spacecraft or station.
+    const DOCKED = 7;
+    /// Floating on ocean water following splashdown.
+    const SPLASHED_DOWN = 8;
+    /// Captured and supported by launch tower catch arms.
+    const CAUGHT = 9;
 
     private static $names = array(
         pvsPhase::UNSPECIFIED=>"UNSPECIFIED",
@@ -21,6 +31,11 @@ class pvsPhase
         pvsPhase::IN_AIR=>"IN_AIR",
         pvsPhase::IN_SPACE=>"IN_SPACE",
         pvsPhase::WRECKED=>"WRECKED",
+        pvsPhase::ON_PAD=>"ON_PAD",
+        pvsPhase::ON_LEGS=>"ON_LEGS",
+        pvsPhase::DOCKED=>"DOCKED",
+        pvsPhase::SPLASHED_DOWN=>"SPLASHED_DOWN",
+        pvsPhase::CAUGHT=>"CAUGHT",
     );
 
     public static function Name($e)

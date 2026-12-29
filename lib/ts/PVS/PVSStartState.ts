@@ -142,8 +142,46 @@ checkpointArray():Uint8Array|null {
   return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * CIDv1 of a compiled $VAS assembly for data-driven multi-part flight.
+ */
+ASSEMBLY_CID():string|null
+ASSEMBLY_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ASSEMBLY_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Real launch complex $SIT.ID for ON_PAD placement.
+ */
+PAD_SITE_ID():string|null
+PAD_SITE_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PAD_SITE_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Optional inline compiled $VAS bytes for offline/unsaved VAB test flights.
+ */
+ASSEMBLY_BYTES(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readUint8(this.bb!.__vector(this.bb_pos + offset) + index) : 0;
+}
+
+assemblyBytesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+assemblyBytesArray():Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
 static startPVSStartState(builder:flatbuffers.Builder) {
-  builder.startObject(13);
+  builder.startObject(16);
 }
 
 static addVehicleId(builder:flatbuffers.Builder, VEHICLE_IDOffset:flatbuffers.Offset) {
@@ -210,6 +248,30 @@ static startCheckpointVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(1, numElems, 1);
 }
 
+static addAssemblyCid(builder:flatbuffers.Builder, ASSEMBLY_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(13, ASSEMBLY_CIDOffset, 0);
+}
+
+static addPadSiteId(builder:flatbuffers.Builder, PAD_SITE_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(14, PAD_SITE_IDOffset, 0);
+}
+
+static addAssemblyBytes(builder:flatbuffers.Builder, ASSEMBLY_BYTESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(15, ASSEMBLY_BYTESOffset, 0);
+}
+
+static createAssemblyBytesVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startAssemblyBytesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
 static endPVSStartState(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -230,7 +292,10 @@ unpack(): PVSStartStateT {
     (this.ORBIT_NORMAL_INERTIAL() !== null ? this.ORBIT_NORMAL_INERTIAL()!.unpack() : null),
     (this.ORBIT_SIDE_INERTIAL() !== null ? this.ORBIT_SIDE_INERTIAL()!.unpack() : null),
     this.FUEL_FRACTION(),
-    this.bb!.createScalarList<number>(this.CHECKPOINT.bind(this), this.checkpointLength())
+    this.bb!.createScalarList<number>(this.CHECKPOINT.bind(this), this.checkpointLength()),
+    this.ASSEMBLY_CID(),
+    this.PAD_SITE_ID(),
+    this.bb!.createScalarList<number>(this.ASSEMBLY_BYTES.bind(this), this.assemblyBytesLength())
   );
 }
 
@@ -249,6 +314,9 @@ unpackTo(_o: PVSStartStateT): void {
   _o.ORBIT_SIDE_INERTIAL = (this.ORBIT_SIDE_INERTIAL() !== null ? this.ORBIT_SIDE_INERTIAL()!.unpack() : null);
   _o.FUEL_FRACTION = this.FUEL_FRACTION();
   _o.CHECKPOINT = this.bb!.createScalarList<number>(this.CHECKPOINT.bind(this), this.checkpointLength());
+  _o.ASSEMBLY_CID = this.ASSEMBLY_CID();
+  _o.PAD_SITE_ID = this.PAD_SITE_ID();
+  _o.ASSEMBLY_BYTES = this.bb!.createScalarList<number>(this.ASSEMBLY_BYTES.bind(this), this.assemblyBytesLength());
 }
 }
 
@@ -266,13 +334,19 @@ constructor(
   public ORBIT_NORMAL_INERTIAL: PVSVectorT|null = null,
   public ORBIT_SIDE_INERTIAL: PVSVectorT|null = null,
   public FUEL_FRACTION: number = NaN,
-  public CHECKPOINT: (number)[] = []
+  public CHECKPOINT: (number)[] = [],
+  public ASSEMBLY_CID: string|Uint8Array|null = null,
+  public PAD_SITE_ID: string|Uint8Array|null = null,
+  public ASSEMBLY_BYTES: (number)[] = []
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const VEHICLE_ID = (this.VEHICLE_ID !== null ? builder.createString(this.VEHICLE_ID!) : 0);
   const CHECKPOINT = PVSStartState.createCheckpointVector(builder, this.CHECKPOINT);
+  const ASSEMBLY_CID = (this.ASSEMBLY_CID !== null ? builder.createString(this.ASSEMBLY_CID!) : 0);
+  const PAD_SITE_ID = (this.PAD_SITE_ID !== null ? builder.createString(this.PAD_SITE_ID!) : 0);
+  const ASSEMBLY_BYTES = PVSStartState.createAssemblyBytesVector(builder, this.ASSEMBLY_BYTES);
 
   PVSStartState.startPVSStartState(builder);
   PVSStartState.addVehicleId(builder, VEHICLE_ID);
@@ -288,6 +362,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PVSStartState.addOrbitSideInertial(builder, (this.ORBIT_SIDE_INERTIAL !== null ? this.ORBIT_SIDE_INERTIAL!.pack(builder) : 0));
   PVSStartState.addFuelFraction(builder, this.FUEL_FRACTION);
   PVSStartState.addCheckpoint(builder, CHECKPOINT);
+  PVSStartState.addAssemblyCid(builder, ASSEMBLY_CID);
+  PVSStartState.addPadSiteId(builder, PAD_SITE_ID);
+  PVSStartState.addAssemblyBytes(builder, ASSEMBLY_BYTES);
 
   return PVSStartState.endPVSStartState(builder);
 }

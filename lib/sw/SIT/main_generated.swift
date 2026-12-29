@@ -975,6 +975,133 @@ public struct SITAssetInventory: FlatBufferVerifiableTable, FlatbuffersVectorIni
   }
 }
 
+///  Orbital launch pad geometry, safety corridor, and recovery hardware specifications.
+///  All quantities in SI units; NaN / -1 mean not stated.
+public struct SITLaunchPadSpec: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SIT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SITLaunchPadSpec.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let MOUNT_HEIGHT_M: VOffset = 4
+    static let FLAME_TRENCH_AZIMUTH_DEG: VOffset = 6
+    static let CLAMP_RADIUS_M: VOffset = 8
+    static let CLAMP_COUNT: VOffset = 10
+    static let TOWER_OFFSET_EAST_M: VOffset = 12
+    static let TOWER_OFFSET_NORTH_M: VOffset = 14
+    static let TOWER_HEIGHT_M: VOffset = 16
+    static let CATCH_ARM_MIN_HEIGHT_M: VOffset = 18
+    static let CATCH_ARM_MAX_HEIGHT_M: VOffset = 20
+    static let DELUGE_FLOW_RATE_M3_S: VOffset = 22
+    static let LAUNCH_AZIMUTH_MIN_DEG: VOffset = 24
+    static let LAUNCH_AZIMUTH_MAX_DEG: VOffset = 26
+    static let PAD_VAM_CID: VOffset = 28
+    static let CITATION: VOffset = 30
+  }
+
+  ///  Launch mount elevation above local terrain surface, m.
+  public var MOUNT_HEIGHT_M: Double { let o = _accessor.offset(VT.MOUNT_HEIGHT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Primary flame-trench exhaust exit azimuth, degrees clockwise from true north.
+  public var FLAME_TRENCH_AZIMUTH_DEG: Double { let o = _accessor.offset(VT.FLAME_TRENCH_AZIMUTH_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Hold-down clamp ring radius from pad centerline, m.
+  public var CLAMP_RADIUS_M: Double { let o = _accessor.offset(VT.CLAMP_RADIUS_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Number of pad hold-down clamps. -1: not stated.
+  public var CLAMP_COUNT: Int16 { let o = _accessor.offset(VT.CLAMP_COUNT); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  ///  Service/catch tower offset east and north of pad centerline, m.
+  public var TOWER_OFFSET_EAST_M: Double { let o = _accessor.offset(VT.TOWER_OFFSET_EAST_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var TOWER_OFFSET_NORTH_M: Double { let o = _accessor.offset(VT.TOWER_OFFSET_NORTH_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Service/catch tower total height above pad deck, m.
+  public var TOWER_HEIGHT_M: Double { let o = _accessor.offset(VT.TOWER_HEIGHT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Booster catch-arm vertical travel bounds above pad deck, m.
+  public var CATCH_ARM_MIN_HEIGHT_M: Double { let o = _accessor.offset(VT.CATCH_ARM_MIN_HEIGHT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var CATCH_ARM_MAX_HEIGHT_M: Double { let o = _accessor.offset(VT.CATCH_ARM_MAX_HEIGHT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Sound-suppression water deluge volumetric flow rate, m^3/s.
+  public var DELUGE_FLOW_RATE_M3_S: Double { let o = _accessor.offset(VT.DELUGE_FLOW_RATE_M3_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Permitted launch flight azimuth corridor, degrees clockwise from true north.
+  public var LAUNCH_AZIMUTH_MIN_DEG: Double { let o = _accessor.offset(VT.LAUNCH_AZIMUTH_MIN_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var LAUNCH_AZIMUTH_MAX_DEG: Double { let o = _accessor.offset(VT.LAUNCH_AZIMUTH_MAX_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  CIDv1 of the canonical pad complex 3D $VAM asset.
+  public var PAD_VAM_CID: String? { let o = _accessor.offset(VT.PAD_VAM_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PAD_VAM_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PAD_VAM_CID) }
+  ///  Source citation supporting these launch pad figures.
+  public var CITATION: SITCitation? { let o = _accessor.offset(VT.CITATION); return o == 0 ? nil : SITCitation(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startSITLaunchPadSpec(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
+  public static func add(MOUNT_HEIGHT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOUNT_HEIGHT_M, def: .nan, at: VT.MOUNT_HEIGHT_M) }
+  public static func add(FLAME_TRENCH_AZIMUTH_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FLAME_TRENCH_AZIMUTH_DEG, def: .nan, at: VT.FLAME_TRENCH_AZIMUTH_DEG) }
+  public static func add(CLAMP_RADIUS_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CLAMP_RADIUS_M, def: .nan, at: VT.CLAMP_RADIUS_M) }
+  public static func add(CLAMP_COUNT: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CLAMP_COUNT, def: -1, at: VT.CLAMP_COUNT) }
+  public static func add(TOWER_OFFSET_EAST_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TOWER_OFFSET_EAST_M, def: .nan, at: VT.TOWER_OFFSET_EAST_M) }
+  public static func add(TOWER_OFFSET_NORTH_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TOWER_OFFSET_NORTH_M, def: .nan, at: VT.TOWER_OFFSET_NORTH_M) }
+  public static func add(TOWER_HEIGHT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TOWER_HEIGHT_M, def: .nan, at: VT.TOWER_HEIGHT_M) }
+  public static func add(CATCH_ARM_MIN_HEIGHT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CATCH_ARM_MIN_HEIGHT_M, def: .nan, at: VT.CATCH_ARM_MIN_HEIGHT_M) }
+  public static func add(CATCH_ARM_MAX_HEIGHT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CATCH_ARM_MAX_HEIGHT_M, def: .nan, at: VT.CATCH_ARM_MAX_HEIGHT_M) }
+  public static func add(DELUGE_FLOW_RATE_M3_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DELUGE_FLOW_RATE_M3_S, def: .nan, at: VT.DELUGE_FLOW_RATE_M3_S) }
+  public static func add(LAUNCH_AZIMUTH_MIN_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LAUNCH_AZIMUTH_MIN_DEG, def: .nan, at: VT.LAUNCH_AZIMUTH_MIN_DEG) }
+  public static func add(LAUNCH_AZIMUTH_MAX_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LAUNCH_AZIMUTH_MAX_DEG, def: .nan, at: VT.LAUNCH_AZIMUTH_MAX_DEG) }
+  public static func add(PAD_VAM_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PAD_VAM_CID, at: VT.PAD_VAM_CID) }
+  public static func add(CITATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CITATION, at: VT.CITATION) }
+  public static func endSITLaunchPadSpec(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSITLaunchPadSpec(
+    _ fbb: inout FlatBufferBuilder,
+    MOUNT_HEIGHT_M: Double = .nan,
+    FLAME_TRENCH_AZIMUTH_DEG: Double = .nan,
+    CLAMP_RADIUS_M: Double = .nan,
+    CLAMP_COUNT: Int16 = -1,
+    TOWER_OFFSET_EAST_M: Double = .nan,
+    TOWER_OFFSET_NORTH_M: Double = .nan,
+    TOWER_HEIGHT_M: Double = .nan,
+    CATCH_ARM_MIN_HEIGHT_M: Double = .nan,
+    CATCH_ARM_MAX_HEIGHT_M: Double = .nan,
+    DELUGE_FLOW_RATE_M3_S: Double = .nan,
+    LAUNCH_AZIMUTH_MIN_DEG: Double = .nan,
+    LAUNCH_AZIMUTH_MAX_DEG: Double = .nan,
+    PAD_VAM_CIDOffset PAD_VAM_CID: Offset = Offset(),
+    CITATIONOffset CITATION: Offset = Offset()
+  ) -> Offset {
+    let __start = SITLaunchPadSpec.startSITLaunchPadSpec(&fbb)
+    SITLaunchPadSpec.add(MOUNT_HEIGHT_M: MOUNT_HEIGHT_M, &fbb)
+    SITLaunchPadSpec.add(FLAME_TRENCH_AZIMUTH_DEG: FLAME_TRENCH_AZIMUTH_DEG, &fbb)
+    SITLaunchPadSpec.add(CLAMP_RADIUS_M: CLAMP_RADIUS_M, &fbb)
+    SITLaunchPadSpec.add(CLAMP_COUNT: CLAMP_COUNT, &fbb)
+    SITLaunchPadSpec.add(TOWER_OFFSET_EAST_M: TOWER_OFFSET_EAST_M, &fbb)
+    SITLaunchPadSpec.add(TOWER_OFFSET_NORTH_M: TOWER_OFFSET_NORTH_M, &fbb)
+    SITLaunchPadSpec.add(TOWER_HEIGHT_M: TOWER_HEIGHT_M, &fbb)
+    SITLaunchPadSpec.add(CATCH_ARM_MIN_HEIGHT_M: CATCH_ARM_MIN_HEIGHT_M, &fbb)
+    SITLaunchPadSpec.add(CATCH_ARM_MAX_HEIGHT_M: CATCH_ARM_MAX_HEIGHT_M, &fbb)
+    SITLaunchPadSpec.add(DELUGE_FLOW_RATE_M3_S: DELUGE_FLOW_RATE_M3_S, &fbb)
+    SITLaunchPadSpec.add(LAUNCH_AZIMUTH_MIN_DEG: LAUNCH_AZIMUTH_MIN_DEG, &fbb)
+    SITLaunchPadSpec.add(LAUNCH_AZIMUTH_MAX_DEG: LAUNCH_AZIMUTH_MAX_DEG, &fbb)
+    SITLaunchPadSpec.add(PAD_VAM_CID: PAD_VAM_CID, &fbb)
+    SITLaunchPadSpec.add(CITATION: CITATION, &fbb)
+    return SITLaunchPadSpec.endSITLaunchPadSpec(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.MOUNT_HEIGHT_M, fieldName: "MOUNT_HEIGHT_M", required: false, type: Double.self)
+    try _v.visit(field: VT.FLAME_TRENCH_AZIMUTH_DEG, fieldName: "FLAME_TRENCH_AZIMUTH_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.CLAMP_RADIUS_M, fieldName: "CLAMP_RADIUS_M", required: false, type: Double.self)
+    try _v.visit(field: VT.CLAMP_COUNT, fieldName: "CLAMP_COUNT", required: false, type: Int16.self)
+    try _v.visit(field: VT.TOWER_OFFSET_EAST_M, fieldName: "TOWER_OFFSET_EAST_M", required: false, type: Double.self)
+    try _v.visit(field: VT.TOWER_OFFSET_NORTH_M, fieldName: "TOWER_OFFSET_NORTH_M", required: false, type: Double.self)
+    try _v.visit(field: VT.TOWER_HEIGHT_M, fieldName: "TOWER_HEIGHT_M", required: false, type: Double.self)
+    try _v.visit(field: VT.CATCH_ARM_MIN_HEIGHT_M, fieldName: "CATCH_ARM_MIN_HEIGHT_M", required: false, type: Double.self)
+    try _v.visit(field: VT.CATCH_ARM_MAX_HEIGHT_M, fieldName: "CATCH_ARM_MAX_HEIGHT_M", required: false, type: Double.self)
+    try _v.visit(field: VT.DELUGE_FLOW_RATE_M3_S, fieldName: "DELUGE_FLOW_RATE_M3_S", required: false, type: Double.self)
+    try _v.visit(field: VT.LAUNCH_AZIMUTH_MIN_DEG, fieldName: "LAUNCH_AZIMUTH_MIN_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.LAUNCH_AZIMUTH_MAX_DEG, fieldName: "LAUNCH_AZIMUTH_MAX_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.PAD_VAM_CID, fieldName: "PAD_VAM_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CITATION, fieldName: "CITATION", required: false, type: ForwardOffset<SITCitation>.self)
+    _v.finish()
+  }
+}
+
 ///  Site Information Message
 public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -1036,6 +1163,7 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let ARRAY_ELEMENT_COUNT: VOffset = 94
     static let MAX_SUBARRAY_COUNT: VOffset = 96
     static let ASSET_INVENTORY: VOffset = 98
+    static let LAUNCH_PAD_SPEC: VOffset = 100
   }
 
   ///  Unique identifier for the site, BE_NUMBER
@@ -1178,7 +1306,9 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var MAX_SUBARRAY_COUNT: UInt16 { let o = _accessor.offset(VT.MAX_SUBARRAY_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
   ///  Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
   public var ASSET_INVENTORY: FlatbufferVector<SITAssetInventory> { return _accessor.vector(at: VT.ASSET_INVENTORY, byteSize: 4) }
-  public static func startSIT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 48) }
+  ///  Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.
+  public var LAUNCH_PAD_SPEC: SITLaunchPadSpec? { let o = _accessor.offset(VT.LAUNCH_PAD_SPEC); return o == 0 ? nil : SITLaunchPadSpec(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startSIT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 49) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(ABBREVIATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ABBREVIATION, at: VT.ABBREVIATION) }
@@ -1228,6 +1358,7 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(ARRAY_ELEMENT_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ARRAY_ELEMENT_COUNT, def: 0, at: VT.ARRAY_ELEMENT_COUNT) }
   public static func add(MAX_SUBARRAY_COUNT: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_SUBARRAY_COUNT, def: 0, at: VT.MAX_SUBARRAY_COUNT) }
   public static func addVectorOf(ASSET_INVENTORY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ASSET_INVENTORY, at: VT.ASSET_INVENTORY) }
+  public static func add(LAUNCH_PAD_SPEC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LAUNCH_PAD_SPEC, at: VT.LAUNCH_PAD_SPEC) }
   public static func endSIT(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSIT(
     _ fbb: inout FlatBufferBuilder,
@@ -1278,7 +1409,8 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     OFFSHORE_CONSTRAINTSOffset OFFSHORE_CONSTRAINTS: Offset = Offset(),
     ARRAY_ELEMENT_COUNT: UInt32 = 0,
     MAX_SUBARRAY_COUNT: UInt16 = 0,
-    ASSET_INVENTORYVectorOffset ASSET_INVENTORY: Offset = Offset()
+    ASSET_INVENTORYVectorOffset ASSET_INVENTORY: Offset = Offset(),
+    LAUNCH_PAD_SPECOffset LAUNCH_PAD_SPEC: Offset = Offset()
   ) -> Offset {
     let __start = SIT.startSIT(&fbb)
     SIT.add(ID: ID, &fbb)
@@ -1329,6 +1461,7 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SIT.add(ARRAY_ELEMENT_COUNT: ARRAY_ELEMENT_COUNT, &fbb)
     SIT.add(MAX_SUBARRAY_COUNT: MAX_SUBARRAY_COUNT, &fbb)
     SIT.addVectorOf(ASSET_INVENTORY: ASSET_INVENTORY, &fbb)
+    SIT.add(LAUNCH_PAD_SPEC: LAUNCH_PAD_SPEC, &fbb)
     return SIT.endSIT(&fbb, start: __start)
   }
 
@@ -1382,6 +1515,7 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.ARRAY_ELEMENT_COUNT, fieldName: "ARRAY_ELEMENT_COUNT", required: false, type: UInt32.self)
     try _v.visit(field: VT.MAX_SUBARRAY_COUNT, fieldName: "MAX_SUBARRAY_COUNT", required: false, type: UInt16.self)
     try _v.visit(field: VT.ASSET_INVENTORY, fieldName: "ASSET_INVENTORY", required: false, type: ForwardOffset<Vector<ForwardOffset<SITAssetInventory>, SITAssetInventory>>.self)
+    try _v.visit(field: VT.LAUNCH_PAD_SPEC, fieldName: "LAUNCH_PAD_SPEC", required: false, type: ForwardOffset<SITLaunchPadSpec>.self)
     _v.finish()
   }
 }

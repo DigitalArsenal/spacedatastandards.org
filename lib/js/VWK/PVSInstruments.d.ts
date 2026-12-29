@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { PVSVector, PVSVectorT } from './PVSVector.js';
 import { pvsAltitudeDatum } from './pvsAltitudeDatum.js';
 /**
  * What the pilot's instruments show, computed by the module.
@@ -108,6 +109,29 @@ export declare class PVSInstruments implements flatbuffers.IUnpackableObject<PVS
      * Until TRANSFER_TO_TARGET is in orbit there, s.
      */
     TIME_TO_ARRIVAL_S(): number;
+    /**
+     * Freestream aerodynamic dynamic pressure, Pa.
+     */
+    DYNAMIC_PRESSURE_PA(): number;
+    /**
+     * Convective stagnation heat flux (Sutton-Graves), W/m^2.
+     */
+    STAGNATION_HEAT_FLUX_W_M2(): number;
+    /**
+     * Active flight stage index (0 = liftoff stage); -1 when unstaged.
+     */
+    ACTIVE_STAGE_INDEX(): number;
+    /**
+     * Current thrust-to-weight ratio relative to local gravity.
+     */
+    TWR_CURRENT(): number;
+    /**
+     * Unit navball direction vectors in body axes (computed in WASM, zero JS orbital math).
+     */
+    PROGRADE_BODY(obj?: PVSVector): PVSVector | null;
+    RADIAL_OUT_BODY(obj?: PVSVector): PVSVector | null;
+    NORMAL_BODY(obj?: PVSVector): PVSVector | null;
+    TARGET_BODY(obj?: PVSVector): PVSVector | null;
     static startPVSInstruments(builder: flatbuffers.Builder): void;
     static addIndicatedAirspeedMS(builder: flatbuffers.Builder, INDICATED_AIRSPEED_M_S: number): void;
     static addTrueAirspeedMS(builder: flatbuffers.Builder, TRUE_AIRSPEED_M_S: number): void;
@@ -137,8 +161,15 @@ export declare class PVSInstruments implements flatbuffers.IUnpackableObject<PVS
     static addTargetDistanceM(builder: flatbuffers.Builder, TARGET_DISTANCE_M: number): void;
     static addTargetSpeedMS(builder: flatbuffers.Builder, TARGET_SPEED_M_S: number): void;
     static addTimeToArrivalS(builder: flatbuffers.Builder, TIME_TO_ARRIVAL_S: number): void;
+    static addDynamicPressurePa(builder: flatbuffers.Builder, DYNAMIC_PRESSURE_PA: number): void;
+    static addStagnationHeatFluxWM2(builder: flatbuffers.Builder, STAGNATION_HEAT_FLUX_W_M2: number): void;
+    static addActiveStageIndex(builder: flatbuffers.Builder, ACTIVE_STAGE_INDEX: number): void;
+    static addTwrCurrent(builder: flatbuffers.Builder, TWR_CURRENT: number): void;
+    static addProgradeBody(builder: flatbuffers.Builder, PROGRADE_BODYOffset: flatbuffers.Offset): void;
+    static addRadialOutBody(builder: flatbuffers.Builder, RADIAL_OUT_BODYOffset: flatbuffers.Offset): void;
+    static addNormalBody(builder: flatbuffers.Builder, NORMAL_BODYOffset: flatbuffers.Offset): void;
+    static addTargetBody(builder: flatbuffers.Builder, TARGET_BODYOffset: flatbuffers.Offset): void;
     static endPVSInstruments(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createPVSInstruments(builder: flatbuffers.Builder, INDICATED_AIRSPEED_M_S: number, TRUE_AIRSPEED_M_S: number, MACH: number, GROUND_SPEED_M_S: number, FORWARD_SPEED_M_S: number, VERTICAL_SPEED_M_S: number, ALTITUDE_M: number, ALTITUDE_DATUM: pvsAltitudeDatum, HEIGHT_ABOVE_GROUND_M: number, ANGLE_OF_ATTACK_RAD: number, SIDESLIP_RAD: number, LOAD_FACTOR_G: number, HEADING_RAD: number, PITCH_RAD: number, ROLL_RAD: number, TRACK_RAD: number, MASS_KG: number, FUEL_KG: number, FUEL_FRACTION: number, DELTA_V_LEFT_M_S: number, PERIAPSIS_ALTITUDE_M: number, APOAPSIS_ALTITUDE_M: number, TIME_TO_PERIAPSIS_S: number, TIME_TO_APOAPSIS_S: number, INERTIAL_SPEED_M_S: number, TARGET_DISTANCE_M: number, TARGET_SPEED_M_S: number, TIME_TO_ARRIVAL_S: number): flatbuffers.Offset;
     unpack(): PVSInstrumentsT;
     unpackTo(_o: PVSInstrumentsT): void;
 }
@@ -171,7 +202,15 @@ export declare class PVSInstrumentsT implements flatbuffers.IGeneratedObject {
     TARGET_DISTANCE_M: number;
     TARGET_SPEED_M_S: number;
     TIME_TO_ARRIVAL_S: number;
-    constructor(INDICATED_AIRSPEED_M_S?: number, TRUE_AIRSPEED_M_S?: number, MACH?: number, GROUND_SPEED_M_S?: number, FORWARD_SPEED_M_S?: number, VERTICAL_SPEED_M_S?: number, ALTITUDE_M?: number, ALTITUDE_DATUM?: pvsAltitudeDatum, HEIGHT_ABOVE_GROUND_M?: number, ANGLE_OF_ATTACK_RAD?: number, SIDESLIP_RAD?: number, LOAD_FACTOR_G?: number, HEADING_RAD?: number, PITCH_RAD?: number, ROLL_RAD?: number, TRACK_RAD?: number, MASS_KG?: number, FUEL_KG?: number, FUEL_FRACTION?: number, DELTA_V_LEFT_M_S?: number, PERIAPSIS_ALTITUDE_M?: number, APOAPSIS_ALTITUDE_M?: number, TIME_TO_PERIAPSIS_S?: number, TIME_TO_APOAPSIS_S?: number, INERTIAL_SPEED_M_S?: number, TARGET_DISTANCE_M?: number, TARGET_SPEED_M_S?: number, TIME_TO_ARRIVAL_S?: number);
+    DYNAMIC_PRESSURE_PA: number;
+    STAGNATION_HEAT_FLUX_W_M2: number;
+    ACTIVE_STAGE_INDEX: number;
+    TWR_CURRENT: number;
+    PROGRADE_BODY: PVSVectorT | null;
+    RADIAL_OUT_BODY: PVSVectorT | null;
+    NORMAL_BODY: PVSVectorT | null;
+    TARGET_BODY: PVSVectorT | null;
+    constructor(INDICATED_AIRSPEED_M_S?: number, TRUE_AIRSPEED_M_S?: number, MACH?: number, GROUND_SPEED_M_S?: number, FORWARD_SPEED_M_S?: number, VERTICAL_SPEED_M_S?: number, ALTITUDE_M?: number, ALTITUDE_DATUM?: pvsAltitudeDatum, HEIGHT_ABOVE_GROUND_M?: number, ANGLE_OF_ATTACK_RAD?: number, SIDESLIP_RAD?: number, LOAD_FACTOR_G?: number, HEADING_RAD?: number, PITCH_RAD?: number, ROLL_RAD?: number, TRACK_RAD?: number, MASS_KG?: number, FUEL_KG?: number, FUEL_FRACTION?: number, DELTA_V_LEFT_M_S?: number, PERIAPSIS_ALTITUDE_M?: number, APOAPSIS_ALTITUDE_M?: number, TIME_TO_PERIAPSIS_S?: number, TIME_TO_APOAPSIS_S?: number, INERTIAL_SPEED_M_S?: number, TARGET_DISTANCE_M?: number, TARGET_SPEED_M_S?: number, TIME_TO_ARRIVAL_S?: number, DYNAMIC_PRESSURE_PA?: number, STAGNATION_HEAT_FLUX_W_M2?: number, ACTIVE_STAGE_INDEX?: number, TWR_CURRENT?: number, PROGRADE_BODY?: PVSVectorT | null, RADIAL_OUT_BODY?: PVSVectorT | null, NORMAL_BODY?: PVSVectorT | null, TARGET_BODY?: PVSVectorT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PVSInstruments.d.ts.map

@@ -9,31 +9,51 @@ import "strconv"
 type pvsPhase byte
 
 const (
-	pvsPhaseUNSPECIFIED pvsPhase = 0
+	pvsPhaseUNSPECIFIED   pvsPhase = 0
 	/// Something on the vehicle touches the ground.
-	pvsPhaseON_GROUND   pvsPhase = 1
+	pvsPhaseON_GROUND     pvsPhase = 1
 	/// Flying where the air matters.
-	pvsPhaseIN_AIR      pvsPhase = 2
+	pvsPhaseIN_AIR        pvsPhase = 2
 	/// Flying where it does not.
-	pvsPhaseIN_SPACE    pvsPhase = 3
+	pvsPhaseIN_SPACE      pvsPhase = 3
 	/// Wrecked. The state no longer changes until a new START.
-	pvsPhaseWRECKED     pvsPhase = 4
+	pvsPhaseWRECKED       pvsPhase = 4
+	/// Clamped on launch pad awaiting liftoff release.
+	pvsPhaseON_PAD        pvsPhase = 5
+	/// Landed and resting on landing legs.
+	pvsPhaseON_LEGS       pvsPhase = 6
+	/// Docked to another orbital spacecraft or station.
+	pvsPhaseDOCKED        pvsPhase = 7
+	/// Floating on ocean water following splashdown.
+	pvsPhaseSPLASHED_DOWN pvsPhase = 8
+	/// Captured and supported by launch tower catch arms.
+	pvsPhaseCAUGHT        pvsPhase = 9
 )
 
 var EnumNamespvsPhase = map[pvsPhase]string{
-	pvsPhaseUNSPECIFIED: "UNSPECIFIED",
-	pvsPhaseON_GROUND:   "ON_GROUND",
-	pvsPhaseIN_AIR:      "IN_AIR",
-	pvsPhaseIN_SPACE:    "IN_SPACE",
-	pvsPhaseWRECKED:     "WRECKED",
+	pvsPhaseUNSPECIFIED:   "UNSPECIFIED",
+	pvsPhaseON_GROUND:     "ON_GROUND",
+	pvsPhaseIN_AIR:        "IN_AIR",
+	pvsPhaseIN_SPACE:      "IN_SPACE",
+	pvsPhaseWRECKED:       "WRECKED",
+	pvsPhaseON_PAD:        "ON_PAD",
+	pvsPhaseON_LEGS:       "ON_LEGS",
+	pvsPhaseDOCKED:        "DOCKED",
+	pvsPhaseSPLASHED_DOWN: "SPLASHED_DOWN",
+	pvsPhaseCAUGHT:        "CAUGHT",
 }
 
 var EnumValuespvsPhase = map[string]pvsPhase{
-	"UNSPECIFIED": pvsPhaseUNSPECIFIED,
-	"ON_GROUND":   pvsPhaseON_GROUND,
-	"IN_AIR":      pvsPhaseIN_AIR,
-	"IN_SPACE":    pvsPhaseIN_SPACE,
-	"WRECKED":     pvsPhaseWRECKED,
+	"UNSPECIFIED":   pvsPhaseUNSPECIFIED,
+	"ON_GROUND":     pvsPhaseON_GROUND,
+	"IN_AIR":        pvsPhaseIN_AIR,
+	"IN_SPACE":      pvsPhaseIN_SPACE,
+	"WRECKED":       pvsPhaseWRECKED,
+	"ON_PAD":        pvsPhaseON_PAD,
+	"ON_LEGS":       pvsPhaseON_LEGS,
+	"DOCKED":        pvsPhaseDOCKED,
+	"SPLASHED_DOWN": pvsPhaseSPLASHED_DOWN,
+	"CAUGHT":        pvsPhaseCAUGHT,
 }
 
 func (v pvsPhase) String() string {

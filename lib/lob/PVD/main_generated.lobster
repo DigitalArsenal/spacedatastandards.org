@@ -23,6 +23,14 @@ enum pvdVehicleKind:
     pvdVehicleKind_SPACECRAFT = 3
     /// An armored ground vehicle, such as a tank.
     pvdVehicleKind_ARMORED = 4
+    /// A suited astronaut or ground crew person (#4193).
+    pvdVehicleKind_PERSON = 5
+    /// An Earth surface road vehicle such as a crew astrovan (#4193).
+    pvdVehicleKind_ROAD_VEHICLE = 6
+    /// A multi-stage orbital or suborbital launch vehicle (#4193, #4426).
+    pvdVehicleKind_LAUNCH_VEHICLE = 7
+    /// An articulated pad tower, catch arm, lift, hatch, or orbital robotic arm (#4193, #4426).
+    pvdVehicleKind_MECHANISM = 8
 
 /// Which bodies a vehicle suits. Append new values only; never reorder or reuse
 /// existing values.
@@ -349,13 +357,32 @@ class PVD : flatbuffers.handle
     def PREVIEW_IMAGE() -> OPPAssetRef?:
         let o = flatbuffers.field_table(buf_, pos_, 86)
         return if o: OPPAssetRef { buf_, o } else: nil
+    /// Linked $VAS assembly ID for compiled multi-part vehicles.
+    def ASSEMBLY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 88)
+    /// CIDv1 of the $VAS assembly record driving this vehicle.
+    def ASSEMBLY_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 90)
+    /// CIDv1 of the compiled $ROC rocket configuration record.
+    def ROC_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 92)
+    /// Number of discrete flight stages in the vehicle; -1 when not staged.
+    def STAGE_COUNT() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 94, -1)
+    /// Number of deployable parachute stages/canopies; -1 when none.
+    def PARACHUTE_COUNT() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 96, -1)
+    /// Principal dry moments of inertia (Ixx, Iyy, Izz) about body origin, kg*m^2.
+    def EMPTY_INERTIA_KG_M2() -> PVSVector?:
+        let o = flatbuffers.field_struct(buf_, pos_, 98)
+        return if o: PVSVector { buf_, o } else: nil
 
 def GetRootAsPVD(buf:string): return PVD { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVDBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(42)
+        b_.StartObject(48)
         return this
     def add_VEHICLE_ID(VEHICLE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, VEHICLE_ID)
@@ -482,6 +509,24 @@ struct PVDBuilder:
         return this
     def add_PREVIEW_IMAGE(PREVIEW_IMAGE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(41, PREVIEW_IMAGE)
+        return this
+    def add_ASSEMBLY_ID(ASSEMBLY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(42, ASSEMBLY_ID)
+        return this
+    def add_ASSEMBLY_CID(ASSEMBLY_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(43, ASSEMBLY_CID)
+        return this
+    def add_ROC_CID(ROC_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(44, ROC_CID)
+        return this
+    def add_STAGE_COUNT(STAGE_COUNT:int):
+        b_.PrependInt16Slot(45, STAGE_COUNT, -1)
+        return this
+    def add_PARACHUTE_COUNT(PARACHUTE_COUNT:int):
+        b_.PrependInt16Slot(46, PARACHUTE_COUNT, -1)
+        return this
+    def add_EMPTY_INERTIA_KG_M2(EMPTY_INERTIA_KG_M2:flatbuffers.offset):
+        b_.PrependStructSlot(47, EMPTY_INERTIA_KG_M2)
         return this
     def end():
         return b_.EndObject()

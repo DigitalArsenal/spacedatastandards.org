@@ -1,1 +1,1 @@
-{"version":3,"file":"spcProductKind.d.ts","sourceRoot":"","sources":["../../../ts/SPC/spcProductKind.ts"],"names":[],"mappings":"AAIA;;GAEG;AACH,oBAAY,cAAc;IACxB,WAAW,IAAI;IACf,GAAG,IAAI;IACP,OAAO,IAAI;CACZ"}
+{"version":3,"file":"spcProductKind.d.ts","sourceRoot":"","sources":["../../../ts/SPC/spcProductKind.ts"],"names":[],"mappings":"AAIA;;GAEG;AACH,oBAAY,cAAc;IACxB,WAAW,IAAI;IACf,GAAG,IAAI;IACP,OAAO,IAAI;IAEX;;OAEG;IACH,YAAY,IAAI;IAEhB;;OAEG;IACH,UAAU,IAAI;IAEd;;OAEG;IACH,SAAS,IAAI;IAEb;;OAEG;IACH,QAAQ,IAAI;CACb"}

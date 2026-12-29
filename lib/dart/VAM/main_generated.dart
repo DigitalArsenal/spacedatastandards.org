@@ -11,7 +11,8 @@ enum visualAssetVariantKind {
   SOURCE(0),
   OPTIMIZED(1),
   LOD(2),
-  ALTERNATE(3);
+  ALTERNATE(3),
+  INTERIOR(4);
 
   final int value;
   const visualAssetVariantKind(this.value);
@@ -22,6 +23,7 @@ enum visualAssetVariantKind {
       case 1: return visualAssetVariantKind.OPTIMIZED;
       case 2: return visualAssetVariantKind.LOD;
       case 3: return visualAssetVariantKind.ALTERNATE;
+      case 4: return visualAssetVariantKind.INTERIOR;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -30,7 +32,7 @@ enum visualAssetVariantKind {
       value == null ? null : visualAssetVariantKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 3;
+  static const int maxValue = 4;
   static const fb.Reader<visualAssetVariantKind> reader = _visualAssetVariantKindReader();
 }
 
@@ -298,7 +300,16 @@ enum visualAssetPartKind {
   BOOSTER(2),
   FAIRING(3),
   CAPSULE(4),
-  OTHER(5);
+  OTHER(5),
+  ENGINE_CLUSTER(6),
+  INTERSTAGE(7),
+  GRID_FIN(8),
+  LANDING_LEG(9),
+  PARACHUTE(10),
+  DOCKING_PORT(11),
+  ROBOTIC_ARM(12),
+  OUTPOST_MODULE(13),
+  PAD_STRUCTURE(14);
 
   final int value;
   const visualAssetPartKind(this.value);
@@ -311,6 +322,15 @@ enum visualAssetPartKind {
       case 3: return visualAssetPartKind.FAIRING;
       case 4: return visualAssetPartKind.CAPSULE;
       case 5: return visualAssetPartKind.OTHER;
+      case 6: return visualAssetPartKind.ENGINE_CLUSTER;
+      case 7: return visualAssetPartKind.INTERSTAGE;
+      case 8: return visualAssetPartKind.GRID_FIN;
+      case 9: return visualAssetPartKind.LANDING_LEG;
+      case 10: return visualAssetPartKind.PARACHUTE;
+      case 11: return visualAssetPartKind.DOCKING_PORT;
+      case 12: return visualAssetPartKind.ROBOTIC_ARM;
+      case 13: return visualAssetPartKind.OUTPOST_MODULE;
+      case 14: return visualAssetPartKind.PAD_STRUCTURE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -319,7 +339,7 @@ enum visualAssetPartKind {
       value == null ? null : visualAssetPartKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 5;
+  static const int maxValue = 14;
   static const fb.Reader<visualAssetPartKind> reader = _visualAssetPartKindReader();
 }
 
@@ -1136,10 +1156,14 @@ class VAMMetrics {
   VAMVector3? get boundingBoxMax => BOUNDING_BOX_MAX;
   VAMVector3? get DIMENSIONS_METERS => VAMVector3.reader.vTableGetNullable(_bc, _bcOffset, 24);
   VAMVector3? get dimensionsMeters => DIMENSIONS_METERS;
+  int get JOINT_COUNT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 26, 0);
+  int get jointCount => JOINT_COUNT;
+  int get SKIN_COUNT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 28, 0);
+  int get skinCount => SKIN_COUNT;
 
   @override
   String toString() {
-    return 'VAMMetrics{triangleCount: ${triangleCount}, vertexCount: ${vertexCount}, primitiveCount: ${primitiveCount}, drawCallCount: ${drawCallCount}, materialCount: ${materialCount}, textureCount: ${textureCount}, textureBytes: ${textureBytes}, animationCount: ${animationCount}, boundingBoxMin: ${boundingBoxMin}, boundingBoxMax: ${boundingBoxMax}, dimensionsMeters: ${dimensionsMeters}}';
+    return 'VAMMetrics{triangleCount: ${triangleCount}, vertexCount: ${vertexCount}, primitiveCount: ${primitiveCount}, drawCallCount: ${drawCallCount}, materialCount: ${materialCount}, textureCount: ${textureCount}, textureBytes: ${textureBytes}, animationCount: ${animationCount}, boundingBoxMin: ${boundingBoxMin}, boundingBoxMax: ${boundingBoxMax}, dimensionsMeters: ${dimensionsMeters}, jointCount: ${jointCount}, skinCount: ${skinCount}}';
   }
 }
 
@@ -1157,7 +1181,7 @@ class VAMMetricsBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(11);
+    fbBuilder.startTable(13);
   }
 
   int addTriangleCount(int? TRIANGLE_COUNT) {
@@ -1204,6 +1228,14 @@ class VAMMetricsBuilder {
     fbBuilder.addOffset(10, offset);
     return fbBuilder.offset;
   }
+  int addJointCount(int? JOINT_COUNT) {
+    fbBuilder.addUint32(11, JOINT_COUNT);
+    return fbBuilder.offset;
+  }
+  int addSkinCount(int? SKIN_COUNT) {
+    fbBuilder.addUint32(12, SKIN_COUNT);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1222,6 +1254,8 @@ class VAMMetricsObjectBuilder extends fb.ObjectBuilder {
   final VAMVector3ObjectBuilder? _BOUNDING_BOX_MIN;
   final VAMVector3ObjectBuilder? _BOUNDING_BOX_MAX;
   final VAMVector3ObjectBuilder? _DIMENSIONS_METERS;
+  final int? _JOINT_COUNT;
+  final int? _SKIN_COUNT;
 
   VAMMetricsObjectBuilder({
     int? TRIANGLE_COUNT,
@@ -1246,6 +1280,10 @@ class VAMMetricsObjectBuilder extends fb.ObjectBuilder {
     VAMVector3ObjectBuilder? boundingBoxMax,
     VAMVector3ObjectBuilder? DIMENSIONS_METERS,
     VAMVector3ObjectBuilder? dimensionsMeters,
+    int? JOINT_COUNT,
+    int? jointCount,
+    int? SKIN_COUNT,
+    int? skinCount,
   })
       : _TRIANGLE_COUNT = triangleCount ?? TRIANGLE_COUNT,
         _VERTEX_COUNT = vertexCount ?? VERTEX_COUNT,
@@ -1257,7 +1295,9 @@ class VAMMetricsObjectBuilder extends fb.ObjectBuilder {
         _ANIMATION_COUNT = animationCount ?? ANIMATION_COUNT,
         _BOUNDING_BOX_MIN = boundingBoxMin ?? BOUNDING_BOX_MIN,
         _BOUNDING_BOX_MAX = boundingBoxMax ?? BOUNDING_BOX_MAX,
-        _DIMENSIONS_METERS = dimensionsMeters ?? DIMENSIONS_METERS;
+        _DIMENSIONS_METERS = dimensionsMeters ?? DIMENSIONS_METERS,
+        _JOINT_COUNT = jointCount ?? JOINT_COUNT,
+        _SKIN_COUNT = skinCount ?? SKIN_COUNT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1265,7 +1305,7 @@ class VAMMetricsObjectBuilder extends fb.ObjectBuilder {
     final int? BOUNDING_BOX_MINOffset = _BOUNDING_BOX_MIN?.getOrCreateOffset(fbBuilder);
     final int? BOUNDING_BOX_MAXOffset = _BOUNDING_BOX_MAX?.getOrCreateOffset(fbBuilder);
     final int? DIMENSIONS_METERSOffset = _DIMENSIONS_METERS?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(11);
+    fbBuilder.startTable(13);
     fbBuilder.addUint64(0, _TRIANGLE_COUNT);
     fbBuilder.addUint64(1, _VERTEX_COUNT);
     fbBuilder.addUint32(2, _PRIMITIVE_COUNT);
@@ -1277,6 +1317,8 @@ class VAMMetricsObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(8, BOUNDING_BOX_MINOffset);
     fbBuilder.addOffset(9, BOUNDING_BOX_MAXOffset);
     fbBuilder.addOffset(10, DIMENSIONS_METERSOffset);
+    fbBuilder.addUint32(11, _JOINT_COUNT);
+    fbBuilder.addUint32(12, _SKIN_COUNT);
     return fbBuilder.endTable();
   }
 
@@ -2865,6 +2907,869 @@ class VAMPartObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Named mechanical attach socket on a 3D hardware model (model meters, canonical +Y up / +Z forward).
+class VAMAttachSocket {
+  VAMAttachSocket._(this._bc, this._bcOffset);
+  factory VAMAttachSocket(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<VAMAttachSocket> reader = _VAMAttachSocketReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  String? get SOCKET_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get socketId => SOCKET_ID;
+  String? get PART_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get partId => PART_ID;
+  String? get GLTF_NODE_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get gltfNodeName => GLTF_NODE_NAME;
+  String? get INTERFACE_CLASS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get interfaceClass => INTERFACE_CLASS;
+  double get DIAMETER_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get diameterM => DIAMETER_M;
+  VAMVector3? get POSITION_M => VAMVector3.reader.vTableGetNullable(_bc, _bcOffset, 14);
+  VAMVector3? get positionM => POSITION_M;
+  VAMVector3? get NORMAL => VAMVector3.reader.vTableGetNullable(_bc, _bcOffset, 16);
+  VAMQuaternion? get ORIENTATION => VAMQuaternion.reader.vTableGetNullable(_bc, _bcOffset, 18);
+
+  @override
+  String toString() {
+    return 'VAMAttachSocket{socketId: ${socketId}, partId: ${partId}, gltfNodeName: ${gltfNodeName}, interfaceClass: ${interfaceClass}, diameterM: ${diameterM}, positionM: ${positionM}, NORMAL: ${NORMAL}, ORIENTATION: ${ORIENTATION}}';
+  }
+}
+
+class _VAMAttachSocketReader extends fb.TableReader<VAMAttachSocket> {
+  const _VAMAttachSocketReader();
+
+  @override
+  VAMAttachSocket createObject(fb.BufferContext bc, int offset) =>
+    VAMAttachSocket._(bc, offset);
+}
+
+class VAMAttachSocketBuilder {
+  VAMAttachSocketBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(8);
+  }
+
+  int addSocketIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addPartIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addGltfNodeNameOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addInterfaceClassOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addDiameterM(double? DIAMETER_M) {
+    fbBuilder.addFloat64(4, DIAMETER_M);
+    return fbBuilder.offset;
+  }
+  int addPositionMOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addNormalOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addOrientationOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class VAMAttachSocketObjectBuilder extends fb.ObjectBuilder {
+  final String? _SOCKET_ID;
+  final String? _PART_ID;
+  final String? _GLTF_NODE_NAME;
+  final String? _INTERFACE_CLASS;
+  final double? _DIAMETER_M;
+  final VAMVector3ObjectBuilder? _POSITION_M;
+  final VAMVector3ObjectBuilder? _NORMAL;
+  final VAMQuaternionObjectBuilder? _ORIENTATION;
+
+  VAMAttachSocketObjectBuilder({
+    String? SOCKET_ID,
+    String? socketId,
+    String? PART_ID,
+    String? partId,
+    String? GLTF_NODE_NAME,
+    String? gltfNodeName,
+    String? INTERFACE_CLASS,
+    String? interfaceClass,
+    double? DIAMETER_M,
+    double? diameterM,
+    VAMVector3ObjectBuilder? POSITION_M,
+    VAMVector3ObjectBuilder? positionM,
+    VAMVector3ObjectBuilder? NORMAL,
+    VAMQuaternionObjectBuilder? ORIENTATION,
+  })
+      : _SOCKET_ID = socketId ?? SOCKET_ID,
+        _PART_ID = partId ?? PART_ID,
+        _GLTF_NODE_NAME = gltfNodeName ?? GLTF_NODE_NAME,
+        _INTERFACE_CLASS = interfaceClass ?? INTERFACE_CLASS,
+        _DIAMETER_M = diameterM ?? DIAMETER_M,
+        _POSITION_M = positionM ?? POSITION_M,
+        _NORMAL = NORMAL,
+        _ORIENTATION = ORIENTATION;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? SOCKET_IDOffset = _SOCKET_ID == null ? null
+        : fbBuilder.writeString(_SOCKET_ID!);
+    final int? PART_IDOffset = _PART_ID == null ? null
+        : fbBuilder.writeString(_PART_ID!);
+    final int? GLTF_NODE_NAMEOffset = _GLTF_NODE_NAME == null ? null
+        : fbBuilder.writeString(_GLTF_NODE_NAME!);
+    final int? INTERFACE_CLASSOffset = _INTERFACE_CLASS == null ? null
+        : fbBuilder.writeString(_INTERFACE_CLASS!);
+    final int? POSITION_MOffset = _POSITION_M?.getOrCreateOffset(fbBuilder);
+    final int? NORMALOffset = _NORMAL?.getOrCreateOffset(fbBuilder);
+    final int? ORIENTATIONOffset = _ORIENTATION?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(8);
+    fbBuilder.addOffset(0, SOCKET_IDOffset);
+    fbBuilder.addOffset(1, PART_IDOffset);
+    fbBuilder.addOffset(2, GLTF_NODE_NAMEOffset);
+    fbBuilder.addOffset(3, INTERFACE_CLASSOffset);
+    fbBuilder.addFloat64(4, _DIAMETER_M);
+    fbBuilder.addOffset(5, POSITION_MOffset);
+    fbBuilder.addOffset(6, NORMALOffset);
+    fbBuilder.addOffset(7, ORIENTATIONOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Engine nozzle exit anchor on a 3D model for plume rendering and thrust alignment.
+class VAMNozzleExit {
+  VAMNozzleExit._(this._bc, this._bcOffset);
+  factory VAMNozzleExit(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<VAMNozzleExit> reader = _VAMNozzleExitReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  String? get NOZZLE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get nozzleId => NOZZLE_ID;
+  String? get PART_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get partId => PART_ID;
+  String? get GLTF_NODE_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get gltfNodeName => GLTF_NODE_NAME;
+  int get ENGINE_INDEX => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 10, -1);
+  int get engineIndex => ENGINE_INDEX;
+  VAMVector3? get POSITION_M => VAMVector3.reader.vTableGetNullable(_bc, _bcOffset, 12);
+  VAMVector3? get positionM => POSITION_M;
+  VAMVector3? get THRUST_AXIS => VAMVector3.reader.vTableGetNullable(_bc, _bcOffset, 14);
+  VAMVector3? get thrustAxis => THRUST_AXIS;
+  double get EXIT_RADIUS_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get exitRadiusM => EXIT_RADIUS_M;
+
+  @override
+  String toString() {
+    return 'VAMNozzleExit{nozzleId: ${nozzleId}, partId: ${partId}, gltfNodeName: ${gltfNodeName}, engineIndex: ${engineIndex}, positionM: ${positionM}, thrustAxis: ${thrustAxis}, exitRadiusM: ${exitRadiusM}}';
+  }
+}
+
+class _VAMNozzleExitReader extends fb.TableReader<VAMNozzleExit> {
+  const _VAMNozzleExitReader();
+
+  @override
+  VAMNozzleExit createObject(fb.BufferContext bc, int offset) =>
+    VAMNozzleExit._(bc, offset);
+}
+
+class VAMNozzleExitBuilder {
+  VAMNozzleExitBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addNozzleIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addPartIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addGltfNodeNameOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addEngineIndex(int? ENGINE_INDEX) {
+    fbBuilder.addInt32(3, ENGINE_INDEX);
+    return fbBuilder.offset;
+  }
+  int addPositionMOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addThrustAxisOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addExitRadiusM(double? EXIT_RADIUS_M) {
+    fbBuilder.addFloat64(6, EXIT_RADIUS_M);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class VAMNozzleExitObjectBuilder extends fb.ObjectBuilder {
+  final String? _NOZZLE_ID;
+  final String? _PART_ID;
+  final String? _GLTF_NODE_NAME;
+  final int? _ENGINE_INDEX;
+  final VAMVector3ObjectBuilder? _POSITION_M;
+  final VAMVector3ObjectBuilder? _THRUST_AXIS;
+  final double? _EXIT_RADIUS_M;
+
+  VAMNozzleExitObjectBuilder({
+    String? NOZZLE_ID,
+    String? nozzleId,
+    String? PART_ID,
+    String? partId,
+    String? GLTF_NODE_NAME,
+    String? gltfNodeName,
+    int? ENGINE_INDEX,
+    int? engineIndex,
+    VAMVector3ObjectBuilder? POSITION_M,
+    VAMVector3ObjectBuilder? positionM,
+    VAMVector3ObjectBuilder? THRUST_AXIS,
+    VAMVector3ObjectBuilder? thrustAxis,
+    double? EXIT_RADIUS_M,
+    double? exitRadiusM,
+  })
+      : _NOZZLE_ID = nozzleId ?? NOZZLE_ID,
+        _PART_ID = partId ?? PART_ID,
+        _GLTF_NODE_NAME = gltfNodeName ?? GLTF_NODE_NAME,
+        _ENGINE_INDEX = engineIndex ?? ENGINE_INDEX,
+        _POSITION_M = positionM ?? POSITION_M,
+        _THRUST_AXIS = thrustAxis ?? THRUST_AXIS,
+        _EXIT_RADIUS_M = exitRadiusM ?? EXIT_RADIUS_M;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? NOZZLE_IDOffset = _NOZZLE_ID == null ? null
+        : fbBuilder.writeString(_NOZZLE_ID!);
+    final int? PART_IDOffset = _PART_ID == null ? null
+        : fbBuilder.writeString(_PART_ID!);
+    final int? GLTF_NODE_NAMEOffset = _GLTF_NODE_NAME == null ? null
+        : fbBuilder.writeString(_GLTF_NODE_NAME!);
+    final int? POSITION_MOffset = _POSITION_M?.getOrCreateOffset(fbBuilder);
+    final int? THRUST_AXISOffset = _THRUST_AXIS?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(7);
+    fbBuilder.addOffset(0, NOZZLE_IDOffset);
+    fbBuilder.addOffset(1, PART_IDOffset);
+    fbBuilder.addOffset(2, GLTF_NODE_NAMEOffset);
+    fbBuilder.addInt32(3, _ENGINE_INDEX);
+    fbBuilder.addOffset(4, POSITION_MOffset);
+    fbBuilder.addOffset(5, THRUST_AXISOffset);
+    fbBuilder.addFloat64(6, _EXIT_RADIUS_M);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Reaction control thruster port anchor on a 3D model.
+class VAMRcsPort {
+  VAMRcsPort._(this._bc, this._bcOffset);
+  factory VAMRcsPort(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<VAMRcsPort> reader = _VAMRcsPortReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  String? get PORT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get portId => PORT_ID;
+  String? get PART_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get partId => PART_ID;
+  String? get GLTF_NODE_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get gltfNodeName => GLTF_NODE_NAME;
+  VAMVector3? get POSITION_M => VAMVector3.reader.vTableGetNullable(_bc, _bcOffset, 10);
+  VAMVector3? get positionM => POSITION_M;
+  VAMVector3? get THRUST_AXIS => VAMVector3.reader.vTableGetNullable(_bc, _bcOffset, 12);
+  VAMVector3? get thrustAxis => THRUST_AXIS;
+
+  @override
+  String toString() {
+    return 'VAMRcsPort{portId: ${portId}, partId: ${partId}, gltfNodeName: ${gltfNodeName}, positionM: ${positionM}, thrustAxis: ${thrustAxis}}';
+  }
+}
+
+class _VAMRcsPortReader extends fb.TableReader<VAMRcsPort> {
+  const _VAMRcsPortReader();
+
+  @override
+  VAMRcsPort createObject(fb.BufferContext bc, int offset) =>
+    VAMRcsPort._(bc, offset);
+}
+
+class VAMRcsPortBuilder {
+  VAMRcsPortBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addPortIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addPartIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addGltfNodeNameOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addPositionMOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addThrustAxisOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class VAMRcsPortObjectBuilder extends fb.ObjectBuilder {
+  final String? _PORT_ID;
+  final String? _PART_ID;
+  final String? _GLTF_NODE_NAME;
+  final VAMVector3ObjectBuilder? _POSITION_M;
+  final VAMVector3ObjectBuilder? _THRUST_AXIS;
+
+  VAMRcsPortObjectBuilder({
+    String? PORT_ID,
+    String? portId,
+    String? PART_ID,
+    String? partId,
+    String? GLTF_NODE_NAME,
+    String? gltfNodeName,
+    VAMVector3ObjectBuilder? POSITION_M,
+    VAMVector3ObjectBuilder? positionM,
+    VAMVector3ObjectBuilder? THRUST_AXIS,
+    VAMVector3ObjectBuilder? thrustAxis,
+  })
+      : _PORT_ID = portId ?? PORT_ID,
+        _PART_ID = partId ?? PART_ID,
+        _GLTF_NODE_NAME = gltfNodeName ?? GLTF_NODE_NAME,
+        _POSITION_M = positionM ?? POSITION_M,
+        _THRUST_AXIS = thrustAxis ?? THRUST_AXIS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? PORT_IDOffset = _PORT_ID == null ? null
+        : fbBuilder.writeString(_PORT_ID!);
+    final int? PART_IDOffset = _PART_ID == null ? null
+        : fbBuilder.writeString(_PART_ID!);
+    final int? GLTF_NODE_NAMEOffset = _GLTF_NODE_NAME == null ? null
+        : fbBuilder.writeString(_GLTF_NODE_NAME!);
+    final int? POSITION_MOffset = _POSITION_M?.getOrCreateOffset(fbBuilder);
+    final int? THRUST_AXISOffset = _THRUST_AXIS?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(5);
+    fbBuilder.addOffset(0, PORT_IDOffset);
+    fbBuilder.addOffset(1, PART_IDOffset);
+    fbBuilder.addOffset(2, GLTF_NODE_NAMEOffset);
+    fbBuilder.addOffset(3, POSITION_MOffset);
+    fbBuilder.addOffset(4, THRUST_AXISOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Parachute riser attachment anchor on a 3D capsule or booster model.
+class VAMChuteAnchor {
+  VAMChuteAnchor._(this._bc, this._bcOffset);
+  factory VAMChuteAnchor(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<VAMChuteAnchor> reader = _VAMChuteAnchorReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  String? get ANCHOR_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get anchorId => ANCHOR_ID;
+  String? get PART_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get partId => PART_ID;
+  String? get GLTF_NODE_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get gltfNodeName => GLTF_NODE_NAME;
+  int get CHUTE_INDEX => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 10, -1);
+  int get chuteIndex => CHUTE_INDEX;
+  VAMVector3? get POSITION_M => VAMVector3.reader.vTableGetNullable(_bc, _bcOffset, 12);
+  VAMVector3? get positionM => POSITION_M;
+  VAMVector3? get DEPLOY_AXIS => VAMVector3.reader.vTableGetNullable(_bc, _bcOffset, 14);
+  VAMVector3? get deployAxis => DEPLOY_AXIS;
+
+  @override
+  String toString() {
+    return 'VAMChuteAnchor{anchorId: ${anchorId}, partId: ${partId}, gltfNodeName: ${gltfNodeName}, chuteIndex: ${chuteIndex}, positionM: ${positionM}, deployAxis: ${deployAxis}}';
+  }
+}
+
+class _VAMChuteAnchorReader extends fb.TableReader<VAMChuteAnchor> {
+  const _VAMChuteAnchorReader();
+
+  @override
+  VAMChuteAnchor createObject(fb.BufferContext bc, int offset) =>
+    VAMChuteAnchor._(bc, offset);
+}
+
+class VAMChuteAnchorBuilder {
+  VAMChuteAnchorBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addAnchorIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addPartIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addGltfNodeNameOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addChuteIndex(int? CHUTE_INDEX) {
+    fbBuilder.addInt32(3, CHUTE_INDEX);
+    return fbBuilder.offset;
+  }
+  int addPositionMOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addDeployAxisOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class VAMChuteAnchorObjectBuilder extends fb.ObjectBuilder {
+  final String? _ANCHOR_ID;
+  final String? _PART_ID;
+  final String? _GLTF_NODE_NAME;
+  final int? _CHUTE_INDEX;
+  final VAMVector3ObjectBuilder? _POSITION_M;
+  final VAMVector3ObjectBuilder? _DEPLOY_AXIS;
+
+  VAMChuteAnchorObjectBuilder({
+    String? ANCHOR_ID,
+    String? anchorId,
+    String? PART_ID,
+    String? partId,
+    String? GLTF_NODE_NAME,
+    String? gltfNodeName,
+    int? CHUTE_INDEX,
+    int? chuteIndex,
+    VAMVector3ObjectBuilder? POSITION_M,
+    VAMVector3ObjectBuilder? positionM,
+    VAMVector3ObjectBuilder? DEPLOY_AXIS,
+    VAMVector3ObjectBuilder? deployAxis,
+  })
+      : _ANCHOR_ID = anchorId ?? ANCHOR_ID,
+        _PART_ID = partId ?? PART_ID,
+        _GLTF_NODE_NAME = gltfNodeName ?? GLTF_NODE_NAME,
+        _CHUTE_INDEX = chuteIndex ?? CHUTE_INDEX,
+        _POSITION_M = positionM ?? POSITION_M,
+        _DEPLOY_AXIS = deployAxis ?? DEPLOY_AXIS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? ANCHOR_IDOffset = _ANCHOR_ID == null ? null
+        : fbBuilder.writeString(_ANCHOR_ID!);
+    final int? PART_IDOffset = _PART_ID == null ? null
+        : fbBuilder.writeString(_PART_ID!);
+    final int? GLTF_NODE_NAMEOffset = _GLTF_NODE_NAME == null ? null
+        : fbBuilder.writeString(_GLTF_NODE_NAME!);
+    final int? POSITION_MOffset = _POSITION_M?.getOrCreateOffset(fbBuilder);
+    final int? DEPLOY_AXISOffset = _DEPLOY_AXIS?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(6);
+    fbBuilder.addOffset(0, ANCHOR_IDOffset);
+    fbBuilder.addOffset(1, PART_IDOffset);
+    fbBuilder.addOffset(2, GLTF_NODE_NAMEOffset);
+    fbBuilder.addInt32(3, _CHUTE_INDEX);
+    fbBuilder.addOffset(4, POSITION_MOffset);
+    fbBuilder.addOffset(5, DEPLOY_AXISOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Articulated landing-leg pivot anchor on a 3D booster or lander model.
+class VAMLegPivot {
+  VAMLegPivot._(this._bc, this._bcOffset);
+  factory VAMLegPivot(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<VAMLegPivot> reader = _VAMLegPivotReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  String? get LEG_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get legId => LEG_ID;
+  String? get PART_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get partId => PART_ID;
+  String? get GLTF_NODE_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get gltfNodeName => GLTF_NODE_NAME;
+  int get LEG_INDEX => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 10, -1);
+  int get legIndex => LEG_INDEX;
+  VAMVector3? get POSITION_M => VAMVector3.reader.vTableGetNullable(_bc, _bcOffset, 12);
+  VAMVector3? get positionM => POSITION_M;
+  VAMVector3? get HINGE_AXIS => VAMVector3.reader.vTableGetNullable(_bc, _bcOffset, 14);
+  VAMVector3? get hingeAxis => HINGE_AXIS;
+  double get STOW_ANGLE_RAD => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get stowAngleRad => STOW_ANGLE_RAD;
+
+  @override
+  String toString() {
+    return 'VAMLegPivot{legId: ${legId}, partId: ${partId}, gltfNodeName: ${gltfNodeName}, legIndex: ${legIndex}, positionM: ${positionM}, hingeAxis: ${hingeAxis}, stowAngleRad: ${stowAngleRad}}';
+  }
+}
+
+class _VAMLegPivotReader extends fb.TableReader<VAMLegPivot> {
+  const _VAMLegPivotReader();
+
+  @override
+  VAMLegPivot createObject(fb.BufferContext bc, int offset) =>
+    VAMLegPivot._(bc, offset);
+}
+
+class VAMLegPivotBuilder {
+  VAMLegPivotBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addLegIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addPartIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addGltfNodeNameOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addLegIndex(int? LEG_INDEX) {
+    fbBuilder.addInt32(3, LEG_INDEX);
+    return fbBuilder.offset;
+  }
+  int addPositionMOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addHingeAxisOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addStowAngleRad(double? STOW_ANGLE_RAD) {
+    fbBuilder.addFloat64(6, STOW_ANGLE_RAD);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class VAMLegPivotObjectBuilder extends fb.ObjectBuilder {
+  final String? _LEG_ID;
+  final String? _PART_ID;
+  final String? _GLTF_NODE_NAME;
+  final int? _LEG_INDEX;
+  final VAMVector3ObjectBuilder? _POSITION_M;
+  final VAMVector3ObjectBuilder? _HINGE_AXIS;
+  final double? _STOW_ANGLE_RAD;
+
+  VAMLegPivotObjectBuilder({
+    String? LEG_ID,
+    String? legId,
+    String? PART_ID,
+    String? partId,
+    String? GLTF_NODE_NAME,
+    String? gltfNodeName,
+    int? LEG_INDEX,
+    int? legIndex,
+    VAMVector3ObjectBuilder? POSITION_M,
+    VAMVector3ObjectBuilder? positionM,
+    VAMVector3ObjectBuilder? HINGE_AXIS,
+    VAMVector3ObjectBuilder? hingeAxis,
+    double? STOW_ANGLE_RAD,
+    double? stowAngleRad,
+  })
+      : _LEG_ID = legId ?? LEG_ID,
+        _PART_ID = partId ?? PART_ID,
+        _GLTF_NODE_NAME = gltfNodeName ?? GLTF_NODE_NAME,
+        _LEG_INDEX = legIndex ?? LEG_INDEX,
+        _POSITION_M = positionM ?? POSITION_M,
+        _HINGE_AXIS = hingeAxis ?? HINGE_AXIS,
+        _STOW_ANGLE_RAD = stowAngleRad ?? STOW_ANGLE_RAD;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? LEG_IDOffset = _LEG_ID == null ? null
+        : fbBuilder.writeString(_LEG_ID!);
+    final int? PART_IDOffset = _PART_ID == null ? null
+        : fbBuilder.writeString(_PART_ID!);
+    final int? GLTF_NODE_NAMEOffset = _GLTF_NODE_NAME == null ? null
+        : fbBuilder.writeString(_GLTF_NODE_NAME!);
+    final int? POSITION_MOffset = _POSITION_M?.getOrCreateOffset(fbBuilder);
+    final int? HINGE_AXISOffset = _HINGE_AXIS?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(7);
+    fbBuilder.addOffset(0, LEG_IDOffset);
+    fbBuilder.addOffset(1, PART_IDOffset);
+    fbBuilder.addOffset(2, GLTF_NODE_NAMEOffset);
+    fbBuilder.addInt32(3, _LEG_INDEX);
+    fbBuilder.addOffset(4, POSITION_MOffset);
+    fbBuilder.addOffset(5, HINGE_AXISOffset);
+    fbBuilder.addFloat64(6, _STOW_ANGLE_RAD);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Interactive operator station on a 3D asset (seat, airlock hatch, lift control, telescope eyepiece).
+class VAMStation {
+  VAMStation._(this._bc, this._bcOffset);
+  factory VAMStation(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<VAMStation> reader = _VAMStationReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  String? get STATION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get stationId => STATION_ID;
+  String? get KIND => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get PART_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get partId => PART_ID;
+  String? get GLTF_NODE_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get gltfNodeName => GLTF_NODE_NAME;
+  VAMVector3? get POSITION_M => VAMVector3.reader.vTableGetNullable(_bc, _bcOffset, 12);
+  VAMVector3? get positionM => POSITION_M;
+  VAMQuaternion? get ORIENTATION => VAMQuaternion.reader.vTableGetNullable(_bc, _bcOffset, 14);
+  double get INTERACT_RADIUS_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get interactRadiusM => INTERACT_RADIUS_M;
+
+  @override
+  String toString() {
+    return 'VAMStation{stationId: ${stationId}, KIND: ${KIND}, partId: ${partId}, gltfNodeName: ${gltfNodeName}, positionM: ${positionM}, ORIENTATION: ${ORIENTATION}, interactRadiusM: ${interactRadiusM}}';
+  }
+}
+
+class _VAMStationReader extends fb.TableReader<VAMStation> {
+  const _VAMStationReader();
+
+  @override
+  VAMStation createObject(fb.BufferContext bc, int offset) =>
+    VAMStation._(bc, offset);
+}
+
+class VAMStationBuilder {
+  VAMStationBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addStationIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addKindOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addPartIdOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addGltfNodeNameOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addPositionMOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addOrientationOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addInteractRadiusM(double? INTERACT_RADIUS_M) {
+    fbBuilder.addFloat64(6, INTERACT_RADIUS_M);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class VAMStationObjectBuilder extends fb.ObjectBuilder {
+  final String? _STATION_ID;
+  final String? _KIND;
+  final String? _PART_ID;
+  final String? _GLTF_NODE_NAME;
+  final VAMVector3ObjectBuilder? _POSITION_M;
+  final VAMQuaternionObjectBuilder? _ORIENTATION;
+  final double? _INTERACT_RADIUS_M;
+
+  VAMStationObjectBuilder({
+    String? STATION_ID,
+    String? stationId,
+    String? KIND,
+    String? PART_ID,
+    String? partId,
+    String? GLTF_NODE_NAME,
+    String? gltfNodeName,
+    VAMVector3ObjectBuilder? POSITION_M,
+    VAMVector3ObjectBuilder? positionM,
+    VAMQuaternionObjectBuilder? ORIENTATION,
+    double? INTERACT_RADIUS_M,
+    double? interactRadiusM,
+  })
+      : _STATION_ID = stationId ?? STATION_ID,
+        _KIND = KIND,
+        _PART_ID = partId ?? PART_ID,
+        _GLTF_NODE_NAME = gltfNodeName ?? GLTF_NODE_NAME,
+        _POSITION_M = positionM ?? POSITION_M,
+        _ORIENTATION = ORIENTATION,
+        _INTERACT_RADIUS_M = interactRadiusM ?? INTERACT_RADIUS_M;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? STATION_IDOffset = _STATION_ID == null ? null
+        : fbBuilder.writeString(_STATION_ID!);
+    final int? KINDOffset = _KIND == null ? null
+        : fbBuilder.writeString(_KIND!);
+    final int? PART_IDOffset = _PART_ID == null ? null
+        : fbBuilder.writeString(_PART_ID!);
+    final int? GLTF_NODE_NAMEOffset = _GLTF_NODE_NAME == null ? null
+        : fbBuilder.writeString(_GLTF_NODE_NAME!);
+    final int? POSITION_MOffset = _POSITION_M?.getOrCreateOffset(fbBuilder);
+    final int? ORIENTATIONOffset = _ORIENTATION?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(7);
+    fbBuilder.addOffset(0, STATION_IDOffset);
+    fbBuilder.addOffset(1, KINDOffset);
+    fbBuilder.addOffset(2, PART_IDOffset);
+    fbBuilder.addOffset(3, GLTF_NODE_NAMEOffset);
+    fbBuilder.addOffset(4, POSITION_MOffset);
+    fbBuilder.addOffset(5, ORIENTATIONOffset);
+    fbBuilder.addFloat64(6, _INTERACT_RADIUS_M);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Visual Asset Manifest — ranked visual representations for one stable entity.
 class VAM {
   VAM._(this._bc, this._bcOffset);
@@ -2915,10 +3820,27 @@ class VAM {
   ///  What the shape of the model rests on.
   vamMorphologyProvenance get MORPHOLOGY_PROVENANCE => vamMorphologyProvenance.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 34, 0));
   vamMorphologyProvenance get morphologyProvenance => MORPHOLOGY_PROVENANCE;
+  ///  Named mechanical attach sockets for multi-part assembly and snapping.
+  List<VAMAttachSocket>? get ATTACH_SOCKETS => const fb.ListReader<VAMAttachSocket>(VAMAttachSocket.reader).vTableGetNullable(_bc, _bcOffset, 36);
+  List<VAMAttachSocket>? get attachSockets => ATTACH_SOCKETS;
+  ///  Engine nozzle exit anchors for plume and thrust-vector alignment.
+  List<VAMNozzleExit>? get NOZZLE_EXITS => const fb.ListReader<VAMNozzleExit>(VAMNozzleExit.reader).vTableGetNullable(_bc, _bcOffset, 38);
+  List<VAMNozzleExit>? get nozzleExits => NOZZLE_EXITS;
+  ///  Reaction control system thruster port anchors.
+  List<VAMRcsPort>? get RCS_THRUSTER_PORTS => const fb.ListReader<VAMRcsPort>(VAMRcsPort.reader).vTableGetNullable(_bc, _bcOffset, 40);
+  List<VAMRcsPort>? get rcsThrusterPorts => RCS_THRUSTER_PORTS;
+  ///  Parachute riser attachment points.
+  List<VAMChuteAnchor>? get CHUTE_RISER_ANCHORS => const fb.ListReader<VAMChuteAnchor>(VAMChuteAnchor.reader).vTableGetNullable(_bc, _bcOffset, 42);
+  List<VAMChuteAnchor>? get chuteRiserAnchors => CHUTE_RISER_ANCHORS;
+  ///  Landing leg pivot anchors.
+  List<VAMLegPivot>? get LEG_PIVOTS => const fb.ListReader<VAMLegPivot>(VAMLegPivot.reader).vTableGetNullable(_bc, _bcOffset, 44);
+  List<VAMLegPivot>? get legPivots => LEG_PIVOTS;
+  ///  Interactive operator stations (seats, hatches, lifts, eyepieces).
+  List<VAMStation>? get STATIONS => const fb.ListReader<VAMStation>(VAMStation.reader).vTableGetNullable(_bc, _bcOffset, 46);
 
   @override
   String toString() {
-    return 'VAM{ID: ${ID}, VERSION: ${VERSION}, entityId: ${entityId}, entityKind: ${entityKind}, canonicalVariantId: ${canonicalVariantId}, alternateVariantIds: ${alternateVariantIds}, VARIANTS: ${VARIANTS}, REVIEW: ${REVIEW}, reviewState: ${reviewState}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, supersedesVamCid: ${supersedesVamCid}, dpmCid: ${dpmCid}, metadataReview: ${metadataReview}, PARTS: ${PARTS}, morphologyProvenance: ${morphologyProvenance}}';
+    return 'VAM{ID: ${ID}, VERSION: ${VERSION}, entityId: ${entityId}, entityKind: ${entityKind}, canonicalVariantId: ${canonicalVariantId}, alternateVariantIds: ${alternateVariantIds}, VARIANTS: ${VARIANTS}, REVIEW: ${REVIEW}, reviewState: ${reviewState}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, supersedesVamCid: ${supersedesVamCid}, dpmCid: ${dpmCid}, metadataReview: ${metadataReview}, PARTS: ${PARTS}, morphologyProvenance: ${morphologyProvenance}, attachSockets: ${attachSockets}, nozzleExits: ${nozzleExits}, rcsThrusterPorts: ${rcsThrusterPorts}, chuteRiserAnchors: ${chuteRiserAnchors}, legPivots: ${legPivots}, STATIONS: ${STATIONS}}';
   }
 }
 
@@ -2936,7 +3858,7 @@ class VAMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(16);
+    fbBuilder.startTable(22);
   }
 
   int addIdOffset(int? offset) {
@@ -3003,6 +3925,30 @@ class VAMBuilder {
     fbBuilder.addInt8(15, MORPHOLOGY_PROVENANCE?.value);
     return fbBuilder.offset;
   }
+  int addAttachSocketsOffset(int? offset) {
+    fbBuilder.addOffset(16, offset);
+    return fbBuilder.offset;
+  }
+  int addNozzleExitsOffset(int? offset) {
+    fbBuilder.addOffset(17, offset);
+    return fbBuilder.offset;
+  }
+  int addRcsThrusterPortsOffset(int? offset) {
+    fbBuilder.addOffset(18, offset);
+    return fbBuilder.offset;
+  }
+  int addChuteRiserAnchorsOffset(int? offset) {
+    fbBuilder.addOffset(19, offset);
+    return fbBuilder.offset;
+  }
+  int addLegPivotsOffset(int? offset) {
+    fbBuilder.addOffset(20, offset);
+    return fbBuilder.offset;
+  }
+  int addStationsOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -3026,6 +3972,12 @@ class VAMObjectBuilder extends fb.ObjectBuilder {
   final VAMMetadataOnlyReviewObjectBuilder? _METADATA_REVIEW;
   final List<VAMPartObjectBuilder>? _PARTS;
   final vamMorphologyProvenance? _MORPHOLOGY_PROVENANCE;
+  final List<VAMAttachSocketObjectBuilder>? _ATTACH_SOCKETS;
+  final List<VAMNozzleExitObjectBuilder>? _NOZZLE_EXITS;
+  final List<VAMRcsPortObjectBuilder>? _RCS_THRUSTER_PORTS;
+  final List<VAMChuteAnchorObjectBuilder>? _CHUTE_RISER_ANCHORS;
+  final List<VAMLegPivotObjectBuilder>? _LEG_PIVOTS;
+  final List<VAMStationObjectBuilder>? _STATIONS;
 
   VAMObjectBuilder({
     String? ID,
@@ -3055,6 +4007,17 @@ class VAMObjectBuilder extends fb.ObjectBuilder {
     List<VAMPartObjectBuilder>? PARTS,
     vamMorphologyProvenance? MORPHOLOGY_PROVENANCE,
     vamMorphologyProvenance? morphologyProvenance,
+    List<VAMAttachSocketObjectBuilder>? ATTACH_SOCKETS,
+    List<VAMAttachSocketObjectBuilder>? attachSockets,
+    List<VAMNozzleExitObjectBuilder>? NOZZLE_EXITS,
+    List<VAMNozzleExitObjectBuilder>? nozzleExits,
+    List<VAMRcsPortObjectBuilder>? RCS_THRUSTER_PORTS,
+    List<VAMRcsPortObjectBuilder>? rcsThrusterPorts,
+    List<VAMChuteAnchorObjectBuilder>? CHUTE_RISER_ANCHORS,
+    List<VAMChuteAnchorObjectBuilder>? chuteRiserAnchors,
+    List<VAMLegPivotObjectBuilder>? LEG_PIVOTS,
+    List<VAMLegPivotObjectBuilder>? legPivots,
+    List<VAMStationObjectBuilder>? STATIONS,
   })
       : _ID = ID,
         _VERSION = VERSION,
@@ -3071,7 +4034,13 @@ class VAMObjectBuilder extends fb.ObjectBuilder {
         _DPM_CID = dpmCid ?? DPM_CID,
         _METADATA_REVIEW = metadataReview ?? METADATA_REVIEW,
         _PARTS = PARTS,
-        _MORPHOLOGY_PROVENANCE = morphologyProvenance ?? MORPHOLOGY_PROVENANCE;
+        _MORPHOLOGY_PROVENANCE = morphologyProvenance ?? MORPHOLOGY_PROVENANCE,
+        _ATTACH_SOCKETS = attachSockets ?? ATTACH_SOCKETS,
+        _NOZZLE_EXITS = nozzleExits ?? NOZZLE_EXITS,
+        _RCS_THRUSTER_PORTS = rcsThrusterPorts ?? RCS_THRUSTER_PORTS,
+        _CHUTE_RISER_ANCHORS = chuteRiserAnchors ?? CHUTE_RISER_ANCHORS,
+        _LEG_PIVOTS = legPivots ?? LEG_PIVOTS,
+        _STATIONS = STATIONS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3102,7 +4071,19 @@ class VAMObjectBuilder extends fb.ObjectBuilder {
     final int? METADATA_REVIEWOffset = _METADATA_REVIEW?.getOrCreateOffset(fbBuilder);
     final int? PARTSOffset = _PARTS == null ? null
         : fbBuilder.writeList(_PARTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(16);
+    final int? ATTACH_SOCKETSOffset = _ATTACH_SOCKETS == null ? null
+        : fbBuilder.writeList(_ATTACH_SOCKETS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? NOZZLE_EXITSOffset = _NOZZLE_EXITS == null ? null
+        : fbBuilder.writeList(_NOZZLE_EXITS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? RCS_THRUSTER_PORTSOffset = _RCS_THRUSTER_PORTS == null ? null
+        : fbBuilder.writeList(_RCS_THRUSTER_PORTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? CHUTE_RISER_ANCHORSOffset = _CHUTE_RISER_ANCHORS == null ? null
+        : fbBuilder.writeList(_CHUTE_RISER_ANCHORS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? LEG_PIVOTSOffset = _LEG_PIVOTS == null ? null
+        : fbBuilder.writeList(_LEG_PIVOTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? STATIONSOffset = _STATIONS == null ? null
+        : fbBuilder.writeList(_STATIONS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(22);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, VERSIONOffset);
     fbBuilder.addOffset(2, ENTITY_IDOffset);
@@ -3119,6 +4100,12 @@ class VAMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(13, METADATA_REVIEWOffset);
     fbBuilder.addOffset(14, PARTSOffset);
     fbBuilder.addInt8(15, _MORPHOLOGY_PROVENANCE?.value);
+    fbBuilder.addOffset(16, ATTACH_SOCKETSOffset);
+    fbBuilder.addOffset(17, NOZZLE_EXITSOffset);
+    fbBuilder.addOffset(18, RCS_THRUSTER_PORTSOffset);
+    fbBuilder.addOffset(19, CHUTE_RISER_ANCHORSOffset);
+    fbBuilder.addOffset(20, LEG_PIVOTSOffset);
+    fbBuilder.addOffset(21, STATIONSOffset);
     return fbBuilder.endTable();
   }
 

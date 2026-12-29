@@ -29,6 +29,20 @@ class pvsPartKind
     /// The track on the left and on the right side of a tracked vehicle.
     const TRACK_LEFT = 15;
     const TRACK_RIGHT = 16;
+    const GRID_FIN = 17;
+    const LANDING_LEG = 18;
+    const DOCKING_PORT = 19;
+    const CATCH_ARM = 20;
+    const CREW_ARM = 21;
+    const LIFT = 22;
+    const HATCH = 23;
+    const RAMP = 24;
+    const HOIST = 25;
+    const TIE_DOWN = 26;
+    const PARACHUTE_CANOPY = 27;
+    const FAIRING_HALF = 28;
+    const ROBOTIC_ARM_JOINT = 29;
+    const HOLD_DOWN_CLAMP = 30;
 
     private static $names = array(
         pvsPartKind::UNSPECIFIED=>"UNSPECIFIED",
@@ -48,6 +62,20 @@ class pvsPartKind
         pvsPartKind::BARREL=>"BARREL",
         pvsPartKind::TRACK_LEFT=>"TRACK_LEFT",
         pvsPartKind::TRACK_RIGHT=>"TRACK_RIGHT",
+        pvsPartKind::GRID_FIN=>"GRID_FIN",
+        pvsPartKind::LANDING_LEG=>"LANDING_LEG",
+        pvsPartKind::DOCKING_PORT=>"DOCKING_PORT",
+        pvsPartKind::CATCH_ARM=>"CATCH_ARM",
+        pvsPartKind::CREW_ARM=>"CREW_ARM",
+        pvsPartKind::LIFT=>"LIFT",
+        pvsPartKind::HATCH=>"HATCH",
+        pvsPartKind::RAMP=>"RAMP",
+        pvsPartKind::HOIST=>"HOIST",
+        pvsPartKind::TIE_DOWN=>"TIE_DOWN",
+        pvsPartKind::PARACHUTE_CANOPY=>"PARACHUTE_CANOPY",
+        pvsPartKind::FAIRING_HALF=>"FAIRING_HALF",
+        pvsPartKind::ROBOTIC_ARM_JOINT=>"ROBOTIC_ARM_JOINT",
+        pvsPartKind::HOLD_DOWN_CLAMP=>"HOLD_DOWN_CLAMP",
     );
 
     public static function Name($e)

@@ -24,5 +24,21 @@ class pvdVehicleKind private constructor() {
          * An armored ground vehicle, such as a tank.
          */
         const val ARMORED: UByte = 4u
+        /**
+         * A suited astronaut or ground crew person (#4193).
+         */
+        const val PERSON: UByte = 5u
+        /**
+         * An Earth surface road vehicle such as a crew astrovan (#4193).
+         */
+        const val ROAD_VEHICLE: UByte = 6u
+        /**
+         * A multi-stage orbital or suborbital launch vehicle (#4193, #4426).
+         */
+        const val LAUNCH_VEHICLE: UByte = 7u
+        /**
+         * An articulated pad tower, catch arm, lift, hatch, or orbital robotic arm (#4193, #4426).
+         */
+        const val MECHANISM: UByte = 8u
     }
 }

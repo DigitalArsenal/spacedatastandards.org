@@ -240,6 +240,77 @@ class PVSInstruments : Table() {
             val o = __offset(58)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Freestream aerodynamic dynamic pressure, Pa.
+     */
+    val dynamicPressurePa : Double
+        get() {
+            val o = __offset(60)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Convective stagnation heat flux (Sutton-Graves), W/m^2.
+     */
+    val stagnationHeatFluxWM2 : Double
+        get() {
+            val o = __offset(62)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Active flight stage index (0 = liftoff stage); -1 when unstaged.
+     */
+    val activeStageIndex : Short
+        get() {
+            val o = __offset(64)
+            return if(o != 0) bb.getShort(o + bb_pos) else -1
+        }
+    /**
+     * Current thrust-to-weight ratio relative to local gravity.
+     */
+    val twrCurrent : Float
+        get() {
+            val o = __offset(66)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
+    /**
+     * Unit navball direction vectors in body axes (computed in WASM, zero JS orbital math).
+     */
+    val progradeBody : PVSVector? get() = progradeBody(PVSVector())
+    fun progradeBody(obj: PVSVector) : PVSVector? {
+        val o = __offset(68)
+        return if (o != 0) {
+            obj.__assign(o + bb_pos, bb)
+        } else {
+            null
+        }
+    }
+    val radialOutBody : PVSVector? get() = radialOutBody(PVSVector())
+    fun radialOutBody(obj: PVSVector) : PVSVector? {
+        val o = __offset(70)
+        return if (o != 0) {
+            obj.__assign(o + bb_pos, bb)
+        } else {
+            null
+        }
+    }
+    val normalBody : PVSVector? get() = normalBody(PVSVector())
+    fun normalBody(obj: PVSVector) : PVSVector? {
+        val o = __offset(72)
+        return if (o != 0) {
+            obj.__assign(o + bb_pos, bb)
+        } else {
+            null
+        }
+    }
+    val targetBody : PVSVector? get() = targetBody(PVSVector())
+    fun targetBody(obj: PVSVector) : PVSVector? {
+        val o = __offset(74)
+        return if (o != 0) {
+            obj.__assign(o + bb_pos, bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPVSInstruments(_bb: ByteBuffer): PVSInstruments = getRootAsPVSInstruments(_bb, PVSInstruments())
@@ -247,39 +318,7 @@ class PVSInstruments : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createPVSInstruments(builder: FlatBufferBuilder, indicatedAirspeedMS: Float, trueAirspeedMS: Float, mach: Float, groundSpeedMS: Float, forwardSpeedMS: Float, verticalSpeedMS: Float, altitudeM: Double, altitudeDatum: UByte, heightAboveGroundM: Double, angleOfAttackRad: Float, sideslipRad: Float, loadFactorG: Float, headingRad: Float, pitchRad: Float, rollRad: Float, trackRad: Float, massKg: Double, fuelKg: Double, fuelFraction: Float, deltaVLeftMS: Float, periapsisAltitudeM: Double, apoapsisAltitudeM: Double, timeToPeriapsisS: Double, timeToApoapsisS: Double, inertialSpeedMS: Double, targetDistanceM: Double, targetSpeedMS: Double, timeToArrivalS: Double) : Int {
-            builder.startTable(28)
-            addTIMETOARRIVALS(builder, timeToArrivalS)
-            addTARGETSPEEDMS(builder, targetSpeedMS)
-            addTARGETDISTANCEM(builder, targetDistanceM)
-            addINERTIALSPEEDMS(builder, inertialSpeedMS)
-            addTIMETOAPOAPSISS(builder, timeToApoapsisS)
-            addTIMETOPERIAPSISS(builder, timeToPeriapsisS)
-            addAPOAPSISALTITUDEM(builder, apoapsisAltitudeM)
-            addPERIAPSISALTITUDEM(builder, periapsisAltitudeM)
-            addFUELKG(builder, fuelKg)
-            addMASSKG(builder, massKg)
-            addHEIGHTABOVEGROUNDM(builder, heightAboveGroundM)
-            addALTITUDEM(builder, altitudeM)
-            addDELTAVLEFTMS(builder, deltaVLeftMS)
-            addFUELFRACTION(builder, fuelFraction)
-            addTRACKRAD(builder, trackRad)
-            addROLLRAD(builder, rollRad)
-            addPITCHRAD(builder, pitchRad)
-            addHEADINGRAD(builder, headingRad)
-            addLOADFACTORG(builder, loadFactorG)
-            addSIDESLIPRAD(builder, sideslipRad)
-            addANGLEOFATTACKRAD(builder, angleOfAttackRad)
-            addVERTICALSPEEDMS(builder, verticalSpeedMS)
-            addFORWARDSPEEDMS(builder, forwardSpeedMS)
-            addGROUNDSPEEDMS(builder, groundSpeedMS)
-            addMACH(builder, mach)
-            addTRUEAIRSPEEDMS(builder, trueAirspeedMS)
-            addINDICATEDAIRSPEEDMS(builder, indicatedAirspeedMS)
-            addALTITUDEDATUM(builder, altitudeDatum)
-            return endPVSInstruments(builder)
-        }
-        fun startPVSInstruments(builder: FlatBufferBuilder) = builder.startTable(28)
+        fun startPVSInstruments(builder: FlatBufferBuilder) = builder.startTable(36)
         fun addINDICATEDAIRSPEEDMS(builder: FlatBufferBuilder, indicatedAirspeedMS: Float) = builder.addFloat(0, indicatedAirspeedMS, Double.NaN)
         fun addTRUEAIRSPEEDMS(builder: FlatBufferBuilder, trueAirspeedMS: Float) = builder.addFloat(1, trueAirspeedMS, Double.NaN)
         fun addMACH(builder: FlatBufferBuilder, mach: Float) = builder.addFloat(2, mach, Double.NaN)
@@ -308,6 +347,14 @@ class PVSInstruments : Table() {
         fun addTARGETDISTANCEM(builder: FlatBufferBuilder, targetDistanceM: Double) = builder.addDouble(25, targetDistanceM, Double.NaN)
         fun addTARGETSPEEDMS(builder: FlatBufferBuilder, targetSpeedMS: Double) = builder.addDouble(26, targetSpeedMS, Double.NaN)
         fun addTIMETOARRIVALS(builder: FlatBufferBuilder, timeToArrivalS: Double) = builder.addDouble(27, timeToArrivalS, Double.NaN)
+        fun addDYNAMICPRESSUREPA(builder: FlatBufferBuilder, dynamicPressurePa: Double) = builder.addDouble(28, dynamicPressurePa, Double.NaN)
+        fun addSTAGNATIONHEATFLUXWM2(builder: FlatBufferBuilder, stagnationHeatFluxWM2: Double) = builder.addDouble(29, stagnationHeatFluxWM2, Double.NaN)
+        fun addACTIVESTAGEINDEX(builder: FlatBufferBuilder, activeStageIndex: Short) = builder.addShort(30, activeStageIndex, -1)
+        fun addTWRCURRENT(builder: FlatBufferBuilder, twrCurrent: Float) = builder.addFloat(31, twrCurrent, Double.NaN)
+        fun addPROGRADEBODY(builder: FlatBufferBuilder, progradeBody: Int) = builder.addStruct(32, progradeBody, 0)
+        fun addRADIALOUTBODY(builder: FlatBufferBuilder, radialOutBody: Int) = builder.addStruct(33, radialOutBody, 0)
+        fun addNORMALBODY(builder: FlatBufferBuilder, normalBody: Int) = builder.addStruct(34, normalBody, 0)
+        fun addTARGETBODY(builder: FlatBufferBuilder, targetBody: Int) = builder.addStruct(35, targetBody, 0)
         fun endPVSInstruments(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

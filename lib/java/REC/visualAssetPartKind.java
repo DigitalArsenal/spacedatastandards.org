@@ -30,8 +30,17 @@ public final class visualAssetPartKind {
    * A part of a kind not listed here; NAME says what it is.
    */
   public static final byte OTHER = 5;
+  public static final byte ENGINE_CLUSTER = 6;
+  public static final byte INTERSTAGE = 7;
+  public static final byte GRID_FIN = 8;
+  public static final byte LANDING_LEG = 9;
+  public static final byte PARACHUTE = 10;
+  public static final byte DOCKING_PORT = 11;
+  public static final byte ROBOTIC_ARM = 12;
+  public static final byte OUTPOST_MODULE = 13;
+  public static final byte PAD_STRUCTURE = 14;
 
-  public static final String[] names = { "UNSPECIFIED", "STAGE", "BOOSTER", "FAIRING", "CAPSULE", "OTHER", };
+  public static final String[] names = { "UNSPECIFIED", "STAGE", "BOOSTER", "FAIRING", "CAPSULE", "OTHER", "ENGINE_CLUSTER", "INTERSTAGE", "GRID_FIN", "LANDING_LEG", "PARACHUTE", "DOCKING_PORT", "ROBOTIC_ARM", "OUTPOST_MODULE", "PAD_STRUCTURE", };
 
   public static String name(int e) { return names[e]; }
 }

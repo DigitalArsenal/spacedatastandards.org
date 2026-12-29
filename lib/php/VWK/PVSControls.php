@@ -291,22 +291,92 @@ class PVSControls extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// True triggers the next staging event in the compiled assembly.
+    /**
+     * @return bool
+     */
+    public function getSTAGE_TRIGGER()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// True initiates launch escape / flight abort sequence.
+    /**
+     * @return bool
+     */
+    public function getABORT_TRIGGER()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// True commands release of pad hold-down clamps once thrust permits.
+    /**
+     * @return bool
+     */
+    public function getRELEASE_CLAMPS()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// True commands next parachute stage deployment.
+    /**
+     * @return bool
+     */
+    public function getDEPLOY_CHUTES()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// True enables reaction control thrusters.
+    /**
+     * @return bool
+     */
+    public function getRCS_ENABLED()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Bitmask of active $VAS flight action groups (bit i = group i).
+    /**
+     * @return uint
+     */
+    public function getACTION_GROUP_MASK()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
+    /// Aerodynamic grid-fin / body-flap control authority gain [0, 1].
+    /**
+     * @return float
+     */
+    public function getGRID_FIN_GAIN()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPVSControls(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(24);
+        $builder->StartObject(31);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PVSControls
      */
-    public static function createPVSControls(FlatBufferBuilder $builder, $PITCH, $ROLL, $YAW, $PITCH_TRIM, $THROTTLE, $ENGINE_THROTTLES, $BOOST, $STEERING, $DRIVE, $BRAKE_LEFT, $BRAKE_RIGHT, $PARKING_BRAKE, $FLAPS, $GEAR_DOWN, $SPEED_BRAKE, $TRANSLATION, $ASSIST, $TARGET_NAIF_ID, $TURRET_YAW_RATE, $TURRET_PITCH_RATE, $TURRET_YAW_RAD, $TURRET_PITCH_RAD, $FIRE_PRIMARY, $FIRE_SECONDARY)
+    public static function createPVSControls(FlatBufferBuilder $builder, $PITCH, $ROLL, $YAW, $PITCH_TRIM, $THROTTLE, $ENGINE_THROTTLES, $BOOST, $STEERING, $DRIVE, $BRAKE_LEFT, $BRAKE_RIGHT, $PARKING_BRAKE, $FLAPS, $GEAR_DOWN, $SPEED_BRAKE, $TRANSLATION, $ASSIST, $TARGET_NAIF_ID, $TURRET_YAW_RATE, $TURRET_PITCH_RATE, $TURRET_YAW_RAD, $TURRET_PITCH_RAD, $FIRE_PRIMARY, $FIRE_SECONDARY, $STAGE_TRIGGER, $ABORT_TRIGGER, $RELEASE_CLAMPS, $DEPLOY_CHUTES, $RCS_ENABLED, $ACTION_GROUP_MASK, $GRID_FIN_GAIN)
     {
-        $builder->startObject(24);
+        $builder->startObject(31);
         self::addPITCH($builder, $PITCH);
         self::addROLL($builder, $ROLL);
         self::addYAW($builder, $YAW);
@@ -331,6 +401,13 @@ class PVSControls extends Table
         self::addTURRET_PITCH_RAD($builder, $TURRET_PITCH_RAD);
         self::addFIRE_PRIMARY($builder, $FIRE_PRIMARY);
         self::addFIRE_SECONDARY($builder, $FIRE_SECONDARY);
+        self::addSTAGE_TRIGGER($builder, $STAGE_TRIGGER);
+        self::addABORT_TRIGGER($builder, $ABORT_TRIGGER);
+        self::addRELEASE_CLAMPS($builder, $RELEASE_CLAMPS);
+        self::addDEPLOY_CHUTES($builder, $DEPLOY_CHUTES);
+        self::addRCS_ENABLED($builder, $RCS_ENABLED);
+        self::addACTION_GROUP_MASK($builder, $ACTION_GROUP_MASK);
+        self::addGRID_FIN_GAIN($builder, $GRID_FIN_GAIN);
         $o = $builder->endObject();
         return $o;
     }
@@ -597,6 +674,76 @@ class PVSControls extends Table
     public static function addFIRE_SECONDARY(FlatBufferBuilder $builder, $FIRE_SECONDARY)
     {
         $builder->addBoolX(23, $FIRE_SECONDARY, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addSTAGE_TRIGGER(FlatBufferBuilder $builder, $STAGE_TRIGGER)
+    {
+        $builder->addBoolX(24, $STAGE_TRIGGER, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addABORT_TRIGGER(FlatBufferBuilder $builder, $ABORT_TRIGGER)
+    {
+        $builder->addBoolX(25, $ABORT_TRIGGER, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addRELEASE_CLAMPS(FlatBufferBuilder $builder, $RELEASE_CLAMPS)
+    {
+        $builder->addBoolX(26, $RELEASE_CLAMPS, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addDEPLOY_CHUTES(FlatBufferBuilder $builder, $DEPLOY_CHUTES)
+    {
+        $builder->addBoolX(27, $DEPLOY_CHUTES, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addRCS_ENABLED(FlatBufferBuilder $builder, $RCS_ENABLED)
+    {
+        $builder->addBoolX(28, $RCS_ENABLED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addACTION_GROUP_MASK(FlatBufferBuilder $builder, $ACTION_GROUP_MASK)
+    {
+        $builder->addUintX(29, $ACTION_GROUP_MASK, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addGRID_FIN_GAIN(FlatBufferBuilder $builder, $GRID_FIN_GAIN)
+    {
+        $builder->addFloatX(30, $GRID_FIN_GAIN, NAN);
     }
 
     /**

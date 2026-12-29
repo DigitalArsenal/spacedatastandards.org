@@ -12,9 +12,11 @@ import { SPCModel3D, SPCModel3DT } from './SPCModel3D.js';
 import { SPCPhoto, SPCPhotoT } from './SPCPhoto.js';
 import { SPCPower, SPCPowerT } from './SPCPower.js';
 import { SPCRadio, SPCRadioT } from './SPCRadio.js';
+import { SPCRecovery, SPCRecoveryT } from './SPCRecovery.js';
 import { SPCSensing, SPCSensingT } from './SPCSensing.js';
 import { SPCSolar, SPCSolarT } from './SPCSolar.js';
 import { SPCSource, SPCSourceT } from './SPCSource.js';
+import { SPCStructural, SPCStructuralT } from './SPCStructural.js';
 import { SPCThermal, SPCThermalT } from './SPCThermal.js';
 import { spcProductKind } from './spcProductKind.js';
 import { spcProductRole } from './spcProductRole.js';
@@ -217,8 +219,44 @@ MODEL_3D(obj?:SPCModel3D):SPCModel3D|null {
   return offset ? (obj || new SPCModel3D()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here).
+ */
+ROC_REF_ID():string|null
+ROC_REF_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ROC_REF_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+STRUCTURAL(obj?:SPCStructural):SPCStructural|null {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? (obj || new SPCStructural()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+RECOVERY(obj?:SPCRecovery):SPCRecovery|null {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? (obj || new SPCRecovery()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Published unit cost, USD. NaN: not stated.
+ */
+UNIT_COST_USD():number {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Calendar year of UNIT_COST_USD. -1: not stated.
+ */
+COST_YEAR():number {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.readInt16(this.bb_pos + offset) : -1;
+}
+
 static startSPC(builder:flatbuffers.Builder) {
-  builder.startObject(24);
+  builder.startObject(29);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -341,6 +379,26 @@ static addModel3D(builder:flatbuffers.Builder, MODEL_3DOffset:flatbuffers.Offset
   builder.addFieldOffset(23, MODEL_3DOffset, 0);
 }
 
+static addRocRefId(builder:flatbuffers.Builder, ROC_REF_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(24, ROC_REF_IDOffset, 0);
+}
+
+static addStructural(builder:flatbuffers.Builder, STRUCTURALOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(25, STRUCTURALOffset, 0);
+}
+
+static addRecovery(builder:flatbuffers.Builder, RECOVERYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(26, RECOVERYOffset, 0);
+}
+
+static addUnitCostUsd(builder:flatbuffers.Builder, UNIT_COST_USD:number) {
+  builder.addFieldFloat64(27, UNIT_COST_USD, NaN);
+}
+
+static addCostYear(builder:flatbuffers.Builder, COST_YEAR:number) {
+  builder.addFieldInt16(28, COST_YEAR, -1);
+}
+
 static endSPC(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -381,7 +439,12 @@ unpack(): SPCT {
     (this.ACTUATION() !== null ? this.ACTUATION()!.unpack() : null),
     this.MAKER_ORGANIZATION_ID(),
     this.bb!.createObjList<SPCPhoto, SPCPhotoT>(this.PHOTOS.bind(this), this.photosLength()),
-    (this.MODEL_3D() !== null ? this.MODEL_3D()!.unpack() : null)
+    (this.MODEL_3D() !== null ? this.MODEL_3D()!.unpack() : null),
+    this.ROC_REF_ID(),
+    (this.STRUCTURAL() !== null ? this.STRUCTURAL()!.unpack() : null),
+    (this.RECOVERY() !== null ? this.RECOVERY()!.unpack() : null),
+    this.UNIT_COST_USD(),
+    this.COST_YEAR()
   );
 }
 
@@ -411,6 +474,11 @@ unpackTo(_o: SPCT): void {
   _o.MAKER_ORGANIZATION_ID = this.MAKER_ORGANIZATION_ID();
   _o.PHOTOS = this.bb!.createObjList<SPCPhoto, SPCPhotoT>(this.PHOTOS.bind(this), this.photosLength());
   _o.MODEL_3D = (this.MODEL_3D() !== null ? this.MODEL_3D()!.unpack() : null);
+  _o.ROC_REF_ID = this.ROC_REF_ID();
+  _o.STRUCTURAL = (this.STRUCTURAL() !== null ? this.STRUCTURAL()!.unpack() : null);
+  _o.RECOVERY = (this.RECOVERY() !== null ? this.RECOVERY()!.unpack() : null);
+  _o.UNIT_COST_USD = this.UNIT_COST_USD();
+  _o.COST_YEAR = this.COST_YEAR();
 }
 }
 
@@ -439,7 +507,12 @@ constructor(
   public ACTUATION: SPCActuationT|null = null,
   public MAKER_ORGANIZATION_ID: string|Uint8Array|null = null,
   public PHOTOS: (SPCPhotoT)[] = [],
-  public MODEL_3D: SPCModel3DT|null = null
+  public MODEL_3D: SPCModel3DT|null = null,
+  public ROC_REF_ID: string|Uint8Array|null = null,
+  public STRUCTURAL: SPCStructuralT|null = null,
+  public RECOVERY: SPCRecoveryT|null = null,
+  public UNIT_COST_USD: number = NaN,
+  public COST_YEAR: number = -1
 ){}
 
 
@@ -466,6 +539,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const MAKER_ORGANIZATION_ID = (this.MAKER_ORGANIZATION_ID !== null ? builder.createString(this.MAKER_ORGANIZATION_ID!) : 0);
   const PHOTOS = SPC.createPhotosVector(builder, builder.createObjectOffsetList(this.PHOTOS));
   const MODEL_3D = (this.MODEL_3D !== null ? this.MODEL_3D!.pack(builder) : 0);
+  const ROC_REF_ID = (this.ROC_REF_ID !== null ? builder.createString(this.ROC_REF_ID!) : 0);
+  const STRUCTURAL = (this.STRUCTURAL !== null ? this.STRUCTURAL!.pack(builder) : 0);
+  const RECOVERY = (this.RECOVERY !== null ? this.RECOVERY!.pack(builder) : 0);
 
   SPC.startSPC(builder);
   SPC.addId(builder, ID);
@@ -492,6 +568,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SPC.addMakerOrganizationId(builder, MAKER_ORGANIZATION_ID);
   SPC.addPhotos(builder, PHOTOS);
   SPC.addModel3D(builder, MODEL_3D);
+  SPC.addRocRefId(builder, ROC_REF_ID);
+  SPC.addStructural(builder, STRUCTURAL);
+  SPC.addRecovery(builder, RECOVERY);
+  SPC.addUnitCostUsd(builder, this.UNIT_COST_USD);
+  SPC.addCostYear(builder, this.COST_YEAR);
 
   return SPC.endSPC(builder);
 }

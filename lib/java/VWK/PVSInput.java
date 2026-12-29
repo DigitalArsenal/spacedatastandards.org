@@ -80,8 +80,13 @@ public final class PVSInput extends com.google.flatbuffers.Table {
    * Asks for PVSOutput.CHECKPOINT.
    */
   public boolean WANT_CHECKPOINT() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Deterministic ocean sea-state summary for splashdown buoyancy solvers.
+   */
+  public PVSOceanState OCEAN() { return OCEAN(new PVSOceanState()); }
+  public PVSOceanState OCEAN(PVSOceanState obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
-  public static void startPVSInput(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startPVSInput(FlatBufferBuilder builder) { builder.startTable(12); }
   public static void addStart(FlatBufferBuilder builder, int STARTOffset) { builder.addOffset(0, STARTOffset, 0); }
   public static void addSimTimeS(FlatBufferBuilder builder, double SIM_TIME_S) { builder.addDouble(1, SIM_TIME_S, 0.0); }
   public static void addStepS(FlatBufferBuilder builder, double STEP_S) { builder.addDouble(2, STEP_S, Double.NaN); }
@@ -95,6 +100,7 @@ public final class PVSInput extends com.google.flatbuffers.Table {
   public static void addAir(FlatBufferBuilder builder, int AIROffset) { builder.addOffset(8, AIROffset, 0); }
   public static void addGround(FlatBufferBuilder builder, int GROUNDOffset) { builder.addOffset(9, GROUNDOffset, 0); }
   public static void addWantCheckpoint(FlatBufferBuilder builder, boolean WANT_CHECKPOINT) { builder.addBoolean(10, WANT_CHECKPOINT, false); }
+  public static void addOcean(FlatBufferBuilder builder, int OCEANOffset) { builder.addOffset(11, OCEANOffset, 0); }
   public static int endPVSInput(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

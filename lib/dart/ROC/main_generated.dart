@@ -223,10 +223,19 @@ class ROC {
   ///  The bay that carries the vehicle's avionics and guidance. Absent: not stated.
   ROCEquipmentBay? get EQUIPMENT_BAY => ROCEquipmentBay.reader.vTableGetNullable(_bc, _bcOffset, 18);
   ROCEquipmentBay? get equipmentBay => EQUIPMENT_BAY;
+  ///  Published launch or vehicle unit cost, USD. NaN: not stated.
+  double get UNIT_COST_USD => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get unitCostUsd => UNIT_COST_USD;
+  ///  Calendar year of UNIT_COST_USD. -1: not stated.
+  int get COST_YEAR => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 22, -1);
+  int get costYear => COST_YEAR;
+  ///  Sources supporting top-level ROC figures (including UNIT_COST_USD).
+  List<ROCFigureSource>? get FIGURE_SOURCES => const fb.ListReader<ROCFigureSource>(ROCFigureSource.reader).vTableGetNullable(_bc, _bcOffset, 24);
+  List<ROCFigureSource>? get figureSources => FIGURE_SOURCES;
 
   @override
   String toString() {
-    return 'ROC{NAME: ${NAME}, FAMILY: ${FAMILY}, VARIANT: ${VARIANT}, STAGES: ${STAGES}, SUSTAINERS: ${SUSTAINERS}, humanRated: ${humanRated}, launchEscapeSystem: ${launchEscapeSystem}, equipmentBay: ${equipmentBay}}';
+    return 'ROC{NAME: ${NAME}, FAMILY: ${FAMILY}, VARIANT: ${VARIANT}, STAGES: ${STAGES}, SUSTAINERS: ${SUSTAINERS}, humanRated: ${humanRated}, launchEscapeSystem: ${launchEscapeSystem}, equipmentBay: ${equipmentBay}, unitCostUsd: ${unitCostUsd}, costYear: ${costYear}, figureSources: ${figureSources}}';
   }
 }
 
@@ -244,7 +253,7 @@ class ROCBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(8);
+    fbBuilder.startTable(11);
   }
 
   int addNameOffset(int? offset) {
@@ -279,6 +288,18 @@ class ROCBuilder {
     fbBuilder.addOffset(7, offset);
     return fbBuilder.offset;
   }
+  int addUnitCostUsd(double? UNIT_COST_USD) {
+    fbBuilder.addFloat64(8, UNIT_COST_USD);
+    return fbBuilder.offset;
+  }
+  int addCostYear(int? COST_YEAR) {
+    fbBuilder.addInt16(9, COST_YEAR);
+    return fbBuilder.offset;
+  }
+  int addFigureSourcesOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -294,6 +315,9 @@ class ROCObjectBuilder extends fb.ObjectBuilder {
   final bool? _HUMAN_RATED;
   final ROCLaunchEscapeSystemObjectBuilder? _LAUNCH_ESCAPE_SYSTEM;
   final ROCEquipmentBayObjectBuilder? _EQUIPMENT_BAY;
+  final double? _UNIT_COST_USD;
+  final int? _COST_YEAR;
+  final List<ROCFigureSourceObjectBuilder>? _FIGURE_SOURCES;
 
   ROCObjectBuilder({
     String? NAME,
@@ -307,6 +331,12 @@ class ROCObjectBuilder extends fb.ObjectBuilder {
     ROCLaunchEscapeSystemObjectBuilder? launchEscapeSystem,
     ROCEquipmentBayObjectBuilder? EQUIPMENT_BAY,
     ROCEquipmentBayObjectBuilder? equipmentBay,
+    double? UNIT_COST_USD,
+    double? unitCostUsd,
+    int? COST_YEAR,
+    int? costYear,
+    List<ROCFigureSourceObjectBuilder>? FIGURE_SOURCES,
+    List<ROCFigureSourceObjectBuilder>? figureSources,
   })
       : _NAME = NAME,
         _FAMILY = FAMILY,
@@ -315,7 +345,10 @@ class ROCObjectBuilder extends fb.ObjectBuilder {
         _SUSTAINERS = SUSTAINERS,
         _HUMAN_RATED = humanRated ?? HUMAN_RATED,
         _LAUNCH_ESCAPE_SYSTEM = launchEscapeSystem ?? LAUNCH_ESCAPE_SYSTEM,
-        _EQUIPMENT_BAY = equipmentBay ?? EQUIPMENT_BAY;
+        _EQUIPMENT_BAY = equipmentBay ?? EQUIPMENT_BAY,
+        _UNIT_COST_USD = unitCostUsd ?? UNIT_COST_USD,
+        _COST_YEAR = costYear ?? COST_YEAR,
+        _FIGURE_SOURCES = figureSources ?? FIGURE_SOURCES;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -332,7 +365,9 @@ class ROCObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_SUSTAINERS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? LAUNCH_ESCAPE_SYSTEMOffset = _LAUNCH_ESCAPE_SYSTEM?.getOrCreateOffset(fbBuilder);
     final int? EQUIPMENT_BAYOffset = _EQUIPMENT_BAY?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(8);
+    final int? FIGURE_SOURCESOffset = _FIGURE_SOURCES == null ? null
+        : fbBuilder.writeList(_FIGURE_SOURCES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(11);
     fbBuilder.addOffset(0, NAMEOffset);
     fbBuilder.addOffset(1, FAMILYOffset);
     fbBuilder.addOffset(2, VARIANTOffset);
@@ -341,6 +376,9 @@ class ROCObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addBool(5, _HUMAN_RATED);
     fbBuilder.addOffset(6, LAUNCH_ESCAPE_SYSTEMOffset);
     fbBuilder.addOffset(7, EQUIPMENT_BAYOffset);
+    fbBuilder.addFloat64(8, _UNIT_COST_USD);
+    fbBuilder.addInt16(9, _COST_YEAR);
+    fbBuilder.addOffset(10, FIGURE_SOURCESOffset);
     return fbBuilder.endTable();
   }
 
@@ -870,6 +908,158 @@ class ROCFigureSourceObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Mechanical mating interface declared on a stage or structural adapter.
+///  3D socket transforms live on $VAM.ATTACH_SOCKETS; this table carries mating compatibility and load limits.
+class ROCAttachInterface {
+  ROCAttachInterface._(this._bc, this._bcOffset);
+  factory ROCAttachInterface(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ROCAttachInterface> reader = _ROCAttachInterfaceReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Stable socket identifier matching VAMAttachSocket.SOCKET_ID (e.g. "top", "bottom", "radial_0").
+  String? get NODE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get nodeId => NODE_ID;
+  ///  Mating interface outer diameter, m. NaN: not stated.
+  double get DIAMETER_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get diameterM => DIAMETER_M;
+  ///  Interface family (e.g. "PAF_1194", "INTERSTAGE_3.66M", "RADIAL_STRAP_ON", "IDSS_REV_F").
+  String? get INTERFACE_CLASS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get interfaceClass => INTERFACE_CLASS;
+  ///  Rated axial compressive/tensile load limit, N. NaN: not stated.
+  double get MAX_AXIAL_LOAD_N => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get maxAxialLoadN => MAX_AXIAL_LOAD_N;
+  ///  Rated bending moment limit, N*m. NaN: not stated.
+  double get MAX_BENDING_MOMENT_NM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get maxBendingMomentNm => MAX_BENDING_MOMENT_NM;
+  ///  True when this interface includes a separation decoupler mechanism.
+  bool get IS_DECOUPLER => const fb.BoolReader().vTableGet(_bc, _bcOffset, 14, false);
+  bool get isDecoupler => IS_DECOUPLER;
+  ///  Separation impulse imparted on decouple, N*s. NaN: not stated.
+  double get SEPARATION_IMPULSE_NS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get separationImpulseNs => SEPARATION_IMPULSE_NS;
+
+  @override
+  String toString() {
+    return 'ROCAttachInterface{nodeId: ${nodeId}, diameterM: ${diameterM}, interfaceClass: ${interfaceClass}, maxAxialLoadN: ${maxAxialLoadN}, maxBendingMomentNm: ${maxBendingMomentNm}, isDecoupler: ${isDecoupler}, separationImpulseNs: ${separationImpulseNs}}';
+  }
+}
+
+class _ROCAttachInterfaceReader extends fb.TableReader<ROCAttachInterface> {
+  const _ROCAttachInterfaceReader();
+
+  @override
+  ROCAttachInterface createObject(fb.BufferContext bc, int offset) =>
+    ROCAttachInterface._(bc, offset);
+}
+
+class ROCAttachInterfaceBuilder {
+  ROCAttachInterfaceBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addNodeIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addDiameterM(double? DIAMETER_M) {
+    fbBuilder.addFloat64(1, DIAMETER_M);
+    return fbBuilder.offset;
+  }
+  int addInterfaceClassOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addMaxAxialLoadN(double? MAX_AXIAL_LOAD_N) {
+    fbBuilder.addFloat64(3, MAX_AXIAL_LOAD_N);
+    return fbBuilder.offset;
+  }
+  int addMaxBendingMomentNm(double? MAX_BENDING_MOMENT_NM) {
+    fbBuilder.addFloat64(4, MAX_BENDING_MOMENT_NM);
+    return fbBuilder.offset;
+  }
+  int addIsDecoupler(bool? IS_DECOUPLER) {
+    fbBuilder.addBool(5, IS_DECOUPLER);
+    return fbBuilder.offset;
+  }
+  int addSeparationImpulseNs(double? SEPARATION_IMPULSE_NS) {
+    fbBuilder.addFloat64(6, SEPARATION_IMPULSE_NS);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ROCAttachInterfaceObjectBuilder extends fb.ObjectBuilder {
+  final String? _NODE_ID;
+  final double? _DIAMETER_M;
+  final String? _INTERFACE_CLASS;
+  final double? _MAX_AXIAL_LOAD_N;
+  final double? _MAX_BENDING_MOMENT_NM;
+  final bool? _IS_DECOUPLER;
+  final double? _SEPARATION_IMPULSE_NS;
+
+  ROCAttachInterfaceObjectBuilder({
+    String? NODE_ID,
+    String? nodeId,
+    double? DIAMETER_M,
+    double? diameterM,
+    String? INTERFACE_CLASS,
+    String? interfaceClass,
+    double? MAX_AXIAL_LOAD_N,
+    double? maxAxialLoadN,
+    double? MAX_BENDING_MOMENT_NM,
+    double? maxBendingMomentNm,
+    bool? IS_DECOUPLER,
+    bool? isDecoupler,
+    double? SEPARATION_IMPULSE_NS,
+    double? separationImpulseNs,
+  })
+      : _NODE_ID = nodeId ?? NODE_ID,
+        _DIAMETER_M = diameterM ?? DIAMETER_M,
+        _INTERFACE_CLASS = interfaceClass ?? INTERFACE_CLASS,
+        _MAX_AXIAL_LOAD_N = maxAxialLoadN ?? MAX_AXIAL_LOAD_N,
+        _MAX_BENDING_MOMENT_NM = maxBendingMomentNm ?? MAX_BENDING_MOMENT_NM,
+        _IS_DECOUPLER = isDecoupler ?? IS_DECOUPLER,
+        _SEPARATION_IMPULSE_NS = separationImpulseNs ?? SEPARATION_IMPULSE_NS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? NODE_IDOffset = _NODE_ID == null ? null
+        : fbBuilder.writeString(_NODE_ID!);
+    final int? INTERFACE_CLASSOffset = _INTERFACE_CLASS == null ? null
+        : fbBuilder.writeString(_INTERFACE_CLASS!);
+    fbBuilder.startTable(7);
+    fbBuilder.addOffset(0, NODE_IDOffset);
+    fbBuilder.addFloat64(1, _DIAMETER_M);
+    fbBuilder.addOffset(2, INTERFACE_CLASSOffset);
+    fbBuilder.addFloat64(3, _MAX_AXIAL_LOAD_N);
+    fbBuilder.addFloat64(4, _MAX_BENDING_MOMENT_NM);
+    fbBuilder.addBool(5, _IS_DECOUPLER);
+    fbBuilder.addFloat64(6, _SEPARATION_IMPULSE_NS);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Stage Details
 class STAGE {
   STAGE._(this._bc, this._bcOffset);
@@ -953,10 +1143,34 @@ class STAGE {
   ///  Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
   List<ROCAeroPolarPoint>? get AERO_POLAR => const fb.ListReader<ROCAeroPolarPoint>(ROCAeroPolarPoint.reader).vTableGetNullable(_bc, _bcOffset, 46);
   List<ROCAeroPolarPoint>? get aeroPolar => AERO_POLAR;
+  ///  Rated axial structural load limit of this stage, N. NaN: not stated.
+  double get MAX_AXIAL_LOAD_N => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 48, double.nan);
+  double get maxAxialLoadN => MAX_AXIAL_LOAD_N;
+  ///  Rated lateral bending moment limit of this stage, N*m. NaN: not stated.
+  double get MAX_BENDING_MOMENT_NM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 50, double.nan);
+  double get maxBendingMomentNm => MAX_BENDING_MOMENT_NM;
+  ///  Rated maximum dynamic pressure limit, Pa. NaN: not stated.
+  double get MAX_DYNAMIC_PRESSURE_PA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 52, double.nan);
+  double get maxDynamicPressurePa => MAX_DYNAMIC_PRESSURE_PA;
+  ///  Rated stagnation heat flux limit, W/m^2. NaN: not stated.
+  double get MAX_HEAT_FLUX_W_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 54, double.nan);
+  double get maxHeatFluxWM2 => MAX_HEAT_FLUX_W_M2;
+  ///  Separation impulse applied when this stage jettisons, N*s. NaN: not stated.
+  double get SEPARATION_IMPULSE_NS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 56, double.nan);
+  double get separationImpulseNs => SEPARATION_IMPULSE_NS;
+  ///  Published stage unit cost, USD. NaN: not stated.
+  double get UNIT_COST_USD => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 58, double.nan);
+  double get unitCostUsd => UNIT_COST_USD;
+  ///  Calendar year of UNIT_COST_USD. -1: not stated.
+  int get COST_YEAR => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 60, -1);
+  int get costYear => COST_YEAR;
+  ///  Mechanical mating interfaces supported by this stage.
+  List<ROCAttachInterface>? get ATTACH_INTERFACES => const fb.ListReader<ROCAttachInterface>(ROCAttachInterface.reader).vTableGetNullable(_bc, _bcOffset, 62);
+  List<ROCAttachInterface>? get attachInterfaces => ATTACH_INTERFACES;
 
   @override
   String toString() {
-    return 'STAGE{stageNumber: ${stageNumber}, ENGINES: ${ENGINES}, fuelType: ${fuelType}, THRUST: ${THRUST}, burnDuration: ${burnDuration}, propellantMassKg: ${propellantMassKg}, dryMassKg: ${dryMassKg}, figureSources: ${figureSources}, REUSABLE: ${REUSABLE}, recoveryMode: ${recoveryMode}, ratedReuseCycles: ${ratedReuseCycles}, manufacturerEpmId: ${manufacturerEpmId}, compatiblePartnerStages: ${compatiblePartnerStages}, hypersonicLOverD: ${hypersonicLOverD}, diameterM: ${diameterM}, lengthM: ${lengthM}, referenceAreaM2: ${referenceAreaM2}, dragCoefficient: ${dragCoefficient}, ignitionDelayS: ${ignitionDelayS}, separationOffsetS: ${separationOffsetS}, dropOnBurnout: ${dropOnBurnout}, aeroPolar: ${aeroPolar}}';
+    return 'STAGE{stageNumber: ${stageNumber}, ENGINES: ${ENGINES}, fuelType: ${fuelType}, THRUST: ${THRUST}, burnDuration: ${burnDuration}, propellantMassKg: ${propellantMassKg}, dryMassKg: ${dryMassKg}, figureSources: ${figureSources}, REUSABLE: ${REUSABLE}, recoveryMode: ${recoveryMode}, ratedReuseCycles: ${ratedReuseCycles}, manufacturerEpmId: ${manufacturerEpmId}, compatiblePartnerStages: ${compatiblePartnerStages}, hypersonicLOverD: ${hypersonicLOverD}, diameterM: ${diameterM}, lengthM: ${lengthM}, referenceAreaM2: ${referenceAreaM2}, dragCoefficient: ${dragCoefficient}, ignitionDelayS: ${ignitionDelayS}, separationOffsetS: ${separationOffsetS}, dropOnBurnout: ${dropOnBurnout}, aeroPolar: ${aeroPolar}, maxAxialLoadN: ${maxAxialLoadN}, maxBendingMomentNm: ${maxBendingMomentNm}, maxDynamicPressurePa: ${maxDynamicPressurePa}, maxHeatFluxWM2: ${maxHeatFluxWM2}, separationImpulseNs: ${separationImpulseNs}, unitCostUsd: ${unitCostUsd}, costYear: ${costYear}, attachInterfaces: ${attachInterfaces}}';
   }
 }
 
@@ -974,7 +1188,7 @@ class STAGEBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(22);
+    fbBuilder.startTable(30);
   }
 
   int addStageNumber(int? STAGE_NUMBER) {
@@ -1065,6 +1279,38 @@ class STAGEBuilder {
     fbBuilder.addOffset(21, offset);
     return fbBuilder.offset;
   }
+  int addMaxAxialLoadN(double? MAX_AXIAL_LOAD_N) {
+    fbBuilder.addFloat64(22, MAX_AXIAL_LOAD_N);
+    return fbBuilder.offset;
+  }
+  int addMaxBendingMomentNm(double? MAX_BENDING_MOMENT_NM) {
+    fbBuilder.addFloat64(23, MAX_BENDING_MOMENT_NM);
+    return fbBuilder.offset;
+  }
+  int addMaxDynamicPressurePa(double? MAX_DYNAMIC_PRESSURE_PA) {
+    fbBuilder.addFloat64(24, MAX_DYNAMIC_PRESSURE_PA);
+    return fbBuilder.offset;
+  }
+  int addMaxHeatFluxWM2(double? MAX_HEAT_FLUX_W_M2) {
+    fbBuilder.addFloat64(25, MAX_HEAT_FLUX_W_M2);
+    return fbBuilder.offset;
+  }
+  int addSeparationImpulseNs(double? SEPARATION_IMPULSE_NS) {
+    fbBuilder.addFloat64(26, SEPARATION_IMPULSE_NS);
+    return fbBuilder.offset;
+  }
+  int addUnitCostUsd(double? UNIT_COST_USD) {
+    fbBuilder.addFloat64(27, UNIT_COST_USD);
+    return fbBuilder.offset;
+  }
+  int addCostYear(int? COST_YEAR) {
+    fbBuilder.addInt16(28, COST_YEAR);
+    return fbBuilder.offset;
+  }
+  int addAttachInterfacesOffset(int? offset) {
+    fbBuilder.addOffset(29, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1094,6 +1340,14 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
   final double? _SEPARATION_OFFSET_S;
   final bool? _DROP_ON_BURNOUT;
   final List<ROCAeroPolarPointObjectBuilder>? _AERO_POLAR;
+  final double? _MAX_AXIAL_LOAD_N;
+  final double? _MAX_BENDING_MOMENT_NM;
+  final double? _MAX_DYNAMIC_PRESSURE_PA;
+  final double? _MAX_HEAT_FLUX_W_M2;
+  final double? _SEPARATION_IMPULSE_NS;
+  final double? _UNIT_COST_USD;
+  final int? _COST_YEAR;
+  final List<ROCAttachInterfaceObjectBuilder>? _ATTACH_INTERFACES;
 
   STAGEObjectBuilder({
     int? STAGE_NUMBER,
@@ -1137,6 +1391,22 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
     bool? dropOnBurnout,
     List<ROCAeroPolarPointObjectBuilder>? AERO_POLAR,
     List<ROCAeroPolarPointObjectBuilder>? aeroPolar,
+    double? MAX_AXIAL_LOAD_N,
+    double? maxAxialLoadN,
+    double? MAX_BENDING_MOMENT_NM,
+    double? maxBendingMomentNm,
+    double? MAX_DYNAMIC_PRESSURE_PA,
+    double? maxDynamicPressurePa,
+    double? MAX_HEAT_FLUX_W_M2,
+    double? maxHeatFluxWM2,
+    double? SEPARATION_IMPULSE_NS,
+    double? separationImpulseNs,
+    double? UNIT_COST_USD,
+    double? unitCostUsd,
+    int? COST_YEAR,
+    int? costYear,
+    List<ROCAttachInterfaceObjectBuilder>? ATTACH_INTERFACES,
+    List<ROCAttachInterfaceObjectBuilder>? attachInterfaces,
   })
       : _STAGE_NUMBER = stageNumber ?? STAGE_NUMBER,
         _ENGINES = ENGINES,
@@ -1159,7 +1429,15 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
         _IGNITION_DELAY_S = ignitionDelayS ?? IGNITION_DELAY_S,
         _SEPARATION_OFFSET_S = separationOffsetS ?? SEPARATION_OFFSET_S,
         _DROP_ON_BURNOUT = dropOnBurnout ?? DROP_ON_BURNOUT,
-        _AERO_POLAR = aeroPolar ?? AERO_POLAR;
+        _AERO_POLAR = aeroPolar ?? AERO_POLAR,
+        _MAX_AXIAL_LOAD_N = maxAxialLoadN ?? MAX_AXIAL_LOAD_N,
+        _MAX_BENDING_MOMENT_NM = maxBendingMomentNm ?? MAX_BENDING_MOMENT_NM,
+        _MAX_DYNAMIC_PRESSURE_PA = maxDynamicPressurePa ?? MAX_DYNAMIC_PRESSURE_PA,
+        _MAX_HEAT_FLUX_W_M2 = maxHeatFluxWM2 ?? MAX_HEAT_FLUX_W_M2,
+        _SEPARATION_IMPULSE_NS = separationImpulseNs ?? SEPARATION_IMPULSE_NS,
+        _UNIT_COST_USD = unitCostUsd ?? UNIT_COST_USD,
+        _COST_YEAR = costYear ?? COST_YEAR,
+        _ATTACH_INTERFACES = attachInterfaces ?? ATTACH_INTERFACES;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1176,7 +1454,9 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_COMPATIBLE_PARTNER_STAGES!.map(fbBuilder.writeString).toList());
     final int? AERO_POLAROffset = _AERO_POLAR == null ? null
         : fbBuilder.writeList(_AERO_POLAR!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(22);
+    final int? ATTACH_INTERFACESOffset = _ATTACH_INTERFACES == null ? null
+        : fbBuilder.writeList(_ATTACH_INTERFACES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(30);
     fbBuilder.addInt32(0, _STAGE_NUMBER);
     fbBuilder.addOffset(1, ENGINESOffset);
     fbBuilder.addOffset(2, FUEL_TYPEOffset);
@@ -1199,6 +1479,14 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(19, _SEPARATION_OFFSET_S);
     fbBuilder.addBool(20, _DROP_ON_BURNOUT);
     fbBuilder.addOffset(21, AERO_POLAROffset);
+    fbBuilder.addFloat64(22, _MAX_AXIAL_LOAD_N);
+    fbBuilder.addFloat64(23, _MAX_BENDING_MOMENT_NM);
+    fbBuilder.addFloat64(24, _MAX_DYNAMIC_PRESSURE_PA);
+    fbBuilder.addFloat64(25, _MAX_HEAT_FLUX_W_M2);
+    fbBuilder.addFloat64(26, _SEPARATION_IMPULSE_NS);
+    fbBuilder.addFloat64(27, _UNIT_COST_USD);
+    fbBuilder.addInt16(28, _COST_YEAR);
+    fbBuilder.addOffset(29, ATTACH_INTERFACESOffset);
     return fbBuilder.endTable();
   }
 
@@ -1383,10 +1671,31 @@ class ENGINE {
   ///  Sources of the figures from COUNT on.
   List<ROCFigureSource>? get FIGURE_SOURCES => const fb.ListReader<ROCFigureSource>(ROCFigureSource.reader).vTableGetNullable(_bc, _bcOffset, 42);
   List<ROCFigureSource>? get figureSources => FIGURE_SOURCES;
+  ///  Minimum sustainable throttle fraction [0, 1]. NaN: not stated.
+  double get MIN_THROTTLE_FRACTION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 44, double.nan);
+  double get minThrottleFraction => MIN_THROTTLE_FRACTION;
+  ///  Maximum thrust-vectoring gimbal deflection half-angle, degrees. NaN: not stated.
+  double get MAX_GIMBAL_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 46, double.nan);
+  double get maxGimbalDeg => MAX_GIMBAL_DEG;
+  ///  Maximum gimbal slew rate, degrees/s. NaN: not stated.
+  double get GIMBAL_RATE_DEG_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 48, double.nan);
+  double get gimbalRateDegS => GIMBAL_RATE_DEG_S;
+  ///  Rated in-flight engine restart count (0 = single burn). -1: not stated.
+  int get MAX_RESTARTS => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 50, -1);
+  int get maxRestarts => MAX_RESTARTS;
+  ///  Dry mass of one engine assembly, kg. NaN: not stated.
+  double get DRY_MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 52, double.nan);
+  double get dryMassKg => DRY_MASS_KG;
+  ///  Published unit cost of one engine, USD. NaN: not stated.
+  double get UNIT_COST_USD => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 54, double.nan);
+  double get unitCostUsd => UNIT_COST_USD;
+  ///  Calendar year of UNIT_COST_USD. -1: not stated.
+  int get COST_YEAR => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 56, -1);
+  int get costYear => COST_YEAR;
 
   @override
   String toString() {
-    return 'ENGINE{engineName: ${engineName}, TYPE: ${TYPE}, THRUST: ${THRUST}, COUNT: ${COUNT}, thrustSeaLevelN: ${thrustSeaLevelN}, thrustVacuumN: ${thrustVacuumN}, specificImpulseSeaLevelS: ${specificImpulseSeaLevelS}, specificImpulseVacuumS: ${specificImpulseVacuumS}, nozzleExitDiameterM: ${nozzleExitDiameterM}, nozzleExitPressurePa: ${nozzleExitPressurePa}, exhaustExitTemperatureK: ${exhaustExitTemperatureK}, exhaustSpecificHeatRatio: ${exhaustSpecificHeatRatio}, exhaustHeatReleaseJPerKg: ${exhaustHeatReleaseJPerKg}, OXIDIZER: ${OXIDIZER}, FUEL: ${FUEL}, sootMassFraction: ${sootMassFraction}, aluminaMassFraction: ${aluminaMassFraction}, waterMassFraction: ${waterMassFraction}, waterAfterburnedMassFraction: ${waterAfterburnedMassFraction}, figureSources: ${figureSources}}';
+    return 'ENGINE{engineName: ${engineName}, TYPE: ${TYPE}, THRUST: ${THRUST}, COUNT: ${COUNT}, thrustSeaLevelN: ${thrustSeaLevelN}, thrustVacuumN: ${thrustVacuumN}, specificImpulseSeaLevelS: ${specificImpulseSeaLevelS}, specificImpulseVacuumS: ${specificImpulseVacuumS}, nozzleExitDiameterM: ${nozzleExitDiameterM}, nozzleExitPressurePa: ${nozzleExitPressurePa}, exhaustExitTemperatureK: ${exhaustExitTemperatureK}, exhaustSpecificHeatRatio: ${exhaustSpecificHeatRatio}, exhaustHeatReleaseJPerKg: ${exhaustHeatReleaseJPerKg}, OXIDIZER: ${OXIDIZER}, FUEL: ${FUEL}, sootMassFraction: ${sootMassFraction}, aluminaMassFraction: ${aluminaMassFraction}, waterMassFraction: ${waterMassFraction}, waterAfterburnedMassFraction: ${waterAfterburnedMassFraction}, figureSources: ${figureSources}, minThrottleFraction: ${minThrottleFraction}, maxGimbalDeg: ${maxGimbalDeg}, gimbalRateDegS: ${gimbalRateDegS}, maxRestarts: ${maxRestarts}, dryMassKg: ${dryMassKg}, unitCostUsd: ${unitCostUsd}, costYear: ${costYear}}';
   }
 }
 
@@ -1404,7 +1713,7 @@ class ENGINEBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(20);
+    fbBuilder.startTable(27);
   }
 
   int addEngineNameOffset(int? offset) {
@@ -1487,6 +1796,34 @@ class ENGINEBuilder {
     fbBuilder.addOffset(19, offset);
     return fbBuilder.offset;
   }
+  int addMinThrottleFraction(double? MIN_THROTTLE_FRACTION) {
+    fbBuilder.addFloat64(20, MIN_THROTTLE_FRACTION);
+    return fbBuilder.offset;
+  }
+  int addMaxGimbalDeg(double? MAX_GIMBAL_DEG) {
+    fbBuilder.addFloat64(21, MAX_GIMBAL_DEG);
+    return fbBuilder.offset;
+  }
+  int addGimbalRateDegS(double? GIMBAL_RATE_DEG_S) {
+    fbBuilder.addFloat64(22, GIMBAL_RATE_DEG_S);
+    return fbBuilder.offset;
+  }
+  int addMaxRestarts(int? MAX_RESTARTS) {
+    fbBuilder.addInt16(23, MAX_RESTARTS);
+    return fbBuilder.offset;
+  }
+  int addDryMassKg(double? DRY_MASS_KG) {
+    fbBuilder.addFloat64(24, DRY_MASS_KG);
+    return fbBuilder.offset;
+  }
+  int addUnitCostUsd(double? UNIT_COST_USD) {
+    fbBuilder.addFloat64(25, UNIT_COST_USD);
+    return fbBuilder.offset;
+  }
+  int addCostYear(int? COST_YEAR) {
+    fbBuilder.addInt16(26, COST_YEAR);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1514,6 +1851,13 @@ class ENGINEObjectBuilder extends fb.ObjectBuilder {
   final double? _WATER_MASS_FRACTION;
   final double? _WATER_AFTERBURNED_MASS_FRACTION;
   final List<ROCFigureSourceObjectBuilder>? _FIGURE_SOURCES;
+  final double? _MIN_THROTTLE_FRACTION;
+  final double? _MAX_GIMBAL_DEG;
+  final double? _GIMBAL_RATE_DEG_S;
+  final int? _MAX_RESTARTS;
+  final double? _DRY_MASS_KG;
+  final double? _UNIT_COST_USD;
+  final int? _COST_YEAR;
 
   ENGINEObjectBuilder({
     String? ENGINE_NAME,
@@ -1551,6 +1895,20 @@ class ENGINEObjectBuilder extends fb.ObjectBuilder {
     double? waterAfterburnedMassFraction,
     List<ROCFigureSourceObjectBuilder>? FIGURE_SOURCES,
     List<ROCFigureSourceObjectBuilder>? figureSources,
+    double? MIN_THROTTLE_FRACTION,
+    double? minThrottleFraction,
+    double? MAX_GIMBAL_DEG,
+    double? maxGimbalDeg,
+    double? GIMBAL_RATE_DEG_S,
+    double? gimbalRateDegS,
+    int? MAX_RESTARTS,
+    int? maxRestarts,
+    double? DRY_MASS_KG,
+    double? dryMassKg,
+    double? UNIT_COST_USD,
+    double? unitCostUsd,
+    int? COST_YEAR,
+    int? costYear,
   })
       : _ENGINE_NAME = engineName ?? ENGINE_NAME,
         _TYPE = TYPE,
@@ -1571,7 +1929,14 @@ class ENGINEObjectBuilder extends fb.ObjectBuilder {
         _ALUMINA_MASS_FRACTION = aluminaMassFraction ?? ALUMINA_MASS_FRACTION,
         _WATER_MASS_FRACTION = waterMassFraction ?? WATER_MASS_FRACTION,
         _WATER_AFTERBURNED_MASS_FRACTION = waterAfterburnedMassFraction ?? WATER_AFTERBURNED_MASS_FRACTION,
-        _FIGURE_SOURCES = figureSources ?? FIGURE_SOURCES;
+        _FIGURE_SOURCES = figureSources ?? FIGURE_SOURCES,
+        _MIN_THROTTLE_FRACTION = minThrottleFraction ?? MIN_THROTTLE_FRACTION,
+        _MAX_GIMBAL_DEG = maxGimbalDeg ?? MAX_GIMBAL_DEG,
+        _GIMBAL_RATE_DEG_S = gimbalRateDegS ?? GIMBAL_RATE_DEG_S,
+        _MAX_RESTARTS = maxRestarts ?? MAX_RESTARTS,
+        _DRY_MASS_KG = dryMassKg ?? DRY_MASS_KG,
+        _UNIT_COST_USD = unitCostUsd ?? UNIT_COST_USD,
+        _COST_YEAR = costYear ?? COST_YEAR;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1584,7 +1949,7 @@ class ENGINEObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_FUEL!);
     final int? FIGURE_SOURCESOffset = _FIGURE_SOURCES == null ? null
         : fbBuilder.writeList(_FIGURE_SOURCES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(20);
+    fbBuilder.startTable(27);
     fbBuilder.addOffset(0, ENGINE_NAMEOffset);
     fbBuilder.addInt8(1, _TYPE?.value);
     fbBuilder.addFloat64(2, _THRUST);
@@ -1605,6 +1970,13 @@ class ENGINEObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(17, _WATER_MASS_FRACTION);
     fbBuilder.addFloat64(18, _WATER_AFTERBURNED_MASS_FRACTION);
     fbBuilder.addOffset(19, FIGURE_SOURCESOffset);
+    fbBuilder.addFloat64(20, _MIN_THROTTLE_FRACTION);
+    fbBuilder.addFloat64(21, _MAX_GIMBAL_DEG);
+    fbBuilder.addFloat64(22, _GIMBAL_RATE_DEG_S);
+    fbBuilder.addInt16(23, _MAX_RESTARTS);
+    fbBuilder.addFloat64(24, _DRY_MASS_KG);
+    fbBuilder.addFloat64(25, _UNIT_COST_USD);
+    fbBuilder.addInt16(26, _COST_YEAR);
     return fbBuilder.endTable();
   }
 

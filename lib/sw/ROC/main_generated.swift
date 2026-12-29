@@ -127,6 +127,9 @@ public struct ROC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let HUMAN_RATED: VOffset = 14
     static let LAUNCH_ESCAPE_SYSTEM: VOffset = 16
     static let EQUIPMENT_BAY: VOffset = 18
+    static let UNIT_COST_USD: VOffset = 20
+    static let COST_YEAR: VOffset = 22
+    static let FIGURE_SOURCES: VOffset = 24
   }
 
   ///  Rocket Name
@@ -150,7 +153,13 @@ public struct ROC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var LAUNCH_ESCAPE_SYSTEM: ROCLaunchEscapeSystem? { let o = _accessor.offset(VT.LAUNCH_ESCAPE_SYSTEM); return o == 0 ? nil : ROCLaunchEscapeSystem(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   ///  The bay that carries the vehicle's avionics and guidance. Absent: not stated.
   public var EQUIPMENT_BAY: ROCEquipmentBay? { let o = _accessor.offset(VT.EQUIPMENT_BAY); return o == 0 ? nil : ROCEquipmentBay(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startROC(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  ///  Published launch or vehicle unit cost, USD. NaN: not stated.
+  public var UNIT_COST_USD: Double { let o = _accessor.offset(VT.UNIT_COST_USD); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Calendar year of UNIT_COST_USD. -1: not stated.
+  public var COST_YEAR: Int16 { let o = _accessor.offset(VT.COST_YEAR); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  ///  Sources supporting top-level ROC figures (including UNIT_COST_USD).
+  public var FIGURE_SOURCES: FlatbufferVector<ROCFigureSource> { return _accessor.vector(at: VT.FIGURE_SOURCES, byteSize: 4) }
+  public static func startROC(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(FAMILY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FAMILY, at: VT.FAMILY) }
   public static func add(VARIANT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VARIANT, at: VT.VARIANT) }
@@ -160,6 +169,9 @@ public struct ROC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
    at: VT.HUMAN_RATED) }
   public static func add(LAUNCH_ESCAPE_SYSTEM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LAUNCH_ESCAPE_SYSTEM, at: VT.LAUNCH_ESCAPE_SYSTEM) }
   public static func add(EQUIPMENT_BAY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EQUIPMENT_BAY, at: VT.EQUIPMENT_BAY) }
+  public static func add(UNIT_COST_USD: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: UNIT_COST_USD, def: .nan, at: VT.UNIT_COST_USD) }
+  public static func add(COST_YEAR: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COST_YEAR, def: -1, at: VT.COST_YEAR) }
+  public static func addVectorOf(FIGURE_SOURCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FIGURE_SOURCES, at: VT.FIGURE_SOURCES) }
   public static func endROC(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createROC(
     _ fbb: inout FlatBufferBuilder,
@@ -170,7 +182,10 @@ public struct ROC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SUSTAINERSVectorOffset SUSTAINERS: Offset = Offset(),
     HUMAN_RATED: Bool = false,
     LAUNCH_ESCAPE_SYSTEMOffset LAUNCH_ESCAPE_SYSTEM: Offset = Offset(),
-    EQUIPMENT_BAYOffset EQUIPMENT_BAY: Offset = Offset()
+    EQUIPMENT_BAYOffset EQUIPMENT_BAY: Offset = Offset(),
+    UNIT_COST_USD: Double = .nan,
+    COST_YEAR: Int16 = -1,
+    FIGURE_SOURCESVectorOffset FIGURE_SOURCES: Offset = Offset()
   ) -> Offset {
     let __start = ROC.startROC(&fbb)
     ROC.add(NAME: NAME, &fbb)
@@ -181,6 +196,9 @@ public struct ROC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ROC.add(HUMAN_RATED: HUMAN_RATED, &fbb)
     ROC.add(LAUNCH_ESCAPE_SYSTEM: LAUNCH_ESCAPE_SYSTEM, &fbb)
     ROC.add(EQUIPMENT_BAY: EQUIPMENT_BAY, &fbb)
+    ROC.add(UNIT_COST_USD: UNIT_COST_USD, &fbb)
+    ROC.add(COST_YEAR: COST_YEAR, &fbb)
+    ROC.addVectorOf(FIGURE_SOURCES: FIGURE_SOURCES, &fbb)
     return ROC.endROC(&fbb, start: __start)
   }
 
@@ -194,6 +212,9 @@ public struct ROC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.HUMAN_RATED, fieldName: "HUMAN_RATED", required: false, type: Bool.self)
     try _v.visit(field: VT.LAUNCH_ESCAPE_SYSTEM, fieldName: "LAUNCH_ESCAPE_SYSTEM", required: false, type: ForwardOffset<ROCLaunchEscapeSystem>.self)
     try _v.visit(field: VT.EQUIPMENT_BAY, fieldName: "EQUIPMENT_BAY", required: false, type: ForwardOffset<ROCEquipmentBay>.self)
+    try _v.visit(field: VT.UNIT_COST_USD, fieldName: "UNIT_COST_USD", required: false, type: Double.self)
+    try _v.visit(field: VT.COST_YEAR, fieldName: "COST_YEAR", required: false, type: Int16.self)
+    try _v.visit(field: VT.FIGURE_SOURCES, fieldName: "FIGURE_SOURCES", required: false, type: ForwardOffset<Vector<ForwardOffset<ROCFigureSource>, ROCFigureSource>>.self)
     _v.finish()
   }
 }
@@ -486,6 +507,89 @@ public struct ROCFigureSource: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   }
 }
 
+///  Mechanical mating interface declared on a stage or structural adapter.
+///  3D socket transforms live on $VAM.ATTACH_SOCKETS; this table carries mating compatibility and load limits.
+public struct ROCAttachInterface: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ROC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ROCAttachInterface.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let NODE_ID: VOffset = 4
+    static let DIAMETER_M: VOffset = 6
+    static let INTERFACE_CLASS: VOffset = 8
+    static let MAX_AXIAL_LOAD_N: VOffset = 10
+    static let MAX_BENDING_MOMENT_NM: VOffset = 12
+    static let IS_DECOUPLER: VOffset = 14
+    static let SEPARATION_IMPULSE_NS: VOffset = 16
+  }
+
+  ///  Stable socket identifier matching VAMAttachSocket.SOCKET_ID (e.g. "top", "bottom", "radial_0").
+  public var NODE_ID: String! { let o = _accessor.offset(VT.NODE_ID); return _accessor.string(at: o) }
+  public var NODE_IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.NODE_ID) }
+  ///  Mating interface outer diameter, m. NaN: not stated.
+  public var DIAMETER_M: Double { let o = _accessor.offset(VT.DIAMETER_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Interface family (e.g. "PAF_1194", "INTERSTAGE_3.66M", "RADIAL_STRAP_ON", "IDSS_REV_F").
+  public var INTERFACE_CLASS: String? { let o = _accessor.offset(VT.INTERFACE_CLASS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INTERFACE_CLASSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INTERFACE_CLASS) }
+  ///  Rated axial compressive/tensile load limit, N. NaN: not stated.
+  public var MAX_AXIAL_LOAD_N: Double { let o = _accessor.offset(VT.MAX_AXIAL_LOAD_N); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Rated bending moment limit, N*m. NaN: not stated.
+  public var MAX_BENDING_MOMENT_NM: Double { let o = _accessor.offset(VT.MAX_BENDING_MOMENT_NM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when this interface includes a separation decoupler mechanism.
+  public var IS_DECOUPLER: Bool { let o = _accessor.offset(VT.IS_DECOUPLER); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Separation impulse imparted on decouple, N*s. NaN: not stated.
+  public var SEPARATION_IMPULSE_NS: Double { let o = _accessor.offset(VT.SEPARATION_IMPULSE_NS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startROCAttachInterface(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(NODE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NODE_ID, at: VT.NODE_ID) }
+  public static func add(DIAMETER_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DIAMETER_M, def: .nan, at: VT.DIAMETER_M) }
+  public static func add(INTERFACE_CLASS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INTERFACE_CLASS, at: VT.INTERFACE_CLASS) }
+  public static func add(MAX_AXIAL_LOAD_N: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_AXIAL_LOAD_N, def: .nan, at: VT.MAX_AXIAL_LOAD_N) }
+  public static func add(MAX_BENDING_MOMENT_NM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_BENDING_MOMENT_NM, def: .nan, at: VT.MAX_BENDING_MOMENT_NM) }
+  public static func add(IS_DECOUPLER: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_DECOUPLER, def: false,
+   at: VT.IS_DECOUPLER) }
+  public static func add(SEPARATION_IMPULSE_NS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEPARATION_IMPULSE_NS, def: .nan, at: VT.SEPARATION_IMPULSE_NS) }
+  public static func endROCAttachInterface(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createROCAttachInterface(
+    _ fbb: inout FlatBufferBuilder,
+    NODE_IDOffset NODE_ID: Offset,
+    DIAMETER_M: Double = .nan,
+    INTERFACE_CLASSOffset INTERFACE_CLASS: Offset = Offset(),
+    MAX_AXIAL_LOAD_N: Double = .nan,
+    MAX_BENDING_MOMENT_NM: Double = .nan,
+    IS_DECOUPLER: Bool = false,
+    SEPARATION_IMPULSE_NS: Double = .nan
+  ) -> Offset {
+    let __start = ROCAttachInterface.startROCAttachInterface(&fbb)
+    ROCAttachInterface.add(NODE_ID: NODE_ID, &fbb)
+    ROCAttachInterface.add(DIAMETER_M: DIAMETER_M, &fbb)
+    ROCAttachInterface.add(INTERFACE_CLASS: INTERFACE_CLASS, &fbb)
+    ROCAttachInterface.add(MAX_AXIAL_LOAD_N: MAX_AXIAL_LOAD_N, &fbb)
+    ROCAttachInterface.add(MAX_BENDING_MOMENT_NM: MAX_BENDING_MOMENT_NM, &fbb)
+    ROCAttachInterface.add(IS_DECOUPLER: IS_DECOUPLER, &fbb)
+    ROCAttachInterface.add(SEPARATION_IMPULSE_NS: SEPARATION_IMPULSE_NS, &fbb)
+    return ROCAttachInterface.endROCAttachInterface(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.NODE_ID, fieldName: "NODE_ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DIAMETER_M, fieldName: "DIAMETER_M", required: false, type: Double.self)
+    try _v.visit(field: VT.INTERFACE_CLASS, fieldName: "INTERFACE_CLASS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MAX_AXIAL_LOAD_N, fieldName: "MAX_AXIAL_LOAD_N", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_BENDING_MOMENT_NM, fieldName: "MAX_BENDING_MOMENT_NM", required: false, type: Double.self)
+    try _v.visit(field: VT.IS_DECOUPLER, fieldName: "IS_DECOUPLER", required: false, type: Bool.self)
+    try _v.visit(field: VT.SEPARATION_IMPULSE_NS, fieldName: "SEPARATION_IMPULSE_NS", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 ///  Stage Details
 public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -521,6 +625,14 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SEPARATION_OFFSET_S: VOffset = 42
     static let DROP_ON_BURNOUT: VOffset = 44
     static let AERO_POLAR: VOffset = 46
+    static let MAX_AXIAL_LOAD_N: VOffset = 48
+    static let MAX_BENDING_MOMENT_NM: VOffset = 50
+    static let MAX_DYNAMIC_PRESSURE_PA: VOffset = 52
+    static let MAX_HEAT_FLUX_W_M2: VOffset = 54
+    static let SEPARATION_IMPULSE_NS: VOffset = 56
+    static let UNIT_COST_USD: VOffset = 58
+    static let COST_YEAR: VOffset = 60
+    static let ATTACH_INTERFACES: VOffset = 62
   }
 
   ///  Stage Number, from 1 in the order of ignition. Stages of the same
@@ -576,7 +688,23 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var DROP_ON_BURNOUT: Bool { let o = _accessor.offset(VT.DROP_ON_BURNOUT); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
   ///  Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
   public var AERO_POLAR: FlatbufferVector<ROCAeroPolarPoint> { return _accessor.vector(at: VT.AERO_POLAR, byteSize: 4) }
-  public static func startSTAGE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
+  ///  Rated axial structural load limit of this stage, N. NaN: not stated.
+  public var MAX_AXIAL_LOAD_N: Double { let o = _accessor.offset(VT.MAX_AXIAL_LOAD_N); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Rated lateral bending moment limit of this stage, N*m. NaN: not stated.
+  public var MAX_BENDING_MOMENT_NM: Double { let o = _accessor.offset(VT.MAX_BENDING_MOMENT_NM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Rated maximum dynamic pressure limit, Pa. NaN: not stated.
+  public var MAX_DYNAMIC_PRESSURE_PA: Double { let o = _accessor.offset(VT.MAX_DYNAMIC_PRESSURE_PA); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Rated stagnation heat flux limit, W/m^2. NaN: not stated.
+  public var MAX_HEAT_FLUX_W_M2: Double { let o = _accessor.offset(VT.MAX_HEAT_FLUX_W_M2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Separation impulse applied when this stage jettisons, N*s. NaN: not stated.
+  public var SEPARATION_IMPULSE_NS: Double { let o = _accessor.offset(VT.SEPARATION_IMPULSE_NS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Published stage unit cost, USD. NaN: not stated.
+  public var UNIT_COST_USD: Double { let o = _accessor.offset(VT.UNIT_COST_USD); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Calendar year of UNIT_COST_USD. -1: not stated.
+  public var COST_YEAR: Int16 { let o = _accessor.offset(VT.COST_YEAR); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  ///  Mechanical mating interfaces supported by this stage.
+  public var ATTACH_INTERFACES: FlatbufferVector<ROCAttachInterface> { return _accessor.vector(at: VT.ATTACH_INTERFACES, byteSize: 4) }
+  public static func startSTAGE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
   public static func add(STAGE_NUMBER: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STAGE_NUMBER, def: 0, at: VT.STAGE_NUMBER) }
   public static func addVectorOf(ENGINES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENGINES, at: VT.ENGINES) }
   public static func add(FUEL_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FUEL_TYPE, at: VT.FUEL_TYPE) }
@@ -601,6 +729,14 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(DROP_ON_BURNOUT: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DROP_ON_BURNOUT, def: true,
    at: VT.DROP_ON_BURNOUT) }
   public static func addVectorOf(AERO_POLAR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AERO_POLAR, at: VT.AERO_POLAR) }
+  public static func add(MAX_AXIAL_LOAD_N: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_AXIAL_LOAD_N, def: .nan, at: VT.MAX_AXIAL_LOAD_N) }
+  public static func add(MAX_BENDING_MOMENT_NM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_BENDING_MOMENT_NM, def: .nan, at: VT.MAX_BENDING_MOMENT_NM) }
+  public static func add(MAX_DYNAMIC_PRESSURE_PA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_DYNAMIC_PRESSURE_PA, def: .nan, at: VT.MAX_DYNAMIC_PRESSURE_PA) }
+  public static func add(MAX_HEAT_FLUX_W_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_HEAT_FLUX_W_M2, def: .nan, at: VT.MAX_HEAT_FLUX_W_M2) }
+  public static func add(SEPARATION_IMPULSE_NS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEPARATION_IMPULSE_NS, def: .nan, at: VT.SEPARATION_IMPULSE_NS) }
+  public static func add(UNIT_COST_USD: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: UNIT_COST_USD, def: .nan, at: VT.UNIT_COST_USD) }
+  public static func add(COST_YEAR: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COST_YEAR, def: -1, at: VT.COST_YEAR) }
+  public static func addVectorOf(ATTACH_INTERFACES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATTACH_INTERFACES, at: VT.ATTACH_INTERFACES) }
   public static func endSTAGE(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSTAGE(
     _ fbb: inout FlatBufferBuilder,
@@ -625,7 +761,15 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     IGNITION_DELAY_S: Double = .nan,
     SEPARATION_OFFSET_S: Double = .nan,
     DROP_ON_BURNOUT: Bool = true,
-    AERO_POLARVectorOffset AERO_POLAR: Offset = Offset()
+    AERO_POLARVectorOffset AERO_POLAR: Offset = Offset(),
+    MAX_AXIAL_LOAD_N: Double = .nan,
+    MAX_BENDING_MOMENT_NM: Double = .nan,
+    MAX_DYNAMIC_PRESSURE_PA: Double = .nan,
+    MAX_HEAT_FLUX_W_M2: Double = .nan,
+    SEPARATION_IMPULSE_NS: Double = .nan,
+    UNIT_COST_USD: Double = .nan,
+    COST_YEAR: Int16 = -1,
+    ATTACH_INTERFACESVectorOffset ATTACH_INTERFACES: Offset = Offset()
   ) -> Offset {
     let __start = STAGE.startSTAGE(&fbb)
     STAGE.add(STAGE_NUMBER: STAGE_NUMBER, &fbb)
@@ -650,6 +794,14 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     STAGE.add(SEPARATION_OFFSET_S: SEPARATION_OFFSET_S, &fbb)
     STAGE.add(DROP_ON_BURNOUT: DROP_ON_BURNOUT, &fbb)
     STAGE.addVectorOf(AERO_POLAR: AERO_POLAR, &fbb)
+    STAGE.add(MAX_AXIAL_LOAD_N: MAX_AXIAL_LOAD_N, &fbb)
+    STAGE.add(MAX_BENDING_MOMENT_NM: MAX_BENDING_MOMENT_NM, &fbb)
+    STAGE.add(MAX_DYNAMIC_PRESSURE_PA: MAX_DYNAMIC_PRESSURE_PA, &fbb)
+    STAGE.add(MAX_HEAT_FLUX_W_M2: MAX_HEAT_FLUX_W_M2, &fbb)
+    STAGE.add(SEPARATION_IMPULSE_NS: SEPARATION_IMPULSE_NS, &fbb)
+    STAGE.add(UNIT_COST_USD: UNIT_COST_USD, &fbb)
+    STAGE.add(COST_YEAR: COST_YEAR, &fbb)
+    STAGE.addVectorOf(ATTACH_INTERFACES: ATTACH_INTERFACES, &fbb)
     return STAGE.endSTAGE(&fbb, start: __start)
   }
 
@@ -677,6 +829,14 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SEPARATION_OFFSET_S, fieldName: "SEPARATION_OFFSET_S", required: false, type: Double.self)
     try _v.visit(field: VT.DROP_ON_BURNOUT, fieldName: "DROP_ON_BURNOUT", required: false, type: Bool.self)
     try _v.visit(field: VT.AERO_POLAR, fieldName: "AERO_POLAR", required: false, type: ForwardOffset<Vector<ForwardOffset<ROCAeroPolarPoint>, ROCAeroPolarPoint>>.self)
+    try _v.visit(field: VT.MAX_AXIAL_LOAD_N, fieldName: "MAX_AXIAL_LOAD_N", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_BENDING_MOMENT_NM, fieldName: "MAX_BENDING_MOMENT_NM", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_DYNAMIC_PRESSURE_PA, fieldName: "MAX_DYNAMIC_PRESSURE_PA", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_HEAT_FLUX_W_M2, fieldName: "MAX_HEAT_FLUX_W_M2", required: false, type: Double.self)
+    try _v.visit(field: VT.SEPARATION_IMPULSE_NS, fieldName: "SEPARATION_IMPULSE_NS", required: false, type: Double.self)
+    try _v.visit(field: VT.UNIT_COST_USD, fieldName: "UNIT_COST_USD", required: false, type: Double.self)
+    try _v.visit(field: VT.COST_YEAR, fieldName: "COST_YEAR", required: false, type: Int16.self)
+    try _v.visit(field: VT.ATTACH_INTERFACES, fieldName: "ATTACH_INTERFACES", required: false, type: ForwardOffset<Vector<ForwardOffset<ROCAttachInterface>, ROCAttachInterface>>.self)
     _v.finish()
   }
 }
@@ -766,6 +926,13 @@ public struct ENGINE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable 
     static let WATER_MASS_FRACTION: VOffset = 38
     static let WATER_AFTERBURNED_MASS_FRACTION: VOffset = 40
     static let FIGURE_SOURCES: VOffset = 42
+    static let MIN_THROTTLE_FRACTION: VOffset = 44
+    static let MAX_GIMBAL_DEG: VOffset = 46
+    static let GIMBAL_RATE_DEG_S: VOffset = 48
+    static let MAX_RESTARTS: VOffset = 50
+    static let DRY_MASS_KG: VOffset = 52
+    static let UNIT_COST_USD: VOffset = 54
+    static let COST_YEAR: VOffset = 56
   }
 
   ///  Engine Name
@@ -817,7 +984,21 @@ public struct ENGINE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable 
   public var WATER_AFTERBURNED_MASS_FRACTION: Double { let o = _accessor.offset(VT.WATER_AFTERBURNED_MASS_FRACTION); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Sources of the figures from COUNT on.
   public var FIGURE_SOURCES: FlatbufferVector<ROCFigureSource> { return _accessor.vector(at: VT.FIGURE_SOURCES, byteSize: 4) }
-  public static func startENGINE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 20) }
+  ///  Minimum sustainable throttle fraction [0, 1]. NaN: not stated.
+  public var MIN_THROTTLE_FRACTION: Double { let o = _accessor.offset(VT.MIN_THROTTLE_FRACTION); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Maximum thrust-vectoring gimbal deflection half-angle, degrees. NaN: not stated.
+  public var MAX_GIMBAL_DEG: Double { let o = _accessor.offset(VT.MAX_GIMBAL_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Maximum gimbal slew rate, degrees/s. NaN: not stated.
+  public var GIMBAL_RATE_DEG_S: Double { let o = _accessor.offset(VT.GIMBAL_RATE_DEG_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Rated in-flight engine restart count (0 = single burn). -1: not stated.
+  public var MAX_RESTARTS: Int16 { let o = _accessor.offset(VT.MAX_RESTARTS); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  ///  Dry mass of one engine assembly, kg. NaN: not stated.
+  public var DRY_MASS_KG: Double { let o = _accessor.offset(VT.DRY_MASS_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Published unit cost of one engine, USD. NaN: not stated.
+  public var UNIT_COST_USD: Double { let o = _accessor.offset(VT.UNIT_COST_USD); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Calendar year of UNIT_COST_USD. -1: not stated.
+  public var COST_YEAR: Int16 { let o = _accessor.offset(VT.COST_YEAR); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  public static func startENGINE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 27) }
   public static func add(ENGINE_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENGINE_NAME, at: VT.ENGINE_NAME) }
   public static func add(TYPE: ENGINE_TYPE, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TYPE.rawValue, def: 0, at: VT.TYPE) }
   public static func add(THRUST: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THRUST, def: 0.0, at: VT.THRUST) }
@@ -838,6 +1019,13 @@ public struct ENGINE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable 
   public static func add(WATER_MASS_FRACTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WATER_MASS_FRACTION, def: .nan, at: VT.WATER_MASS_FRACTION) }
   public static func add(WATER_AFTERBURNED_MASS_FRACTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WATER_AFTERBURNED_MASS_FRACTION, def: .nan, at: VT.WATER_AFTERBURNED_MASS_FRACTION) }
   public static func addVectorOf(FIGURE_SOURCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FIGURE_SOURCES, at: VT.FIGURE_SOURCES) }
+  public static func add(MIN_THROTTLE_FRACTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_THROTTLE_FRACTION, def: .nan, at: VT.MIN_THROTTLE_FRACTION) }
+  public static func add(MAX_GIMBAL_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_GIMBAL_DEG, def: .nan, at: VT.MAX_GIMBAL_DEG) }
+  public static func add(GIMBAL_RATE_DEG_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GIMBAL_RATE_DEG_S, def: .nan, at: VT.GIMBAL_RATE_DEG_S) }
+  public static func add(MAX_RESTARTS: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_RESTARTS, def: -1, at: VT.MAX_RESTARTS) }
+  public static func add(DRY_MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DRY_MASS_KG, def: .nan, at: VT.DRY_MASS_KG) }
+  public static func add(UNIT_COST_USD: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: UNIT_COST_USD, def: .nan, at: VT.UNIT_COST_USD) }
+  public static func add(COST_YEAR: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COST_YEAR, def: -1, at: VT.COST_YEAR) }
   public static func endENGINE(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createENGINE(
     _ fbb: inout FlatBufferBuilder,
@@ -860,7 +1048,14 @@ public struct ENGINE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable 
     ALUMINA_MASS_FRACTION: Double = .nan,
     WATER_MASS_FRACTION: Double = .nan,
     WATER_AFTERBURNED_MASS_FRACTION: Double = .nan,
-    FIGURE_SOURCESVectorOffset FIGURE_SOURCES: Offset = Offset()
+    FIGURE_SOURCESVectorOffset FIGURE_SOURCES: Offset = Offset(),
+    MIN_THROTTLE_FRACTION: Double = .nan,
+    MAX_GIMBAL_DEG: Double = .nan,
+    GIMBAL_RATE_DEG_S: Double = .nan,
+    MAX_RESTARTS: Int16 = -1,
+    DRY_MASS_KG: Double = .nan,
+    UNIT_COST_USD: Double = .nan,
+    COST_YEAR: Int16 = -1
   ) -> Offset {
     let __start = ENGINE.startENGINE(&fbb)
     ENGINE.add(ENGINE_NAME: ENGINE_NAME, &fbb)
@@ -883,6 +1078,13 @@ public struct ENGINE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable 
     ENGINE.add(WATER_MASS_FRACTION: WATER_MASS_FRACTION, &fbb)
     ENGINE.add(WATER_AFTERBURNED_MASS_FRACTION: WATER_AFTERBURNED_MASS_FRACTION, &fbb)
     ENGINE.addVectorOf(FIGURE_SOURCES: FIGURE_SOURCES, &fbb)
+    ENGINE.add(MIN_THROTTLE_FRACTION: MIN_THROTTLE_FRACTION, &fbb)
+    ENGINE.add(MAX_GIMBAL_DEG: MAX_GIMBAL_DEG, &fbb)
+    ENGINE.add(GIMBAL_RATE_DEG_S: GIMBAL_RATE_DEG_S, &fbb)
+    ENGINE.add(MAX_RESTARTS: MAX_RESTARTS, &fbb)
+    ENGINE.add(DRY_MASS_KG: DRY_MASS_KG, &fbb)
+    ENGINE.add(UNIT_COST_USD: UNIT_COST_USD, &fbb)
+    ENGINE.add(COST_YEAR: COST_YEAR, &fbb)
     return ENGINE.endENGINE(&fbb, start: __start)
   }
 
@@ -908,6 +1110,13 @@ public struct ENGINE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable 
     try _v.visit(field: VT.WATER_MASS_FRACTION, fieldName: "WATER_MASS_FRACTION", required: false, type: Double.self)
     try _v.visit(field: VT.WATER_AFTERBURNED_MASS_FRACTION, fieldName: "WATER_AFTERBURNED_MASS_FRACTION", required: false, type: Double.self)
     try _v.visit(field: VT.FIGURE_SOURCES, fieldName: "FIGURE_SOURCES", required: false, type: ForwardOffset<Vector<ForwardOffset<ROCFigureSource>, ROCFigureSource>>.self)
+    try _v.visit(field: VT.MIN_THROTTLE_FRACTION, fieldName: "MIN_THROTTLE_FRACTION", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_GIMBAL_DEG, fieldName: "MAX_GIMBAL_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.GIMBAL_RATE_DEG_S, fieldName: "GIMBAL_RATE_DEG_S", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_RESTARTS, fieldName: "MAX_RESTARTS", required: false, type: Int16.self)
+    try _v.visit(field: VT.DRY_MASS_KG, fieldName: "DRY_MASS_KG", required: false, type: Double.self)
+    try _v.visit(field: VT.UNIT_COST_USD, fieldName: "UNIT_COST_USD", required: false, type: Double.self)
+    try _v.visit(field: VT.COST_YEAR, fieldName: "COST_YEAR", required: false, type: Int16.self)
     _v.finish()
   }
 }

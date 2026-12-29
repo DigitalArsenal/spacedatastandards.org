@@ -113,6 +113,20 @@ public struct SPC : IFlatbufferObject
   public int PHOTOSLength { get { int o = __p.__offset(48); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// Our 3D model of the product. Absent: none made.
   public SPCModel3D? MODEL_3D { get { int o = __p.__offset(50); return o != 0 ? (SPCModel3D?)(new SPCModel3D()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here).
+  public string ROC_REF_ID { get { int o = __p.__offset(52); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetROC_REF_IDBytes() { return __p.__vector_as_span<byte>(52, 1); }
+#else
+  public ArraySegment<byte>? GetROC_REF_IDBytes() { return __p.__vector_as_arraysegment(52); }
+#endif
+  public byte[] GetROC_REF_IDArray() { return __p.__vector_as_array<byte>(52); }
+  public SPCStructural? STRUCTURAL { get { int o = __p.__offset(54); return o != 0 ? (SPCStructural?)(new SPCStructural()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  public SPCRecovery? RECOVERY { get { int o = __p.__offset(56); return o != 0 ? (SPCRecovery?)(new SPCRecovery()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Published unit cost, USD. NaN: not stated.
+  public double UNIT_COST_USD { get { int o = __p.__offset(58); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Calendar year of UNIT_COST_USD. -1: not stated.
+  public short COST_YEAR { get { int o = __p.__offset(60); return o != 0 ? __p.bb.GetShort(o + __p.bb_pos) : (short)-1; } }
 
   public static Offset<SPC> CreateSPC(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -138,8 +152,17 @@ public struct SPC : IFlatbufferObject
       Offset<SPCActuation> ACTUATIONOffset = default(Offset<SPCActuation>),
       StringOffset MAKER_ORGANIZATION_IDOffset = default(StringOffset),
       VectorOffset PHOTOSOffset = default(VectorOffset),
-      Offset<SPCModel3D> MODEL_3DOffset = default(Offset<SPCModel3D>)) {
-    builder.StartTable(24);
+      Offset<SPCModel3D> MODEL_3DOffset = default(Offset<SPCModel3D>),
+      StringOffset ROC_REF_IDOffset = default(StringOffset),
+      Offset<SPCStructural> STRUCTURALOffset = default(Offset<SPCStructural>),
+      Offset<SPCRecovery> RECOVERYOffset = default(Offset<SPCRecovery>),
+      double UNIT_COST_USD = Double.NaN,
+      short COST_YEAR = -1) {
+    builder.StartTable(29);
+    SPC.AddUNIT_COST_USD(builder, UNIT_COST_USD);
+    SPC.AddRECOVERY(builder, RECOVERYOffset);
+    SPC.AddSTRUCTURAL(builder, STRUCTURALOffset);
+    SPC.AddROC_REF_ID(builder, ROC_REF_IDOffset);
     SPC.AddMODEL_3D(builder, MODEL_3DOffset);
     SPC.AddPHOTOS(builder, PHOTOSOffset);
     SPC.AddMAKER_ORGANIZATION_ID(builder, MAKER_ORGANIZATION_IDOffset);
@@ -162,12 +185,13 @@ public struct SPC : IFlatbufferObject
     SPC.AddMAKER(builder, MAKEROffset);
     SPC.AddCATEGORY(builder, CATEGORYOffset);
     SPC.AddID(builder, IDOffset);
+    SPC.AddCOST_YEAR(builder, COST_YEAR);
     SPC.AddROLE(builder, ROLE);
     SPC.AddKIND(builder, KIND);
     return SPC.EndSPC(builder);
   }
 
-  public static void StartSPC(FlatBufferBuilder builder) { builder.StartTable(24); }
+  public static void StartSPC(FlatBufferBuilder builder) { builder.StartTable(29); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddKIND(FlatBufferBuilder builder, spcProductKind KIND) { builder.AddSbyte(1, (sbyte)KIND, 0); }
   public static void AddROLE(FlatBufferBuilder builder, spcProductRole ROLE) { builder.AddSbyte(2, (sbyte)ROLE, 0); }
@@ -202,6 +226,11 @@ public struct SPC : IFlatbufferObject
   public static VectorOffset CreatePHOTOSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SPCPhoto>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartPHOTOSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddMODEL_3D(FlatBufferBuilder builder, Offset<SPCModel3D> MODEL_3DOffset) { builder.AddOffset(23, MODEL_3DOffset.Value, 0); }
+  public static void AddROC_REF_ID(FlatBufferBuilder builder, StringOffset ROC_REF_IDOffset) { builder.AddOffset(24, ROC_REF_IDOffset.Value, 0); }
+  public static void AddSTRUCTURAL(FlatBufferBuilder builder, Offset<SPCStructural> STRUCTURALOffset) { builder.AddOffset(25, STRUCTURALOffset.Value, 0); }
+  public static void AddRECOVERY(FlatBufferBuilder builder, Offset<SPCRecovery> RECOVERYOffset) { builder.AddOffset(26, RECOVERYOffset.Value, 0); }
+  public static void AddUNIT_COST_USD(FlatBufferBuilder builder, double UNIT_COST_USD) { builder.AddDouble(27, UNIT_COST_USD, Double.NaN); }
+  public static void AddCOST_YEAR(FlatBufferBuilder builder, short COST_YEAR) { builder.AddShort(28, COST_YEAR, -1); }
   public static Offset<SPC> EndSPC(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -241,6 +270,11 @@ public struct SPC : IFlatbufferObject
     _o.PHOTOS = new List<SPCPhotoT>();
     for (var _j = 0; _j < this.PHOTOSLength; ++_j) {_o.PHOTOS.Add(this.PHOTOS(_j).HasValue ? this.PHOTOS(_j).Value.UnPack() : null);}
     _o.MODEL_3D = this.MODEL_3D.HasValue ? this.MODEL_3D.Value.UnPack() : null;
+    _o.ROC_REF_ID = this.ROC_REF_ID;
+    _o.STRUCTURAL = this.STRUCTURAL.HasValue ? this.STRUCTURAL.Value.UnPack() : null;
+    _o.RECOVERY = this.RECOVERY.HasValue ? this.RECOVERY.Value.UnPack() : null;
+    _o.UNIT_COST_USD = this.UNIT_COST_USD;
+    _o.COST_YEAR = this.COST_YEAR;
   }
   public static Offset<SPC> Pack(FlatBufferBuilder builder, SPCT _o) {
     if (_o == null) return default(Offset<SPC>);
@@ -276,6 +310,9 @@ public struct SPC : IFlatbufferObject
       _PHOTOS = CreatePHOTOSVector(builder, __PHOTOS);
     }
     var _MODEL_3D = _o.MODEL_3D == null ? default(Offset<SPCModel3D>) : SPCModel3D.Pack(builder, _o.MODEL_3D);
+    var _ROC_REF_ID = _o.ROC_REF_ID == null ? default(StringOffset) : builder.CreateString(_o.ROC_REF_ID);
+    var _STRUCTURAL = _o.STRUCTURAL == null ? default(Offset<SPCStructural>) : SPCStructural.Pack(builder, _o.STRUCTURAL);
+    var _RECOVERY = _o.RECOVERY == null ? default(Offset<SPCRecovery>) : SPCRecovery.Pack(builder, _o.RECOVERY);
     return CreateSPC(
       builder,
       _ID,
@@ -301,7 +338,12 @@ public struct SPC : IFlatbufferObject
       _ACTUATION,
       _MAKER_ORGANIZATION_ID,
       _PHOTOS,
-      _MODEL_3D);
+      _MODEL_3D,
+      _ROC_REF_ID,
+      _STRUCTURAL,
+      _RECOVERY,
+      _o.UNIT_COST_USD,
+      _o.COST_YEAR);
   }
 }
 
@@ -331,6 +373,11 @@ public class SPCT
   public string MAKER_ORGANIZATION_ID { get; set; }
   public List<SPCPhotoT> PHOTOS { get; set; }
   public SPCModel3DT MODEL_3D { get; set; }
+  public string ROC_REF_ID { get; set; }
+  public SPCStructuralT STRUCTURAL { get; set; }
+  public SPCRecoveryT RECOVERY { get; set; }
+  public double UNIT_COST_USD { get; set; }
+  public short COST_YEAR { get; set; }
 
   public SPCT() {
     this.ID = null;
@@ -357,6 +404,11 @@ public class SPCT
     this.MAKER_ORGANIZATION_ID = null;
     this.PHOTOS = null;
     this.MODEL_3D = null;
+    this.ROC_REF_ID = null;
+    this.STRUCTURAL = null;
+    this.RECOVERY = null;
+    this.UNIT_COST_USD = Double.NaN;
+    this.COST_YEAR = -1;
   }
   public static SPCT DeserializeFromBinary(byte[] fbBuffer) {
     return SPC.GetRootAsSPC(new ByteBuffer(fbBuffer)).UnPack();
@@ -398,6 +450,11 @@ static public class SPCVerify
       && verifier.VerifyString(tablePos, 46 /*MAKER_ORGANIZATION_ID*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 48 /*PHOTOS*/, SPCPhotoVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 50 /*MODEL_3D*/, SPCModel3DVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 52 /*ROC_REF_ID*/, false)
+      && verifier.VerifyTable(tablePos, 54 /*STRUCTURAL*/, SPCStructuralVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 56 /*RECOVERY*/, SPCRecoveryVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 58 /*UNIT_COST_USD*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 60 /*COST_YEAR*/, 2 /*short*/, 2, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

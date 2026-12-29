@@ -1744,6 +1744,236 @@ class SITAssetInventoryObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Orbital launch pad geometry, safety corridor, and recovery hardware specifications.
+///  All quantities in SI units; NaN / -1 mean not stated.
+class SITLaunchPadSpec {
+  SITLaunchPadSpec._(this._bc, this._bcOffset);
+  factory SITLaunchPadSpec(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SITLaunchPadSpec> reader = _SITLaunchPadSpecReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Launch mount elevation above local terrain surface, m.
+  double get MOUNT_HEIGHT_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
+  double get mountHeightM => MOUNT_HEIGHT_M;
+  ///  Primary flame-trench exhaust exit azimuth, degrees clockwise from true north.
+  double get FLAME_TRENCH_AZIMUTH_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get flameTrenchAzimuthDeg => FLAME_TRENCH_AZIMUTH_DEG;
+  ///  Hold-down clamp ring radius from pad centerline, m.
+  double get CLAMP_RADIUS_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get clampRadiusM => CLAMP_RADIUS_M;
+  ///  Number of pad hold-down clamps. -1: not stated.
+  int get CLAMP_COUNT => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 10, -1);
+  int get clampCount => CLAMP_COUNT;
+  ///  Service/catch tower offset east and north of pad centerline, m.
+  double get TOWER_OFFSET_EAST_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get towerOffsetEastM => TOWER_OFFSET_EAST_M;
+  double get TOWER_OFFSET_NORTH_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get towerOffsetNorthM => TOWER_OFFSET_NORTH_M;
+  ///  Service/catch tower total height above pad deck, m.
+  double get TOWER_HEIGHT_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get towerHeightM => TOWER_HEIGHT_M;
+  ///  Booster catch-arm vertical travel bounds above pad deck, m.
+  double get CATCH_ARM_MIN_HEIGHT_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get catchArmMinHeightM => CATCH_ARM_MIN_HEIGHT_M;
+  double get CATCH_ARM_MAX_HEIGHT_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get catchArmMaxHeightM => CATCH_ARM_MAX_HEIGHT_M;
+  ///  Sound-suppression water deluge volumetric flow rate, m^3/s.
+  double get DELUGE_FLOW_RATE_M3_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get delugeFlowRateM3S => DELUGE_FLOW_RATE_M3_S;
+  ///  Permitted launch flight azimuth corridor, degrees clockwise from true north.
+  double get LAUNCH_AZIMUTH_MIN_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
+  double get launchAzimuthMinDeg => LAUNCH_AZIMUTH_MIN_DEG;
+  double get LAUNCH_AZIMUTH_MAX_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, double.nan);
+  double get launchAzimuthMaxDeg => LAUNCH_AZIMUTH_MAX_DEG;
+  ///  CIDv1 of the canonical pad complex 3D $VAM asset.
+  String? get PAD_VAM_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
+  String? get padVamCid => PAD_VAM_CID;
+  ///  Source citation supporting these launch pad figures.
+  SITCitation? get CITATION => SITCitation.reader.vTableGetNullable(_bc, _bcOffset, 30);
+
+  @override
+  String toString() {
+    return 'SITLaunchPadSpec{mountHeightM: ${mountHeightM}, flameTrenchAzimuthDeg: ${flameTrenchAzimuthDeg}, clampRadiusM: ${clampRadiusM}, clampCount: ${clampCount}, towerOffsetEastM: ${towerOffsetEastM}, towerOffsetNorthM: ${towerOffsetNorthM}, towerHeightM: ${towerHeightM}, catchArmMinHeightM: ${catchArmMinHeightM}, catchArmMaxHeightM: ${catchArmMaxHeightM}, delugeFlowRateM3S: ${delugeFlowRateM3S}, launchAzimuthMinDeg: ${launchAzimuthMinDeg}, launchAzimuthMaxDeg: ${launchAzimuthMaxDeg}, padVamCid: ${padVamCid}, CITATION: ${CITATION}}';
+  }
+}
+
+class _SITLaunchPadSpecReader extends fb.TableReader<SITLaunchPadSpec> {
+  const _SITLaunchPadSpecReader();
+
+  @override
+  SITLaunchPadSpec createObject(fb.BufferContext bc, int offset) =>
+    SITLaunchPadSpec._(bc, offset);
+}
+
+class SITLaunchPadSpecBuilder {
+  SITLaunchPadSpecBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(14);
+  }
+
+  int addMountHeightM(double? MOUNT_HEIGHT_M) {
+    fbBuilder.addFloat64(0, MOUNT_HEIGHT_M);
+    return fbBuilder.offset;
+  }
+  int addFlameTrenchAzimuthDeg(double? FLAME_TRENCH_AZIMUTH_DEG) {
+    fbBuilder.addFloat64(1, FLAME_TRENCH_AZIMUTH_DEG);
+    return fbBuilder.offset;
+  }
+  int addClampRadiusM(double? CLAMP_RADIUS_M) {
+    fbBuilder.addFloat64(2, CLAMP_RADIUS_M);
+    return fbBuilder.offset;
+  }
+  int addClampCount(int? CLAMP_COUNT) {
+    fbBuilder.addInt16(3, CLAMP_COUNT);
+    return fbBuilder.offset;
+  }
+  int addTowerOffsetEastM(double? TOWER_OFFSET_EAST_M) {
+    fbBuilder.addFloat64(4, TOWER_OFFSET_EAST_M);
+    return fbBuilder.offset;
+  }
+  int addTowerOffsetNorthM(double? TOWER_OFFSET_NORTH_M) {
+    fbBuilder.addFloat64(5, TOWER_OFFSET_NORTH_M);
+    return fbBuilder.offset;
+  }
+  int addTowerHeightM(double? TOWER_HEIGHT_M) {
+    fbBuilder.addFloat64(6, TOWER_HEIGHT_M);
+    return fbBuilder.offset;
+  }
+  int addCatchArmMinHeightM(double? CATCH_ARM_MIN_HEIGHT_M) {
+    fbBuilder.addFloat64(7, CATCH_ARM_MIN_HEIGHT_M);
+    return fbBuilder.offset;
+  }
+  int addCatchArmMaxHeightM(double? CATCH_ARM_MAX_HEIGHT_M) {
+    fbBuilder.addFloat64(8, CATCH_ARM_MAX_HEIGHT_M);
+    return fbBuilder.offset;
+  }
+  int addDelugeFlowRateM3S(double? DELUGE_FLOW_RATE_M3_S) {
+    fbBuilder.addFloat64(9, DELUGE_FLOW_RATE_M3_S);
+    return fbBuilder.offset;
+  }
+  int addLaunchAzimuthMinDeg(double? LAUNCH_AZIMUTH_MIN_DEG) {
+    fbBuilder.addFloat64(10, LAUNCH_AZIMUTH_MIN_DEG);
+    return fbBuilder.offset;
+  }
+  int addLaunchAzimuthMaxDeg(double? LAUNCH_AZIMUTH_MAX_DEG) {
+    fbBuilder.addFloat64(11, LAUNCH_AZIMUTH_MAX_DEG);
+    return fbBuilder.offset;
+  }
+  int addPadVamCidOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+  int addCitationOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SITLaunchPadSpecObjectBuilder extends fb.ObjectBuilder {
+  final double? _MOUNT_HEIGHT_M;
+  final double? _FLAME_TRENCH_AZIMUTH_DEG;
+  final double? _CLAMP_RADIUS_M;
+  final int? _CLAMP_COUNT;
+  final double? _TOWER_OFFSET_EAST_M;
+  final double? _TOWER_OFFSET_NORTH_M;
+  final double? _TOWER_HEIGHT_M;
+  final double? _CATCH_ARM_MIN_HEIGHT_M;
+  final double? _CATCH_ARM_MAX_HEIGHT_M;
+  final double? _DELUGE_FLOW_RATE_M3_S;
+  final double? _LAUNCH_AZIMUTH_MIN_DEG;
+  final double? _LAUNCH_AZIMUTH_MAX_DEG;
+  final String? _PAD_VAM_CID;
+  final SITCitationObjectBuilder? _CITATION;
+
+  SITLaunchPadSpecObjectBuilder({
+    double? MOUNT_HEIGHT_M,
+    double? mountHeightM,
+    double? FLAME_TRENCH_AZIMUTH_DEG,
+    double? flameTrenchAzimuthDeg,
+    double? CLAMP_RADIUS_M,
+    double? clampRadiusM,
+    int? CLAMP_COUNT,
+    int? clampCount,
+    double? TOWER_OFFSET_EAST_M,
+    double? towerOffsetEastM,
+    double? TOWER_OFFSET_NORTH_M,
+    double? towerOffsetNorthM,
+    double? TOWER_HEIGHT_M,
+    double? towerHeightM,
+    double? CATCH_ARM_MIN_HEIGHT_M,
+    double? catchArmMinHeightM,
+    double? CATCH_ARM_MAX_HEIGHT_M,
+    double? catchArmMaxHeightM,
+    double? DELUGE_FLOW_RATE_M3_S,
+    double? delugeFlowRateM3S,
+    double? LAUNCH_AZIMUTH_MIN_DEG,
+    double? launchAzimuthMinDeg,
+    double? LAUNCH_AZIMUTH_MAX_DEG,
+    double? launchAzimuthMaxDeg,
+    String? PAD_VAM_CID,
+    String? padVamCid,
+    SITCitationObjectBuilder? CITATION,
+  })
+      : _MOUNT_HEIGHT_M = mountHeightM ?? MOUNT_HEIGHT_M,
+        _FLAME_TRENCH_AZIMUTH_DEG = flameTrenchAzimuthDeg ?? FLAME_TRENCH_AZIMUTH_DEG,
+        _CLAMP_RADIUS_M = clampRadiusM ?? CLAMP_RADIUS_M,
+        _CLAMP_COUNT = clampCount ?? CLAMP_COUNT,
+        _TOWER_OFFSET_EAST_M = towerOffsetEastM ?? TOWER_OFFSET_EAST_M,
+        _TOWER_OFFSET_NORTH_M = towerOffsetNorthM ?? TOWER_OFFSET_NORTH_M,
+        _TOWER_HEIGHT_M = towerHeightM ?? TOWER_HEIGHT_M,
+        _CATCH_ARM_MIN_HEIGHT_M = catchArmMinHeightM ?? CATCH_ARM_MIN_HEIGHT_M,
+        _CATCH_ARM_MAX_HEIGHT_M = catchArmMaxHeightM ?? CATCH_ARM_MAX_HEIGHT_M,
+        _DELUGE_FLOW_RATE_M3_S = delugeFlowRateM3S ?? DELUGE_FLOW_RATE_M3_S,
+        _LAUNCH_AZIMUTH_MIN_DEG = launchAzimuthMinDeg ?? LAUNCH_AZIMUTH_MIN_DEG,
+        _LAUNCH_AZIMUTH_MAX_DEG = launchAzimuthMaxDeg ?? LAUNCH_AZIMUTH_MAX_DEG,
+        _PAD_VAM_CID = padVamCid ?? PAD_VAM_CID,
+        _CITATION = CITATION;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? PAD_VAM_CIDOffset = _PAD_VAM_CID == null ? null
+        : fbBuilder.writeString(_PAD_VAM_CID!);
+    final int? CITATIONOffset = _CITATION?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(14);
+    fbBuilder.addFloat64(0, _MOUNT_HEIGHT_M);
+    fbBuilder.addFloat64(1, _FLAME_TRENCH_AZIMUTH_DEG);
+    fbBuilder.addFloat64(2, _CLAMP_RADIUS_M);
+    fbBuilder.addInt16(3, _CLAMP_COUNT);
+    fbBuilder.addFloat64(4, _TOWER_OFFSET_EAST_M);
+    fbBuilder.addFloat64(5, _TOWER_OFFSET_NORTH_M);
+    fbBuilder.addFloat64(6, _TOWER_HEIGHT_M);
+    fbBuilder.addFloat64(7, _CATCH_ARM_MIN_HEIGHT_M);
+    fbBuilder.addFloat64(8, _CATCH_ARM_MAX_HEIGHT_M);
+    fbBuilder.addFloat64(9, _DELUGE_FLOW_RATE_M3_S);
+    fbBuilder.addFloat64(10, _LAUNCH_AZIMUTH_MIN_DEG);
+    fbBuilder.addFloat64(11, _LAUNCH_AZIMUTH_MAX_DEG);
+    fbBuilder.addOffset(12, PAD_VAM_CIDOffset);
+    fbBuilder.addOffset(13, CITATIONOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Site Information Message
 class SIT {
   SIT._(this._bc, this._bcOffset);
@@ -1904,10 +2134,13 @@ class SIT {
   ///  Hosted armaments, launch vehicles, aircraft, or materiel inventory slots at this site.
   List<SITAssetInventory>? get ASSET_INVENTORY => const fb.ListReader<SITAssetInventory>(SITAssetInventory.reader).vTableGetNullable(_bc, _bcOffset, 98);
   List<SITAssetInventory>? get assetInventory => ASSET_INVENTORY;
+  ///  Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.
+  SITLaunchPadSpec? get LAUNCH_PAD_SPEC => SITLaunchPadSpec.reader.vTableGetNullable(_bc, _bcOffset, 100);
+  SITLaunchPadSpec? get launchPadSpec => LAUNCH_PAD_SPEC;
 
   @override
   String toString() {
-    return 'SIT{ID: ${ID}, NAME: ${NAME}, ABBREVIATION: ${ABBREVIATION}, siteType: ${siteType}, CATCODE: ${CATCODE}, NETWORK: ${NETWORK}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, GEOMETRY: ${GEOMETRY}, centerPointGeometry: ${centerPointGeometry}, CLASSIFICATION: ${CLASSIFICATION}, ctrId: ${ctrId}, createdBy: ${createdBy}, DESCRIPTION: ${DESCRIPTION}, modelUrl: ${modelUrl}, SOURCE: ${SOURCE}, TASKABLE: ${TASKABLE}, operationalStatus: ${operationalStatus}, establishmentDate: ${establishmentDate}, contactInfo: ${contactInfo}, environmentalImpact: ${environmentalImpact}, accessibilityInfra: ${accessibilityInfra}, integratedDevices: ${integratedDevices}, lifecycleStatus: ${lifecycleStatus}, lifecycleStatusDate: ${lifecycleStatusDate}, statusVerifiedAt: ${statusVerifiedAt}, statusEvidence: ${statusEvidence}, siteKind: ${siteKind}, descriptionLanguage: ${descriptionLanguage}, descriptionCitation: ${descriptionCitation}, positionCitation: ${positionCitation}, externalReferences: ${externalReferences}, PARTIES: ${PARTIES}, QUANTITIES: ${QUANTITIES}, PROVENANCE: ${PROVENANCE}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, MISSION: ${MISSION}, eventEpoch: ${eventEpoch}, dryDockSpec: ${dryDockSpec}, integrationBayCount: ${integrationBayCount}, rectennaReceiver: ${rectennaReceiver}, mobilityType: ${mobilityType}, offshoreConstraints: ${offshoreConstraints}, arrayElementCount: ${arrayElementCount}, maxSubarrayCount: ${maxSubarrayCount}, assetInventory: ${assetInventory}}';
+    return 'SIT{ID: ${ID}, NAME: ${NAME}, ABBREVIATION: ${ABBREVIATION}, siteType: ${siteType}, CATCODE: ${CATCODE}, NETWORK: ${NETWORK}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, GEOMETRY: ${GEOMETRY}, centerPointGeometry: ${centerPointGeometry}, CLASSIFICATION: ${CLASSIFICATION}, ctrId: ${ctrId}, createdBy: ${createdBy}, DESCRIPTION: ${DESCRIPTION}, modelUrl: ${modelUrl}, SOURCE: ${SOURCE}, TASKABLE: ${TASKABLE}, operationalStatus: ${operationalStatus}, establishmentDate: ${establishmentDate}, contactInfo: ${contactInfo}, environmentalImpact: ${environmentalImpact}, accessibilityInfra: ${accessibilityInfra}, integratedDevices: ${integratedDevices}, lifecycleStatus: ${lifecycleStatus}, lifecycleStatusDate: ${lifecycleStatusDate}, statusVerifiedAt: ${statusVerifiedAt}, statusEvidence: ${statusEvidence}, siteKind: ${siteKind}, descriptionLanguage: ${descriptionLanguage}, descriptionCitation: ${descriptionCitation}, positionCitation: ${positionCitation}, externalReferences: ${externalReferences}, PARTIES: ${PARTIES}, QUANTITIES: ${QUANTITIES}, PROVENANCE: ${PROVENANCE}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, MISSION: ${MISSION}, eventEpoch: ${eventEpoch}, dryDockSpec: ${dryDockSpec}, integrationBayCount: ${integrationBayCount}, rectennaReceiver: ${rectennaReceiver}, mobilityType: ${mobilityType}, offshoreConstraints: ${offshoreConstraints}, arrayElementCount: ${arrayElementCount}, maxSubarrayCount: ${maxSubarrayCount}, assetInventory: ${assetInventory}, launchPadSpec: ${launchPadSpec}}';
   }
 }
 
@@ -1925,7 +2158,7 @@ class SITBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(48);
+    fbBuilder.startTable(49);
   }
 
   int addIdOffset(int? offset) {
@@ -2120,6 +2353,10 @@ class SITBuilder {
     fbBuilder.addOffset(47, offset);
     return fbBuilder.offset;
   }
+  int addLaunchPadSpecOffset(int? offset) {
+    fbBuilder.addOffset(48, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2175,6 +2412,7 @@ class SITObjectBuilder extends fb.ObjectBuilder {
   final int? _ARRAY_ELEMENT_COUNT;
   final int? _MAX_SUBARRAY_COUNT;
   final List<SITAssetInventoryObjectBuilder>? _ASSET_INVENTORY;
+  final SITLaunchPadSpecObjectBuilder? _LAUNCH_PAD_SPEC;
 
   SITObjectBuilder({
     String? ID,
@@ -2256,6 +2494,8 @@ class SITObjectBuilder extends fb.ObjectBuilder {
     int? maxSubarrayCount,
     List<SITAssetInventoryObjectBuilder>? ASSET_INVENTORY,
     List<SITAssetInventoryObjectBuilder>? assetInventory,
+    SITLaunchPadSpecObjectBuilder? LAUNCH_PAD_SPEC,
+    SITLaunchPadSpecObjectBuilder? launchPadSpec,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -2304,7 +2544,8 @@ class SITObjectBuilder extends fb.ObjectBuilder {
         _OFFSHORE_CONSTRAINTS = offshoreConstraints ?? OFFSHORE_CONSTRAINTS,
         _ARRAY_ELEMENT_COUNT = arrayElementCount ?? ARRAY_ELEMENT_COUNT,
         _MAX_SUBARRAY_COUNT = maxSubarrayCount ?? MAX_SUBARRAY_COUNT,
-        _ASSET_INVENTORY = assetInventory ?? ASSET_INVENTORY;
+        _ASSET_INVENTORY = assetInventory ?? ASSET_INVENTORY,
+        _LAUNCH_PAD_SPEC = launchPadSpec ?? LAUNCH_PAD_SPEC;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2377,7 +2618,8 @@ class SITObjectBuilder extends fb.ObjectBuilder {
     final int? OFFSHORE_CONSTRAINTSOffset = _OFFSHORE_CONSTRAINTS?.getOrCreateOffset(fbBuilder);
     final int? ASSET_INVENTORYOffset = _ASSET_INVENTORY == null ? null
         : fbBuilder.writeList(_ASSET_INVENTORY!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(48);
+    final int? LAUNCH_PAD_SPECOffset = _LAUNCH_PAD_SPEC?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(49);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, ABBREVIATIONOffset);
@@ -2426,6 +2668,7 @@ class SITObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint32(45, _ARRAY_ELEMENT_COUNT);
     fbBuilder.addUint16(46, _MAX_SUBARRAY_COUNT);
     fbBuilder.addOffset(47, ASSET_INVENTORYOffset);
+    fbBuilder.addOffset(48, LAUNCH_PAD_SPECOffset);
     return fbBuilder.endTable();
   }
 

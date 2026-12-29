@@ -24,5 +24,25 @@ class pvsPhase private constructor() {
          * Wrecked. The state no longer changes until a new START.
          */
         const val WRECKED: UByte = 4u
+        /**
+         * Clamped on launch pad awaiting liftoff release.
+         */
+        const val ON_PAD: UByte = 5u
+        /**
+         * Landed and resting on landing legs.
+         */
+        const val ON_LEGS: UByte = 6u
+        /**
+         * Docked to another orbital spacecraft or station.
+         */
+        const val DOCKED: UByte = 7u
+        /**
+         * Floating on ocean water following splashdown.
+         */
+        const val SPLASHED_DOWN: UByte = 8u
+        /**
+         * Captured and supported by launch tower catch arms.
+         */
+        const val CAUGHT: UByte = 9u
     }
 }

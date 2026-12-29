@@ -593,8 +593,20 @@ class SIT(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(98))
         return o == 0
 
+    # Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.
+    # SIT
+    def LAUNCH_PAD_SPEC(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(100))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from SITLaunchPadSpec import SITLaunchPadSpec
+            obj = SITLaunchPadSpec()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def SITStart(builder):
-    builder.StartObject(48)
+    builder.StartObject(49)
 
 def Start(builder):
     SITStart(builder)
@@ -975,6 +987,12 @@ def SITCreateASSET_INVENTORYVector(builder, data):
 def CreateASSET_INVENTORYVector(builder, data):
     return SITCreateASSET_INVENTORYVector(builder, data)
 
+def SITAddLAUNCH_PAD_SPEC(builder, LAUNCH_PAD_SPEC):
+    builder.PrependUOffsetTRelativeSlot(48, flatbuffers.number_types.UOffsetTFlags.py_type(LAUNCH_PAD_SPEC), 0)
+
+def AddLAUNCH_PAD_SPEC(builder, LAUNCH_PAD_SPEC):
+    SITAddLAUNCH_PAD_SPEC(builder, LAUNCH_PAD_SPEC)
+
 def SITEnd(builder):
     return builder.EndObject()
 
@@ -990,6 +1008,7 @@ import RectennaReceiver
 import SITAssetInventory
 import SITCitation
 import SITDryDockSpec
+import SITLaunchPadSpec
 import SITParty
 import SITQuantity
 import SITReference
@@ -1052,6 +1071,7 @@ class SITT(object):
         ARRAY_ELEMENT_COUNT = 0,
         MAX_SUBARRAY_COUNT = 0,
         ASSET_INVENTORY = None,
+        LAUNCH_PAD_SPEC = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -1101,6 +1121,7 @@ class SITT(object):
         self.ARRAY_ELEMENT_COUNT = ARRAY_ELEMENT_COUNT  # type: int
         self.MAX_SUBARRAY_COUNT = MAX_SUBARRAY_COUNT  # type: int
         self.ASSET_INVENTORY = ASSET_INVENTORY  # type: Optional[List[SITAssetInventory.SITAssetInventoryT]]
+        self.LAUNCH_PAD_SPEC = LAUNCH_PAD_SPEC  # type: Optional[SITLaunchPadSpec.SITLaunchPadSpecT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1227,6 +1248,8 @@ class SITT(object):
                 else:
                     sITAssetInventory_ = SITAssetInventory.SITAssetInventoryT.InitFromObj(SIT.ASSET_INVENTORY(i))
                     self.ASSET_INVENTORY.append(sITAssetInventory_)
+        if SIT.LAUNCH_PAD_SPEC() is not None:
+            self.LAUNCH_PAD_SPEC = SITLaunchPadSpec.SITLaunchPadSpecT.InitFromObj(SIT.LAUNCH_PAD_SPEC())
 
     # SITT
     def Pack(self, builder):
@@ -1348,6 +1371,8 @@ class SITT(object):
             for i in reversed(range(len(self.ASSET_INVENTORY))):
                 builder.PrependUOffsetTRelative(ASSET_INVENTORYlist[i])
             ASSET_INVENTORY = builder.EndVector()
+        if self.LAUNCH_PAD_SPEC is not None:
+            LAUNCH_PAD_SPEC = self.LAUNCH_PAD_SPEC.Pack(builder)
         SITStart(builder)
         if self.ID is not None:
             SITAddID(builder, ID)
@@ -1435,5 +1460,7 @@ class SITT(object):
         SITAddMAX_SUBARRAY_COUNT(builder, self.MAX_SUBARRAY_COUNT)
         if self.ASSET_INVENTORY is not None:
             SITAddASSET_INVENTORY(builder, ASSET_INVENTORY)
+        if self.LAUNCH_PAD_SPEC is not None:
+            SITAddLAUNCH_PAD_SPEC(builder, LAUNCH_PAD_SPEC)
         SIT = SITEnd(builder)
         return SIT

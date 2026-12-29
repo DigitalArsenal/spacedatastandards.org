@@ -1,5 +1,5 @@
-// Hash: 4e3654fd4fce5008106b30a8611dfc6e51ce38f7aa1094b612aab10c29496f0d
-// Version: 1.0.6
+// Hash: 4ba0cb3c1e23a21810dd2399f085ef0f710de1428f0c6c72b99704a3dbb33303
+// Version: 1.0.7
 // -----------------------------------END_HEADER
 /// Rocket Configuration
 table ROC {
@@ -28,6 +28,15 @@ table ROC {
 
   /// The bay that carries the vehicle's avionics and guidance. Absent: not stated.
   EQUIPMENT_BAY: ROCEquipmentBay;
+
+  /// Published launch or vehicle unit cost, USD. NaN: not stated.
+  UNIT_COST_USD: double = nan;
+
+  /// Calendar year of UNIT_COST_USD. -1: not stated.
+  COST_YEAR: int16 = -1;
+
+  /// Sources supporting top-level ROC figures (including UNIT_COST_USD).
+  FIGURE_SOURCES: [ROCFigureSource];
 }
 
 /// How a launch escape system pulls or pushes the crew clear.
@@ -176,6 +185,25 @@ enum StageRecoveryMode : byte {
   OTHER = 6
 }
 
+/// Mechanical mating interface declared on a stage or structural adapter.
+/// 3D socket transforms live on $VAM.ATTACH_SOCKETS; this table carries mating compatibility and load limits.
+table ROCAttachInterface {
+  /// Stable socket identifier matching VAMAttachSocket.SOCKET_ID (e.g. "top", "bottom", "radial_0").
+  NODE_ID: string (required);
+  /// Mating interface outer diameter, m. NaN: not stated.
+  DIAMETER_M: double = nan;
+  /// Interface family (e.g. "PAF_1194", "INTERSTAGE_3.66M", "RADIAL_STRAP_ON", "IDSS_REV_F").
+  INTERFACE_CLASS: string;
+  /// Rated axial compressive/tensile load limit, N. NaN: not stated.
+  MAX_AXIAL_LOAD_N: double = nan;
+  /// Rated bending moment limit, N*m. NaN: not stated.
+  MAX_BENDING_MOMENT_NM: double = nan;
+  /// True when this interface includes a separation decoupler mechanism.
+  IS_DECOUPLER: bool = false;
+  /// Separation impulse imparted on decouple, N*s. NaN: not stated.
+  SEPARATION_IMPULSE_NS: double = nan;
+}
+
 /// Stage Details
 table STAGE {
   /// Stage Number, from 1 in the order of ignition. Stages of the same
@@ -250,6 +278,30 @@ table STAGE {
 
   /// Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
   AERO_POLAR: [ROCAeroPolarPoint];
+
+  /// Rated axial structural load limit of this stage, N. NaN: not stated.
+  MAX_AXIAL_LOAD_N: double = nan;
+
+  /// Rated lateral bending moment limit of this stage, N*m. NaN: not stated.
+  MAX_BENDING_MOMENT_NM: double = nan;
+
+  /// Rated maximum dynamic pressure limit, Pa. NaN: not stated.
+  MAX_DYNAMIC_PRESSURE_PA: double = nan;
+
+  /// Rated stagnation heat flux limit, W/m^2. NaN: not stated.
+  MAX_HEAT_FLUX_W_M2: double = nan;
+
+  /// Separation impulse applied when this stage jettisons, N*s. NaN: not stated.
+  SEPARATION_IMPULSE_NS: double = nan;
+
+  /// Published stage unit cost, USD. NaN: not stated.
+  UNIT_COST_USD: double = nan;
+
+  /// Calendar year of UNIT_COST_USD. -1: not stated.
+  COST_YEAR: int16 = -1;
+
+  /// Mechanical mating interfaces supported by this stage.
+  ATTACH_INTERFACES: [ROCAttachInterface];
 }
 
 /// Sustainer Details
@@ -338,6 +390,27 @@ table ENGINE {
 
   /// Sources of the figures from COUNT on.
   FIGURE_SOURCES: [ROCFigureSource];
+
+  /// Minimum sustainable throttle fraction [0, 1]. NaN: not stated.
+  MIN_THROTTLE_FRACTION: double = nan;
+
+  /// Maximum thrust-vectoring gimbal deflection half-angle, degrees. NaN: not stated.
+  MAX_GIMBAL_DEG: double = nan;
+
+  /// Maximum gimbal slew rate, degrees/s. NaN: not stated.
+  GIMBAL_RATE_DEG_S: double = nan;
+
+  /// Rated in-flight engine restart count (0 = single burn). -1: not stated.
+  MAX_RESTARTS: int16 = -1;
+
+  /// Dry mass of one engine assembly, kg. NaN: not stated.
+  DRY_MASS_KG: double = nan;
+
+  /// Published unit cost of one engine, USD. NaN: not stated.
+  UNIT_COST_USD: double = nan;
+
+  /// Calendar year of UNIT_COST_USD. -1: not stated.
+  COST_YEAR: int16 = -1;
 }
 
 root_type ROC;

@@ -100,6 +100,34 @@ export declare class PVSControls implements flatbuffers.IUnpackableObject<PVSCon
      */
     FIRE_PRIMARY(): boolean;
     FIRE_SECONDARY(): boolean;
+    /**
+     * True triggers the next staging event in the compiled assembly.
+     */
+    STAGE_TRIGGER(): boolean;
+    /**
+     * True initiates launch escape / flight abort sequence.
+     */
+    ABORT_TRIGGER(): boolean;
+    /**
+     * True commands release of pad hold-down clamps once thrust permits.
+     */
+    RELEASE_CLAMPS(): boolean;
+    /**
+     * True commands next parachute stage deployment.
+     */
+    DEPLOY_CHUTES(): boolean;
+    /**
+     * True enables reaction control thrusters.
+     */
+    RCS_ENABLED(): boolean;
+    /**
+     * Bitmask of active $VAS flight action groups (bit i = group i).
+     */
+    ACTION_GROUP_MASK(): number;
+    /**
+     * Aerodynamic grid-fin / body-flap control authority gain [0, 1].
+     */
+    GRID_FIN_GAIN(): number;
     static startPVSControls(builder: flatbuffers.Builder): void;
     static addPitch(builder: flatbuffers.Builder, PITCH: number): void;
     static addRoll(builder: flatbuffers.Builder, ROLL: number): void;
@@ -131,6 +159,13 @@ export declare class PVSControls implements flatbuffers.IUnpackableObject<PVSCon
     static addTurretPitchRad(builder: flatbuffers.Builder, TURRET_PITCH_RAD: number): void;
     static addFirePrimary(builder: flatbuffers.Builder, FIRE_PRIMARY: boolean): void;
     static addFireSecondary(builder: flatbuffers.Builder, FIRE_SECONDARY: boolean): void;
+    static addStageTrigger(builder: flatbuffers.Builder, STAGE_TRIGGER: boolean): void;
+    static addAbortTrigger(builder: flatbuffers.Builder, ABORT_TRIGGER: boolean): void;
+    static addReleaseClamps(builder: flatbuffers.Builder, RELEASE_CLAMPS: boolean): void;
+    static addDeployChutes(builder: flatbuffers.Builder, DEPLOY_CHUTES: boolean): void;
+    static addRcsEnabled(builder: flatbuffers.Builder, RCS_ENABLED: boolean): void;
+    static addActionGroupMask(builder: flatbuffers.Builder, ACTION_GROUP_MASK: number): void;
+    static addGridFinGain(builder: flatbuffers.Builder, GRID_FIN_GAIN: number): void;
     static endPVSControls(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): PVSControlsT;
     unpackTo(_o: PVSControlsT): void;
@@ -160,7 +195,14 @@ export declare class PVSControlsT implements flatbuffers.IGeneratedObject {
     TURRET_PITCH_RAD: number;
     FIRE_PRIMARY: boolean;
     FIRE_SECONDARY: boolean;
-    constructor(PITCH?: number, ROLL?: number, YAW?: number, PITCH_TRIM?: number, THROTTLE?: number, ENGINE_THROTTLES?: (number)[], BOOST?: boolean, STEERING?: number, DRIVE?: number, BRAKE_LEFT?: number, BRAKE_RIGHT?: number, PARKING_BRAKE?: boolean, FLAPS?: number, GEAR_DOWN?: boolean, SPEED_BRAKE?: number, TRANSLATION?: PVSVectorT | null, ASSIST?: pvsAssist, TARGET_NAIF_ID?: number, TURRET_YAW_RATE?: number, TURRET_PITCH_RATE?: number, TURRET_YAW_RAD?: number, TURRET_PITCH_RAD?: number, FIRE_PRIMARY?: boolean, FIRE_SECONDARY?: boolean);
+    STAGE_TRIGGER: boolean;
+    ABORT_TRIGGER: boolean;
+    RELEASE_CLAMPS: boolean;
+    DEPLOY_CHUTES: boolean;
+    RCS_ENABLED: boolean;
+    ACTION_GROUP_MASK: number;
+    GRID_FIN_GAIN: number;
+    constructor(PITCH?: number, ROLL?: number, YAW?: number, PITCH_TRIM?: number, THROTTLE?: number, ENGINE_THROTTLES?: (number)[], BOOST?: boolean, STEERING?: number, DRIVE?: number, BRAKE_LEFT?: number, BRAKE_RIGHT?: number, PARKING_BRAKE?: boolean, FLAPS?: number, GEAR_DOWN?: boolean, SPEED_BRAKE?: number, TRANSLATION?: PVSVectorT | null, ASSIST?: pvsAssist, TARGET_NAIF_ID?: number, TURRET_YAW_RATE?: number, TURRET_PITCH_RATE?: number, TURRET_YAW_RAD?: number, TURRET_PITCH_RAD?: number, FIRE_PRIMARY?: boolean, FIRE_SECONDARY?: boolean, STAGE_TRIGGER?: boolean, ABORT_TRIGGER?: boolean, RELEASE_CLAMPS?: boolean, DEPLOY_CHUTES?: boolean, RCS_ENABLED?: boolean, ACTION_GROUP_MASK?: number, GRID_FIN_GAIN?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PVSControls.d.ts.map

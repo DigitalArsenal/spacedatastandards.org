@@ -12,6 +12,7 @@ const (
 	visualAssetVariantKindOPTIMIZED visualAssetVariantKind = 1
 	visualAssetVariantKindLOD       visualAssetVariantKind = 2
 	visualAssetVariantKindALTERNATE visualAssetVariantKind = 3
+	visualAssetVariantKindINTERIOR  visualAssetVariantKind = 4
 )
 
 var EnumNamesvisualAssetVariantKind = map[visualAssetVariantKind]string{
@@ -19,6 +20,7 @@ var EnumNamesvisualAssetVariantKind = map[visualAssetVariantKind]string{
 	visualAssetVariantKindOPTIMIZED: "OPTIMIZED",
 	visualAssetVariantKindLOD:       "LOD",
 	visualAssetVariantKindALTERNATE: "ALTERNATE",
+	visualAssetVariantKindINTERIOR:  "INTERIOR",
 }
 
 var EnumValuesvisualAssetVariantKind = map[string]visualAssetVariantKind{
@@ -26,6 +28,7 @@ var EnumValuesvisualAssetVariantKind = map[string]visualAssetVariantKind{
 	"OPTIMIZED": visualAssetVariantKindOPTIMIZED,
 	"LOD":       visualAssetVariantKindLOD,
 	"ALTERNATE": visualAssetVariantKindALTERNATE,
+	"INTERIOR":  visualAssetVariantKindINTERIOR,
 }
 
 func (v visualAssetVariantKind) String() string {

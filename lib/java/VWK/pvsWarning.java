@@ -86,8 +86,32 @@ public final class pvsWarning {
    * So fast that Newtonian motion no longer holds.
    */
   public static final int NEAR_LIGHT_SPEED = 20;
+  /**
+   * Aerothermal heat flux exceeded structural thermal limit.
+   */
+  public static final int OVERHEAT = 21;
+  /**
+   * Structural axial or bending Margin of Safety went negative.
+   */
+  public static final int STRUCTURAL_OVERLOAD = 22;
+  /**
+   * Parachute deployed outside its dynamic-pressure or speed envelope.
+   */
+  public static final int CHUTE_SHRED = 23;
+  /**
+   * Launch escape or abort sequence is active.
+   */
+  public static final int ABORT_ACTIVE = 24;
+  /**
+   * Engines running while pad hold-down clamps remain engaged.
+   */
+  public static final int PAD_CLAMPED = 25;
+  /**
+   * Trajectory or catch approach outside safety corridor.
+   */
+  public static final int OUT_OF_CORRIDOR = 26;
 
-  public static final String[] names = { "UNSPECIFIED", "STALL", "OVERSPEED", "OVERLOAD", "GROUND_PROXIMITY", "GEAR_NOT_DOWN", "ENERGY_LOW", "ENERGY_OUT", "ENGINE_OUT", "WHEEL_SLIP", "STUCK", "TIP_RISK", "TIPPED_OVER", "HARD_LANDING", "CRASHED", "OFF_GROUND_PATCH", "OUTSIDE_MODEL_RANGE", "IN_UNMODELED_AIR", "IMPACT_COURSE", "NO_CLOSED_ORBIT", "NEAR_LIGHT_SPEED", };
+  public static final String[] names = { "UNSPECIFIED", "STALL", "OVERSPEED", "OVERLOAD", "GROUND_PROXIMITY", "GEAR_NOT_DOWN", "ENERGY_LOW", "ENERGY_OUT", "ENGINE_OUT", "WHEEL_SLIP", "STUCK", "TIP_RISK", "TIPPED_OVER", "HARD_LANDING", "CRASHED", "OFF_GROUND_PATCH", "OUTSIDE_MODEL_RANGE", "IN_UNMODELED_AIR", "IMPACT_COURSE", "NO_CLOSED_ORBIT", "NEAR_LIGHT_SPEED", "OVERHEAT", "STRUCTURAL_OVERLOAD", "CHUTE_SHRED", "ABORT_ACTIVE", "PAD_CLAMPED", "OUT_OF_CORRIDOR", };
 
   public static String name(int e) { return names[e]; }
 }

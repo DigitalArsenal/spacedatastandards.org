@@ -45,5 +45,19 @@ class pvsPartKind private constructor() {
          */
         const val TRACK_LEFT: UByte = 15u
         const val TRACK_RIGHT: UByte = 16u
+        const val GRID_FIN: UByte = 17u
+        const val LANDING_LEG: UByte = 18u
+        const val DOCKING_PORT: UByte = 19u
+        const val CATCH_ARM: UByte = 20u
+        const val CREW_ARM: UByte = 21u
+        const val LIFT: UByte = 22u
+        const val HATCH: UByte = 23u
+        const val RAMP: UByte = 24u
+        const val HOIST: UByte = 25u
+        const val TIE_DOWN: UByte = 26u
+        const val PARACHUTE_CANOPY: UByte = 27u
+        const val FAIRING_HALF: UByte = 28u
+        const val ROBOTIC_ARM_JOINT: UByte = 29u
+        const val HOLD_DOWN_CLAMP: UByte = 30u
     }
 }

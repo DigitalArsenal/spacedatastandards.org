@@ -139,8 +139,50 @@ class ROC(object):
             return obj
         return None
 
+    # Published launch or vehicle unit cost, USD. NaN: not stated.
+    # ROC
+    def UNIT_COST_USD(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Calendar year of UNIT_COST_USD. -1: not stated.
+    # ROC
+    def COST_YEAR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int16Flags, o + self._tab.Pos)
+        return -1
+
+    # Sources supporting top-level ROC figures (including UNIT_COST_USD).
+    # ROC
+    def FIGURE_SOURCES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from ROCFigureSource import ROCFigureSource
+            obj = ROCFigureSource()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # ROC
+    def FIGURE_SOURCESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ROC
+    def FIGURE_SOURCESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        return o == 0
+
 def ROCStart(builder):
-    builder.StartObject(8)
+    builder.StartObject(11)
 
 def Start(builder):
     ROCStart(builder)
@@ -217,6 +259,36 @@ def ROCAddEQUIPMENT_BAY(builder, EQUIPMENT_BAY):
 def AddEQUIPMENT_BAY(builder, EQUIPMENT_BAY):
     ROCAddEQUIPMENT_BAY(builder, EQUIPMENT_BAY)
 
+def ROCAddUNIT_COST_USD(builder, UNIT_COST_USD):
+    builder.PrependFloat64Slot(8, UNIT_COST_USD, float('nan'))
+
+def AddUNIT_COST_USD(builder, UNIT_COST_USD):
+    ROCAddUNIT_COST_USD(builder, UNIT_COST_USD)
+
+def ROCAddCOST_YEAR(builder, COST_YEAR):
+    builder.PrependInt16Slot(9, COST_YEAR, -1)
+
+def AddCOST_YEAR(builder, COST_YEAR):
+    ROCAddCOST_YEAR(builder, COST_YEAR)
+
+def ROCAddFIGURE_SOURCES(builder, FIGURE_SOURCES):
+    builder.PrependUOffsetTRelativeSlot(10, flatbuffers.number_types.UOffsetTFlags.py_type(FIGURE_SOURCES), 0)
+
+def AddFIGURE_SOURCES(builder, FIGURE_SOURCES):
+    ROCAddFIGURE_SOURCES(builder, FIGURE_SOURCES)
+
+def ROCStartFIGURE_SOURCESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartFIGURE_SOURCESVector(builder, numElems):
+    return ROCStartFIGURE_SOURCESVector(builder, numElems)
+
+def ROCCreateFIGURE_SOURCESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateFIGURE_SOURCESVector(builder, data):
+    return ROCCreateFIGURE_SOURCESVector(builder, data)
+
 def ROCEnd(builder):
     return builder.EndObject()
 
@@ -224,6 +296,7 @@ def End(builder):
     return ROCEnd(builder)
 
 import ROCEquipmentBay
+import ROCFigureSource
 import ROCLaunchEscapeSystem
 import STAGE
 import SUSTAINER
@@ -245,6 +318,9 @@ class ROCT(object):
         HUMAN_RATED = False,
         LAUNCH_ESCAPE_SYSTEM = None,
         EQUIPMENT_BAY = None,
+        UNIT_COST_USD = float('nan'),
+        COST_YEAR = -1,
+        FIGURE_SOURCES = None,
     ):
         self.NAME = NAME  # type: Optional[str]
         self.FAMILY = FAMILY  # type: Optional[str]
@@ -254,6 +330,9 @@ class ROCT(object):
         self.HUMAN_RATED = HUMAN_RATED  # type: bool
         self.LAUNCH_ESCAPE_SYSTEM = LAUNCH_ESCAPE_SYSTEM  # type: Optional[ROCLaunchEscapeSystem.ROCLaunchEscapeSystemT]
         self.EQUIPMENT_BAY = EQUIPMENT_BAY  # type: Optional[ROCEquipmentBay.ROCEquipmentBayT]
+        self.UNIT_COST_USD = UNIT_COST_USD  # type: float
+        self.COST_YEAR = COST_YEAR  # type: int
+        self.FIGURE_SOURCES = FIGURE_SOURCES  # type: Optional[List[ROCFigureSource.ROCFigureSourceT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -300,6 +379,16 @@ class ROCT(object):
             self.LAUNCH_ESCAPE_SYSTEM = ROCLaunchEscapeSystem.ROCLaunchEscapeSystemT.InitFromObj(ROC.LAUNCH_ESCAPE_SYSTEM())
         if ROC.EQUIPMENT_BAY() is not None:
             self.EQUIPMENT_BAY = ROCEquipmentBay.ROCEquipmentBayT.InitFromObj(ROC.EQUIPMENT_BAY())
+        self.UNIT_COST_USD = ROC.UNIT_COST_USD()
+        self.COST_YEAR = ROC.COST_YEAR()
+        if not ROC.FIGURE_SOURCESIsNone():
+            self.FIGURE_SOURCES = []
+            for i in range(ROC.FIGURE_SOURCESLength()):
+                if ROC.FIGURE_SOURCES(i) is None:
+                    self.FIGURE_SOURCES.append(None)
+                else:
+                    rOCFigureSource_ = ROCFigureSource.ROCFigureSourceT.InitFromObj(ROC.FIGURE_SOURCES(i))
+                    self.FIGURE_SOURCES.append(rOCFigureSource_)
 
     # ROCT
     def Pack(self, builder):
@@ -329,6 +418,14 @@ class ROCT(object):
             LAUNCH_ESCAPE_SYSTEM = self.LAUNCH_ESCAPE_SYSTEM.Pack(builder)
         if self.EQUIPMENT_BAY is not None:
             EQUIPMENT_BAY = self.EQUIPMENT_BAY.Pack(builder)
+        if self.FIGURE_SOURCES is not None:
+            FIGURE_SOURCESlist = []
+            for i in range(len(self.FIGURE_SOURCES)):
+                FIGURE_SOURCESlist.append(self.FIGURE_SOURCES[i].Pack(builder))
+            ROCStartFIGURE_SOURCESVector(builder, len(self.FIGURE_SOURCES))
+            for i in reversed(range(len(self.FIGURE_SOURCES))):
+                builder.PrependUOffsetTRelative(FIGURE_SOURCESlist[i])
+            FIGURE_SOURCES = builder.EndVector()
         ROCStart(builder)
         if self.NAME is not None:
             ROCAddNAME(builder, NAME)
@@ -345,5 +442,9 @@ class ROCT(object):
             ROCAddLAUNCH_ESCAPE_SYSTEM(builder, LAUNCH_ESCAPE_SYSTEM)
         if self.EQUIPMENT_BAY is not None:
             ROCAddEQUIPMENT_BAY(builder, EQUIPMENT_BAY)
+        ROCAddUNIT_COST_USD(builder, self.UNIT_COST_USD)
+        ROCAddCOST_YEAR(builder, self.COST_YEAR)
+        if self.FIGURE_SOURCES is not None:
+            ROCAddFIGURE_SOURCES(builder, FIGURE_SOURCES)
         ROC = ROCEnd(builder)
         return ROC

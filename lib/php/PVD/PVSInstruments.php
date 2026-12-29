@@ -320,22 +320,91 @@ class PVSInstruments extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Freestream aerodynamic dynamic pressure, Pa.
+    /**
+     * @return double
+     */
+    public function getDYNAMIC_PRESSURE_PA()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Convective stagnation heat flux (Sutton-Graves), W/m^2.
+    /**
+     * @return double
+     */
+    public function getSTAGNATION_HEAT_FLUX_W_M2()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Active flight stage index (0 = liftoff stage); -1 when unstaged.
+    /**
+     * @return short
+     */
+    public function getACTIVE_STAGE_INDEX()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->bb->getShort($o + $this->bb_pos) : -1;
+    }
+
+    /// Current thrust-to-weight ratio relative to local gravity.
+    /**
+     * @return float
+     */
+    public function getTWR_CURRENT()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
+    /// Unit navball direction vectors in body axes (computed in WASM, zero JS orbital math).
+    public function getPROGRADE_BODY()
+    {
+        $obj = new PVSVector();
+        $o = $this->__offset(68);
+        return $o != 0 ? $obj->init($o + $this->bb_pos, $this->bb) : 0;
+    }
+
+    public function getRADIAL_OUT_BODY()
+    {
+        $obj = new PVSVector();
+        $o = $this->__offset(70);
+        return $o != 0 ? $obj->init($o + $this->bb_pos, $this->bb) : 0;
+    }
+
+    public function getNORMAL_BODY()
+    {
+        $obj = new PVSVector();
+        $o = $this->__offset(72);
+        return $o != 0 ? $obj->init($o + $this->bb_pos, $this->bb) : 0;
+    }
+
+    public function getTARGET_BODY()
+    {
+        $obj = new PVSVector();
+        $o = $this->__offset(74);
+        return $o != 0 ? $obj->init($o + $this->bb_pos, $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPVSInstruments(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(28);
+        $builder->StartObject(36);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PVSInstruments
      */
-    public static function createPVSInstruments(FlatBufferBuilder $builder, $INDICATED_AIRSPEED_M_S, $TRUE_AIRSPEED_M_S, $MACH, $GROUND_SPEED_M_S, $FORWARD_SPEED_M_S, $VERTICAL_SPEED_M_S, $ALTITUDE_M, $ALTITUDE_DATUM, $HEIGHT_ABOVE_GROUND_M, $ANGLE_OF_ATTACK_RAD, $SIDESLIP_RAD, $LOAD_FACTOR_G, $HEADING_RAD, $PITCH_RAD, $ROLL_RAD, $TRACK_RAD, $MASS_KG, $FUEL_KG, $FUEL_FRACTION, $DELTA_V_LEFT_M_S, $PERIAPSIS_ALTITUDE_M, $APOAPSIS_ALTITUDE_M, $TIME_TO_PERIAPSIS_S, $TIME_TO_APOAPSIS_S, $INERTIAL_SPEED_M_S, $TARGET_DISTANCE_M, $TARGET_SPEED_M_S, $TIME_TO_ARRIVAL_S)
+    public static function createPVSInstruments(FlatBufferBuilder $builder, $INDICATED_AIRSPEED_M_S, $TRUE_AIRSPEED_M_S, $MACH, $GROUND_SPEED_M_S, $FORWARD_SPEED_M_S, $VERTICAL_SPEED_M_S, $ALTITUDE_M, $ALTITUDE_DATUM, $HEIGHT_ABOVE_GROUND_M, $ANGLE_OF_ATTACK_RAD, $SIDESLIP_RAD, $LOAD_FACTOR_G, $HEADING_RAD, $PITCH_RAD, $ROLL_RAD, $TRACK_RAD, $MASS_KG, $FUEL_KG, $FUEL_FRACTION, $DELTA_V_LEFT_M_S, $PERIAPSIS_ALTITUDE_M, $APOAPSIS_ALTITUDE_M, $TIME_TO_PERIAPSIS_S, $TIME_TO_APOAPSIS_S, $INERTIAL_SPEED_M_S, $TARGET_DISTANCE_M, $TARGET_SPEED_M_S, $TIME_TO_ARRIVAL_S, $DYNAMIC_PRESSURE_PA, $STAGNATION_HEAT_FLUX_W_M2, $ACTIVE_STAGE_INDEX, $TWR_CURRENT, $PROGRADE_BODY, $RADIAL_OUT_BODY, $NORMAL_BODY, $TARGET_BODY)
     {
-        $builder->startObject(28);
+        $builder->startObject(36);
         self::addINDICATED_AIRSPEED_M_S($builder, $INDICATED_AIRSPEED_M_S);
         self::addTRUE_AIRSPEED_M_S($builder, $TRUE_AIRSPEED_M_S);
         self::addMACH($builder, $MACH);
@@ -364,6 +433,14 @@ class PVSInstruments extends Table
         self::addTARGET_DISTANCE_M($builder, $TARGET_DISTANCE_M);
         self::addTARGET_SPEED_M_S($builder, $TARGET_SPEED_M_S);
         self::addTIME_TO_ARRIVAL_S($builder, $TIME_TO_ARRIVAL_S);
+        self::addDYNAMIC_PRESSURE_PA($builder, $DYNAMIC_PRESSURE_PA);
+        self::addSTAGNATION_HEAT_FLUX_W_M2($builder, $STAGNATION_HEAT_FLUX_W_M2);
+        self::addACTIVE_STAGE_INDEX($builder, $ACTIVE_STAGE_INDEX);
+        self::addTWR_CURRENT($builder, $TWR_CURRENT);
+        self::addPROGRADE_BODY($builder, $PROGRADE_BODY);
+        self::addRADIAL_OUT_BODY($builder, $RADIAL_OUT_BODY);
+        self::addNORMAL_BODY($builder, $NORMAL_BODY);
+        self::addTARGET_BODY($builder, $TARGET_BODY);
         $o = $builder->endObject();
         return $o;
     }
@@ -646,6 +723,86 @@ class PVSInstruments extends Table
     public static function addTIME_TO_ARRIVAL_S(FlatBufferBuilder $builder, $TIME_TO_ARRIVAL_S)
     {
         $builder->addDoubleX(27, $TIME_TO_ARRIVAL_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDYNAMIC_PRESSURE_PA(FlatBufferBuilder $builder, $DYNAMIC_PRESSURE_PA)
+    {
+        $builder->addDoubleX(28, $DYNAMIC_PRESSURE_PA, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSTAGNATION_HEAT_FLUX_W_M2(FlatBufferBuilder $builder, $STAGNATION_HEAT_FLUX_W_M2)
+    {
+        $builder->addDoubleX(29, $STAGNATION_HEAT_FLUX_W_M2, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param short
+     * @return void
+     */
+    public static function addACTIVE_STAGE_INDEX(FlatBufferBuilder $builder, $ACTIVE_STAGE_INDEX)
+    {
+        $builder->addShortX(30, $ACTIVE_STAGE_INDEX, -1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addTWR_CURRENT(FlatBufferBuilder $builder, $TWR_CURRENT)
+    {
+        $builder->addFloatX(31, $TWR_CURRENT, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPROGRADE_BODY(FlatBufferBuilder $builder, $PROGRADE_BODY)
+    {
+        $builder->addStructX(32, $PROGRADE_BODY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addRADIAL_OUT_BODY(FlatBufferBuilder $builder, $RADIAL_OUT_BODY)
+    {
+        $builder->addStructX(33, $RADIAL_OUT_BODY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addNORMAL_BODY(FlatBufferBuilder $builder, $NORMAL_BODY)
+    {
+        $builder->addStructX(34, $NORMAL_BODY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addTARGET_BODY(FlatBufferBuilder $builder, $TARGET_BODY)
+    {
+        $builder->addStructX(35, $TARGET_BODY, 0);
     }
 
     /**

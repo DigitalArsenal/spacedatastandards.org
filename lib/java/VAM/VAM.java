@@ -105,6 +105,54 @@ public final class VAM extends com.google.flatbuffers.Table {
    * What the shape of the model rests on.
    */
   public byte MORPHOLOGY_PROVENANCE() { int o = __offset(34); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Named mechanical attach sockets for multi-part assembly and snapping.
+   */
+  public VAMAttachSocket ATTACH_SOCKETS(int j) { return ATTACH_SOCKETS(new VAMAttachSocket(), j); }
+  public VAMAttachSocket ATTACH_SOCKETS(VAMAttachSocket obj, int j) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int ATTACH_SOCKETSLength() { int o = __offset(36); return o != 0 ? __vector_len(o) : 0; }
+  public VAMAttachSocket.Vector attachSocketsVector() { return attachSocketsVector(new VAMAttachSocket.Vector()); }
+  public VAMAttachSocket.Vector attachSocketsVector(VAMAttachSocket.Vector obj) { int o = __offset(36); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Engine nozzle exit anchors for plume and thrust-vector alignment.
+   */
+  public VAMNozzleExit NOZZLE_EXITS(int j) { return NOZZLE_EXITS(new VAMNozzleExit(), j); }
+  public VAMNozzleExit NOZZLE_EXITS(VAMNozzleExit obj, int j) { int o = __offset(38); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int NOZZLE_EXITSLength() { int o = __offset(38); return o != 0 ? __vector_len(o) : 0; }
+  public VAMNozzleExit.Vector nozzleExitsVector() { return nozzleExitsVector(new VAMNozzleExit.Vector()); }
+  public VAMNozzleExit.Vector nozzleExitsVector(VAMNozzleExit.Vector obj) { int o = __offset(38); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Reaction control system thruster port anchors.
+   */
+  public VAMRcsPort RCS_THRUSTER_PORTS(int j) { return RCS_THRUSTER_PORTS(new VAMRcsPort(), j); }
+  public VAMRcsPort RCS_THRUSTER_PORTS(VAMRcsPort obj, int j) { int o = __offset(40); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int RCS_THRUSTER_PORTSLength() { int o = __offset(40); return o != 0 ? __vector_len(o) : 0; }
+  public VAMRcsPort.Vector rcsThrusterPortsVector() { return rcsThrusterPortsVector(new VAMRcsPort.Vector()); }
+  public VAMRcsPort.Vector rcsThrusterPortsVector(VAMRcsPort.Vector obj) { int o = __offset(40); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Parachute riser attachment points.
+   */
+  public VAMChuteAnchor CHUTE_RISER_ANCHORS(int j) { return CHUTE_RISER_ANCHORS(new VAMChuteAnchor(), j); }
+  public VAMChuteAnchor CHUTE_RISER_ANCHORS(VAMChuteAnchor obj, int j) { int o = __offset(42); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int CHUTE_RISER_ANCHORSLength() { int o = __offset(42); return o != 0 ? __vector_len(o) : 0; }
+  public VAMChuteAnchor.Vector chuteRiserAnchorsVector() { return chuteRiserAnchorsVector(new VAMChuteAnchor.Vector()); }
+  public VAMChuteAnchor.Vector chuteRiserAnchorsVector(VAMChuteAnchor.Vector obj) { int o = __offset(42); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Landing leg pivot anchors.
+   */
+  public VAMLegPivot LEG_PIVOTS(int j) { return LEG_PIVOTS(new VAMLegPivot(), j); }
+  public VAMLegPivot LEG_PIVOTS(VAMLegPivot obj, int j) { int o = __offset(44); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int LEG_PIVOTSLength() { int o = __offset(44); return o != 0 ? __vector_len(o) : 0; }
+  public VAMLegPivot.Vector legPivotsVector() { return legPivotsVector(new VAMLegPivot.Vector()); }
+  public VAMLegPivot.Vector legPivotsVector(VAMLegPivot.Vector obj) { int o = __offset(44); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Interactive operator stations (seats, hatches, lifts, eyepieces).
+   */
+  public VAMStation STATIONS(int j) { return STATIONS(new VAMStation(), j); }
+  public VAMStation STATIONS(VAMStation obj, int j) { int o = __offset(46); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int STATIONSLength() { int o = __offset(46); return o != 0 ? __vector_len(o) : 0; }
+  public VAMStation.Vector stationsVector() { return stationsVector(new VAMStation.Vector()); }
+  public VAMStation.Vector stationsVector(VAMStation.Vector obj) { int o = __offset(46); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createVAM(FlatBufferBuilder builder,
       int IDOffset,
@@ -122,8 +170,20 @@ public final class VAM extends com.google.flatbuffers.Table {
       int DPM_CIDOffset,
       int METADATA_REVIEWOffset,
       int PARTSOffset,
-      byte MORPHOLOGY_PROVENANCE) {
-    builder.startTable(16);
+      byte MORPHOLOGY_PROVENANCE,
+      int ATTACH_SOCKETSOffset,
+      int NOZZLE_EXITSOffset,
+      int RCS_THRUSTER_PORTSOffset,
+      int CHUTE_RISER_ANCHORSOffset,
+      int LEG_PIVOTSOffset,
+      int STATIONSOffset) {
+    builder.startTable(22);
+    VAM.addStations(builder, STATIONSOffset);
+    VAM.addLegPivots(builder, LEG_PIVOTSOffset);
+    VAM.addChuteRiserAnchors(builder, CHUTE_RISER_ANCHORSOffset);
+    VAM.addRcsThrusterPorts(builder, RCS_THRUSTER_PORTSOffset);
+    VAM.addNozzleExits(builder, NOZZLE_EXITSOffset);
+    VAM.addAttachSockets(builder, ATTACH_SOCKETSOffset);
     VAM.addParts(builder, PARTSOffset);
     VAM.addMetadataReview(builder, METADATA_REVIEWOffset);
     VAM.addDpmCid(builder, DPM_CIDOffset);
@@ -143,7 +203,7 @@ public final class VAM extends com.google.flatbuffers.Table {
     return VAM.endVAM(builder);
   }
 
-  public static void startVAM(FlatBufferBuilder builder) { builder.startTable(16); }
+  public static void startVAM(FlatBufferBuilder builder) { builder.startTable(22); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addVersion(FlatBufferBuilder builder, int VERSIONOffset) { builder.addOffset(1, VERSIONOffset, 0); }
   public static void addEntityId(FlatBufferBuilder builder, int ENTITY_IDOffset) { builder.addOffset(2, ENTITY_IDOffset, 0); }
@@ -166,6 +226,24 @@ public final class VAM extends com.google.flatbuffers.Table {
   public static int createPartsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startPartsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addMorphologyProvenance(FlatBufferBuilder builder, byte MORPHOLOGY_PROVENANCE) { builder.addByte(15, MORPHOLOGY_PROVENANCE, 0); }
+  public static void addAttachSockets(FlatBufferBuilder builder, int ATTACH_SOCKETSOffset) { builder.addOffset(16, ATTACH_SOCKETSOffset, 0); }
+  public static int createAttachSocketsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startAttachSocketsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addNozzleExits(FlatBufferBuilder builder, int NOZZLE_EXITSOffset) { builder.addOffset(17, NOZZLE_EXITSOffset, 0); }
+  public static int createNozzleExitsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startNozzleExitsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addRcsThrusterPorts(FlatBufferBuilder builder, int RCS_THRUSTER_PORTSOffset) { builder.addOffset(18, RCS_THRUSTER_PORTSOffset, 0); }
+  public static int createRcsThrusterPortsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startRcsThrusterPortsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addChuteRiserAnchors(FlatBufferBuilder builder, int CHUTE_RISER_ANCHORSOffset) { builder.addOffset(19, CHUTE_RISER_ANCHORSOffset, 0); }
+  public static int createChuteRiserAnchorsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startChuteRiserAnchorsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addLegPivots(FlatBufferBuilder builder, int LEG_PIVOTSOffset) { builder.addOffset(20, LEG_PIVOTSOffset, 0); }
+  public static int createLegPivotsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startLegPivotsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addStations(FlatBufferBuilder builder, int STATIONSOffset) { builder.addOffset(21, STATIONSOffset, 0); }
+  public static int createStationsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startStationsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endVAM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

@@ -24,8 +24,24 @@ public final class pvdVehicleKind {
    * An armored ground vehicle, such as a tank.
    */
   public static final int ARMORED = 4;
+  /**
+   * A suited astronaut or ground crew person (#4193).
+   */
+  public static final int PERSON = 5;
+  /**
+   * An Earth surface road vehicle such as a crew astrovan (#4193).
+   */
+  public static final int ROAD_VEHICLE = 6;
+  /**
+   * A multi-stage orbital or suborbital launch vehicle (#4193, #4426).
+   */
+  public static final int LAUNCH_VEHICLE = 7;
+  /**
+   * An articulated pad tower, catch arm, lift, hatch, or orbital robotic arm (#4193, #4426).
+   */
+  public static final int MECHANISM = 8;
 
-  public static final String[] names = { "UNSPECIFIED", "AIRCRAFT", "ROVER", "SPACECRAFT", "ARMORED", };
+  public static final String[] names = { "UNSPECIFIED", "AIRCRAFT", "ROVER", "SPACECRAFT", "ARMORED", "PERSON", "ROAD_VEHICLE", "LAUNCH_VEHICLE", "MECHANISM", };
 
   public static String name(int e) { return names[e]; }
 }

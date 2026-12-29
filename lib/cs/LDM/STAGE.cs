@@ -84,6 +84,23 @@ public struct STAGE : IFlatbufferObject
   /// Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
   public ROCAeroPolarPoint? AERO_POLAR(int j) { int o = __p.__offset(46); return o != 0 ? (ROCAeroPolarPoint?)(new ROCAeroPolarPoint()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int AERO_POLARLength { get { int o = __p.__offset(46); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Rated axial structural load limit of this stage, N. NaN: not stated.
+  public double MAX_AXIAL_LOAD_N { get { int o = __p.__offset(48); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Rated lateral bending moment limit of this stage, N*m. NaN: not stated.
+  public double MAX_BENDING_MOMENT_NM { get { int o = __p.__offset(50); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Rated maximum dynamic pressure limit, Pa. NaN: not stated.
+  public double MAX_DYNAMIC_PRESSURE_PA { get { int o = __p.__offset(52); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Rated stagnation heat flux limit, W/m^2. NaN: not stated.
+  public double MAX_HEAT_FLUX_W_M2 { get { int o = __p.__offset(54); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Separation impulse applied when this stage jettisons, N*s. NaN: not stated.
+  public double SEPARATION_IMPULSE_NS { get { int o = __p.__offset(56); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Published stage unit cost, USD. NaN: not stated.
+  public double UNIT_COST_USD { get { int o = __p.__offset(58); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Calendar year of UNIT_COST_USD. -1: not stated.
+  public short COST_YEAR { get { int o = __p.__offset(60); return o != 0 ? __p.bb.GetShort(o + __p.bb_pos) : (short)-1; } }
+  /// Mechanical mating interfaces supported by this stage.
+  public ROCAttachInterface? ATTACH_INTERFACES(int j) { int o = __p.__offset(62); return o != 0 ? (ROCAttachInterface?)(new ROCAttachInterface()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int ATTACH_INTERFACESLength { get { int o = __p.__offset(62); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<STAGE> CreateSTAGE(FlatBufferBuilder builder,
       int STAGE_NUMBER = 0,
@@ -107,8 +124,22 @@ public struct STAGE : IFlatbufferObject
       double IGNITION_DELAY_S = Double.NaN,
       double SEPARATION_OFFSET_S = Double.NaN,
       bool DROP_ON_BURNOUT = true,
-      VectorOffset AERO_POLAROffset = default(VectorOffset)) {
-    builder.StartTable(22);
+      VectorOffset AERO_POLAROffset = default(VectorOffset),
+      double MAX_AXIAL_LOAD_N = Double.NaN,
+      double MAX_BENDING_MOMENT_NM = Double.NaN,
+      double MAX_DYNAMIC_PRESSURE_PA = Double.NaN,
+      double MAX_HEAT_FLUX_W_M2 = Double.NaN,
+      double SEPARATION_IMPULSE_NS = Double.NaN,
+      double UNIT_COST_USD = Double.NaN,
+      short COST_YEAR = -1,
+      VectorOffset ATTACH_INTERFACESOffset = default(VectorOffset)) {
+    builder.StartTable(30);
+    STAGE.AddUNIT_COST_USD(builder, UNIT_COST_USD);
+    STAGE.AddSEPARATION_IMPULSE_NS(builder, SEPARATION_IMPULSE_NS);
+    STAGE.AddMAX_HEAT_FLUX_W_M2(builder, MAX_HEAT_FLUX_W_M2);
+    STAGE.AddMAX_DYNAMIC_PRESSURE_PA(builder, MAX_DYNAMIC_PRESSURE_PA);
+    STAGE.AddMAX_BENDING_MOMENT_NM(builder, MAX_BENDING_MOMENT_NM);
+    STAGE.AddMAX_AXIAL_LOAD_N(builder, MAX_AXIAL_LOAD_N);
     STAGE.AddSEPARATION_OFFSET_S(builder, SEPARATION_OFFSET_S);
     STAGE.AddIGNITION_DELAY_S(builder, IGNITION_DELAY_S);
     STAGE.AddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT);
@@ -120,6 +151,7 @@ public struct STAGE : IFlatbufferObject
     STAGE.AddPROPELLANT_MASS_KG(builder, PROPELLANT_MASS_KG);
     STAGE.AddBURN_DURATION(builder, BURN_DURATION);
     STAGE.AddTHRUST(builder, THRUST);
+    STAGE.AddATTACH_INTERFACES(builder, ATTACH_INTERFACESOffset);
     STAGE.AddAERO_POLAR(builder, AERO_POLAROffset);
     STAGE.AddCOMPATIBLE_PARTNER_STAGES(builder, COMPATIBLE_PARTNER_STAGESOffset);
     STAGE.AddMANUFACTURER_EPM_ID(builder, MANUFACTURER_EPM_IDOffset);
@@ -127,6 +159,7 @@ public struct STAGE : IFlatbufferObject
     STAGE.AddFUEL_TYPE(builder, FUEL_TYPEOffset);
     STAGE.AddENGINES(builder, ENGINESOffset);
     STAGE.AddSTAGE_NUMBER(builder, STAGE_NUMBER);
+    STAGE.AddCOST_YEAR(builder, COST_YEAR);
     STAGE.AddRATED_REUSE_CYCLES(builder, RATED_REUSE_CYCLES);
     STAGE.AddDROP_ON_BURNOUT(builder, DROP_ON_BURNOUT);
     STAGE.AddRECOVERY_MODE(builder, RECOVERY_MODE);
@@ -134,7 +167,7 @@ public struct STAGE : IFlatbufferObject
     return STAGE.EndSTAGE(builder);
   }
 
-  public static void StartSTAGE(FlatBufferBuilder builder) { builder.StartTable(22); }
+  public static void StartSTAGE(FlatBufferBuilder builder) { builder.StartTable(30); }
   public static void AddSTAGE_NUMBER(FlatBufferBuilder builder, int STAGE_NUMBER) { builder.AddInt(0, STAGE_NUMBER, 0); }
   public static void AddENGINES(FlatBufferBuilder builder, VectorOffset ENGINESOffset) { builder.AddOffset(1, ENGINESOffset.Value, 0); }
   public static VectorOffset CreateENGINESVector(FlatBufferBuilder builder, Offset<ENGINE>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
@@ -177,6 +210,19 @@ public struct STAGE : IFlatbufferObject
   public static VectorOffset CreateAERO_POLARVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ROCAeroPolarPoint>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateAERO_POLARVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ROCAeroPolarPoint>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartAERO_POLARVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddMAX_AXIAL_LOAD_N(FlatBufferBuilder builder, double MAX_AXIAL_LOAD_N) { builder.AddDouble(22, MAX_AXIAL_LOAD_N, Double.NaN); }
+  public static void AddMAX_BENDING_MOMENT_NM(FlatBufferBuilder builder, double MAX_BENDING_MOMENT_NM) { builder.AddDouble(23, MAX_BENDING_MOMENT_NM, Double.NaN); }
+  public static void AddMAX_DYNAMIC_PRESSURE_PA(FlatBufferBuilder builder, double MAX_DYNAMIC_PRESSURE_PA) { builder.AddDouble(24, MAX_DYNAMIC_PRESSURE_PA, Double.NaN); }
+  public static void AddMAX_HEAT_FLUX_W_M2(FlatBufferBuilder builder, double MAX_HEAT_FLUX_W_M2) { builder.AddDouble(25, MAX_HEAT_FLUX_W_M2, Double.NaN); }
+  public static void AddSEPARATION_IMPULSE_NS(FlatBufferBuilder builder, double SEPARATION_IMPULSE_NS) { builder.AddDouble(26, SEPARATION_IMPULSE_NS, Double.NaN); }
+  public static void AddUNIT_COST_USD(FlatBufferBuilder builder, double UNIT_COST_USD) { builder.AddDouble(27, UNIT_COST_USD, Double.NaN); }
+  public static void AddCOST_YEAR(FlatBufferBuilder builder, short COST_YEAR) { builder.AddShort(28, COST_YEAR, -1); }
+  public static void AddATTACH_INTERFACES(FlatBufferBuilder builder, VectorOffset ATTACH_INTERFACESOffset) { builder.AddOffset(29, ATTACH_INTERFACESOffset.Value, 0); }
+  public static VectorOffset CreateATTACH_INTERFACESVector(FlatBufferBuilder builder, Offset<ROCAttachInterface>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateATTACH_INTERFACESVectorBlock(FlatBufferBuilder builder, Offset<ROCAttachInterface>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateATTACH_INTERFACESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ROCAttachInterface>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateATTACH_INTERFACESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ROCAttachInterface>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartATTACH_INTERFACESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<STAGE> EndSTAGE(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<STAGE>(o);
@@ -213,6 +259,15 @@ public struct STAGE : IFlatbufferObject
     _o.DROP_ON_BURNOUT = this.DROP_ON_BURNOUT;
     _o.AERO_POLAR = new List<ROCAeroPolarPointT>();
     for (var _j = 0; _j < this.AERO_POLARLength; ++_j) {_o.AERO_POLAR.Add(this.AERO_POLAR(_j).HasValue ? this.AERO_POLAR(_j).Value.UnPack() : null);}
+    _o.MAX_AXIAL_LOAD_N = this.MAX_AXIAL_LOAD_N;
+    _o.MAX_BENDING_MOMENT_NM = this.MAX_BENDING_MOMENT_NM;
+    _o.MAX_DYNAMIC_PRESSURE_PA = this.MAX_DYNAMIC_PRESSURE_PA;
+    _o.MAX_HEAT_FLUX_W_M2 = this.MAX_HEAT_FLUX_W_M2;
+    _o.SEPARATION_IMPULSE_NS = this.SEPARATION_IMPULSE_NS;
+    _o.UNIT_COST_USD = this.UNIT_COST_USD;
+    _o.COST_YEAR = this.COST_YEAR;
+    _o.ATTACH_INTERFACES = new List<ROCAttachInterfaceT>();
+    for (var _j = 0; _j < this.ATTACH_INTERFACESLength; ++_j) {_o.ATTACH_INTERFACES.Add(this.ATTACH_INTERFACES(_j).HasValue ? this.ATTACH_INTERFACES(_j).Value.UnPack() : null);}
   }
   public static Offset<STAGE> Pack(FlatBufferBuilder builder, STAGET _o) {
     if (_o == null) return default(Offset<STAGE>);
@@ -242,6 +297,12 @@ public struct STAGE : IFlatbufferObject
       for (var _j = 0; _j < __AERO_POLAR.Length; ++_j) { __AERO_POLAR[_j] = ROCAeroPolarPoint.Pack(builder, _o.AERO_POLAR[_j]); }
       _AERO_POLAR = CreateAERO_POLARVector(builder, __AERO_POLAR);
     }
+    var _ATTACH_INTERFACES = default(VectorOffset);
+    if (_o.ATTACH_INTERFACES != null) {
+      var __ATTACH_INTERFACES = new Offset<ROCAttachInterface>[_o.ATTACH_INTERFACES.Count];
+      for (var _j = 0; _j < __ATTACH_INTERFACES.Length; ++_j) { __ATTACH_INTERFACES[_j] = ROCAttachInterface.Pack(builder, _o.ATTACH_INTERFACES[_j]); }
+      _ATTACH_INTERFACES = CreateATTACH_INTERFACESVector(builder, __ATTACH_INTERFACES);
+    }
     return CreateSTAGE(
       builder,
       _o.STAGE_NUMBER,
@@ -265,7 +326,15 @@ public struct STAGE : IFlatbufferObject
       _o.IGNITION_DELAY_S,
       _o.SEPARATION_OFFSET_S,
       _o.DROP_ON_BURNOUT,
-      _AERO_POLAR);
+      _AERO_POLAR,
+      _o.MAX_AXIAL_LOAD_N,
+      _o.MAX_BENDING_MOMENT_NM,
+      _o.MAX_DYNAMIC_PRESSURE_PA,
+      _o.MAX_HEAT_FLUX_W_M2,
+      _o.SEPARATION_IMPULSE_NS,
+      _o.UNIT_COST_USD,
+      _o.COST_YEAR,
+      _ATTACH_INTERFACES);
   }
 }
 
@@ -293,6 +362,14 @@ public class STAGET
   public double SEPARATION_OFFSET_S { get; set; }
   public bool DROP_ON_BURNOUT { get; set; }
   public List<ROCAeroPolarPointT> AERO_POLAR { get; set; }
+  public double MAX_AXIAL_LOAD_N { get; set; }
+  public double MAX_BENDING_MOMENT_NM { get; set; }
+  public double MAX_DYNAMIC_PRESSURE_PA { get; set; }
+  public double MAX_HEAT_FLUX_W_M2 { get; set; }
+  public double SEPARATION_IMPULSE_NS { get; set; }
+  public double UNIT_COST_USD { get; set; }
+  public short COST_YEAR { get; set; }
+  public List<ROCAttachInterfaceT> ATTACH_INTERFACES { get; set; }
 
   public STAGET() {
     this.STAGE_NUMBER = 0;
@@ -317,6 +394,14 @@ public class STAGET
     this.SEPARATION_OFFSET_S = Double.NaN;
     this.DROP_ON_BURNOUT = true;
     this.AERO_POLAR = null;
+    this.MAX_AXIAL_LOAD_N = Double.NaN;
+    this.MAX_BENDING_MOMENT_NM = Double.NaN;
+    this.MAX_DYNAMIC_PRESSURE_PA = Double.NaN;
+    this.MAX_HEAT_FLUX_W_M2 = Double.NaN;
+    this.SEPARATION_IMPULSE_NS = Double.NaN;
+    this.UNIT_COST_USD = Double.NaN;
+    this.COST_YEAR = -1;
+    this.ATTACH_INTERFACES = null;
   }
 }
 
@@ -348,6 +433,14 @@ static public class STAGEVerify
       && verifier.VerifyField(tablePos, 42 /*SEPARATION_OFFSET_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 44 /*DROP_ON_BURNOUT*/, 1 /*bool*/, 1, false)
       && verifier.VerifyVectorOfTables(tablePos, 46 /*AERO_POLAR*/, ROCAeroPolarPointVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 48 /*MAX_AXIAL_LOAD_N*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 50 /*MAX_BENDING_MOMENT_NM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 52 /*MAX_DYNAMIC_PRESSURE_PA*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 54 /*MAX_HEAT_FLUX_W_M2*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 56 /*SEPARATION_IMPULSE_NS*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 58 /*UNIT_COST_USD*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 60 /*COST_YEAR*/, 2 /*short*/, 2, false)
+      && verifier.VerifyVectorOfTables(tablePos, 62 /*ATTACH_INTERFACES*/, ROCAttachInterfaceVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

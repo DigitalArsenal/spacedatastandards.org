@@ -26,7 +26,11 @@ enum pvdVehicleKind {
   AIRCRAFT(1),
   ROVER(2),
   SPACECRAFT(3),
-  ARMORED(4);
+  ARMORED(4),
+  PERSON(5),
+  ROAD_VEHICLE(6),
+  LAUNCH_VEHICLE(7),
+  MECHANISM(8);
 
   final int value;
   const pvdVehicleKind(this.value);
@@ -38,6 +42,10 @@ enum pvdVehicleKind {
       case 2: return pvdVehicleKind.ROVER;
       case 3: return pvdVehicleKind.SPACECRAFT;
       case 4: return pvdVehicleKind.ARMORED;
+      case 5: return pvdVehicleKind.PERSON;
+      case 6: return pvdVehicleKind.ROAD_VEHICLE;
+      case 7: return pvdVehicleKind.LAUNCH_VEHICLE;
+      case 8: return pvdVehicleKind.MECHANISM;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -46,7 +54,7 @@ enum pvdVehicleKind {
       value == null ? null : pvdVehicleKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 4;
+  static const int maxValue = 8;
   static const fb.Reader<pvdVehicleKind> reader = _pvdVehicleKindReader();
 }
 
@@ -695,10 +703,28 @@ class PVD {
   ///  A still picture for a menu, by its $VAM. Absent when there is none yet.
   OPPAssetRef? get PREVIEW_IMAGE => OPPAssetRef.reader.vTableGetNullable(_bc, _bcOffset, 86);
   OPPAssetRef? get previewImage => PREVIEW_IMAGE;
+  ///  Linked $VAS assembly ID for compiled multi-part vehicles.
+  String? get ASSEMBLY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 88);
+  String? get assemblyId => ASSEMBLY_ID;
+  ///  CIDv1 of the $VAS assembly record driving this vehicle.
+  String? get ASSEMBLY_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 90);
+  String? get assemblyCid => ASSEMBLY_CID;
+  ///  CIDv1 of the compiled $ROC rocket configuration record.
+  String? get ROC_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 92);
+  String? get rocCid => ROC_CID;
+  ///  Number of discrete flight stages in the vehicle; -1 when not staged.
+  int get STAGE_COUNT => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 94, -1);
+  int get stageCount => STAGE_COUNT;
+  ///  Number of deployable parachute stages/canopies; -1 when none.
+  int get PARACHUTE_COUNT => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 96, -1);
+  int get parachuteCount => PARACHUTE_COUNT;
+  ///  Principal dry moments of inertia (Ixx, Iyy, Izz) about body origin, kg*m^2.
+  PVSVector? get EMPTY_INERTIA_KG_M2 => PVSVector.reader.vTableGetNullable(_bc, _bcOffset, 98);
+  PVSVector? get emptyInertiaKgM2 => EMPTY_INERTIA_KG_M2;
 
   @override
   String toString() {
-    return 'PVD{vehicleId: ${vehicleId}, moduleId: ${moduleId}, moduleVersion: ${moduleVersion}, NAME: ${NAME}, KIND: ${KIND}, SUMMARY: ${SUMMARY}, MANUFACTURER: ${MANUFACTURER}, REALITY: ${REALITY}, ASSUMPTIONS: ${ASSUMPTIONS}, SOURCES: ${SOURCES}, bodyRule: ${bodyRule}, bodyNaifIds: ${bodyNaifIds}, MODEL: ${MODEL}, modelOriginM: ${modelOriginM}, modelToBody: ${modelToBody}, eyePointM: ${eyePointM}, emptyMassKg: ${emptyMassKg}, maximumMassKg: ${maximumMassKg}, fuelCapacityKg: ${fuelCapacityKg}, fuelUnlimited: ${fuelUnlimited}, thrustN: ${thrustN}, boostThrustN: ${boostThrustN}, exhaustSpeedMS: ${exhaustSpeedMS}, lengthM: ${lengthM}, widthM: ${widthM}, heightM: ${heightM}, engineCount: ${engineCount}, wheelCount: ${wheelCount}, recommendedStepS: ${recommendedStepS}, longestStepS: ${longestStepS}, startHeightM: ${startHeightM}, startSpeedMS: ${startSpeedMS}, runwayLengthM: ${runwayLengthM}, WHEELS: ${WHEELS}, topSpeedMS: ${topSpeedMS}, powerW: ${powerW}, armorMm: ${armorMm}, crewCount: ${crewCount}, driveKind: ${driveKind}, ROLE: ${ROLE}, WEAPONS: ${WEAPONS}, previewImage: ${previewImage}}';
+    return 'PVD{vehicleId: ${vehicleId}, moduleId: ${moduleId}, moduleVersion: ${moduleVersion}, NAME: ${NAME}, KIND: ${KIND}, SUMMARY: ${SUMMARY}, MANUFACTURER: ${MANUFACTURER}, REALITY: ${REALITY}, ASSUMPTIONS: ${ASSUMPTIONS}, SOURCES: ${SOURCES}, bodyRule: ${bodyRule}, bodyNaifIds: ${bodyNaifIds}, MODEL: ${MODEL}, modelOriginM: ${modelOriginM}, modelToBody: ${modelToBody}, eyePointM: ${eyePointM}, emptyMassKg: ${emptyMassKg}, maximumMassKg: ${maximumMassKg}, fuelCapacityKg: ${fuelCapacityKg}, fuelUnlimited: ${fuelUnlimited}, thrustN: ${thrustN}, boostThrustN: ${boostThrustN}, exhaustSpeedMS: ${exhaustSpeedMS}, lengthM: ${lengthM}, widthM: ${widthM}, heightM: ${heightM}, engineCount: ${engineCount}, wheelCount: ${wheelCount}, recommendedStepS: ${recommendedStepS}, longestStepS: ${longestStepS}, startHeightM: ${startHeightM}, startSpeedMS: ${startSpeedMS}, runwayLengthM: ${runwayLengthM}, WHEELS: ${WHEELS}, topSpeedMS: ${topSpeedMS}, powerW: ${powerW}, armorMm: ${armorMm}, crewCount: ${crewCount}, driveKind: ${driveKind}, ROLE: ${ROLE}, WEAPONS: ${WEAPONS}, previewImage: ${previewImage}, assemblyId: ${assemblyId}, assemblyCid: ${assemblyCid}, rocCid: ${rocCid}, stageCount: ${stageCount}, parachuteCount: ${parachuteCount}, emptyInertiaKgM2: ${emptyInertiaKgM2}}';
   }
 }
 
@@ -716,7 +742,7 @@ class PVDBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(42);
+    fbBuilder.startTable(48);
   }
 
   int addVehicleIdOffset(int? offset) {
@@ -887,6 +913,30 @@ class PVDBuilder {
     fbBuilder.addOffset(41, offset);
     return fbBuilder.offset;
   }
+  int addAssemblyIdOffset(int? offset) {
+    fbBuilder.addOffset(42, offset);
+    return fbBuilder.offset;
+  }
+  int addAssemblyCidOffset(int? offset) {
+    fbBuilder.addOffset(43, offset);
+    return fbBuilder.offset;
+  }
+  int addRocCidOffset(int? offset) {
+    fbBuilder.addOffset(44, offset);
+    return fbBuilder.offset;
+  }
+  int addStageCount(int? STAGE_COUNT) {
+    fbBuilder.addInt16(45, STAGE_COUNT);
+    return fbBuilder.offset;
+  }
+  int addParachuteCount(int? PARACHUTE_COUNT) {
+    fbBuilder.addInt16(46, PARACHUTE_COUNT);
+    return fbBuilder.offset;
+  }
+  int addEmptyInertiaKgM2(int offset) {
+    fbBuilder.addStruct(47, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -936,6 +986,12 @@ class PVDObjectBuilder extends fb.ObjectBuilder {
   final String? _ROLE;
   final List<PVDWeaponObjectBuilder>? _WEAPONS;
   final OPPAssetRefObjectBuilder? _PREVIEW_IMAGE;
+  final String? _ASSEMBLY_ID;
+  final String? _ASSEMBLY_CID;
+  final String? _ROC_CID;
+  final int? _STAGE_COUNT;
+  final int? _PARACHUTE_COUNT;
+  final PVSVectorObjectBuilder? _EMPTY_INERTIA_KG_M2;
 
   PVDObjectBuilder({
     String? VEHICLE_ID,
@@ -1011,6 +1067,18 @@ class PVDObjectBuilder extends fb.ObjectBuilder {
     List<PVDWeaponObjectBuilder>? WEAPONS,
     OPPAssetRefObjectBuilder? PREVIEW_IMAGE,
     OPPAssetRefObjectBuilder? previewImage,
+    String? ASSEMBLY_ID,
+    String? assemblyId,
+    String? ASSEMBLY_CID,
+    String? assemblyCid,
+    String? ROC_CID,
+    String? rocCid,
+    int? STAGE_COUNT,
+    int? stageCount,
+    int? PARACHUTE_COUNT,
+    int? parachuteCount,
+    PVSVectorObjectBuilder? EMPTY_INERTIA_KG_M2,
+    PVSVectorObjectBuilder? emptyInertiaKgM2,
   })
       : _VEHICLE_ID = vehicleId ?? VEHICLE_ID,
         _MODULE_ID = moduleId ?? MODULE_ID,
@@ -1053,7 +1121,13 @@ class PVDObjectBuilder extends fb.ObjectBuilder {
         _DRIVE_KIND = driveKind ?? DRIVE_KIND,
         _ROLE = ROLE,
         _WEAPONS = WEAPONS,
-        _PREVIEW_IMAGE = previewImage ?? PREVIEW_IMAGE;
+        _PREVIEW_IMAGE = previewImage ?? PREVIEW_IMAGE,
+        _ASSEMBLY_ID = assemblyId ?? ASSEMBLY_ID,
+        _ASSEMBLY_CID = assemblyCid ?? ASSEMBLY_CID,
+        _ROC_CID = rocCid ?? ROC_CID,
+        _STAGE_COUNT = stageCount ?? STAGE_COUNT,
+        _PARACHUTE_COUNT = parachuteCount ?? PARACHUTE_COUNT,
+        _EMPTY_INERTIA_KG_M2 = emptyInertiaKgM2 ?? EMPTY_INERTIA_KG_M2;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1086,7 +1160,13 @@ class PVDObjectBuilder extends fb.ObjectBuilder {
     final int? WEAPONSOffset = _WEAPONS == null ? null
         : fbBuilder.writeList(_WEAPONS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? PREVIEW_IMAGEOffset = _PREVIEW_IMAGE?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(42);
+    final int? ASSEMBLY_IDOffset = _ASSEMBLY_ID == null ? null
+        : fbBuilder.writeString(_ASSEMBLY_ID!);
+    final int? ASSEMBLY_CIDOffset = _ASSEMBLY_CID == null ? null
+        : fbBuilder.writeString(_ASSEMBLY_CID!);
+    final int? ROC_CIDOffset = _ROC_CID == null ? null
+        : fbBuilder.writeString(_ROC_CID!);
+    fbBuilder.startTable(48);
     fbBuilder.addOffset(0, VEHICLE_IDOffset);
     fbBuilder.addOffset(1, MODULE_IDOffset);
     fbBuilder.addOffset(2, MODULE_VERSIONOffset);
@@ -1135,6 +1215,14 @@ class PVDObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(39, ROLEOffset);
     fbBuilder.addOffset(40, WEAPONSOffset);
     fbBuilder.addOffset(41, PREVIEW_IMAGEOffset);
+    fbBuilder.addOffset(42, ASSEMBLY_IDOffset);
+    fbBuilder.addOffset(43, ASSEMBLY_CIDOffset);
+    fbBuilder.addOffset(44, ROC_CIDOffset);
+    fbBuilder.addInt16(45, _STAGE_COUNT);
+    fbBuilder.addInt16(46, _PARACHUTE_COUNT);
+    if (_EMPTY_INERTIA_KG_M2 != null) {
+      fbBuilder.addStruct(47, _EMPTY_INERTIA_KG_M2!.finish(fbBuilder));
+    }
     return fbBuilder.endTable();
   }
 

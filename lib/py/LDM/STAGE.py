@@ -279,8 +279,90 @@ class STAGE(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
         return o == 0
 
+    # Rated axial structural load limit of this stage, N. NaN: not stated.
+    # STAGE
+    def MAX_AXIAL_LOAD_N(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Rated lateral bending moment limit of this stage, N*m. NaN: not stated.
+    # STAGE
+    def MAX_BENDING_MOMENT_NM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Rated maximum dynamic pressure limit, Pa. NaN: not stated.
+    # STAGE
+    def MAX_DYNAMIC_PRESSURE_PA(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Rated stagnation heat flux limit, W/m^2. NaN: not stated.
+    # STAGE
+    def MAX_HEAT_FLUX_W_M2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Separation impulse applied when this stage jettisons, N*s. NaN: not stated.
+    # STAGE
+    def SEPARATION_IMPULSE_NS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Published stage unit cost, USD. NaN: not stated.
+    # STAGE
+    def UNIT_COST_USD(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Calendar year of UNIT_COST_USD. -1: not stated.
+    # STAGE
+    def COST_YEAR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int16Flags, o + self._tab.Pos)
+        return -1
+
+    # Mechanical mating interfaces supported by this stage.
+    # STAGE
+    def ATTACH_INTERFACES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from ROCAttachInterface import ROCAttachInterface
+            obj = ROCAttachInterface()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # STAGE
+    def ATTACH_INTERFACESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # STAGE
+    def ATTACH_INTERFACESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        return o == 0
+
 def STAGEStart(builder):
-    builder.StartObject(22)
+    builder.StartObject(30)
 
 def Start(builder):
     STAGEStart(builder)
@@ -465,6 +547,66 @@ def STAGECreateAERO_POLARVector(builder, data):
 def CreateAERO_POLARVector(builder, data):
     return STAGECreateAERO_POLARVector(builder, data)
 
+def STAGEAddMAX_AXIAL_LOAD_N(builder, MAX_AXIAL_LOAD_N):
+    builder.PrependFloat64Slot(22, MAX_AXIAL_LOAD_N, float('nan'))
+
+def AddMAX_AXIAL_LOAD_N(builder, MAX_AXIAL_LOAD_N):
+    STAGEAddMAX_AXIAL_LOAD_N(builder, MAX_AXIAL_LOAD_N)
+
+def STAGEAddMAX_BENDING_MOMENT_NM(builder, MAX_BENDING_MOMENT_NM):
+    builder.PrependFloat64Slot(23, MAX_BENDING_MOMENT_NM, float('nan'))
+
+def AddMAX_BENDING_MOMENT_NM(builder, MAX_BENDING_MOMENT_NM):
+    STAGEAddMAX_BENDING_MOMENT_NM(builder, MAX_BENDING_MOMENT_NM)
+
+def STAGEAddMAX_DYNAMIC_PRESSURE_PA(builder, MAX_DYNAMIC_PRESSURE_PA):
+    builder.PrependFloat64Slot(24, MAX_DYNAMIC_PRESSURE_PA, float('nan'))
+
+def AddMAX_DYNAMIC_PRESSURE_PA(builder, MAX_DYNAMIC_PRESSURE_PA):
+    STAGEAddMAX_DYNAMIC_PRESSURE_PA(builder, MAX_DYNAMIC_PRESSURE_PA)
+
+def STAGEAddMAX_HEAT_FLUX_W_M2(builder, MAX_HEAT_FLUX_W_M2):
+    builder.PrependFloat64Slot(25, MAX_HEAT_FLUX_W_M2, float('nan'))
+
+def AddMAX_HEAT_FLUX_W_M2(builder, MAX_HEAT_FLUX_W_M2):
+    STAGEAddMAX_HEAT_FLUX_W_M2(builder, MAX_HEAT_FLUX_W_M2)
+
+def STAGEAddSEPARATION_IMPULSE_NS(builder, SEPARATION_IMPULSE_NS):
+    builder.PrependFloat64Slot(26, SEPARATION_IMPULSE_NS, float('nan'))
+
+def AddSEPARATION_IMPULSE_NS(builder, SEPARATION_IMPULSE_NS):
+    STAGEAddSEPARATION_IMPULSE_NS(builder, SEPARATION_IMPULSE_NS)
+
+def STAGEAddUNIT_COST_USD(builder, UNIT_COST_USD):
+    builder.PrependFloat64Slot(27, UNIT_COST_USD, float('nan'))
+
+def AddUNIT_COST_USD(builder, UNIT_COST_USD):
+    STAGEAddUNIT_COST_USD(builder, UNIT_COST_USD)
+
+def STAGEAddCOST_YEAR(builder, COST_YEAR):
+    builder.PrependInt16Slot(28, COST_YEAR, -1)
+
+def AddCOST_YEAR(builder, COST_YEAR):
+    STAGEAddCOST_YEAR(builder, COST_YEAR)
+
+def STAGEAddATTACH_INTERFACES(builder, ATTACH_INTERFACES):
+    builder.PrependUOffsetTRelativeSlot(29, flatbuffers.number_types.UOffsetTFlags.py_type(ATTACH_INTERFACES), 0)
+
+def AddATTACH_INTERFACES(builder, ATTACH_INTERFACES):
+    STAGEAddATTACH_INTERFACES(builder, ATTACH_INTERFACES)
+
+def STAGEStartATTACH_INTERFACESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartATTACH_INTERFACESVector(builder, numElems):
+    return STAGEStartATTACH_INTERFACESVector(builder, numElems)
+
+def STAGECreateATTACH_INTERFACESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateATTACH_INTERFACESVector(builder, data):
+    return STAGECreateATTACH_INTERFACESVector(builder, data)
+
 def STAGEEnd(builder):
     return builder.EndObject()
 
@@ -473,6 +615,7 @@ def End(builder):
 
 import ENGINE
 import ROCAeroPolarPoint
+import ROCAttachInterface
 import ROCFigureSource
 try:
     from typing import List
@@ -506,6 +649,14 @@ class STAGET(object):
         SEPARATION_OFFSET_S = float('nan'),
         DROP_ON_BURNOUT = True,
         AERO_POLAR = None,
+        MAX_AXIAL_LOAD_N = float('nan'),
+        MAX_BENDING_MOMENT_NM = float('nan'),
+        MAX_DYNAMIC_PRESSURE_PA = float('nan'),
+        MAX_HEAT_FLUX_W_M2 = float('nan'),
+        SEPARATION_IMPULSE_NS = float('nan'),
+        UNIT_COST_USD = float('nan'),
+        COST_YEAR = -1,
+        ATTACH_INTERFACES = None,
     ):
         self.STAGE_NUMBER = STAGE_NUMBER  # type: int
         self.ENGINES = ENGINES  # type: Optional[List[ENGINE.ENGINET]]
@@ -529,6 +680,14 @@ class STAGET(object):
         self.SEPARATION_OFFSET_S = SEPARATION_OFFSET_S  # type: float
         self.DROP_ON_BURNOUT = DROP_ON_BURNOUT  # type: bool
         self.AERO_POLAR = AERO_POLAR  # type: Optional[List[ROCAeroPolarPoint.ROCAeroPolarPointT]]
+        self.MAX_AXIAL_LOAD_N = MAX_AXIAL_LOAD_N  # type: float
+        self.MAX_BENDING_MOMENT_NM = MAX_BENDING_MOMENT_NM  # type: float
+        self.MAX_DYNAMIC_PRESSURE_PA = MAX_DYNAMIC_PRESSURE_PA  # type: float
+        self.MAX_HEAT_FLUX_W_M2 = MAX_HEAT_FLUX_W_M2  # type: float
+        self.SEPARATION_IMPULSE_NS = SEPARATION_IMPULSE_NS  # type: float
+        self.UNIT_COST_USD = UNIT_COST_USD  # type: float
+        self.COST_YEAR = COST_YEAR  # type: int
+        self.ATTACH_INTERFACES = ATTACH_INTERFACES  # type: Optional[List[ROCAttachInterface.ROCAttachInterfaceT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -597,6 +756,21 @@ class STAGET(object):
                 else:
                     rOCAeroPolarPoint_ = ROCAeroPolarPoint.ROCAeroPolarPointT.InitFromObj(STAGE.AERO_POLAR(i))
                     self.AERO_POLAR.append(rOCAeroPolarPoint_)
+        self.MAX_AXIAL_LOAD_N = STAGE.MAX_AXIAL_LOAD_N()
+        self.MAX_BENDING_MOMENT_NM = STAGE.MAX_BENDING_MOMENT_NM()
+        self.MAX_DYNAMIC_PRESSURE_PA = STAGE.MAX_DYNAMIC_PRESSURE_PA()
+        self.MAX_HEAT_FLUX_W_M2 = STAGE.MAX_HEAT_FLUX_W_M2()
+        self.SEPARATION_IMPULSE_NS = STAGE.SEPARATION_IMPULSE_NS()
+        self.UNIT_COST_USD = STAGE.UNIT_COST_USD()
+        self.COST_YEAR = STAGE.COST_YEAR()
+        if not STAGE.ATTACH_INTERFACESIsNone():
+            self.ATTACH_INTERFACES = []
+            for i in range(STAGE.ATTACH_INTERFACESLength()):
+                if STAGE.ATTACH_INTERFACES(i) is None:
+                    self.ATTACH_INTERFACES.append(None)
+                else:
+                    rOCAttachInterface_ = ROCAttachInterface.ROCAttachInterfaceT.InitFromObj(STAGE.ATTACH_INTERFACES(i))
+                    self.ATTACH_INTERFACES.append(rOCAttachInterface_)
 
     # STAGET
     def Pack(self, builder):
@@ -636,6 +810,14 @@ class STAGET(object):
             for i in reversed(range(len(self.AERO_POLAR))):
                 builder.PrependUOffsetTRelative(AERO_POLARlist[i])
             AERO_POLAR = builder.EndVector()
+        if self.ATTACH_INTERFACES is not None:
+            ATTACH_INTERFACESlist = []
+            for i in range(len(self.ATTACH_INTERFACES)):
+                ATTACH_INTERFACESlist.append(self.ATTACH_INTERFACES[i].Pack(builder))
+            STAGEStartATTACH_INTERFACESVector(builder, len(self.ATTACH_INTERFACES))
+            for i in reversed(range(len(self.ATTACH_INTERFACES))):
+                builder.PrependUOffsetTRelative(ATTACH_INTERFACESlist[i])
+            ATTACH_INTERFACES = builder.EndVector()
         STAGEStart(builder)
         STAGEAddSTAGE_NUMBER(builder, self.STAGE_NUMBER)
         if self.ENGINES is not None:
@@ -665,5 +847,14 @@ class STAGET(object):
         STAGEAddDROP_ON_BURNOUT(builder, self.DROP_ON_BURNOUT)
         if self.AERO_POLAR is not None:
             STAGEAddAERO_POLAR(builder, AERO_POLAR)
+        STAGEAddMAX_AXIAL_LOAD_N(builder, self.MAX_AXIAL_LOAD_N)
+        STAGEAddMAX_BENDING_MOMENT_NM(builder, self.MAX_BENDING_MOMENT_NM)
+        STAGEAddMAX_DYNAMIC_PRESSURE_PA(builder, self.MAX_DYNAMIC_PRESSURE_PA)
+        STAGEAddMAX_HEAT_FLUX_W_M2(builder, self.MAX_HEAT_FLUX_W_M2)
+        STAGEAddSEPARATION_IMPULSE_NS(builder, self.SEPARATION_IMPULSE_NS)
+        STAGEAddUNIT_COST_USD(builder, self.UNIT_COST_USD)
+        STAGEAddCOST_YEAR(builder, self.COST_YEAR)
+        if self.ATTACH_INTERFACES is not None:
+            STAGEAddATTACH_INTERFACES(builder, ATTACH_INTERFACES)
         STAGE = STAGEEnd(builder)
         return STAGE

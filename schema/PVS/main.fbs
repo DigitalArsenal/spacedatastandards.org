@@ -1,5 +1,5 @@
-// Hash: f49bb8f7a3ec449378c7e56faede8ddffb8f7ed75aa96f0a1fe0c2c837a5cf0b
-// Version: 1.381.1
+// Hash: 3670db20a100e0525a5b1b0fa5f3ae865e6eae871b7c3e891439dea31782f219
+// Version: 1.381.2
 // -----------------------------------END_HEADER
 include "../RFM/main.fbs";
 include "../SHC/main.fbs";
@@ -92,7 +92,21 @@ enum pvsAssist : ubyte {
   POINT_TO_TARGET,
   /// Flies to PVSControls.TARGET_NAIF_ID, turns around, brakes and enters an
   /// orbit around it. PVSOutput.TRANSFER_PHASE says how far it is.
-  TRANSFER_TO_TARGET
+  TRANSFER_TO_TARGET,
+  /// Nose along orbital angular momentum (+normal).
+  POINT_NORMAL,
+  /// Nose against orbital angular momentum (-normal).
+  POINT_ANTI_NORMAL,
+  /// Closed-loop rocket ascent guidance (pitch program + PEG).
+  ASCENT_GUIDANCE,
+  /// Closed-loop powered descent and landing guidance.
+  POWERED_DESCENT,
+  /// Hover hold over surface or landing pad.
+  HOVER_HOLD,
+  /// Automated booster boostback, entry, and VTVL/catch recovery guidance.
+  BOOSTER_RECOVERY,
+  /// Autonomous surface waypoint route following.
+  FOLLOW_ROUTE
 }
 
 /// How PVSStartState places the vehicle. Append new values only; never reorder or
@@ -111,7 +125,15 @@ enum pvsPlacement : ubyte {
   /// In a circular orbit the module works out, from ORBIT_HEIGHT_M,
   /// ORBIT_NORMAL_INERTIAL and ORBIT_SIDE_INERTIAL. Position, velocity and
   /// attitude are not read.
-  CIRCULAR_ORBIT
+  CIRCULAR_ORBIT,
+  /// Standing vertically clamped on a real launch pad ($SIT.LAUNCH_PAD_SPEC).
+  ON_PAD,
+  /// Standing on deployed landing legs on a solid celestial body.
+  ON_LEGS,
+  /// Mechanically docked to a target spacecraft or station port.
+  DOCKED,
+  /// Stowed and tied down inside a carrier payload bay.
+  STOWED
 }
 
 /// How far a TRANSFER_TO_TARGET has come. Append new values only; never reorder
@@ -150,7 +172,17 @@ enum pvsPhase : ubyte {
   /// Flying where it does not.
   IN_SPACE,
   /// Wrecked. The state no longer changes until a new START.
-  WRECKED
+  WRECKED,
+  /// Clamped on launch pad awaiting liftoff release.
+  ON_PAD,
+  /// Landed and resting on landing legs.
+  ON_LEGS,
+  /// Docked to another orbital spacecraft or station.
+  DOCKED,
+  /// Floating on ocean water following splashdown.
+  SPLASHED_DOWN,
+  /// Captured and supported by launch tower catch arms.
+  CAUGHT
 }
 
 /// The surface PVSInstruments.ALTITUDE_M is measured from. Append new values
@@ -220,7 +252,19 @@ enum pvsWarning : ubyte {
   /// retrograde one is flown instead.
   NO_CLOSED_ORBIT,
   /// So fast that Newtonian motion no longer holds.
-  NEAR_LIGHT_SPEED
+  NEAR_LIGHT_SPEED,
+  /// Aerothermal heat flux exceeded structural thermal limit.
+  OVERHEAT,
+  /// Structural axial or bending Margin of Safety went negative.
+  STRUCTURAL_OVERLOAD,
+  /// Parachute deployed outside its dynamic-pressure or speed envelope.
+  CHUTE_SHRED,
+  /// Launch escape or abort sequence is active.
+  ABORT_ACTIVE,
+  /// Engines running while pad hold-down clamps remain engaged.
+  PAD_CLAMPED,
+  /// Trajectory or catch approach outside safety corridor.
+  OUT_OF_CORRIDOR
 }
 
 /// What a moving part is. Append new values only; never reorder or reuse
@@ -249,7 +293,21 @@ enum pvsPartKind : ubyte {
   BARREL,
   /// The track on the left and on the right side of a tracked vehicle.
   TRACK_LEFT,
-  TRACK_RIGHT
+  TRACK_RIGHT,
+  GRID_FIN,
+  LANDING_LEG,
+  DOCKING_PORT,
+  CATCH_ARM,
+  CREW_ARM,
+  LIFT,
+  HATCH,
+  RAMP,
+  HOIST,
+  TIE_DOWN,
+  PARACHUTE_CANOPY,
+  FAIRING_HALF,
+  ROBOTIC_ARM_JOINT,
+  HOLD_DOWN_CLAMP
 }
 
 /// Which side of the vehicle a part is on. Append new values only; never
@@ -271,6 +329,131 @@ enum pvsProjectileKind : ubyte {
   AUTOCANNON,
   MACHINE_GUN,
   LASER
+}
+
+/// Physical cause of a vehicle structural failure or breakup. Append new values only.
+enum pvsBreakupCause : ubyte {
+  UNSPECIFIED = 0,
+  OVERLOAD_AXIAL = 1,
+  OVERLOAD_BENDING = 2,
+  OVERHEAT = 3,
+  IMPACT = 4,
+  CHUTE_SHRED = 5,
+  ENGINE_FAILURE = 6,
+  RANGE_SAFETY_FTS = 7
+}
+
+/// Deployment state of one parachute stage or canopy. Append new values only.
+enum pvsParachutePhase : ubyte {
+  STOWED = 0,
+  DEPLOYING = 1,
+  INFLATING = 2,
+  FULL = 3,
+  SHREDDED = 4,
+  CUT_AWAY = 5
+}
+
+/// Capture state of a booster tower catch sequence. Append new values only.
+enum pvsCatchPhase : ubyte {
+  NONE = 0,
+  APPROACH = 1,
+  IN_CORRIDOR = 2,
+  ARM_CLOSING = 3,
+  CAPTURED = 4,
+  MISSED = 5
+}
+
+/// Deterministic ocean sea-state summary passed to WASM buoyancy solvers (matches OceanSpectrum.cpp).
+table PVSOceanState {
+  /// True when vehicle position lies over navigable ocean water.
+  OVER_WATER: bool = false;
+  /// Local mean sea-surface elevation above reference ellipsoid, m.
+  MEAN_SURFACE_HEIGHT_M: double = nan;
+  /// Local instantaneous displaced wave height above mean surface, m.
+  WAVE_HEIGHT_M: double = nan;
+  /// Local wave surface outward normal in body-fixed ENU axes.
+  WAVE_NORMAL_ENU: PVSVector;
+  /// Local orbital water particle velocity in ENU axes, m/s.
+  WATER_VELOCITY_ENU_M_S: PVSVector;
+  /// Significant wave height (Hs) driving sea state, m.
+  SIGNIFICANT_WAVE_HEIGHT_M: float = nan;
+  /// Surface wind speed and heading used by JONSWAP spectrum, m/s and rad.
+  WIND_SPEED_M_S: float = nan;
+  WIND_HEADING_RAD: float = nan;
+}
+
+/// Event emitted when a stage, strap-on booster, or fairing half separates into a live child actor.
+table PVSStageSeparationEvent {
+  /// Unique identifier for the newly spawned child actor.
+  CHILD_ACTOR_ID: string (required);
+  /// Part or sub-assembly ID within the parent $VAS/$VAM.
+  SUBASSEMBLY_ID: string;
+  /// Stage index that separated.
+  STAGE_INDEX: int16 = -1;
+  /// Initial state of the child actor in the center's fixed frame, m and m/s.
+  POSITION_FIXED_M: PVSVector;
+  VELOCITY_FIXED_M_S: PVSVector;
+  BODY_TO_FIXED: PVSQuaternion;
+  BODY_RATES_FIXED_RAD_S: PVSVector;
+  /// Remaining dry and propellant mass of the separated sub-stack, kg.
+  DRY_MASS_KG: double = nan;
+  PROPELLANT_MASS_KG: double = nan;
+  /// Separation epoch in simulation seconds.
+  EVENT_SIM_TIME_S: double = nan;
+}
+
+/// Lightweight breakup trigger emitted on 120 Hz $PVS; downstream blast/damage modules emit full $BLT/$DMG.
+table PVSBreakupEvent {
+  EVENT_ID: string (required);
+  CAUSE: pvsBreakupCause = UNSPECIFIED;
+  /// Part instance ID where structural or thermal failure initiated.
+  FAILED_PART_ID: string;
+  /// Location and velocity of breakup in center fixed axes, m and m/s.
+  POSITION_FIXED_M: PVSVector;
+  VELOCITY_FIXED_M_S: PVSVector;
+  /// Remaining liquid/solid propellant mass available for deflagration ($BLT), kg.
+  PROPELLANT_MASS_KG: double = nan;
+  /// Propellant chemistry label (e.g. "LOX/RP-1", "LOX/CH4", "LOX/LH2", "APCP").
+  PROPELLANT_TYPE: string;
+  /// Peak impact or overload energy, J.
+  FAILURE_ENERGY_J: double = nan;
+  EVENT_SIM_TIME_S: double = nan;
+}
+
+/// Live physical state of one parachute canopy for single-draw instanced ParachuteBatch rendering.
+table PVSParachuteState {
+  CHUTE_INDEX: ubyte = 0;
+  PHASE: pvsParachutePhase = STOWED;
+  /// Canopy inflation fraction [0, 1].
+  INFLATION_FRACTION: float = nan;
+  /// Riser attachment point in body axes, m.
+  ANCHOR_BODY_M: PVSVector;
+  /// Canopy axis orientation in body axes (from anchor toward canopy apex).
+  CANOPY_TO_BODY: PVSQuaternion;
+  /// Effective inflated canopy radius and riser length, m.
+  CANOPY_RADIUS_M: float = nan;
+  RISER_LENGTH_M: float = nan;
+  /// Current aerodynamic tension on risers, N.
+  TENSION_N: double = nan;
+}
+
+/// Live ocean splashdown buoyancy and uprighting state.
+table PVSBuoyancyState {
+  SUBMERGED_VOLUME_M3: double = nan;
+  DRAFT_M: float = nan;
+  BUOYANCY_FORCE_N: double = nan;
+  UPRIGHTING_BAGS_INFLATION: float = nan;
+  STABLE_UPRIGHT: bool = false;
+}
+
+/// Live booster tower catch-arm state.
+table PVSCatchState {
+  PHASE: pvsCatchPhase = NONE;
+  TOWER_SITE_ID: string;
+  /// Lateral and vertical offset from nominal catch point, m.
+  OFFSET_TOWER_M: PVSVector;
+  CLOSING_SPEED_M_S: float = nan;
+  ARM_CLOSURE_FRACTION: float = nan;
 }
 
 /// Starts a session, or starts it over.
@@ -303,6 +486,12 @@ table PVSStartState {
   /// PVSOutput.CHECKPOINT of the same module version and vehicle. When it is
   /// given the session goes on from there and only VEHICLE_ID is read beside it.
   CHECKPOINT: [ubyte];
+  /// CIDv1 of a compiled $VAS assembly for data-driven multi-part flight.
+  ASSEMBLY_CID: string;
+  /// Real launch complex $SIT.ID for ON_PAD placement.
+  PAD_SITE_ID: string;
+  /// Optional inline compiled $VAS bytes for offline/unsaved VAB test flights.
+  ASSEMBLY_BYTES: [ubyte];
 }
 
 /// The pilot's controls, held over the whole call. The table is sent as a whole:
@@ -357,6 +546,20 @@ table PVSControls {
   /// True fires the main weapon, or the secondary one, whenever it is ready.
   FIRE_PRIMARY: bool = false;
   FIRE_SECONDARY: bool = false;
+  /// True triggers the next staging event in the compiled assembly.
+  STAGE_TRIGGER: bool = false;
+  /// True initiates launch escape / flight abort sequence.
+  ABORT_TRIGGER: bool = false;
+  /// True commands release of pad hold-down clamps once thrust permits.
+  RELEASE_CLAMPS: bool = false;
+  /// True commands next parachute stage deployment.
+  DEPLOY_CHUTES: bool = false;
+  /// True enables reaction control thrusters.
+  RCS_ENABLED: bool = false;
+  /// Bitmask of active $VAS flight action groups (bit i = group i).
+  ACTION_GROUP_MASK: uint32 = 0;
+  /// Aerodynamic grid-fin / body-flap control authority gain [0, 1].
+  GRID_FIN_GAIN: float = nan;
 }
 
 /// A body that attracts the vehicle, at the start of the call it is sent on. From
@@ -488,6 +691,8 @@ table PVSInput {
   GROUND: PVSGround;
   /// Asks for PVSOutput.CHECKPOINT.
   WANT_CHECKPOINT: bool = false;
+  /// Deterministic ocean sea-state summary for splashdown buoyancy solvers.
+  OCEAN: PVSOceanState;
 }
 
 /// What the pilot's instruments show, computed by the module.
@@ -547,6 +752,19 @@ table PVSInstruments {
   TARGET_SPEED_M_S: double = nan;
   /// Until TRANSFER_TO_TARGET is in orbit there, s.
   TIME_TO_ARRIVAL_S: double = nan;
+  /// Freestream aerodynamic dynamic pressure, Pa.
+  DYNAMIC_PRESSURE_PA: double = nan;
+  /// Convective stagnation heat flux (Sutton-Graves), W/m^2.
+  STAGNATION_HEAT_FLUX_W_M2: double = nan;
+  /// Active flight stage index (0 = liftoff stage); -1 when unstaged.
+  ACTIVE_STAGE_INDEX: int16 = -1;
+  /// Current thrust-to-weight ratio relative to local gravity.
+  TWR_CURRENT: float = nan;
+  /// Unit navball direction vectors in body axes (computed in WASM, zero JS orbital math).
+  PROGRADE_BODY: PVSVector;
+  RADIAL_OUT_BODY: PVSVector;
+  NORMAL_BODY: PVSVector;
+  TARGET_BODY: PVSVector;
 }
 
 /// One engine or motor.
@@ -687,6 +905,18 @@ table PVSOutput {
   WEAPONS: [PVSWeaponState];
   /// Every shot fired during this call. Empty is none.
   SHOTS: [PVSShot];
+  /// Stage, booster, or fairing separations occurring during this step.
+  STAGE_SEPARATION_EVENTS: [PVSStageSeparationEvent];
+  /// Lightweight structural/thermal/impact failure triggers feeding $BLT/$DMG.
+  BREAKUP_EVENTS: [PVSBreakupEvent];
+  /// Live parachute canopy states for single-draw ParachuteBatch rendering.
+  PARACHUTE_STATES: [PVSParachuteState];
+  /// Ocean splashdown buoyancy and uprighting state when over water.
+  BUOYANCY_STATE: PVSBuoyancyState;
+  /// Booster tower catch corridor and capture state.
+  CATCH_STATE: PVSCatchState;
+  /// True while pad hold-down clamps mechanically restrain the vehicle.
+  CLAMPS_LOCKED: bool = false;
 }
 
 /// Piloted Vehicle Step

@@ -119,3 +119,5 @@ class RecordTypeExtended(object):
     FIR = 360
     SVC = 361
     BLT = 362
+    VAS = 363
+    WLD = 364

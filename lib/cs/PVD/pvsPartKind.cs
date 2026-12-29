@@ -30,4 +30,18 @@ public enum pvsPartKind : byte
   /// The track on the left and on the right side of a tracked vehicle.
   TRACK_LEFT = 15,
   TRACK_RIGHT = 16,
+  GRID_FIN = 17,
+  LANDING_LEG = 18,
+  DOCKING_PORT = 19,
+  CATCH_ARM = 20,
+  CREW_ARM = 21,
+  LIFT = 22,
+  HATCH = 23,
+  RAMP = 24,
+  HOIST = 25,
+  TIE_DOWN = 26,
+  PARACHUTE_CANOPY = 27,
+  FAIRING_HALF = 28,
+  ROBOTIC_ARM_JOINT = 29,
+  HOLD_DOWN_CLAMP = 30,
 };

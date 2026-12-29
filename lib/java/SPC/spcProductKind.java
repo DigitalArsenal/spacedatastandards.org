@@ -9,8 +9,24 @@ public final class spcProductKind {
   public static final byte UNSPECIFIED = 0;
   public static final byte BUS = 1;
   public static final byte PAYLOAD = 2;
+  /**
+   * Rocket stage or propellant tank assembly.
+   */
+  public static final byte LAUNCH_STAGE = 3;
+  /**
+   * Rocket engine, thruster, or solid motor assembly.
+   */
+  public static final byte PROPULSION = 4;
+  /**
+   * Fairing, interstage, adapter, decoupler, or truss module.
+   */
+  public static final byte STRUCTURE = 5;
+  /**
+   * Parachute pack, heat shield, grid fin, or landing leg assembly.
+   */
+  public static final byte RECOVERY = 6;
 
-  public static final String[] names = { "UNSPECIFIED", "BUS", "PAYLOAD", };
+  public static final String[] names = { "UNSPECIFIED", "BUS", "PAYLOAD", "LAUNCH_STAGE", "PROPULSION", "STRUCTURE", "RECOVERY", };
 
   public static String name(int e) { return names[e]; }
 }

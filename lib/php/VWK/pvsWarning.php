@@ -46,6 +46,18 @@ class pvsWarning
     const NO_CLOSED_ORBIT = 19;
     /// So fast that Newtonian motion no longer holds.
     const NEAR_LIGHT_SPEED = 20;
+    /// Aerothermal heat flux exceeded structural thermal limit.
+    const OVERHEAT = 21;
+    /// Structural axial or bending Margin of Safety went negative.
+    const STRUCTURAL_OVERLOAD = 22;
+    /// Parachute deployed outside its dynamic-pressure or speed envelope.
+    const CHUTE_SHRED = 23;
+    /// Launch escape or abort sequence is active.
+    const ABORT_ACTIVE = 24;
+    /// Engines running while pad hold-down clamps remain engaged.
+    const PAD_CLAMPED = 25;
+    /// Trajectory or catch approach outside safety corridor.
+    const OUT_OF_CORRIDOR = 26;
 
     private static $names = array(
         pvsWarning::UNSPECIFIED=>"UNSPECIFIED",
@@ -69,6 +81,12 @@ class pvsWarning
         pvsWarning::IMPACT_COURSE=>"IMPACT_COURSE",
         pvsWarning::NO_CLOSED_ORBIT=>"NO_CLOSED_ORBIT",
         pvsWarning::NEAR_LIGHT_SPEED=>"NEAR_LIGHT_SPEED",
+        pvsWarning::OVERHEAT=>"OVERHEAT",
+        pvsWarning::STRUCTURAL_OVERLOAD=>"STRUCTURAL_OVERLOAD",
+        pvsWarning::CHUTE_SHRED=>"CHUTE_SHRED",
+        pvsWarning::ABORT_ACTIVE=>"ABORT_ACTIVE",
+        pvsWarning::PAD_CLAMPED=>"PAD_CLAMPED",
+        pvsWarning::OUT_OF_CORRIDOR=>"OUT_OF_CORRIDOR",
     );
 
     public static function Name($e)

@@ -1,0 +1,234 @@
+// Hash: 812fb62de602063195ae9fbd6dc0616fbc04fd9a6e247ca09162c232b90819dc
+// Version: 1.394.0
+// -----------------------------------END_HEADER
+include "../PVN/main.fbs";
+include "../ROC/main.fbs";
+
+// Vehicle Assembly Specification (VAS)
+// Description
+// Cross-domain multi-part assembly specification spanning launch vehicles,
+// spacecraft, orbital stations, and planetary surface outposts assembled from
+// real SDN hardware records ($ROC, $SPC, $BUS, $PLD, $VAM). Holds the part
+// attachment DAG, radial/mirror symmetry rules, staging and action groups,
+// propellant loading, optional real-alloy parametric structural segments, and
+// compiled mass/CoM/inertia/aerodynamic/structural outputs produced in WASM
+// (analysis/vehicle-compiler).
+//
+// Units are SI and named in fields. Unknown numeric quantities default to NaN;
+// unknown counts default to -1. Every figure basis and assumption is explicit.
+
+/// Domain class of the assembled hardware stack. Append new values only.
+enum vasAssemblyKind : ubyte {
+  UNSPECIFIED = 0,
+  LAUNCH_VEHICLE = 1,
+  SPACECRAFT = 2,
+  ORBITAL_STATION = 3,
+  SURFACE_OUTPOST = 4,
+  SUBASSEMBLY = 5
+}
+
+/// Replication pattern for radially or symmetrically attached parts. Append new values only.
+enum vasSymmetryMode : ubyte {
+  NONE = 0,
+  RADIAL = 1,
+  MIRROR = 2
+}
+
+/// Action bound to a flight key or staging event. Append new values only.
+enum vasActionKind : ubyte {
+  UNSPECIFIED = 0,
+  IGNITE_ENGINE = 1,
+  SHUTDOWN_ENGINE = 2,
+  DECOUPLE = 3,
+  DEPLOY_FAIRING = 4,
+  DEPLOY_PARACHUTE = 5,
+  DEPLOY_LANDING_LEG = 6,
+  TOGGLE_RCS = 7,
+  TOGGLE_SOLAR = 8,
+  TOGGLE_ANTENNA = 9,
+  TOGGLE_DOCKING_PORT = 10,
+  ABORT_ESCAPE = 11,
+  DEPLOY_GRID_FINS = 12,
+  CUSTOM = 13
+}
+
+/// Three-component double vector in SI meters (or kg*m^2 for principal inertia).
+struct VASVector3 {
+  X:double;
+  Y:double;
+  Z:double;
+}
+
+/// Unit quaternion (W scalar part).
+struct VASQuaternion {
+  X:double;
+  Y:double;
+  Z:double;
+  W:double;
+}
+
+/// One placed real-hardware part instance in the assembly tree.
+table VASPart {
+  /// Unique part instance identifier within this $VAS.
+  PART_INSTANCE_ID:string (required);
+  /// Human-readable part label (e.g. "Merlin 1D Cluster (9x)").
+  NAME:string;
+  /// Canonical SDS code of the catalog part record (e.g. "ROC", "SPC", "BUS", "PLD").
+  SOURCE_STANDARD:string;
+  /// Catalog record identifier within SOURCE_STANDARD.
+  SOURCE_ID:string;
+  /// Optional CIDv1 of the exact signed catalog record on SDN.
+  SOURCE_CID:string;
+  /// Optional CIDv1 of the part's $VAM 3D visual asset manifest.
+  VAM_CID:string;
+  /// PART_INSTANCE_ID of the parent part; empty for the root part.
+  PARENT_PART_ID:string;
+  /// Named attach socket ID on the parent part.
+  PARENT_ATTACH_NODE_ID:string;
+  /// Named attach socket ID on this child part.
+  CHILD_ATTACH_NODE_ID:string;
+  /// Symmetry replication mode and copy count (1 = single instance).
+  SYMMETRY_MODE:vasSymmetryMode = NONE;
+  SYMMETRY_COUNT:int16 = 1;
+  /// Local transform in parent frame (or assembly root frame), m and unit quaternion.
+  LOCAL_POSITION_M:VASVector3;
+  LOCAL_ROTATION:VASQuaternion;
+  /// Optional outer diameter / length override for opt-in real-alloy parametric tanks, m.
+  DIAMETER_OVERRIDE_M:double = nan;
+  LENGTH_OVERRIDE_M:double = nan;
+  /// Propellant fill fraction [0, 1] at ignition; NaN for non-propellant parts.
+  PROPELLANT_FILL_FRACTION:double = nan;
+  /// True when propellant may crossfeed across this part's attach node.
+  FUEL_CROSSFEED:bool = false;
+  /// Staging group index (0 = liftoff stage); -1 when not staged.
+  STAGE_GROUP_INDEX:int16 = -1;
+  /// Optional RGBA paint tint (0xRRGGBBAA); 0 leaves default hardware PBR albedo.
+  PAINT_COLOR_RGBA:uint32 = 0;
+  /// True only for opt-in Parametric Structural real-alloy tanks/fairings (Owner D1).
+  IS_PARAMETRIC_ALLOY:bool = false;
+  /// Real aerospace alloy designation (e.g. "Al-Li 2195", "304L Stainless", "CFRP").
+  ALLOY_NAME:string;
+  /// Resolved per-instance dry and propellant mass, kg. NaN until compiled.
+  DRY_MASS_KG:double = nan;
+  PROPELLANT_MASS_KG:double = nan;
+}
+
+/// One ordered staging group fired in sequence during launch or flight.
+table VASStageGroup {
+  /// Stage activation order (0 = first/liftoff ignition).
+  STAGE_INDEX:int16 = 0;
+  /// Short label (e.g. "Liftoff (9x Merlin 1D)", "MECO + Stage Sep").
+  LABEL:string;
+  /// Part instances ignited, decoupled, or deployed when this stage triggers.
+  PART_INSTANCE_IDS:[string];
+  /// Delay after prior stage cutoff before ignition, s. NaN if immediate.
+  IGNITION_DELAY_S:double = nan;
+  /// Separation impulse applied to detached sub-stack, N*s. NaN if none.
+  SEPARATION_IMPULSE_NS:double = nan;
+  /// True when upper stage ignites prior to lower stage separation.
+  HOT_STAGE:bool = false;
+  /// Compiled stage performance budgets (WASM analysis/vehicle-compiler).
+  STAGE_DRY_MASS_KG:double = nan;
+  STAGE_WET_MASS_KG:double = nan;
+  STAGE_THRUST_SL_N:double = nan;
+  STAGE_THRUST_VAC_N:double = nan;
+  STAGE_TWR_SL:double = nan;
+  STAGE_TWR_VAC:double = nan;
+  STAGE_DELTA_V_SL_M_S:double = nan;
+  STAGE_DELTA_V_VAC_M_S:double = nan;
+  STAGE_BURN_TIME_S:double = nan;
+}
+
+/// One flight-key action binding on the assembled vehicle.
+table VASActionGroup {
+  GROUP_INDEX:int16 = 0;
+  KEY_LABEL:string;
+  ACTION_KIND:vasActionKind = UNSPECIFIED;
+  PART_INSTANCE_IDS:[string];
+}
+
+/// Compiled aggregate mass, center of mass, inertia, and delta-v properties.
+table VASMassProperties {
+  DRY_MASS_KG:double = nan;
+  WET_MASS_KG:double = nan;
+  COM_DRY_M:VASVector3;
+  COM_WET_M:VASVector3;
+  /// Principal moments of inertia (Ixx, Iyy, Izz) about CoM, kg*m^2.
+  INERTIA_DRY_KG_M2:VASVector3;
+  INERTIA_WET_KG_M2:VASVector3;
+  LENGTH_M:double = nan;
+  MAX_DIAMETER_M:double = nan;
+  REFERENCE_AREA_M2:double = nan;
+  TOTAL_DELTA_V_VAC_M_S:double = nan;
+  LIFTOFF_TWR_SL:double = nan;
+  /// Published aggregate hardware cost where sourced; NaN if unpublished.
+  ESTIMATED_COST_USD:double = nan;
+  COST_YEAR:int16 = -1;
+}
+
+/// Compiled aerodynamic stability and structural/thermal margin summary.
+table VASStructuralSummary {
+  /// Minimum Margin of Safety across all joints and stages (negative = structural failure).
+  MIN_MARGIN_OF_SAFETY:double = nan;
+  /// PART_INSTANCE_ID governing MIN_MARGIN_OF_SAFETY.
+  CRITICAL_PART_INSTANCE_ID:string;
+  /// Peak evaluated dynamic pressure, Pa.
+  MAX_Q_PA:double = nan;
+  /// Aerodynamic static stability margin in reference calibers (positive = stable).
+  STATIC_STABILITY_MARGIN_CAL:double = nan;
+  /// Center of pressure axial station in assembly frame, m.
+  CP_AXIAL_M:double = nan;
+  /// Peak evaluated root bending moment, N*m.
+  MAX_BENDING_MOMENT_NM:double = nan;
+  /// Peak evaluated axial compressive load, N.
+  MAX_AXIAL_LOAD_N:double = nan;
+  /// Per-part structural utilization ratios aligned 1:1 with VAS.PARTS ([0..1+]).
+  PART_STRESS_RATIOS:[float];
+  /// Per-part thermal utilization ratios aligned 1:1 with VAS.PARTS ([0..1+]).
+  PART_THERMAL_RATIOS:[float];
+}
+
+/// Vehicle Assembly Specification ($VAS)
+table VAS {
+  /// Unique assembly identifier.
+  ID:string (required);
+  /// Human-readable vehicle or outpost name.
+  NAME:string (required);
+  /// SemVer or revision string for this assembly.
+  VERSION:string;
+  ASSEMBLY_KIND:vasAssemblyKind = UNSPECIFIED;
+  DESCRIPTION:string;
+  /// Real-world vehicle preset name if derived from a flown vehicle (e.g. "Falcon 9 Block 5").
+  PRESET_VEHICLE_NAME:string;
+  /// Selected launch complex or target site ($SIT.ID).
+  TARGET_SITE_ID:string;
+  /// Ordered list of parts forming the assembly DAG.
+  PARTS:[VASPart];
+  /// Ordered staging sequence.
+  STAGE_GROUPS:[VASStageGroup];
+  /// Flight-key action bindings.
+  ACTION_GROUPS:[VASActionGroup];
+  /// Compiled mass, inertia, and delta-v rollup.
+  MASS_PROPERTIES:VASMassProperties;
+  /// Compiled aero stability and structural margin rollup.
+  STRUCTURAL_SUMMARY:VASStructuralSummary;
+  /// Compiled aerodynamic polar table across Mach/AoA regimes.
+  AERO_POLAR:[ROCAeroPolarPoint];
+  /// CIDv1 of the baked runtime $VAM composite asset, if generated.
+  COMPILED_VAM_CID:string;
+  /// CIDv1 of the compiled $ROC rocket configuration, if generated.
+  COMPILED_ROC_CID:string;
+  /// $EPM.ORGANIZATION_ID or author key fingerprint of the builder.
+  AUTHOR_EPM_ID:string;
+  /// RFC 3339 UTC creation and modification timestamps.
+  CREATED_AT:string;
+  UPDATED_AT:string;
+  /// Explicit list of any assumed or derived figures carried by parts in this assembly.
+  ASSUMPTIONS:[string];
+  /// Supporting citations for assembly-level figures.
+  FIGURE_SOURCES:[ROCFigureSource];
+  PROVENANCE:PVN;
+}
+
+root_type VAS;
+file_identifier "$VAS";

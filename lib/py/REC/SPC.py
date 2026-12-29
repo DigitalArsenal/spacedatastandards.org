@@ -281,8 +281,54 @@ class SPC(object):
             return obj
         return None
 
+    # Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here).
+    # SPC
+    def ROC_REF_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # SPC
+    def STRUCTURAL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from SPCStructural import SPCStructural
+            obj = SPCStructural()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # SPC
+    def RECOVERY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from SPCRecovery import SPCRecovery
+            obj = SPCRecovery()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Published unit cost, USD. NaN: not stated.
+    # SPC
+    def UNIT_COST_USD(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Calendar year of UNIT_COST_USD. -1: not stated.
+    # SPC
+    def COST_YEAR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int16Flags, o + self._tab.Pos)
+        return -1
+
 def SPCStart(builder):
-    builder.StartObject(24)
+    builder.StartObject(29)
 
 def Start(builder):
     SPCStart(builder)
@@ -455,6 +501,36 @@ def SPCAddMODEL_3D(builder, MODEL_3D):
 def AddMODEL_3D(builder, MODEL_3D):
     SPCAddMODEL_3D(builder, MODEL_3D)
 
+def SPCAddROC_REF_ID(builder, ROC_REF_ID):
+    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(ROC_REF_ID), 0)
+
+def AddROC_REF_ID(builder, ROC_REF_ID):
+    SPCAddROC_REF_ID(builder, ROC_REF_ID)
+
+def SPCAddSTRUCTURAL(builder, STRUCTURAL):
+    builder.PrependUOffsetTRelativeSlot(25, flatbuffers.number_types.UOffsetTFlags.py_type(STRUCTURAL), 0)
+
+def AddSTRUCTURAL(builder, STRUCTURAL):
+    SPCAddSTRUCTURAL(builder, STRUCTURAL)
+
+def SPCAddRECOVERY(builder, RECOVERY):
+    builder.PrependUOffsetTRelativeSlot(26, flatbuffers.number_types.UOffsetTFlags.py_type(RECOVERY), 0)
+
+def AddRECOVERY(builder, RECOVERY):
+    SPCAddRECOVERY(builder, RECOVERY)
+
+def SPCAddUNIT_COST_USD(builder, UNIT_COST_USD):
+    builder.PrependFloat64Slot(27, UNIT_COST_USD, float('nan'))
+
+def AddUNIT_COST_USD(builder, UNIT_COST_USD):
+    SPCAddUNIT_COST_USD(builder, UNIT_COST_USD)
+
+def SPCAddCOST_YEAR(builder, COST_YEAR):
+    builder.PrependInt16Slot(28, COST_YEAR, -1)
+
+def AddCOST_YEAR(builder, COST_YEAR):
+    SPCAddCOST_YEAR(builder, COST_YEAR)
+
 def SPCEnd(builder):
     return builder.EndObject()
 
@@ -469,9 +545,11 @@ import SPCModel3D
 import SPCPhoto
 import SPCPower
 import SPCRadio
+import SPCRecovery
 import SPCSensing
 import SPCSolar
 import SPCSource
+import SPCStructural
 import SPCThermal
 try:
     from typing import List, Optional
@@ -507,6 +585,11 @@ class SPCT(object):
         MAKER_ORGANIZATION_ID = None,
         PHOTOS = None,
         MODEL_3D = None,
+        ROC_REF_ID = None,
+        STRUCTURAL = None,
+        RECOVERY = None,
+        UNIT_COST_USD = float('nan'),
+        COST_YEAR = -1,
     ):
         self.ID = ID  # type: Optional[str]
         self.KIND = KIND  # type: int
@@ -532,6 +615,11 @@ class SPCT(object):
         self.MAKER_ORGANIZATION_ID = MAKER_ORGANIZATION_ID  # type: Optional[str]
         self.PHOTOS = PHOTOS  # type: Optional[List[SPCPhoto.SPCPhotoT]]
         self.MODEL_3D = MODEL_3D  # type: Optional[SPCModel3D.SPCModel3DT]
+        self.ROC_REF_ID = ROC_REF_ID  # type: Optional[str]
+        self.STRUCTURAL = STRUCTURAL  # type: Optional[SPCStructural.SPCStructuralT]
+        self.RECOVERY = RECOVERY  # type: Optional[SPCRecovery.SPCRecoveryT]
+        self.UNIT_COST_USD = UNIT_COST_USD  # type: float
+        self.COST_YEAR = COST_YEAR  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -602,6 +690,13 @@ class SPCT(object):
                     self.PHOTOS.append(sPCPhoto_)
         if SPC.MODEL_3D() is not None:
             self.MODEL_3D = SPCModel3D.SPCModel3DT.InitFromObj(SPC.MODEL_3D())
+        self.ROC_REF_ID = SPC.ROC_REF_ID()
+        if SPC.STRUCTURAL() is not None:
+            self.STRUCTURAL = SPCStructural.SPCStructuralT.InitFromObj(SPC.STRUCTURAL())
+        if SPC.RECOVERY() is not None:
+            self.RECOVERY = SPCRecovery.SPCRecoveryT.InitFromObj(SPC.RECOVERY())
+        self.UNIT_COST_USD = SPC.UNIT_COST_USD()
+        self.COST_YEAR = SPC.COST_YEAR()
 
     # SPCT
     def Pack(self, builder):
@@ -661,6 +756,12 @@ class SPCT(object):
             PHOTOS = builder.EndVector()
         if self.MODEL_3D is not None:
             MODEL_3D = self.MODEL_3D.Pack(builder)
+        if self.ROC_REF_ID is not None:
+            ROC_REF_ID = builder.CreateString(self.ROC_REF_ID)
+        if self.STRUCTURAL is not None:
+            STRUCTURAL = self.STRUCTURAL.Pack(builder)
+        if self.RECOVERY is not None:
+            RECOVERY = self.RECOVERY.Pack(builder)
         SPCStart(builder)
         if self.ID is not None:
             SPCAddID(builder, ID)
@@ -708,5 +809,13 @@ class SPCT(object):
             SPCAddPHOTOS(builder, PHOTOS)
         if self.MODEL_3D is not None:
             SPCAddMODEL_3D(builder, MODEL_3D)
+        if self.ROC_REF_ID is not None:
+            SPCAddROC_REF_ID(builder, ROC_REF_ID)
+        if self.STRUCTURAL is not None:
+            SPCAddSTRUCTURAL(builder, STRUCTURAL)
+        if self.RECOVERY is not None:
+            SPCAddRECOVERY(builder, RECOVERY)
+        SPCAddUNIT_COST_USD(builder, self.UNIT_COST_USD)
+        SPCAddCOST_YEAR(builder, self.COST_YEAR)
         SPC = SPCEnd(builder)
         return SPC

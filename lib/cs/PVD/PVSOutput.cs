@@ -85,6 +85,21 @@ public struct PVSOutput : IFlatbufferObject
   /// Every shot fired during this call. Empty is none.
   public PVSShot? SHOTS(int j) { int o = __p.__offset(56); return o != 0 ? (PVSShot?)(new PVSShot()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int SHOTSLength { get { int o = __p.__offset(56); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Stage, booster, or fairing separations occurring during this step.
+  public PVSStageSeparationEvent? STAGE_SEPARATION_EVENTS(int j) { int o = __p.__offset(58); return o != 0 ? (PVSStageSeparationEvent?)(new PVSStageSeparationEvent()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int STAGE_SEPARATION_EVENTSLength { get { int o = __p.__offset(58); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Lightweight structural/thermal/impact failure triggers feeding $BLT/$DMG.
+  public PVSBreakupEvent? BREAKUP_EVENTS(int j) { int o = __p.__offset(60); return o != 0 ? (PVSBreakupEvent?)(new PVSBreakupEvent()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int BREAKUP_EVENTSLength { get { int o = __p.__offset(60); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Live parachute canopy states for single-draw ParachuteBatch rendering.
+  public PVSParachuteState? PARACHUTE_STATES(int j) { int o = __p.__offset(62); return o != 0 ? (PVSParachuteState?)(new PVSParachuteState()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int PARACHUTE_STATESLength { get { int o = __p.__offset(62); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Ocean splashdown buoyancy and uprighting state when over water.
+  public PVSBuoyancyState? BUOYANCY_STATE { get { int o = __p.__offset(64); return o != 0 ? (PVSBuoyancyState?)(new PVSBuoyancyState()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Booster tower catch corridor and capture state.
+  public PVSCatchState? CATCH_STATE { get { int o = __p.__offset(66); return o != 0 ? (PVSCatchState?)(new PVSCatchState()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// True while pad hold-down clamps mechanically restrain the vehicle.
+  public bool CLAMPS_LOCKED { get { int o = __p.__offset(68); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<PVSOutput> CreatePVSOutput(FlatBufferBuilder builder,
       double SIM_TIME_S = 0.0,
@@ -113,10 +128,21 @@ public struct PVSOutput : IFlatbufferObject
       uint GROUND_PATCH_ID = 0,
       VectorOffset CHECKPOINTOffset = default(VectorOffset),
       VectorOffset WEAPONSOffset = default(VectorOffset),
-      VectorOffset SHOTSOffset = default(VectorOffset)) {
-    builder.StartTable(27);
+      VectorOffset SHOTSOffset = default(VectorOffset),
+      VectorOffset STAGE_SEPARATION_EVENTSOffset = default(VectorOffset),
+      VectorOffset BREAKUP_EVENTSOffset = default(VectorOffset),
+      VectorOffset PARACHUTE_STATESOffset = default(VectorOffset),
+      Offset<PVSBuoyancyState> BUOYANCY_STATEOffset = default(Offset<PVSBuoyancyState>),
+      Offset<PVSCatchState> CATCH_STATEOffset = default(Offset<PVSCatchState>),
+      bool CLAMPS_LOCKED = false) {
+    builder.StartTable(33);
     PVSOutput.AddEPOCH_TAI_S(builder, EPOCH_TAI_S);
     PVSOutput.AddSIM_TIME_S(builder, SIM_TIME_S);
+    PVSOutput.AddCATCH_STATE(builder, CATCH_STATEOffset);
+    PVSOutput.AddBUOYANCY_STATE(builder, BUOYANCY_STATEOffset);
+    PVSOutput.AddPARACHUTE_STATES(builder, PARACHUTE_STATESOffset);
+    PVSOutput.AddBREAKUP_EVENTS(builder, BREAKUP_EVENTSOffset);
+    PVSOutput.AddSTAGE_SEPARATION_EVENTS(builder, STAGE_SEPARATION_EVENTSOffset);
     PVSOutput.AddSHOTS(builder, SHOTSOffset);
     PVSOutput.AddWEAPONS(builder, WEAPONSOffset);
     PVSOutput.AddCHECKPOINT(builder, CHECKPOINTOffset);
@@ -137,6 +163,7 @@ public struct PVSOutput : IFlatbufferObject
     PVSOutput.AddVELOCITY_FIXED_M_S(builder, PVSVector.Pack(builder, VELOCITY_FIXED_M_S));
     PVSOutput.AddPOSITION_FIXED_M(builder, PVSVector.Pack(builder, POSITION_FIXED_M));
     PVSOutput.AddCENTER_NAIF_ID(builder, CENTER_NAIF_ID);
+    PVSOutput.AddCLAMPS_LOCKED(builder, CLAMPS_LOCKED);
     PVSOutput.AddAIR_BASIS(builder, AIR_BASIS);
     PVSOutput.AddTRANSFER_PHASE(builder, TRANSFER_PHASE);
     PVSOutput.AddPHASE(builder, PHASE);
@@ -145,7 +172,7 @@ public struct PVSOutput : IFlatbufferObject
     return PVSOutput.EndPVSOutput(builder);
   }
 
-  public static void StartPVSOutput(FlatBufferBuilder builder) { builder.StartTable(27); }
+  public static void StartPVSOutput(FlatBufferBuilder builder) { builder.StartTable(33); }
   public static void AddSIM_TIME_S(FlatBufferBuilder builder, double SIM_TIME_S) { builder.AddDouble(0, SIM_TIME_S, 0.0); }
   public static void AddEPOCH_TAI_S(FlatBufferBuilder builder, double EPOCH_TAI_S) { builder.AddDouble(1, EPOCH_TAI_S, Double.NaN); }
   public static void AddCENTER_NAIF_ID(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.AddInt(2, CENTER_NAIF_ID, 0); }
@@ -208,6 +235,27 @@ public struct PVSOutput : IFlatbufferObject
   public static VectorOffset CreateSHOTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PVSShot>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateSHOTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PVSShot>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartSHOTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddSTAGE_SEPARATION_EVENTS(FlatBufferBuilder builder, VectorOffset STAGE_SEPARATION_EVENTSOffset) { builder.AddOffset(27, STAGE_SEPARATION_EVENTSOffset.Value, 0); }
+  public static VectorOffset CreateSTAGE_SEPARATION_EVENTSVector(FlatBufferBuilder builder, Offset<PVSStageSeparationEvent>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateSTAGE_SEPARATION_EVENTSVectorBlock(FlatBufferBuilder builder, Offset<PVSStageSeparationEvent>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSTAGE_SEPARATION_EVENTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PVSStageSeparationEvent>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSTAGE_SEPARATION_EVENTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PVSStageSeparationEvent>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSTAGE_SEPARATION_EVENTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddBREAKUP_EVENTS(FlatBufferBuilder builder, VectorOffset BREAKUP_EVENTSOffset) { builder.AddOffset(28, BREAKUP_EVENTSOffset.Value, 0); }
+  public static VectorOffset CreateBREAKUP_EVENTSVector(FlatBufferBuilder builder, Offset<PVSBreakupEvent>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateBREAKUP_EVENTSVectorBlock(FlatBufferBuilder builder, Offset<PVSBreakupEvent>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateBREAKUP_EVENTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PVSBreakupEvent>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateBREAKUP_EVENTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PVSBreakupEvent>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartBREAKUP_EVENTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddPARACHUTE_STATES(FlatBufferBuilder builder, VectorOffset PARACHUTE_STATESOffset) { builder.AddOffset(29, PARACHUTE_STATESOffset.Value, 0); }
+  public static VectorOffset CreatePARACHUTE_STATESVector(FlatBufferBuilder builder, Offset<PVSParachuteState>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreatePARACHUTE_STATESVectorBlock(FlatBufferBuilder builder, Offset<PVSParachuteState>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePARACHUTE_STATESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PVSParachuteState>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePARACHUTE_STATESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PVSParachuteState>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartPARACHUTE_STATESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddBUOYANCY_STATE(FlatBufferBuilder builder, Offset<PVSBuoyancyState> BUOYANCY_STATEOffset) { builder.AddOffset(30, BUOYANCY_STATEOffset.Value, 0); }
+  public static void AddCATCH_STATE(FlatBufferBuilder builder, Offset<PVSCatchState> CATCH_STATEOffset) { builder.AddOffset(31, CATCH_STATEOffset.Value, 0); }
+  public static void AddCLAMPS_LOCKED(FlatBufferBuilder builder, bool CLAMPS_LOCKED) { builder.AddBool(32, CLAMPS_LOCKED, false); }
   public static Offset<PVSOutput> EndPVSOutput(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PVSOutput>(o);
@@ -252,6 +300,15 @@ public struct PVSOutput : IFlatbufferObject
     for (var _j = 0; _j < this.WEAPONSLength; ++_j) {_o.WEAPONS.Add(this.WEAPONS(_j).HasValue ? this.WEAPONS(_j).Value.UnPack() : null);}
     _o.SHOTS = new List<PVSShotT>();
     for (var _j = 0; _j < this.SHOTSLength; ++_j) {_o.SHOTS.Add(this.SHOTS(_j).HasValue ? this.SHOTS(_j).Value.UnPack() : null);}
+    _o.STAGE_SEPARATION_EVENTS = new List<PVSStageSeparationEventT>();
+    for (var _j = 0; _j < this.STAGE_SEPARATION_EVENTSLength; ++_j) {_o.STAGE_SEPARATION_EVENTS.Add(this.STAGE_SEPARATION_EVENTS(_j).HasValue ? this.STAGE_SEPARATION_EVENTS(_j).Value.UnPack() : null);}
+    _o.BREAKUP_EVENTS = new List<PVSBreakupEventT>();
+    for (var _j = 0; _j < this.BREAKUP_EVENTSLength; ++_j) {_o.BREAKUP_EVENTS.Add(this.BREAKUP_EVENTS(_j).HasValue ? this.BREAKUP_EVENTS(_j).Value.UnPack() : null);}
+    _o.PARACHUTE_STATES = new List<PVSParachuteStateT>();
+    for (var _j = 0; _j < this.PARACHUTE_STATESLength; ++_j) {_o.PARACHUTE_STATES.Add(this.PARACHUTE_STATES(_j).HasValue ? this.PARACHUTE_STATES(_j).Value.UnPack() : null);}
+    _o.BUOYANCY_STATE = this.BUOYANCY_STATE.HasValue ? this.BUOYANCY_STATE.Value.UnPack() : null;
+    _o.CATCH_STATE = this.CATCH_STATE.HasValue ? this.CATCH_STATE.Value.UnPack() : null;
+    _o.CLAMPS_LOCKED = this.CLAMPS_LOCKED;
   }
   public static Offset<PVSOutput> Pack(FlatBufferBuilder builder, PVSOutputT _o) {
     if (_o == null) return default(Offset<PVSOutput>);
@@ -297,6 +354,26 @@ public struct PVSOutput : IFlatbufferObject
       for (var _j = 0; _j < __SHOTS.Length; ++_j) { __SHOTS[_j] = PVSShot.Pack(builder, _o.SHOTS[_j]); }
       _SHOTS = CreateSHOTSVector(builder, __SHOTS);
     }
+    var _STAGE_SEPARATION_EVENTS = default(VectorOffset);
+    if (_o.STAGE_SEPARATION_EVENTS != null) {
+      var __STAGE_SEPARATION_EVENTS = new Offset<PVSStageSeparationEvent>[_o.STAGE_SEPARATION_EVENTS.Count];
+      for (var _j = 0; _j < __STAGE_SEPARATION_EVENTS.Length; ++_j) { __STAGE_SEPARATION_EVENTS[_j] = PVSStageSeparationEvent.Pack(builder, _o.STAGE_SEPARATION_EVENTS[_j]); }
+      _STAGE_SEPARATION_EVENTS = CreateSTAGE_SEPARATION_EVENTSVector(builder, __STAGE_SEPARATION_EVENTS);
+    }
+    var _BREAKUP_EVENTS = default(VectorOffset);
+    if (_o.BREAKUP_EVENTS != null) {
+      var __BREAKUP_EVENTS = new Offset<PVSBreakupEvent>[_o.BREAKUP_EVENTS.Count];
+      for (var _j = 0; _j < __BREAKUP_EVENTS.Length; ++_j) { __BREAKUP_EVENTS[_j] = PVSBreakupEvent.Pack(builder, _o.BREAKUP_EVENTS[_j]); }
+      _BREAKUP_EVENTS = CreateBREAKUP_EVENTSVector(builder, __BREAKUP_EVENTS);
+    }
+    var _PARACHUTE_STATES = default(VectorOffset);
+    if (_o.PARACHUTE_STATES != null) {
+      var __PARACHUTE_STATES = new Offset<PVSParachuteState>[_o.PARACHUTE_STATES.Count];
+      for (var _j = 0; _j < __PARACHUTE_STATES.Length; ++_j) { __PARACHUTE_STATES[_j] = PVSParachuteState.Pack(builder, _o.PARACHUTE_STATES[_j]); }
+      _PARACHUTE_STATES = CreatePARACHUTE_STATESVector(builder, __PARACHUTE_STATES);
+    }
+    var _BUOYANCY_STATE = _o.BUOYANCY_STATE == null ? default(Offset<PVSBuoyancyState>) : PVSBuoyancyState.Pack(builder, _o.BUOYANCY_STATE);
+    var _CATCH_STATE = _o.CATCH_STATE == null ? default(Offset<PVSCatchState>) : PVSCatchState.Pack(builder, _o.CATCH_STATE);
     return CreatePVSOutput(
       builder,
       _o.SIM_TIME_S,
@@ -325,7 +402,13 @@ public struct PVSOutput : IFlatbufferObject
       _o.GROUND_PATCH_ID,
       _CHECKPOINT,
       _WEAPONS,
-      _SHOTS);
+      _SHOTS,
+      _STAGE_SEPARATION_EVENTS,
+      _BREAKUP_EVENTS,
+      _PARACHUTE_STATES,
+      _BUOYANCY_STATE,
+      _CATCH_STATE,
+      _o.CLAMPS_LOCKED);
   }
 }
 
@@ -358,6 +441,12 @@ public class PVSOutputT
   public List<byte> CHECKPOINT { get; set; }
   public List<PVSWeaponStateT> WEAPONS { get; set; }
   public List<PVSShotT> SHOTS { get; set; }
+  public List<PVSStageSeparationEventT> STAGE_SEPARATION_EVENTS { get; set; }
+  public List<PVSBreakupEventT> BREAKUP_EVENTS { get; set; }
+  public List<PVSParachuteStateT> PARACHUTE_STATES { get; set; }
+  public PVSBuoyancyStateT BUOYANCY_STATE { get; set; }
+  public PVSCatchStateT CATCH_STATE { get; set; }
+  public bool CLAMPS_LOCKED { get; set; }
 
   public PVSOutputT() {
     this.SIM_TIME_S = 0.0;
@@ -387,6 +476,12 @@ public class PVSOutputT
     this.CHECKPOINT = null;
     this.WEAPONS = null;
     this.SHOTS = null;
+    this.STAGE_SEPARATION_EVENTS = null;
+    this.BREAKUP_EVENTS = null;
+    this.PARACHUTE_STATES = null;
+    this.BUOYANCY_STATE = null;
+    this.CATCH_STATE = null;
+    this.CLAMPS_LOCKED = false;
   }
 }
 
@@ -423,6 +518,12 @@ static public class PVSOutputVerify
       && verifier.VerifyVectorOfData(tablePos, 52 /*CHECKPOINT*/, 1 /*byte*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 54 /*WEAPONS*/, PVSWeaponStateVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 56 /*SHOTS*/, PVSShotVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 58 /*STAGE_SEPARATION_EVENTS*/, PVSStageSeparationEventVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 60 /*BREAKUP_EVENTS*/, PVSBreakupEventVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 62 /*PARACHUTE_STATES*/, PVSParachuteStateVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 64 /*BUOYANCY_STATE*/, PVSBuoyancyStateVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 66 /*CATCH_STATE*/, PVSCatchStateVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 68 /*CLAMPS_LOCKED*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

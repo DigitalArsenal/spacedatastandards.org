@@ -193,6 +193,8 @@ class OffshoreConstraints
 
 class SITAssetInventory
 
+class SITLaunchPadSpec
+
 class SIT
 
 /// Where one statement about a site was read: the source, the record, the
@@ -706,6 +708,102 @@ struct SITAssetInventoryBuilder:
     def end():
         return b_.EndObject()
 
+/// Orbital launch pad geometry, safety corridor, and recovery hardware specifications.
+/// All quantities in SI units; NaN / -1 mean not stated.
+class SITLaunchPadSpec : flatbuffers.handle
+    /// Launch mount elevation above local terrain surface, m.
+    def MOUNT_HEIGHT_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, nan)
+    /// Primary flame-trench exhaust exit azimuth, degrees clockwise from true north.
+    def FLAME_TRENCH_AZIMUTH_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Hold-down clamp ring radius from pad centerline, m.
+    def CLAMP_RADIUS_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Number of pad hold-down clamps. -1: not stated.
+    def CLAMP_COUNT() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 10, -1)
+    /// Service/catch tower offset east and north of pad centerline, m.
+    def TOWER_OFFSET_EAST_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    def TOWER_OFFSET_NORTH_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Service/catch tower total height above pad deck, m.
+    def TOWER_HEIGHT_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    /// Booster catch-arm vertical travel bounds above pad deck, m.
+    def CATCH_ARM_MIN_HEIGHT_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    def CATCH_ARM_MAX_HEIGHT_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Sound-suppression water deluge volumetric flow rate, m^3/s.
+    def DELUGE_FLOW_RATE_M3_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    /// Permitted launch flight azimuth corridor, degrees clockwise from true north.
+    def LAUNCH_AZIMUTH_MIN_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, nan)
+    def LAUNCH_AZIMUTH_MAX_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 26, nan)
+    /// CIDv1 of the canonical pad complex 3D $VAM asset.
+    def PAD_VAM_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 28)
+    /// Source citation supporting these launch pad figures.
+    def CITATION() -> SITCitation?:
+        let o = flatbuffers.field_table(buf_, pos_, 30)
+        return if o: SITCitation { buf_, o } else: nil
+
+def GetRootAsSITLaunchPadSpec(buf:string): return SITLaunchPadSpec { buf, flatbuffers.indirect(buf, 0) }
+
+struct SITLaunchPadSpecBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(14)
+        return this
+    def add_MOUNT_HEIGHT_M(MOUNT_HEIGHT_M:float):
+        b_.PrependFloat64Slot(0, MOUNT_HEIGHT_M, nan)
+        return this
+    def add_FLAME_TRENCH_AZIMUTH_DEG(FLAME_TRENCH_AZIMUTH_DEG:float):
+        b_.PrependFloat64Slot(1, FLAME_TRENCH_AZIMUTH_DEG, nan)
+        return this
+    def add_CLAMP_RADIUS_M(CLAMP_RADIUS_M:float):
+        b_.PrependFloat64Slot(2, CLAMP_RADIUS_M, nan)
+        return this
+    def add_CLAMP_COUNT(CLAMP_COUNT:int):
+        b_.PrependInt16Slot(3, CLAMP_COUNT, -1)
+        return this
+    def add_TOWER_OFFSET_EAST_M(TOWER_OFFSET_EAST_M:float):
+        b_.PrependFloat64Slot(4, TOWER_OFFSET_EAST_M, nan)
+        return this
+    def add_TOWER_OFFSET_NORTH_M(TOWER_OFFSET_NORTH_M:float):
+        b_.PrependFloat64Slot(5, TOWER_OFFSET_NORTH_M, nan)
+        return this
+    def add_TOWER_HEIGHT_M(TOWER_HEIGHT_M:float):
+        b_.PrependFloat64Slot(6, TOWER_HEIGHT_M, nan)
+        return this
+    def add_CATCH_ARM_MIN_HEIGHT_M(CATCH_ARM_MIN_HEIGHT_M:float):
+        b_.PrependFloat64Slot(7, CATCH_ARM_MIN_HEIGHT_M, nan)
+        return this
+    def add_CATCH_ARM_MAX_HEIGHT_M(CATCH_ARM_MAX_HEIGHT_M:float):
+        b_.PrependFloat64Slot(8, CATCH_ARM_MAX_HEIGHT_M, nan)
+        return this
+    def add_DELUGE_FLOW_RATE_M3_S(DELUGE_FLOW_RATE_M3_S:float):
+        b_.PrependFloat64Slot(9, DELUGE_FLOW_RATE_M3_S, nan)
+        return this
+    def add_LAUNCH_AZIMUTH_MIN_DEG(LAUNCH_AZIMUTH_MIN_DEG:float):
+        b_.PrependFloat64Slot(10, LAUNCH_AZIMUTH_MIN_DEG, nan)
+        return this
+    def add_LAUNCH_AZIMUTH_MAX_DEG(LAUNCH_AZIMUTH_MAX_DEG:float):
+        b_.PrependFloat64Slot(11, LAUNCH_AZIMUTH_MAX_DEG, nan)
+        return this
+    def add_PAD_VAM_CID(PAD_VAM_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, PAD_VAM_CID)
+        return this
+    def add_CITATION(CITATION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, CITATION)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Site Information Message
 class SIT : flatbuffers.handle
     /// Unique identifier for the site, BE_NUMBER
@@ -894,13 +992,17 @@ class SIT : flatbuffers.handle
         return SITAssetInventory { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 98) + i * 4) }
     def ASSET_INVENTORY_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 98)
+    /// Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.
+    def LAUNCH_PAD_SPEC() -> SITLaunchPadSpec?:
+        let o = flatbuffers.field_table(buf_, pos_, 100)
+        return if o: SITLaunchPadSpec { buf_, o } else: nil
 
 def GetRootAsSIT(buf:string): return SIT { buf, flatbuffers.indirect(buf, 0) }
 
 struct SITBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(48)
+        b_.StartObject(49)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -1045,6 +1147,9 @@ struct SITBuilder:
         return this
     def add_ASSET_INVENTORY(ASSET_INVENTORY:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(47, ASSET_INVENTORY)
+        return this
+    def add_LAUNCH_PAD_SPEC(LAUNCH_PAD_SPEC:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(48, LAUNCH_PAD_SPEC)
         return this
     def end():
         return b_.EndObject()

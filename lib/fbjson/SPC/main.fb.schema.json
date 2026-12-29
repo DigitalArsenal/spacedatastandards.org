@@ -6,7 +6,11 @@
       "enum": [
         "UNSPECIFIED",
         "BUS",
-        "PAYLOAD"
+        "PAYLOAD",
+        "LAUNCH_STAGE",
+        "PROPULSION",
+        "STRUCTURE",
+        "RECOVERY"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -19,6 +23,22 @@
         },
         "PAYLOAD": {
           "value": 2
+        },
+        "LAUNCH_STAGE": {
+          "value": 3,
+          "description": "Rocket stage or propellant tank assembly."
+        },
+        "PROPULSION": {
+          "value": 4,
+          "description": "Rocket engine, thruster, or solid motor assembly."
+        },
+        "STRUCTURE": {
+          "value": 5,
+          "description": "Fairing, interstage, adapter, decoupler, or truss module."
+        },
+        "RECOVERY": {
+          "value": 6,
+          "description": "Parachute pack, heat shield, grid fin, or landing leg assembly."
         }
       }
     },
@@ -1286,6 +1306,107 @@
       },
       "additionalProperties": false
     },
+    "SPCStructural": {
+      "type": "object",
+      "description": "Structural load ratings and alloy properties for launch and vehicle hardware.",
+      "properties": {
+        "MATERIAL_ALLOY": {
+          "type": "string",
+          "description": "Primary structural alloy or composite (e.g. \"Al-Li 2195\", \"304L\", \"CFRP\").",
+          "x-flatbuffer-type": "string"
+        },
+        "MAX_AXIAL_LOAD_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_BENDING_MOMENT_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_DYNAMIC_PRESSURE_PA": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_HEAT_FLUX_W_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DIAMETER_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LENGTH_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WALL_THICKNESS_MM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SEPARATION_IMPULSE_NS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SPCRecovery": {
+      "type": "object",
+      "description": "Recovery subsystem ratings (parachutes, landing legs, splashdown buoyancy).",
+      "properties": {
+        "RECOVERY_TYPE": {
+          "type": "string",
+          "description": "Recovery architecture (e.g. \"DROGUE_MAIN_CHUTE\", \"CRUSHABLE_LEG\", \"GRID_FIN\").",
+          "x-flatbuffer-type": "string"
+        },
+        "CHUTE_STAGE_COUNT": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "DEPLOY_ALTITUDE_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DEPLOY_SPEED_LIMIT_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CANOPY_CD_AREA_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "INFLATION_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STRUT_CRUSH_ENERGY_J": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BUOYANCY_VOLUME_M3": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
     "SPC": {
       "type": "object",
       "properties": {
@@ -1308,6 +1429,22 @@
             },
             "PAYLOAD": {
               "value": 2
+            },
+            "LAUNCH_STAGE": {
+              "value": 3,
+              "description": "Rocket stage or propellant tank assembly."
+            },
+            "PROPULSION": {
+              "value": 4,
+              "description": "Rocket engine, thruster, or solid motor assembly."
+            },
+            "STRUCTURE": {
+              "value": 5,
+              "description": "Fairing, interstage, adapter, decoupler, or truss module."
+            },
+            "RECOVERY": {
+              "value": 6,
+              "description": "Parachute pack, heat shield, grid fin, or landing leg assembly."
             }
           }
         },
@@ -1423,6 +1560,33 @@
           "$ref": "#/definitions/SPCModel3D",
           "description": "Our 3D model of the product. Absent: none made.",
           "x-flatbuffer-type": "SPCModel3D"
+        },
+        "ROC_REF_ID": {
+          "type": "string",
+          "description": "Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here).",
+          "x-flatbuffer-type": "string"
+        },
+        "STRUCTURAL": {
+          "$ref": "#/definitions/SPCStructural",
+          "x-flatbuffer-type": "SPCStructural"
+        },
+        "RECOVERY": {
+          "$ref": "#/definitions/SPCRecovery",
+          "x-flatbuffer-type": "SPCRecovery"
+        },
+        "UNIT_COST_USD": {
+          "type": "number",
+          "description": "Published unit cost, USD. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COST_YEAR": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Calendar year of UNIT_COST_USD. -1: not stated.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
         }
       },
       "required": [

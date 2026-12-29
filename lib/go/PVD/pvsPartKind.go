@@ -9,70 +9,112 @@ import "strconv"
 type pvsPartKind byte
 
 const (
-	pvsPartKindUNSPECIFIED  pvsPartKind = 0
-	pvsPartKindELEVATOR     pvsPartKind = 1
-	pvsPartKindAILERON      pvsPartKind = 2
-	pvsPartKindRUDDER       pvsPartKind = 3
+	pvsPartKindUNSPECIFIED       pvsPartKind = 0
+	pvsPartKindELEVATOR          pvsPartKind = 1
+	pvsPartKindAILERON           pvsPartKind = 2
+	pvsPartKindRUDDER            pvsPartKind = 3
 	/// Elevator and aileron in one.
-	pvsPartKindELEVON       pvsPartKind = 4
-	pvsPartKindFLAP         pvsPartKind = 5
-	pvsPartKindSLAT         pvsPartKind = 6
-	pvsPartKindSPOILER      pvsPartKind = 7
-	pvsPartKindSPEED_BRAKE  pvsPartKind = 8
-	pvsPartKindLANDING_GEAR pvsPartKind = 9
+	pvsPartKindELEVON            pvsPartKind = 4
+	pvsPartKindFLAP              pvsPartKind = 5
+	pvsPartKindSLAT              pvsPartKind = 6
+	pvsPartKindSPOILER           pvsPartKind = 7
+	pvsPartKindSPEED_BRAKE       pvsPartKind = 8
+	pvsPartKindLANDING_GEAR      pvsPartKind = 9
 	/// An engine nozzle that turns.
-	pvsPartKindNOZZLE       pvsPartKind = 10
+	pvsPartKindNOZZLE            pvsPartKind = 10
 	/// The larger arm of a rocker-bogie suspension.
-	pvsPartKindROCKER       pvsPartKind = 11
+	pvsPartKindROCKER            pvsPartKind = 11
 	/// The smaller arm, pivoted on the rocker.
-	pvsPartKindBOGIE        pvsPartKind = 12
+	pvsPartKindBOGIE             pvsPartKind = 12
 	/// It turns to the side and carries a weapon.
-	pvsPartKindTURRET       pvsPartKind = 13
+	pvsPartKindTURRET            pvsPartKind = 13
 	/// The barrel of a weapon, raised and lowered on its turret or mount.
-	pvsPartKindBARREL       pvsPartKind = 14
+	pvsPartKindBARREL            pvsPartKind = 14
 	/// The track on the left and on the right side of a tracked vehicle.
-	pvsPartKindTRACK_LEFT   pvsPartKind = 15
-	pvsPartKindTRACK_RIGHT  pvsPartKind = 16
+	pvsPartKindTRACK_LEFT        pvsPartKind = 15
+	pvsPartKindTRACK_RIGHT       pvsPartKind = 16
+	pvsPartKindGRID_FIN          pvsPartKind = 17
+	pvsPartKindLANDING_LEG       pvsPartKind = 18
+	pvsPartKindDOCKING_PORT      pvsPartKind = 19
+	pvsPartKindCATCH_ARM         pvsPartKind = 20
+	pvsPartKindCREW_ARM          pvsPartKind = 21
+	pvsPartKindLIFT              pvsPartKind = 22
+	pvsPartKindHATCH             pvsPartKind = 23
+	pvsPartKindRAMP              pvsPartKind = 24
+	pvsPartKindHOIST             pvsPartKind = 25
+	pvsPartKindTIE_DOWN          pvsPartKind = 26
+	pvsPartKindPARACHUTE_CANOPY  pvsPartKind = 27
+	pvsPartKindFAIRING_HALF      pvsPartKind = 28
+	pvsPartKindROBOTIC_ARM_JOINT pvsPartKind = 29
+	pvsPartKindHOLD_DOWN_CLAMP   pvsPartKind = 30
 )
 
 var EnumNamespvsPartKind = map[pvsPartKind]string{
-	pvsPartKindUNSPECIFIED:  "UNSPECIFIED",
-	pvsPartKindELEVATOR:     "ELEVATOR",
-	pvsPartKindAILERON:      "AILERON",
-	pvsPartKindRUDDER:       "RUDDER",
-	pvsPartKindELEVON:       "ELEVON",
-	pvsPartKindFLAP:         "FLAP",
-	pvsPartKindSLAT:         "SLAT",
-	pvsPartKindSPOILER:      "SPOILER",
-	pvsPartKindSPEED_BRAKE:  "SPEED_BRAKE",
-	pvsPartKindLANDING_GEAR: "LANDING_GEAR",
-	pvsPartKindNOZZLE:       "NOZZLE",
-	pvsPartKindROCKER:       "ROCKER",
-	pvsPartKindBOGIE:        "BOGIE",
-	pvsPartKindTURRET:       "TURRET",
-	pvsPartKindBARREL:       "BARREL",
-	pvsPartKindTRACK_LEFT:   "TRACK_LEFT",
-	pvsPartKindTRACK_RIGHT:  "TRACK_RIGHT",
+	pvsPartKindUNSPECIFIED:       "UNSPECIFIED",
+	pvsPartKindELEVATOR:          "ELEVATOR",
+	pvsPartKindAILERON:           "AILERON",
+	pvsPartKindRUDDER:            "RUDDER",
+	pvsPartKindELEVON:            "ELEVON",
+	pvsPartKindFLAP:              "FLAP",
+	pvsPartKindSLAT:              "SLAT",
+	pvsPartKindSPOILER:           "SPOILER",
+	pvsPartKindSPEED_BRAKE:       "SPEED_BRAKE",
+	pvsPartKindLANDING_GEAR:      "LANDING_GEAR",
+	pvsPartKindNOZZLE:            "NOZZLE",
+	pvsPartKindROCKER:            "ROCKER",
+	pvsPartKindBOGIE:             "BOGIE",
+	pvsPartKindTURRET:            "TURRET",
+	pvsPartKindBARREL:            "BARREL",
+	pvsPartKindTRACK_LEFT:        "TRACK_LEFT",
+	pvsPartKindTRACK_RIGHT:       "TRACK_RIGHT",
+	pvsPartKindGRID_FIN:          "GRID_FIN",
+	pvsPartKindLANDING_LEG:       "LANDING_LEG",
+	pvsPartKindDOCKING_PORT:      "DOCKING_PORT",
+	pvsPartKindCATCH_ARM:         "CATCH_ARM",
+	pvsPartKindCREW_ARM:          "CREW_ARM",
+	pvsPartKindLIFT:              "LIFT",
+	pvsPartKindHATCH:             "HATCH",
+	pvsPartKindRAMP:              "RAMP",
+	pvsPartKindHOIST:             "HOIST",
+	pvsPartKindTIE_DOWN:          "TIE_DOWN",
+	pvsPartKindPARACHUTE_CANOPY:  "PARACHUTE_CANOPY",
+	pvsPartKindFAIRING_HALF:      "FAIRING_HALF",
+	pvsPartKindROBOTIC_ARM_JOINT: "ROBOTIC_ARM_JOINT",
+	pvsPartKindHOLD_DOWN_CLAMP:   "HOLD_DOWN_CLAMP",
 }
 
 var EnumValuespvsPartKind = map[string]pvsPartKind{
-	"UNSPECIFIED":  pvsPartKindUNSPECIFIED,
-	"ELEVATOR":     pvsPartKindELEVATOR,
-	"AILERON":      pvsPartKindAILERON,
-	"RUDDER":       pvsPartKindRUDDER,
-	"ELEVON":       pvsPartKindELEVON,
-	"FLAP":         pvsPartKindFLAP,
-	"SLAT":         pvsPartKindSLAT,
-	"SPOILER":      pvsPartKindSPOILER,
-	"SPEED_BRAKE":  pvsPartKindSPEED_BRAKE,
-	"LANDING_GEAR": pvsPartKindLANDING_GEAR,
-	"NOZZLE":       pvsPartKindNOZZLE,
-	"ROCKER":       pvsPartKindROCKER,
-	"BOGIE":        pvsPartKindBOGIE,
-	"TURRET":       pvsPartKindTURRET,
-	"BARREL":       pvsPartKindBARREL,
-	"TRACK_LEFT":   pvsPartKindTRACK_LEFT,
-	"TRACK_RIGHT":  pvsPartKindTRACK_RIGHT,
+	"UNSPECIFIED":       pvsPartKindUNSPECIFIED,
+	"ELEVATOR":          pvsPartKindELEVATOR,
+	"AILERON":           pvsPartKindAILERON,
+	"RUDDER":            pvsPartKindRUDDER,
+	"ELEVON":            pvsPartKindELEVON,
+	"FLAP":              pvsPartKindFLAP,
+	"SLAT":              pvsPartKindSLAT,
+	"SPOILER":           pvsPartKindSPOILER,
+	"SPEED_BRAKE":       pvsPartKindSPEED_BRAKE,
+	"LANDING_GEAR":      pvsPartKindLANDING_GEAR,
+	"NOZZLE":            pvsPartKindNOZZLE,
+	"ROCKER":            pvsPartKindROCKER,
+	"BOGIE":             pvsPartKindBOGIE,
+	"TURRET":            pvsPartKindTURRET,
+	"BARREL":            pvsPartKindBARREL,
+	"TRACK_LEFT":        pvsPartKindTRACK_LEFT,
+	"TRACK_RIGHT":       pvsPartKindTRACK_RIGHT,
+	"GRID_FIN":          pvsPartKindGRID_FIN,
+	"LANDING_LEG":       pvsPartKindLANDING_LEG,
+	"DOCKING_PORT":      pvsPartKindDOCKING_PORT,
+	"CATCH_ARM":         pvsPartKindCATCH_ARM,
+	"CREW_ARM":          pvsPartKindCREW_ARM,
+	"LIFT":              pvsPartKindLIFT,
+	"HATCH":             pvsPartKindHATCH,
+	"RAMP":              pvsPartKindRAMP,
+	"HOIST":             pvsPartKindHOIST,
+	"TIE_DOWN":          pvsPartKindTIE_DOWN,
+	"PARACHUTE_CANOPY":  pvsPartKindPARACHUTE_CANOPY,
+	"FAIRING_HALF":      pvsPartKindFAIRING_HALF,
+	"ROBOTIC_ARM_JOINT": pvsPartKindROBOTIC_ARM_JOINT,
+	"HOLD_DOWN_CLAMP":   pvsPartKindHOLD_DOWN_CLAMP,
 }
 
 func (v pvsPartKind) String() string {

@@ -179,8 +179,52 @@ class PVSStartState(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
         return o == 0
 
+    # CIDv1 of a compiled $VAS assembly for data-driven multi-part flight.
+    # PVSStartState
+    def ASSEMBLY_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Real launch complex $SIT.ID for ON_PAD placement.
+    # PVSStartState
+    def PAD_SITE_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Optional inline compiled $VAS bytes for offline/unsaved VAB test flights.
+    # PVSStartState
+    def ASSEMBLY_BYTES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # PVSStartState
+    def ASSEMBLY_BYTESAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Uint8Flags, o)
+        return 0
+
+    # PVSStartState
+    def ASSEMBLY_BYTESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PVSStartState
+    def ASSEMBLY_BYTESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        return o == 0
+
 def PVSStartStateStart(builder):
-    builder.StartObject(13)
+    builder.StartObject(16)
 
 def Start(builder):
     PVSStartStateStart(builder)
@@ -279,6 +323,40 @@ def PVSStartStateCreateCHECKPOINTVector(builder, data):
 def CreateCHECKPOINTVector(builder, data):
     return PVSStartStateCreateCHECKPOINTVector(builder, data)
 
+def PVSStartStateAddASSEMBLY_CID(builder, ASSEMBLY_CID):
+    builder.PrependUOffsetTRelativeSlot(13, flatbuffers.number_types.UOffsetTFlags.py_type(ASSEMBLY_CID), 0)
+
+def AddASSEMBLY_CID(builder, ASSEMBLY_CID):
+    PVSStartStateAddASSEMBLY_CID(builder, ASSEMBLY_CID)
+
+def PVSStartStateAddPAD_SITE_ID(builder, PAD_SITE_ID):
+    builder.PrependUOffsetTRelativeSlot(14, flatbuffers.number_types.UOffsetTFlags.py_type(PAD_SITE_ID), 0)
+
+def AddPAD_SITE_ID(builder, PAD_SITE_ID):
+    PVSStartStateAddPAD_SITE_ID(builder, PAD_SITE_ID)
+
+def PVSStartStateAddASSEMBLY_BYTES(builder, ASSEMBLY_BYTES):
+    builder.PrependUOffsetTRelativeSlot(15, flatbuffers.number_types.UOffsetTFlags.py_type(ASSEMBLY_BYTES), 0)
+
+def AddASSEMBLY_BYTES(builder, ASSEMBLY_BYTES):
+    PVSStartStateAddASSEMBLY_BYTES(builder, ASSEMBLY_BYTES)
+
+def PVSStartStateStartASSEMBLY_BYTESVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartASSEMBLY_BYTESVector(builder, numElems):
+    return PVSStartStateStartASSEMBLY_BYTESVector(builder, numElems)
+
+def PVSStartStateCreateASSEMBLY_BYTESVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependUint8(item)
+    return builder.EndVector()
+
+def CreateASSEMBLY_BYTESVector(builder, data):
+    return PVSStartStateCreateASSEMBLY_BYTESVector(builder, data)
+
 def PVSStartStateEnd(builder):
     return builder.EndObject()
 
@@ -310,6 +388,9 @@ class PVSStartStateT(object):
         ORBIT_SIDE_INERTIAL = None,
         FUEL_FRACTION = float('nan'),
         CHECKPOINT = None,
+        ASSEMBLY_CID = None,
+        PAD_SITE_ID = None,
+        ASSEMBLY_BYTES = None,
     ):
         self.VEHICLE_ID = VEHICLE_ID  # type: Optional[str]
         self.EPOCH_TAI_S = EPOCH_TAI_S  # type: float
@@ -324,6 +405,9 @@ class PVSStartStateT(object):
         self.ORBIT_SIDE_INERTIAL = ORBIT_SIDE_INERTIAL  # type: Optional[PVSVector.PVSVectorT]
         self.FUEL_FRACTION = FUEL_FRACTION  # type: float
         self.CHECKPOINT = CHECKPOINT  # type: Optional[List[int]]
+        self.ASSEMBLY_CID = ASSEMBLY_CID  # type: Optional[str]
+        self.PAD_SITE_ID = PAD_SITE_ID  # type: Optional[str]
+        self.ASSEMBLY_BYTES = ASSEMBLY_BYTES  # type: Optional[List[int]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -371,6 +455,15 @@ class PVSStartStateT(object):
                     self.CHECKPOINT.append(PVSStartState.CHECKPOINT(i))
             else:
                 self.CHECKPOINT = PVSStartState.CHECKPOINTAsNumpy()
+        self.ASSEMBLY_CID = PVSStartState.ASSEMBLY_CID()
+        self.PAD_SITE_ID = PVSStartState.PAD_SITE_ID()
+        if not PVSStartState.ASSEMBLY_BYTESIsNone():
+            if np is None:
+                self.ASSEMBLY_BYTES = []
+                for i in range(PVSStartState.ASSEMBLY_BYTESLength()):
+                    self.ASSEMBLY_BYTES.append(PVSStartState.ASSEMBLY_BYTES(i))
+            else:
+                self.ASSEMBLY_BYTES = PVSStartState.ASSEMBLY_BYTESAsNumpy()
 
     # PVSStartStateT
     def Pack(self, builder):
@@ -384,6 +477,18 @@ class PVSStartStateT(object):
                 for i in reversed(range(len(self.CHECKPOINT))):
                     builder.PrependUint8(self.CHECKPOINT[i])
                 CHECKPOINT = builder.EndVector()
+        if self.ASSEMBLY_CID is not None:
+            ASSEMBLY_CID = builder.CreateString(self.ASSEMBLY_CID)
+        if self.PAD_SITE_ID is not None:
+            PAD_SITE_ID = builder.CreateString(self.PAD_SITE_ID)
+        if self.ASSEMBLY_BYTES is not None:
+            if np is not None and type(self.ASSEMBLY_BYTES) is np.ndarray:
+                ASSEMBLY_BYTES = builder.CreateNumpyVector(self.ASSEMBLY_BYTES)
+            else:
+                PVSStartStateStartASSEMBLY_BYTESVector(builder, len(self.ASSEMBLY_BYTES))
+                for i in reversed(range(len(self.ASSEMBLY_BYTES))):
+                    builder.PrependUint8(self.ASSEMBLY_BYTES[i])
+                ASSEMBLY_BYTES = builder.EndVector()
         PVSStartStateStart(builder)
         if self.VEHICLE_ID is not None:
             PVSStartStateAddVEHICLE_ID(builder, VEHICLE_ID)
@@ -412,5 +517,11 @@ class PVSStartStateT(object):
         PVSStartStateAddFUEL_FRACTION(builder, self.FUEL_FRACTION)
         if self.CHECKPOINT is not None:
             PVSStartStateAddCHECKPOINT(builder, CHECKPOINT)
+        if self.ASSEMBLY_CID is not None:
+            PVSStartStateAddASSEMBLY_CID(builder, ASSEMBLY_CID)
+        if self.PAD_SITE_ID is not None:
+            PVSStartStateAddPAD_SITE_ID(builder, PAD_SITE_ID)
+        if self.ASSEMBLY_BYTES is not None:
+            PVSStartStateAddASSEMBLY_BYTES(builder, ASSEMBLY_BYTES)
         PVSStartState = PVSStartStateEnd(builder)
         return PVSStartState

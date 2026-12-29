@@ -78,6 +78,22 @@ public final class ROC extends com.google.flatbuffers.Table {
    */
   public ROCEquipmentBay EQUIPMENT_BAY() { return EQUIPMENT_BAY(new ROCEquipmentBay()); }
   public ROCEquipmentBay EQUIPMENT_BAY(ROCEquipmentBay obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Published launch or vehicle unit cost, USD. NaN: not stated.
+   */
+  public double UNIT_COST_USD() { int o = __offset(20); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Calendar year of UNIT_COST_USD. -1: not stated.
+   */
+  public short COST_YEAR() { int o = __offset(22); return o != 0 ? bb.getShort(o + bb_pos) : -1; }
+  /**
+   * Sources supporting top-level ROC figures (including UNIT_COST_USD).
+   */
+  public ROCFigureSource FIGURE_SOURCES(int j) { return FIGURE_SOURCES(new ROCFigureSource(), j); }
+  public ROCFigureSource FIGURE_SOURCES(ROCFigureSource obj, int j) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int FIGURE_SOURCESLength() { int o = __offset(24); return o != 0 ? __vector_len(o) : 0; }
+  public ROCFigureSource.Vector figureSourcesVector() { return figureSourcesVector(new ROCFigureSource.Vector()); }
+  public ROCFigureSource.Vector figureSourcesVector(ROCFigureSource.Vector obj) { int o = __offset(24); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createROC(FlatBufferBuilder builder,
       int NAMEOffset,
@@ -87,8 +103,13 @@ public final class ROC extends com.google.flatbuffers.Table {
       int SUSTAINERSOffset,
       boolean HUMAN_RATED,
       int LAUNCH_ESCAPE_SYSTEMOffset,
-      int EQUIPMENT_BAYOffset) {
-    builder.startTable(8);
+      int EQUIPMENT_BAYOffset,
+      double UNIT_COST_USD,
+      short COST_YEAR,
+      int FIGURE_SOURCESOffset) {
+    builder.startTable(11);
+    ROC.addUnitCostUsd(builder, UNIT_COST_USD);
+    ROC.addFigureSources(builder, FIGURE_SOURCESOffset);
     ROC.addEquipmentBay(builder, EQUIPMENT_BAYOffset);
     ROC.addLaunchEscapeSystem(builder, LAUNCH_ESCAPE_SYSTEMOffset);
     ROC.addSustainers(builder, SUSTAINERSOffset);
@@ -96,11 +117,12 @@ public final class ROC extends com.google.flatbuffers.Table {
     ROC.addVariant(builder, VARIANTOffset);
     ROC.addFamily(builder, FAMILYOffset);
     ROC.addName(builder, NAMEOffset);
+    ROC.addCostYear(builder, COST_YEAR);
     ROC.addHumanRated(builder, HUMAN_RATED);
     return ROC.endROC(builder);
   }
 
-  public static void startROC(FlatBufferBuilder builder) { builder.startTable(8); }
+  public static void startROC(FlatBufferBuilder builder) { builder.startTable(11); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(0, NAMEOffset, 0); }
   public static void addFamily(FlatBufferBuilder builder, int FAMILYOffset) { builder.addOffset(1, FAMILYOffset, 0); }
   public static void addVariant(FlatBufferBuilder builder, int VARIANTOffset) { builder.addOffset(2, VARIANTOffset, 0); }
@@ -113,6 +135,11 @@ public final class ROC extends com.google.flatbuffers.Table {
   public static void addHumanRated(FlatBufferBuilder builder, boolean HUMAN_RATED) { builder.addBoolean(5, HUMAN_RATED, false); }
   public static void addLaunchEscapeSystem(FlatBufferBuilder builder, int LAUNCH_ESCAPE_SYSTEMOffset) { builder.addOffset(6, LAUNCH_ESCAPE_SYSTEMOffset, 0); }
   public static void addEquipmentBay(FlatBufferBuilder builder, int EQUIPMENT_BAYOffset) { builder.addOffset(7, EQUIPMENT_BAYOffset, 0); }
+  public static void addUnitCostUsd(FlatBufferBuilder builder, double UNIT_COST_USD) { builder.addDouble(8, UNIT_COST_USD, Double.NaN); }
+  public static void addCostYear(FlatBufferBuilder builder, short COST_YEAR) { builder.addShort(9, COST_YEAR, -1); }
+  public static void addFigureSources(FlatBufferBuilder builder, int FIGURE_SOURCESOffset) { builder.addOffset(10, FIGURE_SOURCESOffset, 0); }
+  public static int createFigureSourcesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startFigureSourcesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endROC(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

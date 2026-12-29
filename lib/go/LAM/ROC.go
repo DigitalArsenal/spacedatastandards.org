@@ -4,6 +4,7 @@ package LAM
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Rocket Configuration
@@ -226,8 +227,85 @@ func (rcv *ROC) EquipmentBay(obj *ROCEquipmentBay) *ROCEquipmentBay {
 }
 
 /// The bay that carries the vehicle's avionics and guidance. Absent: not stated.
+/// Published launch or vehicle unit cost, USD. NaN: not stated.
+func (rcv *ROC) UNIT_COST_USD() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ROC) UnitCostUsd() float64 {
+	return rcv.UNIT_COST_USD()
+}
+
+/// Published launch or vehicle unit cost, USD. NaN: not stated.
+func (rcv *ROC) MutateUNIT_COST_USD(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(20, n)
+}
+
+func (rcv *ROC) MutateUnitCostUsd(n float64) bool {
+	return rcv.MutateUNIT_COST_USD(n)
+}
+
+/// Calendar year of UNIT_COST_USD. -1: not stated.
+func (rcv *ROC) COST_YEAR() int16 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.GetInt16(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *ROC) CostYear() int16 {
+	return rcv.COST_YEAR()
+}
+
+/// Calendar year of UNIT_COST_USD. -1: not stated.
+func (rcv *ROC) MutateCOST_YEAR(n int16) bool {
+	return rcv._tab.MutateInt16Slot(22, n)
+}
+
+func (rcv *ROC) MutateCostYear(n int16) bool {
+	return rcv.MutateCOST_YEAR(n)
+}
+
+/// Sources supporting top-level ROC figures (including UNIT_COST_USD).
+func (rcv *ROC) FIGURE_SOURCES(obj *ROCFigureSource, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(ROCFigureSource)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *ROC) FigureSources(obj *ROCFigureSource, j int) bool {
+	return rcv.FIGURE_SOURCES(obj, j)
+}
+
+func (rcv *ROC) FIGURE_SOURCESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ROC) FigureSourcesLength() int {
+	return rcv.FIGURE_SOURCESLength()
+}
+
+/// Sources supporting top-level ROC figures (including UNIT_COST_USD).
 func ROCStart(builder *flatbuffers.Builder) {
-	builder.StartObject(8)
+	builder.StartObject(11)
 }
 func ROCAddNAME(builder *flatbuffers.Builder, NAME flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(NAME), 0)
@@ -288,6 +366,30 @@ func ROCAddEQUIPMENT_BAY(builder *flatbuffers.Builder, EQUIPMENT_BAY flatbuffers
 }
 func ROCAddEquipmentBay(builder *flatbuffers.Builder, EQUIPMENT_BAY flatbuffers.UOffsetT) {
 	ROCAddEQUIPMENT_BAY(builder, EQUIPMENT_BAY)
+}
+func ROCAddUNIT_COST_USD(builder *flatbuffers.Builder, UNIT_COST_USD float64) {
+	builder.PrependFloat64Slot(8, UNIT_COST_USD, float64(math.NaN()))
+}
+func ROCAddUnitCostUsd(builder *flatbuffers.Builder, UNIT_COST_USD float64) {
+	ROCAddUNIT_COST_USD(builder, UNIT_COST_USD)
+}
+func ROCAddCOST_YEAR(builder *flatbuffers.Builder, COST_YEAR int16) {
+	builder.PrependInt16Slot(9, COST_YEAR, -1)
+}
+func ROCAddCostYear(builder *flatbuffers.Builder, COST_YEAR int16) {
+	ROCAddCOST_YEAR(builder, COST_YEAR)
+}
+func ROCAddFIGURE_SOURCES(builder *flatbuffers.Builder, FIGURE_SOURCES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(10, flatbuffers.UOffsetT(FIGURE_SOURCES), 0)
+}
+func ROCAddFigureSources(builder *flatbuffers.Builder, FIGURE_SOURCES flatbuffers.UOffsetT) {
+	ROCAddFIGURE_SOURCES(builder, FIGURE_SOURCES)
+}
+func ROCStartFIGURE_SOURCESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func ROCStartFigureSourcesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ROCStartFIGURE_SOURCESVector(builder, numElems)
 }
 func ROCEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

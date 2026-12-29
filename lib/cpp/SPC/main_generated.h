@@ -49,6 +49,12 @@ struct SPCSensingBuilder;
 struct SPCActuation;
 struct SPCActuationBuilder;
 
+struct SPCStructural;
+struct SPCStructuralBuilder;
+
+struct SPCRecovery;
+struct SPCRecoveryBuilder;
+
 struct SPC;
 struct SPCBuilder;
 
@@ -57,31 +63,47 @@ enum spcProductKind : int8_t {
   spcProductKind_UNSPECIFIED = 0,
   spcProductKind_BUS = 1,
   spcProductKind_PAYLOAD = 2,
+  /// Rocket stage or propellant tank assembly.
+  spcProductKind_LAUNCH_STAGE = 3,
+  /// Rocket engine, thruster, or solid motor assembly.
+  spcProductKind_PROPULSION = 4,
+  /// Fairing, interstage, adapter, decoupler, or truss module.
+  spcProductKind_STRUCTURE = 5,
+  /// Parachute pack, heat shield, grid fin, or landing leg assembly.
+  spcProductKind_RECOVERY = 6,
   spcProductKind_MIN = spcProductKind_UNSPECIFIED,
-  spcProductKind_MAX = spcProductKind_PAYLOAD
+  spcProductKind_MAX = spcProductKind_RECOVERY
 };
 
-inline const spcProductKind (&EnumValuesspcProductKind())[3] {
+inline const spcProductKind (&EnumValuesspcProductKind())[7] {
   static const spcProductKind values[] = {
     spcProductKind_UNSPECIFIED,
     spcProductKind_BUS,
-    spcProductKind_PAYLOAD
+    spcProductKind_PAYLOAD,
+    spcProductKind_LAUNCH_STAGE,
+    spcProductKind_PROPULSION,
+    spcProductKind_STRUCTURE,
+    spcProductKind_RECOVERY
   };
   return values;
 }
 
 inline const char * const *EnumNamesspcProductKind() {
-  static const char * const names[4] = {
+  static const char * const names[8] = {
     "UNSPECIFIED",
     "BUS",
     "PAYLOAD",
+    "LAUNCH_STAGE",
+    "PROPULSION",
+    "STRUCTURE",
+    "RECOVERY",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamespcProductKind(spcProductKind e) {
-  if (::flatbuffers::IsOutRange(e, spcProductKind_UNSPECIFIED, spcProductKind_PAYLOAD)) return "";
+  if (::flatbuffers::IsOutRange(e, spcProductKind_UNSPECIFIED, spcProductKind_RECOVERY)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesspcProductKind()[index];
 }
@@ -2592,6 +2614,294 @@ inline ::flatbuffers::Offset<SPCActuation> CreateSPCActuation(
   return builder_.Finish();
 }
 
+/// Structural load ratings and alloy properties for launch and vehicle hardware.
+struct SPCStructural FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SPCStructuralBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_MATERIAL_ALLOY = 4,
+    VT_MAX_AXIAL_LOAD_N = 6,
+    VT_MAX_BENDING_MOMENT_NM = 8,
+    VT_MAX_DYNAMIC_PRESSURE_PA = 10,
+    VT_MAX_HEAT_FLUX_W_M2 = 12,
+    VT_DIAMETER_M = 14,
+    VT_LENGTH_M = 16,
+    VT_WALL_THICKNESS_MM = 18,
+    VT_SEPARATION_IMPULSE_NS = 20
+  };
+  /// Primary structural alloy or composite (e.g. "Al-Li 2195", "304L", "CFRP").
+  const ::flatbuffers::String *MATERIAL_ALLOY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MATERIAL_ALLOY);
+  }
+  double MAX_AXIAL_LOAD_N() const {
+    return GetField<double>(VT_MAX_AXIAL_LOAD_N, std::numeric_limits<double>::quiet_NaN());
+  }
+  double MAX_BENDING_MOMENT_NM() const {
+    return GetField<double>(VT_MAX_BENDING_MOMENT_NM, std::numeric_limits<double>::quiet_NaN());
+  }
+  double MAX_DYNAMIC_PRESSURE_PA() const {
+    return GetField<double>(VT_MAX_DYNAMIC_PRESSURE_PA, std::numeric_limits<double>::quiet_NaN());
+  }
+  double MAX_HEAT_FLUX_W_M2() const {
+    return GetField<double>(VT_MAX_HEAT_FLUX_W_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  double DIAMETER_M() const {
+    return GetField<double>(VT_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  double LENGTH_M() const {
+    return GetField<double>(VT_LENGTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  double WALL_THICKNESS_MM() const {
+    return GetField<double>(VT_WALL_THICKNESS_MM, std::numeric_limits<double>::quiet_NaN());
+  }
+  double SEPARATION_IMPULSE_NS() const {
+    return GetField<double>(VT_SEPARATION_IMPULSE_NS, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_MATERIAL_ALLOY) &&
+           verifier.VerifyString(MATERIAL_ALLOY()) &&
+           VerifyField<double>(verifier, VT_MAX_AXIAL_LOAD_N, 8) &&
+           VerifyField<double>(verifier, VT_MAX_BENDING_MOMENT_NM, 8) &&
+           VerifyField<double>(verifier, VT_MAX_DYNAMIC_PRESSURE_PA, 8) &&
+           VerifyField<double>(verifier, VT_MAX_HEAT_FLUX_W_M2, 8) &&
+           VerifyField<double>(verifier, VT_DIAMETER_M, 8) &&
+           VerifyField<double>(verifier, VT_LENGTH_M, 8) &&
+           VerifyField<double>(verifier, VT_WALL_THICKNESS_MM, 8) &&
+           VerifyField<double>(verifier, VT_SEPARATION_IMPULSE_NS, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct SPCStructuralBuilder {
+  typedef SPCStructural Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_MATERIAL_ALLOY(::flatbuffers::Offset<::flatbuffers::String> MATERIAL_ALLOY) {
+    fbb_.AddOffset(SPCStructural::VT_MATERIAL_ALLOY, MATERIAL_ALLOY);
+  }
+  void add_MAX_AXIAL_LOAD_N(double MAX_AXIAL_LOAD_N) {
+    fbb_.AddElement<double>(SPCStructural::VT_MAX_AXIAL_LOAD_N, MAX_AXIAL_LOAD_N, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_BENDING_MOMENT_NM(double MAX_BENDING_MOMENT_NM) {
+    fbb_.AddElement<double>(SPCStructural::VT_MAX_BENDING_MOMENT_NM, MAX_BENDING_MOMENT_NM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_DYNAMIC_PRESSURE_PA(double MAX_DYNAMIC_PRESSURE_PA) {
+    fbb_.AddElement<double>(SPCStructural::VT_MAX_DYNAMIC_PRESSURE_PA, MAX_DYNAMIC_PRESSURE_PA, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_HEAT_FLUX_W_M2(double MAX_HEAT_FLUX_W_M2) {
+    fbb_.AddElement<double>(SPCStructural::VT_MAX_HEAT_FLUX_W_M2, MAX_HEAT_FLUX_W_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DIAMETER_M(double DIAMETER_M) {
+    fbb_.AddElement<double>(SPCStructural::VT_DIAMETER_M, DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LENGTH_M(double LENGTH_M) {
+    fbb_.AddElement<double>(SPCStructural::VT_LENGTH_M, LENGTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_WALL_THICKNESS_MM(double WALL_THICKNESS_MM) {
+    fbb_.AddElement<double>(SPCStructural::VT_WALL_THICKNESS_MM, WALL_THICKNESS_MM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SEPARATION_IMPULSE_NS(double SEPARATION_IMPULSE_NS) {
+    fbb_.AddElement<double>(SPCStructural::VT_SEPARATION_IMPULSE_NS, SEPARATION_IMPULSE_NS, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit SPCStructuralBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SPCStructural> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SPCStructural>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SPCStructural> CreateSPCStructural(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> MATERIAL_ALLOY = 0,
+    double MAX_AXIAL_LOAD_N = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_BENDING_MOMENT_NM = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_DYNAMIC_PRESSURE_PA = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_HEAT_FLUX_W_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    double LENGTH_M = std::numeric_limits<double>::quiet_NaN(),
+    double WALL_THICKNESS_MM = std::numeric_limits<double>::quiet_NaN(),
+    double SEPARATION_IMPULSE_NS = std::numeric_limits<double>::quiet_NaN()) {
+  SPCStructuralBuilder builder_(_fbb);
+  builder_.add_SEPARATION_IMPULSE_NS(SEPARATION_IMPULSE_NS);
+  builder_.add_WALL_THICKNESS_MM(WALL_THICKNESS_MM);
+  builder_.add_LENGTH_M(LENGTH_M);
+  builder_.add_DIAMETER_M(DIAMETER_M);
+  builder_.add_MAX_HEAT_FLUX_W_M2(MAX_HEAT_FLUX_W_M2);
+  builder_.add_MAX_DYNAMIC_PRESSURE_PA(MAX_DYNAMIC_PRESSURE_PA);
+  builder_.add_MAX_BENDING_MOMENT_NM(MAX_BENDING_MOMENT_NM);
+  builder_.add_MAX_AXIAL_LOAD_N(MAX_AXIAL_LOAD_N);
+  builder_.add_MATERIAL_ALLOY(MATERIAL_ALLOY);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SPCStructural> CreateSPCStructuralDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *MATERIAL_ALLOY = nullptr,
+    double MAX_AXIAL_LOAD_N = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_BENDING_MOMENT_NM = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_DYNAMIC_PRESSURE_PA = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_HEAT_FLUX_W_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    double LENGTH_M = std::numeric_limits<double>::quiet_NaN(),
+    double WALL_THICKNESS_MM = std::numeric_limits<double>::quiet_NaN(),
+    double SEPARATION_IMPULSE_NS = std::numeric_limits<double>::quiet_NaN()) {
+  auto MATERIAL_ALLOY__ = MATERIAL_ALLOY ? _fbb.CreateString(MATERIAL_ALLOY) : 0;
+  return CreateSPCStructural(
+      _fbb,
+      MATERIAL_ALLOY__,
+      MAX_AXIAL_LOAD_N,
+      MAX_BENDING_MOMENT_NM,
+      MAX_DYNAMIC_PRESSURE_PA,
+      MAX_HEAT_FLUX_W_M2,
+      DIAMETER_M,
+      LENGTH_M,
+      WALL_THICKNESS_MM,
+      SEPARATION_IMPULSE_NS);
+}
+
+/// Recovery subsystem ratings (parachutes, landing legs, splashdown buoyancy).
+struct SPCRecovery FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SPCRecoveryBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_RECOVERY_TYPE = 4,
+    VT_CHUTE_STAGE_COUNT = 6,
+    VT_DEPLOY_ALTITUDE_M = 8,
+    VT_DEPLOY_SPEED_LIMIT_M_S = 10,
+    VT_CANOPY_CD_AREA_M2 = 12,
+    VT_INFLATION_TIME_S = 14,
+    VT_STRUT_CRUSH_ENERGY_J = 16,
+    VT_BUOYANCY_VOLUME_M3 = 18
+  };
+  /// Recovery architecture (e.g. "DROGUE_MAIN_CHUTE", "CRUSHABLE_LEG", "GRID_FIN").
+  const ::flatbuffers::String *RECOVERY_TYPE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RECOVERY_TYPE);
+  }
+  int16_t CHUTE_STAGE_COUNT() const {
+    return GetField<int16_t>(VT_CHUTE_STAGE_COUNT, -1);
+  }
+  double DEPLOY_ALTITUDE_M() const {
+    return GetField<double>(VT_DEPLOY_ALTITUDE_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  double DEPLOY_SPEED_LIMIT_M_S() const {
+    return GetField<double>(VT_DEPLOY_SPEED_LIMIT_M_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  double CANOPY_CD_AREA_M2() const {
+    return GetField<double>(VT_CANOPY_CD_AREA_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  double INFLATION_TIME_S() const {
+    return GetField<double>(VT_INFLATION_TIME_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  double STRUT_CRUSH_ENERGY_J() const {
+    return GetField<double>(VT_STRUT_CRUSH_ENERGY_J, std::numeric_limits<double>::quiet_NaN());
+  }
+  double BUOYANCY_VOLUME_M3() const {
+    return GetField<double>(VT_BUOYANCY_VOLUME_M3, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_RECOVERY_TYPE) &&
+           verifier.VerifyString(RECOVERY_TYPE()) &&
+           VerifyField<int16_t>(verifier, VT_CHUTE_STAGE_COUNT, 2) &&
+           VerifyField<double>(verifier, VT_DEPLOY_ALTITUDE_M, 8) &&
+           VerifyField<double>(verifier, VT_DEPLOY_SPEED_LIMIT_M_S, 8) &&
+           VerifyField<double>(verifier, VT_CANOPY_CD_AREA_M2, 8) &&
+           VerifyField<double>(verifier, VT_INFLATION_TIME_S, 8) &&
+           VerifyField<double>(verifier, VT_STRUT_CRUSH_ENERGY_J, 8) &&
+           VerifyField<double>(verifier, VT_BUOYANCY_VOLUME_M3, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct SPCRecoveryBuilder {
+  typedef SPCRecovery Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_RECOVERY_TYPE(::flatbuffers::Offset<::flatbuffers::String> RECOVERY_TYPE) {
+    fbb_.AddOffset(SPCRecovery::VT_RECOVERY_TYPE, RECOVERY_TYPE);
+  }
+  void add_CHUTE_STAGE_COUNT(int16_t CHUTE_STAGE_COUNT) {
+    fbb_.AddElement<int16_t>(SPCRecovery::VT_CHUTE_STAGE_COUNT, CHUTE_STAGE_COUNT, -1);
+  }
+  void add_DEPLOY_ALTITUDE_M(double DEPLOY_ALTITUDE_M) {
+    fbb_.AddElement<double>(SPCRecovery::VT_DEPLOY_ALTITUDE_M, DEPLOY_ALTITUDE_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DEPLOY_SPEED_LIMIT_M_S(double DEPLOY_SPEED_LIMIT_M_S) {
+    fbb_.AddElement<double>(SPCRecovery::VT_DEPLOY_SPEED_LIMIT_M_S, DEPLOY_SPEED_LIMIT_M_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CANOPY_CD_AREA_M2(double CANOPY_CD_AREA_M2) {
+    fbb_.AddElement<double>(SPCRecovery::VT_CANOPY_CD_AREA_M2, CANOPY_CD_AREA_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_INFLATION_TIME_S(double INFLATION_TIME_S) {
+    fbb_.AddElement<double>(SPCRecovery::VT_INFLATION_TIME_S, INFLATION_TIME_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STRUT_CRUSH_ENERGY_J(double STRUT_CRUSH_ENERGY_J) {
+    fbb_.AddElement<double>(SPCRecovery::VT_STRUT_CRUSH_ENERGY_J, STRUT_CRUSH_ENERGY_J, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BUOYANCY_VOLUME_M3(double BUOYANCY_VOLUME_M3) {
+    fbb_.AddElement<double>(SPCRecovery::VT_BUOYANCY_VOLUME_M3, BUOYANCY_VOLUME_M3, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit SPCRecoveryBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SPCRecovery> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SPCRecovery>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SPCRecovery> CreateSPCRecovery(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> RECOVERY_TYPE = 0,
+    int16_t CHUTE_STAGE_COUNT = -1,
+    double DEPLOY_ALTITUDE_M = std::numeric_limits<double>::quiet_NaN(),
+    double DEPLOY_SPEED_LIMIT_M_S = std::numeric_limits<double>::quiet_NaN(),
+    double CANOPY_CD_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double INFLATION_TIME_S = std::numeric_limits<double>::quiet_NaN(),
+    double STRUT_CRUSH_ENERGY_J = std::numeric_limits<double>::quiet_NaN(),
+    double BUOYANCY_VOLUME_M3 = std::numeric_limits<double>::quiet_NaN()) {
+  SPCRecoveryBuilder builder_(_fbb);
+  builder_.add_BUOYANCY_VOLUME_M3(BUOYANCY_VOLUME_M3);
+  builder_.add_STRUT_CRUSH_ENERGY_J(STRUT_CRUSH_ENERGY_J);
+  builder_.add_INFLATION_TIME_S(INFLATION_TIME_S);
+  builder_.add_CANOPY_CD_AREA_M2(CANOPY_CD_AREA_M2);
+  builder_.add_DEPLOY_SPEED_LIMIT_M_S(DEPLOY_SPEED_LIMIT_M_S);
+  builder_.add_DEPLOY_ALTITUDE_M(DEPLOY_ALTITUDE_M);
+  builder_.add_RECOVERY_TYPE(RECOVERY_TYPE);
+  builder_.add_CHUTE_STAGE_COUNT(CHUTE_STAGE_COUNT);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SPCRecovery> CreateSPCRecoveryDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *RECOVERY_TYPE = nullptr,
+    int16_t CHUTE_STAGE_COUNT = -1,
+    double DEPLOY_ALTITUDE_M = std::numeric_limits<double>::quiet_NaN(),
+    double DEPLOY_SPEED_LIMIT_M_S = std::numeric_limits<double>::quiet_NaN(),
+    double CANOPY_CD_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double INFLATION_TIME_S = std::numeric_limits<double>::quiet_NaN(),
+    double STRUT_CRUSH_ENERGY_J = std::numeric_limits<double>::quiet_NaN(),
+    double BUOYANCY_VOLUME_M3 = std::numeric_limits<double>::quiet_NaN()) {
+  auto RECOVERY_TYPE__ = RECOVERY_TYPE ? _fbb.CreateString(RECOVERY_TYPE) : 0;
+  return CreateSPCRecovery(
+      _fbb,
+      RECOVERY_TYPE__,
+      CHUTE_STAGE_COUNT,
+      DEPLOY_ALTITUDE_M,
+      DEPLOY_SPEED_LIMIT_M_S,
+      CANOPY_CD_AREA_M2,
+      INFLATION_TIME_S,
+      STRUT_CRUSH_ENERGY_J,
+      BUOYANCY_VOLUME_M3);
+}
+
 struct SPC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef SPCBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
@@ -2618,7 +2928,12 @@ struct SPC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ACTUATION = 44,
     VT_MAKER_ORGANIZATION_ID = 46,
     VT_PHOTOS = 48,
-    VT_MODEL_3D = 50
+    VT_MODEL_3D = 50,
+    VT_ROC_REF_ID = 52,
+    VT_STRUCTURAL = 54,
+    VT_RECOVERY = 56,
+    VT_UNIT_COST_USD = 58,
+    VT_COST_YEAR = 60
   };
   /// Product identifier, lowercase letters, digits and hyphens. Joins $OPP.ID and, for a bus, $BUS.ID.
   const ::flatbuffers::String *ID() const {
@@ -2701,6 +3016,24 @@ struct SPC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const SPCModel3D *MODEL_3D() const {
     return GetPointer<const SPCModel3D *>(VT_MODEL_3D);
   }
+  /// Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here).
+  const ::flatbuffers::String *ROC_REF_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ROC_REF_ID);
+  }
+  const SPCStructural *STRUCTURAL() const {
+    return GetPointer<const SPCStructural *>(VT_STRUCTURAL);
+  }
+  const SPCRecovery *RECOVERY() const {
+    return GetPointer<const SPCRecovery *>(VT_RECOVERY);
+  }
+  /// Published unit cost, USD. NaN: not stated.
+  double UNIT_COST_USD() const {
+    return GetField<double>(VT_UNIT_COST_USD, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Calendar year of UNIT_COST_USD. -1: not stated.
+  int16_t COST_YEAR() const {
+    return GetField<int16_t>(VT_COST_YEAR, -1);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2752,6 +3085,14 @@ struct SPC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfTables(PHOTOS()) &&
            VerifyOffset(verifier, VT_MODEL_3D) &&
            verifier.VerifyTable(MODEL_3D()) &&
+           VerifyOffset(verifier, VT_ROC_REF_ID) &&
+           verifier.VerifyString(ROC_REF_ID()) &&
+           VerifyOffset(verifier, VT_STRUCTURAL) &&
+           verifier.VerifyTable(STRUCTURAL()) &&
+           VerifyOffset(verifier, VT_RECOVERY) &&
+           verifier.VerifyTable(RECOVERY()) &&
+           VerifyField<double>(verifier, VT_UNIT_COST_USD, 8) &&
+           VerifyField<int16_t>(verifier, VT_COST_YEAR, 2) &&
            verifier.EndTable();
   }
 };
@@ -2832,6 +3173,21 @@ struct SPCBuilder {
   void add_MODEL_3D(::flatbuffers::Offset<SPCModel3D> MODEL_3D) {
     fbb_.AddOffset(SPC::VT_MODEL_3D, MODEL_3D);
   }
+  void add_ROC_REF_ID(::flatbuffers::Offset<::flatbuffers::String> ROC_REF_ID) {
+    fbb_.AddOffset(SPC::VT_ROC_REF_ID, ROC_REF_ID);
+  }
+  void add_STRUCTURAL(::flatbuffers::Offset<SPCStructural> STRUCTURAL) {
+    fbb_.AddOffset(SPC::VT_STRUCTURAL, STRUCTURAL);
+  }
+  void add_RECOVERY(::flatbuffers::Offset<SPCRecovery> RECOVERY) {
+    fbb_.AddOffset(SPC::VT_RECOVERY, RECOVERY);
+  }
+  void add_UNIT_COST_USD(double UNIT_COST_USD) {
+    fbb_.AddElement<double>(SPC::VT_UNIT_COST_USD, UNIT_COST_USD, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_COST_YEAR(int16_t COST_YEAR) {
+    fbb_.AddElement<int16_t>(SPC::VT_COST_YEAR, COST_YEAR, -1);
+  }
   explicit SPCBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2869,8 +3225,17 @@ inline ::flatbuffers::Offset<SPC> CreateSPC(
     ::flatbuffers::Offset<SPCActuation> ACTUATION = 0,
     ::flatbuffers::Offset<::flatbuffers::String> MAKER_ORGANIZATION_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SPCPhoto>>> PHOTOS = 0,
-    ::flatbuffers::Offset<SPCModel3D> MODEL_3D = 0) {
+    ::flatbuffers::Offset<SPCModel3D> MODEL_3D = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ROC_REF_ID = 0,
+    ::flatbuffers::Offset<SPCStructural> STRUCTURAL = 0,
+    ::flatbuffers::Offset<SPCRecovery> RECOVERY = 0,
+    double UNIT_COST_USD = std::numeric_limits<double>::quiet_NaN(),
+    int16_t COST_YEAR = -1) {
   SPCBuilder builder_(_fbb);
+  builder_.add_UNIT_COST_USD(UNIT_COST_USD);
+  builder_.add_RECOVERY(RECOVERY);
+  builder_.add_STRUCTURAL(STRUCTURAL);
+  builder_.add_ROC_REF_ID(ROC_REF_ID);
   builder_.add_MODEL_3D(MODEL_3D);
   builder_.add_PHOTOS(PHOTOS);
   builder_.add_MAKER_ORGANIZATION_ID(MAKER_ORGANIZATION_ID);
@@ -2893,6 +3258,7 @@ inline ::flatbuffers::Offset<SPC> CreateSPC(
   builder_.add_MAKER(MAKER);
   builder_.add_CATEGORY(CATEGORY);
   builder_.add_ID(ID);
+  builder_.add_COST_YEAR(COST_YEAR);
   builder_.add_ROLE(ROLE);
   builder_.add_KIND(KIND);
   return builder_.Finish();
@@ -2923,7 +3289,12 @@ inline ::flatbuffers::Offset<SPC> CreateSPCDirect(
     ::flatbuffers::Offset<SPCActuation> ACTUATION = 0,
     const char *MAKER_ORGANIZATION_ID = nullptr,
     const std::vector<::flatbuffers::Offset<SPCPhoto>> *PHOTOS = nullptr,
-    ::flatbuffers::Offset<SPCModel3D> MODEL_3D = 0) {
+    ::flatbuffers::Offset<SPCModel3D> MODEL_3D = 0,
+    const char *ROC_REF_ID = nullptr,
+    ::flatbuffers::Offset<SPCStructural> STRUCTURAL = 0,
+    ::flatbuffers::Offset<SPCRecovery> RECOVERY = 0,
+    double UNIT_COST_USD = std::numeric_limits<double>::quiet_NaN(),
+    int16_t COST_YEAR = -1) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto CATEGORY__ = CATEGORY ? _fbb.CreateString(CATEGORY) : 0;
   auto MAKER__ = MAKER ? _fbb.CreateString(MAKER) : 0;
@@ -2936,6 +3307,7 @@ inline ::flatbuffers::Offset<SPC> CreateSPCDirect(
   auto SOURCES__ = SOURCES ? _fbb.CreateVector<::flatbuffers::Offset<SPCSource>>(*SOURCES) : 0;
   auto MAKER_ORGANIZATION_ID__ = MAKER_ORGANIZATION_ID ? _fbb.CreateString(MAKER_ORGANIZATION_ID) : 0;
   auto PHOTOS__ = PHOTOS ? _fbb.CreateVector<::flatbuffers::Offset<SPCPhoto>>(*PHOTOS) : 0;
+  auto ROC_REF_ID__ = ROC_REF_ID ? _fbb.CreateString(ROC_REF_ID) : 0;
   return CreateSPC(
       _fbb,
       ID__,
@@ -2961,7 +3333,12 @@ inline ::flatbuffers::Offset<SPC> CreateSPCDirect(
       ACTUATION,
       MAKER_ORGANIZATION_ID__,
       PHOTOS__,
-      MODEL_3D);
+      MODEL_3D,
+      ROC_REF_ID__,
+      STRUCTURAL,
+      RECOVERY,
+      UNIT_COST_USD,
+      COST_YEAR);
 }
 
 inline const SPC *GetSPC(const void *buf) {

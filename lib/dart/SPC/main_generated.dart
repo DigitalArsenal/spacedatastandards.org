@@ -10,7 +10,11 @@ import 'package:flat_buffers/flat_buffers.dart' as fb;
 enum spcProductKind {
   UNSPECIFIED(0),
   BUS(1),
-  PAYLOAD(2);
+  PAYLOAD(2),
+  LAUNCH_STAGE(3),
+  PROPULSION(4),
+  STRUCTURE(5),
+  RECOVERY(6);
 
   final int value;
   const spcProductKind(this.value);
@@ -20,6 +24,10 @@ enum spcProductKind {
       case 0: return spcProductKind.UNSPECIFIED;
       case 1: return spcProductKind.BUS;
       case 2: return spcProductKind.PAYLOAD;
+      case 3: return spcProductKind.LAUNCH_STAGE;
+      case 4: return spcProductKind.PROPULSION;
+      case 5: return spcProductKind.STRUCTURE;
+      case 6: return spcProductKind.RECOVERY;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -28,7 +36,7 @@ enum spcProductKind {
       value == null ? null : spcProductKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 2;
+  static const int maxValue = 6;
   static const fb.Reader<spcProductKind> reader = _spcProductKindReader();
 }
 
@@ -2771,6 +2779,325 @@ class SPCActuationObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Structural load ratings and alloy properties for launch and vehicle hardware.
+class SPCStructural {
+  SPCStructural._(this._bc, this._bcOffset);
+  factory SPCStructural(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SPCStructural> reader = _SPCStructuralReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Primary structural alloy or composite (e.g. "Al-Li 2195", "304L", "CFRP").
+  String? get MATERIAL_ALLOY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get materialAlloy => MATERIAL_ALLOY;
+  double get MAX_AXIAL_LOAD_N => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get maxAxialLoadN => MAX_AXIAL_LOAD_N;
+  double get MAX_BENDING_MOMENT_NM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get maxBendingMomentNm => MAX_BENDING_MOMENT_NM;
+  double get MAX_DYNAMIC_PRESSURE_PA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get maxDynamicPressurePa => MAX_DYNAMIC_PRESSURE_PA;
+  double get MAX_HEAT_FLUX_W_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get maxHeatFluxWM2 => MAX_HEAT_FLUX_W_M2;
+  double get DIAMETER_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get diameterM => DIAMETER_M;
+  double get LENGTH_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get lengthM => LENGTH_M;
+  double get WALL_THICKNESS_MM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get wallThicknessMm => WALL_THICKNESS_MM;
+  double get SEPARATION_IMPULSE_NS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get separationImpulseNs => SEPARATION_IMPULSE_NS;
+
+  @override
+  String toString() {
+    return 'SPCStructural{materialAlloy: ${materialAlloy}, maxAxialLoadN: ${maxAxialLoadN}, maxBendingMomentNm: ${maxBendingMomentNm}, maxDynamicPressurePa: ${maxDynamicPressurePa}, maxHeatFluxWM2: ${maxHeatFluxWM2}, diameterM: ${diameterM}, lengthM: ${lengthM}, wallThicknessMm: ${wallThicknessMm}, separationImpulseNs: ${separationImpulseNs}}';
+  }
+}
+
+class _SPCStructuralReader extends fb.TableReader<SPCStructural> {
+  const _SPCStructuralReader();
+
+  @override
+  SPCStructural createObject(fb.BufferContext bc, int offset) =>
+    SPCStructural._(bc, offset);
+}
+
+class SPCStructuralBuilder {
+  SPCStructuralBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(9);
+  }
+
+  int addMaterialAlloyOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addMaxAxialLoadN(double? MAX_AXIAL_LOAD_N) {
+    fbBuilder.addFloat64(1, MAX_AXIAL_LOAD_N);
+    return fbBuilder.offset;
+  }
+  int addMaxBendingMomentNm(double? MAX_BENDING_MOMENT_NM) {
+    fbBuilder.addFloat64(2, MAX_BENDING_MOMENT_NM);
+    return fbBuilder.offset;
+  }
+  int addMaxDynamicPressurePa(double? MAX_DYNAMIC_PRESSURE_PA) {
+    fbBuilder.addFloat64(3, MAX_DYNAMIC_PRESSURE_PA);
+    return fbBuilder.offset;
+  }
+  int addMaxHeatFluxWM2(double? MAX_HEAT_FLUX_W_M2) {
+    fbBuilder.addFloat64(4, MAX_HEAT_FLUX_W_M2);
+    return fbBuilder.offset;
+  }
+  int addDiameterM(double? DIAMETER_M) {
+    fbBuilder.addFloat64(5, DIAMETER_M);
+    return fbBuilder.offset;
+  }
+  int addLengthM(double? LENGTH_M) {
+    fbBuilder.addFloat64(6, LENGTH_M);
+    return fbBuilder.offset;
+  }
+  int addWallThicknessMm(double? WALL_THICKNESS_MM) {
+    fbBuilder.addFloat64(7, WALL_THICKNESS_MM);
+    return fbBuilder.offset;
+  }
+  int addSeparationImpulseNs(double? SEPARATION_IMPULSE_NS) {
+    fbBuilder.addFloat64(8, SEPARATION_IMPULSE_NS);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SPCStructuralObjectBuilder extends fb.ObjectBuilder {
+  final String? _MATERIAL_ALLOY;
+  final double? _MAX_AXIAL_LOAD_N;
+  final double? _MAX_BENDING_MOMENT_NM;
+  final double? _MAX_DYNAMIC_PRESSURE_PA;
+  final double? _MAX_HEAT_FLUX_W_M2;
+  final double? _DIAMETER_M;
+  final double? _LENGTH_M;
+  final double? _WALL_THICKNESS_MM;
+  final double? _SEPARATION_IMPULSE_NS;
+
+  SPCStructuralObjectBuilder({
+    String? MATERIAL_ALLOY,
+    String? materialAlloy,
+    double? MAX_AXIAL_LOAD_N,
+    double? maxAxialLoadN,
+    double? MAX_BENDING_MOMENT_NM,
+    double? maxBendingMomentNm,
+    double? MAX_DYNAMIC_PRESSURE_PA,
+    double? maxDynamicPressurePa,
+    double? MAX_HEAT_FLUX_W_M2,
+    double? maxHeatFluxWM2,
+    double? DIAMETER_M,
+    double? diameterM,
+    double? LENGTH_M,
+    double? lengthM,
+    double? WALL_THICKNESS_MM,
+    double? wallThicknessMm,
+    double? SEPARATION_IMPULSE_NS,
+    double? separationImpulseNs,
+  })
+      : _MATERIAL_ALLOY = materialAlloy ?? MATERIAL_ALLOY,
+        _MAX_AXIAL_LOAD_N = maxAxialLoadN ?? MAX_AXIAL_LOAD_N,
+        _MAX_BENDING_MOMENT_NM = maxBendingMomentNm ?? MAX_BENDING_MOMENT_NM,
+        _MAX_DYNAMIC_PRESSURE_PA = maxDynamicPressurePa ?? MAX_DYNAMIC_PRESSURE_PA,
+        _MAX_HEAT_FLUX_W_M2 = maxHeatFluxWM2 ?? MAX_HEAT_FLUX_W_M2,
+        _DIAMETER_M = diameterM ?? DIAMETER_M,
+        _LENGTH_M = lengthM ?? LENGTH_M,
+        _WALL_THICKNESS_MM = wallThicknessMm ?? WALL_THICKNESS_MM,
+        _SEPARATION_IMPULSE_NS = separationImpulseNs ?? SEPARATION_IMPULSE_NS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? MATERIAL_ALLOYOffset = _MATERIAL_ALLOY == null ? null
+        : fbBuilder.writeString(_MATERIAL_ALLOY!);
+    fbBuilder.startTable(9);
+    fbBuilder.addOffset(0, MATERIAL_ALLOYOffset);
+    fbBuilder.addFloat64(1, _MAX_AXIAL_LOAD_N);
+    fbBuilder.addFloat64(2, _MAX_BENDING_MOMENT_NM);
+    fbBuilder.addFloat64(3, _MAX_DYNAMIC_PRESSURE_PA);
+    fbBuilder.addFloat64(4, _MAX_HEAT_FLUX_W_M2);
+    fbBuilder.addFloat64(5, _DIAMETER_M);
+    fbBuilder.addFloat64(6, _LENGTH_M);
+    fbBuilder.addFloat64(7, _WALL_THICKNESS_MM);
+    fbBuilder.addFloat64(8, _SEPARATION_IMPULSE_NS);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Recovery subsystem ratings (parachutes, landing legs, splashdown buoyancy).
+class SPCRecovery {
+  SPCRecovery._(this._bc, this._bcOffset);
+  factory SPCRecovery(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SPCRecovery> reader = _SPCRecoveryReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Recovery architecture (e.g. "DROGUE_MAIN_CHUTE", "CRUSHABLE_LEG", "GRID_FIN").
+  String? get RECOVERY_TYPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get recoveryType => RECOVERY_TYPE;
+  int get CHUTE_STAGE_COUNT => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 6, -1);
+  int get chuteStageCount => CHUTE_STAGE_COUNT;
+  double get DEPLOY_ALTITUDE_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get deployAltitudeM => DEPLOY_ALTITUDE_M;
+  double get DEPLOY_SPEED_LIMIT_M_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get deploySpeedLimitMS => DEPLOY_SPEED_LIMIT_M_S;
+  double get CANOPY_CD_AREA_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get canopyCdAreaM2 => CANOPY_CD_AREA_M2;
+  double get INFLATION_TIME_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get inflationTimeS => INFLATION_TIME_S;
+  double get STRUT_CRUSH_ENERGY_J => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get strutCrushEnergyJ => STRUT_CRUSH_ENERGY_J;
+  double get BUOYANCY_VOLUME_M3 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get buoyancyVolumeM3 => BUOYANCY_VOLUME_M3;
+
+  @override
+  String toString() {
+    return 'SPCRecovery{recoveryType: ${recoveryType}, chuteStageCount: ${chuteStageCount}, deployAltitudeM: ${deployAltitudeM}, deploySpeedLimitMS: ${deploySpeedLimitMS}, canopyCdAreaM2: ${canopyCdAreaM2}, inflationTimeS: ${inflationTimeS}, strutCrushEnergyJ: ${strutCrushEnergyJ}, buoyancyVolumeM3: ${buoyancyVolumeM3}}';
+  }
+}
+
+class _SPCRecoveryReader extends fb.TableReader<SPCRecovery> {
+  const _SPCRecoveryReader();
+
+  @override
+  SPCRecovery createObject(fb.BufferContext bc, int offset) =>
+    SPCRecovery._(bc, offset);
+}
+
+class SPCRecoveryBuilder {
+  SPCRecoveryBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(8);
+  }
+
+  int addRecoveryTypeOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addChuteStageCount(int? CHUTE_STAGE_COUNT) {
+    fbBuilder.addInt16(1, CHUTE_STAGE_COUNT);
+    return fbBuilder.offset;
+  }
+  int addDeployAltitudeM(double? DEPLOY_ALTITUDE_M) {
+    fbBuilder.addFloat64(2, DEPLOY_ALTITUDE_M);
+    return fbBuilder.offset;
+  }
+  int addDeploySpeedLimitMS(double? DEPLOY_SPEED_LIMIT_M_S) {
+    fbBuilder.addFloat64(3, DEPLOY_SPEED_LIMIT_M_S);
+    return fbBuilder.offset;
+  }
+  int addCanopyCdAreaM2(double? CANOPY_CD_AREA_M2) {
+    fbBuilder.addFloat64(4, CANOPY_CD_AREA_M2);
+    return fbBuilder.offset;
+  }
+  int addInflationTimeS(double? INFLATION_TIME_S) {
+    fbBuilder.addFloat64(5, INFLATION_TIME_S);
+    return fbBuilder.offset;
+  }
+  int addStrutCrushEnergyJ(double? STRUT_CRUSH_ENERGY_J) {
+    fbBuilder.addFloat64(6, STRUT_CRUSH_ENERGY_J);
+    return fbBuilder.offset;
+  }
+  int addBuoyancyVolumeM3(double? BUOYANCY_VOLUME_M3) {
+    fbBuilder.addFloat64(7, BUOYANCY_VOLUME_M3);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SPCRecoveryObjectBuilder extends fb.ObjectBuilder {
+  final String? _RECOVERY_TYPE;
+  final int? _CHUTE_STAGE_COUNT;
+  final double? _DEPLOY_ALTITUDE_M;
+  final double? _DEPLOY_SPEED_LIMIT_M_S;
+  final double? _CANOPY_CD_AREA_M2;
+  final double? _INFLATION_TIME_S;
+  final double? _STRUT_CRUSH_ENERGY_J;
+  final double? _BUOYANCY_VOLUME_M3;
+
+  SPCRecoveryObjectBuilder({
+    String? RECOVERY_TYPE,
+    String? recoveryType,
+    int? CHUTE_STAGE_COUNT,
+    int? chuteStageCount,
+    double? DEPLOY_ALTITUDE_M,
+    double? deployAltitudeM,
+    double? DEPLOY_SPEED_LIMIT_M_S,
+    double? deploySpeedLimitMS,
+    double? CANOPY_CD_AREA_M2,
+    double? canopyCdAreaM2,
+    double? INFLATION_TIME_S,
+    double? inflationTimeS,
+    double? STRUT_CRUSH_ENERGY_J,
+    double? strutCrushEnergyJ,
+    double? BUOYANCY_VOLUME_M3,
+    double? buoyancyVolumeM3,
+  })
+      : _RECOVERY_TYPE = recoveryType ?? RECOVERY_TYPE,
+        _CHUTE_STAGE_COUNT = chuteStageCount ?? CHUTE_STAGE_COUNT,
+        _DEPLOY_ALTITUDE_M = deployAltitudeM ?? DEPLOY_ALTITUDE_M,
+        _DEPLOY_SPEED_LIMIT_M_S = deploySpeedLimitMS ?? DEPLOY_SPEED_LIMIT_M_S,
+        _CANOPY_CD_AREA_M2 = canopyCdAreaM2 ?? CANOPY_CD_AREA_M2,
+        _INFLATION_TIME_S = inflationTimeS ?? INFLATION_TIME_S,
+        _STRUT_CRUSH_ENERGY_J = strutCrushEnergyJ ?? STRUT_CRUSH_ENERGY_J,
+        _BUOYANCY_VOLUME_M3 = buoyancyVolumeM3 ?? BUOYANCY_VOLUME_M3;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? RECOVERY_TYPEOffset = _RECOVERY_TYPE == null ? null
+        : fbBuilder.writeString(_RECOVERY_TYPE!);
+    fbBuilder.startTable(8);
+    fbBuilder.addOffset(0, RECOVERY_TYPEOffset);
+    fbBuilder.addInt16(1, _CHUTE_STAGE_COUNT);
+    fbBuilder.addFloat64(2, _DEPLOY_ALTITUDE_M);
+    fbBuilder.addFloat64(3, _DEPLOY_SPEED_LIMIT_M_S);
+    fbBuilder.addFloat64(4, _CANOPY_CD_AREA_M2);
+    fbBuilder.addFloat64(5, _INFLATION_TIME_S);
+    fbBuilder.addFloat64(6, _STRUT_CRUSH_ENERGY_J);
+    fbBuilder.addFloat64(7, _BUOYANCY_VOLUME_M3);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 class SPC {
   SPC._(this._bc, this._bcOffset);
   factory SPC(List<int> bytes) {
@@ -2819,10 +3146,21 @@ class SPC {
   ///  Our 3D model of the product. Absent: none made.
   SPCModel3D? get MODEL_3D => SPCModel3D.reader.vTableGetNullable(_bc, _bcOffset, 50);
   SPCModel3D? get model3d => MODEL_3D;
+  ///  Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here).
+  String? get ROC_REF_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 52);
+  String? get rocRefId => ROC_REF_ID;
+  SPCStructural? get STRUCTURAL => SPCStructural.reader.vTableGetNullable(_bc, _bcOffset, 54);
+  SPCRecovery? get RECOVERY => SPCRecovery.reader.vTableGetNullable(_bc, _bcOffset, 56);
+  ///  Published unit cost, USD. NaN: not stated.
+  double get UNIT_COST_USD => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 58, double.nan);
+  double get unitCostUsd => UNIT_COST_USD;
+  ///  Calendar year of UNIT_COST_USD. -1: not stated.
+  int get COST_YEAR => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 60, -1);
+  int get costYear => COST_YEAR;
 
   @override
   String toString() {
-    return 'SPC{ID: ${ID}, KIND: ${KIND}, ROLE: ${ROLE}, CATEGORY: ${CATEGORY}, MAKER: ${MAKER}, MODEL: ${MODEL}, VARIANT: ${VARIANT}, DESCRIPTION: ${DESCRIPTION}, CONDITIONS: ${CONDITIONS}, URL: ${URL}, retrievedUtc: ${retrievedUtc}, SOURCES: ${SOURCES}, MASS: ${MASS}, GEOMETRY: ${GEOMETRY}, POWER: ${POWER}, INTERFACE: ${INTERFACE}, THERMAL: ${THERMAL}, RADIO: ${RADIO}, SOLAR: ${SOLAR}, SENSING: ${SENSING}, ACTUATION: ${ACTUATION}, makerOrganizationId: ${makerOrganizationId}, PHOTOS: ${PHOTOS}, model3d: ${model3d}}';
+    return 'SPC{ID: ${ID}, KIND: ${KIND}, ROLE: ${ROLE}, CATEGORY: ${CATEGORY}, MAKER: ${MAKER}, MODEL: ${MODEL}, VARIANT: ${VARIANT}, DESCRIPTION: ${DESCRIPTION}, CONDITIONS: ${CONDITIONS}, URL: ${URL}, retrievedUtc: ${retrievedUtc}, SOURCES: ${SOURCES}, MASS: ${MASS}, GEOMETRY: ${GEOMETRY}, POWER: ${POWER}, INTERFACE: ${INTERFACE}, THERMAL: ${THERMAL}, RADIO: ${RADIO}, SOLAR: ${SOLAR}, SENSING: ${SENSING}, ACTUATION: ${ACTUATION}, makerOrganizationId: ${makerOrganizationId}, PHOTOS: ${PHOTOS}, model3d: ${model3d}, rocRefId: ${rocRefId}, STRUCTURAL: ${STRUCTURAL}, RECOVERY: ${RECOVERY}, unitCostUsd: ${unitCostUsd}, costYear: ${costYear}}';
   }
 }
 
@@ -2840,7 +3178,7 @@ class SPCBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(24);
+    fbBuilder.startTable(29);
   }
 
   int addIdOffset(int? offset) {
@@ -2939,6 +3277,26 @@ class SPCBuilder {
     fbBuilder.addOffset(23, offset);
     return fbBuilder.offset;
   }
+  int addRocRefIdOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
+  int addStructuralOffset(int? offset) {
+    fbBuilder.addOffset(25, offset);
+    return fbBuilder.offset;
+  }
+  int addRecoveryOffset(int? offset) {
+    fbBuilder.addOffset(26, offset);
+    return fbBuilder.offset;
+  }
+  int addUnitCostUsd(double? UNIT_COST_USD) {
+    fbBuilder.addFloat64(27, UNIT_COST_USD);
+    return fbBuilder.offset;
+  }
+  int addCostYear(int? COST_YEAR) {
+    fbBuilder.addInt16(28, COST_YEAR);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2970,6 +3328,11 @@ class SPCObjectBuilder extends fb.ObjectBuilder {
   final String? _MAKER_ORGANIZATION_ID;
   final List<SPCPhotoObjectBuilder>? _PHOTOS;
   final SPCModel3DObjectBuilder? _MODEL_3D;
+  final String? _ROC_REF_ID;
+  final SPCStructuralObjectBuilder? _STRUCTURAL;
+  final SPCRecoveryObjectBuilder? _RECOVERY;
+  final double? _UNIT_COST_USD;
+  final int? _COST_YEAR;
 
   SPCObjectBuilder({
     String? ID,
@@ -2999,6 +3362,14 @@ class SPCObjectBuilder extends fb.ObjectBuilder {
     List<SPCPhotoObjectBuilder>? PHOTOS,
     SPCModel3DObjectBuilder? MODEL_3D,
     SPCModel3DObjectBuilder? model3d,
+    String? ROC_REF_ID,
+    String? rocRefId,
+    SPCStructuralObjectBuilder? STRUCTURAL,
+    SPCRecoveryObjectBuilder? RECOVERY,
+    double? UNIT_COST_USD,
+    double? unitCostUsd,
+    int? COST_YEAR,
+    int? costYear,
   })
       : _ID = ID,
         _KIND = KIND,
@@ -3023,7 +3394,12 @@ class SPCObjectBuilder extends fb.ObjectBuilder {
         _ACTUATION = ACTUATION,
         _MAKER_ORGANIZATION_ID = makerOrganizationId ?? MAKER_ORGANIZATION_ID,
         _PHOTOS = PHOTOS,
-        _MODEL_3D = model3d ?? MODEL_3D;
+        _MODEL_3D = model3d ?? MODEL_3D,
+        _ROC_REF_ID = rocRefId ?? ROC_REF_ID,
+        _STRUCTURAL = STRUCTURAL,
+        _RECOVERY = RECOVERY,
+        _UNIT_COST_USD = unitCostUsd ?? UNIT_COST_USD,
+        _COST_YEAR = costYear ?? COST_YEAR;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3062,7 +3438,11 @@ class SPCObjectBuilder extends fb.ObjectBuilder {
     final int? PHOTOSOffset = _PHOTOS == null ? null
         : fbBuilder.writeList(_PHOTOS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? MODEL_3DOffset = _MODEL_3D?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(24);
+    final int? ROC_REF_IDOffset = _ROC_REF_ID == null ? null
+        : fbBuilder.writeString(_ROC_REF_ID!);
+    final int? STRUCTURALOffset = _STRUCTURAL?.getOrCreateOffset(fbBuilder);
+    final int? RECOVERYOffset = _RECOVERY?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(29);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addInt8(1, _KIND?.value);
     fbBuilder.addInt8(2, _ROLE?.value);
@@ -3087,6 +3467,11 @@ class SPCObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(21, MAKER_ORGANIZATION_IDOffset);
     fbBuilder.addOffset(22, PHOTOSOffset);
     fbBuilder.addOffset(23, MODEL_3DOffset);
+    fbBuilder.addOffset(24, ROC_REF_IDOffset);
+    fbBuilder.addOffset(25, STRUCTURALOffset);
+    fbBuilder.addOffset(26, RECOVERYOffset);
+    fbBuilder.addFloat64(27, _UNIT_COST_USD);
+    fbBuilder.addInt16(28, _COST_YEAR);
     return fbBuilder.endTable();
   }
 

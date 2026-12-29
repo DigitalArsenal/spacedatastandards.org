@@ -57,6 +57,13 @@ public struct ROC : IFlatbufferObject
   public ROCLaunchEscapeSystem? LAUNCH_ESCAPE_SYSTEM { get { int o = __p.__offset(16); return o != 0 ? (ROCLaunchEscapeSystem?)(new ROCLaunchEscapeSystem()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   /// The bay that carries the vehicle's avionics and guidance. Absent: not stated.
   public ROCEquipmentBay? EQUIPMENT_BAY { get { int o = __p.__offset(18); return o != 0 ? (ROCEquipmentBay?)(new ROCEquipmentBay()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Published launch or vehicle unit cost, USD. NaN: not stated.
+  public double UNIT_COST_USD { get { int o = __p.__offset(20); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Calendar year of UNIT_COST_USD. -1: not stated.
+  public short COST_YEAR { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetShort(o + __p.bb_pos) : (short)-1; } }
+  /// Sources supporting top-level ROC figures (including UNIT_COST_USD).
+  public ROCFigureSource? FIGURE_SOURCES(int j) { int o = __p.__offset(24); return o != 0 ? (ROCFigureSource?)(new ROCFigureSource()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int FIGURE_SOURCESLength { get { int o = __p.__offset(24); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<ROC> CreateROC(FlatBufferBuilder builder,
       StringOffset NAMEOffset = default(StringOffset),
@@ -66,8 +73,13 @@ public struct ROC : IFlatbufferObject
       VectorOffset SUSTAINERSOffset = default(VectorOffset),
       bool HUMAN_RATED = false,
       Offset<ROCLaunchEscapeSystem> LAUNCH_ESCAPE_SYSTEMOffset = default(Offset<ROCLaunchEscapeSystem>),
-      Offset<ROCEquipmentBay> EQUIPMENT_BAYOffset = default(Offset<ROCEquipmentBay>)) {
-    builder.StartTable(8);
+      Offset<ROCEquipmentBay> EQUIPMENT_BAYOffset = default(Offset<ROCEquipmentBay>),
+      double UNIT_COST_USD = Double.NaN,
+      short COST_YEAR = -1,
+      VectorOffset FIGURE_SOURCESOffset = default(VectorOffset)) {
+    builder.StartTable(11);
+    ROC.AddUNIT_COST_USD(builder, UNIT_COST_USD);
+    ROC.AddFIGURE_SOURCES(builder, FIGURE_SOURCESOffset);
     ROC.AddEQUIPMENT_BAY(builder, EQUIPMENT_BAYOffset);
     ROC.AddLAUNCH_ESCAPE_SYSTEM(builder, LAUNCH_ESCAPE_SYSTEMOffset);
     ROC.AddSUSTAINERS(builder, SUSTAINERSOffset);
@@ -75,11 +87,12 @@ public struct ROC : IFlatbufferObject
     ROC.AddVARIANT(builder, VARIANTOffset);
     ROC.AddFAMILY(builder, FAMILYOffset);
     ROC.AddNAME(builder, NAMEOffset);
+    ROC.AddCOST_YEAR(builder, COST_YEAR);
     ROC.AddHUMAN_RATED(builder, HUMAN_RATED);
     return ROC.EndROC(builder);
   }
 
-  public static void StartROC(FlatBufferBuilder builder) { builder.StartTable(8); }
+  public static void StartROC(FlatBufferBuilder builder) { builder.StartTable(11); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(0, NAMEOffset.Value, 0); }
   public static void AddFAMILY(FlatBufferBuilder builder, StringOffset FAMILYOffset) { builder.AddOffset(1, FAMILYOffset.Value, 0); }
   public static void AddVARIANT(FlatBufferBuilder builder, StringOffset VARIANTOffset) { builder.AddOffset(2, VARIANTOffset.Value, 0); }
@@ -98,6 +111,14 @@ public struct ROC : IFlatbufferObject
   public static void AddHUMAN_RATED(FlatBufferBuilder builder, bool HUMAN_RATED) { builder.AddBool(5, HUMAN_RATED, false); }
   public static void AddLAUNCH_ESCAPE_SYSTEM(FlatBufferBuilder builder, Offset<ROCLaunchEscapeSystem> LAUNCH_ESCAPE_SYSTEMOffset) { builder.AddOffset(6, LAUNCH_ESCAPE_SYSTEMOffset.Value, 0); }
   public static void AddEQUIPMENT_BAY(FlatBufferBuilder builder, Offset<ROCEquipmentBay> EQUIPMENT_BAYOffset) { builder.AddOffset(7, EQUIPMENT_BAYOffset.Value, 0); }
+  public static void AddUNIT_COST_USD(FlatBufferBuilder builder, double UNIT_COST_USD) { builder.AddDouble(8, UNIT_COST_USD, Double.NaN); }
+  public static void AddCOST_YEAR(FlatBufferBuilder builder, short COST_YEAR) { builder.AddShort(9, COST_YEAR, -1); }
+  public static void AddFIGURE_SOURCES(FlatBufferBuilder builder, VectorOffset FIGURE_SOURCESOffset) { builder.AddOffset(10, FIGURE_SOURCESOffset.Value, 0); }
+  public static VectorOffset CreateFIGURE_SOURCESVector(FlatBufferBuilder builder, Offset<ROCFigureSource>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateFIGURE_SOURCESVectorBlock(FlatBufferBuilder builder, Offset<ROCFigureSource>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateFIGURE_SOURCESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ROCFigureSource>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateFIGURE_SOURCESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ROCFigureSource>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartFIGURE_SOURCESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<ROC> EndROC(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ROC>(o);
@@ -120,6 +141,10 @@ public struct ROC : IFlatbufferObject
     _o.HUMAN_RATED = this.HUMAN_RATED;
     _o.LAUNCH_ESCAPE_SYSTEM = this.LAUNCH_ESCAPE_SYSTEM.HasValue ? this.LAUNCH_ESCAPE_SYSTEM.Value.UnPack() : null;
     _o.EQUIPMENT_BAY = this.EQUIPMENT_BAY.HasValue ? this.EQUIPMENT_BAY.Value.UnPack() : null;
+    _o.UNIT_COST_USD = this.UNIT_COST_USD;
+    _o.COST_YEAR = this.COST_YEAR;
+    _o.FIGURE_SOURCES = new List<ROCFigureSourceT>();
+    for (var _j = 0; _j < this.FIGURE_SOURCESLength; ++_j) {_o.FIGURE_SOURCES.Add(this.FIGURE_SOURCES(_j).HasValue ? this.FIGURE_SOURCES(_j).Value.UnPack() : null);}
   }
   public static Offset<ROC> Pack(FlatBufferBuilder builder, ROCT _o) {
     if (_o == null) return default(Offset<ROC>);
@@ -140,6 +165,12 @@ public struct ROC : IFlatbufferObject
     }
     var _LAUNCH_ESCAPE_SYSTEM = _o.LAUNCH_ESCAPE_SYSTEM == null ? default(Offset<ROCLaunchEscapeSystem>) : ROCLaunchEscapeSystem.Pack(builder, _o.LAUNCH_ESCAPE_SYSTEM);
     var _EQUIPMENT_BAY = _o.EQUIPMENT_BAY == null ? default(Offset<ROCEquipmentBay>) : ROCEquipmentBay.Pack(builder, _o.EQUIPMENT_BAY);
+    var _FIGURE_SOURCES = default(VectorOffset);
+    if (_o.FIGURE_SOURCES != null) {
+      var __FIGURE_SOURCES = new Offset<ROCFigureSource>[_o.FIGURE_SOURCES.Count];
+      for (var _j = 0; _j < __FIGURE_SOURCES.Length; ++_j) { __FIGURE_SOURCES[_j] = ROCFigureSource.Pack(builder, _o.FIGURE_SOURCES[_j]); }
+      _FIGURE_SOURCES = CreateFIGURE_SOURCESVector(builder, __FIGURE_SOURCES);
+    }
     return CreateROC(
       builder,
       _NAME,
@@ -149,7 +180,10 @@ public struct ROC : IFlatbufferObject
       _SUSTAINERS,
       _o.HUMAN_RATED,
       _LAUNCH_ESCAPE_SYSTEM,
-      _EQUIPMENT_BAY);
+      _EQUIPMENT_BAY,
+      _o.UNIT_COST_USD,
+      _o.COST_YEAR,
+      _FIGURE_SOURCES);
   }
 }
 
@@ -163,6 +197,9 @@ public class ROCT
   public bool HUMAN_RATED { get; set; }
   public ROCLaunchEscapeSystemT LAUNCH_ESCAPE_SYSTEM { get; set; }
   public ROCEquipmentBayT EQUIPMENT_BAY { get; set; }
+  public double UNIT_COST_USD { get; set; }
+  public short COST_YEAR { get; set; }
+  public List<ROCFigureSourceT> FIGURE_SOURCES { get; set; }
 
   public ROCT() {
     this.NAME = null;
@@ -173,6 +210,9 @@ public class ROCT
     this.HUMAN_RATED = false;
     this.LAUNCH_ESCAPE_SYSTEM = null;
     this.EQUIPMENT_BAY = null;
+    this.UNIT_COST_USD = Double.NaN;
+    this.COST_YEAR = -1;
+    this.FIGURE_SOURCES = null;
   }
   public static ROCT DeserializeFromBinary(byte[] fbBuffer) {
     return ROC.GetRootAsROC(new ByteBuffer(fbBuffer)).UnPack();
@@ -198,6 +238,9 @@ static public class ROCVerify
       && verifier.VerifyField(tablePos, 14 /*HUMAN_RATED*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTable(tablePos, 16 /*LAUNCH_ESCAPE_SYSTEM*/, ROCLaunchEscapeSystemVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 18 /*EQUIPMENT_BAY*/, ROCEquipmentBayVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 20 /*UNIT_COST_USD*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 22 /*COST_YEAR*/, 2 /*short*/, 2, false)
+      && verifier.VerifyVectorOfTables(tablePos, 24 /*FIGURE_SOURCES*/, ROCFigureSourceVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

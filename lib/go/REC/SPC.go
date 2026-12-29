@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 type SPC struct {
@@ -463,8 +464,100 @@ func (rcv *SPC) Model3d(obj *SPCModel3D) *SPCModel3D {
 }
 
 /// Our 3D model of the product. Absent: none made.
+/// Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here).
+func (rcv *SPC) ROC_REF_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SPC) RocRefId() []byte {
+	return rcv.ROC_REF_ID()
+}
+
+/// Optional reference to a canonical $ROC record ID for propulsion/stage exhaust data (never duplicated here).
+func (rcv *SPC) STRUCTURAL(obj *SPCStructural) *SPCStructural {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(SPCStructural)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SPC) Structural(obj *SPCStructural) *SPCStructural {
+	return rcv.STRUCTURAL(obj)
+}
+
+func (rcv *SPC) RECOVERY(obj *SPCRecovery) *SPCRecovery {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(SPCRecovery)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SPC) Recovery(obj *SPCRecovery) *SPCRecovery {
+	return rcv.RECOVERY(obj)
+}
+
+/// Published unit cost, USD. NaN: not stated.
+func (rcv *SPC) UNIT_COST_USD() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SPC) UnitCostUsd() float64 {
+	return rcv.UNIT_COST_USD()
+}
+
+/// Published unit cost, USD. NaN: not stated.
+func (rcv *SPC) MutateUNIT_COST_USD(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(58, n)
+}
+
+func (rcv *SPC) MutateUnitCostUsd(n float64) bool {
+	return rcv.MutateUNIT_COST_USD(n)
+}
+
+/// Calendar year of UNIT_COST_USD. -1: not stated.
+func (rcv *SPC) COST_YEAR() int16 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.GetInt16(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *SPC) CostYear() int16 {
+	return rcv.COST_YEAR()
+}
+
+/// Calendar year of UNIT_COST_USD. -1: not stated.
+func (rcv *SPC) MutateCOST_YEAR(n int16) bool {
+	return rcv._tab.MutateInt16Slot(60, n)
+}
+
+func (rcv *SPC) MutateCostYear(n int16) bool {
+	return rcv.MutateCOST_YEAR(n)
+}
+
 func SPCStart(builder *flatbuffers.Builder) {
-	builder.StartObject(24)
+	builder.StartObject(29)
 }
 func SPCAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -621,6 +714,36 @@ func SPCAddMODEL_3D(builder *flatbuffers.Builder, MODEL_3D flatbuffers.UOffsetT)
 }
 func SPCAddModel3d(builder *flatbuffers.Builder, MODEL_3D flatbuffers.UOffsetT) {
 	SPCAddMODEL_3D(builder, MODEL_3D)
+}
+func SPCAddROC_REF_ID(builder *flatbuffers.Builder, ROC_REF_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(ROC_REF_ID), 0)
+}
+func SPCAddRocRefId(builder *flatbuffers.Builder, ROC_REF_ID flatbuffers.UOffsetT) {
+	SPCAddROC_REF_ID(builder, ROC_REF_ID)
+}
+func SPCAddSTRUCTURAL(builder *flatbuffers.Builder, STRUCTURAL flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(25, flatbuffers.UOffsetT(STRUCTURAL), 0)
+}
+func SPCAddStructural(builder *flatbuffers.Builder, STRUCTURAL flatbuffers.UOffsetT) {
+	SPCAddSTRUCTURAL(builder, STRUCTURAL)
+}
+func SPCAddRECOVERY(builder *flatbuffers.Builder, RECOVERY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(26, flatbuffers.UOffsetT(RECOVERY), 0)
+}
+func SPCAddRecovery(builder *flatbuffers.Builder, RECOVERY flatbuffers.UOffsetT) {
+	SPCAddRECOVERY(builder, RECOVERY)
+}
+func SPCAddUNIT_COST_USD(builder *flatbuffers.Builder, UNIT_COST_USD float64) {
+	builder.PrependFloat64Slot(27, UNIT_COST_USD, float64(math.NaN()))
+}
+func SPCAddUnitCostUsd(builder *flatbuffers.Builder, UNIT_COST_USD float64) {
+	SPCAddUNIT_COST_USD(builder, UNIT_COST_USD)
+}
+func SPCAddCOST_YEAR(builder *flatbuffers.Builder, COST_YEAR int16) {
+	builder.PrependInt16Slot(28, COST_YEAR, -1)
+}
+func SPCAddCostYear(builder *flatbuffers.Builder, COST_YEAR int16) {
+	SPCAddCOST_YEAR(builder, COST_YEAR)
 }
 func SPCEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

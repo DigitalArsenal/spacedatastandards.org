@@ -45,8 +45,22 @@ public final class pvsPartKind {
    */
   public static final int TRACK_LEFT = 15;
   public static final int TRACK_RIGHT = 16;
+  public static final int GRID_FIN = 17;
+  public static final int LANDING_LEG = 18;
+  public static final int DOCKING_PORT = 19;
+  public static final int CATCH_ARM = 20;
+  public static final int CREW_ARM = 21;
+  public static final int LIFT = 22;
+  public static final int HATCH = 23;
+  public static final int RAMP = 24;
+  public static final int HOIST = 25;
+  public static final int TIE_DOWN = 26;
+  public static final int PARACHUTE_CANOPY = 27;
+  public static final int FAIRING_HALF = 28;
+  public static final int ROBOTIC_ARM_JOINT = 29;
+  public static final int HOLD_DOWN_CLAMP = 30;
 
-  public static final String[] names = { "UNSPECIFIED", "ELEVATOR", "AILERON", "RUDDER", "ELEVON", "FLAP", "SLAT", "SPOILER", "SPEED_BRAKE", "LANDING_GEAR", "NOZZLE", "ROCKER", "BOGIE", "TURRET", "BARREL", "TRACK_LEFT", "TRACK_RIGHT", };
+  public static final String[] names = { "UNSPECIFIED", "ELEVATOR", "AILERON", "RUDDER", "ELEVON", "FLAP", "SLAT", "SPOILER", "SPEED_BRAKE", "LANDING_GEAR", "NOZZLE", "ROCKER", "BOGIE", "TURRET", "BARREL", "TRACK_LEFT", "TRACK_RIGHT", "GRID_FIN", "LANDING_LEG", "DOCKING_PORT", "CATCH_ARM", "CREW_ARM", "LIFT", "HATCH", "RAMP", "HOIST", "TIE_DOWN", "PARACHUTE_CANOPY", "FAIRING_HALF", "ROBOTIC_ARM_JOINT", "HOLD_DOWN_CLAMP", };
 
   public static String name(int e) { return names[e]; }
 }

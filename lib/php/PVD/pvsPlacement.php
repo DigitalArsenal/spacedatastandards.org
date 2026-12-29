@@ -19,12 +19,24 @@ class pvsPlacement
     /// ORBIT_NORMAL_INERTIAL and ORBIT_SIDE_INERTIAL. Position, velocity and
     /// attitude are not read.
     const CIRCULAR_ORBIT = 3;
+    /// Standing vertically clamped on a real launch pad ($SIT.LAUNCH_PAD_SPEC).
+    const ON_PAD = 4;
+    /// Standing on deployed landing legs on a solid celestial body.
+    const ON_LEGS = 5;
+    /// Mechanically docked to a target spacecraft or station port.
+    const DOCKED = 6;
+    /// Stowed and tied down inside a carrier payload bay.
+    const STOWED = 7;
 
     private static $names = array(
         pvsPlacement::AS_GIVEN=>"AS_GIVEN",
         pvsPlacement::TRIMMED_FLIGHT=>"TRIMMED_FLIGHT",
         pvsPlacement::ON_WHEELS=>"ON_WHEELS",
         pvsPlacement::CIRCULAR_ORBIT=>"CIRCULAR_ORBIT",
+        pvsPlacement::ON_PAD=>"ON_PAD",
+        pvsPlacement::ON_LEGS=>"ON_LEGS",
+        pvsPlacement::DOCKED=>"DOCKED",
+        pvsPlacement::STOWED=>"STOWED",
     );
 
     public static function Name($e)

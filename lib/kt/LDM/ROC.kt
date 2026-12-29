@@ -137,6 +137,38 @@ class ROC : Table() {
             null
         }
     }
+    /**
+     * Published launch or vehicle unit cost, USD. NaN: not stated.
+     */
+    val unitCostUsd : Double
+        get() {
+            val o = __offset(20)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Calendar year of UNIT_COST_USD. -1: not stated.
+     */
+    val costYear : Short
+        get() {
+            val o = __offset(22)
+            return if(o != 0) bb.getShort(o + bb_pos) else -1
+        }
+    /**
+     * Sources supporting top-level ROC figures (including UNIT_COST_USD).
+     */
+    fun figureSources(j: Int) : ROCFigureSource? = figureSources(ROCFigureSource(), j)
+    fun figureSources(obj: ROCFigureSource, j: Int) : ROCFigureSource? {
+        val o = __offset(24)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val figureSourcesLength : Int
+        get() {
+            val o = __offset(24); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsROC(_bb: ByteBuffer): ROC = getRootAsROC(_bb, ROC())
@@ -145,8 +177,10 @@ class ROC : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun ROCBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$ROC")
-        fun createROC(builder: FlatBufferBuilder, nameOffset: Int, familyOffset: Int, variantOffset: Int, stagesOffset: Int, sustainersOffset: Int, humanRated: Boolean, launchEscapeSystemOffset: Int, equipmentBayOffset: Int) : Int {
-            builder.startTable(8)
+        fun createROC(builder: FlatBufferBuilder, nameOffset: Int, familyOffset: Int, variantOffset: Int, stagesOffset: Int, sustainersOffset: Int, humanRated: Boolean, launchEscapeSystemOffset: Int, equipmentBayOffset: Int, unitCostUsd: Double, costYear: Short, figureSourcesOffset: Int) : Int {
+            builder.startTable(11)
+            addUNITCOSTUSD(builder, unitCostUsd)
+            addFIGURESOURCES(builder, figureSourcesOffset)
             addEQUIPMENTBAY(builder, equipmentBayOffset)
             addLAUNCHESCAPESYSTEM(builder, launchEscapeSystemOffset)
             addSUSTAINERS(builder, sustainersOffset)
@@ -154,10 +188,11 @@ class ROC : Table() {
             addVARIANT(builder, variantOffset)
             addFAMILY(builder, familyOffset)
             addNAME(builder, nameOffset)
+            addCOSTYEAR(builder, costYear)
             addHUMANRATED(builder, humanRated)
             return endROC(builder)
         }
-        fun startROC(builder: FlatBufferBuilder) = builder.startTable(8)
+        fun startROC(builder: FlatBufferBuilder) = builder.startTable(11)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(0, name, 0)
         fun addFAMILY(builder: FlatBufferBuilder, family: Int) = builder.addOffset(1, family, 0)
         fun addVARIANT(builder: FlatBufferBuilder, variant: Int) = builder.addOffset(2, variant, 0)
@@ -182,6 +217,17 @@ class ROC : Table() {
         fun addHUMANRATED(builder: FlatBufferBuilder, humanRated: Boolean) = builder.addBoolean(5, humanRated, false)
         fun addLAUNCHESCAPESYSTEM(builder: FlatBufferBuilder, launchEscapeSystem: Int) = builder.addOffset(6, launchEscapeSystem, 0)
         fun addEQUIPMENTBAY(builder: FlatBufferBuilder, equipmentBay: Int) = builder.addOffset(7, equipmentBay, 0)
+        fun addUNITCOSTUSD(builder: FlatBufferBuilder, unitCostUsd: Double) = builder.addDouble(8, unitCostUsd, Double.NaN)
+        fun addCOSTYEAR(builder: FlatBufferBuilder, costYear: Short) = builder.addShort(9, costYear, -1)
+        fun addFIGURESOURCES(builder: FlatBufferBuilder, figureSources: Int) = builder.addOffset(10, figureSources, 0)
+        fun createFigureSourcesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startFigureSourcesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endROC(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

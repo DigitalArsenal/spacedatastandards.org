@@ -24,5 +24,25 @@ export enum pvdVehicleKind {
   /**
    * An armored ground vehicle, such as a tank.
    */
-  ARMORED = 4
+  ARMORED = 4,
+
+  /**
+   * A suited astronaut or ground crew person (#4193).
+   */
+  PERSON = 5,
+
+  /**
+   * An Earth surface road vehicle such as a crew astrovan (#4193).
+   */
+  ROAD_VEHICLE = 6,
+
+  /**
+   * A multi-stage orbital or suborbital launch vehicle (#4193, #4426).
+   */
+  LAUNCH_VEHICLE = 7,
+
+  /**
+   * An articulated pad tower, catch arm, lift, hatch, or orbital robotic arm (#4193, #4426).
+   */
+  MECHANISM = 8
 }

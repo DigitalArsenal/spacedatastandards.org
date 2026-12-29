@@ -47,11 +47,11 @@
     },
     "pvsAssist" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "OFF", "DAMP_RATES", "HOLD_ATTITUDE", "HOLD_VELOCITY", "POINT_PROGRADE", "POINT_RETROGRADE", "POINT_TO_CENTER", "POINT_FROM_CENTER", "POINT_TO_TARGET", "TRANSFER_TO_TARGET"]
+      "enum": ["UNSPECIFIED", "OFF", "DAMP_RATES", "HOLD_ATTITUDE", "HOLD_VELOCITY", "POINT_PROGRADE", "POINT_RETROGRADE", "POINT_TO_CENTER", "POINT_FROM_CENTER", "POINT_TO_TARGET", "TRANSFER_TO_TARGET", "POINT_NORMAL", "POINT_ANTI_NORMAL", "ASCENT_GUIDANCE", "POWERED_DESCENT", "HOVER_HOLD", "BOOSTER_RECOVERY", "FOLLOW_ROUTE"]
     },
     "pvsPlacement" : {
       "type" : "string",
-      "enum": ["AS_GIVEN", "TRIMMED_FLIGHT", "ON_WHEELS", "CIRCULAR_ORBIT"]
+      "enum": ["AS_GIVEN", "TRIMMED_FLIGHT", "ON_WHEELS", "CIRCULAR_ORBIT", "ON_PAD", "ON_LEGS", "DOCKED", "STOWED"]
     },
     "pvsTransferPhase" : {
       "type" : "string",
@@ -63,7 +63,7 @@
     },
     "pvsPhase" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "ON_GROUND", "IN_AIR", "IN_SPACE", "WRECKED"]
+      "enum": ["UNSPECIFIED", "ON_GROUND", "IN_AIR", "IN_SPACE", "WRECKED", "ON_PAD", "ON_LEGS", "DOCKED", "SPLASHED_DOWN", "CAUGHT"]
     },
     "pvsAltitudeDatum" : {
       "type" : "string",
@@ -75,11 +75,11 @@
     },
     "pvsWarning" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "STALL", "OVERSPEED", "OVERLOAD", "GROUND_PROXIMITY", "GEAR_NOT_DOWN", "ENERGY_LOW", "ENERGY_OUT", "ENGINE_OUT", "WHEEL_SLIP", "STUCK", "TIP_RISK", "TIPPED_OVER", "HARD_LANDING", "CRASHED", "OFF_GROUND_PATCH", "OUTSIDE_MODEL_RANGE", "IN_UNMODELED_AIR", "IMPACT_COURSE", "NO_CLOSED_ORBIT", "NEAR_LIGHT_SPEED"]
+      "enum": ["UNSPECIFIED", "STALL", "OVERSPEED", "OVERLOAD", "GROUND_PROXIMITY", "GEAR_NOT_DOWN", "ENERGY_LOW", "ENERGY_OUT", "ENGINE_OUT", "WHEEL_SLIP", "STUCK", "TIP_RISK", "TIPPED_OVER", "HARD_LANDING", "CRASHED", "OFF_GROUND_PATCH", "OUTSIDE_MODEL_RANGE", "IN_UNMODELED_AIR", "IMPACT_COURSE", "NO_CLOSED_ORBIT", "NEAR_LIGHT_SPEED", "OVERHEAT", "STRUCTURAL_OVERLOAD", "CHUTE_SHRED", "ABORT_ACTIVE", "PAD_CLAMPED", "OUT_OF_CORRIDOR"]
     },
     "pvsPartKind" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "ELEVATOR", "AILERON", "RUDDER", "ELEVON", "FLAP", "SLAT", "SPOILER", "SPEED_BRAKE", "LANDING_GEAR", "NOZZLE", "ROCKER", "BOGIE", "TURRET", "BARREL", "TRACK_LEFT", "TRACK_RIGHT"]
+      "enum": ["UNSPECIFIED", "ELEVATOR", "AILERON", "RUDDER", "ELEVON", "FLAP", "SLAT", "SPOILER", "SPEED_BRAKE", "LANDING_GEAR", "NOZZLE", "ROCKER", "BOGIE", "TURRET", "BARREL", "TRACK_LEFT", "TRACK_RIGHT", "GRID_FIN", "LANDING_LEG", "DOCKING_PORT", "CATCH_ARM", "CREW_ARM", "LIFT", "HATCH", "RAMP", "HOIST", "TIE_DOWN", "PARACHUTE_CANOPY", "FAIRING_HALF", "ROBOTIC_ARM_JOINT", "HOLD_DOWN_CLAMP"]
     },
     "pvsSide" : {
       "type" : "string",
@@ -88,6 +88,18 @@
     "pvsProjectileKind" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "SHELL_AP", "SHELL_HE", "AUTOCANNON", "MACHINE_GUN", "LASER"]
+    },
+    "pvsBreakupCause" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "OVERLOAD_AXIAL", "OVERLOAD_BENDING", "OVERHEAT", "IMPACT", "CHUTE_SHRED", "ENGINE_FAILURE", "RANGE_SAFETY_FTS"]
+    },
+    "pvsParachutePhase" : {
+      "type" : "string",
+      "enum": ["STOWED", "DEPLOYING", "INFLATING", "FULL", "SHREDDED", "CUT_AWAY"]
+    },
+    "pvsCatchPhase" : {
+      "type" : "string",
+      "enum": ["NONE", "APPROACH", "IN_CORRIDOR", "ARM_CLOSING", "CAPTURED", "MISSED"]
     },
     "vwkKind" : {
       "type" : "string",
@@ -483,6 +495,209 @@
       },
       "additionalProperties" : false
     },
+    "PVSOceanState" : {
+      "type" : "object",
+      "description" : "Deterministic ocean sea-state summary passed to WASM buoyancy solvers (matches OceanSpectrum.cpp).",
+      "properties" : {
+        "OVER_WATER" : {
+                "type" : "boolean",
+                "description" : "True when vehicle position lies over navigable ocean water."
+              },
+        "MEAN_SURFACE_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Local mean sea-surface elevation above reference ellipsoid, m."
+              },
+        "WAVE_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Local instantaneous displaced wave height above mean surface, m."
+              },
+        "WAVE_NORMAL_ENU" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Local wave surface outward normal in body-fixed ENU axes."
+              },
+        "WATER_VELOCITY_ENU_M_S" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Local orbital water particle velocity in ENU axes, m/s."
+              },
+        "SIGNIFICANT_WAVE_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Significant wave height (Hs) driving sea state, m."
+              },
+        "WIND_SPEED_M_S" : {
+                "type" : "number",
+                "description" : "Surface wind speed and heading used by JONSWAP spectrum, m/s and rad."
+              },
+        "WIND_HEADING_RAD" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVSStageSeparationEvent" : {
+      "type" : "object",
+      "description" : "Event emitted when a stage, strap-on booster, or fairing half separates into a live child actor.",
+      "properties" : {
+        "CHILD_ACTOR_ID" : {
+                "type" : "string",
+                "description" : "Unique identifier for the newly spawned child actor."
+              },
+        "SUBASSEMBLY_ID" : {
+                "type" : "string",
+                "description" : "Part or sub-assembly ID within the parent $VAS/$VAM."
+              },
+        "STAGE_INDEX" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Stage index that separated."
+              },
+        "POSITION_FIXED_M" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Initial state of the child actor in the center's fixed frame, m and m/s."
+              },
+        "VELOCITY_FIXED_M_S" : {
+                "$ref" : "#/definitions/PVSVector"
+              },
+        "BODY_TO_FIXED" : {
+                "$ref" : "#/definitions/PVSQuaternion"
+              },
+        "BODY_RATES_FIXED_RAD_S" : {
+                "$ref" : "#/definitions/PVSVector"
+              },
+        "DRY_MASS_KG" : {
+                "type" : "number",
+                "description" : "Remaining dry and propellant mass of the separated sub-stack, kg."
+              },
+        "PROPELLANT_MASS_KG" : {
+                "type" : "number"
+              },
+        "EVENT_SIM_TIME_S" : {
+                "type" : "number",
+                "description" : "Separation epoch in simulation seconds."
+              }
+      },
+      "required" : ["CHILD_ACTOR_ID"],
+      "additionalProperties" : false
+    },
+    "PVSBreakupEvent" : {
+      "type" : "object",
+      "description" : "Lightweight breakup trigger emitted on 120 Hz $PVS; downstream blast/damage modules emit full $BLT/$DMG.",
+      "properties" : {
+        "EVENT_ID" : {
+                "type" : "string"
+              },
+        "CAUSE" : {
+                "$ref" : "#/definitions/pvsBreakupCause"
+              },
+        "FAILED_PART_ID" : {
+                "type" : "string",
+                "description" : "Part instance ID where structural or thermal failure initiated."
+              },
+        "POSITION_FIXED_M" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Location and velocity of breakup in center fixed axes, m and m/s."
+              },
+        "VELOCITY_FIXED_M_S" : {
+                "$ref" : "#/definitions/PVSVector"
+              },
+        "PROPELLANT_MASS_KG" : {
+                "type" : "number",
+                "description" : "Remaining liquid/solid propellant mass available for deflagration ($BLT), kg."
+              },
+        "PROPELLANT_TYPE" : {
+                "type" : "string",
+                "description" : "Propellant chemistry label (e.g. \"LOX/RP-1\", \"LOX/CH4\", \"LOX/LH2\", \"APCP\")."
+              },
+        "FAILURE_ENERGY_J" : {
+                "type" : "number",
+                "description" : "Peak impact or overload energy, J."
+              },
+        "EVENT_SIM_TIME_S" : {
+                "type" : "number"
+              }
+      },
+      "required" : ["EVENT_ID"],
+      "additionalProperties" : false
+    },
+    "PVSParachuteState" : {
+      "type" : "object",
+      "description" : "Live physical state of one parachute canopy for single-draw instanced ParachuteBatch rendering.",
+      "properties" : {
+        "CHUTE_INDEX" : {
+                "type" : "integer", "minimum" : 0, "maximum" :255
+              },
+        "PHASE" : {
+                "$ref" : "#/definitions/pvsParachutePhase"
+              },
+        "INFLATION_FRACTION" : {
+                "type" : "number",
+                "description" : "Canopy inflation fraction [0, 1]."
+              },
+        "ANCHOR_BODY_M" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Riser attachment point in body axes, m."
+              },
+        "CANOPY_TO_BODY" : {
+                "$ref" : "#/definitions/PVSQuaternion",
+                "description" : "Canopy axis orientation in body axes (from anchor toward canopy apex)."
+              },
+        "CANOPY_RADIUS_M" : {
+                "type" : "number",
+                "description" : "Effective inflated canopy radius and riser length, m."
+              },
+        "RISER_LENGTH_M" : {
+                "type" : "number"
+              },
+        "TENSION_N" : {
+                "type" : "number",
+                "description" : "Current aerodynamic tension on risers, N."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVSBuoyancyState" : {
+      "type" : "object",
+      "description" : "Live ocean splashdown buoyancy and uprighting state.",
+      "properties" : {
+        "SUBMERGED_VOLUME_M3" : {
+                "type" : "number"
+              },
+        "DRAFT_M" : {
+                "type" : "number"
+              },
+        "BUOYANCY_FORCE_N" : {
+                "type" : "number"
+              },
+        "UPRIGHTING_BAGS_INFLATION" : {
+                "type" : "number"
+              },
+        "STABLE_UPRIGHT" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVSCatchState" : {
+      "type" : "object",
+      "description" : "Live booster tower catch-arm state.",
+      "properties" : {
+        "PHASE" : {
+                "$ref" : "#/definitions/pvsCatchPhase"
+              },
+        "TOWER_SITE_ID" : {
+                "type" : "string"
+              },
+        "OFFSET_TOWER_M" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Lateral and vertical offset from nominal catch point, m."
+              },
+        "CLOSING_SPEED_M_S" : {
+                "type" : "number"
+              },
+        "ARM_CLOSURE_FRACTION" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
     "PVSStartState" : {
       "type" : "object",
       "description" : "Starts a session, or starts it over.",
@@ -535,6 +750,18 @@
         "CHECKPOINT" : {
                 "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
                 "description" : "PVSOutput.CHECKPOINT of the same module version and vehicle. When it is\ngiven the session goes on from there and only VEHICLE_ID is read beside it."
+              },
+        "ASSEMBLY_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of a compiled $VAS assembly for data-driven multi-part flight."
+              },
+        "PAD_SITE_ID" : {
+                "type" : "string",
+                "description" : "Real launch complex $SIT.ID for ON_PAD placement."
+              },
+        "ASSEMBLY_BYTES" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Optional inline compiled $VAS bytes for offline/unsaved VAB test flights."
               }
       },
       "additionalProperties" : false
@@ -633,6 +860,34 @@
               },
         "FIRE_SECONDARY" : {
                 "type" : "boolean"
+              },
+        "STAGE_TRIGGER" : {
+                "type" : "boolean",
+                "description" : "True triggers the next staging event in the compiled assembly."
+              },
+        "ABORT_TRIGGER" : {
+                "type" : "boolean",
+                "description" : "True initiates launch escape / flight abort sequence."
+              },
+        "RELEASE_CLAMPS" : {
+                "type" : "boolean",
+                "description" : "True commands release of pad hold-down clamps once thrust permits."
+              },
+        "DEPLOY_CHUTES" : {
+                "type" : "boolean",
+                "description" : "True commands next parachute stage deployment."
+              },
+        "RCS_ENABLED" : {
+                "type" : "boolean",
+                "description" : "True enables reaction control thrusters."
+              },
+        "ACTION_GROUP_MASK" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Bitmask of active $VAS flight action groups (bit i = group i)."
+              },
+        "GRID_FIN_GAIN" : {
+                "type" : "number",
+                "description" : "Aerodynamic grid-fin / body-flap control authority gain [0, 1]."
               }
       },
       "additionalProperties" : false
@@ -846,6 +1101,10 @@
         "WANT_CHECKPOINT" : {
                 "type" : "boolean",
                 "description" : "Asks for PVSOutput.CHECKPOINT."
+              },
+        "OCEAN" : {
+                "$ref" : "#/definitions/PVSOceanState",
+                "description" : "Deterministic ocean sea-state summary for splashdown buoyancy solvers."
               }
       },
       "additionalProperties" : false
@@ -959,6 +1218,35 @@
         "TIME_TO_ARRIVAL_S" : {
                 "type" : "number",
                 "description" : "Until TRANSFER_TO_TARGET is in orbit there, s."
+              },
+        "DYNAMIC_PRESSURE_PA" : {
+                "type" : "number",
+                "description" : "Freestream aerodynamic dynamic pressure, Pa."
+              },
+        "STAGNATION_HEAT_FLUX_W_M2" : {
+                "type" : "number",
+                "description" : "Convective stagnation heat flux (Sutton-Graves), W/m^2."
+              },
+        "ACTIVE_STAGE_INDEX" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Active flight stage index (0 = liftoff stage); -1 when unstaged."
+              },
+        "TWR_CURRENT" : {
+                "type" : "number",
+                "description" : "Current thrust-to-weight ratio relative to local gravity."
+              },
+        "PROGRADE_BODY" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Unit navball direction vectors in body axes (computed in WASM, zero JS orbital math)."
+              },
+        "RADIAL_OUT_BODY" : {
+                "$ref" : "#/definitions/PVSVector"
+              },
+        "NORMAL_BODY" : {
+                "$ref" : "#/definitions/PVSVector"
+              },
+        "TARGET_BODY" : {
+                "$ref" : "#/definitions/PVSVector"
               }
       },
       "additionalProperties" : false
@@ -1223,6 +1511,30 @@
         "SHOTS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/PVSShot"},
                 "description" : "Every shot fired during this call. Empty is none."
+              },
+        "STAGE_SEPARATION_EVENTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PVSStageSeparationEvent"},
+                "description" : "Stage, booster, or fairing separations occurring during this step."
+              },
+        "BREAKUP_EVENTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PVSBreakupEvent"},
+                "description" : "Lightweight structural/thermal/impact failure triggers feeding $BLT/$DMG."
+              },
+        "PARACHUTE_STATES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PVSParachuteState"},
+                "description" : "Live parachute canopy states for single-draw ParachuteBatch rendering."
+              },
+        "BUOYANCY_STATE" : {
+                "$ref" : "#/definitions/PVSBuoyancyState",
+                "description" : "Ocean splashdown buoyancy and uprighting state when over water."
+              },
+        "CATCH_STATE" : {
+                "$ref" : "#/definitions/PVSCatchState",
+                "description" : "Booster tower catch corridor and capture state."
+              },
+        "CLAMPS_LOCKED" : {
+                "type" : "boolean",
+                "description" : "True while pad hold-down clamps mechanically restrain the vehicle."
               }
       },
       "additionalProperties" : false

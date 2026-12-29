@@ -31,6 +31,20 @@ enum pvsAssist:
     /// Flies to PVSControls.TARGET_NAIF_ID, turns around, brakes and enters an
     /// orbit around it. PVSOutput.TRANSFER_PHASE says how far it is.
     pvsAssist_TRANSFER_TO_TARGET = 10
+    /// Nose along orbital angular momentum (+normal).
+    pvsAssist_POINT_NORMAL = 11
+    /// Nose against orbital angular momentum (-normal).
+    pvsAssist_POINT_ANTI_NORMAL = 12
+    /// Closed-loop rocket ascent guidance (pitch program + PEG).
+    pvsAssist_ASCENT_GUIDANCE = 13
+    /// Closed-loop powered descent and landing guidance.
+    pvsAssist_POWERED_DESCENT = 14
+    /// Hover hold over surface or landing pad.
+    pvsAssist_HOVER_HOLD = 15
+    /// Automated booster boostback, entry, and VTVL/catch recovery guidance.
+    pvsAssist_BOOSTER_RECOVERY = 16
+    /// Autonomous surface waypoint route following.
+    pvsAssist_FOLLOW_ROUTE = 17
 
 /// How PVSStartState places the vehicle. Append new values only; never reorder or
 /// reuse existing values.
@@ -49,6 +63,14 @@ enum pvsPlacement:
     /// ORBIT_NORMAL_INERTIAL and ORBIT_SIDE_INERTIAL. Position, velocity and
     /// attitude are not read.
     pvsPlacement_CIRCULAR_ORBIT = 3
+    /// Standing vertically clamped on a real launch pad ($SIT.LAUNCH_PAD_SPEC).
+    pvsPlacement_ON_PAD = 4
+    /// Standing on deployed landing legs on a solid celestial body.
+    pvsPlacement_ON_LEGS = 5
+    /// Mechanically docked to a target spacecraft or station port.
+    pvsPlacement_DOCKED = 6
+    /// Stowed and tied down inside a carrier payload bay.
+    pvsPlacement_STOWED = 7
 
 /// How far a TRANSFER_TO_TARGET has come. Append new values only; never reorder
 /// or reuse existing values.
@@ -85,6 +107,16 @@ enum pvsPhase:
     pvsPhase_IN_SPACE = 3
     /// Wrecked. The state no longer changes until a new START.
     pvsPhase_WRECKED = 4
+    /// Clamped on launch pad awaiting liftoff release.
+    pvsPhase_ON_PAD = 5
+    /// Landed and resting on landing legs.
+    pvsPhase_ON_LEGS = 6
+    /// Docked to another orbital spacecraft or station.
+    pvsPhase_DOCKED = 7
+    /// Floating on ocean water following splashdown.
+    pvsPhase_SPLASHED_DOWN = 8
+    /// Captured and supported by launch tower catch arms.
+    pvsPhase_CAUGHT = 9
 
 /// The surface PVSInstruments.ALTITUDE_M is measured from. Append new values
 /// only; never reorder or reuse existing values.
@@ -152,6 +184,18 @@ enum pvsWarning:
     pvsWarning_NO_CLOSED_ORBIT = 19
     /// So fast that Newtonian motion no longer holds.
     pvsWarning_NEAR_LIGHT_SPEED = 20
+    /// Aerothermal heat flux exceeded structural thermal limit.
+    pvsWarning_OVERHEAT = 21
+    /// Structural axial or bending Margin of Safety went negative.
+    pvsWarning_STRUCTURAL_OVERLOAD = 22
+    /// Parachute deployed outside its dynamic-pressure or speed envelope.
+    pvsWarning_CHUTE_SHRED = 23
+    /// Launch escape or abort sequence is active.
+    pvsWarning_ABORT_ACTIVE = 24
+    /// Engines running while pad hold-down clamps remain engaged.
+    pvsWarning_PAD_CLAMPED = 25
+    /// Trajectory or catch approach outside safety corridor.
+    pvsWarning_OUT_OF_CORRIDOR = 26
 
 /// What a moving part is. Append new values only; never reorder or reuse
 /// existing values.
@@ -180,6 +224,20 @@ enum pvsPartKind:
     /// The track on the left and on the right side of a tracked vehicle.
     pvsPartKind_TRACK_LEFT = 15
     pvsPartKind_TRACK_RIGHT = 16
+    pvsPartKind_GRID_FIN = 17
+    pvsPartKind_LANDING_LEG = 18
+    pvsPartKind_DOCKING_PORT = 19
+    pvsPartKind_CATCH_ARM = 20
+    pvsPartKind_CREW_ARM = 21
+    pvsPartKind_LIFT = 22
+    pvsPartKind_HATCH = 23
+    pvsPartKind_RAMP = 24
+    pvsPartKind_HOIST = 25
+    pvsPartKind_TIE_DOWN = 26
+    pvsPartKind_PARACHUTE_CANOPY = 27
+    pvsPartKind_FAIRING_HALF = 28
+    pvsPartKind_ROBOTIC_ARM_JOINT = 29
+    pvsPartKind_HOLD_DOWN_CLAMP = 30
 
 /// Which side of the vehicle a part is on. Append new values only; never
 /// reorder or reuse existing values.
@@ -200,9 +258,50 @@ enum pvsProjectileKind:
     pvsProjectileKind_MACHINE_GUN = 4
     pvsProjectileKind_LASER = 5
 
+/// Physical cause of a vehicle structural failure or breakup. Append new values only.
+enum pvsBreakupCause:
+    pvsBreakupCause_UNSPECIFIED = 0
+    pvsBreakupCause_OVERLOAD_AXIAL = 1
+    pvsBreakupCause_OVERLOAD_BENDING = 2
+    pvsBreakupCause_OVERHEAT = 3
+    pvsBreakupCause_IMPACT = 4
+    pvsBreakupCause_CHUTE_SHRED = 5
+    pvsBreakupCause_ENGINE_FAILURE = 6
+    pvsBreakupCause_RANGE_SAFETY_FTS = 7
+
+/// Deployment state of one parachute stage or canopy. Append new values only.
+enum pvsParachutePhase:
+    pvsParachutePhase_STOWED = 0
+    pvsParachutePhase_DEPLOYING = 1
+    pvsParachutePhase_INFLATING = 2
+    pvsParachutePhase_FULL = 3
+    pvsParachutePhase_SHREDDED = 4
+    pvsParachutePhase_CUT_AWAY = 5
+
+/// Capture state of a booster tower catch sequence. Append new values only.
+enum pvsCatchPhase:
+    pvsCatchPhase_NONE = 0
+    pvsCatchPhase_APPROACH = 1
+    pvsCatchPhase_IN_CORRIDOR = 2
+    pvsCatchPhase_ARM_CLOSING = 3
+    pvsCatchPhase_CAPTURED = 4
+    pvsCatchPhase_MISSED = 5
+
 class PVSVector
 
 class PVSQuaternion
+
+class PVSOceanState
+
+class PVSStageSeparationEvent
+
+class PVSBreakupEvent
+
+class PVSParachuteState
+
+class PVSBuoyancyState
+
+class PVSCatchState
 
 class PVSStartState
 
@@ -314,6 +413,344 @@ def CreatePVSQuaternion(b_:flatbuffers.builder, X:float, Y:float, Z:float, W:flo
     b_.PrependFloat64(X)
     return b_.Offset()
 
+/// Deterministic ocean sea-state summary passed to WASM buoyancy solvers (matches OceanSpectrum.cpp).
+class PVSOceanState : flatbuffers.handle
+    /// True when vehicle position lies over navigable ocean water.
+    def OVER_WATER() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// Local mean sea-surface elevation above reference ellipsoid, m.
+    def MEAN_SURFACE_HEIGHT_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Local instantaneous displaced wave height above mean surface, m.
+    def WAVE_HEIGHT_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Local wave surface outward normal in body-fixed ENU axes.
+    def WAVE_NORMAL_ENU() -> PVSVector?:
+        let o = flatbuffers.field_struct(buf_, pos_, 10)
+        return if o: PVSVector { buf_, o } else: nil
+    /// Local orbital water particle velocity in ENU axes, m/s.
+    def WATER_VELOCITY_ENU_M_S() -> PVSVector?:
+        let o = flatbuffers.field_struct(buf_, pos_, 12)
+        return if o: PVSVector { buf_, o } else: nil
+    /// Significant wave height (Hs) driving sea state, m.
+    def SIGNIFICANT_WAVE_HEIGHT_M() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 14, nan)
+    /// Surface wind speed and heading used by JONSWAP spectrum, m/s and rad.
+    def WIND_SPEED_M_S() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 16, nan)
+    def WIND_HEADING_RAD() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 18, nan)
+
+def GetRootAsPVSOceanState(buf:string): return PVSOceanState { buf, flatbuffers.indirect(buf, 0) }
+
+struct PVSOceanStateBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(8)
+        return this
+    def add_OVER_WATER(OVER_WATER:bool):
+        b_.PrependBoolSlot(0, OVER_WATER, 0)
+        return this
+    def add_MEAN_SURFACE_HEIGHT_M(MEAN_SURFACE_HEIGHT_M:float):
+        b_.PrependFloat64Slot(1, MEAN_SURFACE_HEIGHT_M, nan)
+        return this
+    def add_WAVE_HEIGHT_M(WAVE_HEIGHT_M:float):
+        b_.PrependFloat64Slot(2, WAVE_HEIGHT_M, nan)
+        return this
+    def add_WAVE_NORMAL_ENU(WAVE_NORMAL_ENU:flatbuffers.offset):
+        b_.PrependStructSlot(3, WAVE_NORMAL_ENU)
+        return this
+    def add_WATER_VELOCITY_ENU_M_S(WATER_VELOCITY_ENU_M_S:flatbuffers.offset):
+        b_.PrependStructSlot(4, WATER_VELOCITY_ENU_M_S)
+        return this
+    def add_SIGNIFICANT_WAVE_HEIGHT_M(SIGNIFICANT_WAVE_HEIGHT_M:float):
+        b_.PrependFloat32Slot(5, SIGNIFICANT_WAVE_HEIGHT_M, nan)
+        return this
+    def add_WIND_SPEED_M_S(WIND_SPEED_M_S:float):
+        b_.PrependFloat32Slot(6, WIND_SPEED_M_S, nan)
+        return this
+    def add_WIND_HEADING_RAD(WIND_HEADING_RAD:float):
+        b_.PrependFloat32Slot(7, WIND_HEADING_RAD, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Event emitted when a stage, strap-on booster, or fairing half separates into a live child actor.
+class PVSStageSeparationEvent : flatbuffers.handle
+    /// Unique identifier for the newly spawned child actor.
+    def CHILD_ACTOR_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Part or sub-assembly ID within the parent $VAS/$VAM.
+    def SUBASSEMBLY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Stage index that separated.
+    def STAGE_INDEX() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 8, -1)
+    /// Initial state of the child actor in the center's fixed frame, m and m/s.
+    def POSITION_FIXED_M() -> PVSVector?:
+        let o = flatbuffers.field_struct(buf_, pos_, 10)
+        return if o: PVSVector { buf_, o } else: nil
+    def VELOCITY_FIXED_M_S() -> PVSVector?:
+        let o = flatbuffers.field_struct(buf_, pos_, 12)
+        return if o: PVSVector { buf_, o } else: nil
+    def BODY_TO_FIXED() -> PVSQuaternion?:
+        let o = flatbuffers.field_struct(buf_, pos_, 14)
+        return if o: PVSQuaternion { buf_, o } else: nil
+    def BODY_RATES_FIXED_RAD_S() -> PVSVector?:
+        let o = flatbuffers.field_struct(buf_, pos_, 16)
+        return if o: PVSVector { buf_, o } else: nil
+    /// Remaining dry and propellant mass of the separated sub-stack, kg.
+    def DRY_MASS_KG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    def PROPELLANT_MASS_KG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Separation epoch in simulation seconds.
+    def EVENT_SIM_TIME_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+
+def GetRootAsPVSStageSeparationEvent(buf:string): return PVSStageSeparationEvent { buf, flatbuffers.indirect(buf, 0) }
+
+struct PVSStageSeparationEventBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(10)
+        return this
+    def add_CHILD_ACTOR_ID(CHILD_ACTOR_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, CHILD_ACTOR_ID)
+        return this
+    def add_SUBASSEMBLY_ID(SUBASSEMBLY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, SUBASSEMBLY_ID)
+        return this
+    def add_STAGE_INDEX(STAGE_INDEX:int):
+        b_.PrependInt16Slot(2, STAGE_INDEX, -1)
+        return this
+    def add_POSITION_FIXED_M(POSITION_FIXED_M:flatbuffers.offset):
+        b_.PrependStructSlot(3, POSITION_FIXED_M)
+        return this
+    def add_VELOCITY_FIXED_M_S(VELOCITY_FIXED_M_S:flatbuffers.offset):
+        b_.PrependStructSlot(4, VELOCITY_FIXED_M_S)
+        return this
+    def add_BODY_TO_FIXED(BODY_TO_FIXED:flatbuffers.offset):
+        b_.PrependStructSlot(5, BODY_TO_FIXED)
+        return this
+    def add_BODY_RATES_FIXED_RAD_S(BODY_RATES_FIXED_RAD_S:flatbuffers.offset):
+        b_.PrependStructSlot(6, BODY_RATES_FIXED_RAD_S)
+        return this
+    def add_DRY_MASS_KG(DRY_MASS_KG:float):
+        b_.PrependFloat64Slot(7, DRY_MASS_KG, nan)
+        return this
+    def add_PROPELLANT_MASS_KG(PROPELLANT_MASS_KG:float):
+        b_.PrependFloat64Slot(8, PROPELLANT_MASS_KG, nan)
+        return this
+    def add_EVENT_SIM_TIME_S(EVENT_SIM_TIME_S:float):
+        b_.PrependFloat64Slot(9, EVENT_SIM_TIME_S, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Lightweight breakup trigger emitted on 120 Hz $PVS; downstream blast/damage modules emit full $BLT/$DMG.
+class PVSBreakupEvent : flatbuffers.handle
+    def EVENT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def CAUSE() -> pvsBreakupCause:
+        return pvsBreakupCause(flatbuffers.field_uint8(buf_, pos_, 6, 0))
+    /// Part instance ID where structural or thermal failure initiated.
+    def FAILED_PART_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Location and velocity of breakup in center fixed axes, m and m/s.
+    def POSITION_FIXED_M() -> PVSVector?:
+        let o = flatbuffers.field_struct(buf_, pos_, 10)
+        return if o: PVSVector { buf_, o } else: nil
+    def VELOCITY_FIXED_M_S() -> PVSVector?:
+        let o = flatbuffers.field_struct(buf_, pos_, 12)
+        return if o: PVSVector { buf_, o } else: nil
+    /// Remaining liquid/solid propellant mass available for deflagration ($BLT), kg.
+    def PROPELLANT_MASS_KG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Propellant chemistry label (e.g. "LOX/RP-1", "LOX/CH4", "LOX/LH2", "APCP").
+    def PROPELLANT_TYPE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// Peak impact or overload energy, J.
+    def FAILURE_ENERGY_J() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    def EVENT_SIM_TIME_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+
+def GetRootAsPVSBreakupEvent(buf:string): return PVSBreakupEvent { buf, flatbuffers.indirect(buf, 0) }
+
+struct PVSBreakupEventBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(9)
+        return this
+    def add_EVENT_ID(EVENT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, EVENT_ID)
+        return this
+    def add_CAUSE(CAUSE:pvsBreakupCause):
+        b_.PrependUint8Slot(1, CAUSE, 0)
+        return this
+    def add_FAILED_PART_ID(FAILED_PART_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, FAILED_PART_ID)
+        return this
+    def add_POSITION_FIXED_M(POSITION_FIXED_M:flatbuffers.offset):
+        b_.PrependStructSlot(3, POSITION_FIXED_M)
+        return this
+    def add_VELOCITY_FIXED_M_S(VELOCITY_FIXED_M_S:flatbuffers.offset):
+        b_.PrependStructSlot(4, VELOCITY_FIXED_M_S)
+        return this
+    def add_PROPELLANT_MASS_KG(PROPELLANT_MASS_KG:float):
+        b_.PrependFloat64Slot(5, PROPELLANT_MASS_KG, nan)
+        return this
+    def add_PROPELLANT_TYPE(PROPELLANT_TYPE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, PROPELLANT_TYPE)
+        return this
+    def add_FAILURE_ENERGY_J(FAILURE_ENERGY_J:float):
+        b_.PrependFloat64Slot(7, FAILURE_ENERGY_J, nan)
+        return this
+    def add_EVENT_SIM_TIME_S(EVENT_SIM_TIME_S:float):
+        b_.PrependFloat64Slot(8, EVENT_SIM_TIME_S, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Live physical state of one parachute canopy for single-draw instanced ParachuteBatch rendering.
+class PVSParachuteState : flatbuffers.handle
+    def CHUTE_INDEX() -> int:
+        return flatbuffers.field_uint8(buf_, pos_, 4, 0)
+    def PHASE() -> pvsParachutePhase:
+        return pvsParachutePhase(flatbuffers.field_uint8(buf_, pos_, 6, 0))
+    /// Canopy inflation fraction [0, 1].
+    def INFLATION_FRACTION() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 8, nan)
+    /// Riser attachment point in body axes, m.
+    def ANCHOR_BODY_M() -> PVSVector?:
+        let o = flatbuffers.field_struct(buf_, pos_, 10)
+        return if o: PVSVector { buf_, o } else: nil
+    /// Canopy axis orientation in body axes (from anchor toward canopy apex).
+    def CANOPY_TO_BODY() -> PVSQuaternion?:
+        let o = flatbuffers.field_struct(buf_, pos_, 12)
+        return if o: PVSQuaternion { buf_, o } else: nil
+    /// Effective inflated canopy radius and riser length, m.
+    def CANOPY_RADIUS_M() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 14, nan)
+    def RISER_LENGTH_M() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 16, nan)
+    /// Current aerodynamic tension on risers, N.
+    def TENSION_N() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+
+def GetRootAsPVSParachuteState(buf:string): return PVSParachuteState { buf, flatbuffers.indirect(buf, 0) }
+
+struct PVSParachuteStateBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(8)
+        return this
+    def add_CHUTE_INDEX(CHUTE_INDEX:int):
+        b_.PrependUint8Slot(0, CHUTE_INDEX, 0)
+        return this
+    def add_PHASE(PHASE:pvsParachutePhase):
+        b_.PrependUint8Slot(1, PHASE, 0)
+        return this
+    def add_INFLATION_FRACTION(INFLATION_FRACTION:float):
+        b_.PrependFloat32Slot(2, INFLATION_FRACTION, nan)
+        return this
+    def add_ANCHOR_BODY_M(ANCHOR_BODY_M:flatbuffers.offset):
+        b_.PrependStructSlot(3, ANCHOR_BODY_M)
+        return this
+    def add_CANOPY_TO_BODY(CANOPY_TO_BODY:flatbuffers.offset):
+        b_.PrependStructSlot(4, CANOPY_TO_BODY)
+        return this
+    def add_CANOPY_RADIUS_M(CANOPY_RADIUS_M:float):
+        b_.PrependFloat32Slot(5, CANOPY_RADIUS_M, nan)
+        return this
+    def add_RISER_LENGTH_M(RISER_LENGTH_M:float):
+        b_.PrependFloat32Slot(6, RISER_LENGTH_M, nan)
+        return this
+    def add_TENSION_N(TENSION_N:float):
+        b_.PrependFloat64Slot(7, TENSION_N, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Live ocean splashdown buoyancy and uprighting state.
+class PVSBuoyancyState : flatbuffers.handle
+    def SUBMERGED_VOLUME_M3() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, nan)
+    def DRAFT_M() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 6, nan)
+    def BUOYANCY_FORCE_N() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    def UPRIGHTING_BAGS_INFLATION() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 10, nan)
+    def STABLE_UPRIGHT() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 12, 0))
+
+def GetRootAsPVSBuoyancyState(buf:string): return PVSBuoyancyState { buf, flatbuffers.indirect(buf, 0) }
+
+struct PVSBuoyancyStateBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_SUBMERGED_VOLUME_M3(SUBMERGED_VOLUME_M3:float):
+        b_.PrependFloat64Slot(0, SUBMERGED_VOLUME_M3, nan)
+        return this
+    def add_DRAFT_M(DRAFT_M:float):
+        b_.PrependFloat32Slot(1, DRAFT_M, nan)
+        return this
+    def add_BUOYANCY_FORCE_N(BUOYANCY_FORCE_N:float):
+        b_.PrependFloat64Slot(2, BUOYANCY_FORCE_N, nan)
+        return this
+    def add_UPRIGHTING_BAGS_INFLATION(UPRIGHTING_BAGS_INFLATION:float):
+        b_.PrependFloat32Slot(3, UPRIGHTING_BAGS_INFLATION, nan)
+        return this
+    def add_STABLE_UPRIGHT(STABLE_UPRIGHT:bool):
+        b_.PrependBoolSlot(4, STABLE_UPRIGHT, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Live booster tower catch-arm state.
+class PVSCatchState : flatbuffers.handle
+    def PHASE() -> pvsCatchPhase:
+        return pvsCatchPhase(flatbuffers.field_uint8(buf_, pos_, 4, 0))
+    def TOWER_SITE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Lateral and vertical offset from nominal catch point, m.
+    def OFFSET_TOWER_M() -> PVSVector?:
+        let o = flatbuffers.field_struct(buf_, pos_, 8)
+        return if o: PVSVector { buf_, o } else: nil
+    def CLOSING_SPEED_M_S() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 10, nan)
+    def ARM_CLOSURE_FRACTION() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 12, nan)
+
+def GetRootAsPVSCatchState(buf:string): return PVSCatchState { buf, flatbuffers.indirect(buf, 0) }
+
+struct PVSCatchStateBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_PHASE(PHASE:pvsCatchPhase):
+        b_.PrependUint8Slot(0, PHASE, 0)
+        return this
+    def add_TOWER_SITE_ID(TOWER_SITE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, TOWER_SITE_ID)
+        return this
+    def add_OFFSET_TOWER_M(OFFSET_TOWER_M:flatbuffers.offset):
+        b_.PrependStructSlot(2, OFFSET_TOWER_M)
+        return this
+    def add_CLOSING_SPEED_M_S(CLOSING_SPEED_M_S:float):
+        b_.PrependFloat32Slot(3, CLOSING_SPEED_M_S, nan)
+        return this
+    def add_ARM_CLOSURE_FRACTION(ARM_CLOSURE_FRACTION:float):
+        b_.PrependFloat32Slot(4, ARM_CLOSURE_FRACTION, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Starts a session, or starts it over.
 class PVSStartState : flatbuffers.handle
     /// PVD.VEHICLE_ID of the vehicle to simulate.
@@ -365,13 +802,24 @@ class PVSStartState : flatbuffers.handle
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 28) + i * 1)
     def CHECKPOINT_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 28)
+    /// CIDv1 of a compiled $VAS assembly for data-driven multi-part flight.
+    def ASSEMBLY_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 30)
+    /// Real launch complex $SIT.ID for ON_PAD placement.
+    def PAD_SITE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 32)
+    /// Optional inline compiled $VAS bytes for offline/unsaved VAB test flights.
+    def ASSEMBLY_BYTES(i:int) -> int:
+        return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 34) + i * 1)
+    def ASSEMBLY_BYTES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 34)
 
 def GetRootAsPVSStartState(buf:string): return PVSStartState { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVSStartStateBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(13)
+        b_.StartObject(16)
         return this
     def add_VEHICLE_ID(VEHICLE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, VEHICLE_ID)
@@ -412,12 +860,28 @@ struct PVSStartStateBuilder:
     def add_CHECKPOINT(CHECKPOINT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(12, CHECKPOINT)
         return this
+    def add_ASSEMBLY_CID(ASSEMBLY_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, ASSEMBLY_CID)
+        return this
+    def add_PAD_SITE_ID(PAD_SITE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(14, PAD_SITE_ID)
+        return this
+    def add_ASSEMBLY_BYTES(ASSEMBLY_BYTES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(15, ASSEMBLY_BYTES)
+        return this
     def end():
         return b_.EndObject()
 
 def PVSStartStateStartCHECKPOINTVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(1, n_, 1)
 def PVSStartStateCreateCHECKPOINTVector(b_:flatbuffers.builder, v_:[int]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def PVSStartStateStartASSEMBLYBYTESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def PVSStartStateCreateASSEMBLYBYTESVector(b_:flatbuffers.builder, v_:[int]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependUint8(e_)
     return b_.EndVector(v_.length)
@@ -501,13 +965,34 @@ class PVSControls : flatbuffers.handle
         return bool(flatbuffers.field_int8(buf_, pos_, 48, 0))
     def FIRE_SECONDARY() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 50, 0))
+    /// True triggers the next staging event in the compiled assembly.
+    def STAGE_TRIGGER() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 52, 0))
+    /// True initiates launch escape / flight abort sequence.
+    def ABORT_TRIGGER() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 54, 0))
+    /// True commands release of pad hold-down clamps once thrust permits.
+    def RELEASE_CLAMPS() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 56, 0))
+    /// True commands next parachute stage deployment.
+    def DEPLOY_CHUTES() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 58, 0))
+    /// True enables reaction control thrusters.
+    def RCS_ENABLED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 60, 0))
+    /// Bitmask of active $VAS flight action groups (bit i = group i).
+    def ACTION_GROUP_MASK() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 62, 0)
+    /// Aerodynamic grid-fin / body-flap control authority gain [0, 1].
+    def GRID_FIN_GAIN() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 64, nan)
 
 def GetRootAsPVSControls(buf:string): return PVSControls { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVSControlsBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(24)
+        b_.StartObject(31)
         return this
     def add_PITCH(PITCH:float):
         b_.PrependFloat32Slot(0, PITCH, 0.0)
@@ -580,6 +1065,27 @@ struct PVSControlsBuilder:
         return this
     def add_FIRE_SECONDARY(FIRE_SECONDARY:bool):
         b_.PrependBoolSlot(23, FIRE_SECONDARY, 0)
+        return this
+    def add_STAGE_TRIGGER(STAGE_TRIGGER:bool):
+        b_.PrependBoolSlot(24, STAGE_TRIGGER, 0)
+        return this
+    def add_ABORT_TRIGGER(ABORT_TRIGGER:bool):
+        b_.PrependBoolSlot(25, ABORT_TRIGGER, 0)
+        return this
+    def add_RELEASE_CLAMPS(RELEASE_CLAMPS:bool):
+        b_.PrependBoolSlot(26, RELEASE_CLAMPS, 0)
+        return this
+    def add_DEPLOY_CHUTES(DEPLOY_CHUTES:bool):
+        b_.PrependBoolSlot(27, DEPLOY_CHUTES, 0)
+        return this
+    def add_RCS_ENABLED(RCS_ENABLED:bool):
+        b_.PrependBoolSlot(28, RCS_ENABLED, 0)
+        return this
+    def add_ACTION_GROUP_MASK(ACTION_GROUP_MASK:int):
+        b_.PrependUint32Slot(29, ACTION_GROUP_MASK, 0)
+        return this
+    def add_GRID_FIN_GAIN(GRID_FIN_GAIN:float):
+        b_.PrependFloat32Slot(30, GRID_FIN_GAIN, nan)
         return this
     def end():
         return b_.EndObject()
@@ -945,13 +1451,17 @@ class PVSInput : flatbuffers.handle
     /// Asks for PVSOutput.CHECKPOINT.
     def WANT_CHECKPOINT() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 24, 0))
+    /// Deterministic ocean sea-state summary for splashdown buoyancy solvers.
+    def OCEAN() -> PVSOceanState?:
+        let o = flatbuffers.field_table(buf_, pos_, 26)
+        return if o: PVSOceanState { buf_, o } else: nil
 
 def GetRootAsPVSInput(buf:string): return PVSInput { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVSInputBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(11)
+        b_.StartObject(12)
         return this
     def add_START(START:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, START)
@@ -985,6 +1495,9 @@ struct PVSInputBuilder:
         return this
     def add_WANT_CHECKPOINT(WANT_CHECKPOINT:bool):
         b_.PrependBoolSlot(10, WANT_CHECKPOINT, 0)
+        return this
+    def add_OCEAN(OCEAN:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, OCEAN)
         return this
     def end():
         return b_.EndObject()
@@ -1081,13 +1594,38 @@ class PVSInstruments : flatbuffers.handle
     /// Until TRANSFER_TO_TARGET is in orbit there, s.
     def TIME_TO_ARRIVAL_S() -> float:
         return flatbuffers.field_float64(buf_, pos_, 58, nan)
+    /// Freestream aerodynamic dynamic pressure, Pa.
+    def DYNAMIC_PRESSURE_PA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 60, nan)
+    /// Convective stagnation heat flux (Sutton-Graves), W/m^2.
+    def STAGNATION_HEAT_FLUX_W_M2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 62, nan)
+    /// Active flight stage index (0 = liftoff stage); -1 when unstaged.
+    def ACTIVE_STAGE_INDEX() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 64, -1)
+    /// Current thrust-to-weight ratio relative to local gravity.
+    def TWR_CURRENT() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 66, nan)
+    /// Unit navball direction vectors in body axes (computed in WASM, zero JS orbital math).
+    def PROGRADE_BODY() -> PVSVector?:
+        let o = flatbuffers.field_struct(buf_, pos_, 68)
+        return if o: PVSVector { buf_, o } else: nil
+    def RADIAL_OUT_BODY() -> PVSVector?:
+        let o = flatbuffers.field_struct(buf_, pos_, 70)
+        return if o: PVSVector { buf_, o } else: nil
+    def NORMAL_BODY() -> PVSVector?:
+        let o = flatbuffers.field_struct(buf_, pos_, 72)
+        return if o: PVSVector { buf_, o } else: nil
+    def TARGET_BODY() -> PVSVector?:
+        let o = flatbuffers.field_struct(buf_, pos_, 74)
+        return if o: PVSVector { buf_, o } else: nil
 
 def GetRootAsPVSInstruments(buf:string): return PVSInstruments { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVSInstrumentsBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(28)
+        b_.StartObject(36)
         return this
     def add_INDICATED_AIRSPEED_M_S(INDICATED_AIRSPEED_M_S:float):
         b_.PrependFloat32Slot(0, INDICATED_AIRSPEED_M_S, nan)
@@ -1172,6 +1710,30 @@ struct PVSInstrumentsBuilder:
         return this
     def add_TIME_TO_ARRIVAL_S(TIME_TO_ARRIVAL_S:float):
         b_.PrependFloat64Slot(27, TIME_TO_ARRIVAL_S, nan)
+        return this
+    def add_DYNAMIC_PRESSURE_PA(DYNAMIC_PRESSURE_PA:float):
+        b_.PrependFloat64Slot(28, DYNAMIC_PRESSURE_PA, nan)
+        return this
+    def add_STAGNATION_HEAT_FLUX_W_M2(STAGNATION_HEAT_FLUX_W_M2:float):
+        b_.PrependFloat64Slot(29, STAGNATION_HEAT_FLUX_W_M2, nan)
+        return this
+    def add_ACTIVE_STAGE_INDEX(ACTIVE_STAGE_INDEX:int):
+        b_.PrependInt16Slot(30, ACTIVE_STAGE_INDEX, -1)
+        return this
+    def add_TWR_CURRENT(TWR_CURRENT:float):
+        b_.PrependFloat32Slot(31, TWR_CURRENT, nan)
+        return this
+    def add_PROGRADE_BODY(PROGRADE_BODY:flatbuffers.offset):
+        b_.PrependStructSlot(32, PROGRADE_BODY)
+        return this
+    def add_RADIAL_OUT_BODY(RADIAL_OUT_BODY:flatbuffers.offset):
+        b_.PrependStructSlot(33, RADIAL_OUT_BODY)
+        return this
+    def add_NORMAL_BODY(NORMAL_BODY:flatbuffers.offset):
+        b_.PrependStructSlot(34, NORMAL_BODY)
+        return this
+    def add_TARGET_BODY(TARGET_BODY:flatbuffers.offset):
+        b_.PrependStructSlot(35, TARGET_BODY)
         return this
     def end():
         return b_.EndObject()
@@ -1546,13 +2108,39 @@ class PVSOutput : flatbuffers.handle
         return PVSShot { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 56) + i * 4) }
     def SHOTS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 56)
+    /// Stage, booster, or fairing separations occurring during this step.
+    def STAGE_SEPARATION_EVENTS(i:int) -> PVSStageSeparationEvent:
+        return PVSStageSeparationEvent { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 58) + i * 4) }
+    def STAGE_SEPARATION_EVENTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 58)
+    /// Lightweight structural/thermal/impact failure triggers feeding $BLT/$DMG.
+    def BREAKUP_EVENTS(i:int) -> PVSBreakupEvent:
+        return PVSBreakupEvent { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 60) + i * 4) }
+    def BREAKUP_EVENTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 60)
+    /// Live parachute canopy states for single-draw ParachuteBatch rendering.
+    def PARACHUTE_STATES(i:int) -> PVSParachuteState:
+        return PVSParachuteState { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 62) + i * 4) }
+    def PARACHUTE_STATES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 62)
+    /// Ocean splashdown buoyancy and uprighting state when over water.
+    def BUOYANCY_STATE() -> PVSBuoyancyState?:
+        let o = flatbuffers.field_table(buf_, pos_, 64)
+        return if o: PVSBuoyancyState { buf_, o } else: nil
+    /// Booster tower catch corridor and capture state.
+    def CATCH_STATE() -> PVSCatchState?:
+        let o = flatbuffers.field_table(buf_, pos_, 66)
+        return if o: PVSCatchState { buf_, o } else: nil
+    /// True while pad hold-down clamps mechanically restrain the vehicle.
+    def CLAMPS_LOCKED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 68, 0))
 
 def GetRootAsPVSOutput(buf:string): return PVSOutput { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVSOutputBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(27)
+        b_.StartObject(33)
         return this
     def add_SIM_TIME_S(SIM_TIME_S:float):
         b_.PrependFloat64Slot(0, SIM_TIME_S, 0.0)
@@ -1635,6 +2223,24 @@ struct PVSOutputBuilder:
     def add_SHOTS(SHOTS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(26, SHOTS)
         return this
+    def add_STAGE_SEPARATION_EVENTS(STAGE_SEPARATION_EVENTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(27, STAGE_SEPARATION_EVENTS)
+        return this
+    def add_BREAKUP_EVENTS(BREAKUP_EVENTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(28, BREAKUP_EVENTS)
+        return this
+    def add_PARACHUTE_STATES(PARACHUTE_STATES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(29, PARACHUTE_STATES)
+        return this
+    def add_BUOYANCY_STATE(BUOYANCY_STATE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(30, BUOYANCY_STATE)
+        return this
+    def add_CATCH_STATE(CATCH_STATE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(31, CATCH_STATE)
+        return this
+    def add_CLAMPS_LOCKED(CLAMPS_LOCKED:bool):
+        b_.PrependBoolSlot(32, CLAMPS_LOCKED, 0)
+        return this
     def end():
         return b_.EndObject()
 
@@ -1683,6 +2289,27 @@ def PVSOutputCreateWEAPONSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]
 def PVSOutputStartSHOTSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def PVSOutputCreateSHOTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def PVSOutputStartSTAGESEPARATIONEVENTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def PVSOutputCreateSTAGESEPARATIONEVENTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def PVSOutputStartBREAKUPEVENTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def PVSOutputCreateBREAKUPEVENTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def PVSOutputStartPARACHUTESTATESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def PVSOutputCreatePARACHUTESTATESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

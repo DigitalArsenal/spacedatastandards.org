@@ -414,8 +414,118 @@ class PVSOutput(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
         return o == 0
 
+    # Stage, booster, or fairing separations occurring during this step.
+    # PVSOutput
+    def STAGE_SEPARATION_EVENTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from PVSStageSeparationEvent import PVSStageSeparationEvent
+            obj = PVSStageSeparationEvent()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # PVSOutput
+    def STAGE_SEPARATION_EVENTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PVSOutput
+    def STAGE_SEPARATION_EVENTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        return o == 0
+
+    # Lightweight structural/thermal/impact failure triggers feeding $BLT/$DMG.
+    # PVSOutput
+    def BREAKUP_EVENTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from PVSBreakupEvent import PVSBreakupEvent
+            obj = PVSBreakupEvent()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # PVSOutput
+    def BREAKUP_EVENTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PVSOutput
+    def BREAKUP_EVENTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        return o == 0
+
+    # Live parachute canopy states for single-draw ParachuteBatch rendering.
+    # PVSOutput
+    def PARACHUTE_STATES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from PVSParachuteState import PVSParachuteState
+            obj = PVSParachuteState()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # PVSOutput
+    def PARACHUTE_STATESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PVSOutput
+    def PARACHUTE_STATESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        return o == 0
+
+    # Ocean splashdown buoyancy and uprighting state when over water.
+    # PVSOutput
+    def BUOYANCY_STATE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from PVSBuoyancyState import PVSBuoyancyState
+            obj = PVSBuoyancyState()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Booster tower catch corridor and capture state.
+    # PVSOutput
+    def CATCH_STATE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from PVSCatchState import PVSCatchState
+            obj = PVSCatchState()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # True while pad hold-down clamps mechanically restrain the vehicle.
+    # PVSOutput
+    def CLAMPS_LOCKED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def PVSOutputStart(builder):
-    builder.StartObject(27)
+    builder.StartObject(33)
 
 def Start(builder):
     PVSOutputStart(builder)
@@ -674,18 +784,95 @@ def PVSOutputCreateSHOTSVector(builder, data):
 def CreateSHOTSVector(builder, data):
     return PVSOutputCreateSHOTSVector(builder, data)
 
+def PVSOutputAddSTAGE_SEPARATION_EVENTS(builder, STAGE_SEPARATION_EVENTS):
+    builder.PrependUOffsetTRelativeSlot(27, flatbuffers.number_types.UOffsetTFlags.py_type(STAGE_SEPARATION_EVENTS), 0)
+
+def AddSTAGE_SEPARATION_EVENTS(builder, STAGE_SEPARATION_EVENTS):
+    PVSOutputAddSTAGE_SEPARATION_EVENTS(builder, STAGE_SEPARATION_EVENTS)
+
+def PVSOutputStartSTAGE_SEPARATION_EVENTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartSTAGE_SEPARATION_EVENTSVector(builder, numElems):
+    return PVSOutputStartSTAGE_SEPARATION_EVENTSVector(builder, numElems)
+
+def PVSOutputCreateSTAGE_SEPARATION_EVENTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateSTAGE_SEPARATION_EVENTSVector(builder, data):
+    return PVSOutputCreateSTAGE_SEPARATION_EVENTSVector(builder, data)
+
+def PVSOutputAddBREAKUP_EVENTS(builder, BREAKUP_EVENTS):
+    builder.PrependUOffsetTRelativeSlot(28, flatbuffers.number_types.UOffsetTFlags.py_type(BREAKUP_EVENTS), 0)
+
+def AddBREAKUP_EVENTS(builder, BREAKUP_EVENTS):
+    PVSOutputAddBREAKUP_EVENTS(builder, BREAKUP_EVENTS)
+
+def PVSOutputStartBREAKUP_EVENTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartBREAKUP_EVENTSVector(builder, numElems):
+    return PVSOutputStartBREAKUP_EVENTSVector(builder, numElems)
+
+def PVSOutputCreateBREAKUP_EVENTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateBREAKUP_EVENTSVector(builder, data):
+    return PVSOutputCreateBREAKUP_EVENTSVector(builder, data)
+
+def PVSOutputAddPARACHUTE_STATES(builder, PARACHUTE_STATES):
+    builder.PrependUOffsetTRelativeSlot(29, flatbuffers.number_types.UOffsetTFlags.py_type(PARACHUTE_STATES), 0)
+
+def AddPARACHUTE_STATES(builder, PARACHUTE_STATES):
+    PVSOutputAddPARACHUTE_STATES(builder, PARACHUTE_STATES)
+
+def PVSOutputStartPARACHUTE_STATESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartPARACHUTE_STATESVector(builder, numElems):
+    return PVSOutputStartPARACHUTE_STATESVector(builder, numElems)
+
+def PVSOutputCreatePARACHUTE_STATESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreatePARACHUTE_STATESVector(builder, data):
+    return PVSOutputCreatePARACHUTE_STATESVector(builder, data)
+
+def PVSOutputAddBUOYANCY_STATE(builder, BUOYANCY_STATE):
+    builder.PrependUOffsetTRelativeSlot(30, flatbuffers.number_types.UOffsetTFlags.py_type(BUOYANCY_STATE), 0)
+
+def AddBUOYANCY_STATE(builder, BUOYANCY_STATE):
+    PVSOutputAddBUOYANCY_STATE(builder, BUOYANCY_STATE)
+
+def PVSOutputAddCATCH_STATE(builder, CATCH_STATE):
+    builder.PrependUOffsetTRelativeSlot(31, flatbuffers.number_types.UOffsetTFlags.py_type(CATCH_STATE), 0)
+
+def AddCATCH_STATE(builder, CATCH_STATE):
+    PVSOutputAddCATCH_STATE(builder, CATCH_STATE)
+
+def PVSOutputAddCLAMPS_LOCKED(builder, CLAMPS_LOCKED):
+    builder.PrependBoolSlot(32, CLAMPS_LOCKED, 0)
+
+def AddCLAMPS_LOCKED(builder, CLAMPS_LOCKED):
+    PVSOutputAddCLAMPS_LOCKED(builder, CLAMPS_LOCKED)
+
 def PVSOutputEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return PVSOutputEnd(builder)
 
+import PVSBreakupEvent
+import PVSBuoyancyState
+import PVSCatchState
 import PVSControls
 import PVSEngine
 import PVSInstruments
+import PVSParachuteState
 import PVSPart
 import PVSQuaternion
 import PVSShot
+import PVSStageSeparationEvent
 import PVSVector
 import PVSWeaponState
 import PVSWheel
@@ -726,6 +913,12 @@ class PVSOutputT(object):
         CHECKPOINT = None,
         WEAPONS = None,
         SHOTS = None,
+        STAGE_SEPARATION_EVENTS = None,
+        BREAKUP_EVENTS = None,
+        PARACHUTE_STATES = None,
+        BUOYANCY_STATE = None,
+        CATCH_STATE = None,
+        CLAMPS_LOCKED = False,
     ):
         self.SIM_TIME_S = SIM_TIME_S  # type: float
         self.EPOCH_TAI_S = EPOCH_TAI_S  # type: float
@@ -754,6 +947,12 @@ class PVSOutputT(object):
         self.CHECKPOINT = CHECKPOINT  # type: Optional[List[int]]
         self.WEAPONS = WEAPONS  # type: Optional[List[PVSWeaponState.PVSWeaponStateT]]
         self.SHOTS = SHOTS  # type: Optional[List[PVSShot.PVSShotT]]
+        self.STAGE_SEPARATION_EVENTS = STAGE_SEPARATION_EVENTS  # type: Optional[List[PVSStageSeparationEvent.PVSStageSeparationEventT]]
+        self.BREAKUP_EVENTS = BREAKUP_EVENTS  # type: Optional[List[PVSBreakupEvent.PVSBreakupEventT]]
+        self.PARACHUTE_STATES = PARACHUTE_STATES  # type: Optional[List[PVSParachuteState.PVSParachuteStateT]]
+        self.BUOYANCY_STATE = BUOYANCY_STATE  # type: Optional[PVSBuoyancyState.PVSBuoyancyStateT]
+        self.CATCH_STATE = CATCH_STATE  # type: Optional[PVSCatchState.PVSCatchStateT]
+        self.CLAMPS_LOCKED = CLAMPS_LOCKED  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -861,6 +1060,35 @@ class PVSOutputT(object):
                 else:
                     pVSShot_ = PVSShot.PVSShotT.InitFromObj(PVSOutput.SHOTS(i))
                     self.SHOTS.append(pVSShot_)
+        if not PVSOutput.STAGE_SEPARATION_EVENTSIsNone():
+            self.STAGE_SEPARATION_EVENTS = []
+            for i in range(PVSOutput.STAGE_SEPARATION_EVENTSLength()):
+                if PVSOutput.STAGE_SEPARATION_EVENTS(i) is None:
+                    self.STAGE_SEPARATION_EVENTS.append(None)
+                else:
+                    pVSStageSeparationEvent_ = PVSStageSeparationEvent.PVSStageSeparationEventT.InitFromObj(PVSOutput.STAGE_SEPARATION_EVENTS(i))
+                    self.STAGE_SEPARATION_EVENTS.append(pVSStageSeparationEvent_)
+        if not PVSOutput.BREAKUP_EVENTSIsNone():
+            self.BREAKUP_EVENTS = []
+            for i in range(PVSOutput.BREAKUP_EVENTSLength()):
+                if PVSOutput.BREAKUP_EVENTS(i) is None:
+                    self.BREAKUP_EVENTS.append(None)
+                else:
+                    pVSBreakupEvent_ = PVSBreakupEvent.PVSBreakupEventT.InitFromObj(PVSOutput.BREAKUP_EVENTS(i))
+                    self.BREAKUP_EVENTS.append(pVSBreakupEvent_)
+        if not PVSOutput.PARACHUTE_STATESIsNone():
+            self.PARACHUTE_STATES = []
+            for i in range(PVSOutput.PARACHUTE_STATESLength()):
+                if PVSOutput.PARACHUTE_STATES(i) is None:
+                    self.PARACHUTE_STATES.append(None)
+                else:
+                    pVSParachuteState_ = PVSParachuteState.PVSParachuteStateT.InitFromObj(PVSOutput.PARACHUTE_STATES(i))
+                    self.PARACHUTE_STATES.append(pVSParachuteState_)
+        if PVSOutput.BUOYANCY_STATE() is not None:
+            self.BUOYANCY_STATE = PVSBuoyancyState.PVSBuoyancyStateT.InitFromObj(PVSOutput.BUOYANCY_STATE())
+        if PVSOutput.CATCH_STATE() is not None:
+            self.CATCH_STATE = PVSCatchState.PVSCatchStateT.InitFromObj(PVSOutput.CATCH_STATE())
+        self.CLAMPS_LOCKED = PVSOutput.CLAMPS_LOCKED()
 
     # PVSOutputT
     def Pack(self, builder):
@@ -924,6 +1152,34 @@ class PVSOutputT(object):
             for i in reversed(range(len(self.SHOTS))):
                 builder.PrependUOffsetTRelative(SHOTSlist[i])
             SHOTS = builder.EndVector()
+        if self.STAGE_SEPARATION_EVENTS is not None:
+            STAGE_SEPARATION_EVENTSlist = []
+            for i in range(len(self.STAGE_SEPARATION_EVENTS)):
+                STAGE_SEPARATION_EVENTSlist.append(self.STAGE_SEPARATION_EVENTS[i].Pack(builder))
+            PVSOutputStartSTAGE_SEPARATION_EVENTSVector(builder, len(self.STAGE_SEPARATION_EVENTS))
+            for i in reversed(range(len(self.STAGE_SEPARATION_EVENTS))):
+                builder.PrependUOffsetTRelative(STAGE_SEPARATION_EVENTSlist[i])
+            STAGE_SEPARATION_EVENTS = builder.EndVector()
+        if self.BREAKUP_EVENTS is not None:
+            BREAKUP_EVENTSlist = []
+            for i in range(len(self.BREAKUP_EVENTS)):
+                BREAKUP_EVENTSlist.append(self.BREAKUP_EVENTS[i].Pack(builder))
+            PVSOutputStartBREAKUP_EVENTSVector(builder, len(self.BREAKUP_EVENTS))
+            for i in reversed(range(len(self.BREAKUP_EVENTS))):
+                builder.PrependUOffsetTRelative(BREAKUP_EVENTSlist[i])
+            BREAKUP_EVENTS = builder.EndVector()
+        if self.PARACHUTE_STATES is not None:
+            PARACHUTE_STATESlist = []
+            for i in range(len(self.PARACHUTE_STATES)):
+                PARACHUTE_STATESlist.append(self.PARACHUTE_STATES[i].Pack(builder))
+            PVSOutputStartPARACHUTE_STATESVector(builder, len(self.PARACHUTE_STATES))
+            for i in reversed(range(len(self.PARACHUTE_STATES))):
+                builder.PrependUOffsetTRelative(PARACHUTE_STATESlist[i])
+            PARACHUTE_STATES = builder.EndVector()
+        if self.BUOYANCY_STATE is not None:
+            BUOYANCY_STATE = self.BUOYANCY_STATE.Pack(builder)
+        if self.CATCH_STATE is not None:
+            CATCH_STATE = self.CATCH_STATE.Pack(builder)
         PVSOutputStart(builder)
         PVSOutputAddSIM_TIME_S(builder, self.SIM_TIME_S)
         PVSOutputAddEPOCH_TAI_S(builder, self.EPOCH_TAI_S)
@@ -979,5 +1235,16 @@ class PVSOutputT(object):
             PVSOutputAddWEAPONS(builder, WEAPONS)
         if self.SHOTS is not None:
             PVSOutputAddSHOTS(builder, SHOTS)
+        if self.STAGE_SEPARATION_EVENTS is not None:
+            PVSOutputAddSTAGE_SEPARATION_EVENTS(builder, STAGE_SEPARATION_EVENTS)
+        if self.BREAKUP_EVENTS is not None:
+            PVSOutputAddBREAKUP_EVENTS(builder, BREAKUP_EVENTS)
+        if self.PARACHUTE_STATES is not None:
+            PVSOutputAddPARACHUTE_STATES(builder, PARACHUTE_STATES)
+        if self.BUOYANCY_STATE is not None:
+            PVSOutputAddBUOYANCY_STATE(builder, BUOYANCY_STATE)
+        if self.CATCH_STATE is not None:
+            PVSOutputAddCATCH_STATE(builder, CATCH_STATE)
+        PVSOutputAddCLAMPS_LOCKED(builder, self.CLAMPS_LOCKED)
         PVSOutput = PVSOutputEnd(builder)
         return PVSOutput

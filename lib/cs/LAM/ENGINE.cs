@@ -82,6 +82,20 @@ public struct ENGINE : IFlatbufferObject
   /// Sources of the figures from COUNT on.
   public ROCFigureSource? FIGURE_SOURCES(int j) { int o = __p.__offset(42); return o != 0 ? (ROCFigureSource?)(new ROCFigureSource()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int FIGURE_SOURCESLength { get { int o = __p.__offset(42); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Minimum sustainable throttle fraction [0, 1]. NaN: not stated.
+  public double MIN_THROTTLE_FRACTION { get { int o = __p.__offset(44); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Maximum thrust-vectoring gimbal deflection half-angle, degrees. NaN: not stated.
+  public double MAX_GIMBAL_DEG { get { int o = __p.__offset(46); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Maximum gimbal slew rate, degrees/s. NaN: not stated.
+  public double GIMBAL_RATE_DEG_S { get { int o = __p.__offset(48); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Rated in-flight engine restart count (0 = single burn). -1: not stated.
+  public short MAX_RESTARTS { get { int o = __p.__offset(50); return o != 0 ? __p.bb.GetShort(o + __p.bb_pos) : (short)-1; } }
+  /// Dry mass of one engine assembly, kg. NaN: not stated.
+  public double DRY_MASS_KG { get { int o = __p.__offset(52); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Published unit cost of one engine, USD. NaN: not stated.
+  public double UNIT_COST_USD { get { int o = __p.__offset(54); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Calendar year of UNIT_COST_USD. -1: not stated.
+  public short COST_YEAR { get { int o = __p.__offset(56); return o != 0 ? __p.bb.GetShort(o + __p.bb_pos) : (short)-1; } }
 
   public static Offset<ENGINE> CreateENGINE(FlatBufferBuilder builder,
       StringOffset ENGINE_NAMEOffset = default(StringOffset),
@@ -103,8 +117,20 @@ public struct ENGINE : IFlatbufferObject
       double ALUMINA_MASS_FRACTION = Double.NaN,
       double WATER_MASS_FRACTION = Double.NaN,
       double WATER_AFTERBURNED_MASS_FRACTION = Double.NaN,
-      VectorOffset FIGURE_SOURCESOffset = default(VectorOffset)) {
-    builder.StartTable(20);
+      VectorOffset FIGURE_SOURCESOffset = default(VectorOffset),
+      double MIN_THROTTLE_FRACTION = Double.NaN,
+      double MAX_GIMBAL_DEG = Double.NaN,
+      double GIMBAL_RATE_DEG_S = Double.NaN,
+      short MAX_RESTARTS = -1,
+      double DRY_MASS_KG = Double.NaN,
+      double UNIT_COST_USD = Double.NaN,
+      short COST_YEAR = -1) {
+    builder.StartTable(27);
+    ENGINE.AddUNIT_COST_USD(builder, UNIT_COST_USD);
+    ENGINE.AddDRY_MASS_KG(builder, DRY_MASS_KG);
+    ENGINE.AddGIMBAL_RATE_DEG_S(builder, GIMBAL_RATE_DEG_S);
+    ENGINE.AddMAX_GIMBAL_DEG(builder, MAX_GIMBAL_DEG);
+    ENGINE.AddMIN_THROTTLE_FRACTION(builder, MIN_THROTTLE_FRACTION);
     ENGINE.AddWATER_AFTERBURNED_MASS_FRACTION(builder, WATER_AFTERBURNED_MASS_FRACTION);
     ENGINE.AddWATER_MASS_FRACTION(builder, WATER_MASS_FRACTION);
     ENGINE.AddALUMINA_MASS_FRACTION(builder, ALUMINA_MASS_FRACTION);
@@ -124,11 +150,13 @@ public struct ENGINE : IFlatbufferObject
     ENGINE.AddOXIDIZER(builder, OXIDIZEROffset);
     ENGINE.AddCOUNT(builder, COUNT);
     ENGINE.AddENGINE_NAME(builder, ENGINE_NAMEOffset);
+    ENGINE.AddCOST_YEAR(builder, COST_YEAR);
+    ENGINE.AddMAX_RESTARTS(builder, MAX_RESTARTS);
     ENGINE.AddTYPE(builder, TYPE);
     return ENGINE.EndENGINE(builder);
   }
 
-  public static void StartENGINE(FlatBufferBuilder builder) { builder.StartTable(20); }
+  public static void StartENGINE(FlatBufferBuilder builder) { builder.StartTable(27); }
   public static void AddENGINE_NAME(FlatBufferBuilder builder, StringOffset ENGINE_NAMEOffset) { builder.AddOffset(0, ENGINE_NAMEOffset.Value, 0); }
   public static void AddTYPE(FlatBufferBuilder builder, ENGINE_TYPE TYPE) { builder.AddSbyte(1, (sbyte)TYPE, 0); }
   public static void AddTHRUST(FlatBufferBuilder builder, double THRUST) { builder.AddDouble(2, THRUST, 0.0); }
@@ -154,6 +182,13 @@ public struct ENGINE : IFlatbufferObject
   public static VectorOffset CreateFIGURE_SOURCESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ROCFigureSource>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateFIGURE_SOURCESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ROCFigureSource>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartFIGURE_SOURCESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddMIN_THROTTLE_FRACTION(FlatBufferBuilder builder, double MIN_THROTTLE_FRACTION) { builder.AddDouble(20, MIN_THROTTLE_FRACTION, Double.NaN); }
+  public static void AddMAX_GIMBAL_DEG(FlatBufferBuilder builder, double MAX_GIMBAL_DEG) { builder.AddDouble(21, MAX_GIMBAL_DEG, Double.NaN); }
+  public static void AddGIMBAL_RATE_DEG_S(FlatBufferBuilder builder, double GIMBAL_RATE_DEG_S) { builder.AddDouble(22, GIMBAL_RATE_DEG_S, Double.NaN); }
+  public static void AddMAX_RESTARTS(FlatBufferBuilder builder, short MAX_RESTARTS) { builder.AddShort(23, MAX_RESTARTS, -1); }
+  public static void AddDRY_MASS_KG(FlatBufferBuilder builder, double DRY_MASS_KG) { builder.AddDouble(24, DRY_MASS_KG, Double.NaN); }
+  public static void AddUNIT_COST_USD(FlatBufferBuilder builder, double UNIT_COST_USD) { builder.AddDouble(25, UNIT_COST_USD, Double.NaN); }
+  public static void AddCOST_YEAR(FlatBufferBuilder builder, short COST_YEAR) { builder.AddShort(26, COST_YEAR, -1); }
   public static Offset<ENGINE> EndENGINE(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ENGINE>(o);
@@ -185,6 +220,13 @@ public struct ENGINE : IFlatbufferObject
     _o.WATER_AFTERBURNED_MASS_FRACTION = this.WATER_AFTERBURNED_MASS_FRACTION;
     _o.FIGURE_SOURCES = new List<ROCFigureSourceT>();
     for (var _j = 0; _j < this.FIGURE_SOURCESLength; ++_j) {_o.FIGURE_SOURCES.Add(this.FIGURE_SOURCES(_j).HasValue ? this.FIGURE_SOURCES(_j).Value.UnPack() : null);}
+    _o.MIN_THROTTLE_FRACTION = this.MIN_THROTTLE_FRACTION;
+    _o.MAX_GIMBAL_DEG = this.MAX_GIMBAL_DEG;
+    _o.GIMBAL_RATE_DEG_S = this.GIMBAL_RATE_DEG_S;
+    _o.MAX_RESTARTS = this.MAX_RESTARTS;
+    _o.DRY_MASS_KG = this.DRY_MASS_KG;
+    _o.UNIT_COST_USD = this.UNIT_COST_USD;
+    _o.COST_YEAR = this.COST_YEAR;
   }
   public static Offset<ENGINE> Pack(FlatBufferBuilder builder, ENGINET _o) {
     if (_o == null) return default(Offset<ENGINE>);
@@ -218,7 +260,14 @@ public struct ENGINE : IFlatbufferObject
       _o.ALUMINA_MASS_FRACTION,
       _o.WATER_MASS_FRACTION,
       _o.WATER_AFTERBURNED_MASS_FRACTION,
-      _FIGURE_SOURCES);
+      _FIGURE_SOURCES,
+      _o.MIN_THROTTLE_FRACTION,
+      _o.MAX_GIMBAL_DEG,
+      _o.GIMBAL_RATE_DEG_S,
+      _o.MAX_RESTARTS,
+      _o.DRY_MASS_KG,
+      _o.UNIT_COST_USD,
+      _o.COST_YEAR);
   }
 }
 
@@ -244,6 +293,13 @@ public class ENGINET
   public double WATER_MASS_FRACTION { get; set; }
   public double WATER_AFTERBURNED_MASS_FRACTION { get; set; }
   public List<ROCFigureSourceT> FIGURE_SOURCES { get; set; }
+  public double MIN_THROTTLE_FRACTION { get; set; }
+  public double MAX_GIMBAL_DEG { get; set; }
+  public double GIMBAL_RATE_DEG_S { get; set; }
+  public short MAX_RESTARTS { get; set; }
+  public double DRY_MASS_KG { get; set; }
+  public double UNIT_COST_USD { get; set; }
+  public short COST_YEAR { get; set; }
 
   public ENGINET() {
     this.ENGINE_NAME = null;
@@ -266,6 +322,13 @@ public class ENGINET
     this.WATER_MASS_FRACTION = Double.NaN;
     this.WATER_AFTERBURNED_MASS_FRACTION = Double.NaN;
     this.FIGURE_SOURCES = null;
+    this.MIN_THROTTLE_FRACTION = Double.NaN;
+    this.MAX_GIMBAL_DEG = Double.NaN;
+    this.GIMBAL_RATE_DEG_S = Double.NaN;
+    this.MAX_RESTARTS = -1;
+    this.DRY_MASS_KG = Double.NaN;
+    this.UNIT_COST_USD = Double.NaN;
+    this.COST_YEAR = -1;
   }
 }
 
@@ -295,6 +358,13 @@ static public class ENGINEVerify
       && verifier.VerifyField(tablePos, 38 /*WATER_MASS_FRACTION*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 40 /*WATER_AFTERBURNED_MASS_FRACTION*/, 8 /*double*/, 8, false)
       && verifier.VerifyVectorOfTables(tablePos, 42 /*FIGURE_SOURCES*/, ROCFigureSourceVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 44 /*MIN_THROTTLE_FRACTION*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 46 /*MAX_GIMBAL_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 48 /*GIMBAL_RATE_DEG_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 50 /*MAX_RESTARTS*/, 2 /*short*/, 2, false)
+      && verifier.VerifyField(tablePos, 52 /*DRY_MASS_KG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 54 /*UNIT_COST_USD*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 56 /*COST_YEAR*/, 2 /*short*/, 2, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

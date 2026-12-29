@@ -28,6 +28,8 @@ public struct VAMMetrics : IFlatbufferObject
   public VAMVector3? BOUNDING_BOX_MIN { get { int o = __p.__offset(20); return o != 0 ? (VAMVector3?)(new VAMVector3()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   public VAMVector3? BOUNDING_BOX_MAX { get { int o = __p.__offset(22); return o != 0 ? (VAMVector3?)(new VAMVector3()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   public VAMVector3? DIMENSIONS_METERS { get { int o = __p.__offset(24); return o != 0 ? (VAMVector3?)(new VAMVector3()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  public uint JOINT_COUNT { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  public uint SKIN_COUNT { get { int o = __p.__offset(28); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
 
   public static Offset<VAMMetrics> CreateVAMMetrics(FlatBufferBuilder builder,
       ulong TRIANGLE_COUNT = 0,
@@ -40,11 +42,15 @@ public struct VAMMetrics : IFlatbufferObject
       uint ANIMATION_COUNT = 0,
       Offset<VAMVector3> BOUNDING_BOX_MINOffset = default(Offset<VAMVector3>),
       Offset<VAMVector3> BOUNDING_BOX_MAXOffset = default(Offset<VAMVector3>),
-      Offset<VAMVector3> DIMENSIONS_METERSOffset = default(Offset<VAMVector3>)) {
-    builder.StartTable(11);
+      Offset<VAMVector3> DIMENSIONS_METERSOffset = default(Offset<VAMVector3>),
+      uint JOINT_COUNT = 0,
+      uint SKIN_COUNT = 0) {
+    builder.StartTable(13);
     VAMMetrics.AddTEXTURE_BYTES(builder, TEXTURE_BYTES);
     VAMMetrics.AddVERTEX_COUNT(builder, VERTEX_COUNT);
     VAMMetrics.AddTRIANGLE_COUNT(builder, TRIANGLE_COUNT);
+    VAMMetrics.AddSKIN_COUNT(builder, SKIN_COUNT);
+    VAMMetrics.AddJOINT_COUNT(builder, JOINT_COUNT);
     VAMMetrics.AddDIMENSIONS_METERS(builder, DIMENSIONS_METERSOffset);
     VAMMetrics.AddBOUNDING_BOX_MAX(builder, BOUNDING_BOX_MAXOffset);
     VAMMetrics.AddBOUNDING_BOX_MIN(builder, BOUNDING_BOX_MINOffset);
@@ -56,7 +62,7 @@ public struct VAMMetrics : IFlatbufferObject
     return VAMMetrics.EndVAMMetrics(builder);
   }
 
-  public static void StartVAMMetrics(FlatBufferBuilder builder) { builder.StartTable(11); }
+  public static void StartVAMMetrics(FlatBufferBuilder builder) { builder.StartTable(13); }
   public static void AddTRIANGLE_COUNT(FlatBufferBuilder builder, ulong TRIANGLE_COUNT) { builder.AddUlong(0, TRIANGLE_COUNT, 0); }
   public static void AddVERTEX_COUNT(FlatBufferBuilder builder, ulong VERTEX_COUNT) { builder.AddUlong(1, VERTEX_COUNT, 0); }
   public static void AddPRIMITIVE_COUNT(FlatBufferBuilder builder, uint PRIMITIVE_COUNT) { builder.AddUint(2, PRIMITIVE_COUNT, 0); }
@@ -68,6 +74,8 @@ public struct VAMMetrics : IFlatbufferObject
   public static void AddBOUNDING_BOX_MIN(FlatBufferBuilder builder, Offset<VAMVector3> BOUNDING_BOX_MINOffset) { builder.AddOffset(8, BOUNDING_BOX_MINOffset.Value, 0); }
   public static void AddBOUNDING_BOX_MAX(FlatBufferBuilder builder, Offset<VAMVector3> BOUNDING_BOX_MAXOffset) { builder.AddOffset(9, BOUNDING_BOX_MAXOffset.Value, 0); }
   public static void AddDIMENSIONS_METERS(FlatBufferBuilder builder, Offset<VAMVector3> DIMENSIONS_METERSOffset) { builder.AddOffset(10, DIMENSIONS_METERSOffset.Value, 0); }
+  public static void AddJOINT_COUNT(FlatBufferBuilder builder, uint JOINT_COUNT) { builder.AddUint(11, JOINT_COUNT, 0); }
+  public static void AddSKIN_COUNT(FlatBufferBuilder builder, uint SKIN_COUNT) { builder.AddUint(12, SKIN_COUNT, 0); }
   public static Offset<VAMMetrics> EndVAMMetrics(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<VAMMetrics>(o);
@@ -89,6 +97,8 @@ public struct VAMMetrics : IFlatbufferObject
     _o.BOUNDING_BOX_MIN = this.BOUNDING_BOX_MIN.HasValue ? this.BOUNDING_BOX_MIN.Value.UnPack() : null;
     _o.BOUNDING_BOX_MAX = this.BOUNDING_BOX_MAX.HasValue ? this.BOUNDING_BOX_MAX.Value.UnPack() : null;
     _o.DIMENSIONS_METERS = this.DIMENSIONS_METERS.HasValue ? this.DIMENSIONS_METERS.Value.UnPack() : null;
+    _o.JOINT_COUNT = this.JOINT_COUNT;
+    _o.SKIN_COUNT = this.SKIN_COUNT;
   }
   public static Offset<VAMMetrics> Pack(FlatBufferBuilder builder, VAMMetricsT _o) {
     if (_o == null) return default(Offset<VAMMetrics>);
@@ -107,7 +117,9 @@ public struct VAMMetrics : IFlatbufferObject
       _o.ANIMATION_COUNT,
       _BOUNDING_BOX_MIN,
       _BOUNDING_BOX_MAX,
-      _DIMENSIONS_METERS);
+      _DIMENSIONS_METERS,
+      _o.JOINT_COUNT,
+      _o.SKIN_COUNT);
   }
 }
 
@@ -124,6 +136,8 @@ public class VAMMetricsT
   public VAMVector3T BOUNDING_BOX_MIN { get; set; }
   public VAMVector3T BOUNDING_BOX_MAX { get; set; }
   public VAMVector3T DIMENSIONS_METERS { get; set; }
+  public uint JOINT_COUNT { get; set; }
+  public uint SKIN_COUNT { get; set; }
 
   public VAMMetricsT() {
     this.TRIANGLE_COUNT = 0;
@@ -137,6 +151,8 @@ public class VAMMetricsT
     this.BOUNDING_BOX_MIN = null;
     this.BOUNDING_BOX_MAX = null;
     this.DIMENSIONS_METERS = null;
+    this.JOINT_COUNT = 0;
+    this.SKIN_COUNT = 0;
   }
 }
 
@@ -157,6 +173,8 @@ static public class VAMMetricsVerify
       && verifier.VerifyTable(tablePos, 20 /*BOUNDING_BOX_MIN*/, VAMVector3Verify.Verify, false)
       && verifier.VerifyTable(tablePos, 22 /*BOUNDING_BOX_MAX*/, VAMVector3Verify.Verify, false)
       && verifier.VerifyTable(tablePos, 24 /*DIMENSIONS_METERS*/, VAMVector3Verify.Verify, false)
+      && verifier.VerifyField(tablePos, 26 /*JOINT_COUNT*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyField(tablePos, 28 /*SKIN_COUNT*/, 4 /*uint*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

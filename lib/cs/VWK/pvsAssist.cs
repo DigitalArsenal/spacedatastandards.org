@@ -31,4 +31,18 @@ public enum pvsAssist : byte
   /// Flies to PVSControls.TARGET_NAIF_ID, turns around, brakes and enters an
   /// orbit around it. PVSOutput.TRANSFER_PHASE says how far it is.
   TRANSFER_TO_TARGET = 10,
+  /// Nose along orbital angular momentum (+normal).
+  POINT_NORMAL = 11,
+  /// Nose against orbital angular momentum (-normal).
+  POINT_ANTI_NORMAL = 12,
+  /// Closed-loop rocket ascent guidance (pitch program + PEG).
+  ASCENT_GUIDANCE = 13,
+  /// Closed-loop powered descent and landing guidance.
+  POWERED_DESCENT = 14,
+  /// Hover hold over surface or landing pad.
+  HOVER_HOLD = 15,
+  /// Automated booster boostback, entry, and VTVL/catch recovery guidance.
+  BOOSTER_RECOVERY = 16,
+  /// Autonomous surface waypoint route following.
+  FOLLOW_ROUTE = 17,
 };

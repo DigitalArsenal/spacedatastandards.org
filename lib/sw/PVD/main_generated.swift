@@ -29,8 +29,16 @@ public enum pvdVehicleKind: UInt8, FlatbuffersVectorInitializable, Enum, Verifia
   case spacecraft = 3
   ///  An armored ground vehicle, such as a tank.
   case armored = 4
+  ///  A suited astronaut or ground crew person (#4193).
+  case person = 5
+  ///  An Earth surface road vehicle such as a crew astrovan (#4193).
+  case roadVehicle = 6
+  ///  A multi-stage orbital or suborbital launch vehicle (#4193, #4426).
+  case launchVehicle = 7
+  ///  An articulated pad tower, catch arm, lift, hatch, or orbital robotic arm (#4193, #4426).
+  case mechanism = 8
 
-  public static var max: pvdVehicleKind { return .armored }
+  public static var max: pvdVehicleKind { return .mechanism }
   public static var min: pvdVehicleKind { return .unspecified }
 }
 
@@ -357,6 +365,12 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let ROLE: VOffset = 82
     static let WEAPONS: VOffset = 84
     static let PREVIEW_IMAGE: VOffset = 86
+    static let ASSEMBLY_ID: VOffset = 88
+    static let ASSEMBLY_CID: VOffset = 90
+    static let ROC_CID: VOffset = 92
+    static let STAGE_COUNT: VOffset = 94
+    static let PARACHUTE_COUNT: VOffset = 96
+    static let EMPTY_INERTIA_KG_M2: VOffset = 98
   }
 
   ///  Unique within the module; PVSStartState.VEHICLE_ID names it.
@@ -450,7 +464,23 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var WEAPONS: FlatbufferVector<PVDWeapon> { return _accessor.vector(at: VT.WEAPONS, byteSize: 4) }
   ///  A still picture for a menu, by its $VAM. Absent when there is none yet.
   public var PREVIEW_IMAGE: OPPAssetRef? { let o = _accessor.offset(VT.PREVIEW_IMAGE); return o == 0 ? nil : OPPAssetRef(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startPVD(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 42) }
+  ///  Linked $VAS assembly ID for compiled multi-part vehicles.
+  public var ASSEMBLY_ID: String? { let o = _accessor.offset(VT.ASSEMBLY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ASSEMBLY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ASSEMBLY_ID) }
+  ///  CIDv1 of the $VAS assembly record driving this vehicle.
+  public var ASSEMBLY_CID: String? { let o = _accessor.offset(VT.ASSEMBLY_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ASSEMBLY_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ASSEMBLY_CID) }
+  ///  CIDv1 of the compiled $ROC rocket configuration record.
+  public var ROC_CID: String? { let o = _accessor.offset(VT.ROC_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ROC_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ROC_CID) }
+  ///  Number of discrete flight stages in the vehicle; -1 when not staged.
+  public var STAGE_COUNT: Int16 { let o = _accessor.offset(VT.STAGE_COUNT); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  ///  Number of deployable parachute stages/canopies; -1 when none.
+  public var PARACHUTE_COUNT: Int16 { let o = _accessor.offset(VT.PARACHUTE_COUNT); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  ///  Principal dry moments of inertia (Ixx, Iyy, Izz) about body origin, kg*m^2.
+  public var EMPTY_INERTIA_KG_M2: PVSVector? { let o = _accessor.offset(VT.EMPTY_INERTIA_KG_M2); return o == 0 ? nil : _accessor.readBuffer(of: PVSVector.self, at: o) }
+  public var mutableEmptyInertiaKgM2: PVSVector_Mutable? { let o = _accessor.offset(VT.EMPTY_INERTIA_KG_M2); return o == 0 ? nil : PVSVector_Mutable(_accessor.bb, o: o + _accessor.position) }
+  public static func startPVD(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 48) }
   public static func add(VEHICLE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VEHICLE_ID, at: VT.VEHICLE_ID) }
   public static func add(MODULE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODULE_ID, at: VT.MODULE_ID) }
   public static func add(MODULE_VERSION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODULE_VERSION, at: VT.MODULE_VERSION) }
@@ -494,6 +524,12 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(ROLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROLE, at: VT.ROLE) }
   public static func addVectorOf(WEAPONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WEAPONS, at: VT.WEAPONS) }
   public static func add(PREVIEW_IMAGE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PREVIEW_IMAGE, at: VT.PREVIEW_IMAGE) }
+  public static func add(ASSEMBLY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ASSEMBLY_ID, at: VT.ASSEMBLY_ID) }
+  public static func add(ASSEMBLY_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ASSEMBLY_CID, at: VT.ASSEMBLY_CID) }
+  public static func add(ROC_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROC_CID, at: VT.ROC_CID) }
+  public static func add(STAGE_COUNT: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STAGE_COUNT, def: -1, at: VT.STAGE_COUNT) }
+  public static func add(PARACHUTE_COUNT: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PARACHUTE_COUNT, def: -1, at: VT.PARACHUTE_COUNT) }
+  public static func add(EMPTY_INERTIA_KG_M2: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let EMPTY_INERTIA_KG_M2 = EMPTY_INERTIA_KG_M2 else { return }; fbb.create(struct: EMPTY_INERTIA_KG_M2, position: VT.EMPTY_INERTIA_KG_M2) }
   public static func endPVD(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 10]); return end }
   public static func createPVD(
     _ fbb: inout FlatBufferBuilder,
@@ -538,7 +574,13 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DRIVE_KINDOffset DRIVE_KIND: Offset = Offset(),
     ROLEOffset ROLE: Offset = Offset(),
     WEAPONSVectorOffset WEAPONS: Offset = Offset(),
-    PREVIEW_IMAGEOffset PREVIEW_IMAGE: Offset = Offset()
+    PREVIEW_IMAGEOffset PREVIEW_IMAGE: Offset = Offset(),
+    ASSEMBLY_IDOffset ASSEMBLY_ID: Offset = Offset(),
+    ASSEMBLY_CIDOffset ASSEMBLY_CID: Offset = Offset(),
+    ROC_CIDOffset ROC_CID: Offset = Offset(),
+    STAGE_COUNT: Int16 = -1,
+    PARACHUTE_COUNT: Int16 = -1,
+    EMPTY_INERTIA_KG_M2: PVSVector? = nil
   ) -> Offset {
     let __start = PVD.startPVD(&fbb)
     PVD.add(VEHICLE_ID: VEHICLE_ID, &fbb)
@@ -583,6 +625,12 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PVD.add(ROLE: ROLE, &fbb)
     PVD.addVectorOf(WEAPONS: WEAPONS, &fbb)
     PVD.add(PREVIEW_IMAGE: PREVIEW_IMAGE, &fbb)
+    PVD.add(ASSEMBLY_ID: ASSEMBLY_ID, &fbb)
+    PVD.add(ASSEMBLY_CID: ASSEMBLY_CID, &fbb)
+    PVD.add(ROC_CID: ROC_CID, &fbb)
+    PVD.add(STAGE_COUNT: STAGE_COUNT, &fbb)
+    PVD.add(PARACHUTE_COUNT: PARACHUTE_COUNT, &fbb)
+    PVD.add(EMPTY_INERTIA_KG_M2: EMPTY_INERTIA_KG_M2, &fbb)
     return PVD.endPVD(&fbb, start: __start)
   }
 
@@ -630,6 +678,12 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.ROLE, fieldName: "ROLE", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.WEAPONS, fieldName: "WEAPONS", required: false, type: ForwardOffset<Vector<ForwardOffset<PVDWeapon>, PVDWeapon>>.self)
     try _v.visit(field: VT.PREVIEW_IMAGE, fieldName: "PREVIEW_IMAGE", required: false, type: ForwardOffset<OPPAssetRef>.self)
+    try _v.visit(field: VT.ASSEMBLY_ID, fieldName: "ASSEMBLY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ASSEMBLY_CID, fieldName: "ASSEMBLY_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ROC_CID, fieldName: "ROC_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STAGE_COUNT, fieldName: "STAGE_COUNT", required: false, type: Int16.self)
+    try _v.visit(field: VT.PARACHUTE_COUNT, fieldName: "PARACHUTE_COUNT", required: false, type: Int16.self)
+    try _v.visit(field: VT.EMPTY_INERTIA_KG_M2, fieldName: "EMPTY_INERTIA_KG_M2", required: false, type: PVSVector.self)
     _v.finish()
   }
 }

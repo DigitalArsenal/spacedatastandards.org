@@ -83,8 +83,18 @@ DIMENSIONS_METERS(obj?:VAMVector3):VAMVector3|null {
   return offset ? (obj || new VAMVector3()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+JOINT_COUNT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+SKIN_COUNT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
 static startVAMMetrics(builder:flatbuffers.Builder) {
-  builder.startObject(11);
+  builder.startObject(13);
 }
 
 static addTriangleCount(builder:flatbuffers.Builder, TRIANGLE_COUNT:bigint) {
@@ -131,6 +141,14 @@ static addDimensionsMeters(builder:flatbuffers.Builder, DIMENSIONS_METERSOffset:
   builder.addFieldOffset(10, DIMENSIONS_METERSOffset, 0);
 }
 
+static addJointCount(builder:flatbuffers.Builder, JOINT_COUNT:number) {
+  builder.addFieldInt32(11, JOINT_COUNT, 0);
+}
+
+static addSkinCount(builder:flatbuffers.Builder, SKIN_COUNT:number) {
+  builder.addFieldInt32(12, SKIN_COUNT, 0);
+}
+
 static endVAMMetrics(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -149,7 +167,9 @@ unpack(): VAMMetricsT {
     this.ANIMATION_COUNT(),
     (this.BOUNDING_BOX_MIN() !== null ? this.BOUNDING_BOX_MIN()!.unpack() : null),
     (this.BOUNDING_BOX_MAX() !== null ? this.BOUNDING_BOX_MAX()!.unpack() : null),
-    (this.DIMENSIONS_METERS() !== null ? this.DIMENSIONS_METERS()!.unpack() : null)
+    (this.DIMENSIONS_METERS() !== null ? this.DIMENSIONS_METERS()!.unpack() : null),
+    this.JOINT_COUNT(),
+    this.SKIN_COUNT()
   );
 }
 
@@ -166,6 +186,8 @@ unpackTo(_o: VAMMetricsT): void {
   _o.BOUNDING_BOX_MIN = (this.BOUNDING_BOX_MIN() !== null ? this.BOUNDING_BOX_MIN()!.unpack() : null);
   _o.BOUNDING_BOX_MAX = (this.BOUNDING_BOX_MAX() !== null ? this.BOUNDING_BOX_MAX()!.unpack() : null);
   _o.DIMENSIONS_METERS = (this.DIMENSIONS_METERS() !== null ? this.DIMENSIONS_METERS()!.unpack() : null);
+  _o.JOINT_COUNT = this.JOINT_COUNT();
+  _o.SKIN_COUNT = this.SKIN_COUNT();
 }
 }
 
@@ -181,7 +203,9 @@ constructor(
   public ANIMATION_COUNT: number = 0,
   public BOUNDING_BOX_MIN: VAMVector3T|null = null,
   public BOUNDING_BOX_MAX: VAMVector3T|null = null,
-  public DIMENSIONS_METERS: VAMVector3T|null = null
+  public DIMENSIONS_METERS: VAMVector3T|null = null,
+  public JOINT_COUNT: number = 0,
+  public SKIN_COUNT: number = 0
 ){}
 
 
@@ -202,6 +226,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   VAMMetrics.addBoundingBoxMin(builder, BOUNDING_BOX_MIN);
   VAMMetrics.addBoundingBoxMax(builder, BOUNDING_BOX_MAX);
   VAMMetrics.addDimensionsMeters(builder, DIMENSIONS_METERS);
+  VAMMetrics.addJointCount(builder, this.JOINT_COUNT);
+  VAMMetrics.addSkinCount(builder, this.SKIN_COUNT);
 
   return VAMMetrics.endVAMMetrics(builder);
 }

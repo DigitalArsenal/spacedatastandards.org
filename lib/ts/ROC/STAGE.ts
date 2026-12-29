@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { ENGINE, ENGINET } from './ENGINE.js';
 import { ROCAeroPolarPoint, ROCAeroPolarPointT } from './ROCAeroPolarPoint.js';
+import { ROCAttachInterface, ROCAttachInterfaceT } from './ROCAttachInterface.js';
 import { ROCFigureSource, ROCFigureSourceT } from './ROCFigureSource.js';
 import { StageRecoveryMode } from './StageRecoveryMode.js';
 
@@ -240,8 +241,77 @@ aeroPolarLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Rated axial structural load limit of this stage, N. NaN: not stated.
+ */
+MAX_AXIAL_LOAD_N():number {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Rated lateral bending moment limit of this stage, N*m. NaN: not stated.
+ */
+MAX_BENDING_MOMENT_NM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Rated maximum dynamic pressure limit, Pa. NaN: not stated.
+ */
+MAX_DYNAMIC_PRESSURE_PA():number {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Rated stagnation heat flux limit, W/m^2. NaN: not stated.
+ */
+MAX_HEAT_FLUX_W_M2():number {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Separation impulse applied when this stage jettisons, N*s. NaN: not stated.
+ */
+SEPARATION_IMPULSE_NS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Published stage unit cost, USD. NaN: not stated.
+ */
+UNIT_COST_USD():number {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Calendar year of UNIT_COST_USD. -1: not stated.
+ */
+COST_YEAR():number {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.readInt16(this.bb_pos + offset) : -1;
+}
+
+/**
+ * Mechanical mating interfaces supported by this stage.
+ */
+ATTACH_INTERFACES(index: number, obj?:ROCAttachInterface):ROCAttachInterface|null {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? (obj || new ROCAttachInterface()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+attachInterfacesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startSTAGE(builder:flatbuffers.Builder) {
-  builder.startObject(22);
+  builder.startObject(30);
 }
 
 static addStageNumber(builder:flatbuffers.Builder, STAGE_NUMBER:number) {
@@ -380,12 +450,56 @@ static startAeroPolarVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addMaxAxialLoadN(builder:flatbuffers.Builder, MAX_AXIAL_LOAD_N:number) {
+  builder.addFieldFloat64(22, MAX_AXIAL_LOAD_N, NaN);
+}
+
+static addMaxBendingMomentNm(builder:flatbuffers.Builder, MAX_BENDING_MOMENT_NM:number) {
+  builder.addFieldFloat64(23, MAX_BENDING_MOMENT_NM, NaN);
+}
+
+static addMaxDynamicPressurePa(builder:flatbuffers.Builder, MAX_DYNAMIC_PRESSURE_PA:number) {
+  builder.addFieldFloat64(24, MAX_DYNAMIC_PRESSURE_PA, NaN);
+}
+
+static addMaxHeatFluxWM2(builder:flatbuffers.Builder, MAX_HEAT_FLUX_W_M2:number) {
+  builder.addFieldFloat64(25, MAX_HEAT_FLUX_W_M2, NaN);
+}
+
+static addSeparationImpulseNs(builder:flatbuffers.Builder, SEPARATION_IMPULSE_NS:number) {
+  builder.addFieldFloat64(26, SEPARATION_IMPULSE_NS, NaN);
+}
+
+static addUnitCostUsd(builder:flatbuffers.Builder, UNIT_COST_USD:number) {
+  builder.addFieldFloat64(27, UNIT_COST_USD, NaN);
+}
+
+static addCostYear(builder:flatbuffers.Builder, COST_YEAR:number) {
+  builder.addFieldInt16(28, COST_YEAR, -1);
+}
+
+static addAttachInterfaces(builder:flatbuffers.Builder, ATTACH_INTERFACESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(29, ATTACH_INTERFACESOffset, 0);
+}
+
+static createAttachInterfacesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startAttachInterfacesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endSTAGE(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createSTAGE(builder:flatbuffers.Builder, STAGE_NUMBER:number, ENGINESOffset:flatbuffers.Offset, FUEL_TYPEOffset:flatbuffers.Offset, THRUST:number, BURN_DURATION:number, PROPELLANT_MASS_KG:number, DRY_MASS_KG:number, FIGURE_SOURCESOffset:flatbuffers.Offset, REUSABLE:boolean, RECOVERY_MODE:StageRecoveryMode, RATED_REUSE_CYCLES:number, MANUFACTURER_EPM_IDOffset:flatbuffers.Offset, COMPATIBLE_PARTNER_STAGESOffset:flatbuffers.Offset, HYPERSONIC_L_OVER_D:number, DIAMETER_M:number, LENGTH_M:number, REFERENCE_AREA_M2:number, DRAG_COEFFICIENT:number, IGNITION_DELAY_S:number, SEPARATION_OFFSET_S:number, DROP_ON_BURNOUT:boolean, AERO_POLAROffset:flatbuffers.Offset):flatbuffers.Offset {
+static createSTAGE(builder:flatbuffers.Builder, STAGE_NUMBER:number, ENGINESOffset:flatbuffers.Offset, FUEL_TYPEOffset:flatbuffers.Offset, THRUST:number, BURN_DURATION:number, PROPELLANT_MASS_KG:number, DRY_MASS_KG:number, FIGURE_SOURCESOffset:flatbuffers.Offset, REUSABLE:boolean, RECOVERY_MODE:StageRecoveryMode, RATED_REUSE_CYCLES:number, MANUFACTURER_EPM_IDOffset:flatbuffers.Offset, COMPATIBLE_PARTNER_STAGESOffset:flatbuffers.Offset, HYPERSONIC_L_OVER_D:number, DIAMETER_M:number, LENGTH_M:number, REFERENCE_AREA_M2:number, DRAG_COEFFICIENT:number, IGNITION_DELAY_S:number, SEPARATION_OFFSET_S:number, DROP_ON_BURNOUT:boolean, AERO_POLAROffset:flatbuffers.Offset, MAX_AXIAL_LOAD_N:number, MAX_BENDING_MOMENT_NM:number, MAX_DYNAMIC_PRESSURE_PA:number, MAX_HEAT_FLUX_W_M2:number, SEPARATION_IMPULSE_NS:number, UNIT_COST_USD:number, COST_YEAR:number, ATTACH_INTERFACESOffset:flatbuffers.Offset):flatbuffers.Offset {
   STAGE.startSTAGE(builder);
   STAGE.addStageNumber(builder, STAGE_NUMBER);
   STAGE.addEngines(builder, ENGINESOffset);
@@ -409,6 +523,14 @@ static createSTAGE(builder:flatbuffers.Builder, STAGE_NUMBER:number, ENGINESOffs
   STAGE.addSeparationOffsetS(builder, SEPARATION_OFFSET_S);
   STAGE.addDropOnBurnout(builder, DROP_ON_BURNOUT);
   STAGE.addAeroPolar(builder, AERO_POLAROffset);
+  STAGE.addMaxAxialLoadN(builder, MAX_AXIAL_LOAD_N);
+  STAGE.addMaxBendingMomentNm(builder, MAX_BENDING_MOMENT_NM);
+  STAGE.addMaxDynamicPressurePa(builder, MAX_DYNAMIC_PRESSURE_PA);
+  STAGE.addMaxHeatFluxWM2(builder, MAX_HEAT_FLUX_W_M2);
+  STAGE.addSeparationImpulseNs(builder, SEPARATION_IMPULSE_NS);
+  STAGE.addUnitCostUsd(builder, UNIT_COST_USD);
+  STAGE.addCostYear(builder, COST_YEAR);
+  STAGE.addAttachInterfaces(builder, ATTACH_INTERFACESOffset);
   return STAGE.endSTAGE(builder);
 }
 
@@ -435,7 +557,15 @@ unpack(): STAGET {
     this.IGNITION_DELAY_S(),
     this.SEPARATION_OFFSET_S(),
     this.DROP_ON_BURNOUT(),
-    this.bb!.createObjList<ROCAeroPolarPoint, ROCAeroPolarPointT>(this.AERO_POLAR.bind(this), this.aeroPolarLength())
+    this.bb!.createObjList<ROCAeroPolarPoint, ROCAeroPolarPointT>(this.AERO_POLAR.bind(this), this.aeroPolarLength()),
+    this.MAX_AXIAL_LOAD_N(),
+    this.MAX_BENDING_MOMENT_NM(),
+    this.MAX_DYNAMIC_PRESSURE_PA(),
+    this.MAX_HEAT_FLUX_W_M2(),
+    this.SEPARATION_IMPULSE_NS(),
+    this.UNIT_COST_USD(),
+    this.COST_YEAR(),
+    this.bb!.createObjList<ROCAttachInterface, ROCAttachInterfaceT>(this.ATTACH_INTERFACES.bind(this), this.attachInterfacesLength())
   );
 }
 
@@ -463,6 +593,14 @@ unpackTo(_o: STAGET): void {
   _o.SEPARATION_OFFSET_S = this.SEPARATION_OFFSET_S();
   _o.DROP_ON_BURNOUT = this.DROP_ON_BURNOUT();
   _o.AERO_POLAR = this.bb!.createObjList<ROCAeroPolarPoint, ROCAeroPolarPointT>(this.AERO_POLAR.bind(this), this.aeroPolarLength());
+  _o.MAX_AXIAL_LOAD_N = this.MAX_AXIAL_LOAD_N();
+  _o.MAX_BENDING_MOMENT_NM = this.MAX_BENDING_MOMENT_NM();
+  _o.MAX_DYNAMIC_PRESSURE_PA = this.MAX_DYNAMIC_PRESSURE_PA();
+  _o.MAX_HEAT_FLUX_W_M2 = this.MAX_HEAT_FLUX_W_M2();
+  _o.SEPARATION_IMPULSE_NS = this.SEPARATION_IMPULSE_NS();
+  _o.UNIT_COST_USD = this.UNIT_COST_USD();
+  _o.COST_YEAR = this.COST_YEAR();
+  _o.ATTACH_INTERFACES = this.bb!.createObjList<ROCAttachInterface, ROCAttachInterfaceT>(this.ATTACH_INTERFACES.bind(this), this.attachInterfacesLength());
 }
 }
 
@@ -489,7 +627,15 @@ constructor(
   public IGNITION_DELAY_S: number = NaN,
   public SEPARATION_OFFSET_S: number = NaN,
   public DROP_ON_BURNOUT: boolean = true,
-  public AERO_POLAR: (ROCAeroPolarPointT)[] = []
+  public AERO_POLAR: (ROCAeroPolarPointT)[] = [],
+  public MAX_AXIAL_LOAD_N: number = NaN,
+  public MAX_BENDING_MOMENT_NM: number = NaN,
+  public MAX_DYNAMIC_PRESSURE_PA: number = NaN,
+  public MAX_HEAT_FLUX_W_M2: number = NaN,
+  public SEPARATION_IMPULSE_NS: number = NaN,
+  public UNIT_COST_USD: number = NaN,
+  public COST_YEAR: number = -1,
+  public ATTACH_INTERFACES: (ROCAttachInterfaceT)[] = []
 ){}
 
 
@@ -500,6 +646,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const MANUFACTURER_EPM_ID = (this.MANUFACTURER_EPM_ID !== null ? builder.createString(this.MANUFACTURER_EPM_ID!) : 0);
   const COMPATIBLE_PARTNER_STAGES = STAGE.createCompatiblePartnerStagesVector(builder, builder.createObjectOffsetList(this.COMPATIBLE_PARTNER_STAGES));
   const AERO_POLAR = STAGE.createAeroPolarVector(builder, builder.createObjectOffsetList(this.AERO_POLAR));
+  const ATTACH_INTERFACES = STAGE.createAttachInterfacesVector(builder, builder.createObjectOffsetList(this.ATTACH_INTERFACES));
 
   return STAGE.createSTAGE(builder,
     this.STAGE_NUMBER,
@@ -523,7 +670,15 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.IGNITION_DELAY_S,
     this.SEPARATION_OFFSET_S,
     this.DROP_ON_BURNOUT,
-    AERO_POLAR
+    AERO_POLAR,
+    this.MAX_AXIAL_LOAD_N,
+    this.MAX_BENDING_MOMENT_NM,
+    this.MAX_DYNAMIC_PRESSURE_PA,
+    this.MAX_HEAT_FLUX_W_M2,
+    this.SEPARATION_IMPULSE_NS,
+    this.UNIT_COST_USD,
+    this.COST_YEAR,
+    ATTACH_INTERFACES
   );
 }
 }

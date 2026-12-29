@@ -1,0 +1,182 @@
+// Hash: ccecab622731bb7f7321b5287fba768265363ef1ac03f00eb94f462fd794d775
+// Version: 1.394.0
+// -----------------------------------END_HEADER
+include "../PVN/main.fbs";
+
+// Persistent World State (WLD)
+// Description
+// Authoritative persistent state of placed entities across Earth, orbit, Moon,
+// Mars, and other celestial bodies for single-player and co-op missions:
+// vehicles on launch pads, landed boosters, docked orbital stations, surface
+// outposts (solar arrays, habitats, cryo/ISRU depots, comms masts, reflectors),
+// rovers, crew actors, moving mechanisms, rooms, resource stores, and damage
+// state. Mutated deterministically by folding signed $ORD orders in WASM
+// (fold_world) and checkpointed to FlatSQL.
+//
+// Poses are double-precision relative to PARENT_ENTITY_ID when attached, or in
+// the celestial body's fixed frame (WGS-84 for Earth, MOON_ME for Moon, IAU
+// body-fixed otherwise) when rooted on a body. Unknown numeric quantities are
+// NaN; unknown counts are -1.
+
+/// How an entity's pose is anchored in the world. Append new values only.
+enum wldPlaceRule : ubyte {
+  UNSPECIFIED = 0,
+  /// Anchored in the celestial body's fixed frame.
+  BODY_FIXED = 1,
+  /// Relative to PARENT_ENTITY_ID (seated crew, docked module, stowed rover).
+  PARENT_RELATIVE = 2,
+  /// Bound to a named VAMStation on PARENT_ENTITY_ID.
+  STATION_BOUND = 3,
+  /// Following a propagated orbital trajectory ($OCM/$OEM).
+  TRAJECTORY = 4,
+  /// Live piloted actor stepped by a $PVS physics module.
+  PILOTED = 5
+}
+
+/// How a surface or orbital asset arrived at its location. Append new values only.
+enum wldDeliveryMode : ubyte {
+  UNSPECIFIED = 0,
+  /// Pre-delivered before crew arrival (cargo flight or existing installation).
+  THERE_BEFORE = 1,
+  /// Carried aboard the crewed vehicle and deployed on arrival.
+  CAME_ALONG = 2,
+  /// Constructed or assembled in place from delivered modules.
+  ASSEMBLED_IN_PLACE = 3
+}
+
+/// Operational condition of a world entity. Append new values only.
+enum wldEntityStatus : ubyte {
+  UNSPECIFIED = 0,
+  NOMINAL = 1,
+  STOWED = 2,
+  DEPLOYED = 3,
+  DOCKED = 4,
+  DEGRADED = 5,
+  WRECKED = 6,
+  DECOMMISSIONED = 7
+}
+
+/// Three-component double vector in SI meters.
+struct WLDVector3 {
+  X:double;
+  Y:double;
+  Z:double;
+}
+
+/// Unit quaternion (W scalar part).
+struct WLDQuaternion {
+  X:double;
+  Y:double;
+  Z:double;
+  W:double;
+}
+
+/// State of one articulated mechanism or hatch on a world entity.
+table WLDMechanismState {
+  /// Mechanism identifier matching VAM/PVS node or station name.
+  MECHANISM_ID:string (required);
+  /// Current normalized position or angle (0 stowed to 1 deployed, or rad).
+  VALUE:double = nan;
+  /// Target value for an in-progress motion.
+  TARGET_VALUE:double = nan;
+  /// Motion start and end epochs in TAI seconds since J2000.
+  START_EPOCH_TAI_S:double = nan;
+  END_EPOCH_TAI_S:double = nan;
+  /// True when safety interlocks prevent motion.
+  LOCKED:bool = false;
+}
+
+/// Pressurized room or airlock state inside a cabin, station, or habitat.
+table WLDRoomState {
+  ROOM_ID:string (required);
+  PRESSURE_PA:double = nan;
+  TEMPERATURE_K:double = nan;
+  OXYGEN_FRACTION:double = nan;
+  CO2_PA:double = nan;
+  POWERED:bool = true;
+}
+
+/// One consumable resource store (propellant, battery energy, O2, water, CO2).
+table WLDResourceStore {
+  RESOURCE_KEY:string (required);
+  QUANTITY:double = nan;
+  CAPACITY:double = nan;
+  UNITS:string;
+  NET_RATE_PER_S:double = nan;
+}
+
+/// One persistent entity in the world state.
+table WLDEntity {
+  /// Stable unique identifier within the world.
+  ENTITY_ID:string (required);
+  /// Human-readable display name.
+  NAME:string;
+  /// Canonical domain kind (e.g. "LAUNCH_VEHICLE", "STATION", "OUTPOST_HAB", "SOLAR_ARRAY", "ROVER", "PERSON", "REFLECTOR").
+  ENTITY_KIND:string;
+  STATUS:wldEntityStatus = UNSPECIFIED;
+  PLACE_RULE:wldPlaceRule = UNSPECIFIED;
+  DELIVERY_MODE:wldDeliveryMode = UNSPECIFIED;
+  /// NAIF ID of the central body (399 Earth, 301 Moon, 499 Mars). 0 if unset.
+  BODY_NAIF_ID:int32 = 0;
+  /// Body-fixed frame name (e.g. "WGS84", "MOON_ME", "IAU_MARS").
+  FRAME_NAME:string;
+  /// Parent entity ID for PARENT_RELATIVE or STATION_BOUND placement.
+  PARENT_ENTITY_ID:string;
+  /// Named VAMStation on PARENT_ENTITY_ID when STATION_BOUND.
+  STATION_ID:string;
+  /// Position in body-fixed or parent-local frame, m.
+  POSITION_M:WLDVector3;
+  /// Velocity in body-fixed or parent-local frame, m/s.
+  VELOCITY_M_S:WLDVector3;
+  /// Orientation quaternion (entity-to-parent or entity-to-body-fixed).
+  ORIENTATION:WLDQuaternion;
+  /// Content addresses of linked canonical definitions.
+  VAS_CID:string;
+  ROC_CID:string;
+  VAM_CID:string;
+  PVD_VEHICLE_ID:string;
+  SIT_ID:string;
+  DMG_CID:string;
+  /// Active physics host peer ID (co-op authority).
+  PHYSICS_HOST_PEER_ID:string;
+  /// Current seated operator peer ID (empty when unattended).
+  SEAT_HOLDER_PEER_ID:string;
+  /// Linked outpost power/propellant/comms grid entity IDs.
+  CONNECTED_ENTITY_IDS:[string];
+  MECHANISMS:[WLDMechanismState];
+  ROOMS:[WLDRoomState];
+  STORES:[WLDResourceStore];
+  /// Last order sequence number that mutated this entity.
+  LAST_ORDER_SEQUENCE:uint64 = 0;
+}
+
+/// Persistent World State ($WLD)
+table WLD {
+  /// Unique world identifier.
+  ID:string (required);
+  /// Linked scenario identifier ($SCN.ID).
+  SCENARIO_ID:string;
+  /// World epoch in TAI seconds after J2000 (JD 2451545.0 TAI).
+  EPOCH_TAI_S:double = nan;
+  /// ISO 8601 UTC timestamp matching EPOCH_TAI_S.
+  EPOCH_UTC:string;
+  /// True for a complete world checkpoint; false for a delta containing only mutated entities.
+  IS_CHECKPOINT:bool = true;
+  /// CIDv1 of the prior $WLD checkpoint this record builds on.
+  PARENT_WLD_CID:string;
+  /// Highest $ORD sequence number folded into this state.
+  LAST_ORDER_SEQUENCE:uint64 = 0;
+  /// CIDv1 of the last folded $ORD record.
+  LAST_ORDER_CID:string;
+  /// Deterministic SHA-256 hex digest of canonical folded state.
+  STATE_HASH_SHA256:string;
+  /// World entities (complete list for checkpoints, changed entities for deltas).
+  ENTITIES:[WLDEntity];
+  /// Entity IDs removed in a delta record.
+  REMOVED_ENTITY_IDS:[string];
+  PROVENANCE:PVN;
+  NOTES:string;
+}
+
+root_type WLD;
+file_identifier "$WLD";

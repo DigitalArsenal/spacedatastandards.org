@@ -446,6 +446,76 @@ class PVD : Table() {
             null
         }
     }
+    /**
+     * Linked $VAS assembly ID for compiled multi-part vehicles.
+     */
+    val assemblyId : String?
+        get() {
+            val o = __offset(88)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val assemblyIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(88, 1)
+    fun assemblyIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 88, 1)
+    /**
+     * CIDv1 of the $VAS assembly record driving this vehicle.
+     */
+    val assemblyCid : String?
+        get() {
+            val o = __offset(90)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val assemblyCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(90, 1)
+    fun assemblyCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 90, 1)
+    /**
+     * CIDv1 of the compiled $ROC rocket configuration record.
+     */
+    val rocCid : String?
+        get() {
+            val o = __offset(92)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val rocCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(92, 1)
+    fun rocCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 92, 1)
+    /**
+     * Number of discrete flight stages in the vehicle; -1 when not staged.
+     */
+    val stageCount : Short
+        get() {
+            val o = __offset(94)
+            return if(o != 0) bb.getShort(o + bb_pos) else -1
+        }
+    /**
+     * Number of deployable parachute stages/canopies; -1 when none.
+     */
+    val parachuteCount : Short
+        get() {
+            val o = __offset(96)
+            return if(o != 0) bb.getShort(o + bb_pos) else -1
+        }
+    /**
+     * Principal dry moments of inertia (Ixx, Iyy, Izz) about body origin, kg*m^2.
+     */
+    val emptyInertiaKgM2 : PVSVector? get() = emptyInertiaKgM2(PVSVector())
+    fun emptyInertiaKgM2(obj: PVSVector) : PVSVector? {
+        val o = __offset(98)
+        return if (o != 0) {
+            obj.__assign(o + bb_pos, bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPVD(_bb: ByteBuffer): PVD = getRootAsPVD(_bb, PVD())
@@ -454,7 +524,7 @@ class PVD : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun PVDBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$PVD")
-        fun startPVD(builder: FlatBufferBuilder) = builder.startTable(42)
+        fun startPVD(builder: FlatBufferBuilder) = builder.startTable(48)
         fun addVEHICLEID(builder: FlatBufferBuilder, vehicleId: Int) = builder.addOffset(0, vehicleId, 0)
         fun addMODULEID(builder: FlatBufferBuilder, moduleId: Int) = builder.addOffset(1, moduleId, 0)
         fun addMODULEVERSION(builder: FlatBufferBuilder, moduleVersion: Int) = builder.addOffset(2, moduleVersion, 0)
@@ -537,6 +607,12 @@ class PVD : Table() {
         }
         fun startWeaponsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addPREVIEWIMAGE(builder: FlatBufferBuilder, previewImage: Int) = builder.addOffset(41, previewImage, 0)
+        fun addASSEMBLYID(builder: FlatBufferBuilder, assemblyId: Int) = builder.addOffset(42, assemblyId, 0)
+        fun addASSEMBLYCID(builder: FlatBufferBuilder, assemblyCid: Int) = builder.addOffset(43, assemblyCid, 0)
+        fun addROCCID(builder: FlatBufferBuilder, rocCid: Int) = builder.addOffset(44, rocCid, 0)
+        fun addSTAGECOUNT(builder: FlatBufferBuilder, stageCount: Short) = builder.addShort(45, stageCount, -1)
+        fun addPARACHUTECOUNT(builder: FlatBufferBuilder, parachuteCount: Short) = builder.addShort(46, parachuteCount, -1)
+        fun addEMPTYINERTIAKGM2(builder: FlatBufferBuilder, emptyInertiaKgM2: Int) = builder.addStruct(47, emptyInertiaKgM2, 0)
         fun endPVD(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

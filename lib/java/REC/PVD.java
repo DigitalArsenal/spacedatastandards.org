@@ -210,8 +210,39 @@ public final class PVD extends com.google.flatbuffers.Table {
    */
   public OPPAssetRef PREVIEW_IMAGE() { return PREVIEW_IMAGE(new OPPAssetRef()); }
   public OPPAssetRef PREVIEW_IMAGE(OPPAssetRef obj) { int o = __offset(86); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Linked $VAS assembly ID for compiled multi-part vehicles.
+   */
+  public String ASSEMBLY_ID() { int o = __offset(88); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ASSEMBLY_IDAsByteBuffer() { return __vector_as_bytebuffer(88, 1); }
+  public ByteBuffer ASSEMBLY_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 88, 1); }
+  /**
+   * CIDv1 of the $VAS assembly record driving this vehicle.
+   */
+  public String ASSEMBLY_CID() { int o = __offset(90); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ASSEMBLY_CIDAsByteBuffer() { return __vector_as_bytebuffer(90, 1); }
+  public ByteBuffer ASSEMBLY_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 90, 1); }
+  /**
+   * CIDv1 of the compiled $ROC rocket configuration record.
+   */
+  public String ROC_CID() { int o = __offset(92); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ROC_CIDAsByteBuffer() { return __vector_as_bytebuffer(92, 1); }
+  public ByteBuffer ROC_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 92, 1); }
+  /**
+   * Number of discrete flight stages in the vehicle; -1 when not staged.
+   */
+  public short STAGE_COUNT() { int o = __offset(94); return o != 0 ? bb.getShort(o + bb_pos) : -1; }
+  /**
+   * Number of deployable parachute stages/canopies; -1 when none.
+   */
+  public short PARACHUTE_COUNT() { int o = __offset(96); return o != 0 ? bb.getShort(o + bb_pos) : -1; }
+  /**
+   * Principal dry moments of inertia (Ixx, Iyy, Izz) about body origin, kg*m^2.
+   */
+  public PVSVector EMPTY_INERTIA_KG_M2() { return EMPTY_INERTIA_KG_M2(new PVSVector()); }
+  public PVSVector EMPTY_INERTIA_KG_M2(PVSVector obj) { int o = __offset(98); return o != 0 ? obj.__assign(o + bb_pos, bb) : null; }
 
-  public static void startPVD(FlatBufferBuilder builder) { builder.startTable(42); }
+  public static void startPVD(FlatBufferBuilder builder) { builder.startTable(48); }
   public static void addVehicleId(FlatBufferBuilder builder, int VEHICLE_IDOffset) { builder.addOffset(0, VEHICLE_IDOffset, 0); }
   public static void addModuleId(FlatBufferBuilder builder, int MODULE_IDOffset) { builder.addOffset(1, MODULE_IDOffset, 0); }
   public static void addModuleVersion(FlatBufferBuilder builder, int MODULE_VERSIONOffset) { builder.addOffset(2, MODULE_VERSIONOffset, 0); }
@@ -264,6 +295,12 @@ public final class PVD extends com.google.flatbuffers.Table {
   public static int createWeaponsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startWeaponsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addPreviewImage(FlatBufferBuilder builder, int PREVIEW_IMAGEOffset) { builder.addOffset(41, PREVIEW_IMAGEOffset, 0); }
+  public static void addAssemblyId(FlatBufferBuilder builder, int ASSEMBLY_IDOffset) { builder.addOffset(42, ASSEMBLY_IDOffset, 0); }
+  public static void addAssemblyCid(FlatBufferBuilder builder, int ASSEMBLY_CIDOffset) { builder.addOffset(43, ASSEMBLY_CIDOffset, 0); }
+  public static void addRocCid(FlatBufferBuilder builder, int ROC_CIDOffset) { builder.addOffset(44, ROC_CIDOffset, 0); }
+  public static void addStageCount(FlatBufferBuilder builder, short STAGE_COUNT) { builder.addShort(45, STAGE_COUNT, -1); }
+  public static void addParachuteCount(FlatBufferBuilder builder, short PARACHUTE_COUNT) { builder.addShort(46, PARACHUTE_COUNT, -1); }
+  public static void addEmptyInertiaKgM2(FlatBufferBuilder builder, int EMPTY_INERTIA_KG_M2Offset) { builder.addStruct(47, EMPTY_INERTIA_KG_M2Offset, 0); }
   public static int endPVD(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // VEHICLE_ID

@@ -253,8 +253,48 @@ func (rcv *VAMMetrics) DimensionsMeters(obj *VAMVector3) *VAMVector3 {
 	return rcv.DIMENSIONS_METERS(obj)
 }
 
+func (rcv *VAMMetrics) JOINT_COUNT() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *VAMMetrics) JointCount() uint32 {
+	return rcv.JOINT_COUNT()
+}
+
+func (rcv *VAMMetrics) MutateJOINT_COUNT(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(26, n)
+}
+
+func (rcv *VAMMetrics) MutateJointCount(n uint32) bool {
+	return rcv.MutateJOINT_COUNT(n)
+}
+
+func (rcv *VAMMetrics) SKIN_COUNT() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *VAMMetrics) SkinCount() uint32 {
+	return rcv.SKIN_COUNT()
+}
+
+func (rcv *VAMMetrics) MutateSKIN_COUNT(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(28, n)
+}
+
+func (rcv *VAMMetrics) MutateSkinCount(n uint32) bool {
+	return rcv.MutateSKIN_COUNT(n)
+}
+
 func VAMMetricsStart(builder *flatbuffers.Builder) {
-	builder.StartObject(11)
+	builder.StartObject(13)
 }
 func VAMMetricsAddTRIANGLE_COUNT(builder *flatbuffers.Builder, TRIANGLE_COUNT uint64) {
 	builder.PrependUint64Slot(0, TRIANGLE_COUNT, 0)
@@ -321,6 +361,18 @@ func VAMMetricsAddDIMENSIONS_METERS(builder *flatbuffers.Builder, DIMENSIONS_MET
 }
 func VAMMetricsAddDimensionsMeters(builder *flatbuffers.Builder, DIMENSIONS_METERS flatbuffers.UOffsetT) {
 	VAMMetricsAddDIMENSIONS_METERS(builder, DIMENSIONS_METERS)
+}
+func VAMMetricsAddJOINT_COUNT(builder *flatbuffers.Builder, JOINT_COUNT uint32) {
+	builder.PrependUint32Slot(11, JOINT_COUNT, 0)
+}
+func VAMMetricsAddJointCount(builder *flatbuffers.Builder, JOINT_COUNT uint32) {
+	VAMMetricsAddJOINT_COUNT(builder, JOINT_COUNT)
+}
+func VAMMetricsAddSKIN_COUNT(builder *flatbuffers.Builder, SKIN_COUNT uint32) {
+	builder.PrependUint32Slot(12, SKIN_COUNT, 0)
+}
+func VAMMetricsAddSkinCount(builder *flatbuffers.Builder, SKIN_COUNT uint32) {
+	VAMMetricsAddSKIN_COUNT(builder, SKIN_COUNT)
 }
 func VAMMetricsEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -62,6 +62,22 @@ export declare class PVSStartState implements flatbuffers.IUnpackableObject<PVSS
     CHECKPOINT(index: number): number | null;
     checkpointLength(): number;
     checkpointArray(): Uint8Array | null;
+    /**
+     * CIDv1 of a compiled $VAS assembly for data-driven multi-part flight.
+     */
+    ASSEMBLY_CID(): string | null;
+    ASSEMBLY_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Real launch complex $SIT.ID for ON_PAD placement.
+     */
+    PAD_SITE_ID(): string | null;
+    PAD_SITE_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Optional inline compiled $VAS bytes for offline/unsaved VAB test flights.
+     */
+    ASSEMBLY_BYTES(index: number): number | null;
+    assemblyBytesLength(): number;
+    assemblyBytesArray(): Uint8Array | null;
     static startPVSStartState(builder: flatbuffers.Builder): void;
     static addVehicleId(builder: flatbuffers.Builder, VEHICLE_IDOffset: flatbuffers.Offset): void;
     static addEpochTaiS(builder: flatbuffers.Builder, EPOCH_TAI_S: number): void;
@@ -78,6 +94,11 @@ export declare class PVSStartState implements flatbuffers.IUnpackableObject<PVSS
     static addCheckpoint(builder: flatbuffers.Builder, CHECKPOINTOffset: flatbuffers.Offset): void;
     static createCheckpointVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startCheckpointVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addAssemblyCid(builder: flatbuffers.Builder, ASSEMBLY_CIDOffset: flatbuffers.Offset): void;
+    static addPadSiteId(builder: flatbuffers.Builder, PAD_SITE_IDOffset: flatbuffers.Offset): void;
+    static addAssemblyBytes(builder: flatbuffers.Builder, ASSEMBLY_BYTESOffset: flatbuffers.Offset): void;
+    static createAssemblyBytesVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startAssemblyBytesVector(builder: flatbuffers.Builder, numElems: number): void;
     static endPVSStartState(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): PVSStartStateT;
     unpackTo(_o: PVSStartStateT): void;
@@ -96,7 +117,10 @@ export declare class PVSStartStateT implements flatbuffers.IGeneratedObject {
     ORBIT_SIDE_INERTIAL: PVSVectorT | null;
     FUEL_FRACTION: number;
     CHECKPOINT: (number)[];
-    constructor(VEHICLE_ID?: string | Uint8Array | null, EPOCH_TAI_S?: number, CENTER_NAIF_ID?: number, PLACEMENT?: pvsPlacement, POSITION_FIXED_M?: PVSVectorT | null, VELOCITY_FIXED_M_S?: PVSVectorT | null, BODY_TO_FIXED?: PVSQuaternionT | null, BODY_RATES_FIXED_RAD_S?: PVSVectorT | null, ORBIT_HEIGHT_M?: number, ORBIT_NORMAL_INERTIAL?: PVSVectorT | null, ORBIT_SIDE_INERTIAL?: PVSVectorT | null, FUEL_FRACTION?: number, CHECKPOINT?: (number)[]);
+    ASSEMBLY_CID: string | Uint8Array | null;
+    PAD_SITE_ID: string | Uint8Array | null;
+    ASSEMBLY_BYTES: (number)[];
+    constructor(VEHICLE_ID?: string | Uint8Array | null, EPOCH_TAI_S?: number, CENTER_NAIF_ID?: number, PLACEMENT?: pvsPlacement, POSITION_FIXED_M?: PVSVectorT | null, VELOCITY_FIXED_M_S?: PVSVectorT | null, BODY_TO_FIXED?: PVSQuaternionT | null, BODY_RATES_FIXED_RAD_S?: PVSVectorT | null, ORBIT_HEIGHT_M?: number, ORBIT_NORMAL_INERTIAL?: PVSVectorT | null, ORBIT_SIDE_INERTIAL?: PVSVectorT | null, FUEL_FRACTION?: number, CHECKPOINT?: (number)[], ASSEMBLY_CID?: string | Uint8Array | null, PAD_SITE_ID?: string | Uint8Array | null, ASSEMBLY_BYTES?: (number)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PVSStartState.d.ts.map

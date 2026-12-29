@@ -29,8 +29,24 @@ public final class pvsPlacement {
    * attitude are not read.
    */
   public static final int CIRCULAR_ORBIT = 3;
+  /**
+   * Standing vertically clamped on a real launch pad ($SIT.LAUNCH_PAD_SPEC).
+   */
+  public static final int ON_PAD = 4;
+  /**
+   * Standing on deployed landing legs on a solid celestial body.
+   */
+  public static final int ON_LEGS = 5;
+  /**
+   * Mechanically docked to a target spacecraft or station port.
+   */
+  public static final int DOCKED = 6;
+  /**
+   * Stowed and tied down inside a carrier payload bay.
+   */
+  public static final int STOWED = 7;
 
-  public static final String[] names = { "AS_GIVEN", "TRIMMED_FLIGHT", "ON_WHEELS", "CIRCULAR_ORBIT", };
+  public static final String[] names = { "AS_GIVEN", "TRIMMED_FLIGHT", "ON_WHEELS", "CIRCULAR_ORBIT", "ON_PAD", "ON_LEGS", "DOCKED", "STOWED", };
 
   public static String name(int e) { return names[e]; }
 }

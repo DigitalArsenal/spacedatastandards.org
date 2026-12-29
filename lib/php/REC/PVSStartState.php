@@ -176,22 +176,64 @@ class PVSStartState extends Table
         return $this->__vector_as_bytes(28);
     }
 
+    /// CIDv1 of a compiled $VAS assembly for data-driven multi-part flight.
+    public function getASSEMBLY_CID()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Real launch complex $SIT.ID for ON_PAD placement.
+    public function getPAD_SITE_ID()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Optional inline compiled $VAS bytes for offline/unsaved VAB test flights.
+    /**
+     * @param int offset
+     * @return byte
+     */
+    public function getASSEMBLY_BYTES($j)
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getByte($this->__vector($o) + $j * 1) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getASSEMBLY_BYTESLength()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /**
+     * @return string
+     */
+    public function getASSEMBLY_BYTESBytes()
+    {
+        return $this->__vector_as_bytes(34);
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPVSStartState(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(13);
+        $builder->StartObject(16);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PVSStartState
      */
-    public static function createPVSStartState(FlatBufferBuilder $builder, $VEHICLE_ID, $EPOCH_TAI_S, $CENTER_NAIF_ID, $PLACEMENT, $POSITION_FIXED_M, $VELOCITY_FIXED_M_S, $BODY_TO_FIXED, $BODY_RATES_FIXED_RAD_S, $ORBIT_HEIGHT_M, $ORBIT_NORMAL_INERTIAL, $ORBIT_SIDE_INERTIAL, $FUEL_FRACTION, $CHECKPOINT)
+    public static function createPVSStartState(FlatBufferBuilder $builder, $VEHICLE_ID, $EPOCH_TAI_S, $CENTER_NAIF_ID, $PLACEMENT, $POSITION_FIXED_M, $VELOCITY_FIXED_M_S, $BODY_TO_FIXED, $BODY_RATES_FIXED_RAD_S, $ORBIT_HEIGHT_M, $ORBIT_NORMAL_INERTIAL, $ORBIT_SIDE_INERTIAL, $FUEL_FRACTION, $CHECKPOINT, $ASSEMBLY_CID, $PAD_SITE_ID, $ASSEMBLY_BYTES)
     {
-        $builder->startObject(13);
+        $builder->startObject(16);
         self::addVEHICLE_ID($builder, $VEHICLE_ID);
         self::addEPOCH_TAI_S($builder, $EPOCH_TAI_S);
         self::addCENTER_NAIF_ID($builder, $CENTER_NAIF_ID);
@@ -205,6 +247,9 @@ class PVSStartState extends Table
         self::addORBIT_SIDE_INERTIAL($builder, $ORBIT_SIDE_INERTIAL);
         self::addFUEL_FRACTION($builder, $FUEL_FRACTION);
         self::addCHECKPOINT($builder, $CHECKPOINT);
+        self::addASSEMBLY_CID($builder, $ASSEMBLY_CID);
+        self::addPAD_SITE_ID($builder, $PAD_SITE_ID);
+        self::addASSEMBLY_BYTES($builder, $ASSEMBLY_BYTES);
         $o = $builder->endObject();
         return $o;
     }
@@ -359,6 +404,60 @@ class PVSStartState extends Table
      * @return void
      */
     public static function startCHECKPOINTVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addASSEMBLY_CID(FlatBufferBuilder $builder, $ASSEMBLY_CID)
+    {
+        $builder->addOffsetX(13, $ASSEMBLY_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPAD_SITE_ID(FlatBufferBuilder $builder, $PAD_SITE_ID)
+    {
+        $builder->addOffsetX(14, $PAD_SITE_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addASSEMBLY_BYTES(FlatBufferBuilder $builder, $ASSEMBLY_BYTES)
+    {
+        $builder->addOffsetX(15, $ASSEMBLY_BYTES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createASSEMBLY_BYTESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putByte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startASSEMBLY_BYTESVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
     }

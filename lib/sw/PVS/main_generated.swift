@@ -39,8 +39,22 @@ public enum pvsAssist: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
   ///  Flies to PVSControls.TARGET_NAIF_ID, turns around, brakes and enters an
   ///  orbit around it. PVSOutput.TRANSFER_PHASE says how far it is.
   case transferToTarget = 10
+  ///  Nose along orbital angular momentum (+normal).
+  case pointNormal = 11
+  ///  Nose against orbital angular momentum (-normal).
+  case pointAntiNormal = 12
+  ///  Closed-loop rocket ascent guidance (pitch program + PEG).
+  case ascentGuidance = 13
+  ///  Closed-loop powered descent and landing guidance.
+  case poweredDescent = 14
+  ///  Hover hold over surface or landing pad.
+  case hoverHold = 15
+  ///  Automated booster boostback, entry, and VTVL/catch recovery guidance.
+  case boosterRecovery = 16
+  ///  Autonomous surface waypoint route following.
+  case followRoute = 17
 
-  public static var max: pvsAssist { return .transferToTarget }
+  public static var max: pvsAssist { return .followRoute }
   public static var min: pvsAssist { return .unspecified }
 }
 
@@ -65,8 +79,16 @@ public enum pvsPlacement: UInt8, FlatbuffersVectorInitializable, Enum, Verifiabl
   ///  ORBIT_NORMAL_INERTIAL and ORBIT_SIDE_INERTIAL. Position, velocity and
   ///  attitude are not read.
   case circularOrbit = 3
+  ///  Standing vertically clamped on a real launch pad ($SIT.LAUNCH_PAD_SPEC).
+  case onPad = 4
+  ///  Standing on deployed landing legs on a solid celestial body.
+  case onLegs = 5
+  ///  Mechanically docked to a target spacecraft or station port.
+  case docked = 6
+  ///  Stowed and tied down inside a carrier payload bay.
+  case stowed = 7
 
-  public static var max: pvsPlacement { return .circularOrbit }
+  public static var max: pvsPlacement { return .stowed }
   public static var min: pvsPlacement { return .asGiven }
 }
 
@@ -125,8 +147,18 @@ public enum pvsPhase: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
   case inSpace = 3
   ///  Wrecked. The state no longer changes until a new START.
   case wrecked = 4
+  ///  Clamped on launch pad awaiting liftoff release.
+  case onPad = 5
+  ///  Landed and resting on landing legs.
+  case onLegs = 6
+  ///  Docked to another orbital spacecraft or station.
+  case docked = 7
+  ///  Floating on ocean water following splashdown.
+  case splashedDown = 8
+  ///  Captured and supported by launch tower catch arms.
+  case caught = 9
 
-  public static var max: pvsPhase { return .wrecked }
+  public static var max: pvsPhase { return .caught }
   public static var min: pvsPhase { return .unspecified }
 }
 
@@ -216,8 +248,20 @@ public enum pvsWarning: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable 
   case noClosedOrbit = 19
   ///  So fast that Newtonian motion no longer holds.
   case nearLightSpeed = 20
+  ///  Aerothermal heat flux exceeded structural thermal limit.
+  case overheat = 21
+  ///  Structural axial or bending Margin of Safety went negative.
+  case structuralOverload = 22
+  ///  Parachute deployed outside its dynamic-pressure or speed envelope.
+  case chuteShred = 23
+  ///  Launch escape or abort sequence is active.
+  case abortActive = 24
+  ///  Engines running while pad hold-down clamps remain engaged.
+  case padClamped = 25
+  ///  Trajectory or catch approach outside safety corridor.
+  case outOfCorridor = 26
 
-  public static var max: pvsWarning { return .nearLightSpeed }
+  public static var max: pvsWarning { return .outOfCorridor }
   public static var min: pvsWarning { return .unspecified }
 }
 
@@ -252,8 +296,22 @@ public enum pvsPartKind: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable
   ///  The track on the left and on the right side of a tracked vehicle.
   case trackLeft = 15
   case trackRight = 16
+  case gridFin = 17
+  case landingLeg = 18
+  case dockingPort = 19
+  case catchArm = 20
+  case crewArm = 21
+  case lift = 22
+  case hatch = 23
+  case ramp = 24
+  case hoist = 25
+  case tieDown = 26
+  case parachuteCanopy = 27
+  case fairingHalf = 28
+  case roboticArmJoint = 29
+  case holdDownClamp = 30
 
-  public static var max: pvsPartKind { return .trackRight }
+  public static var max: pvsPartKind { return .holdDownClamp }
   public static var min: pvsPartKind { return .unspecified }
 }
 
@@ -290,6 +348,59 @@ public enum pvsProjectileKind: UInt8, FlatbuffersVectorInitializable, Enum, Veri
 
   public static var max: pvsProjectileKind { return .laser }
   public static var min: pvsProjectileKind { return .unspecified }
+}
+
+
+///  Physical cause of a vehicle structural failure or breakup. Append new values only.
+public enum pvsBreakupCause: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  case unspecified = 0
+  case overloadAxial = 1
+  case overloadBending = 2
+  case overheat = 3
+  case impact = 4
+  case chuteShred = 5
+  case engineFailure = 6
+  case rangeSafetyFts = 7
+
+  public static var max: pvsBreakupCause { return .rangeSafetyFts }
+  public static var min: pvsBreakupCause { return .unspecified }
+}
+
+
+///  Deployment state of one parachute stage or canopy. Append new values only.
+public enum pvsParachutePhase: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  case stowed = 0
+  case deploying = 1
+  case inflating = 2
+  case full = 3
+  case shredded = 4
+  case cutAway = 5
+
+  public static var max: pvsParachutePhase { return .cutAway }
+  public static var min: pvsParachutePhase { return .stowed }
+}
+
+
+///  Capture state of a booster tower catch sequence. Append new values only.
+public enum pvsCatchPhase: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  case none_ = 0
+  case approach = 1
+  case inCorridor = 2
+  case armClosing = 3
+  case captured = 4
+  case missed = 5
+
+  public static var max: pvsCatchPhase { return .missed }
+  public static var min: pvsCatchPhase { return .none_ }
 }
 
 
@@ -484,6 +595,499 @@ public struct PVSQuaternion_Mutable: FlatBufferStruct, FlatbuffersVectorInitiali
   public var W: Double { return _accessor.readBuffer(of: Double.self, at: 24) }
 }
 
+///  Deterministic ocean sea-state summary passed to WASM buoyancy solvers (matches OceanSpectrum.cpp).
+public struct PVSOceanState: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PVS" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PVSOceanState.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let OVER_WATER: VOffset = 4
+    static let MEAN_SURFACE_HEIGHT_M: VOffset = 6
+    static let WAVE_HEIGHT_M: VOffset = 8
+    static let WAVE_NORMAL_ENU: VOffset = 10
+    static let WATER_VELOCITY_ENU_M_S: VOffset = 12
+    static let SIGNIFICANT_WAVE_HEIGHT_M: VOffset = 14
+    static let WIND_SPEED_M_S: VOffset = 16
+    static let WIND_HEADING_RAD: VOffset = 18
+  }
+
+  ///  True when vehicle position lies over navigable ocean water.
+  public var OVER_WATER: Bool { let o = _accessor.offset(VT.OVER_WATER); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Local mean sea-surface elevation above reference ellipsoid, m.
+  public var MEAN_SURFACE_HEIGHT_M: Double { let o = _accessor.offset(VT.MEAN_SURFACE_HEIGHT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Local instantaneous displaced wave height above mean surface, m.
+  public var WAVE_HEIGHT_M: Double { let o = _accessor.offset(VT.WAVE_HEIGHT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Local wave surface outward normal in body-fixed ENU axes.
+  public var WAVE_NORMAL_ENU: PVSVector? { let o = _accessor.offset(VT.WAVE_NORMAL_ENU); return o == 0 ? nil : _accessor.readBuffer(of: PVSVector.self, at: o) }
+  public var mutableWaveNormalEnu: PVSVector_Mutable? { let o = _accessor.offset(VT.WAVE_NORMAL_ENU); return o == 0 ? nil : PVSVector_Mutable(_accessor.bb, o: o + _accessor.position) }
+  ///  Local orbital water particle velocity in ENU axes, m/s.
+  public var WATER_VELOCITY_ENU_M_S: PVSVector? { let o = _accessor.offset(VT.WATER_VELOCITY_ENU_M_S); return o == 0 ? nil : _accessor.readBuffer(of: PVSVector.self, at: o) }
+  public var mutableWaterVelocityEnuMS: PVSVector_Mutable? { let o = _accessor.offset(VT.WATER_VELOCITY_ENU_M_S); return o == 0 ? nil : PVSVector_Mutable(_accessor.bb, o: o + _accessor.position) }
+  ///  Significant wave height (Hs) driving sea state, m.
+  public var SIGNIFICANT_WAVE_HEIGHT_M: Float32 { let o = _accessor.offset(VT.SIGNIFICANT_WAVE_HEIGHT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Surface wind speed and heading used by JONSWAP spectrum, m/s and rad.
+  public var WIND_SPEED_M_S: Float32 { let o = _accessor.offset(VT.WIND_SPEED_M_S); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var WIND_HEADING_RAD: Float32 { let o = _accessor.offset(VT.WIND_HEADING_RAD); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public static func startPVSOceanState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  public static func add(OVER_WATER: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OVER_WATER, def: false,
+   at: VT.OVER_WATER) }
+  public static func add(MEAN_SURFACE_HEIGHT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MEAN_SURFACE_HEIGHT_M, def: .nan, at: VT.MEAN_SURFACE_HEIGHT_M) }
+  public static func add(WAVE_HEIGHT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WAVE_HEIGHT_M, def: .nan, at: VT.WAVE_HEIGHT_M) }
+  public static func add(WAVE_NORMAL_ENU: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let WAVE_NORMAL_ENU = WAVE_NORMAL_ENU else { return }; fbb.create(struct: WAVE_NORMAL_ENU, position: VT.WAVE_NORMAL_ENU) }
+  public static func add(WATER_VELOCITY_ENU_M_S: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let WATER_VELOCITY_ENU_M_S = WATER_VELOCITY_ENU_M_S else { return }; fbb.create(struct: WATER_VELOCITY_ENU_M_S, position: VT.WATER_VELOCITY_ENU_M_S) }
+  public static func add(SIGNIFICANT_WAVE_HEIGHT_M: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIGNIFICANT_WAVE_HEIGHT_M, def: .nan, at: VT.SIGNIFICANT_WAVE_HEIGHT_M) }
+  public static func add(WIND_SPEED_M_S: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIND_SPEED_M_S, def: .nan, at: VT.WIND_SPEED_M_S) }
+  public static func add(WIND_HEADING_RAD: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIND_HEADING_RAD, def: .nan, at: VT.WIND_HEADING_RAD) }
+  public static func endPVSOceanState(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createPVSOceanState(
+    _ fbb: inout FlatBufferBuilder,
+    OVER_WATER: Bool = false,
+    MEAN_SURFACE_HEIGHT_M: Double = .nan,
+    WAVE_HEIGHT_M: Double = .nan,
+    WAVE_NORMAL_ENU: PVSVector? = nil,
+    WATER_VELOCITY_ENU_M_S: PVSVector? = nil,
+    SIGNIFICANT_WAVE_HEIGHT_M: Float32 = .nan,
+    WIND_SPEED_M_S: Float32 = .nan,
+    WIND_HEADING_RAD: Float32 = .nan
+  ) -> Offset {
+    let __start = PVSOceanState.startPVSOceanState(&fbb)
+    PVSOceanState.add(OVER_WATER: OVER_WATER, &fbb)
+    PVSOceanState.add(MEAN_SURFACE_HEIGHT_M: MEAN_SURFACE_HEIGHT_M, &fbb)
+    PVSOceanState.add(WAVE_HEIGHT_M: WAVE_HEIGHT_M, &fbb)
+    PVSOceanState.add(WAVE_NORMAL_ENU: WAVE_NORMAL_ENU, &fbb)
+    PVSOceanState.add(WATER_VELOCITY_ENU_M_S: WATER_VELOCITY_ENU_M_S, &fbb)
+    PVSOceanState.add(SIGNIFICANT_WAVE_HEIGHT_M: SIGNIFICANT_WAVE_HEIGHT_M, &fbb)
+    PVSOceanState.add(WIND_SPEED_M_S: WIND_SPEED_M_S, &fbb)
+    PVSOceanState.add(WIND_HEADING_RAD: WIND_HEADING_RAD, &fbb)
+    return PVSOceanState.endPVSOceanState(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.OVER_WATER, fieldName: "OVER_WATER", required: false, type: Bool.self)
+    try _v.visit(field: VT.MEAN_SURFACE_HEIGHT_M, fieldName: "MEAN_SURFACE_HEIGHT_M", required: false, type: Double.self)
+    try _v.visit(field: VT.WAVE_HEIGHT_M, fieldName: "WAVE_HEIGHT_M", required: false, type: Double.self)
+    try _v.visit(field: VT.WAVE_NORMAL_ENU, fieldName: "WAVE_NORMAL_ENU", required: false, type: PVSVector.self)
+    try _v.visit(field: VT.WATER_VELOCITY_ENU_M_S, fieldName: "WATER_VELOCITY_ENU_M_S", required: false, type: PVSVector.self)
+    try _v.visit(field: VT.SIGNIFICANT_WAVE_HEIGHT_M, fieldName: "SIGNIFICANT_WAVE_HEIGHT_M", required: false, type: Float32.self)
+    try _v.visit(field: VT.WIND_SPEED_M_S, fieldName: "WIND_SPEED_M_S", required: false, type: Float32.self)
+    try _v.visit(field: VT.WIND_HEADING_RAD, fieldName: "WIND_HEADING_RAD", required: false, type: Float32.self)
+    _v.finish()
+  }
+}
+
+///  Event emitted when a stage, strap-on booster, or fairing half separates into a live child actor.
+public struct PVSStageSeparationEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PVS" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PVSStageSeparationEvent.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let CHILD_ACTOR_ID: VOffset = 4
+    static let SUBASSEMBLY_ID: VOffset = 6
+    static let STAGE_INDEX: VOffset = 8
+    static let POSITION_FIXED_M: VOffset = 10
+    static let VELOCITY_FIXED_M_S: VOffset = 12
+    static let BODY_TO_FIXED: VOffset = 14
+    static let BODY_RATES_FIXED_RAD_S: VOffset = 16
+    static let DRY_MASS_KG: VOffset = 18
+    static let PROPELLANT_MASS_KG: VOffset = 20
+    static let EVENT_SIM_TIME_S: VOffset = 22
+  }
+
+  ///  Unique identifier for the newly spawned child actor.
+  public var CHILD_ACTOR_ID: String! { let o = _accessor.offset(VT.CHILD_ACTOR_ID); return _accessor.string(at: o) }
+  public var CHILD_ACTOR_IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.CHILD_ACTOR_ID) }
+  ///  Part or sub-assembly ID within the parent $VAS/$VAM.
+  public var SUBASSEMBLY_ID: String? { let o = _accessor.offset(VT.SUBASSEMBLY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SUBASSEMBLY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SUBASSEMBLY_ID) }
+  ///  Stage index that separated.
+  public var STAGE_INDEX: Int16 { let o = _accessor.offset(VT.STAGE_INDEX); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  ///  Initial state of the child actor in the center's fixed frame, m and m/s.
+  public var POSITION_FIXED_M: PVSVector? { let o = _accessor.offset(VT.POSITION_FIXED_M); return o == 0 ? nil : _accessor.readBuffer(of: PVSVector.self, at: o) }
+  public var mutablePositionFixedM: PVSVector_Mutable? { let o = _accessor.offset(VT.POSITION_FIXED_M); return o == 0 ? nil : PVSVector_Mutable(_accessor.bb, o: o + _accessor.position) }
+  public var VELOCITY_FIXED_M_S: PVSVector? { let o = _accessor.offset(VT.VELOCITY_FIXED_M_S); return o == 0 ? nil : _accessor.readBuffer(of: PVSVector.self, at: o) }
+  public var mutableVelocityFixedMS: PVSVector_Mutable? { let o = _accessor.offset(VT.VELOCITY_FIXED_M_S); return o == 0 ? nil : PVSVector_Mutable(_accessor.bb, o: o + _accessor.position) }
+  public var BODY_TO_FIXED: PVSQuaternion? { let o = _accessor.offset(VT.BODY_TO_FIXED); return o == 0 ? nil : _accessor.readBuffer(of: PVSQuaternion.self, at: o) }
+  public var mutableBodyToFixed: PVSQuaternion_Mutable? { let o = _accessor.offset(VT.BODY_TO_FIXED); return o == 0 ? nil : PVSQuaternion_Mutable(_accessor.bb, o: o + _accessor.position) }
+  public var BODY_RATES_FIXED_RAD_S: PVSVector? { let o = _accessor.offset(VT.BODY_RATES_FIXED_RAD_S); return o == 0 ? nil : _accessor.readBuffer(of: PVSVector.self, at: o) }
+  public var mutableBodyRatesFixedRadS: PVSVector_Mutable? { let o = _accessor.offset(VT.BODY_RATES_FIXED_RAD_S); return o == 0 ? nil : PVSVector_Mutable(_accessor.bb, o: o + _accessor.position) }
+  ///  Remaining dry and propellant mass of the separated sub-stack, kg.
+  public var DRY_MASS_KG: Double { let o = _accessor.offset(VT.DRY_MASS_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var PROPELLANT_MASS_KG: Double { let o = _accessor.offset(VT.PROPELLANT_MASS_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Separation epoch in simulation seconds.
+  public var EVENT_SIM_TIME_S: Double { let o = _accessor.offset(VT.EVENT_SIM_TIME_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startPVSStageSeparationEvent(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
+  public static func add(CHILD_ACTOR_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CHILD_ACTOR_ID, at: VT.CHILD_ACTOR_ID) }
+  public static func add(SUBASSEMBLY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUBASSEMBLY_ID, at: VT.SUBASSEMBLY_ID) }
+  public static func add(STAGE_INDEX: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STAGE_INDEX, def: -1, at: VT.STAGE_INDEX) }
+  public static func add(POSITION_FIXED_M: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let POSITION_FIXED_M = POSITION_FIXED_M else { return }; fbb.create(struct: POSITION_FIXED_M, position: VT.POSITION_FIXED_M) }
+  public static func add(VELOCITY_FIXED_M_S: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let VELOCITY_FIXED_M_S = VELOCITY_FIXED_M_S else { return }; fbb.create(struct: VELOCITY_FIXED_M_S, position: VT.VELOCITY_FIXED_M_S) }
+  public static func add(BODY_TO_FIXED: PVSQuaternion?, _ fbb: inout FlatBufferBuilder) { guard let BODY_TO_FIXED = BODY_TO_FIXED else { return }; fbb.create(struct: BODY_TO_FIXED, position: VT.BODY_TO_FIXED) }
+  public static func add(BODY_RATES_FIXED_RAD_S: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let BODY_RATES_FIXED_RAD_S = BODY_RATES_FIXED_RAD_S else { return }; fbb.create(struct: BODY_RATES_FIXED_RAD_S, position: VT.BODY_RATES_FIXED_RAD_S) }
+  public static func add(DRY_MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DRY_MASS_KG, def: .nan, at: VT.DRY_MASS_KG) }
+  public static func add(PROPELLANT_MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PROPELLANT_MASS_KG, def: .nan, at: VT.PROPELLANT_MASS_KG) }
+  public static func add(EVENT_SIM_TIME_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EVENT_SIM_TIME_S, def: .nan, at: VT.EVENT_SIM_TIME_S) }
+  public static func endPVSStageSeparationEvent(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createPVSStageSeparationEvent(
+    _ fbb: inout FlatBufferBuilder,
+    CHILD_ACTOR_IDOffset CHILD_ACTOR_ID: Offset,
+    SUBASSEMBLY_IDOffset SUBASSEMBLY_ID: Offset = Offset(),
+    STAGE_INDEX: Int16 = -1,
+    POSITION_FIXED_M: PVSVector? = nil,
+    VELOCITY_FIXED_M_S: PVSVector? = nil,
+    BODY_TO_FIXED: PVSQuaternion? = nil,
+    BODY_RATES_FIXED_RAD_S: PVSVector? = nil,
+    DRY_MASS_KG: Double = .nan,
+    PROPELLANT_MASS_KG: Double = .nan,
+    EVENT_SIM_TIME_S: Double = .nan
+  ) -> Offset {
+    let __start = PVSStageSeparationEvent.startPVSStageSeparationEvent(&fbb)
+    PVSStageSeparationEvent.add(CHILD_ACTOR_ID: CHILD_ACTOR_ID, &fbb)
+    PVSStageSeparationEvent.add(SUBASSEMBLY_ID: SUBASSEMBLY_ID, &fbb)
+    PVSStageSeparationEvent.add(STAGE_INDEX: STAGE_INDEX, &fbb)
+    PVSStageSeparationEvent.add(POSITION_FIXED_M: POSITION_FIXED_M, &fbb)
+    PVSStageSeparationEvent.add(VELOCITY_FIXED_M_S: VELOCITY_FIXED_M_S, &fbb)
+    PVSStageSeparationEvent.add(BODY_TO_FIXED: BODY_TO_FIXED, &fbb)
+    PVSStageSeparationEvent.add(BODY_RATES_FIXED_RAD_S: BODY_RATES_FIXED_RAD_S, &fbb)
+    PVSStageSeparationEvent.add(DRY_MASS_KG: DRY_MASS_KG, &fbb)
+    PVSStageSeparationEvent.add(PROPELLANT_MASS_KG: PROPELLANT_MASS_KG, &fbb)
+    PVSStageSeparationEvent.add(EVENT_SIM_TIME_S: EVENT_SIM_TIME_S, &fbb)
+    return PVSStageSeparationEvent.endPVSStageSeparationEvent(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.CHILD_ACTOR_ID, fieldName: "CHILD_ACTOR_ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SUBASSEMBLY_ID, fieldName: "SUBASSEMBLY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STAGE_INDEX, fieldName: "STAGE_INDEX", required: false, type: Int16.self)
+    try _v.visit(field: VT.POSITION_FIXED_M, fieldName: "POSITION_FIXED_M", required: false, type: PVSVector.self)
+    try _v.visit(field: VT.VELOCITY_FIXED_M_S, fieldName: "VELOCITY_FIXED_M_S", required: false, type: PVSVector.self)
+    try _v.visit(field: VT.BODY_TO_FIXED, fieldName: "BODY_TO_FIXED", required: false, type: PVSQuaternion.self)
+    try _v.visit(field: VT.BODY_RATES_FIXED_RAD_S, fieldName: "BODY_RATES_FIXED_RAD_S", required: false, type: PVSVector.self)
+    try _v.visit(field: VT.DRY_MASS_KG, fieldName: "DRY_MASS_KG", required: false, type: Double.self)
+    try _v.visit(field: VT.PROPELLANT_MASS_KG, fieldName: "PROPELLANT_MASS_KG", required: false, type: Double.self)
+    try _v.visit(field: VT.EVENT_SIM_TIME_S, fieldName: "EVENT_SIM_TIME_S", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  Lightweight breakup trigger emitted on 120 Hz $PVS; downstream blast/damage modules emit full $BLT/$DMG.
+public struct PVSBreakupEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PVS" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PVSBreakupEvent.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let EVENT_ID: VOffset = 4
+    static let CAUSE: VOffset = 6
+    static let FAILED_PART_ID: VOffset = 8
+    static let POSITION_FIXED_M: VOffset = 10
+    static let VELOCITY_FIXED_M_S: VOffset = 12
+    static let PROPELLANT_MASS_KG: VOffset = 14
+    static let PROPELLANT_TYPE: VOffset = 16
+    static let FAILURE_ENERGY_J: VOffset = 18
+    static let EVENT_SIM_TIME_S: VOffset = 20
+  }
+
+  public var EVENT_ID: String! { let o = _accessor.offset(VT.EVENT_ID); return _accessor.string(at: o) }
+  public var EVENT_IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.EVENT_ID) }
+  public var CAUSE: pvsBreakupCause { let o = _accessor.offset(VT.CAUSE); return o == 0 ? .unspecified : pvsBreakupCause(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  ///  Part instance ID where structural or thermal failure initiated.
+  public var FAILED_PART_ID: String? { let o = _accessor.offset(VT.FAILED_PART_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FAILED_PART_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FAILED_PART_ID) }
+  ///  Location and velocity of breakup in center fixed axes, m and m/s.
+  public var POSITION_FIXED_M: PVSVector? { let o = _accessor.offset(VT.POSITION_FIXED_M); return o == 0 ? nil : _accessor.readBuffer(of: PVSVector.self, at: o) }
+  public var mutablePositionFixedM: PVSVector_Mutable? { let o = _accessor.offset(VT.POSITION_FIXED_M); return o == 0 ? nil : PVSVector_Mutable(_accessor.bb, o: o + _accessor.position) }
+  public var VELOCITY_FIXED_M_S: PVSVector? { let o = _accessor.offset(VT.VELOCITY_FIXED_M_S); return o == 0 ? nil : _accessor.readBuffer(of: PVSVector.self, at: o) }
+  public var mutableVelocityFixedMS: PVSVector_Mutable? { let o = _accessor.offset(VT.VELOCITY_FIXED_M_S); return o == 0 ? nil : PVSVector_Mutable(_accessor.bb, o: o + _accessor.position) }
+  ///  Remaining liquid/solid propellant mass available for deflagration ($BLT), kg.
+  public var PROPELLANT_MASS_KG: Double { let o = _accessor.offset(VT.PROPELLANT_MASS_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Propellant chemistry label (e.g. "LOX/RP-1", "LOX/CH4", "LOX/LH2", "APCP").
+  public var PROPELLANT_TYPE: String? { let o = _accessor.offset(VT.PROPELLANT_TYPE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROPELLANT_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROPELLANT_TYPE) }
+  ///  Peak impact or overload energy, J.
+  public var FAILURE_ENERGY_J: Double { let o = _accessor.offset(VT.FAILURE_ENERGY_J); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var EVENT_SIM_TIME_S: Double { let o = _accessor.offset(VT.EVENT_SIM_TIME_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startPVSBreakupEvent(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  public static func add(EVENT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVENT_ID, at: VT.EVENT_ID) }
+  public static func add(CAUSE: pvsBreakupCause, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CAUSE.rawValue, def: 0, at: VT.CAUSE) }
+  public static func add(FAILED_PART_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FAILED_PART_ID, at: VT.FAILED_PART_ID) }
+  public static func add(POSITION_FIXED_M: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let POSITION_FIXED_M = POSITION_FIXED_M else { return }; fbb.create(struct: POSITION_FIXED_M, position: VT.POSITION_FIXED_M) }
+  public static func add(VELOCITY_FIXED_M_S: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let VELOCITY_FIXED_M_S = VELOCITY_FIXED_M_S else { return }; fbb.create(struct: VELOCITY_FIXED_M_S, position: VT.VELOCITY_FIXED_M_S) }
+  public static func add(PROPELLANT_MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PROPELLANT_MASS_KG, def: .nan, at: VT.PROPELLANT_MASS_KG) }
+  public static func add(PROPELLANT_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROPELLANT_TYPE, at: VT.PROPELLANT_TYPE) }
+  public static func add(FAILURE_ENERGY_J: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FAILURE_ENERGY_J, def: .nan, at: VT.FAILURE_ENERGY_J) }
+  public static func add(EVENT_SIM_TIME_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EVENT_SIM_TIME_S, def: .nan, at: VT.EVENT_SIM_TIME_S) }
+  public static func endPVSBreakupEvent(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createPVSBreakupEvent(
+    _ fbb: inout FlatBufferBuilder,
+    EVENT_IDOffset EVENT_ID: Offset,
+    CAUSE: pvsBreakupCause = .unspecified,
+    FAILED_PART_IDOffset FAILED_PART_ID: Offset = Offset(),
+    POSITION_FIXED_M: PVSVector? = nil,
+    VELOCITY_FIXED_M_S: PVSVector? = nil,
+    PROPELLANT_MASS_KG: Double = .nan,
+    PROPELLANT_TYPEOffset PROPELLANT_TYPE: Offset = Offset(),
+    FAILURE_ENERGY_J: Double = .nan,
+    EVENT_SIM_TIME_S: Double = .nan
+  ) -> Offset {
+    let __start = PVSBreakupEvent.startPVSBreakupEvent(&fbb)
+    PVSBreakupEvent.add(EVENT_ID: EVENT_ID, &fbb)
+    PVSBreakupEvent.add(CAUSE: CAUSE, &fbb)
+    PVSBreakupEvent.add(FAILED_PART_ID: FAILED_PART_ID, &fbb)
+    PVSBreakupEvent.add(POSITION_FIXED_M: POSITION_FIXED_M, &fbb)
+    PVSBreakupEvent.add(VELOCITY_FIXED_M_S: VELOCITY_FIXED_M_S, &fbb)
+    PVSBreakupEvent.add(PROPELLANT_MASS_KG: PROPELLANT_MASS_KG, &fbb)
+    PVSBreakupEvent.add(PROPELLANT_TYPE: PROPELLANT_TYPE, &fbb)
+    PVSBreakupEvent.add(FAILURE_ENERGY_J: FAILURE_ENERGY_J, &fbb)
+    PVSBreakupEvent.add(EVENT_SIM_TIME_S: EVENT_SIM_TIME_S, &fbb)
+    return PVSBreakupEvent.endPVSBreakupEvent(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.EVENT_ID, fieldName: "EVENT_ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CAUSE, fieldName: "CAUSE", required: false, type: pvsBreakupCause.self)
+    try _v.visit(field: VT.FAILED_PART_ID, fieldName: "FAILED_PART_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.POSITION_FIXED_M, fieldName: "POSITION_FIXED_M", required: false, type: PVSVector.self)
+    try _v.visit(field: VT.VELOCITY_FIXED_M_S, fieldName: "VELOCITY_FIXED_M_S", required: false, type: PVSVector.self)
+    try _v.visit(field: VT.PROPELLANT_MASS_KG, fieldName: "PROPELLANT_MASS_KG", required: false, type: Double.self)
+    try _v.visit(field: VT.PROPELLANT_TYPE, fieldName: "PROPELLANT_TYPE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FAILURE_ENERGY_J, fieldName: "FAILURE_ENERGY_J", required: false, type: Double.self)
+    try _v.visit(field: VT.EVENT_SIM_TIME_S, fieldName: "EVENT_SIM_TIME_S", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  Live physical state of one parachute canopy for single-draw instanced ParachuteBatch rendering.
+public struct PVSParachuteState: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PVS" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PVSParachuteState.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let CHUTE_INDEX: VOffset = 4
+    static let PHASE: VOffset = 6
+    static let INFLATION_FRACTION: VOffset = 8
+    static let ANCHOR_BODY_M: VOffset = 10
+    static let CANOPY_TO_BODY: VOffset = 12
+    static let CANOPY_RADIUS_M: VOffset = 14
+    static let RISER_LENGTH_M: VOffset = 16
+    static let TENSION_N: VOffset = 18
+  }
+
+  public var CHUTE_INDEX: UInt8 { let o = _accessor.offset(VT.CHUTE_INDEX); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  public var PHASE: pvsParachutePhase { let o = _accessor.offset(VT.PHASE); return o == 0 ? .stowed : pvsParachutePhase(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .stowed }
+  ///  Canopy inflation fraction [0, 1].
+  public var INFLATION_FRACTION: Float32 { let o = _accessor.offset(VT.INFLATION_FRACTION); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Riser attachment point in body axes, m.
+  public var ANCHOR_BODY_M: PVSVector? { let o = _accessor.offset(VT.ANCHOR_BODY_M); return o == 0 ? nil : _accessor.readBuffer(of: PVSVector.self, at: o) }
+  public var mutableAnchorBodyM: PVSVector_Mutable? { let o = _accessor.offset(VT.ANCHOR_BODY_M); return o == 0 ? nil : PVSVector_Mutable(_accessor.bb, o: o + _accessor.position) }
+  ///  Canopy axis orientation in body axes (from anchor toward canopy apex).
+  public var CANOPY_TO_BODY: PVSQuaternion? { let o = _accessor.offset(VT.CANOPY_TO_BODY); return o == 0 ? nil : _accessor.readBuffer(of: PVSQuaternion.self, at: o) }
+  public var mutableCanopyToBody: PVSQuaternion_Mutable? { let o = _accessor.offset(VT.CANOPY_TO_BODY); return o == 0 ? nil : PVSQuaternion_Mutable(_accessor.bb, o: o + _accessor.position) }
+  ///  Effective inflated canopy radius and riser length, m.
+  public var CANOPY_RADIUS_M: Float32 { let o = _accessor.offset(VT.CANOPY_RADIUS_M); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var RISER_LENGTH_M: Float32 { let o = _accessor.offset(VT.RISER_LENGTH_M); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Current aerodynamic tension on risers, N.
+  public var TENSION_N: Double { let o = _accessor.offset(VT.TENSION_N); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startPVSParachuteState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  public static func add(CHUTE_INDEX: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CHUTE_INDEX, def: 0, at: VT.CHUTE_INDEX) }
+  public static func add(PHASE: pvsParachutePhase, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PHASE.rawValue, def: 0, at: VT.PHASE) }
+  public static func add(INFLATION_FRACTION: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INFLATION_FRACTION, def: .nan, at: VT.INFLATION_FRACTION) }
+  public static func add(ANCHOR_BODY_M: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let ANCHOR_BODY_M = ANCHOR_BODY_M else { return }; fbb.create(struct: ANCHOR_BODY_M, position: VT.ANCHOR_BODY_M) }
+  public static func add(CANOPY_TO_BODY: PVSQuaternion?, _ fbb: inout FlatBufferBuilder) { guard let CANOPY_TO_BODY = CANOPY_TO_BODY else { return }; fbb.create(struct: CANOPY_TO_BODY, position: VT.CANOPY_TO_BODY) }
+  public static func add(CANOPY_RADIUS_M: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CANOPY_RADIUS_M, def: .nan, at: VT.CANOPY_RADIUS_M) }
+  public static func add(RISER_LENGTH_M: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RISER_LENGTH_M, def: .nan, at: VT.RISER_LENGTH_M) }
+  public static func add(TENSION_N: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TENSION_N, def: .nan, at: VT.TENSION_N) }
+  public static func endPVSParachuteState(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createPVSParachuteState(
+    _ fbb: inout FlatBufferBuilder,
+    CHUTE_INDEX: UInt8 = 0,
+    PHASE: pvsParachutePhase = .stowed,
+    INFLATION_FRACTION: Float32 = .nan,
+    ANCHOR_BODY_M: PVSVector? = nil,
+    CANOPY_TO_BODY: PVSQuaternion? = nil,
+    CANOPY_RADIUS_M: Float32 = .nan,
+    RISER_LENGTH_M: Float32 = .nan,
+    TENSION_N: Double = .nan
+  ) -> Offset {
+    let __start = PVSParachuteState.startPVSParachuteState(&fbb)
+    PVSParachuteState.add(CHUTE_INDEX: CHUTE_INDEX, &fbb)
+    PVSParachuteState.add(PHASE: PHASE, &fbb)
+    PVSParachuteState.add(INFLATION_FRACTION: INFLATION_FRACTION, &fbb)
+    PVSParachuteState.add(ANCHOR_BODY_M: ANCHOR_BODY_M, &fbb)
+    PVSParachuteState.add(CANOPY_TO_BODY: CANOPY_TO_BODY, &fbb)
+    PVSParachuteState.add(CANOPY_RADIUS_M: CANOPY_RADIUS_M, &fbb)
+    PVSParachuteState.add(RISER_LENGTH_M: RISER_LENGTH_M, &fbb)
+    PVSParachuteState.add(TENSION_N: TENSION_N, &fbb)
+    return PVSParachuteState.endPVSParachuteState(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.CHUTE_INDEX, fieldName: "CHUTE_INDEX", required: false, type: UInt8.self)
+    try _v.visit(field: VT.PHASE, fieldName: "PHASE", required: false, type: pvsParachutePhase.self)
+    try _v.visit(field: VT.INFLATION_FRACTION, fieldName: "INFLATION_FRACTION", required: false, type: Float32.self)
+    try _v.visit(field: VT.ANCHOR_BODY_M, fieldName: "ANCHOR_BODY_M", required: false, type: PVSVector.self)
+    try _v.visit(field: VT.CANOPY_TO_BODY, fieldName: "CANOPY_TO_BODY", required: false, type: PVSQuaternion.self)
+    try _v.visit(field: VT.CANOPY_RADIUS_M, fieldName: "CANOPY_RADIUS_M", required: false, type: Float32.self)
+    try _v.visit(field: VT.RISER_LENGTH_M, fieldName: "RISER_LENGTH_M", required: false, type: Float32.self)
+    try _v.visit(field: VT.TENSION_N, fieldName: "TENSION_N", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  Live ocean splashdown buoyancy and uprighting state.
+public struct PVSBuoyancyState: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PVS" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PVSBuoyancyState.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let SUBMERGED_VOLUME_M3: VOffset = 4
+    static let DRAFT_M: VOffset = 6
+    static let BUOYANCY_FORCE_N: VOffset = 8
+    static let UPRIGHTING_BAGS_INFLATION: VOffset = 10
+    static let STABLE_UPRIGHT: VOffset = 12
+  }
+
+  public var SUBMERGED_VOLUME_M3: Double { let o = _accessor.offset(VT.SUBMERGED_VOLUME_M3); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var DRAFT_M: Float32 { let o = _accessor.offset(VT.DRAFT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var BUOYANCY_FORCE_N: Double { let o = _accessor.offset(VT.BUOYANCY_FORCE_N); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var UPRIGHTING_BAGS_INFLATION: Float32 { let o = _accessor.offset(VT.UPRIGHTING_BAGS_INFLATION); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var STABLE_UPRIGHT: Bool { let o = _accessor.offset(VT.STABLE_UPRIGHT); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startPVSBuoyancyState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(SUBMERGED_VOLUME_M3: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SUBMERGED_VOLUME_M3, def: .nan, at: VT.SUBMERGED_VOLUME_M3) }
+  public static func add(DRAFT_M: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DRAFT_M, def: .nan, at: VT.DRAFT_M) }
+  public static func add(BUOYANCY_FORCE_N: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BUOYANCY_FORCE_N, def: .nan, at: VT.BUOYANCY_FORCE_N) }
+  public static func add(UPRIGHTING_BAGS_INFLATION: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: UPRIGHTING_BAGS_INFLATION, def: .nan, at: VT.UPRIGHTING_BAGS_INFLATION) }
+  public static func add(STABLE_UPRIGHT: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STABLE_UPRIGHT, def: false,
+   at: VT.STABLE_UPRIGHT) }
+  public static func endPVSBuoyancyState(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createPVSBuoyancyState(
+    _ fbb: inout FlatBufferBuilder,
+    SUBMERGED_VOLUME_M3: Double = .nan,
+    DRAFT_M: Float32 = .nan,
+    BUOYANCY_FORCE_N: Double = .nan,
+    UPRIGHTING_BAGS_INFLATION: Float32 = .nan,
+    STABLE_UPRIGHT: Bool = false
+  ) -> Offset {
+    let __start = PVSBuoyancyState.startPVSBuoyancyState(&fbb)
+    PVSBuoyancyState.add(SUBMERGED_VOLUME_M3: SUBMERGED_VOLUME_M3, &fbb)
+    PVSBuoyancyState.add(DRAFT_M: DRAFT_M, &fbb)
+    PVSBuoyancyState.add(BUOYANCY_FORCE_N: BUOYANCY_FORCE_N, &fbb)
+    PVSBuoyancyState.add(UPRIGHTING_BAGS_INFLATION: UPRIGHTING_BAGS_INFLATION, &fbb)
+    PVSBuoyancyState.add(STABLE_UPRIGHT: STABLE_UPRIGHT, &fbb)
+    return PVSBuoyancyState.endPVSBuoyancyState(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.SUBMERGED_VOLUME_M3, fieldName: "SUBMERGED_VOLUME_M3", required: false, type: Double.self)
+    try _v.visit(field: VT.DRAFT_M, fieldName: "DRAFT_M", required: false, type: Float32.self)
+    try _v.visit(field: VT.BUOYANCY_FORCE_N, fieldName: "BUOYANCY_FORCE_N", required: false, type: Double.self)
+    try _v.visit(field: VT.UPRIGHTING_BAGS_INFLATION, fieldName: "UPRIGHTING_BAGS_INFLATION", required: false, type: Float32.self)
+    try _v.visit(field: VT.STABLE_UPRIGHT, fieldName: "STABLE_UPRIGHT", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
+///  Live booster tower catch-arm state.
+public struct PVSCatchState: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PVS" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PVSCatchState.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let PHASE: VOffset = 4
+    static let TOWER_SITE_ID: VOffset = 6
+    static let OFFSET_TOWER_M: VOffset = 8
+    static let CLOSING_SPEED_M_S: VOffset = 10
+    static let ARM_CLOSURE_FRACTION: VOffset = 12
+  }
+
+  public var PHASE: pvsCatchPhase { let o = _accessor.offset(VT.PHASE); return o == 0 ? .none_ : pvsCatchPhase(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .none_ }
+  public var TOWER_SITE_ID: String? { let o = _accessor.offset(VT.TOWER_SITE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TOWER_SITE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TOWER_SITE_ID) }
+  ///  Lateral and vertical offset from nominal catch point, m.
+  public var OFFSET_TOWER_M: PVSVector? { let o = _accessor.offset(VT.OFFSET_TOWER_M); return o == 0 ? nil : _accessor.readBuffer(of: PVSVector.self, at: o) }
+  public var mutableOffsetTowerM: PVSVector_Mutable? { let o = _accessor.offset(VT.OFFSET_TOWER_M); return o == 0 ? nil : PVSVector_Mutable(_accessor.bb, o: o + _accessor.position) }
+  public var CLOSING_SPEED_M_S: Float32 { let o = _accessor.offset(VT.CLOSING_SPEED_M_S); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var ARM_CLOSURE_FRACTION: Float32 { let o = _accessor.offset(VT.ARM_CLOSURE_FRACTION); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public static func startPVSCatchState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(PHASE: pvsCatchPhase, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PHASE.rawValue, def: 0, at: VT.PHASE) }
+  public static func add(TOWER_SITE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TOWER_SITE_ID, at: VT.TOWER_SITE_ID) }
+  public static func add(OFFSET_TOWER_M: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let OFFSET_TOWER_M = OFFSET_TOWER_M else { return }; fbb.create(struct: OFFSET_TOWER_M, position: VT.OFFSET_TOWER_M) }
+  public static func add(CLOSING_SPEED_M_S: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CLOSING_SPEED_M_S, def: .nan, at: VT.CLOSING_SPEED_M_S) }
+  public static func add(ARM_CLOSURE_FRACTION: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ARM_CLOSURE_FRACTION, def: .nan, at: VT.ARM_CLOSURE_FRACTION) }
+  public static func endPVSCatchState(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createPVSCatchState(
+    _ fbb: inout FlatBufferBuilder,
+    PHASE: pvsCatchPhase = .none_,
+    TOWER_SITE_IDOffset TOWER_SITE_ID: Offset = Offset(),
+    OFFSET_TOWER_M: PVSVector? = nil,
+    CLOSING_SPEED_M_S: Float32 = .nan,
+    ARM_CLOSURE_FRACTION: Float32 = .nan
+  ) -> Offset {
+    let __start = PVSCatchState.startPVSCatchState(&fbb)
+    PVSCatchState.add(PHASE: PHASE, &fbb)
+    PVSCatchState.add(TOWER_SITE_ID: TOWER_SITE_ID, &fbb)
+    PVSCatchState.add(OFFSET_TOWER_M: OFFSET_TOWER_M, &fbb)
+    PVSCatchState.add(CLOSING_SPEED_M_S: CLOSING_SPEED_M_S, &fbb)
+    PVSCatchState.add(ARM_CLOSURE_FRACTION: ARM_CLOSURE_FRACTION, &fbb)
+    return PVSCatchState.endPVSCatchState(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.PHASE, fieldName: "PHASE", required: false, type: pvsCatchPhase.self)
+    try _v.visit(field: VT.TOWER_SITE_ID, fieldName: "TOWER_SITE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OFFSET_TOWER_M, fieldName: "OFFSET_TOWER_M", required: false, type: PVSVector.self)
+    try _v.visit(field: VT.CLOSING_SPEED_M_S, fieldName: "CLOSING_SPEED_M_S", required: false, type: Float32.self)
+    try _v.visit(field: VT.ARM_CLOSURE_FRACTION, fieldName: "ARM_CLOSURE_FRACTION", required: false, type: Float32.self)
+    _v.finish()
+  }
+}
+
 ///  Starts a session, or starts it over.
 public struct PVSStartState: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -510,6 +1114,9 @@ public struct PVSStartState: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     static let ORBIT_SIDE_INERTIAL: VOffset = 24
     static let FUEL_FRACTION: VOffset = 26
     static let CHECKPOINT: VOffset = 28
+    static let ASSEMBLY_CID: VOffset = 30
+    static let PAD_SITE_ID: VOffset = 32
+    static let ASSEMBLY_BYTES: VOffset = 34
   }
 
   ///  PVD.VEHICLE_ID of the vehicle to simulate.
@@ -548,7 +1155,16 @@ public struct PVSStartState: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   ///  given the session goes on from there and only VEHICLE_ID is read beside it.
   public var CHECKPOINT: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.CHECKPOINT, byteSize: 1) }
   public func withUnsafePointerToCheckpoint<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.CHECKPOINT, body: body) }
-  public static func startPVSStartState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
+  ///  CIDv1 of a compiled $VAS assembly for data-driven multi-part flight.
+  public var ASSEMBLY_CID: String? { let o = _accessor.offset(VT.ASSEMBLY_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ASSEMBLY_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ASSEMBLY_CID) }
+  ///  Real launch complex $SIT.ID for ON_PAD placement.
+  public var PAD_SITE_ID: String? { let o = _accessor.offset(VT.PAD_SITE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PAD_SITE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PAD_SITE_ID) }
+  ///  Optional inline compiled $VAS bytes for offline/unsaved VAB test flights.
+  public var ASSEMBLY_BYTES: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.ASSEMBLY_BYTES, byteSize: 1) }
+  public func withUnsafePointerToAssemblyBytes<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.ASSEMBLY_BYTES, body: body) }
+  public static func startPVSStartState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 16) }
   public static func add(VEHICLE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VEHICLE_ID, at: VT.VEHICLE_ID) }
   public static func add(EPOCH_TAI_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EPOCH_TAI_S, def: .nan, at: VT.EPOCH_TAI_S) }
   public static func add(CENTER_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_NAIF_ID, def: 0, at: VT.CENTER_NAIF_ID) }
@@ -562,6 +1178,9 @@ public struct PVSStartState: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public static func add(ORBIT_SIDE_INERTIAL: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let ORBIT_SIDE_INERTIAL = ORBIT_SIDE_INERTIAL else { return }; fbb.create(struct: ORBIT_SIDE_INERTIAL, position: VT.ORBIT_SIDE_INERTIAL) }
   public static func add(FUEL_FRACTION: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FUEL_FRACTION, def: .nan, at: VT.FUEL_FRACTION) }
   public static func addVectorOf(CHECKPOINT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CHECKPOINT, at: VT.CHECKPOINT) }
+  public static func add(ASSEMBLY_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ASSEMBLY_CID, at: VT.ASSEMBLY_CID) }
+  public static func add(PAD_SITE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PAD_SITE_ID, at: VT.PAD_SITE_ID) }
+  public static func addVectorOf(ASSEMBLY_BYTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ASSEMBLY_BYTES, at: VT.ASSEMBLY_BYTES) }
   public static func endPVSStartState(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPVSStartState(
     _ fbb: inout FlatBufferBuilder,
@@ -577,7 +1196,10 @@ public struct PVSStartState: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     ORBIT_NORMAL_INERTIAL: PVSVector? = nil,
     ORBIT_SIDE_INERTIAL: PVSVector? = nil,
     FUEL_FRACTION: Float32 = .nan,
-    CHECKPOINTVectorOffset CHECKPOINT: Offset = Offset()
+    CHECKPOINTVectorOffset CHECKPOINT: Offset = Offset(),
+    ASSEMBLY_CIDOffset ASSEMBLY_CID: Offset = Offset(),
+    PAD_SITE_IDOffset PAD_SITE_ID: Offset = Offset(),
+    ASSEMBLY_BYTESVectorOffset ASSEMBLY_BYTES: Offset = Offset()
   ) -> Offset {
     let __start = PVSStartState.startPVSStartState(&fbb)
     PVSStartState.add(VEHICLE_ID: VEHICLE_ID, &fbb)
@@ -593,6 +1215,9 @@ public struct PVSStartState: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     PVSStartState.add(ORBIT_SIDE_INERTIAL: ORBIT_SIDE_INERTIAL, &fbb)
     PVSStartState.add(FUEL_FRACTION: FUEL_FRACTION, &fbb)
     PVSStartState.addVectorOf(CHECKPOINT: CHECKPOINT, &fbb)
+    PVSStartState.add(ASSEMBLY_CID: ASSEMBLY_CID, &fbb)
+    PVSStartState.add(PAD_SITE_ID: PAD_SITE_ID, &fbb)
+    PVSStartState.addVectorOf(ASSEMBLY_BYTES: ASSEMBLY_BYTES, &fbb)
     return PVSStartState.endPVSStartState(&fbb, start: __start)
   }
 
@@ -611,6 +1236,9 @@ public struct PVSStartState: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     try _v.visit(field: VT.ORBIT_SIDE_INERTIAL, fieldName: "ORBIT_SIDE_INERTIAL", required: false, type: PVSVector.self)
     try _v.visit(field: VT.FUEL_FRACTION, fieldName: "FUEL_FRACTION", required: false, type: Float32.self)
     try _v.visit(field: VT.CHECKPOINT, fieldName: "CHECKPOINT", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.ASSEMBLY_CID, fieldName: "ASSEMBLY_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PAD_SITE_ID, fieldName: "PAD_SITE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ASSEMBLY_BYTES, fieldName: "ASSEMBLY_BYTES", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
     _v.finish()
   }
 }
@@ -653,6 +1281,13 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     static let TURRET_PITCH_RAD: VOffset = 46
     static let FIRE_PRIMARY: VOffset = 48
     static let FIRE_SECONDARY: VOffset = 50
+    static let STAGE_TRIGGER: VOffset = 52
+    static let ABORT_TRIGGER: VOffset = 54
+    static let RELEASE_CLAMPS: VOffset = 56
+    static let DEPLOY_CHUTES: VOffset = 58
+    static let RCS_ENABLED: VOffset = 60
+    static let ACTION_GROUP_MASK: VOffset = 62
+    static let GRID_FIN_GAIN: VOffset = 64
   }
 
   ///  -1 to 1; positive raises the nose.
@@ -706,7 +1341,21 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   ///  True fires the main weapon, or the secondary one, whenever it is ready.
   public var FIRE_PRIMARY: Bool { let o = _accessor.offset(VT.FIRE_PRIMARY); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
   public var FIRE_SECONDARY: Bool { let o = _accessor.offset(VT.FIRE_SECONDARY); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startPVSControls(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
+  ///  True triggers the next staging event in the compiled assembly.
+  public var STAGE_TRIGGER: Bool { let o = _accessor.offset(VT.STAGE_TRIGGER); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True initiates launch escape / flight abort sequence.
+  public var ABORT_TRIGGER: Bool { let o = _accessor.offset(VT.ABORT_TRIGGER); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True commands release of pad hold-down clamps once thrust permits.
+  public var RELEASE_CLAMPS: Bool { let o = _accessor.offset(VT.RELEASE_CLAMPS); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True commands next parachute stage deployment.
+  public var DEPLOY_CHUTES: Bool { let o = _accessor.offset(VT.DEPLOY_CHUTES); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True enables reaction control thrusters.
+  public var RCS_ENABLED: Bool { let o = _accessor.offset(VT.RCS_ENABLED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Bitmask of active $VAS flight action groups (bit i = group i).
+  public var ACTION_GROUP_MASK: UInt32 { let o = _accessor.offset(VT.ACTION_GROUP_MASK); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Aerodynamic grid-fin / body-flap control authority gain [0, 1].
+  public var GRID_FIN_GAIN: Float32 { let o = _accessor.offset(VT.GRID_FIN_GAIN); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public static func startPVSControls(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 31) }
   public static func add(PITCH: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PITCH, def: 0.0, at: VT.PITCH) }
   public static func add(ROLL: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROLL, def: 0.0, at: VT.ROLL) }
   public static func add(YAW: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: YAW, def: 0.0, at: VT.YAW) }
@@ -736,6 +1385,18 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
    at: VT.FIRE_PRIMARY) }
   public static func add(FIRE_SECONDARY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIRE_SECONDARY, def: false,
    at: VT.FIRE_SECONDARY) }
+  public static func add(STAGE_TRIGGER: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STAGE_TRIGGER, def: false,
+   at: VT.STAGE_TRIGGER) }
+  public static func add(ABORT_TRIGGER: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ABORT_TRIGGER, def: false,
+   at: VT.ABORT_TRIGGER) }
+  public static func add(RELEASE_CLAMPS: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RELEASE_CLAMPS, def: false,
+   at: VT.RELEASE_CLAMPS) }
+  public static func add(DEPLOY_CHUTES: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPLOY_CHUTES, def: false,
+   at: VT.DEPLOY_CHUTES) }
+  public static func add(RCS_ENABLED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RCS_ENABLED, def: false,
+   at: VT.RCS_ENABLED) }
+  public static func add(ACTION_GROUP_MASK: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ACTION_GROUP_MASK, def: 0, at: VT.ACTION_GROUP_MASK) }
+  public static func add(GRID_FIN_GAIN: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GRID_FIN_GAIN, def: .nan, at: VT.GRID_FIN_GAIN) }
   public static func endPVSControls(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPVSControls(
     _ fbb: inout FlatBufferBuilder,
@@ -762,7 +1423,14 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     TURRET_YAW_RAD: Float32 = .nan,
     TURRET_PITCH_RAD: Float32 = .nan,
     FIRE_PRIMARY: Bool = false,
-    FIRE_SECONDARY: Bool = false
+    FIRE_SECONDARY: Bool = false,
+    STAGE_TRIGGER: Bool = false,
+    ABORT_TRIGGER: Bool = false,
+    RELEASE_CLAMPS: Bool = false,
+    DEPLOY_CHUTES: Bool = false,
+    RCS_ENABLED: Bool = false,
+    ACTION_GROUP_MASK: UInt32 = 0,
+    GRID_FIN_GAIN: Float32 = .nan
   ) -> Offset {
     let __start = PVSControls.startPVSControls(&fbb)
     PVSControls.add(PITCH: PITCH, &fbb)
@@ -789,6 +1457,13 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     PVSControls.add(TURRET_PITCH_RAD: TURRET_PITCH_RAD, &fbb)
     PVSControls.add(FIRE_PRIMARY: FIRE_PRIMARY, &fbb)
     PVSControls.add(FIRE_SECONDARY: FIRE_SECONDARY, &fbb)
+    PVSControls.add(STAGE_TRIGGER: STAGE_TRIGGER, &fbb)
+    PVSControls.add(ABORT_TRIGGER: ABORT_TRIGGER, &fbb)
+    PVSControls.add(RELEASE_CLAMPS: RELEASE_CLAMPS, &fbb)
+    PVSControls.add(DEPLOY_CHUTES: DEPLOY_CHUTES, &fbb)
+    PVSControls.add(RCS_ENABLED: RCS_ENABLED, &fbb)
+    PVSControls.add(ACTION_GROUP_MASK: ACTION_GROUP_MASK, &fbb)
+    PVSControls.add(GRID_FIN_GAIN: GRID_FIN_GAIN, &fbb)
     return PVSControls.endPVSControls(&fbb, start: __start)
   }
 
@@ -818,6 +1493,13 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     try _v.visit(field: VT.TURRET_PITCH_RAD, fieldName: "TURRET_PITCH_RAD", required: false, type: Float32.self)
     try _v.visit(field: VT.FIRE_PRIMARY, fieldName: "FIRE_PRIMARY", required: false, type: Bool.self)
     try _v.visit(field: VT.FIRE_SECONDARY, fieldName: "FIRE_SECONDARY", required: false, type: Bool.self)
+    try _v.visit(field: VT.STAGE_TRIGGER, fieldName: "STAGE_TRIGGER", required: false, type: Bool.self)
+    try _v.visit(field: VT.ABORT_TRIGGER, fieldName: "ABORT_TRIGGER", required: false, type: Bool.self)
+    try _v.visit(field: VT.RELEASE_CLAMPS, fieldName: "RELEASE_CLAMPS", required: false, type: Bool.self)
+    try _v.visit(field: VT.DEPLOY_CHUTES, fieldName: "DEPLOY_CHUTES", required: false, type: Bool.self)
+    try _v.visit(field: VT.RCS_ENABLED, fieldName: "RCS_ENABLED", required: false, type: Bool.self)
+    try _v.visit(field: VT.ACTION_GROUP_MASK, fieldName: "ACTION_GROUP_MASK", required: false, type: UInt32.self)
+    try _v.visit(field: VT.GRID_FIN_GAIN, fieldName: "GRID_FIN_GAIN", required: false, type: Float32.self)
     _v.finish()
   }
 }
@@ -1248,6 +1930,7 @@ public struct PVSInput: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     static let AIR: VOffset = 20
     static let GROUND: VOffset = 22
     static let WANT_CHECKPOINT: VOffset = 24
+    static let OCEAN: VOffset = 26
   }
 
   ///  Present on the first call of a session and to start over. The state is set
@@ -1279,7 +1962,9 @@ public struct PVSInput: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
   public var GROUND: PVSGround? { let o = _accessor.offset(VT.GROUND); return o == 0 ? nil : PVSGround(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   ///  Asks for PVSOutput.CHECKPOINT.
   public var WANT_CHECKPOINT: Bool { let o = _accessor.offset(VT.WANT_CHECKPOINT); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startPVSInput(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  ///  Deterministic ocean sea-state summary for splashdown buoyancy solvers.
+  public var OCEAN: PVSOceanState? { let o = _accessor.offset(VT.OCEAN); return o == 0 ? nil : PVSOceanState(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startPVSInput(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
   public static func add(START: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: START, at: VT.START) }
   public static func add(SIM_TIME_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIM_TIME_S, def: 0.0, at: VT.SIM_TIME_S) }
   public static func add(STEP_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STEP_S, def: .nan, at: VT.STEP_S) }
@@ -1292,6 +1977,7 @@ public struct PVSInput: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
   public static func add(GROUND: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GROUND, at: VT.GROUND) }
   public static func add(WANT_CHECKPOINT: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WANT_CHECKPOINT, def: false,
    at: VT.WANT_CHECKPOINT) }
+  public static func add(OCEAN: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OCEAN, at: VT.OCEAN) }
   public static func endPVSInput(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPVSInput(
     _ fbb: inout FlatBufferBuilder,
@@ -1305,7 +1991,8 @@ public struct PVSInput: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     GRAVITY_FIXED_M_S2: PVSVector? = nil,
     AIROffset AIR: Offset = Offset(),
     GROUNDOffset GROUND: Offset = Offset(),
-    WANT_CHECKPOINT: Bool = false
+    WANT_CHECKPOINT: Bool = false,
+    OCEANOffset OCEAN: Offset = Offset()
   ) -> Offset {
     let __start = PVSInput.startPVSInput(&fbb)
     PVSInput.add(START: START, &fbb)
@@ -1319,6 +2006,7 @@ public struct PVSInput: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     PVSInput.add(AIR: AIR, &fbb)
     PVSInput.add(GROUND: GROUND, &fbb)
     PVSInput.add(WANT_CHECKPOINT: WANT_CHECKPOINT, &fbb)
+    PVSInput.add(OCEAN: OCEAN, &fbb)
     return PVSInput.endPVSInput(&fbb, start: __start)
   }
 
@@ -1335,6 +2023,7 @@ public struct PVSInput: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     try _v.visit(field: VT.AIR, fieldName: "AIR", required: false, type: ForwardOffset<PVSAir>.self)
     try _v.visit(field: VT.GROUND, fieldName: "GROUND", required: false, type: ForwardOffset<PVSGround>.self)
     try _v.visit(field: VT.WANT_CHECKPOINT, fieldName: "WANT_CHECKPOINT", required: false, type: Bool.self)
+    try _v.visit(field: VT.OCEAN, fieldName: "OCEAN", required: false, type: ForwardOffset<PVSOceanState>.self)
     _v.finish()
   }
 }
@@ -1380,6 +2069,14 @@ public struct PVSInstruments: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     static let TARGET_DISTANCE_M: VOffset = 54
     static let TARGET_SPEED_M_S: VOffset = 56
     static let TIME_TO_ARRIVAL_S: VOffset = 58
+    static let DYNAMIC_PRESSURE_PA: VOffset = 60
+    static let STAGNATION_HEAT_FLUX_W_M2: VOffset = 62
+    static let ACTIVE_STAGE_INDEX: VOffset = 64
+    static let TWR_CURRENT: VOffset = 66
+    static let PROGRADE_BODY: VOffset = 68
+    static let RADIAL_OUT_BODY: VOffset = 70
+    static let NORMAL_BODY: VOffset = 72
+    static let TARGET_BODY: VOffset = 74
   }
 
   public var INDICATED_AIRSPEED_M_S: Float32 { let o = _accessor.offset(VT.INDICATED_AIRSPEED_M_S); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
@@ -1437,7 +2134,24 @@ public struct PVSInstruments: FlatBufferVerifiableTable, FlatbuffersVectorInitia
   public var TARGET_SPEED_M_S: Double { let o = _accessor.offset(VT.TARGET_SPEED_M_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Until TRANSFER_TO_TARGET is in orbit there, s.
   public var TIME_TO_ARRIVAL_S: Double { let o = _accessor.offset(VT.TIME_TO_ARRIVAL_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startPVSInstruments(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 28) }
+  ///  Freestream aerodynamic dynamic pressure, Pa.
+  public var DYNAMIC_PRESSURE_PA: Double { let o = _accessor.offset(VT.DYNAMIC_PRESSURE_PA); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Convective stagnation heat flux (Sutton-Graves), W/m^2.
+  public var STAGNATION_HEAT_FLUX_W_M2: Double { let o = _accessor.offset(VT.STAGNATION_HEAT_FLUX_W_M2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Active flight stage index (0 = liftoff stage); -1 when unstaged.
+  public var ACTIVE_STAGE_INDEX: Int16 { let o = _accessor.offset(VT.ACTIVE_STAGE_INDEX); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  ///  Current thrust-to-weight ratio relative to local gravity.
+  public var TWR_CURRENT: Float32 { let o = _accessor.offset(VT.TWR_CURRENT); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Unit navball direction vectors in body axes (computed in WASM, zero JS orbital math).
+  public var PROGRADE_BODY: PVSVector? { let o = _accessor.offset(VT.PROGRADE_BODY); return o == 0 ? nil : _accessor.readBuffer(of: PVSVector.self, at: o) }
+  public var mutableProgradeBody: PVSVector_Mutable? { let o = _accessor.offset(VT.PROGRADE_BODY); return o == 0 ? nil : PVSVector_Mutable(_accessor.bb, o: o + _accessor.position) }
+  public var RADIAL_OUT_BODY: PVSVector? { let o = _accessor.offset(VT.RADIAL_OUT_BODY); return o == 0 ? nil : _accessor.readBuffer(of: PVSVector.self, at: o) }
+  public var mutableRadialOutBody: PVSVector_Mutable? { let o = _accessor.offset(VT.RADIAL_OUT_BODY); return o == 0 ? nil : PVSVector_Mutable(_accessor.bb, o: o + _accessor.position) }
+  public var NORMAL_BODY: PVSVector? { let o = _accessor.offset(VT.NORMAL_BODY); return o == 0 ? nil : _accessor.readBuffer(of: PVSVector.self, at: o) }
+  public var mutableNormalBody: PVSVector_Mutable? { let o = _accessor.offset(VT.NORMAL_BODY); return o == 0 ? nil : PVSVector_Mutable(_accessor.bb, o: o + _accessor.position) }
+  public var TARGET_BODY: PVSVector? { let o = _accessor.offset(VT.TARGET_BODY); return o == 0 ? nil : _accessor.readBuffer(of: PVSVector.self, at: o) }
+  public var mutableTargetBody: PVSVector_Mutable? { let o = _accessor.offset(VT.TARGET_BODY); return o == 0 ? nil : PVSVector_Mutable(_accessor.bb, o: o + _accessor.position) }
+  public static func startPVSInstruments(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 36) }
   public static func add(INDICATED_AIRSPEED_M_S: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INDICATED_AIRSPEED_M_S, def: .nan, at: VT.INDICATED_AIRSPEED_M_S) }
   public static func add(TRUE_AIRSPEED_M_S: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRUE_AIRSPEED_M_S, def: .nan, at: VT.TRUE_AIRSPEED_M_S) }
   public static func add(MACH: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MACH, def: .nan, at: VT.MACH) }
@@ -1466,6 +2180,14 @@ public struct PVSInstruments: FlatBufferVerifiableTable, FlatbuffersVectorInitia
   public static func add(TARGET_DISTANCE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TARGET_DISTANCE_M, def: .nan, at: VT.TARGET_DISTANCE_M) }
   public static func add(TARGET_SPEED_M_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TARGET_SPEED_M_S, def: .nan, at: VT.TARGET_SPEED_M_S) }
   public static func add(TIME_TO_ARRIVAL_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TIME_TO_ARRIVAL_S, def: .nan, at: VT.TIME_TO_ARRIVAL_S) }
+  public static func add(DYNAMIC_PRESSURE_PA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DYNAMIC_PRESSURE_PA, def: .nan, at: VT.DYNAMIC_PRESSURE_PA) }
+  public static func add(STAGNATION_HEAT_FLUX_W_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STAGNATION_HEAT_FLUX_W_M2, def: .nan, at: VT.STAGNATION_HEAT_FLUX_W_M2) }
+  public static func add(ACTIVE_STAGE_INDEX: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ACTIVE_STAGE_INDEX, def: -1, at: VT.ACTIVE_STAGE_INDEX) }
+  public static func add(TWR_CURRENT: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TWR_CURRENT, def: .nan, at: VT.TWR_CURRENT) }
+  public static func add(PROGRADE_BODY: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let PROGRADE_BODY = PROGRADE_BODY else { return }; fbb.create(struct: PROGRADE_BODY, position: VT.PROGRADE_BODY) }
+  public static func add(RADIAL_OUT_BODY: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let RADIAL_OUT_BODY = RADIAL_OUT_BODY else { return }; fbb.create(struct: RADIAL_OUT_BODY, position: VT.RADIAL_OUT_BODY) }
+  public static func add(NORMAL_BODY: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let NORMAL_BODY = NORMAL_BODY else { return }; fbb.create(struct: NORMAL_BODY, position: VT.NORMAL_BODY) }
+  public static func add(TARGET_BODY: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let TARGET_BODY = TARGET_BODY else { return }; fbb.create(struct: TARGET_BODY, position: VT.TARGET_BODY) }
   public static func endPVSInstruments(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPVSInstruments(
     _ fbb: inout FlatBufferBuilder,
@@ -1496,7 +2218,15 @@ public struct PVSInstruments: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     INERTIAL_SPEED_M_S: Double = .nan,
     TARGET_DISTANCE_M: Double = .nan,
     TARGET_SPEED_M_S: Double = .nan,
-    TIME_TO_ARRIVAL_S: Double = .nan
+    TIME_TO_ARRIVAL_S: Double = .nan,
+    DYNAMIC_PRESSURE_PA: Double = .nan,
+    STAGNATION_HEAT_FLUX_W_M2: Double = .nan,
+    ACTIVE_STAGE_INDEX: Int16 = -1,
+    TWR_CURRENT: Float32 = .nan,
+    PROGRADE_BODY: PVSVector? = nil,
+    RADIAL_OUT_BODY: PVSVector? = nil,
+    NORMAL_BODY: PVSVector? = nil,
+    TARGET_BODY: PVSVector? = nil
   ) -> Offset {
     let __start = PVSInstruments.startPVSInstruments(&fbb)
     PVSInstruments.add(INDICATED_AIRSPEED_M_S: INDICATED_AIRSPEED_M_S, &fbb)
@@ -1527,6 +2257,14 @@ public struct PVSInstruments: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     PVSInstruments.add(TARGET_DISTANCE_M: TARGET_DISTANCE_M, &fbb)
     PVSInstruments.add(TARGET_SPEED_M_S: TARGET_SPEED_M_S, &fbb)
     PVSInstruments.add(TIME_TO_ARRIVAL_S: TIME_TO_ARRIVAL_S, &fbb)
+    PVSInstruments.add(DYNAMIC_PRESSURE_PA: DYNAMIC_PRESSURE_PA, &fbb)
+    PVSInstruments.add(STAGNATION_HEAT_FLUX_W_M2: STAGNATION_HEAT_FLUX_W_M2, &fbb)
+    PVSInstruments.add(ACTIVE_STAGE_INDEX: ACTIVE_STAGE_INDEX, &fbb)
+    PVSInstruments.add(TWR_CURRENT: TWR_CURRENT, &fbb)
+    PVSInstruments.add(PROGRADE_BODY: PROGRADE_BODY, &fbb)
+    PVSInstruments.add(RADIAL_OUT_BODY: RADIAL_OUT_BODY, &fbb)
+    PVSInstruments.add(NORMAL_BODY: NORMAL_BODY, &fbb)
+    PVSInstruments.add(TARGET_BODY: TARGET_BODY, &fbb)
     return PVSInstruments.endPVSInstruments(&fbb, start: __start)
   }
 
@@ -1560,6 +2298,14 @@ public struct PVSInstruments: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     try _v.visit(field: VT.TARGET_DISTANCE_M, fieldName: "TARGET_DISTANCE_M", required: false, type: Double.self)
     try _v.visit(field: VT.TARGET_SPEED_M_S, fieldName: "TARGET_SPEED_M_S", required: false, type: Double.self)
     try _v.visit(field: VT.TIME_TO_ARRIVAL_S, fieldName: "TIME_TO_ARRIVAL_S", required: false, type: Double.self)
+    try _v.visit(field: VT.DYNAMIC_PRESSURE_PA, fieldName: "DYNAMIC_PRESSURE_PA", required: false, type: Double.self)
+    try _v.visit(field: VT.STAGNATION_HEAT_FLUX_W_M2, fieldName: "STAGNATION_HEAT_FLUX_W_M2", required: false, type: Double.self)
+    try _v.visit(field: VT.ACTIVE_STAGE_INDEX, fieldName: "ACTIVE_STAGE_INDEX", required: false, type: Int16.self)
+    try _v.visit(field: VT.TWR_CURRENT, fieldName: "TWR_CURRENT", required: false, type: Float32.self)
+    try _v.visit(field: VT.PROGRADE_BODY, fieldName: "PROGRADE_BODY", required: false, type: PVSVector.self)
+    try _v.visit(field: VT.RADIAL_OUT_BODY, fieldName: "RADIAL_OUT_BODY", required: false, type: PVSVector.self)
+    try _v.visit(field: VT.NORMAL_BODY, fieldName: "NORMAL_BODY", required: false, type: PVSVector.self)
+    try _v.visit(field: VT.TARGET_BODY, fieldName: "TARGET_BODY", required: false, type: PVSVector.self)
     _v.finish()
   }
 }
@@ -1993,6 +2739,12 @@ public struct PVSOutput: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     static let CHECKPOINT: VOffset = 52
     static let WEAPONS: VOffset = 54
     static let SHOTS: VOffset = 56
+    static let STAGE_SEPARATION_EVENTS: VOffset = 58
+    static let BREAKUP_EVENTS: VOffset = 60
+    static let PARACHUTE_STATES: VOffset = 62
+    static let BUOYANCY_STATE: VOffset = 64
+    static let CATCH_STATE: VOffset = 66
+    static let CLAMPS_LOCKED: VOffset = 68
   }
 
   public var SIM_TIME_S: Double { let o = _accessor.offset(VT.SIM_TIME_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
@@ -2054,7 +2806,19 @@ public struct PVSOutput: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   public var WEAPONS: FlatbufferVector<PVSWeaponState> { return _accessor.vector(at: VT.WEAPONS, byteSize: 4) }
   ///  Every shot fired during this call. Empty is none.
   public var SHOTS: FlatbufferVector<PVSShot> { return _accessor.vector(at: VT.SHOTS, byteSize: 4) }
-  public static func startPVSOutput(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 27) }
+  ///  Stage, booster, or fairing separations occurring during this step.
+  public var STAGE_SEPARATION_EVENTS: FlatbufferVector<PVSStageSeparationEvent> { return _accessor.vector(at: VT.STAGE_SEPARATION_EVENTS, byteSize: 4) }
+  ///  Lightweight structural/thermal/impact failure triggers feeding $BLT/$DMG.
+  public var BREAKUP_EVENTS: FlatbufferVector<PVSBreakupEvent> { return _accessor.vector(at: VT.BREAKUP_EVENTS, byteSize: 4) }
+  ///  Live parachute canopy states for single-draw ParachuteBatch rendering.
+  public var PARACHUTE_STATES: FlatbufferVector<PVSParachuteState> { return _accessor.vector(at: VT.PARACHUTE_STATES, byteSize: 4) }
+  ///  Ocean splashdown buoyancy and uprighting state when over water.
+  public var BUOYANCY_STATE: PVSBuoyancyState? { let o = _accessor.offset(VT.BUOYANCY_STATE); return o == 0 ? nil : PVSBuoyancyState(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Booster tower catch corridor and capture state.
+  public var CATCH_STATE: PVSCatchState? { let o = _accessor.offset(VT.CATCH_STATE); return o == 0 ? nil : PVSCatchState(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  True while pad hold-down clamps mechanically restrain the vehicle.
+  public var CLAMPS_LOCKED: Bool { let o = _accessor.offset(VT.CLAMPS_LOCKED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startPVSOutput(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 33) }
   public static func add(SIM_TIME_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIM_TIME_S, def: 0.0, at: VT.SIM_TIME_S) }
   public static func add(EPOCH_TAI_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EPOCH_TAI_S, def: .nan, at: VT.EPOCH_TAI_S) }
   public static func add(CENTER_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_NAIF_ID, def: 0, at: VT.CENTER_NAIF_ID) }
@@ -2082,6 +2846,13 @@ public struct PVSOutput: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   public static func addVectorOf(CHECKPOINT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CHECKPOINT, at: VT.CHECKPOINT) }
   public static func addVectorOf(WEAPONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WEAPONS, at: VT.WEAPONS) }
   public static func addVectorOf(SHOTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SHOTS, at: VT.SHOTS) }
+  public static func addVectorOf(STAGE_SEPARATION_EVENTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STAGE_SEPARATION_EVENTS, at: VT.STAGE_SEPARATION_EVENTS) }
+  public static func addVectorOf(BREAKUP_EVENTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BREAKUP_EVENTS, at: VT.BREAKUP_EVENTS) }
+  public static func addVectorOf(PARACHUTE_STATES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARACHUTE_STATES, at: VT.PARACHUTE_STATES) }
+  public static func add(BUOYANCY_STATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BUOYANCY_STATE, at: VT.BUOYANCY_STATE) }
+  public static func add(CATCH_STATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CATCH_STATE, at: VT.CATCH_STATE) }
+  public static func add(CLAMPS_LOCKED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CLAMPS_LOCKED, def: false,
+   at: VT.CLAMPS_LOCKED) }
   public static func endPVSOutput(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPVSOutput(
     _ fbb: inout FlatBufferBuilder,
@@ -2111,7 +2882,13 @@ public struct PVSOutput: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     GROUND_PATCH_ID: UInt32 = 0,
     CHECKPOINTVectorOffset CHECKPOINT: Offset = Offset(),
     WEAPONSVectorOffset WEAPONS: Offset = Offset(),
-    SHOTSVectorOffset SHOTS: Offset = Offset()
+    SHOTSVectorOffset SHOTS: Offset = Offset(),
+    STAGE_SEPARATION_EVENTSVectorOffset STAGE_SEPARATION_EVENTS: Offset = Offset(),
+    BREAKUP_EVENTSVectorOffset BREAKUP_EVENTS: Offset = Offset(),
+    PARACHUTE_STATESVectorOffset PARACHUTE_STATES: Offset = Offset(),
+    BUOYANCY_STATEOffset BUOYANCY_STATE: Offset = Offset(),
+    CATCH_STATEOffset CATCH_STATE: Offset = Offset(),
+    CLAMPS_LOCKED: Bool = false
   ) -> Offset {
     let __start = PVSOutput.startPVSOutput(&fbb)
     PVSOutput.add(SIM_TIME_S: SIM_TIME_S, &fbb)
@@ -2141,6 +2918,12 @@ public struct PVSOutput: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     PVSOutput.addVectorOf(CHECKPOINT: CHECKPOINT, &fbb)
     PVSOutput.addVectorOf(WEAPONS: WEAPONS, &fbb)
     PVSOutput.addVectorOf(SHOTS: SHOTS, &fbb)
+    PVSOutput.addVectorOf(STAGE_SEPARATION_EVENTS: STAGE_SEPARATION_EVENTS, &fbb)
+    PVSOutput.addVectorOf(BREAKUP_EVENTS: BREAKUP_EVENTS, &fbb)
+    PVSOutput.addVectorOf(PARACHUTE_STATES: PARACHUTE_STATES, &fbb)
+    PVSOutput.add(BUOYANCY_STATE: BUOYANCY_STATE, &fbb)
+    PVSOutput.add(CATCH_STATE: CATCH_STATE, &fbb)
+    PVSOutput.add(CLAMPS_LOCKED: CLAMPS_LOCKED, &fbb)
     return PVSOutput.endPVSOutput(&fbb, start: __start)
   }
 
@@ -2173,6 +2956,12 @@ public struct PVSOutput: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     try _v.visit(field: VT.CHECKPOINT, fieldName: "CHECKPOINT", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
     try _v.visit(field: VT.WEAPONS, fieldName: "WEAPONS", required: false, type: ForwardOffset<Vector<ForwardOffset<PVSWeaponState>, PVSWeaponState>>.self)
     try _v.visit(field: VT.SHOTS, fieldName: "SHOTS", required: false, type: ForwardOffset<Vector<ForwardOffset<PVSShot>, PVSShot>>.self)
+    try _v.visit(field: VT.STAGE_SEPARATION_EVENTS, fieldName: "STAGE_SEPARATION_EVENTS", required: false, type: ForwardOffset<Vector<ForwardOffset<PVSStageSeparationEvent>, PVSStageSeparationEvent>>.self)
+    try _v.visit(field: VT.BREAKUP_EVENTS, fieldName: "BREAKUP_EVENTS", required: false, type: ForwardOffset<Vector<ForwardOffset<PVSBreakupEvent>, PVSBreakupEvent>>.self)
+    try _v.visit(field: VT.PARACHUTE_STATES, fieldName: "PARACHUTE_STATES", required: false, type: ForwardOffset<Vector<ForwardOffset<PVSParachuteState>, PVSParachuteState>>.self)
+    try _v.visit(field: VT.BUOYANCY_STATE, fieldName: "BUOYANCY_STATE", required: false, type: ForwardOffset<PVSBuoyancyState>.self)
+    try _v.visit(field: VT.CATCH_STATE, fieldName: "CATCH_STATE", required: false, type: ForwardOffset<PVSCatchState>.self)
+    try _v.visit(field: VT.CLAMPS_LOCKED, fieldName: "CLAMPS_LOCKED", required: false, type: Bool.self)
     _v.finish()
   }
 }

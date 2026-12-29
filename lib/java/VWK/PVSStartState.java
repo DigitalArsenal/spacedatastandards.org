@@ -88,8 +88,29 @@ public final class PVSStartState extends com.google.flatbuffers.Table {
   public ByteVector checkpointVector(ByteVector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer CHECKPOINTAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
   public ByteBuffer CHECKPOINTInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
+  /**
+   * CIDv1 of a compiled $VAS assembly for data-driven multi-part flight.
+   */
+  public String ASSEMBLY_CID() { int o = __offset(30); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ASSEMBLY_CIDAsByteBuffer() { return __vector_as_bytebuffer(30, 1); }
+  public ByteBuffer ASSEMBLY_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 1); }
+  /**
+   * Real launch complex $SIT.ID for ON_PAD placement.
+   */
+  public String PAD_SITE_ID() { int o = __offset(32); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PAD_SITE_IDAsByteBuffer() { return __vector_as_bytebuffer(32, 1); }
+  public ByteBuffer PAD_SITE_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 32, 1); }
+  /**
+   * Optional inline compiled $VAS bytes for offline/unsaved VAB test flights.
+   */
+  public int ASSEMBLY_BYTES(int j) { int o = __offset(34); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int ASSEMBLY_BYTESLength() { int o = __offset(34); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector assemblyBytesVector() { return assemblyBytesVector(new ByteVector()); }
+  public ByteVector assemblyBytesVector(ByteVector obj) { int o = __offset(34); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer ASSEMBLY_BYTESAsByteBuffer() { return __vector_as_bytebuffer(34, 1); }
+  public ByteBuffer ASSEMBLY_BYTESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 34, 1); }
 
-  public static void startPVSStartState(FlatBufferBuilder builder) { builder.startTable(13); }
+  public static void startPVSStartState(FlatBufferBuilder builder) { builder.startTable(16); }
   public static void addVehicleId(FlatBufferBuilder builder, int VEHICLE_IDOffset) { builder.addOffset(0, VEHICLE_IDOffset, 0); }
   public static void addEpochTaiS(FlatBufferBuilder builder, double EPOCH_TAI_S) { builder.addDouble(1, EPOCH_TAI_S, Double.NaN); }
   public static void addCenterNaifId(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.addInt(2, CENTER_NAIF_ID, 0); }
@@ -106,6 +127,12 @@ public final class PVSStartState extends com.google.flatbuffers.Table {
   public static int createCheckpointVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createCheckpointVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startCheckpointVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addAssemblyCid(FlatBufferBuilder builder, int ASSEMBLY_CIDOffset) { builder.addOffset(13, ASSEMBLY_CIDOffset, 0); }
+  public static void addPadSiteId(FlatBufferBuilder builder, int PAD_SITE_IDOffset) { builder.addOffset(14, PAD_SITE_IDOffset, 0); }
+  public static void addAssemblyBytes(FlatBufferBuilder builder, int ASSEMBLY_BYTESOffset) { builder.addOffset(15, ASSEMBLY_BYTESOffset, 0); }
+  public static int createAssemblyBytesVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createAssemblyBytesVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startAssemblyBytesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static int endPVSStartState(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

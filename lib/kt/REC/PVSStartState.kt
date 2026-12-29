@@ -168,6 +168,51 @@ class PVSStartState : Table() {
         }
     val checkpointAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(28, 1)
     fun checkpointInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 28, 1)
+    /**
+     * CIDv1 of a compiled $VAS assembly for data-driven multi-part flight.
+     */
+    val assemblyCid : String?
+        get() {
+            val o = __offset(30)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val assemblyCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(30, 1)
+    fun assemblyCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 30, 1)
+    /**
+     * Real launch complex $SIT.ID for ON_PAD placement.
+     */
+    val padSiteId : String?
+        get() {
+            val o = __offset(32)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val padSiteIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(32, 1)
+    fun padSiteIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 32, 1)
+    /**
+     * Optional inline compiled $VAS bytes for offline/unsaved VAB test flights.
+     */
+    fun assemblyBytes(j: Int) : UByte {
+        val o = __offset(34)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1).toUByte()
+        } else {
+            0u
+        }
+    }
+    val assemblyBytesLength : Int
+        get() {
+            val o = __offset(34); return if (o != 0) __vector_len(o) else 0
+        }
+    val assemblyBytesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(34, 1)
+    fun assemblyBytesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 34, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPVSStartState(_bb: ByteBuffer): PVSStartState = getRootAsPVSStartState(_bb, PVSStartState())
@@ -175,7 +220,7 @@ class PVSStartState : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun startPVSStartState(builder: FlatBufferBuilder) = builder.startTable(13)
+        fun startPVSStartState(builder: FlatBufferBuilder) = builder.startTable(16)
         fun addVEHICLEID(builder: FlatBufferBuilder, vehicleId: Int) = builder.addOffset(0, vehicleId, 0)
         fun addEPOCHTAIS(builder: FlatBufferBuilder, epochTaiS: Double) = builder.addDouble(1, epochTaiS, Double.NaN)
         fun addCENTERNAIFID(builder: FlatBufferBuilder, centerNaifId: Int) = builder.addInt(2, centerNaifId, 0)
@@ -198,6 +243,18 @@ class PVSStartState : Table() {
             return builder.endVector()
         }
         fun startCheckpointVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addASSEMBLYCID(builder: FlatBufferBuilder, assemblyCid: Int) = builder.addOffset(13, assemblyCid, 0)
+        fun addPADSITEID(builder: FlatBufferBuilder, padSiteId: Int) = builder.addOffset(14, padSiteId, 0)
+        fun addASSEMBLYBYTES(builder: FlatBufferBuilder, assemblyBytes: Int) = builder.addOffset(15, assemblyBytes, 0)
+        @kotlin.ExperimentalUnsignedTypes
+        fun createAssemblyBytesVector(builder: FlatBufferBuilder, data: UByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i].toByte())
+            }
+            return builder.endVector()
+        }
+        fun startAssemblyBytesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun endPVSStartState(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -161,8 +161,20 @@ class PVSInput(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # Deterministic ocean sea-state summary for splashdown buoyancy solvers.
+    # PVSInput
+    def OCEAN(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from PVSOceanState import PVSOceanState
+            obj = PVSOceanState()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def PVSInputStart(builder):
-    builder.StartObject(11)
+    builder.StartObject(12)
 
 def Start(builder):
     PVSInputStart(builder)
@@ -245,6 +257,12 @@ def PVSInputAddWANT_CHECKPOINT(builder, WANT_CHECKPOINT):
 def AddWANT_CHECKPOINT(builder, WANT_CHECKPOINT):
     PVSInputAddWANT_CHECKPOINT(builder, WANT_CHECKPOINT)
 
+def PVSInputAddOCEAN(builder, OCEAN):
+    builder.PrependUOffsetTRelativeSlot(11, flatbuffers.number_types.UOffsetTFlags.py_type(OCEAN), 0)
+
+def AddOCEAN(builder, OCEAN):
+    PVSInputAddOCEAN(builder, OCEAN)
+
 def PVSInputEnd(builder):
     return builder.EndObject()
 
@@ -255,6 +273,7 @@ import PVSAir
 import PVSBody
 import PVSControls
 import PVSGround
+import PVSOceanState
 import PVSStartState
 import PVSVector
 try:
@@ -278,6 +297,7 @@ class PVSInputT(object):
         AIR = None,
         GROUND = None,
         WANT_CHECKPOINT = False,
+        OCEAN = None,
     ):
         self.START = START  # type: Optional[PVSStartState.PVSStartStateT]
         self.SIM_TIME_S = SIM_TIME_S  # type: float
@@ -290,6 +310,7 @@ class PVSInputT(object):
         self.AIR = AIR  # type: Optional[PVSAir.PVSAirT]
         self.GROUND = GROUND  # type: Optional[PVSGround.PVSGroundT]
         self.WANT_CHECKPOINT = WANT_CHECKPOINT  # type: bool
+        self.OCEAN = OCEAN  # type: Optional[PVSOceanState.PVSOceanStateT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -335,6 +356,8 @@ class PVSInputT(object):
         if PVSInput.GROUND() is not None:
             self.GROUND = PVSGround.PVSGroundT.InitFromObj(PVSInput.GROUND())
         self.WANT_CHECKPOINT = PVSInput.WANT_CHECKPOINT()
+        if PVSInput.OCEAN() is not None:
+            self.OCEAN = PVSOceanState.PVSOceanStateT.InitFromObj(PVSInput.OCEAN())
 
     # PVSInputT
     def Pack(self, builder):
@@ -354,6 +377,8 @@ class PVSInputT(object):
             AIR = self.AIR.Pack(builder)
         if self.GROUND is not None:
             GROUND = self.GROUND.Pack(builder)
+        if self.OCEAN is not None:
+            OCEAN = self.OCEAN.Pack(builder)
         PVSInputStart(builder)
         if self.START is not None:
             PVSInputAddSTART(builder, START)
@@ -373,5 +398,7 @@ class PVSInputT(object):
         if self.GROUND is not None:
             PVSInputAddGROUND(builder, GROUND)
         PVSInputAddWANT_CHECKPOINT(builder, self.WANT_CHECKPOINT)
+        if self.OCEAN is not None:
+            PVSInputAddOCEAN(builder, OCEAN)
         PVSInput = PVSInputEnd(builder)
         return PVSInput

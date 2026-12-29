@@ -9,35 +9,62 @@ type visualAssetPartKind int8
 
 const (
 	/// Not stated.
-	visualAssetPartKindUNSPECIFIED visualAssetPartKind = 0
+	visualAssetPartKindUNSPECIFIED    visualAssetPartKind = 0
 	/// A stage of the vehicle, numbered by STAGE_NUMBER.
-	visualAssetPartKindSTAGE       visualAssetPartKind = 1
+	visualAssetPartKindSTAGE          visualAssetPartKind = 1
 	/// A strap-on booster.
-	visualAssetPartKindBOOSTER     visualAssetPartKind = 2
+	visualAssetPartKindBOOSTER        visualAssetPartKind = 2
 	/// A payload fairing or one of its panels.
-	visualAssetPartKindFAIRING     visualAssetPartKind = 3
+	visualAssetPartKindFAIRING        visualAssetPartKind = 3
 	/// A capsule, crewed or not.
-	visualAssetPartKindCAPSULE     visualAssetPartKind = 4
+	visualAssetPartKindCAPSULE        visualAssetPartKind = 4
 	/// A part of a kind not listed here; NAME says what it is.
-	visualAssetPartKindOTHER       visualAssetPartKind = 5
+	visualAssetPartKindOTHER          visualAssetPartKind = 5
+	visualAssetPartKindENGINE_CLUSTER visualAssetPartKind = 6
+	visualAssetPartKindINTERSTAGE     visualAssetPartKind = 7
+	visualAssetPartKindGRID_FIN       visualAssetPartKind = 8
+	visualAssetPartKindLANDING_LEG    visualAssetPartKind = 9
+	visualAssetPartKindPARACHUTE      visualAssetPartKind = 10
+	visualAssetPartKindDOCKING_PORT   visualAssetPartKind = 11
+	visualAssetPartKindROBOTIC_ARM    visualAssetPartKind = 12
+	visualAssetPartKindOUTPOST_MODULE visualAssetPartKind = 13
+	visualAssetPartKindPAD_STRUCTURE  visualAssetPartKind = 14
 )
 
 var EnumNamesvisualAssetPartKind = map[visualAssetPartKind]string{
-	visualAssetPartKindUNSPECIFIED: "UNSPECIFIED",
-	visualAssetPartKindSTAGE:       "STAGE",
-	visualAssetPartKindBOOSTER:     "BOOSTER",
-	visualAssetPartKindFAIRING:     "FAIRING",
-	visualAssetPartKindCAPSULE:     "CAPSULE",
-	visualAssetPartKindOTHER:       "OTHER",
+	visualAssetPartKindUNSPECIFIED:    "UNSPECIFIED",
+	visualAssetPartKindSTAGE:          "STAGE",
+	visualAssetPartKindBOOSTER:        "BOOSTER",
+	visualAssetPartKindFAIRING:        "FAIRING",
+	visualAssetPartKindCAPSULE:        "CAPSULE",
+	visualAssetPartKindOTHER:          "OTHER",
+	visualAssetPartKindENGINE_CLUSTER: "ENGINE_CLUSTER",
+	visualAssetPartKindINTERSTAGE:     "INTERSTAGE",
+	visualAssetPartKindGRID_FIN:       "GRID_FIN",
+	visualAssetPartKindLANDING_LEG:    "LANDING_LEG",
+	visualAssetPartKindPARACHUTE:      "PARACHUTE",
+	visualAssetPartKindDOCKING_PORT:   "DOCKING_PORT",
+	visualAssetPartKindROBOTIC_ARM:    "ROBOTIC_ARM",
+	visualAssetPartKindOUTPOST_MODULE: "OUTPOST_MODULE",
+	visualAssetPartKindPAD_STRUCTURE:  "PAD_STRUCTURE",
 }
 
 var EnumValuesvisualAssetPartKind = map[string]visualAssetPartKind{
-	"UNSPECIFIED": visualAssetPartKindUNSPECIFIED,
-	"STAGE":       visualAssetPartKindSTAGE,
-	"BOOSTER":     visualAssetPartKindBOOSTER,
-	"FAIRING":     visualAssetPartKindFAIRING,
-	"CAPSULE":     visualAssetPartKindCAPSULE,
-	"OTHER":       visualAssetPartKindOTHER,
+	"UNSPECIFIED":    visualAssetPartKindUNSPECIFIED,
+	"STAGE":          visualAssetPartKindSTAGE,
+	"BOOSTER":        visualAssetPartKindBOOSTER,
+	"FAIRING":        visualAssetPartKindFAIRING,
+	"CAPSULE":        visualAssetPartKindCAPSULE,
+	"OTHER":          visualAssetPartKindOTHER,
+	"ENGINE_CLUSTER": visualAssetPartKindENGINE_CLUSTER,
+	"INTERSTAGE":     visualAssetPartKindINTERSTAGE,
+	"GRID_FIN":       visualAssetPartKindGRID_FIN,
+	"LANDING_LEG":    visualAssetPartKindLANDING_LEG,
+	"PARACHUTE":      visualAssetPartKindPARACHUTE,
+	"DOCKING_PORT":   visualAssetPartKindDOCKING_PORT,
+	"ROBOTIC_ARM":    visualAssetPartKindROBOTIC_ARM,
+	"OUTPOST_MODULE": visualAssetPartKindOUTPOST_MODULE,
+	"PAD_STRUCTURE":  visualAssetPartKindPAD_STRUCTURE,
 }
 
 func (v visualAssetPartKind) String() string {

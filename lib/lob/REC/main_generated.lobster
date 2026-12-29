@@ -345,6 +345,7 @@ import TRV.main_generated
 import TXS.main_generated
 import UST.main_generated
 import VAM.main_generated
+import VAS.main_generated
 import VCF.main_generated
 import VCM.main_generated
 import VEP.main_generated
@@ -352,6 +353,7 @@ import VST.main_generated
 import VWK.main_generated
 import WHA.main_generated
 import WKS.main_generated
+import WLD.main_generated
 import WPN.main_generated
 import WRS.main_generated
 import WSH.main_generated
@@ -1130,6 +1132,8 @@ enum RecordTypeExtended:
     RecordTypeExtended_FIR = 360
     RecordTypeExtended_SVC = 361
     RecordTypeExtended_BLT = 362
+    RecordTypeExtended_VAS = 363
+    RecordTypeExtended_WLD = 364
 
 class Record
 

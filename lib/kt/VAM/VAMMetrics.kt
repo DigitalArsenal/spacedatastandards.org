@@ -96,6 +96,16 @@ class VAMMetrics : Table() {
             null
         }
     }
+    val jointCount : UInt
+        get() {
+            val o = __offset(26)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
+    val skinCount : UInt
+        get() {
+            val o = __offset(28)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsVAMMetrics(_bb: ByteBuffer): VAMMetrics = getRootAsVAMMetrics(_bb, VAMMetrics())
@@ -103,11 +113,13 @@ class VAMMetrics : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createVAMMetrics(builder: FlatBufferBuilder, triangleCount: ULong, vertexCount: ULong, primitiveCount: UInt, drawCallCount: UInt, materialCount: UInt, textureCount: UInt, textureBytes: ULong, animationCount: UInt, boundingBoxMinOffset: Int, boundingBoxMaxOffset: Int, dimensionsMetersOffset: Int) : Int {
-            builder.startTable(11)
+        fun createVAMMetrics(builder: FlatBufferBuilder, triangleCount: ULong, vertexCount: ULong, primitiveCount: UInt, drawCallCount: UInt, materialCount: UInt, textureCount: UInt, textureBytes: ULong, animationCount: UInt, boundingBoxMinOffset: Int, boundingBoxMaxOffset: Int, dimensionsMetersOffset: Int, jointCount: UInt, skinCount: UInt) : Int {
+            builder.startTable(13)
             addTEXTUREBYTES(builder, textureBytes)
             addVERTEXCOUNT(builder, vertexCount)
             addTRIANGLECOUNT(builder, triangleCount)
+            addSKINCOUNT(builder, skinCount)
+            addJOINTCOUNT(builder, jointCount)
             addDIMENSIONSMETERS(builder, dimensionsMetersOffset)
             addBOUNDINGBOXMAX(builder, boundingBoxMaxOffset)
             addBOUNDINGBOXMIN(builder, boundingBoxMinOffset)
@@ -118,7 +130,7 @@ class VAMMetrics : Table() {
             addPRIMITIVECOUNT(builder, primitiveCount)
             return endVAMMetrics(builder)
         }
-        fun startVAMMetrics(builder: FlatBufferBuilder) = builder.startTable(11)
+        fun startVAMMetrics(builder: FlatBufferBuilder) = builder.startTable(13)
         fun addTRIANGLECOUNT(builder: FlatBufferBuilder, triangleCount: ULong) = builder.addLong(0, triangleCount.toLong(), 0)
         fun addVERTEXCOUNT(builder: FlatBufferBuilder, vertexCount: ULong) = builder.addLong(1, vertexCount.toLong(), 0)
         fun addPRIMITIVECOUNT(builder: FlatBufferBuilder, primitiveCount: UInt) = builder.addInt(2, primitiveCount.toInt(), 0)
@@ -130,6 +142,8 @@ class VAMMetrics : Table() {
         fun addBOUNDINGBOXMIN(builder: FlatBufferBuilder, boundingBoxMin: Int) = builder.addOffset(8, boundingBoxMin, 0)
         fun addBOUNDINGBOXMAX(builder: FlatBufferBuilder, boundingBoxMax: Int) = builder.addOffset(9, boundingBoxMax, 0)
         fun addDIMENSIONSMETERS(builder: FlatBufferBuilder, dimensionsMeters: Int) = builder.addOffset(10, dimensionsMeters, 0)
+        fun addJOINTCOUNT(builder: FlatBufferBuilder, jointCount: UInt) = builder.addInt(11, jointCount.toInt(), 0)
+        fun addSKINCOUNT(builder: FlatBufferBuilder, skinCount: UInt) = builder.addInt(12, skinCount.toInt(), 0)
         fun endVAMMetrics(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

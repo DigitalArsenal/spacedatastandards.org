@@ -223,8 +223,64 @@ FIRE_SECONDARY():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * True triggers the next staging event in the compiled assembly.
+ */
+STAGE_TRIGGER():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * True initiates launch escape / flight abort sequence.
+ */
+ABORT_TRIGGER():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * True commands release of pad hold-down clamps once thrust permits.
+ */
+RELEASE_CLAMPS():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * True commands next parachute stage deployment.
+ */
+DEPLOY_CHUTES():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * True enables reaction control thrusters.
+ */
+RCS_ENABLED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Bitmask of active $VAS flight action groups (bit i = group i).
+ */
+ACTION_GROUP_MASK():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Aerodynamic grid-fin / body-flap control authority gain [0, 1].
+ */
+GRID_FIN_GAIN():number {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
 static startPVSControls(builder:flatbuffers.Builder) {
-  builder.startObject(24);
+  builder.startObject(31);
 }
 
 static addPitch(builder:flatbuffers.Builder, PITCH:number) {
@@ -340,6 +396,34 @@ static addFireSecondary(builder:flatbuffers.Builder, FIRE_SECONDARY:boolean) {
   builder.addFieldInt8(23, +FIRE_SECONDARY, +false);
 }
 
+static addStageTrigger(builder:flatbuffers.Builder, STAGE_TRIGGER:boolean) {
+  builder.addFieldInt8(24, +STAGE_TRIGGER, +false);
+}
+
+static addAbortTrigger(builder:flatbuffers.Builder, ABORT_TRIGGER:boolean) {
+  builder.addFieldInt8(25, +ABORT_TRIGGER, +false);
+}
+
+static addReleaseClamps(builder:flatbuffers.Builder, RELEASE_CLAMPS:boolean) {
+  builder.addFieldInt8(26, +RELEASE_CLAMPS, +false);
+}
+
+static addDeployChutes(builder:flatbuffers.Builder, DEPLOY_CHUTES:boolean) {
+  builder.addFieldInt8(27, +DEPLOY_CHUTES, +false);
+}
+
+static addRcsEnabled(builder:flatbuffers.Builder, RCS_ENABLED:boolean) {
+  builder.addFieldInt8(28, +RCS_ENABLED, +false);
+}
+
+static addActionGroupMask(builder:flatbuffers.Builder, ACTION_GROUP_MASK:number) {
+  builder.addFieldInt32(29, ACTION_GROUP_MASK, 0);
+}
+
+static addGridFinGain(builder:flatbuffers.Builder, GRID_FIN_GAIN:number) {
+  builder.addFieldFloat32(30, GRID_FIN_GAIN, NaN);
+}
+
 static endPVSControls(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -371,7 +455,14 @@ unpack(): PVSControlsT {
     this.TURRET_YAW_RAD(),
     this.TURRET_PITCH_RAD(),
     this.FIRE_PRIMARY(),
-    this.FIRE_SECONDARY()
+    this.FIRE_SECONDARY(),
+    this.STAGE_TRIGGER(),
+    this.ABORT_TRIGGER(),
+    this.RELEASE_CLAMPS(),
+    this.DEPLOY_CHUTES(),
+    this.RCS_ENABLED(),
+    this.ACTION_GROUP_MASK(),
+    this.GRID_FIN_GAIN()
   );
 }
 
@@ -401,6 +492,13 @@ unpackTo(_o: PVSControlsT): void {
   _o.TURRET_PITCH_RAD = this.TURRET_PITCH_RAD();
   _o.FIRE_PRIMARY = this.FIRE_PRIMARY();
   _o.FIRE_SECONDARY = this.FIRE_SECONDARY();
+  _o.STAGE_TRIGGER = this.STAGE_TRIGGER();
+  _o.ABORT_TRIGGER = this.ABORT_TRIGGER();
+  _o.RELEASE_CLAMPS = this.RELEASE_CLAMPS();
+  _o.DEPLOY_CHUTES = this.DEPLOY_CHUTES();
+  _o.RCS_ENABLED = this.RCS_ENABLED();
+  _o.ACTION_GROUP_MASK = this.ACTION_GROUP_MASK();
+  _o.GRID_FIN_GAIN = this.GRID_FIN_GAIN();
 }
 }
 
@@ -429,7 +527,14 @@ constructor(
   public TURRET_YAW_RAD: number = NaN,
   public TURRET_PITCH_RAD: number = NaN,
   public FIRE_PRIMARY: boolean = false,
-  public FIRE_SECONDARY: boolean = false
+  public FIRE_SECONDARY: boolean = false,
+  public STAGE_TRIGGER: boolean = false,
+  public ABORT_TRIGGER: boolean = false,
+  public RELEASE_CLAMPS: boolean = false,
+  public DEPLOY_CHUTES: boolean = false,
+  public RCS_ENABLED: boolean = false,
+  public ACTION_GROUP_MASK: number = 0,
+  public GRID_FIN_GAIN: number = NaN
 ){}
 
 
@@ -461,6 +566,13 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PVSControls.addTurretPitchRad(builder, this.TURRET_PITCH_RAD);
   PVSControls.addFirePrimary(builder, this.FIRE_PRIMARY);
   PVSControls.addFireSecondary(builder, this.FIRE_SECONDARY);
+  PVSControls.addStageTrigger(builder, this.STAGE_TRIGGER);
+  PVSControls.addAbortTrigger(builder, this.ABORT_TRIGGER);
+  PVSControls.addReleaseClamps(builder, this.RELEASE_CLAMPS);
+  PVSControls.addDeployChutes(builder, this.DEPLOY_CHUTES);
+  PVSControls.addRcsEnabled(builder, this.RCS_ENABLED);
+  PVSControls.addActionGroupMask(builder, this.ACTION_GROUP_MASK);
+  PVSControls.addGridFinGain(builder, this.GRID_FIN_GAIN);
 
   return PVSControls.endPVSControls(builder);
 }

@@ -563,8 +563,195 @@ func (rcv *STAGE) AeroPolarLength() int {
 }
 
 /// Tabulated aerodynamic polar points across Mach / angle-of-attack regimes.
+/// Rated axial structural load limit of this stage, N. NaN: not stated.
+func (rcv *STAGE) MAX_AXIAL_LOAD_N() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STAGE) MaxAxialLoadN() float64 {
+	return rcv.MAX_AXIAL_LOAD_N()
+}
+
+/// Rated axial structural load limit of this stage, N. NaN: not stated.
+func (rcv *STAGE) MutateMAX_AXIAL_LOAD_N(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(48, n)
+}
+
+func (rcv *STAGE) MutateMaxAxialLoadN(n float64) bool {
+	return rcv.MutateMAX_AXIAL_LOAD_N(n)
+}
+
+/// Rated lateral bending moment limit of this stage, N*m. NaN: not stated.
+func (rcv *STAGE) MAX_BENDING_MOMENT_NM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STAGE) MaxBendingMomentNm() float64 {
+	return rcv.MAX_BENDING_MOMENT_NM()
+}
+
+/// Rated lateral bending moment limit of this stage, N*m. NaN: not stated.
+func (rcv *STAGE) MutateMAX_BENDING_MOMENT_NM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(50, n)
+}
+
+func (rcv *STAGE) MutateMaxBendingMomentNm(n float64) bool {
+	return rcv.MutateMAX_BENDING_MOMENT_NM(n)
+}
+
+/// Rated maximum dynamic pressure limit, Pa. NaN: not stated.
+func (rcv *STAGE) MAX_DYNAMIC_PRESSURE_PA() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STAGE) MaxDynamicPressurePa() float64 {
+	return rcv.MAX_DYNAMIC_PRESSURE_PA()
+}
+
+/// Rated maximum dynamic pressure limit, Pa. NaN: not stated.
+func (rcv *STAGE) MutateMAX_DYNAMIC_PRESSURE_PA(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(52, n)
+}
+
+func (rcv *STAGE) MutateMaxDynamicPressurePa(n float64) bool {
+	return rcv.MutateMAX_DYNAMIC_PRESSURE_PA(n)
+}
+
+/// Rated stagnation heat flux limit, W/m^2. NaN: not stated.
+func (rcv *STAGE) MAX_HEAT_FLUX_W_M2() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STAGE) MaxHeatFluxWM2() float64 {
+	return rcv.MAX_HEAT_FLUX_W_M2()
+}
+
+/// Rated stagnation heat flux limit, W/m^2. NaN: not stated.
+func (rcv *STAGE) MutateMAX_HEAT_FLUX_W_M2(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(54, n)
+}
+
+func (rcv *STAGE) MutateMaxHeatFluxWM2(n float64) bool {
+	return rcv.MutateMAX_HEAT_FLUX_W_M2(n)
+}
+
+/// Separation impulse applied when this stage jettisons, N*s. NaN: not stated.
+func (rcv *STAGE) SEPARATION_IMPULSE_NS() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STAGE) SeparationImpulseNs() float64 {
+	return rcv.SEPARATION_IMPULSE_NS()
+}
+
+/// Separation impulse applied when this stage jettisons, N*s. NaN: not stated.
+func (rcv *STAGE) MutateSEPARATION_IMPULSE_NS(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(56, n)
+}
+
+func (rcv *STAGE) MutateSeparationImpulseNs(n float64) bool {
+	return rcv.MutateSEPARATION_IMPULSE_NS(n)
+}
+
+/// Published stage unit cost, USD. NaN: not stated.
+func (rcv *STAGE) UNIT_COST_USD() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STAGE) UnitCostUsd() float64 {
+	return rcv.UNIT_COST_USD()
+}
+
+/// Published stage unit cost, USD. NaN: not stated.
+func (rcv *STAGE) MutateUNIT_COST_USD(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(58, n)
+}
+
+func (rcv *STAGE) MutateUnitCostUsd(n float64) bool {
+	return rcv.MutateUNIT_COST_USD(n)
+}
+
+/// Calendar year of UNIT_COST_USD. -1: not stated.
+func (rcv *STAGE) COST_YEAR() int16 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.GetInt16(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *STAGE) CostYear() int16 {
+	return rcv.COST_YEAR()
+}
+
+/// Calendar year of UNIT_COST_USD. -1: not stated.
+func (rcv *STAGE) MutateCOST_YEAR(n int16) bool {
+	return rcv._tab.MutateInt16Slot(60, n)
+}
+
+func (rcv *STAGE) MutateCostYear(n int16) bool {
+	return rcv.MutateCOST_YEAR(n)
+}
+
+/// Mechanical mating interfaces supported by this stage.
+func (rcv *STAGE) ATTACH_INTERFACES(obj *ROCAttachInterface, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(ROCAttachInterface)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *STAGE) AttachInterfaces(obj *ROCAttachInterface, j int) bool {
+	return rcv.ATTACH_INTERFACES(obj, j)
+}
+
+func (rcv *STAGE) ATTACH_INTERFACESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *STAGE) AttachInterfacesLength() int {
+	return rcv.ATTACH_INTERFACESLength()
+}
+
+/// Mechanical mating interfaces supported by this stage.
 func STAGEStart(builder *flatbuffers.Builder) {
-	builder.StartObject(22)
+	builder.StartObject(30)
 }
 func STAGEAddSTAGE_NUMBER(builder *flatbuffers.Builder, STAGE_NUMBER int32) {
 	builder.PrependInt32Slot(0, STAGE_NUMBER, 0)
@@ -721,6 +908,60 @@ func STAGEStartAERO_POLARVector(builder *flatbuffers.Builder, numElems int) flat
 }
 func STAGEStartAeroPolarVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return STAGEStartAERO_POLARVector(builder, numElems)
+}
+func STAGEAddMAX_AXIAL_LOAD_N(builder *flatbuffers.Builder, MAX_AXIAL_LOAD_N float64) {
+	builder.PrependFloat64Slot(22, MAX_AXIAL_LOAD_N, float64(math.NaN()))
+}
+func STAGEAddMaxAxialLoadN(builder *flatbuffers.Builder, MAX_AXIAL_LOAD_N float64) {
+	STAGEAddMAX_AXIAL_LOAD_N(builder, MAX_AXIAL_LOAD_N)
+}
+func STAGEAddMAX_BENDING_MOMENT_NM(builder *flatbuffers.Builder, MAX_BENDING_MOMENT_NM float64) {
+	builder.PrependFloat64Slot(23, MAX_BENDING_MOMENT_NM, float64(math.NaN()))
+}
+func STAGEAddMaxBendingMomentNm(builder *flatbuffers.Builder, MAX_BENDING_MOMENT_NM float64) {
+	STAGEAddMAX_BENDING_MOMENT_NM(builder, MAX_BENDING_MOMENT_NM)
+}
+func STAGEAddMAX_DYNAMIC_PRESSURE_PA(builder *flatbuffers.Builder, MAX_DYNAMIC_PRESSURE_PA float64) {
+	builder.PrependFloat64Slot(24, MAX_DYNAMIC_PRESSURE_PA, float64(math.NaN()))
+}
+func STAGEAddMaxDynamicPressurePa(builder *flatbuffers.Builder, MAX_DYNAMIC_PRESSURE_PA float64) {
+	STAGEAddMAX_DYNAMIC_PRESSURE_PA(builder, MAX_DYNAMIC_PRESSURE_PA)
+}
+func STAGEAddMAX_HEAT_FLUX_W_M2(builder *flatbuffers.Builder, MAX_HEAT_FLUX_W_M2 float64) {
+	builder.PrependFloat64Slot(25, MAX_HEAT_FLUX_W_M2, float64(math.NaN()))
+}
+func STAGEAddMaxHeatFluxWM2(builder *flatbuffers.Builder, MAX_HEAT_FLUX_W_M2 float64) {
+	STAGEAddMAX_HEAT_FLUX_W_M2(builder, MAX_HEAT_FLUX_W_M2)
+}
+func STAGEAddSEPARATION_IMPULSE_NS(builder *flatbuffers.Builder, SEPARATION_IMPULSE_NS float64) {
+	builder.PrependFloat64Slot(26, SEPARATION_IMPULSE_NS, float64(math.NaN()))
+}
+func STAGEAddSeparationImpulseNs(builder *flatbuffers.Builder, SEPARATION_IMPULSE_NS float64) {
+	STAGEAddSEPARATION_IMPULSE_NS(builder, SEPARATION_IMPULSE_NS)
+}
+func STAGEAddUNIT_COST_USD(builder *flatbuffers.Builder, UNIT_COST_USD float64) {
+	builder.PrependFloat64Slot(27, UNIT_COST_USD, float64(math.NaN()))
+}
+func STAGEAddUnitCostUsd(builder *flatbuffers.Builder, UNIT_COST_USD float64) {
+	STAGEAddUNIT_COST_USD(builder, UNIT_COST_USD)
+}
+func STAGEAddCOST_YEAR(builder *flatbuffers.Builder, COST_YEAR int16) {
+	builder.PrependInt16Slot(28, COST_YEAR, -1)
+}
+func STAGEAddCostYear(builder *flatbuffers.Builder, COST_YEAR int16) {
+	STAGEAddCOST_YEAR(builder, COST_YEAR)
+}
+func STAGEAddATTACH_INTERFACES(builder *flatbuffers.Builder, ATTACH_INTERFACES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(29, flatbuffers.UOffsetT(ATTACH_INTERFACES), 0)
+}
+func STAGEAddAttachInterfaces(builder *flatbuffers.Builder, ATTACH_INTERFACES flatbuffers.UOffsetT) {
+	STAGEAddATTACH_INTERFACES(builder, ATTACH_INTERFACES)
+}
+func STAGEStartATTACH_INTERFACESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func STAGEStartAttachInterfacesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return STAGEStartATTACH_INTERFACESVector(builder, numElems)
 }
 func STAGEEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

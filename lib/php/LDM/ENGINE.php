@@ -248,22 +248,92 @@ class ENGINE extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Minimum sustainable throttle fraction [0, 1]. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getMIN_THROTTLE_FRACTION()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Maximum thrust-vectoring gimbal deflection half-angle, degrees. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getMAX_GIMBAL_DEG()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Maximum gimbal slew rate, degrees/s. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getGIMBAL_RATE_DEG_S()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Rated in-flight engine restart count (0 = single burn). -1: not stated.
+    /**
+     * @return short
+     */
+    public function getMAX_RESTARTS()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->bb->getShort($o + $this->bb_pos) : -1;
+    }
+
+    /// Dry mass of one engine assembly, kg. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getDRY_MASS_KG()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Published unit cost of one engine, USD. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getUNIT_COST_USD()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Calendar year of UNIT_COST_USD. -1: not stated.
+    /**
+     * @return short
+     */
+    public function getCOST_YEAR()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->bb->getShort($o + $this->bb_pos) : -1;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startENGINE(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(20);
+        $builder->StartObject(27);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ENGINE
      */
-    public static function createENGINE(FlatBufferBuilder $builder, $ENGINE_NAME, $TYPE, $THRUST, $COUNT, $THRUST_SEA_LEVEL_N, $THRUST_VACUUM_N, $SPECIFIC_IMPULSE_SEA_LEVEL_S, $SPECIFIC_IMPULSE_VACUUM_S, $NOZZLE_EXIT_DIAMETER_M, $NOZZLE_EXIT_PRESSURE_PA, $EXHAUST_EXIT_TEMPERATURE_K, $EXHAUST_SPECIFIC_HEAT_RATIO, $EXHAUST_HEAT_RELEASE_J_PER_KG, $OXIDIZER, $FUEL, $SOOT_MASS_FRACTION, $ALUMINA_MASS_FRACTION, $WATER_MASS_FRACTION, $WATER_AFTERBURNED_MASS_FRACTION, $FIGURE_SOURCES)
+    public static function createENGINE(FlatBufferBuilder $builder, $ENGINE_NAME, $TYPE, $THRUST, $COUNT, $THRUST_SEA_LEVEL_N, $THRUST_VACUUM_N, $SPECIFIC_IMPULSE_SEA_LEVEL_S, $SPECIFIC_IMPULSE_VACUUM_S, $NOZZLE_EXIT_DIAMETER_M, $NOZZLE_EXIT_PRESSURE_PA, $EXHAUST_EXIT_TEMPERATURE_K, $EXHAUST_SPECIFIC_HEAT_RATIO, $EXHAUST_HEAT_RELEASE_J_PER_KG, $OXIDIZER, $FUEL, $SOOT_MASS_FRACTION, $ALUMINA_MASS_FRACTION, $WATER_MASS_FRACTION, $WATER_AFTERBURNED_MASS_FRACTION, $FIGURE_SOURCES, $MIN_THROTTLE_FRACTION, $MAX_GIMBAL_DEG, $GIMBAL_RATE_DEG_S, $MAX_RESTARTS, $DRY_MASS_KG, $UNIT_COST_USD, $COST_YEAR)
     {
-        $builder->startObject(20);
+        $builder->startObject(27);
         self::addENGINE_NAME($builder, $ENGINE_NAME);
         self::addTYPE($builder, $TYPE);
         self::addTHRUST($builder, $THRUST);
@@ -284,6 +354,13 @@ class ENGINE extends Table
         self::addWATER_MASS_FRACTION($builder, $WATER_MASS_FRACTION);
         self::addWATER_AFTERBURNED_MASS_FRACTION($builder, $WATER_AFTERBURNED_MASS_FRACTION);
         self::addFIGURE_SOURCES($builder, $FIGURE_SOURCES);
+        self::addMIN_THROTTLE_FRACTION($builder, $MIN_THROTTLE_FRACTION);
+        self::addMAX_GIMBAL_DEG($builder, $MAX_GIMBAL_DEG);
+        self::addGIMBAL_RATE_DEG_S($builder, $GIMBAL_RATE_DEG_S);
+        self::addMAX_RESTARTS($builder, $MAX_RESTARTS);
+        self::addDRY_MASS_KG($builder, $DRY_MASS_KG);
+        self::addUNIT_COST_USD($builder, $UNIT_COST_USD);
+        self::addCOST_YEAR($builder, $COST_YEAR);
         $o = $builder->endObject();
         return $o;
     }
@@ -510,6 +587,76 @@ class ENGINE extends Table
     public static function startFIGURE_SOURCESVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMIN_THROTTLE_FRACTION(FlatBufferBuilder $builder, $MIN_THROTTLE_FRACTION)
+    {
+        $builder->addDoubleX(20, $MIN_THROTTLE_FRACTION, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMAX_GIMBAL_DEG(FlatBufferBuilder $builder, $MAX_GIMBAL_DEG)
+    {
+        $builder->addDoubleX(21, $MAX_GIMBAL_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addGIMBAL_RATE_DEG_S(FlatBufferBuilder $builder, $GIMBAL_RATE_DEG_S)
+    {
+        $builder->addDoubleX(22, $GIMBAL_RATE_DEG_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param short
+     * @return void
+     */
+    public static function addMAX_RESTARTS(FlatBufferBuilder $builder, $MAX_RESTARTS)
+    {
+        $builder->addShortX(23, $MAX_RESTARTS, -1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDRY_MASS_KG(FlatBufferBuilder $builder, $DRY_MASS_KG)
+    {
+        $builder->addDoubleX(24, $DRY_MASS_KG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addUNIT_COST_USD(FlatBufferBuilder $builder, $UNIT_COST_USD)
+    {
+        $builder->addDoubleX(25, $UNIT_COST_USD, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param short
+     * @return void
+     */
+    public static function addCOST_YEAR(FlatBufferBuilder $builder, $COST_YEAR)
+    {
+        $builder->addShortX(26, $COST_YEAR, -1);
     }
 
     /**
