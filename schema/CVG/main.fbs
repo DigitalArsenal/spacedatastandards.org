@@ -1,5 +1,5 @@
-// Hash: 50c7b75f089608aeb2fec4da52fe3b4b2a4099a4770a2c42df33b7fa8b48fb46
-// Version: 1.161.2
+// Hash: 7500cd8551dc951806e7208821bc21bf013b7287ae24aafc43f26f2ff0f6e88a
+// Version: 1.161.3
 // -----------------------------------END_HEADER
 include "../CVP/main.fbs";
 // Coverage Grid Figure-of-Merit (CVG)
@@ -117,6 +117,8 @@ table CVG {
   /// True when the terrain was taken into account as a horizon. False: the
   /// ground was taken as smooth, or not stated.
   TERRAIN_OCCLUDED: bool = false;
+  /// NAIF ID of the central body this coverage grid lies on (399 Earth, 301 Moon, 499 Mars).
+  CENTER_NAIF_ID: int32 = 399;
 }
 
 root_type CVG;

@@ -163,11 +163,17 @@ enum rflBudgetTerm : int8_t {
   /// be seen from a place, from 0 (not at all) to 1 (best), dimensionless ("1"). It is the METRIC of
   /// a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM.
   rflBudgetTerm_OPTICAL_VISIBILITY_SCORE = 37,
+  /// Geometric Dilution of Precision (dimensionless) for PNT coverage grids.
+  rflBudgetTerm_GDOP = 38,
+  /// Position Dilution of Precision (dimensionless) for PNT coverage grids.
+  rflBudgetTerm_PDOP = 39,
+  /// Time Dilution of Precision (dimensionless) for PNT coverage grids.
+  rflBudgetTerm_TDOP = 40,
   rflBudgetTerm_MIN = rflBudgetTerm_UNSPECIFIED,
-  rflBudgetTerm_MAX = rflBudgetTerm_OPTICAL_VISIBILITY_SCORE
+  rflBudgetTerm_MAX = rflBudgetTerm_TDOP
 };
 
-inline const rflBudgetTerm (&EnumValuesrflBudgetTerm())[38] {
+inline const rflBudgetTerm (&EnumValuesrflBudgetTerm())[41] {
   static const rflBudgetTerm values[] = {
     rflBudgetTerm_UNSPECIFIED,
     rflBudgetTerm_RANGE,
@@ -206,13 +212,16 @@ inline const rflBudgetTerm (&EnumValuesrflBudgetTerm())[38] {
     rflBudgetTerm_ACHIEVED_DATA_RATE,
     rflBudgetTerm_ACM_MARGIN,
     rflBudgetTerm_JAMMER_TO_SIGNAL,
-    rflBudgetTerm_OPTICAL_VISIBILITY_SCORE
+    rflBudgetTerm_OPTICAL_VISIBILITY_SCORE,
+    rflBudgetTerm_GDOP,
+    rflBudgetTerm_PDOP,
+    rflBudgetTerm_TDOP
   };
   return values;
 }
 
 inline const char * const *EnumNamesrflBudgetTerm() {
-  static const char * const names[39] = {
+  static const char * const names[42] = {
     "UNSPECIFIED",
     "RANGE",
     "RANGE_RATE",
@@ -251,13 +260,16 @@ inline const char * const *EnumNamesrflBudgetTerm() {
     "ACM_MARGIN",
     "JAMMER_TO_SIGNAL",
     "OPTICAL_VISIBILITY_SCORE",
+    "GDOP",
+    "PDOP",
+    "TDOP",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamerflBudgetTerm(rflBudgetTerm e) {
-  if (::flatbuffers::IsOutRange(e, rflBudgetTerm_UNSPECIFIED, rflBudgetTerm_OPTICAL_VISIBILITY_SCORE)) return "";
+  if (::flatbuffers::IsOutRange(e, rflBudgetTerm_UNSPECIFIED, rflBudgetTerm_TDOP)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesrflBudgetTerm()[index];
 }

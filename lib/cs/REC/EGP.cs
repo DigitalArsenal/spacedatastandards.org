@@ -86,6 +86,12 @@ public struct EGP : IFlatbufferObject
   /// The definition MEMBERS were generated from, when MEMBERSHIP_MODE is
   /// GENERATED.
   public EGPWalker? WALKER { get { int o = __p.__offset(26); return o != 0 ? (EGPWalker?)(new EGPWalker()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Regulatory filings governing this constellation or proposed system.
+  public EGPRegulatoryFiling? REGULATORY_FILINGS(int j) { int o = __p.__offset(28); return o != 0 ? (EGPRegulatoryFiling?)(new EGPRegulatoryFiling()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int REGULATORY_FILINGSLength { get { int o = __p.__offset(28); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Filed or active orbital shell and cislunar population envelopes.
+  public EGPConstellationShell? SHELLS(int j) { int o = __p.__offset(30); return o != 0 ? (EGPConstellationShell?)(new EGPConstellationShell()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int SHELLSLength { get { int o = __p.__offset(30); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<EGP> CreateEGP(FlatBufferBuilder builder,
       StringOffset GROUP_IDOffset = default(StringOffset),
@@ -99,8 +105,12 @@ public struct EGP : IFlatbufferObject
       StringOffset UPDATED_ATOffset = default(StringOffset),
       VectorOffset PROVENANCEOffset = default(VectorOffset),
       StringOffset DATASET_CIDOffset = default(StringOffset),
-      Offset<EGPWalker> WALKEROffset = default(Offset<EGPWalker>)) {
-    builder.StartTable(12);
+      Offset<EGPWalker> WALKEROffset = default(Offset<EGPWalker>),
+      VectorOffset REGULATORY_FILINGSOffset = default(VectorOffset),
+      VectorOffset SHELLSOffset = default(VectorOffset)) {
+    builder.StartTable(14);
+    EGP.AddSHELLS(builder, SHELLSOffset);
+    EGP.AddREGULATORY_FILINGS(builder, REGULATORY_FILINGSOffset);
     EGP.AddWALKER(builder, WALKEROffset);
     EGP.AddDATASET_CID(builder, DATASET_CIDOffset);
     EGP.AddPROVENANCE(builder, PROVENANCEOffset);
@@ -116,7 +126,7 @@ public struct EGP : IFlatbufferObject
     return EGP.EndEGP(builder);
   }
 
-  public static void StartEGP(FlatBufferBuilder builder) { builder.StartTable(12); }
+  public static void StartEGP(FlatBufferBuilder builder) { builder.StartTable(14); }
   public static void AddGROUP_ID(FlatBufferBuilder builder, StringOffset GROUP_IDOffset) { builder.AddOffset(0, GROUP_IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddDESCRIPTION(FlatBufferBuilder builder, StringOffset DESCRIPTIONOffset) { builder.AddOffset(2, DESCRIPTIONOffset.Value, 0); }
@@ -144,6 +154,18 @@ public struct EGP : IFlatbufferObject
   public static void StartPROVENANCEVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddDATASET_CID(FlatBufferBuilder builder, StringOffset DATASET_CIDOffset) { builder.AddOffset(10, DATASET_CIDOffset.Value, 0); }
   public static void AddWALKER(FlatBufferBuilder builder, Offset<EGPWalker> WALKEROffset) { builder.AddOffset(11, WALKEROffset.Value, 0); }
+  public static void AddREGULATORY_FILINGS(FlatBufferBuilder builder, VectorOffset REGULATORY_FILINGSOffset) { builder.AddOffset(12, REGULATORY_FILINGSOffset.Value, 0); }
+  public static VectorOffset CreateREGULATORY_FILINGSVector(FlatBufferBuilder builder, Offset<EGPRegulatoryFiling>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateREGULATORY_FILINGSVectorBlock(FlatBufferBuilder builder, Offset<EGPRegulatoryFiling>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateREGULATORY_FILINGSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<EGPRegulatoryFiling>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateREGULATORY_FILINGSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<EGPRegulatoryFiling>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartREGULATORY_FILINGSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddSHELLS(FlatBufferBuilder builder, VectorOffset SHELLSOffset) { builder.AddOffset(13, SHELLSOffset.Value, 0); }
+  public static VectorOffset CreateSHELLSVector(FlatBufferBuilder builder, Offset<EGPConstellationShell>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateSHELLSVectorBlock(FlatBufferBuilder builder, Offset<EGPConstellationShell>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSHELLSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<EGPConstellationShell>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSHELLSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<EGPConstellationShell>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSHELLSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<EGP> EndEGP(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // GROUP_ID
@@ -174,6 +196,10 @@ public struct EGP : IFlatbufferObject
     for (var _j = 0; _j < this.PROVENANCELength; ++_j) {_o.PROVENANCE.Add(this.PROVENANCE(_j).HasValue ? this.PROVENANCE(_j).Value.UnPack() : null);}
     _o.DATASET_CID = this.DATASET_CID;
     _o.WALKER = this.WALKER.HasValue ? this.WALKER.Value.UnPack() : null;
+    _o.REGULATORY_FILINGS = new List<EGPRegulatoryFilingT>();
+    for (var _j = 0; _j < this.REGULATORY_FILINGSLength; ++_j) {_o.REGULATORY_FILINGS.Add(this.REGULATORY_FILINGS(_j).HasValue ? this.REGULATORY_FILINGS(_j).Value.UnPack() : null);}
+    _o.SHELLS = new List<EGPConstellationShellT>();
+    for (var _j = 0; _j < this.SHELLSLength; ++_j) {_o.SHELLS.Add(this.SHELLS(_j).HasValue ? this.SHELLS(_j).Value.UnPack() : null);}
   }
   public static Offset<EGP> Pack(FlatBufferBuilder builder, EGPT _o) {
     if (_o == null) return default(Offset<EGP>);
@@ -203,6 +229,18 @@ public struct EGP : IFlatbufferObject
     }
     var _DATASET_CID = _o.DATASET_CID == null ? default(StringOffset) : builder.CreateString(_o.DATASET_CID);
     var _WALKER = _o.WALKER == null ? default(Offset<EGPWalker>) : EGPWalker.Pack(builder, _o.WALKER);
+    var _REGULATORY_FILINGS = default(VectorOffset);
+    if (_o.REGULATORY_FILINGS != null) {
+      var __REGULATORY_FILINGS = new Offset<EGPRegulatoryFiling>[_o.REGULATORY_FILINGS.Count];
+      for (var _j = 0; _j < __REGULATORY_FILINGS.Length; ++_j) { __REGULATORY_FILINGS[_j] = EGPRegulatoryFiling.Pack(builder, _o.REGULATORY_FILINGS[_j]); }
+      _REGULATORY_FILINGS = CreateREGULATORY_FILINGSVector(builder, __REGULATORY_FILINGS);
+    }
+    var _SHELLS = default(VectorOffset);
+    if (_o.SHELLS != null) {
+      var __SHELLS = new Offset<EGPConstellationShell>[_o.SHELLS.Count];
+      for (var _j = 0; _j < __SHELLS.Length; ++_j) { __SHELLS[_j] = EGPConstellationShell.Pack(builder, _o.SHELLS[_j]); }
+      _SHELLS = CreateSHELLSVector(builder, __SHELLS);
+    }
     return CreateEGP(
       builder,
       _GROUP_ID,
@@ -216,7 +254,9 @@ public struct EGP : IFlatbufferObject
       _UPDATED_AT,
       _PROVENANCE,
       _DATASET_CID,
-      _WALKER);
+      _WALKER,
+      _REGULATORY_FILINGS,
+      _SHELLS);
   }
 }
 
@@ -234,6 +274,8 @@ public class EGPT
   public List<EGPProvenanceT> PROVENANCE { get; set; }
   public string DATASET_CID { get; set; }
   public EGPWalkerT WALKER { get; set; }
+  public List<EGPRegulatoryFilingT> REGULATORY_FILINGS { get; set; }
+  public List<EGPConstellationShellT> SHELLS { get; set; }
 
   public EGPT() {
     this.GROUP_ID = null;
@@ -248,6 +290,8 @@ public class EGPT
     this.PROVENANCE = null;
     this.DATASET_CID = null;
     this.WALKER = null;
+    this.REGULATORY_FILINGS = null;
+    this.SHELLS = null;
   }
   public static EGPT DeserializeFromBinary(byte[] fbBuffer) {
     return EGP.GetRootAsEGP(new ByteBuffer(fbBuffer)).UnPack();
@@ -277,6 +321,8 @@ static public class EGPVerify
       && verifier.VerifyVectorOfTables(tablePos, 22 /*PROVENANCE*/, EGPProvenanceVerify.Verify, false)
       && verifier.VerifyString(tablePos, 24 /*DATASET_CID*/, false)
       && verifier.VerifyTable(tablePos, 26 /*WALKER*/, EGPWalkerVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 28 /*REGULATORY_FILINGS*/, EGPRegulatoryFilingVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 30 /*SHELLS*/, EGPConstellationShellVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

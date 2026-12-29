@@ -140,11 +140,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for rflAccessState {}
 pub const ENUM_MIN_RFL_BUDGET_TERM: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RFL_BUDGET_TERM: i8 = 37;
+pub const ENUM_MAX_RFL_BUDGET_TERM: i8 = 40;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RFL_BUDGET_TERM: [rflBudgetTerm; 38] = [
+pub const ENUM_VALUES_RFL_BUDGET_TERM: [rflBudgetTerm; 41] = [
     rflBudgetTerm::UNSPECIFIED,
     rflBudgetTerm::RANGE,
     rflBudgetTerm::RANGE_RATE,
@@ -183,6 +183,9 @@ pub const ENUM_VALUES_RFL_BUDGET_TERM: [rflBudgetTerm; 38] = [
     rflBudgetTerm::ACM_MARGIN,
     rflBudgetTerm::JAMMER_TO_SIGNAL,
     rflBudgetTerm::OPTICAL_VISIBILITY_SCORE,
+    rflBudgetTerm::GDOP,
+    rflBudgetTerm::PDOP,
+    rflBudgetTerm::TDOP,
 ];
 
 /// A named term of the link budget. Used to declare which quantity a
@@ -246,9 +249,15 @@ impl rflBudgetTerm {
     /// be seen from a place, from 0 (not at all) to 1 (best), dimensionless ("1"). It is the METRIC of
     /// a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM.
     pub const OPTICAL_VISIBILITY_SCORE: Self = Self(37);
+    /// Geometric Dilution of Precision (dimensionless) for PNT coverage grids.
+    pub const GDOP: Self = Self(38);
+    /// Position Dilution of Precision (dimensionless) for PNT coverage grids.
+    pub const PDOP: Self = Self(39);
+    /// Time Dilution of Precision (dimensionless) for PNT coverage grids.
+    pub const TDOP: Self = Self(40);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 37;
+    pub const ENUM_MAX: i8 = 40;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::RANGE,
@@ -288,6 +297,9 @@ impl rflBudgetTerm {
         Self::ACM_MARGIN,
         Self::JAMMER_TO_SIGNAL,
         Self::OPTICAL_VISIBILITY_SCORE,
+        Self::GDOP,
+        Self::PDOP,
+        Self::TDOP,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -331,6 +343,9 @@ impl rflBudgetTerm {
             Self::ACM_MARGIN => Some("ACM_MARGIN"),
             Self::JAMMER_TO_SIGNAL => Some("JAMMER_TO_SIGNAL"),
             Self::OPTICAL_VISIBILITY_SCORE => Some("OPTICAL_VISIBILITY_SCORE"),
+            Self::GDOP => Some("GDOP"),
+            Self::PDOP => Some("PDOP"),
+            Self::TDOP => Some("TDOP"),
             _ => None,
         }
     }

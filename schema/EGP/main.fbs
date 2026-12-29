@@ -1,5 +1,5 @@
-// Hash: 05657ffbaf54207cd27eba592b3ae89286838515dae6151b9d57b66860cddd91
-// Version: 0.0.3
+// Hash: 9e6e7a2fb079719912e50d46bff159c335b36933b9af8fd002f4a97b616df0c3
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 // Entity Group (EGP)
 // Description
@@ -192,6 +192,99 @@ table EGPMember {
   NOTES:string;
 }
 
+/// Lifecycle status of a satellite network regulatory filing.
+/// ORDINALS ARE WIRE VALUES. Append new values only.
+enum egpFilingStatus : byte {
+  UNSPECIFIED = 0,
+  DRAFT = 1,
+  FILED = 2,
+  PENDING = 3,
+  GRANTED = 4,
+  GRANTED_IN_PART = 5,
+  DENIED = 6,
+  WITHDRAWN = 7,
+  EXPIRED = 8
+}
+
+/// High-level orbital regime / family classification for constellation shells.
+/// ORDINALS ARE WIRE VALUES. Append new values only.
+enum egpOrbitClass : byte {
+  UNSPECIFIED = 0,
+  LEO = 1,
+  MEO = 2,
+  GEO = 3,
+  HIGH_INCLINATION_GSO = 4,
+  SUPER_SYNCHRONOUS = 5,
+  LUNAR_LOW_ORBIT = 6,
+  DISTANT_RETROGRADE = 7,
+  NRHO = 8,
+  HALO = 9,
+  LISSAJOUS = 10,
+  LYAPUNOV = 11,
+  LAGRANGE_SHORT_PERIOD = 12,
+  LAGRANGE_LONG_PERIOD = 13,
+  CYCLER = 14,
+  RESONANT_MULTIBODY = 15
+}
+
+/// One regulatory application or authorization record governing a constellation group.
+table EGPRegulatoryFiling {
+  /// Issuing regulatory authority code (e.g. "FCC", "ITU", "OFCOM").
+  AUTHORITY:string (required);
+  /// Official filing or dossier identifier (e.g. "SAT-LOA-...").
+  FILE_NUMBER:string;
+  /// Optional call sign or network designator assigned by the authority.
+  CALL_SIGN:string;
+  /// Lifecycle status of the filing.
+  STATUS:egpFilingStatus = UNSPECIFIED;
+  /// ISO 8601 UTC date or timestamp the filing was submitted.
+  FILING_DATE:string;
+  /// ISO 8601 UTC date or timestamp of the regulatory action, if decided.
+  DECISION_DATE:string;
+  /// Optional `$EPM.ORGANIZATION_ID` of the filing applicant.
+  APPLICANT_EPM_ID:string;
+  /// Maximum authorized or requested spacecraft count across all shells (0 = unstated).
+  MAX_SATELLITES:uint32 = 0;
+  /// Requested or authorized RF/optical frequency band tags (e.g. "S", "Ku", "Ka", "Optical").
+  BANDS:[string];
+  /// Public URL of the primary regulatory filing document.
+  SOURCE_URL:string;
+  /// Concise factual note about envelope conditions or waivers.
+  NOTES:string;
+}
+
+/// One orbital shell or cislunar population envelope within a filed or active constellation.
+table EGPConstellationShell {
+  /// Stable shell identifier within the group (e.g. "A", "B", "D1").
+  SHELL_ID:string (required);
+  /// Human-readable shell or segment label.
+  LABEL:string;
+  /// Maximum spacecraft count requested or authorized in this shell (0 = unstated).
+  MAX_SATELLITES:uint32 = 0;
+  /// Active operational spacecraft count or nominal subset within MAX_SATELLITES (0 = unstated).
+  ACTIVE_SATELLITES:uint32 = 0;
+  /// NAIF ID of the central body or system barycenter (399 Earth, 301 Moon, 3 Earth-Moon barycenter).
+  CENTER_NAIF_ID:int32 = 399;
+  /// Orbital regime or multi-body orbit family of this shell.
+  ORBIT_CLASS:egpOrbitClass = UNSPECIFIED;
+  /// Optional libration point name ("L1", "L2", "L3", "L4", "L5") when applicable.
+  LIBRATION_POINT:string;
+  /// Minimum and maximum shell altitude or perigee bounds, km; NaN = unstated.
+  ALTITUDE_MIN_KM:double = nan;
+  ALTITUDE_MAX_KM:double = nan;
+  /// Minimum and maximum apogee altitude bounds for elliptical shells, km; NaN = circular/unstated.
+  APOGEE_MIN_KM:double = nan;
+  APOGEE_MAX_KM:double = nan;
+  /// Minimum and maximum inclination bounds, deg; NaN = unstated.
+  INCLINATION_MIN_DEG:double = nan;
+  INCLINATION_MAX_DEG:double = nan;
+  /// Minimum and maximum orbital period bounds, days; NaN = unstated.
+  PERIOD_MIN_DAYS:double = nan;
+  PERIOD_MAX_DAYS:double = nan;
+  /// Maximum number of sub-shells allowed inside this envelope (0 = single shell / unstated).
+  MAX_SUB_SHELLS:uint16 = 0;
+}
+
 /// Entity Group
 table EGP {
   /// Publisher-stable identifier of the group. Together with the publishing
@@ -222,6 +315,10 @@ table EGP {
   /// The definition MEMBERS were generated from, when MEMBERSHIP_MODE is
   /// GENERATED.
   WALKER:EGPWalker;
+  /// Regulatory filings governing this constellation or proposed system.
+  REGULATORY_FILINGS:[EGPRegulatoryFiling];
+  /// Filed or active orbital shell and cislunar population envelopes.
+  SHELLS:[EGPConstellationShell];
 }
 
 root_type EGP;

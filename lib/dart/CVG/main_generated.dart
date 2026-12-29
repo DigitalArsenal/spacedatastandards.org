@@ -147,10 +147,13 @@ class CVG {
   ///  ground was taken as smooth, or not stated.
   bool get TERRAIN_OCCLUDED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 72, false);
   bool get terrainOccluded => TERRAIN_OCCLUDED;
+  ///  NAIF ID of the central body this coverage grid lies on (399 Earth, 301 Moon, 499 Mars).
+  int get CENTER_NAIF_ID => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 74, 399);
+  int get centerNaifId => CENTER_NAIF_ID;
 
   @override
   String toString() {
-    return 'CVG{coverageId: ${coverageId}, NAME: ${NAME}, gridScheme: ${gridScheme}, gridResolution: ${gridResolution}, cellIndexes: ${cellIndexes}, windowStart: ${windowStart}, windowStop: ${windowStop}, stepSize: ${stepSize}, sensorIds: ${sensorIds}, assetIds: ${assetIds}, accessCounts: ${accessCounts}, accessTotalS: ${accessTotalS}, revisitMeanS: ${revisitMeanS}, revisitMaxS: ${revisitMaxS}, responseMeanS: ${responseMeanS}, responseMaxS: ${responseMaxS}, gapMaxS: ${gapMaxS}, coverageFraction: ${coverageFraction}, computedAt: ${computedAt}, SIGNATURE: ${SIGNATURE}, METRIC: ${METRIC}, metricUnits: ${metricUnits}, metricValues: ${metricValues}, gridWidth: ${gridWidth}, gridHeight: ${gridHeight}, cellLongitudeDeg: ${cellLongitudeDeg}, cellLatitudeDeg: ${cellLatitudeDeg}, cellAltitudeM: ${cellAltitudeM}, altitudeReference: ${altitudeReference}, fixedAltitudeM: ${fixedAltitudeM}, contributingEmitters: ${contributingEmitters}, RECEIVERS: ${RECEIVERS}, PROVENANCE: ${PROVENANCE}, plumeVisibilityRefId: ${plumeVisibilityRefId}, terrainOccluded: ${terrainOccluded}}';
+    return 'CVG{coverageId: ${coverageId}, NAME: ${NAME}, gridScheme: ${gridScheme}, gridResolution: ${gridResolution}, cellIndexes: ${cellIndexes}, windowStart: ${windowStart}, windowStop: ${windowStop}, stepSize: ${stepSize}, sensorIds: ${sensorIds}, assetIds: ${assetIds}, accessCounts: ${accessCounts}, accessTotalS: ${accessTotalS}, revisitMeanS: ${revisitMeanS}, revisitMaxS: ${revisitMaxS}, responseMeanS: ${responseMeanS}, responseMaxS: ${responseMaxS}, gapMaxS: ${gapMaxS}, coverageFraction: ${coverageFraction}, computedAt: ${computedAt}, SIGNATURE: ${SIGNATURE}, METRIC: ${METRIC}, metricUnits: ${metricUnits}, metricValues: ${metricValues}, gridWidth: ${gridWidth}, gridHeight: ${gridHeight}, cellLongitudeDeg: ${cellLongitudeDeg}, cellLatitudeDeg: ${cellLatitudeDeg}, cellAltitudeM: ${cellAltitudeM}, altitudeReference: ${altitudeReference}, fixedAltitudeM: ${fixedAltitudeM}, contributingEmitters: ${contributingEmitters}, RECEIVERS: ${RECEIVERS}, PROVENANCE: ${PROVENANCE}, plumeVisibilityRefId: ${plumeVisibilityRefId}, terrainOccluded: ${terrainOccluded}, centerNaifId: ${centerNaifId}}';
   }
 }
 
@@ -168,7 +171,7 @@ class CVGBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(35);
+    fbBuilder.startTable(36);
   }
 
   int addCoverageIdOffset(int? offset) {
@@ -311,6 +314,10 @@ class CVGBuilder {
     fbBuilder.addBool(34, TERRAIN_OCCLUDED);
     return fbBuilder.offset;
   }
+  int addCenterNaifId(int? CENTER_NAIF_ID) {
+    fbBuilder.addInt32(35, CENTER_NAIF_ID);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -353,6 +360,7 @@ class CVGObjectBuilder extends fb.ObjectBuilder {
   final CVPProvenanceObjectBuilder? _PROVENANCE;
   final String? _PLUME_VISIBILITY_REF_ID;
   final bool? _TERRAIN_OCCLUDED;
+  final int? _CENTER_NAIF_ID;
 
   CVGObjectBuilder({
     String? COVERAGE_ID,
@@ -420,6 +428,8 @@ class CVGObjectBuilder extends fb.ObjectBuilder {
     String? plumeVisibilityRefId,
     bool? TERRAIN_OCCLUDED,
     bool? terrainOccluded,
+    int? CENTER_NAIF_ID,
+    int? centerNaifId,
   })
       : _COVERAGE_ID = coverageId ?? COVERAGE_ID,
         _NAME = NAME,
@@ -455,7 +465,8 @@ class CVGObjectBuilder extends fb.ObjectBuilder {
         _RECEIVERS = RECEIVERS,
         _PROVENANCE = PROVENANCE,
         _PLUME_VISIBILITY_REF_ID = plumeVisibilityRefId ?? PLUME_VISIBILITY_REF_ID,
-        _TERRAIN_OCCLUDED = terrainOccluded ?? TERRAIN_OCCLUDED;
+        _TERRAIN_OCCLUDED = terrainOccluded ?? TERRAIN_OCCLUDED,
+        _CENTER_NAIF_ID = centerNaifId ?? CENTER_NAIF_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -507,7 +518,7 @@ class CVGObjectBuilder extends fb.ObjectBuilder {
     final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
     final int? PLUME_VISIBILITY_REF_IDOffset = _PLUME_VISIBILITY_REF_ID == null ? null
         : fbBuilder.writeString(_PLUME_VISIBILITY_REF_ID!);
-    fbBuilder.startTable(35);
+    fbBuilder.startTable(36);
     fbBuilder.addOffset(0, COVERAGE_IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, GRID_SCHEMEOffset);
@@ -543,6 +554,7 @@ class CVGObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(32, PROVENANCEOffset);
     fbBuilder.addOffset(33, PLUME_VISIBILITY_REF_IDOffset);
     fbBuilder.addBool(34, _TERRAIN_OCCLUDED);
+    fbBuilder.addInt32(35, _CENTER_NAIF_ID);
     return fbBuilder.endTable();
   }
 

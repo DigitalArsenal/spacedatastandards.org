@@ -64,6 +64,8 @@ class tbpProblem
     const Constellation = 14;
     /// Primary-body surface coverage gaps, elevation, occultations, and DOP.
     const SurfaceAnalysis = 15;
+    /// Quasi-periodic 2D invariant torus (Lissajous / quasi-halo) about a libration point.
+    const QuasiPeriodicTorus = 16;
 
     private static $names = array(
         tbpProblem::Unspecified=>"Unspecified",
@@ -82,6 +84,7 @@ class tbpProblem
         tbpProblem::OrbitProperties=>"OrbitProperties",
         tbpProblem::Constellation=>"Constellation",
         tbpProblem::SurfaceAnalysis=>"SurfaceAnalysis",
+        tbpProblem::QuasiPeriodicTorus=>"QuasiPeriodicTorus",
     );
 
     public static function Name($e)

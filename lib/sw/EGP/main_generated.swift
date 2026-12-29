@@ -49,6 +49,55 @@ public enum egpWalkerPattern: Int8, FlatbuffersVectorInitializable, Enum, Verifi
 }
 
 
+///  Lifecycle status of a satellite network regulatory filing.
+///  ORDINALS ARE WIRE VALUES. Append new values only.
+public enum egpFilingStatus: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case draft = 1
+  case filed = 2
+  case pending = 3
+  case granted = 4
+  case grantedInPart = 5
+  case denied = 6
+  case withdrawn = 7
+  case expired = 8
+
+  public static var max: egpFilingStatus { return .expired }
+  public static var min: egpFilingStatus { return .unspecified }
+}
+
+
+///  High-level orbital regime / family classification for constellation shells.
+///  ORDINALS ARE WIRE VALUES. Append new values only.
+public enum egpOrbitClass: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case leo = 1
+  case meo = 2
+  case geo = 3
+  case highInclinationGso = 4
+  case superSynchronous = 5
+  case lunarLowOrbit = 6
+  case distantRetrograde = 7
+  case nrho = 8
+  case halo = 9
+  case lissajous = 10
+  case lyapunov = 11
+  case lagrangeShortPeriod = 12
+  case lagrangeLongPeriod = 13
+  case cycler = 14
+  case resonantMultibody = 15
+
+  public static var max: egpOrbitClass { return .resonantMultibody }
+  public static var min: egpOrbitClass { return .unspecified }
+}
+
+
 ///  The Walker definition a constellation group's members are generated from.
 ///  Angles are in degrees, as an $OMM states them.
 public struct EGPWalker: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
@@ -470,6 +519,262 @@ public struct EGPMember: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   }
 }
 
+///  One regulatory application or authorization record governing a constellation group.
+public struct EGPRegulatoryFiling: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$EGP" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: EGPRegulatoryFiling.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let AUTHORITY: VOffset = 4
+    static let FILE_NUMBER: VOffset = 6
+    static let CALL_SIGN: VOffset = 8
+    static let STATUS: VOffset = 10
+    static let FILING_DATE: VOffset = 12
+    static let DECISION_DATE: VOffset = 14
+    static let APPLICANT_EPM_ID: VOffset = 16
+    static let MAX_SATELLITES: VOffset = 18
+    static let BANDS: VOffset = 20
+    static let SOURCE_URL: VOffset = 22
+    static let NOTES: VOffset = 24
+  }
+
+  ///  Issuing regulatory authority code (e.g. "FCC", "ITU", "OFCOM").
+  public var AUTHORITY: String! { let o = _accessor.offset(VT.AUTHORITY); return _accessor.string(at: o) }
+  public var AUTHORITYSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.AUTHORITY) }
+  ///  Official filing or dossier identifier (e.g. "SAT-LOA-...").
+  public var FILE_NUMBER: String? { let o = _accessor.offset(VT.FILE_NUMBER); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FILE_NUMBERSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FILE_NUMBER) }
+  ///  Optional call sign or network designator assigned by the authority.
+  public var CALL_SIGN: String? { let o = _accessor.offset(VT.CALL_SIGN); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CALL_SIGNSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CALL_SIGN) }
+  ///  Lifecycle status of the filing.
+  public var STATUS: egpFilingStatus { let o = _accessor.offset(VT.STATUS); return o == 0 ? .unspecified : egpFilingStatus(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  ISO 8601 UTC date or timestamp the filing was submitted.
+  public var FILING_DATE: String? { let o = _accessor.offset(VT.FILING_DATE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FILING_DATESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FILING_DATE) }
+  ///  ISO 8601 UTC date or timestamp of the regulatory action, if decided.
+  public var DECISION_DATE: String? { let o = _accessor.offset(VT.DECISION_DATE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DECISION_DATESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DECISION_DATE) }
+  ///  Optional `$EPM.ORGANIZATION_ID` of the filing applicant.
+  public var APPLICANT_EPM_ID: String? { let o = _accessor.offset(VT.APPLICANT_EPM_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var APPLICANT_EPM_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.APPLICANT_EPM_ID) }
+  ///  Maximum authorized or requested spacecraft count across all shells (0 = unstated).
+  public var MAX_SATELLITES: UInt32 { let o = _accessor.offset(VT.MAX_SATELLITES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Requested or authorized RF/optical frequency band tags (e.g. "S", "Ku", "Ka", "Optical").
+  public var BANDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.BANDS, byteSize: 4) }
+  ///  Public URL of the primary regulatory filing document.
+  public var SOURCE_URL: String? { let o = _accessor.offset(VT.SOURCE_URL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_URLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_URL) }
+  ///  Concise factual note about envelope conditions or waivers.
+  public var NOTES: String? { let o = _accessor.offset(VT.NOTES); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NOTESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTES) }
+  public static func startEGPRegulatoryFiling(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  public static func add(AUTHORITY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AUTHORITY, at: VT.AUTHORITY) }
+  public static func add(FILE_NUMBER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FILE_NUMBER, at: VT.FILE_NUMBER) }
+  public static func add(CALL_SIGN: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CALL_SIGN, at: VT.CALL_SIGN) }
+  public static func add(STATUS: egpFilingStatus, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STATUS.rawValue, def: 0, at: VT.STATUS) }
+  public static func add(FILING_DATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FILING_DATE, at: VT.FILING_DATE) }
+  public static func add(DECISION_DATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DECISION_DATE, at: VT.DECISION_DATE) }
+  public static func add(APPLICANT_EPM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: APPLICANT_EPM_ID, at: VT.APPLICANT_EPM_ID) }
+  public static func add(MAX_SATELLITES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_SATELLITES, def: 0, at: VT.MAX_SATELLITES) }
+  public static func addVectorOf(BANDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BANDS, at: VT.BANDS) }
+  public static func add(SOURCE_URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_URL, at: VT.SOURCE_URL) }
+  public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
+  public static func endEGPRegulatoryFiling(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createEGPRegulatoryFiling(
+    _ fbb: inout FlatBufferBuilder,
+    AUTHORITYOffset AUTHORITY: Offset,
+    FILE_NUMBEROffset FILE_NUMBER: Offset = Offset(),
+    CALL_SIGNOffset CALL_SIGN: Offset = Offset(),
+    STATUS: egpFilingStatus = .unspecified,
+    FILING_DATEOffset FILING_DATE: Offset = Offset(),
+    DECISION_DATEOffset DECISION_DATE: Offset = Offset(),
+    APPLICANT_EPM_IDOffset APPLICANT_EPM_ID: Offset = Offset(),
+    MAX_SATELLITES: UInt32 = 0,
+    BANDSVectorOffset BANDS: Offset = Offset(),
+    SOURCE_URLOffset SOURCE_URL: Offset = Offset(),
+    NOTESOffset NOTES: Offset = Offset()
+  ) -> Offset {
+    let __start = EGPRegulatoryFiling.startEGPRegulatoryFiling(&fbb)
+    EGPRegulatoryFiling.add(AUTHORITY: AUTHORITY, &fbb)
+    EGPRegulatoryFiling.add(FILE_NUMBER: FILE_NUMBER, &fbb)
+    EGPRegulatoryFiling.add(CALL_SIGN: CALL_SIGN, &fbb)
+    EGPRegulatoryFiling.add(STATUS: STATUS, &fbb)
+    EGPRegulatoryFiling.add(FILING_DATE: FILING_DATE, &fbb)
+    EGPRegulatoryFiling.add(DECISION_DATE: DECISION_DATE, &fbb)
+    EGPRegulatoryFiling.add(APPLICANT_EPM_ID: APPLICANT_EPM_ID, &fbb)
+    EGPRegulatoryFiling.add(MAX_SATELLITES: MAX_SATELLITES, &fbb)
+    EGPRegulatoryFiling.addVectorOf(BANDS: BANDS, &fbb)
+    EGPRegulatoryFiling.add(SOURCE_URL: SOURCE_URL, &fbb)
+    EGPRegulatoryFiling.add(NOTES: NOTES, &fbb)
+    return EGPRegulatoryFiling.endEGPRegulatoryFiling(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.AUTHORITY, fieldName: "AUTHORITY", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FILE_NUMBER, fieldName: "FILE_NUMBER", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CALL_SIGN, fieldName: "CALL_SIGN", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STATUS, fieldName: "STATUS", required: false, type: egpFilingStatus.self)
+    try _v.visit(field: VT.FILING_DATE, fieldName: "FILING_DATE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DECISION_DATE, fieldName: "DECISION_DATE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.APPLICANT_EPM_ID, fieldName: "APPLICANT_EPM_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MAX_SATELLITES, fieldName: "MAX_SATELLITES", required: false, type: UInt32.self)
+    try _v.visit(field: VT.BANDS, fieldName: "BANDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.SOURCE_URL, fieldName: "SOURCE_URL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  One orbital shell or cislunar population envelope within a filed or active constellation.
+public struct EGPConstellationShell: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$EGP" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: EGPConstellationShell.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let SHELL_ID: VOffset = 4
+    static let LABEL: VOffset = 6
+    static let MAX_SATELLITES: VOffset = 8
+    static let ACTIVE_SATELLITES: VOffset = 10
+    static let CENTER_NAIF_ID: VOffset = 12
+    static let ORBIT_CLASS: VOffset = 14
+    static let LIBRATION_POINT: VOffset = 16
+    static let ALTITUDE_MIN_KM: VOffset = 18
+    static let ALTITUDE_MAX_KM: VOffset = 20
+    static let APOGEE_MIN_KM: VOffset = 22
+    static let APOGEE_MAX_KM: VOffset = 24
+    static let INCLINATION_MIN_DEG: VOffset = 26
+    static let INCLINATION_MAX_DEG: VOffset = 28
+    static let PERIOD_MIN_DAYS: VOffset = 30
+    static let PERIOD_MAX_DAYS: VOffset = 32
+    static let MAX_SUB_SHELLS: VOffset = 34
+  }
+
+  ///  Stable shell identifier within the group (e.g. "A", "B", "D1").
+  public var SHELL_ID: String! { let o = _accessor.offset(VT.SHELL_ID); return _accessor.string(at: o) }
+  public var SHELL_IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.SHELL_ID) }
+  ///  Human-readable shell or segment label.
+  public var LABEL: String? { let o = _accessor.offset(VT.LABEL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LABELSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LABEL) }
+  ///  Maximum spacecraft count requested or authorized in this shell (0 = unstated).
+  public var MAX_SATELLITES: UInt32 { let o = _accessor.offset(VT.MAX_SATELLITES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Active operational spacecraft count or nominal subset within MAX_SATELLITES (0 = unstated).
+  public var ACTIVE_SATELLITES: UInt32 { let o = _accessor.offset(VT.ACTIVE_SATELLITES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  NAIF ID of the central body or system barycenter (399 Earth, 301 Moon, 3 Earth-Moon barycenter).
+  public var CENTER_NAIF_ID: Int32 { let o = _accessor.offset(VT.CENTER_NAIF_ID); return o == 0 ? 399 : _accessor.readBuffer(of: Int32.self, at: o) }
+  ///  Orbital regime or multi-body orbit family of this shell.
+  public var ORBIT_CLASS: egpOrbitClass { let o = _accessor.offset(VT.ORBIT_CLASS); return o == 0 ? .unspecified : egpOrbitClass(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Optional libration point name ("L1", "L2", "L3", "L4", "L5") when applicable.
+  public var LIBRATION_POINT: String? { let o = _accessor.offset(VT.LIBRATION_POINT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LIBRATION_POINTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LIBRATION_POINT) }
+  ///  Minimum and maximum shell altitude or perigee bounds, km; NaN = unstated.
+  public var ALTITUDE_MIN_KM: Double { let o = _accessor.offset(VT.ALTITUDE_MIN_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var ALTITUDE_MAX_KM: Double { let o = _accessor.offset(VT.ALTITUDE_MAX_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Minimum and maximum apogee altitude bounds for elliptical shells, km; NaN = circular/unstated.
+  public var APOGEE_MIN_KM: Double { let o = _accessor.offset(VT.APOGEE_MIN_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var APOGEE_MAX_KM: Double { let o = _accessor.offset(VT.APOGEE_MAX_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Minimum and maximum inclination bounds, deg; NaN = unstated.
+  public var INCLINATION_MIN_DEG: Double { let o = _accessor.offset(VT.INCLINATION_MIN_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var INCLINATION_MAX_DEG: Double { let o = _accessor.offset(VT.INCLINATION_MAX_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Minimum and maximum orbital period bounds, days; NaN = unstated.
+  public var PERIOD_MIN_DAYS: Double { let o = _accessor.offset(VT.PERIOD_MIN_DAYS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var PERIOD_MAX_DAYS: Double { let o = _accessor.offset(VT.PERIOD_MAX_DAYS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Maximum number of sub-shells allowed inside this envelope (0 = single shell / unstated).
+  public var MAX_SUB_SHELLS: UInt16 { let o = _accessor.offset(VT.MAX_SUB_SHELLS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  public static func startEGPConstellationShell(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 16) }
+  public static func add(SHELL_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SHELL_ID, at: VT.SHELL_ID) }
+  public static func add(LABEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LABEL, at: VT.LABEL) }
+  public static func add(MAX_SATELLITES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_SATELLITES, def: 0, at: VT.MAX_SATELLITES) }
+  public static func add(ACTIVE_SATELLITES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ACTIVE_SATELLITES, def: 0, at: VT.ACTIVE_SATELLITES) }
+  public static func add(CENTER_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_NAIF_ID, def: 399, at: VT.CENTER_NAIF_ID) }
+  public static func add(ORBIT_CLASS: egpOrbitClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ORBIT_CLASS.rawValue, def: 0, at: VT.ORBIT_CLASS) }
+  public static func add(LIBRATION_POINT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LIBRATION_POINT, at: VT.LIBRATION_POINT) }
+  public static func add(ALTITUDE_MIN_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALTITUDE_MIN_KM, def: .nan, at: VT.ALTITUDE_MIN_KM) }
+  public static func add(ALTITUDE_MAX_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALTITUDE_MAX_KM, def: .nan, at: VT.ALTITUDE_MAX_KM) }
+  public static func add(APOGEE_MIN_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: APOGEE_MIN_KM, def: .nan, at: VT.APOGEE_MIN_KM) }
+  public static func add(APOGEE_MAX_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: APOGEE_MAX_KM, def: .nan, at: VT.APOGEE_MAX_KM) }
+  public static func add(INCLINATION_MIN_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INCLINATION_MIN_DEG, def: .nan, at: VT.INCLINATION_MIN_DEG) }
+  public static func add(INCLINATION_MAX_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INCLINATION_MAX_DEG, def: .nan, at: VT.INCLINATION_MAX_DEG) }
+  public static func add(PERIOD_MIN_DAYS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PERIOD_MIN_DAYS, def: .nan, at: VT.PERIOD_MIN_DAYS) }
+  public static func add(PERIOD_MAX_DAYS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PERIOD_MAX_DAYS, def: .nan, at: VT.PERIOD_MAX_DAYS) }
+  public static func add(MAX_SUB_SHELLS: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_SUB_SHELLS, def: 0, at: VT.MAX_SUB_SHELLS) }
+  public static func endEGPConstellationShell(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createEGPConstellationShell(
+    _ fbb: inout FlatBufferBuilder,
+    SHELL_IDOffset SHELL_ID: Offset,
+    LABELOffset LABEL: Offset = Offset(),
+    MAX_SATELLITES: UInt32 = 0,
+    ACTIVE_SATELLITES: UInt32 = 0,
+    CENTER_NAIF_ID: Int32 = 399,
+    ORBIT_CLASS: egpOrbitClass = .unspecified,
+    LIBRATION_POINTOffset LIBRATION_POINT: Offset = Offset(),
+    ALTITUDE_MIN_KM: Double = .nan,
+    ALTITUDE_MAX_KM: Double = .nan,
+    APOGEE_MIN_KM: Double = .nan,
+    APOGEE_MAX_KM: Double = .nan,
+    INCLINATION_MIN_DEG: Double = .nan,
+    INCLINATION_MAX_DEG: Double = .nan,
+    PERIOD_MIN_DAYS: Double = .nan,
+    PERIOD_MAX_DAYS: Double = .nan,
+    MAX_SUB_SHELLS: UInt16 = 0
+  ) -> Offset {
+    let __start = EGPConstellationShell.startEGPConstellationShell(&fbb)
+    EGPConstellationShell.add(SHELL_ID: SHELL_ID, &fbb)
+    EGPConstellationShell.add(LABEL: LABEL, &fbb)
+    EGPConstellationShell.add(MAX_SATELLITES: MAX_SATELLITES, &fbb)
+    EGPConstellationShell.add(ACTIVE_SATELLITES: ACTIVE_SATELLITES, &fbb)
+    EGPConstellationShell.add(CENTER_NAIF_ID: CENTER_NAIF_ID, &fbb)
+    EGPConstellationShell.add(ORBIT_CLASS: ORBIT_CLASS, &fbb)
+    EGPConstellationShell.add(LIBRATION_POINT: LIBRATION_POINT, &fbb)
+    EGPConstellationShell.add(ALTITUDE_MIN_KM: ALTITUDE_MIN_KM, &fbb)
+    EGPConstellationShell.add(ALTITUDE_MAX_KM: ALTITUDE_MAX_KM, &fbb)
+    EGPConstellationShell.add(APOGEE_MIN_KM: APOGEE_MIN_KM, &fbb)
+    EGPConstellationShell.add(APOGEE_MAX_KM: APOGEE_MAX_KM, &fbb)
+    EGPConstellationShell.add(INCLINATION_MIN_DEG: INCLINATION_MIN_DEG, &fbb)
+    EGPConstellationShell.add(INCLINATION_MAX_DEG: INCLINATION_MAX_DEG, &fbb)
+    EGPConstellationShell.add(PERIOD_MIN_DAYS: PERIOD_MIN_DAYS, &fbb)
+    EGPConstellationShell.add(PERIOD_MAX_DAYS: PERIOD_MAX_DAYS, &fbb)
+    EGPConstellationShell.add(MAX_SUB_SHELLS: MAX_SUB_SHELLS, &fbb)
+    return EGPConstellationShell.endEGPConstellationShell(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.SHELL_ID, fieldName: "SHELL_ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LABEL, fieldName: "LABEL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MAX_SATELLITES, fieldName: "MAX_SATELLITES", required: false, type: UInt32.self)
+    try _v.visit(field: VT.ACTIVE_SATELLITES, fieldName: "ACTIVE_SATELLITES", required: false, type: UInt32.self)
+    try _v.visit(field: VT.CENTER_NAIF_ID, fieldName: "CENTER_NAIF_ID", required: false, type: Int32.self)
+    try _v.visit(field: VT.ORBIT_CLASS, fieldName: "ORBIT_CLASS", required: false, type: egpOrbitClass.self)
+    try _v.visit(field: VT.LIBRATION_POINT, fieldName: "LIBRATION_POINT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ALTITUDE_MIN_KM, fieldName: "ALTITUDE_MIN_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.ALTITUDE_MAX_KM, fieldName: "ALTITUDE_MAX_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.APOGEE_MIN_KM, fieldName: "APOGEE_MIN_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.APOGEE_MAX_KM, fieldName: "APOGEE_MAX_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.INCLINATION_MIN_DEG, fieldName: "INCLINATION_MIN_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.INCLINATION_MAX_DEG, fieldName: "INCLINATION_MAX_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.PERIOD_MIN_DAYS, fieldName: "PERIOD_MIN_DAYS", required: false, type: Double.self)
+    try _v.visit(field: VT.PERIOD_MAX_DAYS, fieldName: "PERIOD_MAX_DAYS", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_SUB_SHELLS, fieldName: "MAX_SUB_SHELLS", required: false, type: UInt16.self)
+    _v.finish()
+  }
+}
+
 ///  Entity Group
 public struct EGP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -495,6 +800,8 @@ public struct EGP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let PROVENANCE: VOffset = 22
     static let DATASET_CID: VOffset = 24
     static let WALKER: VOffset = 26
+    static let REGULATORY_FILINGS: VOffset = 28
+    static let SHELLS: VOffset = 30
   }
 
   ///  Publisher-stable identifier of the group. Together with the publishing
@@ -531,7 +838,11 @@ public struct EGP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  The definition MEMBERS were generated from, when MEMBERSHIP_MODE is
   ///  GENERATED.
   public var WALKER: EGPWalker? { let o = _accessor.offset(VT.WALKER); return o == 0 ? nil : EGPWalker(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startEGP(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
+  ///  Regulatory filings governing this constellation or proposed system.
+  public var REGULATORY_FILINGS: FlatbufferVector<EGPRegulatoryFiling> { return _accessor.vector(at: VT.REGULATORY_FILINGS, byteSize: 4) }
+  ///  Filed or active orbital shell and cislunar population envelopes.
+  public var SHELLS: FlatbufferVector<EGPConstellationShell> { return _accessor.vector(at: VT.SHELLS, byteSize: 4) }
+  public static func startEGP(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
   public static func add(GROUP_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GROUP_ID, at: VT.GROUP_ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(DESCRIPTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DESCRIPTION, at: VT.DESCRIPTION) }
@@ -544,6 +855,8 @@ public struct EGP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE, at: VT.PROVENANCE) }
   public static func add(DATASET_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DATASET_CID, at: VT.DATASET_CID) }
   public static func add(WALKER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WALKER, at: VT.WALKER) }
+  public static func addVectorOf(REGULATORY_FILINGS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REGULATORY_FILINGS, at: VT.REGULATORY_FILINGS) }
+  public static func addVectorOf(SHELLS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SHELLS, at: VT.SHELLS) }
   public static func endEGP(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 6, 20]); return end }
   public static func createEGP(
     _ fbb: inout FlatBufferBuilder,
@@ -558,7 +871,9 @@ public struct EGP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     UPDATED_ATOffset UPDATED_AT: Offset,
     PROVENANCEVectorOffset PROVENANCE: Offset = Offset(),
     DATASET_CIDOffset DATASET_CID: Offset = Offset(),
-    WALKEROffset WALKER: Offset = Offset()
+    WALKEROffset WALKER: Offset = Offset(),
+    REGULATORY_FILINGSVectorOffset REGULATORY_FILINGS: Offset = Offset(),
+    SHELLSVectorOffset SHELLS: Offset = Offset()
   ) -> Offset {
     let __start = EGP.startEGP(&fbb)
     EGP.add(GROUP_ID: GROUP_ID, &fbb)
@@ -573,6 +888,8 @@ public struct EGP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     EGP.addVectorOf(PROVENANCE: PROVENANCE, &fbb)
     EGP.add(DATASET_CID: DATASET_CID, &fbb)
     EGP.add(WALKER: WALKER, &fbb)
+    EGP.addVectorOf(REGULATORY_FILINGS: REGULATORY_FILINGS, &fbb)
+    EGP.addVectorOf(SHELLS: SHELLS, &fbb)
     return EGP.endEGP(&fbb, start: __start)
   }
 
@@ -590,6 +907,8 @@ public struct EGP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: false, type: ForwardOffset<Vector<ForwardOffset<EGPProvenance>, EGPProvenance>>.self)
     try _v.visit(field: VT.DATASET_CID, fieldName: "DATASET_CID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.WALKER, fieldName: "WALKER", required: false, type: ForwardOffset<EGPWalker>.self)
+    try _v.visit(field: VT.REGULATORY_FILINGS, fieldName: "REGULATORY_FILINGS", required: false, type: ForwardOffset<Vector<ForwardOffset<EGPRegulatoryFiling>, EGPRegulatoryFiling>>.self)
+    try _v.visit(field: VT.SHELLS, fieldName: "SHELLS", required: false, type: ForwardOffset<Vector<ForwardOffset<EGPConstellationShell>, EGPConstellationShell>>.self)
     _v.finish()
   }
 }

@@ -508,8 +508,16 @@ TERRAIN_OCCLUDED():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * NAIF ID of the central body this coverage grid lies on (399 Earth, 301 Moon, 499 Mars).
+ */
+CENTER_NAIF_ID():number {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : 399;
+}
+
 static startCVG(builder:flatbuffers.Builder) {
-  builder.startObject(35);
+  builder.startObject(36);
 }
 
 static addCoverageId(builder:flatbuffers.Builder, COVERAGE_IDOffset:flatbuffers.Offset) {
@@ -928,6 +936,10 @@ static addTerrainOccluded(builder:flatbuffers.Builder, TERRAIN_OCCLUDED:boolean)
   builder.addFieldInt8(34, +TERRAIN_OCCLUDED, +false);
 }
 
+static addCenterNaifId(builder:flatbuffers.Builder, CENTER_NAIF_ID:number) {
+  builder.addFieldInt32(35, CENTER_NAIF_ID, 399);
+}
+
 static endCVG(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // COVERAGE_ID
@@ -979,7 +991,8 @@ unpack(): CVGT {
     this.bb!.createObjList<CVPReceiverRef, CVPReceiverRefT>(this.RECEIVERS.bind(this), this.receiversLength()),
     (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null),
     this.PLUME_VISIBILITY_REF_ID(),
-    this.TERRAIN_OCCLUDED()
+    this.TERRAIN_OCCLUDED(),
+    this.CENTER_NAIF_ID()
   );
 }
 
@@ -1020,6 +1033,7 @@ unpackTo(_o: CVGT): void {
   _o.PROVENANCE = (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null);
   _o.PLUME_VISIBILITY_REF_ID = this.PLUME_VISIBILITY_REF_ID();
   _o.TERRAIN_OCCLUDED = this.TERRAIN_OCCLUDED();
+  _o.CENTER_NAIF_ID = this.CENTER_NAIF_ID();
 }
 }
 
@@ -1059,7 +1073,8 @@ constructor(
   public RECEIVERS: (CVPReceiverRefT)[] = [],
   public PROVENANCE: CVPProvenanceT|null = null,
   public PLUME_VISIBILITY_REF_ID: string|Uint8Array|null = null,
-  public TERRAIN_OCCLUDED: boolean = false
+  public TERRAIN_OCCLUDED: boolean = false,
+  public CENTER_NAIF_ID: number = 399
 ){}
 
 
@@ -1125,6 +1140,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   CVG.addProvenance(builder, PROVENANCE);
   CVG.addPlumeVisibilityRefId(builder, PLUME_VISIBILITY_REF_ID);
   CVG.addTerrainOccluded(builder, this.TERRAIN_OCCLUDED);
+  CVG.addCenterNaifId(builder, this.CENTER_NAIF_ID);
 
   return CVG.endCVG(builder);
 }

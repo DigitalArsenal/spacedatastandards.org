@@ -65,4 +65,6 @@ public enum tbpProblem : byte
   Constellation = 14,
   /// Primary-body surface coverage gaps, elevation, occultations, and DOP.
   SurfaceAnalysis = 15,
+  /// Quasi-periodic 2D invariant torus (Lissajous / quasi-halo) about a libration point.
+  QuasiPeriodicTorus = 16,
 };

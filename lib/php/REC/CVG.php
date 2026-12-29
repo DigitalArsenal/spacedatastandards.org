@@ -585,22 +585,32 @@ class CVG extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// NAIF ID of the central body this coverage grid lies on (399 Earth, 301 Moon, 499 Mars).
+    /**
+     * @return int
+     */
+    public function getCENTER_NAIF_ID()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : 399;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCVG(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(35);
+        $builder->StartObject(36);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CVG
      */
-    public static function createCVG(FlatBufferBuilder $builder, $COVERAGE_ID, $NAME, $GRID_SCHEME, $GRID_RESOLUTION, $CELL_INDEXES, $WINDOW_START, $WINDOW_STOP, $STEP_SIZE, $SENSOR_IDS, $ASSET_IDS, $ACCESS_COUNTS, $ACCESS_TOTAL_S, $REVISIT_MEAN_S, $REVISIT_MAX_S, $RESPONSE_MEAN_S, $RESPONSE_MAX_S, $GAP_MAX_S, $COVERAGE_FRACTION, $COMPUTED_AT, $SIGNATURE, $METRIC, $METRIC_UNITS, $METRIC_VALUES, $GRID_WIDTH, $GRID_HEIGHT, $CELL_LONGITUDE_DEG, $CELL_LATITUDE_DEG, $CELL_ALTITUDE_M, $ALTITUDE_REFERENCE, $FIXED_ALTITUDE_M, $CONTRIBUTING_EMITTERS, $RECEIVERS, $PROVENANCE, $PLUME_VISIBILITY_REF_ID, $TERRAIN_OCCLUDED)
+    public static function createCVG(FlatBufferBuilder $builder, $COVERAGE_ID, $NAME, $GRID_SCHEME, $GRID_RESOLUTION, $CELL_INDEXES, $WINDOW_START, $WINDOW_STOP, $STEP_SIZE, $SENSOR_IDS, $ASSET_IDS, $ACCESS_COUNTS, $ACCESS_TOTAL_S, $REVISIT_MEAN_S, $REVISIT_MAX_S, $RESPONSE_MEAN_S, $RESPONSE_MAX_S, $GAP_MAX_S, $COVERAGE_FRACTION, $COMPUTED_AT, $SIGNATURE, $METRIC, $METRIC_UNITS, $METRIC_VALUES, $GRID_WIDTH, $GRID_HEIGHT, $CELL_LONGITUDE_DEG, $CELL_LATITUDE_DEG, $CELL_ALTITUDE_M, $ALTITUDE_REFERENCE, $FIXED_ALTITUDE_M, $CONTRIBUTING_EMITTERS, $RECEIVERS, $PROVENANCE, $PLUME_VISIBILITY_REF_ID, $TERRAIN_OCCLUDED, $CENTER_NAIF_ID)
     {
-        $builder->startObject(35);
+        $builder->startObject(36);
         self::addCOVERAGE_ID($builder, $COVERAGE_ID);
         self::addNAME($builder, $NAME);
         self::addGRID_SCHEME($builder, $GRID_SCHEME);
@@ -636,6 +646,7 @@ class CVG extends Table
         self::addPROVENANCE($builder, $PROVENANCE);
         self::addPLUME_VISIBILITY_REF_ID($builder, $PLUME_VISIBILITY_REF_ID);
         self::addTERRAIN_OCCLUDED($builder, $TERRAIN_OCCLUDED);
+        self::addCENTER_NAIF_ID($builder, $CENTER_NAIF_ID);
         $o = $builder->endObject();
         $builder->required($o, 4);  // COVERAGE_ID
         return $o;
@@ -1421,6 +1432,16 @@ class CVG extends Table
     public static function addTERRAIN_OCCLUDED(FlatBufferBuilder $builder, $TERRAIN_OCCLUDED)
     {
         $builder->addBoolX(34, $TERRAIN_OCCLUDED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int
+     * @return void
+     */
+    public static function addCENTER_NAIF_ID(FlatBufferBuilder $builder, $CENTER_NAIF_ID)
+    {
+        $builder->addIntX(35, $CENTER_NAIF_ID, 399);
     }
 
     /**

@@ -33,4 +33,14 @@ public enum tbpOrbitFamily : byte
   PumpkinNorthern = 12,
   /// Southern-hemisphere multi-petal pumpkin-shaped CR3BP orbit.
   PumpkinSouthern = 13,
+  /// Quasi-periodic Lissajous orbit about a collinear libration point.
+  Lissajous = 14,
+  /// Short-period periodic orbit family about triangular libration points L4 or L5.
+  ShortPeriod = 15,
+  /// Long-period periodic orbit family about triangular libration points L4 or L5.
+  LongPeriod = 16,
+  /// Multi-body Earth-Moon or interplanetary cycler trajectory.
+  Cycler = 17,
+  /// CR3BP-solved resonant multi-body relay orbit.
+  Resonant = 18,
 };

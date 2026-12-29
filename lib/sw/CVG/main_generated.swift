@@ -56,6 +56,7 @@ public struct CVG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let PROVENANCE: VOffset = 68
     static let PLUME_VISIBILITY_REF_ID: VOffset = 70
     static let TERRAIN_OCCLUDED: VOffset = 72
+    static let CENTER_NAIF_ID: VOffset = 74
   }
 
   ///  Stable identifier of this coverage computation
@@ -170,7 +171,9 @@ public struct CVG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  True when the terrain was taken into account as a horizon. False: the
   ///  ground was taken as smooth, or not stated.
   public var TERRAIN_OCCLUDED: Bool { let o = _accessor.offset(VT.TERRAIN_OCCLUDED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startCVG(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 35) }
+  ///  NAIF ID of the central body this coverage grid lies on (399 Earth, 301 Moon, 499 Mars).
+  public var CENTER_NAIF_ID: Int32 { let o = _accessor.offset(VT.CENTER_NAIF_ID); return o == 0 ? 399 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public static func startCVG(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 36) }
   public static func add(COVERAGE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COVERAGE_ID, at: VT.COVERAGE_ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(GRID_SCHEME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GRID_SCHEME, at: VT.GRID_SCHEME) }
@@ -207,6 +210,7 @@ public struct CVG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(PLUME_VISIBILITY_REF_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLUME_VISIBILITY_REF_ID, at: VT.PLUME_VISIBILITY_REF_ID) }
   public static func add(TERRAIN_OCCLUDED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TERRAIN_OCCLUDED, def: false,
    at: VT.TERRAIN_OCCLUDED) }
+  public static func add(CENTER_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_NAIF_ID, def: 399, at: VT.CENTER_NAIF_ID) }
   public static func endCVG(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createCVG(
     _ fbb: inout FlatBufferBuilder,
@@ -244,7 +248,8 @@ public struct CVG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     RECEIVERSVectorOffset RECEIVERS: Offset = Offset(),
     PROVENANCEOffset PROVENANCE: Offset = Offset(),
     PLUME_VISIBILITY_REF_IDOffset PLUME_VISIBILITY_REF_ID: Offset = Offset(),
-    TERRAIN_OCCLUDED: Bool = false
+    TERRAIN_OCCLUDED: Bool = false,
+    CENTER_NAIF_ID: Int32 = 399
   ) -> Offset {
     let __start = CVG.startCVG(&fbb)
     CVG.add(COVERAGE_ID: COVERAGE_ID, &fbb)
@@ -282,6 +287,7 @@ public struct CVG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CVG.add(PROVENANCE: PROVENANCE, &fbb)
     CVG.add(PLUME_VISIBILITY_REF_ID: PLUME_VISIBILITY_REF_ID, &fbb)
     CVG.add(TERRAIN_OCCLUDED: TERRAIN_OCCLUDED, &fbb)
+    CVG.add(CENTER_NAIF_ID: CENTER_NAIF_ID, &fbb)
     return CVG.endCVG(&fbb, start: __start)
   }
 
@@ -322,6 +328,7 @@ public struct CVG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: false, type: ForwardOffset<CVPProvenance>.self)
     try _v.visit(field: VT.PLUME_VISIBILITY_REF_ID, fieldName: "PLUME_VISIBILITY_REF_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.TERRAIN_OCCLUDED, fieldName: "TERRAIN_OCCLUDED", required: false, type: Bool.self)
+    try _v.visit(field: VT.CENTER_NAIF_ID, fieldName: "CENTER_NAIF_ID", required: false, type: Int32.self)
     _v.finish()
   }
 }

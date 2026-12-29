@@ -147,7 +147,11 @@
     },
     "operationalState" : {
       "type" : "string",
-      "enum": ["OPERATIONAL", "NONOPERATIONAL", "PARTIALLY_OPERATIONAL", "BACKUP_STANDBY", "SPARE", "EXTENDED_MISSION", "DECAYED", "UNKNOWN"]
+      "enum": ["OPERATIONAL", "NONOPERATIONAL", "PARTIALLY_OPERATIONAL", "BACKUP_STANDBY", "SPARE", "EXTENDED_MISSION", "DECAYED", "UNKNOWN", "PLANNED"]
+    },
+    "catOrbitClass" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "LEO", "MEO", "GEO", "HEO", "HIGH_INCLINATION_GSO", "SUPER_SYNCHRONOUS", "LUNAR_LOW_ORBIT", "DISTANT_RETROGRADE", "NRHO", "HALO", "LISSAJOUS", "LYAPUNOV", "LAGRANGE_SHORT_PERIOD", "LAGRANGE_LONG_PERIOD", "CYCLER", "RESONANT_MULTIBODY", "HELIOCENTRIC"]
     },
     "dataAvailability" : {
       "type" : "string",
@@ -2172,6 +2176,14 @@
         "OPERATIONAL_CONTROL_EPM_ID" : {
                 "type" : "string",
                 "description" : "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+              },
+        "FILING_GROUP_ID" : {
+                "type" : "string",
+                "description" : "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+              },
+        "ORBIT_CLASS" : {
+                "$ref" : "#/definitions/catOrbitClass",
+                "description" : "High-level orbital regime or multi-body orbit family classification."
               }
       },
       "additionalProperties" : false

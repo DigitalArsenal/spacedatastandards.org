@@ -98,5 +98,9 @@ class tbpProblem private constructor() {
          * Primary-body surface coverage gaps, elevation, occultations, and DOP.
          */
         const val SurfaceAnalysis: UByte = 15u
+        /**
+         * Quasi-periodic 2D invariant torus (Lissajous / quasi-halo) about a libration point.
+         */
+        const val QuasiPeriodicTorus: UByte = 16u
     }
 }

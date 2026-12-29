@@ -224,6 +224,284 @@ impl<'a> ::flatbuffers::Verifiable for egpWalkerPattern {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for egpWalkerPattern {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_EGP_FILING_STATUS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_EGP_FILING_STATUS: i8 = 8;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_EGP_FILING_STATUS: [egpFilingStatus; 9] = [
+    egpFilingStatus::UNSPECIFIED,
+    egpFilingStatus::DRAFT,
+    egpFilingStatus::FILED,
+    egpFilingStatus::PENDING,
+    egpFilingStatus::GRANTED,
+    egpFilingStatus::GRANTED_IN_PART,
+    egpFilingStatus::DENIED,
+    egpFilingStatus::WITHDRAWN,
+    egpFilingStatus::EXPIRED,
+];
+
+/// Lifecycle status of a satellite network regulatory filing.
+/// ORDINALS ARE WIRE VALUES. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct egpFilingStatus(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl egpFilingStatus {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const DRAFT: Self = Self(1);
+    pub const FILED: Self = Self(2);
+    pub const PENDING: Self = Self(3);
+    pub const GRANTED: Self = Self(4);
+    pub const GRANTED_IN_PART: Self = Self(5);
+    pub const DENIED: Self = Self(6);
+    pub const WITHDRAWN: Self = Self(7);
+    pub const EXPIRED: Self = Self(8);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 8;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::DRAFT,
+        Self::FILED,
+        Self::PENDING,
+        Self::GRANTED,
+        Self::GRANTED_IN_PART,
+        Self::DENIED,
+        Self::WITHDRAWN,
+        Self::EXPIRED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::DRAFT => Some("DRAFT"),
+            Self::FILED => Some("FILED"),
+            Self::PENDING => Some("PENDING"),
+            Self::GRANTED => Some("GRANTED"),
+            Self::GRANTED_IN_PART => Some("GRANTED_IN_PART"),
+            Self::DENIED => Some("DENIED"),
+            Self::WITHDRAWN => Some("WITHDRAWN"),
+            Self::EXPIRED => Some("EXPIRED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for egpFilingStatus {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for egpFilingStatus {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for egpFilingStatus {
+    type Output = egpFilingStatus;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for egpFilingStatus {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for egpFilingStatus {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for egpFilingStatus {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_EGP_ORBIT_CLASS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_EGP_ORBIT_CLASS: i8 = 15;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_EGP_ORBIT_CLASS: [egpOrbitClass; 16] = [
+    egpOrbitClass::UNSPECIFIED,
+    egpOrbitClass::LEO,
+    egpOrbitClass::MEO,
+    egpOrbitClass::GEO,
+    egpOrbitClass::HIGH_INCLINATION_GSO,
+    egpOrbitClass::SUPER_SYNCHRONOUS,
+    egpOrbitClass::LUNAR_LOW_ORBIT,
+    egpOrbitClass::DISTANT_RETROGRADE,
+    egpOrbitClass::NRHO,
+    egpOrbitClass::HALO,
+    egpOrbitClass::LISSAJOUS,
+    egpOrbitClass::LYAPUNOV,
+    egpOrbitClass::LAGRANGE_SHORT_PERIOD,
+    egpOrbitClass::LAGRANGE_LONG_PERIOD,
+    egpOrbitClass::CYCLER,
+    egpOrbitClass::RESONANT_MULTIBODY,
+];
+
+/// High-level orbital regime / family classification for constellation shells.
+/// ORDINALS ARE WIRE VALUES. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct egpOrbitClass(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl egpOrbitClass {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const LEO: Self = Self(1);
+    pub const MEO: Self = Self(2);
+    pub const GEO: Self = Self(3);
+    pub const HIGH_INCLINATION_GSO: Self = Self(4);
+    pub const SUPER_SYNCHRONOUS: Self = Self(5);
+    pub const LUNAR_LOW_ORBIT: Self = Self(6);
+    pub const DISTANT_RETROGRADE: Self = Self(7);
+    pub const NRHO: Self = Self(8);
+    pub const HALO: Self = Self(9);
+    pub const LISSAJOUS: Self = Self(10);
+    pub const LYAPUNOV: Self = Self(11);
+    pub const LAGRANGE_SHORT_PERIOD: Self = Self(12);
+    pub const LAGRANGE_LONG_PERIOD: Self = Self(13);
+    pub const CYCLER: Self = Self(14);
+    pub const RESONANT_MULTIBODY: Self = Self(15);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 15;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::LEO,
+        Self::MEO,
+        Self::GEO,
+        Self::HIGH_INCLINATION_GSO,
+        Self::SUPER_SYNCHRONOUS,
+        Self::LUNAR_LOW_ORBIT,
+        Self::DISTANT_RETROGRADE,
+        Self::NRHO,
+        Self::HALO,
+        Self::LISSAJOUS,
+        Self::LYAPUNOV,
+        Self::LAGRANGE_SHORT_PERIOD,
+        Self::LAGRANGE_LONG_PERIOD,
+        Self::CYCLER,
+        Self::RESONANT_MULTIBODY,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::LEO => Some("LEO"),
+            Self::MEO => Some("MEO"),
+            Self::GEO => Some("GEO"),
+            Self::HIGH_INCLINATION_GSO => Some("HIGH_INCLINATION_GSO"),
+            Self::SUPER_SYNCHRONOUS => Some("SUPER_SYNCHRONOUS"),
+            Self::LUNAR_LOW_ORBIT => Some("LUNAR_LOW_ORBIT"),
+            Self::DISTANT_RETROGRADE => Some("DISTANT_RETROGRADE"),
+            Self::NRHO => Some("NRHO"),
+            Self::HALO => Some("HALO"),
+            Self::LISSAJOUS => Some("LISSAJOUS"),
+            Self::LYAPUNOV => Some("LYAPUNOV"),
+            Self::LAGRANGE_SHORT_PERIOD => Some("LAGRANGE_SHORT_PERIOD"),
+            Self::LAGRANGE_LONG_PERIOD => Some("LAGRANGE_LONG_PERIOD"),
+            Self::CYCLER => Some("CYCLER"),
+            Self::RESONANT_MULTIBODY => Some("RESONANT_MULTIBODY"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for egpOrbitClass {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for egpOrbitClass {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for egpOrbitClass {
+    type Output = egpOrbitClass;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for egpOrbitClass {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for egpOrbitClass {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for egpOrbitClass {}
+
 pub enum EGPWalkerOffset {}
 
 /// The Walker definition a constellation group's members are generated from.
@@ -1779,6 +2057,982 @@ impl EGPMemberT {
     }
 }
 
+pub enum EGPRegulatoryFilingOffset {}
+
+/// One regulatory application or authorization record governing a constellation group.
+#[derive(Copy, Clone, PartialEq)]
+pub struct EGPRegulatoryFiling<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for EGPRegulatoryFiling<'a> {
+    type Inner = EGPRegulatoryFiling<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> EGPRegulatoryFiling<'a> {
+    pub const VT_AUTHORITY: ::flatbuffers::VOffsetT = 4;
+    pub const VT_FILE_NUMBER: ::flatbuffers::VOffsetT = 6;
+    pub const VT_CALL_SIGN: ::flatbuffers::VOffsetT = 8;
+    pub const VT_STATUS: ::flatbuffers::VOffsetT = 10;
+    pub const VT_FILING_DATE: ::flatbuffers::VOffsetT = 12;
+    pub const VT_DECISION_DATE: ::flatbuffers::VOffsetT = 14;
+    pub const VT_APPLICANT_EPM_ID: ::flatbuffers::VOffsetT = 16;
+    pub const VT_MAX_SATELLITES: ::flatbuffers::VOffsetT = 18;
+    pub const VT_BANDS: ::flatbuffers::VOffsetT = 20;
+    pub const VT_SOURCE_URL: ::flatbuffers::VOffsetT = 22;
+    pub const VT_NOTES: ::flatbuffers::VOffsetT = 24;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        EGPRegulatoryFiling { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args EGPRegulatoryFilingArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<EGPRegulatoryFiling<'bldr>> {
+        let mut builder = EGPRegulatoryFilingBuilder::new(_fbb);
+        if let Some(x) = args.NOTES { builder.add_NOTES(x); }
+        if let Some(x) = args.SOURCE_URL { builder.add_SOURCE_URL(x); }
+        if let Some(x) = args.BANDS { builder.add_BANDS(x); }
+        builder.add_MAX_SATELLITES(args.MAX_SATELLITES);
+        if let Some(x) = args.APPLICANT_EPM_ID { builder.add_APPLICANT_EPM_ID(x); }
+        if let Some(x) = args.DECISION_DATE { builder.add_DECISION_DATE(x); }
+        if let Some(x) = args.FILING_DATE { builder.add_FILING_DATE(x); }
+        if let Some(x) = args.CALL_SIGN { builder.add_CALL_SIGN(x); }
+        if let Some(x) = args.FILE_NUMBER { builder.add_FILE_NUMBER(x); }
+        if let Some(x) = args.AUTHORITY { builder.add_AUTHORITY(x); }
+        builder.add_STATUS(args.STATUS);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> EGPRegulatoryFilingT {
+        let AUTHORITY = {
+            let x = self.AUTHORITY();
+            alloc::string::ToString::to_string(x)
+        };
+        let FILE_NUMBER = self.FILE_NUMBER().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CALL_SIGN = self.CALL_SIGN().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STATUS = self.STATUS();
+        let FILING_DATE = self.FILING_DATE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DECISION_DATE = self.DECISION_DATE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let APPLICANT_EPM_ID = self.APPLICANT_EPM_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MAX_SATELLITES = self.MAX_SATELLITES();
+        let BANDS = self.BANDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let SOURCE_URL = self.SOURCE_URL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let NOTES = self.NOTES().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        EGPRegulatoryFilingT {
+            AUTHORITY,
+            FILE_NUMBER,
+            CALL_SIGN,
+            STATUS,
+            FILING_DATE,
+            DECISION_DATE,
+            APPLICANT_EPM_ID,
+            MAX_SATELLITES,
+            BANDS,
+            SOURCE_URL,
+            NOTES,
+        }
+    }
+
+    /// Issuing regulatory authority code (e.g. "FCC", "ITU", "OFCOM").
+    #[inline]
+    pub fn AUTHORITY(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EGPRegulatoryFiling::VT_AUTHORITY, None).unwrap()}
+    }
+
+    /// Official filing or dossier identifier (e.g. "SAT-LOA-...").
+    #[inline]
+    pub fn FILE_NUMBER(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EGPRegulatoryFiling::VT_FILE_NUMBER, None)}
+    }
+
+    /// Optional call sign or network designator assigned by the authority.
+    #[inline]
+    pub fn CALL_SIGN(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EGPRegulatoryFiling::VT_CALL_SIGN, None)}
+    }
+
+    /// Lifecycle status of the filing.
+    #[inline]
+    pub fn STATUS(&self) -> egpFilingStatus {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<egpFilingStatus>(EGPRegulatoryFiling::VT_STATUS, Some(egpFilingStatus::UNSPECIFIED)).unwrap()}
+    }
+
+    /// ISO 8601 UTC date or timestamp the filing was submitted.
+    #[inline]
+    pub fn FILING_DATE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EGPRegulatoryFiling::VT_FILING_DATE, None)}
+    }
+
+    /// ISO 8601 UTC date or timestamp of the regulatory action, if decided.
+    #[inline]
+    pub fn DECISION_DATE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EGPRegulatoryFiling::VT_DECISION_DATE, None)}
+    }
+
+    /// Optional `$EPM.ORGANIZATION_ID` of the filing applicant.
+    #[inline]
+    pub fn APPLICANT_EPM_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EGPRegulatoryFiling::VT_APPLICANT_EPM_ID, None)}
+    }
+
+    /// Maximum authorized or requested spacecraft count across all shells (0 = unstated).
+    #[inline]
+    pub fn MAX_SATELLITES(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(EGPRegulatoryFiling::VT_MAX_SATELLITES, Some(0)).unwrap()}
+    }
+
+    /// Requested or authorized RF/optical frequency band tags (e.g. "S", "Ku", "Ka", "Optical").
+    #[inline]
+    pub fn BANDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(EGPRegulatoryFiling::VT_BANDS, None)}
+    }
+
+    /// Public URL of the primary regulatory filing document.
+    #[inline]
+    pub fn SOURCE_URL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EGPRegulatoryFiling::VT_SOURCE_URL, None)}
+    }
+
+    /// Concise factual note about envelope conditions or waivers.
+    #[inline]
+    pub fn NOTES(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EGPRegulatoryFiling::VT_NOTES, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for EGPRegulatoryFiling<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("AUTHORITY", Self::VT_AUTHORITY, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FILE_NUMBER", Self::VT_FILE_NUMBER, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CALL_SIGN", Self::VT_CALL_SIGN, false)?
+            .visit_field::<egpFilingStatus>("STATUS", Self::VT_STATUS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FILING_DATE", Self::VT_FILING_DATE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DECISION_DATE", Self::VT_DECISION_DATE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("APPLICANT_EPM_ID", Self::VT_APPLICANT_EPM_ID, false)?
+            .visit_field::<u32>("MAX_SATELLITES", Self::VT_MAX_SATELLITES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("BANDS", Self::VT_BANDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_URL", Self::VT_SOURCE_URL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTES", Self::VT_NOTES, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct EGPRegulatoryFilingArgs<'a> {
+    pub AUTHORITY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FILE_NUMBER: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CALL_SIGN: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STATUS: egpFilingStatus,
+    pub FILING_DATE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DECISION_DATE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub APPLICANT_EPM_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MAX_SATELLITES: u32,
+    pub BANDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub SOURCE_URL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for EGPRegulatoryFilingArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        EGPRegulatoryFilingArgs {
+            AUTHORITY: None, // required field
+            FILE_NUMBER: None,
+            CALL_SIGN: None,
+            STATUS: egpFilingStatus::UNSPECIFIED,
+            FILING_DATE: None,
+            DECISION_DATE: None,
+            APPLICANT_EPM_ID: None,
+            MAX_SATELLITES: 0,
+            BANDS: None,
+            SOURCE_URL: None,
+            NOTES: None,
+        }
+    }
+}
+
+pub struct EGPRegulatoryFilingBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EGPRegulatoryFilingBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_AUTHORITY(&mut self, AUTHORITY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EGPRegulatoryFiling::VT_AUTHORITY, AUTHORITY);
+    }
+
+    #[inline]
+    pub fn add_FILE_NUMBER(&mut self, FILE_NUMBER: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EGPRegulatoryFiling::VT_FILE_NUMBER, FILE_NUMBER);
+    }
+
+    #[inline]
+    pub fn add_CALL_SIGN(&mut self, CALL_SIGN: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EGPRegulatoryFiling::VT_CALL_SIGN, CALL_SIGN);
+    }
+
+    #[inline]
+    pub fn add_STATUS(&mut self, STATUS: egpFilingStatus) {
+        self.fbb_.push_slot::<egpFilingStatus>(EGPRegulatoryFiling::VT_STATUS, STATUS, egpFilingStatus::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_FILING_DATE(&mut self, FILING_DATE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EGPRegulatoryFiling::VT_FILING_DATE, FILING_DATE);
+    }
+
+    #[inline]
+    pub fn add_DECISION_DATE(&mut self, DECISION_DATE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EGPRegulatoryFiling::VT_DECISION_DATE, DECISION_DATE);
+    }
+
+    #[inline]
+    pub fn add_APPLICANT_EPM_ID(&mut self, APPLICANT_EPM_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EGPRegulatoryFiling::VT_APPLICANT_EPM_ID, APPLICANT_EPM_ID);
+    }
+
+    #[inline]
+    pub fn add_MAX_SATELLITES(&mut self, MAX_SATELLITES: u32) {
+        self.fbb_.push_slot::<u32>(EGPRegulatoryFiling::VT_MAX_SATELLITES, MAX_SATELLITES, 0);
+    }
+
+    #[inline]
+    pub fn add_BANDS(&mut self, BANDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EGPRegulatoryFiling::VT_BANDS, BANDS);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_URL(&mut self, SOURCE_URL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EGPRegulatoryFiling::VT_SOURCE_URL, SOURCE_URL);
+    }
+
+    #[inline]
+    pub fn add_NOTES(&mut self, NOTES: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EGPRegulatoryFiling::VT_NOTES, NOTES);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EGPRegulatoryFilingBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        EGPRegulatoryFilingBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<EGPRegulatoryFiling<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, EGPRegulatoryFiling::VT_AUTHORITY,"AUTHORITY");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for EGPRegulatoryFiling<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("EGPRegulatoryFiling");
+        ds.field("AUTHORITY", &self.AUTHORITY());
+        ds.field("FILE_NUMBER", &self.FILE_NUMBER());
+        ds.field("CALL_SIGN", &self.CALL_SIGN());
+        ds.field("STATUS", &self.STATUS());
+        ds.field("FILING_DATE", &self.FILING_DATE());
+        ds.field("DECISION_DATE", &self.DECISION_DATE());
+        ds.field("APPLICANT_EPM_ID", &self.APPLICANT_EPM_ID());
+        ds.field("MAX_SATELLITES", &self.MAX_SATELLITES());
+        ds.field("BANDS", &self.BANDS());
+        ds.field("SOURCE_URL", &self.SOURCE_URL());
+        ds.field("NOTES", &self.NOTES());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct EGPRegulatoryFilingT {
+    pub AUTHORITY: alloc::string::String,
+    pub FILE_NUMBER: Option<alloc::string::String>,
+    pub CALL_SIGN: Option<alloc::string::String>,
+    pub STATUS: egpFilingStatus,
+    pub FILING_DATE: Option<alloc::string::String>,
+    pub DECISION_DATE: Option<alloc::string::String>,
+    pub APPLICANT_EPM_ID: Option<alloc::string::String>,
+    pub MAX_SATELLITES: u32,
+    pub BANDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub SOURCE_URL: Option<alloc::string::String>,
+    pub NOTES: Option<alloc::string::String>,
+}
+
+impl Default for EGPRegulatoryFilingT {
+    fn default() -> Self {
+        Self {
+            AUTHORITY: alloc::string::ToString::to_string(""),
+            FILE_NUMBER: None,
+            CALL_SIGN: None,
+            STATUS: egpFilingStatus::UNSPECIFIED,
+            FILING_DATE: None,
+            DECISION_DATE: None,
+            APPLICANT_EPM_ID: None,
+            MAX_SATELLITES: 0,
+            BANDS: None,
+            SOURCE_URL: None,
+            NOTES: None,
+        }
+    }
+}
+
+impl EGPRegulatoryFilingT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<EGPRegulatoryFiling<'b>> {
+        let AUTHORITY = Some({
+            let x = &self.AUTHORITY;
+            _fbb.create_string(x)
+        });
+        let FILE_NUMBER = self.FILE_NUMBER.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CALL_SIGN = self.CALL_SIGN.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STATUS = self.STATUS;
+        let FILING_DATE = self.FILING_DATE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DECISION_DATE = self.DECISION_DATE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let APPLICANT_EPM_ID = self.APPLICANT_EPM_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MAX_SATELLITES = self.MAX_SATELLITES;
+        let BANDS = self.BANDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let SOURCE_URL = self.SOURCE_URL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let NOTES = self.NOTES.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        EGPRegulatoryFiling::create(_fbb, &EGPRegulatoryFilingArgs{
+            AUTHORITY,
+            FILE_NUMBER,
+            CALL_SIGN,
+            STATUS,
+            FILING_DATE,
+            DECISION_DATE,
+            APPLICANT_EPM_ID,
+            MAX_SATELLITES,
+            BANDS,
+            SOURCE_URL,
+            NOTES,
+        })
+    }
+}
+
+pub enum EGPConstellationShellOffset {}
+
+/// One orbital shell or cislunar population envelope within a filed or active constellation.
+#[derive(Copy, Clone, PartialEq)]
+pub struct EGPConstellationShell<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for EGPConstellationShell<'a> {
+    type Inner = EGPConstellationShell<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> EGPConstellationShell<'a> {
+    pub const VT_SHELL_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_LABEL: ::flatbuffers::VOffsetT = 6;
+    pub const VT_MAX_SATELLITES: ::flatbuffers::VOffsetT = 8;
+    pub const VT_ACTIVE_SATELLITES: ::flatbuffers::VOffsetT = 10;
+    pub const VT_CENTER_NAIF_ID: ::flatbuffers::VOffsetT = 12;
+    pub const VT_ORBIT_CLASS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_LIBRATION_POINT: ::flatbuffers::VOffsetT = 16;
+    pub const VT_ALTITUDE_MIN_KM: ::flatbuffers::VOffsetT = 18;
+    pub const VT_ALTITUDE_MAX_KM: ::flatbuffers::VOffsetT = 20;
+    pub const VT_APOGEE_MIN_KM: ::flatbuffers::VOffsetT = 22;
+    pub const VT_APOGEE_MAX_KM: ::flatbuffers::VOffsetT = 24;
+    pub const VT_INCLINATION_MIN_DEG: ::flatbuffers::VOffsetT = 26;
+    pub const VT_INCLINATION_MAX_DEG: ::flatbuffers::VOffsetT = 28;
+    pub const VT_PERIOD_MIN_DAYS: ::flatbuffers::VOffsetT = 30;
+    pub const VT_PERIOD_MAX_DAYS: ::flatbuffers::VOffsetT = 32;
+    pub const VT_MAX_SUB_SHELLS: ::flatbuffers::VOffsetT = 34;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        EGPConstellationShell { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args EGPConstellationShellArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<EGPConstellationShell<'bldr>> {
+        let mut builder = EGPConstellationShellBuilder::new(_fbb);
+        builder.add_PERIOD_MAX_DAYS(args.PERIOD_MAX_DAYS);
+        builder.add_PERIOD_MIN_DAYS(args.PERIOD_MIN_DAYS);
+        builder.add_INCLINATION_MAX_DEG(args.INCLINATION_MAX_DEG);
+        builder.add_INCLINATION_MIN_DEG(args.INCLINATION_MIN_DEG);
+        builder.add_APOGEE_MAX_KM(args.APOGEE_MAX_KM);
+        builder.add_APOGEE_MIN_KM(args.APOGEE_MIN_KM);
+        builder.add_ALTITUDE_MAX_KM(args.ALTITUDE_MAX_KM);
+        builder.add_ALTITUDE_MIN_KM(args.ALTITUDE_MIN_KM);
+        if let Some(x) = args.LIBRATION_POINT { builder.add_LIBRATION_POINT(x); }
+        builder.add_CENTER_NAIF_ID(args.CENTER_NAIF_ID);
+        builder.add_ACTIVE_SATELLITES(args.ACTIVE_SATELLITES);
+        builder.add_MAX_SATELLITES(args.MAX_SATELLITES);
+        if let Some(x) = args.LABEL { builder.add_LABEL(x); }
+        if let Some(x) = args.SHELL_ID { builder.add_SHELL_ID(x); }
+        builder.add_MAX_SUB_SHELLS(args.MAX_SUB_SHELLS);
+        builder.add_ORBIT_CLASS(args.ORBIT_CLASS);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> EGPConstellationShellT {
+        let SHELL_ID = {
+            let x = self.SHELL_ID();
+            alloc::string::ToString::to_string(x)
+        };
+        let LABEL = self.LABEL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MAX_SATELLITES = self.MAX_SATELLITES();
+        let ACTIVE_SATELLITES = self.ACTIVE_SATELLITES();
+        let CENTER_NAIF_ID = self.CENTER_NAIF_ID();
+        let ORBIT_CLASS = self.ORBIT_CLASS();
+        let LIBRATION_POINT = self.LIBRATION_POINT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ALTITUDE_MIN_KM = self.ALTITUDE_MIN_KM();
+        let ALTITUDE_MAX_KM = self.ALTITUDE_MAX_KM();
+        let APOGEE_MIN_KM = self.APOGEE_MIN_KM();
+        let APOGEE_MAX_KM = self.APOGEE_MAX_KM();
+        let INCLINATION_MIN_DEG = self.INCLINATION_MIN_DEG();
+        let INCLINATION_MAX_DEG = self.INCLINATION_MAX_DEG();
+        let PERIOD_MIN_DAYS = self.PERIOD_MIN_DAYS();
+        let PERIOD_MAX_DAYS = self.PERIOD_MAX_DAYS();
+        let MAX_SUB_SHELLS = self.MAX_SUB_SHELLS();
+        EGPConstellationShellT {
+            SHELL_ID,
+            LABEL,
+            MAX_SATELLITES,
+            ACTIVE_SATELLITES,
+            CENTER_NAIF_ID,
+            ORBIT_CLASS,
+            LIBRATION_POINT,
+            ALTITUDE_MIN_KM,
+            ALTITUDE_MAX_KM,
+            APOGEE_MIN_KM,
+            APOGEE_MAX_KM,
+            INCLINATION_MIN_DEG,
+            INCLINATION_MAX_DEG,
+            PERIOD_MIN_DAYS,
+            PERIOD_MAX_DAYS,
+            MAX_SUB_SHELLS,
+        }
+    }
+
+    /// Stable shell identifier within the group (e.g. "A", "B", "D1").
+    #[inline]
+    pub fn SHELL_ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EGPConstellationShell::VT_SHELL_ID, None).unwrap()}
+    }
+
+    /// Human-readable shell or segment label.
+    #[inline]
+    pub fn LABEL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EGPConstellationShell::VT_LABEL, None)}
+    }
+
+    /// Maximum spacecraft count requested or authorized in this shell (0 = unstated).
+    #[inline]
+    pub fn MAX_SATELLITES(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(EGPConstellationShell::VT_MAX_SATELLITES, Some(0)).unwrap()}
+    }
+
+    /// Active operational spacecraft count or nominal subset within MAX_SATELLITES (0 = unstated).
+    #[inline]
+    pub fn ACTIVE_SATELLITES(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(EGPConstellationShell::VT_ACTIVE_SATELLITES, Some(0)).unwrap()}
+    }
+
+    /// NAIF ID of the central body or system barycenter (399 Earth, 301 Moon, 3 Earth-Moon barycenter).
+    #[inline]
+    pub fn CENTER_NAIF_ID(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(EGPConstellationShell::VT_CENTER_NAIF_ID, Some(399)).unwrap()}
+    }
+
+    /// Orbital regime or multi-body orbit family of this shell.
+    #[inline]
+    pub fn ORBIT_CLASS(&self) -> egpOrbitClass {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<egpOrbitClass>(EGPConstellationShell::VT_ORBIT_CLASS, Some(egpOrbitClass::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Optional libration point name ("L1", "L2", "L3", "L4", "L5") when applicable.
+    #[inline]
+    pub fn LIBRATION_POINT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EGPConstellationShell::VT_LIBRATION_POINT, None)}
+    }
+
+    /// Minimum and maximum shell altitude or perigee bounds, km; NaN = unstated.
+    #[inline]
+    pub fn ALTITUDE_MIN_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EGPConstellationShell::VT_ALTITUDE_MIN_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn ALTITUDE_MAX_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EGPConstellationShell::VT_ALTITUDE_MAX_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Minimum and maximum apogee altitude bounds for elliptical shells, km; NaN = circular/unstated.
+    #[inline]
+    pub fn APOGEE_MIN_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EGPConstellationShell::VT_APOGEE_MIN_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn APOGEE_MAX_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EGPConstellationShell::VT_APOGEE_MAX_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Minimum and maximum inclination bounds, deg; NaN = unstated.
+    #[inline]
+    pub fn INCLINATION_MIN_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EGPConstellationShell::VT_INCLINATION_MIN_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn INCLINATION_MAX_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EGPConstellationShell::VT_INCLINATION_MAX_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Minimum and maximum orbital period bounds, days; NaN = unstated.
+    #[inline]
+    pub fn PERIOD_MIN_DAYS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EGPConstellationShell::VT_PERIOD_MIN_DAYS, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn PERIOD_MAX_DAYS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EGPConstellationShell::VT_PERIOD_MAX_DAYS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Maximum number of sub-shells allowed inside this envelope (0 = single shell / unstated).
+    #[inline]
+    pub fn MAX_SUB_SHELLS(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(EGPConstellationShell::VT_MAX_SUB_SHELLS, Some(0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for EGPConstellationShell<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SHELL_ID", Self::VT_SHELL_ID, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LABEL", Self::VT_LABEL, false)?
+            .visit_field::<u32>("MAX_SATELLITES", Self::VT_MAX_SATELLITES, false)?
+            .visit_field::<u32>("ACTIVE_SATELLITES", Self::VT_ACTIVE_SATELLITES, false)?
+            .visit_field::<i32>("CENTER_NAIF_ID", Self::VT_CENTER_NAIF_ID, false)?
+            .visit_field::<egpOrbitClass>("ORBIT_CLASS", Self::VT_ORBIT_CLASS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LIBRATION_POINT", Self::VT_LIBRATION_POINT, false)?
+            .visit_field::<f64>("ALTITUDE_MIN_KM", Self::VT_ALTITUDE_MIN_KM, false)?
+            .visit_field::<f64>("ALTITUDE_MAX_KM", Self::VT_ALTITUDE_MAX_KM, false)?
+            .visit_field::<f64>("APOGEE_MIN_KM", Self::VT_APOGEE_MIN_KM, false)?
+            .visit_field::<f64>("APOGEE_MAX_KM", Self::VT_APOGEE_MAX_KM, false)?
+            .visit_field::<f64>("INCLINATION_MIN_DEG", Self::VT_INCLINATION_MIN_DEG, false)?
+            .visit_field::<f64>("INCLINATION_MAX_DEG", Self::VT_INCLINATION_MAX_DEG, false)?
+            .visit_field::<f64>("PERIOD_MIN_DAYS", Self::VT_PERIOD_MIN_DAYS, false)?
+            .visit_field::<f64>("PERIOD_MAX_DAYS", Self::VT_PERIOD_MAX_DAYS, false)?
+            .visit_field::<u16>("MAX_SUB_SHELLS", Self::VT_MAX_SUB_SHELLS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct EGPConstellationShellArgs<'a> {
+    pub SHELL_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LABEL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MAX_SATELLITES: u32,
+    pub ACTIVE_SATELLITES: u32,
+    pub CENTER_NAIF_ID: i32,
+    pub ORBIT_CLASS: egpOrbitClass,
+    pub LIBRATION_POINT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ALTITUDE_MIN_KM: f64,
+    pub ALTITUDE_MAX_KM: f64,
+    pub APOGEE_MIN_KM: f64,
+    pub APOGEE_MAX_KM: f64,
+    pub INCLINATION_MIN_DEG: f64,
+    pub INCLINATION_MAX_DEG: f64,
+    pub PERIOD_MIN_DAYS: f64,
+    pub PERIOD_MAX_DAYS: f64,
+    pub MAX_SUB_SHELLS: u16,
+}
+
+impl<'a> Default for EGPConstellationShellArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        EGPConstellationShellArgs {
+            SHELL_ID: None, // required field
+            LABEL: None,
+            MAX_SATELLITES: 0,
+            ACTIVE_SATELLITES: 0,
+            CENTER_NAIF_ID: 399,
+            ORBIT_CLASS: egpOrbitClass::UNSPECIFIED,
+            LIBRATION_POINT: None,
+            ALTITUDE_MIN_KM: f64::NAN,
+            ALTITUDE_MAX_KM: f64::NAN,
+            APOGEE_MIN_KM: f64::NAN,
+            APOGEE_MAX_KM: f64::NAN,
+            INCLINATION_MIN_DEG: f64::NAN,
+            INCLINATION_MAX_DEG: f64::NAN,
+            PERIOD_MIN_DAYS: f64::NAN,
+            PERIOD_MAX_DAYS: f64::NAN,
+            MAX_SUB_SHELLS: 0,
+        }
+    }
+}
+
+pub struct EGPConstellationShellBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EGPConstellationShellBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_SHELL_ID(&mut self, SHELL_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EGPConstellationShell::VT_SHELL_ID, SHELL_ID);
+    }
+
+    #[inline]
+    pub fn add_LABEL(&mut self, LABEL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EGPConstellationShell::VT_LABEL, LABEL);
+    }
+
+    #[inline]
+    pub fn add_MAX_SATELLITES(&mut self, MAX_SATELLITES: u32) {
+        self.fbb_.push_slot::<u32>(EGPConstellationShell::VT_MAX_SATELLITES, MAX_SATELLITES, 0);
+    }
+
+    #[inline]
+    pub fn add_ACTIVE_SATELLITES(&mut self, ACTIVE_SATELLITES: u32) {
+        self.fbb_.push_slot::<u32>(EGPConstellationShell::VT_ACTIVE_SATELLITES, ACTIVE_SATELLITES, 0);
+    }
+
+    #[inline]
+    pub fn add_CENTER_NAIF_ID(&mut self, CENTER_NAIF_ID: i32) {
+        self.fbb_.push_slot::<i32>(EGPConstellationShell::VT_CENTER_NAIF_ID, CENTER_NAIF_ID, 399);
+    }
+
+    #[inline]
+    pub fn add_ORBIT_CLASS(&mut self, ORBIT_CLASS: egpOrbitClass) {
+        self.fbb_.push_slot::<egpOrbitClass>(EGPConstellationShell::VT_ORBIT_CLASS, ORBIT_CLASS, egpOrbitClass::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_LIBRATION_POINT(&mut self, LIBRATION_POINT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EGPConstellationShell::VT_LIBRATION_POINT, LIBRATION_POINT);
+    }
+
+    #[inline]
+    pub fn add_ALTITUDE_MIN_KM(&mut self, ALTITUDE_MIN_KM: f64) {
+        self.fbb_.push_slot::<f64>(EGPConstellationShell::VT_ALTITUDE_MIN_KM, ALTITUDE_MIN_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ALTITUDE_MAX_KM(&mut self, ALTITUDE_MAX_KM: f64) {
+        self.fbb_.push_slot::<f64>(EGPConstellationShell::VT_ALTITUDE_MAX_KM, ALTITUDE_MAX_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_APOGEE_MIN_KM(&mut self, APOGEE_MIN_KM: f64) {
+        self.fbb_.push_slot::<f64>(EGPConstellationShell::VT_APOGEE_MIN_KM, APOGEE_MIN_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_APOGEE_MAX_KM(&mut self, APOGEE_MAX_KM: f64) {
+        self.fbb_.push_slot::<f64>(EGPConstellationShell::VT_APOGEE_MAX_KM, APOGEE_MAX_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_INCLINATION_MIN_DEG(&mut self, INCLINATION_MIN_DEG: f64) {
+        self.fbb_.push_slot::<f64>(EGPConstellationShell::VT_INCLINATION_MIN_DEG, INCLINATION_MIN_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_INCLINATION_MAX_DEG(&mut self, INCLINATION_MAX_DEG: f64) {
+        self.fbb_.push_slot::<f64>(EGPConstellationShell::VT_INCLINATION_MAX_DEG, INCLINATION_MAX_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PERIOD_MIN_DAYS(&mut self, PERIOD_MIN_DAYS: f64) {
+        self.fbb_.push_slot::<f64>(EGPConstellationShell::VT_PERIOD_MIN_DAYS, PERIOD_MIN_DAYS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PERIOD_MAX_DAYS(&mut self, PERIOD_MAX_DAYS: f64) {
+        self.fbb_.push_slot::<f64>(EGPConstellationShell::VT_PERIOD_MAX_DAYS, PERIOD_MAX_DAYS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_SUB_SHELLS(&mut self, MAX_SUB_SHELLS: u16) {
+        self.fbb_.push_slot::<u16>(EGPConstellationShell::VT_MAX_SUB_SHELLS, MAX_SUB_SHELLS, 0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EGPConstellationShellBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        EGPConstellationShellBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<EGPConstellationShell<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, EGPConstellationShell::VT_SHELL_ID,"SHELL_ID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for EGPConstellationShell<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("EGPConstellationShell");
+        ds.field("SHELL_ID", &self.SHELL_ID());
+        ds.field("LABEL", &self.LABEL());
+        ds.field("MAX_SATELLITES", &self.MAX_SATELLITES());
+        ds.field("ACTIVE_SATELLITES", &self.ACTIVE_SATELLITES());
+        ds.field("CENTER_NAIF_ID", &self.CENTER_NAIF_ID());
+        ds.field("ORBIT_CLASS", &self.ORBIT_CLASS());
+        ds.field("LIBRATION_POINT", &self.LIBRATION_POINT());
+        ds.field("ALTITUDE_MIN_KM", &self.ALTITUDE_MIN_KM());
+        ds.field("ALTITUDE_MAX_KM", &self.ALTITUDE_MAX_KM());
+        ds.field("APOGEE_MIN_KM", &self.APOGEE_MIN_KM());
+        ds.field("APOGEE_MAX_KM", &self.APOGEE_MAX_KM());
+        ds.field("INCLINATION_MIN_DEG", &self.INCLINATION_MIN_DEG());
+        ds.field("INCLINATION_MAX_DEG", &self.INCLINATION_MAX_DEG());
+        ds.field("PERIOD_MIN_DAYS", &self.PERIOD_MIN_DAYS());
+        ds.field("PERIOD_MAX_DAYS", &self.PERIOD_MAX_DAYS());
+        ds.field("MAX_SUB_SHELLS", &self.MAX_SUB_SHELLS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct EGPConstellationShellT {
+    pub SHELL_ID: alloc::string::String,
+    pub LABEL: Option<alloc::string::String>,
+    pub MAX_SATELLITES: u32,
+    pub ACTIVE_SATELLITES: u32,
+    pub CENTER_NAIF_ID: i32,
+    pub ORBIT_CLASS: egpOrbitClass,
+    pub LIBRATION_POINT: Option<alloc::string::String>,
+    pub ALTITUDE_MIN_KM: f64,
+    pub ALTITUDE_MAX_KM: f64,
+    pub APOGEE_MIN_KM: f64,
+    pub APOGEE_MAX_KM: f64,
+    pub INCLINATION_MIN_DEG: f64,
+    pub INCLINATION_MAX_DEG: f64,
+    pub PERIOD_MIN_DAYS: f64,
+    pub PERIOD_MAX_DAYS: f64,
+    pub MAX_SUB_SHELLS: u16,
+}
+
+impl Default for EGPConstellationShellT {
+    fn default() -> Self {
+        Self {
+            SHELL_ID: alloc::string::ToString::to_string(""),
+            LABEL: None,
+            MAX_SATELLITES: 0,
+            ACTIVE_SATELLITES: 0,
+            CENTER_NAIF_ID: 399,
+            ORBIT_CLASS: egpOrbitClass::UNSPECIFIED,
+            LIBRATION_POINT: None,
+            ALTITUDE_MIN_KM: f64::NAN,
+            ALTITUDE_MAX_KM: f64::NAN,
+            APOGEE_MIN_KM: f64::NAN,
+            APOGEE_MAX_KM: f64::NAN,
+            INCLINATION_MIN_DEG: f64::NAN,
+            INCLINATION_MAX_DEG: f64::NAN,
+            PERIOD_MIN_DAYS: f64::NAN,
+            PERIOD_MAX_DAYS: f64::NAN,
+            MAX_SUB_SHELLS: 0,
+        }
+    }
+}
+
+impl EGPConstellationShellT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<EGPConstellationShell<'b>> {
+        let SHELL_ID = Some({
+            let x = &self.SHELL_ID;
+            _fbb.create_string(x)
+        });
+        let LABEL = self.LABEL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MAX_SATELLITES = self.MAX_SATELLITES;
+        let ACTIVE_SATELLITES = self.ACTIVE_SATELLITES;
+        let CENTER_NAIF_ID = self.CENTER_NAIF_ID;
+        let ORBIT_CLASS = self.ORBIT_CLASS;
+        let LIBRATION_POINT = self.LIBRATION_POINT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ALTITUDE_MIN_KM = self.ALTITUDE_MIN_KM;
+        let ALTITUDE_MAX_KM = self.ALTITUDE_MAX_KM;
+        let APOGEE_MIN_KM = self.APOGEE_MIN_KM;
+        let APOGEE_MAX_KM = self.APOGEE_MAX_KM;
+        let INCLINATION_MIN_DEG = self.INCLINATION_MIN_DEG;
+        let INCLINATION_MAX_DEG = self.INCLINATION_MAX_DEG;
+        let PERIOD_MIN_DAYS = self.PERIOD_MIN_DAYS;
+        let PERIOD_MAX_DAYS = self.PERIOD_MAX_DAYS;
+        let MAX_SUB_SHELLS = self.MAX_SUB_SHELLS;
+        EGPConstellationShell::create(_fbb, &EGPConstellationShellArgs{
+            SHELL_ID,
+            LABEL,
+            MAX_SATELLITES,
+            ACTIVE_SATELLITES,
+            CENTER_NAIF_ID,
+            ORBIT_CLASS,
+            LIBRATION_POINT,
+            ALTITUDE_MIN_KM,
+            ALTITUDE_MAX_KM,
+            APOGEE_MIN_KM,
+            APOGEE_MAX_KM,
+            INCLINATION_MIN_DEG,
+            INCLINATION_MAX_DEG,
+            PERIOD_MIN_DAYS,
+            PERIOD_MAX_DAYS,
+            MAX_SUB_SHELLS,
+        })
+    }
+}
+
 pub enum EGPOffset {}
 
 /// Entity Group
@@ -1809,6 +3063,8 @@ impl<'a> EGP<'a> {
     pub const VT_PROVENANCE: ::flatbuffers::VOffsetT = 22;
     pub const VT_DATASET_CID: ::flatbuffers::VOffsetT = 24;
     pub const VT_WALKER: ::flatbuffers::VOffsetT = 26;
+    pub const VT_REGULATORY_FILINGS: ::flatbuffers::VOffsetT = 28;
+    pub const VT_SHELLS: ::flatbuffers::VOffsetT = 30;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1821,6 +3077,8 @@ impl<'a> EGP<'a> {
         args: &'args EGPArgs<'args>
     ) -> ::flatbuffers::WIPOffset<EGP<'bldr>> {
         let mut builder = EGPBuilder::new(_fbb);
+        if let Some(x) = args.SHELLS { builder.add_SHELLS(x); }
+        if let Some(x) = args.REGULATORY_FILINGS { builder.add_REGULATORY_FILINGS(x); }
         if let Some(x) = args.WALKER { builder.add_WALKER(x); }
         if let Some(x) = args.DATASET_CID { builder.add_DATASET_CID(x); }
         if let Some(x) = args.PROVENANCE { builder.add_PROVENANCE(x); }
@@ -1874,6 +3132,12 @@ impl<'a> EGP<'a> {
         let WALKER = self.WALKER().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let REGULATORY_FILINGS = self.REGULATORY_FILINGS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let SHELLS = self.SHELLS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         EGPT {
             GROUP_ID,
             NAME,
@@ -1887,6 +3151,8 @@ impl<'a> EGP<'a> {
             PROVENANCE,
             DATASET_CID,
             WALKER,
+            REGULATORY_FILINGS,
+            SHELLS,
         }
     }
 
@@ -2001,6 +3267,24 @@ impl<'a> EGP<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<EGPWalker>>(EGP::VT_WALKER, None)}
     }
+
+    /// Regulatory filings governing this constellation or proposed system.
+    #[inline]
+    pub fn REGULATORY_FILINGS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EGPRegulatoryFiling<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EGPRegulatoryFiling>>>>(EGP::VT_REGULATORY_FILINGS, None)}
+    }
+
+    /// Filed or active orbital shell and cislunar population envelopes.
+    #[inline]
+    pub fn SHELLS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EGPConstellationShell<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EGPConstellationShell>>>>(EGP::VT_SHELLS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for EGP<'_> {
@@ -2021,6 +3305,8 @@ impl ::flatbuffers::Verifiable for EGP<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<EGPProvenance>>>>("PROVENANCE", Self::VT_PROVENANCE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DATASET_CID", Self::VT_DATASET_CID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<EGPWalker>>("WALKER", Self::VT_WALKER, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<EGPRegulatoryFiling>>>>("REGULATORY_FILINGS", Self::VT_REGULATORY_FILINGS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<EGPConstellationShell>>>>("SHELLS", Self::VT_SHELLS, false)?
             .finish();
         Ok(())
     }
@@ -2039,6 +3325,8 @@ pub struct EGPArgs<'a> {
     pub PROVENANCE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EGPProvenance<'a>>>>>,
     pub DATASET_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub WALKER: Option<::flatbuffers::WIPOffset<EGPWalker<'a>>>,
+    pub REGULATORY_FILINGS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EGPRegulatoryFiling<'a>>>>>,
+    pub SHELLS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EGPConstellationShell<'a>>>>>,
 }
 
 impl<'a> Default for EGPArgs<'a> {
@@ -2057,6 +3345,8 @@ impl<'a> Default for EGPArgs<'a> {
             PROVENANCE: None,
             DATASET_CID: None,
             WALKER: None,
+            REGULATORY_FILINGS: None,
+            SHELLS: None,
         }
     }
 }
@@ -2128,6 +3418,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EGPBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_REGULATORY_FILINGS(&mut self, REGULATORY_FILINGS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<EGPRegulatoryFiling<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EGP::VT_REGULATORY_FILINGS, REGULATORY_FILINGS);
+    }
+
+    #[inline]
+    pub fn add_SHELLS(&mut self, SHELLS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<EGPConstellationShell<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EGP::VT_SHELLS, SHELLS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EGPBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         EGPBuilder {
@@ -2161,6 +3461,8 @@ impl ::core::fmt::Debug for EGP<'_> {
         ds.field("PROVENANCE", &self.PROVENANCE());
         ds.field("DATASET_CID", &self.DATASET_CID());
         ds.field("WALKER", &self.WALKER());
+        ds.field("REGULATORY_FILINGS", &self.REGULATORY_FILINGS());
+        ds.field("SHELLS", &self.SHELLS());
         ds.finish()
     }
 }
@@ -2180,6 +3482,8 @@ pub struct EGPT {
     pub PROVENANCE: Option<alloc::vec::Vec<EGPProvenanceT>>,
     pub DATASET_CID: Option<alloc::string::String>,
     pub WALKER: Option<alloc::boxed::Box<EGPWalkerT>>,
+    pub REGULATORY_FILINGS: Option<alloc::vec::Vec<EGPRegulatoryFilingT>>,
+    pub SHELLS: Option<alloc::vec::Vec<EGPConstellationShellT>>,
 }
 
 impl Default for EGPT {
@@ -2197,6 +3501,8 @@ impl Default for EGPT {
             PROVENANCE: None,
             DATASET_CID: None,
             WALKER: None,
+            REGULATORY_FILINGS: None,
+            SHELLS: None,
         }
     }
 }
@@ -2243,6 +3549,12 @@ impl EGPT {
         let WALKER = self.WALKER.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let REGULATORY_FILINGS = self.REGULATORY_FILINGS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let SHELLS = self.SHELLS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         EGP::create(_fbb, &EGPArgs{
             GROUP_ID,
             NAME,
@@ -2256,6 +3568,8 @@ impl EGPT {
             PROVENANCE,
             DATASET_CID,
             WALKER,
+            REGULATORY_FILINGS,
+            SHELLS,
         })
     }
 }

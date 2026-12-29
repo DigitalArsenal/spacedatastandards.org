@@ -678,8 +678,16 @@ class CVG(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # NAIF ID of the central body this coverage grid lies on (399 Earth, 301 Moon, 499 Mars).
+    # CVG
+    def CENTER_NAIF_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
+        return 399
+
 def CVGStart(builder):
-    builder.StartObject(35)
+    builder.StartObject(36)
 
 def Start(builder):
     CVGStart(builder)
@@ -1166,6 +1174,12 @@ def CVGAddTERRAIN_OCCLUDED(builder, TERRAIN_OCCLUDED):
 def AddTERRAIN_OCCLUDED(builder, TERRAIN_OCCLUDED):
     CVGAddTERRAIN_OCCLUDED(builder, TERRAIN_OCCLUDED)
 
+def CVGAddCENTER_NAIF_ID(builder, CENTER_NAIF_ID):
+    builder.PrependInt32Slot(35, CENTER_NAIF_ID, 399)
+
+def AddCENTER_NAIF_ID(builder, CENTER_NAIF_ID):
+    CVGAddCENTER_NAIF_ID(builder, CENTER_NAIF_ID)
+
 def CVGEnd(builder):
     return builder.EndObject()
 
@@ -1220,6 +1234,7 @@ class CVGT(object):
         PROVENANCE = None,
         PLUME_VISIBILITY_REF_ID = None,
         TERRAIN_OCCLUDED = False,
+        CENTER_NAIF_ID = 399,
     ):
         self.COVERAGE_ID = COVERAGE_ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -1256,6 +1271,7 @@ class CVGT(object):
         self.PROVENANCE = PROVENANCE  # type: Optional[CVPProvenance.CVPProvenanceT]
         self.PLUME_VISIBILITY_REF_ID = PLUME_VISIBILITY_REF_ID  # type: Optional[str]
         self.TERRAIN_OCCLUDED = TERRAIN_OCCLUDED  # type: bool
+        self.CENTER_NAIF_ID = CENTER_NAIF_ID  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1418,6 +1434,7 @@ class CVGT(object):
             self.PROVENANCE = CVPProvenance.CVPProvenanceT.InitFromObj(CVG.PROVENANCE())
         self.PLUME_VISIBILITY_REF_ID = CVG.PLUME_VISIBILITY_REF_ID()
         self.TERRAIN_OCCLUDED = CVG.TERRAIN_OCCLUDED()
+        self.CENTER_NAIF_ID = CVG.CENTER_NAIF_ID()
 
     # CVGT
     def Pack(self, builder):
@@ -1637,5 +1654,6 @@ class CVGT(object):
         if self.PLUME_VISIBILITY_REF_ID is not None:
             CVGAddPLUME_VISIBILITY_REF_ID(builder, PLUME_VISIBILITY_REF_ID)
         CVGAddTERRAIN_OCCLUDED(builder, self.TERRAIN_OCCLUDED)
+        CVGAddCENTER_NAIF_ID(builder, self.CENTER_NAIF_ID)
         CVG = CVGEnd(builder)
         return CVG

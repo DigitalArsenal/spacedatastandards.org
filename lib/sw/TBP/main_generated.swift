@@ -73,8 +73,10 @@ public enum tbpProblem: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable 
   case constellation = 14
   ///  Primary-body surface coverage gaps, elevation, occultations, and DOP.
   case surfaceanalysis = 15
+  ///  Quasi-periodic 2D invariant torus (Lissajous / quasi-halo) about a libration point.
+  case quasiperiodictorus = 16
 
-  public static var max: tbpProblem { return .surfaceanalysis }
+  public static var max: tbpProblem { return .quasiperiodictorus }
   public static var min: tbpProblem { return .unspecified }
 }
 
@@ -112,8 +114,18 @@ public enum tbpOrbitFamily: UInt8, FlatbuffersVectorInitializable, Enum, Verifia
   case pumpkinnorthern = 12
   ///  Southern-hemisphere multi-petal pumpkin-shaped CR3BP orbit.
   case pumpkinsouthern = 13
+  ///  Quasi-periodic Lissajous orbit about a collinear libration point.
+  case lissajous = 14
+  ///  Short-period periodic orbit family about triangular libration points L4 or L5.
+  case shortperiod = 15
+  ///  Long-period periodic orbit family about triangular libration points L4 or L5.
+  case longperiod = 16
+  ///  Multi-body Earth-Moon or interplanetary cycler trajectory.
+  case cycler = 17
+  ///  CR3BP-solved resonant multi-body relay orbit.
+  case resonant = 18
 
-  public static var max: tbpOrbitFamily { return .pumpkinsouthern }
+  public static var max: tbpOrbitFamily { return .resonant }
   public static var min: tbpOrbitFamily { return .unspecified }
 }
 
@@ -618,6 +630,15 @@ public struct tbpPeriodicOrbit: FlatBufferVerifiableTable, FlatbuffersVectorInit
     static let TOTAL_EARTH_OCCULTATION_S: VOffset = 66
     static let STABLE_EIGENVECTOR: VOffset = 68
     static let UNSTABLE_EIGENVECTOR: VOffset = 70
+    static let AMPLITUDE_IN_PLANE: VOffset = 72
+    static let AMPLITUDE_OUT_OF_PLANE: VOffset = 74
+    static let PHASE_IN_PLANE_RAD: VOffset = 76
+    static let PHASE_OUT_OF_PLANE_RAD: VOffset = 78
+    static let FREQUENCY_IN_PLANE: VOffset = 80
+    static let FREQUENCY_OUT_OF_PLANE: VOffset = 82
+    static let Z_EXCLUSION_HALF_ANGLE_DEG: VOffset = 84
+    static let INCLINATION_DEG: VOffset = 86
+    static let REVOLUTIONS: VOffset = 88
   }
 
   public var FAMILY: tbpOrbitFamily { let o = _accessor.offset(VT.FAMILY); return o == 0 ? .unspecified : tbpOrbitFamily(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
@@ -696,7 +717,25 @@ public struct tbpPeriodicOrbit: FlatBufferVerifiableTable, FlatbuffersVectorInit
   ///  Unit unstable eigenvector of the monodromy matrix (6 values); empty = none.
   public var UNSTABLE_EIGENVECTOR: FlatbufferVector<Double> { return _accessor.vector(at: VT.UNSTABLE_EIGENVECTOR, byteSize: 8) }
   public func withUnsafePointerToUnstableEigenvector<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.UNSTABLE_EIGENVECTOR, body: body) }
-  public static func starttbpPeriodicOrbit(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 34) }
+  ///  Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable.
+  public var AMPLITUDE_IN_PLANE: Double { let o = _accessor.offset(VT.AMPLITUDE_IN_PLANE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable.
+  public var AMPLITUDE_OUT_OF_PLANE: Double { let o = _accessor.offset(VT.AMPLITUDE_OUT_OF_PLANE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Initial in-plane oscillation phase angle, rad; NaN = not applicable.
+  public var PHASE_IN_PLANE_RAD: Double { let o = _accessor.offset(VT.PHASE_IN_PLANE_RAD); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Initial out-of-plane oscillation phase angle, rad; NaN = not applicable.
+  public var PHASE_OUT_OF_PLANE_RAD: Double { let o = _accessor.offset(VT.PHASE_OUT_OF_PLANE_RAD); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed.
+  public var FREQUENCY_IN_PLANE: Double { let o = _accessor.offset(VT.FREQUENCY_IN_PLANE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed.
+  public var FREQUENCY_OUT_OF_PLANE: Double { let o = _accessor.offset(VT.FREQUENCY_OUT_OF_PLANE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated.
+  public var Z_EXCLUSION_HALF_ANGLE_DEG: Double { let o = _accessor.offset(VT.Z_EXCLUSION_HALF_ANGLE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated.
+  public var INCLINATION_DEG: Double { let o = _accessor.offset(VT.INCLINATION_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period.
+  public var REVOLUTIONS: UInt32 { let o = _accessor.offset(VT.REVOLUTIONS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func starttbpPeriodicOrbit(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 43) }
   public static func add(FAMILY: tbpOrbitFamily, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FAMILY.rawValue, def: 0, at: VT.FAMILY) }
   public static func add(LIBRATION_POINT: rfmLibrationPoint, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LIBRATION_POINT.rawValue, def: 0, at: VT.LIBRATION_POINT) }
   public static func add(AMPLITUDE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AMPLITUDE, def: 0.0, at: VT.AMPLITUDE) }
@@ -734,6 +773,15 @@ public struct tbpPeriodicOrbit: FlatBufferVerifiableTable, FlatbuffersVectorInit
   public static func add(TOTAL_EARTH_OCCULTATION_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TOTAL_EARTH_OCCULTATION_S, def: 0.0, at: VT.TOTAL_EARTH_OCCULTATION_S) }
   public static func addVectorOf(STABLE_EIGENVECTOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STABLE_EIGENVECTOR, at: VT.STABLE_EIGENVECTOR) }
   public static func addVectorOf(UNSTABLE_EIGENVECTOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UNSTABLE_EIGENVECTOR, at: VT.UNSTABLE_EIGENVECTOR) }
+  public static func add(AMPLITUDE_IN_PLANE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AMPLITUDE_IN_PLANE, def: .nan, at: VT.AMPLITUDE_IN_PLANE) }
+  public static func add(AMPLITUDE_OUT_OF_PLANE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AMPLITUDE_OUT_OF_PLANE, def: .nan, at: VT.AMPLITUDE_OUT_OF_PLANE) }
+  public static func add(PHASE_IN_PLANE_RAD: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PHASE_IN_PLANE_RAD, def: .nan, at: VT.PHASE_IN_PLANE_RAD) }
+  public static func add(PHASE_OUT_OF_PLANE_RAD: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PHASE_OUT_OF_PLANE_RAD, def: .nan, at: VT.PHASE_OUT_OF_PLANE_RAD) }
+  public static func add(FREQUENCY_IN_PLANE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FREQUENCY_IN_PLANE, def: .nan, at: VT.FREQUENCY_IN_PLANE) }
+  public static func add(FREQUENCY_OUT_OF_PLANE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FREQUENCY_OUT_OF_PLANE, def: .nan, at: VT.FREQUENCY_OUT_OF_PLANE) }
+  public static func add(Z_EXCLUSION_HALF_ANGLE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: Z_EXCLUSION_HALF_ANGLE_DEG, def: .nan, at: VT.Z_EXCLUSION_HALF_ANGLE_DEG) }
+  public static func add(INCLINATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INCLINATION_DEG, def: .nan, at: VT.INCLINATION_DEG) }
+  public static func add(REVOLUTIONS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REVOLUTIONS, def: 0, at: VT.REVOLUTIONS) }
   public static func endtbpPeriodicOrbit(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createtbpPeriodicOrbit(
     _ fbb: inout FlatBufferBuilder,
@@ -770,7 +818,16 @@ public struct tbpPeriodicOrbit: FlatBufferVerifiableTable, FlatbuffersVectorInit
     MAX_EARTH_OCCULTATION_S: Double = 0.0,
     TOTAL_EARTH_OCCULTATION_S: Double = 0.0,
     STABLE_EIGENVECTORVectorOffset STABLE_EIGENVECTOR: Offset = Offset(),
-    UNSTABLE_EIGENVECTORVectorOffset UNSTABLE_EIGENVECTOR: Offset = Offset()
+    UNSTABLE_EIGENVECTORVectorOffset UNSTABLE_EIGENVECTOR: Offset = Offset(),
+    AMPLITUDE_IN_PLANE: Double = .nan,
+    AMPLITUDE_OUT_OF_PLANE: Double = .nan,
+    PHASE_IN_PLANE_RAD: Double = .nan,
+    PHASE_OUT_OF_PLANE_RAD: Double = .nan,
+    FREQUENCY_IN_PLANE: Double = .nan,
+    FREQUENCY_OUT_OF_PLANE: Double = .nan,
+    Z_EXCLUSION_HALF_ANGLE_DEG: Double = .nan,
+    INCLINATION_DEG: Double = .nan,
+    REVOLUTIONS: UInt32 = 0
   ) -> Offset {
     let __start = tbpPeriodicOrbit.starttbpPeriodicOrbit(&fbb)
     tbpPeriodicOrbit.add(FAMILY: FAMILY, &fbb)
@@ -807,6 +864,15 @@ public struct tbpPeriodicOrbit: FlatBufferVerifiableTable, FlatbuffersVectorInit
     tbpPeriodicOrbit.add(TOTAL_EARTH_OCCULTATION_S: TOTAL_EARTH_OCCULTATION_S, &fbb)
     tbpPeriodicOrbit.addVectorOf(STABLE_EIGENVECTOR: STABLE_EIGENVECTOR, &fbb)
     tbpPeriodicOrbit.addVectorOf(UNSTABLE_EIGENVECTOR: UNSTABLE_EIGENVECTOR, &fbb)
+    tbpPeriodicOrbit.add(AMPLITUDE_IN_PLANE: AMPLITUDE_IN_PLANE, &fbb)
+    tbpPeriodicOrbit.add(AMPLITUDE_OUT_OF_PLANE: AMPLITUDE_OUT_OF_PLANE, &fbb)
+    tbpPeriodicOrbit.add(PHASE_IN_PLANE_RAD: PHASE_IN_PLANE_RAD, &fbb)
+    tbpPeriodicOrbit.add(PHASE_OUT_OF_PLANE_RAD: PHASE_OUT_OF_PLANE_RAD, &fbb)
+    tbpPeriodicOrbit.add(FREQUENCY_IN_PLANE: FREQUENCY_IN_PLANE, &fbb)
+    tbpPeriodicOrbit.add(FREQUENCY_OUT_OF_PLANE: FREQUENCY_OUT_OF_PLANE, &fbb)
+    tbpPeriodicOrbit.add(Z_EXCLUSION_HALF_ANGLE_DEG: Z_EXCLUSION_HALF_ANGLE_DEG, &fbb)
+    tbpPeriodicOrbit.add(INCLINATION_DEG: INCLINATION_DEG, &fbb)
+    tbpPeriodicOrbit.add(REVOLUTIONS: REVOLUTIONS, &fbb)
     return tbpPeriodicOrbit.endtbpPeriodicOrbit(&fbb, start: __start)
   }
 
@@ -846,6 +912,15 @@ public struct tbpPeriodicOrbit: FlatBufferVerifiableTable, FlatbuffersVectorInit
     try _v.visit(field: VT.TOTAL_EARTH_OCCULTATION_S, fieldName: "TOTAL_EARTH_OCCULTATION_S", required: false, type: Double.self)
     try _v.visit(field: VT.STABLE_EIGENVECTOR, fieldName: "STABLE_EIGENVECTOR", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.UNSTABLE_EIGENVECTOR, fieldName: "UNSTABLE_EIGENVECTOR", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.AMPLITUDE_IN_PLANE, fieldName: "AMPLITUDE_IN_PLANE", required: false, type: Double.self)
+    try _v.visit(field: VT.AMPLITUDE_OUT_OF_PLANE, fieldName: "AMPLITUDE_OUT_OF_PLANE", required: false, type: Double.self)
+    try _v.visit(field: VT.PHASE_IN_PLANE_RAD, fieldName: "PHASE_IN_PLANE_RAD", required: false, type: Double.self)
+    try _v.visit(field: VT.PHASE_OUT_OF_PLANE_RAD, fieldName: "PHASE_OUT_OF_PLANE_RAD", required: false, type: Double.self)
+    try _v.visit(field: VT.FREQUENCY_IN_PLANE, fieldName: "FREQUENCY_IN_PLANE", required: false, type: Double.self)
+    try _v.visit(field: VT.FREQUENCY_OUT_OF_PLANE, fieldName: "FREQUENCY_OUT_OF_PLANE", required: false, type: Double.self)
+    try _v.visit(field: VT.Z_EXCLUSION_HALF_ANGLE_DEG, fieldName: "Z_EXCLUSION_HALF_ANGLE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.INCLINATION_DEG, fieldName: "INCLINATION_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.REVOLUTIONS, fieldName: "REVOLUTIONS", required: false, type: UInt32.self)
     _v.finish()
   }
 }

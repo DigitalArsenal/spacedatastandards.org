@@ -41,5 +41,10 @@ export enum operationalState {
   /**
    * ?
    */
-  UNKNOWN = 7
+  UNKNOWN = 7,
+
+  /**
+   * Proposed, filed, or pre-launch planned object (not yet launched).
+   */
+  PLANNED = 8
 }

@@ -299,8 +299,74 @@ func (rcv *EGP) Walker(obj *EGPWalker) *EGPWalker {
 
 /// The definition MEMBERS were generated from, when MEMBERSHIP_MODE is
 /// GENERATED.
+/// Regulatory filings governing this constellation or proposed system.
+func (rcv *EGP) REGULATORY_FILINGS(obj *EGPRegulatoryFiling, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(EGPRegulatoryFiling)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *EGP) RegulatoryFilings(obj *EGPRegulatoryFiling, j int) bool {
+	return rcv.REGULATORY_FILINGS(obj, j)
+}
+
+func (rcv *EGP) REGULATORY_FILINGSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *EGP) RegulatoryFilingsLength() int {
+	return rcv.REGULATORY_FILINGSLength()
+}
+
+/// Regulatory filings governing this constellation or proposed system.
+/// Filed or active orbital shell and cislunar population envelopes.
+func (rcv *EGP) SHELLS(obj *EGPConstellationShell, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(EGPConstellationShell)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *EGP) Shells(obj *EGPConstellationShell, j int) bool {
+	return rcv.SHELLS(obj, j)
+}
+
+func (rcv *EGP) SHELLSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *EGP) ShellsLength() int {
+	return rcv.SHELLSLength()
+}
+
+/// Filed or active orbital shell and cislunar population envelopes.
 func EGPStart(builder *flatbuffers.Builder) {
-	builder.StartObject(12)
+	builder.StartObject(14)
 }
 func EGPAddGROUP_ID(builder *flatbuffers.Builder, GROUP_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(GROUP_ID), 0)
@@ -391,6 +457,30 @@ func EGPAddWALKER(builder *flatbuffers.Builder, WALKER flatbuffers.UOffsetT) {
 }
 func EGPAddWalker(builder *flatbuffers.Builder, WALKER flatbuffers.UOffsetT) {
 	EGPAddWALKER(builder, WALKER)
+}
+func EGPAddREGULATORY_FILINGS(builder *flatbuffers.Builder, REGULATORY_FILINGS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(12, flatbuffers.UOffsetT(REGULATORY_FILINGS), 0)
+}
+func EGPAddRegulatoryFilings(builder *flatbuffers.Builder, REGULATORY_FILINGS flatbuffers.UOffsetT) {
+	EGPAddREGULATORY_FILINGS(builder, REGULATORY_FILINGS)
+}
+func EGPStartREGULATORY_FILINGSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func EGPStartRegulatoryFilingsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return EGPStartREGULATORY_FILINGSVector(builder, numElems)
+}
+func EGPAddSHELLS(builder *flatbuffers.Builder, SHELLS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(13, flatbuffers.UOffsetT(SHELLS), 0)
+}
+func EGPAddShells(builder *flatbuffers.Builder, SHELLS flatbuffers.UOffsetT) {
+	EGPAddSHELLS(builder, SHELLS)
+}
+func EGPStartSHELLSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func EGPStartShellsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return EGPStartSHELLSVector(builder, numElems)
 }
 func EGPEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

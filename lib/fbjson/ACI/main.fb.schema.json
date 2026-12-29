@@ -683,7 +683,10 @@
         "ACHIEVED_DATA_RATE",
         "ACM_MARGIN",
         "JAMMER_TO_SIGNAL",
-        "OPTICAL_VISIBILITY_SCORE"
+        "OPTICAL_VISIBILITY_SCORE",
+        "GDOP",
+        "PDOP",
+        "TDOP"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -809,6 +812,18 @@
         "OPTICAL_VISIBILITY_SCORE": {
           "value": 37,
           "description": "Not a term of a radio link: how well an optical scene, such as a launch plume in twilight, can be seen from a place, from 0 (not at all) to 1 (best), dimensionless (\"1\"). It is the METRIC of a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM."
+        },
+        "GDOP": {
+          "value": 38,
+          "description": "Geometric Dilution of Precision (dimensionless) for PNT coverage grids."
+        },
+        "PDOP": {
+          "value": 39,
+          "description": "Position Dilution of Precision (dimensionless) for PNT coverage grids."
+        },
+        "TDOP": {
+          "value": 40,
+          "description": "Time Dilution of Precision (dimensionless) for PNT coverage grids."
         }
       }
     },
@@ -3300,6 +3315,18 @@
             "OPTICAL_VISIBILITY_SCORE": {
               "value": 37,
               "description": "Not a term of a radio link: how well an optical scene, such as a launch plume in twilight, can be seen from a place, from 0 (not at all) to 1 (best), dimensionless (\"1\"). It is the METRIC of a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM."
+            },
+            "GDOP": {
+              "value": 38,
+              "description": "Geometric Dilution of Precision (dimensionless) for PNT coverage grids."
+            },
+            "PDOP": {
+              "value": 39,
+              "description": "Position Dilution of Precision (dimensionless) for PNT coverage grids."
+            },
+            "TDOP": {
+              "value": 40,
+              "description": "Time Dilution of Precision (dimensionless) for PNT coverage grids."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -3597,6 +3624,18 @@
             "OPTICAL_VISIBILITY_SCORE": {
               "value": 37,
               "description": "Not a term of a radio link: how well an optical scene, such as a launch plume in twilight, can be seen from a place, from 0 (not at all) to 1 (best), dimensionless (\"1\"). It is the METRIC of a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM."
+            },
+            "GDOP": {
+              "value": 38,
+              "description": "Geometric Dilution of Precision (dimensionless) for PNT coverage grids."
+            },
+            "PDOP": {
+              "value": 39,
+              "description": "Position Dilution of Precision (dimensionless) for PNT coverage grids."
+            },
+            "TDOP": {
+              "value": 40,
+              "description": "Time Dilution of Precision (dimensionless) for PNT coverage grids."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -4538,6 +4577,18 @@
             "OPTICAL_VISIBILITY_SCORE": {
               "value": 37,
               "description": "Not a term of a radio link: how well an optical scene, such as a launch plume in twilight, can be seen from a place, from 0 (not at all) to 1 (best), dimensionless (\"1\"). It is the METRIC of a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM."
+            },
+            "GDOP": {
+              "value": 38,
+              "description": "Geometric Dilution of Precision (dimensionless) for PNT coverage grids."
+            },
+            "PDOP": {
+              "value": 39,
+              "description": "Position Dilution of Precision (dimensionless) for PNT coverage grids."
+            },
+            "TDOP": {
+              "value": 40,
+              "description": "Time Dilution of Precision (dimensionless) for PNT coverage grids."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -4969,6 +5020,18 @@
             "OPTICAL_VISIBILITY_SCORE": {
               "value": 37,
               "description": "Not a term of a radio link: how well an optical scene, such as a launch plume in twilight, can be seen from a place, from 0 (not at all) to 1 (best), dimensionless (\"1\"). It is the METRIC of a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM."
+            },
+            "GDOP": {
+              "value": 38,
+              "description": "Geometric Dilution of Precision (dimensionless) for PNT coverage grids."
+            },
+            "PDOP": {
+              "value": 39,
+              "description": "Position Dilution of Precision (dimensionless) for PNT coverage grids."
+            },
+            "TDOP": {
+              "value": 40,
+              "description": "Time Dilution of Precision (dimensionless) for PNT coverage grids."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"

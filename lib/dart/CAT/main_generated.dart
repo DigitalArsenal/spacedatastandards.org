@@ -55,7 +55,8 @@ enum operationalState {
   SPARE(4),
   EXTENDED_MISSION(5),
   DECAYED(6),
-  UNKNOWN(7);
+  UNKNOWN(7),
+  PLANNED(8);
 
   final int value;
   const operationalState(this.value);
@@ -70,6 +71,7 @@ enum operationalState {
       case 5: return operationalState.EXTENDED_MISSION;
       case 6: return operationalState.DECAYED;
       case 7: return operationalState.UNKNOWN;
+      case 8: return operationalState.PLANNED;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -78,7 +80,7 @@ enum operationalState {
       value == null ? null : operationalState.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 7;
+  static const int maxValue = 8;
   static const fb.Reader<operationalState> reader = _operationalStateReader();
 }
 
@@ -91,6 +93,74 @@ class _operationalStateReader extends fb.Reader<operationalState> {
   @override
   operationalState read(fb.BufferContext bc, int offset) =>
       operationalState.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Orbital regime or multi-body orbit family classification for cataloged or planned objects.
+///  ORDINALS ARE WIRE VALUES. Append new values only.
+enum catOrbitClass {
+  UNSPECIFIED(0),
+  LEO(1),
+  MEO(2),
+  GEO(3),
+  HEO(4),
+  HIGH_INCLINATION_GSO(5),
+  SUPER_SYNCHRONOUS(6),
+  LUNAR_LOW_ORBIT(7),
+  DISTANT_RETROGRADE(8),
+  NRHO(9),
+  HALO(10),
+  LISSAJOUS(11),
+  LYAPUNOV(12),
+  LAGRANGE_SHORT_PERIOD(13),
+  LAGRANGE_LONG_PERIOD(14),
+  CYCLER(15),
+  RESONANT_MULTIBODY(16),
+  HELIOCENTRIC(17);
+
+  final int value;
+  const catOrbitClass(this.value);
+
+  factory catOrbitClass.fromValue(int value) {
+    switch (value) {
+      case 0: return catOrbitClass.UNSPECIFIED;
+      case 1: return catOrbitClass.LEO;
+      case 2: return catOrbitClass.MEO;
+      case 3: return catOrbitClass.GEO;
+      case 4: return catOrbitClass.HEO;
+      case 5: return catOrbitClass.HIGH_INCLINATION_GSO;
+      case 6: return catOrbitClass.SUPER_SYNCHRONOUS;
+      case 7: return catOrbitClass.LUNAR_LOW_ORBIT;
+      case 8: return catOrbitClass.DISTANT_RETROGRADE;
+      case 9: return catOrbitClass.NRHO;
+      case 10: return catOrbitClass.HALO;
+      case 11: return catOrbitClass.LISSAJOUS;
+      case 12: return catOrbitClass.LYAPUNOV;
+      case 13: return catOrbitClass.LAGRANGE_SHORT_PERIOD;
+      case 14: return catOrbitClass.LAGRANGE_LONG_PERIOD;
+      case 15: return catOrbitClass.CYCLER;
+      case 16: return catOrbitClass.RESONANT_MULTIBODY;
+      case 17: return catOrbitClass.HELIOCENTRIC;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static catOrbitClass? _createOrNull(int? value) =>
+      value == null ? null : catOrbitClass.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 17;
+  static const fb.Reader<catOrbitClass> reader = _catOrbitClassReader();
+}
+
+class _catOrbitClassReader extends fb.Reader<catOrbitClass> {
+  const _catOrbitClassReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  catOrbitClass read(fb.BufferContext bc, int offset) =>
+      catOrbitClass.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 enum dataAvailability {
@@ -664,10 +734,17 @@ class CAT {
   ///  filled by a guess.
   String? get OPERATIONAL_CONTROL_EPM_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 80);
   String? get operationalControlEpmId => OPERATIONAL_CONTROL_EPM_ID;
+  ///  `$EGP.GROUP_ID` of the regulatory filing or constellation envelope group
+  ///  this planned or operational spacecraft belongs to.
+  String? get FILING_GROUP_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 82);
+  String? get filingGroupId => FILING_GROUP_ID;
+  ///  High-level orbital regime or multi-body orbit family classification.
+  catOrbitClass get ORBIT_CLASS => catOrbitClass.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 84, 0));
+  catOrbitClass get orbitClass => ORBIT_CLASS;
 
   @override
   String toString() {
-    return 'CAT{objectName: ${objectName}, objectId: ${objectId}, noradCatId: ${noradCatId}, objectType: ${objectType}, opsStatusCode: ${opsStatusCode}, OWNER: ${OWNER}, launchDate: ${launchDate}, launchSite: ${launchSite}, decayDate: ${decayDate}, PERIOD: ${PERIOD}, INCLINATION: ${INCLINATION}, APOGEE: ${APOGEE}, PERIGEE: ${PERIGEE}, RCS: ${RCS}, dataStatusCode: ${dataStatusCode}, orbitCenter: ${orbitCenter}, orbitType: ${orbitType}, deploymentDate: ${deploymentDate}, MANEUVERABLE: ${MANEUVERABLE}, SIZE: ${SIZE}, MASS: ${MASS}, massType: ${massType}, PAYLOADS: ${PAYLOADS}, busId: ${busId}, catalogUri: ${catalogUri}, catalogObjectId: ${catalogObjectId}, PRODUCTS: ${PRODUCTS}, productsAsOf: ${productsAsOf}, RECOMMENDED: ${RECOMMENDED}, estimatedDeltaVMps: ${estimatedDeltaVMps}, estimatedDeltaVUncMps: ${estimatedDeltaVUncMps}, historicalDeltaVMps: ${historicalDeltaVMps}, maneuverCount: ${maneuverCount}, lastManeuverEpoch: ${lastManeuverEpoch}, deltaVAsOf: ${deltaVAsOf}, deltaVProvenance: ${deltaVProvenance}, catalogShortName: ${catalogShortName}, manufacturerEpmId: ${manufacturerEpmId}, operationalControlEpmId: ${operationalControlEpmId}}';
+    return 'CAT{objectName: ${objectName}, objectId: ${objectId}, noradCatId: ${noradCatId}, objectType: ${objectType}, opsStatusCode: ${opsStatusCode}, OWNER: ${OWNER}, launchDate: ${launchDate}, launchSite: ${launchSite}, decayDate: ${decayDate}, PERIOD: ${PERIOD}, INCLINATION: ${INCLINATION}, APOGEE: ${APOGEE}, PERIGEE: ${PERIGEE}, RCS: ${RCS}, dataStatusCode: ${dataStatusCode}, orbitCenter: ${orbitCenter}, orbitType: ${orbitType}, deploymentDate: ${deploymentDate}, MANEUVERABLE: ${MANEUVERABLE}, SIZE: ${SIZE}, MASS: ${MASS}, massType: ${massType}, PAYLOADS: ${PAYLOADS}, busId: ${busId}, catalogUri: ${catalogUri}, catalogObjectId: ${catalogObjectId}, PRODUCTS: ${PRODUCTS}, productsAsOf: ${productsAsOf}, RECOMMENDED: ${RECOMMENDED}, estimatedDeltaVMps: ${estimatedDeltaVMps}, estimatedDeltaVUncMps: ${estimatedDeltaVUncMps}, historicalDeltaVMps: ${historicalDeltaVMps}, maneuverCount: ${maneuverCount}, lastManeuverEpoch: ${lastManeuverEpoch}, deltaVAsOf: ${deltaVAsOf}, deltaVProvenance: ${deltaVProvenance}, catalogShortName: ${catalogShortName}, manufacturerEpmId: ${manufacturerEpmId}, operationalControlEpmId: ${operationalControlEpmId}, filingGroupId: ${filingGroupId}, orbitClass: ${orbitClass}}';
   }
 }
 
@@ -685,7 +762,7 @@ class CATBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(39);
+    fbBuilder.startTable(41);
   }
 
   int addObjectNameOffset(int? offset) {
@@ -844,6 +921,14 @@ class CATBuilder {
     fbBuilder.addOffset(38, offset);
     return fbBuilder.offset;
   }
+  int addFilingGroupIdOffset(int? offset) {
+    fbBuilder.addOffset(39, offset);
+    return fbBuilder.offset;
+  }
+  int addOrbitClass(catOrbitClass? ORBIT_CLASS) {
+    fbBuilder.addInt8(40, ORBIT_CLASS?.value);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -890,6 +975,8 @@ class CATObjectBuilder extends fb.ObjectBuilder {
   final String? _CATALOG_SHORT_NAME;
   final String? _MANUFACTURER_EPM_ID;
   final String? _OPERATIONAL_CONTROL_EPM_ID;
+  final String? _FILING_GROUP_ID;
+  final catOrbitClass? _ORBIT_CLASS;
 
   CATObjectBuilder({
     String? OBJECT_NAME,
@@ -958,6 +1045,10 @@ class CATObjectBuilder extends fb.ObjectBuilder {
     String? manufacturerEpmId,
     String? OPERATIONAL_CONTROL_EPM_ID,
     String? operationalControlEpmId,
+    String? FILING_GROUP_ID,
+    String? filingGroupId,
+    catOrbitClass? ORBIT_CLASS,
+    catOrbitClass? orbitClass,
   })
       : _OBJECT_NAME = objectName ?? OBJECT_NAME,
         _OBJECT_ID = objectId ?? OBJECT_ID,
@@ -997,7 +1088,9 @@ class CATObjectBuilder extends fb.ObjectBuilder {
         _DELTA_V_PROVENANCE = deltaVProvenance ?? DELTA_V_PROVENANCE,
         _CATALOG_SHORT_NAME = catalogShortName ?? CATALOG_SHORT_NAME,
         _MANUFACTURER_EPM_ID = manufacturerEpmId ?? MANUFACTURER_EPM_ID,
-        _OPERATIONAL_CONTROL_EPM_ID = operationalControlEpmId ?? OPERATIONAL_CONTROL_EPM_ID;
+        _OPERATIONAL_CONTROL_EPM_ID = operationalControlEpmId ?? OPERATIONAL_CONTROL_EPM_ID,
+        _FILING_GROUP_ID = filingGroupId ?? FILING_GROUP_ID,
+        _ORBIT_CLASS = orbitClass ?? ORBIT_CLASS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1042,7 +1135,9 @@ class CATObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_MANUFACTURER_EPM_ID!);
     final int? OPERATIONAL_CONTROL_EPM_IDOffset = _OPERATIONAL_CONTROL_EPM_ID == null ? null
         : fbBuilder.writeString(_OPERATIONAL_CONTROL_EPM_ID!);
-    fbBuilder.startTable(39);
+    final int? FILING_GROUP_IDOffset = _FILING_GROUP_ID == null ? null
+        : fbBuilder.writeString(_FILING_GROUP_ID!);
+    fbBuilder.startTable(41);
     fbBuilder.addOffset(0, OBJECT_NAMEOffset);
     fbBuilder.addOffset(1, OBJECT_IDOffset);
     fbBuilder.addUint32(2, _NORAD_CAT_ID);
@@ -1082,6 +1177,8 @@ class CATObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(36, CATALOG_SHORT_NAMEOffset);
     fbBuilder.addOffset(37, MANUFACTURER_EPM_IDOffset);
     fbBuilder.addOffset(38, OPERATIONAL_CONTROL_EPM_IDOffset);
+    fbBuilder.addOffset(39, FILING_GROUP_IDOffset);
+    fbBuilder.addInt8(40, _ORBIT_CLASS?.value);
     return fbBuilder.endTable();
   }
 

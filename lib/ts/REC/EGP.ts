@@ -4,9 +4,11 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { EGPConstellationShell, EGPConstellationShellT } from './EGPConstellationShell.js';
 import { EGPMember, EGPMemberT } from './EGPMember.js';
 import { EGPProvenance, EGPProvenanceT } from './EGPProvenance.js';
 import { EGPQuery, EGPQueryT } from './EGPQuery.js';
+import { EGPRegulatoryFiling, EGPRegulatoryFilingT } from './EGPRegulatoryFiling.js';
 import { EGPWalker, EGPWalkerT } from './EGPWalker.js';
 import { egpMembershipMode } from './egpMembershipMode.js';
 
@@ -165,8 +167,34 @@ WALKER(obj?:EGPWalker):EGPWalker|null {
   return offset ? (obj || new EGPWalker()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Regulatory filings governing this constellation or proposed system.
+ */
+REGULATORY_FILINGS(index: number, obj?:EGPRegulatoryFiling):EGPRegulatoryFiling|null {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? (obj || new EGPRegulatoryFiling()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+regulatoryFilingsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Filed or active orbital shell and cislunar population envelopes.
+ */
+SHELLS(index: number, obj?:EGPConstellationShell):EGPConstellationShell|null {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? (obj || new EGPConstellationShell()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+shellsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startEGP(builder:flatbuffers.Builder) {
-  builder.startObject(12);
+  builder.startObject(14);
 }
 
 static addGroupId(builder:flatbuffers.Builder, GROUP_IDOffset:flatbuffers.Offset) {
@@ -253,6 +281,38 @@ static addWalker(builder:flatbuffers.Builder, WALKEROffset:flatbuffers.Offset) {
   builder.addFieldOffset(11, WALKEROffset, 0);
 }
 
+static addRegulatoryFilings(builder:flatbuffers.Builder, REGULATORY_FILINGSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(12, REGULATORY_FILINGSOffset, 0);
+}
+
+static createRegulatoryFilingsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startRegulatoryFilingsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addShells(builder:flatbuffers.Builder, SHELLSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(13, SHELLSOffset, 0);
+}
+
+static createShellsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startShellsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endEGP(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // GROUP_ID
@@ -283,7 +343,9 @@ unpack(): EGPT {
     this.UPDATED_AT(),
     this.bb!.createObjList<EGPProvenance, EGPProvenanceT>(this.PROVENANCE.bind(this), this.provenanceLength()),
     this.DATASET_CID(),
-    (this.WALKER() !== null ? this.WALKER()!.unpack() : null)
+    (this.WALKER() !== null ? this.WALKER()!.unpack() : null),
+    this.bb!.createObjList<EGPRegulatoryFiling, EGPRegulatoryFilingT>(this.REGULATORY_FILINGS.bind(this), this.regulatoryFilingsLength()),
+    this.bb!.createObjList<EGPConstellationShell, EGPConstellationShellT>(this.SHELLS.bind(this), this.shellsLength())
   );
 }
 
@@ -301,6 +363,8 @@ unpackTo(_o: EGPT): void {
   _o.PROVENANCE = this.bb!.createObjList<EGPProvenance, EGPProvenanceT>(this.PROVENANCE.bind(this), this.provenanceLength());
   _o.DATASET_CID = this.DATASET_CID();
   _o.WALKER = (this.WALKER() !== null ? this.WALKER()!.unpack() : null);
+  _o.REGULATORY_FILINGS = this.bb!.createObjList<EGPRegulatoryFiling, EGPRegulatoryFilingT>(this.REGULATORY_FILINGS.bind(this), this.regulatoryFilingsLength());
+  _o.SHELLS = this.bb!.createObjList<EGPConstellationShell, EGPConstellationShellT>(this.SHELLS.bind(this), this.shellsLength());
 }
 }
 
@@ -317,7 +381,9 @@ constructor(
   public UPDATED_AT: string|Uint8Array|null = null,
   public PROVENANCE: (EGPProvenanceT)[] = [],
   public DATASET_CID: string|Uint8Array|null = null,
-  public WALKER: EGPWalkerT|null = null
+  public WALKER: EGPWalkerT|null = null,
+  public REGULATORY_FILINGS: (EGPRegulatoryFilingT)[] = [],
+  public SHELLS: (EGPConstellationShellT)[] = []
 ){}
 
 
@@ -333,6 +399,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PROVENANCE = EGP.createProvenanceVector(builder, builder.createObjectOffsetList(this.PROVENANCE));
   const DATASET_CID = (this.DATASET_CID !== null ? builder.createString(this.DATASET_CID!) : 0);
   const WALKER = (this.WALKER !== null ? this.WALKER!.pack(builder) : 0);
+  const REGULATORY_FILINGS = EGP.createRegulatoryFilingsVector(builder, builder.createObjectOffsetList(this.REGULATORY_FILINGS));
+  const SHELLS = EGP.createShellsVector(builder, builder.createObjectOffsetList(this.SHELLS));
 
   EGP.startEGP(builder);
   EGP.addGroupId(builder, GROUP_ID);
@@ -347,6 +415,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   EGP.addProvenance(builder, PROVENANCE);
   EGP.addDatasetCid(builder, DATASET_CID);
   EGP.addWalker(builder, WALKER);
+  EGP.addRegulatoryFilings(builder, REGULATORY_FILINGS);
+  EGP.addShells(builder, SHELLS);
 
   return EGP.endEGP(builder);
 }

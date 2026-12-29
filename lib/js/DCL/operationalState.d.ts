@@ -30,6 +30,10 @@ export declare enum operationalState {
     /**
      * ?
      */
-    UNKNOWN = 7
+    UNKNOWN = 7,
+    /**
+     * Proposed, filed, or pre-launch planned object (not yet launched).
+     */
+    PLANNED = 8
 }
 //# sourceMappingURL=operationalState.d.ts.map

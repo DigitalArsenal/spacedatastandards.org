@@ -235,6 +235,17 @@ public struct CAT : IFlatbufferObject
   public ArraySegment<byte>? GetOPERATIONAL_CONTROL_EPM_IDBytes() { return __p.__vector_as_arraysegment(80); }
 #endif
   public byte[] GetOPERATIONAL_CONTROL_EPM_IDArray() { return __p.__vector_as_array<byte>(80); }
+  /// `$EGP.GROUP_ID` of the regulatory filing or constellation envelope group
+  /// this planned or operational spacecraft belongs to.
+  public string FILING_GROUP_ID { get { int o = __p.__offset(82); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetFILING_GROUP_IDBytes() { return __p.__vector_as_span<byte>(82, 1); }
+#else
+  public ArraySegment<byte>? GetFILING_GROUP_IDBytes() { return __p.__vector_as_arraysegment(82); }
+#endif
+  public byte[] GetFILING_GROUP_IDArray() { return __p.__vector_as_array<byte>(82); }
+  /// High-level orbital regime or multi-body orbit family classification.
+  public catOrbitClass ORBIT_CLASS { get { int o = __p.__offset(84); return o != 0 ? (catOrbitClass)__p.bb.GetSbyte(o + __p.bb_pos) : catOrbitClass.UNSPECIFIED; } }
 
   public static Offset<CAT> CreateCAT(FlatBufferBuilder builder,
       StringOffset OBJECT_NAMEOffset = default(StringOffset),
@@ -275,8 +286,10 @@ public struct CAT : IFlatbufferObject
       StringOffset DELTA_V_PROVENANCEOffset = default(StringOffset),
       StringOffset CATALOG_SHORT_NAMEOffset = default(StringOffset),
       StringOffset MANUFACTURER_EPM_IDOffset = default(StringOffset),
-      StringOffset OPERATIONAL_CONTROL_EPM_IDOffset = default(StringOffset)) {
-    builder.StartTable(39);
+      StringOffset OPERATIONAL_CONTROL_EPM_IDOffset = default(StringOffset),
+      StringOffset FILING_GROUP_IDOffset = default(StringOffset),
+      catOrbitClass ORBIT_CLASS = catOrbitClass.UNSPECIFIED) {
+    builder.StartTable(41);
     CAT.AddHISTORICAL_DELTA_V_MPS(builder, HISTORICAL_DELTA_V_MPS);
     CAT.AddESTIMATED_DELTA_V_UNC_MPS(builder, ESTIMATED_DELTA_V_UNC_MPS);
     CAT.AddESTIMATED_DELTA_V_MPS(builder, ESTIMATED_DELTA_V_MPS);
@@ -287,6 +300,7 @@ public struct CAT : IFlatbufferObject
     CAT.AddAPOGEE(builder, APOGEE);
     CAT.AddINCLINATION(builder, INCLINATION);
     CAT.AddPERIOD(builder, PERIOD);
+    CAT.AddFILING_GROUP_ID(builder, FILING_GROUP_IDOffset);
     CAT.AddOPERATIONAL_CONTROL_EPM_ID(builder, OPERATIONAL_CONTROL_EPM_IDOffset);
     CAT.AddMANUFACTURER_EPM_ID(builder, MANUFACTURER_EPM_IDOffset);
     CAT.AddCATALOG_SHORT_NAME(builder, CATALOG_SHORT_NAMEOffset);
@@ -309,6 +323,7 @@ public struct CAT : IFlatbufferObject
     CAT.AddNORAD_CAT_ID(builder, NORAD_CAT_ID);
     CAT.AddOBJECT_ID(builder, OBJECT_IDOffset);
     CAT.AddOBJECT_NAME(builder, OBJECT_NAMEOffset);
+    CAT.AddORBIT_CLASS(builder, ORBIT_CLASS);
     CAT.AddMASS_TYPE(builder, MASS_TYPE);
     CAT.AddMANEUVERABLE(builder, MANEUVERABLE);
     CAT.AddORBIT_TYPE(builder, ORBIT_TYPE);
@@ -319,7 +334,7 @@ public struct CAT : IFlatbufferObject
     return CAT.EndCAT(builder);
   }
 
-  public static void StartCAT(FlatBufferBuilder builder) { builder.StartTable(39); }
+  public static void StartCAT(FlatBufferBuilder builder) { builder.StartTable(41); }
   public static void AddOBJECT_NAME(FlatBufferBuilder builder, StringOffset OBJECT_NAMEOffset) { builder.AddOffset(0, OBJECT_NAMEOffset.Value, 0); }
   public static void AddOBJECT_ID(FlatBufferBuilder builder, StringOffset OBJECT_IDOffset) { builder.AddOffset(1, OBJECT_IDOffset.Value, 0); }
   public static void AddNORAD_CAT_ID(FlatBufferBuilder builder, uint NORAD_CAT_ID) { builder.AddUint(2, NORAD_CAT_ID, 0); }
@@ -374,6 +389,8 @@ public struct CAT : IFlatbufferObject
   public static void AddCATALOG_SHORT_NAME(FlatBufferBuilder builder, StringOffset CATALOG_SHORT_NAMEOffset) { builder.AddOffset(36, CATALOG_SHORT_NAMEOffset.Value, 0); }
   public static void AddMANUFACTURER_EPM_ID(FlatBufferBuilder builder, StringOffset MANUFACTURER_EPM_IDOffset) { builder.AddOffset(37, MANUFACTURER_EPM_IDOffset.Value, 0); }
   public static void AddOPERATIONAL_CONTROL_EPM_ID(FlatBufferBuilder builder, StringOffset OPERATIONAL_CONTROL_EPM_IDOffset) { builder.AddOffset(38, OPERATIONAL_CONTROL_EPM_IDOffset.Value, 0); }
+  public static void AddFILING_GROUP_ID(FlatBufferBuilder builder, StringOffset FILING_GROUP_IDOffset) { builder.AddOffset(39, FILING_GROUP_IDOffset.Value, 0); }
+  public static void AddORBIT_CLASS(FlatBufferBuilder builder, catOrbitClass ORBIT_CLASS) { builder.AddSbyte(40, (sbyte)ORBIT_CLASS, 0); }
   public static Offset<CAT> EndCAT(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<CAT>(o);
@@ -428,6 +445,8 @@ public struct CAT : IFlatbufferObject
     _o.CATALOG_SHORT_NAME = this.CATALOG_SHORT_NAME;
     _o.MANUFACTURER_EPM_ID = this.MANUFACTURER_EPM_ID;
     _o.OPERATIONAL_CONTROL_EPM_ID = this.OPERATIONAL_CONTROL_EPM_ID;
+    _o.FILING_GROUP_ID = this.FILING_GROUP_ID;
+    _o.ORBIT_CLASS = this.ORBIT_CLASS;
   }
   public static Offset<CAT> Pack(FlatBufferBuilder builder, CATT _o) {
     if (_o == null) return default(Offset<CAT>);
@@ -466,6 +485,7 @@ public struct CAT : IFlatbufferObject
     var _CATALOG_SHORT_NAME = _o.CATALOG_SHORT_NAME == null ? default(StringOffset) : builder.CreateString(_o.CATALOG_SHORT_NAME);
     var _MANUFACTURER_EPM_ID = _o.MANUFACTURER_EPM_ID == null ? default(StringOffset) : builder.CreateString(_o.MANUFACTURER_EPM_ID);
     var _OPERATIONAL_CONTROL_EPM_ID = _o.OPERATIONAL_CONTROL_EPM_ID == null ? default(StringOffset) : builder.CreateString(_o.OPERATIONAL_CONTROL_EPM_ID);
+    var _FILING_GROUP_ID = _o.FILING_GROUP_ID == null ? default(StringOffset) : builder.CreateString(_o.FILING_GROUP_ID);
     return CreateCAT(
       builder,
       _OBJECT_NAME,
@@ -506,7 +526,9 @@ public struct CAT : IFlatbufferObject
       _DELTA_V_PROVENANCE,
       _CATALOG_SHORT_NAME,
       _MANUFACTURER_EPM_ID,
-      _OPERATIONAL_CONTROL_EPM_ID);
+      _OPERATIONAL_CONTROL_EPM_ID,
+      _FILING_GROUP_ID,
+      _o.ORBIT_CLASS);
   }
 }
 
@@ -551,6 +573,8 @@ public class CATT
   public string CATALOG_SHORT_NAME { get; set; }
   public string MANUFACTURER_EPM_ID { get; set; }
   public string OPERATIONAL_CONTROL_EPM_ID { get; set; }
+  public string FILING_GROUP_ID { get; set; }
+  public catOrbitClass ORBIT_CLASS { get; set; }
 
   public CATT() {
     this.OBJECT_NAME = null;
@@ -592,6 +616,8 @@ public class CATT
     this.CATALOG_SHORT_NAME = null;
     this.MANUFACTURER_EPM_ID = null;
     this.OPERATIONAL_CONTROL_EPM_ID = null;
+    this.FILING_GROUP_ID = null;
+    this.ORBIT_CLASS = catOrbitClass.UNSPECIFIED;
   }
   public static CATT DeserializeFromBinary(byte[] fbBuffer) {
     return CAT.GetRootAsCAT(new ByteBuffer(fbBuffer)).UnPack();
@@ -648,6 +674,8 @@ static public class CATVerify
       && verifier.VerifyString(tablePos, 76 /*CATALOG_SHORT_NAME*/, false)
       && verifier.VerifyString(tablePos, 78 /*MANUFACTURER_EPM_ID*/, false)
       && verifier.VerifyString(tablePos, 80 /*OPERATIONAL_CONTROL_EPM_ID*/, false)
+      && verifier.VerifyString(tablePos, 82 /*FILING_GROUP_ID*/, false)
+      && verifier.VerifyField(tablePos, 84 /*ORBIT_CLASS*/, 1 /*catOrbitClass*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

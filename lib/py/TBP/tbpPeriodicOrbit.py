@@ -412,8 +412,80 @@ class tbpPeriodicOrbit(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
         return o == 0
 
+    # Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable.
+    # tbpPeriodicOrbit
+    def AMPLITUDE_IN_PLANE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable.
+    # tbpPeriodicOrbit
+    def AMPLITUDE_OUT_OF_PLANE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Initial in-plane oscillation phase angle, rad; NaN = not applicable.
+    # tbpPeriodicOrbit
+    def PHASE_IN_PLANE_RAD(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Initial out-of-plane oscillation phase angle, rad; NaN = not applicable.
+    # tbpPeriodicOrbit
+    def PHASE_OUT_OF_PLANE_RAD(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed.
+    # tbpPeriodicOrbit
+    def FREQUENCY_IN_PLANE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed.
+    # tbpPeriodicOrbit
+    def FREQUENCY_OUT_OF_PLANE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(82))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated.
+    # tbpPeriodicOrbit
+    def Z_EXCLUSION_HALF_ANGLE_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated.
+    # tbpPeriodicOrbit
+    def INCLINATION_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period.
+    # tbpPeriodicOrbit
+    def REVOLUTIONS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
 def tbpPeriodicOrbitStart(builder):
-    builder.StartObject(34)
+    builder.StartObject(43)
 
 def Start(builder):
     tbpPeriodicOrbitStart(builder)
@@ -702,6 +774,60 @@ def tbpPeriodicOrbitCreateUNSTABLE_EIGENVECTORVector(builder, data):
 def CreateUNSTABLE_EIGENVECTORVector(builder, data):
     return tbpPeriodicOrbitCreateUNSTABLE_EIGENVECTORVector(builder, data)
 
+def tbpPeriodicOrbitAddAMPLITUDE_IN_PLANE(builder, AMPLITUDE_IN_PLANE):
+    builder.PrependFloat64Slot(34, AMPLITUDE_IN_PLANE, float('nan'))
+
+def AddAMPLITUDE_IN_PLANE(builder, AMPLITUDE_IN_PLANE):
+    tbpPeriodicOrbitAddAMPLITUDE_IN_PLANE(builder, AMPLITUDE_IN_PLANE)
+
+def tbpPeriodicOrbitAddAMPLITUDE_OUT_OF_PLANE(builder, AMPLITUDE_OUT_OF_PLANE):
+    builder.PrependFloat64Slot(35, AMPLITUDE_OUT_OF_PLANE, float('nan'))
+
+def AddAMPLITUDE_OUT_OF_PLANE(builder, AMPLITUDE_OUT_OF_PLANE):
+    tbpPeriodicOrbitAddAMPLITUDE_OUT_OF_PLANE(builder, AMPLITUDE_OUT_OF_PLANE)
+
+def tbpPeriodicOrbitAddPHASE_IN_PLANE_RAD(builder, PHASE_IN_PLANE_RAD):
+    builder.PrependFloat64Slot(36, PHASE_IN_PLANE_RAD, float('nan'))
+
+def AddPHASE_IN_PLANE_RAD(builder, PHASE_IN_PLANE_RAD):
+    tbpPeriodicOrbitAddPHASE_IN_PLANE_RAD(builder, PHASE_IN_PLANE_RAD)
+
+def tbpPeriodicOrbitAddPHASE_OUT_OF_PLANE_RAD(builder, PHASE_OUT_OF_PLANE_RAD):
+    builder.PrependFloat64Slot(37, PHASE_OUT_OF_PLANE_RAD, float('nan'))
+
+def AddPHASE_OUT_OF_PLANE_RAD(builder, PHASE_OUT_OF_PLANE_RAD):
+    tbpPeriodicOrbitAddPHASE_OUT_OF_PLANE_RAD(builder, PHASE_OUT_OF_PLANE_RAD)
+
+def tbpPeriodicOrbitAddFREQUENCY_IN_PLANE(builder, FREQUENCY_IN_PLANE):
+    builder.PrependFloat64Slot(38, FREQUENCY_IN_PLANE, float('nan'))
+
+def AddFREQUENCY_IN_PLANE(builder, FREQUENCY_IN_PLANE):
+    tbpPeriodicOrbitAddFREQUENCY_IN_PLANE(builder, FREQUENCY_IN_PLANE)
+
+def tbpPeriodicOrbitAddFREQUENCY_OUT_OF_PLANE(builder, FREQUENCY_OUT_OF_PLANE):
+    builder.PrependFloat64Slot(39, FREQUENCY_OUT_OF_PLANE, float('nan'))
+
+def AddFREQUENCY_OUT_OF_PLANE(builder, FREQUENCY_OUT_OF_PLANE):
+    tbpPeriodicOrbitAddFREQUENCY_OUT_OF_PLANE(builder, FREQUENCY_OUT_OF_PLANE)
+
+def tbpPeriodicOrbitAddZ_EXCLUSION_HALF_ANGLE_DEG(builder, Z_EXCLUSION_HALF_ANGLE_DEG):
+    builder.PrependFloat64Slot(40, Z_EXCLUSION_HALF_ANGLE_DEG, float('nan'))
+
+def AddZ_EXCLUSION_HALF_ANGLE_DEG(builder, Z_EXCLUSION_HALF_ANGLE_DEG):
+    tbpPeriodicOrbitAddZ_EXCLUSION_HALF_ANGLE_DEG(builder, Z_EXCLUSION_HALF_ANGLE_DEG)
+
+def tbpPeriodicOrbitAddINCLINATION_DEG(builder, INCLINATION_DEG):
+    builder.PrependFloat64Slot(41, INCLINATION_DEG, float('nan'))
+
+def AddINCLINATION_DEG(builder, INCLINATION_DEG):
+    tbpPeriodicOrbitAddINCLINATION_DEG(builder, INCLINATION_DEG)
+
+def tbpPeriodicOrbitAddREVOLUTIONS(builder, REVOLUTIONS):
+    builder.PrependUint32Slot(42, REVOLUTIONS, 0)
+
+def AddREVOLUTIONS(builder, REVOLUTIONS):
+    tbpPeriodicOrbitAddREVOLUTIONS(builder, REVOLUTIONS)
+
 def tbpPeriodicOrbitEnd(builder):
     return builder.EndObject()
 
@@ -754,6 +880,15 @@ class tbpPeriodicOrbitT(object):
         TOTAL_EARTH_OCCULTATION_S = 0.0,
         STABLE_EIGENVECTOR = None,
         UNSTABLE_EIGENVECTOR = None,
+        AMPLITUDE_IN_PLANE = float('nan'),
+        AMPLITUDE_OUT_OF_PLANE = float('nan'),
+        PHASE_IN_PLANE_RAD = float('nan'),
+        PHASE_OUT_OF_PLANE_RAD = float('nan'),
+        FREQUENCY_IN_PLANE = float('nan'),
+        FREQUENCY_OUT_OF_PLANE = float('nan'),
+        Z_EXCLUSION_HALF_ANGLE_DEG = float('nan'),
+        INCLINATION_DEG = float('nan'),
+        REVOLUTIONS = 0,
     ):
         self.FAMILY = FAMILY  # type: int
         self.LIBRATION_POINT = LIBRATION_POINT  # type: int
@@ -789,6 +924,15 @@ class tbpPeriodicOrbitT(object):
         self.TOTAL_EARTH_OCCULTATION_S = TOTAL_EARTH_OCCULTATION_S  # type: float
         self.STABLE_EIGENVECTOR = STABLE_EIGENVECTOR  # type: Optional[List[float]]
         self.UNSTABLE_EIGENVECTOR = UNSTABLE_EIGENVECTOR  # type: Optional[List[float]]
+        self.AMPLITUDE_IN_PLANE = AMPLITUDE_IN_PLANE  # type: float
+        self.AMPLITUDE_OUT_OF_PLANE = AMPLITUDE_OUT_OF_PLANE  # type: float
+        self.PHASE_IN_PLANE_RAD = PHASE_IN_PLANE_RAD  # type: float
+        self.PHASE_OUT_OF_PLANE_RAD = PHASE_OUT_OF_PLANE_RAD  # type: float
+        self.FREQUENCY_IN_PLANE = FREQUENCY_IN_PLANE  # type: float
+        self.FREQUENCY_OUT_OF_PLANE = FREQUENCY_OUT_OF_PLANE  # type: float
+        self.Z_EXCLUSION_HALF_ANGLE_DEG = Z_EXCLUSION_HALF_ANGLE_DEG  # type: float
+        self.INCLINATION_DEG = INCLINATION_DEG  # type: float
+        self.REVOLUTIONS = REVOLUTIONS  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -877,6 +1021,15 @@ class tbpPeriodicOrbitT(object):
                     self.UNSTABLE_EIGENVECTOR.append(tbpPeriodicOrbit.UNSTABLE_EIGENVECTOR(i))
             else:
                 self.UNSTABLE_EIGENVECTOR = tbpPeriodicOrbit.UNSTABLE_EIGENVECTORAsNumpy()
+        self.AMPLITUDE_IN_PLANE = tbpPeriodicOrbit.AMPLITUDE_IN_PLANE()
+        self.AMPLITUDE_OUT_OF_PLANE = tbpPeriodicOrbit.AMPLITUDE_OUT_OF_PLANE()
+        self.PHASE_IN_PLANE_RAD = tbpPeriodicOrbit.PHASE_IN_PLANE_RAD()
+        self.PHASE_OUT_OF_PLANE_RAD = tbpPeriodicOrbit.PHASE_OUT_OF_PLANE_RAD()
+        self.FREQUENCY_IN_PLANE = tbpPeriodicOrbit.FREQUENCY_IN_PLANE()
+        self.FREQUENCY_OUT_OF_PLANE = tbpPeriodicOrbit.FREQUENCY_OUT_OF_PLANE()
+        self.Z_EXCLUSION_HALF_ANGLE_DEG = tbpPeriodicOrbit.Z_EXCLUSION_HALF_ANGLE_DEG()
+        self.INCLINATION_DEG = tbpPeriodicOrbit.INCLINATION_DEG()
+        self.REVOLUTIONS = tbpPeriodicOrbit.REVOLUTIONS()
 
     # tbpPeriodicOrbitT
     def Pack(self, builder):
@@ -966,5 +1119,14 @@ class tbpPeriodicOrbitT(object):
             tbpPeriodicOrbitAddSTABLE_EIGENVECTOR(builder, STABLE_EIGENVECTOR)
         if self.UNSTABLE_EIGENVECTOR is not None:
             tbpPeriodicOrbitAddUNSTABLE_EIGENVECTOR(builder, UNSTABLE_EIGENVECTOR)
+        tbpPeriodicOrbitAddAMPLITUDE_IN_PLANE(builder, self.AMPLITUDE_IN_PLANE)
+        tbpPeriodicOrbitAddAMPLITUDE_OUT_OF_PLANE(builder, self.AMPLITUDE_OUT_OF_PLANE)
+        tbpPeriodicOrbitAddPHASE_IN_PLANE_RAD(builder, self.PHASE_IN_PLANE_RAD)
+        tbpPeriodicOrbitAddPHASE_OUT_OF_PLANE_RAD(builder, self.PHASE_OUT_OF_PLANE_RAD)
+        tbpPeriodicOrbitAddFREQUENCY_IN_PLANE(builder, self.FREQUENCY_IN_PLANE)
+        tbpPeriodicOrbitAddFREQUENCY_OUT_OF_PLANE(builder, self.FREQUENCY_OUT_OF_PLANE)
+        tbpPeriodicOrbitAddZ_EXCLUSION_HALF_ANGLE_DEG(builder, self.Z_EXCLUSION_HALF_ANGLE_DEG)
+        tbpPeriodicOrbitAddINCLINATION_DEG(builder, self.INCLINATION_DEG)
+        tbpPeriodicOrbitAddREVOLUTIONS(builder, self.REVOLUTIONS)
         tbpPeriodicOrbit = tbpPeriodicOrbitEnd(builder)
         return tbpPeriodicOrbit

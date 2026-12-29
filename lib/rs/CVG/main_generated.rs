@@ -60,6 +60,7 @@ impl<'a> CVG<'a> {
     pub const VT_PROVENANCE: ::flatbuffers::VOffsetT = 68;
     pub const VT_PLUME_VISIBILITY_REF_ID: ::flatbuffers::VOffsetT = 70;
     pub const VT_TERRAIN_OCCLUDED: ::flatbuffers::VOffsetT = 72;
+    pub const VT_CENTER_NAIF_ID: ::flatbuffers::VOffsetT = 74;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -77,6 +78,7 @@ impl<'a> CVG<'a> {
         builder.add_STEP_SIZE(args.STEP_SIZE);
         builder.add_WINDOW_STOP(args.WINDOW_STOP);
         builder.add_WINDOW_START(args.WINDOW_START);
+        builder.add_CENTER_NAIF_ID(args.CENTER_NAIF_ID);
         if let Some(x) = args.PLUME_VISIBILITY_REF_ID { builder.add_PLUME_VISIBILITY_REF_ID(x); }
         if let Some(x) = args.PROVENANCE { builder.add_PROVENANCE(x); }
         if let Some(x) = args.RECEIVERS { builder.add_RECEIVERS(x); }
@@ -195,6 +197,7 @@ impl<'a> CVG<'a> {
             alloc::string::ToString::to_string(x)
         });
         let TERRAIN_OCCLUDED = self.TERRAIN_OCCLUDED();
+        let CENTER_NAIF_ID = self.CENTER_NAIF_ID();
         CVGT {
             COVERAGE_ID,
             NAME,
@@ -231,6 +234,7 @@ impl<'a> CVG<'a> {
             PROVENANCE,
             PLUME_VISIBILITY_REF_ID,
             TERRAIN_OCCLUDED,
+            CENTER_NAIF_ID,
         }
     }
 
@@ -571,6 +575,15 @@ impl<'a> CVG<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(CVG::VT_TERRAIN_OCCLUDED, Some(false)).unwrap()}
     }
+
+    /// NAIF ID of the central body this coverage grid lies on (399 Earth, 301 Moon, 499 Mars).
+    #[inline]
+    pub fn CENTER_NAIF_ID(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(CVG::VT_CENTER_NAIF_ID, Some(399)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for CVG<'_> {
@@ -614,6 +627,7 @@ impl ::flatbuffers::Verifiable for CVG<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<CVPProvenance>>("PROVENANCE", Self::VT_PROVENANCE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PLUME_VISIBILITY_REF_ID", Self::VT_PLUME_VISIBILITY_REF_ID, false)?
             .visit_field::<bool>("TERRAIN_OCCLUDED", Self::VT_TERRAIN_OCCLUDED, false)?
+            .visit_field::<i32>("CENTER_NAIF_ID", Self::VT_CENTER_NAIF_ID, false)?
             .finish();
         Ok(())
     }
@@ -655,6 +669,7 @@ pub struct CVGArgs<'a> {
     pub PROVENANCE: Option<::flatbuffers::WIPOffset<CVPProvenance<'a>>>,
     pub PLUME_VISIBILITY_REF_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub TERRAIN_OCCLUDED: bool,
+    pub CENTER_NAIF_ID: i32,
 }
 
 impl<'a> Default for CVGArgs<'a> {
@@ -696,6 +711,7 @@ impl<'a> Default for CVGArgs<'a> {
             PROVENANCE: None,
             PLUME_VISIBILITY_REF_ID: None,
             TERRAIN_OCCLUDED: false,
+            CENTER_NAIF_ID: 399,
         }
     }
 }
@@ -882,6 +898,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> CVGBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_CENTER_NAIF_ID(&mut self, CENTER_NAIF_ID: i32) {
+        self.fbb_.push_slot::<i32>(CVG::VT_CENTER_NAIF_ID, CENTER_NAIF_ID, 399);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> CVGBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         CVGBuilder {
@@ -936,6 +957,7 @@ impl ::core::fmt::Debug for CVG<'_> {
         ds.field("PROVENANCE", &self.PROVENANCE());
         ds.field("PLUME_VISIBILITY_REF_ID", &self.PLUME_VISIBILITY_REF_ID());
         ds.field("TERRAIN_OCCLUDED", &self.TERRAIN_OCCLUDED());
+        ds.field("CENTER_NAIF_ID", &self.CENTER_NAIF_ID());
         ds.finish()
     }
 }
@@ -978,6 +1000,7 @@ pub struct CVGT {
     pub PROVENANCE: Option<alloc::boxed::Box<CVPProvenanceT>>,
     pub PLUME_VISIBILITY_REF_ID: Option<alloc::string::String>,
     pub TERRAIN_OCCLUDED: bool,
+    pub CENTER_NAIF_ID: i32,
 }
 
 impl Default for CVGT {
@@ -1018,6 +1041,7 @@ impl Default for CVGT {
             PROVENANCE: None,
             PLUME_VISIBILITY_REF_ID: None,
             TERRAIN_OCCLUDED: false,
+            CENTER_NAIF_ID: 399,
         }
     }
 }
@@ -1111,6 +1135,7 @@ impl CVGT {
             _fbb.create_string(x)
         });
         let TERRAIN_OCCLUDED = self.TERRAIN_OCCLUDED;
+        let CENTER_NAIF_ID = self.CENTER_NAIF_ID;
         CVG::create(_fbb, &CVGArgs{
             COVERAGE_ID,
             NAME,
@@ -1147,6 +1172,7 @@ impl CVGT {
             PROVENANCE,
             PLUME_VISIBILITY_REF_ID,
             TERRAIN_OCCLUDED,
+            CENTER_NAIF_ID,
         })
     }
 }

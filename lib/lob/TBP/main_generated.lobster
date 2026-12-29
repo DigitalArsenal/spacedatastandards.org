@@ -79,6 +79,8 @@ enum tbpProblem:
     tbpProblem_Constellation = 14
     /// Primary-body surface coverage gaps, elevation, occultations, and DOP.
     tbpProblem_SurfaceAnalysis = 15
+    /// Quasi-periodic 2D invariant torus (Lissajous / quasi-halo) about a libration point.
+    tbpProblem_QuasiPeriodicTorus = 16
 
 /// Family of a periodic orbit. Append new values only; never reorder or reuse
 /// existing values.
@@ -110,6 +112,16 @@ enum tbpOrbitFamily:
     tbpOrbitFamily_PumpkinNorthern = 12
     /// Southern-hemisphere multi-petal pumpkin-shaped CR3BP orbit.
     tbpOrbitFamily_PumpkinSouthern = 13
+    /// Quasi-periodic Lissajous orbit about a collinear libration point.
+    tbpOrbitFamily_Lissajous = 14
+    /// Short-period periodic orbit family about triangular libration points L4 or L5.
+    tbpOrbitFamily_ShortPeriod = 15
+    /// Long-period periodic orbit family about triangular libration points L4 or L5.
+    tbpOrbitFamily_LongPeriod = 16
+    /// Multi-body Earth-Moon or interplanetary cycler trajectory.
+    tbpOrbitFamily_Cycler = 17
+    /// CR3BP-solved resonant multi-body relay orbit.
+    tbpOrbitFamily_Resonant = 18
 
 /// How a transfer is built. Append new values only; never reorder or reuse
 /// existing values.
@@ -613,13 +625,40 @@ class tbpPeriodicOrbit : flatbuffers.handle
         return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 70) + i * 8)
     def UNSTABLE_EIGENVECTOR_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 70)
+    /// Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable.
+    def AMPLITUDE_IN_PLANE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 72, nan)
+    /// Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable.
+    def AMPLITUDE_OUT_OF_PLANE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 74, nan)
+    /// Initial in-plane oscillation phase angle, rad; NaN = not applicable.
+    def PHASE_IN_PLANE_RAD() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 76, nan)
+    /// Initial out-of-plane oscillation phase angle, rad; NaN = not applicable.
+    def PHASE_OUT_OF_PLANE_RAD() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 78, nan)
+    /// Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed.
+    def FREQUENCY_IN_PLANE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 80, nan)
+    /// Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed.
+    def FREQUENCY_OUT_OF_PLANE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 82, nan)
+    /// Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated.
+    def Z_EXCLUSION_HALF_ANGLE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 84, nan)
+    /// Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated.
+    def INCLINATION_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 86, nan)
+    /// Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period.
+    def REVOLUTIONS() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 88, 0)
 
 def GetRootAstbpPeriodicOrbit(buf:string): return tbpPeriodicOrbit { buf, flatbuffers.indirect(buf, 0) }
 
 struct tbpPeriodicOrbitBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(34)
+        b_.StartObject(43)
         return this
     def add_FAMILY(FAMILY:tbpOrbitFamily):
         b_.PrependUint8Slot(0, FAMILY, 0)
@@ -722,6 +761,33 @@ struct tbpPeriodicOrbitBuilder:
         return this
     def add_UNSTABLE_EIGENVECTOR(UNSTABLE_EIGENVECTOR:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(33, UNSTABLE_EIGENVECTOR)
+        return this
+    def add_AMPLITUDE_IN_PLANE(AMPLITUDE_IN_PLANE:float):
+        b_.PrependFloat64Slot(34, AMPLITUDE_IN_PLANE, nan)
+        return this
+    def add_AMPLITUDE_OUT_OF_PLANE(AMPLITUDE_OUT_OF_PLANE:float):
+        b_.PrependFloat64Slot(35, AMPLITUDE_OUT_OF_PLANE, nan)
+        return this
+    def add_PHASE_IN_PLANE_RAD(PHASE_IN_PLANE_RAD:float):
+        b_.PrependFloat64Slot(36, PHASE_IN_PLANE_RAD, nan)
+        return this
+    def add_PHASE_OUT_OF_PLANE_RAD(PHASE_OUT_OF_PLANE_RAD:float):
+        b_.PrependFloat64Slot(37, PHASE_OUT_OF_PLANE_RAD, nan)
+        return this
+    def add_FREQUENCY_IN_PLANE(FREQUENCY_IN_PLANE:float):
+        b_.PrependFloat64Slot(38, FREQUENCY_IN_PLANE, nan)
+        return this
+    def add_FREQUENCY_OUT_OF_PLANE(FREQUENCY_OUT_OF_PLANE:float):
+        b_.PrependFloat64Slot(39, FREQUENCY_OUT_OF_PLANE, nan)
+        return this
+    def add_Z_EXCLUSION_HALF_ANGLE_DEG(Z_EXCLUSION_HALF_ANGLE_DEG:float):
+        b_.PrependFloat64Slot(40, Z_EXCLUSION_HALF_ANGLE_DEG, nan)
+        return this
+    def add_INCLINATION_DEG(INCLINATION_DEG:float):
+        b_.PrependFloat64Slot(41, INCLINATION_DEG, nan)
+        return this
+    def add_REVOLUTIONS(REVOLUTIONS:int):
+        b_.PrependUint32Slot(42, REVOLUTIONS, 0)
         return this
     def end():
         return b_.EndObject()

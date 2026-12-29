@@ -123,6 +123,24 @@ public struct tbpPeriodicOrbit : IFlatbufferObject
   public ArraySegment<byte>? GetUNSTABLE_EIGENVECTORBytes() { return __p.__vector_as_arraysegment(70); }
 #endif
   public double[] GetUNSTABLE_EIGENVECTORArray() { return __p.__vector_as_array<double>(70); }
+  /// Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable.
+  public double AMPLITUDE_IN_PLANE { get { int o = __p.__offset(72); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable.
+  public double AMPLITUDE_OUT_OF_PLANE { get { int o = __p.__offset(74); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Initial in-plane oscillation phase angle, rad; NaN = not applicable.
+  public double PHASE_IN_PLANE_RAD { get { int o = __p.__offset(76); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Initial out-of-plane oscillation phase angle, rad; NaN = not applicable.
+  public double PHASE_OUT_OF_PLANE_RAD { get { int o = __p.__offset(78); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed.
+  public double FREQUENCY_IN_PLANE { get { int o = __p.__offset(80); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed.
+  public double FREQUENCY_OUT_OF_PLANE { get { int o = __p.__offset(82); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated.
+  public double Z_EXCLUSION_HALF_ANGLE_DEG { get { int o = __p.__offset(84); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated.
+  public double INCLINATION_DEG { get { int o = __p.__offset(86); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period.
+  public uint REVOLUTIONS { get { int o = __p.__offset(88); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
 
   public static Offset<tbpPeriodicOrbit> CreatetbpPeriodicOrbit(FlatBufferBuilder builder,
       tbpOrbitFamily FAMILY = tbpOrbitFamily.Unspecified,
@@ -158,8 +176,25 @@ public struct tbpPeriodicOrbit : IFlatbufferObject
       double MAX_EARTH_OCCULTATION_S = 0.0,
       double TOTAL_EARTH_OCCULTATION_S = 0.0,
       VectorOffset STABLE_EIGENVECTOROffset = default(VectorOffset),
-      VectorOffset UNSTABLE_EIGENVECTOROffset = default(VectorOffset)) {
-    builder.StartTable(34);
+      VectorOffset UNSTABLE_EIGENVECTOROffset = default(VectorOffset),
+      double AMPLITUDE_IN_PLANE = Double.NaN,
+      double AMPLITUDE_OUT_OF_PLANE = Double.NaN,
+      double PHASE_IN_PLANE_RAD = Double.NaN,
+      double PHASE_OUT_OF_PLANE_RAD = Double.NaN,
+      double FREQUENCY_IN_PLANE = Double.NaN,
+      double FREQUENCY_OUT_OF_PLANE = Double.NaN,
+      double Z_EXCLUSION_HALF_ANGLE_DEG = Double.NaN,
+      double INCLINATION_DEG = Double.NaN,
+      uint REVOLUTIONS = 0) {
+    builder.StartTable(43);
+    tbpPeriodicOrbit.AddINCLINATION_DEG(builder, INCLINATION_DEG);
+    tbpPeriodicOrbit.AddZ_EXCLUSION_HALF_ANGLE_DEG(builder, Z_EXCLUSION_HALF_ANGLE_DEG);
+    tbpPeriodicOrbit.AddFREQUENCY_OUT_OF_PLANE(builder, FREQUENCY_OUT_OF_PLANE);
+    tbpPeriodicOrbit.AddFREQUENCY_IN_PLANE(builder, FREQUENCY_IN_PLANE);
+    tbpPeriodicOrbit.AddPHASE_OUT_OF_PLANE_RAD(builder, PHASE_OUT_OF_PLANE_RAD);
+    tbpPeriodicOrbit.AddPHASE_IN_PLANE_RAD(builder, PHASE_IN_PLANE_RAD);
+    tbpPeriodicOrbit.AddAMPLITUDE_OUT_OF_PLANE(builder, AMPLITUDE_OUT_OF_PLANE);
+    tbpPeriodicOrbit.AddAMPLITUDE_IN_PLANE(builder, AMPLITUDE_IN_PLANE);
     tbpPeriodicOrbit.AddTOTAL_EARTH_OCCULTATION_S(builder, TOTAL_EARTH_OCCULTATION_S);
     tbpPeriodicOrbit.AddMAX_EARTH_OCCULTATION_S(builder, MAX_EARTH_OCCULTATION_S);
     tbpPeriodicOrbit.AddTOTAL_LUNAR_OCCULTATION_S(builder, TOTAL_LUNAR_OCCULTATION_S);
@@ -177,6 +212,7 @@ public struct tbpPeriodicOrbit : IFlatbufferObject
     tbpPeriodicOrbit.AddAPOLUNE_ALTITUDE_KM(builder, APOLUNE_ALTITUDE_KM);
     tbpPeriodicOrbit.AddPERILUNE_ALTITUDE_KM(builder, PERILUNE_ALTITUDE_KM);
     tbpPeriodicOrbit.AddAMPLITUDE(builder, AMPLITUDE);
+    tbpPeriodicOrbit.AddREVOLUTIONS(builder, REVOLUTIONS);
     tbpPeriodicOrbit.AddUNSTABLE_EIGENVECTOR(builder, UNSTABLE_EIGENVECTOROffset);
     tbpPeriodicOrbit.AddSTABLE_EIGENVECTOR(builder, STABLE_EIGENVECTOROffset);
     tbpPeriodicOrbit.AddRESONANCE_Q(builder, RESONANCE_Q);
@@ -197,7 +233,7 @@ public struct tbpPeriodicOrbit : IFlatbufferObject
     return tbpPeriodicOrbit.EndtbpPeriodicOrbit(builder);
   }
 
-  public static void StarttbpPeriodicOrbit(FlatBufferBuilder builder) { builder.StartTable(34); }
+  public static void StarttbpPeriodicOrbit(FlatBufferBuilder builder) { builder.StartTable(43); }
   public static void AddFAMILY(FlatBufferBuilder builder, tbpOrbitFamily FAMILY) { builder.AddByte(0, (byte)FAMILY, 0); }
   public static void AddLIBRATION_POINT(FlatBufferBuilder builder, rfmLibrationPoint LIBRATION_POINT) { builder.AddByte(1, (byte)LIBRATION_POINT, 0); }
   public static void AddAMPLITUDE(FlatBufferBuilder builder, double AMPLITUDE) { builder.AddDouble(2, AMPLITUDE, 0.0); }
@@ -257,6 +293,15 @@ public struct tbpPeriodicOrbit : IFlatbufferObject
   public static VectorOffset CreateUNSTABLE_EIGENVECTORVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateUNSTABLE_EIGENVECTORVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartUNSTABLE_EIGENVECTORVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddAMPLITUDE_IN_PLANE(FlatBufferBuilder builder, double AMPLITUDE_IN_PLANE) { builder.AddDouble(34, AMPLITUDE_IN_PLANE, Double.NaN); }
+  public static void AddAMPLITUDE_OUT_OF_PLANE(FlatBufferBuilder builder, double AMPLITUDE_OUT_OF_PLANE) { builder.AddDouble(35, AMPLITUDE_OUT_OF_PLANE, Double.NaN); }
+  public static void AddPHASE_IN_PLANE_RAD(FlatBufferBuilder builder, double PHASE_IN_PLANE_RAD) { builder.AddDouble(36, PHASE_IN_PLANE_RAD, Double.NaN); }
+  public static void AddPHASE_OUT_OF_PLANE_RAD(FlatBufferBuilder builder, double PHASE_OUT_OF_PLANE_RAD) { builder.AddDouble(37, PHASE_OUT_OF_PLANE_RAD, Double.NaN); }
+  public static void AddFREQUENCY_IN_PLANE(FlatBufferBuilder builder, double FREQUENCY_IN_PLANE) { builder.AddDouble(38, FREQUENCY_IN_PLANE, Double.NaN); }
+  public static void AddFREQUENCY_OUT_OF_PLANE(FlatBufferBuilder builder, double FREQUENCY_OUT_OF_PLANE) { builder.AddDouble(39, FREQUENCY_OUT_OF_PLANE, Double.NaN); }
+  public static void AddZ_EXCLUSION_HALF_ANGLE_DEG(FlatBufferBuilder builder, double Z_EXCLUSION_HALF_ANGLE_DEG) { builder.AddDouble(40, Z_EXCLUSION_HALF_ANGLE_DEG, Double.NaN); }
+  public static void AddINCLINATION_DEG(FlatBufferBuilder builder, double INCLINATION_DEG) { builder.AddDouble(41, INCLINATION_DEG, Double.NaN); }
+  public static void AddREVOLUTIONS(FlatBufferBuilder builder, uint REVOLUTIONS) { builder.AddUint(42, REVOLUTIONS, 0); }
   public static Offset<tbpPeriodicOrbit> EndtbpPeriodicOrbit(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<tbpPeriodicOrbit>(o);
@@ -306,6 +351,15 @@ public struct tbpPeriodicOrbit : IFlatbufferObject
     for (var _j = 0; _j < this.STABLE_EIGENVECTORLength; ++_j) {_o.STABLE_EIGENVECTOR.Add(this.STABLE_EIGENVECTOR(_j));}
     _o.UNSTABLE_EIGENVECTOR = new List<double>();
     for (var _j = 0; _j < this.UNSTABLE_EIGENVECTORLength; ++_j) {_o.UNSTABLE_EIGENVECTOR.Add(this.UNSTABLE_EIGENVECTOR(_j));}
+    _o.AMPLITUDE_IN_PLANE = this.AMPLITUDE_IN_PLANE;
+    _o.AMPLITUDE_OUT_OF_PLANE = this.AMPLITUDE_OUT_OF_PLANE;
+    _o.PHASE_IN_PLANE_RAD = this.PHASE_IN_PLANE_RAD;
+    _o.PHASE_OUT_OF_PLANE_RAD = this.PHASE_OUT_OF_PLANE_RAD;
+    _o.FREQUENCY_IN_PLANE = this.FREQUENCY_IN_PLANE;
+    _o.FREQUENCY_OUT_OF_PLANE = this.FREQUENCY_OUT_OF_PLANE;
+    _o.Z_EXCLUSION_HALF_ANGLE_DEG = this.Z_EXCLUSION_HALF_ANGLE_DEG;
+    _o.INCLINATION_DEG = this.INCLINATION_DEG;
+    _o.REVOLUTIONS = this.REVOLUTIONS;
   }
   public static Offset<tbpPeriodicOrbit> Pack(FlatBufferBuilder builder, tbpPeriodicOrbitT _o) {
     if (_o == null) return default(Offset<tbpPeriodicOrbit>);
@@ -371,7 +425,16 @@ public struct tbpPeriodicOrbit : IFlatbufferObject
       _o.MAX_EARTH_OCCULTATION_S,
       _o.TOTAL_EARTH_OCCULTATION_S,
       _STABLE_EIGENVECTOR,
-      _UNSTABLE_EIGENVECTOR);
+      _UNSTABLE_EIGENVECTOR,
+      _o.AMPLITUDE_IN_PLANE,
+      _o.AMPLITUDE_OUT_OF_PLANE,
+      _o.PHASE_IN_PLANE_RAD,
+      _o.PHASE_OUT_OF_PLANE_RAD,
+      _o.FREQUENCY_IN_PLANE,
+      _o.FREQUENCY_OUT_OF_PLANE,
+      _o.Z_EXCLUSION_HALF_ANGLE_DEG,
+      _o.INCLINATION_DEG,
+      _o.REVOLUTIONS);
   }
 }
 
@@ -411,6 +474,15 @@ public class tbpPeriodicOrbitT
   public double TOTAL_EARTH_OCCULTATION_S { get; set; }
   public List<double> STABLE_EIGENVECTOR { get; set; }
   public List<double> UNSTABLE_EIGENVECTOR { get; set; }
+  public double AMPLITUDE_IN_PLANE { get; set; }
+  public double AMPLITUDE_OUT_OF_PLANE { get; set; }
+  public double PHASE_IN_PLANE_RAD { get; set; }
+  public double PHASE_OUT_OF_PLANE_RAD { get; set; }
+  public double FREQUENCY_IN_PLANE { get; set; }
+  public double FREQUENCY_OUT_OF_PLANE { get; set; }
+  public double Z_EXCLUSION_HALF_ANGLE_DEG { get; set; }
+  public double INCLINATION_DEG { get; set; }
+  public uint REVOLUTIONS { get; set; }
 
   public tbpPeriodicOrbitT() {
     this.FAMILY = tbpOrbitFamily.Unspecified;
@@ -447,6 +519,15 @@ public class tbpPeriodicOrbitT
     this.TOTAL_EARTH_OCCULTATION_S = 0.0;
     this.STABLE_EIGENVECTOR = null;
     this.UNSTABLE_EIGENVECTOR = null;
+    this.AMPLITUDE_IN_PLANE = Double.NaN;
+    this.AMPLITUDE_OUT_OF_PLANE = Double.NaN;
+    this.PHASE_IN_PLANE_RAD = Double.NaN;
+    this.PHASE_OUT_OF_PLANE_RAD = Double.NaN;
+    this.FREQUENCY_IN_PLANE = Double.NaN;
+    this.FREQUENCY_OUT_OF_PLANE = Double.NaN;
+    this.Z_EXCLUSION_HALF_ANGLE_DEG = Double.NaN;
+    this.INCLINATION_DEG = Double.NaN;
+    this.REVOLUTIONS = 0;
   }
 }
 
@@ -490,6 +571,15 @@ static public class tbpPeriodicOrbitVerify
       && verifier.VerifyField(tablePos, 66 /*TOTAL_EARTH_OCCULTATION_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyVectorOfData(tablePos, 68 /*STABLE_EIGENVECTOR*/, 8 /*double*/, false)
       && verifier.VerifyVectorOfData(tablePos, 70 /*UNSTABLE_EIGENVECTOR*/, 8 /*double*/, false)
+      && verifier.VerifyField(tablePos, 72 /*AMPLITUDE_IN_PLANE*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 74 /*AMPLITUDE_OUT_OF_PLANE*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 76 /*PHASE_IN_PLANE_RAD*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 78 /*PHASE_OUT_OF_PLANE_RAD*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 80 /*FREQUENCY_IN_PLANE*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 82 /*FREQUENCY_OUT_OF_PLANE*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 84 /*Z_EXCLUSION_HALF_ANGLE_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 86 /*INCLINATION_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 88 /*REVOLUTIONS*/, 4 /*uint*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

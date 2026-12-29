@@ -173,22 +173,62 @@ class EGP extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Regulatory filings governing this constellation or proposed system.
+    /**
+     * @returnVectorOffset
+     */
+    public function getREGULATORY_FILINGS($j)
+    {
+        $o = $this->__offset(28);
+        $obj = new EGPRegulatoryFiling();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getREGULATORY_FILINGSLength()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Filed or active orbital shell and cislunar population envelopes.
+    /**
+     * @returnVectorOffset
+     */
+    public function getSHELLS($j)
+    {
+        $o = $this->__offset(30);
+        $obj = new EGPConstellationShell();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSHELLSLength()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startEGP(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(12);
+        $builder->StartObject(14);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return EGP
      */
-    public static function createEGP(FlatBufferBuilder $builder, $GROUP_ID, $NAME, $DESCRIPTION, $TAGS, $MEMBERSHIP_MODE, $MEMBERS, $QUERY, $CREATED_AT, $UPDATED_AT, $PROVENANCE, $DATASET_CID, $WALKER)
+    public static function createEGP(FlatBufferBuilder $builder, $GROUP_ID, $NAME, $DESCRIPTION, $TAGS, $MEMBERSHIP_MODE, $MEMBERS, $QUERY, $CREATED_AT, $UPDATED_AT, $PROVENANCE, $DATASET_CID, $WALKER, $REGULATORY_FILINGS, $SHELLS)
     {
-        $builder->startObject(12);
+        $builder->startObject(14);
         self::addGROUP_ID($builder, $GROUP_ID);
         self::addNAME($builder, $NAME);
         self::addDESCRIPTION($builder, $DESCRIPTION);
@@ -201,6 +241,8 @@ class EGP extends Table
         self::addPROVENANCE($builder, $PROVENANCE);
         self::addDATASET_CID($builder, $DATASET_CID);
         self::addWALKER($builder, $WALKER);
+        self::addREGULATORY_FILINGS($builder, $REGULATORY_FILINGS);
+        self::addSHELLS($builder, $SHELLS);
         $o = $builder->endObject();
         $builder->required($o, 4);  // GROUP_ID
         $builder->required($o, 6);  // NAME
@@ -398,6 +440,74 @@ class EGP extends Table
     public static function addWALKER(FlatBufferBuilder $builder, $WALKER)
     {
         $builder->addOffsetX(11, $WALKER, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addREGULATORY_FILINGS(FlatBufferBuilder $builder, $REGULATORY_FILINGS)
+    {
+        $builder->addOffsetX(12, $REGULATORY_FILINGS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createREGULATORY_FILINGSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startREGULATORY_FILINGSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSHELLS(FlatBufferBuilder $builder, $SHELLS)
+    {
+        $builder->addOffsetX(13, $SHELLS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSHELLSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSHELLSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

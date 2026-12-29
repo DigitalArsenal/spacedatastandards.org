@@ -430,22 +430,112 @@ class tbpPeriodicOrbit extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable.
+    /**
+     * @return double
+     */
+    public function getAMPLITUDE_IN_PLANE()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable.
+    /**
+     * @return double
+     */
+    public function getAMPLITUDE_OUT_OF_PLANE()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Initial in-plane oscillation phase angle, rad; NaN = not applicable.
+    /**
+     * @return double
+     */
+    public function getPHASE_IN_PLANE_RAD()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Initial out-of-plane oscillation phase angle, rad; NaN = not applicable.
+    /**
+     * @return double
+     */
+    public function getPHASE_OUT_OF_PLANE_RAD()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed.
+    /**
+     * @return double
+     */
+    public function getFREQUENCY_IN_PLANE()
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed.
+    /**
+     * @return double
+     */
+    public function getFREQUENCY_OUT_OF_PLANE()
+    {
+        $o = $this->__offset(82);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated.
+    /**
+     * @return double
+     */
+    public function getZ_EXCLUSION_HALF_ANGLE_DEG()
+    {
+        $o = $this->__offset(84);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated.
+    /**
+     * @return double
+     */
+    public function getINCLINATION_DEG()
+    {
+        $o = $this->__offset(86);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period.
+    /**
+     * @return uint
+     */
+    public function getREVOLUTIONS()
+    {
+        $o = $this->__offset(88);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function starttbpPeriodicOrbit(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(34);
+        $builder->StartObject(43);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return tbpPeriodicOrbit
      */
-    public static function createtbpPeriodicOrbit(FlatBufferBuilder $builder, $FAMILY, $LIBRATION_POINT, $AMPLITUDE, $PERILUNE_ALTITUDE_KM, $APOLUNE_ALTITUDE_KM, $INITIAL_STATE, $PERIOD, $PERIOD_S, $JACOBI, $CORRECTED, $CONVERGED, $ITERATIONS, $TOLERANCE, $MAX_ITERATIONS, $MONODROMY, $FLOQUET_REAL, $FLOQUET_IMAGINARY, $STABILITY_INDEX, $STABLE, $TRAJECTORY, $PETALS, $RESONANCE_P, $RESONANCE_Q, $PSEUDO_POTENTIAL, $PERIGEE_KM, $APOGEE_KM, $DOUBLING_TIME, $CHARACTERISTIC_EXPONENT, $MAX_LUNAR_OCCULTATION_S, $TOTAL_LUNAR_OCCULTATION_S, $MAX_EARTH_OCCULTATION_S, $TOTAL_EARTH_OCCULTATION_S, $STABLE_EIGENVECTOR, $UNSTABLE_EIGENVECTOR)
+    public static function createtbpPeriodicOrbit(FlatBufferBuilder $builder, $FAMILY, $LIBRATION_POINT, $AMPLITUDE, $PERILUNE_ALTITUDE_KM, $APOLUNE_ALTITUDE_KM, $INITIAL_STATE, $PERIOD, $PERIOD_S, $JACOBI, $CORRECTED, $CONVERGED, $ITERATIONS, $TOLERANCE, $MAX_ITERATIONS, $MONODROMY, $FLOQUET_REAL, $FLOQUET_IMAGINARY, $STABILITY_INDEX, $STABLE, $TRAJECTORY, $PETALS, $RESONANCE_P, $RESONANCE_Q, $PSEUDO_POTENTIAL, $PERIGEE_KM, $APOGEE_KM, $DOUBLING_TIME, $CHARACTERISTIC_EXPONENT, $MAX_LUNAR_OCCULTATION_S, $TOTAL_LUNAR_OCCULTATION_S, $MAX_EARTH_OCCULTATION_S, $TOTAL_EARTH_OCCULTATION_S, $STABLE_EIGENVECTOR, $UNSTABLE_EIGENVECTOR, $AMPLITUDE_IN_PLANE, $AMPLITUDE_OUT_OF_PLANE, $PHASE_IN_PLANE_RAD, $PHASE_OUT_OF_PLANE_RAD, $FREQUENCY_IN_PLANE, $FREQUENCY_OUT_OF_PLANE, $Z_EXCLUSION_HALF_ANGLE_DEG, $INCLINATION_DEG, $REVOLUTIONS)
     {
-        $builder->startObject(34);
+        $builder->startObject(43);
         self::addFAMILY($builder, $FAMILY);
         self::addLIBRATION_POINT($builder, $LIBRATION_POINT);
         self::addAMPLITUDE($builder, $AMPLITUDE);
@@ -480,6 +570,15 @@ class tbpPeriodicOrbit extends Table
         self::addTOTAL_EARTH_OCCULTATION_S($builder, $TOTAL_EARTH_OCCULTATION_S);
         self::addSTABLE_EIGENVECTOR($builder, $STABLE_EIGENVECTOR);
         self::addUNSTABLE_EIGENVECTOR($builder, $UNSTABLE_EIGENVECTOR);
+        self::addAMPLITUDE_IN_PLANE($builder, $AMPLITUDE_IN_PLANE);
+        self::addAMPLITUDE_OUT_OF_PLANE($builder, $AMPLITUDE_OUT_OF_PLANE);
+        self::addPHASE_IN_PLANE_RAD($builder, $PHASE_IN_PLANE_RAD);
+        self::addPHASE_OUT_OF_PLANE_RAD($builder, $PHASE_OUT_OF_PLANE_RAD);
+        self::addFREQUENCY_IN_PLANE($builder, $FREQUENCY_IN_PLANE);
+        self::addFREQUENCY_OUT_OF_PLANE($builder, $FREQUENCY_OUT_OF_PLANE);
+        self::addZ_EXCLUSION_HALF_ANGLE_DEG($builder, $Z_EXCLUSION_HALF_ANGLE_DEG);
+        self::addINCLINATION_DEG($builder, $INCLINATION_DEG);
+        self::addREVOLUTIONS($builder, $REVOLUTIONS);
         $o = $builder->endObject();
         return $o;
     }
@@ -942,6 +1041,96 @@ class tbpPeriodicOrbit extends Table
     public static function startUNSTABLE_EIGENVECTORVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addAMPLITUDE_IN_PLANE(FlatBufferBuilder $builder, $AMPLITUDE_IN_PLANE)
+    {
+        $builder->addDoubleX(34, $AMPLITUDE_IN_PLANE, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addAMPLITUDE_OUT_OF_PLANE(FlatBufferBuilder $builder, $AMPLITUDE_OUT_OF_PLANE)
+    {
+        $builder->addDoubleX(35, $AMPLITUDE_OUT_OF_PLANE, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPHASE_IN_PLANE_RAD(FlatBufferBuilder $builder, $PHASE_IN_PLANE_RAD)
+    {
+        $builder->addDoubleX(36, $PHASE_IN_PLANE_RAD, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPHASE_OUT_OF_PLANE_RAD(FlatBufferBuilder $builder, $PHASE_OUT_OF_PLANE_RAD)
+    {
+        $builder->addDoubleX(37, $PHASE_OUT_OF_PLANE_RAD, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addFREQUENCY_IN_PLANE(FlatBufferBuilder $builder, $FREQUENCY_IN_PLANE)
+    {
+        $builder->addDoubleX(38, $FREQUENCY_IN_PLANE, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addFREQUENCY_OUT_OF_PLANE(FlatBufferBuilder $builder, $FREQUENCY_OUT_OF_PLANE)
+    {
+        $builder->addDoubleX(39, $FREQUENCY_OUT_OF_PLANE, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addZ_EXCLUSION_HALF_ANGLE_DEG(FlatBufferBuilder $builder, $Z_EXCLUSION_HALF_ANGLE_DEG)
+    {
+        $builder->addDoubleX(40, $Z_EXCLUSION_HALF_ANGLE_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addINCLINATION_DEG(FlatBufferBuilder $builder, $INCLINATION_DEG)
+    {
+        $builder->addDoubleX(41, $INCLINATION_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addREVOLUTIONS(FlatBufferBuilder $builder, $REVOLUTIONS)
+    {
+        $builder->addUintX(42, $REVOLUTIONS, 0);
     }
 
     /**

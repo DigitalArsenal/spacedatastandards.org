@@ -35,8 +35,12 @@ public final class operationalState {
    * ?
    */
   public static final byte UNKNOWN = 7;
+  /**
+   * Proposed, filed, or pre-launch planned object (not yet launched).
+   */
+  public static final byte PLANNED = 8;
 
-  public static final String[] names = { "OPERATIONAL", "NONOPERATIONAL", "PARTIALLY_OPERATIONAL", "BACKUP_STANDBY", "SPARE", "EXTENDED_MISSION", "DECAYED", "UNKNOWN", };
+  public static final String[] names = { "OPERATIONAL", "NONOPERATIONAL", "PARTIALLY_OPERATIONAL", "BACKUP_STANDBY", "SPARE", "EXTENDED_MISSION", "DECAYED", "UNKNOWN", "PLANNED", };
 
   public static String name(int e) { return names[e]; }
 }

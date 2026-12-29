@@ -2209,7 +2209,8 @@
         "SPARE",
         "EXTENDED_MISSION",
         "DECAYED",
-        "UNKNOWN"
+        "UNKNOWN",
+        "PLANNED"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -2245,6 +2246,91 @@
         "UNKNOWN": {
           "value": 7,
           "description": "?"
+        },
+        "PLANNED": {
+          "value": 8,
+          "description": "Proposed, filed, or pre-launch planned object (not yet launched)."
+        }
+      }
+    },
+    "catOrbitClass": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "LEO",
+        "MEO",
+        "GEO",
+        "HEO",
+        "HIGH_INCLINATION_GSO",
+        "SUPER_SYNCHRONOUS",
+        "LUNAR_LOW_ORBIT",
+        "DISTANT_RETROGRADE",
+        "NRHO",
+        "HALO",
+        "LISSAJOUS",
+        "LYAPUNOV",
+        "LAGRANGE_SHORT_PERIOD",
+        "LAGRANGE_LONG_PERIOD",
+        "CYCLER",
+        "RESONANT_MULTIBODY",
+        "HELIOCENTRIC"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "LEO": {
+          "value": 1
+        },
+        "MEO": {
+          "value": 2
+        },
+        "GEO": {
+          "value": 3
+        },
+        "HEO": {
+          "value": 4
+        },
+        "HIGH_INCLINATION_GSO": {
+          "value": 5
+        },
+        "SUPER_SYNCHRONOUS": {
+          "value": 6
+        },
+        "LUNAR_LOW_ORBIT": {
+          "value": 7
+        },
+        "DISTANT_RETROGRADE": {
+          "value": 8
+        },
+        "NRHO": {
+          "value": 9
+        },
+        "HALO": {
+          "value": 10
+        },
+        "LISSAJOUS": {
+          "value": 11
+        },
+        "LYAPUNOV": {
+          "value": 12
+        },
+        "LAGRANGE_SHORT_PERIOD": {
+          "value": 13
+        },
+        "LAGRANGE_LONG_PERIOD": {
+          "value": 14
+        },
+        "CYCLER": {
+          "value": 15
+        },
+        "RESONANT_MULTIBODY": {
+          "value": 16
+        },
+        "HELIOCENTRIC": {
+          "value": 17
         }
       }
     },
@@ -5825,6 +5911,10 @@
             "UNKNOWN": {
               "value": 7,
               "description": "?"
+            },
+            "PLANNED": {
+              "value": 8,
+              "description": "Proposed, filed, or pre-launch planned object (not yet launched)."
             }
           },
           "x-flatbuffer-default": "UNKNOWN"
@@ -6628,6 +6718,74 @@
           "type": "string",
           "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess.",
           "x-flatbuffer-type": "string"
+        },
+        "FILING_GROUP_ID": {
+          "type": "string",
+          "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to.",
+          "x-flatbuffer-type": "string"
+        },
+        "ORBIT_CLASS": {
+          "$ref": "#/definitions/catOrbitClass",
+          "description": "High-level orbital regime or multi-body orbit family classification.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "LEO": {
+              "value": 1
+            },
+            "MEO": {
+              "value": 2
+            },
+            "GEO": {
+              "value": 3
+            },
+            "HEO": {
+              "value": 4
+            },
+            "HIGH_INCLINATION_GSO": {
+              "value": 5
+            },
+            "SUPER_SYNCHRONOUS": {
+              "value": 6
+            },
+            "LUNAR_LOW_ORBIT": {
+              "value": 7
+            },
+            "DISTANT_RETROGRADE": {
+              "value": 8
+            },
+            "NRHO": {
+              "value": 9
+            },
+            "HALO": {
+              "value": 10
+            },
+            "LISSAJOUS": {
+              "value": 11
+            },
+            "LYAPUNOV": {
+              "value": 12
+            },
+            "LAGRANGE_SHORT_PERIOD": {
+              "value": 13
+            },
+            "LAGRANGE_LONG_PERIOD": {
+              "value": 14
+            },
+            "CYCLER": {
+              "value": 15
+            },
+            "RESONANT_MULTIBODY": {
+              "value": 16
+            },
+            "HELIOCENTRIC": {
+              "value": 17
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
         }
       },
       "additionalProperties": false

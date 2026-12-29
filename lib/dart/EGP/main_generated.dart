@@ -86,6 +86,120 @@ class _egpWalkerPatternReader extends fb.Reader<egpWalkerPattern> {
       egpWalkerPattern.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Lifecycle status of a satellite network regulatory filing.
+///  ORDINALS ARE WIRE VALUES. Append new values only.
+enum egpFilingStatus {
+  UNSPECIFIED(0),
+  DRAFT(1),
+  FILED(2),
+  PENDING(3),
+  GRANTED(4),
+  GRANTED_IN_PART(5),
+  DENIED(6),
+  WITHDRAWN(7),
+  EXPIRED(8);
+
+  final int value;
+  const egpFilingStatus(this.value);
+
+  factory egpFilingStatus.fromValue(int value) {
+    switch (value) {
+      case 0: return egpFilingStatus.UNSPECIFIED;
+      case 1: return egpFilingStatus.DRAFT;
+      case 2: return egpFilingStatus.FILED;
+      case 3: return egpFilingStatus.PENDING;
+      case 4: return egpFilingStatus.GRANTED;
+      case 5: return egpFilingStatus.GRANTED_IN_PART;
+      case 6: return egpFilingStatus.DENIED;
+      case 7: return egpFilingStatus.WITHDRAWN;
+      case 8: return egpFilingStatus.EXPIRED;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static egpFilingStatus? _createOrNull(int? value) =>
+      value == null ? null : egpFilingStatus.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 8;
+  static const fb.Reader<egpFilingStatus> reader = _egpFilingStatusReader();
+}
+
+class _egpFilingStatusReader extends fb.Reader<egpFilingStatus> {
+  const _egpFilingStatusReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  egpFilingStatus read(fb.BufferContext bc, int offset) =>
+      egpFilingStatus.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  High-level orbital regime / family classification for constellation shells.
+///  ORDINALS ARE WIRE VALUES. Append new values only.
+enum egpOrbitClass {
+  UNSPECIFIED(0),
+  LEO(1),
+  MEO(2),
+  GEO(3),
+  HIGH_INCLINATION_GSO(4),
+  SUPER_SYNCHRONOUS(5),
+  LUNAR_LOW_ORBIT(6),
+  DISTANT_RETROGRADE(7),
+  NRHO(8),
+  HALO(9),
+  LISSAJOUS(10),
+  LYAPUNOV(11),
+  LAGRANGE_SHORT_PERIOD(12),
+  LAGRANGE_LONG_PERIOD(13),
+  CYCLER(14),
+  RESONANT_MULTIBODY(15);
+
+  final int value;
+  const egpOrbitClass(this.value);
+
+  factory egpOrbitClass.fromValue(int value) {
+    switch (value) {
+      case 0: return egpOrbitClass.UNSPECIFIED;
+      case 1: return egpOrbitClass.LEO;
+      case 2: return egpOrbitClass.MEO;
+      case 3: return egpOrbitClass.GEO;
+      case 4: return egpOrbitClass.HIGH_INCLINATION_GSO;
+      case 5: return egpOrbitClass.SUPER_SYNCHRONOUS;
+      case 6: return egpOrbitClass.LUNAR_LOW_ORBIT;
+      case 7: return egpOrbitClass.DISTANT_RETROGRADE;
+      case 8: return egpOrbitClass.NRHO;
+      case 9: return egpOrbitClass.HALO;
+      case 10: return egpOrbitClass.LISSAJOUS;
+      case 11: return egpOrbitClass.LYAPUNOV;
+      case 12: return egpOrbitClass.LAGRANGE_SHORT_PERIOD;
+      case 13: return egpOrbitClass.LAGRANGE_LONG_PERIOD;
+      case 14: return egpOrbitClass.CYCLER;
+      case 15: return egpOrbitClass.RESONANT_MULTIBODY;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static egpOrbitClass? _createOrNull(int? value) =>
+      value == null ? null : egpOrbitClass.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 15;
+  static const fb.Reader<egpOrbitClass> reader = _egpOrbitClassReader();
+}
+
+class _egpOrbitClassReader extends fb.Reader<egpOrbitClass> {
+  const _egpOrbitClassReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  egpOrbitClass read(fb.BufferContext bc, int offset) =>
+      egpOrbitClass.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  The Walker definition a constellation group's members are generated from.
 ///  Angles are in degrees, as an $OMM states them.
 class EGPWalker {
@@ -820,6 +934,466 @@ class EGPMemberObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One regulatory application or authorization record governing a constellation group.
+class EGPRegulatoryFiling {
+  EGPRegulatoryFiling._(this._bc, this._bcOffset);
+  factory EGPRegulatoryFiling(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<EGPRegulatoryFiling> reader = _EGPRegulatoryFilingReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Issuing regulatory authority code (e.g. "FCC", "ITU", "OFCOM").
+  String? get AUTHORITY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  Official filing or dossier identifier (e.g. "SAT-LOA-...").
+  String? get FILE_NUMBER => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get fileNumber => FILE_NUMBER;
+  ///  Optional call sign or network designator assigned by the authority.
+  String? get CALL_SIGN => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get callSign => CALL_SIGN;
+  ///  Lifecycle status of the filing.
+  egpFilingStatus get STATUS => egpFilingStatus.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 10, 0));
+  ///  ISO 8601 UTC date or timestamp the filing was submitted.
+  String? get FILING_DATE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get filingDate => FILING_DATE;
+  ///  ISO 8601 UTC date or timestamp of the regulatory action, if decided.
+  String? get DECISION_DATE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get decisionDate => DECISION_DATE;
+  ///  Optional `$EPM.ORGANIZATION_ID` of the filing applicant.
+  String? get APPLICANT_EPM_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get applicantEpmId => APPLICANT_EPM_ID;
+  ///  Maximum authorized or requested spacecraft count across all shells (0 = unstated).
+  int get MAX_SATELLITES => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 18, 0);
+  int get maxSatellites => MAX_SATELLITES;
+  ///  Requested or authorized RF/optical frequency band tags (e.g. "S", "Ku", "Ka", "Optical").
+  List<String>? get BANDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 20);
+  ///  Public URL of the primary regulatory filing document.
+  String? get SOURCE_URL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  String? get sourceUrl => SOURCE_URL;
+  ///  Concise factual note about envelope conditions or waivers.
+  String? get NOTES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+
+  @override
+  String toString() {
+    return 'EGPRegulatoryFiling{AUTHORITY: ${AUTHORITY}, fileNumber: ${fileNumber}, callSign: ${callSign}, STATUS: ${STATUS}, filingDate: ${filingDate}, decisionDate: ${decisionDate}, applicantEpmId: ${applicantEpmId}, maxSatellites: ${maxSatellites}, BANDS: ${BANDS}, sourceUrl: ${sourceUrl}, NOTES: ${NOTES}}';
+  }
+}
+
+class _EGPRegulatoryFilingReader extends fb.TableReader<EGPRegulatoryFiling> {
+  const _EGPRegulatoryFilingReader();
+
+  @override
+  EGPRegulatoryFiling createObject(fb.BufferContext bc, int offset) =>
+    EGPRegulatoryFiling._(bc, offset);
+}
+
+class EGPRegulatoryFilingBuilder {
+  EGPRegulatoryFilingBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(11);
+  }
+
+  int addAuthorityOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addFileNumberOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addCallSignOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addStatus(egpFilingStatus? STATUS) {
+    fbBuilder.addInt8(3, STATUS?.value);
+    return fbBuilder.offset;
+  }
+  int addFilingDateOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addDecisionDateOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addApplicantEpmIdOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addMaxSatellites(int? MAX_SATELLITES) {
+    fbBuilder.addUint32(7, MAX_SATELLITES);
+    return fbBuilder.offset;
+  }
+  int addBandsOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceUrlOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addNotesOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class EGPRegulatoryFilingObjectBuilder extends fb.ObjectBuilder {
+  final String? _AUTHORITY;
+  final String? _FILE_NUMBER;
+  final String? _CALL_SIGN;
+  final egpFilingStatus? _STATUS;
+  final String? _FILING_DATE;
+  final String? _DECISION_DATE;
+  final String? _APPLICANT_EPM_ID;
+  final int? _MAX_SATELLITES;
+  final List<String>? _BANDS;
+  final String? _SOURCE_URL;
+  final String? _NOTES;
+
+  EGPRegulatoryFilingObjectBuilder({
+    String? AUTHORITY,
+    String? FILE_NUMBER,
+    String? fileNumber,
+    String? CALL_SIGN,
+    String? callSign,
+    egpFilingStatus? STATUS,
+    String? FILING_DATE,
+    String? filingDate,
+    String? DECISION_DATE,
+    String? decisionDate,
+    String? APPLICANT_EPM_ID,
+    String? applicantEpmId,
+    int? MAX_SATELLITES,
+    int? maxSatellites,
+    List<String>? BANDS,
+    String? SOURCE_URL,
+    String? sourceUrl,
+    String? NOTES,
+  })
+      : _AUTHORITY = AUTHORITY,
+        _FILE_NUMBER = fileNumber ?? FILE_NUMBER,
+        _CALL_SIGN = callSign ?? CALL_SIGN,
+        _STATUS = STATUS,
+        _FILING_DATE = filingDate ?? FILING_DATE,
+        _DECISION_DATE = decisionDate ?? DECISION_DATE,
+        _APPLICANT_EPM_ID = applicantEpmId ?? APPLICANT_EPM_ID,
+        _MAX_SATELLITES = maxSatellites ?? MAX_SATELLITES,
+        _BANDS = BANDS,
+        _SOURCE_URL = sourceUrl ?? SOURCE_URL,
+        _NOTES = NOTES;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? AUTHORITYOffset = _AUTHORITY == null ? null
+        : fbBuilder.writeString(_AUTHORITY!);
+    final int? FILE_NUMBEROffset = _FILE_NUMBER == null ? null
+        : fbBuilder.writeString(_FILE_NUMBER!);
+    final int? CALL_SIGNOffset = _CALL_SIGN == null ? null
+        : fbBuilder.writeString(_CALL_SIGN!);
+    final int? FILING_DATEOffset = _FILING_DATE == null ? null
+        : fbBuilder.writeString(_FILING_DATE!);
+    final int? DECISION_DATEOffset = _DECISION_DATE == null ? null
+        : fbBuilder.writeString(_DECISION_DATE!);
+    final int? APPLICANT_EPM_IDOffset = _APPLICANT_EPM_ID == null ? null
+        : fbBuilder.writeString(_APPLICANT_EPM_ID!);
+    final int? BANDSOffset = _BANDS == null ? null
+        : fbBuilder.writeList(_BANDS!.map(fbBuilder.writeString).toList());
+    final int? SOURCE_URLOffset = _SOURCE_URL == null ? null
+        : fbBuilder.writeString(_SOURCE_URL!);
+    final int? NOTESOffset = _NOTES == null ? null
+        : fbBuilder.writeString(_NOTES!);
+    fbBuilder.startTable(11);
+    fbBuilder.addOffset(0, AUTHORITYOffset);
+    fbBuilder.addOffset(1, FILE_NUMBEROffset);
+    fbBuilder.addOffset(2, CALL_SIGNOffset);
+    fbBuilder.addInt8(3, _STATUS?.value);
+    fbBuilder.addOffset(4, FILING_DATEOffset);
+    fbBuilder.addOffset(5, DECISION_DATEOffset);
+    fbBuilder.addOffset(6, APPLICANT_EPM_IDOffset);
+    fbBuilder.addUint32(7, _MAX_SATELLITES);
+    fbBuilder.addOffset(8, BANDSOffset);
+    fbBuilder.addOffset(9, SOURCE_URLOffset);
+    fbBuilder.addOffset(10, NOTESOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  One orbital shell or cislunar population envelope within a filed or active constellation.
+class EGPConstellationShell {
+  EGPConstellationShell._(this._bc, this._bcOffset);
+  factory EGPConstellationShell(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<EGPConstellationShell> reader = _EGPConstellationShellReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Stable shell identifier within the group (e.g. "A", "B", "D1").
+  String? get SHELL_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get shellId => SHELL_ID;
+  ///  Human-readable shell or segment label.
+  String? get LABEL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  ///  Maximum spacecraft count requested or authorized in this shell (0 = unstated).
+  int get MAX_SATELLITES => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 8, 0);
+  int get maxSatellites => MAX_SATELLITES;
+  ///  Active operational spacecraft count or nominal subset within MAX_SATELLITES (0 = unstated).
+  int get ACTIVE_SATELLITES => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
+  int get activeSatellites => ACTIVE_SATELLITES;
+  ///  NAIF ID of the central body or system barycenter (399 Earth, 301 Moon, 3 Earth-Moon barycenter).
+  int get CENTER_NAIF_ID => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 12, 399);
+  int get centerNaifId => CENTER_NAIF_ID;
+  ///  Orbital regime or multi-body orbit family of this shell.
+  egpOrbitClass get ORBIT_CLASS => egpOrbitClass.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 14, 0));
+  egpOrbitClass get orbitClass => ORBIT_CLASS;
+  ///  Optional libration point name ("L1", "L2", "L3", "L4", "L5") when applicable.
+  String? get LIBRATION_POINT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get librationPoint => LIBRATION_POINT;
+  ///  Minimum and maximum shell altitude or perigee bounds, km; NaN = unstated.
+  double get ALTITUDE_MIN_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get altitudeMinKm => ALTITUDE_MIN_KM;
+  double get ALTITUDE_MAX_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get altitudeMaxKm => ALTITUDE_MAX_KM;
+  ///  Minimum and maximum apogee altitude bounds for elliptical shells, km; NaN = circular/unstated.
+  double get APOGEE_MIN_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get apogeeMinKm => APOGEE_MIN_KM;
+  double get APOGEE_MAX_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
+  double get apogeeMaxKm => APOGEE_MAX_KM;
+  ///  Minimum and maximum inclination bounds, deg; NaN = unstated.
+  double get INCLINATION_MIN_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, double.nan);
+  double get inclinationMinDeg => INCLINATION_MIN_DEG;
+  double get INCLINATION_MAX_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, double.nan);
+  double get inclinationMaxDeg => INCLINATION_MAX_DEG;
+  ///  Minimum and maximum orbital period bounds, days; NaN = unstated.
+  double get PERIOD_MIN_DAYS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, double.nan);
+  double get periodMinDays => PERIOD_MIN_DAYS;
+  double get PERIOD_MAX_DAYS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 32, double.nan);
+  double get periodMaxDays => PERIOD_MAX_DAYS;
+  ///  Maximum number of sub-shells allowed inside this envelope (0 = single shell / unstated).
+  int get MAX_SUB_SHELLS => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 34, 0);
+  int get maxSubShells => MAX_SUB_SHELLS;
+
+  @override
+  String toString() {
+    return 'EGPConstellationShell{shellId: ${shellId}, LABEL: ${LABEL}, maxSatellites: ${maxSatellites}, activeSatellites: ${activeSatellites}, centerNaifId: ${centerNaifId}, orbitClass: ${orbitClass}, librationPoint: ${librationPoint}, altitudeMinKm: ${altitudeMinKm}, altitudeMaxKm: ${altitudeMaxKm}, apogeeMinKm: ${apogeeMinKm}, apogeeMaxKm: ${apogeeMaxKm}, inclinationMinDeg: ${inclinationMinDeg}, inclinationMaxDeg: ${inclinationMaxDeg}, periodMinDays: ${periodMinDays}, periodMaxDays: ${periodMaxDays}, maxSubShells: ${maxSubShells}}';
+  }
+}
+
+class _EGPConstellationShellReader extends fb.TableReader<EGPConstellationShell> {
+  const _EGPConstellationShellReader();
+
+  @override
+  EGPConstellationShell createObject(fb.BufferContext bc, int offset) =>
+    EGPConstellationShell._(bc, offset);
+}
+
+class EGPConstellationShellBuilder {
+  EGPConstellationShellBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(16);
+  }
+
+  int addShellIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addLabelOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addMaxSatellites(int? MAX_SATELLITES) {
+    fbBuilder.addUint32(2, MAX_SATELLITES);
+    return fbBuilder.offset;
+  }
+  int addActiveSatellites(int? ACTIVE_SATELLITES) {
+    fbBuilder.addUint32(3, ACTIVE_SATELLITES);
+    return fbBuilder.offset;
+  }
+  int addCenterNaifId(int? CENTER_NAIF_ID) {
+    fbBuilder.addInt32(4, CENTER_NAIF_ID);
+    return fbBuilder.offset;
+  }
+  int addOrbitClass(egpOrbitClass? ORBIT_CLASS) {
+    fbBuilder.addInt8(5, ORBIT_CLASS?.value);
+    return fbBuilder.offset;
+  }
+  int addLibrationPointOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addAltitudeMinKm(double? ALTITUDE_MIN_KM) {
+    fbBuilder.addFloat64(7, ALTITUDE_MIN_KM);
+    return fbBuilder.offset;
+  }
+  int addAltitudeMaxKm(double? ALTITUDE_MAX_KM) {
+    fbBuilder.addFloat64(8, ALTITUDE_MAX_KM);
+    return fbBuilder.offset;
+  }
+  int addApogeeMinKm(double? APOGEE_MIN_KM) {
+    fbBuilder.addFloat64(9, APOGEE_MIN_KM);
+    return fbBuilder.offset;
+  }
+  int addApogeeMaxKm(double? APOGEE_MAX_KM) {
+    fbBuilder.addFloat64(10, APOGEE_MAX_KM);
+    return fbBuilder.offset;
+  }
+  int addInclinationMinDeg(double? INCLINATION_MIN_DEG) {
+    fbBuilder.addFloat64(11, INCLINATION_MIN_DEG);
+    return fbBuilder.offset;
+  }
+  int addInclinationMaxDeg(double? INCLINATION_MAX_DEG) {
+    fbBuilder.addFloat64(12, INCLINATION_MAX_DEG);
+    return fbBuilder.offset;
+  }
+  int addPeriodMinDays(double? PERIOD_MIN_DAYS) {
+    fbBuilder.addFloat64(13, PERIOD_MIN_DAYS);
+    return fbBuilder.offset;
+  }
+  int addPeriodMaxDays(double? PERIOD_MAX_DAYS) {
+    fbBuilder.addFloat64(14, PERIOD_MAX_DAYS);
+    return fbBuilder.offset;
+  }
+  int addMaxSubShells(int? MAX_SUB_SHELLS) {
+    fbBuilder.addUint16(15, MAX_SUB_SHELLS);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class EGPConstellationShellObjectBuilder extends fb.ObjectBuilder {
+  final String? _SHELL_ID;
+  final String? _LABEL;
+  final int? _MAX_SATELLITES;
+  final int? _ACTIVE_SATELLITES;
+  final int? _CENTER_NAIF_ID;
+  final egpOrbitClass? _ORBIT_CLASS;
+  final String? _LIBRATION_POINT;
+  final double? _ALTITUDE_MIN_KM;
+  final double? _ALTITUDE_MAX_KM;
+  final double? _APOGEE_MIN_KM;
+  final double? _APOGEE_MAX_KM;
+  final double? _INCLINATION_MIN_DEG;
+  final double? _INCLINATION_MAX_DEG;
+  final double? _PERIOD_MIN_DAYS;
+  final double? _PERIOD_MAX_DAYS;
+  final int? _MAX_SUB_SHELLS;
+
+  EGPConstellationShellObjectBuilder({
+    String? SHELL_ID,
+    String? shellId,
+    String? LABEL,
+    int? MAX_SATELLITES,
+    int? maxSatellites,
+    int? ACTIVE_SATELLITES,
+    int? activeSatellites,
+    int? CENTER_NAIF_ID,
+    int? centerNaifId,
+    egpOrbitClass? ORBIT_CLASS,
+    egpOrbitClass? orbitClass,
+    String? LIBRATION_POINT,
+    String? librationPoint,
+    double? ALTITUDE_MIN_KM,
+    double? altitudeMinKm,
+    double? ALTITUDE_MAX_KM,
+    double? altitudeMaxKm,
+    double? APOGEE_MIN_KM,
+    double? apogeeMinKm,
+    double? APOGEE_MAX_KM,
+    double? apogeeMaxKm,
+    double? INCLINATION_MIN_DEG,
+    double? inclinationMinDeg,
+    double? INCLINATION_MAX_DEG,
+    double? inclinationMaxDeg,
+    double? PERIOD_MIN_DAYS,
+    double? periodMinDays,
+    double? PERIOD_MAX_DAYS,
+    double? periodMaxDays,
+    int? MAX_SUB_SHELLS,
+    int? maxSubShells,
+  })
+      : _SHELL_ID = shellId ?? SHELL_ID,
+        _LABEL = LABEL,
+        _MAX_SATELLITES = maxSatellites ?? MAX_SATELLITES,
+        _ACTIVE_SATELLITES = activeSatellites ?? ACTIVE_SATELLITES,
+        _CENTER_NAIF_ID = centerNaifId ?? CENTER_NAIF_ID,
+        _ORBIT_CLASS = orbitClass ?? ORBIT_CLASS,
+        _LIBRATION_POINT = librationPoint ?? LIBRATION_POINT,
+        _ALTITUDE_MIN_KM = altitudeMinKm ?? ALTITUDE_MIN_KM,
+        _ALTITUDE_MAX_KM = altitudeMaxKm ?? ALTITUDE_MAX_KM,
+        _APOGEE_MIN_KM = apogeeMinKm ?? APOGEE_MIN_KM,
+        _APOGEE_MAX_KM = apogeeMaxKm ?? APOGEE_MAX_KM,
+        _INCLINATION_MIN_DEG = inclinationMinDeg ?? INCLINATION_MIN_DEG,
+        _INCLINATION_MAX_DEG = inclinationMaxDeg ?? INCLINATION_MAX_DEG,
+        _PERIOD_MIN_DAYS = periodMinDays ?? PERIOD_MIN_DAYS,
+        _PERIOD_MAX_DAYS = periodMaxDays ?? PERIOD_MAX_DAYS,
+        _MAX_SUB_SHELLS = maxSubShells ?? MAX_SUB_SHELLS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? SHELL_IDOffset = _SHELL_ID == null ? null
+        : fbBuilder.writeString(_SHELL_ID!);
+    final int? LABELOffset = _LABEL == null ? null
+        : fbBuilder.writeString(_LABEL!);
+    final int? LIBRATION_POINTOffset = _LIBRATION_POINT == null ? null
+        : fbBuilder.writeString(_LIBRATION_POINT!);
+    fbBuilder.startTable(16);
+    fbBuilder.addOffset(0, SHELL_IDOffset);
+    fbBuilder.addOffset(1, LABELOffset);
+    fbBuilder.addUint32(2, _MAX_SATELLITES);
+    fbBuilder.addUint32(3, _ACTIVE_SATELLITES);
+    fbBuilder.addInt32(4, _CENTER_NAIF_ID);
+    fbBuilder.addInt8(5, _ORBIT_CLASS?.value);
+    fbBuilder.addOffset(6, LIBRATION_POINTOffset);
+    fbBuilder.addFloat64(7, _ALTITUDE_MIN_KM);
+    fbBuilder.addFloat64(8, _ALTITUDE_MAX_KM);
+    fbBuilder.addFloat64(9, _APOGEE_MIN_KM);
+    fbBuilder.addFloat64(10, _APOGEE_MAX_KM);
+    fbBuilder.addFloat64(11, _INCLINATION_MIN_DEG);
+    fbBuilder.addFloat64(12, _INCLINATION_MAX_DEG);
+    fbBuilder.addFloat64(13, _PERIOD_MIN_DAYS);
+    fbBuilder.addFloat64(14, _PERIOD_MAX_DAYS);
+    fbBuilder.addUint16(15, _MAX_SUB_SHELLS);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Entity Group
 class EGP {
   EGP._(this._bc, this._bcOffset);
@@ -866,10 +1440,15 @@ class EGP {
   ///  The definition MEMBERS were generated from, when MEMBERSHIP_MODE is
   ///  GENERATED.
   EGPWalker? get WALKER => EGPWalker.reader.vTableGetNullable(_bc, _bcOffset, 26);
+  ///  Regulatory filings governing this constellation or proposed system.
+  List<EGPRegulatoryFiling>? get REGULATORY_FILINGS => const fb.ListReader<EGPRegulatoryFiling>(EGPRegulatoryFiling.reader).vTableGetNullable(_bc, _bcOffset, 28);
+  List<EGPRegulatoryFiling>? get regulatoryFilings => REGULATORY_FILINGS;
+  ///  Filed or active orbital shell and cislunar population envelopes.
+  List<EGPConstellationShell>? get SHELLS => const fb.ListReader<EGPConstellationShell>(EGPConstellationShell.reader).vTableGetNullable(_bc, _bcOffset, 30);
 
   @override
   String toString() {
-    return 'EGP{groupId: ${groupId}, NAME: ${NAME}, DESCRIPTION: ${DESCRIPTION}, TAGS: ${TAGS}, membershipMode: ${membershipMode}, MEMBERS: ${MEMBERS}, QUERY: ${QUERY}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, PROVENANCE: ${PROVENANCE}, datasetCid: ${datasetCid}, WALKER: ${WALKER}}';
+    return 'EGP{groupId: ${groupId}, NAME: ${NAME}, DESCRIPTION: ${DESCRIPTION}, TAGS: ${TAGS}, membershipMode: ${membershipMode}, MEMBERS: ${MEMBERS}, QUERY: ${QUERY}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, PROVENANCE: ${PROVENANCE}, datasetCid: ${datasetCid}, WALKER: ${WALKER}, regulatoryFilings: ${regulatoryFilings}, SHELLS: ${SHELLS}}';
   }
 }
 
@@ -887,7 +1466,7 @@ class EGPBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(12);
+    fbBuilder.startTable(14);
   }
 
   int addGroupIdOffset(int? offset) {
@@ -938,6 +1517,14 @@ class EGPBuilder {
     fbBuilder.addOffset(11, offset);
     return fbBuilder.offset;
   }
+  int addRegulatoryFilingsOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+  int addShellsOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -957,6 +1544,8 @@ class EGPObjectBuilder extends fb.ObjectBuilder {
   final List<EGPProvenanceObjectBuilder>? _PROVENANCE;
   final String? _DATASET_CID;
   final EGPWalkerObjectBuilder? _WALKER;
+  final List<EGPRegulatoryFilingObjectBuilder>? _REGULATORY_FILINGS;
+  final List<EGPConstellationShellObjectBuilder>? _SHELLS;
 
   EGPObjectBuilder({
     String? GROUP_ID,
@@ -976,6 +1565,9 @@ class EGPObjectBuilder extends fb.ObjectBuilder {
     String? DATASET_CID,
     String? datasetCid,
     EGPWalkerObjectBuilder? WALKER,
+    List<EGPRegulatoryFilingObjectBuilder>? REGULATORY_FILINGS,
+    List<EGPRegulatoryFilingObjectBuilder>? regulatoryFilings,
+    List<EGPConstellationShellObjectBuilder>? SHELLS,
   })
       : _GROUP_ID = groupId ?? GROUP_ID,
         _NAME = NAME,
@@ -988,7 +1580,9 @@ class EGPObjectBuilder extends fb.ObjectBuilder {
         _UPDATED_AT = updatedAt ?? UPDATED_AT,
         _PROVENANCE = PROVENANCE,
         _DATASET_CID = datasetCid ?? DATASET_CID,
-        _WALKER = WALKER;
+        _WALKER = WALKER,
+        _REGULATORY_FILINGS = regulatoryFilings ?? REGULATORY_FILINGS,
+        _SHELLS = SHELLS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1013,7 +1607,11 @@ class EGPObjectBuilder extends fb.ObjectBuilder {
     final int? DATASET_CIDOffset = _DATASET_CID == null ? null
         : fbBuilder.writeString(_DATASET_CID!);
     final int? WALKEROffset = _WALKER?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(12);
+    final int? REGULATORY_FILINGSOffset = _REGULATORY_FILINGS == null ? null
+        : fbBuilder.writeList(_REGULATORY_FILINGS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? SHELLSOffset = _SHELLS == null ? null
+        : fbBuilder.writeList(_SHELLS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(14);
     fbBuilder.addOffset(0, GROUP_IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, DESCRIPTIONOffset);
@@ -1026,6 +1624,8 @@ class EGPObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(9, PROVENANCEOffset);
     fbBuilder.addOffset(10, DATASET_CIDOffset);
     fbBuilder.addOffset(11, WALKEROffset);
+    fbBuilder.addOffset(12, REGULATORY_FILINGSOffset);
+    fbBuilder.addOffset(13, SHELLSOffset);
     return fbBuilder.endTable();
   }
 

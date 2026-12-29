@@ -914,7 +914,10 @@
                         "ACHIEVED_DATA_RATE",
                         "ACM_MARGIN",
                         "JAMMER_TO_SIGNAL",
-                        "OPTICAL_VISIBILITY_SCORE"
+                        "OPTICAL_VISIBILITY_SCORE",
+                        "GDOP",
+                        "PDOP",
+                        "TDOP"
                     ]
                 },
                 "rflConstraint": {
@@ -9516,7 +9519,10 @@
                         "ACHIEVED_DATA_RATE",
                         "ACM_MARGIN",
                         "JAMMER_TO_SIGNAL",
-                        "OPTICAL_VISIBILITY_SCORE"
+                        "OPTICAL_VISIBILITY_SCORE",
+                        "GDOP",
+                        "PDOP",
+                        "TDOP"
                     ]
                 },
                 "rflConstraint": {
@@ -13037,7 +13043,10 @@
                         "ACHIEVED_DATA_RATE",
                         "ACM_MARGIN",
                         "JAMMER_TO_SIGNAL",
-                        "OPTICAL_VISIBILITY_SCORE"
+                        "OPTICAL_VISIBILITY_SCORE",
+                        "GDOP",
+                        "PDOP",
+                        "TDOP"
                     ]
                 },
                 "rflConstraint": {
@@ -21542,7 +21551,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -22222,6 +22255,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -22697,7 +22738,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -23727,6 +23792,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -31394,7 +31467,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -34404,6 +34501,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -44054,7 +44159,10 @@
                         "ACHIEVED_DATA_RATE",
                         "ACM_MARGIN",
                         "JAMMER_TO_SIGNAL",
-                        "OPTICAL_VISIBILITY_SCORE"
+                        "OPTICAL_VISIBILITY_SCORE",
+                        "GDOP",
+                        "PDOP",
+                        "TDOP"
                     ]
                 },
                 "rflConstraint": {
@@ -45147,7 +45255,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -50657,6 +50789,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -60119,7 +60259,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -60799,6 +60963,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -61528,7 +61700,10 @@
                         "ACHIEVED_DATA_RATE",
                         "ACM_MARGIN",
                         "JAMMER_TO_SIGNAL",
-                        "OPTICAL_VISIBILITY_SCORE"
+                        "OPTICAL_VISIBILITY_SCORE",
+                        "GDOP",
+                        "PDOP",
+                        "TDOP"
                     ]
                 },
                 "rflConstraint": {
@@ -64781,7 +64956,10 @@
                         "ACHIEVED_DATA_RATE",
                         "ACM_MARGIN",
                         "JAMMER_TO_SIGNAL",
-                        "OPTICAL_VISIBILITY_SCORE"
+                        "OPTICAL_VISIBILITY_SCORE",
+                        "GDOP",
+                        "PDOP",
+                        "TDOP"
                     ]
                 },
                 "rflConstraint": {
@@ -67280,6 +67458,12 @@
                         "TERRAIN_OCCLUDED": {
                             "type": "boolean",
                             "description": "True when the terrain was taken into account as a horizon. False: the\nground was taken as smooth, or not stated."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF ID of the central body this coverage grid lies on (399 Earth, 301 Moon, 499 Mars)."
                         }
                     },
                     "required": [
@@ -67510,7 +67694,10 @@
                         "ACHIEVED_DATA_RATE",
                         "ACM_MARGIN",
                         "JAMMER_TO_SIGNAL",
-                        "OPTICAL_VISIBILITY_SCORE"
+                        "OPTICAL_VISIBILITY_SCORE",
+                        "GDOP",
+                        "PDOP",
+                        "TDOP"
                     ]
                 },
                 "rflConstraint": {
@@ -73427,7 +73614,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -76123,6 +76334,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -84795,6 +85014,41 @@
                         "CUSTOM"
                     ]
                 },
+                "egpFilingStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "DRAFT",
+                        "FILED",
+                        "PENDING",
+                        "GRANTED",
+                        "GRANTED_IN_PART",
+                        "DENIED",
+                        "WITHDRAWN",
+                        "EXPIRED"
+                    ]
+                },
+                "egpOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY"
+                    ]
+                },
                 "EGPWalker": {
                     "type": "object",
                     "description": "The Walker definition a constellation group's members are generated from.\nAngles are in degrees, as an $OMM states them.",
@@ -84998,6 +85252,143 @@
                     ],
                     "additionalProperties": false
                 },
+                "EGPRegulatoryFiling": {
+                    "type": "object",
+                    "description": "One regulatory application or authorization record governing a constellation group.",
+                    "properties": {
+                        "AUTHORITY": {
+                            "type": "string",
+                            "description": "Issuing regulatory authority code (e.g. \"FCC\", \"ITU\", \"OFCOM\")."
+                        },
+                        "FILE_NUMBER": {
+                            "type": "string",
+                            "description": "Official filing or dossier identifier (e.g. \"SAT-LOA-...\")."
+                        },
+                        "CALL_SIGN": {
+                            "type": "string",
+                            "description": "Optional call sign or network designator assigned by the authority."
+                        },
+                        "STATUS": {
+                            "$ref": "#/definitions/egpFilingStatus",
+                            "description": "Lifecycle status of the filing."
+                        },
+                        "FILING_DATE": {
+                            "type": "string",
+                            "description": "ISO 8601 UTC date or timestamp the filing was submitted."
+                        },
+                        "DECISION_DATE": {
+                            "type": "string",
+                            "description": "ISO 8601 UTC date or timestamp of the regulatory action, if decided."
+                        },
+                        "APPLICANT_EPM_ID": {
+                            "type": "string",
+                            "description": "Optional `$EPM.ORGANIZATION_ID` of the filing applicant."
+                        },
+                        "MAX_SATELLITES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Maximum authorized or requested spacecraft count across all shells (0 = unstated)."
+                        },
+                        "BANDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Requested or authorized RF/optical frequency band tags (e.g. \"S\", \"Ku\", \"Ka\", \"Optical\")."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Public URL of the primary regulatory filing document."
+                        },
+                        "NOTES": {
+                            "type": "string",
+                            "description": "Concise factual note about envelope conditions or waivers."
+                        }
+                    },
+                    "required": [
+                        "AUTHORITY"
+                    ],
+                    "additionalProperties": false
+                },
+                "EGPConstellationShell": {
+                    "type": "object",
+                    "description": "One orbital shell or cislunar population envelope within a filed or active constellation.",
+                    "properties": {
+                        "SHELL_ID": {
+                            "type": "string",
+                            "description": "Stable shell identifier within the group (e.g. \"A\", \"B\", \"D1\")."
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "Human-readable shell or segment label."
+                        },
+                        "MAX_SATELLITES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Maximum spacecraft count requested or authorized in this shell (0 = unstated)."
+                        },
+                        "ACTIVE_SATELLITES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Active operational spacecraft count or nominal subset within MAX_SATELLITES (0 = unstated)."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF ID of the central body or system barycenter (399 Earth, 301 Moon, 3 Earth-Moon barycenter)."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/egpOrbitClass",
+                            "description": "Orbital regime or multi-body orbit family of this shell."
+                        },
+                        "LIBRATION_POINT": {
+                            "type": "string",
+                            "description": "Optional libration point name (\"L1\", \"L2\", \"L3\", \"L4\", \"L5\") when applicable."
+                        },
+                        "ALTITUDE_MIN_KM": {
+                            "type": "number",
+                            "description": "Minimum and maximum shell altitude or perigee bounds, km; NaN = unstated."
+                        },
+                        "ALTITUDE_MAX_KM": {
+                            "type": "number"
+                        },
+                        "APOGEE_MIN_KM": {
+                            "type": "number",
+                            "description": "Minimum and maximum apogee altitude bounds for elliptical shells, km; NaN = circular/unstated."
+                        },
+                        "APOGEE_MAX_KM": {
+                            "type": "number"
+                        },
+                        "INCLINATION_MIN_DEG": {
+                            "type": "number",
+                            "description": "Minimum and maximum inclination bounds, deg; NaN = unstated."
+                        },
+                        "INCLINATION_MAX_DEG": {
+                            "type": "number"
+                        },
+                        "PERIOD_MIN_DAYS": {
+                            "type": "number",
+                            "description": "Minimum and maximum orbital period bounds, days; NaN = unstated."
+                        },
+                        "PERIOD_MAX_DAYS": {
+                            "type": "number"
+                        },
+                        "MAX_SUB_SHELLS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Maximum number of sub-shells allowed inside this envelope (0 = single shell / unstated)."
+                        }
+                    },
+                    "required": [
+                        "SHELL_ID"
+                    ],
+                    "additionalProperties": false
+                },
                 "EGP": {
                     "type": "object",
                     "description": "Entity Group",
@@ -85058,6 +85449,20 @@
                         "WALKER": {
                             "$ref": "#/definitions/EGPWalker",
                             "description": "The definition MEMBERS were generated from, when MEMBERSHIP_MODE is\nGENERATED."
+                        },
+                        "REGULATORY_FILINGS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EGPRegulatoryFiling"
+                            },
+                            "description": "Regulatory filings governing this constellation or proposed system."
+                        },
+                        "SHELLS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EGPConstellationShell"
+                            },
+                            "description": "Filed or active orbital shell and cislunar population envelopes."
                         }
                     },
                     "required": [
@@ -85290,7 +85695,10 @@
                         "ACHIEVED_DATA_RATE",
                         "ACM_MARGIN",
                         "JAMMER_TO_SIGNAL",
-                        "OPTICAL_VISIBILITY_SCORE"
+                        "OPTICAL_VISIBILITY_SCORE",
+                        "GDOP",
+                        "PDOP",
+                        "TDOP"
                     ]
                 },
                 "rflConstraint": {
@@ -90207,7 +90615,10 @@
                         "ACHIEVED_DATA_RATE",
                         "ACM_MARGIN",
                         "JAMMER_TO_SIGNAL",
-                        "OPTICAL_VISIBILITY_SCORE"
+                        "OPTICAL_VISIBILITY_SCORE",
+                        "GDOP",
+                        "PDOP",
+                        "TDOP"
                     ]
                 },
                 "rflConstraint": {
@@ -106346,7 +106757,10 @@
                         "ACHIEVED_DATA_RATE",
                         "ACM_MARGIN",
                         "JAMMER_TO_SIGNAL",
-                        "OPTICAL_VISIBILITY_SCORE"
+                        "OPTICAL_VISIBILITY_SCORE",
+                        "GDOP",
+                        "PDOP",
+                        "TDOP"
                     ]
                 },
                 "rflConstraint": {
@@ -112217,7 +112631,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -114592,6 +115030,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -127686,7 +128132,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -130800,6 +131270,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -143875,7 +144353,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -146139,6 +146641,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -154092,7 +154602,10 @@
                         "ACHIEVED_DATA_RATE",
                         "ACM_MARGIN",
                         "JAMMER_TO_SIGNAL",
-                        "OPTICAL_VISIBILITY_SCORE"
+                        "OPTICAL_VISIBILITY_SCORE",
+                        "GDOP",
+                        "PDOP",
+                        "TDOP"
                     ]
                 },
                 "rflConstraint": {
@@ -159491,7 +160004,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -161194,6 +161731,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -167063,7 +167608,10 @@
                         "ACHIEVED_DATA_RATE",
                         "ACM_MARGIN",
                         "JAMMER_TO_SIGNAL",
-                        "OPTICAL_VISIBILITY_SCORE"
+                        "OPTICAL_VISIBILITY_SCORE",
+                        "GDOP",
+                        "PDOP",
+                        "TDOP"
                     ]
                 },
                 "rflConstraint": {
@@ -173691,7 +174239,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -176218,6 +176790,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -185721,7 +186301,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -186946,6 +187550,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -194125,7 +194737,10 @@
                         "ACHIEVED_DATA_RATE",
                         "ACM_MARGIN",
                         "JAMMER_TO_SIGNAL",
-                        "OPTICAL_VISIBILITY_SCORE"
+                        "OPTICAL_VISIBILITY_SCORE",
+                        "GDOP",
+                        "PDOP",
+                        "TDOP"
                     ]
                 },
                 "rflConstraint": {
@@ -208179,7 +208794,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -209483,6 +210122,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -210564,7 +211211,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -212839,6 +213510,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -215865,7 +216544,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -218461,6 +219164,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -231888,7 +232599,10 @@
                         "ACHIEVED_DATA_RATE",
                         "ACM_MARGIN",
                         "JAMMER_TO_SIGNAL",
-                        "OPTICAL_VISIBILITY_SCORE"
+                        "OPTICAL_VISIBILITY_SCORE",
+                        "GDOP",
+                        "PDOP",
+                        "TDOP"
                     ]
                 },
                 "rflConstraint": {
@@ -234009,7 +234723,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -237133,6 +237871,41 @@
                         "DELTA",
                         "STAR",
                         "CUSTOM"
+                    ]
+                },
+                "egpFilingStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "DRAFT",
+                        "FILED",
+                        "PENDING",
+                        "GRANTED",
+                        "GRANTED_IN_PART",
+                        "DENIED",
+                        "WITHDRAWN",
+                        "EXPIRED"
+                    ]
+                },
+                "egpOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY"
                     ]
                 },
                 "rfsMaterialClass": {
@@ -243777,7 +244550,8 @@
                         "Manifolds",
                         "OrbitProperties",
                         "Constellation",
-                        "SurfaceAnalysis"
+                        "SurfaceAnalysis",
+                        "QuasiPeriodicTorus"
                     ]
                 },
                 "tbpOrbitFamily": {
@@ -243796,7 +244570,12 @@
                         "TulipNorthern",
                         "TulipSouthern",
                         "PumpkinNorthern",
-                        "PumpkinSouthern"
+                        "PumpkinSouthern",
+                        "Lissajous",
+                        "ShortPeriod",
+                        "LongPeriod",
+                        "Cycler",
+                        "Resonant"
                     ]
                 },
                 "tbpTransferKind": {
@@ -260420,6 +261199,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -276306,6 +277093,12 @@
                         "TERRAIN_OCCLUDED": {
                             "type": "boolean",
                             "description": "True when the terrain was taken into account as a horizon. False: the\nground was taken as smooth, or not stated."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF ID of the central body this coverage grid lies on (399 Earth, 301 Moon, 499 Mars)."
                         }
                     },
                     "required": [
@@ -281938,6 +282731,143 @@
                     ],
                     "additionalProperties": false
                 },
+                "EGPRegulatoryFiling": {
+                    "type": "object",
+                    "description": "One regulatory application or authorization record governing a constellation group.",
+                    "properties": {
+                        "AUTHORITY": {
+                            "type": "string",
+                            "description": "Issuing regulatory authority code (e.g. \"FCC\", \"ITU\", \"OFCOM\")."
+                        },
+                        "FILE_NUMBER": {
+                            "type": "string",
+                            "description": "Official filing or dossier identifier (e.g. \"SAT-LOA-...\")."
+                        },
+                        "CALL_SIGN": {
+                            "type": "string",
+                            "description": "Optional call sign or network designator assigned by the authority."
+                        },
+                        "STATUS": {
+                            "$ref": "#/definitions/egpFilingStatus",
+                            "description": "Lifecycle status of the filing."
+                        },
+                        "FILING_DATE": {
+                            "type": "string",
+                            "description": "ISO 8601 UTC date or timestamp the filing was submitted."
+                        },
+                        "DECISION_DATE": {
+                            "type": "string",
+                            "description": "ISO 8601 UTC date or timestamp of the regulatory action, if decided."
+                        },
+                        "APPLICANT_EPM_ID": {
+                            "type": "string",
+                            "description": "Optional `$EPM.ORGANIZATION_ID` of the filing applicant."
+                        },
+                        "MAX_SATELLITES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Maximum authorized or requested spacecraft count across all shells (0 = unstated)."
+                        },
+                        "BANDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Requested or authorized RF/optical frequency band tags (e.g. \"S\", \"Ku\", \"Ka\", \"Optical\")."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Public URL of the primary regulatory filing document."
+                        },
+                        "NOTES": {
+                            "type": "string",
+                            "description": "Concise factual note about envelope conditions or waivers."
+                        }
+                    },
+                    "required": [
+                        "AUTHORITY"
+                    ],
+                    "additionalProperties": false
+                },
+                "EGPConstellationShell": {
+                    "type": "object",
+                    "description": "One orbital shell or cislunar population envelope within a filed or active constellation.",
+                    "properties": {
+                        "SHELL_ID": {
+                            "type": "string",
+                            "description": "Stable shell identifier within the group (e.g. \"A\", \"B\", \"D1\")."
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "Human-readable shell or segment label."
+                        },
+                        "MAX_SATELLITES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Maximum spacecraft count requested or authorized in this shell (0 = unstated)."
+                        },
+                        "ACTIVE_SATELLITES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Active operational spacecraft count or nominal subset within MAX_SATELLITES (0 = unstated)."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF ID of the central body or system barycenter (399 Earth, 301 Moon, 3 Earth-Moon barycenter)."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/egpOrbitClass",
+                            "description": "Orbital regime or multi-body orbit family of this shell."
+                        },
+                        "LIBRATION_POINT": {
+                            "type": "string",
+                            "description": "Optional libration point name (\"L1\", \"L2\", \"L3\", \"L4\", \"L5\") when applicable."
+                        },
+                        "ALTITUDE_MIN_KM": {
+                            "type": "number",
+                            "description": "Minimum and maximum shell altitude or perigee bounds, km; NaN = unstated."
+                        },
+                        "ALTITUDE_MAX_KM": {
+                            "type": "number"
+                        },
+                        "APOGEE_MIN_KM": {
+                            "type": "number",
+                            "description": "Minimum and maximum apogee altitude bounds for elliptical shells, km; NaN = circular/unstated."
+                        },
+                        "APOGEE_MAX_KM": {
+                            "type": "number"
+                        },
+                        "INCLINATION_MIN_DEG": {
+                            "type": "number",
+                            "description": "Minimum and maximum inclination bounds, deg; NaN = unstated."
+                        },
+                        "INCLINATION_MAX_DEG": {
+                            "type": "number"
+                        },
+                        "PERIOD_MIN_DAYS": {
+                            "type": "number",
+                            "description": "Minimum and maximum orbital period bounds, days; NaN = unstated."
+                        },
+                        "PERIOD_MAX_DAYS": {
+                            "type": "number"
+                        },
+                        "MAX_SUB_SHELLS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Maximum number of sub-shells allowed inside this envelope (0 = single shell / unstated)."
+                        }
+                    },
+                    "required": [
+                        "SHELL_ID"
+                    ],
+                    "additionalProperties": false
+                },
                 "EGP": {
                     "type": "object",
                     "description": "Entity Group",
@@ -281998,6 +282928,20 @@
                         "WALKER": {
                             "$ref": "#/definitions/EGPWalker",
                             "description": "The definition MEMBERS were generated from, when MEMBERSHIP_MODE is\nGENERATED."
+                        },
+                        "REGULATORY_FILINGS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EGPRegulatoryFiling"
+                            },
+                            "description": "Regulatory filings governing this constellation or proposed system."
+                        },
+                        "SHELLS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/EGPConstellationShell"
+                            },
+                            "description": "Filed or active orbital shell and cislunar population envelopes."
                         }
                     },
                     "required": [
@@ -336251,6 +337195,44 @@
                                 "type": "number"
                             },
                             "description": "Unit unstable eigenvector of the monodromy matrix (6 values); empty = none."
+                        },
+                        "AMPLITUDE_IN_PLANE": {
+                            "type": "number",
+                            "description": "Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable."
+                        },
+                        "AMPLITUDE_OUT_OF_PLANE": {
+                            "type": "number",
+                            "description": "Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable."
+                        },
+                        "PHASE_IN_PLANE_RAD": {
+                            "type": "number",
+                            "description": "Initial in-plane oscillation phase angle, rad; NaN = not applicable."
+                        },
+                        "PHASE_OUT_OF_PLANE_RAD": {
+                            "type": "number",
+                            "description": "Initial out-of-plane oscillation phase angle, rad; NaN = not applicable."
+                        },
+                        "FREQUENCY_IN_PLANE": {
+                            "type": "number",
+                            "description": "Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed."
+                        },
+                        "FREQUENCY_OUT_OF_PLANE": {
+                            "type": "number",
+                            "description": "Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed."
+                        },
+                        "Z_EXCLUSION_HALF_ANGLE_DEG": {
+                            "type": "number",
+                            "description": "Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated."
+                        },
+                        "INCLINATION_DEG": {
+                            "type": "number",
+                            "description": "Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated."
+                        },
+                        "REVOLUTIONS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period."
                         }
                     },
                     "additionalProperties": false
@@ -349864,7 +350846,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -352289,6 +353295,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -362113,7 +363127,10 @@
                         "ACHIEVED_DATA_RATE",
                         "ACM_MARGIN",
                         "JAMMER_TO_SIGNAL",
-                        "OPTICAL_VISIBILITY_SCORE"
+                        "OPTICAL_VISIBILITY_SCORE",
+                        "GDOP",
+                        "PDOP",
+                        "TDOP"
                     ]
                 },
                 "rflConstraint": {
@@ -367173,7 +368190,10 @@
                         "ACHIEVED_DATA_RATE",
                         "ACM_MARGIN",
                         "JAMMER_TO_SIGNAL",
-                        "OPTICAL_VISIBILITY_SCORE"
+                        "OPTICAL_VISIBILITY_SCORE",
+                        "GDOP",
+                        "PDOP",
+                        "TDOP"
                     ]
                 },
                 "rflConstraint": {
@@ -369953,7 +370973,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -372516,6 +373560,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -423115,7 +424167,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -423716,7 +424792,8 @@
                         "Manifolds",
                         "OrbitProperties",
                         "Constellation",
-                        "SurfaceAnalysis"
+                        "SurfaceAnalysis",
+                        "QuasiPeriodicTorus"
                     ]
                 },
                 "tbpOrbitFamily": {
@@ -423735,7 +424812,12 @@
                         "TulipNorthern",
                         "TulipSouthern",
                         "PumpkinNorthern",
-                        "PumpkinSouthern"
+                        "PumpkinSouthern",
+                        "Lissajous",
+                        "ShortPeriod",
+                        "LongPeriod",
+                        "Cycler",
+                        "Resonant"
                     ]
                 },
                 "tbpTransferKind": {
@@ -424917,6 +425999,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false
@@ -430194,6 +431284,44 @@
                                 "type": "number"
                             },
                             "description": "Unit unstable eigenvector of the monodromy matrix (6 values); empty = none."
+                        },
+                        "AMPLITUDE_IN_PLANE": {
+                            "type": "number",
+                            "description": "Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable."
+                        },
+                        "AMPLITUDE_OUT_OF_PLANE": {
+                            "type": "number",
+                            "description": "Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable."
+                        },
+                        "PHASE_IN_PLANE_RAD": {
+                            "type": "number",
+                            "description": "Initial in-plane oscillation phase angle, rad; NaN = not applicable."
+                        },
+                        "PHASE_OUT_OF_PLANE_RAD": {
+                            "type": "number",
+                            "description": "Initial out-of-plane oscillation phase angle, rad; NaN = not applicable."
+                        },
+                        "FREQUENCY_IN_PLANE": {
+                            "type": "number",
+                            "description": "Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed."
+                        },
+                        "FREQUENCY_OUT_OF_PLANE": {
+                            "type": "number",
+                            "description": "Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed."
+                        },
+                        "Z_EXCLUSION_HALF_ANGLE_DEG": {
+                            "type": "number",
+                            "description": "Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated."
+                        },
+                        "INCLINATION_DEG": {
+                            "type": "number",
+                            "description": "Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated."
+                        },
+                        "REVOLUTIONS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period."
                         }
                     },
                     "additionalProperties": false
@@ -452001,7 +453129,31 @@
                         "SPARE",
                         "EXTENDED_MISSION",
                         "DECAYED",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "PLANNED"
+                    ]
+                },
+                "catOrbitClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LEO",
+                        "MEO",
+                        "GEO",
+                        "HEO",
+                        "HIGH_INCLINATION_GSO",
+                        "SUPER_SYNCHRONOUS",
+                        "LUNAR_LOW_ORBIT",
+                        "DISTANT_RETROGRADE",
+                        "NRHO",
+                        "HALO",
+                        "LISSAJOUS",
+                        "LYAPUNOV",
+                        "LAGRANGE_SHORT_PERIOD",
+                        "LAGRANGE_LONG_PERIOD",
+                        "CYCLER",
+                        "RESONANT_MULTIBODY",
+                        "HELIOCENTRIC"
                     ]
                 },
                 "dataAvailability": {
@@ -455427,6 +456579,14 @@
                         "OPERATIONAL_CONTROL_EPM_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
+                        },
+                        "FILING_GROUP_ID": {
+                            "type": "string",
+                            "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to."
+                        },
+                        "ORBIT_CLASS": {
+                            "$ref": "#/definitions/catOrbitClass",
+                            "description": "High-level orbital regime or multi-body orbit family classification."
                         }
                     },
                     "additionalProperties": false

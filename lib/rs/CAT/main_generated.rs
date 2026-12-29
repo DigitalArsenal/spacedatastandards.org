@@ -116,11 +116,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for spaceObjectClass {}
 pub const ENUM_MIN_OPERATIONAL_STATE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_OPERATIONAL_STATE: i8 = 7;
+pub const ENUM_MAX_OPERATIONAL_STATE: i8 = 8;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_OPERATIONAL_STATE: [operationalState; 8] = [
+pub const ENUM_VALUES_OPERATIONAL_STATE: [operationalState; 9] = [
     operationalState::OPERATIONAL,
     operationalState::NONOPERATIONAL,
     operationalState::PARTIALLY_OPERATIONAL,
@@ -129,6 +129,7 @@ pub const ENUM_VALUES_OPERATIONAL_STATE: [operationalState; 8] = [
     operationalState::EXTENDED_MISSION,
     operationalState::DECAYED,
     operationalState::UNKNOWN,
+    operationalState::PLANNED,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -153,9 +154,11 @@ impl operationalState {
     pub const DECAYED: Self = Self(6);
     /// ?
     pub const UNKNOWN: Self = Self(7);
+    /// Proposed, filed, or pre-launch planned object (not yet launched).
+    pub const PLANNED: Self = Self(8);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_MAX: i8 = 8;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::OPERATIONAL,
         Self::NONOPERATIONAL,
@@ -165,6 +168,7 @@ impl operationalState {
         Self::EXTENDED_MISSION,
         Self::DECAYED,
         Self::UNKNOWN,
+        Self::PLANNED,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -178,6 +182,7 @@ impl operationalState {
             Self::EXTENDED_MISSION => Some("EXTENDED_MISSION"),
             Self::DECAYED => Some("DECAYED"),
             Self::UNKNOWN => Some("UNKNOWN"),
+            Self::PLANNED => Some("PLANNED"),
             _ => None,
         }
     }
@@ -238,6 +243,167 @@ impl<'a> ::flatbuffers::Verifiable for operationalState {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for operationalState {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_CAT_ORBIT_CLASS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_CAT_ORBIT_CLASS: i8 = 17;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_CAT_ORBIT_CLASS: [catOrbitClass; 18] = [
+    catOrbitClass::UNSPECIFIED,
+    catOrbitClass::LEO,
+    catOrbitClass::MEO,
+    catOrbitClass::GEO,
+    catOrbitClass::HEO,
+    catOrbitClass::HIGH_INCLINATION_GSO,
+    catOrbitClass::SUPER_SYNCHRONOUS,
+    catOrbitClass::LUNAR_LOW_ORBIT,
+    catOrbitClass::DISTANT_RETROGRADE,
+    catOrbitClass::NRHO,
+    catOrbitClass::HALO,
+    catOrbitClass::LISSAJOUS,
+    catOrbitClass::LYAPUNOV,
+    catOrbitClass::LAGRANGE_SHORT_PERIOD,
+    catOrbitClass::LAGRANGE_LONG_PERIOD,
+    catOrbitClass::CYCLER,
+    catOrbitClass::RESONANT_MULTIBODY,
+    catOrbitClass::HELIOCENTRIC,
+];
+
+/// Orbital regime or multi-body orbit family classification for cataloged or planned objects.
+/// ORDINALS ARE WIRE VALUES. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct catOrbitClass(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl catOrbitClass {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const LEO: Self = Self(1);
+    pub const MEO: Self = Self(2);
+    pub const GEO: Self = Self(3);
+    pub const HEO: Self = Self(4);
+    pub const HIGH_INCLINATION_GSO: Self = Self(5);
+    pub const SUPER_SYNCHRONOUS: Self = Self(6);
+    pub const LUNAR_LOW_ORBIT: Self = Self(7);
+    pub const DISTANT_RETROGRADE: Self = Self(8);
+    pub const NRHO: Self = Self(9);
+    pub const HALO: Self = Self(10);
+    pub const LISSAJOUS: Self = Self(11);
+    pub const LYAPUNOV: Self = Self(12);
+    pub const LAGRANGE_SHORT_PERIOD: Self = Self(13);
+    pub const LAGRANGE_LONG_PERIOD: Self = Self(14);
+    pub const CYCLER: Self = Self(15);
+    pub const RESONANT_MULTIBODY: Self = Self(16);
+    pub const HELIOCENTRIC: Self = Self(17);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 17;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::LEO,
+        Self::MEO,
+        Self::GEO,
+        Self::HEO,
+        Self::HIGH_INCLINATION_GSO,
+        Self::SUPER_SYNCHRONOUS,
+        Self::LUNAR_LOW_ORBIT,
+        Self::DISTANT_RETROGRADE,
+        Self::NRHO,
+        Self::HALO,
+        Self::LISSAJOUS,
+        Self::LYAPUNOV,
+        Self::LAGRANGE_SHORT_PERIOD,
+        Self::LAGRANGE_LONG_PERIOD,
+        Self::CYCLER,
+        Self::RESONANT_MULTIBODY,
+        Self::HELIOCENTRIC,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::LEO => Some("LEO"),
+            Self::MEO => Some("MEO"),
+            Self::GEO => Some("GEO"),
+            Self::HEO => Some("HEO"),
+            Self::HIGH_INCLINATION_GSO => Some("HIGH_INCLINATION_GSO"),
+            Self::SUPER_SYNCHRONOUS => Some("SUPER_SYNCHRONOUS"),
+            Self::LUNAR_LOW_ORBIT => Some("LUNAR_LOW_ORBIT"),
+            Self::DISTANT_RETROGRADE => Some("DISTANT_RETROGRADE"),
+            Self::NRHO => Some("NRHO"),
+            Self::HALO => Some("HALO"),
+            Self::LISSAJOUS => Some("LISSAJOUS"),
+            Self::LYAPUNOV => Some("LYAPUNOV"),
+            Self::LAGRANGE_SHORT_PERIOD => Some("LAGRANGE_SHORT_PERIOD"),
+            Self::LAGRANGE_LONG_PERIOD => Some("LAGRANGE_LONG_PERIOD"),
+            Self::CYCLER => Some("CYCLER"),
+            Self::RESONANT_MULTIBODY => Some("RESONANT_MULTIBODY"),
+            Self::HELIOCENTRIC => Some("HELIOCENTRIC"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for catOrbitClass {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for catOrbitClass {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for catOrbitClass {
+    type Output = catOrbitClass;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for catOrbitClass {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for catOrbitClass {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for catOrbitClass {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_DATA_AVAILABILITY: i8 = 0;
@@ -1265,6 +1431,8 @@ impl<'a> CAT<'a> {
     pub const VT_CATALOG_SHORT_NAME: ::flatbuffers::VOffsetT = 76;
     pub const VT_MANUFACTURER_EPM_ID: ::flatbuffers::VOffsetT = 78;
     pub const VT_OPERATIONAL_CONTROL_EPM_ID: ::flatbuffers::VOffsetT = 80;
+    pub const VT_FILING_GROUP_ID: ::flatbuffers::VOffsetT = 82;
+    pub const VT_ORBIT_CLASS: ::flatbuffers::VOffsetT = 84;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1287,6 +1455,7 @@ impl<'a> CAT<'a> {
         builder.add_APOGEE(args.APOGEE);
         builder.add_INCLINATION(args.INCLINATION);
         builder.add_PERIOD(args.PERIOD);
+        if let Some(x) = args.FILING_GROUP_ID { builder.add_FILING_GROUP_ID(x); }
         if let Some(x) = args.OPERATIONAL_CONTROL_EPM_ID { builder.add_OPERATIONAL_CONTROL_EPM_ID(x); }
         if let Some(x) = args.MANUFACTURER_EPM_ID { builder.add_MANUFACTURER_EPM_ID(x); }
         if let Some(x) = args.CATALOG_SHORT_NAME { builder.add_CATALOG_SHORT_NAME(x); }
@@ -1309,6 +1478,7 @@ impl<'a> CAT<'a> {
         builder.add_NORAD_CAT_ID(args.NORAD_CAT_ID);
         if let Some(x) = args.OBJECT_ID { builder.add_OBJECT_ID(x); }
         if let Some(x) = args.OBJECT_NAME { builder.add_OBJECT_NAME(x); }
+        builder.add_ORBIT_CLASS(args.ORBIT_CLASS);
         builder.add_MASS_TYPE(args.MASS_TYPE);
         builder.add_MANEUVERABLE(args.MANEUVERABLE);
         builder.add_ORBIT_TYPE(args.ORBIT_TYPE);
@@ -1399,6 +1569,10 @@ impl<'a> CAT<'a> {
         let OPERATIONAL_CONTROL_EPM_ID = self.OPERATIONAL_CONTROL_EPM_ID().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let FILING_GROUP_ID = self.FILING_GROUP_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ORBIT_CLASS = self.ORBIT_CLASS();
         CATT {
             OBJECT_NAME,
             OBJECT_ID,
@@ -1439,6 +1613,8 @@ impl<'a> CAT<'a> {
             CATALOG_SHORT_NAME,
             MANUFACTURER_EPM_ID,
             OPERATIONAL_CONTROL_EPM_ID,
+            FILING_GROUP_ID,
+            ORBIT_CLASS,
         }
     }
 
@@ -1825,6 +2001,25 @@ impl<'a> CAT<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CAT::VT_OPERATIONAL_CONTROL_EPM_ID, None)}
     }
+
+    /// `$EGP.GROUP_ID` of the regulatory filing or constellation envelope group
+    /// this planned or operational spacecraft belongs to.
+    #[inline]
+    pub fn FILING_GROUP_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CAT::VT_FILING_GROUP_ID, None)}
+    }
+
+    /// High-level orbital regime or multi-body orbit family classification.
+    #[inline]
+    pub fn ORBIT_CLASS(&self) -> catOrbitClass {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<catOrbitClass>(CAT::VT_ORBIT_CLASS, Some(catOrbitClass::UNSPECIFIED)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for CAT<'_> {
@@ -1872,6 +2067,8 @@ impl ::flatbuffers::Verifiable for CAT<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CATALOG_SHORT_NAME", Self::VT_CATALOG_SHORT_NAME, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MANUFACTURER_EPM_ID", Self::VT_MANUFACTURER_EPM_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OPERATIONAL_CONTROL_EPM_ID", Self::VT_OPERATIONAL_CONTROL_EPM_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FILING_GROUP_ID", Self::VT_FILING_GROUP_ID, false)?
+            .visit_field::<catOrbitClass>("ORBIT_CLASS", Self::VT_ORBIT_CLASS, false)?
             .finish();
         Ok(())
     }
@@ -1917,6 +2114,8 @@ pub struct CATArgs<'a> {
     pub CATALOG_SHORT_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub MANUFACTURER_EPM_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub OPERATIONAL_CONTROL_EPM_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FILING_GROUP_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ORBIT_CLASS: catOrbitClass,
 }
 
 impl<'a> Default for CATArgs<'a> {
@@ -1962,6 +2161,8 @@ impl<'a> Default for CATArgs<'a> {
             CATALOG_SHORT_NAME: None,
             MANUFACTURER_EPM_ID: None,
             OPERATIONAL_CONTROL_EPM_ID: None,
+            FILING_GROUP_ID: None,
+            ORBIT_CLASS: catOrbitClass::UNSPECIFIED,
         }
     }
 }
@@ -2168,6 +2369,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> CATBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_FILING_GROUP_ID(&mut self, FILING_GROUP_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CAT::VT_FILING_GROUP_ID, FILING_GROUP_ID);
+    }
+
+    #[inline]
+    pub fn add_ORBIT_CLASS(&mut self, ORBIT_CLASS: catOrbitClass) {
+        self.fbb_.push_slot::<catOrbitClass>(CAT::VT_ORBIT_CLASS, ORBIT_CLASS, catOrbitClass::UNSPECIFIED);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> CATBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         CATBuilder {
@@ -2225,6 +2436,8 @@ impl ::core::fmt::Debug for CAT<'_> {
         ds.field("CATALOG_SHORT_NAME", &self.CATALOG_SHORT_NAME());
         ds.field("MANUFACTURER_EPM_ID", &self.MANUFACTURER_EPM_ID());
         ds.field("OPERATIONAL_CONTROL_EPM_ID", &self.OPERATIONAL_CONTROL_EPM_ID());
+        ds.field("FILING_GROUP_ID", &self.FILING_GROUP_ID());
+        ds.field("ORBIT_CLASS", &self.ORBIT_CLASS());
         ds.finish()
     }
 }
@@ -2271,6 +2484,8 @@ pub struct CATT {
     pub CATALOG_SHORT_NAME: Option<alloc::string::String>,
     pub MANUFACTURER_EPM_ID: Option<alloc::string::String>,
     pub OPERATIONAL_CONTROL_EPM_ID: Option<alloc::string::String>,
+    pub FILING_GROUP_ID: Option<alloc::string::String>,
+    pub ORBIT_CLASS: catOrbitClass,
 }
 
 impl Default for CATT {
@@ -2315,6 +2530,8 @@ impl Default for CATT {
             CATALOG_SHORT_NAME: None,
             MANUFACTURER_EPM_ID: None,
             OPERATIONAL_CONTROL_EPM_ID: None,
+            FILING_GROUP_ID: None,
+            ORBIT_CLASS: catOrbitClass::UNSPECIFIED,
         }
     }
 }
@@ -2403,6 +2620,10 @@ impl CATT {
         let OPERATIONAL_CONTROL_EPM_ID = self.OPERATIONAL_CONTROL_EPM_ID.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let FILING_GROUP_ID = self.FILING_GROUP_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ORBIT_CLASS = self.ORBIT_CLASS;
         CAT::create(_fbb, &CATArgs{
             OBJECT_NAME,
             OBJECT_ID,
@@ -2443,6 +2664,8 @@ impl CATT {
             CATALOG_SHORT_NAME,
             MANUFACTURER_EPM_ID,
             OPERATIONAL_CONTROL_EPM_ID,
+            FILING_GROUP_ID,
+            ORBIT_CLASS,
         })
     }
 }

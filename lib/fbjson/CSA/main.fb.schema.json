@@ -786,7 +786,10 @@
         "ACHIEVED_DATA_RATE",
         "ACM_MARGIN",
         "JAMMER_TO_SIGNAL",
-        "OPTICAL_VISIBILITY_SCORE"
+        "OPTICAL_VISIBILITY_SCORE",
+        "GDOP",
+        "PDOP",
+        "TDOP"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -912,6 +915,18 @@
         "OPTICAL_VISIBILITY_SCORE": {
           "value": 37,
           "description": "Not a term of a radio link: how well an optical scene, such as a launch plume in twilight, can be seen from a place, from 0 (not at all) to 1 (best), dimensionless (\"1\"). It is the METRIC of a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM."
+        },
+        "GDOP": {
+          "value": 38,
+          "description": "Geometric Dilution of Precision (dimensionless) for PNT coverage grids."
+        },
+        "PDOP": {
+          "value": 39,
+          "description": "Position Dilution of Precision (dimensionless) for PNT coverage grids."
+        },
+        "TDOP": {
+          "value": 40,
+          "description": "Time Dilution of Precision (dimensionless) for PNT coverage grids."
         }
       }
     },
@@ -5228,7 +5243,8 @@
         "SPARE",
         "EXTENDED_MISSION",
         "DECAYED",
-        "UNKNOWN"
+        "UNKNOWN",
+        "PLANNED"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -5264,6 +5280,91 @@
         "UNKNOWN": {
           "value": 7,
           "description": "?"
+        },
+        "PLANNED": {
+          "value": 8,
+          "description": "Proposed, filed, or pre-launch planned object (not yet launched)."
+        }
+      }
+    },
+    "catOrbitClass": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "LEO",
+        "MEO",
+        "GEO",
+        "HEO",
+        "HIGH_INCLINATION_GSO",
+        "SUPER_SYNCHRONOUS",
+        "LUNAR_LOW_ORBIT",
+        "DISTANT_RETROGRADE",
+        "NRHO",
+        "HALO",
+        "LISSAJOUS",
+        "LYAPUNOV",
+        "LAGRANGE_SHORT_PERIOD",
+        "LAGRANGE_LONG_PERIOD",
+        "CYCLER",
+        "RESONANT_MULTIBODY",
+        "HELIOCENTRIC"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "LEO": {
+          "value": 1
+        },
+        "MEO": {
+          "value": 2
+        },
+        "GEO": {
+          "value": 3
+        },
+        "HEO": {
+          "value": 4
+        },
+        "HIGH_INCLINATION_GSO": {
+          "value": 5
+        },
+        "SUPER_SYNCHRONOUS": {
+          "value": 6
+        },
+        "LUNAR_LOW_ORBIT": {
+          "value": 7
+        },
+        "DISTANT_RETROGRADE": {
+          "value": 8
+        },
+        "NRHO": {
+          "value": 9
+        },
+        "HALO": {
+          "value": 10
+        },
+        "LISSAJOUS": {
+          "value": 11
+        },
+        "LYAPUNOV": {
+          "value": 12
+        },
+        "LAGRANGE_SHORT_PERIOD": {
+          "value": 13
+        },
+        "LAGRANGE_LONG_PERIOD": {
+          "value": 14
+        },
+        "CYCLER": {
+          "value": 15
+        },
+        "RESONANT_MULTIBODY": {
+          "value": 16
+        },
+        "HELIOCENTRIC": {
+          "value": 17
         }
       }
     },
@@ -11044,6 +11145,18 @@
             "OPTICAL_VISIBILITY_SCORE": {
               "value": 37,
               "description": "Not a term of a radio link: how well an optical scene, such as a launch plume in twilight, can be seen from a place, from 0 (not at all) to 1 (best), dimensionless (\"1\"). It is the METRIC of a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM."
+            },
+            "GDOP": {
+              "value": 38,
+              "description": "Geometric Dilution of Precision (dimensionless) for PNT coverage grids."
+            },
+            "PDOP": {
+              "value": 39,
+              "description": "Position Dilution of Precision (dimensionless) for PNT coverage grids."
+            },
+            "TDOP": {
+              "value": 40,
+              "description": "Time Dilution of Precision (dimensionless) for PNT coverage grids."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -11341,6 +11454,18 @@
             "OPTICAL_VISIBILITY_SCORE": {
               "value": 37,
               "description": "Not a term of a radio link: how well an optical scene, such as a launch plume in twilight, can be seen from a place, from 0 (not at all) to 1 (best), dimensionless (\"1\"). It is the METRIC of a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM."
+            },
+            "GDOP": {
+              "value": 38,
+              "description": "Geometric Dilution of Precision (dimensionless) for PNT coverage grids."
+            },
+            "PDOP": {
+              "value": 39,
+              "description": "Position Dilution of Precision (dimensionless) for PNT coverage grids."
+            },
+            "TDOP": {
+              "value": 40,
+              "description": "Time Dilution of Precision (dimensionless) for PNT coverage grids."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -21311,6 +21436,10 @@
             "UNKNOWN": {
               "value": 7,
               "description": "?"
+            },
+            "PLANNED": {
+              "value": 8,
+              "description": "Proposed, filed, or pre-launch planned object (not yet launched)."
             }
           },
           "x-flatbuffer-default": "UNKNOWN"
@@ -22114,6 +22243,74 @@
           "type": "string",
           "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess.",
           "x-flatbuffer-type": "string"
+        },
+        "FILING_GROUP_ID": {
+          "type": "string",
+          "description": "`$EGP.GROUP_ID` of the regulatory filing or constellation envelope group\nthis planned or operational spacecraft belongs to.",
+          "x-flatbuffer-type": "string"
+        },
+        "ORBIT_CLASS": {
+          "$ref": "#/definitions/catOrbitClass",
+          "description": "High-level orbital regime or multi-body orbit family classification.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "LEO": {
+              "value": 1
+            },
+            "MEO": {
+              "value": 2
+            },
+            "GEO": {
+              "value": 3
+            },
+            "HEO": {
+              "value": 4
+            },
+            "HIGH_INCLINATION_GSO": {
+              "value": 5
+            },
+            "SUPER_SYNCHRONOUS": {
+              "value": 6
+            },
+            "LUNAR_LOW_ORBIT": {
+              "value": 7
+            },
+            "DISTANT_RETROGRADE": {
+              "value": 8
+            },
+            "NRHO": {
+              "value": 9
+            },
+            "HALO": {
+              "value": 10
+            },
+            "LISSAJOUS": {
+              "value": 11
+            },
+            "LYAPUNOV": {
+              "value": 12
+            },
+            "LAGRANGE_SHORT_PERIOD": {
+              "value": 13
+            },
+            "LAGRANGE_LONG_PERIOD": {
+              "value": 14
+            },
+            "CYCLER": {
+              "value": 15
+            },
+            "RESONANT_MULTIBODY": {
+              "value": 16
+            },
+            "HELIOCENTRIC": {
+              "value": 17
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
         }
       },
       "additionalProperties": false

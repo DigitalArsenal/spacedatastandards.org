@@ -875,8 +875,46 @@ func (rcv *CAT) OperationalControlEpmId() []byte {
 /// $EPM.ORGANIZATION_ID of the organization that commands the spacecraft,
 /// which may be neither its builder nor OWNER. Absent means unresolved, never
 /// filled by a guess.
+/// `$EGP.GROUP_ID` of the regulatory filing or constellation envelope group
+/// this planned or operational spacecraft belongs to.
+func (rcv *CAT) FILING_GROUP_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(82))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *CAT) FilingGroupId() []byte {
+	return rcv.FILING_GROUP_ID()
+}
+
+/// `$EGP.GROUP_ID` of the regulatory filing or constellation envelope group
+/// this planned or operational spacecraft belongs to.
+/// High-level orbital regime or multi-body orbit family classification.
+func (rcv *CAT) ORBIT_CLASS() catOrbitClass {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		return catOrbitClass(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *CAT) OrbitClass() catOrbitClass {
+	return rcv.ORBIT_CLASS()
+}
+
+/// High-level orbital regime or multi-body orbit family classification.
+func (rcv *CAT) MutateORBIT_CLASS(n catOrbitClass) bool {
+	return rcv._tab.MutateInt8Slot(84, int8(n))
+}
+
+func (rcv *CAT) MutateOrbitClass(n catOrbitClass) bool {
+	return rcv.MutateORBIT_CLASS(n)
+}
+
 func CATStart(builder *flatbuffers.Builder) {
-	builder.StartObject(39)
+	builder.StartObject(41)
 }
 func CATAddOBJECT_NAME(builder *flatbuffers.Builder, OBJECT_NAME flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(OBJECT_NAME), 0)
@@ -1129,6 +1167,18 @@ func CATAddOPERATIONAL_CONTROL_EPM_ID(builder *flatbuffers.Builder, OPERATIONAL_
 }
 func CATAddOperationalControlEpmId(builder *flatbuffers.Builder, OPERATIONAL_CONTROL_EPM_ID flatbuffers.UOffsetT) {
 	CATAddOPERATIONAL_CONTROL_EPM_ID(builder, OPERATIONAL_CONTROL_EPM_ID)
+}
+func CATAddFILING_GROUP_ID(builder *flatbuffers.Builder, FILING_GROUP_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(39, flatbuffers.UOffsetT(FILING_GROUP_ID), 0)
+}
+func CATAddFilingGroupId(builder *flatbuffers.Builder, FILING_GROUP_ID flatbuffers.UOffsetT) {
+	CATAddFILING_GROUP_ID(builder, FILING_GROUP_ID)
+}
+func CATAddORBIT_CLASS(builder *flatbuffers.Builder, ORBIT_CLASS catOrbitClass) {
+	builder.PrependInt8Slot(40, int8(ORBIT_CLASS), 0)
+}
+func CATAddOrbitClass(builder *flatbuffers.Builder, ORBIT_CLASS catOrbitClass) {
+	CATAddORBIT_CLASS(builder, ORBIT_CLASS)
 }
 func CATEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

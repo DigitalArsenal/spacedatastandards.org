@@ -1124,8 +1124,30 @@ func (rcv *CVG) MutateTerrainOccluded(n bool) bool {
 	return rcv.MutateTERRAIN_OCCLUDED(n)
 }
 
+/// NAIF ID of the central body this coverage grid lies on (399 Earth, 301 Moon, 499 Mars).
+func (rcv *CVG) CENTER_NAIF_ID() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return 399
+}
+
+func (rcv *CVG) CenterNaifId() int32 {
+	return rcv.CENTER_NAIF_ID()
+}
+
+/// NAIF ID of the central body this coverage grid lies on (399 Earth, 301 Moon, 499 Mars).
+func (rcv *CVG) MutateCENTER_NAIF_ID(n int32) bool {
+	return rcv._tab.MutateInt32Slot(74, n)
+}
+
+func (rcv *CVG) MutateCenterNaifId(n int32) bool {
+	return rcv.MutateCENTER_NAIF_ID(n)
+}
+
 func CVGStart(builder *flatbuffers.Builder) {
-	builder.StartObject(35)
+	builder.StartObject(36)
 }
 func CVGAddCOVERAGE_ID(builder *flatbuffers.Builder, COVERAGE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(COVERAGE_ID), 0)
@@ -1444,6 +1466,12 @@ func CVGAddTERRAIN_OCCLUDED(builder *flatbuffers.Builder, TERRAIN_OCCLUDED bool)
 }
 func CVGAddTerrainOccluded(builder *flatbuffers.Builder, TERRAIN_OCCLUDED bool) {
 	CVGAddTERRAIN_OCCLUDED(builder, TERRAIN_OCCLUDED)
+}
+func CVGAddCENTER_NAIF_ID(builder *flatbuffers.Builder, CENTER_NAIF_ID int32) {
+	builder.PrependInt32Slot(35, CENTER_NAIF_ID, 399)
+}
+func CVGAddCenterNaifId(builder *flatbuffers.Builder, CENTER_NAIF_ID int32) {
+	CVGAddCENTER_NAIF_ID(builder, CENTER_NAIF_ID)
 }
 func CVGEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

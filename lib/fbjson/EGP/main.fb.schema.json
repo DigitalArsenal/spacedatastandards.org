@@ -62,6 +62,124 @@
         }
       }
     },
+    "egpFilingStatus": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "DRAFT",
+        "FILED",
+        "PENDING",
+        "GRANTED",
+        "GRANTED_IN_PART",
+        "DENIED",
+        "WITHDRAWN",
+        "EXPIRED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "DRAFT": {
+          "value": 1
+        },
+        "FILED": {
+          "value": 2
+        },
+        "PENDING": {
+          "value": 3
+        },
+        "GRANTED": {
+          "value": 4
+        },
+        "GRANTED_IN_PART": {
+          "value": 5
+        },
+        "DENIED": {
+          "value": 6
+        },
+        "WITHDRAWN": {
+          "value": 7
+        },
+        "EXPIRED": {
+          "value": 8
+        }
+      }
+    },
+    "egpOrbitClass": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "LEO",
+        "MEO",
+        "GEO",
+        "HIGH_INCLINATION_GSO",
+        "SUPER_SYNCHRONOUS",
+        "LUNAR_LOW_ORBIT",
+        "DISTANT_RETROGRADE",
+        "NRHO",
+        "HALO",
+        "LISSAJOUS",
+        "LYAPUNOV",
+        "LAGRANGE_SHORT_PERIOD",
+        "LAGRANGE_LONG_PERIOD",
+        "CYCLER",
+        "RESONANT_MULTIBODY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "LEO": {
+          "value": 1
+        },
+        "MEO": {
+          "value": 2
+        },
+        "GEO": {
+          "value": 3
+        },
+        "HIGH_INCLINATION_GSO": {
+          "value": 4
+        },
+        "SUPER_SYNCHRONOUS": {
+          "value": 5
+        },
+        "LUNAR_LOW_ORBIT": {
+          "value": 6
+        },
+        "DISTANT_RETROGRADE": {
+          "value": 7
+        },
+        "NRHO": {
+          "value": 8
+        },
+        "HALO": {
+          "value": 9
+        },
+        "LISSAJOUS": {
+          "value": 10
+        },
+        "LYAPUNOV": {
+          "value": 11
+        },
+        "LAGRANGE_SHORT_PERIOD": {
+          "value": 12
+        },
+        "LAGRANGE_LONG_PERIOD": {
+          "value": 13
+        },
+        "CYCLER": {
+          "value": 14
+        },
+        "RESONANT_MULTIBODY": {
+          "value": 15
+        }
+      }
+    },
     "EGPWalker": {
       "type": "object",
       "description": "The Walker definition a constellation group's members are generated from.\nAngles are in degrees, as an $OMM states them.",
@@ -329,6 +447,268 @@
       ],
       "additionalProperties": false
     },
+    "EGPRegulatoryFiling": {
+      "type": "object",
+      "description": "One regulatory application or authorization record governing a constellation group.",
+      "properties": {
+        "AUTHORITY": {
+          "type": "string",
+          "description": "Issuing regulatory authority code (e.g. \"FCC\", \"ITU\", \"OFCOM\").",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "FILE_NUMBER": {
+          "type": "string",
+          "description": "Official filing or dossier identifier (e.g. \"SAT-LOA-...\").",
+          "x-flatbuffer-type": "string"
+        },
+        "CALL_SIGN": {
+          "type": "string",
+          "description": "Optional call sign or network designator assigned by the authority.",
+          "x-flatbuffer-type": "string"
+        },
+        "STATUS": {
+          "$ref": "#/definitions/egpFilingStatus",
+          "description": "Lifecycle status of the filing.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "DRAFT": {
+              "value": 1
+            },
+            "FILED": {
+              "value": 2
+            },
+            "PENDING": {
+              "value": 3
+            },
+            "GRANTED": {
+              "value": 4
+            },
+            "GRANTED_IN_PART": {
+              "value": 5
+            },
+            "DENIED": {
+              "value": 6
+            },
+            "WITHDRAWN": {
+              "value": 7
+            },
+            "EXPIRED": {
+              "value": 8
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "FILING_DATE": {
+          "type": "string",
+          "description": "ISO 8601 UTC date or timestamp the filing was submitted.",
+          "x-flatbuffer-type": "string"
+        },
+        "DECISION_DATE": {
+          "type": "string",
+          "description": "ISO 8601 UTC date or timestamp of the regulatory action, if decided.",
+          "x-flatbuffer-type": "string"
+        },
+        "APPLICANT_EPM_ID": {
+          "type": "string",
+          "description": "Optional `$EPM.ORGANIZATION_ID` of the filing applicant.",
+          "x-flatbuffer-type": "string"
+        },
+        "MAX_SATELLITES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Maximum authorized or requested spacecraft count across all shells (0 = unstated).",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "BANDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Requested or authorized RF/optical frequency band tags (e.g. \"S\", \"Ku\", \"Ka\", \"Optical\").",
+          "x-flatbuffer-type": "[string]"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "Public URL of the primary regulatory filing document.",
+          "x-flatbuffer-type": "string"
+        },
+        "NOTES": {
+          "type": "string",
+          "description": "Concise factual note about envelope conditions or waivers.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "AUTHORITY"
+      ],
+      "additionalProperties": false
+    },
+    "EGPConstellationShell": {
+      "type": "object",
+      "description": "One orbital shell or cislunar population envelope within a filed or active constellation.",
+      "properties": {
+        "SHELL_ID": {
+          "type": "string",
+          "description": "Stable shell identifier within the group (e.g. \"A\", \"B\", \"D1\").",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "LABEL": {
+          "type": "string",
+          "description": "Human-readable shell or segment label.",
+          "x-flatbuffer-type": "string"
+        },
+        "MAX_SATELLITES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Maximum spacecraft count requested or authorized in this shell (0 = unstated).",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "ACTIVE_SATELLITES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Active operational spacecraft count or nominal subset within MAX_SATELLITES (0 = unstated).",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "CENTER_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF ID of the central body or system barycenter (399 Earth, 301 Moon, 3 Earth-Moon barycenter).",
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "399"
+        },
+        "ORBIT_CLASS": {
+          "$ref": "#/definitions/egpOrbitClass",
+          "description": "Orbital regime or multi-body orbit family of this shell.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "LEO": {
+              "value": 1
+            },
+            "MEO": {
+              "value": 2
+            },
+            "GEO": {
+              "value": 3
+            },
+            "HIGH_INCLINATION_GSO": {
+              "value": 4
+            },
+            "SUPER_SYNCHRONOUS": {
+              "value": 5
+            },
+            "LUNAR_LOW_ORBIT": {
+              "value": 6
+            },
+            "DISTANT_RETROGRADE": {
+              "value": 7
+            },
+            "NRHO": {
+              "value": 8
+            },
+            "HALO": {
+              "value": 9
+            },
+            "LISSAJOUS": {
+              "value": 10
+            },
+            "LYAPUNOV": {
+              "value": 11
+            },
+            "LAGRANGE_SHORT_PERIOD": {
+              "value": 12
+            },
+            "LAGRANGE_LONG_PERIOD": {
+              "value": 13
+            },
+            "CYCLER": {
+              "value": 14
+            },
+            "RESONANT_MULTIBODY": {
+              "value": 15
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "LIBRATION_POINT": {
+          "type": "string",
+          "description": "Optional libration point name (\"L1\", \"L2\", \"L3\", \"L4\", \"L5\") when applicable.",
+          "x-flatbuffer-type": "string"
+        },
+        "ALTITUDE_MIN_KM": {
+          "type": "number",
+          "description": "Minimum and maximum shell altitude or perigee bounds, km; NaN = unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ALTITUDE_MAX_KM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "APOGEE_MIN_KM": {
+          "type": "number",
+          "description": "Minimum and maximum apogee altitude bounds for elliptical shells, km; NaN = circular/unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "APOGEE_MAX_KM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "INCLINATION_MIN_DEG": {
+          "type": "number",
+          "description": "Minimum and maximum inclination bounds, deg; NaN = unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "INCLINATION_MAX_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PERIOD_MIN_DAYS": {
+          "type": "number",
+          "description": "Minimum and maximum orbital period bounds, days; NaN = unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PERIOD_MAX_DAYS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_SUB_SHELLS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Maximum number of sub-shells allowed inside this envelope (0 = single shell / unstated).",
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        }
+      },
+      "required": [
+        "SHELL_ID"
+      ],
+      "additionalProperties": false
+    },
     "EGP": {
       "type": "object",
       "description": "Entity Group",
@@ -427,6 +807,22 @@
           "$ref": "#/definitions/EGPWalker",
           "description": "The definition MEMBERS were generated from, when MEMBERSHIP_MODE is\nGENERATED.",
           "x-flatbuffer-type": "EGPWalker"
+        },
+        "REGULATORY_FILINGS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EGPRegulatoryFiling"
+          },
+          "description": "Regulatory filings governing this constellation or proposed system.",
+          "x-flatbuffer-type": "[EGPRegulatoryFiling]"
+        },
+        "SHELLS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EGPConstellationShell"
+          },
+          "description": "Filed or active orbital shell and cislunar population envelopes.",
+          "x-flatbuffer-type": "[EGPConstellationShell]"
         }
       },
       "required": [

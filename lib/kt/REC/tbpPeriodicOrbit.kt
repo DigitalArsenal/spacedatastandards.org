@@ -345,6 +345,78 @@ class tbpPeriodicOrbit : Table() {
         }
     val unstableEigenvectorAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(70, 8)
     fun unstableEigenvectorInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 70, 8)
+    /**
+     * Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable.
+     */
+    val amplitudeInPlane : Double
+        get() {
+            val o = __offset(72)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable.
+     */
+    val amplitudeOutOfPlane : Double
+        get() {
+            val o = __offset(74)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Initial in-plane oscillation phase angle, rad; NaN = not applicable.
+     */
+    val phaseInPlaneRad : Double
+        get() {
+            val o = __offset(76)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Initial out-of-plane oscillation phase angle, rad; NaN = not applicable.
+     */
+    val phaseOutOfPlaneRad : Double
+        get() {
+            val o = __offset(78)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed.
+     */
+    val frequencyInPlane : Double
+        get() {
+            val o = __offset(80)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed.
+     */
+    val frequencyOutOfPlane : Double
+        get() {
+            val o = __offset(82)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated.
+     */
+    val zExclusionHalfAngleDeg : Double
+        get() {
+            val o = __offset(84)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated.
+     */
+    val inclinationDeg : Double
+        get() {
+            val o = __offset(86)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period.
+     */
+    val revolutions : UInt
+        get() {
+            val o = __offset(88)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAstbpPeriodicOrbit(_bb: ByteBuffer): tbpPeriodicOrbit = getRootAstbpPeriodicOrbit(_bb, tbpPeriodicOrbit())
@@ -352,8 +424,16 @@ class tbpPeriodicOrbit : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createtbpPeriodicOrbit(builder: FlatBufferBuilder, family: UByte, librationPoint: UByte, amplitude: Double, periluneAltitudeKm: Double, apoluneAltitudeKm: Double, initialStateOffset: Int, period: Double, periodS: Double, jacobi: Double, corrected: Boolean, converged: Boolean, iterations: UInt, tolerance: Double, maxIterations: UInt, monodromyOffset: Int, floquetRealOffset: Int, floquetImaginaryOffset: Int, stabilityIndex: Double, stable: Boolean, trajectoryOffset: Int, petals: UInt, resonanceP: UInt, resonanceQ: UInt, pseudoPotential: Double, perigeeKm: Double, apogeeKm: Double, doublingTime: Double, characteristicExponent: Double, maxLunarOccultationS: Double, totalLunarOccultationS: Double, maxEarthOccultationS: Double, totalEarthOccultationS: Double, stableEigenvectorOffset: Int, unstableEigenvectorOffset: Int) : Int {
-            builder.startTable(34)
+        fun createtbpPeriodicOrbit(builder: FlatBufferBuilder, family: UByte, librationPoint: UByte, amplitude: Double, periluneAltitudeKm: Double, apoluneAltitudeKm: Double, initialStateOffset: Int, period: Double, periodS: Double, jacobi: Double, corrected: Boolean, converged: Boolean, iterations: UInt, tolerance: Double, maxIterations: UInt, monodromyOffset: Int, floquetRealOffset: Int, floquetImaginaryOffset: Int, stabilityIndex: Double, stable: Boolean, trajectoryOffset: Int, petals: UInt, resonanceP: UInt, resonanceQ: UInt, pseudoPotential: Double, perigeeKm: Double, apogeeKm: Double, doublingTime: Double, characteristicExponent: Double, maxLunarOccultationS: Double, totalLunarOccultationS: Double, maxEarthOccultationS: Double, totalEarthOccultationS: Double, stableEigenvectorOffset: Int, unstableEigenvectorOffset: Int, amplitudeInPlane: Double, amplitudeOutOfPlane: Double, phaseInPlaneRad: Double, phaseOutOfPlaneRad: Double, frequencyInPlane: Double, frequencyOutOfPlane: Double, zExclusionHalfAngleDeg: Double, inclinationDeg: Double, revolutions: UInt) : Int {
+            builder.startTable(43)
+            addINCLINATIONDEG(builder, inclinationDeg)
+            addZEXCLUSIONHALFANGLEDEG(builder, zExclusionHalfAngleDeg)
+            addFREQUENCYOUTOFPLANE(builder, frequencyOutOfPlane)
+            addFREQUENCYINPLANE(builder, frequencyInPlane)
+            addPHASEOUTOFPLANERAD(builder, phaseOutOfPlaneRad)
+            addPHASEINPLANERAD(builder, phaseInPlaneRad)
+            addAMPLITUDEOUTOFPLANE(builder, amplitudeOutOfPlane)
+            addAMPLITUDEINPLANE(builder, amplitudeInPlane)
             addTOTALEARTHOCCULTATIONS(builder, totalEarthOccultationS)
             addMAXEARTHOCCULTATIONS(builder, maxEarthOccultationS)
             addTOTALLUNAROCCULTATIONS(builder, totalLunarOccultationS)
@@ -371,6 +451,7 @@ class tbpPeriodicOrbit : Table() {
             addAPOLUNEALTITUDEKM(builder, apoluneAltitudeKm)
             addPERILUNEALTITUDEKM(builder, periluneAltitudeKm)
             addAMPLITUDE(builder, amplitude)
+            addREVOLUTIONS(builder, revolutions)
             addUNSTABLEEIGENVECTOR(builder, unstableEigenvectorOffset)
             addSTABLEEIGENVECTOR(builder, stableEigenvectorOffset)
             addRESONANCEQ(builder, resonanceQ)
@@ -390,7 +471,7 @@ class tbpPeriodicOrbit : Table() {
             addFAMILY(builder, family)
             return endtbpPeriodicOrbit(builder)
         }
-        fun starttbpPeriodicOrbit(builder: FlatBufferBuilder) = builder.startTable(34)
+        fun starttbpPeriodicOrbit(builder: FlatBufferBuilder) = builder.startTable(43)
         fun addFAMILY(builder: FlatBufferBuilder, family: UByte) = builder.addByte(0, family.toByte(), 0)
         fun addLIBRATIONPOINT(builder: FlatBufferBuilder, librationPoint: UByte) = builder.addByte(1, librationPoint.toByte(), 0)
         fun addAMPLITUDE(builder: FlatBufferBuilder, amplitude: Double) = builder.addDouble(2, amplitude, 0.0)
@@ -465,6 +546,15 @@ class tbpPeriodicOrbit : Table() {
             return builder.endVector()
         }
         fun startUnstableEigenvectorVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addAMPLITUDEINPLANE(builder: FlatBufferBuilder, amplitudeInPlane: Double) = builder.addDouble(34, amplitudeInPlane, Double.NaN)
+        fun addAMPLITUDEOUTOFPLANE(builder: FlatBufferBuilder, amplitudeOutOfPlane: Double) = builder.addDouble(35, amplitudeOutOfPlane, Double.NaN)
+        fun addPHASEINPLANERAD(builder: FlatBufferBuilder, phaseInPlaneRad: Double) = builder.addDouble(36, phaseInPlaneRad, Double.NaN)
+        fun addPHASEOUTOFPLANERAD(builder: FlatBufferBuilder, phaseOutOfPlaneRad: Double) = builder.addDouble(37, phaseOutOfPlaneRad, Double.NaN)
+        fun addFREQUENCYINPLANE(builder: FlatBufferBuilder, frequencyInPlane: Double) = builder.addDouble(38, frequencyInPlane, Double.NaN)
+        fun addFREQUENCYOUTOFPLANE(builder: FlatBufferBuilder, frequencyOutOfPlane: Double) = builder.addDouble(39, frequencyOutOfPlane, Double.NaN)
+        fun addZEXCLUSIONHALFANGLEDEG(builder: FlatBufferBuilder, zExclusionHalfAngleDeg: Double) = builder.addDouble(40, zExclusionHalfAngleDeg, Double.NaN)
+        fun addINCLINATIONDEG(builder: FlatBufferBuilder, inclinationDeg: Double) = builder.addDouble(41, inclinationDeg, Double.NaN)
+        fun addREVOLUTIONS(builder: FlatBufferBuilder, revolutions: UInt) = builder.addInt(42, revolutions.toInt(), 0)
         fun endtbpPeriodicOrbit(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

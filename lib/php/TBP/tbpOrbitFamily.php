@@ -32,6 +32,16 @@ class tbpOrbitFamily
     const PumpkinNorthern = 12;
     /// Southern-hemisphere multi-petal pumpkin-shaped CR3BP orbit.
     const PumpkinSouthern = 13;
+    /// Quasi-periodic Lissajous orbit about a collinear libration point.
+    const Lissajous = 14;
+    /// Short-period periodic orbit family about triangular libration points L4 or L5.
+    const ShortPeriod = 15;
+    /// Long-period periodic orbit family about triangular libration points L4 or L5.
+    const LongPeriod = 16;
+    /// Multi-body Earth-Moon or interplanetary cycler trajectory.
+    const Cycler = 17;
+    /// CR3BP-solved resonant multi-body relay orbit.
+    const Resonant = 18;
 
     private static $names = array(
         tbpOrbitFamily::Unspecified=>"Unspecified",
@@ -48,6 +58,11 @@ class tbpOrbitFamily
         tbpOrbitFamily::TulipSouthern=>"TulipSouthern",
         tbpOrbitFamily::PumpkinNorthern=>"PumpkinNorthern",
         tbpOrbitFamily::PumpkinSouthern=>"PumpkinSouthern",
+        tbpOrbitFamily::Lissajous=>"Lissajous",
+        tbpOrbitFamily::ShortPeriod=>"ShortPeriod",
+        tbpOrbitFamily::LongPeriod=>"LongPeriod",
+        tbpOrbitFamily::Cycler=>"Cycler",
+        tbpOrbitFamily::Resonant=>"Resonant",
     );
 
     public static function Name($e)

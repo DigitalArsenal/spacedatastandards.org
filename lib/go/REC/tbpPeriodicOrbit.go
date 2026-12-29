@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// A periodic orbit, or a first guess of one.
@@ -880,8 +881,206 @@ func (rcv *tbpPeriodicOrbit) MutateUnstableEigenvector(j int, n float64) bool {
 	return rcv.MutateUNSTABLE_EIGENVECTOR(j, n)
 }
 
+/// Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable.
+func (rcv *tbpPeriodicOrbit) AMPLITUDE_IN_PLANE() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *tbpPeriodicOrbit) AmplitudeInPlane() float64 {
+	return rcv.AMPLITUDE_IN_PLANE()
+}
+
+/// Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable.
+func (rcv *tbpPeriodicOrbit) MutateAMPLITUDE_IN_PLANE(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(72, n)
+}
+
+func (rcv *tbpPeriodicOrbit) MutateAmplitudeInPlane(n float64) bool {
+	return rcv.MutateAMPLITUDE_IN_PLANE(n)
+}
+
+/// Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable.
+func (rcv *tbpPeriodicOrbit) AMPLITUDE_OUT_OF_PLANE() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *tbpPeriodicOrbit) AmplitudeOutOfPlane() float64 {
+	return rcv.AMPLITUDE_OUT_OF_PLANE()
+}
+
+/// Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable.
+func (rcv *tbpPeriodicOrbit) MutateAMPLITUDE_OUT_OF_PLANE(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(74, n)
+}
+
+func (rcv *tbpPeriodicOrbit) MutateAmplitudeOutOfPlane(n float64) bool {
+	return rcv.MutateAMPLITUDE_OUT_OF_PLANE(n)
+}
+
+/// Initial in-plane oscillation phase angle, rad; NaN = not applicable.
+func (rcv *tbpPeriodicOrbit) PHASE_IN_PLANE_RAD() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *tbpPeriodicOrbit) PhaseInPlaneRad() float64 {
+	return rcv.PHASE_IN_PLANE_RAD()
+}
+
+/// Initial in-plane oscillation phase angle, rad; NaN = not applicable.
+func (rcv *tbpPeriodicOrbit) MutatePHASE_IN_PLANE_RAD(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(76, n)
+}
+
+func (rcv *tbpPeriodicOrbit) MutatePhaseInPlaneRad(n float64) bool {
+	return rcv.MutatePHASE_IN_PLANE_RAD(n)
+}
+
+/// Initial out-of-plane oscillation phase angle, rad; NaN = not applicable.
+func (rcv *tbpPeriodicOrbit) PHASE_OUT_OF_PLANE_RAD() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *tbpPeriodicOrbit) PhaseOutOfPlaneRad() float64 {
+	return rcv.PHASE_OUT_OF_PLANE_RAD()
+}
+
+/// Initial out-of-plane oscillation phase angle, rad; NaN = not applicable.
+func (rcv *tbpPeriodicOrbit) MutatePHASE_OUT_OF_PLANE_RAD(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(78, n)
+}
+
+func (rcv *tbpPeriodicOrbit) MutatePhaseOutOfPlaneRad(n float64) bool {
+	return rcv.MutatePHASE_OUT_OF_PLANE_RAD(n)
+}
+
+/// Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed.
+func (rcv *tbpPeriodicOrbit) FREQUENCY_IN_PLANE() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *tbpPeriodicOrbit) FrequencyInPlane() float64 {
+	return rcv.FREQUENCY_IN_PLANE()
+}
+
+/// Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed.
+func (rcv *tbpPeriodicOrbit) MutateFREQUENCY_IN_PLANE(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(80, n)
+}
+
+func (rcv *tbpPeriodicOrbit) MutateFrequencyInPlane(n float64) bool {
+	return rcv.MutateFREQUENCY_IN_PLANE(n)
+}
+
+/// Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed.
+func (rcv *tbpPeriodicOrbit) FREQUENCY_OUT_OF_PLANE() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(82))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *tbpPeriodicOrbit) FrequencyOutOfPlane() float64 {
+	return rcv.FREQUENCY_OUT_OF_PLANE()
+}
+
+/// Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed.
+func (rcv *tbpPeriodicOrbit) MutateFREQUENCY_OUT_OF_PLANE(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(82, n)
+}
+
+func (rcv *tbpPeriodicOrbit) MutateFrequencyOutOfPlane(n float64) bool {
+	return rcv.MutateFREQUENCY_OUT_OF_PLANE(n)
+}
+
+/// Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated.
+func (rcv *tbpPeriodicOrbit) Z_EXCLUSION_HALF_ANGLE_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *tbpPeriodicOrbit) ZExclusionHalfAngleDeg() float64 {
+	return rcv.Z_EXCLUSION_HALF_ANGLE_DEG()
+}
+
+/// Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated.
+func (rcv *tbpPeriodicOrbit) MutateZ_EXCLUSION_HALF_ANGLE_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(84, n)
+}
+
+func (rcv *tbpPeriodicOrbit) MutateZExclusionHalfAngleDeg(n float64) bool {
+	return rcv.MutateZ_EXCLUSION_HALF_ANGLE_DEG(n)
+}
+
+/// Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated.
+func (rcv *tbpPeriodicOrbit) INCLINATION_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *tbpPeriodicOrbit) InclinationDeg() float64 {
+	return rcv.INCLINATION_DEG()
+}
+
+/// Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated.
+func (rcv *tbpPeriodicOrbit) MutateINCLINATION_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(86, n)
+}
+
+func (rcv *tbpPeriodicOrbit) MutateInclinationDeg(n float64) bool {
+	return rcv.MutateINCLINATION_DEG(n)
+}
+
+/// Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period.
+func (rcv *tbpPeriodicOrbit) REVOLUTIONS() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *tbpPeriodicOrbit) Revolutions() uint32 {
+	return rcv.REVOLUTIONS()
+}
+
+/// Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period.
+func (rcv *tbpPeriodicOrbit) MutateREVOLUTIONS(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(88, n)
+}
+
+func (rcv *tbpPeriodicOrbit) MutateRevolutions(n uint32) bool {
+	return rcv.MutateREVOLUTIONS(n)
+}
+
 func tbpPeriodicOrbitStart(builder *flatbuffers.Builder) {
-	builder.StartObject(34)
+	builder.StartObject(43)
 }
 func tbpPeriodicOrbitAddFAMILY(builder *flatbuffers.Builder, FAMILY tbpOrbitFamily) {
 	builder.PrependByteSlot(0, byte(FAMILY), 0)
@@ -1116,6 +1315,60 @@ func tbpPeriodicOrbitStartUNSTABLE_EIGENVECTORVector(builder *flatbuffers.Builde
 }
 func tbpPeriodicOrbitStartUnstableEigenvectorVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return tbpPeriodicOrbitStartUNSTABLE_EIGENVECTORVector(builder, numElems)
+}
+func tbpPeriodicOrbitAddAMPLITUDE_IN_PLANE(builder *flatbuffers.Builder, AMPLITUDE_IN_PLANE float64) {
+	builder.PrependFloat64Slot(34, AMPLITUDE_IN_PLANE, float64(math.NaN()))
+}
+func tbpPeriodicOrbitAddAmplitudeInPlane(builder *flatbuffers.Builder, AMPLITUDE_IN_PLANE float64) {
+	tbpPeriodicOrbitAddAMPLITUDE_IN_PLANE(builder, AMPLITUDE_IN_PLANE)
+}
+func tbpPeriodicOrbitAddAMPLITUDE_OUT_OF_PLANE(builder *flatbuffers.Builder, AMPLITUDE_OUT_OF_PLANE float64) {
+	builder.PrependFloat64Slot(35, AMPLITUDE_OUT_OF_PLANE, float64(math.NaN()))
+}
+func tbpPeriodicOrbitAddAmplitudeOutOfPlane(builder *flatbuffers.Builder, AMPLITUDE_OUT_OF_PLANE float64) {
+	tbpPeriodicOrbitAddAMPLITUDE_OUT_OF_PLANE(builder, AMPLITUDE_OUT_OF_PLANE)
+}
+func tbpPeriodicOrbitAddPHASE_IN_PLANE_RAD(builder *flatbuffers.Builder, PHASE_IN_PLANE_RAD float64) {
+	builder.PrependFloat64Slot(36, PHASE_IN_PLANE_RAD, float64(math.NaN()))
+}
+func tbpPeriodicOrbitAddPhaseInPlaneRad(builder *flatbuffers.Builder, PHASE_IN_PLANE_RAD float64) {
+	tbpPeriodicOrbitAddPHASE_IN_PLANE_RAD(builder, PHASE_IN_PLANE_RAD)
+}
+func tbpPeriodicOrbitAddPHASE_OUT_OF_PLANE_RAD(builder *flatbuffers.Builder, PHASE_OUT_OF_PLANE_RAD float64) {
+	builder.PrependFloat64Slot(37, PHASE_OUT_OF_PLANE_RAD, float64(math.NaN()))
+}
+func tbpPeriodicOrbitAddPhaseOutOfPlaneRad(builder *flatbuffers.Builder, PHASE_OUT_OF_PLANE_RAD float64) {
+	tbpPeriodicOrbitAddPHASE_OUT_OF_PLANE_RAD(builder, PHASE_OUT_OF_PLANE_RAD)
+}
+func tbpPeriodicOrbitAddFREQUENCY_IN_PLANE(builder *flatbuffers.Builder, FREQUENCY_IN_PLANE float64) {
+	builder.PrependFloat64Slot(38, FREQUENCY_IN_PLANE, float64(math.NaN()))
+}
+func tbpPeriodicOrbitAddFrequencyInPlane(builder *flatbuffers.Builder, FREQUENCY_IN_PLANE float64) {
+	tbpPeriodicOrbitAddFREQUENCY_IN_PLANE(builder, FREQUENCY_IN_PLANE)
+}
+func tbpPeriodicOrbitAddFREQUENCY_OUT_OF_PLANE(builder *flatbuffers.Builder, FREQUENCY_OUT_OF_PLANE float64) {
+	builder.PrependFloat64Slot(39, FREQUENCY_OUT_OF_PLANE, float64(math.NaN()))
+}
+func tbpPeriodicOrbitAddFrequencyOutOfPlane(builder *flatbuffers.Builder, FREQUENCY_OUT_OF_PLANE float64) {
+	tbpPeriodicOrbitAddFREQUENCY_OUT_OF_PLANE(builder, FREQUENCY_OUT_OF_PLANE)
+}
+func tbpPeriodicOrbitAddZ_EXCLUSION_HALF_ANGLE_DEG(builder *flatbuffers.Builder, Z_EXCLUSION_HALF_ANGLE_DEG float64) {
+	builder.PrependFloat64Slot(40, Z_EXCLUSION_HALF_ANGLE_DEG, float64(math.NaN()))
+}
+func tbpPeriodicOrbitAddZExclusionHalfAngleDeg(builder *flatbuffers.Builder, Z_EXCLUSION_HALF_ANGLE_DEG float64) {
+	tbpPeriodicOrbitAddZ_EXCLUSION_HALF_ANGLE_DEG(builder, Z_EXCLUSION_HALF_ANGLE_DEG)
+}
+func tbpPeriodicOrbitAddINCLINATION_DEG(builder *flatbuffers.Builder, INCLINATION_DEG float64) {
+	builder.PrependFloat64Slot(41, INCLINATION_DEG, float64(math.NaN()))
+}
+func tbpPeriodicOrbitAddInclinationDeg(builder *flatbuffers.Builder, INCLINATION_DEG float64) {
+	tbpPeriodicOrbitAddINCLINATION_DEG(builder, INCLINATION_DEG)
+}
+func tbpPeriodicOrbitAddREVOLUTIONS(builder *flatbuffers.Builder, REVOLUTIONS uint32) {
+	builder.PrependUint32Slot(42, REVOLUTIONS, 0)
+}
+func tbpPeriodicOrbitAddRevolutions(builder *flatbuffers.Builder, REVOLUTIONS uint32) {
+	tbpPeriodicOrbitAddREVOLUTIONS(builder, REVOLUTIONS)
 }
 func tbpPeriodicOrbitEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

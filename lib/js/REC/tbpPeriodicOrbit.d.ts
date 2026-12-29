@@ -149,6 +149,42 @@ export declare class tbpPeriodicOrbit implements flatbuffers.IUnpackableObject<t
     UNSTABLE_EIGENVECTOR(index: number): number | null;
     unstableEigenvectorLength(): number;
     unstableEigenvectorArray(): Float64Array | null;
+    /**
+     * Quasi-periodic in-plane oscillation amplitude Ay (or Ax), non-dimensional; NaN = not applicable.
+     */
+    AMPLITUDE_IN_PLANE(): number;
+    /**
+     * Quasi-periodic out-of-plane oscillation amplitude Az, non-dimensional; NaN = not applicable.
+     */
+    AMPLITUDE_OUT_OF_PLANE(): number;
+    /**
+     * Initial in-plane oscillation phase angle, rad; NaN = not applicable.
+     */
+    PHASE_IN_PLANE_RAD(): number;
+    /**
+     * Initial out-of-plane oscillation phase angle, rad; NaN = not applicable.
+     */
+    PHASE_OUT_OF_PLANE_RAD(): number;
+    /**
+     * Linearized or nonlinear in-plane frequency, rad per characteristic time; NaN = not computed.
+     */
+    FREQUENCY_IN_PLANE(): number;
+    /**
+     * Linearized or nonlinear out-of-plane frequency, rad per characteristic time; NaN = not computed.
+     */
+    FREQUENCY_OUT_OF_PLANE(): number;
+    /**
+     * Half-angle of primary-body or solar communications exclusion cone, deg; NaN = not evaluated.
+     */
+    Z_EXCLUSION_HALF_ANGLE_DEG(): number;
+    /**
+     * Orbit inclination referenced to the primary-body equatorial or orbital plane, deg; NaN = not stated.
+     */
+    INCLINATION_DEG(): number;
+    /**
+     * Number of revolutions spanned by a quasi-periodic torus or resonant cycler arc; 0 = single period.
+     */
+    REVOLUTIONS(): number;
     static starttbpPeriodicOrbit(builder: flatbuffers.Builder): void;
     static addFamily(builder: flatbuffers.Builder, FAMILY: tbpOrbitFamily): void;
     static addLibrationPoint(builder: flatbuffers.Builder, LIBRATION_POINT: rfmLibrationPoint): void;
@@ -214,6 +250,15 @@ export declare class tbpPeriodicOrbit implements flatbuffers.IUnpackableObject<t
      */
     static createUnstableEigenvectorVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startUnstableEigenvectorVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addAmplitudeInPlane(builder: flatbuffers.Builder, AMPLITUDE_IN_PLANE: number): void;
+    static addAmplitudeOutOfPlane(builder: flatbuffers.Builder, AMPLITUDE_OUT_OF_PLANE: number): void;
+    static addPhaseInPlaneRad(builder: flatbuffers.Builder, PHASE_IN_PLANE_RAD: number): void;
+    static addPhaseOutOfPlaneRad(builder: flatbuffers.Builder, PHASE_OUT_OF_PLANE_RAD: number): void;
+    static addFrequencyInPlane(builder: flatbuffers.Builder, FREQUENCY_IN_PLANE: number): void;
+    static addFrequencyOutOfPlane(builder: flatbuffers.Builder, FREQUENCY_OUT_OF_PLANE: number): void;
+    static addZExclusionHalfAngleDeg(builder: flatbuffers.Builder, Z_EXCLUSION_HALF_ANGLE_DEG: number): void;
+    static addInclinationDeg(builder: flatbuffers.Builder, INCLINATION_DEG: number): void;
+    static addRevolutions(builder: flatbuffers.Builder, REVOLUTIONS: number): void;
     static endtbpPeriodicOrbit(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): tbpPeriodicOrbitT;
     unpackTo(_o: tbpPeriodicOrbitT): void;
@@ -253,7 +298,16 @@ export declare class tbpPeriodicOrbitT implements flatbuffers.IGeneratedObject {
     TOTAL_EARTH_OCCULTATION_S: number;
     STABLE_EIGENVECTOR: (number)[];
     UNSTABLE_EIGENVECTOR: (number)[];
-    constructor(FAMILY?: tbpOrbitFamily, LIBRATION_POINT?: rfmLibrationPoint, AMPLITUDE?: number, PERILUNE_ALTITUDE_KM?: number, APOLUNE_ALTITUDE_KM?: number, INITIAL_STATE?: tbpStateT | null, PERIOD?: number, PERIOD_S?: number, JACOBI?: number, CORRECTED?: boolean, CONVERGED?: boolean, ITERATIONS?: number, TOLERANCE?: number, MAX_ITERATIONS?: number, MONODROMY?: (number)[], FLOQUET_REAL?: (number)[], FLOQUET_IMAGINARY?: (number)[], STABILITY_INDEX?: number, STABLE?: boolean, TRAJECTORY?: tbpTrajectoryT | null, PETALS?: number, RESONANCE_P?: number, RESONANCE_Q?: number, PSEUDO_POTENTIAL?: number, PERIGEE_KM?: number, APOGEE_KM?: number, DOUBLING_TIME?: number, CHARACTERISTIC_EXPONENT?: number, MAX_LUNAR_OCCULTATION_S?: number, TOTAL_LUNAR_OCCULTATION_S?: number, MAX_EARTH_OCCULTATION_S?: number, TOTAL_EARTH_OCCULTATION_S?: number, STABLE_EIGENVECTOR?: (number)[], UNSTABLE_EIGENVECTOR?: (number)[]);
+    AMPLITUDE_IN_PLANE: number;
+    AMPLITUDE_OUT_OF_PLANE: number;
+    PHASE_IN_PLANE_RAD: number;
+    PHASE_OUT_OF_PLANE_RAD: number;
+    FREQUENCY_IN_PLANE: number;
+    FREQUENCY_OUT_OF_PLANE: number;
+    Z_EXCLUSION_HALF_ANGLE_DEG: number;
+    INCLINATION_DEG: number;
+    REVOLUTIONS: number;
+    constructor(FAMILY?: tbpOrbitFamily, LIBRATION_POINT?: rfmLibrationPoint, AMPLITUDE?: number, PERILUNE_ALTITUDE_KM?: number, APOLUNE_ALTITUDE_KM?: number, INITIAL_STATE?: tbpStateT | null, PERIOD?: number, PERIOD_S?: number, JACOBI?: number, CORRECTED?: boolean, CONVERGED?: boolean, ITERATIONS?: number, TOLERANCE?: number, MAX_ITERATIONS?: number, MONODROMY?: (number)[], FLOQUET_REAL?: (number)[], FLOQUET_IMAGINARY?: (number)[], STABILITY_INDEX?: number, STABLE?: boolean, TRAJECTORY?: tbpTrajectoryT | null, PETALS?: number, RESONANCE_P?: number, RESONANCE_Q?: number, PSEUDO_POTENTIAL?: number, PERIGEE_KM?: number, APOGEE_KM?: number, DOUBLING_TIME?: number, CHARACTERISTIC_EXPONENT?: number, MAX_LUNAR_OCCULTATION_S?: number, TOTAL_LUNAR_OCCULTATION_S?: number, MAX_EARTH_OCCULTATION_S?: number, TOTAL_EARTH_OCCULTATION_S?: number, STABLE_EIGENVECTOR?: (number)[], UNSTABLE_EIGENVECTOR?: (number)[], AMPLITUDE_IN_PLANE?: number, AMPLITUDE_OUT_OF_PLANE?: number, PHASE_IN_PLANE_RAD?: number, PHASE_OUT_OF_PLANE_RAD?: number, FREQUENCY_IN_PLANE?: number, FREQUENCY_OUT_OF_PLANE?: number, Z_EXCLUSION_HALF_ANGLE_DEG?: number, INCLINATION_DEG?: number, REVOLUTIONS?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=tbpPeriodicOrbit.d.ts.map
