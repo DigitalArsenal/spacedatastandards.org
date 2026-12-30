@@ -10,6 +10,7 @@ import { MORWindow, MORWindowT } from './MORWindow.js';
 import { MPE, MPET } from './MPE.js';
 import { covarianceCalibration } from './covarianceCalibration.js';
 import { meanElementSource } from './meanElementSource.js';
+import { morAtmosphereModel } from './morAtmosphereModel.js';
 import { morCovFactorFormat } from './morCovFactorFormat.js';
 import { morCovarianceFloor } from './morCovarianceFloor.js';
 import { morGravityField } from './morGravityField.js';
@@ -17,6 +18,7 @@ import { morMessageStatus } from './morMessageStatus.js';
 import { morRadiationModel } from './morRadiationModel.js';
 import { morRecordKind } from './morRecordKind.js';
 import { morSolidTideModel } from './morSolidTideModel.js';
+import { morWeatherSource } from './morWeatherSource.js';
 
 
 /**
@@ -503,8 +505,73 @@ COV_FACTOR_ENCODING():morCovFactorFormat {
   return offset ? this.bb!.readUint8(this.bb_pos + offset) : morCovFactorFormat.NONE;
 }
 
+/**
+ * The atmosphere the set's drag reads. THEORY: the theory's own.
+ */
+ATMOSPHERE_MODEL():morAtmosphereModel {
+  const offset = this.bb!.__offset(this.bb_pos, 98);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : morAtmosphereModel.THEORY;
+}
+
+/**
+ * Where the space weather behind the drag comes from. UNSPECIFIED: the theory's own; RECORDS: the asset's
+ * $DPM DPMAsset.SPACE_WEATHER, without which the record cannot be flown.
+ */
+WEATHER_SOURCE():morWeatherSource {
+  const offset = this.bb!.__offset(this.bb_pos, 100);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : morWeatherSource.UNSPECIFIED;
+}
+
+/**
+ * The density correction the set flies under, among its asset's $DPM DPMAsset.DENSITY_CORRECTIONS, by ID;
+ * 0: none. A record whose ID the asset does not list is refused, never flown uncorrected.
+ */
+DENSITY_CORRECTION_ID():number {
+  const offset = this.bb!.__offset(this.bb_pos, 102);
+  return offset ? this.bb!.readUint16(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Epoch of the element set this set was made from ($OCM SEED_SETS EPOCH), in the form of EPOCH_UNIX_US: the
+ * age of the source set at a time t is t minus this. -9223372036854775807 is a sentinel meaning not stated,
+ * as for OD_EPOCH_UNIX_US.
+ */
+SEED_EPOCH_UNIX_US():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 104);
+  return offset ? this.bb!.readInt64(this.bb_pos + offset) : BigInt('-9223372036854775807');
+}
+
+/**
+ * How far a shift of the density moves the object along its track, km/day**2 per unit s, s = ln(rho /
+ * rho_model) the dimensionless log-density shift: at D days after the start of the rate errors
+ * (COV_PROPAGATION.NOISE_START_MINUTES after EPOCH_UNIX_US; EPOCH_UNIX_US itself without COV_PROPAGATION) a
+ * constant shift s moves the object by DENSITY_SENSITIVITY_KM_PER_DAY2 * s * D**2 km along V of the UVW axes
+ * (in-track, ahead positive), and by nothing before that start. The 1/2 of a constant acceleration is in the
+ * value. It is the sensitivity alone: the sigma of s is NOT multiplied in; whoever forecasts the density
+ * supplies it, once for all objects, because the shift is common to them. NaN when not stated.
+ */
+DENSITY_SENSITIVITY_KM_PER_DAY2():number {
+  const offset = this.bb!.__offset(this.bb_pos, 106);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Least and greatest factor to multiply this covariance by to make it realistic ($OCM OCMCovarianceBlock,
+ * CCSDS 502.0-B-3 COV_SCALE_MIN and COV_SCALE_MAX), dimensionless, on variances; the covariance here has
+ * neither applied. NaN when not stated.
+ */
+COV_SCALE_MIN():number {
+  const offset = this.bb!.__offset(this.bb_pos, 108);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+COV_SCALE_MAX():number {
+  const offset = this.bb!.__offset(this.bb_pos, 110);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startMOR(builder:flatbuffers.Builder) {
-  builder.startObject(47);
+  builder.startObject(54);
 }
 
 static addNoradCatId(builder:flatbuffers.Builder, NORAD_CAT_ID:number) {
@@ -762,6 +829,34 @@ static addCovFactorEncoding(builder:flatbuffers.Builder, COV_FACTOR_ENCODING:mor
   builder.addFieldInt8(46, COV_FACTOR_ENCODING, morCovFactorFormat.NONE);
 }
 
+static addAtmosphereModel(builder:flatbuffers.Builder, ATMOSPHERE_MODEL:morAtmosphereModel) {
+  builder.addFieldInt8(47, ATMOSPHERE_MODEL, morAtmosphereModel.THEORY);
+}
+
+static addWeatherSource(builder:flatbuffers.Builder, WEATHER_SOURCE:morWeatherSource) {
+  builder.addFieldInt8(48, WEATHER_SOURCE, morWeatherSource.UNSPECIFIED);
+}
+
+static addDensityCorrectionId(builder:flatbuffers.Builder, DENSITY_CORRECTION_ID:number) {
+  builder.addFieldInt16(49, DENSITY_CORRECTION_ID, 0);
+}
+
+static addSeedEpochUnixUs(builder:flatbuffers.Builder, SEED_EPOCH_UNIX_US:bigint) {
+  builder.addFieldInt64(50, SEED_EPOCH_UNIX_US, BigInt('-9223372036854775807'));
+}
+
+static addDensitySensitivityKmPerDay2(builder:flatbuffers.Builder, DENSITY_SENSITIVITY_KM_PER_DAY2:number) {
+  builder.addFieldFloat64(51, DENSITY_SENSITIVITY_KM_PER_DAY2, NaN);
+}
+
+static addCovScaleMin(builder:flatbuffers.Builder, COV_SCALE_MIN:number) {
+  builder.addFieldFloat64(52, COV_SCALE_MIN, NaN);
+}
+
+static addCovScaleMax(builder:flatbuffers.Builder, COV_SCALE_MAX:number) {
+  builder.addFieldFloat64(53, COV_SCALE_MAX, NaN);
+}
+
 static endMOR(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -824,7 +919,14 @@ unpack(): MORT {
     (this.COV_REALISM() !== null ? this.COV_REALISM()!.unpack() : null),
     this.COV_CALIBRATION_REFERENCE(),
     this.bb!.createScalarList<number>(this.COV_FACTOR.bind(this), this.covFactorLength()),
-    this.COV_FACTOR_ENCODING()
+    this.COV_FACTOR_ENCODING(),
+    this.ATMOSPHERE_MODEL(),
+    this.WEATHER_SOURCE(),
+    this.DENSITY_CORRECTION_ID(),
+    this.SEED_EPOCH_UNIX_US(),
+    this.DENSITY_SENSITIVITY_KM_PER_DAY2(),
+    this.COV_SCALE_MIN(),
+    this.COV_SCALE_MAX()
   );
 }
 
@@ -877,6 +979,13 @@ unpackTo(_o: MORT): void {
   _o.COV_CALIBRATION_REFERENCE = this.COV_CALIBRATION_REFERENCE();
   _o.COV_FACTOR = this.bb!.createScalarList<number>(this.COV_FACTOR.bind(this), this.covFactorLength());
   _o.COV_FACTOR_ENCODING = this.COV_FACTOR_ENCODING();
+  _o.ATMOSPHERE_MODEL = this.ATMOSPHERE_MODEL();
+  _o.WEATHER_SOURCE = this.WEATHER_SOURCE();
+  _o.DENSITY_CORRECTION_ID = this.DENSITY_CORRECTION_ID();
+  _o.SEED_EPOCH_UNIX_US = this.SEED_EPOCH_UNIX_US();
+  _o.DENSITY_SENSITIVITY_KM_PER_DAY2 = this.DENSITY_SENSITIVITY_KM_PER_DAY2();
+  _o.COV_SCALE_MIN = this.COV_SCALE_MIN();
+  _o.COV_SCALE_MAX = this.COV_SCALE_MAX();
 }
 }
 
@@ -928,7 +1037,14 @@ constructor(
   public COV_REALISM: CVRT|null = null,
   public COV_CALIBRATION_REFERENCE: string|Uint8Array|null = null,
   public COV_FACTOR: (number)[] = [],
-  public COV_FACTOR_ENCODING: morCovFactorFormat = morCovFactorFormat.NONE
+  public COV_FACTOR_ENCODING: morCovFactorFormat = morCovFactorFormat.NONE,
+  public ATMOSPHERE_MODEL: morAtmosphereModel = morAtmosphereModel.THEORY,
+  public WEATHER_SOURCE: morWeatherSource = morWeatherSource.UNSPECIFIED,
+  public DENSITY_CORRECTION_ID: number = 0,
+  public SEED_EPOCH_UNIX_US: bigint = BigInt('-9223372036854775807'),
+  public DENSITY_SENSITIVITY_KM_PER_DAY2: number = NaN,
+  public COV_SCALE_MIN: number = NaN,
+  public COV_SCALE_MAX: number = NaN
 ){}
 
 
@@ -993,6 +1109,13 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   MOR.addCovCalibrationReference(builder, COV_CALIBRATION_REFERENCE);
   MOR.addCovFactor(builder, COV_FACTOR);
   MOR.addCovFactorEncoding(builder, this.COV_FACTOR_ENCODING);
+  MOR.addAtmosphereModel(builder, this.ATMOSPHERE_MODEL);
+  MOR.addWeatherSource(builder, this.WEATHER_SOURCE);
+  MOR.addDensityCorrectionId(builder, this.DENSITY_CORRECTION_ID);
+  MOR.addSeedEpochUnixUs(builder, this.SEED_EPOCH_UNIX_US);
+  MOR.addDensitySensitivityKmPerDay2(builder, this.DENSITY_SENSITIVITY_KM_PER_DAY2);
+  MOR.addCovScaleMin(builder, this.COV_SCALE_MIN);
+  MOR.addCovScaleMax(builder, this.COV_SCALE_MAX);
 
   return MOR.endMOR(builder);
 }

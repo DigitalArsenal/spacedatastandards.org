@@ -14,7 +14,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
              "Non-compatible flatbuffers version included");
 
 #include "../CVR/main_generated.h"
+#include "../PCF/main_generated.h"
 #include "../PVN/main_generated.h"
+#include "../SPW/main_generated.h"
 
 struct DPMCompletenessIndex;
 struct DPMCompletenessIndexBuilder;
@@ -24,6 +26,9 @@ struct DPMAssetBuilder;
 
 struct DPMRealismModel;
 struct DPMRealismModelBuilder;
+
+struct DPMDensityCorrection;
+struct DPMDensityCorrectionBuilder;
 
 struct DPMDerivedBuild;
 struct DPMDerivedBuildBuilder;
@@ -403,7 +408,12 @@ struct DPMAsset FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_THROUGH_SEQ = 30,
     VT_RECORD_PROVENANCE = 32,
     VT_DERIVED_BUILD = 34,
-    VT_COV_REALISM_MODELS = 36
+    VT_COV_REALISM_MODELS = 36,
+    VT_SPACE_WEATHER = 38,
+    VT_SW_DATA_SOURCE = 40,
+    VT_SW_DATA_EPOCH = 42,
+    VT_SW_INTERP_METHOD = 44,
+    VT_DENSITY_CORRECTIONS = 46
   };
   /// Asset role.
   publicationAssetKind ASSET_KIND() const {
@@ -503,6 +513,38 @@ struct DPMAsset FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<DPMRealismModel>> *COV_REALISM_MODELS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<DPMRealismModel>> *>(VT_COV_REALISM_MODELS);
   }
+  /// The daily space weather the asset's records fly under ($MOR
+  /// WEATHER_SOURCE RECORDS), stated once for the asset: exactly the
+  /// PERTURBATIONS.SPACE_WEATHER of each record's $OCM. One $SPW row per UTC
+  /// day, DATE ascending, no gap, from the day before the first day any of
+  /// those records is flown or was fitted through the last day. A record is
+  /// flown to the end of the last row's day and no further. Each row carries
+  /// DATE, F107_OBS, F107_OBS_CENTER81, AP_AVG and F107_DATA_TYPE; other SPW
+  /// fields unwritten. Records that need other rows belong to another asset.
+  /// Absent: no record of the asset reads daily rows.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<SPW>> *SPACE_WEATHER() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SPW>> *>(VT_SPACE_WEATHER);
+  }
+  /// Source of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_SOURCE.
+  const ::flatbuffers::String *SW_DATA_SOURCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SW_DATA_SOURCE);
+  }
+  /// Epoch of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_EPOCH.
+  const ::flatbuffers::String *SW_DATA_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SW_DATA_EPOCH);
+  }
+  /// How SPACE_WEATHER is interpolated, as $OCM
+  /// PERTURBATIONS.SW_INTERP_METHOD.
+  const ::flatbuffers::String *SW_INTERP_METHOD() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SW_INTERP_METHOD);
+  }
+  /// The density corrections the asset's records name by ID ($MOR
+  /// DENSITY_CORRECTION_ID), each stated once with its nodes. IDs are 1 or
+  /// more and unique within the asset; a reader refuses a list that repeats
+  /// one.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<DPMDensityCorrection>> *DENSITY_CORRECTIONS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<DPMDensityCorrection>> *>(VT_DENSITY_CORRECTIONS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -537,6 +579,18 @@ struct DPMAsset FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_COV_REALISM_MODELS) &&
            verifier.VerifyVector(COV_REALISM_MODELS()) &&
            verifier.VerifyVectorOfTables(COV_REALISM_MODELS()) &&
+           VerifyOffset(verifier, VT_SPACE_WEATHER) &&
+           verifier.VerifyVector(SPACE_WEATHER()) &&
+           verifier.VerifyVectorOfTables(SPACE_WEATHER()) &&
+           VerifyOffset(verifier, VT_SW_DATA_SOURCE) &&
+           verifier.VerifyString(SW_DATA_SOURCE()) &&
+           VerifyOffset(verifier, VT_SW_DATA_EPOCH) &&
+           verifier.VerifyString(SW_DATA_EPOCH()) &&
+           VerifyOffset(verifier, VT_SW_INTERP_METHOD) &&
+           verifier.VerifyString(SW_INTERP_METHOD()) &&
+           VerifyOffset(verifier, VT_DENSITY_CORRECTIONS) &&
+           verifier.VerifyVector(DENSITY_CORRECTIONS()) &&
+           verifier.VerifyVectorOfTables(DENSITY_CORRECTIONS()) &&
            verifier.EndTable();
   }
 };
@@ -596,6 +650,21 @@ struct DPMAssetBuilder {
   void add_COV_REALISM_MODELS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DPMRealismModel>>> COV_REALISM_MODELS) {
     fbb_.AddOffset(DPMAsset::VT_COV_REALISM_MODELS, COV_REALISM_MODELS);
   }
+  void add_SPACE_WEATHER(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SPW>>> SPACE_WEATHER) {
+    fbb_.AddOffset(DPMAsset::VT_SPACE_WEATHER, SPACE_WEATHER);
+  }
+  void add_SW_DATA_SOURCE(::flatbuffers::Offset<::flatbuffers::String> SW_DATA_SOURCE) {
+    fbb_.AddOffset(DPMAsset::VT_SW_DATA_SOURCE, SW_DATA_SOURCE);
+  }
+  void add_SW_DATA_EPOCH(::flatbuffers::Offset<::flatbuffers::String> SW_DATA_EPOCH) {
+    fbb_.AddOffset(DPMAsset::VT_SW_DATA_EPOCH, SW_DATA_EPOCH);
+  }
+  void add_SW_INTERP_METHOD(::flatbuffers::Offset<::flatbuffers::String> SW_INTERP_METHOD) {
+    fbb_.AddOffset(DPMAsset::VT_SW_INTERP_METHOD, SW_INTERP_METHOD);
+  }
+  void add_DENSITY_CORRECTIONS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DPMDensityCorrection>>> DENSITY_CORRECTIONS) {
+    fbb_.AddOffset(DPMAsset::VT_DENSITY_CORRECTIONS, DENSITY_CORRECTIONS);
+  }
   explicit DPMAssetBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -625,10 +694,20 @@ inline ::flatbuffers::Offset<DPMAsset> CreateDPMAsset(
     uint64_t THROUGH_SEQ = 0,
     ::flatbuffers::Offset<PVN> RECORD_PROVENANCE = 0,
     ::flatbuffers::Offset<DPMDerivedBuild> DERIVED_BUILD = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DPMRealismModel>>> COV_REALISM_MODELS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DPMRealismModel>>> COV_REALISM_MODELS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SPW>>> SPACE_WEATHER = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SW_DATA_SOURCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SW_DATA_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SW_INTERP_METHOD = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DPMDensityCorrection>>> DENSITY_CORRECTIONS = 0) {
   DPMAssetBuilder builder_(_fbb);
   builder_.add_THROUGH_SEQ(THROUGH_SEQ);
   builder_.add_BYTE_LENGTH(BYTE_LENGTH);
+  builder_.add_DENSITY_CORRECTIONS(DENSITY_CORRECTIONS);
+  builder_.add_SW_INTERP_METHOD(SW_INTERP_METHOD);
+  builder_.add_SW_DATA_EPOCH(SW_DATA_EPOCH);
+  builder_.add_SW_DATA_SOURCE(SW_DATA_SOURCE);
+  builder_.add_SPACE_WEATHER(SPACE_WEATHER);
   builder_.add_COV_REALISM_MODELS(COV_REALISM_MODELS);
   builder_.add_DERIVED_BUILD(DERIVED_BUILD);
   builder_.add_RECORD_PROVENANCE(RECORD_PROVENANCE);
@@ -665,7 +744,12 @@ inline ::flatbuffers::Offset<DPMAsset> CreateDPMAssetDirect(
     uint64_t THROUGH_SEQ = 0,
     ::flatbuffers::Offset<PVN> RECORD_PROVENANCE = 0,
     ::flatbuffers::Offset<DPMDerivedBuild> DERIVED_BUILD = 0,
-    const std::vector<::flatbuffers::Offset<DPMRealismModel>> *COV_REALISM_MODELS = nullptr) {
+    const std::vector<::flatbuffers::Offset<DPMRealismModel>> *COV_REALISM_MODELS = nullptr,
+    const std::vector<::flatbuffers::Offset<SPW>> *SPACE_WEATHER = nullptr,
+    const char *SW_DATA_SOURCE = nullptr,
+    const char *SW_DATA_EPOCH = nullptr,
+    const char *SW_INTERP_METHOD = nullptr,
+    const std::vector<::flatbuffers::Offset<DPMDensityCorrection>> *DENSITY_CORRECTIONS = nullptr) {
   auto CID__ = CID ? _fbb.CreateString(CID) : 0;
   auto MULTIFORMAT_ADDRESS__ = MULTIFORMAT_ADDRESS ? _fbb.CreateString(MULTIFORMAT_ADDRESS) : 0;
   auto FILE_NAME__ = FILE_NAME ? _fbb.CreateString(FILE_NAME) : 0;
@@ -677,6 +761,11 @@ inline ::flatbuffers::Offset<DPMAsset> CreateDPMAssetDirect(
   auto SCHEMA_HASH__ = SCHEMA_HASH ? _fbb.CreateString(SCHEMA_HASH) : 0;
   auto CONTENT_KEY_ID__ = CONTENT_KEY_ID ? _fbb.CreateString(CONTENT_KEY_ID) : 0;
   auto COV_REALISM_MODELS__ = COV_REALISM_MODELS ? _fbb.CreateVector<::flatbuffers::Offset<DPMRealismModel>>(*COV_REALISM_MODELS) : 0;
+  auto SPACE_WEATHER__ = SPACE_WEATHER ? _fbb.CreateVector<::flatbuffers::Offset<SPW>>(*SPACE_WEATHER) : 0;
+  auto SW_DATA_SOURCE__ = SW_DATA_SOURCE ? _fbb.CreateString(SW_DATA_SOURCE) : 0;
+  auto SW_DATA_EPOCH__ = SW_DATA_EPOCH ? _fbb.CreateString(SW_DATA_EPOCH) : 0;
+  auto SW_INTERP_METHOD__ = SW_INTERP_METHOD ? _fbb.CreateString(SW_INTERP_METHOD) : 0;
+  auto DENSITY_CORRECTIONS__ = DENSITY_CORRECTIONS ? _fbb.CreateVector<::flatbuffers::Offset<DPMDensityCorrection>>(*DENSITY_CORRECTIONS) : 0;
   return CreateDPMAsset(
       _fbb,
       ASSET_KIND,
@@ -695,7 +784,12 @@ inline ::flatbuffers::Offset<DPMAsset> CreateDPMAssetDirect(
       THROUGH_SEQ,
       RECORD_PROVENANCE,
       DERIVED_BUILD,
-      COV_REALISM_MODELS__);
+      COV_REALISM_MODELS__,
+      SPACE_WEATHER__,
+      SW_DATA_SOURCE__,
+      SW_DATA_EPOCH__,
+      SW_INTERP_METHOD__,
+      DENSITY_CORRECTIONS__);
 }
 
 /// One covariance realism model of an asset: the realism entry its records
@@ -754,6 +848,127 @@ inline ::flatbuffers::Offset<DPMRealismModel> CreateDPMRealismModel(
   builder_.add_REALISM(REALISM);
   builder_.add_ID(ID);
   return builder_.Finish();
+}
+
+/// One density correction of an asset: what the $OCM of each record that names
+/// it states in PERTURBATIONS DENSITY_CORRECTION and the three
+/// DENSITY_CORRECTION_ fields.
+struct DPMDensityCorrection FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef DPMDensityCorrectionBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_ID = 4,
+    VT_KIND = 6,
+    VT_CID = 8,
+    VT_NODE_TIMES_MS = 10,
+    VT_NODE_LOG_DENSITY_SCALE_DIMENSIONLESS = 12
+  };
+  /// The correction's number within the asset, 1 or more; a record names it.
+  uint16_t ID() const {
+    return GetField<uint16_t>(VT_ID, 0);
+  }
+  /// The correction, as $OCM PERTURBATIONS.DENSITY_CORRECTION. A reader refuses
+  /// NONE here, and a value it does not know.
+  pcfDensityCorrection KIND() const {
+    return static_cast<pcfDensityCorrection>(GetField<uint8_t>(VT_KIND, 0));
+  }
+  /// CID of the $DCL whose nodes the two vectors copy, as $OCM
+  /// PERTURBATIONS.DENSITY_CORRECTION_CID; required. Provenance: not compared
+  /// at flight.
+  const ::flatbuffers::String *CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CID);
+  }
+  /// That $DCL's CORRECTION.NODE_TIMES_MS over the span of SPACE_WEATHER: UTC
+  /// Unix milliseconds, strictly increasing. $OCM
+  /// PERTURBATIONS.DENSITY_CORRECTION_NODE_TIMES_MS.
+  const ::flatbuffers::Vector<int64_t> *NODE_TIMES_MS() const {
+    return GetPointer<const ::flatbuffers::Vector<int64_t> *>(VT_NODE_TIMES_MS);
+  }
+  /// One finite s = ln(rho / rho_NRLMSISE00) per NODE_TIMES_MS entry,
+  /// dimensionless, as that $DCL's
+  /// CORRECTION.NODE_LOG_DENSITY_SCALE_DIMENSIONLESS: linear between nodes,
+  /// held at the end values outside them. $OCM
+  /// PERTURBATIONS.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS.
+  const ::flatbuffers::Vector<double> *NODE_LOG_DENSITY_SCALE_DIMENSIONLESS() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_NODE_LOG_DENSITY_SCALE_DIMENSIONLESS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint16_t>(verifier, VT_ID, 2) &&
+           VerifyField<uint8_t>(verifier, VT_KIND, 1) &&
+           VerifyOffset(verifier, VT_CID) &&
+           verifier.VerifyString(CID()) &&
+           VerifyOffset(verifier, VT_NODE_TIMES_MS) &&
+           verifier.VerifyVector(NODE_TIMES_MS()) &&
+           VerifyOffset(verifier, VT_NODE_LOG_DENSITY_SCALE_DIMENSIONLESS) &&
+           verifier.VerifyVector(NODE_LOG_DENSITY_SCALE_DIMENSIONLESS()) &&
+           verifier.EndTable();
+  }
+};
+
+struct DPMDensityCorrectionBuilder {
+  typedef DPMDensityCorrection Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_ID(uint16_t ID) {
+    fbb_.AddElement<uint16_t>(DPMDensityCorrection::VT_ID, ID, 0);
+  }
+  void add_KIND(pcfDensityCorrection KIND) {
+    fbb_.AddElement<uint8_t>(DPMDensityCorrection::VT_KIND, static_cast<uint8_t>(KIND), 0);
+  }
+  void add_CID(::flatbuffers::Offset<::flatbuffers::String> CID) {
+    fbb_.AddOffset(DPMDensityCorrection::VT_CID, CID);
+  }
+  void add_NODE_TIMES_MS(::flatbuffers::Offset<::flatbuffers::Vector<int64_t>> NODE_TIMES_MS) {
+    fbb_.AddOffset(DPMDensityCorrection::VT_NODE_TIMES_MS, NODE_TIMES_MS);
+  }
+  void add_NODE_LOG_DENSITY_SCALE_DIMENSIONLESS(::flatbuffers::Offset<::flatbuffers::Vector<double>> NODE_LOG_DENSITY_SCALE_DIMENSIONLESS) {
+    fbb_.AddOffset(DPMDensityCorrection::VT_NODE_LOG_DENSITY_SCALE_DIMENSIONLESS, NODE_LOG_DENSITY_SCALE_DIMENSIONLESS);
+  }
+  explicit DPMDensityCorrectionBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<DPMDensityCorrection> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<DPMDensityCorrection>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<DPMDensityCorrection> CreateDPMDensityCorrection(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint16_t ID = 0,
+    pcfDensityCorrection KIND = pcfDensityCorrection_NONE,
+    ::flatbuffers::Offset<::flatbuffers::String> CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<int64_t>> NODE_TIMES_MS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> NODE_LOG_DENSITY_SCALE_DIMENSIONLESS = 0) {
+  DPMDensityCorrectionBuilder builder_(_fbb);
+  builder_.add_NODE_LOG_DENSITY_SCALE_DIMENSIONLESS(NODE_LOG_DENSITY_SCALE_DIMENSIONLESS);
+  builder_.add_NODE_TIMES_MS(NODE_TIMES_MS);
+  builder_.add_CID(CID);
+  builder_.add_ID(ID);
+  builder_.add_KIND(KIND);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<DPMDensityCorrection> CreateDPMDensityCorrectionDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint16_t ID = 0,
+    pcfDensityCorrection KIND = pcfDensityCorrection_NONE,
+    const char *CID = nullptr,
+    const std::vector<int64_t> *NODE_TIMES_MS = nullptr,
+    const std::vector<double> *NODE_LOG_DENSITY_SCALE_DIMENSIONLESS = nullptr) {
+  auto CID__ = CID ? _fbb.CreateString(CID) : 0;
+  auto NODE_TIMES_MS__ = NODE_TIMES_MS ? _fbb.CreateVector<int64_t>(*NODE_TIMES_MS) : 0;
+  auto NODE_LOG_DENSITY_SCALE_DIMENSIONLESS__ = NODE_LOG_DENSITY_SCALE_DIMENSIONLESS ? _fbb.CreateVector<double>(*NODE_LOG_DENSITY_SCALE_DIMENSIONLESS) : 0;
+  return CreateDPMDensityCorrection(
+      _fbb,
+      ID,
+      KIND,
+      CID__,
+      NODE_TIMES_MS__,
+      NODE_LOG_DENSITY_SCALE_DIMENSIONLESS__);
 }
 
 /// Who built the derived polynomial rows of an asset's records, and under what:

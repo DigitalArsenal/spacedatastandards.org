@@ -544,8 +544,75 @@ class MOR(object):
             return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
         return 0
 
+    # The atmosphere the set's drag reads. THEORY: the theory's own.
+    # MOR
+    def ATMOSPHERE_MODEL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(98))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
+    # Where the space weather behind the drag comes from. UNSPECIFIED: the theory's own; RECORDS: the asset's
+    # $DPM DPMAsset.SPACE_WEATHER, without which the record cannot be flown.
+    # MOR
+    def WEATHER_SOURCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(100))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
+    # The density correction the set flies under, among its asset's $DPM DPMAsset.DENSITY_CORRECTIONS, by ID;
+    # 0: none. A record whose ID the asset does not list is refused, never flown uncorrected.
+    # MOR
+    def DENSITY_CORRECTION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(102))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint16Flags, o + self._tab.Pos)
+        return 0
+
+    # Epoch of the element set this set was made from ($OCM SEED_SETS EPOCH), in the form of EPOCH_UNIX_US: the
+    # age of the source set at a time t is t minus this. -9223372036854775807 is a sentinel meaning not stated,
+    # as for OD_EPOCH_UNIX_US.
+    # MOR
+    def SEED_EPOCH_UNIX_US(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(104))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int64Flags, o + self._tab.Pos)
+        return -9223372036854775807
+
+    # How far a shift of the density moves the object along its track, km/day**2 per unit s, s = ln(rho /
+    # rho_model) the dimensionless log-density shift: at D days after the start of the rate errors
+    # (COV_PROPAGATION.NOISE_START_MINUTES after EPOCH_UNIX_US; EPOCH_UNIX_US itself without COV_PROPAGATION) a
+    # constant shift s moves the object by DENSITY_SENSITIVITY_KM_PER_DAY2 * s * D**2 km along V of the UVW axes
+    # (in-track, ahead positive), and by nothing before that start. The 1/2 of a constant acceleration is in the
+    # value. It is the sensitivity alone: the sigma of s is NOT multiplied in; whoever forecasts the density
+    # supplies it, once for all objects, because the shift is common to them. NaN when not stated.
+    # MOR
+    def DENSITY_SENSITIVITY_KM_PER_DAY2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Least and greatest factor to multiply this covariance by to make it realistic ($OCM OCMCovarianceBlock,
+    # CCSDS 502.0-B-3 COV_SCALE_MIN and COV_SCALE_MAX), dimensionless, on variances; the covariance here has
+    # neither applied. NaN when not stated.
+    # MOR
+    def COV_SCALE_MIN(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(108))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # MOR
+    def COV_SCALE_MAX(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(110))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def MORStart(builder):
-    builder.StartObject(47)
+    builder.StartObject(54)
 
 def Start(builder):
     MORStart(builder)
@@ -912,6 +979,48 @@ def MORAddCOV_FACTOR_ENCODING(builder, COV_FACTOR_ENCODING):
 def AddCOV_FACTOR_ENCODING(builder, COV_FACTOR_ENCODING):
     MORAddCOV_FACTOR_ENCODING(builder, COV_FACTOR_ENCODING)
 
+def MORAddATMOSPHERE_MODEL(builder, ATMOSPHERE_MODEL):
+    builder.PrependUint8Slot(47, ATMOSPHERE_MODEL, 0)
+
+def AddATMOSPHERE_MODEL(builder, ATMOSPHERE_MODEL):
+    MORAddATMOSPHERE_MODEL(builder, ATMOSPHERE_MODEL)
+
+def MORAddWEATHER_SOURCE(builder, WEATHER_SOURCE):
+    builder.PrependUint8Slot(48, WEATHER_SOURCE, 0)
+
+def AddWEATHER_SOURCE(builder, WEATHER_SOURCE):
+    MORAddWEATHER_SOURCE(builder, WEATHER_SOURCE)
+
+def MORAddDENSITY_CORRECTION_ID(builder, DENSITY_CORRECTION_ID):
+    builder.PrependUint16Slot(49, DENSITY_CORRECTION_ID, 0)
+
+def AddDENSITY_CORRECTION_ID(builder, DENSITY_CORRECTION_ID):
+    MORAddDENSITY_CORRECTION_ID(builder, DENSITY_CORRECTION_ID)
+
+def MORAddSEED_EPOCH_UNIX_US(builder, SEED_EPOCH_UNIX_US):
+    builder.PrependInt64Slot(50, SEED_EPOCH_UNIX_US, -9223372036854775807)
+
+def AddSEED_EPOCH_UNIX_US(builder, SEED_EPOCH_UNIX_US):
+    MORAddSEED_EPOCH_UNIX_US(builder, SEED_EPOCH_UNIX_US)
+
+def MORAddDENSITY_SENSITIVITY_KM_PER_DAY2(builder, DENSITY_SENSITIVITY_KM_PER_DAY2):
+    builder.PrependFloat64Slot(51, DENSITY_SENSITIVITY_KM_PER_DAY2, float('nan'))
+
+def AddDENSITY_SENSITIVITY_KM_PER_DAY2(builder, DENSITY_SENSITIVITY_KM_PER_DAY2):
+    MORAddDENSITY_SENSITIVITY_KM_PER_DAY2(builder, DENSITY_SENSITIVITY_KM_PER_DAY2)
+
+def MORAddCOV_SCALE_MIN(builder, COV_SCALE_MIN):
+    builder.PrependFloat64Slot(52, COV_SCALE_MIN, float('nan'))
+
+def AddCOV_SCALE_MIN(builder, COV_SCALE_MIN):
+    MORAddCOV_SCALE_MIN(builder, COV_SCALE_MIN)
+
+def MORAddCOV_SCALE_MAX(builder, COV_SCALE_MAX):
+    builder.PrependFloat64Slot(53, COV_SCALE_MAX, float('nan'))
+
+def AddCOV_SCALE_MAX(builder, COV_SCALE_MAX):
+    MORAddCOV_SCALE_MAX(builder, COV_SCALE_MAX)
+
 def MOREnd(builder):
     return builder.EndObject()
 
@@ -979,6 +1088,13 @@ class MORT(object):
         COV_CALIBRATION_REFERENCE = None,
         COV_FACTOR = None,
         COV_FACTOR_ENCODING = 0,
+        ATMOSPHERE_MODEL = 0,
+        WEATHER_SOURCE = 0,
+        DENSITY_CORRECTION_ID = 0,
+        SEED_EPOCH_UNIX_US = -9223372036854775807,
+        DENSITY_SENSITIVITY_KM_PER_DAY2 = float('nan'),
+        COV_SCALE_MIN = float('nan'),
+        COV_SCALE_MAX = float('nan'),
     ):
         self.NORAD_CAT_ID = NORAD_CAT_ID  # type: int
         self.INTERNATIONAL_DESIGNATOR = INTERNATIONAL_DESIGNATOR  # type: Optional[str]
@@ -1027,6 +1143,13 @@ class MORT(object):
         self.COV_CALIBRATION_REFERENCE = COV_CALIBRATION_REFERENCE  # type: Optional[str]
         self.COV_FACTOR = COV_FACTOR  # type: Optional[List[int]]
         self.COV_FACTOR_ENCODING = COV_FACTOR_ENCODING  # type: int
+        self.ATMOSPHERE_MODEL = ATMOSPHERE_MODEL  # type: int
+        self.WEATHER_SOURCE = WEATHER_SOURCE  # type: int
+        self.DENSITY_CORRECTION_ID = DENSITY_CORRECTION_ID  # type: int
+        self.SEED_EPOCH_UNIX_US = SEED_EPOCH_UNIX_US  # type: int
+        self.DENSITY_SENSITIVITY_KM_PER_DAY2 = DENSITY_SENSITIVITY_KM_PER_DAY2  # type: float
+        self.COV_SCALE_MIN = COV_SCALE_MIN  # type: float
+        self.COV_SCALE_MAX = COV_SCALE_MAX  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1130,6 +1253,13 @@ class MORT(object):
             else:
                 self.COV_FACTOR = MOR.COV_FACTORAsNumpy()
         self.COV_FACTOR_ENCODING = MOR.COV_FACTOR_ENCODING()
+        self.ATMOSPHERE_MODEL = MOR.ATMOSPHERE_MODEL()
+        self.WEATHER_SOURCE = MOR.WEATHER_SOURCE()
+        self.DENSITY_CORRECTION_ID = MOR.DENSITY_CORRECTION_ID()
+        self.SEED_EPOCH_UNIX_US = MOR.SEED_EPOCH_UNIX_US()
+        self.DENSITY_SENSITIVITY_KM_PER_DAY2 = MOR.DENSITY_SENSITIVITY_KM_PER_DAY2()
+        self.COV_SCALE_MIN = MOR.COV_SCALE_MIN()
+        self.COV_SCALE_MAX = MOR.COV_SCALE_MAX()
 
     # MORT
     def Pack(self, builder):
@@ -1243,5 +1373,12 @@ class MORT(object):
         if self.COV_FACTOR is not None:
             MORAddCOV_FACTOR(builder, COV_FACTOR)
         MORAddCOV_FACTOR_ENCODING(builder, self.COV_FACTOR_ENCODING)
+        MORAddATMOSPHERE_MODEL(builder, self.ATMOSPHERE_MODEL)
+        MORAddWEATHER_SOURCE(builder, self.WEATHER_SOURCE)
+        MORAddDENSITY_CORRECTION_ID(builder, self.DENSITY_CORRECTION_ID)
+        MORAddSEED_EPOCH_UNIX_US(builder, self.SEED_EPOCH_UNIX_US)
+        MORAddDENSITY_SENSITIVITY_KM_PER_DAY2(builder, self.DENSITY_SENSITIVITY_KM_PER_DAY2)
+        MORAddCOV_SCALE_MIN(builder, self.COV_SCALE_MIN)
+        MORAddCOV_SCALE_MAX(builder, self.COV_SCALE_MAX)
         MOR = MOREnd(builder)
         return MOR

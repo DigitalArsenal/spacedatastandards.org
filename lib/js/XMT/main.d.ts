@@ -13,6 +13,7 @@ export * from './covarianceRule.js';
 export * from './CustomFrame.js';
 export * from './CustomFrameWrapper.js';
 export * from './CVR.js';
+export * from './CVRMixtureComponent.js';
 export * from './dataAvailability.js';
 export * from './DataMode.js';
 export * from './DataType.js';

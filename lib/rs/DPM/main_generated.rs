@@ -2,6 +2,13 @@
 // @generated
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -799,6 +806,11 @@ impl<'a> DPMAsset<'a> {
     pub const VT_RECORD_PROVENANCE: ::flatbuffers::VOffsetT = 32;
     pub const VT_DERIVED_BUILD: ::flatbuffers::VOffsetT = 34;
     pub const VT_COV_REALISM_MODELS: ::flatbuffers::VOffsetT = 36;
+    pub const VT_SPACE_WEATHER: ::flatbuffers::VOffsetT = 38;
+    pub const VT_SW_DATA_SOURCE: ::flatbuffers::VOffsetT = 40;
+    pub const VT_SW_DATA_EPOCH: ::flatbuffers::VOffsetT = 42;
+    pub const VT_SW_INTERP_METHOD: ::flatbuffers::VOffsetT = 44;
+    pub const VT_DENSITY_CORRECTIONS: ::flatbuffers::VOffsetT = 46;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -813,6 +825,11 @@ impl<'a> DPMAsset<'a> {
         let mut builder = DPMAssetBuilder::new(_fbb);
         builder.add_THROUGH_SEQ(args.THROUGH_SEQ);
         builder.add_BYTE_LENGTH(args.BYTE_LENGTH);
+        if let Some(x) = args.DENSITY_CORRECTIONS { builder.add_DENSITY_CORRECTIONS(x); }
+        if let Some(x) = args.SW_INTERP_METHOD { builder.add_SW_INTERP_METHOD(x); }
+        if let Some(x) = args.SW_DATA_EPOCH { builder.add_SW_DATA_EPOCH(x); }
+        if let Some(x) = args.SW_DATA_SOURCE { builder.add_SW_DATA_SOURCE(x); }
+        if let Some(x) = args.SPACE_WEATHER { builder.add_SPACE_WEATHER(x); }
         if let Some(x) = args.COV_REALISM_MODELS { builder.add_COV_REALISM_MODELS(x); }
         if let Some(x) = args.DERIVED_BUILD { builder.add_DERIVED_BUILD(x); }
         if let Some(x) = args.RECORD_PROVENANCE { builder.add_RECORD_PROVENANCE(x); }
@@ -875,6 +892,21 @@ impl<'a> DPMAsset<'a> {
         let COV_REALISM_MODELS = self.COV_REALISM_MODELS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let SPACE_WEATHER = self.SPACE_WEATHER().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let SW_DATA_SOURCE = self.SW_DATA_SOURCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SW_DATA_EPOCH = self.SW_DATA_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SW_INTERP_METHOD = self.SW_INTERP_METHOD().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DENSITY_CORRECTIONS = self.DENSITY_CORRECTIONS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         DPMAssetT {
             ASSET_KIND,
             TRANSPORT_KIND,
@@ -893,6 +925,11 @@ impl<'a> DPMAsset<'a> {
             RECORD_PROVENANCE,
             DERIVED_BUILD,
             COV_REALISM_MODELS,
+            SPACE_WEATHER,
+            SW_DATA_SOURCE,
+            SW_DATA_EPOCH,
+            SW_INTERP_METHOD,
+            DENSITY_CORRECTIONS,
         }
     }
 
@@ -1078,6 +1115,63 @@ impl<'a> DPMAsset<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<DPMRealismModel>>>>(DPMAsset::VT_COV_REALISM_MODELS, None)}
     }
+
+    /// The daily space weather the asset's records fly under ($MOR
+    /// WEATHER_SOURCE RECORDS), stated once for the asset: exactly the
+    /// PERTURBATIONS.SPACE_WEATHER of each record's $OCM. One $SPW row per UTC
+    /// day, DATE ascending, no gap, from the day before the first day any of
+    /// those records is flown or was fitted through the last day. A record is
+    /// flown to the end of the last row's day and no further. Each row carries
+    /// DATE, F107_OBS, F107_OBS_CENTER81, AP_AVG and F107_DATA_TYPE; other SPW
+    /// fields unwritten. Records that need other rows belong to another asset.
+    /// Absent: no record of the asset reads daily rows.
+    #[inline]
+    pub fn SPACE_WEATHER(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SPW<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SPW>>>>(DPMAsset::VT_SPACE_WEATHER, None)}
+    }
+
+    /// Source of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_SOURCE.
+    #[inline]
+    pub fn SW_DATA_SOURCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(DPMAsset::VT_SW_DATA_SOURCE, None)}
+    }
+
+    /// Epoch of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_EPOCH.
+    #[inline]
+    pub fn SW_DATA_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(DPMAsset::VT_SW_DATA_EPOCH, None)}
+    }
+
+    /// How SPACE_WEATHER is interpolated, as $OCM
+    /// PERTURBATIONS.SW_INTERP_METHOD.
+    #[inline]
+    pub fn SW_INTERP_METHOD(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(DPMAsset::VT_SW_INTERP_METHOD, None)}
+    }
+
+    /// The density corrections the asset's records name by ID ($MOR
+    /// DENSITY_CORRECTION_ID), each stated once with its nodes. IDs are 1 or
+    /// more and unique within the asset; a reader refuses a list that repeats
+    /// one.
+    #[inline]
+    pub fn DENSITY_CORRECTIONS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<DPMDensityCorrection<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<DPMDensityCorrection>>>>(DPMAsset::VT_DENSITY_CORRECTIONS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for DPMAsset<'_> {
@@ -1103,6 +1197,11 @@ impl ::flatbuffers::Verifiable for DPMAsset<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<PVN>>("RECORD_PROVENANCE", Self::VT_RECORD_PROVENANCE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<DPMDerivedBuild>>("DERIVED_BUILD", Self::VT_DERIVED_BUILD, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<DPMRealismModel>>>>("COV_REALISM_MODELS", Self::VT_COV_REALISM_MODELS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SPW>>>>("SPACE_WEATHER", Self::VT_SPACE_WEATHER, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SW_DATA_SOURCE", Self::VT_SW_DATA_SOURCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SW_DATA_EPOCH", Self::VT_SW_DATA_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SW_INTERP_METHOD", Self::VT_SW_INTERP_METHOD, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<DPMDensityCorrection>>>>("DENSITY_CORRECTIONS", Self::VT_DENSITY_CORRECTIONS, false)?
             .finish();
         Ok(())
     }
@@ -1126,6 +1225,11 @@ pub struct DPMAssetArgs<'a> {
     pub RECORD_PROVENANCE: Option<::flatbuffers::WIPOffset<PVN<'a>>>,
     pub DERIVED_BUILD: Option<::flatbuffers::WIPOffset<DPMDerivedBuild<'a>>>,
     pub COV_REALISM_MODELS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<DPMRealismModel<'a>>>>>,
+    pub SPACE_WEATHER: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SPW<'a>>>>>,
+    pub SW_DATA_SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SW_DATA_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SW_INTERP_METHOD: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DENSITY_CORRECTIONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<DPMDensityCorrection<'a>>>>>,
 }
 
 impl<'a> Default for DPMAssetArgs<'a> {
@@ -1149,6 +1253,11 @@ impl<'a> Default for DPMAssetArgs<'a> {
             RECORD_PROVENANCE: None,
             DERIVED_BUILD: None,
             COV_REALISM_MODELS: None,
+            SPACE_WEATHER: None,
+            SW_DATA_SOURCE: None,
+            SW_DATA_EPOCH: None,
+            SW_INTERP_METHOD: None,
+            DENSITY_CORRECTIONS: None,
         }
     }
 }
@@ -1245,6 +1354,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> DPMAssetBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SPACE_WEATHER(&mut self, SPACE_WEATHER: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<SPW<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DPMAsset::VT_SPACE_WEATHER, SPACE_WEATHER);
+    }
+
+    #[inline]
+    pub fn add_SW_DATA_SOURCE(&mut self, SW_DATA_SOURCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DPMAsset::VT_SW_DATA_SOURCE, SW_DATA_SOURCE);
+    }
+
+    #[inline]
+    pub fn add_SW_DATA_EPOCH(&mut self, SW_DATA_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DPMAsset::VT_SW_DATA_EPOCH, SW_DATA_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_SW_INTERP_METHOD(&mut self, SW_INTERP_METHOD: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DPMAsset::VT_SW_INTERP_METHOD, SW_INTERP_METHOD);
+    }
+
+    #[inline]
+    pub fn add_DENSITY_CORRECTIONS(&mut self, DENSITY_CORRECTIONS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<DPMDensityCorrection<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DPMAsset::VT_DENSITY_CORRECTIONS, DENSITY_CORRECTIONS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> DPMAssetBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         DPMAssetBuilder {
@@ -1280,6 +1414,11 @@ impl ::core::fmt::Debug for DPMAsset<'_> {
         ds.field("RECORD_PROVENANCE", &self.RECORD_PROVENANCE());
         ds.field("DERIVED_BUILD", &self.DERIVED_BUILD());
         ds.field("COV_REALISM_MODELS", &self.COV_REALISM_MODELS());
+        ds.field("SPACE_WEATHER", &self.SPACE_WEATHER());
+        ds.field("SW_DATA_SOURCE", &self.SW_DATA_SOURCE());
+        ds.field("SW_DATA_EPOCH", &self.SW_DATA_EPOCH());
+        ds.field("SW_INTERP_METHOD", &self.SW_INTERP_METHOD());
+        ds.field("DENSITY_CORRECTIONS", &self.DENSITY_CORRECTIONS());
         ds.finish()
     }
 }
@@ -1304,6 +1443,11 @@ pub struct DPMAssetT {
     pub RECORD_PROVENANCE: Option<alloc::boxed::Box<PVNT>>,
     pub DERIVED_BUILD: Option<alloc::boxed::Box<DPMDerivedBuildT>>,
     pub COV_REALISM_MODELS: Option<alloc::vec::Vec<DPMRealismModelT>>,
+    pub SPACE_WEATHER: Option<alloc::vec::Vec<SPWT>>,
+    pub SW_DATA_SOURCE: Option<alloc::string::String>,
+    pub SW_DATA_EPOCH: Option<alloc::string::String>,
+    pub SW_INTERP_METHOD: Option<alloc::string::String>,
+    pub DENSITY_CORRECTIONS: Option<alloc::vec::Vec<DPMDensityCorrectionT>>,
 }
 
 impl Default for DPMAssetT {
@@ -1326,6 +1470,11 @@ impl Default for DPMAssetT {
             RECORD_PROVENANCE: None,
             DERIVED_BUILD: None,
             COV_REALISM_MODELS: None,
+            SPACE_WEATHER: None,
+            SW_DATA_SOURCE: None,
+            SW_DATA_EPOCH: None,
+            SW_INTERP_METHOD: None,
+            DENSITY_CORRECTIONS: None,
         }
     }
 }
@@ -1378,6 +1527,21 @@ impl DPMAssetT {
         let COV_REALISM_MODELS = self.COV_REALISM_MODELS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let SPACE_WEATHER = self.SPACE_WEATHER.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let SW_DATA_SOURCE = self.SW_DATA_SOURCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SW_DATA_EPOCH = self.SW_DATA_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SW_INTERP_METHOD = self.SW_INTERP_METHOD.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DENSITY_CORRECTIONS = self.DENSITY_CORRECTIONS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         DPMAsset::create(_fbb, &DPMAssetArgs{
             ASSET_KIND,
             TRANSPORT_KIND,
@@ -1396,6 +1560,11 @@ impl DPMAssetT {
             RECORD_PROVENANCE,
             DERIVED_BUILD,
             COV_REALISM_MODELS,
+            SPACE_WEATHER,
+            SW_DATA_SOURCE,
+            SW_DATA_EPOCH,
+            SW_INTERP_METHOD,
+            DENSITY_CORRECTIONS,
         })
     }
 }
@@ -1566,6 +1735,271 @@ impl DPMRealismModelT {
         DPMRealismModel::create(_fbb, &DPMRealismModelArgs{
             ID,
             REALISM,
+        })
+    }
+}
+
+pub enum DPMDensityCorrectionOffset {}
+
+/// One density correction of an asset: what the $OCM of each record that names
+/// it states in PERTURBATIONS DENSITY_CORRECTION and the three
+/// DENSITY_CORRECTION_ fields.
+#[derive(Copy, Clone, PartialEq)]
+pub struct DPMDensityCorrection<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for DPMDensityCorrection<'a> {
+    type Inner = DPMDensityCorrection<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> DPMDensityCorrection<'a> {
+    pub const VT_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_KIND: ::flatbuffers::VOffsetT = 6;
+    pub const VT_CID: ::flatbuffers::VOffsetT = 8;
+    pub const VT_NODE_TIMES_MS: ::flatbuffers::VOffsetT = 10;
+    pub const VT_NODE_LOG_DENSITY_SCALE_DIMENSIONLESS: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        DPMDensityCorrection { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args DPMDensityCorrectionArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<DPMDensityCorrection<'bldr>> {
+        let mut builder = DPMDensityCorrectionBuilder::new(_fbb);
+        if let Some(x) = args.NODE_LOG_DENSITY_SCALE_DIMENSIONLESS { builder.add_NODE_LOG_DENSITY_SCALE_DIMENSIONLESS(x); }
+        if let Some(x) = args.NODE_TIMES_MS { builder.add_NODE_TIMES_MS(x); }
+        if let Some(x) = args.CID { builder.add_CID(x); }
+        builder.add_ID(args.ID);
+        builder.add_KIND(args.KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> DPMDensityCorrectionT {
+        let ID = self.ID();
+        let KIND = self.KIND();
+        let CID = self.CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let NODE_TIMES_MS = self.NODE_TIMES_MS().map(|x| {
+            x.into_iter().collect()
+        });
+        let NODE_LOG_DENSITY_SCALE_DIMENSIONLESS = self.NODE_LOG_DENSITY_SCALE_DIMENSIONLESS().map(|x| {
+            x.into_iter().collect()
+        });
+        DPMDensityCorrectionT {
+            ID,
+            KIND,
+            CID,
+            NODE_TIMES_MS,
+            NODE_LOG_DENSITY_SCALE_DIMENSIONLESS,
+        }
+    }
+
+    /// The correction's number within the asset, 1 or more; a record names it.
+    #[inline]
+    pub fn ID(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(DPMDensityCorrection::VT_ID, Some(0)).unwrap()}
+    }
+
+    /// The correction, as $OCM PERTURBATIONS.DENSITY_CORRECTION. A reader refuses
+    /// NONE here, and a value it does not know.
+    #[inline]
+    pub fn KIND(&self) -> pcfDensityCorrection {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<pcfDensityCorrection>(DPMDensityCorrection::VT_KIND, Some(pcfDensityCorrection::NONE)).unwrap()}
+    }
+
+    /// CID of the $DCL whose nodes the two vectors copy, as $OCM
+    /// PERTURBATIONS.DENSITY_CORRECTION_CID; required. Provenance: not compared
+    /// at flight.
+    #[inline]
+    pub fn CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(DPMDensityCorrection::VT_CID, None)}
+    }
+
+    /// That $DCL's CORRECTION.NODE_TIMES_MS over the span of SPACE_WEATHER: UTC
+    /// Unix milliseconds, strictly increasing. $OCM
+    /// PERTURBATIONS.DENSITY_CORRECTION_NODE_TIMES_MS.
+    #[inline]
+    pub fn NODE_TIMES_MS(&self) -> Option<::flatbuffers::Vector<'a, i64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, i64>>>(DPMDensityCorrection::VT_NODE_TIMES_MS, None)}
+    }
+
+    /// One finite s = ln(rho / rho_NRLMSISE00) per NODE_TIMES_MS entry,
+    /// dimensionless, as that $DCL's
+    /// CORRECTION.NODE_LOG_DENSITY_SCALE_DIMENSIONLESS: linear between nodes,
+    /// held at the end values outside them. $OCM
+    /// PERTURBATIONS.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS.
+    #[inline]
+    pub fn NODE_LOG_DENSITY_SCALE_DIMENSIONLESS(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(DPMDensityCorrection::VT_NODE_LOG_DENSITY_SCALE_DIMENSIONLESS, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for DPMDensityCorrection<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<u16>("ID", Self::VT_ID, false)?
+            .visit_field::<pcfDensityCorrection>("KIND", Self::VT_KIND, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CID", Self::VT_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, i64>>>("NODE_TIMES_MS", Self::VT_NODE_TIMES_MS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("NODE_LOG_DENSITY_SCALE_DIMENSIONLESS", Self::VT_NODE_LOG_DENSITY_SCALE_DIMENSIONLESS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct DPMDensityCorrectionArgs<'a> {
+    pub ID: u16,
+    pub KIND: pcfDensityCorrection,
+    pub CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub NODE_TIMES_MS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, i64>>>,
+    pub NODE_LOG_DENSITY_SCALE_DIMENSIONLESS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+}
+
+impl<'a> Default for DPMDensityCorrectionArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        DPMDensityCorrectionArgs {
+            ID: 0,
+            KIND: pcfDensityCorrection::NONE,
+            CID: None,
+            NODE_TIMES_MS: None,
+            NODE_LOG_DENSITY_SCALE_DIMENSIONLESS: None,
+        }
+    }
+}
+
+pub struct DPMDensityCorrectionBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> DPMDensityCorrectionBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_ID(&mut self, ID: u16) {
+        self.fbb_.push_slot::<u16>(DPMDensityCorrection::VT_ID, ID, 0);
+    }
+
+    #[inline]
+    pub fn add_KIND(&mut self, KIND: pcfDensityCorrection) {
+        self.fbb_.push_slot::<pcfDensityCorrection>(DPMDensityCorrection::VT_KIND, KIND, pcfDensityCorrection::NONE);
+    }
+
+    #[inline]
+    pub fn add_CID(&mut self, CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DPMDensityCorrection::VT_CID, CID);
+    }
+
+    #[inline]
+    pub fn add_NODE_TIMES_MS(&mut self, NODE_TIMES_MS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , i64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DPMDensityCorrection::VT_NODE_TIMES_MS, NODE_TIMES_MS);
+    }
+
+    #[inline]
+    pub fn add_NODE_LOG_DENSITY_SCALE_DIMENSIONLESS(&mut self, NODE_LOG_DENSITY_SCALE_DIMENSIONLESS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DPMDensityCorrection::VT_NODE_LOG_DENSITY_SCALE_DIMENSIONLESS, NODE_LOG_DENSITY_SCALE_DIMENSIONLESS);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> DPMDensityCorrectionBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        DPMDensityCorrectionBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<DPMDensityCorrection<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for DPMDensityCorrection<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("DPMDensityCorrection");
+        ds.field("ID", &self.ID());
+        ds.field("KIND", &self.KIND());
+        ds.field("CID", &self.CID());
+        ds.field("NODE_TIMES_MS", &self.NODE_TIMES_MS());
+        ds.field("NODE_LOG_DENSITY_SCALE_DIMENSIONLESS", &self.NODE_LOG_DENSITY_SCALE_DIMENSIONLESS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct DPMDensityCorrectionT {
+    pub ID: u16,
+    pub KIND: pcfDensityCorrection,
+    pub CID: Option<alloc::string::String>,
+    pub NODE_TIMES_MS: Option<alloc::vec::Vec<i64>>,
+    pub NODE_LOG_DENSITY_SCALE_DIMENSIONLESS: Option<alloc::vec::Vec<f64>>,
+}
+
+impl Default for DPMDensityCorrectionT {
+    fn default() -> Self {
+        Self {
+            ID: 0,
+            KIND: pcfDensityCorrection::NONE,
+            CID: None,
+            NODE_TIMES_MS: None,
+            NODE_LOG_DENSITY_SCALE_DIMENSIONLESS: None,
+        }
+    }
+}
+
+impl DPMDensityCorrectionT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<DPMDensityCorrection<'b>> {
+        let ID = self.ID;
+        let KIND = self.KIND;
+        let CID = self.CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let NODE_TIMES_MS = self.NODE_TIMES_MS.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let NODE_LOG_DENSITY_SCALE_DIMENSIONLESS = self.NODE_LOG_DENSITY_SCALE_DIMENSIONLESS.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        DPMDensityCorrection::create(_fbb, &DPMDensityCorrectionArgs{
+            ID,
+            KIND,
+            CID,
+            NODE_TIMES_MS,
+            NODE_LOG_DENSITY_SCALE_DIMENSIONLESS,
         })
     }
 }

@@ -218,22 +218,95 @@ class DPMAsset extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// The daily space weather the asset's records fly under ($MOR
+    /// WEATHER_SOURCE RECORDS), stated once for the asset: exactly the
+    /// PERTURBATIONS.SPACE_WEATHER of each record's $OCM. One $SPW row per UTC
+    /// day, DATE ascending, no gap, from the day before the first day any of
+    /// those records is flown or was fitted through the last day. A record is
+    /// flown to the end of the last row's day and no further. Each row carries
+    /// DATE, F107_OBS, F107_OBS_CENTER81, AP_AVG and F107_DATA_TYPE; other SPW
+    /// fields unwritten. Records that need other rows belong to another asset.
+    /// Absent: no record of the asset reads daily rows.
+    /**
+     * @returnVectorOffset
+     */
+    public function getSPACE_WEATHER($j)
+    {
+        $o = $this->__offset(38);
+        $obj = new SPW();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSPACE_WEATHERLength()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Source of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_SOURCE.
+    public function getSW_DATA_SOURCE()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Epoch of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_EPOCH.
+    public function getSW_DATA_EPOCH()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// How SPACE_WEATHER is interpolated, as $OCM
+    /// PERTURBATIONS.SW_INTERP_METHOD.
+    public function getSW_INTERP_METHOD()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// The density corrections the asset's records name by ID ($MOR
+    /// DENSITY_CORRECTION_ID), each stated once with its nodes. IDs are 1 or
+    /// more and unique within the asset; a reader refuses a list that repeats
+    /// one.
+    /**
+     * @returnVectorOffset
+     */
+    public function getDENSITY_CORRECTIONS($j)
+    {
+        $o = $this->__offset(46);
+        $obj = new DPMDensityCorrection();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getDENSITY_CORRECTIONSLength()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startDPMAsset(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(17);
+        $builder->StartObject(22);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return DPMAsset
      */
-    public static function createDPMAsset(FlatBufferBuilder $builder, $ASSET_KIND, $TRANSPORT_KIND, $CID, $MULTIFORMAT_ADDRESS, $FILE_NAME, $FILE_ID, $TRANSPORT_PROTOCOL, $BYTE_LENGTH, $BYTE_SHA256, $DATA_ROOT, $SCHEMA_NAME, $SCHEMA_HASH, $CONTENT_KEY_ID, $THROUGH_SEQ, $RECORD_PROVENANCE, $DERIVED_BUILD, $COV_REALISM_MODELS)
+    public static function createDPMAsset(FlatBufferBuilder $builder, $ASSET_KIND, $TRANSPORT_KIND, $CID, $MULTIFORMAT_ADDRESS, $FILE_NAME, $FILE_ID, $TRANSPORT_PROTOCOL, $BYTE_LENGTH, $BYTE_SHA256, $DATA_ROOT, $SCHEMA_NAME, $SCHEMA_HASH, $CONTENT_KEY_ID, $THROUGH_SEQ, $RECORD_PROVENANCE, $DERIVED_BUILD, $COV_REALISM_MODELS, $SPACE_WEATHER, $SW_DATA_SOURCE, $SW_DATA_EPOCH, $SW_INTERP_METHOD, $DENSITY_CORRECTIONS)
     {
-        $builder->startObject(17);
+        $builder->startObject(22);
         self::addASSET_KIND($builder, $ASSET_KIND);
         self::addTRANSPORT_KIND($builder, $TRANSPORT_KIND);
         self::addCID($builder, $CID);
@@ -251,6 +324,11 @@ class DPMAsset extends Table
         self::addRECORD_PROVENANCE($builder, $RECORD_PROVENANCE);
         self::addDERIVED_BUILD($builder, $DERIVED_BUILD);
         self::addCOV_REALISM_MODELS($builder, $COV_REALISM_MODELS);
+        self::addSPACE_WEATHER($builder, $SPACE_WEATHER);
+        self::addSW_DATA_SOURCE($builder, $SW_DATA_SOURCE);
+        self::addSW_DATA_EPOCH($builder, $SW_DATA_EPOCH);
+        self::addSW_INTERP_METHOD($builder, $SW_INTERP_METHOD);
+        self::addDENSITY_CORRECTIONS($builder, $DENSITY_CORRECTIONS);
         $o = $builder->endObject();
         return $o;
     }
@@ -445,6 +523,104 @@ class DPMAsset extends Table
      * @return void
      */
     public static function startCOV_REALISM_MODELSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSPACE_WEATHER(FlatBufferBuilder $builder, $SPACE_WEATHER)
+    {
+        $builder->addOffsetX(17, $SPACE_WEATHER, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSPACE_WEATHERVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSPACE_WEATHERVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSW_DATA_SOURCE(FlatBufferBuilder $builder, $SW_DATA_SOURCE)
+    {
+        $builder->addOffsetX(18, $SW_DATA_SOURCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSW_DATA_EPOCH(FlatBufferBuilder $builder, $SW_DATA_EPOCH)
+    {
+        $builder->addOffsetX(19, $SW_DATA_EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSW_INTERP_METHOD(FlatBufferBuilder $builder, $SW_INTERP_METHOD)
+    {
+        $builder->addOffsetX(20, $SW_INTERP_METHOD, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addDENSITY_CORRECTIONS(FlatBufferBuilder $builder, $DENSITY_CORRECTIONS)
+    {
+        $builder->addOffsetX(21, $DENSITY_CORRECTIONS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createDENSITY_CORRECTIONSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startDENSITY_CORRECTIONSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
     }

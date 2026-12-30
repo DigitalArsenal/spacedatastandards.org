@@ -175,8 +175,9 @@ inline const char *EnumNamemorGravityField(morGravityField e) {
   return EnumNamesmorGravityField()[index];
 }
 
-/// The ordinals and meanings of $PCF pcfSolidTideModel: PERTURBATIONS.SOLID_TIDES_MODEL absent (NONE) or
-/// "IERS 2010" (IERS_2010).
+/// The solid tide a set flies with, PERTURBATIONS.SOLID_TIDES_MODEL of its $OCM: absent (NONE) or "IERS 2010"
+/// (IERS_2010). The names of $PCF pcfSolidTideModel, not its ordinals: 0 here is 1 there, 1 here is 2 there
+/// ($PCF has UNSPECIFIED at 0).
 enum morSolidTideModel : uint8_t {
   morSolidTideModel_NONE = 0,
   morSolidTideModel_IERS_2010 = 1,
@@ -248,6 +249,100 @@ inline const char *EnumNamemorRadiationModel(morRadiationModel e) {
   if (::flatbuffers::IsOutRange(e, morRadiationModel_UNSTATED, morRadiationModel_SPHERE_OUTPUT_MAP_ECOM2_Y0)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesmorRadiationModel()[index];
+}
+
+/// The atmosphere the drag of a set reads, PERTURBATIONS.ATMOSPHERIC_MODEL of its $OCM as the $ATM pair
+/// {MODEL, YEAR}. The ordinals are this enum's own: $PCF pcfAtmosphereFamily, named beside each, has other
+/// ordinals and no DTM2020. See "Atmosphere" above for what each may be combined with. Append new values only.
+enum morAtmosphereModel : uint8_t {
+  /// The theory's own: none for SGP4, {JXX, 1970} for SGP4XP and AP.
+  morAtmosphereModel_THEORY = 0,
+  /// {JXX, 1970}, Jacchia 1970. $PCF JACCHIA70 (8).
+  morAtmosphereModel_JXX_1970 = 1,
+  /// {NRLMSIS00E, 2000}, NRLMSISE-00. $PCF NRLMSISE00 (1).
+  morAtmosphereModel_NRLMSIS00E_2000 = 2,
+  /// {DTM_XX, 2020}, DTM2020. No $PCF value.
+  morAtmosphereModel_DTM2020 = 3,
+  /// {JB08, 2008}, Jacchia-Bowman 2008. $PCF JB2008 (6).
+  morAtmosphereModel_JB2008 = 4,
+  morAtmosphereModel_MIN = morAtmosphereModel_THEORY,
+  morAtmosphereModel_MAX = morAtmosphereModel_JB2008
+};
+
+inline const morAtmosphereModel (&EnumValuesmorAtmosphereModel())[5] {
+  static const morAtmosphereModel values[] = {
+    morAtmosphereModel_THEORY,
+    morAtmosphereModel_JXX_1970,
+    morAtmosphereModel_NRLMSIS00E_2000,
+    morAtmosphereModel_DTM2020,
+    morAtmosphereModel_JB2008
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesmorAtmosphereModel() {
+  static const char * const names[6] = {
+    "THEORY",
+    "JXX_1970",
+    "NRLMSIS00E_2000",
+    "DTM2020",
+    "JB2008",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamemorAtmosphereModel(morAtmosphereModel e) {
+  if (::flatbuffers::IsOutRange(e, morAtmosphereModel_THEORY, morAtmosphereModel_JB2008)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesmorAtmosphereModel()[index];
+}
+
+/// The ordinals and meanings of $PCF pcfWeatherSource, one for one: PERTURBATIONS.WEATHER_SOURCE of the $OCM,
+/// but for UNSPECIFIED. Append new values only, with $PCF's.
+enum morWeatherSource : uint8_t {
+  /// Not stated: the theory's own, which the $OCM states as NONE for SGP4 and THEORY_FLUX_MODEL for SGP4XP and
+  /// AP.
+  morWeatherSource_UNSPECIFIED = 0,
+  /// One set of fixed values for the whole arc. A record has no place for the values: never written, refused.
+  morWeatherSource_CONSTANT = 1,
+  /// The daily rows of the asset's $DPM DPMAsset.SPACE_WEATHER.
+  morWeatherSource_RECORDS = 2,
+  /// The theory's own generic flux model (SGP4XP and AP).
+  morWeatherSource_THEORY_FLUX_MODEL = 3,
+  /// No drag weather: SGP4's BSTAR.
+  morWeatherSource_NONE = 4,
+  morWeatherSource_MIN = morWeatherSource_UNSPECIFIED,
+  morWeatherSource_MAX = morWeatherSource_NONE
+};
+
+inline const morWeatherSource (&EnumValuesmorWeatherSource())[5] {
+  static const morWeatherSource values[] = {
+    morWeatherSource_UNSPECIFIED,
+    morWeatherSource_CONSTANT,
+    morWeatherSource_RECORDS,
+    morWeatherSource_THEORY_FLUX_MODEL,
+    morWeatherSource_NONE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesmorWeatherSource() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "CONSTANT",
+    "RECORDS",
+    "THEORY_FLUX_MODEL",
+    "NONE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamemorWeatherSource(morWeatherSource e) {
+  if (::flatbuffers::IsOutRange(e, morWeatherSource_UNSPECIFIED, morWeatherSource_NONE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesmorWeatherSource()[index];
 }
 
 /// A window of WINDOWS: served (its coefficients follow) or one no record serves, with the ordinals of
@@ -542,7 +637,14 @@ struct MOR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_COV_REALISM = 90,
     VT_COV_CALIBRATION_REFERENCE = 92,
     VT_COV_FACTOR = 94,
-    VT_COV_FACTOR_ENCODING = 96
+    VT_COV_FACTOR_ENCODING = 96,
+    VT_ATMOSPHERE_MODEL = 98,
+    VT_WEATHER_SOURCE = 100,
+    VT_DENSITY_CORRECTION_ID = 102,
+    VT_SEED_EPOCH_UNIX_US = 104,
+    VT_DENSITY_SENSITIVITY_KM_PER_DAY2 = 106,
+    VT_COV_SCALE_MIN = 108,
+    VT_COV_SCALE_MAX = 110
   };
   /// The object's NORAD catalog number, the join key to $CAT, $OMM and $OCM; 0 when it has none.
   uint32_t NORAD_CAT_ID() const {
@@ -762,6 +864,45 @@ struct MOR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   morCovFactorFormat COV_FACTOR_ENCODING() const {
     return static_cast<morCovFactorFormat>(GetField<uint8_t>(VT_COV_FACTOR_ENCODING, 0));
   }
+  /// The atmosphere the set's drag reads. THEORY: the theory's own.
+  morAtmosphereModel ATMOSPHERE_MODEL() const {
+    return static_cast<morAtmosphereModel>(GetField<uint8_t>(VT_ATMOSPHERE_MODEL, 0));
+  }
+  /// Where the space weather behind the drag comes from. UNSPECIFIED: the theory's own; RECORDS: the asset's
+  /// $DPM DPMAsset.SPACE_WEATHER, without which the record cannot be flown.
+  morWeatherSource WEATHER_SOURCE() const {
+    return static_cast<morWeatherSource>(GetField<uint8_t>(VT_WEATHER_SOURCE, 0));
+  }
+  /// The density correction the set flies under, among its asset's $DPM DPMAsset.DENSITY_CORRECTIONS, by ID;
+  /// 0: none. A record whose ID the asset does not list is refused, never flown uncorrected.
+  uint16_t DENSITY_CORRECTION_ID() const {
+    return GetField<uint16_t>(VT_DENSITY_CORRECTION_ID, 0);
+  }
+  /// Epoch of the element set this set was made from ($OCM SEED_SETS EPOCH), in the form of EPOCH_UNIX_US: the
+  /// age of the source set at a time t is t minus this. -9223372036854775807 is a sentinel meaning not stated,
+  /// as for OD_EPOCH_UNIX_US.
+  int64_t SEED_EPOCH_UNIX_US() const {
+    return GetField<int64_t>(VT_SEED_EPOCH_UNIX_US, -9223372036854775807LL);
+  }
+  /// How far a shift of the density moves the object along its track, km/day**2 per unit s, s = ln(rho /
+  /// rho_model) the dimensionless log-density shift: at D days after the start of the rate errors
+  /// (COV_PROPAGATION.NOISE_START_MINUTES after EPOCH_UNIX_US; EPOCH_UNIX_US itself without COV_PROPAGATION) a
+  /// constant shift s moves the object by DENSITY_SENSITIVITY_KM_PER_DAY2 * s * D**2 km along V of the UVW axes
+  /// (in-track, ahead positive), and by nothing before that start. The 1/2 of a constant acceleration is in the
+  /// value. It is the sensitivity alone: the sigma of s is NOT multiplied in; whoever forecasts the density
+  /// supplies it, once for all objects, because the shift is common to them. NaN when not stated.
+  double DENSITY_SENSITIVITY_KM_PER_DAY2() const {
+    return GetField<double>(VT_DENSITY_SENSITIVITY_KM_PER_DAY2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Least and greatest factor to multiply this covariance by to make it realistic ($OCM OCMCovarianceBlock,
+  /// CCSDS 502.0-B-3 COV_SCALE_MIN and COV_SCALE_MAX), dimensionless, on variances; the covariance here has
+  /// neither applied. NaN when not stated.
+  double COV_SCALE_MIN() const {
+    return GetField<double>(VT_COV_SCALE_MIN, std::numeric_limits<double>::quiet_NaN());
+  }
+  double COV_SCALE_MAX() const {
+    return GetField<double>(VT_COV_SCALE_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -823,6 +964,13 @@ struct MOR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_COV_FACTOR) &&
            verifier.VerifyVector(COV_FACTOR()) &&
            VerifyField<uint8_t>(verifier, VT_COV_FACTOR_ENCODING, 1) &&
+           VerifyField<uint8_t>(verifier, VT_ATMOSPHERE_MODEL, 1) &&
+           VerifyField<uint8_t>(verifier, VT_WEATHER_SOURCE, 1) &&
+           VerifyField<uint16_t>(verifier, VT_DENSITY_CORRECTION_ID, 2) &&
+           VerifyField<int64_t>(verifier, VT_SEED_EPOCH_UNIX_US, 8) &&
+           VerifyField<double>(verifier, VT_DENSITY_SENSITIVITY_KM_PER_DAY2, 8) &&
+           VerifyField<double>(verifier, VT_COV_SCALE_MIN, 8) &&
+           VerifyField<double>(verifier, VT_COV_SCALE_MAX, 8) &&
            verifier.EndTable();
   }
 };
@@ -972,6 +1120,27 @@ struct MORBuilder {
   void add_COV_FACTOR_ENCODING(morCovFactorFormat COV_FACTOR_ENCODING) {
     fbb_.AddElement<uint8_t>(MOR::VT_COV_FACTOR_ENCODING, static_cast<uint8_t>(COV_FACTOR_ENCODING), 0);
   }
+  void add_ATMOSPHERE_MODEL(morAtmosphereModel ATMOSPHERE_MODEL) {
+    fbb_.AddElement<uint8_t>(MOR::VT_ATMOSPHERE_MODEL, static_cast<uint8_t>(ATMOSPHERE_MODEL), 0);
+  }
+  void add_WEATHER_SOURCE(morWeatherSource WEATHER_SOURCE) {
+    fbb_.AddElement<uint8_t>(MOR::VT_WEATHER_SOURCE, static_cast<uint8_t>(WEATHER_SOURCE), 0);
+  }
+  void add_DENSITY_CORRECTION_ID(uint16_t DENSITY_CORRECTION_ID) {
+    fbb_.AddElement<uint16_t>(MOR::VT_DENSITY_CORRECTION_ID, DENSITY_CORRECTION_ID, 0);
+  }
+  void add_SEED_EPOCH_UNIX_US(int64_t SEED_EPOCH_UNIX_US) {
+    fbb_.AddElement<int64_t>(MOR::VT_SEED_EPOCH_UNIX_US, SEED_EPOCH_UNIX_US, -9223372036854775807LL);
+  }
+  void add_DENSITY_SENSITIVITY_KM_PER_DAY2(double DENSITY_SENSITIVITY_KM_PER_DAY2) {
+    fbb_.AddElement<double>(MOR::VT_DENSITY_SENSITIVITY_KM_PER_DAY2, DENSITY_SENSITIVITY_KM_PER_DAY2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_COV_SCALE_MIN(double COV_SCALE_MIN) {
+    fbb_.AddElement<double>(MOR::VT_COV_SCALE_MIN, COV_SCALE_MIN, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_COV_SCALE_MAX(double COV_SCALE_MAX) {
+    fbb_.AddElement<double>(MOR::VT_COV_SCALE_MAX, COV_SCALE_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit MORBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1031,8 +1200,19 @@ inline ::flatbuffers::Offset<MOR> CreateMOR(
     ::flatbuffers::Offset<CVR> COV_REALISM = 0,
     ::flatbuffers::Offset<::flatbuffers::String> COV_CALIBRATION_REFERENCE = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> COV_FACTOR = 0,
-    morCovFactorFormat COV_FACTOR_ENCODING = morCovFactorFormat_NONE) {
+    morCovFactorFormat COV_FACTOR_ENCODING = morCovFactorFormat_NONE,
+    morAtmosphereModel ATMOSPHERE_MODEL = morAtmosphereModel_THEORY,
+    morWeatherSource WEATHER_SOURCE = morWeatherSource_UNSPECIFIED,
+    uint16_t DENSITY_CORRECTION_ID = 0,
+    int64_t SEED_EPOCH_UNIX_US = -9223372036854775807LL,
+    double DENSITY_SENSITIVITY_KM_PER_DAY2 = std::numeric_limits<double>::quiet_NaN(),
+    double COV_SCALE_MIN = std::numeric_limits<double>::quiet_NaN(),
+    double COV_SCALE_MAX = std::numeric_limits<double>::quiet_NaN()) {
   MORBuilder builder_(_fbb);
+  builder_.add_COV_SCALE_MAX(COV_SCALE_MAX);
+  builder_.add_COV_SCALE_MIN(COV_SCALE_MIN);
+  builder_.add_DENSITY_SENSITIVITY_KM_PER_DAY2(DENSITY_SENSITIVITY_KM_PER_DAY2);
+  builder_.add_SEED_EPOCH_UNIX_US(SEED_EPOCH_UNIX_US);
   builder_.add_ECOM2_Y0(ECOM2_Y0);
   builder_.add_MEAN_MOTION_DDOT(MEAN_MOTION_DDOT);
   builder_.add_MEAN_MOTION_DOT(MEAN_MOTION_DOT);
@@ -1068,7 +1248,10 @@ inline ::flatbuffers::Offset<MOR> CreateMOR(
   builder_.add_ORIGINATOR(ORIGINATOR);
   builder_.add_INTERNATIONAL_DESIGNATOR(INTERNATIONAL_DESIGNATOR);
   builder_.add_NORAD_CAT_ID(NORAD_CAT_ID);
+  builder_.add_DENSITY_CORRECTION_ID(DENSITY_CORRECTION_ID);
   builder_.add_COV_REALISM_ID(COV_REALISM_ID);
+  builder_.add_WEATHER_SOURCE(WEATHER_SOURCE);
+  builder_.add_ATMOSPHERE_MODEL(ATMOSPHERE_MODEL);
   builder_.add_COV_FACTOR_ENCODING(COV_FACTOR_ENCODING);
   builder_.add_MESSAGE_STATUS(MESSAGE_STATUS);
   builder_.add_SOLAR_RAD_PRESSURE(SOLAR_RAD_PRESSURE);
@@ -1131,7 +1314,14 @@ inline ::flatbuffers::Offset<MOR> CreateMORDirect(
     ::flatbuffers::Offset<CVR> COV_REALISM = 0,
     const char *COV_CALIBRATION_REFERENCE = nullptr,
     const std::vector<uint8_t> *COV_FACTOR = nullptr,
-    morCovFactorFormat COV_FACTOR_ENCODING = morCovFactorFormat_NONE) {
+    morCovFactorFormat COV_FACTOR_ENCODING = morCovFactorFormat_NONE,
+    morAtmosphereModel ATMOSPHERE_MODEL = morAtmosphereModel_THEORY,
+    morWeatherSource WEATHER_SOURCE = morWeatherSource_UNSPECIFIED,
+    uint16_t DENSITY_CORRECTION_ID = 0,
+    int64_t SEED_EPOCH_UNIX_US = -9223372036854775807LL,
+    double DENSITY_SENSITIVITY_KM_PER_DAY2 = std::numeric_limits<double>::quiet_NaN(),
+    double COV_SCALE_MIN = std::numeric_limits<double>::quiet_NaN(),
+    double COV_SCALE_MAX = std::numeric_limits<double>::quiet_NaN()) {
   auto INTERNATIONAL_DESIGNATOR__ = INTERNATIONAL_DESIGNATOR ? _fbb.CreateString(INTERNATIONAL_DESIGNATOR) : 0;
   auto ORIGINATOR__ = ORIGINATOR ? _fbb.CreateString(ORIGINATOR) : 0;
   auto WINDOWS__ = WINDOWS ? _fbb.CreateVectorOfStructs<MORWindow>(*WINDOWS) : 0;
@@ -1189,7 +1379,14 @@ inline ::flatbuffers::Offset<MOR> CreateMORDirect(
       COV_REALISM,
       COV_CALIBRATION_REFERENCE__,
       COV_FACTOR__,
-      COV_FACTOR_ENCODING);
+      COV_FACTOR_ENCODING,
+      ATMOSPHERE_MODEL,
+      WEATHER_SOURCE,
+      DENSITY_CORRECTION_ID,
+      SEED_EPOCH_UNIX_US,
+      DENSITY_SENSITIVITY_KM_PER_DAY2,
+      COV_SCALE_MIN,
+      COV_SCALE_MAX);
 }
 
 inline const MOR *GetMOR(const void *buf) {

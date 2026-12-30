@@ -11,10 +11,13 @@
 //   b. an $OCM carrying a field the record cannot say is not reducible, by name, for every class the schema lists;
 //      the descriptive fields the schema lists are dropped and reported;
 //   c. the epoch converts both ways without loss, and refuses a leap second and a seventh fraction digit;
-//   d. the mirrored enums keep the ordinals and names of $OCM ocmMessageStatus, $PCF pcfSolidTideModel and $PPE
-//      ppeWindowStatus;
+//   d. the mirrored enums keep the ordinals and names of $OCM ocmMessageStatus, $PCF pcfWeatherSource and $PPE
+//      ppeWindowStatus; morSolidTideModel and morAtmosphereModel keep the correspondence with $PCF and $ATM they state;
 //   e. the committed 1.285.0 TypeScript bindings read the new $MPE and $DPM bytes with every existing field unchanged;
-//   f. sizes of the AP record: elements alone, with covariance, with one window of rows, with the fallback set.
+//   f. sizes of the AP record: elements alone, with covariance, with one window of rows, with the fallback set, on daily rows;
+//   g. (1.399.0, stack #4556) AP records on daily weather rows, a density correction, a seed epoch and a mixture: written,
+//      expanded with their asset's $DPM entry, reduced back unchanged; every combination the schema does not state, and
+//      every record whose asset lacks what it names, refused; what has no place in an $OCM reported beside it.
 // The real-catalog measurements are in schema/MOR/README.md.
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -263,7 +266,15 @@ try {
   // ---- d: mirrored enums -------------------------------------------------------------------------------------------
   const mirror = (ours, theirs, names) => { for (const n of names) assert.equal(ours[n], theirs[n], `d: ${n}`); };
   mirror(M.morMessageStatus, O.ocmMessageStatus, ['UNSPECIFIED', 'REAL', 'TEST']);
-  mirror(M.morSolidTideModel, O.pcfSolidTideModel, ['NONE', 'IERS_2010']);
+  mirror(M.morWeatherSource, O.pcfWeatherSource, Object.keys(O.pcfWeatherSource).filter((k) => Number.isNaN(Number(k))));
+  const names = (e) => Object.keys(e).filter((k) => Number.isNaN(Number(k)));
+  assert.deepEqual(names(M.morWeatherSource), names(O.pcfWeatherSource), 'd: every weather source, no other');
+  assert.deepEqual(names(M.morSolidTideModel).map((n) => [M.morSolidTideModel[n], O.pcfSolidTideModel[n]]), [[0, 1], [1, 2]], 'd: the solid tides, one below $PCF');
+  // the $PCF names schema/MOR/main.fbs gives, with their ordinals, and the $ATM pair of each
+  const F = O.pcfAtmosphereFamily, A = O.AtmosphericModelFamily;
+  assert.deepEqual(names(M.morAtmosphereModel).map((n) => M.morAtmosphereModel[n]), [0, 1, 2, 3, 4], 'd: the atmospheres');
+  assert.deepEqual([F.JACCHIA70, F.NRLMSISE00, F.DTM2020, F.JB2008], [8, 1, undefined, 6], 'd: $PCF atmospheres as the schema names them');
+  for (const n of names(M.morAtmosphereModel).slice(1)) { const [family, year] = C.ATMOSPHERE[M.morAtmosphereModel[n]]; assert.ok(A[family] !== undefined && n.endsWith(String(year)), `d: ${n} is {${family}, ${year}}`); }
   mirror(M.morWindowStatus, O.ppeWindowStatus, ['THEORY_REFUSED', 'TOLERANCE_NOT_HELD']);
   console.log('PASS d: mirrored enums keep their ordinals');
 
@@ -295,7 +306,8 @@ try {
   assert.equal(newDpm.ASSETS[0].RECORD_PROVENANCE.PRODUCER, provenance.PRODUCER);
   assert.deepEqual(newDpm.ASSETS[0].DERIVED_BUILD.BUILDER_DIGEST, buildStatement.BUILDER_DIGEST);
   assert.equal(newDpm.ASSETS[0].COV_REALISM_MODELS[0].REALISM.MODEL_ID, sharedRealism.MODEL_ID);
-  const newPlain = plain(newDpm); for (const a of newPlain.ASSETS) { delete a.RECORD_PROVENANCE; delete a.DERIVED_BUILD; delete a.COV_REALISM_MODELS; }
+  const newPlain = without(newDpm, ['STORAGE_BACKEND', 'ACCESS_POLICY', 'EXPIRES_AT_MS', 'REVISION_SEQ', 'REVOKED']); // appended after 1.285.0
+  for (const a of newPlain.ASSETS) { delete a.RECORD_PROVENANCE; delete a.DERIVED_BUILD; delete a.COV_REALISM_MODELS; for (const k of ['SPACE_WEATHER', 'SW_DATA_SOURCE', 'SW_DATA_EPOCH', 'SW_INTERP_METHOD', 'DENSITY_CORRECTIONS']) delete a[k]; }
   assert.deepEqual(plain(OD.DPM.getRootAsDPM(new fb.ByteBuffer(dpmBytes)).unpack()), newPlain, 'e: 1.285.0 reads the new $DPM');
   // the build request and its outcomes ($DRB)
   const R = await bundle(root, 'DRB', 'new');
@@ -322,6 +334,106 @@ try {
   assert.ok(withRows - base <= 490, `f: one window adds ${withRows - base} bytes`);
   assert.ok(withFallback - base <= 160, `f: the fallback set adds ${withFallback - base} bytes`);
   console.log(`PASS f: AP record ${base} bytes; with covariance ${withCov}; one window +${withRows - base}; fallback set +${withFallback - base}`);
+
+  // ---- g: daily weather rows, density correction, seed epoch, mixture (1.399.0) ---------------------------------------
+  // the asset as its $DPM entry says it, read back from the $DPM bytes
+  const day = (k) => new Date(Date.UTC(2026, 10, 15 + k)).toISOString().slice(0, 10);
+  const dailyRealism = Object.assign(new D.CVRT(), { ...sharedRealism, MIXTURE_COMPONENTS: [new D.CVRMixtureComponentT(0.9, 0.7), new D.CVRMixtureComponentT(0.1, 3.7)] });
+  const correctionNodes = [0, 1, 2, 3].map((k) => BigInt(Date.UTC(2026, 10, 15 + 3 * k)));
+  const dailyEntry = Object.assign(new D.DPMAssetT(), { CID: 'bafy-example-daily', SCHEMA_NAME: 'MOR.fbs',
+    RECORD_PROVENANCE: Object.assign(new D.PVNT(), provenance), DERIVED_BUILD: Object.assign(new D.DPMDerivedBuildT(), buildStatement),
+    COV_REALISM_MODELS: [new D.DPMRealismModelT(1, dailyRealism)],
+    SPACE_WEATHER: Array.from({ length: 12 }, (_, k) => Object.assign(new D.SPWT(), { DATE: day(k), F107_OBS: 150 + k, F107_OBS_CENTER81: 148.5, AP_AVG: 5 + k, F107_DATA_TYPE: k < 3 ? D.F107DataType.OBS : D.F107DataType.PRD })),
+    SW_DATA_SOURCE: 'example index service', SW_DATA_EPOCH: '2026-11-18T00:00:00', SW_INTERP_METHOD: 'NONE',
+    DENSITY_CORRECTIONS: [1, 2].map((id) => new D.DPMDensityCorrectionT(id, D.pcfDensityCorrection.DCA_COMMON_MODE, `bafy-example-dcl-${id}`, correctionNodes, [0.05 * id, -0.1 * id, 0.02, 0])) });
+  const dailyBytes = finish(Object.assign(new D.DPMT(), { DATASET_ID: 'example', UPDATE_ID: 'u-2', PROVIDER_PEER_ID: 'peer', PUBLISH_TIMESTAMP: '2026-11-18T09:00:00Z', ASSETS: [dailyEntry] }), '$DPM');
+  const [stated] = D.DPM.getRootAsDPM(new fb.ByteBuffer(dailyBytes)).unpack().ASSETS;
+  const assetOf = (a) => ({ provenance: a.RECORD_PROVENANCE, build: a.DERIVED_BUILD, recordDigest, realismModels: a.COV_REALISM_MODELS, spaceWeather: a.SPACE_WEATHER, weatherTexts: a, densityCorrections: a.DENSITY_CORRECTIONS });
+  const daily = assetOf(stated);
+  assert.deepEqual(plain(OD.DPM.getRootAsDPM(new fb.ByteBuffer(dailyBytes)).unpack()).ASSETS[0].CID, 'bafy-example-daily', 'g: 1.285.0 reads the new $DPM');
+  const SEED = EPOCH + 216000000000n; // the set's epoch opens the fit, 2.5 days before the seed's
+  const onRows = { ATMOSPHERE_MODEL: M.morAtmosphereModel.NRLMSIS00E_2000, WEATHER_SOURCE: M.morWeatherSource.RECORDS, SEED_EPOCH_UNIX_US: SEED };
+  const flown = {
+    'NRLMSISE-00 and correction 2': { ...onRows, DENSITY_CORRECTION_ID: 2 },
+    'NRLMSISE-00 uncorrected': onRows,
+    'Jacchia 1970 on the rows': { ...onRows, ATMOSPHERE_MODEL: M.morAtmosphereModel.JXX_1970 },
+    DTM2020: { ...onRows, ATMOSPHERE_MODEL: M.morAtmosphereModel.DTM2020 },
+    JB2008: { ...onRows, ATMOSPHERE_MODEL: M.morAtmosphereModel.JB2008 },
+    'the theory\'s own with a seed epoch': { SEED_EPOCH_UNIX_US: SEED },
+  };
+  const ocms = {};
+  for (const [name, patch] of Object.entries(flown)) {
+    const m = variant(patch);
+    const back = M.MOR.getSizePrefixedRootAsMOR(new fb.ByteBuffer(C.encode(fb, M, m))).unpack();
+    const d1 = []; C.diff(back, m, name, d1);
+    assert.deepEqual(d1, [], `g: ${name} reads back equal`);
+    const x = C.expand(back, daily, O);
+    assert.deepEqual([x.refused, x.unresolved, x.beside], [[], [], {}], `g: ${name} expands`);
+    ocms[name] = O.OCM.getRootAsOCM(new fb.ByteBuffer(finish(x.ocm, '$OCM'))).unpack();
+    const r = C.reduce(ocms[name], daily, O, M);
+    assert.deepEqual([r.problems, r.dropped], [[], []], `g: ${name}'s $OCM reduces, nothing dropped`);
+    r.mor.FALLBACK = m.FALLBACK;
+    const d2 = []; C.diff(r.mor, m, name, d2);
+    assert.deepEqual(d2, [], `g: ${name} reduces to the same record`);
+  }
+  const p = ocms['NRLMSISE-00 and correction 2'].PERTURBATIONS;
+  assert.deepEqual([p.ATMOSPHERIC_MODEL.MODEL, p.ATMOSPHERIC_MODEL.YEAR, p.WEATHER_SOURCE, p.SPACE_WEATHER.length, p.SPACE_WEATHER[0].DATE, p.SPACE_WEATHER[11].F107_OBS, p.SW_DATA_SOURCE, p.SW_DATA_EPOCH, p.SW_INTERP_METHOD],
+    [A.NRLMSIS00E, 2000, O.pcfWeatherSource.RECORDS, 12, '2026-11-15', 161, 'example index service', '2026-11-18T00:00:00', 'NONE'], 'g: the asset\'s rows and texts');
+  assert.deepEqual([p.DENSITY_CORRECTION, p.DENSITY_CORRECTION_CID, p.DENSITY_CORRECTION_NODE_TIMES_MS, p.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS],
+    [O.pcfDensityCorrection.DCA_COMMON_MODE, 'bafy-example-dcl-2', correctionNodes, [0.1, -0.2, 0.02, 0]], 'g: the correction the ID names');
+  assert.deepEqual(ocms.DTM2020.PERTURBATIONS.ATMOSPHERIC_MODEL.MODEL, A.DTM_XX);
+  assert.deepEqual(ocms.JB2008.PERTURBATIONS.ATMOSPHERIC_MODEL.MODEL, A.JB08);
+  const [seedSet] = ocms.DTM2020.SEED_SETS;
+  assert.deepEqual([seedSet.NORAD_CAT_ID, seedSet.EPOCH, seedSet.CREATION_DATE], [90001, '2026-11-19T00:34:56.123456', null], 'g: the seed set\'s epoch (stack #2884)');
+  assert.deepEqual(ocms.DTM2020.COV_REALISM[0].MIXTURE_COMPONENTS.map((c) => [c.WEIGHT, c.SCALE]), [[0.9, 0.7], [0.1, 3.7]], 'g: the mixture of the named model');
+  // the theory's own, said in words, is the same $OCM and reduces to the defaults
+  const words = [[ap, { WEATHER_SOURCE: 3 }], [ap, { ATMOSPHERE_MODEL: 1, WEATHER_SOURCE: 3 }], [sgp4, { WEATHER_SOURCE: 4 }]];
+  for (const [m, patch] of words) {
+    const said = Object.assign(Object.create(Object.getPrototypeOf(m)), m, patch), d = [];
+    C.diff(C.expand(said, asset, O).ocm, C.expand(m, asset, O).ocm, 'OCM', d);
+    assert.deepEqual(d, [], 'g: the theory\'s own in words is the same $OCM');
+  }
+  // refused: a combination the schema does not state, a value nobody knows, an asset without what the record names
+  const bad = [
+    [{ ATMOSPHERE_MODEL: 2 }, daily], [{ WEATHER_SOURCE: 2 }, daily], [{ ...onRows, WEATHER_SOURCE: 1 }, daily], [{ ...onRows, WEATHER_SOURCE: 3 }, daily], [{ ...onRows, WEATHER_SOURCE: 4 }, daily],
+    [{ DENSITY_CORRECTION_ID: 1 }, daily], [{ ...onRows, ATMOSPHERE_MODEL: 3, DENSITY_CORRECTION_ID: 1 }, daily],
+    [{ ...onRows, ATMOSPHERE_MODEL: 9 }, daily], [{ ...onRows, WEATHER_SOURCE: 9 }, daily],
+    [onRows, asset], [onRows, null], [{ ...onRows, DENSITY_CORRECTION_ID: 3 }, daily],
+    [{ ...onRows, DENSITY_CORRECTION_ID: 1 }, { ...daily, densityCorrections: [stated.DENSITY_CORRECTIONS[0], stated.DENSITY_CORRECTIONS[0]] }],
+    [{ ...onRows, DENSITY_CORRECTION_ID: 1 }, { ...daily, densityCorrections: [Object.assign(new D.DPMDensityCorrectionT(), stated.DENSITY_CORRECTIONS[0], { KIND: 0 })] }],
+  ];
+  for (const [patch, a] of bad) assert.ok(C.expand(variant(patch), a, O).refused.length > 0, `g: refused, never flown under another atmosphere: ${JSON.stringify(patch, (_k, v) => (typeof v === 'bigint' ? String(v) : v))}`);
+  for (const m of [sgp4, xp]) assert.ok(C.expand(Object.assign(Object.create(Object.getPrototypeOf(m)), m, onRows), daily, O).refused.length > 0, 'g: daily rows are for AP');
+  assert.ok(C.invalid(Object.assign(M.MOR.getSizePrefixedRootAsMOR(new fb.ByteBuffer(updateBytes)).unpack(), { SEED_EPOCH_UNIX_US: SEED })).includes('ROWS_ONLY states SEED_EPOCH_UNIX_US'), 'g: a rows-only record states none of it');
+  // an $OCM whose rows, texts, correction or seed the asset and the record cannot say stays an $OCM
+  const full = 'NRLMSISE-00 and correction 2';
+  const change = (fn) => { const o = O.OCM.getRootAsOCM(new fb.ByteBuffer(finish(ocms[full], '$OCM'))).unpack(); fn(o); return C.reduce(o, daily, O, M); };
+  const stays = {
+    'another row': (o) => { o.PERTURBATIONS.SPACE_WEATHER[4].F107_OBS += 1; },
+    'a row less': (o) => { o.PERTURBATIONS.SPACE_WEATHER.pop(); },
+    'another weather text': (o) => { o.PERTURBATIONS.SW_DATA_SOURCE = 'another service'; },
+    'a node the asset does not have': (o) => { o.PERTURBATIONS.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS[1] = 0.3; },
+    'another $DCL': (o) => { o.PERTURBATIONS.DENSITY_CORRECTION_CID = 'bafy-other'; },
+    'fixed weather': (o) => { o.PERTURBATIONS.WEATHER_SOURCE = O.pcfWeatherSource.CONSTANT; },
+    'an atmosphere with no value here': (o) => { o.PERTURBATIONS.ATMOSPHERIC_MODEL.YEAR = 2021; },
+    'two seed sets': (o) => { o.SEED_SETS.push(o.SEED_SETS[0]); },
+    'the seed set of another object': (o) => { o.SEED_SETS[0].NORAD_CAT_ID = 90002; },
+    'a seed set without an epoch': (o) => { o.SEED_SETS[0].EPOCH = null; },
+  };
+  for (const [name, fn] of Object.entries(stays)) { const r = change(fn); assert.ok(r.mor === null && r.problems.length > 0, `g: an $OCM with ${name} is not reducible`); }
+  const named = change((o) => { Object.assign(o.SEED_SETS[0], { CREATION_DATE: '2026-11-19T04:00:00', MESSAGE_ID: '123456789' }); });
+  assert.deepEqual([named.problems, named.dropped.sort(), named.mor.SEED_EPOCH_UNIX_US], [[], ['SEED_SETS.CREATION_DATE', 'SEED_SETS.MESSAGE_ID'], SEED], 'g: a seed set\'s descriptive fields are dropped and reported');
+  // no place in an $OCM: reported beside it
+  const extra = { DENSITY_SENSITIVITY_KM_PER_DAY2: -1.75, COV_SCALE_MIN: 0.8, COV_SCALE_MAX: 0 };
+  const extraBack = M.MOR.getSizePrefixedRootAsMOR(new fb.ByteBuffer(C.encode(fb, M, variant({ ...onRows, ...extra })))).unpack();
+  assert.deepEqual(C.expand(extraBack, daily, O).beside, extra, 'g: the sensitivity and the two factors come beside the $OCM, a stated 0 too');
+  // a realism entry of the record's own keeps its mixture
+  const own = variant({ COV_REALISM_ID: 0, COV_REALISM: Object.assign(new M.CVRT(), { MODEL_ID: 'own', MIXTURE_COMPONENTS: [new M.CVRMixtureComponentT(0.95, 0.9), new M.CVRMixtureComponentT(0.05, 2.9)] }) });
+  const ownBack = M.MOR.getSizePrefixedRootAsMOR(new fb.ByteBuffer(C.encode(fb, M, own))).unpack();
+  assert.deepEqual(ownBack.COV_REALISM.MIXTURE_COMPONENTS.map((c) => [c.WEIGHT, c.SCALE]), [[0.95, 0.9], [0.05, 2.9]], 'g: the record\'s own mixture');
+  const dailySize = size((m) => { none(m); Object.assign(m, onRows, { DENSITY_CORRECTION_ID: 2 }); }), everySize = size((m) => { none(m); Object.assign(m, onRows, extra, { DENSITY_CORRECTION_ID: 2 }); });
+  assert.ok(dailySize - base <= 48 && everySize - base <= 72, `g: ${base}, ${dailySize}, ${everySize} bytes`);
+  console.log(`PASS g: ${Object.keys(flown).length} records on daily rows and with a seed epoch expand and reduce back; ${bad.length + 2} refused; ${Object.keys(stays).length} $OCM classes stay $OCM; atmosphere, correction and seed add ${dailySize - base} bytes to a record, all seven fields ${everySize - base}`);
   console.log('PASS mor-record');
 } finally {
   cleanup();

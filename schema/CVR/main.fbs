@@ -1,5 +1,5 @@
-// Hash: ce8186d300a9b1ef3f3be0c8f0e26e31fe8bce0a7b57c6905a9a9f0cba4c23f8
-// Version: 1.245.2
+// Hash: b5c9570c29d80bec20c0580d78a1b1a55847ab315cb8f399f49c449cfe685283
+// Version: 1.245.3
 // -----------------------------------END_HEADER
 // Covariance Realism (CVR)
 //
@@ -50,6 +50,17 @@ enum covarianceRule : byte {
   /// never establishes calibration. HISTORY_* and SHRINKAGE_WEIGHT carry
   /// fitting evidence; SAMPLES/OBJECTS/SCALE_FACTOR retain their meanings.
   EmpiricalHistoryShrunk = 5
+}
+
+/// One Gaussian of a mixture that states heavier tails than the covariance
+/// alone (CVR MIXTURE_COMPONENTS).
+table CVRMixtureComponent {
+  /// The component's share of the probability, dimensionless: above 0, at most
+  /// 1. The weights of one mixture sum to 1.
+  WEIGHT: double;
+  /// Factor on the covariance for this component, dimensionless, above 0. It
+  /// multiplies variances, as SCALE_FACTOR does, not sigmas.
+  SCALE: double;
 }
 
 /// Covariance Realism
@@ -134,6 +145,19 @@ table CVR {
   COVERAGE_3_SIGMA_AXIS1: double = nan;
   COVERAGE_3_SIGMA_AXIS2: double = nan;
   COVERAGE_3_SIGMA_AXIS3: double = nan;
+  /// The error distribution as a mixture of Gaussians about the same mean, for
+  /// errors with heavier tails than one Gaussian: with P the covariance as the
+  /// record carries it, SCALE_FACTOR already in it, and at the time it is used,
+  /// the density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of
+  /// objects 1 and 2 with independent errors is then
+  /// Pc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with
+  /// w_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component
+  /// of WEIGHT 1 and SCALE 1. The mixture's own covariance is
+  /// (sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test
+  /// figures above are those of P. Empty: one Gaussian, N(0, P). A reader
+  /// refuses a mixture whose weights do not sum to 1 within 1e-9, or with a
+  /// WEIGHT or SCALE that is not finite and above 0.
+  MIXTURE_COMPONENTS: [CVRMixtureComponent];
 }
 
 root_type CVR;

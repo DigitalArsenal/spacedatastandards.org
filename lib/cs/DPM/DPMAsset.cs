@@ -143,6 +143,48 @@ public struct DPMAsset : IFlatbufferObject
   /// repeats one.
   public DPMRealismModel? COV_REALISM_MODELS(int j) { int o = __p.__offset(36); return o != 0 ? (DPMRealismModel?)(new DPMRealismModel()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int COV_REALISM_MODELSLength { get { int o = __p.__offset(36); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// The daily space weather the asset's records fly under ($MOR
+  /// WEATHER_SOURCE RECORDS), stated once for the asset: exactly the
+  /// PERTURBATIONS.SPACE_WEATHER of each record's $OCM. One $SPW row per UTC
+  /// day, DATE ascending, no gap, from the day before the first day any of
+  /// those records is flown or was fitted through the last day. A record is
+  /// flown to the end of the last row's day and no further. Each row carries
+  /// DATE, F107_OBS, F107_OBS_CENTER81, AP_AVG and F107_DATA_TYPE; other SPW
+  /// fields unwritten. Records that need other rows belong to another asset.
+  /// Absent: no record of the asset reads daily rows.
+  public SPW? SPACE_WEATHER(int j) { int o = __p.__offset(38); return o != 0 ? (SPW?)(new SPW()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int SPACE_WEATHERLength { get { int o = __p.__offset(38); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Source of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_SOURCE.
+  public string SW_DATA_SOURCE { get { int o = __p.__offset(40); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSW_DATA_SOURCEBytes() { return __p.__vector_as_span<byte>(40, 1); }
+#else
+  public ArraySegment<byte>? GetSW_DATA_SOURCEBytes() { return __p.__vector_as_arraysegment(40); }
+#endif
+  public byte[] GetSW_DATA_SOURCEArray() { return __p.__vector_as_array<byte>(40); }
+  /// Epoch of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_EPOCH.
+  public string SW_DATA_EPOCH { get { int o = __p.__offset(42); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSW_DATA_EPOCHBytes() { return __p.__vector_as_span<byte>(42, 1); }
+#else
+  public ArraySegment<byte>? GetSW_DATA_EPOCHBytes() { return __p.__vector_as_arraysegment(42); }
+#endif
+  public byte[] GetSW_DATA_EPOCHArray() { return __p.__vector_as_array<byte>(42); }
+  /// How SPACE_WEATHER is interpolated, as $OCM
+  /// PERTURBATIONS.SW_INTERP_METHOD.
+  public string SW_INTERP_METHOD { get { int o = __p.__offset(44); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSW_INTERP_METHODBytes() { return __p.__vector_as_span<byte>(44, 1); }
+#else
+  public ArraySegment<byte>? GetSW_INTERP_METHODBytes() { return __p.__vector_as_arraysegment(44); }
+#endif
+  public byte[] GetSW_INTERP_METHODArray() { return __p.__vector_as_array<byte>(44); }
+  /// The density corrections the asset's records name by ID ($MOR
+  /// DENSITY_CORRECTION_ID), each stated once with its nodes. IDs are 1 or
+  /// more and unique within the asset; a reader refuses a list that repeats
+  /// one.
+  public DPMDensityCorrection? DENSITY_CORRECTIONS(int j) { int o = __p.__offset(46); return o != 0 ? (DPMDensityCorrection?)(new DPMDensityCorrection()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int DENSITY_CORRECTIONSLength { get { int o = __p.__offset(46); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<DPMAsset> CreateDPMAsset(FlatBufferBuilder builder,
       publicationAssetKind ASSET_KIND = publicationAssetKind.OTHER,
@@ -161,10 +203,20 @@ public struct DPMAsset : IFlatbufferObject
       ulong THROUGH_SEQ = 0,
       Offset<PVN> RECORD_PROVENANCEOffset = default(Offset<PVN>),
       Offset<DPMDerivedBuild> DERIVED_BUILDOffset = default(Offset<DPMDerivedBuild>),
-      VectorOffset COV_REALISM_MODELSOffset = default(VectorOffset)) {
-    builder.StartTable(17);
+      VectorOffset COV_REALISM_MODELSOffset = default(VectorOffset),
+      VectorOffset SPACE_WEATHEROffset = default(VectorOffset),
+      StringOffset SW_DATA_SOURCEOffset = default(StringOffset),
+      StringOffset SW_DATA_EPOCHOffset = default(StringOffset),
+      StringOffset SW_INTERP_METHODOffset = default(StringOffset),
+      VectorOffset DENSITY_CORRECTIONSOffset = default(VectorOffset)) {
+    builder.StartTable(22);
     DPMAsset.AddTHROUGH_SEQ(builder, THROUGH_SEQ);
     DPMAsset.AddBYTE_LENGTH(builder, BYTE_LENGTH);
+    DPMAsset.AddDENSITY_CORRECTIONS(builder, DENSITY_CORRECTIONSOffset);
+    DPMAsset.AddSW_INTERP_METHOD(builder, SW_INTERP_METHODOffset);
+    DPMAsset.AddSW_DATA_EPOCH(builder, SW_DATA_EPOCHOffset);
+    DPMAsset.AddSW_DATA_SOURCE(builder, SW_DATA_SOURCEOffset);
+    DPMAsset.AddSPACE_WEATHER(builder, SPACE_WEATHEROffset);
     DPMAsset.AddCOV_REALISM_MODELS(builder, COV_REALISM_MODELSOffset);
     DPMAsset.AddDERIVED_BUILD(builder, DERIVED_BUILDOffset);
     DPMAsset.AddRECORD_PROVENANCE(builder, RECORD_PROVENANCEOffset);
@@ -183,7 +235,7 @@ public struct DPMAsset : IFlatbufferObject
     return DPMAsset.EndDPMAsset(builder);
   }
 
-  public static void StartDPMAsset(FlatBufferBuilder builder) { builder.StartTable(17); }
+  public static void StartDPMAsset(FlatBufferBuilder builder) { builder.StartTable(22); }
   public static void AddASSET_KIND(FlatBufferBuilder builder, publicationAssetKind ASSET_KIND) { builder.AddSbyte(0, (sbyte)ASSET_KIND, 3); }
   public static void AddTRANSPORT_KIND(FlatBufferBuilder builder, dpmTransportKind TRANSPORT_KIND) { builder.AddSbyte(1, (sbyte)TRANSPORT_KIND, 0); }
   public static void AddCID(FlatBufferBuilder builder, StringOffset CIDOffset) { builder.AddOffset(2, CIDOffset.Value, 0); }
@@ -206,6 +258,21 @@ public struct DPMAsset : IFlatbufferObject
   public static VectorOffset CreateCOV_REALISM_MODELSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<DPMRealismModel>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateCOV_REALISM_MODELSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<DPMRealismModel>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartCOV_REALISM_MODELSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddSPACE_WEATHER(FlatBufferBuilder builder, VectorOffset SPACE_WEATHEROffset) { builder.AddOffset(17, SPACE_WEATHEROffset.Value, 0); }
+  public static VectorOffset CreateSPACE_WEATHERVector(FlatBufferBuilder builder, Offset<SPW>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateSPACE_WEATHERVectorBlock(FlatBufferBuilder builder, Offset<SPW>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSPACE_WEATHERVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<SPW>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSPACE_WEATHERVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SPW>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSPACE_WEATHERVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddSW_DATA_SOURCE(FlatBufferBuilder builder, StringOffset SW_DATA_SOURCEOffset) { builder.AddOffset(18, SW_DATA_SOURCEOffset.Value, 0); }
+  public static void AddSW_DATA_EPOCH(FlatBufferBuilder builder, StringOffset SW_DATA_EPOCHOffset) { builder.AddOffset(19, SW_DATA_EPOCHOffset.Value, 0); }
+  public static void AddSW_INTERP_METHOD(FlatBufferBuilder builder, StringOffset SW_INTERP_METHODOffset) { builder.AddOffset(20, SW_INTERP_METHODOffset.Value, 0); }
+  public static void AddDENSITY_CORRECTIONS(FlatBufferBuilder builder, VectorOffset DENSITY_CORRECTIONSOffset) { builder.AddOffset(21, DENSITY_CORRECTIONSOffset.Value, 0); }
+  public static VectorOffset CreateDENSITY_CORRECTIONSVector(FlatBufferBuilder builder, Offset<DPMDensityCorrection>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateDENSITY_CORRECTIONSVectorBlock(FlatBufferBuilder builder, Offset<DPMDensityCorrection>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateDENSITY_CORRECTIONSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<DPMDensityCorrection>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateDENSITY_CORRECTIONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<DPMDensityCorrection>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartDENSITY_CORRECTIONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<DPMAsset> EndDPMAsset(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<DPMAsset>(o);
@@ -234,6 +301,13 @@ public struct DPMAsset : IFlatbufferObject
     _o.DERIVED_BUILD = this.DERIVED_BUILD.HasValue ? this.DERIVED_BUILD.Value.UnPack() : null;
     _o.COV_REALISM_MODELS = new List<DPMRealismModelT>();
     for (var _j = 0; _j < this.COV_REALISM_MODELSLength; ++_j) {_o.COV_REALISM_MODELS.Add(this.COV_REALISM_MODELS(_j).HasValue ? this.COV_REALISM_MODELS(_j).Value.UnPack() : null);}
+    _o.SPACE_WEATHER = new List<SPWT>();
+    for (var _j = 0; _j < this.SPACE_WEATHERLength; ++_j) {_o.SPACE_WEATHER.Add(this.SPACE_WEATHER(_j).HasValue ? this.SPACE_WEATHER(_j).Value.UnPack() : null);}
+    _o.SW_DATA_SOURCE = this.SW_DATA_SOURCE;
+    _o.SW_DATA_EPOCH = this.SW_DATA_EPOCH;
+    _o.SW_INTERP_METHOD = this.SW_INTERP_METHOD;
+    _o.DENSITY_CORRECTIONS = new List<DPMDensityCorrectionT>();
+    for (var _j = 0; _j < this.DENSITY_CORRECTIONSLength; ++_j) {_o.DENSITY_CORRECTIONS.Add(this.DENSITY_CORRECTIONS(_j).HasValue ? this.DENSITY_CORRECTIONS(_j).Value.UnPack() : null);}
   }
   public static Offset<DPMAsset> Pack(FlatBufferBuilder builder, DPMAssetT _o) {
     if (_o == null) return default(Offset<DPMAsset>);
@@ -255,6 +329,21 @@ public struct DPMAsset : IFlatbufferObject
       for (var _j = 0; _j < __COV_REALISM_MODELS.Length; ++_j) { __COV_REALISM_MODELS[_j] = DPMRealismModel.Pack(builder, _o.COV_REALISM_MODELS[_j]); }
       _COV_REALISM_MODELS = CreateCOV_REALISM_MODELSVector(builder, __COV_REALISM_MODELS);
     }
+    var _SPACE_WEATHER = default(VectorOffset);
+    if (_o.SPACE_WEATHER != null) {
+      var __SPACE_WEATHER = new Offset<SPW>[_o.SPACE_WEATHER.Count];
+      for (var _j = 0; _j < __SPACE_WEATHER.Length; ++_j) { __SPACE_WEATHER[_j] = SPW.Pack(builder, _o.SPACE_WEATHER[_j]); }
+      _SPACE_WEATHER = CreateSPACE_WEATHERVector(builder, __SPACE_WEATHER);
+    }
+    var _SW_DATA_SOURCE = _o.SW_DATA_SOURCE == null ? default(StringOffset) : builder.CreateString(_o.SW_DATA_SOURCE);
+    var _SW_DATA_EPOCH = _o.SW_DATA_EPOCH == null ? default(StringOffset) : builder.CreateString(_o.SW_DATA_EPOCH);
+    var _SW_INTERP_METHOD = _o.SW_INTERP_METHOD == null ? default(StringOffset) : builder.CreateString(_o.SW_INTERP_METHOD);
+    var _DENSITY_CORRECTIONS = default(VectorOffset);
+    if (_o.DENSITY_CORRECTIONS != null) {
+      var __DENSITY_CORRECTIONS = new Offset<DPMDensityCorrection>[_o.DENSITY_CORRECTIONS.Count];
+      for (var _j = 0; _j < __DENSITY_CORRECTIONS.Length; ++_j) { __DENSITY_CORRECTIONS[_j] = DPMDensityCorrection.Pack(builder, _o.DENSITY_CORRECTIONS[_j]); }
+      _DENSITY_CORRECTIONS = CreateDENSITY_CORRECTIONSVector(builder, __DENSITY_CORRECTIONS);
+    }
     return CreateDPMAsset(
       builder,
       _o.ASSET_KIND,
@@ -273,7 +362,12 @@ public struct DPMAsset : IFlatbufferObject
       _o.THROUGH_SEQ,
       _RECORD_PROVENANCE,
       _DERIVED_BUILD,
-      _COV_REALISM_MODELS);
+      _COV_REALISM_MODELS,
+      _SPACE_WEATHER,
+      _SW_DATA_SOURCE,
+      _SW_DATA_EPOCH,
+      _SW_INTERP_METHOD,
+      _DENSITY_CORRECTIONS);
   }
 }
 
@@ -296,6 +390,11 @@ public class DPMAssetT
   public PVNT RECORD_PROVENANCE { get; set; }
   public DPMDerivedBuildT DERIVED_BUILD { get; set; }
   public List<DPMRealismModelT> COV_REALISM_MODELS { get; set; }
+  public List<SPWT> SPACE_WEATHER { get; set; }
+  public string SW_DATA_SOURCE { get; set; }
+  public string SW_DATA_EPOCH { get; set; }
+  public string SW_INTERP_METHOD { get; set; }
+  public List<DPMDensityCorrectionT> DENSITY_CORRECTIONS { get; set; }
 
   public DPMAssetT() {
     this.ASSET_KIND = publicationAssetKind.OTHER;
@@ -315,6 +414,11 @@ public class DPMAssetT
     this.RECORD_PROVENANCE = null;
     this.DERIVED_BUILD = null;
     this.COV_REALISM_MODELS = null;
+    this.SPACE_WEATHER = null;
+    this.SW_DATA_SOURCE = null;
+    this.SW_DATA_EPOCH = null;
+    this.SW_INTERP_METHOD = null;
+    this.DENSITY_CORRECTIONS = null;
   }
 }
 
@@ -341,6 +445,11 @@ static public class DPMAssetVerify
       && verifier.VerifyTable(tablePos, 32 /*RECORD_PROVENANCE*/, PVNVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 34 /*DERIVED_BUILD*/, DPMDerivedBuildVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 36 /*COV_REALISM_MODELS*/, DPMRealismModelVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 38 /*SPACE_WEATHER*/, SPWVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 40 /*SW_DATA_SOURCE*/, false)
+      && verifier.VerifyString(tablePos, 42 /*SW_DATA_EPOCH*/, false)
+      && verifier.VerifyString(tablePos, 44 /*SW_INTERP_METHOD*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 46 /*DENSITY_CORRECTIONS*/, DPMDensityCorrectionVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -236,6 +236,11 @@ public struct DPMAsset: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     static let RECORD_PROVENANCE: VOffset = 32
     static let DERIVED_BUILD: VOffset = 34
     static let COV_REALISM_MODELS: VOffset = 36
+    static let SPACE_WEATHER: VOffset = 38
+    static let SW_DATA_SOURCE: VOffset = 40
+    static let SW_DATA_EPOCH: VOffset = 42
+    static let SW_INTERP_METHOD: VOffset = 44
+    static let DENSITY_CORRECTIONS: VOffset = 46
   }
 
   ///  Asset role.
@@ -312,7 +317,32 @@ public struct DPMAsset: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
   ///  1 or more and unique within the asset; a reader refuses a list that
   ///  repeats one.
   public var COV_REALISM_MODELS: FlatbufferVector<DPMRealismModel> { return _accessor.vector(at: VT.COV_REALISM_MODELS, byteSize: 4) }
-  public static func startDPMAsset(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
+  ///  The daily space weather the asset's records fly under ($MOR
+  ///  WEATHER_SOURCE RECORDS), stated once for the asset: exactly the
+  ///  PERTURBATIONS.SPACE_WEATHER of each record's $OCM. One $SPW row per UTC
+  ///  day, DATE ascending, no gap, from the day before the first day any of
+  ///  those records is flown or was fitted through the last day. A record is
+  ///  flown to the end of the last row's day and no further. Each row carries
+  ///  DATE, F107_OBS, F107_OBS_CENTER81, AP_AVG and F107_DATA_TYPE; other SPW
+  ///  fields unwritten. Records that need other rows belong to another asset.
+  ///  Absent: no record of the asset reads daily rows.
+  public var SPACE_WEATHER: FlatbufferVector<SPW> { return _accessor.vector(at: VT.SPACE_WEATHER, byteSize: 4) }
+  ///  Source of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_SOURCE.
+  public var SW_DATA_SOURCE: String? { let o = _accessor.offset(VT.SW_DATA_SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SW_DATA_SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SW_DATA_SOURCE) }
+  ///  Epoch of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_EPOCH.
+  public var SW_DATA_EPOCH: String? { let o = _accessor.offset(VT.SW_DATA_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SW_DATA_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SW_DATA_EPOCH) }
+  ///  How SPACE_WEATHER is interpolated, as $OCM
+  ///  PERTURBATIONS.SW_INTERP_METHOD.
+  public var SW_INTERP_METHOD: String? { let o = _accessor.offset(VT.SW_INTERP_METHOD); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SW_INTERP_METHODSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SW_INTERP_METHOD) }
+  ///  The density corrections the asset's records name by ID ($MOR
+  ///  DENSITY_CORRECTION_ID), each stated once with its nodes. IDs are 1 or
+  ///  more and unique within the asset; a reader refuses a list that repeats
+  ///  one.
+  public var DENSITY_CORRECTIONS: FlatbufferVector<DPMDensityCorrection> { return _accessor.vector(at: VT.DENSITY_CORRECTIONS, byteSize: 4) }
+  public static func startDPMAsset(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
   public static func add(ASSET_KIND: publicationAssetKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ASSET_KIND.rawValue, def: 3, at: VT.ASSET_KIND) }
   public static func add(TRANSPORT_KIND: dpmTransportKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRANSPORT_KIND.rawValue, def: 0, at: VT.TRANSPORT_KIND) }
   public static func add(CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CID, at: VT.CID) }
@@ -330,6 +360,11 @@ public struct DPMAsset: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
   public static func add(RECORD_PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECORD_PROVENANCE, at: VT.RECORD_PROVENANCE) }
   public static func add(DERIVED_BUILD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DERIVED_BUILD, at: VT.DERIVED_BUILD) }
   public static func addVectorOf(COV_REALISM_MODELS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COV_REALISM_MODELS, at: VT.COV_REALISM_MODELS) }
+  public static func addVectorOf(SPACE_WEATHER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SPACE_WEATHER, at: VT.SPACE_WEATHER) }
+  public static func add(SW_DATA_SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SW_DATA_SOURCE, at: VT.SW_DATA_SOURCE) }
+  public static func add(SW_DATA_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SW_DATA_EPOCH, at: VT.SW_DATA_EPOCH) }
+  public static func add(SW_INTERP_METHOD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SW_INTERP_METHOD, at: VT.SW_INTERP_METHOD) }
+  public static func addVectorOf(DENSITY_CORRECTIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DENSITY_CORRECTIONS, at: VT.DENSITY_CORRECTIONS) }
   public static func endDPMAsset(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createDPMAsset(
     _ fbb: inout FlatBufferBuilder,
@@ -349,7 +384,12 @@ public struct DPMAsset: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     THROUGH_SEQ: UInt64 = 0,
     RECORD_PROVENANCEOffset RECORD_PROVENANCE: Offset = Offset(),
     DERIVED_BUILDOffset DERIVED_BUILD: Offset = Offset(),
-    COV_REALISM_MODELSVectorOffset COV_REALISM_MODELS: Offset = Offset()
+    COV_REALISM_MODELSVectorOffset COV_REALISM_MODELS: Offset = Offset(),
+    SPACE_WEATHERVectorOffset SPACE_WEATHER: Offset = Offset(),
+    SW_DATA_SOURCEOffset SW_DATA_SOURCE: Offset = Offset(),
+    SW_DATA_EPOCHOffset SW_DATA_EPOCH: Offset = Offset(),
+    SW_INTERP_METHODOffset SW_INTERP_METHOD: Offset = Offset(),
+    DENSITY_CORRECTIONSVectorOffset DENSITY_CORRECTIONS: Offset = Offset()
   ) -> Offset {
     let __start = DPMAsset.startDPMAsset(&fbb)
     DPMAsset.add(ASSET_KIND: ASSET_KIND, &fbb)
@@ -369,6 +409,11 @@ public struct DPMAsset: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     DPMAsset.add(RECORD_PROVENANCE: RECORD_PROVENANCE, &fbb)
     DPMAsset.add(DERIVED_BUILD: DERIVED_BUILD, &fbb)
     DPMAsset.addVectorOf(COV_REALISM_MODELS: COV_REALISM_MODELS, &fbb)
+    DPMAsset.addVectorOf(SPACE_WEATHER: SPACE_WEATHER, &fbb)
+    DPMAsset.add(SW_DATA_SOURCE: SW_DATA_SOURCE, &fbb)
+    DPMAsset.add(SW_DATA_EPOCH: SW_DATA_EPOCH, &fbb)
+    DPMAsset.add(SW_INTERP_METHOD: SW_INTERP_METHOD, &fbb)
+    DPMAsset.addVectorOf(DENSITY_CORRECTIONS: DENSITY_CORRECTIONS, &fbb)
     return DPMAsset.endDPMAsset(&fbb, start: __start)
   }
 
@@ -391,6 +436,11 @@ public struct DPMAsset: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     try _v.visit(field: VT.RECORD_PROVENANCE, fieldName: "RECORD_PROVENANCE", required: false, type: ForwardOffset<PVN>.self)
     try _v.visit(field: VT.DERIVED_BUILD, fieldName: "DERIVED_BUILD", required: false, type: ForwardOffset<DPMDerivedBuild>.self)
     try _v.visit(field: VT.COV_REALISM_MODELS, fieldName: "COV_REALISM_MODELS", required: false, type: ForwardOffset<Vector<ForwardOffset<DPMRealismModel>, DPMRealismModel>>.self)
+    try _v.visit(field: VT.SPACE_WEATHER, fieldName: "SPACE_WEATHER", required: false, type: ForwardOffset<Vector<ForwardOffset<SPW>, SPW>>.self)
+    try _v.visit(field: VT.SW_DATA_SOURCE, fieldName: "SW_DATA_SOURCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SW_DATA_EPOCH, fieldName: "SW_DATA_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SW_INTERP_METHOD, fieldName: "SW_INTERP_METHOD", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DENSITY_CORRECTIONS, fieldName: "DENSITY_CORRECTIONS", required: false, type: ForwardOffset<Vector<ForwardOffset<DPMDensityCorrection>, DPMDensityCorrection>>.self)
     _v.finish()
   }
 }
@@ -437,6 +487,85 @@ public struct DPMRealismModel: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     var _v = try verifier.visitTable(at: position)
     try _v.visit(field: VT.ID, fieldName: "ID", required: false, type: UInt16.self)
     try _v.visit(field: VT.REALISM, fieldName: "REALISM", required: false, type: ForwardOffset<CVR>.self)
+    _v.finish()
+  }
+}
+
+///  One density correction of an asset: what the $OCM of each record that names
+///  it states in PERTURBATIONS DENSITY_CORRECTION and the three
+///  DENSITY_CORRECTION_ fields.
+public struct DPMDensityCorrection: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$DPM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: DPMDensityCorrection.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let ID: VOffset = 4
+    static let KIND: VOffset = 6
+    static let CID: VOffset = 8
+    static let NODE_TIMES_MS: VOffset = 10
+    static let NODE_LOG_DENSITY_SCALE_DIMENSIONLESS: VOffset = 12
+  }
+
+  ///  The correction's number within the asset, 1 or more; a record names it.
+  public var ID: UInt16 { let o = _accessor.offset(VT.ID); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  ///  The correction, as $OCM PERTURBATIONS.DENSITY_CORRECTION. A reader refuses
+  ///  NONE here, and a value it does not know.
+  public var KIND: pcfDensityCorrection { let o = _accessor.offset(VT.KIND); return o == 0 ? .none_ : pcfDensityCorrection(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .none_ }
+  ///  CID of the $DCL whose nodes the two vectors copy, as $OCM
+  ///  PERTURBATIONS.DENSITY_CORRECTION_CID; required. Provenance: not compared
+  ///  at flight.
+  public var CID: String? { let o = _accessor.offset(VT.CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CID) }
+  ///  That $DCL's CORRECTION.NODE_TIMES_MS over the span of SPACE_WEATHER: UTC
+  ///  Unix milliseconds, strictly increasing. $OCM
+  ///  PERTURBATIONS.DENSITY_CORRECTION_NODE_TIMES_MS.
+  public var NODE_TIMES_MS: FlatbufferVector<Int64> { return _accessor.vector(at: VT.NODE_TIMES_MS, byteSize: 8) }
+  public func withUnsafePointerToNodeTimesMs<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.NODE_TIMES_MS, body: body) }
+  ///  One finite s = ln(rho / rho_NRLMSISE00) per NODE_TIMES_MS entry,
+  ///  dimensionless, as that $DCL's
+  ///  CORRECTION.NODE_LOG_DENSITY_SCALE_DIMENSIONLESS: linear between nodes,
+  ///  held at the end values outside them. $OCM
+  ///  PERTURBATIONS.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS.
+  public var NODE_LOG_DENSITY_SCALE_DIMENSIONLESS: FlatbufferVector<Double> { return _accessor.vector(at: VT.NODE_LOG_DENSITY_SCALE_DIMENSIONLESS, byteSize: 8) }
+  public func withUnsafePointerToNodeLogDensityScaleDimensionless<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.NODE_LOG_DENSITY_SCALE_DIMENSIONLESS, body: body) }
+  public static func startDPMDensityCorrection(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(ID: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ID, def: 0, at: VT.ID) }
+  public static func add(KIND: pcfDensityCorrection, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
+  public static func add(CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CID, at: VT.CID) }
+  public static func addVectorOf(NODE_TIMES_MS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NODE_TIMES_MS, at: VT.NODE_TIMES_MS) }
+  public static func addVectorOf(NODE_LOG_DENSITY_SCALE_DIMENSIONLESS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NODE_LOG_DENSITY_SCALE_DIMENSIONLESS, at: VT.NODE_LOG_DENSITY_SCALE_DIMENSIONLESS) }
+  public static func endDPMDensityCorrection(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createDPMDensityCorrection(
+    _ fbb: inout FlatBufferBuilder,
+    ID: UInt16 = 0,
+    KIND: pcfDensityCorrection = .none_,
+    CIDOffset CID: Offset = Offset(),
+    NODE_TIMES_MSVectorOffset NODE_TIMES_MS: Offset = Offset(),
+    NODE_LOG_DENSITY_SCALE_DIMENSIONLESSVectorOffset NODE_LOG_DENSITY_SCALE_DIMENSIONLESS: Offset = Offset()
+  ) -> Offset {
+    let __start = DPMDensityCorrection.startDPMDensityCorrection(&fbb)
+    DPMDensityCorrection.add(ID: ID, &fbb)
+    DPMDensityCorrection.add(KIND: KIND, &fbb)
+    DPMDensityCorrection.add(CID: CID, &fbb)
+    DPMDensityCorrection.addVectorOf(NODE_TIMES_MS: NODE_TIMES_MS, &fbb)
+    DPMDensityCorrection.addVectorOf(NODE_LOG_DENSITY_SCALE_DIMENSIONLESS: NODE_LOG_DENSITY_SCALE_DIMENSIONLESS, &fbb)
+    return DPMDensityCorrection.endDPMDensityCorrection(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.ID, fieldName: "ID", required: false, type: UInt16.self)
+    try _v.visit(field: VT.KIND, fieldName: "KIND", required: false, type: pcfDensityCorrection.self)
+    try _v.visit(field: VT.CID, fieldName: "CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.NODE_TIMES_MS, fieldName: "NODE_TIMES_MS", required: false, type: ForwardOffset<Vector<Int64, Int64>>.self)
+    try _v.visit(field: VT.NODE_LOG_DENSITY_SCALE_DIMENSIONLESS, fieldName: "NODE_LOG_DENSITY_SCALE_DIMENSIONLESS", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     _v.finish()
   }
 }

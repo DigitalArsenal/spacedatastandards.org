@@ -303,22 +303,53 @@ class CVR extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// The error distribution as a mixture of Gaussians about the same mean, for
+    /// errors with heavier tails than one Gaussian: with P the covariance as the
+    /// record carries it, SCALE_FACTOR already in it, and at the time it is used,
+    /// the density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of
+    /// objects 1 and 2 with independent errors is then
+    /// Pc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with
+    /// w_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component
+    /// of WEIGHT 1 and SCALE 1. The mixture's own covariance is
+    /// (sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test
+    /// figures above are those of P. Empty: one Gaussian, N(0, P). A reader
+    /// refuses a mixture whose weights do not sum to 1 within 1e-9, or with a
+    /// WEIGHT or SCALE that is not finite and above 0.
+    /**
+     * @returnVectorOffset
+     */
+    public function getMIXTURE_COMPONENTS($j)
+    {
+        $o = $this->__offset(54);
+        $obj = new CVRMixtureComponent();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getMIXTURE_COMPONENTSLength()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCVR(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(25);
+        $builder->StartObject(26);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CVR
      */
-    public static function createCVR(FlatBufferBuilder $builder, $RULE, $MODEL_ID, $REGIME, $AGE_DAYS, $HORIZON_DAYS, $MEASURED_LINEAGE, $TEST_WINDOW, $MEAN_D2_OVER_3, $COVERAGE_95, $SAMPLES, $OBJECTS, $SCALE_FACTOR, $CALIBRATION, $EVIDENCE, $HISTORY_SAMPLES, $HISTORY_SETS, $HISTORY_WINDOW, $SHRINKAGE_WEIGHT, $TRUTH_EPOCHS, $COVERAGE_1_SIGMA_AXIS1, $COVERAGE_1_SIGMA_AXIS2, $COVERAGE_1_SIGMA_AXIS3, $COVERAGE_3_SIGMA_AXIS1, $COVERAGE_3_SIGMA_AXIS2, $COVERAGE_3_SIGMA_AXIS3)
+    public static function createCVR(FlatBufferBuilder $builder, $RULE, $MODEL_ID, $REGIME, $AGE_DAYS, $HORIZON_DAYS, $MEASURED_LINEAGE, $TEST_WINDOW, $MEAN_D2_OVER_3, $COVERAGE_95, $SAMPLES, $OBJECTS, $SCALE_FACTOR, $CALIBRATION, $EVIDENCE, $HISTORY_SAMPLES, $HISTORY_SETS, $HISTORY_WINDOW, $SHRINKAGE_WEIGHT, $TRUTH_EPOCHS, $COVERAGE_1_SIGMA_AXIS1, $COVERAGE_1_SIGMA_AXIS2, $COVERAGE_1_SIGMA_AXIS3, $COVERAGE_3_SIGMA_AXIS1, $COVERAGE_3_SIGMA_AXIS2, $COVERAGE_3_SIGMA_AXIS3, $MIXTURE_COMPONENTS)
     {
-        $builder->startObject(25);
+        $builder->startObject(26);
         self::addRULE($builder, $RULE);
         self::addMODEL_ID($builder, $MODEL_ID);
         self::addREGIME($builder, $REGIME);
@@ -344,6 +375,7 @@ class CVR extends Table
         self::addCOVERAGE_3_SIGMA_AXIS1($builder, $COVERAGE_3_SIGMA_AXIS1);
         self::addCOVERAGE_3_SIGMA_AXIS2($builder, $COVERAGE_3_SIGMA_AXIS2);
         self::addCOVERAGE_3_SIGMA_AXIS3($builder, $COVERAGE_3_SIGMA_AXIS3);
+        self::addMIXTURE_COMPONENTS($builder, $MIXTURE_COMPONENTS);
         $o = $builder->endObject();
         return $o;
     }
@@ -596,6 +628,40 @@ class CVR extends Table
     public static function addCOVERAGE_3_SIGMA_AXIS3(FlatBufferBuilder $builder, $COVERAGE_3_SIGMA_AXIS3)
     {
         $builder->addDoubleX(24, $COVERAGE_3_SIGMA_AXIS3, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addMIXTURE_COMPONENTS(FlatBufferBuilder $builder, $MIXTURE_COMPONENTS)
+    {
+        $builder->addOffsetX(25, $MIXTURE_COMPONENTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createMIXTURE_COMPONENTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startMIXTURE_COMPONENTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

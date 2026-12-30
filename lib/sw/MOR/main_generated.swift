@@ -81,8 +81,9 @@ public enum morGravityField: UInt8, FlatbuffersVectorInitializable, Enum, Verifi
 }
 
 
-///  The ordinals and meanings of $PCF pcfSolidTideModel: PERTURBATIONS.SOLID_TIDES_MODEL absent (NONE) or
-///  "IERS 2010" (IERS_2010).
+///  The solid tide a set flies with, PERTURBATIONS.SOLID_TIDES_MODEL of its $OCM: absent (NONE) or "IERS 2010"
+///  (IERS_2010). The names of $PCF pcfSolidTideModel, not its ordinals: 0 here is 1 there, 1 here is 2 there
+///  ($PCF has UNSPECIFIED at 0).
 public enum morSolidTideModel: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
   public typealias T = UInt8
   public static var byteSize: Int { return MemoryLayout<UInt8>.size }
@@ -113,6 +114,52 @@ public enum morRadiationModel: UInt8, FlatbuffersVectorInitializable, Enum, Veri
 
   public static var max: morRadiationModel { return .sphereOutputMapEcom2Y0 }
   public static var min: morRadiationModel { return .unstated }
+}
+
+
+///  The atmosphere the drag of a set reads, PERTURBATIONS.ATMOSPHERIC_MODEL of its $OCM as the $ATM pair
+///  {MODEL, YEAR}. The ordinals are this enum's own: $PCF pcfAtmosphereFamily, named beside each, has other
+///  ordinals and no DTM2020. See "Atmosphere" above for what each may be combined with. Append new values only.
+public enum morAtmosphereModel: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  ///  The theory's own: none for SGP4, {JXX, 1970} for SGP4XP and AP.
+  case theory = 0
+  ///  {JXX, 1970}, Jacchia 1970. $PCF JACCHIA70 (8).
+  case jxx1970 = 1
+  ///  {NRLMSIS00E, 2000}, NRLMSISE-00. $PCF NRLMSISE00 (1).
+  case nrlmsis00e2000 = 2
+  ///  {DTM_XX, 2020}, DTM2020. No $PCF value.
+  case dtm2020 = 3
+  ///  {JB08, 2008}, Jacchia-Bowman 2008. $PCF JB2008 (6).
+  case jb2008 = 4
+
+  public static var max: morAtmosphereModel { return .jb2008 }
+  public static var min: morAtmosphereModel { return .theory }
+}
+
+
+///  The ordinals and meanings of $PCF pcfWeatherSource, one for one: PERTURBATIONS.WEATHER_SOURCE of the $OCM,
+///  but for UNSPECIFIED. Append new values only, with $PCF's.
+public enum morWeatherSource: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  ///  Not stated: the theory's own, which the $OCM states as NONE for SGP4 and THEORY_FLUX_MODEL for SGP4XP and
+  ///  AP.
+  case unspecified = 0
+  ///  One set of fixed values for the whole arc. A record has no place for the values: never written, refused.
+  case constant = 1
+  ///  The daily rows of the asset's $DPM DPMAsset.SPACE_WEATHER.
+  case records = 2
+  ///  The theory's own generic flux model (SGP4XP and AP).
+  case theoryFluxModel = 3
+  ///  No drag weather: SGP4's BSTAR.
+  case none_ = 4
+
+  public static var max: morWeatherSource { return .none_ }
+  public static var min: morWeatherSource { return .unspecified }
 }
 
 
@@ -408,6 +455,13 @@ public struct MOR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let COV_CALIBRATION_REFERENCE: VOffset = 92
     static let COV_FACTOR: VOffset = 94
     static let COV_FACTOR_ENCODING: VOffset = 96
+    static let ATMOSPHERE_MODEL: VOffset = 98
+    static let WEATHER_SOURCE: VOffset = 100
+    static let DENSITY_CORRECTION_ID: VOffset = 102
+    static let SEED_EPOCH_UNIX_US: VOffset = 104
+    static let DENSITY_SENSITIVITY_KM_PER_DAY2: VOffset = 106
+    static let COV_SCALE_MIN: VOffset = 108
+    static let COV_SCALE_MAX: VOffset = 110
   }
 
   ///  The object's NORAD catalog number, the join key to $CAT, $OMM and $OCM; 0 when it has none.
@@ -545,7 +599,32 @@ public struct MOR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Encoding and version of COV_FACTOR; NONE when absent. An unknown ordinal leaves the record without
   ///  covariance from COV_FACTOR; its other fields are read under their own rules.
   public var COV_FACTOR_ENCODING: morCovFactorFormat { let o = _accessor.offset(VT.COV_FACTOR_ENCODING); return o == 0 ? .none_ : morCovFactorFormat(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .none_ }
-  public static func startMOR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 47) }
+  ///  The atmosphere the set's drag reads. THEORY: the theory's own.
+  public var ATMOSPHERE_MODEL: morAtmosphereModel { let o = _accessor.offset(VT.ATMOSPHERE_MODEL); return o == 0 ? .theory : morAtmosphereModel(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .theory }
+  ///  Where the space weather behind the drag comes from. UNSPECIFIED: the theory's own; RECORDS: the asset's
+  ///  $DPM DPMAsset.SPACE_WEATHER, without which the record cannot be flown.
+  public var WEATHER_SOURCE: morWeatherSource { let o = _accessor.offset(VT.WEATHER_SOURCE); return o == 0 ? .unspecified : morWeatherSource(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  ///  The density correction the set flies under, among its asset's $DPM DPMAsset.DENSITY_CORRECTIONS, by ID;
+  ///  0: none. A record whose ID the asset does not list is refused, never flown uncorrected.
+  public var DENSITY_CORRECTION_ID: UInt16 { let o = _accessor.offset(VT.DENSITY_CORRECTION_ID); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  ///  Epoch of the element set this set was made from ($OCM SEED_SETS EPOCH), in the form of EPOCH_UNIX_US: the
+  ///  age of the source set at a time t is t minus this. -9223372036854775807 is a sentinel meaning not stated,
+  ///  as for OD_EPOCH_UNIX_US.
+  public var SEED_EPOCH_UNIX_US: Int64 { let o = _accessor.offset(VT.SEED_EPOCH_UNIX_US); return o == 0 ? -9223372036854775807 : _accessor.readBuffer(of: Int64.self, at: o) }
+  ///  How far a shift of the density moves the object along its track, km/day**2 per unit s, s = ln(rho /
+  ///  rho_model) the dimensionless log-density shift: at D days after the start of the rate errors
+  ///  (COV_PROPAGATION.NOISE_START_MINUTES after EPOCH_UNIX_US; EPOCH_UNIX_US itself without COV_PROPAGATION) a
+  ///  constant shift s moves the object by DENSITY_SENSITIVITY_KM_PER_DAY2 * s * D**2 km along V of the UVW axes
+  ///  (in-track, ahead positive), and by nothing before that start. The 1/2 of a constant acceleration is in the
+  ///  value. It is the sensitivity alone: the sigma of s is NOT multiplied in; whoever forecasts the density
+  ///  supplies it, once for all objects, because the shift is common to them. NaN when not stated.
+  public var DENSITY_SENSITIVITY_KM_PER_DAY2: Double { let o = _accessor.offset(VT.DENSITY_SENSITIVITY_KM_PER_DAY2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Least and greatest factor to multiply this covariance by to make it realistic ($OCM OCMCovarianceBlock,
+  ///  CCSDS 502.0-B-3 COV_SCALE_MIN and COV_SCALE_MAX), dimensionless, on variances; the covariance here has
+  ///  neither applied. NaN when not stated.
+  public var COV_SCALE_MIN: Double { let o = _accessor.offset(VT.COV_SCALE_MIN); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var COV_SCALE_MAX: Double { let o = _accessor.offset(VT.COV_SCALE_MAX); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startMOR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 54) }
   public static func add(NORAD_CAT_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORAD_CAT_ID, def: 0, at: VT.NORAD_CAT_ID) }
   public static func add(INTERNATIONAL_DESIGNATOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INTERNATIONAL_DESIGNATOR, at: VT.INTERNATIONAL_DESIGNATOR) }
   public static func add(ORIGINATOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIGINATOR, at: VT.ORIGINATOR) }
@@ -596,6 +675,13 @@ public struct MOR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(COV_CALIBRATION_REFERENCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COV_CALIBRATION_REFERENCE, at: VT.COV_CALIBRATION_REFERENCE) }
   public static func addVectorOf(COV_FACTOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COV_FACTOR, at: VT.COV_FACTOR) }
   public static func add(COV_FACTOR_ENCODING: morCovFactorFormat, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COV_FACTOR_ENCODING.rawValue, def: 0, at: VT.COV_FACTOR_ENCODING) }
+  public static func add(ATMOSPHERE_MODEL: morAtmosphereModel, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ATMOSPHERE_MODEL.rawValue, def: 0, at: VT.ATMOSPHERE_MODEL) }
+  public static func add(WEATHER_SOURCE: morWeatherSource, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WEATHER_SOURCE.rawValue, def: 0, at: VT.WEATHER_SOURCE) }
+  public static func add(DENSITY_CORRECTION_ID: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DENSITY_CORRECTION_ID, def: 0, at: VT.DENSITY_CORRECTION_ID) }
+  public static func add(SEED_EPOCH_UNIX_US: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEED_EPOCH_UNIX_US, def: -9223372036854775807, at: VT.SEED_EPOCH_UNIX_US) }
+  public static func add(DENSITY_SENSITIVITY_KM_PER_DAY2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DENSITY_SENSITIVITY_KM_PER_DAY2, def: .nan, at: VT.DENSITY_SENSITIVITY_KM_PER_DAY2) }
+  public static func add(COV_SCALE_MIN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COV_SCALE_MIN, def: .nan, at: VT.COV_SCALE_MIN) }
+  public static func add(COV_SCALE_MAX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COV_SCALE_MAX, def: .nan, at: VT.COV_SCALE_MAX) }
   public static func endMOR(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createMOR(
     _ fbb: inout FlatBufferBuilder,
@@ -645,7 +731,14 @@ public struct MOR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     COV_REALISMOffset COV_REALISM: Offset = Offset(),
     COV_CALIBRATION_REFERENCEOffset COV_CALIBRATION_REFERENCE: Offset = Offset(),
     COV_FACTORVectorOffset COV_FACTOR: Offset = Offset(),
-    COV_FACTOR_ENCODING: morCovFactorFormat = .none_
+    COV_FACTOR_ENCODING: morCovFactorFormat = .none_,
+    ATMOSPHERE_MODEL: morAtmosphereModel = .theory,
+    WEATHER_SOURCE: morWeatherSource = .unspecified,
+    DENSITY_CORRECTION_ID: UInt16 = 0,
+    SEED_EPOCH_UNIX_US: Int64 = -9223372036854775807,
+    DENSITY_SENSITIVITY_KM_PER_DAY2: Double = .nan,
+    COV_SCALE_MIN: Double = .nan,
+    COV_SCALE_MAX: Double = .nan
   ) -> Offset {
     let __start = MOR.startMOR(&fbb)
     MOR.add(NORAD_CAT_ID: NORAD_CAT_ID, &fbb)
@@ -695,6 +788,13 @@ public struct MOR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MOR.add(COV_CALIBRATION_REFERENCE: COV_CALIBRATION_REFERENCE, &fbb)
     MOR.addVectorOf(COV_FACTOR: COV_FACTOR, &fbb)
     MOR.add(COV_FACTOR_ENCODING: COV_FACTOR_ENCODING, &fbb)
+    MOR.add(ATMOSPHERE_MODEL: ATMOSPHERE_MODEL, &fbb)
+    MOR.add(WEATHER_SOURCE: WEATHER_SOURCE, &fbb)
+    MOR.add(DENSITY_CORRECTION_ID: DENSITY_CORRECTION_ID, &fbb)
+    MOR.add(SEED_EPOCH_UNIX_US: SEED_EPOCH_UNIX_US, &fbb)
+    MOR.add(DENSITY_SENSITIVITY_KM_PER_DAY2: DENSITY_SENSITIVITY_KM_PER_DAY2, &fbb)
+    MOR.add(COV_SCALE_MIN: COV_SCALE_MIN, &fbb)
+    MOR.add(COV_SCALE_MAX: COV_SCALE_MAX, &fbb)
     return MOR.endMOR(&fbb, start: __start)
   }
 
@@ -747,6 +847,13 @@ public struct MOR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.COV_CALIBRATION_REFERENCE, fieldName: "COV_CALIBRATION_REFERENCE", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.COV_FACTOR, fieldName: "COV_FACTOR", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
     try _v.visit(field: VT.COV_FACTOR_ENCODING, fieldName: "COV_FACTOR_ENCODING", required: false, type: morCovFactorFormat.self)
+    try _v.visit(field: VT.ATMOSPHERE_MODEL, fieldName: "ATMOSPHERE_MODEL", required: false, type: morAtmosphereModel.self)
+    try _v.visit(field: VT.WEATHER_SOURCE, fieldName: "WEATHER_SOURCE", required: false, type: morWeatherSource.self)
+    try _v.visit(field: VT.DENSITY_CORRECTION_ID, fieldName: "DENSITY_CORRECTION_ID", required: false, type: UInt16.self)
+    try _v.visit(field: VT.SEED_EPOCH_UNIX_US, fieldName: "SEED_EPOCH_UNIX_US", required: false, type: Int64.self)
+    try _v.visit(field: VT.DENSITY_SENSITIVITY_KM_PER_DAY2, fieldName: "DENSITY_SENSITIVITY_KM_PER_DAY2", required: false, type: Double.self)
+    try _v.visit(field: VT.COV_SCALE_MIN, fieldName: "COV_SCALE_MIN", required: false, type: Double.self)
+    try _v.visit(field: VT.COV_SCALE_MAX, fieldName: "COV_SCALE_MAX", required: false, type: Double.self)
     _v.finish()
   }
 }

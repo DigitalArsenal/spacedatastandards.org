@@ -13,6 +13,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct CVRMixtureComponent;
+struct CVRMixtureComponentBuilder;
+
 struct CVR;
 struct CVRBuilder;
 
@@ -112,6 +115,64 @@ inline const char *EnumNamecovarianceRule(covarianceRule e) {
   return EnumNamescovarianceRule()[index];
 }
 
+/// One Gaussian of a mixture that states heavier tails than the covariance
+/// alone (CVR MIXTURE_COMPONENTS).
+struct CVRMixtureComponent FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef CVRMixtureComponentBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_WEIGHT = 4,
+    VT_SCALE = 6
+  };
+  /// The component's share of the probability, dimensionless: above 0, at most
+  /// 1. The weights of one mixture sum to 1.
+  double WEIGHT() const {
+    return GetField<double>(VT_WEIGHT, 0.0);
+  }
+  /// Factor on the covariance for this component, dimensionless, above 0. It
+  /// multiplies variances, as SCALE_FACTOR does, not sigmas.
+  double SCALE() const {
+    return GetField<double>(VT_SCALE, 0.0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_WEIGHT, 8) &&
+           VerifyField<double>(verifier, VT_SCALE, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct CVRMixtureComponentBuilder {
+  typedef CVRMixtureComponent Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_WEIGHT(double WEIGHT) {
+    fbb_.AddElement<double>(CVRMixtureComponent::VT_WEIGHT, WEIGHT, 0.0);
+  }
+  void add_SCALE(double SCALE) {
+    fbb_.AddElement<double>(CVRMixtureComponent::VT_SCALE, SCALE, 0.0);
+  }
+  explicit CVRMixtureComponentBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<CVRMixtureComponent> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<CVRMixtureComponent>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<CVRMixtureComponent> CreateCVRMixtureComponent(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double WEIGHT = 0.0,
+    double SCALE = 0.0) {
+  CVRMixtureComponentBuilder builder_(_fbb);
+  builder_.add_SCALE(SCALE);
+  builder_.add_WEIGHT(WEIGHT);
+  return builder_.Finish();
+}
+
 /// Covariance Realism
 struct CVR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef CVRBuilder Builder;
@@ -140,7 +201,8 @@ struct CVR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_COVERAGE_1_SIGMA_AXIS3 = 46,
     VT_COVERAGE_3_SIGMA_AXIS1 = 48,
     VT_COVERAGE_3_SIGMA_AXIS2 = 50,
-    VT_COVERAGE_3_SIGMA_AXIS3 = 52
+    VT_COVERAGE_3_SIGMA_AXIS3 = 52,
+    VT_MIXTURE_COMPONENTS = 54
   };
   /// The rule that produced the covariance. In a CCSDS covariance block,
   /// Operator keeps the operator's COV_BASIS, ScaledFit is DETERMINED, and
@@ -272,6 +334,21 @@ struct CVR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double COVERAGE_3_SIGMA_AXIS3() const {
     return GetField<double>(VT_COVERAGE_3_SIGMA_AXIS3, std::numeric_limits<double>::quiet_NaN());
   }
+  /// The error distribution as a mixture of Gaussians about the same mean, for
+  /// errors with heavier tails than one Gaussian: with P the covariance as the
+  /// record carries it, SCALE_FACTOR already in it, and at the time it is used,
+  /// the density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of
+  /// objects 1 and 2 with independent errors is then
+  /// Pc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with
+  /// w_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component
+  /// of WEIGHT 1 and SCALE 1. The mixture's own covariance is
+  /// (sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test
+  /// figures above are those of P. Empty: one Gaussian, N(0, P). A reader
+  /// refuses a mixture whose weights do not sum to 1 within 1e-9, or with a
+  /// WEIGHT or SCALE that is not finite and above 0.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<CVRMixtureComponent>> *MIXTURE_COMPONENTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<CVRMixtureComponent>> *>(VT_MIXTURE_COMPONENTS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -306,6 +383,9 @@ struct CVR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_COVERAGE_3_SIGMA_AXIS1, 8) &&
            VerifyField<double>(verifier, VT_COVERAGE_3_SIGMA_AXIS2, 8) &&
            VerifyField<double>(verifier, VT_COVERAGE_3_SIGMA_AXIS3, 8) &&
+           VerifyOffset(verifier, VT_MIXTURE_COMPONENTS) &&
+           verifier.VerifyVector(MIXTURE_COMPONENTS()) &&
+           verifier.VerifyVectorOfTables(MIXTURE_COMPONENTS()) &&
            verifier.EndTable();
   }
 };
@@ -389,6 +469,9 @@ struct CVRBuilder {
   void add_COVERAGE_3_SIGMA_AXIS3(double COVERAGE_3_SIGMA_AXIS3) {
     fbb_.AddElement<double>(CVR::VT_COVERAGE_3_SIGMA_AXIS3, COVERAGE_3_SIGMA_AXIS3, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_MIXTURE_COMPONENTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CVRMixtureComponent>>> MIXTURE_COMPONENTS) {
+    fbb_.AddOffset(CVR::VT_MIXTURE_COMPONENTS, MIXTURE_COMPONENTS);
+  }
   explicit CVRBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -426,7 +509,8 @@ inline ::flatbuffers::Offset<CVR> CreateCVR(
     double COVERAGE_1_SIGMA_AXIS3 = std::numeric_limits<double>::quiet_NaN(),
     double COVERAGE_3_SIGMA_AXIS1 = std::numeric_limits<double>::quiet_NaN(),
     double COVERAGE_3_SIGMA_AXIS2 = std::numeric_limits<double>::quiet_NaN(),
-    double COVERAGE_3_SIGMA_AXIS3 = std::numeric_limits<double>::quiet_NaN()) {
+    double COVERAGE_3_SIGMA_AXIS3 = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CVRMixtureComponent>>> MIXTURE_COMPONENTS = 0) {
   CVRBuilder builder_(_fbb);
   builder_.add_COVERAGE_3_SIGMA_AXIS3(COVERAGE_3_SIGMA_AXIS3);
   builder_.add_COVERAGE_3_SIGMA_AXIS2(COVERAGE_3_SIGMA_AXIS2);
@@ -440,6 +524,7 @@ inline ::flatbuffers::Offset<CVR> CreateCVR(
   builder_.add_MEAN_D2_OVER_3(MEAN_D2_OVER_3);
   builder_.add_HORIZON_DAYS(HORIZON_DAYS);
   builder_.add_AGE_DAYS(AGE_DAYS);
+  builder_.add_MIXTURE_COMPONENTS(MIXTURE_COMPONENTS);
   builder_.add_TRUTH_EPOCHS(TRUTH_EPOCHS);
   builder_.add_HISTORY_WINDOW(HISTORY_WINDOW);
   builder_.add_HISTORY_SETS(HISTORY_SETS);
@@ -482,13 +567,15 @@ inline ::flatbuffers::Offset<CVR> CreateCVRDirect(
     double COVERAGE_1_SIGMA_AXIS3 = std::numeric_limits<double>::quiet_NaN(),
     double COVERAGE_3_SIGMA_AXIS1 = std::numeric_limits<double>::quiet_NaN(),
     double COVERAGE_3_SIGMA_AXIS2 = std::numeric_limits<double>::quiet_NaN(),
-    double COVERAGE_3_SIGMA_AXIS3 = std::numeric_limits<double>::quiet_NaN()) {
+    double COVERAGE_3_SIGMA_AXIS3 = std::numeric_limits<double>::quiet_NaN(),
+    const std::vector<::flatbuffers::Offset<CVRMixtureComponent>> *MIXTURE_COMPONENTS = nullptr) {
   auto MODEL_ID__ = MODEL_ID ? _fbb.CreateString(MODEL_ID) : 0;
   auto REGIME__ = REGIME ? _fbb.CreateString(REGIME) : 0;
   auto MEASURED_LINEAGE__ = MEASURED_LINEAGE ? _fbb.CreateString(MEASURED_LINEAGE) : 0;
   auto TEST_WINDOW__ = TEST_WINDOW ? _fbb.CreateString(TEST_WINDOW) : 0;
   auto EVIDENCE__ = EVIDENCE ? _fbb.CreateString(EVIDENCE) : 0;
   auto HISTORY_WINDOW__ = HISTORY_WINDOW ? _fbb.CreateString(HISTORY_WINDOW) : 0;
+  auto MIXTURE_COMPONENTS__ = MIXTURE_COMPONENTS ? _fbb.CreateVector<::flatbuffers::Offset<CVRMixtureComponent>>(*MIXTURE_COMPONENTS) : 0;
   return CreateCVR(
       _fbb,
       RULE,
@@ -515,7 +602,8 @@ inline ::flatbuffers::Offset<CVR> CreateCVRDirect(
       COVERAGE_1_SIGMA_AXIS3,
       COVERAGE_3_SIGMA_AXIS1,
       COVERAGE_3_SIGMA_AXIS2,
-      COVERAGE_3_SIGMA_AXIS3);
+      COVERAGE_3_SIGMA_AXIS3,
+      MIXTURE_COMPONENTS__);
 }
 
 inline const CVR *GetCVR(const void *buf) {

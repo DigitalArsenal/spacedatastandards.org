@@ -1,5 +1,5 @@
-// Hash: 769ba1c885d90bedb12f262ee75f8da5cf694f35280ca9f86d07e6f747c7bdd7
-// Version: 1.285.1
+// Hash: 8a62e40806a8399fa5511cccf81dfa25d00d3999a33ce90e9b47dd3d59721038
+// Version: 1.285.2
 // -----------------------------------END_HEADER
 include "../MET/main.fbs";
 include "../CVR/main.fbs";
@@ -13,8 +13,24 @@ include "../MPE/main.fbs";
 // the expansion rule, never repeated per record.
 //
 // Validity: WINDOWS are in time order, do not overlap, and every EPOCH_HALF_SPAN is above 0; a record carries
-// COV_REALISM_ID or COV_REALISM, never both; FALLBACK has no ENTITY_ID and no TARGETER. A reader refuses a
-// record that breaks these.
+// COV_REALISM_ID or COV_REALISM, never both; FALLBACK has no ENTITY_ID and no TARGETER; the atmosphere, weather
+// source and density correction are one of the rows under "Atmosphere". A reader refuses a record that breaks
+// these.
+//
+// Atmosphere (ATMOSPHERE_MODEL, WEATHER_SOURCE, DENSITY_CORRECTION_ID): what the drag of the set reads.
+//   THEORY, UNSPECIFIED, 0: the theory's own, what a record without these fields states. SGP4: no atmosphere,
+//     its BSTAR. SGP4XP and AP: Jacchia 1970 on the theory's flux model. THEORY with NONE (SGP4), and THEORY or
+//     JXX_1970 with THEORY_FLUX_MODEL (SGP4XP, AP), say the same in words; a reduction writes the defaults.
+//   AP only: a named model (not THEORY) with RECORDS, on the daily rows of its asset's $DPM
+//     DPMAsset.SPACE_WEATHER. DENSITY_CORRECTION_ID above 0 only with NRLMSIS00E_2000, the model whose density
+//     the correction scales; it names an entry of DPMAsset.DENSITY_CORRECTIONS.
+//   Everything else is refused, and so is a value the reader does not know. A record whose asset lacks the rows
+//   or the named correction cannot be flown or expanded: a reader refuses it and never flies it under another
+//   atmosphere. The rows carry F10.7 and Ap only: a reader refuses JB2008 unless it holds that model's own
+//   indices.
+//   A reader built before 1.399.0 does not see these fields and would fly the theory's own atmosphere: a
+//   publisher keeps records that state them in an asset of their own, whose SCHEMA_HASH says so, and offers it
+//   only to readers that know them.
 //
 // Covariance factor (COV_FACTOR, COV_FACTOR_ENCODING): specified in full in schema/MOR/COV_FACTOR.md, the
 // normative text (bit layout, constants, order of operations, validity domain, limits, test vectors). When
@@ -38,9 +54,17 @@ include "../MPE/main.fbs";
 //   MEAN_ELEMENTS: MEAN_ELEMENT_THEORY, the elements and their drag and radiation terms as here; EPOCH
 //     the text of EPOCH_UNIX_US, "YYYY-MM-DDTHH:MM:SS.ffffff" (26 characters, six fraction digits, no zone).
 //   PERTURBATIONS: GRAVITY_MODEL the text of GRAVITY_FIELD; SOLID_TIDES_MODEL and SOLAR_RAD_PRESSURE the
-//     texts of theirs (absent for NONE and UNSTATED); DENSITY_CORRECTION NONE. SGP4: WEATHER_SOURCE NONE,
-//     no ATMOSPHERIC_MODEL, no degree caps. SGP4XP and AP: ATMOSPHERIC_MODEL {JXX, 1970}, WEATHER_SOURCE
-//     THEORY_FLUX_MODEL, MAXIMUM_TESSERAL_DEGREE and MAXIMUM_ZONAL_DEGREE as here.
+//     texts of theirs (absent for NONE and UNSTATED). SGP4: WEATHER_SOURCE NONE, no ATMOSPHERIC_MODEL, no
+//     degree caps. SGP4XP and AP: MAXIMUM_TESSERAL_DEGREE and MAXIMUM_ZONAL_DEGREE as here, and on the theory's
+//     own atmosphere ATMOSPHERIC_MODEL {JXX, 1970} and WEATHER_SOURCE THEORY_FLUX_MODEL. With WEATHER_SOURCE
+//     RECORDS: ATMOSPHERIC_MODEL the {MODEL, YEAR} morAtmosphereModel states, WEATHER_SOURCE RECORDS, and
+//     SPACE_WEATHER, SW_DATA_SOURCE, SW_DATA_EPOCH and SW_INTERP_METHOD of the asset. DENSITY_CORRECTION NONE,
+//     or with DENSITY_CORRECTION_ID above 0, from the asset's DENSITY_CORRECTIONS entry of that ID,
+//     DENSITY_CORRECTION its KIND, DENSITY_CORRECTION_CID its CID, DENSITY_CORRECTION_NODE_TIMES_MS its
+//     NODE_TIMES_MS and DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS its
+//     NODE_LOG_DENSITY_SCALE_DIMENSIONLESS.
+//   SEED_SETS, when SEED_EPOCH_UNIX_US is stated: one entry, NORAD_CAT_ID as here and EPOCH the text of
+//     SEED_EPOCH_UNIX_US.
 //   ORBIT_DETERMINATION, present when ACTUAL_OD_SPAN is a number, OD_PARAMETERS is not 0 or any of the five
 //     values below is stated: ACTUAL_OD_SPAN; OD_OBSERVATIONS_USED and OD_TRACKS_USED (0 when not stated);
 //     WEIGHTED_RMS (0 when not stated); OD_EPOCH the text of OD_EPOCH_UNIX_US (absent when not stated);
@@ -78,6 +102,10 @@ include "../MPE/main.fbs";
 //   FALLBACK has no place in an $OCM: it expands to its own $MPE, ENTITY_ID the decimal NORAD_CAT_ID, or the
 //     INTERNATIONAL_DESIGNATOR when NORAD_CAT_ID is 0. An $MPE has no originator: the set joins its object by
 //     that identifier alone, with no originator, never by name.
+//   DENSITY_SENSITIVITY_KM_PER_DAY2, COV_SCALE_MIN and COV_SCALE_MAX have no place in the $OCM either: an $OCM
+//     states a sensitivity (DENSITY_SENSITIVITY_KM, a vector at each time) and the two factors only inside
+//     COVARIANCE_BLOCKS, never for COVARIANCE_DATA. An expander reports them beside the $OCM; it never drops
+//     them silently.
 //
 // Rows only (RECORD_KIND ROWS_ONLY): a new set of rows for a set a receiver already holds, delivered without
 // republishing the set. Required: NORAD_CAT_ID, INTERNATIONAL_DESIGNATOR and ORIGINATOR exactly as the held
@@ -93,17 +121,21 @@ include "../MPE/main.fbs";
 // build path. A rows-only record never changes elements or covariance.
 //
 // Reduction: an $OCM reduces to a MOR only when every field it carries is carried here, equals what the
-// expansion writes from the fields here, equals its asset's RECORD_PROVENANCE, or is in this list of
-// descriptive fields no propagator reads, which a reduction drops: HEADER COMMENT, CREATION_DATE and
-// MESSAGE_ID; METADATA COMMENT and the ORIGINATOR_ contact fields; every ORBIT_DETERMINATION field but
+// expansion writes from the fields here and its asset (RECORD_PROVENANCE, COV_REALISM_MODELS, SPACE_WEATHER and
+// its SW_ texts, DENSITY_CORRECTIONS), or is in this list of descriptive fields no propagator reads, which a
+// reduction drops: HEADER COMMENT, CREATION_DATE and MESSAGE_ID; METADATA COMMENT and the ORIGINATOR_ contact
+// fields; SEED_SETS CREATION_DATE and MESSAGE_ID; every ORBIT_DETERMINATION field but
 // ACTUAL_OD_SPAN, OD_DYNAMIC_PARAMETERS and the five above (fit statistics, the available observation and
 // track counts, the recommended span, weighting, residuals); DERIVED_EPHEMERIS MAX_POSITION_RESIDUAL,
-// RMS_POSITION_RESIDUAL and NOMINAL_ fields. Anything else (a maneuver, a state or covariance history,
-// physical properties, a forecast or hand-over, seed sets, WEATHER_SOURCE RECORDS with its SPACE_WEATHER
-// rows, NRLMSISE-00, which reads those rows, a density correction, CLASSIFICATION, an EXERCISE,
-// user-defined parameters, a second COV_REALISM entry, a model text with no value here, an epoch in a leap
-// second or finer than a microsecond) means the $OCM is not reducible: it travels as an $OCM, never as a
-// MOR with the field dropped.
+// RMS_POSITION_RESIDUAL and NOMINAL_ fields. So an AP set on NRLMSISE-00, DTM2020, JB2008 or Jacchia 1970 with
+// WEATHER_SOURCE RECORDS reduces when its SPACE_WEATHER rows and SW_ texts equal the asset's, one with a density
+// correction when an entry of the asset's DENSITY_CORRECTIONS equals it, and one with one seed set when that is
+// a set of this object with an EPOCH. Anything else (a maneuver, a state or covariance history, physical
+// properties, a forecast or hand-over, two seed sets or another object's, weather rows or a density correction
+// the asset does not state, WEATHER_SOURCE CONSTANT with its fixed values, CLASSIFICATION, an EXERCISE,
+// user-defined parameters, a second COV_REALISM entry, an atmosphere or model text with no value here, an epoch
+// in a leap second or finer than a microsecond) means the $OCM is not reducible: it travels as an $OCM, never
+// as a MOR with the field dropped.
 
 /// The ordinals and meanings of $OCM ocmMessageStatus (an EXERCISE needs EXERCISE_NAME and is not
 /// reducible).
@@ -150,8 +182,9 @@ enum morGravityField : ubyte {
   EGM2008_SLOW_TESSERAL_70 = 2
 }
 
-/// The ordinals and meanings of $PCF pcfSolidTideModel: PERTURBATIONS.SOLID_TIDES_MODEL absent (NONE) or
-/// "IERS 2010" (IERS_2010).
+/// The solid tide a set flies with, PERTURBATIONS.SOLID_TIDES_MODEL of its $OCM: absent (NONE) or "IERS 2010"
+/// (IERS_2010). The names of $PCF pcfSolidTideModel, not its ordinals: 0 here is 1 there, 1 here is 2 there
+/// ($PCF has UNSPECIFIED at 0).
 enum morSolidTideModel : ubyte {
   NONE = 0,
   IERS_2010 = 1
@@ -169,6 +202,38 @@ enum morRadiationModel : ubyte {
   /// "SPHERE (AGOM) THROUGH THE OUTPUT MAP, CYLINDRICAL SHADOW OVER THE STEP, AND ECOM2 Y0 (ARNOLD ET AL.
   /// 2015)".
   SPHERE_OUTPUT_MAP_ECOM2_Y0 = 3
+}
+
+/// The atmosphere the drag of a set reads, PERTURBATIONS.ATMOSPHERIC_MODEL of its $OCM as the $ATM pair
+/// {MODEL, YEAR}. The ordinals are this enum's own: $PCF pcfAtmosphereFamily, named beside each, has other
+/// ordinals and no DTM2020. See "Atmosphere" above for what each may be combined with. Append new values only.
+enum morAtmosphereModel : ubyte {
+  /// The theory's own: none for SGP4, {JXX, 1970} for SGP4XP and AP.
+  THEORY = 0,
+  /// {JXX, 1970}, Jacchia 1970. $PCF JACCHIA70 (8).
+  JXX_1970 = 1,
+  /// {NRLMSIS00E, 2000}, NRLMSISE-00. $PCF NRLMSISE00 (1).
+  NRLMSIS00E_2000 = 2,
+  /// {DTM_XX, 2020}, DTM2020. No $PCF value.
+  DTM2020 = 3,
+  /// {JB08, 2008}, Jacchia-Bowman 2008. $PCF JB2008 (6).
+  JB2008 = 4
+}
+
+/// The ordinals and meanings of $PCF pcfWeatherSource, one for one: PERTURBATIONS.WEATHER_SOURCE of the $OCM,
+/// but for UNSPECIFIED. Append new values only, with $PCF's.
+enum morWeatherSource : ubyte {
+  /// Not stated: the theory's own, which the $OCM states as NONE for SGP4 and THEORY_FLUX_MODEL for SGP4XP and
+  /// AP.
+  UNSPECIFIED = 0,
+  /// One set of fixed values for the whole arc. A record has no place for the values: never written, refused.
+  CONSTANT = 1,
+  /// The daily rows of the asset's $DPM DPMAsset.SPACE_WEATHER.
+  RECORDS = 2,
+  /// The theory's own generic flux model (SGP4XP and AP).
+  THEORY_FLUX_MODEL = 3,
+  /// No drag weather: SGP4's BSTAR.
+  NONE = 4
 }
 
 /// A window of WINDOWS: served (its coefficients follow) or one no record serves, with the ordinals of
@@ -362,6 +427,31 @@ table MOR {
   /// Encoding and version of COV_FACTOR; NONE when absent. An unknown ordinal leaves the record without
   /// covariance from COV_FACTOR; its other fields are read under their own rules.
   COV_FACTOR_ENCODING: morCovFactorFormat = NONE;
+  /// The atmosphere the set's drag reads. THEORY: the theory's own.
+  ATMOSPHERE_MODEL: morAtmosphereModel = THEORY;
+  /// Where the space weather behind the drag comes from. UNSPECIFIED: the theory's own; RECORDS: the asset's
+  /// $DPM DPMAsset.SPACE_WEATHER, without which the record cannot be flown.
+  WEATHER_SOURCE: morWeatherSource = UNSPECIFIED;
+  /// The density correction the set flies under, among its asset's $DPM DPMAsset.DENSITY_CORRECTIONS, by ID;
+  /// 0: none. A record whose ID the asset does not list is refused, never flown uncorrected.
+  DENSITY_CORRECTION_ID: uint16 = 0;
+  /// Epoch of the element set this set was made from ($OCM SEED_SETS EPOCH), in the form of EPOCH_UNIX_US: the
+  /// age of the source set at a time t is t minus this. -9223372036854775807 is a sentinel meaning not stated,
+  /// as for OD_EPOCH_UNIX_US.
+  SEED_EPOCH_UNIX_US: int64 = -9223372036854775807;
+  /// How far a shift of the density moves the object along its track, km/day**2 per unit s, s = ln(rho /
+  /// rho_model) the dimensionless log-density shift: at D days after the start of the rate errors
+  /// (COV_PROPAGATION.NOISE_START_MINUTES after EPOCH_UNIX_US; EPOCH_UNIX_US itself without COV_PROPAGATION) a
+  /// constant shift s moves the object by DENSITY_SENSITIVITY_KM_PER_DAY2 * s * D**2 km along V of the UVW axes
+  /// (in-track, ahead positive), and by nothing before that start. The 1/2 of a constant acceleration is in the
+  /// value. It is the sensitivity alone: the sigma of s is NOT multiplied in; whoever forecasts the density
+  /// supplies it, once for all objects, because the shift is common to them. NaN when not stated.
+  DENSITY_SENSITIVITY_KM_PER_DAY2: double = nan;
+  /// Least and greatest factor to multiply this covariance by to make it realistic ($OCM OCMCovarianceBlock,
+  /// CCSDS 502.0-B-3 COV_SCALE_MIN and COV_SCALE_MAX), dimensionless, on variances; the covariance here has
+  /// neither applied. NaN when not stated.
+  COV_SCALE_MIN: double = nan;
+  COV_SCALE_MAX: double = nan;
 }
 
 root_type MOR;

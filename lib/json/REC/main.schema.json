@@ -2661,6 +2661,14 @@
       "type" : "string",
       "enum": ["UNSTATED", "SPHERE_ECOM2_Y0", "SPHERE_OUTPUT_MAP", "SPHERE_OUTPUT_MAP_ECOM2_Y0"]
     },
+    "morAtmosphereModel" : {
+      "type" : "string",
+      "enum": ["THEORY", "JXX_1970", "NRLMSIS00E_2000", "DTM2020", "JB2008"]
+    },
+    "morWeatherSource" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CONSTANT", "RECORDS", "THEORY_FLUX_MODEL", "NONE"]
+    },
     "morWindowStatus" : {
       "type" : "string",
       "enum": ["SERVED", "THEORY_REFUSED", "TOLERANCE_NOT_HELD"]
@@ -18559,6 +18567,21 @@
       },
       "additionalProperties" : false
     },
+    "CVRMixtureComponent" : {
+      "type" : "object",
+      "description" : "One Gaussian of a mixture that states heavier tails than the covariance\nalone (CVR MIXTURE_COMPONENTS).",
+      "properties" : {
+        "WEIGHT" : {
+                "type" : "number",
+                "description" : "The component's share of the probability, dimensionless: above 0, at most\n1. The weights of one mixture sum to 1."
+              },
+        "SCALE" : {
+                "type" : "number",
+                "description" : "Factor on the covariance for this component, dimensionless, above 0. It\nmultiplies variances, as SCALE_FACTOR does, not sigmas."
+              }
+      },
+      "additionalProperties" : false
+    },
     "CVR" : {
       "type" : "object",
       "description" : "Covariance Realism",
@@ -18658,6 +18681,10 @@
               },
         "COVERAGE_3_SIGMA_AXIS3" : {
                 "type" : "number"
+              },
+        "MIXTURE_COMPONENTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CVRMixtureComponent"},
+                "description" : "The error distribution as a mixture of Gaussians about the same mean, for\nerrors with heavier tails than one Gaussian: with P the covariance as the\nrecord carries it, SCALE_FACTOR already in it, and at the time it is used,\nthe density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of\nobjects 1 and 2 with independent errors is then\nPc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with\nw_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component\nof WEIGHT 1 and SCALE 1. The mixture's own covariance is\n(sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test\nfigures above are those of P. Empty: one Gaussian, N(0, P). A reader\nrefuses a mixture whose weights do not sum to 1 within 1e-9, or with a\nWEIGHT or SCALE that is not finite and above 0."
               }
       },
       "additionalProperties" : false
@@ -34715,6 +34742,26 @@
         "COV_REALISM_MODELS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/DPMRealismModel"},
                 "description" : "The covariance realism models the asset's records name by ID ($MOR\nCOV_REALISM_ID), each stated once with its population figures. IDs are\n1 or more and unique within the asset; a reader refuses a list that\nrepeats one."
+              },
+        "SPACE_WEATHER" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/SPW"},
+                "description" : "The daily space weather the asset's records fly under ($MOR\nWEATHER_SOURCE RECORDS), stated once for the asset: exactly the\nPERTURBATIONS.SPACE_WEATHER of each record's $OCM. One $SPW row per UTC\nday, DATE ascending, no gap, from the day before the first day any of\nthose records is flown or was fitted through the last day. A record is\nflown to the end of the last row's day and no further. Each row carries\nDATE, F107_OBS, F107_OBS_CENTER81, AP_AVG and F107_DATA_TYPE; other SPW\nfields unwritten. Records that need other rows belong to another asset.\nAbsent: no record of the asset reads daily rows."
+              },
+        "SW_DATA_SOURCE" : {
+                "type" : "string",
+                "description" : "Source of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_SOURCE."
+              },
+        "SW_DATA_EPOCH" : {
+                "type" : "string",
+                "description" : "Epoch of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_EPOCH."
+              },
+        "SW_INTERP_METHOD" : {
+                "type" : "string",
+                "description" : "How SPACE_WEATHER is interpolated, as $OCM\nPERTURBATIONS.SW_INTERP_METHOD."
+              },
+        "DENSITY_CORRECTIONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/DPMDensityCorrection"},
+                "description" : "The density corrections the asset's records name by ID ($MOR\nDENSITY_CORRECTION_ID), each stated once with its nodes. IDs are 1 or\nmore and unique within the asset; a reader refuses a list that repeats\none."
               }
       },
       "additionalProperties" : false
@@ -34730,6 +34777,33 @@
         "REALISM" : {
                 "$ref" : "#/definitions/CVR",
                 "description" : "The realism entry, MODEL_ID and figures, exactly as an $OCM COV_REALISM\nentry of each record that names this ID."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "DPMDensityCorrection" : {
+      "type" : "object",
+      "description" : "One density correction of an asset: what the $OCM of each record that names\nit states in PERTURBATIONS DENSITY_CORRECTION and the three\nDENSITY_CORRECTION_ fields.",
+      "properties" : {
+        "ID" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "The correction's number within the asset, 1 or more; a record names it."
+              },
+        "KIND" : {
+                "$ref" : "#/definitions/pcfDensityCorrection",
+                "description" : "The correction, as $OCM PERTURBATIONS.DENSITY_CORRECTION. A reader refuses\nNONE here, and a value it does not know."
+              },
+        "CID" : {
+                "type" : "string",
+                "description" : "CID of the $DCL whose nodes the two vectors copy, as $OCM\nPERTURBATIONS.DENSITY_CORRECTION_CID; required. Provenance: not compared\nat flight."
+              },
+        "NODE_TIMES_MS" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807},
+                "description" : "That $DCL's CORRECTION.NODE_TIMES_MS over the span of SPACE_WEATHER: UTC\nUnix milliseconds, strictly increasing. $OCM\nPERTURBATIONS.DENSITY_CORRECTION_NODE_TIMES_MS."
+              },
+        "NODE_LOG_DENSITY_SCALE_DIMENSIONLESS" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "One finite s = ln(rho / rho_NRLMSISE00) per NODE_TIMES_MS entry,\ndimensionless, as that $DCL's\nCORRECTION.NODE_LOG_DENSITY_SCALE_DIMENSIONLESS: linear between nodes,\nheld at the end values outside them. $OCM\nPERTURBATIONS.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS."
               }
       },
       "additionalProperties" : false
@@ -56033,6 +56107,33 @@
         "COV_FACTOR_ENCODING" : {
                 "$ref" : "#/definitions/morCovFactorFormat",
                 "description" : "Encoding and version of COV_FACTOR; NONE when absent. An unknown ordinal leaves the record without\ncovariance from COV_FACTOR; its other fields are read under their own rules."
+              },
+        "ATMOSPHERE_MODEL" : {
+                "$ref" : "#/definitions/morAtmosphereModel",
+                "description" : "The atmosphere the set's drag reads. THEORY: the theory's own."
+              },
+        "WEATHER_SOURCE" : {
+                "$ref" : "#/definitions/morWeatherSource",
+                "description" : "Where the space weather behind the drag comes from. UNSPECIFIED: the theory's own; RECORDS: the asset's\n$DPM DPMAsset.SPACE_WEATHER, without which the record cannot be flown."
+              },
+        "DENSITY_CORRECTION_ID" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "The density correction the set flies under, among its asset's $DPM DPMAsset.DENSITY_CORRECTIONS, by ID;\n0: none. A record whose ID the asset does not list is refused, never flown uncorrected."
+              },
+        "SEED_EPOCH_UNIX_US" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
+                "description" : "Epoch of the element set this set was made from ($OCM SEED_SETS EPOCH), in the form of EPOCH_UNIX_US: the\nage of the source set at a time t is t minus this. -9223372036854775807 is a sentinel meaning not stated,\nas for OD_EPOCH_UNIX_US."
+              },
+        "DENSITY_SENSITIVITY_KM_PER_DAY2" : {
+                "type" : "number",
+                "description" : "How far a shift of the density moves the object along its track, km/day**2 per unit s, s = ln(rho /\nrho_model) the dimensionless log-density shift: at D days after the start of the rate errors\n(COV_PROPAGATION.NOISE_START_MINUTES after EPOCH_UNIX_US; EPOCH_UNIX_US itself without COV_PROPAGATION) a\nconstant shift s moves the object by DENSITY_SENSITIVITY_KM_PER_DAY2 * s * D**2 km along V of the UVW axes\n(in-track, ahead positive), and by nothing before that start. The 1/2 of a constant acceleration is in the\nvalue. It is the sensitivity alone: the sigma of s is NOT multiplied in; whoever forecasts the density\nsupplies it, once for all objects, because the shift is common to them. NaN when not stated."
+              },
+        "COV_SCALE_MIN" : {
+                "type" : "number",
+                "description" : "Least and greatest factor to multiply this covariance by to make it realistic ($OCM OCMCovarianceBlock,\nCCSDS 502.0-B-3 COV_SCALE_MIN and COV_SCALE_MAX), dimensionless, on variances; the covariance here has\nneither applied. NaN when not stated."
+              },
+        "COV_SCALE_MAX" : {
+                "type" : "number"
               }
       },
       "additionalProperties" : false

@@ -35,7 +35,37 @@ enum covarianceRule:
     /// fitting evidence; SAMPLES/OBJECTS/SCALE_FACTOR retain their meanings.
     covarianceRule_EmpiricalHistoryShrunk = 5
 
+class CVRMixtureComponent
+
 class CVR
+
+/// One Gaussian of a mixture that states heavier tails than the covariance
+/// alone (CVR MIXTURE_COMPONENTS).
+class CVRMixtureComponent : flatbuffers.handle
+    /// The component's share of the probability, dimensionless: above 0, at most
+    /// 1. The weights of one mixture sum to 1.
+    def WEIGHT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
+    /// Factor on the covariance for this component, dimensionless, above 0. It
+    /// multiplies variances, as SCALE_FACTOR does, not sigmas.
+    def SCALE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+
+def GetRootAsCVRMixtureComponent(buf:string): return CVRMixtureComponent { buf, flatbuffers.indirect(buf, 0) }
+
+struct CVRMixtureComponentBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(2)
+        return this
+    def add_WEIGHT(WEIGHT:float):
+        b_.PrependFloat64Slot(0, WEIGHT, 0.0)
+        return this
+    def add_SCALE(SCALE:float):
+        b_.PrependFloat64Slot(1, SCALE, 0.0)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Covariance Realism
 class CVR : flatbuffers.handle
@@ -144,13 +174,29 @@ class CVR : flatbuffers.handle
         return flatbuffers.field_float64(buf_, pos_, 50, nan)
     def COVERAGE_3_SIGMA_AXIS3() -> float:
         return flatbuffers.field_float64(buf_, pos_, 52, nan)
+    /// The error distribution as a mixture of Gaussians about the same mean, for
+    /// errors with heavier tails than one Gaussian: with P the covariance as the
+    /// record carries it, SCALE_FACTOR already in it, and at the time it is used,
+    /// the density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of
+    /// objects 1 and 2 with independent errors is then
+    /// Pc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with
+    /// w_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component
+    /// of WEIGHT 1 and SCALE 1. The mixture's own covariance is
+    /// (sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test
+    /// figures above are those of P. Empty: one Gaussian, N(0, P). A reader
+    /// refuses a mixture whose weights do not sum to 1 within 1e-9, or with a
+    /// WEIGHT or SCALE that is not finite and above 0.
+    def MIXTURE_COMPONENTS(i:int) -> CVRMixtureComponent:
+        return CVRMixtureComponent { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 54) + i * 4) }
+    def MIXTURE_COMPONENTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 54)
 
 def GetRootAsCVR(buf:string): return CVR { buf, flatbuffers.indirect(buf, 0) }
 
 struct CVRBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(25)
+        b_.StartObject(26)
         return this
     def add_RULE(RULE:covarianceRule):
         b_.PrependInt8Slot(0, RULE, 0)
@@ -227,5 +273,15 @@ struct CVRBuilder:
     def add_COVERAGE_3_SIGMA_AXIS3(COVERAGE_3_SIGMA_AXIS3:float):
         b_.PrependFloat64Slot(24, COVERAGE_3_SIGMA_AXIS3, nan)
         return this
+    def add_MIXTURE_COMPONENTS(MIXTURE_COMPONENTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(25, MIXTURE_COMPONENTS)
+        return this
     def end():
         return b_.EndObject()
+
+def CVRStartMIXTURECOMPONENTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def CVRCreateMIXTURECOMPONENTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)

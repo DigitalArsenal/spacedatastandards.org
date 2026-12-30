@@ -581,22 +581,103 @@ class MOR extends Table
         return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : \morCovFactorFormat::NONE;
     }
 
+    /// The atmosphere the set's drag reads. THEORY: the theory's own.
+    /**
+     * @return byte
+     */
+    public function getATMOSPHERE_MODEL()
+    {
+        $o = $this->__offset(98);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : \morAtmosphereModel::THEORY;
+    }
+
+    /// Where the space weather behind the drag comes from. UNSPECIFIED: the theory's own; RECORDS: the asset's
+    /// $DPM DPMAsset.SPACE_WEATHER, without which the record cannot be flown.
+    /**
+     * @return byte
+     */
+    public function getWEATHER_SOURCE()
+    {
+        $o = $this->__offset(100);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : \morWeatherSource::UNSPECIFIED;
+    }
+
+    /// The density correction the set flies under, among its asset's $DPM DPMAsset.DENSITY_CORRECTIONS, by ID;
+    /// 0: none. A record whose ID the asset does not list is refused, never flown uncorrected.
+    /**
+     * @return ushort
+     */
+    public function getDENSITY_CORRECTION_ID()
+    {
+        $o = $this->__offset(102);
+        return $o != 0 ? $this->bb->getUshort($o + $this->bb_pos) : 0;
+    }
+
+    /// Epoch of the element set this set was made from ($OCM SEED_SETS EPOCH), in the form of EPOCH_UNIX_US: the
+    /// age of the source set at a time t is t minus this. -9223372036854775807 is a sentinel meaning not stated,
+    /// as for OD_EPOCH_UNIX_US.
+    /**
+     * @return long
+     */
+    public function getSEED_EPOCH_UNIX_US()
+    {
+        $o = $this->__offset(104);
+        return $o != 0 ? $this->bb->getLong($o + $this->bb_pos) : -9223372036854775807;
+    }
+
+    /// How far a shift of the density moves the object along its track, km/day**2 per unit s, s = ln(rho /
+    /// rho_model) the dimensionless log-density shift: at D days after the start of the rate errors
+    /// (COV_PROPAGATION.NOISE_START_MINUTES after EPOCH_UNIX_US; EPOCH_UNIX_US itself without COV_PROPAGATION) a
+    /// constant shift s moves the object by DENSITY_SENSITIVITY_KM_PER_DAY2 * s * D**2 km along V of the UVW axes
+    /// (in-track, ahead positive), and by nothing before that start. The 1/2 of a constant acceleration is in the
+    /// value. It is the sensitivity alone: the sigma of s is NOT multiplied in; whoever forecasts the density
+    /// supplies it, once for all objects, because the shift is common to them. NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getDENSITY_SENSITIVITY_KM_PER_DAY2()
+    {
+        $o = $this->__offset(106);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Least and greatest factor to multiply this covariance by to make it realistic ($OCM OCMCovarianceBlock,
+    /// CCSDS 502.0-B-3 COV_SCALE_MIN and COV_SCALE_MAX), dimensionless, on variances; the covariance here has
+    /// neither applied. NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getCOV_SCALE_MIN()
+    {
+        $o = $this->__offset(108);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getCOV_SCALE_MAX()
+    {
+        $o = $this->__offset(110);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startMOR(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(47);
+        $builder->StartObject(54);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return MOR
      */
-    public static function createMOR(FlatBufferBuilder $builder, $NORAD_CAT_ID, $INTERNATIONAL_DESIGNATOR, $ORIGINATOR, $MEAN_ELEMENT_THEORY, $EPOCH_UNIX_US, $RECORD_KIND, $WINDOWS, $WINDOW_COEFF_HEADS, $WINDOW_COEFF_TAILS, $WINDOW_RECORD_CHECK, $MEAN_MOTION, $ECCENTRICITY, $INCLINATION, $RA_OF_ASC_NODE, $ARG_OF_PERICENTER, $MEAN_ANOMALY, $BTERM, $AGOM, $GRAVITY_FIELD, $MAXIMUM_TESSERAL_DEGREE, $MAXIMUM_ZONAL_DEGREE, $OD_PARAMETERS, $OD_SOLVED_FOR, $ACTUAL_OD_SPAN, $OD_OBSERVATIONS_USED, $WEIGHTED_RMS, $OD_EPOCH_UNIX_US, $OD_TRACKS_USED, $DAYS_SINCE_LAST_OBS, $COVARIANCE_DATA, $COV_PROPAGATION, $COV_FLOOR, $COV_REALISM_ID, $COV_CALIBRATION, $FALLBACK, $BSTAR, $MEAN_MOTION_DOT, $MEAN_MOTION_DDOT, $SOLID_TIDES_MODEL, $SOLAR_RAD_PRESSURE, $ECOM2_Y0, $MESSAGE_STATUS, $OBJECT_NAME, $COV_REALISM, $COV_CALIBRATION_REFERENCE, $COV_FACTOR, $COV_FACTOR_ENCODING)
+    public static function createMOR(FlatBufferBuilder $builder, $NORAD_CAT_ID, $INTERNATIONAL_DESIGNATOR, $ORIGINATOR, $MEAN_ELEMENT_THEORY, $EPOCH_UNIX_US, $RECORD_KIND, $WINDOWS, $WINDOW_COEFF_HEADS, $WINDOW_COEFF_TAILS, $WINDOW_RECORD_CHECK, $MEAN_MOTION, $ECCENTRICITY, $INCLINATION, $RA_OF_ASC_NODE, $ARG_OF_PERICENTER, $MEAN_ANOMALY, $BTERM, $AGOM, $GRAVITY_FIELD, $MAXIMUM_TESSERAL_DEGREE, $MAXIMUM_ZONAL_DEGREE, $OD_PARAMETERS, $OD_SOLVED_FOR, $ACTUAL_OD_SPAN, $OD_OBSERVATIONS_USED, $WEIGHTED_RMS, $OD_EPOCH_UNIX_US, $OD_TRACKS_USED, $DAYS_SINCE_LAST_OBS, $COVARIANCE_DATA, $COV_PROPAGATION, $COV_FLOOR, $COV_REALISM_ID, $COV_CALIBRATION, $FALLBACK, $BSTAR, $MEAN_MOTION_DOT, $MEAN_MOTION_DDOT, $SOLID_TIDES_MODEL, $SOLAR_RAD_PRESSURE, $ECOM2_Y0, $MESSAGE_STATUS, $OBJECT_NAME, $COV_REALISM, $COV_CALIBRATION_REFERENCE, $COV_FACTOR, $COV_FACTOR_ENCODING, $ATMOSPHERE_MODEL, $WEATHER_SOURCE, $DENSITY_CORRECTION_ID, $SEED_EPOCH_UNIX_US, $DENSITY_SENSITIVITY_KM_PER_DAY2, $COV_SCALE_MIN, $COV_SCALE_MAX)
     {
-        $builder->startObject(47);
+        $builder->startObject(54);
         self::addNORAD_CAT_ID($builder, $NORAD_CAT_ID);
         self::addINTERNATIONAL_DESIGNATOR($builder, $INTERNATIONAL_DESIGNATOR);
         self::addORIGINATOR($builder, $ORIGINATOR);
@@ -644,6 +725,13 @@ class MOR extends Table
         self::addCOV_CALIBRATION_REFERENCE($builder, $COV_CALIBRATION_REFERENCE);
         self::addCOV_FACTOR($builder, $COV_FACTOR);
         self::addCOV_FACTOR_ENCODING($builder, $COV_FACTOR_ENCODING);
+        self::addATMOSPHERE_MODEL($builder, $ATMOSPHERE_MODEL);
+        self::addWEATHER_SOURCE($builder, $WEATHER_SOURCE);
+        self::addDENSITY_CORRECTION_ID($builder, $DENSITY_CORRECTION_ID);
+        self::addSEED_EPOCH_UNIX_US($builder, $SEED_EPOCH_UNIX_US);
+        self::addDENSITY_SENSITIVITY_KM_PER_DAY2($builder, $DENSITY_SENSITIVITY_KM_PER_DAY2);
+        self::addCOV_SCALE_MIN($builder, $COV_SCALE_MIN);
+        self::addCOV_SCALE_MAX($builder, $COV_SCALE_MAX);
         $o = $builder->endObject();
         return $o;
     }
@@ -1236,6 +1324,76 @@ class MOR extends Table
     public static function addCOV_FACTOR_ENCODING(FlatBufferBuilder $builder, $COV_FACTOR_ENCODING)
     {
         $builder->addByteX(46, $COV_FACTOR_ENCODING, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addATMOSPHERE_MODEL(FlatBufferBuilder $builder, $ATMOSPHERE_MODEL)
+    {
+        $builder->addByteX(47, $ATMOSPHERE_MODEL, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addWEATHER_SOURCE(FlatBufferBuilder $builder, $WEATHER_SOURCE)
+    {
+        $builder->addByteX(48, $WEATHER_SOURCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ushort
+     * @return void
+     */
+    public static function addDENSITY_CORRECTION_ID(FlatBufferBuilder $builder, $DENSITY_CORRECTION_ID)
+    {
+        $builder->addUshortX(49, $DENSITY_CORRECTION_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param long
+     * @return void
+     */
+    public static function addSEED_EPOCH_UNIX_US(FlatBufferBuilder $builder, $SEED_EPOCH_UNIX_US)
+    {
+        $builder->addLongX(50, $SEED_EPOCH_UNIX_US, -9223372036854775807);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDENSITY_SENSITIVITY_KM_PER_DAY2(FlatBufferBuilder $builder, $DENSITY_SENSITIVITY_KM_PER_DAY2)
+    {
+        $builder->addDoubleX(51, $DENSITY_SENSITIVITY_KM_PER_DAY2, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addCOV_SCALE_MIN(FlatBufferBuilder $builder, $COV_SCALE_MIN)
+    {
+        $builder->addDoubleX(52, $COV_SCALE_MIN, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addCOV_SCALE_MAX(FlatBufferBuilder $builder, $COV_SCALE_MAX)
+    {
+        $builder->addDoubleX(53, $COV_SCALE_MAX, NAN);
     }
 
     /**

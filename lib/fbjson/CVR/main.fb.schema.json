@@ -64,6 +64,23 @@
         }
       }
     },
+    "CVRMixtureComponent": {
+      "type": "object",
+      "description": "One Gaussian of a mixture that states heavier tails than the covariance\nalone (CVR MIXTURE_COMPONENTS).",
+      "properties": {
+        "WEIGHT": {
+          "type": "number",
+          "description": "The component's share of the probability, dimensionless: above 0, at most\n1. The weights of one mixture sum to 1.",
+          "x-flatbuffer-type": "double"
+        },
+        "SCALE": {
+          "type": "number",
+          "description": "Factor on the covariance for this component, dimensionless, above 0. It\nmultiplies variances, as SCALE_FACTOR does, not sigmas.",
+          "x-flatbuffer-type": "double"
+        }
+      },
+      "additionalProperties": false
+    },
     "CVR": {
       "type": "object",
       "description": "Covariance Realism",
@@ -254,6 +271,14 @@
           "type": "number",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
+        },
+        "MIXTURE_COMPONENTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CVRMixtureComponent"
+          },
+          "description": "The error distribution as a mixture of Gaussians about the same mean, for\nerrors with heavier tails than one Gaussian: with P the covariance as the\nrecord carries it, SCALE_FACTOR already in it, and at the time it is used,\nthe density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of\nobjects 1 and 2 with independent errors is then\nPc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with\nw_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component\nof WEIGHT 1 and SCALE 1. The mixture's own covariance is\n(sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test\nfigures above are those of P. Empty: one Gaussian, N(0, P). A reader\nrefuses a mixture whose weights do not sum to 1 within 1e-9, or with a\nWEIGHT or SCALE that is not finite and above 0.",
+          "x-flatbuffer-type": "[CVRMixtureComponent]"
         }
       },
       "additionalProperties": false

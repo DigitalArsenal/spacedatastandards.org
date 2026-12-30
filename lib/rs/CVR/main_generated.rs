@@ -233,6 +233,173 @@ impl<'a> ::flatbuffers::Verifiable for covarianceRule {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for covarianceRule {}
 
+pub enum CVRMixtureComponentOffset {}
+
+/// One Gaussian of a mixture that states heavier tails than the covariance
+/// alone (CVR MIXTURE_COMPONENTS).
+#[derive(Copy, Clone, PartialEq)]
+pub struct CVRMixtureComponent<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for CVRMixtureComponent<'a> {
+    type Inner = CVRMixtureComponent<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> CVRMixtureComponent<'a> {
+    pub const VT_WEIGHT: ::flatbuffers::VOffsetT = 4;
+    pub const VT_SCALE: ::flatbuffers::VOffsetT = 6;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        CVRMixtureComponent { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args CVRMixtureComponentArgs
+    ) -> ::flatbuffers::WIPOffset<CVRMixtureComponent<'bldr>> {
+        let mut builder = CVRMixtureComponentBuilder::new(_fbb);
+        builder.add_SCALE(args.SCALE);
+        builder.add_WEIGHT(args.WEIGHT);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> CVRMixtureComponentT {
+        let WEIGHT = self.WEIGHT();
+        let SCALE = self.SCALE();
+        CVRMixtureComponentT {
+            WEIGHT,
+            SCALE,
+        }
+    }
+
+    /// The component's share of the probability, dimensionless: above 0, at most
+    /// 1. The weights of one mixture sum to 1.
+    #[inline]
+    pub fn WEIGHT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(CVRMixtureComponent::VT_WEIGHT, Some(0.0)).unwrap()}
+    }
+
+    /// Factor on the covariance for this component, dimensionless, above 0. It
+    /// multiplies variances, as SCALE_FACTOR does, not sigmas.
+    #[inline]
+    pub fn SCALE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(CVRMixtureComponent::VT_SCALE, Some(0.0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for CVRMixtureComponent<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("WEIGHT", Self::VT_WEIGHT, false)?
+            .visit_field::<f64>("SCALE", Self::VT_SCALE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct CVRMixtureComponentArgs {
+    pub WEIGHT: f64,
+    pub SCALE: f64,
+}
+
+impl<'a> Default for CVRMixtureComponentArgs {
+    #[inline]
+    fn default() -> Self {
+        CVRMixtureComponentArgs {
+            WEIGHT: 0.0,
+            SCALE: 0.0,
+        }
+    }
+}
+
+pub struct CVRMixtureComponentBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> CVRMixtureComponentBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_WEIGHT(&mut self, WEIGHT: f64) {
+        self.fbb_.push_slot::<f64>(CVRMixtureComponent::VT_WEIGHT, WEIGHT, 0.0);
+    }
+
+    #[inline]
+    pub fn add_SCALE(&mut self, SCALE: f64) {
+        self.fbb_.push_slot::<f64>(CVRMixtureComponent::VT_SCALE, SCALE, 0.0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> CVRMixtureComponentBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        CVRMixtureComponentBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<CVRMixtureComponent<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for CVRMixtureComponent<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("CVRMixtureComponent");
+        ds.field("WEIGHT", &self.WEIGHT());
+        ds.field("SCALE", &self.SCALE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct CVRMixtureComponentT {
+    pub WEIGHT: f64,
+    pub SCALE: f64,
+}
+
+impl Default for CVRMixtureComponentT {
+    fn default() -> Self {
+        Self {
+            WEIGHT: 0.0,
+            SCALE: 0.0,
+        }
+    }
+}
+
+impl CVRMixtureComponentT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<CVRMixtureComponent<'b>> {
+        let WEIGHT = self.WEIGHT;
+        let SCALE = self.SCALE;
+        CVRMixtureComponent::create(_fbb, &CVRMixtureComponentArgs{
+            WEIGHT,
+            SCALE,
+        })
+    }
+}
+
 pub enum CVROffset {}
 
 /// Covariance Realism
@@ -276,6 +443,7 @@ impl<'a> CVR<'a> {
     pub const VT_COVERAGE_3_SIGMA_AXIS1: ::flatbuffers::VOffsetT = 48;
     pub const VT_COVERAGE_3_SIGMA_AXIS2: ::flatbuffers::VOffsetT = 50;
     pub const VT_COVERAGE_3_SIGMA_AXIS3: ::flatbuffers::VOffsetT = 52;
+    pub const VT_MIXTURE_COMPONENTS: ::flatbuffers::VOffsetT = 54;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -300,6 +468,7 @@ impl<'a> CVR<'a> {
         builder.add_MEAN_D2_OVER_3(args.MEAN_D2_OVER_3);
         builder.add_HORIZON_DAYS(args.HORIZON_DAYS);
         builder.add_AGE_DAYS(args.AGE_DAYS);
+        if let Some(x) = args.MIXTURE_COMPONENTS { builder.add_MIXTURE_COMPONENTS(x); }
         builder.add_TRUTH_EPOCHS(args.TRUTH_EPOCHS);
         if let Some(x) = args.HISTORY_WINDOW { builder.add_HISTORY_WINDOW(x); }
         builder.add_HISTORY_SETS(args.HISTORY_SETS);
@@ -354,6 +523,9 @@ impl<'a> CVR<'a> {
         let COVERAGE_3_SIGMA_AXIS1 = self.COVERAGE_3_SIGMA_AXIS1();
         let COVERAGE_3_SIGMA_AXIS2 = self.COVERAGE_3_SIGMA_AXIS2();
         let COVERAGE_3_SIGMA_AXIS3 = self.COVERAGE_3_SIGMA_AXIS3();
+        let MIXTURE_COMPONENTS = self.MIXTURE_COMPONENTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         CVRT {
             RULE,
             MODEL_ID,
@@ -380,6 +552,7 @@ impl<'a> CVR<'a> {
             COVERAGE_3_SIGMA_AXIS1,
             COVERAGE_3_SIGMA_AXIS2,
             COVERAGE_3_SIGMA_AXIS3,
+            MIXTURE_COMPONENTS,
         }
     }
 
@@ -637,6 +810,26 @@ impl<'a> CVR<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(CVR::VT_COVERAGE_3_SIGMA_AXIS3, Some(f64::NAN)).unwrap()}
     }
+
+    /// The error distribution as a mixture of Gaussians about the same mean, for
+    /// errors with heavier tails than one Gaussian: with P the covariance as the
+    /// record carries it, SCALE_FACTOR already in it, and at the time it is used,
+    /// the density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of
+    /// objects 1 and 2 with independent errors is then
+    /// Pc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with
+    /// w_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component
+    /// of WEIGHT 1 and SCALE 1. The mixture's own covariance is
+    /// (sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test
+    /// figures above are those of P. Empty: one Gaussian, N(0, P). A reader
+    /// refuses a mixture whose weights do not sum to 1 within 1e-9, or with a
+    /// WEIGHT or SCALE that is not finite and above 0.
+    #[inline]
+    pub fn MIXTURE_COMPONENTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CVRMixtureComponent<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CVRMixtureComponent>>>>(CVR::VT_MIXTURE_COMPONENTS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for CVR<'_> {
@@ -670,6 +863,7 @@ impl ::flatbuffers::Verifiable for CVR<'_> {
             .visit_field::<f64>("COVERAGE_3_SIGMA_AXIS1", Self::VT_COVERAGE_3_SIGMA_AXIS1, false)?
             .visit_field::<f64>("COVERAGE_3_SIGMA_AXIS2", Self::VT_COVERAGE_3_SIGMA_AXIS2, false)?
             .visit_field::<f64>("COVERAGE_3_SIGMA_AXIS3", Self::VT_COVERAGE_3_SIGMA_AXIS3, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<CVRMixtureComponent>>>>("MIXTURE_COMPONENTS", Self::VT_MIXTURE_COMPONENTS, false)?
             .finish();
         Ok(())
     }
@@ -701,6 +895,7 @@ pub struct CVRArgs<'a> {
     pub COVERAGE_3_SIGMA_AXIS1: f64,
     pub COVERAGE_3_SIGMA_AXIS2: f64,
     pub COVERAGE_3_SIGMA_AXIS3: f64,
+    pub MIXTURE_COMPONENTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CVRMixtureComponent<'a>>>>>,
 }
 
 impl<'a> Default for CVRArgs<'a> {
@@ -732,6 +927,7 @@ impl<'a> Default for CVRArgs<'a> {
             COVERAGE_3_SIGMA_AXIS1: f64::NAN,
             COVERAGE_3_SIGMA_AXIS2: f64::NAN,
             COVERAGE_3_SIGMA_AXIS3: f64::NAN,
+            MIXTURE_COMPONENTS: None,
         }
     }
 }
@@ -868,6 +1064,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> CVRBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_MIXTURE_COMPONENTS(&mut self, MIXTURE_COMPONENTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<CVRMixtureComponent<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CVR::VT_MIXTURE_COMPONENTS, MIXTURE_COMPONENTS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> CVRBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         CVRBuilder {
@@ -911,6 +1112,7 @@ impl ::core::fmt::Debug for CVR<'_> {
         ds.field("COVERAGE_3_SIGMA_AXIS1", &self.COVERAGE_3_SIGMA_AXIS1());
         ds.field("COVERAGE_3_SIGMA_AXIS2", &self.COVERAGE_3_SIGMA_AXIS2());
         ds.field("COVERAGE_3_SIGMA_AXIS3", &self.COVERAGE_3_SIGMA_AXIS3());
+        ds.field("MIXTURE_COMPONENTS", &self.MIXTURE_COMPONENTS());
         ds.finish()
     }
 }
@@ -943,6 +1145,7 @@ pub struct CVRT {
     pub COVERAGE_3_SIGMA_AXIS1: f64,
     pub COVERAGE_3_SIGMA_AXIS2: f64,
     pub COVERAGE_3_SIGMA_AXIS3: f64,
+    pub MIXTURE_COMPONENTS: Option<alloc::vec::Vec<CVRMixtureComponentT>>,
 }
 
 impl Default for CVRT {
@@ -973,6 +1176,7 @@ impl Default for CVRT {
             COVERAGE_3_SIGMA_AXIS1: f64::NAN,
             COVERAGE_3_SIGMA_AXIS2: f64::NAN,
             COVERAGE_3_SIGMA_AXIS3: f64::NAN,
+            MIXTURE_COMPONENTS: None,
         }
     }
 }
@@ -1019,6 +1223,9 @@ impl CVRT {
         let COVERAGE_3_SIGMA_AXIS1 = self.COVERAGE_3_SIGMA_AXIS1;
         let COVERAGE_3_SIGMA_AXIS2 = self.COVERAGE_3_SIGMA_AXIS2;
         let COVERAGE_3_SIGMA_AXIS3 = self.COVERAGE_3_SIGMA_AXIS3;
+        let MIXTURE_COMPONENTS = self.MIXTURE_COMPONENTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         CVR::create(_fbb, &CVRArgs{
             RULE,
             MODEL_ID,
@@ -1045,6 +1252,7 @@ impl CVRT {
             COVERAGE_3_SIGMA_AXIS1,
             COVERAGE_3_SIGMA_AXIS2,
             COVERAGE_3_SIGMA_AXIS3,
+            MIXTURE_COMPONENTS,
         })
     }
 }
