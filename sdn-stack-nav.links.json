@@ -40,6 +40,11 @@
       "key": "sdn-ap",
       "label": "SDN-AP",
       "href": "https://digitalarsenal.github.io/sdn-ap/"
+    },
+    {
+      "key": "incentives",
+      "label": "Incentives",
+      "href": "https://digitalarsenal.github.io/sdn-incentives/"
     }
   ]
 }

@@ -44,6 +44,11 @@
       label: "SDN-AP",
       href: "https://digitalarsenal.github.io/sdn-ap/",
     }),
+    Object.freeze({
+      key: "incentives",
+      label: "Incentives",
+      href: "https://digitalarsenal.github.io/sdn-incentives/",
+    }),
   ]);
   const loader = document.currentScript;
   const sha256 = /^[0-9a-f]{64}$/u;

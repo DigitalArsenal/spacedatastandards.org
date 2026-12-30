@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "navVersion": "1.3.0",
+  "navVersion": "1.4.0",
   "assets": {
     "navScript": {
-      "bytes": 10285,
-      "sha256": "2e5d4efc654388c85b79e53b1b148268e4083d9252f2a367ea257ccb50d270cd",
-      "sha384": "sha384-XohIVyQyKflz7lf3TTrmIrihUTLtUhJaj/tTBlloTUjOItTmdQGLLFOmXWQwuwFg",
-      "url": "/assets/vendor/sdn-stack-nav/1.3.0/sdn-stack-nav.2e5d4efc654388c85b79e53b1b148268e4083d9252f2a367ea257ccb50d270cd.js"
+      "bytes": 10429,
+      "sha256": "86357abe5879903bf4dd2df646c8da75ea0145cbadd7e94f435ddc093069dfa4",
+      "sha384": "sha384-S5weNtA5seUU5U8ePpteOOBzXFM+s27yMuOycXJUS2+yZQgX3igyXorxkFf5gr5h",
+      "url": "/assets/vendor/sdn-stack-nav/1.4.0/sdn-stack-nav.86357abe5879903bf4dd2df646c8da75ea0145cbadd7e94f435ddc093069dfa4.js"
     },
     "navStyle": {
       "bytes": 2217,
       "sha256": "36a36359ce18322185e9ff179f88175bab67d5ad84a14d9c08a54f2ff27267e7",
       "sha384": "sha384-c4M8Fg+kYaeOYYtJVr7jJsde24IhSWkWaRyAOHEZU9jozhRck089aw+mnHwxymds",
-      "url": "/assets/vendor/sdn-stack-nav/1.3.0/sdn-stack-nav.36a36359ce18322185e9ff179f88175bab67d5ad84a14d9c08a54f2ff27267e7.css"
+      "url": "/assets/vendor/sdn-stack-nav/1.4.0/sdn-stack-nav.36a36359ce18322185e9ff179f88175bab67d5ad84a14d9c08a54f2ff27267e7.css"
     }
   },
-  "linksSha256": "e5d33442cbba0916d03acc19a679fd7f6f4f6b7cef3d11c8c5a8ba493f3bcc87"
+  "linksSha256": "59c3294e527b17c3717ca7391c999c822f3bb754482394aff35ca048b66177a1"
 }

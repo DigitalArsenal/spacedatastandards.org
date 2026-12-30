@@ -22,9 +22,9 @@
   } catch (e) {}
 
   // The stack, in the order every site lists it. LOCKED by the owner
-  // (2026-10-05): these seven and no others. Asset Models and Tudat WASM were
-  // taken out; SDN-AP was added on the owner's word (2026-11-20); nothing
-  // else is added without it.
+  // (2026-10-05): these eight and no others. Asset Models and Tudat WASM were
+  // taken out; SDN-AP was added on the owner's word (2026-11-20); Incentives
+  // was added on the owner's word (2026-12-30); nothing else is added without it.
   var SITES = [
     ['sdn', 'Space Data Network', 'https://spacedatanetwork.org/', 'spacedatanetwork.org', 'MIT',
       'The network itself: nodes that publish, find and deliver digitally signed space data, with a dashboard, a desktop app and an SDK.',
@@ -46,7 +46,10 @@
       '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>'],
     ['sdn-ap', 'SDN-AP', 'https://digitalarsenal.github.io/sdn-ap/', 'SDN-AP docs', 'PolyForm Noncommercial 1.0.0',
       'Software that predicts where satellites and other tracked objects in orbit will be, for a whole catalog at once, in a browser or on a server. Free for non-commercial use.',
-      '<path d="M3.34 17A10 4.2 -30 0 0 20.66 7"/><path d="M20.66 7A10 4.2 -30 0 0 3.34 17" stroke-dasharray="1.6 2.7"/><circle cx="20.66" cy="7" r="1.7" fill="currentColor"/>']
+      '<path d="M3.34 17A10 4.2 -30 0 0 20.66 7"/><path d="M20.66 7A10 4.2 -30 0 0 3.34 17" stroke-dasharray="1.6 2.7"/><circle cx="20.66" cy="7" r="1.7" fill="currentColor"/>'],
+    ['incentives', 'Incentives', 'https://digitalarsenal.github.io/sdn-incentives/', 'Incentives RFC', 'MIT',
+      'How active Space Data Network nodes earn trading-fee incentives across Bitcoin, Ethereum, Solana and Sui, and how the Launchpad funds the mesh without paying passive token holders.',
+      '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="4" r="1.8"/><circle cx="20" cy="12" r="1.8"/><circle cx="12" cy="20" r="1.8"/><circle cx="4" cy="12" r="1.8"/><path d="M12 5.8V9M18.2 12H15M12 18.2V15M5.8 12H9"/>']
   ];
 
   var ICONS = {
