@@ -2590,6 +2590,40 @@
         }
       }
     },
+    "catUnRegistrationStatus": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "REGISTERED",
+        "UNREGISTERED",
+        "PENDING_NOTIFICATION",
+        "EXEMPT_DEBRIS"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not checked, or not stated."
+        },
+        "REGISTERED": {
+          "value": 1,
+          "description": "Found in the register."
+        },
+        "UNREGISTERED": {
+          "value": 2,
+          "description": "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+        },
+        "PENDING_NOTIFICATION": {
+          "value": 3,
+          "description": "The State of registry has said it will notify the UN, or its notification is not published yet."
+        },
+        "EXEMPT_DEBRIS": {
+          "value": 4,
+          "description": "Debris, which States do not register one by one."
+        }
+      }
+    },
     "dataAvailability": {
       "type": "string",
       "enum": [
@@ -3030,6 +3064,45 @@
         },
         "Failed": {
           "value": 4
+        }
+      }
+    },
+    "ppsDeployableType": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "FIXED",
+        "FOLDED_ONE_SHOT",
+        "ROLL_OUT_ONE_SHOT",
+        "ROLL_OUT_RETRACTABLE",
+        "FOLDED_RETRACTABLE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "FIXED": {
+          "value": 1,
+          "description": "Body-mounted or rigid: it does not deploy."
+        },
+        "FOLDED_ONE_SHOT": {
+          "value": 2,
+          "description": "Folded panels, deployed once."
+        },
+        "ROLL_OUT_ONE_SHOT": {
+          "value": 3,
+          "description": "Rolled blanket, deployed once (ROSA, iROSA)."
+        },
+        "ROLL_OUT_RETRACTABLE": {
+          "value": 4,
+          "description": "Rolled blanket that can be rolled up and deployed again."
+        },
+        "FOLDED_RETRACTABLE": {
+          "value": 5,
+          "description": "Folded panels that can be stowed and deployed again."
         }
       }
     },
@@ -8575,6 +8648,50 @@
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "UN_REGISTRATION_STATUS": {
+          "$ref": "#/definitions/catUnRegistrationStatus",
+          "description": "Standing under the UN Registration Convention.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not checked, or not stated."
+            },
+            "REGISTERED": {
+              "value": 1,
+              "description": "Found in the register."
+            },
+            "UNREGISTERED": {
+              "value": 2,
+              "description": "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            "PENDING_NOTIFICATION": {
+              "value": 3,
+              "description": "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            "EXEMPT_DEBRIS": {
+              "value": 4,
+              "description": "Debris, which States do not register one by one."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "UN_STATE_OF_REGISTRY": {
+          "type": "string",
+          "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+          "x-flatbuffer-type": "string"
+        },
+        "UN_REGISTRATION_DOC": {
+          "type": "string",
+          "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\".",
+          "x-flatbuffer-type": "string"
+        },
+        "UN_REGISTRATION_DATE": {
+          "type": "string",
+          "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -10138,6 +10255,61 @@
           "type": "number",
           "description": "Fractional loss of output per year; 0 = none.",
           "x-flatbuffer-type": "double"
+        },
+        "DEPLOYABLE_TYPE": {
+          "$ref": "#/definitions/ppsDeployableType",
+          "description": "How the array deploys, and whether it can be stowed again.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "FIXED": {
+              "value": 1,
+              "description": "Body-mounted or rigid: it does not deploy."
+            },
+            "FOLDED_ONE_SHOT": {
+              "value": 2,
+              "description": "Folded panels, deployed once."
+            },
+            "ROLL_OUT_ONE_SHOT": {
+              "value": 3,
+              "description": "Rolled blanket, deployed once (ROSA, iROSA)."
+            },
+            "ROLL_OUT_RETRACTABLE": {
+              "value": 4,
+              "description": "Rolled blanket that can be rolled up and deployed again."
+            },
+            "FOLDED_RETRACTABLE": {
+              "value": 5,
+              "description": "Folded panels that can be stowed and deployed again."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "FULL_AREA_M2": {
+          "type": "number",
+          "description": "Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a\nsample is this times its extension fraction.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RATED_DEPLOY_CYCLES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Rated number of deploy and retract cycles; 0 = not stated, or an array\nthat deploys once.",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "EXTENSION_FRACTION": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one\nper output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =\nfully deployed throughout.",
+          "x-flatbuffer-type": "[double]"
         }
       },
       "additionalProperties": false
@@ -10510,6 +10682,14 @@
             "type": "number"
           },
           "description": "Essential housekeeping power served, W.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "SOLAR_ARRAY_EXTENSION_FRACTION": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed).",
           "x-flatbuffer-type": "[double]"
         }
       },

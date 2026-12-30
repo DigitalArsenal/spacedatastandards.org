@@ -8,8 +8,10 @@ public final class DriveType {
   public static final byte WHEELED_6X6 = 2;
   public static final byte WHEELED_8X8 = 3;
   public static final byte HALF_TRACK = 4;
+  public static final byte WHEELED_4X4_ALL_STEER = 5;
+  public static final byte WHEELED_6X6_ROCKER_BOGIE = 6;
 
-  public static final String[] names = { "TRACKED", "WHEELED_4X4", "WHEELED_6X6", "WHEELED_8X8", "HALF_TRACK", };
+  public static final String[] names = { "TRACKED", "WHEELED_4X4", "WHEELED_6X6", "WHEELED_8X8", "HALF_TRACK", "WHEELED_4X4_ALL_STEER", "WHEELED_6X6_ROCKER_BOGIE", };
 
   public static String name(int e) { return names[e]; }
 }

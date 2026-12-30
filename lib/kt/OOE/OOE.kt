@@ -715,6 +715,15 @@ class OOE : Table() {
         }
     val sourceCitationAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(114, 1)
     fun sourceCitationInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 114, 1)
+    /**
+     * Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for
+     * DEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated
+     */
+    val extensionFraction : Double
+        get() {
+            val o = __offset(116)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOOE(_bb: ByteBuffer): OOE = getRootAsOOE(_bb, OOE())
@@ -723,8 +732,9 @@ class OOE : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun OOEBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$OOE")
-        fun createOOE(builder: FlatBufferBuilder, idOffset: Int, satNo: UInt, origObjectIdOffset: Int, derivedFromOffset: Int, declassificationDateOffset: Int, declassificationStringOffset: Int, eventTimeOffset: Int, eventTimeNotesOffset: Int, category: Byte, result: Byte, eventTypeOffset: Int, operatorOrgIdOffset: Int, ownerOrgIdOffset: Int, lesseeOrgIdOffset: Int, operatedOnBehalfOfOrgIdOffset: Int, geoPosition: Double, planeSlotOffset: Int, planeNumberOffset: Int, positionStatusOffset: Int, untilTimeOffset: Int, officialLossDateOffset: Int, netAmount: Double, underlyingCauseOffset: Int, capabilityLoss: Double, capacityLoss: Double, insuranceLoss: Double, thirdPartyInsuranceLoss: Double, injured: UShort, killed: UShort, ageAtEvent: Double, lifeLost: Double, achievedFlightPhaseOffset: Int, occurrenceFlightPhaseOffset: Int, stageAtFaultOffset: Int, equipmentAtFaultOffset: Int, equipmentTypeAtFaultOffset: Int, equipmentPartAtFaultOffset: Int, consequentialEquipmentFailureOffset: Int, inclined: Boolean, descriptionOffset: Int, remarksOffset: Int, objectStatusOffset: Int, satellitePositionOffset: Int, onOrbitOffset: Int, secondaryObjectIdOffset: Int, attachmentMode: Byte, plannedEpochOffset: Int, separationMechanismOffset: Int, outOfContact: Boolean, confirmationOutcome: Byte, assessmentsOffset: Int, investigationStatusOffset: Int, spacecraftSafetyStateOffset: Int, operationalConstraintsOffset: Int, nextUpdateDueOffset: Int, sourceCitationOffset: Int) : Int {
-            builder.startTable(56)
+        fun createOOE(builder: FlatBufferBuilder, idOffset: Int, satNo: UInt, origObjectIdOffset: Int, derivedFromOffset: Int, declassificationDateOffset: Int, declassificationStringOffset: Int, eventTimeOffset: Int, eventTimeNotesOffset: Int, category: Byte, result: Byte, eventTypeOffset: Int, operatorOrgIdOffset: Int, ownerOrgIdOffset: Int, lesseeOrgIdOffset: Int, operatedOnBehalfOfOrgIdOffset: Int, geoPosition: Double, planeSlotOffset: Int, planeNumberOffset: Int, positionStatusOffset: Int, untilTimeOffset: Int, officialLossDateOffset: Int, netAmount: Double, underlyingCauseOffset: Int, capabilityLoss: Double, capacityLoss: Double, insuranceLoss: Double, thirdPartyInsuranceLoss: Double, injured: UShort, killed: UShort, ageAtEvent: Double, lifeLost: Double, achievedFlightPhaseOffset: Int, occurrenceFlightPhaseOffset: Int, stageAtFaultOffset: Int, equipmentAtFaultOffset: Int, equipmentTypeAtFaultOffset: Int, equipmentPartAtFaultOffset: Int, consequentialEquipmentFailureOffset: Int, inclined: Boolean, descriptionOffset: Int, remarksOffset: Int, objectStatusOffset: Int, satellitePositionOffset: Int, onOrbitOffset: Int, secondaryObjectIdOffset: Int, attachmentMode: Byte, plannedEpochOffset: Int, separationMechanismOffset: Int, outOfContact: Boolean, confirmationOutcome: Byte, assessmentsOffset: Int, investigationStatusOffset: Int, spacecraftSafetyStateOffset: Int, operationalConstraintsOffset: Int, nextUpdateDueOffset: Int, sourceCitationOffset: Int, extensionFraction: Double) : Int {
+            builder.startTable(57)
+            addEXTENSIONFRACTION(builder, extensionFraction)
             addLIFELOST(builder, lifeLost)
             addAGEATEVENT(builder, ageAtEvent)
             addTHIRDPARTYINSURANCELOSS(builder, thirdPartyInsuranceLoss)
@@ -783,7 +793,7 @@ class OOE : Table() {
             addCATEGORY(builder, category)
             return endOOE(builder)
         }
-        fun startOOE(builder: FlatBufferBuilder) = builder.startTable(56)
+        fun startOOE(builder: FlatBufferBuilder) = builder.startTable(57)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addSATNO(builder: FlatBufferBuilder, satNo: UInt) = builder.addInt(1, satNo.toInt(), 0)
         fun addORIGOBJECTID(builder: FlatBufferBuilder, origObjectId: Int) = builder.addOffset(2, origObjectId, 0)
@@ -856,6 +866,7 @@ class OOE : Table() {
         fun startOperationalConstraintsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addNEXTUPDATEDUE(builder: FlatBufferBuilder, nextUpdateDue: Int) = builder.addOffset(54, nextUpdateDue, 0)
         fun addSOURCECITATION(builder: FlatBufferBuilder, sourceCitation: Int) = builder.addOffset(55, sourceCitation, 0)
+        fun addEXTENSIONFRACTION(builder: FlatBufferBuilder, extensionFraction: Double) = builder.addDouble(56, extensionFraction, Double.NaN)
         fun endOOE(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

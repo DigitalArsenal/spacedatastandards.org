@@ -54,11 +54,15 @@ enum eventCategory : int8_t {
   eventCategory_BERTH = 19,
   /// A berthed spacecraft leaves
   eventCategory_UNBERTH = 20,
+  /// A deployable appendage such as a solar array is retracted or stowed
+  eventCategory_RETRACTION = 21,
+  /// A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far
+  eventCategory_PARTIAL_DEPLOYMENT = 22,
   eventCategory_MIN = eventCategory_ANOMALY,
-  eventCategory_MAX = eventCategory_UNBERTH
+  eventCategory_MAX = eventCategory_PARTIAL_DEPLOYMENT
 };
 
-inline const eventCategory (&EnumValueseventCategory())[21] {
+inline const eventCategory (&EnumValueseventCategory())[23] {
   static const eventCategory values[] = {
     eventCategory_ANOMALY,
     eventCategory_FAILURE,
@@ -80,13 +84,15 @@ inline const eventCategory (&EnumValueseventCategory())[21] {
     eventCategory_PAYLOAD_INSTALL,
     eventCategory_REFUEL,
     eventCategory_BERTH,
-    eventCategory_UNBERTH
+    eventCategory_UNBERTH,
+    eventCategory_RETRACTION,
+    eventCategory_PARTIAL_DEPLOYMENT
   };
   return values;
 }
 
 inline const char * const *EnumNameseventCategory() {
-  static const char * const names[22] = {
+  static const char * const names[24] = {
     "ANOMALY",
     "FAILURE",
     "RETIREMENT",
@@ -108,13 +114,15 @@ inline const char * const *EnumNameseventCategory() {
     "REFUEL",
     "BERTH",
     "UNBERTH",
+    "RETRACTION",
+    "PARTIAL_DEPLOYMENT",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameeventCategory(eventCategory e) {
-  if (::flatbuffers::IsOutRange(e, eventCategory_ANOMALY, eventCategory_UNBERTH)) return "";
+  if (::flatbuffers::IsOutRange(e, eventCategory_ANOMALY, eventCategory_PARTIAL_DEPLOYMENT)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameseventCategory()[index];
 }
@@ -483,7 +491,8 @@ struct OOE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SPACECRAFT_SAFETY_STATE = 108,
     VT_OPERATIONAL_CONSTRAINTS = 110,
     VT_NEXT_UPDATE_DUE = 112,
-    VT_SOURCE_CITATION = 114
+    VT_SOURCE_CITATION = 114,
+    VT_EXTENSION_FRACTION = 116
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -710,6 +719,11 @@ struct OOE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *SOURCE_CITATION() const {
     return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_CITATION);
   }
+  /// Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for
+  /// DEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated
+  double EXTENSION_FRACTION() const {
+    return GetField<double>(VT_EXTENSION_FRACTION, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -810,6 +824,7 @@ struct OOE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(NEXT_UPDATE_DUE()) &&
            VerifyOffset(verifier, VT_SOURCE_CITATION) &&
            verifier.VerifyString(SOURCE_CITATION()) &&
+           VerifyField<double>(verifier, VT_EXTENSION_FRACTION, 8) &&
            verifier.EndTable();
   }
 };
@@ -986,6 +1001,9 @@ struct OOEBuilder {
   void add_SOURCE_CITATION(::flatbuffers::Offset<::flatbuffers::String> SOURCE_CITATION) {
     fbb_.AddOffset(OOE::VT_SOURCE_CITATION, SOURCE_CITATION);
   }
+  void add_EXTENSION_FRACTION(double EXTENSION_FRACTION) {
+    fbb_.AddElement<double>(OOE::VT_EXTENSION_FRACTION, EXTENSION_FRACTION, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit OOEBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1054,8 +1072,10 @@ inline ::flatbuffers::Offset<OOE> CreateOOE(
     ::flatbuffers::Offset<::flatbuffers::String> SPACECRAFT_SAFETY_STATE = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> OPERATIONAL_CONSTRAINTS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> NEXT_UPDATE_DUE = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_CITATION = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_CITATION = 0,
+    double EXTENSION_FRACTION = std::numeric_limits<double>::quiet_NaN()) {
   OOEBuilder builder_(_fbb);
+  builder_.add_EXTENSION_FRACTION(EXTENSION_FRACTION);
   builder_.add_LIFE_LOST(LIFE_LOST);
   builder_.add_AGE_AT_EVENT(AGE_AT_EVENT);
   builder_.add_THIRD_PARTY_INSURANCE_LOSS(THIRD_PARTY_INSURANCE_LOSS);
@@ -1172,7 +1192,8 @@ inline ::flatbuffers::Offset<OOE> CreateOOEDirect(
     const char *SPACECRAFT_SAFETY_STATE = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *OPERATIONAL_CONSTRAINTS = nullptr,
     const char *NEXT_UPDATE_DUE = nullptr,
-    const char *SOURCE_CITATION = nullptr) {
+    const char *SOURCE_CITATION = nullptr,
+    double EXTENSION_FRACTION = std::numeric_limits<double>::quiet_NaN()) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ORIG_OBJECT_ID__ = ORIG_OBJECT_ID ? _fbb.CreateString(ORIG_OBJECT_ID) : 0;
   auto DERIVED_FROM__ = DERIVED_FROM ? _fbb.CreateString(DERIVED_FROM) : 0;
@@ -1269,7 +1290,8 @@ inline ::flatbuffers::Offset<OOE> CreateOOEDirect(
       SPACECRAFT_SAFETY_STATE__,
       OPERATIONAL_CONSTRAINTS__,
       NEXT_UPDATE_DUE__,
-      SOURCE_CITATION__);
+      SOURCE_CITATION__,
+      EXTENSION_FRACTION);
 }
 
 inline const OOE *GetOOE(const void *buf) {

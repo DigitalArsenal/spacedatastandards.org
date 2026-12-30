@@ -174,8 +174,122 @@ func (rcv *ppsSolarArray) MutateDegradationPerYear(n float64) bool {
 	return rcv.MutateDEGRADATION_PER_YEAR(n)
 }
 
+/// How the array deploys, and whether it can be stowed again.
+func (rcv *ppsSolarArray) DEPLOYABLE_TYPE() ppsDeployableType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
+	if o != 0 {
+		return ppsDeployableType(rcv._tab.GetByte(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *ppsSolarArray) DeployableType() ppsDeployableType {
+	return rcv.DEPLOYABLE_TYPE()
+}
+
+/// How the array deploys, and whether it can be stowed again.
+func (rcv *ppsSolarArray) MutateDEPLOYABLE_TYPE(n ppsDeployableType) bool {
+	return rcv._tab.MutateByteSlot(14, byte(n))
+}
+
+func (rcv *ppsSolarArray) MutateDeployableType(n ppsDeployableType) bool {
+	return rcv.MutateDEPLOYABLE_TYPE(n)
+}
+
+/// Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a
+/// sample is this times its extension fraction.
+func (rcv *ppsSolarArray) FULL_AREA_M2() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *ppsSolarArray) FullAreaM2() float64 {
+	return rcv.FULL_AREA_M2()
+}
+
+/// Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a
+/// sample is this times its extension fraction.
+func (rcv *ppsSolarArray) MutateFULL_AREA_M2(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(16, n)
+}
+
+func (rcv *ppsSolarArray) MutateFullAreaM2(n float64) bool {
+	return rcv.MutateFULL_AREA_M2(n)
+}
+
+/// Rated number of deploy and retract cycles; 0 = not stated, or an array
+/// that deploys once.
+func (rcv *ppsSolarArray) RATED_DEPLOY_CYCLES() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *ppsSolarArray) RatedDeployCycles() uint32 {
+	return rcv.RATED_DEPLOY_CYCLES()
+}
+
+/// Rated number of deploy and retract cycles; 0 = not stated, or an array
+/// that deploys once.
+func (rcv *ppsSolarArray) MutateRATED_DEPLOY_CYCLES(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(18, n)
+}
+
+func (rcv *ppsSolarArray) MutateRatedDeployCycles(n uint32) bool {
+	return rcv.MutateRATED_DEPLOY_CYCLES(n)
+}
+
+/// Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one
+/// per output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =
+/// fully deployed throughout.
+func (rcv *ppsSolarArray) EXTENSION_FRACTION(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *ppsSolarArray) ExtensionFraction(j int) float64 {
+	return rcv.EXTENSION_FRACTION(j)
+}
+
+func (rcv *ppsSolarArray) EXTENSION_FRACTIONLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ppsSolarArray) ExtensionFractionLength() int {
+	return rcv.EXTENSION_FRACTIONLength()
+}
+
+/// Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one
+/// per output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =
+/// fully deployed throughout.
+func (rcv *ppsSolarArray) MutateEXTENSION_FRACTION(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *ppsSolarArray) MutateExtensionFraction(j int, n float64) bool {
+	return rcv.MutateEXTENSION_FRACTION(j, n)
+}
+
 func ppsSolarArrayStart(builder *flatbuffers.Builder) {
-	builder.StartObject(5)
+	builder.StartObject(9)
 }
 func ppsSolarArrayAddAREA_M2(builder *flatbuffers.Builder, AREA_M2 float64) {
 	builder.PrependFloat64Slot(0, AREA_M2, 0.0)
@@ -212,6 +326,36 @@ func ppsSolarArrayAddDEGRADATION_PER_YEAR(builder *flatbuffers.Builder, DEGRADAT
 }
 func ppsSolarArrayAddDegradationPerYear(builder *flatbuffers.Builder, DEGRADATION_PER_YEAR float64) {
 	ppsSolarArrayAddDEGRADATION_PER_YEAR(builder, DEGRADATION_PER_YEAR)
+}
+func ppsSolarArrayAddDEPLOYABLE_TYPE(builder *flatbuffers.Builder, DEPLOYABLE_TYPE ppsDeployableType) {
+	builder.PrependByteSlot(5, byte(DEPLOYABLE_TYPE), 0)
+}
+func ppsSolarArrayAddDeployableType(builder *flatbuffers.Builder, DEPLOYABLE_TYPE ppsDeployableType) {
+	ppsSolarArrayAddDEPLOYABLE_TYPE(builder, DEPLOYABLE_TYPE)
+}
+func ppsSolarArrayAddFULL_AREA_M2(builder *flatbuffers.Builder, FULL_AREA_M2 float64) {
+	builder.PrependFloat64Slot(6, FULL_AREA_M2, 0.0)
+}
+func ppsSolarArrayAddFullAreaM2(builder *flatbuffers.Builder, FULL_AREA_M2 float64) {
+	ppsSolarArrayAddFULL_AREA_M2(builder, FULL_AREA_M2)
+}
+func ppsSolarArrayAddRATED_DEPLOY_CYCLES(builder *flatbuffers.Builder, RATED_DEPLOY_CYCLES uint32) {
+	builder.PrependUint32Slot(7, RATED_DEPLOY_CYCLES, 0)
+}
+func ppsSolarArrayAddRatedDeployCycles(builder *flatbuffers.Builder, RATED_DEPLOY_CYCLES uint32) {
+	ppsSolarArrayAddRATED_DEPLOY_CYCLES(builder, RATED_DEPLOY_CYCLES)
+}
+func ppsSolarArrayAddEXTENSION_FRACTION(builder *flatbuffers.Builder, EXTENSION_FRACTION flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(8, flatbuffers.UOffsetT(EXTENSION_FRACTION), 0)
+}
+func ppsSolarArrayAddExtensionFraction(builder *flatbuffers.Builder, EXTENSION_FRACTION flatbuffers.UOffsetT) {
+	ppsSolarArrayAddEXTENSION_FRACTION(builder, EXTENSION_FRACTION)
+}
+func ppsSolarArrayStartEXTENSION_FRACTIONVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func ppsSolarArrayStartExtensionFractionVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ppsSolarArrayStartEXTENSION_FRACTIONVector(builder, numElems)
 }
 func ppsSolarArrayEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

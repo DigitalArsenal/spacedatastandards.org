@@ -96,6 +96,26 @@ public final class GNC extends com.google.flatbuffers.Table {
    */
   public GNCBindingContext BINDING_CONTEXT() { return BINDING_CONTEXT(new GNCBindingContext()); }
   public GNCBindingContext BINDING_CONTEXT(GNCBindingContext obj) { int o = __offset(64); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Who decides what the spacecraft does next.
+   */
+  public byte AUTONOMY_LEVEL() { int o = __offset(66); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Sensors the navigation solution of this invocation uses. Absent = not stated.
+   */
+  public byte NAV_SENSOR_TYPES(int j) { int o = __offset(68); return o != 0 ? bb.get(__vector(o) + j * 1) : 0; }
+  public int NAV_SENSOR_TYPESLength() { int o = __offset(68); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector navSensorTypesVector() { return navSensorTypesVector(new ByteVector()); }
+  public ByteVector navSensorTypesVector(ByteVector obj) { int o = __offset(68); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer NAV_SENSOR_TYPESAsByteBuffer() { return __vector_as_bytebuffer(68, 1); }
+  public ByteBuffer NAV_SENSOR_TYPESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 68, 1); }
+  /**
+   * Body the spacecraft operates at or navigates by, e.g. "65803 Didymos",
+   * "Dimorphos". Empty = not stated.
+   */
+  public String TARGET_BODY_ID() { int o = __offset(70); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer TARGET_BODY_IDAsByteBuffer() { return __vector_as_bytebuffer(70, 1); }
+  public ByteBuffer TARGET_BODY_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 70, 1); }
 
   public static int createGNC(FlatBufferBuilder builder,
       int INVOCATION_IDOffset,
@@ -128,8 +148,11 @@ public final class GNC extends com.google.flatbuffers.Table {
       int TRANSITIONSOffset,
       int SAFETY_EVIDENCEOffset,
       int CHECKPOINT_BYTESOffset,
-      int BINDING_CONTEXTOffset) {
-    builder.startTable(31);
+      int BINDING_CONTEXTOffset,
+      byte AUTONOMY_LEVEL,
+      int NAV_SENSOR_TYPESOffset,
+      int TARGET_BODY_IDOffset) {
+    builder.startTable(34);
     GNC.addCmdTorqueBodyZNm(builder, CMD_TORQUE_BODY_Z_NM);
     GNC.addCmdTorqueBodyYNm(builder, CMD_TORQUE_BODY_Y_NM);
     GNC.addCmdTorqueBodyXNm(builder, CMD_TORQUE_BODY_X_NM);
@@ -142,6 +165,8 @@ public final class GNC extends com.google.flatbuffers.Table {
     GNC.addThrustAlignTolRad(builder, THRUST_ALIGN_TOL_RAD);
     GNC.addDtS(builder, DT_S);
     GNC.addInvocationTimeNs(builder, INVOCATION_TIME_NS);
+    GNC.addTargetBodyId(builder, TARGET_BODY_IDOffset);
+    GNC.addNavSensorTypes(builder, NAV_SENSOR_TYPESOffset);
     GNC.addBindingContext(builder, BINDING_CONTEXTOffset);
     GNC.addCheckpointBytes(builder, CHECKPOINT_BYTESOffset);
     GNC.addSafetyEvidence(builder, SAFETY_EVIDENCEOffset);
@@ -155,6 +180,7 @@ public final class GNC extends com.google.flatbuffers.Table {
     GNC.addStackId(builder, STACK_IDOffset);
     GNC.addObjectId(builder, OBJECT_IDOffset);
     GNC.addInvocationId(builder, INVOCATION_IDOffset);
+    GNC.addAutonomyLevel(builder, AUTONOMY_LEVEL);
     GNC.addBurnApplied(builder, BURN_APPLIED);
     GNC.addBurnRequested(builder, BURN_REQUESTED);
     GNC.addGateStatus(builder, GATE_STATUS);
@@ -164,7 +190,7 @@ public final class GNC extends com.google.flatbuffers.Table {
     return GNC.endGNC(builder);
   }
 
-  public static void startGNC(FlatBufferBuilder builder) { builder.startTable(31); }
+  public static void startGNC(FlatBufferBuilder builder) { builder.startTable(34); }
   public static void addInvocationId(FlatBufferBuilder builder, int INVOCATION_IDOffset) { builder.addOffset(0, INVOCATION_IDOffset, 0); }
   public static void addObjectId(FlatBufferBuilder builder, int OBJECT_IDOffset) { builder.addOffset(1, OBJECT_IDOffset, 0); }
   public static void addStackId(FlatBufferBuilder builder, int STACK_IDOffset) { builder.addOffset(2, STACK_IDOffset, 0); }
@@ -205,6 +231,12 @@ public final class GNC extends com.google.flatbuffers.Table {
   public static int createCheckpointBytesVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startCheckpointBytesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static void addBindingContext(FlatBufferBuilder builder, int BINDING_CONTEXTOffset) { builder.addOffset(30, BINDING_CONTEXTOffset, 0); }
+  public static void addAutonomyLevel(FlatBufferBuilder builder, byte AUTONOMY_LEVEL) { builder.addByte(31, AUTONOMY_LEVEL, 0); }
+  public static void addNavSensorTypes(FlatBufferBuilder builder, int NAV_SENSOR_TYPESOffset) { builder.addOffset(32, NAV_SENSOR_TYPESOffset, 0); }
+  public static int createNavSensorTypesVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createNavSensorTypesVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startNavSensorTypesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addTargetBodyId(FlatBufferBuilder builder, int TARGET_BODY_IDOffset) { builder.addOffset(33, TARGET_BODY_IDOffset, 0); }
   public static int endGNC(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

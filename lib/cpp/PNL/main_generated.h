@@ -96,7 +96,10 @@ struct PNLPanel FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_MATERIAL_NAME = 28,
     VT_PRESSURE_CENTER_M = 30,
     VT_TRIANGLE_VERTICES_M = 32,
-    VT_LIFT_COEFFICIENT = 34
+    VT_LIFT_COEFFICIENT = 34,
+    VT_EXTENSION_FRACTION = 36,
+    VT_EXTENSION_EPOCHS_S = 38,
+    VT_EXTENSION_SCHEDULE = 40
   };
   /// Stable panel identifier within the model.
   const ::flatbuffers::String *PANEL_ID() const {
@@ -170,6 +173,24 @@ struct PNLPanel FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double LIFT_COEFFICIENT() const {
     return GetField<double>(VT_LIFT_COEFFICIENT, 0.0);
   }
+  /// Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The
+  /// area exposed to drag and radiation pressure is AREA_M2 times this.
+  /// Default 1: a panel that states nothing is at its full size. Applies
+  /// wherever EXTENSION_SCHEDULE is absent.
+  double EXTENSION_FRACTION() const {
+    return GetField<double>(VT_EXTENSION_FRACTION, 1.0);
+  }
+  /// Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly
+  /// increasing. Absent for a panel whose extension does not change.
+  const ::flatbuffers::Vector<double> *EXTENSION_EPOCHS_S() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_EXTENSION_EPOCHS_S);
+  }
+  /// Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same
+  /// length. Linear between two entries; the first holds before the schedule
+  /// and the last after it.
+  const ::flatbuffers::Vector<double> *EXTENSION_SCHEDULE() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_EXTENSION_SCHEDULE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -193,6 +214,11 @@ struct PNLPanel FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_TRIANGLE_VERTICES_M) &&
            verifier.VerifyVector(TRIANGLE_VERTICES_M()) &&
            VerifyField<double>(verifier, VT_LIFT_COEFFICIENT, 8) &&
+           VerifyField<double>(verifier, VT_EXTENSION_FRACTION, 8) &&
+           VerifyOffset(verifier, VT_EXTENSION_EPOCHS_S) &&
+           verifier.VerifyVector(EXTENSION_EPOCHS_S()) &&
+           VerifyOffset(verifier, VT_EXTENSION_SCHEDULE) &&
+           verifier.VerifyVector(EXTENSION_SCHEDULE()) &&
            verifier.EndTable();
   }
 };
@@ -249,6 +275,15 @@ struct PNLPanelBuilder {
   void add_LIFT_COEFFICIENT(double LIFT_COEFFICIENT) {
     fbb_.AddElement<double>(PNLPanel::VT_LIFT_COEFFICIENT, LIFT_COEFFICIENT, 0.0);
   }
+  void add_EXTENSION_FRACTION(double EXTENSION_FRACTION) {
+    fbb_.AddElement<double>(PNLPanel::VT_EXTENSION_FRACTION, EXTENSION_FRACTION, 1.0);
+  }
+  void add_EXTENSION_EPOCHS_S(::flatbuffers::Offset<::flatbuffers::Vector<double>> EXTENSION_EPOCHS_S) {
+    fbb_.AddOffset(PNLPanel::VT_EXTENSION_EPOCHS_S, EXTENSION_EPOCHS_S);
+  }
+  void add_EXTENSION_SCHEDULE(::flatbuffers::Offset<::flatbuffers::Vector<double>> EXTENSION_SCHEDULE) {
+    fbb_.AddOffset(PNLPanel::VT_EXTENSION_SCHEDULE, EXTENSION_SCHEDULE);
+  }
   explicit PNLPanelBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -277,8 +312,12 @@ inline ::flatbuffers::Offset<PNLPanel> CreatePNLPanel(
     ::flatbuffers::Offset<::flatbuffers::String> MATERIAL_NAME = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> PRESSURE_CENTER_M = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> TRIANGLE_VERTICES_M = 0,
-    double LIFT_COEFFICIENT = 0.0) {
+    double LIFT_COEFFICIENT = 0.0,
+    double EXTENSION_FRACTION = 1.0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> EXTENSION_EPOCHS_S = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> EXTENSION_SCHEDULE = 0) {
   PNLPanelBuilder builder_(_fbb);
+  builder_.add_EXTENSION_FRACTION(EXTENSION_FRACTION);
   builder_.add_LIFT_COEFFICIENT(LIFT_COEFFICIENT);
   builder_.add_DRAG_COEFFICIENT(DRAG_COEFFICIENT);
   builder_.add_EMISSIVITY(EMISSIVITY);
@@ -289,6 +328,8 @@ inline ::flatbuffers::Offset<PNLPanel> CreatePNLPanel(
   builder_.add_NORMAL_Y(NORMAL_Y);
   builder_.add_NORMAL_X(NORMAL_X);
   builder_.add_AREA_M2(AREA_M2);
+  builder_.add_EXTENSION_SCHEDULE(EXTENSION_SCHEDULE);
+  builder_.add_EXTENSION_EPOCHS_S(EXTENSION_EPOCHS_S);
   builder_.add_TRIANGLE_VERTICES_M(TRIANGLE_VERTICES_M);
   builder_.add_PRESSURE_CENTER_M(PRESSURE_CENTER_M);
   builder_.add_MATERIAL_NAME(MATERIAL_NAME);
@@ -315,11 +356,16 @@ inline ::flatbuffers::Offset<PNLPanel> CreatePNLPanelDirect(
     const char *MATERIAL_NAME = nullptr,
     const std::vector<double> *PRESSURE_CENTER_M = nullptr,
     const std::vector<double> *TRIANGLE_VERTICES_M = nullptr,
-    double LIFT_COEFFICIENT = 0.0) {
+    double LIFT_COEFFICIENT = 0.0,
+    double EXTENSION_FRACTION = 1.0,
+    const std::vector<double> *EXTENSION_EPOCHS_S = nullptr,
+    const std::vector<double> *EXTENSION_SCHEDULE = nullptr) {
   auto PANEL_ID__ = PANEL_ID ? _fbb.CreateString(PANEL_ID) : 0;
   auto MATERIAL_NAME__ = MATERIAL_NAME ? _fbb.CreateString(MATERIAL_NAME) : 0;
   auto PRESSURE_CENTER_M__ = PRESSURE_CENTER_M ? _fbb.CreateVector<double>(*PRESSURE_CENTER_M) : 0;
   auto TRIANGLE_VERTICES_M__ = TRIANGLE_VERTICES_M ? _fbb.CreateVector<double>(*TRIANGLE_VERTICES_M) : 0;
+  auto EXTENSION_EPOCHS_S__ = EXTENSION_EPOCHS_S ? _fbb.CreateVector<double>(*EXTENSION_EPOCHS_S) : 0;
+  auto EXTENSION_SCHEDULE__ = EXTENSION_SCHEDULE ? _fbb.CreateVector<double>(*EXTENSION_SCHEDULE) : 0;
   return CreatePNLPanel(
       _fbb,
       PANEL_ID__,
@@ -337,7 +383,10 @@ inline ::flatbuffers::Offset<PNLPanel> CreatePNLPanelDirect(
       MATERIAL_NAME__,
       PRESSURE_CENTER_M__,
       TRIANGLE_VERTICES_M__,
-      LIFT_COEFFICIENT);
+      LIFT_COEFFICIENT,
+      EXTENSION_FRACTION,
+      EXTENSION_EPOCHS_S__,
+      EXTENSION_SCHEDULE__);
 }
 
 /// Parameters for estimating an exterior panel model from a source mesh.

@@ -3,15 +3,31 @@
   "definitions": {
     "VehicleType" : {
       "type" : "string",
-      "enum": ["MBT", "LIGHT_TANK", "IFV", "APC", "SPAA", "SPG", "MLRS", "RECON", "TRUCK", "JEEP", "MRAP", "ENGINEERING", "RECOVERY", "AAA", "SAM", "RADAR"]
+      "enum": ["MBT", "LIGHT_TANK", "IFV", "APC", "SPAA", "SPG", "MLRS", "RECON", "TRUCK", "JEEP", "MRAP", "ENGINEERING", "RECOVERY", "AAA", "SAM", "RADAR", "LUNAR_TERRAIN_VEHICLE", "PLANETARY_ROVER"]
     },
     "DriveType" : {
       "type" : "string",
-      "enum": ["TRACKED", "WHEELED_4X4", "WHEELED_6X6", "WHEELED_8X8", "HALF_TRACK"]
+      "enum": ["TRACKED", "WHEELED_4X4", "WHEELED_6X6", "WHEELED_8X8", "HALF_TRACK", "WHEELED_4X4_ALL_STEER", "WHEELED_6X6_ROCKER_BOGIE"]
     },
     "GVHEngineType" : {
       "type" : "string",
       "enum": ["DIESEL", "GASOLINE", "GAS_TURBINE", "MULTIFUEL", "HYBRID", "ELECTRIC"]
+    },
+    "gvhPowerSource" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "FUEL_INTERNAL_COMBUSTION", "BATTERY", "SOLAR_BATTERY", "RTG_RADIOISOTOPE", "NUCLEAR_FISSION", "HYBRID_ELECTRIC"]
+    },
+    "gvhControlMode" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CREWED", "TELEOPERATED", "AUTONOMOUS", "SUPERVISED_AUTONOMY"]
+    },
+    "gvhNavSolutionSource" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "GNSS", "VISION_TERRAIN_RELATIVE", "LANDER_BEACON", "LUNANET_RELAY", "DEAD_RECKONING", "CELESTIAL_POLARIZATION", "FUSED_MULTI_SENSOR"]
+    },
+    "gvhDevelopmentStatus" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CONCEPT", "PROTOTYPE", "IN_DEVELOPMENT", "QUALIFIED", "OPERATIONAL", "RETIRED"]
     },
     "GVH" : {
       "type" : "object",
@@ -100,6 +116,38 @@
               },
         "FUEL_LEVEL" : {
                 "type" : "number"
+              },
+        "CENTRAL_BODY" : {
+                "type" : "string",
+                "description" : "Body whose surface the vehicle is on, e.g. \"EARTH\", \"MOON\", \"MARS\".\nEmpty = Earth."
+              },
+        "REFERENCE_FRAME" : {
+                "type" : "string",
+                "description" : "Body-fixed frame of the position, velocity and attitude, e.g. \"ECEF\",\n\"MOON_ME\", \"MOON_PA\", \"IAU_MARS\". Empty = not stated."
+              },
+        "POWER_SOURCE" : {
+                "$ref" : "#/definitions/gvhPowerSource",
+                "description" : "Where the vehicle's power comes from."
+              },
+        "BATTERY_SOC" : {
+                "type" : "number",
+                "description" : "Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery."
+              },
+        "CONTROL_MODE" : {
+                "$ref" : "#/definitions/gvhControlMode",
+                "description" : "Who drives the vehicle."
+              },
+        "CREW_ONBOARD" : {
+                "type" : "integer", "minimum" : 0, "maximum" :255,
+                "description" : "Number of crew aboard."
+              },
+        "NAV_SOLUTION_SOURCE" : {
+                "$ref" : "#/definitions/gvhNavSolutionSource",
+                "description" : "What the position and heading rest on. The fix itself, with its\naccuracies, is a $PNT."
+              },
+        "DEVELOPMENT_STATUS" : {
+                "$ref" : "#/definitions/gvhDevelopmentStatus",
+                "description" : "How far the vehicle's development has come."
               }
       },
       "additionalProperties" : false

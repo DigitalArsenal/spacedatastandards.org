@@ -406,6 +406,122 @@ impl<'a> ::flatbuffers::Verifiable for catOrbitClass {
 impl ::flatbuffers::SimpleToVerifyInSlice for catOrbitClass {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_CAT_UN_REGISTRATION_STATUS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_CAT_UN_REGISTRATION_STATUS: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_CAT_UN_REGISTRATION_STATUS: [catUnRegistrationStatus; 5] = [
+    catUnRegistrationStatus::UNSPECIFIED,
+    catUnRegistrationStatus::REGISTERED,
+    catUnRegistrationStatus::UNREGISTERED,
+    catUnRegistrationStatus::PENDING_NOTIFICATION,
+    catUnRegistrationStatus::EXEMPT_DEBRIS,
+];
+
+/// Standing of the object under the UN Registration Convention, as the UNOOSA
+/// register shows it. ORDINALS ARE WIRE VALUES. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct catUnRegistrationStatus(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl catUnRegistrationStatus {
+    /// Not checked, or not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Found in the register.
+    pub const REGISTERED: Self = Self(1);
+    /// Looked for in the register and not found. The register lags launches, so
+    /// this is not by itself a breach of the Convention.
+    pub const UNREGISTERED: Self = Self(2);
+    /// The State of registry has said it will notify the UN, or its notification
+    /// is not published yet.
+    pub const PENDING_NOTIFICATION: Self = Self(3);
+    /// Debris, which States do not register one by one.
+    pub const EXEMPT_DEBRIS: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::REGISTERED,
+        Self::UNREGISTERED,
+        Self::PENDING_NOTIFICATION,
+        Self::EXEMPT_DEBRIS,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::REGISTERED => Some("REGISTERED"),
+            Self::UNREGISTERED => Some("UNREGISTERED"),
+            Self::PENDING_NOTIFICATION => Some("PENDING_NOTIFICATION"),
+            Self::EXEMPT_DEBRIS => Some("EXEMPT_DEBRIS"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for catUnRegistrationStatus {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for catUnRegistrationStatus {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for catUnRegistrationStatus {
+    type Output = catUnRegistrationStatus;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for catUnRegistrationStatus {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for catUnRegistrationStatus {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for catUnRegistrationStatus {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_DATA_AVAILABILITY: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -1433,6 +1549,10 @@ impl<'a> CAT<'a> {
     pub const VT_OPERATIONAL_CONTROL_EPM_ID: ::flatbuffers::VOffsetT = 80;
     pub const VT_FILING_GROUP_ID: ::flatbuffers::VOffsetT = 82;
     pub const VT_ORBIT_CLASS: ::flatbuffers::VOffsetT = 84;
+    pub const VT_UN_REGISTRATION_STATUS: ::flatbuffers::VOffsetT = 86;
+    pub const VT_UN_STATE_OF_REGISTRY: ::flatbuffers::VOffsetT = 88;
+    pub const VT_UN_REGISTRATION_DOC: ::flatbuffers::VOffsetT = 90;
+    pub const VT_UN_REGISTRATION_DATE: ::flatbuffers::VOffsetT = 92;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1455,6 +1575,9 @@ impl<'a> CAT<'a> {
         builder.add_APOGEE(args.APOGEE);
         builder.add_INCLINATION(args.INCLINATION);
         builder.add_PERIOD(args.PERIOD);
+        if let Some(x) = args.UN_REGISTRATION_DATE { builder.add_UN_REGISTRATION_DATE(x); }
+        if let Some(x) = args.UN_REGISTRATION_DOC { builder.add_UN_REGISTRATION_DOC(x); }
+        if let Some(x) = args.UN_STATE_OF_REGISTRY { builder.add_UN_STATE_OF_REGISTRY(x); }
         if let Some(x) = args.FILING_GROUP_ID { builder.add_FILING_GROUP_ID(x); }
         if let Some(x) = args.OPERATIONAL_CONTROL_EPM_ID { builder.add_OPERATIONAL_CONTROL_EPM_ID(x); }
         if let Some(x) = args.MANUFACTURER_EPM_ID { builder.add_MANUFACTURER_EPM_ID(x); }
@@ -1478,6 +1601,7 @@ impl<'a> CAT<'a> {
         builder.add_NORAD_CAT_ID(args.NORAD_CAT_ID);
         if let Some(x) = args.OBJECT_ID { builder.add_OBJECT_ID(x); }
         if let Some(x) = args.OBJECT_NAME { builder.add_OBJECT_NAME(x); }
+        builder.add_UN_REGISTRATION_STATUS(args.UN_REGISTRATION_STATUS);
         builder.add_ORBIT_CLASS(args.ORBIT_CLASS);
         builder.add_MASS_TYPE(args.MASS_TYPE);
         builder.add_MANEUVERABLE(args.MANEUVERABLE);
@@ -1573,6 +1697,16 @@ impl<'a> CAT<'a> {
             alloc::string::ToString::to_string(x)
         });
         let ORBIT_CLASS = self.ORBIT_CLASS();
+        let UN_REGISTRATION_STATUS = self.UN_REGISTRATION_STATUS();
+        let UN_STATE_OF_REGISTRY = self.UN_STATE_OF_REGISTRY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let UN_REGISTRATION_DOC = self.UN_REGISTRATION_DOC().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let UN_REGISTRATION_DATE = self.UN_REGISTRATION_DATE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         CATT {
             OBJECT_NAME,
             OBJECT_ID,
@@ -1615,6 +1749,10 @@ impl<'a> CAT<'a> {
             OPERATIONAL_CONTROL_EPM_ID,
             FILING_GROUP_ID,
             ORBIT_CLASS,
+            UN_REGISTRATION_STATUS,
+            UN_STATE_OF_REGISTRY,
+            UN_REGISTRATION_DOC,
+            UN_REGISTRATION_DATE,
         }
     }
 
@@ -2020,6 +2158,44 @@ impl<'a> CAT<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<catOrbitClass>(CAT::VT_ORBIT_CLASS, Some(catOrbitClass::UNSPECIFIED)).unwrap()}
     }
+
+    /// Standing under the UN Registration Convention.
+    #[inline]
+    pub fn UN_REGISTRATION_STATUS(&self) -> catUnRegistrationStatus {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<catUnRegistrationStatus>(CAT::VT_UN_REGISTRATION_STATUS, Some(catUnRegistrationStatus::UNSPECIFIED)).unwrap()}
+    }
+
+    /// State of registry as UNOOSA gives it, code or name. It may be another
+    /// State than OWNER. Empty when the object is not registered.
+    #[inline]
+    pub fn UN_STATE_OF_REGISTRY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CAT::VT_UN_STATE_OF_REGISTRY, None)}
+    }
+
+    /// Symbol of the UN document that registers the object, e.g.
+    /// "ST/SG/SER.E/1142".
+    #[inline]
+    pub fn UN_REGISTRATION_DOC(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CAT::VT_UN_REGISTRATION_DOC, None)}
+    }
+
+    /// Date of registration with UNOOSA [year-month-day] (ISO 8601).
+    #[inline]
+    pub fn UN_REGISTRATION_DATE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CAT::VT_UN_REGISTRATION_DATE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for CAT<'_> {
@@ -2069,6 +2245,10 @@ impl ::flatbuffers::Verifiable for CAT<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OPERATIONAL_CONTROL_EPM_ID", Self::VT_OPERATIONAL_CONTROL_EPM_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FILING_GROUP_ID", Self::VT_FILING_GROUP_ID, false)?
             .visit_field::<catOrbitClass>("ORBIT_CLASS", Self::VT_ORBIT_CLASS, false)?
+            .visit_field::<catUnRegistrationStatus>("UN_REGISTRATION_STATUS", Self::VT_UN_REGISTRATION_STATUS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("UN_STATE_OF_REGISTRY", Self::VT_UN_STATE_OF_REGISTRY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("UN_REGISTRATION_DOC", Self::VT_UN_REGISTRATION_DOC, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("UN_REGISTRATION_DATE", Self::VT_UN_REGISTRATION_DATE, false)?
             .finish();
         Ok(())
     }
@@ -2116,6 +2296,10 @@ pub struct CATArgs<'a> {
     pub OPERATIONAL_CONTROL_EPM_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub FILING_GROUP_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub ORBIT_CLASS: catOrbitClass,
+    pub UN_REGISTRATION_STATUS: catUnRegistrationStatus,
+    pub UN_STATE_OF_REGISTRY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub UN_REGISTRATION_DOC: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub UN_REGISTRATION_DATE: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for CATArgs<'a> {
@@ -2163,6 +2347,10 @@ impl<'a> Default for CATArgs<'a> {
             OPERATIONAL_CONTROL_EPM_ID: None,
             FILING_GROUP_ID: None,
             ORBIT_CLASS: catOrbitClass::UNSPECIFIED,
+            UN_REGISTRATION_STATUS: catUnRegistrationStatus::UNSPECIFIED,
+            UN_STATE_OF_REGISTRY: None,
+            UN_REGISTRATION_DOC: None,
+            UN_REGISTRATION_DATE: None,
         }
     }
 }
@@ -2379,6 +2567,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> CATBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_UN_REGISTRATION_STATUS(&mut self, UN_REGISTRATION_STATUS: catUnRegistrationStatus) {
+        self.fbb_.push_slot::<catUnRegistrationStatus>(CAT::VT_UN_REGISTRATION_STATUS, UN_REGISTRATION_STATUS, catUnRegistrationStatus::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_UN_STATE_OF_REGISTRY(&mut self, UN_STATE_OF_REGISTRY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CAT::VT_UN_STATE_OF_REGISTRY, UN_STATE_OF_REGISTRY);
+    }
+
+    #[inline]
+    pub fn add_UN_REGISTRATION_DOC(&mut self, UN_REGISTRATION_DOC: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CAT::VT_UN_REGISTRATION_DOC, UN_REGISTRATION_DOC);
+    }
+
+    #[inline]
+    pub fn add_UN_REGISTRATION_DATE(&mut self, UN_REGISTRATION_DATE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CAT::VT_UN_REGISTRATION_DATE, UN_REGISTRATION_DATE);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> CATBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         CATBuilder {
@@ -2438,6 +2646,10 @@ impl ::core::fmt::Debug for CAT<'_> {
         ds.field("OPERATIONAL_CONTROL_EPM_ID", &self.OPERATIONAL_CONTROL_EPM_ID());
         ds.field("FILING_GROUP_ID", &self.FILING_GROUP_ID());
         ds.field("ORBIT_CLASS", &self.ORBIT_CLASS());
+        ds.field("UN_REGISTRATION_STATUS", &self.UN_REGISTRATION_STATUS());
+        ds.field("UN_STATE_OF_REGISTRY", &self.UN_STATE_OF_REGISTRY());
+        ds.field("UN_REGISTRATION_DOC", &self.UN_REGISTRATION_DOC());
+        ds.field("UN_REGISTRATION_DATE", &self.UN_REGISTRATION_DATE());
         ds.finish()
     }
 }
@@ -2486,6 +2698,10 @@ pub struct CATT {
     pub OPERATIONAL_CONTROL_EPM_ID: Option<alloc::string::String>,
     pub FILING_GROUP_ID: Option<alloc::string::String>,
     pub ORBIT_CLASS: catOrbitClass,
+    pub UN_REGISTRATION_STATUS: catUnRegistrationStatus,
+    pub UN_STATE_OF_REGISTRY: Option<alloc::string::String>,
+    pub UN_REGISTRATION_DOC: Option<alloc::string::String>,
+    pub UN_REGISTRATION_DATE: Option<alloc::string::String>,
 }
 
 impl Default for CATT {
@@ -2532,6 +2748,10 @@ impl Default for CATT {
             OPERATIONAL_CONTROL_EPM_ID: None,
             FILING_GROUP_ID: None,
             ORBIT_CLASS: catOrbitClass::UNSPECIFIED,
+            UN_REGISTRATION_STATUS: catUnRegistrationStatus::UNSPECIFIED,
+            UN_STATE_OF_REGISTRY: None,
+            UN_REGISTRATION_DOC: None,
+            UN_REGISTRATION_DATE: None,
         }
     }
 }
@@ -2624,6 +2844,16 @@ impl CATT {
             _fbb.create_string(x)
         });
         let ORBIT_CLASS = self.ORBIT_CLASS;
+        let UN_REGISTRATION_STATUS = self.UN_REGISTRATION_STATUS;
+        let UN_STATE_OF_REGISTRY = self.UN_STATE_OF_REGISTRY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let UN_REGISTRATION_DOC = self.UN_REGISTRATION_DOC.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let UN_REGISTRATION_DATE = self.UN_REGISTRATION_DATE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         CAT::create(_fbb, &CATArgs{
             OBJECT_NAME,
             OBJECT_ID,
@@ -2666,6 +2896,10 @@ impl CATT {
             OPERATIONAL_CONTROL_EPM_ID,
             FILING_GROUP_ID,
             ORBIT_CLASS,
+            UN_REGISTRATION_STATUS,
+            UN_STATE_OF_REGISTRY,
+            UN_REGISTRATION_DOC,
+            UN_REGISTRATION_DATE,
         })
     }
 }

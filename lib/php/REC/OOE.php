@@ -511,22 +511,33 @@ class OOE extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for
+    /// DEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated
+    /**
+     * @return double
+     */
+    public function getEXTENSION_FRACTION()
+    {
+        $o = $this->__offset(116);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOOE(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(56);
+        $builder->StartObject(57);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OOE
      */
-    public static function createOOE(FlatBufferBuilder $builder, $ID, $SAT_NO, $ORIG_OBJECT_ID, $DERIVED_FROM, $DECLASSIFICATION_DATE, $DECLASSIFICATION_STRING, $EVENT_TIME, $EVENT_TIME_NOTES, $CATEGORY, $RESULT, $EVENT_TYPE, $OPERATOR_ORG_ID, $OWNER_ORG_ID, $LESSEE_ORG_ID, $OPERATED_ON_BEHALF_OF_ORG_ID, $GEO_POSITION, $PLANE_SLOT, $PLANE_NUMBER, $POSITION_STATUS, $UNTIL_TIME, $OFFICIAL_LOSS_DATE, $NET_AMOUNT, $UNDERLYING_CAUSE, $CAPABILITY_LOSS, $CAPACITY_LOSS, $INSURANCE_LOSS, $THIRD_PARTY_INSURANCE_LOSS, $INJURED, $KILLED, $AGE_AT_EVENT, $LIFE_LOST, $ACHIEVED_FLIGHT_PHASE, $OCCURRENCE_FLIGHT_PHASE, $STAGE_AT_FAULT, $EQUIPMENT_AT_FAULT, $EQUIPMENT_TYPE_AT_FAULT, $EQUIPMENT_PART_AT_FAULT, $CONSEQUENTIAL_EQUIPMENT_FAILURE, $INCLINED, $DESCRIPTION, $REMARKS, $OBJECT_STATUS, $SATELLITE_POSITION, $ON_ORBIT, $SECONDARY_OBJECT_ID, $ATTACHMENT_MODE, $PLANNED_EPOCH, $SEPARATION_MECHANISM, $OUT_OF_CONTACT, $CONFIRMATION_OUTCOME, $ASSESSMENTS, $INVESTIGATION_STATUS, $SPACECRAFT_SAFETY_STATE, $OPERATIONAL_CONSTRAINTS, $NEXT_UPDATE_DUE, $SOURCE_CITATION)
+    public static function createOOE(FlatBufferBuilder $builder, $ID, $SAT_NO, $ORIG_OBJECT_ID, $DERIVED_FROM, $DECLASSIFICATION_DATE, $DECLASSIFICATION_STRING, $EVENT_TIME, $EVENT_TIME_NOTES, $CATEGORY, $RESULT, $EVENT_TYPE, $OPERATOR_ORG_ID, $OWNER_ORG_ID, $LESSEE_ORG_ID, $OPERATED_ON_BEHALF_OF_ORG_ID, $GEO_POSITION, $PLANE_SLOT, $PLANE_NUMBER, $POSITION_STATUS, $UNTIL_TIME, $OFFICIAL_LOSS_DATE, $NET_AMOUNT, $UNDERLYING_CAUSE, $CAPABILITY_LOSS, $CAPACITY_LOSS, $INSURANCE_LOSS, $THIRD_PARTY_INSURANCE_LOSS, $INJURED, $KILLED, $AGE_AT_EVENT, $LIFE_LOST, $ACHIEVED_FLIGHT_PHASE, $OCCURRENCE_FLIGHT_PHASE, $STAGE_AT_FAULT, $EQUIPMENT_AT_FAULT, $EQUIPMENT_TYPE_AT_FAULT, $EQUIPMENT_PART_AT_FAULT, $CONSEQUENTIAL_EQUIPMENT_FAILURE, $INCLINED, $DESCRIPTION, $REMARKS, $OBJECT_STATUS, $SATELLITE_POSITION, $ON_ORBIT, $SECONDARY_OBJECT_ID, $ATTACHMENT_MODE, $PLANNED_EPOCH, $SEPARATION_MECHANISM, $OUT_OF_CONTACT, $CONFIRMATION_OUTCOME, $ASSESSMENTS, $INVESTIGATION_STATUS, $SPACECRAFT_SAFETY_STATE, $OPERATIONAL_CONSTRAINTS, $NEXT_UPDATE_DUE, $SOURCE_CITATION, $EXTENSION_FRACTION)
     {
-        $builder->startObject(56);
+        $builder->startObject(57);
         self::addID($builder, $ID);
         self::addSAT_NO($builder, $SAT_NO);
         self::addORIG_OBJECT_ID($builder, $ORIG_OBJECT_ID);
@@ -583,6 +594,7 @@ class OOE extends Table
         self::addOPERATIONAL_CONSTRAINTS($builder, $OPERATIONAL_CONSTRAINTS);
         self::addNEXT_UPDATE_DUE($builder, $NEXT_UPDATE_DUE);
         self::addSOURCE_CITATION($builder, $SOURCE_CITATION);
+        self::addEXTENSION_FRACTION($builder, $EXTENSION_FRACTION);
         $o = $builder->endObject();
         return $o;
     }
@@ -1193,6 +1205,16 @@ class OOE extends Table
     public static function addSOURCE_CITATION(FlatBufferBuilder $builder, $SOURCE_CITATION)
     {
         $builder->addOffsetX(55, $SOURCE_CITATION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addEXTENSION_FRACTION(FlatBufferBuilder $builder, $EXTENSION_FRACTION)
+    {
+        $builder->addDoubleX(56, $EXTENSION_FRACTION, NAN);
     }
 
     /**

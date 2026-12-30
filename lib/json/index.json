@@ -21578,6 +21578,16 @@
                         "HELIOCENTRIC"
                     ]
                 },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
+                    ]
+                },
                 "dataAvailability": {
                     "type": "string",
                     "enum": [
@@ -22263,6 +22273,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -22763,6 +22789,16 @@
                         "CYCLER",
                         "RESONANT_MULTIBODY",
                         "HELIOCENTRIC"
+                    ]
+                },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
                     ]
                 },
                 "dataAvailability": {
@@ -23800,6 +23836,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -31494,6 +31546,16 @@
                         "HELIOCENTRIC"
                     ]
                 },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
+                    ]
+                },
                 "dataAvailability": {
                     "type": "string",
                     "enum": [
@@ -34509,6 +34571,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -45282,6 +45360,16 @@
                         "HELIOCENTRIC"
                     ]
                 },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
+                    ]
+                },
                 "dataAvailability": {
                     "type": "string",
                     "enum": [
@@ -50797,6 +50885,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -60286,6 +60390,16 @@
                         "HELIOCENTRIC"
                     ]
                 },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
+                    ]
+                },
                 "dataAvailability": {
                     "type": "string",
                     "enum": [
@@ -60971,6 +61085,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -73641,6 +73771,16 @@
                         "HELIOCENTRIC"
                     ]
                 },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
+                    ]
+                },
                 "dataAvailability": {
                     "type": "string",
                     "enum": [
@@ -76342,6 +76482,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -109330,6 +109486,31 @@
                         "ABORT_PASSIVE_RETREAT"
                     ]
                 },
+                "gncAutonomyLevel": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GROUND_COMMANDED",
+                        "ONBOARD_SEQUENCED",
+                        "SUPERVISED_AUTONOMY",
+                        "FULL_ONBOARD_AUTONOMY"
+                    ]
+                },
+                "gncNavSensorType": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "STAR_TRACKER",
+                        "OPTICAL_CENTROID",
+                        "OPTICAL_LANDMARK_TRN",
+                        "LIDAR_ALTIMETER",
+                        "RADIOMETRIC_GROUND",
+                        "RF_INTERSATELLITE",
+                        "CELESTIAL_POLARIZATION",
+                        "INERTIAL_IMU",
+                        "FUSED_OPTICAL_INERTIAL"
+                    ]
+                },
                 "gncBindingRole": {
                     "type": "string",
                     "enum": [
@@ -109704,6 +109885,21 @@
                         "BINDING_CONTEXT": {
                             "$ref": "#/definitions/GNCBindingContext",
                             "description": "Optional external simulation bindings. Absent when none are configured."
+                        },
+                        "AUTONOMY_LEVEL": {
+                            "$ref": "#/definitions/gncAutonomyLevel",
+                            "description": "Who decides what the spacecraft does next."
+                        },
+                        "NAV_SENSOR_TYPES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/gncNavSensorType"
+                            },
+                            "description": "Sensors the navigation solution of this invocation uses. Absent = not stated."
+                        },
+                        "TARGET_BODY_ID": {
+                            "type": "string",
+                            "description": "Body the spacecraft operates at or navigates by, e.g. \"65803 Didymos\",\n\"Dimorphos\". Empty = not stated."
                         }
                     },
                     "additionalProperties": false
@@ -111748,7 +111944,9 @@
                         "RECOVERY",
                         "AAA",
                         "SAM",
-                        "RADAR"
+                        "RADAR",
+                        "LUNAR_TERRAIN_VEHICLE",
+                        "PLANETARY_ROVER"
                     ]
                 },
                 "DriveType": {
@@ -111758,7 +111956,9 @@
                         "WHEELED_4X4",
                         "WHEELED_6X6",
                         "WHEELED_8X8",
-                        "HALF_TRACK"
+                        "HALF_TRACK",
+                        "WHEELED_4X4_ALL_STEER",
+                        "WHEELED_6X6_ROCKER_BOGIE"
                     ]
                 },
                 "GVHEngineType": {
@@ -111770,6 +111970,53 @@
                         "MULTIFUEL",
                         "HYBRID",
                         "ELECTRIC"
+                    ]
+                },
+                "gvhPowerSource": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "FUEL_INTERNAL_COMBUSTION",
+                        "BATTERY",
+                        "SOLAR_BATTERY",
+                        "RTG_RADIOISOTOPE",
+                        "NUCLEAR_FISSION",
+                        "HYBRID_ELECTRIC"
+                    ]
+                },
+                "gvhControlMode": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CREWED",
+                        "TELEOPERATED",
+                        "AUTONOMOUS",
+                        "SUPERVISED_AUTONOMY"
+                    ]
+                },
+                "gvhNavSolutionSource": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GNSS",
+                        "VISION_TERRAIN_RELATIVE",
+                        "LANDER_BEACON",
+                        "LUNANET_RELAY",
+                        "DEAD_RECKONING",
+                        "CELESTIAL_POLARIZATION",
+                        "FUSED_MULTI_SENSOR"
+                    ]
+                },
+                "gvhDevelopmentStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CONCEPT",
+                        "PROTOTYPE",
+                        "IN_DEVELOPMENT",
+                        "QUALIFIED",
+                        "OPERATIONAL",
+                        "RETIRED"
                     ]
                 },
                 "GVH": {
@@ -111867,6 +112114,40 @@
                         },
                         "FUEL_LEVEL": {
                             "type": "number"
+                        },
+                        "CENTRAL_BODY": {
+                            "type": "string",
+                            "description": "Body whose surface the vehicle is on, e.g. \"EARTH\", \"MOON\", \"MARS\".\nEmpty = Earth."
+                        },
+                        "REFERENCE_FRAME": {
+                            "type": "string",
+                            "description": "Body-fixed frame of the position, velocity and attitude, e.g. \"ECEF\",\n\"MOON_ME\", \"MOON_PA\", \"IAU_MARS\". Empty = not stated."
+                        },
+                        "POWER_SOURCE": {
+                            "$ref": "#/definitions/gvhPowerSource",
+                            "description": "Where the vehicle's power comes from."
+                        },
+                        "BATTERY_SOC": {
+                            "type": "number",
+                            "description": "Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery."
+                        },
+                        "CONTROL_MODE": {
+                            "$ref": "#/definitions/gvhControlMode",
+                            "description": "Who drives the vehicle."
+                        },
+                        "CREW_ONBOARD": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Number of crew aboard."
+                        },
+                        "NAV_SOLUTION_SOURCE": {
+                            "$ref": "#/definitions/gvhNavSolutionSource",
+                            "description": "What the position and heading rest on. The fix itself, with its\naccuracies, is a $PNT."
+                        },
+                        "DEVELOPMENT_STATUS": {
+                            "$ref": "#/definitions/gvhDevelopmentStatus",
+                            "description": "How far the vehicle's development has come."
                         }
                     },
                     "additionalProperties": false
@@ -112656,6 +112937,16 @@
                         "CYCLER",
                         "RESONANT_MULTIBODY",
                         "HELIOCENTRIC"
+                    ]
+                },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
                     ]
                 },
                 "dataAvailability": {
@@ -115038,6 +115329,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -128159,6 +128466,16 @@
                         "HELIOCENTRIC"
                     ]
                 },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
+                    ]
+                },
                 "dataAvailability": {
                     "type": "string",
                     "enum": [
@@ -131278,6 +131595,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -144380,6 +144713,16 @@
                         "HELIOCENTRIC"
                     ]
                 },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
+                    ]
+                },
                 "dataAvailability": {
                     "type": "string",
                     "enum": [
@@ -146649,6 +146992,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -152473,6 +152832,20 @@
                         "EXECUTION_SIGMA_POINTING_PROPORTIONAL": {
                             "type": "number",
                             "description": "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
+                        },
+                        "AUTONOMOUSLY_COMPUTED": {
+                            "type": "boolean",
+                            "description": "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated."
+                        },
+                        "AUTONOMY_LEVEL": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy."
+                        },
+                        "NAV_SENSOR_SOURCE": {
+                            "type": "string",
+                            "description": "Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. \"OPTICAL_CENTROID\", \"OPTICAL_LANDMARK_TRN\". Empty when not stated."
                         }
                     },
                     "additionalProperties": false
@@ -158588,6 +158961,20 @@
                         "EXECUTION_SIGMA_POINTING_PROPORTIONAL": {
                             "type": "number",
                             "description": "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
+                        },
+                        "AUTONOMOUSLY_COMPUTED": {
+                            "type": "boolean",
+                            "description": "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated."
+                        },
+                        "AUTONOMY_LEVEL": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy."
+                        },
+                        "NAV_SENSOR_SOURCE": {
+                            "type": "string",
+                            "description": "Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. \"OPTICAL_CENTROID\", \"OPTICAL_LANDMARK_TRN\". Empty when not stated."
                         }
                     },
                     "additionalProperties": false
@@ -160029,6 +160416,16 @@
                         "CYCLER",
                         "RESONANT_MULTIBODY",
                         "HELIOCENTRIC"
+                    ]
+                },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
                     ]
                 },
                 "dataAvailability": {
@@ -161739,6 +162136,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -163010,6 +163423,20 @@
                         "EXECUTION_SIGMA_POINTING_PROPORTIONAL": {
                             "type": "number",
                             "description": "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
+                        },
+                        "AUTONOMOUSLY_COMPUTED": {
+                            "type": "boolean",
+                            "description": "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated."
+                        },
+                        "AUTONOMY_LEVEL": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy."
+                        },
+                        "NAV_SENSOR_SOURCE": {
+                            "type": "string",
+                            "description": "Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. \"OPTICAL_CENTROID\", \"OPTICAL_LANDMARK_TRN\". Empty when not stated."
                         }
                     },
                     "additionalProperties": false
@@ -174266,6 +174693,16 @@
                         "HELIOCENTRIC"
                     ]
                 },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
+                    ]
+                },
                 "dataAvailability": {
                     "type": "string",
                     "enum": [
@@ -176798,6 +177235,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -186328,6 +186781,16 @@
                         "HELIOCENTRIC"
                     ]
                 },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
+                    ]
+                },
                 "dataAvailability": {
                     "type": "string",
                     "enum": [
@@ -187558,6 +188021,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -190531,7 +191010,9 @@
                         "PAYLOAD_INSTALL",
                         "REFUEL",
                         "BERTH",
-                        "UNBERTH"
+                        "UNBERTH",
+                        "RETRACTION",
+                        "PARTIAL_DEPLOYMENT"
                     ]
                 },
                 "eventResult": {
@@ -190846,6 +191327,10 @@
                         "SOURCE_CITATION": {
                             "type": "string",
                             "description": "Where the event was read: a citation or an address"
+                        },
+                        "EXTENSION_FRACTION": {
+                            "type": "number",
+                            "description": "Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for\nDEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated"
                         }
                     },
                     "additionalProperties": false
@@ -207926,6 +208411,24 @@
                         "LIFT_COEFFICIENT": {
                             "type": "number",
                             "description": "Signed aerodynamic lift coefficient, dimensionless, per projected area.\nPositive lift points away from the outward normal in the plane normal\nto the relative velocity. Zero means no lift. Default zero."
+                        },
+                        "EXTENSION_FRACTION": {
+                            "type": "number",
+                            "description": "Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The\narea exposed to drag and radiation pressure is AREA_M2 times this.\nDefault 1: a panel that states nothing is at its full size. Applies\nwherever EXTENSION_SCHEDULE is absent."
+                        },
+                        "EXTENSION_EPOCHS_S": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly\nincreasing. Absent for a panel whose extension does not change."
+                        },
+                        "EXTENSION_SCHEDULE": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same\nlength. Linear between two entries; the first holds before the schedule\nand the last after it."
                         }
                     },
                     "additionalProperties": false
@@ -208086,6 +208589,186 @@
                 }
             },
             "$ref": "#/definitions/PNM"
+        },
+        "PNT": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "pntSourceType": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GNSS",
+                        "CELESTIAL_STAR",
+                        "CELESTIAL_SUN",
+                        "CELESTIAL_MOON",
+                        "SKY_POLARIZATION",
+                        "MAGNETIC",
+                        "INERTIAL",
+                        "VISION_OPTICAL",
+                        "TERRAIN_RELATIVE",
+                        "RF_OPPORTUNITY",
+                        "FUSED"
+                    ]
+                },
+                "pntGnssStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "AVAILABLE",
+                        "DEGRADED",
+                        "JAMMED",
+                        "SPOOFED",
+                        "DENIED"
+                    ]
+                },
+                "pntTwilightPhase": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "DAYLIGHT",
+                        "CIVIL_TWILIGHT",
+                        "NAUTICAL_TWILIGHT",
+                        "ASTRONOMICAL_TWILIGHT",
+                        "NIGHT"
+                    ]
+                },
+                "pntFixAvailability": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "AVAILABLE",
+                        "DEGRADED",
+                        "UNAVAILABLE"
+                    ]
+                },
+                "PNT": {
+                    "type": "object",
+                    "description": "Alternative-PNT Navigation Fix",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Unique identifier of the fix."
+                        },
+                        "PLATFORM_ID": {
+                            "type": "string",
+                            "description": "Entity or platform that carries the navigation sensor."
+                        },
+                        "SENSOR_ID": {
+                            "type": "string",
+                            "description": "Navigation sensor that made the fix, e.g. the identifier of a SkyPASS unit."
+                        },
+                        "EPOCH": {
+                            "type": "string",
+                            "description": "Instant of the fix, ISO 8601 UTC."
+                        },
+                        "SOURCE_TYPE": {
+                            "$ref": "#/definitions/pntSourceType",
+                            "description": "What the fix rests on."
+                        },
+                        "CONTRIBUTING_SOURCES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/pntSourceType"
+                            },
+                            "description": "The sources of a FUSED fix. Absent for a fix with one source."
+                        },
+                        "AVAILABILITY": {
+                            "$ref": "#/definitions/pntFixAvailability",
+                            "description": "Whether the source gave a usable fix."
+                        },
+                        "GNSS_STATUS": {
+                            "$ref": "#/definitions/pntGnssStatus",
+                            "description": "State of GNSS at the platform at EPOCH."
+                        },
+                        "LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Geodetic latitude on WGS-84, or latitude on CENTRAL_BODY in\nREFERENCE_FRAME, deg, north positive."
+                        },
+                        "LONGITUDE_DEG": {
+                            "type": "number",
+                            "description": "Longitude, deg, east positive."
+                        },
+                        "ALTITUDE_M": {
+                            "type": "number",
+                            "description": "Height above the reference surface of REFERENCE_FRAME (the WGS-84\nellipsoid on Earth), m."
+                        },
+                        "HORIZONTAL_POS_SIGMA_M": {
+                            "type": "number",
+                            "description": "Horizontal position error, 1 sigma, m."
+                        },
+                        "VERTICAL_POS_SIGMA_M": {
+                            "type": "number",
+                            "description": "Vertical position error, 1 sigma, m."
+                        },
+                        "HEADING_DEG": {
+                            "type": "number",
+                            "description": "True heading, clockwise from north, 0 to 360 deg."
+                        },
+                        "HEADING_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Heading error, 1 sigma, deg."
+                        },
+                        "PITCH_DEG": {
+                            "type": "number",
+                            "description": "Pitch, deg, nose up positive."
+                        },
+                        "PITCH_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Pitch error, 1 sigma, deg."
+                        },
+                        "ROLL_DEG": {
+                            "type": "number",
+                            "description": "Roll, deg, right side down positive."
+                        },
+                        "ROLL_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Roll error, 1 sigma, deg."
+                        },
+                        "TIME_TO_FIX_S": {
+                            "type": "number",
+                            "description": "Time the source took to reach a valid fix, s."
+                        },
+                        "SUN_ELEVATION_DEG": {
+                            "type": "number",
+                            "description": "Elevation of the Sun at the platform at EPOCH, deg, negative below the\nhorizon."
+                        },
+                        "MOON_ELEVATION_DEG": {
+                            "type": "number",
+                            "description": "Elevation of the Moon at the platform at EPOCH, deg, negative below the\nhorizon."
+                        },
+                        "MOON_ILLUMINATION_FRACTION": {
+                            "type": "number",
+                            "description": "Illuminated fraction of the Moon's disc, 0-1."
+                        },
+                        "TWILIGHT_PHASE": {
+                            "$ref": "#/definitions/pntTwilightPhase",
+                            "description": "Light of the sky at EPOCH."
+                        },
+                        "CLOUD_COVER_FRACTION": {
+                            "type": "number",
+                            "description": "Fraction of the whole sky covered by cloud, 0-1."
+                        },
+                        "CENTRAL_BODY": {
+                            "type": "string",
+                            "description": "Body the position is on, e.g. \"MOON\", \"MARS\". Empty = Earth."
+                        },
+                        "REFERENCE_FRAME": {
+                            "type": "string",
+                            "description": "Frame of the position, e.g. \"WGS84\", \"MOON_ME\". Empty = WGS84 on Earth,\nnot stated on another body."
+                        },
+                        "CONFIDENCE": {
+                            "type": "number",
+                            "description": "Confidence in the fix, 0-1, as the source states it."
+                        },
+                        "PROVENANCE_SOURCE": {
+                            "type": "string",
+                            "description": "Where the fix comes from: the system, data set or publication."
+                        }
+                    },
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/PNT"
         },
         "PNV": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
@@ -208819,6 +209502,16 @@
                         "CYCLER",
                         "RESONANT_MULTIBODY",
                         "HELIOCENTRIC"
+                    ]
+                },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
                     ]
                 },
                 "dataAvailability": {
@@ -210130,6 +210823,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -211238,6 +211947,16 @@
                         "HELIOCENTRIC"
                     ]
                 },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
+                    ]
+                },
                 "dataAvailability": {
                     "type": "string",
                     "enum": [
@@ -211371,6 +212090,17 @@
                         "Degraded",
                         "InvalidRequest",
                         "Failed"
+                    ]
+                },
+                "ppsDeployableType": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "FIXED",
+                        "FOLDED_ONE_SHOT",
+                        "ROLL_OUT_ONE_SHOT",
+                        "ROLL_OUT_RETRACTABLE",
+                        "FOLDED_RETRACTABLE"
                     ]
                 },
                 "attitudeState": {
@@ -213518,6 +214248,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -214514,6 +215260,27 @@
                         "DEGRADATION_PER_YEAR": {
                             "type": "number",
                             "description": "Fractional loss of output per year; 0 = none."
+                        },
+                        "DEPLOYABLE_TYPE": {
+                            "$ref": "#/definitions/ppsDeployableType",
+                            "description": "How the array deploys, and whether it can be stowed again."
+                        },
+                        "FULL_AREA_M2": {
+                            "type": "number",
+                            "description": "Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a\nsample is this times its extension fraction."
+                        },
+                        "RATED_DEPLOY_CYCLES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Rated number of deploy and retract cycles; 0 = not stated, or an array\nthat deploys once."
+                        },
+                        "EXTENSION_FRACTION": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one\nper output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =\nfully deployed throughout."
                         }
                     },
                     "additionalProperties": false
@@ -214823,6 +215590,13 @@
                                 "type": "number"
                             },
                             "description": "Essential housekeeping power served, W."
+                        },
+                        "SOLAR_ARRAY_EXTENSION_FRACTION": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed)."
                         }
                     },
                     "additionalProperties": false
@@ -216569,6 +217343,16 @@
                         "CYCLER",
                         "RESONANT_MULTIBODY",
                         "HELIOCENTRIC"
+                    ]
+                },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
                     ]
                 },
                 "dataAvailability": {
@@ -219172,6 +219956,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -234750,6 +235550,16 @@
                         "HELIOCENTRIC"
                     ]
                 },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
+                    ]
+                },
                 "dataAvailability": {
                     "type": "string",
                     "enum": [
@@ -239002,6 +239812,31 @@
                         "ABORT_PASSIVE_RETREAT"
                     ]
                 },
+                "gncAutonomyLevel": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GROUND_COMMANDED",
+                        "ONBOARD_SEQUENCED",
+                        "SUPERVISED_AUTONOMY",
+                        "FULL_ONBOARD_AUTONOMY"
+                    ]
+                },
+                "gncNavSensorType": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "STAR_TRACKER",
+                        "OPTICAL_CENTROID",
+                        "OPTICAL_LANDMARK_TRN",
+                        "LIDAR_ALTIMETER",
+                        "RADIOMETRIC_GROUND",
+                        "RF_INTERSATELLITE",
+                        "CELESTIAL_POLARIZATION",
+                        "INERTIAL_IMU",
+                        "FUSED_OPTICAL_INERTIAL"
+                    ]
+                },
                 "gncBindingRole": {
                     "type": "string",
                     "enum": [
@@ -239243,7 +240078,9 @@
                         "RECOVERY",
                         "AAA",
                         "SAM",
-                        "RADAR"
+                        "RADAR",
+                        "LUNAR_TERRAIN_VEHICLE",
+                        "PLANETARY_ROVER"
                     ]
                 },
                 "DriveType": {
@@ -239253,7 +240090,9 @@
                         "WHEELED_4X4",
                         "WHEELED_6X6",
                         "WHEELED_8X8",
-                        "HALF_TRACK"
+                        "HALF_TRACK",
+                        "WHEELED_4X4_ALL_STEER",
+                        "WHEELED_6X6_ROCKER_BOGIE"
                     ]
                 },
                 "GVHEngineType": {
@@ -239265,6 +240104,53 @@
                         "MULTIFUEL",
                         "HYBRID",
                         "ELECTRIC"
+                    ]
+                },
+                "gvhPowerSource": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "FUEL_INTERNAL_COMBUSTION",
+                        "BATTERY",
+                        "SOLAR_BATTERY",
+                        "RTG_RADIOISOTOPE",
+                        "NUCLEAR_FISSION",
+                        "HYBRID_ELECTRIC"
+                    ]
+                },
+                "gvhControlMode": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CREWED",
+                        "TELEOPERATED",
+                        "AUTONOMOUS",
+                        "SUPERVISED_AUTONOMY"
+                    ]
+                },
+                "gvhNavSolutionSource": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GNSS",
+                        "VISION_TERRAIN_RELATIVE",
+                        "LANDER_BEACON",
+                        "LUNANET_RELAY",
+                        "DEAD_RECKONING",
+                        "CELESTIAL_POLARIZATION",
+                        "FUSED_MULTI_SENSOR"
+                    ]
+                },
+                "gvhDevelopmentStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CONCEPT",
+                        "PROTOTYPE",
+                        "IN_DEVELOPMENT",
+                        "QUALIFIED",
+                        "OPERATIONAL",
+                        "RETIRED"
                     ]
                 },
                 "RotorType": {
@@ -241099,7 +241985,9 @@
                         "PAYLOAD_INSTALL",
                         "REFUEL",
                         "BERTH",
-                        "UNBERTH"
+                        "UNBERTH",
+                        "RETRACTION",
+                        "PARTIAL_DEPLOYMENT"
                     ]
                 },
                 "eventResult": {
@@ -241746,6 +242634,54 @@
                         "OTHER"
                     ]
                 },
+                "pntSourceType": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GNSS",
+                        "CELESTIAL_STAR",
+                        "CELESTIAL_SUN",
+                        "CELESTIAL_MOON",
+                        "SKY_POLARIZATION",
+                        "MAGNETIC",
+                        "INERTIAL",
+                        "VISION_OPTICAL",
+                        "TERRAIN_RELATIVE",
+                        "RF_OPPORTUNITY",
+                        "FUSED"
+                    ]
+                },
+                "pntGnssStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "AVAILABLE",
+                        "DEGRADED",
+                        "JAMMED",
+                        "SPOOFED",
+                        "DENIED"
+                    ]
+                },
+                "pntTwilightPhase": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "DAYLIGHT",
+                        "CIVIL_TWILIGHT",
+                        "NAUTICAL_TWILIGHT",
+                        "ASTRONOMICAL_TWILIGHT",
+                        "NIGHT"
+                    ]
+                },
+                "pntFixAvailability": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "AVAILABLE",
+                        "DEGRADED",
+                        "UNAVAILABLE"
+                    ]
+                },
                 "pnvAttribution": {
                     "type": "string",
                     "enum": [
@@ -241797,6 +242733,17 @@
                         "Degraded",
                         "InvalidRequest",
                         "Failed"
+                    ]
+                },
+                "ppsDeployableType": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "FIXED",
+                        "FOLDED_ONE_SHOT",
+                        "ROLL_OUT_ONE_SHOT",
+                        "ROLL_OUT_RETRACTABLE",
+                        "FOLDED_RETRACTABLE"
                     ]
                 },
                 "viewerMapMode": {
@@ -246256,7 +247203,8 @@
                         "SVC",
                         "BLT",
                         "VAS",
-                        "WLD"
+                        "WLD",
+                        "PNT"
                     ]
                 },
                 "ABA": {
@@ -261207,6 +262155,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -293295,6 +294259,21 @@
                         "BINDING_CONTEXT": {
                             "$ref": "#/definitions/GNCBindingContext",
                             "description": "Optional external simulation bindings. Absent when none are configured."
+                        },
+                        "AUTONOMY_LEVEL": {
+                            "$ref": "#/definitions/gncAutonomyLevel",
+                            "description": "Who decides what the spacecraft does next."
+                        },
+                        "NAV_SENSOR_TYPES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/gncNavSensorType"
+                            },
+                            "description": "Sensors the navigation solution of this invocation uses. Absent = not stated."
+                        },
+                        "TARGET_BODY_ID": {
+                            "type": "string",
+                            "description": "Body the spacecraft operates at or navigates by, e.g. \"65803 Didymos\",\n\"Dimorphos\". Empty = not stated."
                         }
                     },
                     "additionalProperties": false
@@ -294865,6 +295844,40 @@
                         },
                         "FUEL_LEVEL": {
                             "type": "number"
+                        },
+                        "CENTRAL_BODY": {
+                            "type": "string",
+                            "description": "Body whose surface the vehicle is on, e.g. \"EARTH\", \"MOON\", \"MARS\".\nEmpty = Earth."
+                        },
+                        "REFERENCE_FRAME": {
+                            "type": "string",
+                            "description": "Body-fixed frame of the position, velocity and attitude, e.g. \"ECEF\",\n\"MOON_ME\", \"MOON_PA\", \"IAU_MARS\". Empty = not stated."
+                        },
+                        "POWER_SOURCE": {
+                            "$ref": "#/definitions/gvhPowerSource",
+                            "description": "Where the vehicle's power comes from."
+                        },
+                        "BATTERY_SOC": {
+                            "type": "number",
+                            "description": "Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery."
+                        },
+                        "CONTROL_MODE": {
+                            "$ref": "#/definitions/gvhControlMode",
+                            "description": "Who drives the vehicle."
+                        },
+                        "CREW_ONBOARD": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Number of crew aboard."
+                        },
+                        "NAV_SOLUTION_SOURCE": {
+                            "$ref": "#/definitions/gvhNavSolutionSource",
+                            "description": "What the position and heading rest on. The fix itself, with its\naccuracies, is a $PNT."
+                        },
+                        "DEVELOPMENT_STATUS": {
+                            "$ref": "#/definitions/gvhDevelopmentStatus",
+                            "description": "How far the vehicle's development has come."
                         }
                     },
                     "additionalProperties": false
@@ -303745,6 +304758,20 @@
                         "EXECUTION_SIGMA_POINTING_PROPORTIONAL": {
                             "type": "number",
                             "description": "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
+                        },
+                        "AUTONOMOUSLY_COMPUTED": {
+                            "type": "boolean",
+                            "description": "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated."
+                        },
+                        "AUTONOMY_LEVEL": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy."
+                        },
+                        "NAV_SENSOR_SOURCE": {
+                            "type": "string",
+                            "description": "Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. \"OPTICAL_CENTROID\", \"OPTICAL_LANDMARK_TRN\". Empty when not stated."
                         }
                     },
                     "additionalProperties": false
@@ -312280,6 +313307,10 @@
                         "SOURCE_CITATION": {
                             "type": "string",
                             "description": "Where the event was read: a citation or an address"
+                        },
+                        "EXTENSION_FRACTION": {
+                            "type": "number",
+                            "description": "Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for\nDEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated"
                         }
                     },
                     "additionalProperties": false
@@ -316557,6 +317588,24 @@
                         "LIFT_COEFFICIENT": {
                             "type": "number",
                             "description": "Signed aerodynamic lift coefficient, dimensionless, per projected area.\nPositive lift points away from the outward normal in the plane normal\nto the relative velocity. Zero means no lift. Default zero."
+                        },
+                        "EXTENSION_FRACTION": {
+                            "type": "number",
+                            "description": "Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The\narea exposed to drag and radiation pressure is AREA_M2 times this.\nDefault 1: a panel that states nothing is at its full size. Applies\nwherever EXTENSION_SCHEDULE is absent."
+                        },
+                        "EXTENSION_EPOCHS_S": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly\nincreasing. Absent for a panel whose extension does not change."
+                        },
+                        "EXTENSION_SCHEDULE": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same\nlength. Linear between two entries; the first holds before the schedule\nand the last after it."
                         }
                     },
                     "additionalProperties": false
@@ -316650,6 +317699,132 @@
                     "required": [
                         "OBJECT_ID"
                     ],
+                    "additionalProperties": false
+                },
+                "PNT": {
+                    "type": "object",
+                    "description": "Alternative-PNT Navigation Fix",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Unique identifier of the fix."
+                        },
+                        "PLATFORM_ID": {
+                            "type": "string",
+                            "description": "Entity or platform that carries the navigation sensor."
+                        },
+                        "SENSOR_ID": {
+                            "type": "string",
+                            "description": "Navigation sensor that made the fix, e.g. the identifier of a SkyPASS unit."
+                        },
+                        "EPOCH": {
+                            "type": "string",
+                            "description": "Instant of the fix, ISO 8601 UTC."
+                        },
+                        "SOURCE_TYPE": {
+                            "$ref": "#/definitions/pntSourceType",
+                            "description": "What the fix rests on."
+                        },
+                        "CONTRIBUTING_SOURCES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/pntSourceType"
+                            },
+                            "description": "The sources of a FUSED fix. Absent for a fix with one source."
+                        },
+                        "AVAILABILITY": {
+                            "$ref": "#/definitions/pntFixAvailability",
+                            "description": "Whether the source gave a usable fix."
+                        },
+                        "GNSS_STATUS": {
+                            "$ref": "#/definitions/pntGnssStatus",
+                            "description": "State of GNSS at the platform at EPOCH."
+                        },
+                        "LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Geodetic latitude on WGS-84, or latitude on CENTRAL_BODY in\nREFERENCE_FRAME, deg, north positive."
+                        },
+                        "LONGITUDE_DEG": {
+                            "type": "number",
+                            "description": "Longitude, deg, east positive."
+                        },
+                        "ALTITUDE_M": {
+                            "type": "number",
+                            "description": "Height above the reference surface of REFERENCE_FRAME (the WGS-84\nellipsoid on Earth), m."
+                        },
+                        "HORIZONTAL_POS_SIGMA_M": {
+                            "type": "number",
+                            "description": "Horizontal position error, 1 sigma, m."
+                        },
+                        "VERTICAL_POS_SIGMA_M": {
+                            "type": "number",
+                            "description": "Vertical position error, 1 sigma, m."
+                        },
+                        "HEADING_DEG": {
+                            "type": "number",
+                            "description": "True heading, clockwise from north, 0 to 360 deg."
+                        },
+                        "HEADING_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Heading error, 1 sigma, deg."
+                        },
+                        "PITCH_DEG": {
+                            "type": "number",
+                            "description": "Pitch, deg, nose up positive."
+                        },
+                        "PITCH_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Pitch error, 1 sigma, deg."
+                        },
+                        "ROLL_DEG": {
+                            "type": "number",
+                            "description": "Roll, deg, right side down positive."
+                        },
+                        "ROLL_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Roll error, 1 sigma, deg."
+                        },
+                        "TIME_TO_FIX_S": {
+                            "type": "number",
+                            "description": "Time the source took to reach a valid fix, s."
+                        },
+                        "SUN_ELEVATION_DEG": {
+                            "type": "number",
+                            "description": "Elevation of the Sun at the platform at EPOCH, deg, negative below the\nhorizon."
+                        },
+                        "MOON_ELEVATION_DEG": {
+                            "type": "number",
+                            "description": "Elevation of the Moon at the platform at EPOCH, deg, negative below the\nhorizon."
+                        },
+                        "MOON_ILLUMINATION_FRACTION": {
+                            "type": "number",
+                            "description": "Illuminated fraction of the Moon's disc, 0-1."
+                        },
+                        "TWILIGHT_PHASE": {
+                            "$ref": "#/definitions/pntTwilightPhase",
+                            "description": "Light of the sky at EPOCH."
+                        },
+                        "CLOUD_COVER_FRACTION": {
+                            "type": "number",
+                            "description": "Fraction of the whole sky covered by cloud, 0-1."
+                        },
+                        "CENTRAL_BODY": {
+                            "type": "string",
+                            "description": "Body the position is on, e.g. \"MOON\", \"MARS\". Empty = Earth."
+                        },
+                        "REFERENCE_FRAME": {
+                            "type": "string",
+                            "description": "Frame of the position, e.g. \"WGS84\", \"MOON_ME\". Empty = WGS84 on Earth,\nnot stated on another body."
+                        },
+                        "CONFIDENCE": {
+                            "type": "number",
+                            "description": "Confidence in the fix, 0-1, as the source states it."
+                        },
+                        "PROVENANCE_SOURCE": {
+                            "type": "string",
+                            "description": "Where the fix comes from: the system, data set or publication."
+                        }
+                    },
                     "additionalProperties": false
                 },
                 "PNVEntry": {
@@ -316830,6 +318005,27 @@
                         "DEGRADATION_PER_YEAR": {
                             "type": "number",
                             "description": "Fractional loss of output per year; 0 = none."
+                        },
+                        "DEPLOYABLE_TYPE": {
+                            "$ref": "#/definitions/ppsDeployableType",
+                            "description": "How the array deploys, and whether it can be stowed again."
+                        },
+                        "FULL_AREA_M2": {
+                            "type": "number",
+                            "description": "Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a\nsample is this times its extension fraction."
+                        },
+                        "RATED_DEPLOY_CYCLES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Rated number of deploy and retract cycles; 0 = not stated, or an array\nthat deploys once."
+                        },
+                        "EXTENSION_FRACTION": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one\nper output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =\nfully deployed throughout."
                         }
                     },
                     "additionalProperties": false
@@ -317139,6 +318335,13 @@
                                 "type": "number"
                             },
                             "description": "Essential housekeeping power served, W."
+                        },
+                        "SOLAR_ARRAY_EXTENSION_FRACTION": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed)."
                         }
                     },
                     "additionalProperties": false
@@ -350873,6 +352076,16 @@
                         "HELIOCENTRIC"
                     ]
                 },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
+                    ]
+                },
                 "dataAvailability": {
                     "type": "string",
                     "enum": [
@@ -353303,6 +354516,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -371000,6 +372229,16 @@
                         "HELIOCENTRIC"
                     ]
                 },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
+                    ]
+                },
                 "dataAvailability": {
                     "type": "string",
                     "enum": [
@@ -373568,6 +374807,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -384970,6 +386225,20 @@
                         "EXECUTION_SIGMA_POINTING_PROPORTIONAL": {
                             "type": "number",
                             "description": "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
+                        },
+                        "AUTONOMOUSLY_COMPUTED": {
+                            "type": "boolean",
+                            "description": "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated."
+                        },
+                        "AUTONOMY_LEVEL": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy."
+                        },
+                        "NAV_SENSOR_SOURCE": {
+                            "type": "string",
+                            "description": "Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. \"OPTICAL_CENTROID\", \"OPTICAL_LANDMARK_TRN\". Empty when not stated."
                         }
                     },
                     "additionalProperties": false
@@ -391217,6 +392486,20 @@
                         "EXECUTION_SIGMA_POINTING_PROPORTIONAL": {
                             "type": "number",
                             "description": "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
+                        },
+                        "AUTONOMOUSLY_COMPUTED": {
+                            "type": "boolean",
+                            "description": "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated."
+                        },
+                        "AUTONOMY_LEVEL": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy."
+                        },
+                        "NAV_SENSOR_SOURCE": {
+                            "type": "string",
+                            "description": "Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. \"OPTICAL_CENTROID\", \"OPTICAL_LANDMARK_TRN\". Empty when not stated."
                         }
                     },
                     "additionalProperties": false
@@ -424194,6 +425477,16 @@
                         "HELIOCENTRIC"
                     ]
                 },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
+                    ]
+                },
                 "dataAvailability": {
                     "type": "string",
                     "enum": [
@@ -426007,6 +427300,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false
@@ -427278,6 +428587,20 @@
                         "EXECUTION_SIGMA_POINTING_PROPORTIONAL": {
                             "type": "number",
                             "description": "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
+                        },
+                        "AUTONOMOUSLY_COMPUTED": {
+                            "type": "boolean",
+                            "description": "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated."
+                        },
+                        "AUTONOMY_LEVEL": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy."
+                        },
+                        "NAV_SENSOR_SOURCE": {
+                            "type": "string",
+                            "description": "Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. \"OPTICAL_CENTROID\", \"OPTICAL_LANDMARK_TRN\". Empty when not stated."
                         }
                     },
                     "additionalProperties": false
@@ -453156,6 +454479,16 @@
                         "HELIOCENTRIC"
                     ]
                 },
+                "catUnRegistrationStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REGISTERED",
+                        "UNREGISTERED",
+                        "PENDING_NOTIFICATION",
+                        "EXEMPT_DEBRIS"
+                    ]
+                },
                 "dataAvailability": {
                     "type": "string",
                     "enum": [
@@ -454732,6 +456065,20 @@
                         "EXECUTION_SIGMA_POINTING_PROPORTIONAL": {
                             "type": "number",
                             "description": "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
+                        },
+                        "AUTONOMOUSLY_COMPUTED": {
+                            "type": "boolean",
+                            "description": "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated."
+                        },
+                        "AUTONOMY_LEVEL": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy."
+                        },
+                        "NAV_SENSOR_SOURCE": {
+                            "type": "string",
+                            "description": "Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. \"OPTICAL_CENTROID\", \"OPTICAL_LANDMARK_TRN\". Empty when not stated."
                         }
                     },
                     "additionalProperties": false
@@ -456587,6 +457934,22 @@
                         "ORBIT_CLASS": {
                             "$ref": "#/definitions/catOrbitClass",
                             "description": "High-level orbital regime or multi-body orbit family classification."
+                        },
+                        "UN_REGISTRATION_STATUS": {
+                            "$ref": "#/definitions/catUnRegistrationStatus",
+                            "description": "Standing under the UN Registration Convention."
+                        },
+                        "UN_STATE_OF_REGISTRY": {
+                            "type": "string",
+                            "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+                        },
+                        "UN_REGISTRATION_DOC": {
+                            "type": "string",
+                            "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+                        },
+                        "UN_REGISTRATION_DATE": {
+                            "type": "string",
+                            "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
                         }
                     },
                     "additionalProperties": false

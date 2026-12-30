@@ -211,8 +211,78 @@ class PNLPanel(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
+    # Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The
+    # area exposed to drag and radiation pressure is AREA_M2 times this.
+    # Default 1: a panel that states nothing is at its full size. Applies
+    # wherever EXTENSION_SCHEDULE is absent.
+    # PNLPanel
+    def EXTENSION_FRACTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 1.0
+
+    # Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly
+    # increasing. Absent for a panel whose extension does not change.
+    # PNLPanel
+    def EXTENSION_EPOCHS_S(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # PNLPanel
+    def EXTENSION_EPOCHS_SAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # PNLPanel
+    def EXTENSION_EPOCHS_SLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PNLPanel
+    def EXTENSION_EPOCHS_SIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        return o == 0
+
+    # Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same
+    # length. Linear between two entries; the first holds before the schedule
+    # and the last after it.
+    # PNLPanel
+    def EXTENSION_SCHEDULE(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # PNLPanel
+    def EXTENSION_SCHEDULEAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # PNLPanel
+    def EXTENSION_SCHEDULELength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PNLPanel
+    def EXTENSION_SCHEDULEIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        return o == 0
+
 def PNLPanelStart(builder):
-    builder.StartObject(16)
+    builder.StartObject(19)
 
 def Start(builder):
     PNLPanelStart(builder)
@@ -345,6 +415,56 @@ def PNLPanelAddLIFT_COEFFICIENT(builder, LIFT_COEFFICIENT):
 def AddLIFT_COEFFICIENT(builder, LIFT_COEFFICIENT):
     PNLPanelAddLIFT_COEFFICIENT(builder, LIFT_COEFFICIENT)
 
+def PNLPanelAddEXTENSION_FRACTION(builder, EXTENSION_FRACTION):
+    builder.PrependFloat64Slot(16, EXTENSION_FRACTION, 1.0)
+
+def AddEXTENSION_FRACTION(builder, EXTENSION_FRACTION):
+    PNLPanelAddEXTENSION_FRACTION(builder, EXTENSION_FRACTION)
+
+def PNLPanelAddEXTENSION_EPOCHS_S(builder, EXTENSION_EPOCHS_S):
+    builder.PrependUOffsetTRelativeSlot(17, flatbuffers.number_types.UOffsetTFlags.py_type(EXTENSION_EPOCHS_S), 0)
+
+def AddEXTENSION_EPOCHS_S(builder, EXTENSION_EPOCHS_S):
+    PNLPanelAddEXTENSION_EPOCHS_S(builder, EXTENSION_EPOCHS_S)
+
+def PNLPanelStartEXTENSION_EPOCHS_SVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartEXTENSION_EPOCHS_SVector(builder, numElems):
+    return PNLPanelStartEXTENSION_EPOCHS_SVector(builder, numElems)
+
+def PNLPanelCreateEXTENSION_EPOCHS_SVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateEXTENSION_EPOCHS_SVector(builder, data):
+    return PNLPanelCreateEXTENSION_EPOCHS_SVector(builder, data)
+
+def PNLPanelAddEXTENSION_SCHEDULE(builder, EXTENSION_SCHEDULE):
+    builder.PrependUOffsetTRelativeSlot(18, flatbuffers.number_types.UOffsetTFlags.py_type(EXTENSION_SCHEDULE), 0)
+
+def AddEXTENSION_SCHEDULE(builder, EXTENSION_SCHEDULE):
+    PNLPanelAddEXTENSION_SCHEDULE(builder, EXTENSION_SCHEDULE)
+
+def PNLPanelStartEXTENSION_SCHEDULEVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartEXTENSION_SCHEDULEVector(builder, numElems):
+    return PNLPanelStartEXTENSION_SCHEDULEVector(builder, numElems)
+
+def PNLPanelCreateEXTENSION_SCHEDULEVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateEXTENSION_SCHEDULEVector(builder, data):
+    return PNLPanelCreateEXTENSION_SCHEDULEVector(builder, data)
+
 def PNLPanelEnd(builder):
     return builder.EndObject()
 
@@ -377,6 +497,9 @@ class PNLPanelT(object):
         PRESSURE_CENTER_M = None,
         TRIANGLE_VERTICES_M = None,
         LIFT_COEFFICIENT = 0.0,
+        EXTENSION_FRACTION = 1.0,
+        EXTENSION_EPOCHS_S = None,
+        EXTENSION_SCHEDULE = None,
     ):
         self.PANEL_ID = PANEL_ID  # type: Optional[str]
         self.AREA_M2 = AREA_M2  # type: float
@@ -394,6 +517,9 @@ class PNLPanelT(object):
         self.PRESSURE_CENTER_M = PRESSURE_CENTER_M  # type: Optional[List[float]]
         self.TRIANGLE_VERTICES_M = TRIANGLE_VERTICES_M  # type: Optional[List[float]]
         self.LIFT_COEFFICIENT = LIFT_COEFFICIENT  # type: float
+        self.EXTENSION_FRACTION = EXTENSION_FRACTION  # type: float
+        self.EXTENSION_EPOCHS_S = EXTENSION_EPOCHS_S  # type: Optional[List[float]]
+        self.EXTENSION_SCHEDULE = EXTENSION_SCHEDULE  # type: Optional[List[float]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -444,6 +570,21 @@ class PNLPanelT(object):
             else:
                 self.TRIANGLE_VERTICES_M = PNLPanel.TRIANGLE_VERTICES_MAsNumpy()
         self.LIFT_COEFFICIENT = PNLPanel.LIFT_COEFFICIENT()
+        self.EXTENSION_FRACTION = PNLPanel.EXTENSION_FRACTION()
+        if not PNLPanel.EXTENSION_EPOCHS_SIsNone():
+            if np is None:
+                self.EXTENSION_EPOCHS_S = []
+                for i in range(PNLPanel.EXTENSION_EPOCHS_SLength()):
+                    self.EXTENSION_EPOCHS_S.append(PNLPanel.EXTENSION_EPOCHS_S(i))
+            else:
+                self.EXTENSION_EPOCHS_S = PNLPanel.EXTENSION_EPOCHS_SAsNumpy()
+        if not PNLPanel.EXTENSION_SCHEDULEIsNone():
+            if np is None:
+                self.EXTENSION_SCHEDULE = []
+                for i in range(PNLPanel.EXTENSION_SCHEDULELength()):
+                    self.EXTENSION_SCHEDULE.append(PNLPanel.EXTENSION_SCHEDULE(i))
+            else:
+                self.EXTENSION_SCHEDULE = PNLPanel.EXTENSION_SCHEDULEAsNumpy()
 
     # PNLPanelT
     def Pack(self, builder):
@@ -467,6 +608,22 @@ class PNLPanelT(object):
                 for i in reversed(range(len(self.TRIANGLE_VERTICES_M))):
                     builder.PrependFloat64(self.TRIANGLE_VERTICES_M[i])
                 TRIANGLE_VERTICES_M = builder.EndVector()
+        if self.EXTENSION_EPOCHS_S is not None:
+            if np is not None and type(self.EXTENSION_EPOCHS_S) is np.ndarray:
+                EXTENSION_EPOCHS_S = builder.CreateNumpyVector(self.EXTENSION_EPOCHS_S)
+            else:
+                PNLPanelStartEXTENSION_EPOCHS_SVector(builder, len(self.EXTENSION_EPOCHS_S))
+                for i in reversed(range(len(self.EXTENSION_EPOCHS_S))):
+                    builder.PrependFloat64(self.EXTENSION_EPOCHS_S[i])
+                EXTENSION_EPOCHS_S = builder.EndVector()
+        if self.EXTENSION_SCHEDULE is not None:
+            if np is not None and type(self.EXTENSION_SCHEDULE) is np.ndarray:
+                EXTENSION_SCHEDULE = builder.CreateNumpyVector(self.EXTENSION_SCHEDULE)
+            else:
+                PNLPanelStartEXTENSION_SCHEDULEVector(builder, len(self.EXTENSION_SCHEDULE))
+                for i in reversed(range(len(self.EXTENSION_SCHEDULE))):
+                    builder.PrependFloat64(self.EXTENSION_SCHEDULE[i])
+                EXTENSION_SCHEDULE = builder.EndVector()
         PNLPanelStart(builder)
         if self.PANEL_ID is not None:
             PNLPanelAddPANEL_ID(builder, PANEL_ID)
@@ -488,5 +645,10 @@ class PNLPanelT(object):
         if self.TRIANGLE_VERTICES_M is not None:
             PNLPanelAddTRIANGLE_VERTICES_M(builder, TRIANGLE_VERTICES_M)
         PNLPanelAddLIFT_COEFFICIENT(builder, self.LIFT_COEFFICIENT)
+        PNLPanelAddEXTENSION_FRACTION(builder, self.EXTENSION_FRACTION)
+        if self.EXTENSION_EPOCHS_S is not None:
+            PNLPanelAddEXTENSION_EPOCHS_S(builder, EXTENSION_EPOCHS_S)
+        if self.EXTENSION_SCHEDULE is not None:
+            PNLPanelAddEXTENSION_SCHEDULE(builder, EXTENSION_SCHEDULE)
         PNLPanel = PNLPanelEnd(builder)
         return PNLPanel

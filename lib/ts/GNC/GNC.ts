@@ -9,8 +9,10 @@ import { GNCModeRule, GNCModeRuleT } from './GNCModeRule.js';
 import { GNCModeTransition, GNCModeTransitionT } from './GNCModeTransition.js';
 import { GNCSafetyEvidence, GNCSafetyEvidenceT } from './GNCSafetyEvidence.js';
 import { gncAttitudeLaw } from './gncAttitudeLaw.js';
+import { gncAutonomyLevel } from './gncAutonomyLevel.js';
 import { gncEnvelopeKind } from './gncEnvelopeKind.js';
 import { gncGateStatus } from './gncGateStatus.js';
+import { gncNavSensorType } from './gncNavSensorType.js';
 import { gncPointingReference } from './gncPointingReference.js';
 
 
@@ -238,8 +240,45 @@ BINDING_CONTEXT(obj?:GNCBindingContext):GNCBindingContext|null {
   return offset ? (obj || new GNCBindingContext()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Who decides what the spacecraft does next.
+ */
+AUTONOMY_LEVEL():gncAutonomyLevel {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : gncAutonomyLevel.UNSPECIFIED;
+}
+
+/**
+ * Sensors the navigation solution of this invocation uses. Absent = not stated.
+ */
+NAV_SENSOR_TYPES(index: number):gncNavSensorType|null {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.readInt8(this.bb!.__vector(this.bb_pos + offset) + index) : null;
+}
+
+navSensorTypesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+navSensorTypesArray():Int8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? new Int8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * Body the spacecraft operates at or navigates by, e.g. "65803 Didymos",
+ * "Dimorphos". Empty = not stated.
+ */
+TARGET_BODY_ID():string|null
+TARGET_BODY_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+TARGET_BODY_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startGNC(builder:flatbuffers.Builder) {
-  builder.startObject(31);
+  builder.startObject(34);
 }
 
 static addInvocationId(builder:flatbuffers.Builder, INVOCATION_IDOffset:flatbuffers.Offset) {
@@ -414,6 +453,30 @@ static addBindingContext(builder:flatbuffers.Builder, BINDING_CONTEXTOffset:flat
   builder.addFieldOffset(30, BINDING_CONTEXTOffset, 0);
 }
 
+static addAutonomyLevel(builder:flatbuffers.Builder, AUTONOMY_LEVEL:gncAutonomyLevel) {
+  builder.addFieldInt8(31, AUTONOMY_LEVEL, gncAutonomyLevel.UNSPECIFIED);
+}
+
+static addNavSensorTypes(builder:flatbuffers.Builder, NAV_SENSOR_TYPESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(32, NAV_SENSOR_TYPESOffset, 0);
+}
+
+static createNavSensorTypesVector(builder:flatbuffers.Builder, data:gncNavSensorType[]):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startNavSensorTypesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
+static addTargetBodyId(builder:flatbuffers.Builder, TARGET_BODY_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(33, TARGET_BODY_IDOffset, 0);
+}
+
 static endGNC(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -460,7 +523,10 @@ unpack(): GNCT {
     this.bb!.createObjList<GNCModeTransition, GNCModeTransitionT>(this.TRANSITIONS.bind(this), this.transitionsLength()),
     this.bb!.createObjList<GNCSafetyEvidence, GNCSafetyEvidenceT>(this.SAFETY_EVIDENCE.bind(this), this.safetyEvidenceLength()),
     this.bb!.createScalarList<number>(this.CHECKPOINT_BYTES.bind(this), this.checkpointBytesLength()),
-    (this.BINDING_CONTEXT() !== null ? this.BINDING_CONTEXT()!.unpack() : null)
+    (this.BINDING_CONTEXT() !== null ? this.BINDING_CONTEXT()!.unpack() : null),
+    this.AUTONOMY_LEVEL(),
+    this.bb!.createScalarList<gncNavSensorType>(this.NAV_SENSOR_TYPES.bind(this), this.navSensorTypesLength()),
+    this.TARGET_BODY_ID()
   );
 }
 
@@ -497,6 +563,9 @@ unpackTo(_o: GNCT): void {
   _o.SAFETY_EVIDENCE = this.bb!.createObjList<GNCSafetyEvidence, GNCSafetyEvidenceT>(this.SAFETY_EVIDENCE.bind(this), this.safetyEvidenceLength());
   _o.CHECKPOINT_BYTES = this.bb!.createScalarList<number>(this.CHECKPOINT_BYTES.bind(this), this.checkpointBytesLength());
   _o.BINDING_CONTEXT = (this.BINDING_CONTEXT() !== null ? this.BINDING_CONTEXT()!.unpack() : null);
+  _o.AUTONOMY_LEVEL = this.AUTONOMY_LEVEL();
+  _o.NAV_SENSOR_TYPES = this.bb!.createScalarList<gncNavSensorType>(this.NAV_SENSOR_TYPES.bind(this), this.navSensorTypesLength());
+  _o.TARGET_BODY_ID = this.TARGET_BODY_ID();
 }
 }
 
@@ -532,7 +601,10 @@ constructor(
   public TRANSITIONS: (GNCModeTransitionT)[] = [],
   public SAFETY_EVIDENCE: (GNCSafetyEvidenceT)[] = [],
   public CHECKPOINT_BYTES: (number)[] = [],
-  public BINDING_CONTEXT: GNCBindingContextT|null = null
+  public BINDING_CONTEXT: GNCBindingContextT|null = null,
+  public AUTONOMY_LEVEL: gncAutonomyLevel = gncAutonomyLevel.UNSPECIFIED,
+  public NAV_SENSOR_TYPES: (gncNavSensorType)[] = [],
+  public TARGET_BODY_ID: string|Uint8Array|null = null
 ){}
 
 
@@ -550,6 +622,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SAFETY_EVIDENCE = GNC.createSafetyEvidenceVector(builder, builder.createObjectOffsetList(this.SAFETY_EVIDENCE));
   const CHECKPOINT_BYTES = GNC.createCheckpointBytesVector(builder, this.CHECKPOINT_BYTES);
   const BINDING_CONTEXT = (this.BINDING_CONTEXT !== null ? this.BINDING_CONTEXT!.pack(builder) : 0);
+  const NAV_SENSOR_TYPES = GNC.createNavSensorTypesVector(builder, this.NAV_SENSOR_TYPES);
+  const TARGET_BODY_ID = (this.TARGET_BODY_ID !== null ? builder.createString(this.TARGET_BODY_ID!) : 0);
 
   GNC.startGNC(builder);
   GNC.addInvocationId(builder, INVOCATION_ID);
@@ -583,6 +657,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   GNC.addSafetyEvidence(builder, SAFETY_EVIDENCE);
   GNC.addCheckpointBytes(builder, CHECKPOINT_BYTES);
   GNC.addBindingContext(builder, BINDING_CONTEXT);
+  GNC.addAutonomyLevel(builder, this.AUTONOMY_LEVEL);
+  GNC.addNavSensorTypes(builder, NAV_SENSOR_TYPES);
+  GNC.addTargetBodyId(builder, TARGET_BODY_ID);
 
   return GNC.endGNC(builder);
 }

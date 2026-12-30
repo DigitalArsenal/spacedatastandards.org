@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "pntSourceType" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "GNSS", "CELESTIAL_STAR", "CELESTIAL_SUN", "CELESTIAL_MOON", "SKY_POLARIZATION", "MAGNETIC", "INERTIAL", "VISION_OPTICAL", "TERRAIN_RELATIVE", "RF_OPPORTUNITY", "FUSED"]
+    },
+    "pntGnssStatus" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "AVAILABLE", "DEGRADED", "JAMMED", "SPOOFED", "DENIED"]
+    },
+    "pntTwilightPhase" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "DAYLIGHT", "CIVIL_TWILIGHT", "NAUTICAL_TWILIGHT", "ASTRONOMICAL_TWILIGHT", "NIGHT"]
+    },
+    "pntFixAvailability" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "AVAILABLE", "DEGRADED", "UNAVAILABLE"]
+    },
+    "PNT" : {
+      "type" : "object",
+      "description" : "Alternative-PNT Navigation Fix",
+      "properties" : {
+        "ID" : {
+                "type" : "string",
+                "description" : "Unique identifier of the fix."
+              },
+        "PLATFORM_ID" : {
+                "type" : "string",
+                "description" : "Entity or platform that carries the navigation sensor."
+              },
+        "SENSOR_ID" : {
+                "type" : "string",
+                "description" : "Navigation sensor that made the fix, e.g. the identifier of a SkyPASS unit."
+              },
+        "EPOCH" : {
+                "type" : "string",
+                "description" : "Instant of the fix, ISO 8601 UTC."
+              },
+        "SOURCE_TYPE" : {
+                "$ref" : "#/definitions/pntSourceType",
+                "description" : "What the fix rests on."
+              },
+        "CONTRIBUTING_SOURCES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/pntSourceType"},
+                "description" : "The sources of a FUSED fix. Absent for a fix with one source."
+              },
+        "AVAILABILITY" : {
+                "$ref" : "#/definitions/pntFixAvailability",
+                "description" : "Whether the source gave a usable fix."
+              },
+        "GNSS_STATUS" : {
+                "$ref" : "#/definitions/pntGnssStatus",
+                "description" : "State of GNSS at the platform at EPOCH."
+              },
+        "LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Geodetic latitude on WGS-84, or latitude on CENTRAL_BODY in\nREFERENCE_FRAME, deg, north positive."
+              },
+        "LONGITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Longitude, deg, east positive."
+              },
+        "ALTITUDE_M" : {
+                "type" : "number",
+                "description" : "Height above the reference surface of REFERENCE_FRAME (the WGS-84\nellipsoid on Earth), m."
+              },
+        "HORIZONTAL_POS_SIGMA_M" : {
+                "type" : "number",
+                "description" : "Horizontal position error, 1 sigma, m."
+              },
+        "VERTICAL_POS_SIGMA_M" : {
+                "type" : "number",
+                "description" : "Vertical position error, 1 sigma, m."
+              },
+        "HEADING_DEG" : {
+                "type" : "number",
+                "description" : "True heading, clockwise from north, 0 to 360 deg."
+              },
+        "HEADING_SIGMA_DEG" : {
+                "type" : "number",
+                "description" : "Heading error, 1 sigma, deg."
+              },
+        "PITCH_DEG" : {
+                "type" : "number",
+                "description" : "Pitch, deg, nose up positive."
+              },
+        "PITCH_SIGMA_DEG" : {
+                "type" : "number",
+                "description" : "Pitch error, 1 sigma, deg."
+              },
+        "ROLL_DEG" : {
+                "type" : "number",
+                "description" : "Roll, deg, right side down positive."
+              },
+        "ROLL_SIGMA_DEG" : {
+                "type" : "number",
+                "description" : "Roll error, 1 sigma, deg."
+              },
+        "TIME_TO_FIX_S" : {
+                "type" : "number",
+                "description" : "Time the source took to reach a valid fix, s."
+              },
+        "SUN_ELEVATION_DEG" : {
+                "type" : "number",
+                "description" : "Elevation of the Sun at the platform at EPOCH, deg, negative below the\nhorizon."
+              },
+        "MOON_ELEVATION_DEG" : {
+                "type" : "number",
+                "description" : "Elevation of the Moon at the platform at EPOCH, deg, negative below the\nhorizon."
+              },
+        "MOON_ILLUMINATION_FRACTION" : {
+                "type" : "number",
+                "description" : "Illuminated fraction of the Moon's disc, 0-1."
+              },
+        "TWILIGHT_PHASE" : {
+                "$ref" : "#/definitions/pntTwilightPhase",
+                "description" : "Light of the sky at EPOCH."
+              },
+        "CLOUD_COVER_FRACTION" : {
+                "type" : "number",
+                "description" : "Fraction of the whole sky covered by cloud, 0-1."
+              },
+        "CENTRAL_BODY" : {
+                "type" : "string",
+                "description" : "Body the position is on, e.g. \"MOON\", \"MARS\". Empty = Earth."
+              },
+        "REFERENCE_FRAME" : {
+                "type" : "string",
+                "description" : "Frame of the position, e.g. \"WGS84\", \"MOON_ME\". Empty = WGS84 on Earth,\nnot stated on another body."
+              },
+        "CONFIDENCE" : {
+                "type" : "number",
+                "description" : "Confidence in the fix, 0-1, as the source states it."
+              },
+        "PROVENANCE_SOURCE" : {
+                "type" : "string",
+                "description" : "Where the fix comes from: the system, data set or publication."
+              }
+      },
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/PNT"
+}

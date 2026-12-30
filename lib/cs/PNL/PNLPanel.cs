@@ -89,6 +89,32 @@ public struct PNLPanel : IFlatbufferObject
   /// Positive lift points away from the outward normal in the plane normal
   /// to the relative velocity. Zero means no lift. Default zero.
   public double LIFT_COEFFICIENT { get { int o = __p.__offset(34); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The
+  /// area exposed to drag and radiation pressure is AREA_M2 times this.
+  /// Default 1: a panel that states nothing is at its full size. Applies
+  /// wherever EXTENSION_SCHEDULE is absent.
+  public double EXTENSION_FRACTION { get { int o = __p.__offset(36); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)1.0; } }
+  /// Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly
+  /// increasing. Absent for a panel whose extension does not change.
+  public double EXTENSION_EPOCHS_S(int j) { int o = __p.__offset(38); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int EXTENSION_EPOCHS_SLength { get { int o = __p.__offset(38); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetEXTENSION_EPOCHS_SBytes() { return __p.__vector_as_span<double>(38, 8); }
+#else
+  public ArraySegment<byte>? GetEXTENSION_EPOCHS_SBytes() { return __p.__vector_as_arraysegment(38); }
+#endif
+  public double[] GetEXTENSION_EPOCHS_SArray() { return __p.__vector_as_array<double>(38); }
+  /// Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same
+  /// length. Linear between two entries; the first holds before the schedule
+  /// and the last after it.
+  public double EXTENSION_SCHEDULE(int j) { int o = __p.__offset(40); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int EXTENSION_SCHEDULELength { get { int o = __p.__offset(40); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetEXTENSION_SCHEDULEBytes() { return __p.__vector_as_span<double>(40, 8); }
+#else
+  public ArraySegment<byte>? GetEXTENSION_SCHEDULEBytes() { return __p.__vector_as_arraysegment(40); }
+#endif
+  public double[] GetEXTENSION_SCHEDULEArray() { return __p.__vector_as_array<double>(40); }
 
   public static Offset<PNLPanel> CreatePNLPanel(FlatBufferBuilder builder,
       StringOffset PANEL_IDOffset = default(StringOffset),
@@ -106,8 +132,12 @@ public struct PNLPanel : IFlatbufferObject
       StringOffset MATERIAL_NAMEOffset = default(StringOffset),
       VectorOffset PRESSURE_CENTER_MOffset = default(VectorOffset),
       VectorOffset TRIANGLE_VERTICES_MOffset = default(VectorOffset),
-      double LIFT_COEFFICIENT = 0.0) {
-    builder.StartTable(16);
+      double LIFT_COEFFICIENT = 0.0,
+      double EXTENSION_FRACTION = 1.0,
+      VectorOffset EXTENSION_EPOCHS_SOffset = default(VectorOffset),
+      VectorOffset EXTENSION_SCHEDULEOffset = default(VectorOffset)) {
+    builder.StartTable(19);
+    PNLPanel.AddEXTENSION_FRACTION(builder, EXTENSION_FRACTION);
     PNLPanel.AddLIFT_COEFFICIENT(builder, LIFT_COEFFICIENT);
     PNLPanel.AddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT);
     PNLPanel.AddEMISSIVITY(builder, EMISSIVITY);
@@ -118,6 +148,8 @@ public struct PNLPanel : IFlatbufferObject
     PNLPanel.AddNORMAL_Y(builder, NORMAL_Y);
     PNLPanel.AddNORMAL_X(builder, NORMAL_X);
     PNLPanel.AddAREA_M2(builder, AREA_M2);
+    PNLPanel.AddEXTENSION_SCHEDULE(builder, EXTENSION_SCHEDULEOffset);
+    PNLPanel.AddEXTENSION_EPOCHS_S(builder, EXTENSION_EPOCHS_SOffset);
     PNLPanel.AddTRIANGLE_VERTICES_M(builder, TRIANGLE_VERTICES_MOffset);
     PNLPanel.AddPRESSURE_CENTER_M(builder, PRESSURE_CENTER_MOffset);
     PNLPanel.AddMATERIAL_NAME(builder, MATERIAL_NAMEOffset);
@@ -127,7 +159,7 @@ public struct PNLPanel : IFlatbufferObject
     return PNLPanel.EndPNLPanel(builder);
   }
 
-  public static void StartPNLPanel(FlatBufferBuilder builder) { builder.StartTable(16); }
+  public static void StartPNLPanel(FlatBufferBuilder builder) { builder.StartTable(19); }
   public static void AddPANEL_ID(FlatBufferBuilder builder, StringOffset PANEL_IDOffset) { builder.AddOffset(0, PANEL_IDOffset.Value, 0); }
   public static void AddAREA_M2(FlatBufferBuilder builder, double AREA_M2) { builder.AddDouble(1, AREA_M2, 0.0); }
   public static void AddNORMAL_X(FlatBufferBuilder builder, double NORMAL_X) { builder.AddDouble(2, NORMAL_X, 0.0); }
@@ -154,6 +186,19 @@ public struct PNLPanel : IFlatbufferObject
   public static VectorOffset CreateTRIANGLE_VERTICES_MVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartTRIANGLE_VERTICES_MVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
   public static void AddLIFT_COEFFICIENT(FlatBufferBuilder builder, double LIFT_COEFFICIENT) { builder.AddDouble(15, LIFT_COEFFICIENT, 0.0); }
+  public static void AddEXTENSION_FRACTION(FlatBufferBuilder builder, double EXTENSION_FRACTION) { builder.AddDouble(16, EXTENSION_FRACTION, 1.0); }
+  public static void AddEXTENSION_EPOCHS_S(FlatBufferBuilder builder, VectorOffset EXTENSION_EPOCHS_SOffset) { builder.AddOffset(17, EXTENSION_EPOCHS_SOffset.Value, 0); }
+  public static VectorOffset CreateEXTENSION_EPOCHS_SVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateEXTENSION_EPOCHS_SVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateEXTENSION_EPOCHS_SVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateEXTENSION_EPOCHS_SVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartEXTENSION_EPOCHS_SVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddEXTENSION_SCHEDULE(FlatBufferBuilder builder, VectorOffset EXTENSION_SCHEDULEOffset) { builder.AddOffset(18, EXTENSION_SCHEDULEOffset.Value, 0); }
+  public static VectorOffset CreateEXTENSION_SCHEDULEVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateEXTENSION_SCHEDULEVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateEXTENSION_SCHEDULEVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateEXTENSION_SCHEDULEVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartEXTENSION_SCHEDULEVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
   public static Offset<PNLPanel> EndPNLPanel(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PNLPanel>(o);
@@ -182,6 +227,11 @@ public struct PNLPanel : IFlatbufferObject
     _o.TRIANGLE_VERTICES_M = new List<double>();
     for (var _j = 0; _j < this.TRIANGLE_VERTICES_MLength; ++_j) {_o.TRIANGLE_VERTICES_M.Add(this.TRIANGLE_VERTICES_M(_j));}
     _o.LIFT_COEFFICIENT = this.LIFT_COEFFICIENT;
+    _o.EXTENSION_FRACTION = this.EXTENSION_FRACTION;
+    _o.EXTENSION_EPOCHS_S = new List<double>();
+    for (var _j = 0; _j < this.EXTENSION_EPOCHS_SLength; ++_j) {_o.EXTENSION_EPOCHS_S.Add(this.EXTENSION_EPOCHS_S(_j));}
+    _o.EXTENSION_SCHEDULE = new List<double>();
+    for (var _j = 0; _j < this.EXTENSION_SCHEDULELength; ++_j) {_o.EXTENSION_SCHEDULE.Add(this.EXTENSION_SCHEDULE(_j));}
   }
   public static Offset<PNLPanel> Pack(FlatBufferBuilder builder, PNLPanelT _o) {
     if (_o == null) return default(Offset<PNLPanel>);
@@ -196,6 +246,16 @@ public struct PNLPanel : IFlatbufferObject
     if (_o.TRIANGLE_VERTICES_M != null) {
       var __TRIANGLE_VERTICES_M = _o.TRIANGLE_VERTICES_M.ToArray();
       _TRIANGLE_VERTICES_M = CreateTRIANGLE_VERTICES_MVector(builder, __TRIANGLE_VERTICES_M);
+    }
+    var _EXTENSION_EPOCHS_S = default(VectorOffset);
+    if (_o.EXTENSION_EPOCHS_S != null) {
+      var __EXTENSION_EPOCHS_S = _o.EXTENSION_EPOCHS_S.ToArray();
+      _EXTENSION_EPOCHS_S = CreateEXTENSION_EPOCHS_SVector(builder, __EXTENSION_EPOCHS_S);
+    }
+    var _EXTENSION_SCHEDULE = default(VectorOffset);
+    if (_o.EXTENSION_SCHEDULE != null) {
+      var __EXTENSION_SCHEDULE = _o.EXTENSION_SCHEDULE.ToArray();
+      _EXTENSION_SCHEDULE = CreateEXTENSION_SCHEDULEVector(builder, __EXTENSION_SCHEDULE);
     }
     return CreatePNLPanel(
       builder,
@@ -214,7 +274,10 @@ public struct PNLPanel : IFlatbufferObject
       _MATERIAL_NAME,
       _PRESSURE_CENTER_M,
       _TRIANGLE_VERTICES_M,
-      _o.LIFT_COEFFICIENT);
+      _o.LIFT_COEFFICIENT,
+      _o.EXTENSION_FRACTION,
+      _EXTENSION_EPOCHS_S,
+      _EXTENSION_SCHEDULE);
   }
 }
 
@@ -236,6 +299,9 @@ public class PNLPanelT
   public List<double> PRESSURE_CENTER_M { get; set; }
   public List<double> TRIANGLE_VERTICES_M { get; set; }
   public double LIFT_COEFFICIENT { get; set; }
+  public double EXTENSION_FRACTION { get; set; }
+  public List<double> EXTENSION_EPOCHS_S { get; set; }
+  public List<double> EXTENSION_SCHEDULE { get; set; }
 
   public PNLPanelT() {
     this.PANEL_ID = null;
@@ -254,6 +320,9 @@ public class PNLPanelT
     this.PRESSURE_CENTER_M = null;
     this.TRIANGLE_VERTICES_M = null;
     this.LIFT_COEFFICIENT = 0.0;
+    this.EXTENSION_FRACTION = 1.0;
+    this.EXTENSION_EPOCHS_S = null;
+    this.EXTENSION_SCHEDULE = null;
   }
 }
 
@@ -279,6 +348,9 @@ static public class PNLPanelVerify
       && verifier.VerifyVectorOfData(tablePos, 30 /*PRESSURE_CENTER_M*/, 8 /*double*/, false)
       && verifier.VerifyVectorOfData(tablePos, 32 /*TRIANGLE_VERTICES_M*/, 8 /*double*/, false)
       && verifier.VerifyField(tablePos, 34 /*LIFT_COEFFICIENT*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 36 /*EXTENSION_FRACTION*/, 8 /*double*/, 8, false)
+      && verifier.VerifyVectorOfData(tablePos, 38 /*EXTENSION_EPOCHS_S*/, 8 /*double*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 40 /*EXTENSION_SCHEDULE*/, 8 /*double*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

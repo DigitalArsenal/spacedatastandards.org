@@ -4,8 +4,10 @@ import { GNCModeRule, GNCModeRuleT } from './GNCModeRule.js';
 import { GNCModeTransition, GNCModeTransitionT } from './GNCModeTransition.js';
 import { GNCSafetyEvidence, GNCSafetyEvidenceT } from './GNCSafetyEvidence.js';
 import { gncAttitudeLaw } from './gncAttitudeLaw.js';
+import { gncAutonomyLevel } from './gncAutonomyLevel.js';
 import { gncEnvelopeKind } from './gncEnvelopeKind.js';
 import { gncGateStatus } from './gncGateStatus.js';
+import { gncNavSensorType } from './gncNavSensorType.js';
 import { gncPointingReference } from './gncPointingReference.js';
 /**
  * Closed-Loop GNC Boundary record.
@@ -64,6 +66,22 @@ export declare class GNC implements flatbuffers.IUnpackableObject<GNCT> {
      * Optional external simulation bindings. Absent when none are configured.
      */
     BINDING_CONTEXT(obj?: GNCBindingContext): GNCBindingContext | null;
+    /**
+     * Who decides what the spacecraft does next.
+     */
+    AUTONOMY_LEVEL(): gncAutonomyLevel;
+    /**
+     * Sensors the navigation solution of this invocation uses. Absent = not stated.
+     */
+    NAV_SENSOR_TYPES(index: number): gncNavSensorType | null;
+    navSensorTypesLength(): number;
+    navSensorTypesArray(): Int8Array | null;
+    /**
+     * Body the spacecraft operates at or navigates by, e.g. "65803 Didymos",
+     * "Dimorphos". Empty = not stated.
+     */
+    TARGET_BODY_ID(): string | null;
+    TARGET_BODY_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startGNC(builder: flatbuffers.Builder): void;
     static addInvocationId(builder: flatbuffers.Builder, INVOCATION_IDOffset: flatbuffers.Offset): void;
     static addObjectId(builder: flatbuffers.Builder, OBJECT_IDOffset: flatbuffers.Offset): void;
@@ -104,6 +122,11 @@ export declare class GNC implements flatbuffers.IUnpackableObject<GNCT> {
     static createCheckpointBytesVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startCheckpointBytesVector(builder: flatbuffers.Builder, numElems: number): void;
     static addBindingContext(builder: flatbuffers.Builder, BINDING_CONTEXTOffset: flatbuffers.Offset): void;
+    static addAutonomyLevel(builder: flatbuffers.Builder, AUTONOMY_LEVEL: gncAutonomyLevel): void;
+    static addNavSensorTypes(builder: flatbuffers.Builder, NAV_SENSOR_TYPESOffset: flatbuffers.Offset): void;
+    static createNavSensorTypesVector(builder: flatbuffers.Builder, data: gncNavSensorType[]): flatbuffers.Offset;
+    static startNavSensorTypesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addTargetBodyId(builder: flatbuffers.Builder, TARGET_BODY_IDOffset: flatbuffers.Offset): void;
     static endGNC(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishGNCBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedGNCBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -142,7 +165,10 @@ export declare class GNCT implements flatbuffers.IGeneratedObject {
     SAFETY_EVIDENCE: (GNCSafetyEvidenceT)[];
     CHECKPOINT_BYTES: (number)[];
     BINDING_CONTEXT: GNCBindingContextT | null;
-    constructor(INVOCATION_ID?: string | Uint8Array | null, OBJECT_ID?: string | Uint8Array | null, STACK_ID?: string | Uint8Array | null, PROFILE_ID?: string | Uint8Array | null, ENVELOPE_KIND?: gncEnvelopeKind, ATTITUDE_LAW?: gncAttitudeLaw, POINTING_REF?: gncPointingReference, GATE_STATUS?: gncGateStatus, ACTIVE_MODE?: string | Uint8Array | null, INVOCATION_TIME_NS?: bigint, DT_S?: number, THRUST_ALIGN_TOL_RAD?: number, POINTING_ERROR_RAD?: number, FUEL_RESERVE_MIN_KG?: number, KEEP_OUT_RADIUS_M?: number, BURN_REQUESTED?: boolean, BURN_APPLIED?: boolean, CMD_ACCEL_ECI_X_M_S2?: number, CMD_ACCEL_ECI_Y_M_S2?: number, CMD_ACCEL_ECI_Z_M_S2?: number, CMD_TORQUE_BODY_X_NM?: number, CMD_TORQUE_BODY_Y_NM?: number, CMD_TORQUE_BODY_Z_NM?: number, STATE_HASH_SHA256?: string | Uint8Array | null, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, MODE_RULES?: (GNCModeRuleT)[], TRANSITIONS?: (GNCModeTransitionT)[], SAFETY_EVIDENCE?: (GNCSafetyEvidenceT)[], CHECKPOINT_BYTES?: (number)[], BINDING_CONTEXT?: GNCBindingContextT | null);
+    AUTONOMY_LEVEL: gncAutonomyLevel;
+    NAV_SENSOR_TYPES: (gncNavSensorType)[];
+    TARGET_BODY_ID: string | Uint8Array | null;
+    constructor(INVOCATION_ID?: string | Uint8Array | null, OBJECT_ID?: string | Uint8Array | null, STACK_ID?: string | Uint8Array | null, PROFILE_ID?: string | Uint8Array | null, ENVELOPE_KIND?: gncEnvelopeKind, ATTITUDE_LAW?: gncAttitudeLaw, POINTING_REF?: gncPointingReference, GATE_STATUS?: gncGateStatus, ACTIVE_MODE?: string | Uint8Array | null, INVOCATION_TIME_NS?: bigint, DT_S?: number, THRUST_ALIGN_TOL_RAD?: number, POINTING_ERROR_RAD?: number, FUEL_RESERVE_MIN_KG?: number, KEEP_OUT_RADIUS_M?: number, BURN_REQUESTED?: boolean, BURN_APPLIED?: boolean, CMD_ACCEL_ECI_X_M_S2?: number, CMD_ACCEL_ECI_Y_M_S2?: number, CMD_ACCEL_ECI_Z_M_S2?: number, CMD_TORQUE_BODY_X_NM?: number, CMD_TORQUE_BODY_Y_NM?: number, CMD_TORQUE_BODY_Z_NM?: number, STATE_HASH_SHA256?: string | Uint8Array | null, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, MODE_RULES?: (GNCModeRuleT)[], TRANSITIONS?: (GNCModeTransitionT)[], SAFETY_EVIDENCE?: (GNCSafetyEvidenceT)[], CHECKPOINT_BYTES?: (number)[], BINDING_CONTEXT?: GNCBindingContextT | null, AUTONOMY_LEVEL?: gncAutonomyLevel, NAV_SENSOR_TYPES?: (gncNavSensorType)[], TARGET_BODY_ID?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=GNC.d.ts.map

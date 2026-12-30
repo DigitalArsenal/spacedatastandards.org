@@ -61,5 +61,13 @@ class eventCategory private constructor() {
          * A berthed spacecraft leaves
          */
         const val UNBERTH: Byte = 20
+        /**
+         * A deployable appendage such as a solar array is retracted or stowed
+         */
+        const val RETRACTION: Byte = 21
+        /**
+         * A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far
+         */
+        const val PARTIAL_DEPLOYMENT: Byte = 22
     }
 }

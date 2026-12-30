@@ -2334,6 +2334,40 @@
         }
       }
     },
+    "catUnRegistrationStatus": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "REGISTERED",
+        "UNREGISTERED",
+        "PENDING_NOTIFICATION",
+        "EXEMPT_DEBRIS"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not checked, or not stated."
+        },
+        "REGISTERED": {
+          "value": 1,
+          "description": "Found in the register."
+        },
+        "UNREGISTERED": {
+          "value": 2,
+          "description": "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+        },
+        "PENDING_NOTIFICATION": {
+          "value": 3,
+          "description": "The State of registry has said it will notify the UN, or its notification is not published yet."
+        },
+        "EXEMPT_DEBRIS": {
+          "value": 4,
+          "description": "Debris, which States do not register one by one."
+        }
+      }
+    },
     "dataAvailability": {
       "type": "string",
       "enum": [
@@ -6786,6 +6820,50 @@
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "UN_REGISTRATION_STATUS": {
+          "$ref": "#/definitions/catUnRegistrationStatus",
+          "description": "Standing under the UN Registration Convention.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not checked, or not stated."
+            },
+            "REGISTERED": {
+              "value": 1,
+              "description": "Found in the register."
+            },
+            "UNREGISTERED": {
+              "value": 2,
+              "description": "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            "PENDING_NOTIFICATION": {
+              "value": 3,
+              "description": "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            "EXEMPT_DEBRIS": {
+              "value": 4,
+              "description": "Debris, which States do not register one by one."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "UN_STATE_OF_REGISTRY": {
+          "type": "string",
+          "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+          "x-flatbuffer-type": "string"
+        },
+        "UN_REGISTRATION_DOC": {
+          "type": "string",
+          "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\".",
+          "x-flatbuffer-type": "string"
+        },
+        "UN_REGISTRATION_DATE": {
+          "type": "string",
+          "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false

@@ -249,6 +249,18 @@ public struct MNV : IFlatbufferObject
   public double EXECUTION_SIGMA_POINTING_FIXED { get { int o = __p.__offset(100); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
   public double EXECUTION_SIGMA_POINTING_PROPORTIONAL { get { int o = __p.__offset(102); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.
+  public bool AUTONOMOUSLY_COMPUTED { get { int o = __p.__offset(104); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.
+  public byte AUTONOMY_LEVEL { get { int o = __p.__offset(106); return o != 0 ? __p.bb.Get(o + __p.bb_pos) : (byte)0; } }
+  /// Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
+  public string NAV_SENSOR_SOURCE { get { int o = __p.__offset(108); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetNAV_SENSOR_SOURCEBytes() { return __p.__vector_as_span<byte>(108, 1); }
+#else
+  public ArraySegment<byte>? GetNAV_SENSOR_SOURCEBytes() { return __p.__vector_as_arraysegment(108); }
+#endif
+  public byte[] GetNAV_SENSOR_SOURCEArray() { return __p.__vector_as_array<byte>(108); }
 
   public static Offset<MNV> CreateMNV(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -300,8 +312,11 @@ public struct MNV : IFlatbufferObject
       double EXECUTION_SIGMA_MAGNITUDE_FIXED = Double.NaN,
       double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = Double.NaN,
       double EXECUTION_SIGMA_POINTING_FIXED = Double.NaN,
-      double EXECUTION_SIGMA_POINTING_PROPORTIONAL = Double.NaN) {
-    builder.StartTable(50);
+      double EXECUTION_SIGMA_POINTING_PROPORTIONAL = Double.NaN,
+      bool AUTONOMOUSLY_COMPUTED = false,
+      byte AUTONOMY_LEVEL = 0,
+      StringOffset NAV_SENSOR_SOURCEOffset = default(StringOffset)) {
+    builder.StartTable(53);
     MNV.AddEXECUTION_SIGMA_POINTING_PROPORTIONAL(builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL);
     MNV.AddEXECUTION_SIGMA_POINTING_FIXED(builder, EXECUTION_SIGMA_POINTING_FIXED);
     MNV.AddEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(builder, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL);
@@ -321,6 +336,7 @@ public struct MNV : IFlatbufferObject
     MNV.AddMANEUVER_UNC(builder, MANEUVER_UNC);
     MNV.AddTOTAL_BURN_TIME(builder, TOTAL_BURN_TIME);
     MNV.AddCHARACTERIZATION_UNC(builder, CHARACTERIZATION_UNC);
+    MNV.AddNAV_SENSOR_SOURCE(builder, NAV_SENSOR_SOURCEOffset);
     MNV.AddPROVENANCE(builder, PROVENANCEOffset);
     MNV.AddTRANSACTION_ID(builder, TRANSACTION_IDOffset);
     MNV.AddSOURCED_DATA_TYPES(builder, SOURCED_DATA_TYPESOffset);
@@ -349,13 +365,15 @@ public struct MNV : IFlatbufferObject
     MNV.AddSAT_NO(builder, SAT_NO);
     MNV.AddID(builder, IDOffset);
     MNV.AddNUM_ACCEL_POINTS(builder, NUM_ACCEL_POINTS);
+    MNV.AddAUTONOMY_LEVEL(builder, AUTONOMY_LEVEL);
+    MNV.AddAUTONOMOUSLY_COMPUTED(builder, AUTONOMOUSLY_COMPUTED);
     MNV.AddUCT(builder, UCT);
     MNV.AddCHARACTERIZATION(builder, CHARACTERIZATION);
     MNV.AddSTATUS(builder, STATUS);
     return MNV.EndMNV(builder);
   }
 
-  public static void StartMNV(FlatBufferBuilder builder) { builder.StartTable(50); }
+  public static void StartMNV(FlatBufferBuilder builder) { builder.StartTable(53); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddSAT_NO(FlatBufferBuilder builder, uint SAT_NO) { builder.AddUint(1, SAT_NO, 0); }
   public static void AddORIG_OBJECT_ID(FlatBufferBuilder builder, StringOffset ORIG_OBJECT_IDOffset) { builder.AddOffset(2, ORIG_OBJECT_IDOffset.Value, 0); }
@@ -436,6 +454,9 @@ public struct MNV : IFlatbufferObject
   public static void AddEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(FlatBufferBuilder builder, double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL) { builder.AddDouble(47, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, Double.NaN); }
   public static void AddEXECUTION_SIGMA_POINTING_FIXED(FlatBufferBuilder builder, double EXECUTION_SIGMA_POINTING_FIXED) { builder.AddDouble(48, EXECUTION_SIGMA_POINTING_FIXED, Double.NaN); }
   public static void AddEXECUTION_SIGMA_POINTING_PROPORTIONAL(FlatBufferBuilder builder, double EXECUTION_SIGMA_POINTING_PROPORTIONAL) { builder.AddDouble(49, EXECUTION_SIGMA_POINTING_PROPORTIONAL, Double.NaN); }
+  public static void AddAUTONOMOUSLY_COMPUTED(FlatBufferBuilder builder, bool AUTONOMOUSLY_COMPUTED) { builder.AddBool(50, AUTONOMOUSLY_COMPUTED, false); }
+  public static void AddAUTONOMY_LEVEL(FlatBufferBuilder builder, byte AUTONOMY_LEVEL) { builder.AddByte(51, AUTONOMY_LEVEL, 0); }
+  public static void AddNAV_SENSOR_SOURCE(FlatBufferBuilder builder, StringOffset NAV_SENSOR_SOURCEOffset) { builder.AddOffset(52, NAV_SENSOR_SOURCEOffset.Value, 0); }
   public static Offset<MNV> EndMNV(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<MNV>(o);
@@ -504,6 +525,9 @@ public struct MNV : IFlatbufferObject
     _o.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = this.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL;
     _o.EXECUTION_SIGMA_POINTING_FIXED = this.EXECUTION_SIGMA_POINTING_FIXED;
     _o.EXECUTION_SIGMA_POINTING_PROPORTIONAL = this.EXECUTION_SIGMA_POINTING_PROPORTIONAL;
+    _o.AUTONOMOUSLY_COMPUTED = this.AUTONOMOUSLY_COMPUTED;
+    _o.AUTONOMY_LEVEL = this.AUTONOMY_LEVEL;
+    _o.NAV_SENSOR_SOURCE = this.NAV_SENSOR_SOURCE;
   }
   public static Offset<MNV> Pack(FlatBufferBuilder builder, MNVT _o) {
     if (_o == null) return default(Offset<MNV>);
@@ -559,6 +583,7 @@ public struct MNV : IFlatbufferObject
     var _SOURCED_DATA_TYPES = _o.SOURCED_DATA_TYPES == null ? default(StringOffset) : builder.CreateString(_o.SOURCED_DATA_TYPES);
     var _TRANSACTION_ID = _o.TRANSACTION_ID == null ? default(StringOffset) : builder.CreateString(_o.TRANSACTION_ID);
     var _PROVENANCE = _o.PROVENANCE == null ? default(Offset<PVN>) : PVN.Pack(builder, _o.PROVENANCE);
+    var _NAV_SENSOR_SOURCE = _o.NAV_SENSOR_SOURCE == null ? default(StringOffset) : builder.CreateString(_o.NAV_SENSOR_SOURCE);
     return CreateMNV(
       builder,
       _ID,
@@ -610,7 +635,10 @@ public struct MNV : IFlatbufferObject
       _o.EXECUTION_SIGMA_MAGNITUDE_FIXED,
       _o.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL,
       _o.EXECUTION_SIGMA_POINTING_FIXED,
-      _o.EXECUTION_SIGMA_POINTING_PROPORTIONAL);
+      _o.EXECUTION_SIGMA_POINTING_PROPORTIONAL,
+      _o.AUTONOMOUSLY_COMPUTED,
+      _o.AUTONOMY_LEVEL,
+      _NAV_SENSOR_SOURCE);
   }
 }
 
@@ -666,6 +694,9 @@ public class MNVT
   public double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL { get; set; }
   public double EXECUTION_SIGMA_POINTING_FIXED { get; set; }
   public double EXECUTION_SIGMA_POINTING_PROPORTIONAL { get; set; }
+  public bool AUTONOMOUSLY_COMPUTED { get; set; }
+  public byte AUTONOMY_LEVEL { get; set; }
+  public string NAV_SENSOR_SOURCE { get; set; }
 
   public MNVT() {
     this.ID = null;
@@ -718,6 +749,9 @@ public class MNVT
     this.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = Double.NaN;
     this.EXECUTION_SIGMA_POINTING_FIXED = Double.NaN;
     this.EXECUTION_SIGMA_POINTING_PROPORTIONAL = Double.NaN;
+    this.AUTONOMOUSLY_COMPUTED = false;
+    this.AUTONOMY_LEVEL = 0;
+    this.NAV_SENSOR_SOURCE = null;
   }
   public static MNVT DeserializeFromBinary(byte[] fbBuffer) {
     return MNV.GetRootAsMNV(new ByteBuffer(fbBuffer)).UnPack();
@@ -785,6 +819,9 @@ static public class MNVVerify
       && verifier.VerifyField(tablePos, 98 /*EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 100 /*EXECUTION_SIGMA_POINTING_FIXED*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 102 /*EXECUTION_SIGMA_POINTING_PROPORTIONAL*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 104 /*AUTONOMOUSLY_COMPUTED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 106 /*AUTONOMY_LEVEL*/, 1 /*byte*/, 1, false)
+      && verifier.VerifyString(tablePos, 108 /*NAV_SENSOR_SOURCE*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

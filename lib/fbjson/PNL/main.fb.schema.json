@@ -153,6 +153,28 @@
           "description": "Signed aerodynamic lift coefficient, dimensionless, per projected area.\nPositive lift points away from the outward normal in the plane normal\nto the relative velocity. Zero means no lift. Default zero.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "0"
+        },
+        "EXTENSION_FRACTION": {
+          "type": "number",
+          "description": "Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The\narea exposed to drag and radiation pressure is AREA_M2 times this.\nDefault 1: a panel that states nothing is at its full size. Applies\nwherever EXTENSION_SCHEDULE is absent.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "EXTENSION_EPOCHS_S": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly\nincreasing. Absent for a panel whose extension does not change.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "EXTENSION_SCHEDULE": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same\nlength. Linear between two entries; the first holds before the schedule\nand the last after it.",
+          "x-flatbuffer-type": "[double]"
         }
       },
       "additionalProperties": false

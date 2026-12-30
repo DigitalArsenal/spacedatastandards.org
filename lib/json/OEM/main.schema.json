@@ -101,6 +101,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "LEO", "MEO", "GEO", "HEO", "HIGH_INCLINATION_GSO", "SUPER_SYNCHRONOUS", "LUNAR_LOW_ORBIT", "DISTANT_RETROGRADE", "NRHO", "HALO", "LISSAJOUS", "LYAPUNOV", "LAGRANGE_SHORT_PERIOD", "LAGRANGE_LONG_PERIOD", "CYCLER", "RESONANT_MULTIBODY", "HELIOCENTRIC"]
     },
+    "catUnRegistrationStatus" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "REGISTERED", "UNREGISTERED", "PENDING_NOTIFICATION", "EXEMPT_DEBRIS"]
+    },
     "dataAvailability" : {
       "type" : "string",
       "enum": ["NO_CURRENT_ELEMENTS", "NO_INITIAL_ELEMENTS", "NO_ELEMENTS_AVAILABLE", "OK"]
@@ -1189,6 +1193,22 @@
         "ORBIT_CLASS" : {
                 "$ref" : "#/definitions/catOrbitClass",
                 "description" : "High-level orbital regime or multi-body orbit family classification."
+              },
+        "UN_REGISTRATION_STATUS" : {
+                "$ref" : "#/definitions/catUnRegistrationStatus",
+                "description" : "Standing under the UN Registration Convention."
+              },
+        "UN_STATE_OF_REGISTRY" : {
+                "type" : "string",
+                "description" : "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+              },
+        "UN_REGISTRATION_DOC" : {
+                "type" : "string",
+                "description" : "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+              },
+        "UN_REGISTRATION_DATE" : {
+                "type" : "string",
+                "description" : "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
               }
       },
       "additionalProperties" : false

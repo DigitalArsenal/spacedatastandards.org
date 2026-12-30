@@ -2510,6 +2510,18 @@
         "EXECUTION_SIGMA_POINTING_PROPORTIONAL" : {
                 "type" : "number",
                 "description" : "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
+              },
+        "AUTONOMOUSLY_COMPUTED" : {
+                "type" : "boolean",
+                "description" : "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated."
+              },
+        "AUTONOMY_LEVEL" : {
+                "type" : "integer", "minimum" : 0, "maximum" :255,
+                "description" : "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy."
+              },
+        "NAV_SENSOR_SOURCE" : {
+                "type" : "string",
+                "description" : "Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. \"OPTICAL_CENTROID\", \"OPTICAL_LANDMARK_TRN\". Empty when not stated."
               }
       },
       "additionalProperties" : false

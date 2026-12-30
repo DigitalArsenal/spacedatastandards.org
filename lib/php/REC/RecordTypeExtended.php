@@ -121,6 +121,7 @@ class RecordTypeExtended
     const BLT = 362;
     const VAS = 363;
     const WLD = 364;
+    const PNT = 365;
 
     private static $names = array(
         RecordTypeExtended::NONE=>"NONE",
@@ -232,6 +233,7 @@ class RecordTypeExtended
         RecordTypeExtended::BLT=>"BLT",
         RecordTypeExtended::VAS=>"VAS",
         RecordTypeExtended::WLD=>"WLD",
+        RecordTypeExtended::PNT=>"PNT",
     );
 
     public static function Name($e)

@@ -207,6 +207,15 @@ public final class ppsTelemetry extends com.google.flatbuffers.Table {
   public DoubleVector housekeepingServedWVector(DoubleVector obj) { int o = __offset(42); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer HOUSEKEEPING_SERVED_WAsByteBuffer() { return __vector_as_bytebuffer(42, 8); }
   public ByteBuffer HOUSEKEEPING_SERVED_WInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 42, 8); }
+  /**
+   * Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed).
+   */
+  public double SOLAR_ARRAY_EXTENSION_FRACTION(int j) { int o = __offset(44); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int SOLAR_ARRAY_EXTENSION_FRACTIONLength() { int o = __offset(44); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector solarArrayExtensionFractionVector() { return solarArrayExtensionFractionVector(new DoubleVector()); }
+  public DoubleVector solarArrayExtensionFractionVector(DoubleVector obj) { int o = __offset(44); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer SOLAR_ARRAY_EXTENSION_FRACTIONAsByteBuffer() { return __vector_as_bytebuffer(44, 8); }
+  public ByteBuffer SOLAR_ARRAY_EXTENSION_FRACTIONInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 44, 8); }
 
   public static int createppsTelemetry(FlatBufferBuilder builder,
       long SAMPLE_COUNT,
@@ -228,8 +237,10 @@ public final class ppsTelemetry extends com.google.flatbuffers.Table {
       int BATTERY_ENERGY_WHOffset,
       int UNMET_LOAD_WOffset,
       int CURTAILED_POWER_WOffset,
-      int HOUSEKEEPING_SERVED_WOffset) {
-    builder.startTable(20);
+      int HOUSEKEEPING_SERVED_WOffset,
+      int SOLAR_ARRAY_EXTENSION_FRACTIONOffset) {
+    builder.startTable(21);
+    ppsTelemetry.addSolarArrayExtensionFraction(builder, SOLAR_ARRAY_EXTENSION_FRACTIONOffset);
     ppsTelemetry.addHousekeepingServedW(builder, HOUSEKEEPING_SERVED_WOffset);
     ppsTelemetry.addCurtailedPowerW(builder, CURTAILED_POWER_WOffset);
     ppsTelemetry.addUnmetLoadW(builder, UNMET_LOAD_WOffset);
@@ -253,7 +264,7 @@ public final class ppsTelemetry extends com.google.flatbuffers.Table {
     return ppsTelemetry.endppsTelemetry(builder);
   }
 
-  public static void startppsTelemetry(FlatBufferBuilder builder) { builder.startTable(20); }
+  public static void startppsTelemetry(FlatBufferBuilder builder) { builder.startTable(21); }
   public static void addSampleCount(FlatBufferBuilder builder, long SAMPLE_COUNT) { builder.addInt(0, (int) SAMPLE_COUNT, (int) 0L); }
   public static void addElapsedS(FlatBufferBuilder builder, int ELAPSED_SOffset) { builder.addOffset(1, ELAPSED_SOffset, 0); }
   public static int createElapsedSVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
@@ -313,6 +324,9 @@ public final class ppsTelemetry extends com.google.flatbuffers.Table {
   public static void addHousekeepingServedW(FlatBufferBuilder builder, int HOUSEKEEPING_SERVED_WOffset) { builder.addOffset(19, HOUSEKEEPING_SERVED_WOffset, 0); }
   public static int createHousekeepingServedWVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
   public static void startHousekeepingServedWVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addSolarArrayExtensionFraction(FlatBufferBuilder builder, int SOLAR_ARRAY_EXTENSION_FRACTIONOffset) { builder.addOffset(20, SOLAR_ARRAY_EXTENSION_FRACTIONOffset, 0); }
+  public static int createSolarArrayExtensionFractionVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startSolarArrayExtensionFractionVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
   public static int endppsTelemetry(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -8,5 +8,7 @@ class DriveType private constructor() {
         const val WHEELED_6X6: Byte = 2
         const val WHEELED_8X8: Byte = 3
         const val HALF_TRACK: Byte = 4
+        const val WHEELED_4X4_ALL_STEER: Byte = 5
+        const val WHEELED_6X6_ROCKER_BOGIE: Byte = 6
     }
 }

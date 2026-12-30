@@ -4,6 +4,10 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { gvhControlMode } from './gvhControlMode.js';
+import { gvhDevelopmentStatus } from './gvhDevelopmentStatus.js';
+import { gvhNavSolutionSource } from './gvhNavSolutionSource.js';
+import { gvhPowerSource } from './gvhPowerSource.js';
 
 
 /**
@@ -183,8 +187,79 @@ FUEL_LEVEL():number {
   return offset ? this.bb!.readFloat32(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".
+ * Empty = Earth.
+ */
+CENTRAL_BODY():string|null
+CENTRAL_BODY(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+CENTRAL_BODY(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",
+ * "MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.
+ */
+REFERENCE_FRAME():string|null
+REFERENCE_FRAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+REFERENCE_FRAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Where the vehicle's power comes from.
+ */
+POWER_SOURCE():gvhPowerSource {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : gvhPowerSource.UNSPECIFIED;
+}
+
+/**
+ * Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.
+ */
+BATTERY_SOC():number {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Who drives the vehicle.
+ */
+CONTROL_MODE():gvhControlMode {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : gvhControlMode.UNSPECIFIED;
+}
+
+/**
+ * Number of crew aboard.
+ */
+CREW_ONBOARD():number {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : 0;
+}
+
+/**
+ * What the position and heading rest on. The fix itself, with its
+ * accuracies, is a $PNT.
+ */
+NAV_SOLUTION_SOURCE():gvhNavSolutionSource {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : gvhNavSolutionSource.UNSPECIFIED;
+}
+
+/**
+ * How far the vehicle's development has come.
+ */
+DEVELOPMENT_STATUS():gvhDevelopmentStatus {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : gvhDevelopmentStatus.UNSPECIFIED;
+}
+
 static startGVH(builder:flatbuffers.Builder) {
-  builder.startObject(28);
+  builder.startObject(36);
 }
 
 static addPositionX(builder:flatbuffers.Builder, POSITION_X:number) {
@@ -299,6 +374,38 @@ static addFuelLevel(builder:flatbuffers.Builder, FUEL_LEVEL:number) {
   builder.addFieldFloat32(27, FUEL_LEVEL, 0.0);
 }
 
+static addCentralBody(builder:flatbuffers.Builder, CENTRAL_BODYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(28, CENTRAL_BODYOffset, 0);
+}
+
+static addReferenceFrame(builder:flatbuffers.Builder, REFERENCE_FRAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(29, REFERENCE_FRAMEOffset, 0);
+}
+
+static addPowerSource(builder:flatbuffers.Builder, POWER_SOURCE:gvhPowerSource) {
+  builder.addFieldInt8(30, POWER_SOURCE, gvhPowerSource.UNSPECIFIED);
+}
+
+static addBatterySoc(builder:flatbuffers.Builder, BATTERY_SOC:number) {
+  builder.addFieldFloat32(31, BATTERY_SOC, NaN);
+}
+
+static addControlMode(builder:flatbuffers.Builder, CONTROL_MODE:gvhControlMode) {
+  builder.addFieldInt8(32, CONTROL_MODE, gvhControlMode.UNSPECIFIED);
+}
+
+static addCrewOnboard(builder:flatbuffers.Builder, CREW_ONBOARD:number) {
+  builder.addFieldInt8(33, CREW_ONBOARD, 0);
+}
+
+static addNavSolutionSource(builder:flatbuffers.Builder, NAV_SOLUTION_SOURCE:gvhNavSolutionSource) {
+  builder.addFieldInt8(34, NAV_SOLUTION_SOURCE, gvhNavSolutionSource.UNSPECIFIED);
+}
+
+static addDevelopmentStatus(builder:flatbuffers.Builder, DEVELOPMENT_STATUS:gvhDevelopmentStatus) {
+  builder.addFieldInt8(35, DEVELOPMENT_STATUS, gvhDevelopmentStatus.UNSPECIFIED);
+}
+
 static endGVH(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -312,7 +419,7 @@ static finishSizePrefixedGVHBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$GVH', true);
 }
 
-static createGVH(builder:flatbuffers.Builder, POSITION_X:number, POSITION_Y:number, POSITION_Z:number, VELOCITY_X:number, VELOCITY_Y:number, VELOCITY_Z:number, ATTITUDE_X:number, ATTITUDE_Y:number, ATTITUDE_Z:number, ATTITUDE_W:number, OMEGA_X:number, OMEGA_Y:number, OMEGA_Z:number, SPEED:number, HEADING:number, LATERAL_G:number, LONGITUDINAL_G:number, TURRETOffset:flatbuffers.Offset, DRIVETRAINOffset:flatbuffers.Offset, SUSPENSION_LFOffset:flatbuffers.Offset, SUSPENSION_RFOffset:flatbuffers.Offset, SUSPENSION_LROffset:flatbuffers.Offset, SUSPENSION_RROffset:flatbuffers.Offset, VEHICLE_TYPE:number, DRIVE_TYPE:number, ENGINE_RUNNING:number, LIGHTS:number, FUEL_LEVEL:number):flatbuffers.Offset {
+static createGVH(builder:flatbuffers.Builder, POSITION_X:number, POSITION_Y:number, POSITION_Z:number, VELOCITY_X:number, VELOCITY_Y:number, VELOCITY_Z:number, ATTITUDE_X:number, ATTITUDE_Y:number, ATTITUDE_Z:number, ATTITUDE_W:number, OMEGA_X:number, OMEGA_Y:number, OMEGA_Z:number, SPEED:number, HEADING:number, LATERAL_G:number, LONGITUDINAL_G:number, TURRETOffset:flatbuffers.Offset, DRIVETRAINOffset:flatbuffers.Offset, SUSPENSION_LFOffset:flatbuffers.Offset, SUSPENSION_RFOffset:flatbuffers.Offset, SUSPENSION_LROffset:flatbuffers.Offset, SUSPENSION_RROffset:flatbuffers.Offset, VEHICLE_TYPE:number, DRIVE_TYPE:number, ENGINE_RUNNING:number, LIGHTS:number, FUEL_LEVEL:number, CENTRAL_BODYOffset:flatbuffers.Offset, REFERENCE_FRAMEOffset:flatbuffers.Offset, POWER_SOURCE:gvhPowerSource, BATTERY_SOC:number, CONTROL_MODE:gvhControlMode, CREW_ONBOARD:number, NAV_SOLUTION_SOURCE:gvhNavSolutionSource, DEVELOPMENT_STATUS:gvhDevelopmentStatus):flatbuffers.Offset {
   GVH.startGVH(builder);
   GVH.addPositionX(builder, POSITION_X);
   GVH.addPositionY(builder, POSITION_Y);
@@ -342,6 +449,14 @@ static createGVH(builder:flatbuffers.Builder, POSITION_X:number, POSITION_Y:numb
   GVH.addEngineRunning(builder, ENGINE_RUNNING);
   GVH.addLights(builder, LIGHTS);
   GVH.addFuelLevel(builder, FUEL_LEVEL);
+  GVH.addCentralBody(builder, CENTRAL_BODYOffset);
+  GVH.addReferenceFrame(builder, REFERENCE_FRAMEOffset);
+  GVH.addPowerSource(builder, POWER_SOURCE);
+  GVH.addBatterySoc(builder, BATTERY_SOC);
+  GVH.addControlMode(builder, CONTROL_MODE);
+  GVH.addCrewOnboard(builder, CREW_ONBOARD);
+  GVH.addNavSolutionSource(builder, NAV_SOLUTION_SOURCE);
+  GVH.addDevelopmentStatus(builder, DEVELOPMENT_STATUS);
   return GVH.endGVH(builder);
 }
 
@@ -374,7 +489,15 @@ unpack(): GVHT {
     this.DRIVE_TYPE(),
     this.ENGINE_RUNNING(),
     this.LIGHTS(),
-    this.FUEL_LEVEL()
+    this.FUEL_LEVEL(),
+    this.CENTRAL_BODY(),
+    this.REFERENCE_FRAME(),
+    this.POWER_SOURCE(),
+    this.BATTERY_SOC(),
+    this.CONTROL_MODE(),
+    this.CREW_ONBOARD(),
+    this.NAV_SOLUTION_SOURCE(),
+    this.DEVELOPMENT_STATUS()
   );
 }
 
@@ -408,6 +531,14 @@ unpackTo(_o: GVHT): void {
   _o.ENGINE_RUNNING = this.ENGINE_RUNNING();
   _o.LIGHTS = this.LIGHTS();
   _o.FUEL_LEVEL = this.FUEL_LEVEL();
+  _o.CENTRAL_BODY = this.CENTRAL_BODY();
+  _o.REFERENCE_FRAME = this.REFERENCE_FRAME();
+  _o.POWER_SOURCE = this.POWER_SOURCE();
+  _o.BATTERY_SOC = this.BATTERY_SOC();
+  _o.CONTROL_MODE = this.CONTROL_MODE();
+  _o.CREW_ONBOARD = this.CREW_ONBOARD();
+  _o.NAV_SOLUTION_SOURCE = this.NAV_SOLUTION_SOURCE();
+  _o.DEVELOPMENT_STATUS = this.DEVELOPMENT_STATUS();
 }
 }
 
@@ -440,7 +571,15 @@ constructor(
   public DRIVE_TYPE: number = 0,
   public ENGINE_RUNNING: number = 0,
   public LIGHTS: number = 0,
-  public FUEL_LEVEL: number = 0.0
+  public FUEL_LEVEL: number = 0.0,
+  public CENTRAL_BODY: string|Uint8Array|null = null,
+  public REFERENCE_FRAME: string|Uint8Array|null = null,
+  public POWER_SOURCE: gvhPowerSource = gvhPowerSource.UNSPECIFIED,
+  public BATTERY_SOC: number = NaN,
+  public CONTROL_MODE: gvhControlMode = gvhControlMode.UNSPECIFIED,
+  public CREW_ONBOARD: number = 0,
+  public NAV_SOLUTION_SOURCE: gvhNavSolutionSource = gvhNavSolutionSource.UNSPECIFIED,
+  public DEVELOPMENT_STATUS: gvhDevelopmentStatus = gvhDevelopmentStatus.UNSPECIFIED
 ){}
 
 
@@ -451,6 +590,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SUSPENSION_RF = (this.SUSPENSION_RF !== null ? builder.createString(this.SUSPENSION_RF!) : 0);
   const SUSPENSION_LR = (this.SUSPENSION_LR !== null ? builder.createString(this.SUSPENSION_LR!) : 0);
   const SUSPENSION_RR = (this.SUSPENSION_RR !== null ? builder.createString(this.SUSPENSION_RR!) : 0);
+  const CENTRAL_BODY = (this.CENTRAL_BODY !== null ? builder.createString(this.CENTRAL_BODY!) : 0);
+  const REFERENCE_FRAME = (this.REFERENCE_FRAME !== null ? builder.createString(this.REFERENCE_FRAME!) : 0);
 
   return GVH.createGVH(builder,
     this.POSITION_X,
@@ -480,7 +621,15 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.DRIVE_TYPE,
     this.ENGINE_RUNNING,
     this.LIGHTS,
-    this.FUEL_LEVEL
+    this.FUEL_LEVEL,
+    CENTRAL_BODY,
+    REFERENCE_FRAME,
+    this.POWER_SOURCE,
+    this.BATTERY_SOC,
+    this.CONTROL_MODE,
+    this.CREW_ONBOARD,
+    this.NAV_SOLUTION_SOURCE,
+    this.DEVELOPMENT_STATUS
   );
 }
 }

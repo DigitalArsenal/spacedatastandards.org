@@ -4,6 +4,7 @@ export * from './catalogProductKind.js';
 export * from './catOrbitClass.js';
 export * from './CATProduct.js';
 export * from './CATRecommendation.js';
+export * from './catUnRegistrationStatus.js';
 export * from './ComputePayload.js';
 export * from './dataAvailability.js';
 export * from './DataMode.js';

@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_VEHICLE_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_VEHICLE_TYPE: i8 = 15;
+pub const ENUM_MAX_VEHICLE_TYPE: i8 = 17;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_VEHICLE_TYPE: [VehicleType; 16] = [
+pub const ENUM_VALUES_VEHICLE_TYPE: [VehicleType; 18] = [
     VehicleType::MBT,
     VehicleType::LIGHT_TANK,
     VehicleType::IFV,
@@ -27,6 +27,8 @@ pub const ENUM_VALUES_VEHICLE_TYPE: [VehicleType; 16] = [
     VehicleType::AAA,
     VehicleType::SAM,
     VehicleType::RADAR,
+    VehicleType::LUNAR_TERRAIN_VEHICLE,
+    VehicleType::PLANETARY_ROVER,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -51,9 +53,11 @@ impl VehicleType {
     pub const AAA: Self = Self(13);
     pub const SAM: Self = Self(14);
     pub const RADAR: Self = Self(15);
+    pub const LUNAR_TERRAIN_VEHICLE: Self = Self(16);
+    pub const PLANETARY_ROVER: Self = Self(17);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 15;
+    pub const ENUM_MAX: i8 = 17;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::MBT,
         Self::LIGHT_TANK,
@@ -71,6 +75,8 @@ impl VehicleType {
         Self::AAA,
         Self::SAM,
         Self::RADAR,
+        Self::LUNAR_TERRAIN_VEHICLE,
+        Self::PLANETARY_ROVER,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -92,6 +98,8 @@ impl VehicleType {
             Self::AAA => Some("AAA"),
             Self::SAM => Some("SAM"),
             Self::RADAR => Some("RADAR"),
+            Self::LUNAR_TERRAIN_VEHICLE => Some("LUNAR_TERRAIN_VEHICLE"),
+            Self::PLANETARY_ROVER => Some("PLANETARY_ROVER"),
             _ => None,
         }
     }
@@ -157,16 +165,18 @@ impl ::flatbuffers::SimpleToVerifyInSlice for VehicleType {}
 pub const ENUM_MIN_DRIVE_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_DRIVE_TYPE: i8 = 4;
+pub const ENUM_MAX_DRIVE_TYPE: i8 = 6;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_DRIVE_TYPE: [DriveType; 5] = [
+pub const ENUM_VALUES_DRIVE_TYPE: [DriveType; 7] = [
     DriveType::TRACKED,
     DriveType::WHEELED_4X4,
     DriveType::WHEELED_6X6,
     DriveType::WHEELED_8X8,
     DriveType::HALF_TRACK,
+    DriveType::WHEELED_4X4_ALL_STEER,
+    DriveType::WHEELED_6X6_ROCKER_BOGIE,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -180,15 +190,19 @@ impl DriveType {
     pub const WHEELED_6X6: Self = Self(2);
     pub const WHEELED_8X8: Self = Self(3);
     pub const HALF_TRACK: Self = Self(4);
+    pub const WHEELED_4X4_ALL_STEER: Self = Self(5);
+    pub const WHEELED_6X6_ROCKER_BOGIE: Self = Self(6);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_MAX: i8 = 6;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::TRACKED,
         Self::WHEELED_4X4,
         Self::WHEELED_6X6,
         Self::WHEELED_8X8,
         Self::HALF_TRACK,
+        Self::WHEELED_4X4_ALL_STEER,
+        Self::WHEELED_6X6_ROCKER_BOGIE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -199,6 +213,8 @@ impl DriveType {
             Self::WHEELED_6X6 => Some("WHEELED_6X6"),
             Self::WHEELED_8X8 => Some("WHEELED_8X8"),
             Self::HALF_TRACK => Some("HALF_TRACK"),
+            Self::WHEELED_4X4_ALL_STEER => Some("WHEELED_4X4_ALL_STEER"),
+            Self::WHEELED_6X6_ROCKER_BOGIE => Some("WHEELED_6X6_ROCKER_BOGIE"),
             _ => None,
         }
     }
@@ -371,6 +387,488 @@ impl<'a> ::flatbuffers::Verifiable for GVHEngineType {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for GVHEngineType {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_GVH_POWER_SOURCE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_GVH_POWER_SOURCE: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_GVH_POWER_SOURCE: [gvhPowerSource; 7] = [
+    gvhPowerSource::UNSPECIFIED,
+    gvhPowerSource::FUEL_INTERNAL_COMBUSTION,
+    gvhPowerSource::BATTERY,
+    gvhPowerSource::SOLAR_BATTERY,
+    gvhPowerSource::RTG_RADIOISOTOPE,
+    gvhPowerSource::NUCLEAR_FISSION,
+    gvhPowerSource::HYBRID_ELECTRIC,
+];
+
+/// Where the vehicle's power comes from. GVHEngineType is the machine that
+/// drives it. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct gvhPowerSource(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl gvhPowerSource {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Fuel burned in an engine
+    pub const FUEL_INTERNAL_COMBUSTION: Self = Self(1);
+    /// Battery charged elsewhere
+    pub const BATTERY: Self = Self(2);
+    /// Battery charged by the vehicle's own solar array
+    pub const SOLAR_BATTERY: Self = Self(3);
+    /// Radioisotope thermoelectric generator
+    pub const RTG_RADIOISOTOPE: Self = Self(4);
+    /// Fission reactor
+    pub const NUCLEAR_FISSION: Self = Self(5);
+    /// Engine and battery together
+    pub const HYBRID_ELECTRIC: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::FUEL_INTERNAL_COMBUSTION,
+        Self::BATTERY,
+        Self::SOLAR_BATTERY,
+        Self::RTG_RADIOISOTOPE,
+        Self::NUCLEAR_FISSION,
+        Self::HYBRID_ELECTRIC,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::FUEL_INTERNAL_COMBUSTION => Some("FUEL_INTERNAL_COMBUSTION"),
+            Self::BATTERY => Some("BATTERY"),
+            Self::SOLAR_BATTERY => Some("SOLAR_BATTERY"),
+            Self::RTG_RADIOISOTOPE => Some("RTG_RADIOISOTOPE"),
+            Self::NUCLEAR_FISSION => Some("NUCLEAR_FISSION"),
+            Self::HYBRID_ELECTRIC => Some("HYBRID_ELECTRIC"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for gvhPowerSource {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for gvhPowerSource {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for gvhPowerSource {
+    type Output = gvhPowerSource;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for gvhPowerSource {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for gvhPowerSource {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for gvhPowerSource {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_GVH_CONTROL_MODE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_GVH_CONTROL_MODE: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_GVH_CONTROL_MODE: [gvhControlMode; 5] = [
+    gvhControlMode::UNSPECIFIED,
+    gvhControlMode::CREWED,
+    gvhControlMode::TELEOPERATED,
+    gvhControlMode::AUTONOMOUS,
+    gvhControlMode::SUPERVISED_AUTONOMY,
+];
+
+/// Who drives the vehicle. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct gvhControlMode(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl gvhControlMode {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Driven by crew aboard
+    pub const CREWED: Self = Self(1);
+    /// Driven by an operator elsewhere
+    pub const TELEOPERATED: Self = Self(2);
+    /// Drives itself
+    pub const AUTONOMOUS: Self = Self(3);
+    /// Drives itself while an operator watches and can take over
+    pub const SUPERVISED_AUTONOMY: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::CREWED,
+        Self::TELEOPERATED,
+        Self::AUTONOMOUS,
+        Self::SUPERVISED_AUTONOMY,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::CREWED => Some("CREWED"),
+            Self::TELEOPERATED => Some("TELEOPERATED"),
+            Self::AUTONOMOUS => Some("AUTONOMOUS"),
+            Self::SUPERVISED_AUTONOMY => Some("SUPERVISED_AUTONOMY"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for gvhControlMode {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for gvhControlMode {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for gvhControlMode {
+    type Output = gvhControlMode;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for gvhControlMode {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for gvhControlMode {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for gvhControlMode {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_GVH_NAV_SOLUTION_SOURCE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_GVH_NAV_SOLUTION_SOURCE: i8 = 7;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_GVH_NAV_SOLUTION_SOURCE: [gvhNavSolutionSource; 8] = [
+    gvhNavSolutionSource::UNSPECIFIED,
+    gvhNavSolutionSource::GNSS,
+    gvhNavSolutionSource::VISION_TERRAIN_RELATIVE,
+    gvhNavSolutionSource::LANDER_BEACON,
+    gvhNavSolutionSource::LUNANET_RELAY,
+    gvhNavSolutionSource::DEAD_RECKONING,
+    gvhNavSolutionSource::CELESTIAL_POLARIZATION,
+    gvhNavSolutionSource::FUSED_MULTI_SENSOR,
+];
+
+/// What the vehicle's position and heading rest on. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct gvhNavSolutionSource(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl gvhNavSolutionSource {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Satellite navigation
+    pub const GNSS: Self = Self(1);
+    /// Cameras matched to the terrain
+    pub const VISION_TERRAIN_RELATIVE: Self = Self(2);
+    /// Radio beacon on a lander
+    pub const LANDER_BEACON: Self = Self(3);
+    /// Navigation signals of a LunaNet relay
+    pub const LUNANET_RELAY: Self = Self(4);
+    /// Wheel odometry and inertial sensors from a known start
+    pub const DEAD_RECKONING: Self = Self(5);
+    /// Sun, stars or the polarization of the sky
+    pub const CELESTIAL_POLARIZATION: Self = Self(6);
+    /// Several of these together
+    pub const FUSED_MULTI_SENSOR: Self = Self(7);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::GNSS,
+        Self::VISION_TERRAIN_RELATIVE,
+        Self::LANDER_BEACON,
+        Self::LUNANET_RELAY,
+        Self::DEAD_RECKONING,
+        Self::CELESTIAL_POLARIZATION,
+        Self::FUSED_MULTI_SENSOR,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::GNSS => Some("GNSS"),
+            Self::VISION_TERRAIN_RELATIVE => Some("VISION_TERRAIN_RELATIVE"),
+            Self::LANDER_BEACON => Some("LANDER_BEACON"),
+            Self::LUNANET_RELAY => Some("LUNANET_RELAY"),
+            Self::DEAD_RECKONING => Some("DEAD_RECKONING"),
+            Self::CELESTIAL_POLARIZATION => Some("CELESTIAL_POLARIZATION"),
+            Self::FUSED_MULTI_SENSOR => Some("FUSED_MULTI_SENSOR"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for gvhNavSolutionSource {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for gvhNavSolutionSource {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for gvhNavSolutionSource {
+    type Output = gvhNavSolutionSource;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for gvhNavSolutionSource {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for gvhNavSolutionSource {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for gvhNavSolutionSource {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_GVH_DEVELOPMENT_STATUS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_GVH_DEVELOPMENT_STATUS: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_GVH_DEVELOPMENT_STATUS: [gvhDevelopmentStatus; 7] = [
+    gvhDevelopmentStatus::UNSPECIFIED,
+    gvhDevelopmentStatus::CONCEPT,
+    gvhDevelopmentStatus::PROTOTYPE,
+    gvhDevelopmentStatus::IN_DEVELOPMENT,
+    gvhDevelopmentStatus::QUALIFIED,
+    gvhDevelopmentStatus::OPERATIONAL,
+    gvhDevelopmentStatus::RETIRED,
+];
+
+/// How far the vehicle's development has come. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct gvhDevelopmentStatus(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl gvhDevelopmentStatus {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const CONCEPT: Self = Self(1);
+    pub const PROTOTYPE: Self = Self(2);
+    pub const IN_DEVELOPMENT: Self = Self(3);
+    pub const QUALIFIED: Self = Self(4);
+    pub const OPERATIONAL: Self = Self(5);
+    pub const RETIRED: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::CONCEPT,
+        Self::PROTOTYPE,
+        Self::IN_DEVELOPMENT,
+        Self::QUALIFIED,
+        Self::OPERATIONAL,
+        Self::RETIRED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::CONCEPT => Some("CONCEPT"),
+            Self::PROTOTYPE => Some("PROTOTYPE"),
+            Self::IN_DEVELOPMENT => Some("IN_DEVELOPMENT"),
+            Self::QUALIFIED => Some("QUALIFIED"),
+            Self::OPERATIONAL => Some("OPERATIONAL"),
+            Self::RETIRED => Some("RETIRED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for gvhDevelopmentStatus {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for gvhDevelopmentStatus {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for gvhDevelopmentStatus {
+    type Output = gvhDevelopmentStatus;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for gvhDevelopmentStatus {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for gvhDevelopmentStatus {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for gvhDevelopmentStatus {}
+
 pub enum GVHOffset {}
 
 /// Ground Vehicles
@@ -417,6 +915,14 @@ impl<'a> GVH<'a> {
     pub const VT_ENGINE_RUNNING: ::flatbuffers::VOffsetT = 54;
     pub const VT_LIGHTS: ::flatbuffers::VOffsetT = 56;
     pub const VT_FUEL_LEVEL: ::flatbuffers::VOffsetT = 58;
+    pub const VT_CENTRAL_BODY: ::flatbuffers::VOffsetT = 60;
+    pub const VT_REFERENCE_FRAME: ::flatbuffers::VOffsetT = 62;
+    pub const VT_POWER_SOURCE: ::flatbuffers::VOffsetT = 64;
+    pub const VT_BATTERY_SOC: ::flatbuffers::VOffsetT = 66;
+    pub const VT_CONTROL_MODE: ::flatbuffers::VOffsetT = 68;
+    pub const VT_CREW_ONBOARD: ::flatbuffers::VOffsetT = 70;
+    pub const VT_NAV_SOLUTION_SOURCE: ::flatbuffers::VOffsetT = 72;
+    pub const VT_DEVELOPMENT_STATUS: ::flatbuffers::VOffsetT = 74;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -442,6 +948,9 @@ impl<'a> GVH<'a> {
         builder.add_POSITION_Z(args.POSITION_Z);
         builder.add_POSITION_Y(args.POSITION_Y);
         builder.add_POSITION_X(args.POSITION_X);
+        builder.add_BATTERY_SOC(args.BATTERY_SOC);
+        if let Some(x) = args.REFERENCE_FRAME { builder.add_REFERENCE_FRAME(x); }
+        if let Some(x) = args.CENTRAL_BODY { builder.add_CENTRAL_BODY(x); }
         builder.add_FUEL_LEVEL(args.FUEL_LEVEL);
         if let Some(x) = args.SUSPENSION_RR { builder.add_SUSPENSION_RR(x); }
         if let Some(x) = args.SUSPENSION_LR { builder.add_SUSPENSION_LR(x); }
@@ -453,6 +962,11 @@ impl<'a> GVH<'a> {
         builder.add_LATERAL_G(args.LATERAL_G);
         builder.add_HEADING(args.HEADING);
         builder.add_SPEED(args.SPEED);
+        builder.add_DEVELOPMENT_STATUS(args.DEVELOPMENT_STATUS);
+        builder.add_NAV_SOLUTION_SOURCE(args.NAV_SOLUTION_SOURCE);
+        builder.add_CREW_ONBOARD(args.CREW_ONBOARD);
+        builder.add_CONTROL_MODE(args.CONTROL_MODE);
+        builder.add_POWER_SOURCE(args.POWER_SOURCE);
         builder.add_LIGHTS(args.LIGHTS);
         builder.add_ENGINE_RUNNING(args.ENGINE_RUNNING);
         builder.add_DRIVE_TYPE(args.DRIVE_TYPE);
@@ -501,6 +1015,18 @@ impl<'a> GVH<'a> {
         let ENGINE_RUNNING = self.ENGINE_RUNNING();
         let LIGHTS = self.LIGHTS();
         let FUEL_LEVEL = self.FUEL_LEVEL();
+        let CENTRAL_BODY = self.CENTRAL_BODY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REFERENCE_FRAME = self.REFERENCE_FRAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let POWER_SOURCE = self.POWER_SOURCE();
+        let BATTERY_SOC = self.BATTERY_SOC();
+        let CONTROL_MODE = self.CONTROL_MODE();
+        let CREW_ONBOARD = self.CREW_ONBOARD();
+        let NAV_SOLUTION_SOURCE = self.NAV_SOLUTION_SOURCE();
+        let DEVELOPMENT_STATUS = self.DEVELOPMENT_STATUS();
         GVHT {
             POSITION_X,
             POSITION_Y,
@@ -530,6 +1056,14 @@ impl<'a> GVH<'a> {
             ENGINE_RUNNING,
             LIGHTS,
             FUEL_LEVEL,
+            CENTRAL_BODY,
+            REFERENCE_FRAME,
+            POWER_SOURCE,
+            BATTERY_SOC,
+            CONTROL_MODE,
+            CREW_ONBOARD,
+            NAV_SOLUTION_SOURCE,
+            DEVELOPMENT_STATUS,
         }
     }
 
@@ -756,6 +1290,81 @@ impl<'a> GVH<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f32>(GVH::VT_FUEL_LEVEL, Some(0.0)).unwrap()}
     }
+
+    /// Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".
+    /// Empty = Earth.
+    #[inline]
+    pub fn CENTRAL_BODY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GVH::VT_CENTRAL_BODY, None)}
+    }
+
+    /// Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",
+    /// "MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.
+    #[inline]
+    pub fn REFERENCE_FRAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GVH::VT_REFERENCE_FRAME, None)}
+    }
+
+    /// Where the vehicle's power comes from.
+    #[inline]
+    pub fn POWER_SOURCE(&self) -> gvhPowerSource {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<gvhPowerSource>(GVH::VT_POWER_SOURCE, Some(gvhPowerSource::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.
+    #[inline]
+    pub fn BATTERY_SOC(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(GVH::VT_BATTERY_SOC, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Who drives the vehicle.
+    #[inline]
+    pub fn CONTROL_MODE(&self) -> gvhControlMode {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<gvhControlMode>(GVH::VT_CONTROL_MODE, Some(gvhControlMode::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Number of crew aboard.
+    #[inline]
+    pub fn CREW_ONBOARD(&self) -> u8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u8>(GVH::VT_CREW_ONBOARD, Some(0)).unwrap()}
+    }
+
+    /// What the position and heading rest on. The fix itself, with its
+    /// accuracies, is a $PNT.
+    #[inline]
+    pub fn NAV_SOLUTION_SOURCE(&self) -> gvhNavSolutionSource {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<gvhNavSolutionSource>(GVH::VT_NAV_SOLUTION_SOURCE, Some(gvhNavSolutionSource::UNSPECIFIED)).unwrap()}
+    }
+
+    /// How far the vehicle's development has come.
+    #[inline]
+    pub fn DEVELOPMENT_STATUS(&self) -> gvhDevelopmentStatus {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<gvhDevelopmentStatus>(GVH::VT_DEVELOPMENT_STATUS, Some(gvhDevelopmentStatus::UNSPECIFIED)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for GVH<'_> {
@@ -792,6 +1401,14 @@ impl ::flatbuffers::Verifiable for GVH<'_> {
             .visit_field::<u8>("ENGINE_RUNNING", Self::VT_ENGINE_RUNNING, false)?
             .visit_field::<u8>("LIGHTS", Self::VT_LIGHTS, false)?
             .visit_field::<f32>("FUEL_LEVEL", Self::VT_FUEL_LEVEL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CENTRAL_BODY", Self::VT_CENTRAL_BODY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REFERENCE_FRAME", Self::VT_REFERENCE_FRAME, false)?
+            .visit_field::<gvhPowerSource>("POWER_SOURCE", Self::VT_POWER_SOURCE, false)?
+            .visit_field::<f32>("BATTERY_SOC", Self::VT_BATTERY_SOC, false)?
+            .visit_field::<gvhControlMode>("CONTROL_MODE", Self::VT_CONTROL_MODE, false)?
+            .visit_field::<u8>("CREW_ONBOARD", Self::VT_CREW_ONBOARD, false)?
+            .visit_field::<gvhNavSolutionSource>("NAV_SOLUTION_SOURCE", Self::VT_NAV_SOLUTION_SOURCE, false)?
+            .visit_field::<gvhDevelopmentStatus>("DEVELOPMENT_STATUS", Self::VT_DEVELOPMENT_STATUS, false)?
             .finish();
         Ok(())
     }
@@ -826,6 +1443,14 @@ pub struct GVHArgs<'a> {
     pub ENGINE_RUNNING: u8,
     pub LIGHTS: u8,
     pub FUEL_LEVEL: f32,
+    pub CENTRAL_BODY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REFERENCE_FRAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub POWER_SOURCE: gvhPowerSource,
+    pub BATTERY_SOC: f32,
+    pub CONTROL_MODE: gvhControlMode,
+    pub CREW_ONBOARD: u8,
+    pub NAV_SOLUTION_SOURCE: gvhNavSolutionSource,
+    pub DEVELOPMENT_STATUS: gvhDevelopmentStatus,
 }
 
 impl<'a> Default for GVHArgs<'a> {
@@ -860,6 +1485,14 @@ impl<'a> Default for GVHArgs<'a> {
             ENGINE_RUNNING: 0,
             LIGHTS: 0,
             FUEL_LEVEL: 0.0,
+            CENTRAL_BODY: None,
+            REFERENCE_FRAME: None,
+            POWER_SOURCE: gvhPowerSource::UNSPECIFIED,
+            BATTERY_SOC: f32::NAN,
+            CONTROL_MODE: gvhControlMode::UNSPECIFIED,
+            CREW_ONBOARD: 0,
+            NAV_SOLUTION_SOURCE: gvhNavSolutionSource::UNSPECIFIED,
+            DEVELOPMENT_STATUS: gvhDevelopmentStatus::UNSPECIFIED,
         }
     }
 }
@@ -1011,6 +1644,46 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GVHBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_CENTRAL_BODY(&mut self, CENTRAL_BODY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GVH::VT_CENTRAL_BODY, CENTRAL_BODY);
+    }
+
+    #[inline]
+    pub fn add_REFERENCE_FRAME(&mut self, REFERENCE_FRAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GVH::VT_REFERENCE_FRAME, REFERENCE_FRAME);
+    }
+
+    #[inline]
+    pub fn add_POWER_SOURCE(&mut self, POWER_SOURCE: gvhPowerSource) {
+        self.fbb_.push_slot::<gvhPowerSource>(GVH::VT_POWER_SOURCE, POWER_SOURCE, gvhPowerSource::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_BATTERY_SOC(&mut self, BATTERY_SOC: f32) {
+        self.fbb_.push_slot::<f32>(GVH::VT_BATTERY_SOC, BATTERY_SOC, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_CONTROL_MODE(&mut self, CONTROL_MODE: gvhControlMode) {
+        self.fbb_.push_slot::<gvhControlMode>(GVH::VT_CONTROL_MODE, CONTROL_MODE, gvhControlMode::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_CREW_ONBOARD(&mut self, CREW_ONBOARD: u8) {
+        self.fbb_.push_slot::<u8>(GVH::VT_CREW_ONBOARD, CREW_ONBOARD, 0);
+    }
+
+    #[inline]
+    pub fn add_NAV_SOLUTION_SOURCE(&mut self, NAV_SOLUTION_SOURCE: gvhNavSolutionSource) {
+        self.fbb_.push_slot::<gvhNavSolutionSource>(GVH::VT_NAV_SOLUTION_SOURCE, NAV_SOLUTION_SOURCE, gvhNavSolutionSource::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_DEVELOPMENT_STATUS(&mut self, DEVELOPMENT_STATUS: gvhDevelopmentStatus) {
+        self.fbb_.push_slot::<gvhDevelopmentStatus>(GVH::VT_DEVELOPMENT_STATUS, DEVELOPMENT_STATUS, gvhDevelopmentStatus::UNSPECIFIED);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GVHBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         GVHBuilder {
@@ -1057,6 +1730,14 @@ impl ::core::fmt::Debug for GVH<'_> {
         ds.field("ENGINE_RUNNING", &self.ENGINE_RUNNING());
         ds.field("LIGHTS", &self.LIGHTS());
         ds.field("FUEL_LEVEL", &self.FUEL_LEVEL());
+        ds.field("CENTRAL_BODY", &self.CENTRAL_BODY());
+        ds.field("REFERENCE_FRAME", &self.REFERENCE_FRAME());
+        ds.field("POWER_SOURCE", &self.POWER_SOURCE());
+        ds.field("BATTERY_SOC", &self.BATTERY_SOC());
+        ds.field("CONTROL_MODE", &self.CONTROL_MODE());
+        ds.field("CREW_ONBOARD", &self.CREW_ONBOARD());
+        ds.field("NAV_SOLUTION_SOURCE", &self.NAV_SOLUTION_SOURCE());
+        ds.field("DEVELOPMENT_STATUS", &self.DEVELOPMENT_STATUS());
         ds.finish()
     }
 }
@@ -1092,6 +1773,14 @@ pub struct GVHT {
     pub ENGINE_RUNNING: u8,
     pub LIGHTS: u8,
     pub FUEL_LEVEL: f32,
+    pub CENTRAL_BODY: Option<alloc::string::String>,
+    pub REFERENCE_FRAME: Option<alloc::string::String>,
+    pub POWER_SOURCE: gvhPowerSource,
+    pub BATTERY_SOC: f32,
+    pub CONTROL_MODE: gvhControlMode,
+    pub CREW_ONBOARD: u8,
+    pub NAV_SOLUTION_SOURCE: gvhNavSolutionSource,
+    pub DEVELOPMENT_STATUS: gvhDevelopmentStatus,
 }
 
 impl Default for GVHT {
@@ -1125,6 +1814,14 @@ impl Default for GVHT {
             ENGINE_RUNNING: 0,
             LIGHTS: 0,
             FUEL_LEVEL: 0.0,
+            CENTRAL_BODY: None,
+            REFERENCE_FRAME: None,
+            POWER_SOURCE: gvhPowerSource::UNSPECIFIED,
+            BATTERY_SOC: f32::NAN,
+            CONTROL_MODE: gvhControlMode::UNSPECIFIED,
+            CREW_ONBOARD: 0,
+            NAV_SOLUTION_SOURCE: gvhNavSolutionSource::UNSPECIFIED,
+            DEVELOPMENT_STATUS: gvhDevelopmentStatus::UNSPECIFIED,
         }
     }
 }
@@ -1174,6 +1871,18 @@ impl GVHT {
         let ENGINE_RUNNING = self.ENGINE_RUNNING;
         let LIGHTS = self.LIGHTS;
         let FUEL_LEVEL = self.FUEL_LEVEL;
+        let CENTRAL_BODY = self.CENTRAL_BODY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REFERENCE_FRAME = self.REFERENCE_FRAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let POWER_SOURCE = self.POWER_SOURCE;
+        let BATTERY_SOC = self.BATTERY_SOC;
+        let CONTROL_MODE = self.CONTROL_MODE;
+        let CREW_ONBOARD = self.CREW_ONBOARD;
+        let NAV_SOLUTION_SOURCE = self.NAV_SOLUTION_SOURCE;
+        let DEVELOPMENT_STATUS = self.DEVELOPMENT_STATUS;
         GVH::create(_fbb, &GVHArgs{
             POSITION_X,
             POSITION_Y,
@@ -1203,6 +1912,14 @@ impl GVHT {
             ENGINE_RUNNING,
             LIGHTS,
             FUEL_LEVEL,
+            CENTRAL_BODY,
+            REFERENCE_FRAME,
+            POWER_SOURCE,
+            BATTERY_SOC,
+            CONTROL_MODE,
+            CREW_ONBOARD,
+            NAV_SOLUTION_SOURCE,
+            DEVELOPMENT_STATUS,
         })
     }
 }

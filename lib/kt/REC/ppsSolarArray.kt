@@ -80,6 +80,51 @@ class ppsSolarArray : Table() {
             val o = __offset(12)
             return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
+    /**
+     * How the array deploys, and whether it can be stowed again.
+     */
+    val deployableType : UByte
+        get() {
+            val o = __offset(14)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
+    /**
+     * Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a
+     * sample is this times its extension fraction.
+     */
+    val fullAreaM2 : Double
+        get() {
+            val o = __offset(16)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Rated number of deploy and retract cycles; 0 = not stated, or an array
+     * that deploys once.
+     */
+    val ratedDeployCycles : UInt
+        get() {
+            val o = __offset(18)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
+    /**
+     * Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one
+     * per output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =
+     * fully deployed throughout.
+     */
+    fun extensionFraction(j: Int) : Double {
+        val o = __offset(20)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val extensionFractionLength : Int
+        get() {
+            val o = __offset(20); return if (o != 0) __vector_len(o) else 0
+        }
+    val extensionFractionAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(20, 8)
+    fun extensionFractionInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 20, 8)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsppsSolarArray(_bb: ByteBuffer): ppsSolarArray = getRootAsppsSolarArray(_bb, ppsSolarArray())
@@ -87,16 +132,20 @@ class ppsSolarArray : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createppsSolarArray(builder: FlatBufferBuilder, areaM2: Double, efficiency: Double, solarConstantWM2: Double, normalBodyOffset: Int, degradationPerYear: Double) : Int {
-            builder.startTable(5)
+        fun createppsSolarArray(builder: FlatBufferBuilder, areaM2: Double, efficiency: Double, solarConstantWM2: Double, normalBodyOffset: Int, degradationPerYear: Double, deployableType: UByte, fullAreaM2: Double, ratedDeployCycles: UInt, extensionFractionOffset: Int) : Int {
+            builder.startTable(9)
+            addFULLAREAM2(builder, fullAreaM2)
             addDEGRADATIONPERYEAR(builder, degradationPerYear)
             addSOLARCONSTANTWM2(builder, solarConstantWM2)
             addEFFICIENCY(builder, efficiency)
             addAREAM2(builder, areaM2)
+            addEXTENSIONFRACTION(builder, extensionFractionOffset)
+            addRATEDDEPLOYCYCLES(builder, ratedDeployCycles)
             addNORMALBODY(builder, normalBodyOffset)
+            addDEPLOYABLETYPE(builder, deployableType)
             return endppsSolarArray(builder)
         }
-        fun startppsSolarArray(builder: FlatBufferBuilder) = builder.startTable(5)
+        fun startppsSolarArray(builder: FlatBufferBuilder) = builder.startTable(9)
         fun addAREAM2(builder: FlatBufferBuilder, areaM2: Double) = builder.addDouble(0, areaM2, 0.0)
         fun addEFFICIENCY(builder: FlatBufferBuilder, efficiency: Double) = builder.addDouble(1, efficiency, 0.0)
         fun addSOLARCONSTANTWM2(builder: FlatBufferBuilder, solarConstantWM2: Double) = builder.addDouble(2, solarConstantWM2, 0.0)
@@ -110,6 +159,18 @@ class ppsSolarArray : Table() {
         }
         fun startNormalBodyVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
         fun addDEGRADATIONPERYEAR(builder: FlatBufferBuilder, degradationPerYear: Double) = builder.addDouble(4, degradationPerYear, 0.0)
+        fun addDEPLOYABLETYPE(builder: FlatBufferBuilder, deployableType: UByte) = builder.addByte(5, deployableType.toByte(), 0)
+        fun addFULLAREAM2(builder: FlatBufferBuilder, fullAreaM2: Double) = builder.addDouble(6, fullAreaM2, 0.0)
+        fun addRATEDDEPLOYCYCLES(builder: FlatBufferBuilder, ratedDeployCycles: UInt) = builder.addInt(7, ratedDeployCycles.toInt(), 0)
+        fun addEXTENSIONFRACTION(builder: FlatBufferBuilder, extensionFraction: Int) = builder.addOffset(8, extensionFraction, 0)
+        fun createExtensionFractionVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startExtensionFractionVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
         fun endppsSolarArray(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

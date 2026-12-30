@@ -18,5 +18,7 @@ export enum VehicleType {
   RECOVERY = 12,
   AAA = 13,
   SAM = 14,
-  RADAR = 15
+  RADAR = 15,
+  LUNAR_TERRAIN_VEHICLE = 16,
+  PLANETARY_ROVER = 17
 }

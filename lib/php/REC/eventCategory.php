@@ -37,6 +37,10 @@ class eventCategory
     const BERTH = 19;
     /// A berthed spacecraft leaves
     const UNBERTH = 20;
+    /// A deployable appendage such as a solar array is retracted or stowed
+    const RETRACTION = 21;
+    /// A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far
+    const PARTIAL_DEPLOYMENT = 22;
 
     private static $names = array(
         eventCategory::ANOMALY=>"ANOMALY",
@@ -60,6 +64,8 @@ class eventCategory
         eventCategory::REFUEL=>"REFUEL",
         eventCategory::BERTH=>"BERTH",
         eventCategory::UNBERTH=>"UNBERTH",
+        eventCategory::RETRACTION=>"RETRACTION",
+        eventCategory::PARTIAL_DEPLOYMENT=>"PARTIAL_DEPLOYMENT",
     );
 
     public static function Name($e)

@@ -115,6 +115,34 @@ public final class PNLPanel extends com.google.flatbuffers.Table {
    * to the relative velocity. Zero means no lift. Default zero.
    */
   public double LIFT_COEFFICIENT() { int o = __offset(34); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The
+   * area exposed to drag and radiation pressure is AREA_M2 times this.
+   * Default 1: a panel that states nothing is at its full size. Applies
+   * wherever EXTENSION_SCHEDULE is absent.
+   */
+  public double EXTENSION_FRACTION() { int o = __offset(36); return o != 0 ? bb.getDouble(o + bb_pos) : 1.0; }
+  /**
+   * Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly
+   * increasing. Absent for a panel whose extension does not change.
+   */
+  public double EXTENSION_EPOCHS_S(int j) { int o = __offset(38); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int EXTENSION_EPOCHS_SLength() { int o = __offset(38); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector extensionEpochsSVector() { return extensionEpochsSVector(new DoubleVector()); }
+  public DoubleVector extensionEpochsSVector(DoubleVector obj) { int o = __offset(38); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer EXTENSION_EPOCHS_SAsByteBuffer() { return __vector_as_bytebuffer(38, 8); }
+  public ByteBuffer EXTENSION_EPOCHS_SInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 38, 8); }
+  /**
+   * Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same
+   * length. Linear between two entries; the first holds before the schedule
+   * and the last after it.
+   */
+  public double EXTENSION_SCHEDULE(int j) { int o = __offset(40); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int EXTENSION_SCHEDULELength() { int o = __offset(40); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector extensionScheduleVector() { return extensionScheduleVector(new DoubleVector()); }
+  public DoubleVector extensionScheduleVector(DoubleVector obj) { int o = __offset(40); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer EXTENSION_SCHEDULEAsByteBuffer() { return __vector_as_bytebuffer(40, 8); }
+  public ByteBuffer EXTENSION_SCHEDULEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 40, 8); }
 
   public static int createPNLPanel(FlatBufferBuilder builder,
       int PANEL_IDOffset,
@@ -132,8 +160,12 @@ public final class PNLPanel extends com.google.flatbuffers.Table {
       int MATERIAL_NAMEOffset,
       int PRESSURE_CENTER_MOffset,
       int TRIANGLE_VERTICES_MOffset,
-      double LIFT_COEFFICIENT) {
-    builder.startTable(16);
+      double LIFT_COEFFICIENT,
+      double EXTENSION_FRACTION,
+      int EXTENSION_EPOCHS_SOffset,
+      int EXTENSION_SCHEDULEOffset) {
+    builder.startTable(19);
+    PNLPanel.addExtensionFraction(builder, EXTENSION_FRACTION);
     PNLPanel.addLiftCoefficient(builder, LIFT_COEFFICIENT);
     PNLPanel.addDragCoefficient(builder, DRAG_COEFFICIENT);
     PNLPanel.addEmissivity(builder, EMISSIVITY);
@@ -144,6 +176,8 @@ public final class PNLPanel extends com.google.flatbuffers.Table {
     PNLPanel.addNormalY(builder, NORMAL_Y);
     PNLPanel.addNormalX(builder, NORMAL_X);
     PNLPanel.addAreaM2(builder, AREA_M2);
+    PNLPanel.addExtensionSchedule(builder, EXTENSION_SCHEDULEOffset);
+    PNLPanel.addExtensionEpochsS(builder, EXTENSION_EPOCHS_SOffset);
     PNLPanel.addTriangleVerticesM(builder, TRIANGLE_VERTICES_MOffset);
     PNLPanel.addPressureCenterM(builder, PRESSURE_CENTER_MOffset);
     PNLPanel.addMaterialName(builder, MATERIAL_NAMEOffset);
@@ -153,7 +187,7 @@ public final class PNLPanel extends com.google.flatbuffers.Table {
     return PNLPanel.endPNLPanel(builder);
   }
 
-  public static void startPNLPanel(FlatBufferBuilder builder) { builder.startTable(16); }
+  public static void startPNLPanel(FlatBufferBuilder builder) { builder.startTable(19); }
   public static void addPanelId(FlatBufferBuilder builder, int PANEL_IDOffset) { builder.addOffset(0, PANEL_IDOffset, 0); }
   public static void addAreaM2(FlatBufferBuilder builder, double AREA_M2) { builder.addDouble(1, AREA_M2, 0.0); }
   public static void addNormalX(FlatBufferBuilder builder, double NORMAL_X) { builder.addDouble(2, NORMAL_X, 0.0); }
@@ -174,6 +208,13 @@ public final class PNLPanel extends com.google.flatbuffers.Table {
   public static int createTriangleVerticesMVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
   public static void startTriangleVerticesMVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
   public static void addLiftCoefficient(FlatBufferBuilder builder, double LIFT_COEFFICIENT) { builder.addDouble(15, LIFT_COEFFICIENT, 0.0); }
+  public static void addExtensionFraction(FlatBufferBuilder builder, double EXTENSION_FRACTION) { builder.addDouble(16, EXTENSION_FRACTION, 1.0); }
+  public static void addExtensionEpochsS(FlatBufferBuilder builder, int EXTENSION_EPOCHS_SOffset) { builder.addOffset(17, EXTENSION_EPOCHS_SOffset, 0); }
+  public static int createExtensionEpochsSVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startExtensionEpochsSVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addExtensionSchedule(FlatBufferBuilder builder, int EXTENSION_SCHEDULEOffset) { builder.addOffset(18, EXTENSION_SCHEDULEOffset, 0); }
+  public static int createExtensionScheduleVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startExtensionScheduleVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
   public static int endPNLPanel(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

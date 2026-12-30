@@ -33,11 +33,13 @@ enum VehicleType : int8_t {
   VehicleType_AAA = 13,
   VehicleType_SAM = 14,
   VehicleType_RADAR = 15,
+  VehicleType_LUNAR_TERRAIN_VEHICLE = 16,
+  VehicleType_PLANETARY_ROVER = 17,
   VehicleType_MIN = VehicleType_MBT,
-  VehicleType_MAX = VehicleType_RADAR
+  VehicleType_MAX = VehicleType_PLANETARY_ROVER
 };
 
-inline const VehicleType (&EnumValuesVehicleType())[16] {
+inline const VehicleType (&EnumValuesVehicleType())[18] {
   static const VehicleType values[] = {
     VehicleType_MBT,
     VehicleType_LIGHT_TANK,
@@ -54,13 +56,15 @@ inline const VehicleType (&EnumValuesVehicleType())[16] {
     VehicleType_RECOVERY,
     VehicleType_AAA,
     VehicleType_SAM,
-    VehicleType_RADAR
+    VehicleType_RADAR,
+    VehicleType_LUNAR_TERRAIN_VEHICLE,
+    VehicleType_PLANETARY_ROVER
   };
   return values;
 }
 
 inline const char * const *EnumNamesVehicleType() {
-  static const char * const names[17] = {
+  static const char * const names[19] = {
     "MBT",
     "LIGHT_TANK",
     "IFV",
@@ -77,13 +81,15 @@ inline const char * const *EnumNamesVehicleType() {
     "AAA",
     "SAM",
     "RADAR",
+    "LUNAR_TERRAIN_VEHICLE",
+    "PLANETARY_ROVER",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameVehicleType(VehicleType e) {
-  if (::flatbuffers::IsOutRange(e, VehicleType_MBT, VehicleType_RADAR)) return "";
+  if (::flatbuffers::IsOutRange(e, VehicleType_MBT, VehicleType_PLANETARY_ROVER)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesVehicleType()[index];
 }
@@ -94,35 +100,41 @@ enum DriveType : int8_t {
   DriveType_WHEELED_6X6 = 2,
   DriveType_WHEELED_8X8 = 3,
   DriveType_HALF_TRACK = 4,
+  DriveType_WHEELED_4X4_ALL_STEER = 5,
+  DriveType_WHEELED_6X6_ROCKER_BOGIE = 6,
   DriveType_MIN = DriveType_TRACKED,
-  DriveType_MAX = DriveType_HALF_TRACK
+  DriveType_MAX = DriveType_WHEELED_6X6_ROCKER_BOGIE
 };
 
-inline const DriveType (&EnumValuesDriveType())[5] {
+inline const DriveType (&EnumValuesDriveType())[7] {
   static const DriveType values[] = {
     DriveType_TRACKED,
     DriveType_WHEELED_4X4,
     DriveType_WHEELED_6X6,
     DriveType_WHEELED_8X8,
-    DriveType_HALF_TRACK
+    DriveType_HALF_TRACK,
+    DriveType_WHEELED_4X4_ALL_STEER,
+    DriveType_WHEELED_6X6_ROCKER_BOGIE
   };
   return values;
 }
 
 inline const char * const *EnumNamesDriveType() {
-  static const char * const names[6] = {
+  static const char * const names[8] = {
     "TRACKED",
     "WHEELED_4X4",
     "WHEELED_6X6",
     "WHEELED_8X8",
     "HALF_TRACK",
+    "WHEELED_4X4_ALL_STEER",
+    "WHEELED_6X6_ROCKER_BOGIE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameDriveType(DriveType e) {
-  if (::flatbuffers::IsOutRange(e, DriveType_TRACKED, DriveType_HALF_TRACK)) return "";
+  if (::flatbuffers::IsOutRange(e, DriveType_TRACKED, DriveType_WHEELED_6X6_ROCKER_BOGIE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesDriveType()[index];
 }
@@ -169,6 +181,209 @@ inline const char *EnumNameGVHEngineType(GVHEngineType e) {
   return EnumNamesGVHEngineType()[index];
 }
 
+/// Where the vehicle's power comes from. GVHEngineType is the machine that
+/// drives it. Append new values only.
+enum gvhPowerSource : int8_t {
+  /// Not stated
+  gvhPowerSource_UNSPECIFIED = 0,
+  /// Fuel burned in an engine
+  gvhPowerSource_FUEL_INTERNAL_COMBUSTION = 1,
+  /// Battery charged elsewhere
+  gvhPowerSource_BATTERY = 2,
+  /// Battery charged by the vehicle's own solar array
+  gvhPowerSource_SOLAR_BATTERY = 3,
+  /// Radioisotope thermoelectric generator
+  gvhPowerSource_RTG_RADIOISOTOPE = 4,
+  /// Fission reactor
+  gvhPowerSource_NUCLEAR_FISSION = 5,
+  /// Engine and battery together
+  gvhPowerSource_HYBRID_ELECTRIC = 6,
+  gvhPowerSource_MIN = gvhPowerSource_UNSPECIFIED,
+  gvhPowerSource_MAX = gvhPowerSource_HYBRID_ELECTRIC
+};
+
+inline const gvhPowerSource (&EnumValuesgvhPowerSource())[7] {
+  static const gvhPowerSource values[] = {
+    gvhPowerSource_UNSPECIFIED,
+    gvhPowerSource_FUEL_INTERNAL_COMBUSTION,
+    gvhPowerSource_BATTERY,
+    gvhPowerSource_SOLAR_BATTERY,
+    gvhPowerSource_RTG_RADIOISOTOPE,
+    gvhPowerSource_NUCLEAR_FISSION,
+    gvhPowerSource_HYBRID_ELECTRIC
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesgvhPowerSource() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "FUEL_INTERNAL_COMBUSTION",
+    "BATTERY",
+    "SOLAR_BATTERY",
+    "RTG_RADIOISOTOPE",
+    "NUCLEAR_FISSION",
+    "HYBRID_ELECTRIC",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamegvhPowerSource(gvhPowerSource e) {
+  if (::flatbuffers::IsOutRange(e, gvhPowerSource_UNSPECIFIED, gvhPowerSource_HYBRID_ELECTRIC)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesgvhPowerSource()[index];
+}
+
+/// Who drives the vehicle. Append new values only.
+enum gvhControlMode : int8_t {
+  /// Not stated
+  gvhControlMode_UNSPECIFIED = 0,
+  /// Driven by crew aboard
+  gvhControlMode_CREWED = 1,
+  /// Driven by an operator elsewhere
+  gvhControlMode_TELEOPERATED = 2,
+  /// Drives itself
+  gvhControlMode_AUTONOMOUS = 3,
+  /// Drives itself while an operator watches and can take over
+  gvhControlMode_SUPERVISED_AUTONOMY = 4,
+  gvhControlMode_MIN = gvhControlMode_UNSPECIFIED,
+  gvhControlMode_MAX = gvhControlMode_SUPERVISED_AUTONOMY
+};
+
+inline const gvhControlMode (&EnumValuesgvhControlMode())[5] {
+  static const gvhControlMode values[] = {
+    gvhControlMode_UNSPECIFIED,
+    gvhControlMode_CREWED,
+    gvhControlMode_TELEOPERATED,
+    gvhControlMode_AUTONOMOUS,
+    gvhControlMode_SUPERVISED_AUTONOMY
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesgvhControlMode() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "CREWED",
+    "TELEOPERATED",
+    "AUTONOMOUS",
+    "SUPERVISED_AUTONOMY",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamegvhControlMode(gvhControlMode e) {
+  if (::flatbuffers::IsOutRange(e, gvhControlMode_UNSPECIFIED, gvhControlMode_SUPERVISED_AUTONOMY)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesgvhControlMode()[index];
+}
+
+/// What the vehicle's position and heading rest on. Append new values only.
+enum gvhNavSolutionSource : int8_t {
+  /// Not stated
+  gvhNavSolutionSource_UNSPECIFIED = 0,
+  /// Satellite navigation
+  gvhNavSolutionSource_GNSS = 1,
+  /// Cameras matched to the terrain
+  gvhNavSolutionSource_VISION_TERRAIN_RELATIVE = 2,
+  /// Radio beacon on a lander
+  gvhNavSolutionSource_LANDER_BEACON = 3,
+  /// Navigation signals of a LunaNet relay
+  gvhNavSolutionSource_LUNANET_RELAY = 4,
+  /// Wheel odometry and inertial sensors from a known start
+  gvhNavSolutionSource_DEAD_RECKONING = 5,
+  /// Sun, stars or the polarization of the sky
+  gvhNavSolutionSource_CELESTIAL_POLARIZATION = 6,
+  /// Several of these together
+  gvhNavSolutionSource_FUSED_MULTI_SENSOR = 7,
+  gvhNavSolutionSource_MIN = gvhNavSolutionSource_UNSPECIFIED,
+  gvhNavSolutionSource_MAX = gvhNavSolutionSource_FUSED_MULTI_SENSOR
+};
+
+inline const gvhNavSolutionSource (&EnumValuesgvhNavSolutionSource())[8] {
+  static const gvhNavSolutionSource values[] = {
+    gvhNavSolutionSource_UNSPECIFIED,
+    gvhNavSolutionSource_GNSS,
+    gvhNavSolutionSource_VISION_TERRAIN_RELATIVE,
+    gvhNavSolutionSource_LANDER_BEACON,
+    gvhNavSolutionSource_LUNANET_RELAY,
+    gvhNavSolutionSource_DEAD_RECKONING,
+    gvhNavSolutionSource_CELESTIAL_POLARIZATION,
+    gvhNavSolutionSource_FUSED_MULTI_SENSOR
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesgvhNavSolutionSource() {
+  static const char * const names[9] = {
+    "UNSPECIFIED",
+    "GNSS",
+    "VISION_TERRAIN_RELATIVE",
+    "LANDER_BEACON",
+    "LUNANET_RELAY",
+    "DEAD_RECKONING",
+    "CELESTIAL_POLARIZATION",
+    "FUSED_MULTI_SENSOR",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamegvhNavSolutionSource(gvhNavSolutionSource e) {
+  if (::flatbuffers::IsOutRange(e, gvhNavSolutionSource_UNSPECIFIED, gvhNavSolutionSource_FUSED_MULTI_SENSOR)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesgvhNavSolutionSource()[index];
+}
+
+/// How far the vehicle's development has come. Append new values only.
+enum gvhDevelopmentStatus : int8_t {
+  /// Not stated
+  gvhDevelopmentStatus_UNSPECIFIED = 0,
+  gvhDevelopmentStatus_CONCEPT = 1,
+  gvhDevelopmentStatus_PROTOTYPE = 2,
+  gvhDevelopmentStatus_IN_DEVELOPMENT = 3,
+  gvhDevelopmentStatus_QUALIFIED = 4,
+  gvhDevelopmentStatus_OPERATIONAL = 5,
+  gvhDevelopmentStatus_RETIRED = 6,
+  gvhDevelopmentStatus_MIN = gvhDevelopmentStatus_UNSPECIFIED,
+  gvhDevelopmentStatus_MAX = gvhDevelopmentStatus_RETIRED
+};
+
+inline const gvhDevelopmentStatus (&EnumValuesgvhDevelopmentStatus())[7] {
+  static const gvhDevelopmentStatus values[] = {
+    gvhDevelopmentStatus_UNSPECIFIED,
+    gvhDevelopmentStatus_CONCEPT,
+    gvhDevelopmentStatus_PROTOTYPE,
+    gvhDevelopmentStatus_IN_DEVELOPMENT,
+    gvhDevelopmentStatus_QUALIFIED,
+    gvhDevelopmentStatus_OPERATIONAL,
+    gvhDevelopmentStatus_RETIRED
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesgvhDevelopmentStatus() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "CONCEPT",
+    "PROTOTYPE",
+    "IN_DEVELOPMENT",
+    "QUALIFIED",
+    "OPERATIONAL",
+    "RETIRED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamegvhDevelopmentStatus(gvhDevelopmentStatus e) {
+  if (::flatbuffers::IsOutRange(e, gvhDevelopmentStatus_UNSPECIFIED, gvhDevelopmentStatus_RETIRED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesgvhDevelopmentStatus()[index];
+}
+
 /// Ground Vehicles
 struct GVH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef GVHBuilder Builder;
@@ -200,7 +415,15 @@ struct GVH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_DRIVE_TYPE = 52,
     VT_ENGINE_RUNNING = 54,
     VT_LIGHTS = 56,
-    VT_FUEL_LEVEL = 58
+    VT_FUEL_LEVEL = 58,
+    VT_CENTRAL_BODY = 60,
+    VT_REFERENCE_FRAME = 62,
+    VT_POWER_SOURCE = 64,
+    VT_BATTERY_SOC = 66,
+    VT_CONTROL_MODE = 68,
+    VT_CREW_ONBOARD = 70,
+    VT_NAV_SOLUTION_SOURCE = 72,
+    VT_DEVELOPMENT_STATUS = 74
   };
   double POSITION_X() const {
     return GetField<double>(VT_POSITION_X, 0.0);
@@ -286,6 +509,41 @@ struct GVH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   float FUEL_LEVEL() const {
     return GetField<float>(VT_FUEL_LEVEL, 0.0f);
   }
+  /// Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".
+  /// Empty = Earth.
+  const ::flatbuffers::String *CENTRAL_BODY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CENTRAL_BODY);
+  }
+  /// Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",
+  /// "MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.
+  const ::flatbuffers::String *REFERENCE_FRAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_REFERENCE_FRAME);
+  }
+  /// Where the vehicle's power comes from.
+  gvhPowerSource POWER_SOURCE() const {
+    return static_cast<gvhPowerSource>(GetField<int8_t>(VT_POWER_SOURCE, 0));
+  }
+  /// Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.
+  float BATTERY_SOC() const {
+    return GetField<float>(VT_BATTERY_SOC, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Who drives the vehicle.
+  gvhControlMode CONTROL_MODE() const {
+    return static_cast<gvhControlMode>(GetField<int8_t>(VT_CONTROL_MODE, 0));
+  }
+  /// Number of crew aboard.
+  uint8_t CREW_ONBOARD() const {
+    return GetField<uint8_t>(VT_CREW_ONBOARD, 0);
+  }
+  /// What the position and heading rest on. The fix itself, with its
+  /// accuracies, is a $PNT.
+  gvhNavSolutionSource NAV_SOLUTION_SOURCE() const {
+    return static_cast<gvhNavSolutionSource>(GetField<int8_t>(VT_NAV_SOLUTION_SOURCE, 0));
+  }
+  /// How far the vehicle's development has come.
+  gvhDevelopmentStatus DEVELOPMENT_STATUS() const {
+    return static_cast<gvhDevelopmentStatus>(GetField<int8_t>(VT_DEVELOPMENT_STATUS, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -323,6 +581,16 @@ struct GVH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_ENGINE_RUNNING, 1) &&
            VerifyField<uint8_t>(verifier, VT_LIGHTS, 1) &&
            VerifyField<float>(verifier, VT_FUEL_LEVEL, 4) &&
+           VerifyOffset(verifier, VT_CENTRAL_BODY) &&
+           verifier.VerifyString(CENTRAL_BODY()) &&
+           VerifyOffset(verifier, VT_REFERENCE_FRAME) &&
+           verifier.VerifyString(REFERENCE_FRAME()) &&
+           VerifyField<int8_t>(verifier, VT_POWER_SOURCE, 1) &&
+           VerifyField<float>(verifier, VT_BATTERY_SOC, 4) &&
+           VerifyField<int8_t>(verifier, VT_CONTROL_MODE, 1) &&
+           VerifyField<uint8_t>(verifier, VT_CREW_ONBOARD, 1) &&
+           VerifyField<int8_t>(verifier, VT_NAV_SOLUTION_SOURCE, 1) &&
+           VerifyField<int8_t>(verifier, VT_DEVELOPMENT_STATUS, 1) &&
            verifier.EndTable();
   }
 };
@@ -415,6 +683,30 @@ struct GVHBuilder {
   void add_FUEL_LEVEL(float FUEL_LEVEL) {
     fbb_.AddElement<float>(GVH::VT_FUEL_LEVEL, FUEL_LEVEL, 0.0f);
   }
+  void add_CENTRAL_BODY(::flatbuffers::Offset<::flatbuffers::String> CENTRAL_BODY) {
+    fbb_.AddOffset(GVH::VT_CENTRAL_BODY, CENTRAL_BODY);
+  }
+  void add_REFERENCE_FRAME(::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME) {
+    fbb_.AddOffset(GVH::VT_REFERENCE_FRAME, REFERENCE_FRAME);
+  }
+  void add_POWER_SOURCE(gvhPowerSource POWER_SOURCE) {
+    fbb_.AddElement<int8_t>(GVH::VT_POWER_SOURCE, static_cast<int8_t>(POWER_SOURCE), 0);
+  }
+  void add_BATTERY_SOC(float BATTERY_SOC) {
+    fbb_.AddElement<float>(GVH::VT_BATTERY_SOC, BATTERY_SOC, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_CONTROL_MODE(gvhControlMode CONTROL_MODE) {
+    fbb_.AddElement<int8_t>(GVH::VT_CONTROL_MODE, static_cast<int8_t>(CONTROL_MODE), 0);
+  }
+  void add_CREW_ONBOARD(uint8_t CREW_ONBOARD) {
+    fbb_.AddElement<uint8_t>(GVH::VT_CREW_ONBOARD, CREW_ONBOARD, 0);
+  }
+  void add_NAV_SOLUTION_SOURCE(gvhNavSolutionSource NAV_SOLUTION_SOURCE) {
+    fbb_.AddElement<int8_t>(GVH::VT_NAV_SOLUTION_SOURCE, static_cast<int8_t>(NAV_SOLUTION_SOURCE), 0);
+  }
+  void add_DEVELOPMENT_STATUS(gvhDevelopmentStatus DEVELOPMENT_STATUS) {
+    fbb_.AddElement<int8_t>(GVH::VT_DEVELOPMENT_STATUS, static_cast<int8_t>(DEVELOPMENT_STATUS), 0);
+  }
   explicit GVHBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -455,7 +747,15 @@ inline ::flatbuffers::Offset<GVH> CreateGVH(
     uint8_t DRIVE_TYPE = 0,
     uint8_t ENGINE_RUNNING = 0,
     uint8_t LIGHTS = 0,
-    float FUEL_LEVEL = 0.0f) {
+    float FUEL_LEVEL = 0.0f,
+    ::flatbuffers::Offset<::flatbuffers::String> CENTRAL_BODY = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME = 0,
+    gvhPowerSource POWER_SOURCE = gvhPowerSource_UNSPECIFIED,
+    float BATTERY_SOC = std::numeric_limits<float>::quiet_NaN(),
+    gvhControlMode CONTROL_MODE = gvhControlMode_UNSPECIFIED,
+    uint8_t CREW_ONBOARD = 0,
+    gvhNavSolutionSource NAV_SOLUTION_SOURCE = gvhNavSolutionSource_UNSPECIFIED,
+    gvhDevelopmentStatus DEVELOPMENT_STATUS = gvhDevelopmentStatus_UNSPECIFIED) {
   GVHBuilder builder_(_fbb);
   builder_.add_OMEGA_Z(OMEGA_Z);
   builder_.add_OMEGA_Y(OMEGA_Y);
@@ -470,6 +770,9 @@ inline ::flatbuffers::Offset<GVH> CreateGVH(
   builder_.add_POSITION_Z(POSITION_Z);
   builder_.add_POSITION_Y(POSITION_Y);
   builder_.add_POSITION_X(POSITION_X);
+  builder_.add_BATTERY_SOC(BATTERY_SOC);
+  builder_.add_REFERENCE_FRAME(REFERENCE_FRAME);
+  builder_.add_CENTRAL_BODY(CENTRAL_BODY);
   builder_.add_FUEL_LEVEL(FUEL_LEVEL);
   builder_.add_SUSPENSION_RR(SUSPENSION_RR);
   builder_.add_SUSPENSION_LR(SUSPENSION_LR);
@@ -481,6 +784,11 @@ inline ::flatbuffers::Offset<GVH> CreateGVH(
   builder_.add_LATERAL_G(LATERAL_G);
   builder_.add_HEADING(HEADING);
   builder_.add_SPEED(SPEED);
+  builder_.add_DEVELOPMENT_STATUS(DEVELOPMENT_STATUS);
+  builder_.add_NAV_SOLUTION_SOURCE(NAV_SOLUTION_SOURCE);
+  builder_.add_CREW_ONBOARD(CREW_ONBOARD);
+  builder_.add_CONTROL_MODE(CONTROL_MODE);
+  builder_.add_POWER_SOURCE(POWER_SOURCE);
   builder_.add_LIGHTS(LIGHTS);
   builder_.add_ENGINE_RUNNING(ENGINE_RUNNING);
   builder_.add_DRIVE_TYPE(DRIVE_TYPE);
@@ -517,13 +825,23 @@ inline ::flatbuffers::Offset<GVH> CreateGVHDirect(
     uint8_t DRIVE_TYPE = 0,
     uint8_t ENGINE_RUNNING = 0,
     uint8_t LIGHTS = 0,
-    float FUEL_LEVEL = 0.0f) {
+    float FUEL_LEVEL = 0.0f,
+    const char *CENTRAL_BODY = nullptr,
+    const char *REFERENCE_FRAME = nullptr,
+    gvhPowerSource POWER_SOURCE = gvhPowerSource_UNSPECIFIED,
+    float BATTERY_SOC = std::numeric_limits<float>::quiet_NaN(),
+    gvhControlMode CONTROL_MODE = gvhControlMode_UNSPECIFIED,
+    uint8_t CREW_ONBOARD = 0,
+    gvhNavSolutionSource NAV_SOLUTION_SOURCE = gvhNavSolutionSource_UNSPECIFIED,
+    gvhDevelopmentStatus DEVELOPMENT_STATUS = gvhDevelopmentStatus_UNSPECIFIED) {
   auto TURRET__ = TURRET ? _fbb.CreateString(TURRET) : 0;
   auto DRIVETRAIN__ = DRIVETRAIN ? _fbb.CreateString(DRIVETRAIN) : 0;
   auto SUSPENSION_LF__ = SUSPENSION_LF ? _fbb.CreateString(SUSPENSION_LF) : 0;
   auto SUSPENSION_RF__ = SUSPENSION_RF ? _fbb.CreateString(SUSPENSION_RF) : 0;
   auto SUSPENSION_LR__ = SUSPENSION_LR ? _fbb.CreateString(SUSPENSION_LR) : 0;
   auto SUSPENSION_RR__ = SUSPENSION_RR ? _fbb.CreateString(SUSPENSION_RR) : 0;
+  auto CENTRAL_BODY__ = CENTRAL_BODY ? _fbb.CreateString(CENTRAL_BODY) : 0;
+  auto REFERENCE_FRAME__ = REFERENCE_FRAME ? _fbb.CreateString(REFERENCE_FRAME) : 0;
   return CreateGVH(
       _fbb,
       POSITION_X,
@@ -553,7 +871,15 @@ inline ::flatbuffers::Offset<GVH> CreateGVHDirect(
       DRIVE_TYPE,
       ENGINE_RUNNING,
       LIGHTS,
-      FUEL_LEVEL);
+      FUEL_LEVEL,
+      CENTRAL_BODY__,
+      REFERENCE_FRAME__,
+      POWER_SOURCE,
+      BATTERY_SOC,
+      CONTROL_MODE,
+      CREW_ONBOARD,
+      NAV_SOLUTION_SOURCE,
+      DEVELOPMENT_STATUS);
 }
 
 inline const GVH *GetGVH(const void *buf) {

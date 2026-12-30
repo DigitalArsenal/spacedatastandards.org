@@ -445,8 +445,42 @@ class CAT(object):
             return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
         return 0
 
+    # Standing under the UN Registration Convention.
+    # CAT
+    def UN_REGISTRATION_STATUS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # State of registry as UNOOSA gives it, code or name. It may be another
+    # State than OWNER. Empty when the object is not registered.
+    # CAT
+    def UN_STATE_OF_REGISTRY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Symbol of the UN document that registers the object, e.g.
+    # "ST/SG/SER.E/1142".
+    # CAT
+    def UN_REGISTRATION_DOC(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Date of registration with UNOOSA [year-month-day] (ISO 8601).
+    # CAT
+    def UN_REGISTRATION_DATE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def CATStart(builder):
-    builder.StartObject(41)
+    builder.StartObject(45)
 
 def Start(builder):
     CATStart(builder)
@@ -733,6 +767,30 @@ def CATAddORBIT_CLASS(builder, ORBIT_CLASS):
 def AddORBIT_CLASS(builder, ORBIT_CLASS):
     CATAddORBIT_CLASS(builder, ORBIT_CLASS)
 
+def CATAddUN_REGISTRATION_STATUS(builder, UN_REGISTRATION_STATUS):
+    builder.PrependInt8Slot(41, UN_REGISTRATION_STATUS, 0)
+
+def AddUN_REGISTRATION_STATUS(builder, UN_REGISTRATION_STATUS):
+    CATAddUN_REGISTRATION_STATUS(builder, UN_REGISTRATION_STATUS)
+
+def CATAddUN_STATE_OF_REGISTRY(builder, UN_STATE_OF_REGISTRY):
+    builder.PrependUOffsetTRelativeSlot(42, flatbuffers.number_types.UOffsetTFlags.py_type(UN_STATE_OF_REGISTRY), 0)
+
+def AddUN_STATE_OF_REGISTRY(builder, UN_STATE_OF_REGISTRY):
+    CATAddUN_STATE_OF_REGISTRY(builder, UN_STATE_OF_REGISTRY)
+
+def CATAddUN_REGISTRATION_DOC(builder, UN_REGISTRATION_DOC):
+    builder.PrependUOffsetTRelativeSlot(43, flatbuffers.number_types.UOffsetTFlags.py_type(UN_REGISTRATION_DOC), 0)
+
+def AddUN_REGISTRATION_DOC(builder, UN_REGISTRATION_DOC):
+    CATAddUN_REGISTRATION_DOC(builder, UN_REGISTRATION_DOC)
+
+def CATAddUN_REGISTRATION_DATE(builder, UN_REGISTRATION_DATE):
+    builder.PrependUOffsetTRelativeSlot(44, flatbuffers.number_types.UOffsetTFlags.py_type(UN_REGISTRATION_DATE), 0)
+
+def AddUN_REGISTRATION_DATE(builder, UN_REGISTRATION_DATE):
+    CATAddUN_REGISTRATION_DATE(builder, UN_REGISTRATION_DATE)
+
 def CATEnd(builder):
     return builder.EndObject()
 
@@ -793,6 +851,10 @@ class CATT(object):
         OPERATIONAL_CONTROL_EPM_ID = None,
         FILING_GROUP_ID = None,
         ORBIT_CLASS = 0,
+        UN_REGISTRATION_STATUS = 0,
+        UN_STATE_OF_REGISTRY = None,
+        UN_REGISTRATION_DOC = None,
+        UN_REGISTRATION_DATE = None,
     ):
         self.OBJECT_NAME = OBJECT_NAME  # type: Optional[str]
         self.OBJECT_ID = OBJECT_ID  # type: Optional[str]
@@ -835,6 +897,10 @@ class CATT(object):
         self.OPERATIONAL_CONTROL_EPM_ID = OPERATIONAL_CONTROL_EPM_ID  # type: Optional[str]
         self.FILING_GROUP_ID = FILING_GROUP_ID  # type: Optional[str]
         self.ORBIT_CLASS = ORBIT_CLASS  # type: int
+        self.UN_REGISTRATION_STATUS = UN_REGISTRATION_STATUS  # type: int
+        self.UN_STATE_OF_REGISTRY = UN_STATE_OF_REGISTRY  # type: Optional[str]
+        self.UN_REGISTRATION_DOC = UN_REGISTRATION_DOC  # type: Optional[str]
+        self.UN_REGISTRATION_DATE = UN_REGISTRATION_DATE  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -919,6 +985,10 @@ class CATT(object):
         self.OPERATIONAL_CONTROL_EPM_ID = CAT.OPERATIONAL_CONTROL_EPM_ID()
         self.FILING_GROUP_ID = CAT.FILING_GROUP_ID()
         self.ORBIT_CLASS = CAT.ORBIT_CLASS()
+        self.UN_REGISTRATION_STATUS = CAT.UN_REGISTRATION_STATUS()
+        self.UN_STATE_OF_REGISTRY = CAT.UN_STATE_OF_REGISTRY()
+        self.UN_REGISTRATION_DOC = CAT.UN_REGISTRATION_DOC()
+        self.UN_REGISTRATION_DATE = CAT.UN_REGISTRATION_DATE()
 
     # CATT
     def Pack(self, builder):
@@ -982,6 +1052,12 @@ class CATT(object):
             OPERATIONAL_CONTROL_EPM_ID = builder.CreateString(self.OPERATIONAL_CONTROL_EPM_ID)
         if self.FILING_GROUP_ID is not None:
             FILING_GROUP_ID = builder.CreateString(self.FILING_GROUP_ID)
+        if self.UN_STATE_OF_REGISTRY is not None:
+            UN_STATE_OF_REGISTRY = builder.CreateString(self.UN_STATE_OF_REGISTRY)
+        if self.UN_REGISTRATION_DOC is not None:
+            UN_REGISTRATION_DOC = builder.CreateString(self.UN_REGISTRATION_DOC)
+        if self.UN_REGISTRATION_DATE is not None:
+            UN_REGISTRATION_DATE = builder.CreateString(self.UN_REGISTRATION_DATE)
         CATStart(builder)
         if self.OBJECT_NAME is not None:
             CATAddOBJECT_NAME(builder, OBJECT_NAME)
@@ -1045,5 +1121,12 @@ class CATT(object):
         if self.FILING_GROUP_ID is not None:
             CATAddFILING_GROUP_ID(builder, FILING_GROUP_ID)
         CATAddORBIT_CLASS(builder, self.ORBIT_CLASS)
+        CATAddUN_REGISTRATION_STATUS(builder, self.UN_REGISTRATION_STATUS)
+        if self.UN_STATE_OF_REGISTRY is not None:
+            CATAddUN_STATE_OF_REGISTRY(builder, UN_STATE_OF_REGISTRY)
+        if self.UN_REGISTRATION_DOC is not None:
+            CATAddUN_REGISTRATION_DOC(builder, UN_REGISTRATION_DOC)
+        if self.UN_REGISTRATION_DATE is not None:
+            CATAddUN_REGISTRATION_DATE(builder, UN_REGISTRATION_DATE)
         CAT = CATEnd(builder)
         return CAT

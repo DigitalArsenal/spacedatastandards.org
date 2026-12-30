@@ -325,8 +325,53 @@ class GNC(object):
             return obj
         return None
 
+    # Who decides what the spacecraft does next.
+    # GNC
+    def AUTONOMY_LEVEL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Sensors the navigation solution of this invocation uses. Absent = not stated.
+    # GNC
+    def NAV_SENSOR_TYPES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # GNC
+    def NAV_SENSOR_TYPESAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Int8Flags, o)
+        return 0
+
+    # GNC
+    def NAV_SENSOR_TYPESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # GNC
+    def NAV_SENSOR_TYPESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        return o == 0
+
+    # Body the spacecraft operates at or navigates by, e.g. "65803 Didymos",
+    # "Dimorphos". Empty = not stated.
+    # GNC
+    def TARGET_BODY_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def GNCStart(builder):
-    builder.StartObject(31)
+    builder.StartObject(34)
 
 def Start(builder):
     GNCStart(builder)
@@ -569,6 +614,40 @@ def GNCAddBINDING_CONTEXT(builder, BINDING_CONTEXT):
 def AddBINDING_CONTEXT(builder, BINDING_CONTEXT):
     GNCAddBINDING_CONTEXT(builder, BINDING_CONTEXT)
 
+def GNCAddAUTONOMY_LEVEL(builder, AUTONOMY_LEVEL):
+    builder.PrependInt8Slot(31, AUTONOMY_LEVEL, 0)
+
+def AddAUTONOMY_LEVEL(builder, AUTONOMY_LEVEL):
+    GNCAddAUTONOMY_LEVEL(builder, AUTONOMY_LEVEL)
+
+def GNCAddNAV_SENSOR_TYPES(builder, NAV_SENSOR_TYPES):
+    builder.PrependUOffsetTRelativeSlot(32, flatbuffers.number_types.UOffsetTFlags.py_type(NAV_SENSOR_TYPES), 0)
+
+def AddNAV_SENSOR_TYPES(builder, NAV_SENSOR_TYPES):
+    GNCAddNAV_SENSOR_TYPES(builder, NAV_SENSOR_TYPES)
+
+def GNCStartNAV_SENSOR_TYPESVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartNAV_SENSOR_TYPESVector(builder, numElems):
+    return GNCStartNAV_SENSOR_TYPESVector(builder, numElems)
+
+def GNCCreateNAV_SENSOR_TYPESVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependInt8(item)
+    return builder.EndVector()
+
+def CreateNAV_SENSOR_TYPESVector(builder, data):
+    return GNCCreateNAV_SENSOR_TYPESVector(builder, data)
+
+def GNCAddTARGET_BODY_ID(builder, TARGET_BODY_ID):
+    builder.PrependUOffsetTRelativeSlot(33, flatbuffers.number_types.UOffsetTFlags.py_type(TARGET_BODY_ID), 0)
+
+def AddTARGET_BODY_ID(builder, TARGET_BODY_ID):
+    GNCAddTARGET_BODY_ID(builder, TARGET_BODY_ID)
+
 def GNCEnd(builder):
     return builder.EndObject()
 
@@ -620,6 +699,9 @@ class GNCT(object):
         SAFETY_EVIDENCE = None,
         CHECKPOINT_BYTES = None,
         BINDING_CONTEXT = None,
+        AUTONOMY_LEVEL = 0,
+        NAV_SENSOR_TYPES = None,
+        TARGET_BODY_ID = None,
     ):
         self.INVOCATION_ID = INVOCATION_ID  # type: Optional[str]
         self.OBJECT_ID = OBJECT_ID  # type: Optional[str]
@@ -652,6 +734,9 @@ class GNCT(object):
         self.SAFETY_EVIDENCE = SAFETY_EVIDENCE  # type: Optional[List[GNCSafetyEvidence.GNCSafetyEvidenceT]]
         self.CHECKPOINT_BYTES = CHECKPOINT_BYTES  # type: Optional[List[int]]
         self.BINDING_CONTEXT = BINDING_CONTEXT  # type: Optional[GNCBindingContext.GNCBindingContextT]
+        self.AUTONOMY_LEVEL = AUTONOMY_LEVEL  # type: int
+        self.NAV_SENSOR_TYPES = NAV_SENSOR_TYPES  # type: Optional[List[int]]
+        self.TARGET_BODY_ID = TARGET_BODY_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -733,6 +818,15 @@ class GNCT(object):
                 self.CHECKPOINT_BYTES = GNC.CHECKPOINT_BYTESAsNumpy()
         if GNC.BINDING_CONTEXT() is not None:
             self.BINDING_CONTEXT = GNCBindingContext.GNCBindingContextT.InitFromObj(GNC.BINDING_CONTEXT())
+        self.AUTONOMY_LEVEL = GNC.AUTONOMY_LEVEL()
+        if not GNC.NAV_SENSOR_TYPESIsNone():
+            if np is None:
+                self.NAV_SENSOR_TYPES = []
+                for i in range(GNC.NAV_SENSOR_TYPESLength()):
+                    self.NAV_SENSOR_TYPES.append(GNC.NAV_SENSOR_TYPES(i))
+            else:
+                self.NAV_SENSOR_TYPES = GNC.NAV_SENSOR_TYPESAsNumpy()
+        self.TARGET_BODY_ID = GNC.TARGET_BODY_ID()
 
     # GNCT
     def Pack(self, builder):
@@ -786,6 +880,16 @@ class GNCT(object):
                 CHECKPOINT_BYTES = builder.EndVector()
         if self.BINDING_CONTEXT is not None:
             BINDING_CONTEXT = self.BINDING_CONTEXT.Pack(builder)
+        if self.NAV_SENSOR_TYPES is not None:
+            if np is not None and type(self.NAV_SENSOR_TYPES) is np.ndarray:
+                NAV_SENSOR_TYPES = builder.CreateNumpyVector(self.NAV_SENSOR_TYPES)
+            else:
+                GNCStartNAV_SENSOR_TYPESVector(builder, len(self.NAV_SENSOR_TYPES))
+                for i in reversed(range(len(self.NAV_SENSOR_TYPES))):
+                    builder.PrependByte(self.NAV_SENSOR_TYPES[i])
+                NAV_SENSOR_TYPES = builder.EndVector()
+        if self.TARGET_BODY_ID is not None:
+            TARGET_BODY_ID = builder.CreateString(self.TARGET_BODY_ID)
         GNCStart(builder)
         if self.INVOCATION_ID is not None:
             GNCAddINVOCATION_ID(builder, INVOCATION_ID)
@@ -831,5 +935,10 @@ class GNCT(object):
             GNCAddCHECKPOINT_BYTES(builder, CHECKPOINT_BYTES)
         if self.BINDING_CONTEXT is not None:
             GNCAddBINDING_CONTEXT(builder, BINDING_CONTEXT)
+        GNCAddAUTONOMY_LEVEL(builder, self.AUTONOMY_LEVEL)
+        if self.NAV_SENSOR_TYPES is not None:
+            GNCAddNAV_SENSOR_TYPES(builder, NAV_SENSOR_TYPES)
+        if self.TARGET_BODY_ID is not None:
+            GNCAddTARGET_BODY_ID(builder, TARGET_BODY_ID)
         GNC = GNCEnd(builder)
         return GNC

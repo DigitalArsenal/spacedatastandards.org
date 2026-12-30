@@ -367,13 +367,22 @@ class MNV : flatbuffers.handle
     /// Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
     def EXECUTION_SIGMA_POINTING_PROPORTIONAL() -> float:
         return flatbuffers.field_float64(buf_, pos_, 102, nan)
+    /// True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.
+    def AUTONOMOUSLY_COMPUTED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 104, 0))
+    /// Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.
+    def AUTONOMY_LEVEL() -> int:
+        return flatbuffers.field_uint8(buf_, pos_, 106, 0)
+    /// Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
+    def NAV_SENSOR_SOURCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 108)
 
 def GetRootAsMNV(buf:string): return MNV { buf, flatbuffers.indirect(buf, 0) }
 
 struct MNVBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(50)
+        b_.StartObject(53)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -524,6 +533,15 @@ struct MNVBuilder:
         return this
     def add_EXECUTION_SIGMA_POINTING_PROPORTIONAL(EXECUTION_SIGMA_POINTING_PROPORTIONAL:float):
         b_.PrependFloat64Slot(49, EXECUTION_SIGMA_POINTING_PROPORTIONAL, nan)
+        return this
+    def add_AUTONOMOUSLY_COMPUTED(AUTONOMOUSLY_COMPUTED:bool):
+        b_.PrependBoolSlot(50, AUTONOMOUSLY_COMPUTED, 0)
+        return this
+    def add_AUTONOMY_LEVEL(AUTONOMY_LEVEL:int):
+        b_.PrependUint8Slot(51, AUTONOMY_LEVEL, 0)
+        return this
+    def add_NAV_SENSOR_SOURCE(NAV_SENSOR_SOURCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(52, NAV_SENSOR_SOURCE)
         return this
     def end():
         return b_.EndObject()

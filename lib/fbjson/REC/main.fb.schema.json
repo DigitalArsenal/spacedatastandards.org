@@ -8576,6 +8576,40 @@
         }
       }
     },
+    "catUnRegistrationStatus": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "REGISTERED",
+        "UNREGISTERED",
+        "PENDING_NOTIFICATION",
+        "EXEMPT_DEBRIS"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not checked, or not stated."
+        },
+        "REGISTERED": {
+          "value": 1,
+          "description": "Found in the register."
+        },
+        "UNREGISTERED": {
+          "value": 2,
+          "description": "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+        },
+        "PENDING_NOTIFICATION": {
+          "value": 3,
+          "description": "The State of registry has said it will notify the UN, or its notification is not published yet."
+        },
+        "EXEMPT_DEBRIS": {
+          "value": 4,
+          "description": "Debris, which States do not register one by one."
+        }
+      }
+    },
     "dataAvailability": {
       "type": "string",
       "enum": [
@@ -22546,6 +22580,96 @@
         }
       }
     },
+    "gncAutonomyLevel": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "GROUND_COMMANDED",
+        "ONBOARD_SEQUENCED",
+        "SUPERVISED_AUTONOMY",
+        "FULL_ONBOARD_AUTONOMY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "GROUND_COMMANDED": {
+          "value": 1,
+          "description": "The ground computes and commands each action."
+        },
+        "ONBOARD_SEQUENCED": {
+          "value": 2,
+          "description": "The spacecraft runs a sequence the ground computed."
+        },
+        "SUPERVISED_AUTONOMY": {
+          "value": 3,
+          "description": "The spacecraft computes its actions and the ground can stop them."
+        },
+        "FULL_ONBOARD_AUTONOMY": {
+          "value": 4,
+          "description": "The spacecraft computes and executes with no ground in the loop."
+        }
+      }
+    },
+    "gncNavSensorType": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "STAR_TRACKER",
+        "OPTICAL_CENTROID",
+        "OPTICAL_LANDMARK_TRN",
+        "LIDAR_ALTIMETER",
+        "RADIOMETRIC_GROUND",
+        "RF_INTERSATELLITE",
+        "CELESTIAL_POLARIZATION",
+        "INERTIAL_IMU",
+        "FUSED_OPTICAL_INERTIAL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "STAR_TRACKER": {
+          "value": 1
+        },
+        "OPTICAL_CENTROID": {
+          "value": 2,
+          "description": "Center of brightness of the target body in a camera image."
+        },
+        "OPTICAL_LANDMARK_TRN": {
+          "value": 3,
+          "description": "Surface landmarks in a camera image (terrain relative navigation)."
+        },
+        "LIDAR_ALTIMETER": {
+          "value": 4
+        },
+        "RADIOMETRIC_GROUND": {
+          "value": 5,
+          "description": "Range and Doppler from ground stations."
+        },
+        "RF_INTERSATELLITE": {
+          "value": 6,
+          "description": "Radio ranging to another spacecraft."
+        },
+        "CELESTIAL_POLARIZATION": {
+          "value": 7,
+          "description": "Polarization of skylight."
+        },
+        "INERTIAL_IMU": {
+          "value": 8
+        },
+        "FUSED_OPTICAL_INERTIAL": {
+          "value": 9,
+          "description": "Camera and inertial measurements in one filter."
+        }
+      }
+    },
     "gncBindingRole": {
       "type": "string",
       "enum": [
@@ -23309,7 +23433,9 @@
         "RECOVERY",
         "AAA",
         "SAM",
-        "RADAR"
+        "RADAR",
+        "LUNAR_TERRAIN_VEHICLE",
+        "PLANETARY_ROVER"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -23361,6 +23487,12 @@
         },
         "RADAR": {
           "value": 15
+        },
+        "LUNAR_TERRAIN_VEHICLE": {
+          "value": 16
+        },
+        "PLANETARY_ROVER": {
+          "value": 17
         }
       }
     },
@@ -23371,7 +23503,9 @@
         "WHEELED_4X4",
         "WHEELED_6X6",
         "WHEELED_8X8",
-        "HALF_TRACK"
+        "HALF_TRACK",
+        "WHEELED_4X4_ALL_STEER",
+        "WHEELED_6X6_ROCKER_BOGIE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -23390,6 +23524,12 @@
         },
         "HALF_TRACK": {
           "value": 4
+        },
+        "WHEELED_4X4_ALL_STEER": {
+          "value": 5
+        },
+        "WHEELED_6X6_ROCKER_BOGIE": {
+          "value": 6
         }
       }
     },
@@ -23423,6 +23563,171 @@
         },
         "ELECTRIC": {
           "value": 5
+        }
+      }
+    },
+    "gvhPowerSource": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "FUEL_INTERNAL_COMBUSTION",
+        "BATTERY",
+        "SOLAR_BATTERY",
+        "RTG_RADIOISOTOPE",
+        "NUCLEAR_FISSION",
+        "HYBRID_ELECTRIC"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "FUEL_INTERNAL_COMBUSTION": {
+          "value": 1,
+          "description": "Fuel burned in an engine"
+        },
+        "BATTERY": {
+          "value": 2,
+          "description": "Battery charged elsewhere"
+        },
+        "SOLAR_BATTERY": {
+          "value": 3,
+          "description": "Battery charged by the vehicle's own solar array"
+        },
+        "RTG_RADIOISOTOPE": {
+          "value": 4,
+          "description": "Radioisotope thermoelectric generator"
+        },
+        "NUCLEAR_FISSION": {
+          "value": 5,
+          "description": "Fission reactor"
+        },
+        "HYBRID_ELECTRIC": {
+          "value": 6,
+          "description": "Engine and battery together"
+        }
+      }
+    },
+    "gvhControlMode": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CREWED",
+        "TELEOPERATED",
+        "AUTONOMOUS",
+        "SUPERVISED_AUTONOMY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "CREWED": {
+          "value": 1,
+          "description": "Driven by crew aboard"
+        },
+        "TELEOPERATED": {
+          "value": 2,
+          "description": "Driven by an operator elsewhere"
+        },
+        "AUTONOMOUS": {
+          "value": 3,
+          "description": "Drives itself"
+        },
+        "SUPERVISED_AUTONOMY": {
+          "value": 4,
+          "description": "Drives itself while an operator watches and can take over"
+        }
+      }
+    },
+    "gvhNavSolutionSource": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "GNSS",
+        "VISION_TERRAIN_RELATIVE",
+        "LANDER_BEACON",
+        "LUNANET_RELAY",
+        "DEAD_RECKONING",
+        "CELESTIAL_POLARIZATION",
+        "FUSED_MULTI_SENSOR"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "GNSS": {
+          "value": 1,
+          "description": "Satellite navigation"
+        },
+        "VISION_TERRAIN_RELATIVE": {
+          "value": 2,
+          "description": "Cameras matched to the terrain"
+        },
+        "LANDER_BEACON": {
+          "value": 3,
+          "description": "Radio beacon on a lander"
+        },
+        "LUNANET_RELAY": {
+          "value": 4,
+          "description": "Navigation signals of a LunaNet relay"
+        },
+        "DEAD_RECKONING": {
+          "value": 5,
+          "description": "Wheel odometry and inertial sensors from a known start"
+        },
+        "CELESTIAL_POLARIZATION": {
+          "value": 6,
+          "description": "Sun, stars or the polarization of the sky"
+        },
+        "FUSED_MULTI_SENSOR": {
+          "value": 7,
+          "description": "Several of these together"
+        }
+      }
+    },
+    "gvhDevelopmentStatus": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONCEPT",
+        "PROTOTYPE",
+        "IN_DEVELOPMENT",
+        "QUALIFIED",
+        "OPERATIONAL",
+        "RETIRED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "CONCEPT": {
+          "value": 1
+        },
+        "PROTOTYPE": {
+          "value": 2
+        },
+        "IN_DEVELOPMENT": {
+          "value": 3
+        },
+        "QUALIFIED": {
+          "value": 4
+        },
+        "OPERATIONAL": {
+          "value": 5
+        },
+        "RETIRED": {
+          "value": 6
         }
       }
     },
@@ -29299,7 +29604,9 @@
         "PAYLOAD_INSTALL",
         "REFUEL",
         "BERTH",
-        "UNBERTH"
+        "UNBERTH",
+        "RETRACTION",
+        "PARTIAL_DEPLOYMENT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -29378,6 +29685,14 @@
         "UNBERTH": {
           "value": 20,
           "description": "A berthed spacecraft leaves"
+        },
+        "RETRACTION": {
+          "value": 21,
+          "description": "A deployable appendage such as a solar array is retracted or stowed"
+        },
+        "PARTIAL_DEPLOYMENT": {
+          "value": 22,
+          "description": "A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far"
         }
       }
     },
@@ -31570,6 +31885,180 @@
         }
       }
     },
+    "pntSourceType": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "GNSS",
+        "CELESTIAL_STAR",
+        "CELESTIAL_SUN",
+        "CELESTIAL_MOON",
+        "SKY_POLARIZATION",
+        "MAGNETIC",
+        "INERTIAL",
+        "VISION_OPTICAL",
+        "TERRAIN_RELATIVE",
+        "RF_OPPORTUNITY",
+        "FUSED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "GNSS": {
+          "value": 1,
+          "description": "Satellite navigation."
+        },
+        "CELESTIAL_STAR": {
+          "value": 2,
+          "description": "Star tracking."
+        },
+        "CELESTIAL_SUN": {
+          "value": 3,
+          "description": "Direction of the Sun."
+        },
+        "CELESTIAL_MOON": {
+          "value": 4,
+          "description": "Direction of the Moon."
+        },
+        "SKY_POLARIZATION": {
+          "value": 5,
+          "description": "Polarization pattern of skylight."
+        },
+        "MAGNETIC": {
+          "value": 6,
+          "description": "Magnetic field: compass or anomaly map."
+        },
+        "INERTIAL": {
+          "value": 7,
+          "description": "Inertial sensors from a known start."
+        },
+        "VISION_OPTICAL": {
+          "value": 8,
+          "description": "Camera images: visual odometry or matched features."
+        },
+        "TERRAIN_RELATIVE": {
+          "value": 9,
+          "description": "Terrain heights or images matched to a map."
+        },
+        "RF_OPPORTUNITY": {
+          "value": 10,
+          "description": "Radio signals that were not sent for navigation."
+        },
+        "FUSED": {
+          "value": 11,
+          "description": "Several sources in one solution; CONTRIBUTING_SOURCES lists them."
+        }
+      }
+    },
+    "pntGnssStatus": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "AVAILABLE",
+        "DEGRADED",
+        "JAMMED",
+        "SPOOFED",
+        "DENIED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "AVAILABLE": {
+          "value": 1
+        },
+        "DEGRADED": {
+          "value": 2,
+          "description": "Usable with reduced accuracy."
+        },
+        "JAMMED": {
+          "value": 3,
+          "description": "Drowned out by interference."
+        },
+        "SPOOFED": {
+          "value": 4,
+          "description": "Counterfeit signals present."
+        },
+        "DENIED": {
+          "value": 5,
+          "description": "No signal, whatever the cause."
+        }
+      }
+    },
+    "pntTwilightPhase": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "DAYLIGHT",
+        "CIVIL_TWILIGHT",
+        "NAUTICAL_TWILIGHT",
+        "ASTRONOMICAL_TWILIGHT",
+        "NIGHT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "DAYLIGHT": {
+          "value": 1,
+          "description": "Sun above the horizon."
+        },
+        "CIVIL_TWILIGHT": {
+          "value": 2,
+          "description": "Sun 0 to 6 deg below the horizon."
+        },
+        "NAUTICAL_TWILIGHT": {
+          "value": 3,
+          "description": "Sun 6 to 12 deg below the horizon."
+        },
+        "ASTRONOMICAL_TWILIGHT": {
+          "value": 4,
+          "description": "Sun 12 to 18 deg below the horizon."
+        },
+        "NIGHT": {
+          "value": 5,
+          "description": "Sun more than 18 deg below the horizon."
+        }
+      }
+    },
+    "pntFixAvailability": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "AVAILABLE",
+        "DEGRADED",
+        "UNAVAILABLE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "AVAILABLE": {
+          "value": 1
+        },
+        "DEGRADED": {
+          "value": 2,
+          "description": "Usable outside its rated accuracy."
+        },
+        "UNAVAILABLE": {
+          "value": 3,
+          "description": "The source was tried and gave no fix."
+        }
+      }
+    },
     "pnvAttribution": {
       "type": "string",
       "enum": [
@@ -31746,6 +32235,45 @@
         },
         "Failed": {
           "value": 4
+        }
+      }
+    },
+    "ppsDeployableType": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "FIXED",
+        "FOLDED_ONE_SHOT",
+        "ROLL_OUT_ONE_SHOT",
+        "ROLL_OUT_RETRACTABLE",
+        "FOLDED_RETRACTABLE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "FIXED": {
+          "value": 1,
+          "description": "Body-mounted or rigid: it does not deploy."
+        },
+        "FOLDED_ONE_SHOT": {
+          "value": 2,
+          "description": "Folded panels, deployed once."
+        },
+        "ROLL_OUT_ONE_SHOT": {
+          "value": 3,
+          "description": "Rolled blanket, deployed once (ROSA, iROSA)."
+        },
+        "ROLL_OUT_RETRACTABLE": {
+          "value": 4,
+          "description": "Rolled blanket that can be rolled up and deployed again."
+        },
+        "FOLDED_RETRACTABLE": {
+          "value": 5,
+          "description": "Folded panels that can be stowed and deployed again."
         }
       }
     },
@@ -45565,7 +46093,8 @@
         "SVC",
         "BLT",
         "VAS",
-        "WLD"
+        "WLD",
+        "PNT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ushort",
@@ -45896,6 +46425,9 @@
         },
         "WLD": {
           "value": 364
+        },
+        "PNT": {
+          "value": 365
         }
       }
     },
@@ -72715,6 +73247,50 @@
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "UN_REGISTRATION_STATUS": {
+          "$ref": "#/definitions/catUnRegistrationStatus",
+          "description": "Standing under the UN Registration Convention.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not checked, or not stated."
+            },
+            "REGISTERED": {
+              "value": 1,
+              "description": "Found in the register."
+            },
+            "UNREGISTERED": {
+              "value": 2,
+              "description": "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            "PENDING_NOTIFICATION": {
+              "value": 3,
+              "description": "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            "EXEMPT_DEBRIS": {
+              "value": 4,
+              "description": "Debris, which States do not register one by one."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "UN_STATE_OF_REGISTRY": {
+          "type": "string",
+          "description": "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+          "x-flatbuffer-type": "string"
+        },
+        "UN_REGISTRATION_DOC": {
+          "type": "string",
+          "description": "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\".",
+          "x-flatbuffer-type": "string"
+        },
+        "UN_REGISTRATION_DATE": {
+          "type": "string",
+          "description": "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -128276,6 +128852,48 @@
           "$ref": "#/definitions/GNCBindingContext",
           "description": "Optional external simulation bindings. Absent when none are configured.",
           "x-flatbuffer-type": "GNCBindingContext"
+        },
+        "AUTONOMY_LEVEL": {
+          "$ref": "#/definitions/gncAutonomyLevel",
+          "description": "Who decides what the spacecraft does next.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "GROUND_COMMANDED": {
+              "value": 1,
+              "description": "The ground computes and commands each action."
+            },
+            "ONBOARD_SEQUENCED": {
+              "value": 2,
+              "description": "The spacecraft runs a sequence the ground computed."
+            },
+            "SUPERVISED_AUTONOMY": {
+              "value": 3,
+              "description": "The spacecraft computes its actions and the ground can stop them."
+            },
+            "FULL_ONBOARD_AUTONOMY": {
+              "value": 4,
+              "description": "The spacecraft computes and executes with no ground in the loop."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "NAV_SENSOR_TYPES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/gncNavSensorType"
+          },
+          "description": "Sensors the navigation solution of this invocation uses. Absent = not stated.",
+          "x-flatbuffer-type": "[gncNavSensorType]"
+        },
+        "TARGET_BODY_ID": {
+          "type": "string",
+          "description": "Body the spacecraft operates at or navigates by, e.g. \"65803 Didymos\",\n\"Dimorphos\". Empty = not stated.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -130732,6 +131350,168 @@
         "FUEL_LEVEL": {
           "type": "number",
           "x-flatbuffer-type": "float"
+        },
+        "CENTRAL_BODY": {
+          "type": "string",
+          "description": "Body whose surface the vehicle is on, e.g. \"EARTH\", \"MOON\", \"MARS\".\nEmpty = Earth.",
+          "x-flatbuffer-type": "string"
+        },
+        "REFERENCE_FRAME": {
+          "type": "string",
+          "description": "Body-fixed frame of the position, velocity and attitude, e.g. \"ECEF\",\n\"MOON_ME\", \"MOON_PA\", \"IAU_MARS\". Empty = not stated.",
+          "x-flatbuffer-type": "string"
+        },
+        "POWER_SOURCE": {
+          "$ref": "#/definitions/gvhPowerSource",
+          "description": "Where the vehicle's power comes from.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "FUEL_INTERNAL_COMBUSTION": {
+              "value": 1,
+              "description": "Fuel burned in an engine"
+            },
+            "BATTERY": {
+              "value": 2,
+              "description": "Battery charged elsewhere"
+            },
+            "SOLAR_BATTERY": {
+              "value": 3,
+              "description": "Battery charged by the vehicle's own solar array"
+            },
+            "RTG_RADIOISOTOPE": {
+              "value": 4,
+              "description": "Radioisotope thermoelectric generator"
+            },
+            "NUCLEAR_FISSION": {
+              "value": 5,
+              "description": "Fission reactor"
+            },
+            "HYBRID_ELECTRIC": {
+              "value": 6,
+              "description": "Engine and battery together"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "BATTERY_SOC": {
+          "type": "number",
+          "description": "Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "CONTROL_MODE": {
+          "$ref": "#/definitions/gvhControlMode",
+          "description": "Who drives the vehicle.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "CREWED": {
+              "value": 1,
+              "description": "Driven by crew aboard"
+            },
+            "TELEOPERATED": {
+              "value": 2,
+              "description": "Driven by an operator elsewhere"
+            },
+            "AUTONOMOUS": {
+              "value": 3,
+              "description": "Drives itself"
+            },
+            "SUPERVISED_AUTONOMY": {
+              "value": 4,
+              "description": "Drives itself while an operator watches and can take over"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "CREW_ONBOARD": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Number of crew aboard.",
+          "x-flatbuffer-type": "uint8",
+          "x-flatbuffer-default": "0"
+        },
+        "NAV_SOLUTION_SOURCE": {
+          "$ref": "#/definitions/gvhNavSolutionSource",
+          "description": "What the position and heading rest on. The fix itself, with its\naccuracies, is a $PNT.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "GNSS": {
+              "value": 1,
+              "description": "Satellite navigation"
+            },
+            "VISION_TERRAIN_RELATIVE": {
+              "value": 2,
+              "description": "Cameras matched to the terrain"
+            },
+            "LANDER_BEACON": {
+              "value": 3,
+              "description": "Radio beacon on a lander"
+            },
+            "LUNANET_RELAY": {
+              "value": 4,
+              "description": "Navigation signals of a LunaNet relay"
+            },
+            "DEAD_RECKONING": {
+              "value": 5,
+              "description": "Wheel odometry and inertial sensors from a known start"
+            },
+            "CELESTIAL_POLARIZATION": {
+              "value": 6,
+              "description": "Sun, stars or the polarization of the sky"
+            },
+            "FUSED_MULTI_SENSOR": {
+              "value": 7,
+              "description": "Several of these together"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "DEVELOPMENT_STATUS": {
+          "$ref": "#/definitions/gvhDevelopmentStatus",
+          "description": "How far the vehicle's development has come.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "CONCEPT": {
+              "value": 1
+            },
+            "PROTOTYPE": {
+              "value": 2
+            },
+            "IN_DEVELOPMENT": {
+              "value": 3
+            },
+            "QUALIFIED": {
+              "value": 4
+            },
+            "OPERATIONAL": {
+              "value": 5
+            },
+            "RETIRED": {
+              "value": 6
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
         }
       },
       "additionalProperties": false
@@ -144476,6 +145256,25 @@
           "description": "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
+        },
+        "AUTONOMOUSLY_COMPUTED": {
+          "type": "boolean",
+          "description": "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "AUTONOMY_LEVEL": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.",
+          "x-flatbuffer-type": "uint8",
+          "x-flatbuffer-default": "0"
+        },
+        "NAV_SENSOR_SOURCE": {
+          "type": "string",
+          "description": "Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. \"OPTICAL_CENTROID\", \"OPTICAL_LANDMARK_TRN\". Empty when not stated.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -157175,6 +157974,14 @@
             "UNBERTH": {
               "value": 20,
               "description": "A berthed spacecraft leaves"
+            },
+            "RETRACTION": {
+              "value": 21,
+              "description": "A deployable appendage such as a solar array is retracted or stowed"
+            },
+            "PARTIAL_DEPLOYMENT": {
+              "value": 22,
+              "description": "A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far"
             }
           }
         },
@@ -157492,6 +158299,12 @@
           "type": "string",
           "description": "Where the event was read: a citation or an address",
           "x-flatbuffer-type": "string"
+        },
+        "EXTENSION_FRACTION": {
+          "type": "number",
+          "description": "Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for\nDEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false
@@ -164335,6 +165148,28 @@
           "description": "Signed aerodynamic lift coefficient, dimensionless, per projected area.\nPositive lift points away from the outward normal in the plane normal\nto the relative velocity. Zero means no lift. Default zero.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "0"
+        },
+        "EXTENSION_FRACTION": {
+          "type": "number",
+          "description": "Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The\narea exposed to drag and radiation pressure is AREA_M2 times this.\nDefault 1: a panel that states nothing is at its full size. Applies\nwherever EXTENSION_SCHEDULE is absent.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "EXTENSION_EPOCHS_S": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly\nincreasing. Absent for a panel whose extension does not change.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "EXTENSION_SCHEDULE": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same\nlength. Linear between two entries; the first holds before the schedule\nand the last after it.",
+          "x-flatbuffer-type": "[double]"
         }
       },
       "additionalProperties": false
@@ -164448,6 +165283,304 @@
       "required": [
         "OBJECT_ID"
       ],
+      "additionalProperties": false
+    },
+    "PNT": {
+      "type": "object",
+      "description": "Alternative-PNT Navigation Fix",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Unique identifier of the fix.",
+          "x-flatbuffer-type": "string"
+        },
+        "PLATFORM_ID": {
+          "type": "string",
+          "description": "Entity or platform that carries the navigation sensor.",
+          "x-flatbuffer-type": "string"
+        },
+        "SENSOR_ID": {
+          "type": "string",
+          "description": "Navigation sensor that made the fix, e.g. the identifier of a SkyPASS unit.",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH": {
+          "type": "string",
+          "description": "Instant of the fix, ISO 8601 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_TYPE": {
+          "$ref": "#/definitions/pntSourceType",
+          "description": "What the fix rests on.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "GNSS": {
+              "value": 1,
+              "description": "Satellite navigation."
+            },
+            "CELESTIAL_STAR": {
+              "value": 2,
+              "description": "Star tracking."
+            },
+            "CELESTIAL_SUN": {
+              "value": 3,
+              "description": "Direction of the Sun."
+            },
+            "CELESTIAL_MOON": {
+              "value": 4,
+              "description": "Direction of the Moon."
+            },
+            "SKY_POLARIZATION": {
+              "value": 5,
+              "description": "Polarization pattern of skylight."
+            },
+            "MAGNETIC": {
+              "value": 6,
+              "description": "Magnetic field: compass or anomaly map."
+            },
+            "INERTIAL": {
+              "value": 7,
+              "description": "Inertial sensors from a known start."
+            },
+            "VISION_OPTICAL": {
+              "value": 8,
+              "description": "Camera images: visual odometry or matched features."
+            },
+            "TERRAIN_RELATIVE": {
+              "value": 9,
+              "description": "Terrain heights or images matched to a map."
+            },
+            "RF_OPPORTUNITY": {
+              "value": 10,
+              "description": "Radio signals that were not sent for navigation."
+            },
+            "FUSED": {
+              "value": 11,
+              "description": "Several sources in one solution; CONTRIBUTING_SOURCES lists them."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "CONTRIBUTING_SOURCES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/pntSourceType"
+          },
+          "description": "The sources of a FUSED fix. Absent for a fix with one source.",
+          "x-flatbuffer-type": "[pntSourceType]"
+        },
+        "AVAILABILITY": {
+          "$ref": "#/definitions/pntFixAvailability",
+          "description": "Whether the source gave a usable fix.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "AVAILABLE": {
+              "value": 1
+            },
+            "DEGRADED": {
+              "value": 2,
+              "description": "Usable outside its rated accuracy."
+            },
+            "UNAVAILABLE": {
+              "value": 3,
+              "description": "The source was tried and gave no fix."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "GNSS_STATUS": {
+          "$ref": "#/definitions/pntGnssStatus",
+          "description": "State of GNSS at the platform at EPOCH.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "AVAILABLE": {
+              "value": 1
+            },
+            "DEGRADED": {
+              "value": 2,
+              "description": "Usable with reduced accuracy."
+            },
+            "JAMMED": {
+              "value": 3,
+              "description": "Drowned out by interference."
+            },
+            "SPOOFED": {
+              "value": 4,
+              "description": "Counterfeit signals present."
+            },
+            "DENIED": {
+              "value": 5,
+              "description": "No signal, whatever the cause."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "LATITUDE_DEG": {
+          "type": "number",
+          "description": "Geodetic latitude on WGS-84, or latitude on CENTRAL_BODY in\nREFERENCE_FRAME, deg, north positive.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LONGITUDE_DEG": {
+          "type": "number",
+          "description": "Longitude, deg, east positive.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ALTITUDE_M": {
+          "type": "number",
+          "description": "Height above the reference surface of REFERENCE_FRAME (the WGS-84\nellipsoid on Earth), m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HORIZONTAL_POS_SIGMA_M": {
+          "type": "number",
+          "description": "Horizontal position error, 1 sigma, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "VERTICAL_POS_SIGMA_M": {
+          "type": "number",
+          "description": "Vertical position error, 1 sigma, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HEADING_DEG": {
+          "type": "number",
+          "description": "True heading, clockwise from north, 0 to 360 deg.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HEADING_SIGMA_DEG": {
+          "type": "number",
+          "description": "Heading error, 1 sigma, deg.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PITCH_DEG": {
+          "type": "number",
+          "description": "Pitch, deg, nose up positive.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PITCH_SIGMA_DEG": {
+          "type": "number",
+          "description": "Pitch error, 1 sigma, deg.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ROLL_DEG": {
+          "type": "number",
+          "description": "Roll, deg, right side down positive.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ROLL_SIGMA_DEG": {
+          "type": "number",
+          "description": "Roll error, 1 sigma, deg.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TIME_TO_FIX_S": {
+          "type": "number",
+          "description": "Time the source took to reach a valid fix, s.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SUN_ELEVATION_DEG": {
+          "type": "number",
+          "description": "Elevation of the Sun at the platform at EPOCH, deg, negative below the\nhorizon.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MOON_ELEVATION_DEG": {
+          "type": "number",
+          "description": "Elevation of the Moon at the platform at EPOCH, deg, negative below the\nhorizon.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MOON_ILLUMINATION_FRACTION": {
+          "type": "number",
+          "description": "Illuminated fraction of the Moon's disc, 0-1.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TWILIGHT_PHASE": {
+          "$ref": "#/definitions/pntTwilightPhase",
+          "description": "Light of the sky at EPOCH.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "DAYLIGHT": {
+              "value": 1,
+              "description": "Sun above the horizon."
+            },
+            "CIVIL_TWILIGHT": {
+              "value": 2,
+              "description": "Sun 0 to 6 deg below the horizon."
+            },
+            "NAUTICAL_TWILIGHT": {
+              "value": 3,
+              "description": "Sun 6 to 12 deg below the horizon."
+            },
+            "ASTRONOMICAL_TWILIGHT": {
+              "value": 4,
+              "description": "Sun 12 to 18 deg below the horizon."
+            },
+            "NIGHT": {
+              "value": 5,
+              "description": "Sun more than 18 deg below the horizon."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "CLOUD_COVER_FRACTION": {
+          "type": "number",
+          "description": "Fraction of the whole sky covered by cloud, 0-1.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CENTRAL_BODY": {
+          "type": "string",
+          "description": "Body the position is on, e.g. \"MOON\", \"MARS\". Empty = Earth.",
+          "x-flatbuffer-type": "string"
+        },
+        "REFERENCE_FRAME": {
+          "type": "string",
+          "description": "Frame of the position, e.g. \"WGS84\", \"MOON_ME\". Empty = WGS84 on Earth,\nnot stated on another body.",
+          "x-flatbuffer-type": "string"
+        },
+        "CONFIDENCE": {
+          "type": "number",
+          "description": "Confidence in the fix, 0-1, as the source states it.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PROVENANCE_SOURCE": {
+          "type": "string",
+          "description": "Where the fix comes from: the system, data set or publication.",
+          "x-flatbuffer-type": "string"
+        }
+      },
       "additionalProperties": false
     },
     "PNVEntry": {
@@ -164748,6 +165881,61 @@
           "type": "number",
           "description": "Fractional loss of output per year; 0 = none.",
           "x-flatbuffer-type": "double"
+        },
+        "DEPLOYABLE_TYPE": {
+          "$ref": "#/definitions/ppsDeployableType",
+          "description": "How the array deploys, and whether it can be stowed again.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "FIXED": {
+              "value": 1,
+              "description": "Body-mounted or rigid: it does not deploy."
+            },
+            "FOLDED_ONE_SHOT": {
+              "value": 2,
+              "description": "Folded panels, deployed once."
+            },
+            "ROLL_OUT_ONE_SHOT": {
+              "value": 3,
+              "description": "Rolled blanket, deployed once (ROSA, iROSA)."
+            },
+            "ROLL_OUT_RETRACTABLE": {
+              "value": 4,
+              "description": "Rolled blanket that can be rolled up and deployed again."
+            },
+            "FOLDED_RETRACTABLE": {
+              "value": 5,
+              "description": "Folded panels that can be stowed and deployed again."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "FULL_AREA_M2": {
+          "type": "number",
+          "description": "Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a\nsample is this times its extension fraction.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RATED_DEPLOY_CYCLES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Rated number of deploy and retract cycles; 0 = not stated, or an array\nthat deploys once.",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "EXTENSION_FRACTION": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one\nper output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =\nfully deployed throughout.",
+          "x-flatbuffer-type": "[double]"
         }
       },
       "additionalProperties": false
@@ -165120,6 +166308,14 @@
             "type": "number"
           },
           "description": "Essential housekeeping power served, W.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "SOLAR_ARRAY_EXTENSION_FRACTION": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed).",
           "x-flatbuffer-type": "[double]"
         }
       },
@@ -219802,6 +220998,9 @@
             },
             "WLD": {
               "value": 364
+            },
+            "PNT": {
+              "value": 365
             }
           },
           "x-flatbuffer-default": "NONE"

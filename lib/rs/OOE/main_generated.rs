@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_EVENT_CATEGORY: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_EVENT_CATEGORY: i8 = 20;
+pub const ENUM_MAX_EVENT_CATEGORY: i8 = 22;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_EVENT_CATEGORY: [eventCategory; 21] = [
+pub const ENUM_VALUES_EVENT_CATEGORY: [eventCategory; 23] = [
     eventCategory::ANOMALY,
     eventCategory::FAILURE,
     eventCategory::RETIREMENT,
@@ -32,6 +32,8 @@ pub const ENUM_VALUES_EVENT_CATEGORY: [eventCategory; 21] = [
     eventCategory::REFUEL,
     eventCategory::BERTH,
     eventCategory::UNBERTH,
+    eventCategory::RETRACTION,
+    eventCategory::PARTIAL_DEPLOYMENT,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -74,9 +76,13 @@ impl eventCategory {
     pub const BERTH: Self = Self(19);
     /// A berthed spacecraft leaves
     pub const UNBERTH: Self = Self(20);
+    /// A deployable appendage such as a solar array is retracted or stowed
+    pub const RETRACTION: Self = Self(21);
+    /// A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far
+    pub const PARTIAL_DEPLOYMENT: Self = Self(22);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 20;
+    pub const ENUM_MAX: i8 = 22;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::ANOMALY,
         Self::FAILURE,
@@ -99,6 +105,8 @@ impl eventCategory {
         Self::REFUEL,
         Self::BERTH,
         Self::UNBERTH,
+        Self::RETRACTION,
+        Self::PARTIAL_DEPLOYMENT,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -125,6 +133,8 @@ impl eventCategory {
             Self::REFUEL => Some("REFUEL"),
             Self::BERTH => Some("BERTH"),
             Self::UNBERTH => Some("UNBERTH"),
+            Self::RETRACTION => Some("RETRACTION"),
+            Self::PARTIAL_DEPLOYMENT => Some("PARTIAL_DEPLOYMENT"),
             _ => None,
         }
     }
@@ -996,6 +1006,7 @@ impl<'a> OOE<'a> {
     pub const VT_OPERATIONAL_CONSTRAINTS: ::flatbuffers::VOffsetT = 110;
     pub const VT_NEXT_UPDATE_DUE: ::flatbuffers::VOffsetT = 112;
     pub const VT_SOURCE_CITATION: ::flatbuffers::VOffsetT = 114;
+    pub const VT_EXTENSION_FRACTION: ::flatbuffers::VOffsetT = 116;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1008,6 +1019,7 @@ impl<'a> OOE<'a> {
         args: &'args OOEArgs<'args>
     ) -> ::flatbuffers::WIPOffset<OOE<'bldr>> {
         let mut builder = OOEBuilder::new(_fbb);
+        builder.add_EXTENSION_FRACTION(args.EXTENSION_FRACTION);
         builder.add_LIFE_LOST(args.LIFE_LOST);
         builder.add_AGE_AT_EVENT(args.AGE_AT_EVENT);
         builder.add_THIRD_PARTY_INSURANCE_LOSS(args.THIRD_PARTY_INSURANCE_LOSS);
@@ -1202,6 +1214,7 @@ impl<'a> OOE<'a> {
         let SOURCE_CITATION = self.SOURCE_CITATION().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let EXTENSION_FRACTION = self.EXTENSION_FRACTION();
         OOET {
             ID,
             SAT_NO,
@@ -1259,6 +1272,7 @@ impl<'a> OOE<'a> {
             OPERATIONAL_CONSTRAINTS,
             NEXT_UPDATE_DUE,
             SOURCE_CITATION,
+            EXTENSION_FRACTION,
         }
     }
 
@@ -1766,6 +1780,16 @@ impl<'a> OOE<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OOE::VT_SOURCE_CITATION, None)}
     }
+
+    /// Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for
+    /// DEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated
+    #[inline]
+    pub fn EXTENSION_FRACTION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OOE::VT_EXTENSION_FRACTION, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OOE<'_> {
@@ -1830,6 +1854,7 @@ impl ::flatbuffers::Verifiable for OOE<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("OPERATIONAL_CONSTRAINTS", Self::VT_OPERATIONAL_CONSTRAINTS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NEXT_UPDATE_DUE", Self::VT_NEXT_UPDATE_DUE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_CITATION", Self::VT_SOURCE_CITATION, false)?
+            .visit_field::<f64>("EXTENSION_FRACTION", Self::VT_EXTENSION_FRACTION, false)?
             .finish();
         Ok(())
     }
@@ -1892,6 +1917,7 @@ pub struct OOEArgs<'a> {
     pub OPERATIONAL_CONSTRAINTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub NEXT_UPDATE_DUE: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SOURCE_CITATION: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EXTENSION_FRACTION: f64,
 }
 
 impl<'a> Default for OOEArgs<'a> {
@@ -1954,6 +1980,7 @@ impl<'a> Default for OOEArgs<'a> {
             OPERATIONAL_CONSTRAINTS: None,
             NEXT_UPDATE_DUE: None,
             SOURCE_CITATION: None,
+            EXTENSION_FRACTION: f64::NAN,
         }
     }
 }
@@ -2245,6 +2272,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OOEBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_EXTENSION_FRACTION(&mut self, EXTENSION_FRACTION: f64) {
+        self.fbb_.push_slot::<f64>(OOE::VT_EXTENSION_FRACTION, EXTENSION_FRACTION, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OOEBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OOEBuilder {
@@ -2319,6 +2351,7 @@ impl ::core::fmt::Debug for OOE<'_> {
         ds.field("OPERATIONAL_CONSTRAINTS", &self.OPERATIONAL_CONSTRAINTS());
         ds.field("NEXT_UPDATE_DUE", &self.NEXT_UPDATE_DUE());
         ds.field("SOURCE_CITATION", &self.SOURCE_CITATION());
+        ds.field("EXTENSION_FRACTION", &self.EXTENSION_FRACTION());
         ds.finish()
     }
 }
@@ -2382,6 +2415,7 @@ pub struct OOET {
     pub OPERATIONAL_CONSTRAINTS: Option<alloc::vec::Vec<alloc::string::String>>,
     pub NEXT_UPDATE_DUE: Option<alloc::string::String>,
     pub SOURCE_CITATION: Option<alloc::string::String>,
+    pub EXTENSION_FRACTION: f64,
 }
 
 impl Default for OOET {
@@ -2443,6 +2477,7 @@ impl Default for OOET {
             OPERATIONAL_CONSTRAINTS: None,
             NEXT_UPDATE_DUE: None,
             SOURCE_CITATION: None,
+            EXTENSION_FRACTION: f64::NAN,
         }
     }
 }
@@ -2586,6 +2621,7 @@ impl OOET {
         let SOURCE_CITATION = self.SOURCE_CITATION.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let EXTENSION_FRACTION = self.EXTENSION_FRACTION;
         OOE::create(_fbb, &OOEArgs{
             ID,
             SAT_NO,
@@ -2643,6 +2679,7 @@ impl OOET {
             OPERATIONAL_CONSTRAINTS,
             NEXT_UPDATE_DUE,
             SOURCE_CITATION,
+            EXTENSION_FRACTION,
         })
     }
 }

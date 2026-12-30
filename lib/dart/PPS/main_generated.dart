@@ -178,6 +178,50 @@ class _ppsStatusReader extends fb.Reader<ppsStatus> {
       ppsStatus.fromValue(const fb.Uint8Reader().read(bc, offset));
 }
 
+///  How the solar array deploys, and whether it can be stowed again. Append new
+///  values only; never reorder or reuse existing values.
+enum ppsDeployableType {
+  UNSPECIFIED(0),
+  FIXED(1),
+  FOLDED_ONE_SHOT(2),
+  ROLL_OUT_ONE_SHOT(3),
+  ROLL_OUT_RETRACTABLE(4),
+  FOLDED_RETRACTABLE(5);
+
+  final int value;
+  const ppsDeployableType(this.value);
+
+  factory ppsDeployableType.fromValue(int value) {
+    switch (value) {
+      case 0: return ppsDeployableType.UNSPECIFIED;
+      case 1: return ppsDeployableType.FIXED;
+      case 2: return ppsDeployableType.FOLDED_ONE_SHOT;
+      case 3: return ppsDeployableType.ROLL_OUT_ONE_SHOT;
+      case 4: return ppsDeployableType.ROLL_OUT_RETRACTABLE;
+      case 5: return ppsDeployableType.FOLDED_RETRACTABLE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static ppsDeployableType? _createOrNull(int? value) =>
+      value == null ? null : ppsDeployableType.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<ppsDeployableType> reader = _ppsDeployableTypeReader();
+}
+
+class _ppsDeployableTypeReader extends fb.Reader<ppsDeployableType> {
+  const _ppsDeployableTypeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  ppsDeployableType read(fb.BufferContext bc, int offset) =>
+      ppsDeployableType.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
 ///  One pointing-mode interval.
 class ppsPointingSegment {
   ppsPointingSegment._(this._bc, this._bcOffset);
@@ -332,10 +376,26 @@ class ppsSolarArray {
   ///  Fractional loss of output per year; 0 = none.
   double get DEGRADATION_PER_YEAR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
   double get degradationPerYear => DEGRADATION_PER_YEAR;
+  ///  How the array deploys, and whether it can be stowed again.
+  ppsDeployableType get DEPLOYABLE_TYPE => ppsDeployableType.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 14, 0));
+  ppsDeployableType get deployableType => DEPLOYABLE_TYPE;
+  ///  Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a
+  ///  sample is this times its extension fraction.
+  double get FULL_AREA_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  double get fullAreaM2 => FULL_AREA_M2;
+  ///  Rated number of deploy and retract cycles; 0 = not stated, or an array
+  ///  that deploys once.
+  int get RATED_DEPLOY_CYCLES => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 18, 0);
+  int get ratedDeployCycles => RATED_DEPLOY_CYCLES;
+  ///  Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one
+  ///  per output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =
+  ///  fully deployed throughout.
+  List<double>? get EXTENSION_FRACTION => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 20);
+  List<double>? get extensionFraction => EXTENSION_FRACTION;
 
   @override
   String toString() {
-    return 'ppsSolarArray{areaM2: ${areaM2}, EFFICIENCY: ${EFFICIENCY}, solarConstantWM2: ${solarConstantWM2}, normalBody: ${normalBody}, degradationPerYear: ${degradationPerYear}}';
+    return 'ppsSolarArray{areaM2: ${areaM2}, EFFICIENCY: ${EFFICIENCY}, solarConstantWM2: ${solarConstantWM2}, normalBody: ${normalBody}, degradationPerYear: ${degradationPerYear}, deployableType: ${deployableType}, fullAreaM2: ${fullAreaM2}, ratedDeployCycles: ${ratedDeployCycles}, extensionFraction: ${extensionFraction}}';
   }
 }
 
@@ -353,7 +413,7 @@ class ppsSolarArrayBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(5);
+    fbBuilder.startTable(9);
   }
 
   int addAreaM2(double? AREA_M2) {
@@ -376,6 +436,22 @@ class ppsSolarArrayBuilder {
     fbBuilder.addFloat64(4, DEGRADATION_PER_YEAR);
     return fbBuilder.offset;
   }
+  int addDeployableType(ppsDeployableType? DEPLOYABLE_TYPE) {
+    fbBuilder.addUint8(5, DEPLOYABLE_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addFullAreaM2(double? FULL_AREA_M2) {
+    fbBuilder.addFloat64(6, FULL_AREA_M2);
+    return fbBuilder.offset;
+  }
+  int addRatedDeployCycles(int? RATED_DEPLOY_CYCLES) {
+    fbBuilder.addUint32(7, RATED_DEPLOY_CYCLES);
+    return fbBuilder.offset;
+  }
+  int addExtensionFractionOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -388,6 +464,10 @@ class ppsSolarArrayObjectBuilder extends fb.ObjectBuilder {
   final double? _SOLAR_CONSTANT_W_M2;
   final List<double>? _NORMAL_BODY;
   final double? _DEGRADATION_PER_YEAR;
+  final ppsDeployableType? _DEPLOYABLE_TYPE;
+  final double? _FULL_AREA_M2;
+  final int? _RATED_DEPLOY_CYCLES;
+  final List<double>? _EXTENSION_FRACTION;
 
   ppsSolarArrayObjectBuilder({
     double? AREA_M2,
@@ -399,24 +479,42 @@ class ppsSolarArrayObjectBuilder extends fb.ObjectBuilder {
     List<double>? normalBody,
     double? DEGRADATION_PER_YEAR,
     double? degradationPerYear,
+    ppsDeployableType? DEPLOYABLE_TYPE,
+    ppsDeployableType? deployableType,
+    double? FULL_AREA_M2,
+    double? fullAreaM2,
+    int? RATED_DEPLOY_CYCLES,
+    int? ratedDeployCycles,
+    List<double>? EXTENSION_FRACTION,
+    List<double>? extensionFraction,
   })
       : _AREA_M2 = areaM2 ?? AREA_M2,
         _EFFICIENCY = EFFICIENCY,
         _SOLAR_CONSTANT_W_M2 = solarConstantWM2 ?? SOLAR_CONSTANT_W_M2,
         _NORMAL_BODY = normalBody ?? NORMAL_BODY,
-        _DEGRADATION_PER_YEAR = degradationPerYear ?? DEGRADATION_PER_YEAR;
+        _DEGRADATION_PER_YEAR = degradationPerYear ?? DEGRADATION_PER_YEAR,
+        _DEPLOYABLE_TYPE = deployableType ?? DEPLOYABLE_TYPE,
+        _FULL_AREA_M2 = fullAreaM2 ?? FULL_AREA_M2,
+        _RATED_DEPLOY_CYCLES = ratedDeployCycles ?? RATED_DEPLOY_CYCLES,
+        _EXTENSION_FRACTION = extensionFraction ?? EXTENSION_FRACTION;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? NORMAL_BODYOffset = _NORMAL_BODY == null ? null
         : fbBuilder.writeListFloat64(_NORMAL_BODY!);
-    fbBuilder.startTable(5);
+    final int? EXTENSION_FRACTIONOffset = _EXTENSION_FRACTION == null ? null
+        : fbBuilder.writeListFloat64(_EXTENSION_FRACTION!);
+    fbBuilder.startTable(9);
     fbBuilder.addFloat64(0, _AREA_M2);
     fbBuilder.addFloat64(1, _EFFICIENCY);
     fbBuilder.addFloat64(2, _SOLAR_CONSTANT_W_M2);
     fbBuilder.addOffset(3, NORMAL_BODYOffset);
     fbBuilder.addFloat64(4, _DEGRADATION_PER_YEAR);
+    fbBuilder.addUint8(5, _DEPLOYABLE_TYPE?.value);
+    fbBuilder.addFloat64(6, _FULL_AREA_M2);
+    fbBuilder.addUint32(7, _RATED_DEPLOY_CYCLES);
+    fbBuilder.addOffset(8, EXTENSION_FRACTIONOffset);
     return fbBuilder.endTable();
   }
 
@@ -1121,10 +1219,13 @@ class ppsTelemetry {
   ///  Essential housekeeping power served, W.
   List<double>? get HOUSEKEEPING_SERVED_W => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 42);
   List<double>? get housekeepingServedW => HOUSEKEEPING_SERVED_W;
+  ///  Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed).
+  List<double>? get SOLAR_ARRAY_EXTENSION_FRACTION => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 44);
+  List<double>? get solarArrayExtensionFraction => SOLAR_ARRAY_EXTENSION_FRACTION;
 
   @override
   String toString() {
-    return 'ppsTelemetry{sampleCount: ${sampleCount}, elapsedS: ${elapsedS}, MODE: ${MODE}, pointingErrorDeg: ${pointingErrorDeg}, bodyRateDegS: ${bodyRateDegS}, bodyRateVectorDegS: ${bodyRateVectorDegS}, attitudeQuaternion: ${attitudeQuaternion}, wheelMomentumNms: ${wheelMomentumNms}, sensorNoiseArcsec: ${sensorNoiseArcsec}, relativePositionM: ${relativePositionM}, ILLUMINATION: ${ILLUMINATION}, inEclipse: ${inEclipse}, generatedPowerW: ${generatedPowerW}, loadPowerW: ${loadPowerW}, netPowerW: ${netPowerW}, batteryStateOfCharge: ${batteryStateOfCharge}, batteryEnergyWh: ${batteryEnergyWh}, unmetLoadW: ${unmetLoadW}, curtailedPowerW: ${curtailedPowerW}, housekeepingServedW: ${housekeepingServedW}}';
+    return 'ppsTelemetry{sampleCount: ${sampleCount}, elapsedS: ${elapsedS}, MODE: ${MODE}, pointingErrorDeg: ${pointingErrorDeg}, bodyRateDegS: ${bodyRateDegS}, bodyRateVectorDegS: ${bodyRateVectorDegS}, attitudeQuaternion: ${attitudeQuaternion}, wheelMomentumNms: ${wheelMomentumNms}, sensorNoiseArcsec: ${sensorNoiseArcsec}, relativePositionM: ${relativePositionM}, ILLUMINATION: ${ILLUMINATION}, inEclipse: ${inEclipse}, generatedPowerW: ${generatedPowerW}, loadPowerW: ${loadPowerW}, netPowerW: ${netPowerW}, batteryStateOfCharge: ${batteryStateOfCharge}, batteryEnergyWh: ${batteryEnergyWh}, unmetLoadW: ${unmetLoadW}, curtailedPowerW: ${curtailedPowerW}, housekeepingServedW: ${housekeepingServedW}, solarArrayExtensionFraction: ${solarArrayExtensionFraction}}';
   }
 }
 
@@ -1142,7 +1243,7 @@ class ppsTelemetryBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(20);
+    fbBuilder.startTable(21);
   }
 
   int addSampleCount(int? SAMPLE_COUNT) {
@@ -1225,6 +1326,10 @@ class ppsTelemetryBuilder {
     fbBuilder.addOffset(19, offset);
     return fbBuilder.offset;
   }
+  int addSolarArrayExtensionFractionOffset(int? offset) {
+    fbBuilder.addOffset(20, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1252,6 +1357,7 @@ class ppsTelemetryObjectBuilder extends fb.ObjectBuilder {
   final List<double>? _UNMET_LOAD_W;
   final List<double>? _CURTAILED_POWER_W;
   final List<double>? _HOUSEKEEPING_SERVED_W;
+  final List<double>? _SOLAR_ARRAY_EXTENSION_FRACTION;
 
   ppsTelemetryObjectBuilder({
     int? SAMPLE_COUNT,
@@ -1292,6 +1398,8 @@ class ppsTelemetryObjectBuilder extends fb.ObjectBuilder {
     List<double>? curtailedPowerW,
     List<double>? HOUSEKEEPING_SERVED_W,
     List<double>? housekeepingServedW,
+    List<double>? SOLAR_ARRAY_EXTENSION_FRACTION,
+    List<double>? solarArrayExtensionFraction,
   })
       : _SAMPLE_COUNT = sampleCount ?? SAMPLE_COUNT,
         _ELAPSED_S = elapsedS ?? ELAPSED_S,
@@ -1312,7 +1420,8 @@ class ppsTelemetryObjectBuilder extends fb.ObjectBuilder {
         _BATTERY_ENERGY_WH = batteryEnergyWh ?? BATTERY_ENERGY_WH,
         _UNMET_LOAD_W = unmetLoadW ?? UNMET_LOAD_W,
         _CURTAILED_POWER_W = curtailedPowerW ?? CURTAILED_POWER_W,
-        _HOUSEKEEPING_SERVED_W = housekeepingServedW ?? HOUSEKEEPING_SERVED_W;
+        _HOUSEKEEPING_SERVED_W = housekeepingServedW ?? HOUSEKEEPING_SERVED_W,
+        _SOLAR_ARRAY_EXTENSION_FRACTION = solarArrayExtensionFraction ?? SOLAR_ARRAY_EXTENSION_FRACTION;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1355,7 +1464,9 @@ class ppsTelemetryObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListFloat64(_CURTAILED_POWER_W!);
     final int? HOUSEKEEPING_SERVED_WOffset = _HOUSEKEEPING_SERVED_W == null ? null
         : fbBuilder.writeListFloat64(_HOUSEKEEPING_SERVED_W!);
-    fbBuilder.startTable(20);
+    final int? SOLAR_ARRAY_EXTENSION_FRACTIONOffset = _SOLAR_ARRAY_EXTENSION_FRACTION == null ? null
+        : fbBuilder.writeListFloat64(_SOLAR_ARRAY_EXTENSION_FRACTION!);
+    fbBuilder.startTable(21);
     fbBuilder.addUint32(0, _SAMPLE_COUNT);
     fbBuilder.addOffset(1, ELAPSED_SOffset);
     fbBuilder.addOffset(2, MODEOffset);
@@ -1376,6 +1487,7 @@ class ppsTelemetryObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(17, UNMET_LOAD_WOffset);
     fbBuilder.addOffset(18, CURTAILED_POWER_WOffset);
     fbBuilder.addOffset(19, HOUSEKEEPING_SERVED_WOffset);
+    fbBuilder.addOffset(20, SOLAR_ARRAY_EXTENSION_FRACTIONOffset);
     return fbBuilder.endTable();
   }
 

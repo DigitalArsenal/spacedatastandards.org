@@ -8,6 +8,8 @@ class DriveType
     const WHEELED_6X6 = 2;
     const WHEELED_8X8 = 3;
     const HALF_TRACK = 4;
+    const WHEELED_4X4_ALL_STEER = 5;
+    const WHEELED_6X6_ROCKER_BOGIE = 6;
 
     private static $names = array(
         DriveType::TRACKED=>"TRACKED",
@@ -15,6 +17,8 @@ class DriveType
         DriveType::WHEELED_6X6=>"WHEELED_6X6",
         DriveType::WHEELED_8X8=>"WHEELED_8X8",
         DriveType::HALF_TRACK=>"HALF_TRACK",
+        DriveType::WHEELED_4X4_ALL_STEER=>"WHEELED_4X4_ALL_STEER",
+        DriveType::WHEELED_6X6_ROCKER_BOGIE=>"WHEELED_6X6_ROCKER_BOGIE",
     );
 
     public static function Name($e)

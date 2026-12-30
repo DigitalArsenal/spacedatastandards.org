@@ -343,22 +343,60 @@ class GNC extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Who decides what the spacecraft does next.
+    /**
+     * @return sbyte
+     */
+    public function getAUTONOMY_LEVEL()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \gncAutonomyLevel::UNSPECIFIED;
+    }
+
+    /// Sensors the navigation solution of this invocation uses. Absent = not stated.
+    /**
+     * @param int offset
+     * @return sbyte
+     */
+    public function getNAV_SENSOR_TYPES($j)
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->bb->getSbyte($this->__vector($o) + $j * 1) : \gncNavSensorType::UNSPECIFIED;
+    }
+
+    /**
+     * @return int
+     */
+    public function getNAV_SENSOR_TYPESLength()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Body the spacecraft operates at or navigates by, e.g. "65803 Didymos",
+    /// "Dimorphos". Empty = not stated.
+    public function getTARGET_BODY_ID()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startGNC(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(31);
+        $builder->StartObject(34);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return GNC
      */
-    public static function createGNC(FlatBufferBuilder $builder, $INVOCATION_ID, $OBJECT_ID, $STACK_ID, $PROFILE_ID, $ENVELOPE_KIND, $ATTITUDE_LAW, $POINTING_REF, $GATE_STATUS, $ACTIVE_MODE, $INVOCATION_TIME_NS, $DT_S, $THRUST_ALIGN_TOL_RAD, $POINTING_ERROR_RAD, $FUEL_RESERVE_MIN_KG, $KEEP_OUT_RADIUS_M, $BURN_REQUESTED, $BURN_APPLIED, $CMD_ACCEL_ECI_X_M_S2, $CMD_ACCEL_ECI_Y_M_S2, $CMD_ACCEL_ECI_Z_M_S2, $CMD_TORQUE_BODY_X_NM, $CMD_TORQUE_BODY_Y_NM, $CMD_TORQUE_BODY_Z_NM, $STATE_HASH_SHA256, $ERROR_CODE, $ERROR_MESSAGE, $MODE_RULES, $TRANSITIONS, $SAFETY_EVIDENCE, $CHECKPOINT_BYTES, $BINDING_CONTEXT)
+    public static function createGNC(FlatBufferBuilder $builder, $INVOCATION_ID, $OBJECT_ID, $STACK_ID, $PROFILE_ID, $ENVELOPE_KIND, $ATTITUDE_LAW, $POINTING_REF, $GATE_STATUS, $ACTIVE_MODE, $INVOCATION_TIME_NS, $DT_S, $THRUST_ALIGN_TOL_RAD, $POINTING_ERROR_RAD, $FUEL_RESERVE_MIN_KG, $KEEP_OUT_RADIUS_M, $BURN_REQUESTED, $BURN_APPLIED, $CMD_ACCEL_ECI_X_M_S2, $CMD_ACCEL_ECI_Y_M_S2, $CMD_ACCEL_ECI_Z_M_S2, $CMD_TORQUE_BODY_X_NM, $CMD_TORQUE_BODY_Y_NM, $CMD_TORQUE_BODY_Z_NM, $STATE_HASH_SHA256, $ERROR_CODE, $ERROR_MESSAGE, $MODE_RULES, $TRANSITIONS, $SAFETY_EVIDENCE, $CHECKPOINT_BYTES, $BINDING_CONTEXT, $AUTONOMY_LEVEL, $NAV_SENSOR_TYPES, $TARGET_BODY_ID)
     {
-        $builder->startObject(31);
+        $builder->startObject(34);
         self::addINVOCATION_ID($builder, $INVOCATION_ID);
         self::addOBJECT_ID($builder, $OBJECT_ID);
         self::addSTACK_ID($builder, $STACK_ID);
@@ -390,6 +428,9 @@ class GNC extends Table
         self::addSAFETY_EVIDENCE($builder, $SAFETY_EVIDENCE);
         self::addCHECKPOINT_BYTES($builder, $CHECKPOINT_BYTES);
         self::addBINDING_CONTEXT($builder, $BINDING_CONTEXT);
+        self::addAUTONOMY_LEVEL($builder, $AUTONOMY_LEVEL);
+        self::addNAV_SENSOR_TYPES($builder, $NAV_SENSOR_TYPES);
+        self::addTARGET_BODY_ID($builder, $TARGET_BODY_ID);
         $o = $builder->endObject();
         return $o;
     }
@@ -798,6 +839,60 @@ class GNC extends Table
     public static function addBINDING_CONTEXT(FlatBufferBuilder $builder, $BINDING_CONTEXT)
     {
         $builder->addOffsetX(30, $BINDING_CONTEXT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addAUTONOMY_LEVEL(FlatBufferBuilder $builder, $AUTONOMY_LEVEL)
+    {
+        $builder->addSbyteX(31, $AUTONOMY_LEVEL, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addNAV_SENSOR_TYPES(FlatBufferBuilder $builder, $NAV_SENSOR_TYPES)
+    {
+        $builder->addOffsetX(32, $NAV_SENSOR_TYPES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createNAV_SENSOR_TYPESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putSbyte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startNAV_SENSOR_TYPESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addTARGET_BODY_ID(FlatBufferBuilder $builder, $TARGET_BODY_ID)
+    {
+        $builder->addOffsetX(33, $TARGET_BODY_ID, 0);
     }
 
     /**

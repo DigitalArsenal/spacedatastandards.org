@@ -84,6 +84,22 @@ enum ppsStatus:
     ppsStatus_InvalidRequest = 3
     ppsStatus_Failed = 4
 
+/// How the solar array deploys, and whether it can be stowed again. Append new
+/// values only; never reorder or reuse existing values.
+enum ppsDeployableType:
+    /// Not stated.
+    ppsDeployableType_UNSPECIFIED = 0
+    /// Body-mounted or rigid: it does not deploy.
+    ppsDeployableType_FIXED = 1
+    /// Folded panels, deployed once.
+    ppsDeployableType_FOLDED_ONE_SHOT = 2
+    /// Rolled blanket, deployed once (ROSA, iROSA).
+    ppsDeployableType_ROLL_OUT_ONE_SHOT = 3
+    /// Rolled blanket that can be rolled up and deployed again.
+    ppsDeployableType_ROLL_OUT_RETRACTABLE = 4
+    /// Folded panels that can be stowed and deployed again.
+    ppsDeployableType_FOLDED_RETRACTABLE = 5
+
 class ppsPointingSegment
 
 class ppsSolarArray
@@ -173,13 +189,31 @@ class ppsSolarArray : flatbuffers.handle
     /// Fractional loss of output per year; 0 = none.
     def DEGRADATION_PER_YEAR() -> float:
         return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    /// How the array deploys, and whether it can be stowed again.
+    def DEPLOYABLE_TYPE() -> ppsDeployableType:
+        return ppsDeployableType(flatbuffers.field_uint8(buf_, pos_, 14, 0))
+    /// Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a
+    /// sample is this times its extension fraction.
+    def FULL_AREA_M2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, 0.0)
+    /// Rated number of deploy and retract cycles; 0 = not stated, or an array
+    /// that deploys once.
+    def RATED_DEPLOY_CYCLES() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 18, 0)
+    /// Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one
+    /// per output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =
+    /// fully deployed throughout.
+    def EXTENSION_FRACTION(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 20) + i * 8)
+    def EXTENSION_FRACTION_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 20)
 
 def GetRootAsppsSolarArray(buf:string): return ppsSolarArray { buf, flatbuffers.indirect(buf, 0) }
 
 struct ppsSolarArrayBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(5)
+        b_.StartObject(9)
         return this
     def add_AREA_M2(AREA_M2:float):
         b_.PrependFloat64Slot(0, AREA_M2, 0.0)
@@ -196,12 +230,31 @@ struct ppsSolarArrayBuilder:
     def add_DEGRADATION_PER_YEAR(DEGRADATION_PER_YEAR:float):
         b_.PrependFloat64Slot(4, DEGRADATION_PER_YEAR, 0.0)
         return this
+    def add_DEPLOYABLE_TYPE(DEPLOYABLE_TYPE:ppsDeployableType):
+        b_.PrependUint8Slot(5, DEPLOYABLE_TYPE, 0)
+        return this
+    def add_FULL_AREA_M2(FULL_AREA_M2:float):
+        b_.PrependFloat64Slot(6, FULL_AREA_M2, 0.0)
+        return this
+    def add_RATED_DEPLOY_CYCLES(RATED_DEPLOY_CYCLES:int):
+        b_.PrependUint32Slot(7, RATED_DEPLOY_CYCLES, 0)
+        return this
+    def add_EXTENSION_FRACTION(EXTENSION_FRACTION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, EXTENSION_FRACTION)
+        return this
     def end():
         return b_.EndObject()
 
 def ppsSolarArrayStartNORMALBODYVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(8, n_, 8)
 def ppsSolarArrayCreateNORMALBODYVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def ppsSolarArrayStartEXTENSIONFRACTIONVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def ppsSolarArrayCreateEXTENSIONFRACTIONVector(b_:flatbuffers.builder, v_:[float]):
     b_.StartVector(8, v_.length, 8)
     reverse(v_) e_: b_.PrependFloat64(e_)
     return b_.EndVector(v_.length)
@@ -580,13 +633,18 @@ class ppsTelemetry : flatbuffers.handle
         return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 42) + i * 8)
     def HOUSEKEEPING_SERVED_W_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 42)
+    /// Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed).
+    def SOLAR_ARRAY_EXTENSION_FRACTION(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 44) + i * 8)
+    def SOLAR_ARRAY_EXTENSION_FRACTION_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 44)
 
 def GetRootAsppsTelemetry(buf:string): return ppsTelemetry { buf, flatbuffers.indirect(buf, 0) }
 
 struct ppsTelemetryBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(20)
+        b_.StartObject(21)
         return this
     def add_SAMPLE_COUNT(SAMPLE_COUNT:int):
         b_.PrependUint32Slot(0, SAMPLE_COUNT, 0)
@@ -647,6 +705,9 @@ struct ppsTelemetryBuilder:
         return this
     def add_HOUSEKEEPING_SERVED_W(HOUSEKEEPING_SERVED_W:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(19, HOUSEKEEPING_SERVED_W)
+        return this
+    def add_SOLAR_ARRAY_EXTENSION_FRACTION(SOLAR_ARRAY_EXTENSION_FRACTION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(20, SOLAR_ARRAY_EXTENSION_FRACTION)
         return this
     def end():
         return b_.EndObject()
@@ -780,6 +841,13 @@ def ppsTelemetryCreateCURTAILEDPOWERWVector(b_:flatbuffers.builder, v_:[float]):
 def ppsTelemetryStartHOUSEKEEPINGSERVEDWVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(8, n_, 8)
 def ppsTelemetryCreateHOUSEKEEPINGSERVEDWVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def ppsTelemetryStartSOLARARRAYEXTENSIONFRACTIONVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def ppsTelemetryCreateSOLARARRAYEXTENSIONFRACTIONVector(b_:flatbuffers.builder, v_:[float]):
     b_.StartVector(8, v_.length, 8)
     reverse(v_) e_: b_.PrependFloat64(e_)
     return b_.EndVector(v_.length)

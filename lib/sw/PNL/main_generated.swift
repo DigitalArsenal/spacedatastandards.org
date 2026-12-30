@@ -66,6 +66,9 @@ public struct PNLPanel: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     static let PRESSURE_CENTER_M: VOffset = 30
     static let TRIANGLE_VERTICES_M: VOffset = 32
     static let LIFT_COEFFICIENT: VOffset = 34
+    static let EXTENSION_FRACTION: VOffset = 36
+    static let EXTENSION_EPOCHS_S: VOffset = 38
+    static let EXTENSION_SCHEDULE: VOffset = 40
   }
 
   ///  Stable panel identifier within the model.
@@ -112,7 +115,21 @@ public struct PNLPanel: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
   ///  Positive lift points away from the outward normal in the plane normal
   ///  to the relative velocity. Zero means no lift. Default zero.
   public var LIFT_COEFFICIENT: Double { let o = _accessor.offset(VT.LIFT_COEFFICIENT); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startPNLPanel(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 16) }
+  ///  Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The
+  ///  area exposed to drag and radiation pressure is AREA_M2 times this.
+  ///  Default 1: a panel that states nothing is at its full size. Applies
+  ///  wherever EXTENSION_SCHEDULE is absent.
+  public var EXTENSION_FRACTION: Double { let o = _accessor.offset(VT.EXTENSION_FRACTION); return o == 0 ? 1.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly
+  ///  increasing. Absent for a panel whose extension does not change.
+  public var EXTENSION_EPOCHS_S: FlatbufferVector<Double> { return _accessor.vector(at: VT.EXTENSION_EPOCHS_S, byteSize: 8) }
+  public func withUnsafePointerToExtensionEpochsS<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.EXTENSION_EPOCHS_S, body: body) }
+  ///  Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same
+  ///  length. Linear between two entries; the first holds before the schedule
+  ///  and the last after it.
+  public var EXTENSION_SCHEDULE: FlatbufferVector<Double> { return _accessor.vector(at: VT.EXTENSION_SCHEDULE, byteSize: 8) }
+  public func withUnsafePointerToExtensionSchedule<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.EXTENSION_SCHEDULE, body: body) }
+  public static func startPNLPanel(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 19) }
   public static func add(PANEL_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PANEL_ID, at: VT.PANEL_ID) }
   public static func add(AREA_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AREA_M2, def: 0.0, at: VT.AREA_M2) }
   public static func add(NORMAL_X: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORMAL_X, def: 0.0, at: VT.NORMAL_X) }
@@ -130,6 +147,9 @@ public struct PNLPanel: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
   public static func addVectorOf(PRESSURE_CENTER_M: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PRESSURE_CENTER_M, at: VT.PRESSURE_CENTER_M) }
   public static func addVectorOf(TRIANGLE_VERTICES_M: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRIANGLE_VERTICES_M, at: VT.TRIANGLE_VERTICES_M) }
   public static func add(LIFT_COEFFICIENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LIFT_COEFFICIENT, def: 0.0, at: VT.LIFT_COEFFICIENT) }
+  public static func add(EXTENSION_FRACTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXTENSION_FRACTION, def: 1.0, at: VT.EXTENSION_FRACTION) }
+  public static func addVectorOf(EXTENSION_EPOCHS_S: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EXTENSION_EPOCHS_S, at: VT.EXTENSION_EPOCHS_S) }
+  public static func addVectorOf(EXTENSION_SCHEDULE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EXTENSION_SCHEDULE, at: VT.EXTENSION_SCHEDULE) }
   public static func endPNLPanel(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPNLPanel(
     _ fbb: inout FlatBufferBuilder,
@@ -148,7 +168,10 @@ public struct PNLPanel: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     MATERIAL_NAMEOffset MATERIAL_NAME: Offset = Offset(),
     PRESSURE_CENTER_MVectorOffset PRESSURE_CENTER_M: Offset = Offset(),
     TRIANGLE_VERTICES_MVectorOffset TRIANGLE_VERTICES_M: Offset = Offset(),
-    LIFT_COEFFICIENT: Double = 0.0
+    LIFT_COEFFICIENT: Double = 0.0,
+    EXTENSION_FRACTION: Double = 1.0,
+    EXTENSION_EPOCHS_SVectorOffset EXTENSION_EPOCHS_S: Offset = Offset(),
+    EXTENSION_SCHEDULEVectorOffset EXTENSION_SCHEDULE: Offset = Offset()
   ) -> Offset {
     let __start = PNLPanel.startPNLPanel(&fbb)
     PNLPanel.add(PANEL_ID: PANEL_ID, &fbb)
@@ -167,6 +190,9 @@ public struct PNLPanel: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     PNLPanel.addVectorOf(PRESSURE_CENTER_M: PRESSURE_CENTER_M, &fbb)
     PNLPanel.addVectorOf(TRIANGLE_VERTICES_M: TRIANGLE_VERTICES_M, &fbb)
     PNLPanel.add(LIFT_COEFFICIENT: LIFT_COEFFICIENT, &fbb)
+    PNLPanel.add(EXTENSION_FRACTION: EXTENSION_FRACTION, &fbb)
+    PNLPanel.addVectorOf(EXTENSION_EPOCHS_S: EXTENSION_EPOCHS_S, &fbb)
+    PNLPanel.addVectorOf(EXTENSION_SCHEDULE: EXTENSION_SCHEDULE, &fbb)
     return PNLPanel.endPNLPanel(&fbb, start: __start)
   }
 
@@ -188,6 +214,9 @@ public struct PNLPanel: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     try _v.visit(field: VT.PRESSURE_CENTER_M, fieldName: "PRESSURE_CENTER_M", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.TRIANGLE_VERTICES_M, fieldName: "TRIANGLE_VERTICES_M", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.LIFT_COEFFICIENT, fieldName: "LIFT_COEFFICIENT", required: false, type: Double.self)
+    try _v.visit(field: VT.EXTENSION_FRACTION, fieldName: "EXTENSION_FRACTION", required: false, type: Double.self)
+    try _v.visit(field: VT.EXTENSION_EPOCHS_S, fieldName: "EXTENSION_EPOCHS_S", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.EXTENSION_SCHEDULE, fieldName: "EXTENSION_SCHEDULE", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     _v.finish()
   }
 }

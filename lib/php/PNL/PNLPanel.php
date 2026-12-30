@@ -229,22 +229,78 @@ class PNLPanel extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
     }
 
+    /// Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The
+    /// area exposed to drag and radiation pressure is AREA_M2 times this.
+    /// Default 1: a panel that states nothing is at its full size. Applies
+    /// wherever EXTENSION_SCHEDULE is absent.
+    /**
+     * @return double
+     */
+    public function getEXTENSION_FRACTION()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 1.0;
+    }
+
+    /// Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly
+    /// increasing. Absent for a panel whose extension does not change.
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getEXTENSION_EPOCHS_S($j)
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getEXTENSION_EPOCHS_SLength()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same
+    /// length. Linear between two entries; the first holds before the schedule
+    /// and the last after it.
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getEXTENSION_SCHEDULE($j)
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getEXTENSION_SCHEDULELength()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPNLPanel(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(16);
+        $builder->StartObject(19);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PNLPanel
      */
-    public static function createPNLPanel(FlatBufferBuilder $builder, $PANEL_ID, $AREA_M2, $NORMAL_X, $NORMAL_Y, $NORMAL_Z, $TRACKING_MODE, $SPECULAR_REFLECTIVITY, $DIFFUSE_REFLECTIVITY, $ABSORPTIVITY, $EMISSIVITY, $INSTANTANEOUS_RERADIATION, $DRAG_COEFFICIENT, $MATERIAL_NAME, $PRESSURE_CENTER_M, $TRIANGLE_VERTICES_M, $LIFT_COEFFICIENT)
+    public static function createPNLPanel(FlatBufferBuilder $builder, $PANEL_ID, $AREA_M2, $NORMAL_X, $NORMAL_Y, $NORMAL_Z, $TRACKING_MODE, $SPECULAR_REFLECTIVITY, $DIFFUSE_REFLECTIVITY, $ABSORPTIVITY, $EMISSIVITY, $INSTANTANEOUS_RERADIATION, $DRAG_COEFFICIENT, $MATERIAL_NAME, $PRESSURE_CENTER_M, $TRIANGLE_VERTICES_M, $LIFT_COEFFICIENT, $EXTENSION_FRACTION, $EXTENSION_EPOCHS_S, $EXTENSION_SCHEDULE)
     {
-        $builder->startObject(16);
+        $builder->startObject(19);
         self::addPANEL_ID($builder, $PANEL_ID);
         self::addAREA_M2($builder, $AREA_M2);
         self::addNORMAL_X($builder, $NORMAL_X);
@@ -261,6 +317,9 @@ class PNLPanel extends Table
         self::addPRESSURE_CENTER_M($builder, $PRESSURE_CENTER_M);
         self::addTRIANGLE_VERTICES_M($builder, $TRIANGLE_VERTICES_M);
         self::addLIFT_COEFFICIENT($builder, $LIFT_COEFFICIENT);
+        self::addEXTENSION_FRACTION($builder, $EXTENSION_FRACTION);
+        self::addEXTENSION_EPOCHS_S($builder, $EXTENSION_EPOCHS_S);
+        self::addEXTENSION_SCHEDULE($builder, $EXTENSION_SCHEDULE);
         $o = $builder->endObject();
         return $o;
     }
@@ -471,6 +530,84 @@ class PNLPanel extends Table
     public static function addLIFT_COEFFICIENT(FlatBufferBuilder $builder, $LIFT_COEFFICIENT)
     {
         $builder->addDoubleX(15, $LIFT_COEFFICIENT, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addEXTENSION_FRACTION(FlatBufferBuilder $builder, $EXTENSION_FRACTION)
+    {
+        $builder->addDoubleX(16, $EXTENSION_FRACTION, 1.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addEXTENSION_EPOCHS_S(FlatBufferBuilder $builder, $EXTENSION_EPOCHS_S)
+    {
+        $builder->addOffsetX(17, $EXTENSION_EPOCHS_S, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createEXTENSION_EPOCHS_SVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startEXTENSION_EPOCHS_SVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addEXTENSION_SCHEDULE(FlatBufferBuilder $builder, $EXTENSION_SCHEDULE)
+    {
+        $builder->addOffsetX(18, $EXTENSION_SCHEDULE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createEXTENSION_SCHEDULEVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startEXTENSION_SCHEDULEVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
     }
 
     /**

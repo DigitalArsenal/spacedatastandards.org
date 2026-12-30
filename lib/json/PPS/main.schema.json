@@ -133,6 +133,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "LEO", "MEO", "GEO", "HEO", "HIGH_INCLINATION_GSO", "SUPER_SYNCHRONOUS", "LUNAR_LOW_ORBIT", "DISTANT_RETROGRADE", "NRHO", "HALO", "LISSAJOUS", "LYAPUNOV", "LAGRANGE_SHORT_PERIOD", "LAGRANGE_LONG_PERIOD", "CYCLER", "RESONANT_MULTIBODY", "HELIOCENTRIC"]
     },
+    "catUnRegistrationStatus" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "REGISTERED", "UNREGISTERED", "PENDING_NOTIFICATION", "EXEMPT_DEBRIS"]
+    },
     "dataAvailability" : {
       "type" : "string",
       "enum": ["NO_CURRENT_ELEMENTS", "NO_INITIAL_ELEMENTS", "NO_ELEMENTS_AVAILABLE", "OK"]
@@ -188,6 +192,10 @@
     "ppsStatus" : {
       "type" : "string",
       "enum": ["Pending", "Nominal", "Degraded", "InvalidRequest", "Failed"]
+    },
+    "ppsDeployableType" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "FIXED", "FOLDED_ONE_SHOT", "ROLL_OUT_ONE_SHOT", "ROLL_OUT_RETRACTABLE", "FOLDED_RETRACTABLE"]
     },
     "attitudeState" : {
       "type" : "object",
@@ -2175,6 +2183,22 @@
         "ORBIT_CLASS" : {
                 "$ref" : "#/definitions/catOrbitClass",
                 "description" : "High-level orbital regime or multi-body orbit family classification."
+              },
+        "UN_REGISTRATION_STATUS" : {
+                "$ref" : "#/definitions/catUnRegistrationStatus",
+                "description" : "Standing under the UN Registration Convention."
+              },
+        "UN_STATE_OF_REGISTRY" : {
+                "type" : "string",
+                "description" : "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+              },
+        "UN_REGISTRATION_DOC" : {
+                "type" : "string",
+                "description" : "Symbol of the UN document that registers the object, e.g.\n\"ST/SG/SER.E/1142\"."
+              },
+        "UN_REGISTRATION_DATE" : {
+                "type" : "string",
+                "description" : "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
               }
       },
       "additionalProperties" : false
@@ -3011,6 +3035,22 @@
         "DEGRADATION_PER_YEAR" : {
                 "type" : "number",
                 "description" : "Fractional loss of output per year; 0 = none."
+              },
+        "DEPLOYABLE_TYPE" : {
+                "$ref" : "#/definitions/ppsDeployableType",
+                "description" : "How the array deploys, and whether it can be stowed again."
+              },
+        "FULL_AREA_M2" : {
+                "type" : "number",
+                "description" : "Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a\nsample is this times its extension fraction."
+              },
+        "RATED_DEPLOY_CYCLES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Rated number of deploy and retract cycles; 0 = not stated, or an array\nthat deploys once."
+              },
+        "EXTENSION_FRACTION" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one\nper output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =\nfully deployed throughout."
               }
       },
       "additionalProperties" : false
@@ -3253,6 +3293,10 @@
         "HOUSEKEEPING_SERVED_W" : {
                 "type" : "array", "items" : {"type" : "number"},
                 "description" : "Essential housekeeping power served, W."
+              },
+        "SOLAR_ARRAY_EXTENSION_FRACTION" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed)."
               }
       },
       "additionalProperties" : false

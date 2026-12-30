@@ -7,60 +7,66 @@ import "strconv"
 type VehicleType int8
 
 const (
-	VehicleTypeMBT         VehicleType = 0
-	VehicleTypeLIGHT_TANK  VehicleType = 1
-	VehicleTypeIFV         VehicleType = 2
-	VehicleTypeAPC         VehicleType = 3
-	VehicleTypeSPAA        VehicleType = 4
-	VehicleTypeSPG         VehicleType = 5
-	VehicleTypeMLRS        VehicleType = 6
-	VehicleTypeRECON       VehicleType = 7
-	VehicleTypeTRUCK       VehicleType = 8
-	VehicleTypeJEEP        VehicleType = 9
-	VehicleTypeMRAP        VehicleType = 10
-	VehicleTypeENGINEERING VehicleType = 11
-	VehicleTypeRECOVERY    VehicleType = 12
-	VehicleTypeAAA         VehicleType = 13
-	VehicleTypeSAM         VehicleType = 14
-	VehicleTypeRADAR       VehicleType = 15
+	VehicleTypeMBT                   VehicleType = 0
+	VehicleTypeLIGHT_TANK            VehicleType = 1
+	VehicleTypeIFV                   VehicleType = 2
+	VehicleTypeAPC                   VehicleType = 3
+	VehicleTypeSPAA                  VehicleType = 4
+	VehicleTypeSPG                   VehicleType = 5
+	VehicleTypeMLRS                  VehicleType = 6
+	VehicleTypeRECON                 VehicleType = 7
+	VehicleTypeTRUCK                 VehicleType = 8
+	VehicleTypeJEEP                  VehicleType = 9
+	VehicleTypeMRAP                  VehicleType = 10
+	VehicleTypeENGINEERING           VehicleType = 11
+	VehicleTypeRECOVERY              VehicleType = 12
+	VehicleTypeAAA                   VehicleType = 13
+	VehicleTypeSAM                   VehicleType = 14
+	VehicleTypeRADAR                 VehicleType = 15
+	VehicleTypeLUNAR_TERRAIN_VEHICLE VehicleType = 16
+	VehicleTypePLANETARY_ROVER       VehicleType = 17
 )
 
 var EnumNamesVehicleType = map[VehicleType]string{
-	VehicleTypeMBT:         "MBT",
-	VehicleTypeLIGHT_TANK:  "LIGHT_TANK",
-	VehicleTypeIFV:         "IFV",
-	VehicleTypeAPC:         "APC",
-	VehicleTypeSPAA:        "SPAA",
-	VehicleTypeSPG:         "SPG",
-	VehicleTypeMLRS:        "MLRS",
-	VehicleTypeRECON:       "RECON",
-	VehicleTypeTRUCK:       "TRUCK",
-	VehicleTypeJEEP:        "JEEP",
-	VehicleTypeMRAP:        "MRAP",
-	VehicleTypeENGINEERING: "ENGINEERING",
-	VehicleTypeRECOVERY:    "RECOVERY",
-	VehicleTypeAAA:         "AAA",
-	VehicleTypeSAM:         "SAM",
-	VehicleTypeRADAR:       "RADAR",
+	VehicleTypeMBT:                   "MBT",
+	VehicleTypeLIGHT_TANK:            "LIGHT_TANK",
+	VehicleTypeIFV:                   "IFV",
+	VehicleTypeAPC:                   "APC",
+	VehicleTypeSPAA:                  "SPAA",
+	VehicleTypeSPG:                   "SPG",
+	VehicleTypeMLRS:                  "MLRS",
+	VehicleTypeRECON:                 "RECON",
+	VehicleTypeTRUCK:                 "TRUCK",
+	VehicleTypeJEEP:                  "JEEP",
+	VehicleTypeMRAP:                  "MRAP",
+	VehicleTypeENGINEERING:           "ENGINEERING",
+	VehicleTypeRECOVERY:              "RECOVERY",
+	VehicleTypeAAA:                   "AAA",
+	VehicleTypeSAM:                   "SAM",
+	VehicleTypeRADAR:                 "RADAR",
+	VehicleTypeLUNAR_TERRAIN_VEHICLE: "LUNAR_TERRAIN_VEHICLE",
+	VehicleTypePLANETARY_ROVER:       "PLANETARY_ROVER",
 }
 
 var EnumValuesVehicleType = map[string]VehicleType{
-	"MBT":         VehicleTypeMBT,
-	"LIGHT_TANK":  VehicleTypeLIGHT_TANK,
-	"IFV":         VehicleTypeIFV,
-	"APC":         VehicleTypeAPC,
-	"SPAA":        VehicleTypeSPAA,
-	"SPG":         VehicleTypeSPG,
-	"MLRS":        VehicleTypeMLRS,
-	"RECON":       VehicleTypeRECON,
-	"TRUCK":       VehicleTypeTRUCK,
-	"JEEP":        VehicleTypeJEEP,
-	"MRAP":        VehicleTypeMRAP,
-	"ENGINEERING": VehicleTypeENGINEERING,
-	"RECOVERY":    VehicleTypeRECOVERY,
-	"AAA":         VehicleTypeAAA,
-	"SAM":         VehicleTypeSAM,
-	"RADAR":       VehicleTypeRADAR,
+	"MBT":                   VehicleTypeMBT,
+	"LIGHT_TANK":            VehicleTypeLIGHT_TANK,
+	"IFV":                   VehicleTypeIFV,
+	"APC":                   VehicleTypeAPC,
+	"SPAA":                  VehicleTypeSPAA,
+	"SPG":                   VehicleTypeSPG,
+	"MLRS":                  VehicleTypeMLRS,
+	"RECON":                 VehicleTypeRECON,
+	"TRUCK":                 VehicleTypeTRUCK,
+	"JEEP":                  VehicleTypeJEEP,
+	"MRAP":                  VehicleTypeMRAP,
+	"ENGINEERING":           VehicleTypeENGINEERING,
+	"RECOVERY":              VehicleTypeRECOVERY,
+	"AAA":                   VehicleTypeAAA,
+	"SAM":                   VehicleTypeSAM,
+	"RADAR":                 VehicleTypeRADAR,
+	"LUNAR_TERRAIN_VEHICLE": VehicleTypeLUNAR_TERRAIN_VEHICLE,
+	"PLANETARY_ROVER":       VehicleTypePLANETARY_ROVER,
 }
 
 func (v VehicleType) String() string {

@@ -54,23 +54,56 @@ public final class ppsSolarArray extends com.google.flatbuffers.Table {
    * Fractional loss of output per year; 0 = none.
    */
   public double DEGRADATION_PER_YEAR() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * How the array deploys, and whether it can be stowed again.
+   */
+  public int DEPLOYABLE_TYPE() { int o = __offset(14); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  /**
+   * Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a
+   * sample is this times its extension fraction.
+   */
+  public double FULL_AREA_M2() { int o = __offset(16); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Rated number of deploy and retract cycles; 0 = not stated, or an array
+   * that deploys once.
+   */
+  public long RATED_DEPLOY_CYCLES() { int o = __offset(18); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  /**
+   * Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one
+   * per output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =
+   * fully deployed throughout.
+   */
+  public double EXTENSION_FRACTION(int j) { int o = __offset(20); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int EXTENSION_FRACTIONLength() { int o = __offset(20); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector extensionFractionVector() { return extensionFractionVector(new DoubleVector()); }
+  public DoubleVector extensionFractionVector(DoubleVector obj) { int o = __offset(20); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer EXTENSION_FRACTIONAsByteBuffer() { return __vector_as_bytebuffer(20, 8); }
+  public ByteBuffer EXTENSION_FRACTIONInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 8); }
 
   public static int createppsSolarArray(FlatBufferBuilder builder,
       double AREA_M2,
       double EFFICIENCY,
       double SOLAR_CONSTANT_W_M2,
       int NORMAL_BODYOffset,
-      double DEGRADATION_PER_YEAR) {
-    builder.startTable(5);
+      double DEGRADATION_PER_YEAR,
+      int DEPLOYABLE_TYPE,
+      double FULL_AREA_M2,
+      long RATED_DEPLOY_CYCLES,
+      int EXTENSION_FRACTIONOffset) {
+    builder.startTable(9);
+    ppsSolarArray.addFullAreaM2(builder, FULL_AREA_M2);
     ppsSolarArray.addDegradationPerYear(builder, DEGRADATION_PER_YEAR);
     ppsSolarArray.addSolarConstantWM2(builder, SOLAR_CONSTANT_W_M2);
     ppsSolarArray.addEfficiency(builder, EFFICIENCY);
     ppsSolarArray.addAreaM2(builder, AREA_M2);
+    ppsSolarArray.addExtensionFraction(builder, EXTENSION_FRACTIONOffset);
+    ppsSolarArray.addRatedDeployCycles(builder, RATED_DEPLOY_CYCLES);
     ppsSolarArray.addNormalBody(builder, NORMAL_BODYOffset);
+    ppsSolarArray.addDeployableType(builder, DEPLOYABLE_TYPE);
     return ppsSolarArray.endppsSolarArray(builder);
   }
 
-  public static void startppsSolarArray(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startppsSolarArray(FlatBufferBuilder builder) { builder.startTable(9); }
   public static void addAreaM2(FlatBufferBuilder builder, double AREA_M2) { builder.addDouble(0, AREA_M2, 0.0); }
   public static void addEfficiency(FlatBufferBuilder builder, double EFFICIENCY) { builder.addDouble(1, EFFICIENCY, 0.0); }
   public static void addSolarConstantWM2(FlatBufferBuilder builder, double SOLAR_CONSTANT_W_M2) { builder.addDouble(2, SOLAR_CONSTANT_W_M2, 0.0); }
@@ -78,6 +111,12 @@ public final class ppsSolarArray extends com.google.flatbuffers.Table {
   public static int createNormalBodyVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
   public static void startNormalBodyVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
   public static void addDegradationPerYear(FlatBufferBuilder builder, double DEGRADATION_PER_YEAR) { builder.addDouble(4, DEGRADATION_PER_YEAR, 0.0); }
+  public static void addDeployableType(FlatBufferBuilder builder, int DEPLOYABLE_TYPE) { builder.addByte(5, (byte) DEPLOYABLE_TYPE, (byte) 0); }
+  public static void addFullAreaM2(FlatBufferBuilder builder, double FULL_AREA_M2) { builder.addDouble(6, FULL_AREA_M2, 0.0); }
+  public static void addRatedDeployCycles(FlatBufferBuilder builder, long RATED_DEPLOY_CYCLES) { builder.addInt(7, (int) RATED_DEPLOY_CYCLES, (int) 0L); }
+  public static void addExtensionFraction(FlatBufferBuilder builder, int EXTENSION_FRACTIONOffset) { builder.addOffset(8, EXTENSION_FRACTIONOffset, 0); }
+  public static int createExtensionFractionVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startExtensionFractionVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
   public static int endppsSolarArray(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

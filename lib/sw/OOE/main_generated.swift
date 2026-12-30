@@ -46,8 +46,12 @@ public enum eventCategory: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
   case berth = 19
   ///  A berthed spacecraft leaves
   case unberth = 20
+  ///  A deployable appendage such as a solar array is retracted or stowed
+  case retraction = 21
+  ///  A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far
+  case partialDeployment = 22
 
-  public static var max: eventCategory { return .unberth }
+  public static var max: eventCategory { return .partialDeployment }
   public static var min: eventCategory { return .anomaly }
 }
 
@@ -279,6 +283,7 @@ public struct OOE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let OPERATIONAL_CONSTRAINTS: VOffset = 110
     static let NEXT_UPDATE_DUE: VOffset = 112
     static let SOURCE_CITATION: VOffset = 114
+    static let EXTENSION_FRACTION: VOffset = 116
   }
 
   ///  Unique identifier
@@ -431,7 +436,10 @@ public struct OOE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Where the event was read: a citation or an address
   public var SOURCE_CITATION: String? { let o = _accessor.offset(VT.SOURCE_CITATION); return o == 0 ? nil : _accessor.string(at: o) }
   public var SOURCE_CITATIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_CITATION) }
-  public static func startOOE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 56) }
+  ///  Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for
+  ///  DEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated
+  public var EXTENSION_FRACTION: Double { let o = _accessor.offset(VT.EXTENSION_FRACTION); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startOOE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 57) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(SAT_NO: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAT_NO, def: 0, at: VT.SAT_NO) }
   public static func add(ORIG_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIG_OBJECT_ID, at: VT.ORIG_OBJECT_ID) }
@@ -490,6 +498,7 @@ public struct OOE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(OPERATIONAL_CONSTRAINTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OPERATIONAL_CONSTRAINTS, at: VT.OPERATIONAL_CONSTRAINTS) }
   public static func add(NEXT_UPDATE_DUE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NEXT_UPDATE_DUE, at: VT.NEXT_UPDATE_DUE) }
   public static func add(SOURCE_CITATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_CITATION, at: VT.SOURCE_CITATION) }
+  public static func add(EXTENSION_FRACTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXTENSION_FRACTION, def: .nan, at: VT.EXTENSION_FRACTION) }
   public static func endOOE(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOOE(
     _ fbb: inout FlatBufferBuilder,
@@ -548,7 +557,8 @@ public struct OOE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SPACECRAFT_SAFETY_STATEOffset SPACECRAFT_SAFETY_STATE: Offset = Offset(),
     OPERATIONAL_CONSTRAINTSVectorOffset OPERATIONAL_CONSTRAINTS: Offset = Offset(),
     NEXT_UPDATE_DUEOffset NEXT_UPDATE_DUE: Offset = Offset(),
-    SOURCE_CITATIONOffset SOURCE_CITATION: Offset = Offset()
+    SOURCE_CITATIONOffset SOURCE_CITATION: Offset = Offset(),
+    EXTENSION_FRACTION: Double = .nan
   ) -> Offset {
     let __start = OOE.startOOE(&fbb)
     OOE.add(ID: ID, &fbb)
@@ -607,6 +617,7 @@ public struct OOE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     OOE.addVectorOf(OPERATIONAL_CONSTRAINTS: OPERATIONAL_CONSTRAINTS, &fbb)
     OOE.add(NEXT_UPDATE_DUE: NEXT_UPDATE_DUE, &fbb)
     OOE.add(SOURCE_CITATION: SOURCE_CITATION, &fbb)
+    OOE.add(EXTENSION_FRACTION: EXTENSION_FRACTION, &fbb)
     return OOE.endOOE(&fbb, start: __start)
   }
 
@@ -668,6 +679,7 @@ public struct OOE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.OPERATIONAL_CONSTRAINTS, fieldName: "OPERATIONAL_CONSTRAINTS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.NEXT_UPDATE_DUE, fieldName: "NEXT_UPDATE_DUE", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SOURCE_CITATION, fieldName: "SOURCE_CITATION", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EXTENSION_FRACTION, fieldName: "EXTENSION_FRACTION", required: false, type: Double.self)
     _v.finish()
   }
 }

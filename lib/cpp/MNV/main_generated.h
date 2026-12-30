@@ -550,7 +550,10 @@ struct MNV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_EXECUTION_SIGMA_MAGNITUDE_FIXED = 96,
     VT_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = 98,
     VT_EXECUTION_SIGMA_POINTING_FIXED = 100,
-    VT_EXECUTION_SIGMA_POINTING_PROPORTIONAL = 102
+    VT_EXECUTION_SIGMA_POINTING_PROPORTIONAL = 102,
+    VT_AUTONOMOUSLY_COMPUTED = 104,
+    VT_AUTONOMY_LEVEL = 106,
+    VT_NAV_SENSOR_SOURCE = 108
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -756,6 +759,18 @@ struct MNV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double EXECUTION_SIGMA_POINTING_PROPORTIONAL() const {
     return GetField<double>(VT_EXECUTION_SIGMA_POINTING_PROPORTIONAL, std::numeric_limits<double>::quiet_NaN());
   }
+  /// True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.
+  bool AUTONOMOUSLY_COMPUTED() const {
+    return GetField<uint8_t>(VT_AUTONOMOUSLY_COMPUTED, 0) != 0;
+  }
+  /// Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.
+  uint8_t AUTONOMY_LEVEL() const {
+    return GetField<uint8_t>(VT_AUTONOMY_LEVEL, 0);
+  }
+  /// Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
+  const ::flatbuffers::String *NAV_SENSOR_SOURCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NAV_SENSOR_SOURCE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -837,6 +852,10 @@ struct MNV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, 8) &&
            VerifyField<double>(verifier, VT_EXECUTION_SIGMA_POINTING_FIXED, 8) &&
            VerifyField<double>(verifier, VT_EXECUTION_SIGMA_POINTING_PROPORTIONAL, 8) &&
+           VerifyField<uint8_t>(verifier, VT_AUTONOMOUSLY_COMPUTED, 1) &&
+           VerifyField<uint8_t>(verifier, VT_AUTONOMY_LEVEL, 1) &&
+           VerifyOffset(verifier, VT_NAV_SENSOR_SOURCE) &&
+           verifier.VerifyString(NAV_SENSOR_SOURCE()) &&
            verifier.EndTable();
   }
 };
@@ -995,6 +1014,15 @@ struct MNVBuilder {
   void add_EXECUTION_SIGMA_POINTING_PROPORTIONAL(double EXECUTION_SIGMA_POINTING_PROPORTIONAL) {
     fbb_.AddElement<double>(MNV::VT_EXECUTION_SIGMA_POINTING_PROPORTIONAL, EXECUTION_SIGMA_POINTING_PROPORTIONAL, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_AUTONOMOUSLY_COMPUTED(bool AUTONOMOUSLY_COMPUTED) {
+    fbb_.AddElement<uint8_t>(MNV::VT_AUTONOMOUSLY_COMPUTED, static_cast<uint8_t>(AUTONOMOUSLY_COMPUTED), 0);
+  }
+  void add_AUTONOMY_LEVEL(uint8_t AUTONOMY_LEVEL) {
+    fbb_.AddElement<uint8_t>(MNV::VT_AUTONOMY_LEVEL, AUTONOMY_LEVEL, 0);
+  }
+  void add_NAV_SENSOR_SOURCE(::flatbuffers::Offset<::flatbuffers::String> NAV_SENSOR_SOURCE) {
+    fbb_.AddOffset(MNV::VT_NAV_SENSOR_SOURCE, NAV_SENSOR_SOURCE);
+  }
   explicit MNVBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1057,7 +1085,10 @@ inline ::flatbuffers::Offset<MNV> CreateMNV(
     double EXECUTION_SIGMA_MAGNITUDE_FIXED = std::numeric_limits<double>::quiet_NaN(),
     double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = std::numeric_limits<double>::quiet_NaN(),
     double EXECUTION_SIGMA_POINTING_FIXED = std::numeric_limits<double>::quiet_NaN(),
-    double EXECUTION_SIGMA_POINTING_PROPORTIONAL = std::numeric_limits<double>::quiet_NaN()) {
+    double EXECUTION_SIGMA_POINTING_PROPORTIONAL = std::numeric_limits<double>::quiet_NaN(),
+    bool AUTONOMOUSLY_COMPUTED = false,
+    uint8_t AUTONOMY_LEVEL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> NAV_SENSOR_SOURCE = 0) {
   MNVBuilder builder_(_fbb);
   builder_.add_EXECUTION_SIGMA_POINTING_PROPORTIONAL(EXECUTION_SIGMA_POINTING_PROPORTIONAL);
   builder_.add_EXECUTION_SIGMA_POINTING_FIXED(EXECUTION_SIGMA_POINTING_FIXED);
@@ -1078,6 +1109,7 @@ inline ::flatbuffers::Offset<MNV> CreateMNV(
   builder_.add_MANEUVER_UNC(MANEUVER_UNC);
   builder_.add_TOTAL_BURN_TIME(TOTAL_BURN_TIME);
   builder_.add_CHARACTERIZATION_UNC(CHARACTERIZATION_UNC);
+  builder_.add_NAV_SENSOR_SOURCE(NAV_SENSOR_SOURCE);
   builder_.add_PROVENANCE(PROVENANCE);
   builder_.add_TRANSACTION_ID(TRANSACTION_ID);
   builder_.add_SOURCED_DATA_TYPES(SOURCED_DATA_TYPES);
@@ -1106,6 +1138,8 @@ inline ::flatbuffers::Offset<MNV> CreateMNV(
   builder_.add_SAT_NO(SAT_NO);
   builder_.add_ID(ID);
   builder_.add_NUM_ACCEL_POINTS(NUM_ACCEL_POINTS);
+  builder_.add_AUTONOMY_LEVEL(AUTONOMY_LEVEL);
+  builder_.add_AUTONOMOUSLY_COMPUTED(AUTONOMOUSLY_COMPUTED);
   builder_.add_UCT(UCT);
   builder_.add_CHARACTERIZATION(CHARACTERIZATION);
   builder_.add_STATUS(STATUS);
@@ -1163,7 +1197,10 @@ inline ::flatbuffers::Offset<MNV> CreateMNVDirect(
     double EXECUTION_SIGMA_MAGNITUDE_FIXED = std::numeric_limits<double>::quiet_NaN(),
     double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = std::numeric_limits<double>::quiet_NaN(),
     double EXECUTION_SIGMA_POINTING_FIXED = std::numeric_limits<double>::quiet_NaN(),
-    double EXECUTION_SIGMA_POINTING_PROPORTIONAL = std::numeric_limits<double>::quiet_NaN()) {
+    double EXECUTION_SIGMA_POINTING_PROPORTIONAL = std::numeric_limits<double>::quiet_NaN(),
+    bool AUTONOMOUSLY_COMPUTED = false,
+    uint8_t AUTONOMY_LEVEL = 0,
+    const char *NAV_SENSOR_SOURCE = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ORIG_OBJECT_ID__ = ORIG_OBJECT_ID ? _fbb.CreateString(ORIG_OBJECT_ID) : 0;
   auto ON_ORBIT__ = ON_ORBIT ? _fbb.CreateString(ON_ORBIT) : 0;
@@ -1186,6 +1223,7 @@ inline ::flatbuffers::Offset<MNV> CreateMNVDirect(
   auto SOURCED_DATA__ = SOURCED_DATA ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*SOURCED_DATA) : 0;
   auto SOURCED_DATA_TYPES__ = SOURCED_DATA_TYPES ? _fbb.CreateString(SOURCED_DATA_TYPES) : 0;
   auto TRANSACTION_ID__ = TRANSACTION_ID ? _fbb.CreateString(TRANSACTION_ID) : 0;
+  auto NAV_SENSOR_SOURCE__ = NAV_SENSOR_SOURCE ? _fbb.CreateString(NAV_SENSOR_SOURCE) : 0;
   return CreateMNV(
       _fbb,
       ID__,
@@ -1237,7 +1275,10 @@ inline ::flatbuffers::Offset<MNV> CreateMNVDirect(
       EXECUTION_SIGMA_MAGNITUDE_FIXED,
       EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL,
       EXECUTION_SIGMA_POINTING_FIXED,
-      EXECUTION_SIGMA_POINTING_PROPORTIONAL);
+      EXECUTION_SIGMA_POINTING_PROPORTIONAL,
+      AUTONOMOUSLY_COMPUTED,
+      AUTONOMY_LEVEL,
+      NAV_SENSOR_SOURCE__);
 }
 
 inline const MNV *GetMNV(const void *buf) {

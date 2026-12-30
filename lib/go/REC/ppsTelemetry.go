@@ -845,8 +845,48 @@ func (rcv *ppsTelemetry) MutateHousekeepingServedW(j int, n float64) bool {
 	return rcv.MutateHOUSEKEEPING_SERVED_W(j, n)
 }
 
+/// Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed).
+func (rcv *ppsTelemetry) SOLAR_ARRAY_EXTENSION_FRACTION(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *ppsTelemetry) SolarArrayExtensionFraction(j int) float64 {
+	return rcv.SOLAR_ARRAY_EXTENSION_FRACTION(j)
+}
+
+func (rcv *ppsTelemetry) SOLAR_ARRAY_EXTENSION_FRACTIONLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ppsTelemetry) SolarArrayExtensionFractionLength() int {
+	return rcv.SOLAR_ARRAY_EXTENSION_FRACTIONLength()
+}
+
+/// Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed).
+func (rcv *ppsTelemetry) MutateSOLAR_ARRAY_EXTENSION_FRACTION(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *ppsTelemetry) MutateSolarArrayExtensionFraction(j int, n float64) bool {
+	return rcv.MutateSOLAR_ARRAY_EXTENSION_FRACTION(j, n)
+}
+
 func ppsTelemetryStart(builder *flatbuffers.Builder) {
-	builder.StartObject(20)
+	builder.StartObject(21)
 }
 func ppsTelemetryAddSAMPLE_COUNT(builder *flatbuffers.Builder, SAMPLE_COUNT uint32) {
 	builder.PrependUint32Slot(0, SAMPLE_COUNT, 0)
@@ -1081,6 +1121,18 @@ func ppsTelemetryStartHOUSEKEEPING_SERVED_WVector(builder *flatbuffers.Builder, 
 }
 func ppsTelemetryStartHousekeepingServedWVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return ppsTelemetryStartHOUSEKEEPING_SERVED_WVector(builder, numElems)
+}
+func ppsTelemetryAddSOLAR_ARRAY_EXTENSION_FRACTION(builder *flatbuffers.Builder, SOLAR_ARRAY_EXTENSION_FRACTION flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(20, flatbuffers.UOffsetT(SOLAR_ARRAY_EXTENSION_FRACTION), 0)
+}
+func ppsTelemetryAddSolarArrayExtensionFraction(builder *flatbuffers.Builder, SOLAR_ARRAY_EXTENSION_FRACTION flatbuffers.UOffsetT) {
+	ppsTelemetryAddSOLAR_ARRAY_EXTENSION_FRACTION(builder, SOLAR_ARRAY_EXTENSION_FRACTION)
+}
+func ppsTelemetryStartSOLAR_ARRAY_EXTENSION_FRACTIONVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func ppsTelemetryStartSolarArrayExtensionFractionVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ppsTelemetryStartSOLAR_ARRAY_EXTENSION_FRACTIONVector(builder, numElems)
 }
 func ppsTelemetryEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

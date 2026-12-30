@@ -84,6 +84,30 @@ public enum catOrbitClass: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
 }
 
 
+///  Standing of the object under the UN Registration Convention, as the UNOOSA
+///  register shows it. ORDINALS ARE WIRE VALUES. Append new values only.
+public enum catUnRegistrationStatus: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not checked, or not stated.
+  case unspecified = 0
+  ///  Found in the register.
+  case registered = 1
+  ///  Looked for in the register and not found. The register lags launches, so
+  ///  this is not by itself a breach of the Convention.
+  case unregistered = 2
+  ///  The State of registry has said it will notify the UN, or its notification
+  ///  is not published yet.
+  case pendingNotification = 3
+  ///  Debris, which States do not register one by one.
+  case exemptDebris = 4
+
+  public static var max: catUnRegistrationStatus { return .exemptDebris }
+  public static var min: catUnRegistrationStatus { return .unspecified }
+}
+
+
 public enum dataAvailability: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   public typealias T = Int8
   public static var byteSize: Int { return MemoryLayout<Int8>.size }
@@ -365,6 +389,10 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let OPERATIONAL_CONTROL_EPM_ID: VOffset = 80
     static let FILING_GROUP_ID: VOffset = 82
     static let ORBIT_CLASS: VOffset = 84
+    static let UN_REGISTRATION_STATUS: VOffset = 86
+    static let UN_STATE_OF_REGISTRY: VOffset = 88
+    static let UN_REGISTRATION_DOC: VOffset = 90
+    static let UN_REGISTRATION_DATE: VOffset = 92
   }
 
   ///  Satellite Name(s)
@@ -501,7 +529,20 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var FILING_GROUP_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FILING_GROUP_ID) }
   ///  High-level orbital regime or multi-body orbit family classification.
   public var ORBIT_CLASS: catOrbitClass { let o = _accessor.offset(VT.ORBIT_CLASS); return o == 0 ? .unspecified : catOrbitClass(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
-  public static func startCAT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 41) }
+  ///  Standing under the UN Registration Convention.
+  public var UN_REGISTRATION_STATUS: catUnRegistrationStatus { let o = _accessor.offset(VT.UN_REGISTRATION_STATUS); return o == 0 ? .unspecified : catUnRegistrationStatus(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  State of registry as UNOOSA gives it, code or name. It may be another
+  ///  State than OWNER. Empty when the object is not registered.
+  public var UN_STATE_OF_REGISTRY: String? { let o = _accessor.offset(VT.UN_STATE_OF_REGISTRY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var UN_STATE_OF_REGISTRYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.UN_STATE_OF_REGISTRY) }
+  ///  Symbol of the UN document that registers the object, e.g.
+  ///  "ST/SG/SER.E/1142".
+  public var UN_REGISTRATION_DOC: String? { let o = _accessor.offset(VT.UN_REGISTRATION_DOC); return o == 0 ? nil : _accessor.string(at: o) }
+  public var UN_REGISTRATION_DOCSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.UN_REGISTRATION_DOC) }
+  ///  Date of registration with UNOOSA [year-month-day] (ISO 8601).
+  public var UN_REGISTRATION_DATE: String? { let o = _accessor.offset(VT.UN_REGISTRATION_DATE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var UN_REGISTRATION_DATESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.UN_REGISTRATION_DATE) }
+  public static func startCAT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 45) }
   public static func add(OBJECT_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_NAME, at: VT.OBJECT_NAME) }
   public static func add(OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_ID, at: VT.OBJECT_ID) }
   public static func add(NORAD_CAT_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORAD_CAT_ID, def: 0, at: VT.NORAD_CAT_ID) }
@@ -544,6 +585,10 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(OPERATIONAL_CONTROL_EPM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OPERATIONAL_CONTROL_EPM_ID, at: VT.OPERATIONAL_CONTROL_EPM_ID) }
   public static func add(FILING_GROUP_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FILING_GROUP_ID, at: VT.FILING_GROUP_ID) }
   public static func add(ORBIT_CLASS: catOrbitClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ORBIT_CLASS.rawValue, def: 0, at: VT.ORBIT_CLASS) }
+  public static func add(UN_REGISTRATION_STATUS: catUnRegistrationStatus, _ fbb: inout FlatBufferBuilder) { fbb.add(element: UN_REGISTRATION_STATUS.rawValue, def: 0, at: VT.UN_REGISTRATION_STATUS) }
+  public static func add(UN_STATE_OF_REGISTRY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UN_STATE_OF_REGISTRY, at: VT.UN_STATE_OF_REGISTRY) }
+  public static func add(UN_REGISTRATION_DOC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UN_REGISTRATION_DOC, at: VT.UN_REGISTRATION_DOC) }
+  public static func add(UN_REGISTRATION_DATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UN_REGISTRATION_DATE, at: VT.UN_REGISTRATION_DATE) }
   public static func endCAT(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCAT(
     _ fbb: inout FlatBufferBuilder,
@@ -587,7 +632,11 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MANUFACTURER_EPM_IDOffset MANUFACTURER_EPM_ID: Offset = Offset(),
     OPERATIONAL_CONTROL_EPM_IDOffset OPERATIONAL_CONTROL_EPM_ID: Offset = Offset(),
     FILING_GROUP_IDOffset FILING_GROUP_ID: Offset = Offset(),
-    ORBIT_CLASS: catOrbitClass = .unspecified
+    ORBIT_CLASS: catOrbitClass = .unspecified,
+    UN_REGISTRATION_STATUS: catUnRegistrationStatus = .unspecified,
+    UN_STATE_OF_REGISTRYOffset UN_STATE_OF_REGISTRY: Offset = Offset(),
+    UN_REGISTRATION_DOCOffset UN_REGISTRATION_DOC: Offset = Offset(),
+    UN_REGISTRATION_DATEOffset UN_REGISTRATION_DATE: Offset = Offset()
   ) -> Offset {
     let __start = CAT.startCAT(&fbb)
     CAT.add(OBJECT_NAME: OBJECT_NAME, &fbb)
@@ -631,6 +680,10 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CAT.add(OPERATIONAL_CONTROL_EPM_ID: OPERATIONAL_CONTROL_EPM_ID, &fbb)
     CAT.add(FILING_GROUP_ID: FILING_GROUP_ID, &fbb)
     CAT.add(ORBIT_CLASS: ORBIT_CLASS, &fbb)
+    CAT.add(UN_REGISTRATION_STATUS: UN_REGISTRATION_STATUS, &fbb)
+    CAT.add(UN_STATE_OF_REGISTRY: UN_STATE_OF_REGISTRY, &fbb)
+    CAT.add(UN_REGISTRATION_DOC: UN_REGISTRATION_DOC, &fbb)
+    CAT.add(UN_REGISTRATION_DATE: UN_REGISTRATION_DATE, &fbb)
     return CAT.endCAT(&fbb, start: __start)
   }
 
@@ -677,6 +730,10 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.OPERATIONAL_CONTROL_EPM_ID, fieldName: "OPERATIONAL_CONTROL_EPM_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.FILING_GROUP_ID, fieldName: "FILING_GROUP_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.ORBIT_CLASS, fieldName: "ORBIT_CLASS", required: false, type: catOrbitClass.self)
+    try _v.visit(field: VT.UN_REGISTRATION_STATUS, fieldName: "UN_REGISTRATION_STATUS", required: false, type: catUnRegistrationStatus.self)
+    try _v.visit(field: VT.UN_STATE_OF_REGISTRY, fieldName: "UN_STATE_OF_REGISTRY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.UN_REGISTRATION_DOC, fieldName: "UN_REGISTRATION_DOC", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.UN_REGISTRATION_DATE, fieldName: "UN_REGISTRATION_DATE", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

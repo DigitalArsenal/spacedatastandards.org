@@ -274,6 +274,30 @@ public final class CAT extends com.google.flatbuffers.Table {
    * High-level orbital regime or multi-body orbit family classification.
    */
   public byte ORBIT_CLASS() { int o = __offset(84); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Standing under the UN Registration Convention.
+   */
+  public byte UN_REGISTRATION_STATUS() { int o = __offset(86); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * State of registry as UNOOSA gives it, code or name. It may be another
+   * State than OWNER. Empty when the object is not registered.
+   */
+  public String UN_STATE_OF_REGISTRY() { int o = __offset(88); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer UN_STATE_OF_REGISTRYAsByteBuffer() { return __vector_as_bytebuffer(88, 1); }
+  public ByteBuffer UN_STATE_OF_REGISTRYInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 88, 1); }
+  /**
+   * Symbol of the UN document that registers the object, e.g.
+   * "ST/SG/SER.E/1142".
+   */
+  public String UN_REGISTRATION_DOC() { int o = __offset(90); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer UN_REGISTRATION_DOCAsByteBuffer() { return __vector_as_bytebuffer(90, 1); }
+  public ByteBuffer UN_REGISTRATION_DOCInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 90, 1); }
+  /**
+   * Date of registration with UNOOSA [year-month-day] (ISO 8601).
+   */
+  public String UN_REGISTRATION_DATE() { int o = __offset(92); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer UN_REGISTRATION_DATEAsByteBuffer() { return __vector_as_bytebuffer(92, 1); }
+  public ByteBuffer UN_REGISTRATION_DATEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 92, 1); }
 
   public static int createCAT(FlatBufferBuilder builder,
       int OBJECT_NAMEOffset,
@@ -316,8 +340,12 @@ public final class CAT extends com.google.flatbuffers.Table {
       int MANUFACTURER_EPM_IDOffset,
       int OPERATIONAL_CONTROL_EPM_IDOffset,
       int FILING_GROUP_IDOffset,
-      byte ORBIT_CLASS) {
-    builder.startTable(41);
+      byte ORBIT_CLASS,
+      byte UN_REGISTRATION_STATUS,
+      int UN_STATE_OF_REGISTRYOffset,
+      int UN_REGISTRATION_DOCOffset,
+      int UN_REGISTRATION_DATEOffset) {
+    builder.startTable(45);
     CAT.addHistoricalDeltaVMps(builder, HISTORICAL_DELTA_V_MPS);
     CAT.addEstimatedDeltaVUncMps(builder, ESTIMATED_DELTA_V_UNC_MPS);
     CAT.addEstimatedDeltaVMps(builder, ESTIMATED_DELTA_V_MPS);
@@ -328,6 +356,9 @@ public final class CAT extends com.google.flatbuffers.Table {
     CAT.addApogee(builder, APOGEE);
     CAT.addInclination(builder, INCLINATION);
     CAT.addPeriod(builder, PERIOD);
+    CAT.addUnRegistrationDate(builder, UN_REGISTRATION_DATEOffset);
+    CAT.addUnRegistrationDoc(builder, UN_REGISTRATION_DOCOffset);
+    CAT.addUnStateOfRegistry(builder, UN_STATE_OF_REGISTRYOffset);
     CAT.addFilingGroupId(builder, FILING_GROUP_IDOffset);
     CAT.addOperationalControlEpmId(builder, OPERATIONAL_CONTROL_EPM_IDOffset);
     CAT.addManufacturerEpmId(builder, MANUFACTURER_EPM_IDOffset);
@@ -351,6 +382,7 @@ public final class CAT extends com.google.flatbuffers.Table {
     CAT.addNoradCatId(builder, NORAD_CAT_ID);
     CAT.addObjectId(builder, OBJECT_IDOffset);
     CAT.addObjectName(builder, OBJECT_NAMEOffset);
+    CAT.addUnRegistrationStatus(builder, UN_REGISTRATION_STATUS);
     CAT.addOrbitClass(builder, ORBIT_CLASS);
     CAT.addMassType(builder, MASS_TYPE);
     CAT.addManeuverable(builder, MANEUVERABLE);
@@ -362,7 +394,7 @@ public final class CAT extends com.google.flatbuffers.Table {
     return CAT.endCAT(builder);
   }
 
-  public static void startCAT(FlatBufferBuilder builder) { builder.startTable(41); }
+  public static void startCAT(FlatBufferBuilder builder) { builder.startTable(45); }
   public static void addObjectName(FlatBufferBuilder builder, int OBJECT_NAMEOffset) { builder.addOffset(0, OBJECT_NAMEOffset, 0); }
   public static void addObjectId(FlatBufferBuilder builder, int OBJECT_IDOffset) { builder.addOffset(1, OBJECT_IDOffset, 0); }
   public static void addNoradCatId(FlatBufferBuilder builder, long NORAD_CAT_ID) { builder.addInt(2, (int) NORAD_CAT_ID, (int) 0L); }
@@ -410,6 +442,10 @@ public final class CAT extends com.google.flatbuffers.Table {
   public static void addOperationalControlEpmId(FlatBufferBuilder builder, int OPERATIONAL_CONTROL_EPM_IDOffset) { builder.addOffset(38, OPERATIONAL_CONTROL_EPM_IDOffset, 0); }
   public static void addFilingGroupId(FlatBufferBuilder builder, int FILING_GROUP_IDOffset) { builder.addOffset(39, FILING_GROUP_IDOffset, 0); }
   public static void addOrbitClass(FlatBufferBuilder builder, byte ORBIT_CLASS) { builder.addByte(40, ORBIT_CLASS, 0); }
+  public static void addUnRegistrationStatus(FlatBufferBuilder builder, byte UN_REGISTRATION_STATUS) { builder.addByte(41, UN_REGISTRATION_STATUS, 0); }
+  public static void addUnStateOfRegistry(FlatBufferBuilder builder, int UN_STATE_OF_REGISTRYOffset) { builder.addOffset(42, UN_STATE_OF_REGISTRYOffset, 0); }
+  public static void addUnRegistrationDoc(FlatBufferBuilder builder, int UN_REGISTRATION_DOCOffset) { builder.addOffset(43, UN_REGISTRATION_DOCOffset, 0); }
+  public static void addUnRegistrationDate(FlatBufferBuilder builder, int UN_REGISTRATION_DATEOffset) { builder.addOffset(44, UN_REGISTRATION_DATEOffset, 0); }
   public static int endCAT(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -19,8 +19,10 @@ public final class VehicleType {
   public static final byte AAA = 13;
   public static final byte SAM = 14;
   public static final byte RADAR = 15;
+  public static final byte LUNAR_TERRAIN_VEHICLE = 16;
+  public static final byte PLANETARY_ROVER = 17;
 
-  public static final String[] names = { "MBT", "LIGHT_TANK", "IFV", "APC", "SPAA", "SPG", "MLRS", "RECON", "TRUCK", "JEEP", "MRAP", "ENGINEERING", "RECOVERY", "AAA", "SAM", "RADAR", };
+  public static final String[] names = { "MBT", "LIGHT_TANK", "IFV", "APC", "SPAA", "SPG", "MLRS", "RECON", "TRUCK", "JEEP", "MRAP", "ENGINEERING", "RECOVERY", "AAA", "SAM", "RADAR", "LUNAR_TERRAIN_VEHICLE", "PLANETARY_ROVER", };
 
   public static String name(int e) { return names[e]; }
 }

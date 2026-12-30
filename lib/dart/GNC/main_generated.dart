@@ -282,6 +282,99 @@ class _gncGateStatusReader extends fb.Reader<gncGateStatus> {
       gncGateStatus.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Who decides what the spacecraft does next. Append new values only; $MNV
+///  carries the same ordinals in AUTONOMY_LEVEL.
+enum gncAutonomyLevel {
+  UNSPECIFIED(0),
+  GROUND_COMMANDED(1),
+  ONBOARD_SEQUENCED(2),
+  SUPERVISED_AUTONOMY(3),
+  FULL_ONBOARD_AUTONOMY(4);
+
+  final int value;
+  const gncAutonomyLevel(this.value);
+
+  factory gncAutonomyLevel.fromValue(int value) {
+    switch (value) {
+      case 0: return gncAutonomyLevel.UNSPECIFIED;
+      case 1: return gncAutonomyLevel.GROUND_COMMANDED;
+      case 2: return gncAutonomyLevel.ONBOARD_SEQUENCED;
+      case 3: return gncAutonomyLevel.SUPERVISED_AUTONOMY;
+      case 4: return gncAutonomyLevel.FULL_ONBOARD_AUTONOMY;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static gncAutonomyLevel? _createOrNull(int? value) =>
+      value == null ? null : gncAutonomyLevel.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<gncAutonomyLevel> reader = _gncAutonomyLevelReader();
+}
+
+class _gncAutonomyLevelReader extends fb.Reader<gncAutonomyLevel> {
+  const _gncAutonomyLevelReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  gncAutonomyLevel read(fb.BufferContext bc, int offset) =>
+      gncAutonomyLevel.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  A sensor or measurement the navigation solution uses. Append new values only.
+enum gncNavSensorType {
+  UNSPECIFIED(0),
+  STAR_TRACKER(1),
+  OPTICAL_CENTROID(2),
+  OPTICAL_LANDMARK_TRN(3),
+  LIDAR_ALTIMETER(4),
+  RADIOMETRIC_GROUND(5),
+  RF_INTERSATELLITE(6),
+  CELESTIAL_POLARIZATION(7),
+  INERTIAL_IMU(8),
+  FUSED_OPTICAL_INERTIAL(9);
+
+  final int value;
+  const gncNavSensorType(this.value);
+
+  factory gncNavSensorType.fromValue(int value) {
+    switch (value) {
+      case 0: return gncNavSensorType.UNSPECIFIED;
+      case 1: return gncNavSensorType.STAR_TRACKER;
+      case 2: return gncNavSensorType.OPTICAL_CENTROID;
+      case 3: return gncNavSensorType.OPTICAL_LANDMARK_TRN;
+      case 4: return gncNavSensorType.LIDAR_ALTIMETER;
+      case 5: return gncNavSensorType.RADIOMETRIC_GROUND;
+      case 6: return gncNavSensorType.RF_INTERSATELLITE;
+      case 7: return gncNavSensorType.CELESTIAL_POLARIZATION;
+      case 8: return gncNavSensorType.INERTIAL_IMU;
+      case 9: return gncNavSensorType.FUSED_OPTICAL_INERTIAL;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static gncNavSensorType? _createOrNull(int? value) =>
+      value == null ? null : gncNavSensorType.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 9;
+  static const fb.Reader<gncNavSensorType> reader = _gncNavSensorTypeReader();
+}
+
+class _gncNavSensorTypeReader extends fb.Reader<gncNavSensorType> {
+  const _gncNavSensorTypeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  gncNavSensorType read(fb.BufferContext bc, int offset) =>
+      gncNavSensorType.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  An assignment on one spacecraft. These are simulation events and loads,
 ///  independent of the vehicle's attitude controller and commanded burns.
 enum gncBindingRole {
@@ -1532,10 +1625,20 @@ class GNC {
   ///  Optional external simulation bindings. Absent when none are configured.
   GNCBindingContext? get BINDING_CONTEXT => GNCBindingContext.reader.vTableGetNullable(_bc, _bcOffset, 64);
   GNCBindingContext? get bindingContext => BINDING_CONTEXT;
+  ///  Who decides what the spacecraft does next.
+  gncAutonomyLevel get AUTONOMY_LEVEL => gncAutonomyLevel.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 66, 0));
+  gncAutonomyLevel get autonomyLevel => AUTONOMY_LEVEL;
+  ///  Sensors the navigation solution of this invocation uses. Absent = not stated.
+  List<gncNavSensorType>? get NAV_SENSOR_TYPES => const fb.ListReader<gncNavSensorType>(gncNavSensorType.reader).vTableGetNullable(_bc, _bcOffset, 68);
+  List<gncNavSensorType>? get navSensorTypes => NAV_SENSOR_TYPES;
+  ///  Body the spacecraft operates at or navigates by, e.g. "65803 Didymos",
+  ///  "Dimorphos". Empty = not stated.
+  String? get TARGET_BODY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 70);
+  String? get targetBodyId => TARGET_BODY_ID;
 
   @override
   String toString() {
-    return 'GNC{invocationId: ${invocationId}, objectId: ${objectId}, stackId: ${stackId}, profileId: ${profileId}, envelopeKind: ${envelopeKind}, attitudeLaw: ${attitudeLaw}, pointingRef: ${pointingRef}, gateStatus: ${gateStatus}, activeMode: ${activeMode}, invocationTimeNs: ${invocationTimeNs}, dtS: ${dtS}, thrustAlignTolRad: ${thrustAlignTolRad}, pointingErrorRad: ${pointingErrorRad}, fuelReserveMinKg: ${fuelReserveMinKg}, keepOutRadiusM: ${keepOutRadiusM}, burnRequested: ${burnRequested}, burnApplied: ${burnApplied}, cmdAccelEciXMS2: ${cmdAccelEciXMS2}, cmdAccelEciYMS2: ${cmdAccelEciYMS2}, cmdAccelEciZMS2: ${cmdAccelEciZMS2}, cmdTorqueBodyXNm: ${cmdTorqueBodyXNm}, cmdTorqueBodyYNm: ${cmdTorqueBodyYNm}, cmdTorqueBodyZNm: ${cmdTorqueBodyZNm}, stateHashSha256: ${stateHashSha256}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, modeRules: ${modeRules}, TRANSITIONS: ${TRANSITIONS}, safetyEvidence: ${safetyEvidence}, checkpointBytes: ${checkpointBytes}, bindingContext: ${bindingContext}}';
+    return 'GNC{invocationId: ${invocationId}, objectId: ${objectId}, stackId: ${stackId}, profileId: ${profileId}, envelopeKind: ${envelopeKind}, attitudeLaw: ${attitudeLaw}, pointingRef: ${pointingRef}, gateStatus: ${gateStatus}, activeMode: ${activeMode}, invocationTimeNs: ${invocationTimeNs}, dtS: ${dtS}, thrustAlignTolRad: ${thrustAlignTolRad}, pointingErrorRad: ${pointingErrorRad}, fuelReserveMinKg: ${fuelReserveMinKg}, keepOutRadiusM: ${keepOutRadiusM}, burnRequested: ${burnRequested}, burnApplied: ${burnApplied}, cmdAccelEciXMS2: ${cmdAccelEciXMS2}, cmdAccelEciYMS2: ${cmdAccelEciYMS2}, cmdAccelEciZMS2: ${cmdAccelEciZMS2}, cmdTorqueBodyXNm: ${cmdTorqueBodyXNm}, cmdTorqueBodyYNm: ${cmdTorqueBodyYNm}, cmdTorqueBodyZNm: ${cmdTorqueBodyZNm}, stateHashSha256: ${stateHashSha256}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, modeRules: ${modeRules}, TRANSITIONS: ${TRANSITIONS}, safetyEvidence: ${safetyEvidence}, checkpointBytes: ${checkpointBytes}, bindingContext: ${bindingContext}, autonomyLevel: ${autonomyLevel}, navSensorTypes: ${navSensorTypes}, targetBodyId: ${targetBodyId}}';
   }
 }
 
@@ -1553,7 +1656,7 @@ class GNCBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(31);
+    fbBuilder.startTable(34);
   }
 
   int addInvocationIdOffset(int? offset) {
@@ -1680,6 +1783,18 @@ class GNCBuilder {
     fbBuilder.addOffset(30, offset);
     return fbBuilder.offset;
   }
+  int addAutonomyLevel(gncAutonomyLevel? AUTONOMY_LEVEL) {
+    fbBuilder.addInt8(31, AUTONOMY_LEVEL?.value);
+    return fbBuilder.offset;
+  }
+  int addNavSensorTypesOffset(int? offset) {
+    fbBuilder.addOffset(32, offset);
+    return fbBuilder.offset;
+  }
+  int addTargetBodyIdOffset(int? offset) {
+    fbBuilder.addOffset(33, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1718,6 +1833,9 @@ class GNCObjectBuilder extends fb.ObjectBuilder {
   final List<GNCSafetyEvidenceObjectBuilder>? _SAFETY_EVIDENCE;
   final List<int>? _CHECKPOINT_BYTES;
   final GNCBindingContextObjectBuilder? _BINDING_CONTEXT;
+  final gncAutonomyLevel? _AUTONOMY_LEVEL;
+  final List<gncNavSensorType>? _NAV_SENSOR_TYPES;
+  final String? _TARGET_BODY_ID;
 
   GNCObjectBuilder({
     String? INVOCATION_ID,
@@ -1781,6 +1899,12 @@ class GNCObjectBuilder extends fb.ObjectBuilder {
     List<int>? checkpointBytes,
     GNCBindingContextObjectBuilder? BINDING_CONTEXT,
     GNCBindingContextObjectBuilder? bindingContext,
+    gncAutonomyLevel? AUTONOMY_LEVEL,
+    gncAutonomyLevel? autonomyLevel,
+    List<gncNavSensorType>? NAV_SENSOR_TYPES,
+    List<gncNavSensorType>? navSensorTypes,
+    String? TARGET_BODY_ID,
+    String? targetBodyId,
   })
       : _INVOCATION_ID = invocationId ?? INVOCATION_ID,
         _OBJECT_ID = objectId ?? OBJECT_ID,
@@ -1812,7 +1936,10 @@ class GNCObjectBuilder extends fb.ObjectBuilder {
         _TRANSITIONS = TRANSITIONS,
         _SAFETY_EVIDENCE = safetyEvidence ?? SAFETY_EVIDENCE,
         _CHECKPOINT_BYTES = checkpointBytes ?? CHECKPOINT_BYTES,
-        _BINDING_CONTEXT = bindingContext ?? BINDING_CONTEXT;
+        _BINDING_CONTEXT = bindingContext ?? BINDING_CONTEXT,
+        _AUTONOMY_LEVEL = autonomyLevel ?? AUTONOMY_LEVEL,
+        _NAV_SENSOR_TYPES = navSensorTypes ?? NAV_SENSOR_TYPES,
+        _TARGET_BODY_ID = targetBodyId ?? TARGET_BODY_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1842,7 +1969,11 @@ class GNCObjectBuilder extends fb.ObjectBuilder {
     final int? CHECKPOINT_BYTESOffset = _CHECKPOINT_BYTES == null ? null
         : fbBuilder.writeListUint8(_CHECKPOINT_BYTES!);
     final int? BINDING_CONTEXTOffset = _BINDING_CONTEXT?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(31);
+    final int? NAV_SENSOR_TYPESOffset = _NAV_SENSOR_TYPES == null ? null
+        : fbBuilder.writeListInt8(_NAV_SENSOR_TYPES!.map((f) => f.value).toList());
+    final int? TARGET_BODY_IDOffset = _TARGET_BODY_ID == null ? null
+        : fbBuilder.writeString(_TARGET_BODY_ID!);
+    fbBuilder.startTable(34);
     fbBuilder.addOffset(0, INVOCATION_IDOffset);
     fbBuilder.addOffset(1, OBJECT_IDOffset);
     fbBuilder.addOffset(2, STACK_IDOffset);
@@ -1874,6 +2005,9 @@ class GNCObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(28, SAFETY_EVIDENCEOffset);
     fbBuilder.addOffset(29, CHECKPOINT_BYTESOffset);
     fbBuilder.addOffset(30, BINDING_CONTEXTOffset);
+    fbBuilder.addInt8(31, _AUTONOMY_LEVEL?.value);
+    fbBuilder.addOffset(32, NAV_SENSOR_TYPESOffset);
+    fbBuilder.addOffset(33, TARGET_BODY_IDOffset);
     return fbBuilder.endTable();
   }
 

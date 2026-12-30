@@ -19,6 +19,8 @@ class VehicleType
     const AAA = 13;
     const SAM = 14;
     const RADAR = 15;
+    const LUNAR_TERRAIN_VEHICLE = 16;
+    const PLANETARY_ROVER = 17;
 
     private static $names = array(
         VehicleType::MBT=>"MBT",
@@ -37,6 +39,8 @@ class VehicleType
         VehicleType::AAA=>"AAA",
         VehicleType::SAM=>"SAM",
         VehicleType::RADAR=>"RADAR",
+        VehicleType::LUNAR_TERRAIN_VEHICLE=>"LUNAR_TERRAIN_VEHICLE",
+        VehicleType::PLANETARY_ROVER=>"PLANETARY_ROVER",
     );
 
     public static function Name($e)

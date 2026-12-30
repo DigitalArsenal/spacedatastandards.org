@@ -711,6 +711,255 @@ impl<'a> ::flatbuffers::Verifiable for gncGateStatus {
 impl ::flatbuffers::SimpleToVerifyInSlice for gncGateStatus {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_GNC_AUTONOMY_LEVEL: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_GNC_AUTONOMY_LEVEL: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_GNC_AUTONOMY_LEVEL: [gncAutonomyLevel; 5] = [
+    gncAutonomyLevel::UNSPECIFIED,
+    gncAutonomyLevel::GROUND_COMMANDED,
+    gncAutonomyLevel::ONBOARD_SEQUENCED,
+    gncAutonomyLevel::SUPERVISED_AUTONOMY,
+    gncAutonomyLevel::FULL_ONBOARD_AUTONOMY,
+];
+
+/// Who decides what the spacecraft does next. Append new values only; $MNV
+/// carries the same ordinals in AUTONOMY_LEVEL.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct gncAutonomyLevel(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl gncAutonomyLevel {
+    /// Not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// The ground computes and commands each action.
+    pub const GROUND_COMMANDED: Self = Self(1);
+    /// The spacecraft runs a sequence the ground computed.
+    pub const ONBOARD_SEQUENCED: Self = Self(2);
+    /// The spacecraft computes its actions and the ground can stop them.
+    pub const SUPERVISED_AUTONOMY: Self = Self(3);
+    /// The spacecraft computes and executes with no ground in the loop.
+    pub const FULL_ONBOARD_AUTONOMY: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::GROUND_COMMANDED,
+        Self::ONBOARD_SEQUENCED,
+        Self::SUPERVISED_AUTONOMY,
+        Self::FULL_ONBOARD_AUTONOMY,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::GROUND_COMMANDED => Some("GROUND_COMMANDED"),
+            Self::ONBOARD_SEQUENCED => Some("ONBOARD_SEQUENCED"),
+            Self::SUPERVISED_AUTONOMY => Some("SUPERVISED_AUTONOMY"),
+            Self::FULL_ONBOARD_AUTONOMY => Some("FULL_ONBOARD_AUTONOMY"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for gncAutonomyLevel {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for gncAutonomyLevel {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for gncAutonomyLevel {
+    type Output = gncAutonomyLevel;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for gncAutonomyLevel {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for gncAutonomyLevel {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for gncAutonomyLevel {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_GNC_NAV_SENSOR_TYPE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_GNC_NAV_SENSOR_TYPE: i8 = 9;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_GNC_NAV_SENSOR_TYPE: [gncNavSensorType; 10] = [
+    gncNavSensorType::UNSPECIFIED,
+    gncNavSensorType::STAR_TRACKER,
+    gncNavSensorType::OPTICAL_CENTROID,
+    gncNavSensorType::OPTICAL_LANDMARK_TRN,
+    gncNavSensorType::LIDAR_ALTIMETER,
+    gncNavSensorType::RADIOMETRIC_GROUND,
+    gncNavSensorType::RF_INTERSATELLITE,
+    gncNavSensorType::CELESTIAL_POLARIZATION,
+    gncNavSensorType::INERTIAL_IMU,
+    gncNavSensorType::FUSED_OPTICAL_INERTIAL,
+];
+
+/// A sensor or measurement the navigation solution uses. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct gncNavSensorType(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl gncNavSensorType {
+    /// Not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const STAR_TRACKER: Self = Self(1);
+    /// Center of brightness of the target body in a camera image.
+    pub const OPTICAL_CENTROID: Self = Self(2);
+    /// Surface landmarks in a camera image (terrain relative navigation).
+    pub const OPTICAL_LANDMARK_TRN: Self = Self(3);
+    pub const LIDAR_ALTIMETER: Self = Self(4);
+    /// Range and Doppler from ground stations.
+    pub const RADIOMETRIC_GROUND: Self = Self(5);
+    /// Radio ranging to another spacecraft.
+    pub const RF_INTERSATELLITE: Self = Self(6);
+    /// Polarization of skylight.
+    pub const CELESTIAL_POLARIZATION: Self = Self(7);
+    pub const INERTIAL_IMU: Self = Self(8);
+    /// Camera and inertial measurements in one filter.
+    pub const FUSED_OPTICAL_INERTIAL: Self = Self(9);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 9;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::STAR_TRACKER,
+        Self::OPTICAL_CENTROID,
+        Self::OPTICAL_LANDMARK_TRN,
+        Self::LIDAR_ALTIMETER,
+        Self::RADIOMETRIC_GROUND,
+        Self::RF_INTERSATELLITE,
+        Self::CELESTIAL_POLARIZATION,
+        Self::INERTIAL_IMU,
+        Self::FUSED_OPTICAL_INERTIAL,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::STAR_TRACKER => Some("STAR_TRACKER"),
+            Self::OPTICAL_CENTROID => Some("OPTICAL_CENTROID"),
+            Self::OPTICAL_LANDMARK_TRN => Some("OPTICAL_LANDMARK_TRN"),
+            Self::LIDAR_ALTIMETER => Some("LIDAR_ALTIMETER"),
+            Self::RADIOMETRIC_GROUND => Some("RADIOMETRIC_GROUND"),
+            Self::RF_INTERSATELLITE => Some("RF_INTERSATELLITE"),
+            Self::CELESTIAL_POLARIZATION => Some("CELESTIAL_POLARIZATION"),
+            Self::INERTIAL_IMU => Some("INERTIAL_IMU"),
+            Self::FUSED_OPTICAL_INERTIAL => Some("FUSED_OPTICAL_INERTIAL"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for gncNavSensorType {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for gncNavSensorType {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for gncNavSensorType {
+    type Output = gncNavSensorType;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for gncNavSensorType {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for gncNavSensorType {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for gncNavSensorType {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_GNC_BINDING_ROLE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -3238,6 +3487,9 @@ impl<'a> GNC<'a> {
     pub const VT_SAFETY_EVIDENCE: ::flatbuffers::VOffsetT = 60;
     pub const VT_CHECKPOINT_BYTES: ::flatbuffers::VOffsetT = 62;
     pub const VT_BINDING_CONTEXT: ::flatbuffers::VOffsetT = 64;
+    pub const VT_AUTONOMY_LEVEL: ::flatbuffers::VOffsetT = 66;
+    pub const VT_NAV_SENSOR_TYPES: ::flatbuffers::VOffsetT = 68;
+    pub const VT_TARGET_BODY_ID: ::flatbuffers::VOffsetT = 70;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -3262,6 +3514,8 @@ impl<'a> GNC<'a> {
         builder.add_THRUST_ALIGN_TOL_RAD(args.THRUST_ALIGN_TOL_RAD);
         builder.add_DT_S(args.DT_S);
         builder.add_INVOCATION_TIME_NS(args.INVOCATION_TIME_NS);
+        if let Some(x) = args.TARGET_BODY_ID { builder.add_TARGET_BODY_ID(x); }
+        if let Some(x) = args.NAV_SENSOR_TYPES { builder.add_NAV_SENSOR_TYPES(x); }
         if let Some(x) = args.BINDING_CONTEXT { builder.add_BINDING_CONTEXT(x); }
         if let Some(x) = args.CHECKPOINT_BYTES { builder.add_CHECKPOINT_BYTES(x); }
         if let Some(x) = args.SAFETY_EVIDENCE { builder.add_SAFETY_EVIDENCE(x); }
@@ -3275,6 +3529,7 @@ impl<'a> GNC<'a> {
         if let Some(x) = args.STACK_ID { builder.add_STACK_ID(x); }
         if let Some(x) = args.OBJECT_ID { builder.add_OBJECT_ID(x); }
         if let Some(x) = args.INVOCATION_ID { builder.add_INVOCATION_ID(x); }
+        builder.add_AUTONOMY_LEVEL(args.AUTONOMY_LEVEL);
         builder.add_BURN_APPLIED(args.BURN_APPLIED);
         builder.add_BURN_REQUESTED(args.BURN_REQUESTED);
         builder.add_GATE_STATUS(args.GATE_STATUS);
@@ -3342,6 +3597,13 @@ impl<'a> GNC<'a> {
         let BINDING_CONTEXT = self.BINDING_CONTEXT().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let AUTONOMY_LEVEL = self.AUTONOMY_LEVEL();
+        let NAV_SENSOR_TYPES = self.NAV_SENSOR_TYPES().map(|x| {
+            x.into_iter().collect()
+        });
+        let TARGET_BODY_ID = self.TARGET_BODY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         GNCT {
             INVOCATION_ID,
             OBJECT_ID,
@@ -3374,6 +3636,9 @@ impl<'a> GNC<'a> {
             SAFETY_EVIDENCE,
             CHECKPOINT_BYTES,
             BINDING_CONTEXT,
+            AUTONOMY_LEVEL,
+            NAV_SENSOR_TYPES,
+            TARGET_BODY_ID,
         }
     }
 
@@ -3625,6 +3890,34 @@ impl<'a> GNC<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<GNCBindingContext>>(GNC::VT_BINDING_CONTEXT, None)}
     }
+
+    /// Who decides what the spacecraft does next.
+    #[inline]
+    pub fn AUTONOMY_LEVEL(&self) -> gncAutonomyLevel {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<gncAutonomyLevel>(GNC::VT_AUTONOMY_LEVEL, Some(gncAutonomyLevel::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Sensors the navigation solution of this invocation uses. Absent = not stated.
+    #[inline]
+    pub fn NAV_SENSOR_TYPES(&self) -> Option<::flatbuffers::Vector<'a, gncNavSensorType>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, gncNavSensorType>>>(GNC::VT_NAV_SENSOR_TYPES, None)}
+    }
+
+    /// Body the spacecraft operates at or navigates by, e.g. "65803 Didymos",
+    /// "Dimorphos". Empty = not stated.
+    #[inline]
+    pub fn TARGET_BODY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GNC::VT_TARGET_BODY_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for GNC<'_> {
@@ -3664,6 +3957,9 @@ impl ::flatbuffers::Verifiable for GNC<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<GNCSafetyEvidence>>>>("SAFETY_EVIDENCE", Self::VT_SAFETY_EVIDENCE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("CHECKPOINT_BYTES", Self::VT_CHECKPOINT_BYTES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<GNCBindingContext>>("BINDING_CONTEXT", Self::VT_BINDING_CONTEXT, false)?
+            .visit_field::<gncAutonomyLevel>("AUTONOMY_LEVEL", Self::VT_AUTONOMY_LEVEL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, gncNavSensorType>>>("NAV_SENSOR_TYPES", Self::VT_NAV_SENSOR_TYPES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TARGET_BODY_ID", Self::VT_TARGET_BODY_ID, false)?
             .finish();
         Ok(())
     }
@@ -3701,6 +3997,9 @@ pub struct GNCArgs<'a> {
     pub SAFETY_EVIDENCE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GNCSafetyEvidence<'a>>>>>,
     pub CHECKPOINT_BYTES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
     pub BINDING_CONTEXT: Option<::flatbuffers::WIPOffset<GNCBindingContext<'a>>>,
+    pub AUTONOMY_LEVEL: gncAutonomyLevel,
+    pub NAV_SENSOR_TYPES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, gncNavSensorType>>>,
+    pub TARGET_BODY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for GNCArgs<'a> {
@@ -3738,6 +4037,9 @@ impl<'a> Default for GNCArgs<'a> {
             SAFETY_EVIDENCE: None,
             CHECKPOINT_BYTES: None,
             BINDING_CONTEXT: None,
+            AUTONOMY_LEVEL: gncAutonomyLevel::UNSPECIFIED,
+            NAV_SENSOR_TYPES: None,
+            TARGET_BODY_ID: None,
         }
     }
 }
@@ -3904,6 +4206,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GNCBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_AUTONOMY_LEVEL(&mut self, AUTONOMY_LEVEL: gncAutonomyLevel) {
+        self.fbb_.push_slot::<gncAutonomyLevel>(GNC::VT_AUTONOMY_LEVEL, AUTONOMY_LEVEL, gncAutonomyLevel::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_NAV_SENSOR_TYPES(&mut self, NAV_SENSOR_TYPES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , gncNavSensorType>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNC::VT_NAV_SENSOR_TYPES, NAV_SENSOR_TYPES);
+    }
+
+    #[inline]
+    pub fn add_TARGET_BODY_ID(&mut self, TARGET_BODY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNC::VT_TARGET_BODY_ID, TARGET_BODY_ID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GNCBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         GNCBuilder {
@@ -3953,6 +4270,9 @@ impl ::core::fmt::Debug for GNC<'_> {
         ds.field("SAFETY_EVIDENCE", &self.SAFETY_EVIDENCE());
         ds.field("CHECKPOINT_BYTES", &self.CHECKPOINT_BYTES());
         ds.field("BINDING_CONTEXT", &self.BINDING_CONTEXT());
+        ds.field("AUTONOMY_LEVEL", &self.AUTONOMY_LEVEL());
+        ds.field("NAV_SENSOR_TYPES", &self.NAV_SENSOR_TYPES());
+        ds.field("TARGET_BODY_ID", &self.TARGET_BODY_ID());
         ds.finish()
     }
 }
@@ -3991,6 +4311,9 @@ pub struct GNCT {
     pub SAFETY_EVIDENCE: Option<alloc::vec::Vec<GNCSafetyEvidenceT>>,
     pub CHECKPOINT_BYTES: Option<alloc::vec::Vec<u8>>,
     pub BINDING_CONTEXT: Option<alloc::boxed::Box<GNCBindingContextT>>,
+    pub AUTONOMY_LEVEL: gncAutonomyLevel,
+    pub NAV_SENSOR_TYPES: Option<alloc::vec::Vec<gncNavSensorType>>,
+    pub TARGET_BODY_ID: Option<alloc::string::String>,
 }
 
 impl Default for GNCT {
@@ -4027,6 +4350,9 @@ impl Default for GNCT {
             SAFETY_EVIDENCE: None,
             CHECKPOINT_BYTES: None,
             BINDING_CONTEXT: None,
+            AUTONOMY_LEVEL: gncAutonomyLevel::UNSPECIFIED,
+            NAV_SENSOR_TYPES: None,
+            TARGET_BODY_ID: None,
         }
     }
 }
@@ -4093,6 +4419,13 @@ impl GNCT {
         let BINDING_CONTEXT = self.BINDING_CONTEXT.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let AUTONOMY_LEVEL = self.AUTONOMY_LEVEL;
+        let NAV_SENSOR_TYPES = self.NAV_SENSOR_TYPES.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let TARGET_BODY_ID = self.TARGET_BODY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         GNC::create(_fbb, &GNCArgs{
             INVOCATION_ID,
             OBJECT_ID,
@@ -4125,6 +4458,9 @@ impl GNCT {
             SAFETY_EVIDENCE,
             CHECKPOINT_BYTES,
             BINDING_CONTEXT,
+            AUTONOMY_LEVEL,
+            NAV_SENSOR_TYPES,
+            TARGET_BODY_ID,
         })
     }
 }

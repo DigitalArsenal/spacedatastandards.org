@@ -1,5 +1,5 @@
-// Hash: 036ccc2aa5de2a89a95d8d577ab80ef19781432319c68a4c00d6c1d28c6585f8
-// Version: 0.0.4
+// Hash: 18300f5017f2647e2f714d95737bb2de2c1ac07a98945f1e520c69f3a9d4ed4e
+// Version: 0.0.5
 // -----------------------------------END_HEADER
 enum eventCategory : byte {
   ANOMALY,
@@ -35,7 +35,11 @@ enum eventCategory : byte {
   /// A spacecraft is berthed to a station by an arm
   BERTH = 19,
   /// A berthed spacecraft leaves
-  UNBERTH = 20
+  UNBERTH = 20,
+  /// A deployable appendage such as a solar array is retracted or stowed
+  RETRACTION = 21,
+  /// A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far
+  PARTIAL_DEPLOYMENT = 22
 }
 
 enum eventResult : byte {
@@ -223,6 +227,9 @@ table OOE {
   NEXT_UPDATE_DUE:string;
   /// Where the event was read: a citation or an address
   SOURCE_CITATION:string;
+  /// Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for
+  /// DEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated
+  EXTENSION_FRACTION:double = nan;
 }
 
 root_type OOE;

@@ -7,27 +7,33 @@ import "strconv"
 type DriveType int8
 
 const (
-	DriveTypeTRACKED     DriveType = 0
-	DriveTypeWHEELED_4X4 DriveType = 1
-	DriveTypeWHEELED_6X6 DriveType = 2
-	DriveTypeWHEELED_8X8 DriveType = 3
-	DriveTypeHALF_TRACK  DriveType = 4
+	DriveTypeTRACKED                  DriveType = 0
+	DriveTypeWHEELED_4X4              DriveType = 1
+	DriveTypeWHEELED_6X6              DriveType = 2
+	DriveTypeWHEELED_8X8              DriveType = 3
+	DriveTypeHALF_TRACK               DriveType = 4
+	DriveTypeWHEELED_4X4_ALL_STEER    DriveType = 5
+	DriveTypeWHEELED_6X6_ROCKER_BOGIE DriveType = 6
 )
 
 var EnumNamesDriveType = map[DriveType]string{
-	DriveTypeTRACKED:     "TRACKED",
-	DriveTypeWHEELED_4X4: "WHEELED_4X4",
-	DriveTypeWHEELED_6X6: "WHEELED_6X6",
-	DriveTypeWHEELED_8X8: "WHEELED_8X8",
-	DriveTypeHALF_TRACK:  "HALF_TRACK",
+	DriveTypeTRACKED:                  "TRACKED",
+	DriveTypeWHEELED_4X4:              "WHEELED_4X4",
+	DriveTypeWHEELED_6X6:              "WHEELED_6X6",
+	DriveTypeWHEELED_8X8:              "WHEELED_8X8",
+	DriveTypeHALF_TRACK:               "HALF_TRACK",
+	DriveTypeWHEELED_4X4_ALL_STEER:    "WHEELED_4X4_ALL_STEER",
+	DriveTypeWHEELED_6X6_ROCKER_BOGIE: "WHEELED_6X6_ROCKER_BOGIE",
 }
 
 var EnumValuesDriveType = map[string]DriveType{
-	"TRACKED":     DriveTypeTRACKED,
-	"WHEELED_4X4": DriveTypeWHEELED_4X4,
-	"WHEELED_6X6": DriveTypeWHEELED_6X6,
-	"WHEELED_8X8": DriveTypeWHEELED_8X8,
-	"HALF_TRACK":  DriveTypeHALF_TRACK,
+	"TRACKED":                  DriveTypeTRACKED,
+	"WHEELED_4X4":              DriveTypeWHEELED_4X4,
+	"WHEELED_6X6":              DriveTypeWHEELED_6X6,
+	"WHEELED_8X8":              DriveTypeWHEELED_8X8,
+	"HALF_TRACK":               DriveTypeHALF_TRACK,
+	"WHEELED_4X4_ALL_STEER":    DriveTypeWHEELED_4X4_ALL_STEER,
+	"WHEELED_6X6_ROCKER_BOGIE": DriveTypeWHEELED_6X6_ROCKER_BOGIE,
 }
 
 func (v DriveType) String() string {

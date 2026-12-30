@@ -913,8 +913,76 @@ func (rcv *CAT) MutateOrbitClass(n catOrbitClass) bool {
 	return rcv.MutateORBIT_CLASS(n)
 }
 
+/// Standing under the UN Registration Convention.
+func (rcv *CAT) UN_REGISTRATION_STATUS() catUnRegistrationStatus {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		return catUnRegistrationStatus(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *CAT) UnRegistrationStatus() catUnRegistrationStatus {
+	return rcv.UN_REGISTRATION_STATUS()
+}
+
+/// Standing under the UN Registration Convention.
+func (rcv *CAT) MutateUN_REGISTRATION_STATUS(n catUnRegistrationStatus) bool {
+	return rcv._tab.MutateInt8Slot(86, int8(n))
+}
+
+func (rcv *CAT) MutateUnRegistrationStatus(n catUnRegistrationStatus) bool {
+	return rcv.MutateUN_REGISTRATION_STATUS(n)
+}
+
+/// State of registry as UNOOSA gives it, code or name. It may be another
+/// State than OWNER. Empty when the object is not registered.
+func (rcv *CAT) UN_STATE_OF_REGISTRY() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *CAT) UnStateOfRegistry() []byte {
+	return rcv.UN_STATE_OF_REGISTRY()
+}
+
+/// State of registry as UNOOSA gives it, code or name. It may be another
+/// State than OWNER. Empty when the object is not registered.
+/// Symbol of the UN document that registers the object, e.g.
+/// "ST/SG/SER.E/1142".
+func (rcv *CAT) UN_REGISTRATION_DOC() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(90))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *CAT) UnRegistrationDoc() []byte {
+	return rcv.UN_REGISTRATION_DOC()
+}
+
+/// Symbol of the UN document that registers the object, e.g.
+/// "ST/SG/SER.E/1142".
+/// Date of registration with UNOOSA [year-month-day] (ISO 8601).
+func (rcv *CAT) UN_REGISTRATION_DATE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(92))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *CAT) UnRegistrationDate() []byte {
+	return rcv.UN_REGISTRATION_DATE()
+}
+
+/// Date of registration with UNOOSA [year-month-day] (ISO 8601).
 func CATStart(builder *flatbuffers.Builder) {
-	builder.StartObject(41)
+	builder.StartObject(45)
 }
 func CATAddOBJECT_NAME(builder *flatbuffers.Builder, OBJECT_NAME flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(OBJECT_NAME), 0)
@@ -1179,6 +1247,30 @@ func CATAddORBIT_CLASS(builder *flatbuffers.Builder, ORBIT_CLASS catOrbitClass) 
 }
 func CATAddOrbitClass(builder *flatbuffers.Builder, ORBIT_CLASS catOrbitClass) {
 	CATAddORBIT_CLASS(builder, ORBIT_CLASS)
+}
+func CATAddUN_REGISTRATION_STATUS(builder *flatbuffers.Builder, UN_REGISTRATION_STATUS catUnRegistrationStatus) {
+	builder.PrependInt8Slot(41, int8(UN_REGISTRATION_STATUS), 0)
+}
+func CATAddUnRegistrationStatus(builder *flatbuffers.Builder, UN_REGISTRATION_STATUS catUnRegistrationStatus) {
+	CATAddUN_REGISTRATION_STATUS(builder, UN_REGISTRATION_STATUS)
+}
+func CATAddUN_STATE_OF_REGISTRY(builder *flatbuffers.Builder, UN_STATE_OF_REGISTRY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(42, flatbuffers.UOffsetT(UN_STATE_OF_REGISTRY), 0)
+}
+func CATAddUnStateOfRegistry(builder *flatbuffers.Builder, UN_STATE_OF_REGISTRY flatbuffers.UOffsetT) {
+	CATAddUN_STATE_OF_REGISTRY(builder, UN_STATE_OF_REGISTRY)
+}
+func CATAddUN_REGISTRATION_DOC(builder *flatbuffers.Builder, UN_REGISTRATION_DOC flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(43, flatbuffers.UOffsetT(UN_REGISTRATION_DOC), 0)
+}
+func CATAddUnRegistrationDoc(builder *flatbuffers.Builder, UN_REGISTRATION_DOC flatbuffers.UOffsetT) {
+	CATAddUN_REGISTRATION_DOC(builder, UN_REGISTRATION_DOC)
+}
+func CATAddUN_REGISTRATION_DATE(builder *flatbuffers.Builder, UN_REGISTRATION_DATE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(44, flatbuffers.UOffsetT(UN_REGISTRATION_DATE), 0)
+}
+func CATAddUnRegistrationDate(builder *flatbuffers.Builder, UN_REGISTRATION_DATE flatbuffers.UOffsetT) {
+	CATAddUN_REGISTRATION_DATE(builder, UN_REGISTRATION_DATE)
 }
 func CATEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()
