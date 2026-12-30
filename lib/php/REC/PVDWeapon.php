@@ -136,22 +136,52 @@ class PVDWeapon extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// True when the weapon carries a switchable counter-recoil compensator (e.g. cold-gas thruster).
+    /**
+     * @return bool
+     */
+    public function getHAS_RECOIL_COMPENSATOR()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Fraction of recoil impulse and trunnion torque neutralized when the compensator is on, 0 to 1.
+    /**
+     * @return double
+     */
+    public function getRECOIL_COMPENSATOR_FRACTION()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Exhaust speed of a gas-driven recoil compensator jet, m/s.
+    /**
+     * @return double
+     */
+    public function getCOMPENSATOR_EXHAUST_SPEED_M_S()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPVDWeapon(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(10);
+        $builder->StartObject(13);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PVDWeapon
      */
-    public static function createPVDWeapon(FlatBufferBuilder $builder, $NAME, $KIND, $CALIBER_MM, $MUZZLE_SPEED_M_S, $RATE_OF_FIRE_RPM, $RELOAD_S, $AMMO_CAPACITY, $ELEVATION_MIN_DEG, $ELEVATION_MAX_DEG, $TRAVERSE_RATE_DEG_S)
+    public static function createPVDWeapon(FlatBufferBuilder $builder, $NAME, $KIND, $CALIBER_MM, $MUZZLE_SPEED_M_S, $RATE_OF_FIRE_RPM, $RELOAD_S, $AMMO_CAPACITY, $ELEVATION_MIN_DEG, $ELEVATION_MAX_DEG, $TRAVERSE_RATE_DEG_S, $HAS_RECOIL_COMPENSATOR, $RECOIL_COMPENSATOR_FRACTION, $COMPENSATOR_EXHAUST_SPEED_M_S)
     {
-        $builder->startObject(10);
+        $builder->startObject(13);
         self::addNAME($builder, $NAME);
         self::addKIND($builder, $KIND);
         self::addCALIBER_MM($builder, $CALIBER_MM);
@@ -162,6 +192,9 @@ class PVDWeapon extends Table
         self::addELEVATION_MIN_DEG($builder, $ELEVATION_MIN_DEG);
         self::addELEVATION_MAX_DEG($builder, $ELEVATION_MAX_DEG);
         self::addTRAVERSE_RATE_DEG_S($builder, $TRAVERSE_RATE_DEG_S);
+        self::addHAS_RECOIL_COMPENSATOR($builder, $HAS_RECOIL_COMPENSATOR);
+        self::addRECOIL_COMPENSATOR_FRACTION($builder, $RECOIL_COMPENSATOR_FRACTION);
+        self::addCOMPENSATOR_EXHAUST_SPEED_M_S($builder, $COMPENSATOR_EXHAUST_SPEED_M_S);
         $o = $builder->endObject();
         $builder->required($o, 4);  // NAME
         return $o;
@@ -265,6 +298,36 @@ class PVDWeapon extends Table
     public static function addTRAVERSE_RATE_DEG_S(FlatBufferBuilder $builder, $TRAVERSE_RATE_DEG_S)
     {
         $builder->addDoubleX(9, $TRAVERSE_RATE_DEG_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addHAS_RECOIL_COMPENSATOR(FlatBufferBuilder $builder, $HAS_RECOIL_COMPENSATOR)
+    {
+        $builder->addBoolX(10, $HAS_RECOIL_COMPENSATOR, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addRECOIL_COMPENSATOR_FRACTION(FlatBufferBuilder $builder, $RECOIL_COMPENSATOR_FRACTION)
+    {
+        $builder->addDoubleX(11, $RECOIL_COMPENSATOR_FRACTION, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addCOMPENSATOR_EXHAUST_SPEED_M_S(FlatBufferBuilder $builder, $COMPENSATOR_EXHAUST_SPEED_M_S)
+    {
+        $builder->addDoubleX(12, $COMPENSATOR_EXHAUST_SPEED_M_S, NAN);
     }
 
     /**

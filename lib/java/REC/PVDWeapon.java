@@ -63,6 +63,18 @@ public final class PVDWeapon extends com.google.flatbuffers.Table {
    * Fastest the weapon turns to the side, degrees per second.
    */
   public double TRAVERSE_RATE_DEG_S() { int o = __offset(22); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * True when the weapon carries a switchable counter-recoil compensator (e.g. cold-gas thruster).
+   */
+  public boolean HAS_RECOIL_COMPENSATOR() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Fraction of recoil impulse and trunnion torque neutralized when the compensator is on, 0 to 1.
+   */
+  public double RECOIL_COMPENSATOR_FRACTION() { int o = __offset(26); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Exhaust speed of a gas-driven recoil compensator jet, m/s.
+   */
+  public double COMPENSATOR_EXHAUST_SPEED_M_S() { int o = __offset(28); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createPVDWeapon(FlatBufferBuilder builder,
       int NAMEOffset,
@@ -74,8 +86,13 @@ public final class PVDWeapon extends com.google.flatbuffers.Table {
       int AMMO_CAPACITY,
       double ELEVATION_MIN_DEG,
       double ELEVATION_MAX_DEG,
-      double TRAVERSE_RATE_DEG_S) {
-    builder.startTable(10);
+      double TRAVERSE_RATE_DEG_S,
+      boolean HAS_RECOIL_COMPENSATOR,
+      double RECOIL_COMPENSATOR_FRACTION,
+      double COMPENSATOR_EXHAUST_SPEED_M_S) {
+    builder.startTable(13);
+    PVDWeapon.addCompensatorExhaustSpeedMS(builder, COMPENSATOR_EXHAUST_SPEED_M_S);
+    PVDWeapon.addRecoilCompensatorFraction(builder, RECOIL_COMPENSATOR_FRACTION);
     PVDWeapon.addTraverseRateDegS(builder, TRAVERSE_RATE_DEG_S);
     PVDWeapon.addElevationMaxDeg(builder, ELEVATION_MAX_DEG);
     PVDWeapon.addElevationMinDeg(builder, ELEVATION_MIN_DEG);
@@ -85,11 +102,12 @@ public final class PVDWeapon extends com.google.flatbuffers.Table {
     PVDWeapon.addCaliberMm(builder, CALIBER_MM);
     PVDWeapon.addAmmoCapacity(builder, AMMO_CAPACITY);
     PVDWeapon.addName(builder, NAMEOffset);
+    PVDWeapon.addHasRecoilCompensator(builder, HAS_RECOIL_COMPENSATOR);
     PVDWeapon.addKind(builder, KIND);
     return PVDWeapon.endPVDWeapon(builder);
   }
 
-  public static void startPVDWeapon(FlatBufferBuilder builder) { builder.startTable(10); }
+  public static void startPVDWeapon(FlatBufferBuilder builder) { builder.startTable(13); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(0, NAMEOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, int KIND) { builder.addByte(1, (byte) KIND, (byte) 0); }
   public static void addCaliberMm(FlatBufferBuilder builder, double CALIBER_MM) { builder.addDouble(2, CALIBER_MM, Double.NaN); }
@@ -100,6 +118,9 @@ public final class PVDWeapon extends com.google.flatbuffers.Table {
   public static void addElevationMinDeg(FlatBufferBuilder builder, double ELEVATION_MIN_DEG) { builder.addDouble(7, ELEVATION_MIN_DEG, Double.NaN); }
   public static void addElevationMaxDeg(FlatBufferBuilder builder, double ELEVATION_MAX_DEG) { builder.addDouble(8, ELEVATION_MAX_DEG, Double.NaN); }
   public static void addTraverseRateDegS(FlatBufferBuilder builder, double TRAVERSE_RATE_DEG_S) { builder.addDouble(9, TRAVERSE_RATE_DEG_S, Double.NaN); }
+  public static void addHasRecoilCompensator(FlatBufferBuilder builder, boolean HAS_RECOIL_COMPENSATOR) { builder.addBoolean(10, HAS_RECOIL_COMPENSATOR, false); }
+  public static void addRecoilCompensatorFraction(FlatBufferBuilder builder, double RECOIL_COMPENSATOR_FRACTION) { builder.addDouble(11, RECOIL_COMPENSATOR_FRACTION, Double.NaN); }
+  public static void addCompensatorExhaustSpeedMS(FlatBufferBuilder builder, double COMPENSATOR_EXHAUST_SPEED_M_S) { builder.addDouble(12, COMPENSATOR_EXHAUST_SPEED_M_S, Double.NaN); }
   public static int endPVDWeapon(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // NAME

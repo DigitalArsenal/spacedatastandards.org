@@ -927,6 +927,9 @@ impl<'a> PVDWeapon<'a> {
     pub const VT_ELEVATION_MIN_DEG: ::flatbuffers::VOffsetT = 18;
     pub const VT_ELEVATION_MAX_DEG: ::flatbuffers::VOffsetT = 20;
     pub const VT_TRAVERSE_RATE_DEG_S: ::flatbuffers::VOffsetT = 22;
+    pub const VT_HAS_RECOIL_COMPENSATOR: ::flatbuffers::VOffsetT = 24;
+    pub const VT_RECOIL_COMPENSATOR_FRACTION: ::flatbuffers::VOffsetT = 26;
+    pub const VT_COMPENSATOR_EXHAUST_SPEED_M_S: ::flatbuffers::VOffsetT = 28;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -939,6 +942,8 @@ impl<'a> PVDWeapon<'a> {
         args: &'args PVDWeaponArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PVDWeapon<'bldr>> {
         let mut builder = PVDWeaponBuilder::new(_fbb);
+        builder.add_COMPENSATOR_EXHAUST_SPEED_M_S(args.COMPENSATOR_EXHAUST_SPEED_M_S);
+        builder.add_RECOIL_COMPENSATOR_FRACTION(args.RECOIL_COMPENSATOR_FRACTION);
         builder.add_TRAVERSE_RATE_DEG_S(args.TRAVERSE_RATE_DEG_S);
         builder.add_ELEVATION_MAX_DEG(args.ELEVATION_MAX_DEG);
         builder.add_ELEVATION_MIN_DEG(args.ELEVATION_MIN_DEG);
@@ -948,6 +953,7 @@ impl<'a> PVDWeapon<'a> {
         builder.add_CALIBER_MM(args.CALIBER_MM);
         builder.add_AMMO_CAPACITY(args.AMMO_CAPACITY);
         if let Some(x) = args.NAME { builder.add_NAME(x); }
+        builder.add_HAS_RECOIL_COMPENSATOR(args.HAS_RECOIL_COMPENSATOR);
         builder.add_KIND(args.KIND);
         builder.finish()
     }
@@ -966,6 +972,9 @@ impl<'a> PVDWeapon<'a> {
         let ELEVATION_MIN_DEG = self.ELEVATION_MIN_DEG();
         let ELEVATION_MAX_DEG = self.ELEVATION_MAX_DEG();
         let TRAVERSE_RATE_DEG_S = self.TRAVERSE_RATE_DEG_S();
+        let HAS_RECOIL_COMPENSATOR = self.HAS_RECOIL_COMPENSATOR();
+        let RECOIL_COMPENSATOR_FRACTION = self.RECOIL_COMPENSATOR_FRACTION();
+        let COMPENSATOR_EXHAUST_SPEED_M_S = self.COMPENSATOR_EXHAUST_SPEED_M_S();
         PVDWeaponT {
             NAME,
             KIND,
@@ -977,6 +986,9 @@ impl<'a> PVDWeapon<'a> {
             ELEVATION_MIN_DEG,
             ELEVATION_MAX_DEG,
             TRAVERSE_RATE_DEG_S,
+            HAS_RECOIL_COMPENSATOR,
+            RECOIL_COMPENSATOR_FRACTION,
+            COMPENSATOR_EXHAUST_SPEED_M_S,
         }
     }
 
@@ -1067,6 +1079,33 @@ impl<'a> PVDWeapon<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(PVDWeapon::VT_TRAVERSE_RATE_DEG_S, Some(f64::NAN)).unwrap()}
     }
+
+    /// True when the weapon carries a switchable counter-recoil compensator (e.g. cold-gas thruster).
+    #[inline]
+    pub fn HAS_RECOIL_COMPENSATOR(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVDWeapon::VT_HAS_RECOIL_COMPENSATOR, Some(false)).unwrap()}
+    }
+
+    /// Fraction of recoil impulse and trunnion torque neutralized when the compensator is on, 0 to 1.
+    #[inline]
+    pub fn RECOIL_COMPENSATOR_FRACTION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVDWeapon::VT_RECOIL_COMPENSATOR_FRACTION, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Exhaust speed of a gas-driven recoil compensator jet, m/s.
+    #[inline]
+    pub fn COMPENSATOR_EXHAUST_SPEED_M_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVDWeapon::VT_COMPENSATOR_EXHAUST_SPEED_M_S, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PVDWeapon<'_> {
@@ -1085,6 +1124,9 @@ impl ::flatbuffers::Verifiable for PVDWeapon<'_> {
             .visit_field::<f64>("ELEVATION_MIN_DEG", Self::VT_ELEVATION_MIN_DEG, false)?
             .visit_field::<f64>("ELEVATION_MAX_DEG", Self::VT_ELEVATION_MAX_DEG, false)?
             .visit_field::<f64>("TRAVERSE_RATE_DEG_S", Self::VT_TRAVERSE_RATE_DEG_S, false)?
+            .visit_field::<bool>("HAS_RECOIL_COMPENSATOR", Self::VT_HAS_RECOIL_COMPENSATOR, false)?
+            .visit_field::<f64>("RECOIL_COMPENSATOR_FRACTION", Self::VT_RECOIL_COMPENSATOR_FRACTION, false)?
+            .visit_field::<f64>("COMPENSATOR_EXHAUST_SPEED_M_S", Self::VT_COMPENSATOR_EXHAUST_SPEED_M_S, false)?
             .finish();
         Ok(())
     }
@@ -1101,6 +1143,9 @@ pub struct PVDWeaponArgs<'a> {
     pub ELEVATION_MIN_DEG: f64,
     pub ELEVATION_MAX_DEG: f64,
     pub TRAVERSE_RATE_DEG_S: f64,
+    pub HAS_RECOIL_COMPENSATOR: bool,
+    pub RECOIL_COMPENSATOR_FRACTION: f64,
+    pub COMPENSATOR_EXHAUST_SPEED_M_S: f64,
 }
 
 impl<'a> Default for PVDWeaponArgs<'a> {
@@ -1117,6 +1162,9 @@ impl<'a> Default for PVDWeaponArgs<'a> {
             ELEVATION_MIN_DEG: f64::NAN,
             ELEVATION_MAX_DEG: f64::NAN,
             TRAVERSE_RATE_DEG_S: f64::NAN,
+            HAS_RECOIL_COMPENSATOR: false,
+            RECOIL_COMPENSATOR_FRACTION: f64::NAN,
+            COMPENSATOR_EXHAUST_SPEED_M_S: f64::NAN,
         }
     }
 }
@@ -1178,6 +1226,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVDWeaponBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_HAS_RECOIL_COMPENSATOR(&mut self, HAS_RECOIL_COMPENSATOR: bool) {
+        self.fbb_.push_slot::<bool>(PVDWeapon::VT_HAS_RECOIL_COMPENSATOR, HAS_RECOIL_COMPENSATOR, false);
+    }
+
+    #[inline]
+    pub fn add_RECOIL_COMPENSATOR_FRACTION(&mut self, RECOIL_COMPENSATOR_FRACTION: f64) {
+        self.fbb_.push_slot::<f64>(PVDWeapon::VT_RECOIL_COMPENSATOR_FRACTION, RECOIL_COMPENSATOR_FRACTION, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_COMPENSATOR_EXHAUST_SPEED_M_S(&mut self, COMPENSATOR_EXHAUST_SPEED_M_S: f64) {
+        self.fbb_.push_slot::<f64>(PVDWeapon::VT_COMPENSATOR_EXHAUST_SPEED_M_S, COMPENSATOR_EXHAUST_SPEED_M_S, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVDWeaponBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PVDWeaponBuilder {
@@ -1207,6 +1270,9 @@ impl ::core::fmt::Debug for PVDWeapon<'_> {
         ds.field("ELEVATION_MIN_DEG", &self.ELEVATION_MIN_DEG());
         ds.field("ELEVATION_MAX_DEG", &self.ELEVATION_MAX_DEG());
         ds.field("TRAVERSE_RATE_DEG_S", &self.TRAVERSE_RATE_DEG_S());
+        ds.field("HAS_RECOIL_COMPENSATOR", &self.HAS_RECOIL_COMPENSATOR());
+        ds.field("RECOIL_COMPENSATOR_FRACTION", &self.RECOIL_COMPENSATOR_FRACTION());
+        ds.field("COMPENSATOR_EXHAUST_SPEED_M_S", &self.COMPENSATOR_EXHAUST_SPEED_M_S());
         ds.finish()
     }
 }
@@ -1224,6 +1290,9 @@ pub struct PVDWeaponT {
     pub ELEVATION_MIN_DEG: f64,
     pub ELEVATION_MAX_DEG: f64,
     pub TRAVERSE_RATE_DEG_S: f64,
+    pub HAS_RECOIL_COMPENSATOR: bool,
+    pub RECOIL_COMPENSATOR_FRACTION: f64,
+    pub COMPENSATOR_EXHAUST_SPEED_M_S: f64,
 }
 
 impl Default for PVDWeaponT {
@@ -1239,6 +1308,9 @@ impl Default for PVDWeaponT {
             ELEVATION_MIN_DEG: f64::NAN,
             ELEVATION_MAX_DEG: f64::NAN,
             TRAVERSE_RATE_DEG_S: f64::NAN,
+            HAS_RECOIL_COMPENSATOR: false,
+            RECOIL_COMPENSATOR_FRACTION: f64::NAN,
+            COMPENSATOR_EXHAUST_SPEED_M_S: f64::NAN,
         }
     }
 }
@@ -1261,6 +1333,9 @@ impl PVDWeaponT {
         let ELEVATION_MIN_DEG = self.ELEVATION_MIN_DEG;
         let ELEVATION_MAX_DEG = self.ELEVATION_MAX_DEG;
         let TRAVERSE_RATE_DEG_S = self.TRAVERSE_RATE_DEG_S;
+        let HAS_RECOIL_COMPENSATOR = self.HAS_RECOIL_COMPENSATOR;
+        let RECOIL_COMPENSATOR_FRACTION = self.RECOIL_COMPENSATOR_FRACTION;
+        let COMPENSATOR_EXHAUST_SPEED_M_S = self.COMPENSATOR_EXHAUST_SPEED_M_S;
         PVDWeapon::create(_fbb, &PVDWeaponArgs{
             NAME,
             KIND,
@@ -1272,6 +1347,9 @@ impl PVDWeaponT {
             ELEVATION_MIN_DEG,
             ELEVATION_MAX_DEG,
             TRAVERSE_RATE_DEG_S,
+            HAS_RECOIL_COMPENSATOR,
+            RECOIL_COMPENSATOR_FRACTION,
+            COMPENSATOR_EXHAUST_SPEED_M_S,
         })
     }
 }

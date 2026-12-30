@@ -234,6 +234,9 @@ public struct PVDWeapon: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     static let ELEVATION_MIN_DEG: VOffset = 18
     static let ELEVATION_MAX_DEG: VOffset = 20
     static let TRAVERSE_RATE_DEG_S: VOffset = 22
+    static let HAS_RECOIL_COMPENSATOR: VOffset = 24
+    static let RECOIL_COMPENSATOR_FRACTION: VOffset = 26
+    static let COMPENSATOR_EXHAUST_SPEED_M_S: VOffset = 28
   }
 
   ///  As a menu shows it.
@@ -255,7 +258,13 @@ public struct PVDWeapon: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   public var ELEVATION_MAX_DEG: Double { let o = _accessor.offset(VT.ELEVATION_MAX_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Fastest the weapon turns to the side, degrees per second.
   public var TRAVERSE_RATE_DEG_S: Double { let o = _accessor.offset(VT.TRAVERSE_RATE_DEG_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startPVDWeapon(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
+  ///  True when the weapon carries a switchable counter-recoil compensator (e.g. cold-gas thruster).
+  public var HAS_RECOIL_COMPENSATOR: Bool { let o = _accessor.offset(VT.HAS_RECOIL_COMPENSATOR); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Fraction of recoil impulse and trunnion torque neutralized when the compensator is on, 0 to 1.
+  public var RECOIL_COMPENSATOR_FRACTION: Double { let o = _accessor.offset(VT.RECOIL_COMPENSATOR_FRACTION); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Exhaust speed of a gas-driven recoil compensator jet, m/s.
+  public var COMPENSATOR_EXHAUST_SPEED_M_S: Double { let o = _accessor.offset(VT.COMPENSATOR_EXHAUST_SPEED_M_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startPVDWeapon(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(KIND: pvdWeaponKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
   public static func add(CALIBER_MM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CALIBER_MM, def: .nan, at: VT.CALIBER_MM) }
@@ -266,6 +275,10 @@ public struct PVDWeapon: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   public static func add(ELEVATION_MIN_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ELEVATION_MIN_DEG, def: .nan, at: VT.ELEVATION_MIN_DEG) }
   public static func add(ELEVATION_MAX_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ELEVATION_MAX_DEG, def: .nan, at: VT.ELEVATION_MAX_DEG) }
   public static func add(TRAVERSE_RATE_DEG_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRAVERSE_RATE_DEG_S, def: .nan, at: VT.TRAVERSE_RATE_DEG_S) }
+  public static func add(HAS_RECOIL_COMPENSATOR: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_RECOIL_COMPENSATOR, def: false,
+   at: VT.HAS_RECOIL_COMPENSATOR) }
+  public static func add(RECOIL_COMPENSATOR_FRACTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECOIL_COMPENSATOR_FRACTION, def: .nan, at: VT.RECOIL_COMPENSATOR_FRACTION) }
+  public static func add(COMPENSATOR_EXHAUST_SPEED_M_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COMPENSATOR_EXHAUST_SPEED_M_S, def: .nan, at: VT.COMPENSATOR_EXHAUST_SPEED_M_S) }
   public static func endPVDWeapon(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createPVDWeapon(
     _ fbb: inout FlatBufferBuilder,
@@ -278,7 +291,10 @@ public struct PVDWeapon: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     AMMO_CAPACITY: Int32 = -1,
     ELEVATION_MIN_DEG: Double = .nan,
     ELEVATION_MAX_DEG: Double = .nan,
-    TRAVERSE_RATE_DEG_S: Double = .nan
+    TRAVERSE_RATE_DEG_S: Double = .nan,
+    HAS_RECOIL_COMPENSATOR: Bool = false,
+    RECOIL_COMPENSATOR_FRACTION: Double = .nan,
+    COMPENSATOR_EXHAUST_SPEED_M_S: Double = .nan
   ) -> Offset {
     let __start = PVDWeapon.startPVDWeapon(&fbb)
     PVDWeapon.add(NAME: NAME, &fbb)
@@ -291,6 +307,9 @@ public struct PVDWeapon: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     PVDWeapon.add(ELEVATION_MIN_DEG: ELEVATION_MIN_DEG, &fbb)
     PVDWeapon.add(ELEVATION_MAX_DEG: ELEVATION_MAX_DEG, &fbb)
     PVDWeapon.add(TRAVERSE_RATE_DEG_S: TRAVERSE_RATE_DEG_S, &fbb)
+    PVDWeapon.add(HAS_RECOIL_COMPENSATOR: HAS_RECOIL_COMPENSATOR, &fbb)
+    PVDWeapon.add(RECOIL_COMPENSATOR_FRACTION: RECOIL_COMPENSATOR_FRACTION, &fbb)
+    PVDWeapon.add(COMPENSATOR_EXHAUST_SPEED_M_S: COMPENSATOR_EXHAUST_SPEED_M_S, &fbb)
     return PVDWeapon.endPVDWeapon(&fbb, start: __start)
   }
 
@@ -306,6 +325,9 @@ public struct PVDWeapon: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     try _v.visit(field: VT.ELEVATION_MIN_DEG, fieldName: "ELEVATION_MIN_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.ELEVATION_MAX_DEG, fieldName: "ELEVATION_MAX_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.TRAVERSE_RATE_DEG_S, fieldName: "TRAVERSE_RATE_DEG_S", required: false, type: Double.self)
+    try _v.visit(field: VT.HAS_RECOIL_COMPENSATOR, fieldName: "HAS_RECOIL_COMPENSATOR", required: false, type: Bool.self)
+    try _v.visit(field: VT.RECOIL_COMPENSATOR_FRACTION, fieldName: "RECOIL_COMPENSATOR_FRACTION", required: false, type: Double.self)
+    try _v.visit(field: VT.COMPENSATOR_EXHAUST_SPEED_M_S, fieldName: "COMPENSATOR_EXHAUST_SPEED_M_S", required: false, type: Double.self)
     _v.finish()
   }
 }

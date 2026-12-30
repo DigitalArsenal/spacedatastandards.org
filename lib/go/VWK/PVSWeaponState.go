@@ -131,8 +131,52 @@ func (rcv *PVSWeaponState) MutateReady(n bool) bool {
 	return rcv.MutateREADY(n)
 }
 
+/// True when this weapon's recoil compensator is switched on.
+func (rcv *PVSWeaponState) COMPENSATOR_ENABLED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *PVSWeaponState) CompensatorEnabled() bool {
+	return rcv.COMPENSATOR_ENABLED()
+}
+
+/// True when this weapon's recoil compensator is switched on.
+func (rcv *PVSWeaponState) MutateCOMPENSATOR_ENABLED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(12, n)
+}
+
+func (rcv *PVSWeaponState) MutateCompensatorEnabled(n bool) bool {
+	return rcv.MutateCOMPENSATOR_ENABLED(n)
+}
+
+/// True while this weapon's counter-recoil thruster is actively firing.
+func (rcv *PVSWeaponState) COMPENSATOR_ACTIVE() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *PVSWeaponState) CompensatorActive() bool {
+	return rcv.COMPENSATOR_ACTIVE()
+}
+
+/// True while this weapon's counter-recoil thruster is actively firing.
+func (rcv *PVSWeaponState) MutateCOMPENSATOR_ACTIVE(n bool) bool {
+	return rcv._tab.MutateBoolSlot(14, n)
+}
+
+func (rcv *PVSWeaponState) MutateCompensatorActive(n bool) bool {
+	return rcv.MutateCOMPENSATOR_ACTIVE(n)
+}
+
 func PVSWeaponStateStart(builder *flatbuffers.Builder) {
-	builder.StartObject(4)
+	builder.StartObject(6)
 }
 func PVSWeaponStateAddWEAPON_INDEX(builder *flatbuffers.Builder, WEAPON_INDEX byte) {
 	builder.PrependByteSlot(0, WEAPON_INDEX, 0)
@@ -157,6 +201,18 @@ func PVSWeaponStateAddREADY(builder *flatbuffers.Builder, READY bool) {
 }
 func PVSWeaponStateAddReady(builder *flatbuffers.Builder, READY bool) {
 	PVSWeaponStateAddREADY(builder, READY)
+}
+func PVSWeaponStateAddCOMPENSATOR_ENABLED(builder *flatbuffers.Builder, COMPENSATOR_ENABLED bool) {
+	builder.PrependBoolSlot(4, COMPENSATOR_ENABLED, false)
+}
+func PVSWeaponStateAddCompensatorEnabled(builder *flatbuffers.Builder, COMPENSATOR_ENABLED bool) {
+	PVSWeaponStateAddCOMPENSATOR_ENABLED(builder, COMPENSATOR_ENABLED)
+}
+func PVSWeaponStateAddCOMPENSATOR_ACTIVE(builder *flatbuffers.Builder, COMPENSATOR_ACTIVE bool) {
+	builder.PrependBoolSlot(5, COMPENSATOR_ACTIVE, false)
+}
+func PVSWeaponStateAddCompensatorActive(builder *flatbuffers.Builder, COMPENSATOR_ACTIVE bool) {
+	PVSWeaponStateAddCOMPENSATOR_ACTIVE(builder, COMPENSATOR_ACTIVE)
 }
 func PVSWeaponStateEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

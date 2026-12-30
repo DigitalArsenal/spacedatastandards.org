@@ -167,8 +167,30 @@ func (rcv *PVSShot) MutateRecoilImpulseNs(n float64) bool {
 	return rcv.MutateRECOIL_IMPULSE_NS(n)
 }
 
+/// Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.
+func (rcv *PVSShot) COMPENSATOR_IMPULSE_NS() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PVSShot) CompensatorImpulseNs() float64 {
+	return rcv.COMPENSATOR_IMPULSE_NS()
+}
+
+/// Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.
+func (rcv *PVSShot) MutateCOMPENSATOR_IMPULSE_NS(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(16, n)
+}
+
+func (rcv *PVSShot) MutateCompensatorImpulseNs(n float64) bool {
+	return rcv.MutateCOMPENSATOR_IMPULSE_NS(n)
+}
+
 func PVSShotStart(builder *flatbuffers.Builder) {
-	builder.StartObject(6)
+	builder.StartObject(7)
 }
 func PVSShotAddWEAPON_INDEX(builder *flatbuffers.Builder, WEAPON_INDEX byte) {
 	builder.PrependByteSlot(0, WEAPON_INDEX, 0)
@@ -205,6 +227,12 @@ func PVSShotAddRECOIL_IMPULSE_NS(builder *flatbuffers.Builder, RECOIL_IMPULSE_NS
 }
 func PVSShotAddRecoilImpulseNs(builder *flatbuffers.Builder, RECOIL_IMPULSE_NS float64) {
 	PVSShotAddRECOIL_IMPULSE_NS(builder, RECOIL_IMPULSE_NS)
+}
+func PVSShotAddCOMPENSATOR_IMPULSE_NS(builder *flatbuffers.Builder, COMPENSATOR_IMPULSE_NS float64) {
+	builder.PrependFloat64Slot(6, COMPENSATOR_IMPULSE_NS, float64(math.NaN()))
+}
+func PVSShotAddCompensatorImpulseNs(builder *flatbuffers.Builder, COMPENSATOR_IMPULSE_NS float64) {
+	PVSShotAddCOMPENSATOR_IMPULSE_NS(builder, COMPENSATOR_IMPULSE_NS)
 }
 func PVSShotEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

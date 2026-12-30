@@ -1,5 +1,5 @@
-// Hash: 63894afc2f135cdb566b94ee4e4b476ba1eb81b8eec660765dcb3fecbbd40c6b
-// Version: 1.381.3
+// Hash: d6a11613b6d1c62e81aecb98bda047e2696156d0bb92649570ef3b3e22d85e68
+// Version: 1.381.4
 // -----------------------------------END_HEADER
 include "../OPP/main.fbs";
 include "../PVS/main.fbs";
@@ -109,6 +109,12 @@ table PVDWeapon {
   ELEVATION_MAX_DEG: double = nan;
   /// Fastest the weapon turns to the side, degrees per second.
   TRAVERSE_RATE_DEG_S: double = nan;
+  /// True when the weapon carries a switchable counter-recoil compensator (e.g. cold-gas thruster).
+  HAS_RECOIL_COMPENSATOR: bool = false;
+  /// Fraction of recoil impulse and trunnion torque neutralized when the compensator is on, 0 to 1.
+  RECOIL_COMPENSATOR_FRACTION: double = nan;
+  /// Exhaust speed of a gas-driven recoil compensator jet, m/s.
+  COMPENSATOR_EXHAUST_SPEED_M_S: double = nan;
 }
 
 /// Piloted Vehicle Description

@@ -251,8 +251,74 @@ func (rcv *PVDWeapon) MutateTraverseRateDegS(n float64) bool {
 	return rcv.MutateTRAVERSE_RATE_DEG_S(n)
 }
 
+/// True when the weapon carries a switchable counter-recoil compensator (e.g. cold-gas thruster).
+func (rcv *PVDWeapon) HAS_RECOIL_COMPENSATOR() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *PVDWeapon) HasRecoilCompensator() bool {
+	return rcv.HAS_RECOIL_COMPENSATOR()
+}
+
+/// True when the weapon carries a switchable counter-recoil compensator (e.g. cold-gas thruster).
+func (rcv *PVDWeapon) MutateHAS_RECOIL_COMPENSATOR(n bool) bool {
+	return rcv._tab.MutateBoolSlot(24, n)
+}
+
+func (rcv *PVDWeapon) MutateHasRecoilCompensator(n bool) bool {
+	return rcv.MutateHAS_RECOIL_COMPENSATOR(n)
+}
+
+/// Fraction of recoil impulse and trunnion torque neutralized when the compensator is on, 0 to 1.
+func (rcv *PVDWeapon) RECOIL_COMPENSATOR_FRACTION() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PVDWeapon) RecoilCompensatorFraction() float64 {
+	return rcv.RECOIL_COMPENSATOR_FRACTION()
+}
+
+/// Fraction of recoil impulse and trunnion torque neutralized when the compensator is on, 0 to 1.
+func (rcv *PVDWeapon) MutateRECOIL_COMPENSATOR_FRACTION(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(26, n)
+}
+
+func (rcv *PVDWeapon) MutateRecoilCompensatorFraction(n float64) bool {
+	return rcv.MutateRECOIL_COMPENSATOR_FRACTION(n)
+}
+
+/// Exhaust speed of a gas-driven recoil compensator jet, m/s.
+func (rcv *PVDWeapon) COMPENSATOR_EXHAUST_SPEED_M_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PVDWeapon) CompensatorExhaustSpeedMS() float64 {
+	return rcv.COMPENSATOR_EXHAUST_SPEED_M_S()
+}
+
+/// Exhaust speed of a gas-driven recoil compensator jet, m/s.
+func (rcv *PVDWeapon) MutateCOMPENSATOR_EXHAUST_SPEED_M_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(28, n)
+}
+
+func (rcv *PVDWeapon) MutateCompensatorExhaustSpeedMS(n float64) bool {
+	return rcv.MutateCOMPENSATOR_EXHAUST_SPEED_M_S(n)
+}
+
 func PVDWeaponStart(builder *flatbuffers.Builder) {
-	builder.StartObject(10)
+	builder.StartObject(13)
 }
 func PVDWeaponAddNAME(builder *flatbuffers.Builder, NAME flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(NAME), 0)
@@ -313,6 +379,24 @@ func PVDWeaponAddTRAVERSE_RATE_DEG_S(builder *flatbuffers.Builder, TRAVERSE_RATE
 }
 func PVDWeaponAddTraverseRateDegS(builder *flatbuffers.Builder, TRAVERSE_RATE_DEG_S float64) {
 	PVDWeaponAddTRAVERSE_RATE_DEG_S(builder, TRAVERSE_RATE_DEG_S)
+}
+func PVDWeaponAddHAS_RECOIL_COMPENSATOR(builder *flatbuffers.Builder, HAS_RECOIL_COMPENSATOR bool) {
+	builder.PrependBoolSlot(10, HAS_RECOIL_COMPENSATOR, false)
+}
+func PVDWeaponAddHasRecoilCompensator(builder *flatbuffers.Builder, HAS_RECOIL_COMPENSATOR bool) {
+	PVDWeaponAddHAS_RECOIL_COMPENSATOR(builder, HAS_RECOIL_COMPENSATOR)
+}
+func PVDWeaponAddRECOIL_COMPENSATOR_FRACTION(builder *flatbuffers.Builder, RECOIL_COMPENSATOR_FRACTION float64) {
+	builder.PrependFloat64Slot(11, RECOIL_COMPENSATOR_FRACTION, float64(math.NaN()))
+}
+func PVDWeaponAddRecoilCompensatorFraction(builder *flatbuffers.Builder, RECOIL_COMPENSATOR_FRACTION float64) {
+	PVDWeaponAddRECOIL_COMPENSATOR_FRACTION(builder, RECOIL_COMPENSATOR_FRACTION)
+}
+func PVDWeaponAddCOMPENSATOR_EXHAUST_SPEED_M_S(builder *flatbuffers.Builder, COMPENSATOR_EXHAUST_SPEED_M_S float64) {
+	builder.PrependFloat64Slot(12, COMPENSATOR_EXHAUST_SPEED_M_S, float64(math.NaN()))
+}
+func PVDWeaponAddCompensatorExhaustSpeedMS(builder *flatbuffers.Builder, COMPENSATOR_EXHAUST_SPEED_M_S float64) {
+	PVDWeaponAddCOMPENSATOR_EXHAUST_SPEED_M_S(builder, COMPENSATOR_EXHAUST_SPEED_M_S)
 }
 func PVDWeaponEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

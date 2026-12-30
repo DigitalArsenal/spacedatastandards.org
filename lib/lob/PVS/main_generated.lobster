@@ -986,13 +986,19 @@ class PVSControls : flatbuffers.handle
     /// Aerodynamic grid-fin / body-flap control authority gain [0, 1].
     def GRID_FIN_GAIN() -> float:
         return flatbuffers.field_float32(buf_, pos_, 64, nan)
+    /// When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.
+    def RECOIL_COMPENSATOR_PRIMARY() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 66, 1))
+    /// When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
+    def RECOIL_COMPENSATOR_SECONDARY() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 68, 1))
 
 def GetRootAsPVSControls(buf:string): return PVSControls { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVSControlsBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(31)
+        b_.StartObject(33)
         return this
     def add_PITCH(PITCH:float):
         b_.PrependFloat32Slot(0, PITCH, 0.0)
@@ -1086,6 +1092,12 @@ struct PVSControlsBuilder:
         return this
     def add_GRID_FIN_GAIN(GRID_FIN_GAIN:float):
         b_.PrependFloat32Slot(30, GRID_FIN_GAIN, nan)
+        return this
+    def add_RECOIL_COMPENSATOR_PRIMARY(RECOIL_COMPENSATOR_PRIMARY:bool):
+        b_.PrependBoolSlot(31, RECOIL_COMPENSATOR_PRIMARY, 1)
+        return this
+    def add_RECOIL_COMPENSATOR_SECONDARY(RECOIL_COMPENSATOR_SECONDARY:bool):
+        b_.PrependBoolSlot(32, RECOIL_COMPENSATOR_SECONDARY, 1)
         return this
     def end():
         return b_.EndObject()
@@ -1939,13 +1951,16 @@ class PVSShot : flatbuffers.handle
     /// Size of the impulse the shot gave the vehicle, N s.
     def RECOIL_IMPULSE_NS() -> float:
         return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.
+    def COMPENSATOR_IMPULSE_NS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
 
 def GetRootAsPVSShot(buf:string): return PVSShot { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVSShotBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(6)
+        b_.StartObject(7)
         return this
     def add_WEAPON_INDEX(WEAPON_INDEX:int):
         b_.PrependUint8Slot(0, WEAPON_INDEX, 0)
@@ -1965,6 +1980,9 @@ struct PVSShotBuilder:
     def add_RECOIL_IMPULSE_NS(RECOIL_IMPULSE_NS:float):
         b_.PrependFloat64Slot(5, RECOIL_IMPULSE_NS, nan)
         return this
+    def add_COMPENSATOR_IMPULSE_NS(COMPENSATOR_IMPULSE_NS:float):
+        b_.PrependFloat64Slot(6, COMPENSATOR_IMPULSE_NS, nan)
+        return this
     def end():
         return b_.EndObject()
 
@@ -1982,13 +2000,19 @@ class PVSWeaponState : flatbuffers.handle
     /// False while it cannot fire.
     def READY() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 10, 1))
+    /// True when this weapon's recoil compensator is switched on.
+    def COMPENSATOR_ENABLED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 12, 0))
+    /// True while this weapon's counter-recoil thruster is actively firing.
+    def COMPENSATOR_ACTIVE() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 14, 0))
 
 def GetRootAsPVSWeaponState(buf:string): return PVSWeaponState { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVSWeaponStateBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(4)
+        b_.StartObject(6)
         return this
     def add_WEAPON_INDEX(WEAPON_INDEX:int):
         b_.PrependUint8Slot(0, WEAPON_INDEX, 0)
@@ -2001,6 +2025,12 @@ struct PVSWeaponStateBuilder:
         return this
     def add_READY(READY:bool):
         b_.PrependBoolSlot(3, READY, 1)
+        return this
+    def add_COMPENSATOR_ENABLED(COMPENSATOR_ENABLED:bool):
+        b_.PrependBoolSlot(4, COMPENSATOR_ENABLED, 0)
+        return this
+    def add_COMPENSATOR_ACTIVE(COMPENSATOR_ACTIVE:bool):
+        b_.PrependBoolSlot(5, COMPENSATOR_ACTIVE, 0)
         return this
     def end():
         return b_.EndObject()

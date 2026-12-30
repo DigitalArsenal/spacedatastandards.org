@@ -109,6 +109,30 @@ class PVDWeapon : Table() {
             val o = __offset(22)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * True when the weapon carries a switchable counter-recoil compensator (e.g. cold-gas thruster).
+     */
+    val hasRecoilCompensator : Boolean
+        get() {
+            val o = __offset(24)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Fraction of recoil impulse and trunnion torque neutralized when the compensator is on, 0 to 1.
+     */
+    val recoilCompensatorFraction : Double
+        get() {
+            val o = __offset(26)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Exhaust speed of a gas-driven recoil compensator jet, m/s.
+     */
+    val compensatorExhaustSpeedMS : Double
+        get() {
+            val o = __offset(28)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPVDWeapon(_bb: ByteBuffer): PVDWeapon = getRootAsPVDWeapon(_bb, PVDWeapon())
@@ -116,8 +140,10 @@ class PVDWeapon : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createPVDWeapon(builder: FlatBufferBuilder, nameOffset: Int, kind: UByte, caliberMm: Double, muzzleSpeedMS: Double, rateOfFireRpm: Double, reloadS: Double, ammoCapacity: Int, elevationMinDeg: Double, elevationMaxDeg: Double, traverseRateDegS: Double) : Int {
-            builder.startTable(10)
+        fun createPVDWeapon(builder: FlatBufferBuilder, nameOffset: Int, kind: UByte, caliberMm: Double, muzzleSpeedMS: Double, rateOfFireRpm: Double, reloadS: Double, ammoCapacity: Int, elevationMinDeg: Double, elevationMaxDeg: Double, traverseRateDegS: Double, hasRecoilCompensator: Boolean, recoilCompensatorFraction: Double, compensatorExhaustSpeedMS: Double) : Int {
+            builder.startTable(13)
+            addCOMPENSATOREXHAUSTSPEEDMS(builder, compensatorExhaustSpeedMS)
+            addRECOILCOMPENSATORFRACTION(builder, recoilCompensatorFraction)
             addTRAVERSERATEDEGS(builder, traverseRateDegS)
             addELEVATIONMAXDEG(builder, elevationMaxDeg)
             addELEVATIONMINDEG(builder, elevationMinDeg)
@@ -127,10 +153,11 @@ class PVDWeapon : Table() {
             addCALIBERMM(builder, caliberMm)
             addAMMOCAPACITY(builder, ammoCapacity)
             addNAME(builder, nameOffset)
+            addHASRECOILCOMPENSATOR(builder, hasRecoilCompensator)
             addKIND(builder, kind)
             return endPVDWeapon(builder)
         }
-        fun startPVDWeapon(builder: FlatBufferBuilder) = builder.startTable(10)
+        fun startPVDWeapon(builder: FlatBufferBuilder) = builder.startTable(13)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(0, name, 0)
         fun addKIND(builder: FlatBufferBuilder, kind: UByte) = builder.addByte(1, kind.toByte(), 0)
         fun addCALIBERMM(builder: FlatBufferBuilder, caliberMm: Double) = builder.addDouble(2, caliberMm, Double.NaN)
@@ -141,6 +168,9 @@ class PVDWeapon : Table() {
         fun addELEVATIONMINDEG(builder: FlatBufferBuilder, elevationMinDeg: Double) = builder.addDouble(7, elevationMinDeg, Double.NaN)
         fun addELEVATIONMAXDEG(builder: FlatBufferBuilder, elevationMaxDeg: Double) = builder.addDouble(8, elevationMaxDeg, Double.NaN)
         fun addTRAVERSERATEDEGS(builder: FlatBufferBuilder, traverseRateDegS: Double) = builder.addDouble(9, traverseRateDegS, Double.NaN)
+        fun addHASRECOILCOMPENSATOR(builder: FlatBufferBuilder, hasRecoilCompensator: Boolean) = builder.addBoolean(10, hasRecoilCompensator, false)
+        fun addRECOILCOMPENSATORFRACTION(builder: FlatBufferBuilder, recoilCompensatorFraction: Double) = builder.addDouble(11, recoilCompensatorFraction, Double.NaN)
+        fun addCOMPENSATOREXHAUSTSPEEDMS(builder: FlatBufferBuilder, compensatorExhaustSpeedMS: Double) = builder.addDouble(12, compensatorExhaustSpeedMS, Double.NaN)
         fun endPVDWeapon(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

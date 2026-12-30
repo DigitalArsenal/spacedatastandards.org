@@ -743,8 +743,52 @@ func (rcv *PVSControls) MutateGridFinGain(n float32) bool {
 	return rcv.MutateGRID_FIN_GAIN(n)
 }
 
+/// When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.
+func (rcv *PVSControls) RECOIL_COMPENSATOR_PRIMARY() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return true
+}
+
+func (rcv *PVSControls) RecoilCompensatorPrimary() bool {
+	return rcv.RECOIL_COMPENSATOR_PRIMARY()
+}
+
+/// When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.
+func (rcv *PVSControls) MutateRECOIL_COMPENSATOR_PRIMARY(n bool) bool {
+	return rcv._tab.MutateBoolSlot(66, n)
+}
+
+func (rcv *PVSControls) MutateRecoilCompensatorPrimary(n bool) bool {
+	return rcv.MutateRECOIL_COMPENSATOR_PRIMARY(n)
+}
+
+/// When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
+func (rcv *PVSControls) RECOIL_COMPENSATOR_SECONDARY() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return true
+}
+
+func (rcv *PVSControls) RecoilCompensatorSecondary() bool {
+	return rcv.RECOIL_COMPENSATOR_SECONDARY()
+}
+
+/// When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
+func (rcv *PVSControls) MutateRECOIL_COMPENSATOR_SECONDARY(n bool) bool {
+	return rcv._tab.MutateBoolSlot(68, n)
+}
+
+func (rcv *PVSControls) MutateRecoilCompensatorSecondary(n bool) bool {
+	return rcv.MutateRECOIL_COMPENSATOR_SECONDARY(n)
+}
+
 func PVSControlsStart(builder *flatbuffers.Builder) {
-	builder.StartObject(31)
+	builder.StartObject(33)
 }
 func PVSControlsAddPITCH(builder *flatbuffers.Builder, PITCH float32) {
 	builder.PrependFloat32Slot(0, PITCH, 0.0)
@@ -937,6 +981,18 @@ func PVSControlsAddGRID_FIN_GAIN(builder *flatbuffers.Builder, GRID_FIN_GAIN flo
 }
 func PVSControlsAddGridFinGain(builder *flatbuffers.Builder, GRID_FIN_GAIN float32) {
 	PVSControlsAddGRID_FIN_GAIN(builder, GRID_FIN_GAIN)
+}
+func PVSControlsAddRECOIL_COMPENSATOR_PRIMARY(builder *flatbuffers.Builder, RECOIL_COMPENSATOR_PRIMARY bool) {
+	builder.PrependBoolSlot(31, RECOIL_COMPENSATOR_PRIMARY, true)
+}
+func PVSControlsAddRecoilCompensatorPrimary(builder *flatbuffers.Builder, RECOIL_COMPENSATOR_PRIMARY bool) {
+	PVSControlsAddRECOIL_COMPENSATOR_PRIMARY(builder, RECOIL_COMPENSATOR_PRIMARY)
+}
+func PVSControlsAddRECOIL_COMPENSATOR_SECONDARY(builder *flatbuffers.Builder, RECOIL_COMPENSATOR_SECONDARY bool) {
+	builder.PrependBoolSlot(32, RECOIL_COMPENSATOR_SECONDARY, true)
+}
+func PVSControlsAddRecoilCompensatorSecondary(builder *flatbuffers.Builder, RECOIL_COMPENSATOR_SECONDARY bool) {
+	PVSControlsAddRECOIL_COMPENSATOR_SECONDARY(builder, RECOIL_COMPENSATOR_SECONDARY)
 }
 func PVSControlsEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

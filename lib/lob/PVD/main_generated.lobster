@@ -178,13 +178,22 @@ class PVDWeapon : flatbuffers.handle
     /// Fastest the weapon turns to the side, degrees per second.
     def TRAVERSE_RATE_DEG_S() -> float:
         return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    /// True when the weapon carries a switchable counter-recoil compensator (e.g. cold-gas thruster).
+    def HAS_RECOIL_COMPENSATOR() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 24, 0))
+    /// Fraction of recoil impulse and trunnion torque neutralized when the compensator is on, 0 to 1.
+    def RECOIL_COMPENSATOR_FRACTION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 26, nan)
+    /// Exhaust speed of a gas-driven recoil compensator jet, m/s.
+    def COMPENSATOR_EXHAUST_SPEED_M_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 28, nan)
 
 def GetRootAsPVDWeapon(buf:string): return PVDWeapon { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVDWeaponBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(10)
+        b_.StartObject(13)
         return this
     def add_NAME(NAME:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, NAME)
@@ -215,6 +224,15 @@ struct PVDWeaponBuilder:
         return this
     def add_TRAVERSE_RATE_DEG_S(TRAVERSE_RATE_DEG_S:float):
         b_.PrependFloat64Slot(9, TRAVERSE_RATE_DEG_S, nan)
+        return this
+    def add_HAS_RECOIL_COMPENSATOR(HAS_RECOIL_COMPENSATOR:bool):
+        b_.PrependBoolSlot(10, HAS_RECOIL_COMPENSATOR, 0)
+        return this
+    def add_RECOIL_COMPENSATOR_FRACTION(RECOIL_COMPENSATOR_FRACTION:float):
+        b_.PrependFloat64Slot(11, RECOIL_COMPENSATOR_FRACTION, nan)
+        return this
+    def add_COMPENSATOR_EXHAUST_SPEED_M_S(COMPENSATOR_EXHAUST_SPEED_M_S:float):
+        b_.PrependFloat64Slot(12, COMPENSATOR_EXHAUST_SPEED_M_S, nan)
         return this
     def end():
         return b_.EndObject()

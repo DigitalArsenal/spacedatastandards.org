@@ -546258,6 +546258,18 @@
                             "description": "Aerodynamic grid-fin / body-flap control authority gain [0, 1].",
                             "x-flatbuffer-type": "float",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "RECOIL_COMPENSATOR_PRIMARY": {
+                            "type": "boolean",
+                            "description": "When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "true"
+                        },
+                        "RECOIL_COMPENSATOR_SECONDARY": {
+                            "type": "boolean",
+                            "description": "When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "true"
                         }
                     },
                     "additionalProperties": false
@@ -547152,6 +547164,12 @@
                             "description": "Size of the impulse the shot gave the vehicle, N s.",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "COMPENSATOR_IMPULSE_NS": {
+                            "type": "number",
+                            "description": "Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
                         }
                     },
                     "additionalProperties": false
@@ -547187,6 +547205,18 @@
                             "description": "False while it cannot fire.",
                             "x-flatbuffer-type": "bool",
                             "x-flatbuffer-default": "true"
+                        },
+                        "COMPENSATOR_ENABLED": {
+                            "type": "boolean",
+                            "description": "True when this weapon's recoil compensator is switched on.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "COMPENSATOR_ACTIVE": {
+                            "type": "boolean",
+                            "description": "True while this weapon's counter-recoil thruster is actively firing.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
                         }
                     },
                     "additionalProperties": false
@@ -547874,6 +547904,24 @@
                         "TRAVERSE_RATE_DEG_S": {
                             "type": "number",
                             "description": "Fastest the weapon turns to the side, degrees per second.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "HAS_RECOIL_COMPENSATOR": {
+                            "type": "boolean",
+                            "description": "True when the weapon carries a switchable counter-recoil compensator (e.g. cold-gas thruster).",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "RECOIL_COMPENSATOR_FRACTION": {
+                            "type": "number",
+                            "description": "Fraction of recoil impulse and trunnion torque neutralized when the compensator is on, 0 to 1.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "COMPENSATOR_EXHAUST_SPEED_M_S": {
+                            "type": "number",
+                            "description": "Exhaust speed of a gas-driven recoil compensator jet, m/s.",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
                         }
@@ -552003,6 +552051,18 @@
                             "description": "Aerodynamic grid-fin / body-flap control authority gain [0, 1].",
                             "x-flatbuffer-type": "float",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "RECOIL_COMPENSATOR_PRIMARY": {
+                            "type": "boolean",
+                            "description": "When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "true"
+                        },
+                        "RECOIL_COMPENSATOR_SECONDARY": {
+                            "type": "boolean",
+                            "description": "When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "true"
                         }
                     },
                     "additionalProperties": false
@@ -552897,6 +552957,12 @@
                             "description": "Size of the impulse the shot gave the vehicle, N s.",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "COMPENSATOR_IMPULSE_NS": {
+                            "type": "number",
+                            "description": "Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
                         }
                     },
                     "additionalProperties": false
@@ -552932,6 +552998,18 @@
                             "description": "False while it cannot fire.",
                             "x-flatbuffer-type": "bool",
                             "x-flatbuffer-default": "true"
+                        },
+                        "COMPENSATOR_ENABLED": {
+                            "type": "boolean",
+                            "description": "True when this weapon's recoil compensator is switched on.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "COMPENSATOR_ACTIVE": {
+                            "type": "boolean",
+                            "description": "True while this weapon's counter-recoil thruster is actively firing.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
                         }
                     },
                     "additionalProperties": false
@@ -727417,6 +727495,18 @@
                             "description": "Aerodynamic grid-fin / body-flap control authority gain [0, 1].",
                             "x-flatbuffer-type": "float",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "RECOIL_COMPENSATOR_PRIMARY": {
+                            "type": "boolean",
+                            "description": "When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "true"
+                        },
+                        "RECOIL_COMPENSATOR_SECONDARY": {
+                            "type": "boolean",
+                            "description": "When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "true"
                         }
                     },
                     "additionalProperties": false
@@ -728311,6 +728401,12 @@
                             "description": "Size of the impulse the shot gave the vehicle, N s.",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "COMPENSATOR_IMPULSE_NS": {
+                            "type": "number",
+                            "description": "Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
                         }
                     },
                     "additionalProperties": false
@@ -728346,6 +728442,18 @@
                             "description": "False while it cannot fire.",
                             "x-flatbuffer-type": "bool",
                             "x-flatbuffer-default": "true"
+                        },
+                        "COMPENSATOR_ENABLED": {
+                            "type": "boolean",
+                            "description": "True when this weapon's recoil compensator is switched on.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "COMPENSATOR_ACTIVE": {
+                            "type": "boolean",
+                            "description": "True while this weapon's counter-recoil thruster is actively firing.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
                         }
                     },
                     "additionalProperties": false
@@ -729033,6 +729141,24 @@
                         "TRAVERSE_RATE_DEG_S": {
                             "type": "number",
                             "description": "Fastest the weapon turns to the side, degrees per second.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "HAS_RECOIL_COMPENSATOR": {
+                            "type": "boolean",
+                            "description": "True when the weapon carries a switchable counter-recoil compensator (e.g. cold-gas thruster).",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "RECOIL_COMPENSATOR_FRACTION": {
+                            "type": "number",
+                            "description": "Fraction of recoil impulse and trunnion torque neutralized when the compensator is on, 0 to 1.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "COMPENSATOR_EXHAUST_SPEED_M_S": {
+                            "type": "number",
+                            "description": "Exhaust speed of a gas-driven recoil compensator jet, m/s.",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
                         }
@@ -999151,6 +999277,18 @@
                             "description": "Aerodynamic grid-fin / body-flap control authority gain [0, 1].",
                             "x-flatbuffer-type": "float",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "RECOIL_COMPENSATOR_PRIMARY": {
+                            "type": "boolean",
+                            "description": "When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "true"
+                        },
+                        "RECOIL_COMPENSATOR_SECONDARY": {
+                            "type": "boolean",
+                            "description": "When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "true"
                         }
                     },
                     "additionalProperties": false
@@ -1000045,6 +1000183,12 @@
                             "description": "Size of the impulse the shot gave the vehicle, N s.",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "COMPENSATOR_IMPULSE_NS": {
+                            "type": "number",
+                            "description": "Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
                         }
                     },
                     "additionalProperties": false
@@ -1000080,6 +1000224,18 @@
                             "description": "False while it cannot fire.",
                             "x-flatbuffer-type": "bool",
                             "x-flatbuffer-default": "true"
+                        },
+                        "COMPENSATOR_ENABLED": {
+                            "type": "boolean",
+                            "description": "True when this weapon's recoil compensator is switched on.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "COMPENSATOR_ACTIVE": {
+                            "type": "boolean",
+                            "description": "True while this weapon's counter-recoil thruster is actively firing.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
                         }
                     },
                     "additionalProperties": false

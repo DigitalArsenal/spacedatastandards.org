@@ -1288,6 +1288,8 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     static let RCS_ENABLED: VOffset = 60
     static let ACTION_GROUP_MASK: VOffset = 62
     static let GRID_FIN_GAIN: VOffset = 64
+    static let RECOIL_COMPENSATOR_PRIMARY: VOffset = 66
+    static let RECOIL_COMPENSATOR_SECONDARY: VOffset = 68
   }
 
   ///  -1 to 1; positive raises the nose.
@@ -1355,7 +1357,11 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   public var ACTION_GROUP_MASK: UInt32 { let o = _accessor.offset(VT.ACTION_GROUP_MASK); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
   ///  Aerodynamic grid-fin / body-flap control authority gain [0, 1].
   public var GRID_FIN_GAIN: Float32 { let o = _accessor.offset(VT.GRID_FIN_GAIN); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
-  public static func startPVSControls(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 31) }
+  ///  When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.
+  public var RECOIL_COMPENSATOR_PRIMARY: Bool { let o = _accessor.offset(VT.RECOIL_COMPENSATOR_PRIMARY); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
+  public var RECOIL_COMPENSATOR_SECONDARY: Bool { let o = _accessor.offset(VT.RECOIL_COMPENSATOR_SECONDARY); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startPVSControls(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 33) }
   public static func add(PITCH: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PITCH, def: 0.0, at: VT.PITCH) }
   public static func add(ROLL: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROLL, def: 0.0, at: VT.ROLL) }
   public static func add(YAW: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: YAW, def: 0.0, at: VT.YAW) }
@@ -1397,6 +1403,10 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
    at: VT.RCS_ENABLED) }
   public static func add(ACTION_GROUP_MASK: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ACTION_GROUP_MASK, def: 0, at: VT.ACTION_GROUP_MASK) }
   public static func add(GRID_FIN_GAIN: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GRID_FIN_GAIN, def: .nan, at: VT.GRID_FIN_GAIN) }
+  public static func add(RECOIL_COMPENSATOR_PRIMARY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECOIL_COMPENSATOR_PRIMARY, def: true,
+   at: VT.RECOIL_COMPENSATOR_PRIMARY) }
+  public static func add(RECOIL_COMPENSATOR_SECONDARY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECOIL_COMPENSATOR_SECONDARY, def: true,
+   at: VT.RECOIL_COMPENSATOR_SECONDARY) }
   public static func endPVSControls(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPVSControls(
     _ fbb: inout FlatBufferBuilder,
@@ -1430,7 +1440,9 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     DEPLOY_CHUTES: Bool = false,
     RCS_ENABLED: Bool = false,
     ACTION_GROUP_MASK: UInt32 = 0,
-    GRID_FIN_GAIN: Float32 = .nan
+    GRID_FIN_GAIN: Float32 = .nan,
+    RECOIL_COMPENSATOR_PRIMARY: Bool = true,
+    RECOIL_COMPENSATOR_SECONDARY: Bool = true
   ) -> Offset {
     let __start = PVSControls.startPVSControls(&fbb)
     PVSControls.add(PITCH: PITCH, &fbb)
@@ -1464,6 +1476,8 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     PVSControls.add(RCS_ENABLED: RCS_ENABLED, &fbb)
     PVSControls.add(ACTION_GROUP_MASK: ACTION_GROUP_MASK, &fbb)
     PVSControls.add(GRID_FIN_GAIN: GRID_FIN_GAIN, &fbb)
+    PVSControls.add(RECOIL_COMPENSATOR_PRIMARY: RECOIL_COMPENSATOR_PRIMARY, &fbb)
+    PVSControls.add(RECOIL_COMPENSATOR_SECONDARY: RECOIL_COMPENSATOR_SECONDARY, &fbb)
     return PVSControls.endPVSControls(&fbb, start: __start)
   }
 
@@ -1500,6 +1514,8 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     try _v.visit(field: VT.RCS_ENABLED, fieldName: "RCS_ENABLED", required: false, type: Bool.self)
     try _v.visit(field: VT.ACTION_GROUP_MASK, fieldName: "ACTION_GROUP_MASK", required: false, type: UInt32.self)
     try _v.visit(field: VT.GRID_FIN_GAIN, fieldName: "GRID_FIN_GAIN", required: false, type: Float32.self)
+    try _v.visit(field: VT.RECOIL_COMPENSATOR_PRIMARY, fieldName: "RECOIL_COMPENSATOR_PRIMARY", required: false, type: Bool.self)
+    try _v.visit(field: VT.RECOIL_COMPENSATOR_SECONDARY, fieldName: "RECOIL_COMPENSATOR_SECONDARY", required: false, type: Bool.self)
     _v.finish()
   }
 }
@@ -2586,6 +2602,7 @@ public struct PVSShot: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     static let MUZZLE_POSITION_BODY_M: VOffset = 10
     static let MUZZLE_VELOCITY_BODY_M_S: VOffset = 12
     static let RECOIL_IMPULSE_NS: VOffset = 14
+    static let COMPENSATOR_IMPULSE_NS: VOffset = 16
   }
 
   ///  The weapon's place in PVD.WEAPONS, from 0.
@@ -2601,13 +2618,16 @@ public struct PVSShot: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   public var mutableMuzzleVelocityBodyMS: PVSVector_Mutable? { let o = _accessor.offset(VT.MUZZLE_VELOCITY_BODY_M_S); return o == 0 ? nil : PVSVector_Mutable(_accessor.bb, o: o + _accessor.position) }
   ///  Size of the impulse the shot gave the vehicle, N s.
   public var RECOIL_IMPULSE_NS: Double { let o = _accessor.offset(VT.RECOIL_IMPULSE_NS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startPVSShot(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  ///  Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.
+  public var COMPENSATOR_IMPULSE_NS: Double { let o = _accessor.offset(VT.COMPENSATOR_IMPULSE_NS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startPVSShot(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
   public static func add(WEAPON_INDEX: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WEAPON_INDEX, def: 0, at: VT.WEAPON_INDEX) }
   public static func add(KIND: pvsProjectileKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
   public static func add(CALIBER_MM: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CALIBER_MM, def: .nan, at: VT.CALIBER_MM) }
   public static func add(MUZZLE_POSITION_BODY_M: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let MUZZLE_POSITION_BODY_M = MUZZLE_POSITION_BODY_M else { return }; fbb.create(struct: MUZZLE_POSITION_BODY_M, position: VT.MUZZLE_POSITION_BODY_M) }
   public static func add(MUZZLE_VELOCITY_BODY_M_S: PVSVector?, _ fbb: inout FlatBufferBuilder) { guard let MUZZLE_VELOCITY_BODY_M_S = MUZZLE_VELOCITY_BODY_M_S else { return }; fbb.create(struct: MUZZLE_VELOCITY_BODY_M_S, position: VT.MUZZLE_VELOCITY_BODY_M_S) }
   public static func add(RECOIL_IMPULSE_NS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECOIL_IMPULSE_NS, def: .nan, at: VT.RECOIL_IMPULSE_NS) }
+  public static func add(COMPENSATOR_IMPULSE_NS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COMPENSATOR_IMPULSE_NS, def: .nan, at: VT.COMPENSATOR_IMPULSE_NS) }
   public static func endPVSShot(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPVSShot(
     _ fbb: inout FlatBufferBuilder,
@@ -2616,7 +2636,8 @@ public struct PVSShot: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     CALIBER_MM: Float32 = .nan,
     MUZZLE_POSITION_BODY_M: PVSVector? = nil,
     MUZZLE_VELOCITY_BODY_M_S: PVSVector? = nil,
-    RECOIL_IMPULSE_NS: Double = .nan
+    RECOIL_IMPULSE_NS: Double = .nan,
+    COMPENSATOR_IMPULSE_NS: Double = .nan
   ) -> Offset {
     let __start = PVSShot.startPVSShot(&fbb)
     PVSShot.add(WEAPON_INDEX: WEAPON_INDEX, &fbb)
@@ -2625,6 +2646,7 @@ public struct PVSShot: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     PVSShot.add(MUZZLE_POSITION_BODY_M: MUZZLE_POSITION_BODY_M, &fbb)
     PVSShot.add(MUZZLE_VELOCITY_BODY_M_S: MUZZLE_VELOCITY_BODY_M_S, &fbb)
     PVSShot.add(RECOIL_IMPULSE_NS: RECOIL_IMPULSE_NS, &fbb)
+    PVSShot.add(COMPENSATOR_IMPULSE_NS: COMPENSATOR_IMPULSE_NS, &fbb)
     return PVSShot.endPVSShot(&fbb, start: __start)
   }
 
@@ -2636,6 +2658,7 @@ public struct PVSShot: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     try _v.visit(field: VT.MUZZLE_POSITION_BODY_M, fieldName: "MUZZLE_POSITION_BODY_M", required: false, type: PVSVector.self)
     try _v.visit(field: VT.MUZZLE_VELOCITY_BODY_M_S, fieldName: "MUZZLE_VELOCITY_BODY_M_S", required: false, type: PVSVector.self)
     try _v.visit(field: VT.RECOIL_IMPULSE_NS, fieldName: "RECOIL_IMPULSE_NS", required: false, type: Double.self)
+    try _v.visit(field: VT.COMPENSATOR_IMPULSE_NS, fieldName: "COMPENSATOR_IMPULSE_NS", required: false, type: Double.self)
     _v.finish()
   }
 }
@@ -2657,6 +2680,8 @@ public struct PVSWeaponState: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     static let RELOAD_REMAINING_S: VOffset = 6
     static let AMMO_REMAINING: VOffset = 8
     static let READY: VOffset = 10
+    static let COMPENSATOR_ENABLED: VOffset = 12
+    static let COMPENSATOR_ACTIVE: VOffset = 14
   }
 
   ///  The weapon's place in PVD.WEAPONS, from 0.
@@ -2667,25 +2692,37 @@ public struct PVSWeaponState: FlatBufferVerifiableTable, FlatbuffersVectorInitia
   public var AMMO_REMAINING: Int32 { let o = _accessor.offset(VT.AMMO_REMAINING); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
   ///  False while it cannot fire.
   public var READY: Bool { let o = _accessor.offset(VT.READY); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startPVSWeaponState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  ///  True when this weapon's recoil compensator is switched on.
+  public var COMPENSATOR_ENABLED: Bool { let o = _accessor.offset(VT.COMPENSATOR_ENABLED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True while this weapon's counter-recoil thruster is actively firing.
+  public var COMPENSATOR_ACTIVE: Bool { let o = _accessor.offset(VT.COMPENSATOR_ACTIVE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startPVSWeaponState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
   public static func add(WEAPON_INDEX: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WEAPON_INDEX, def: 0, at: VT.WEAPON_INDEX) }
   public static func add(RELOAD_REMAINING_S: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RELOAD_REMAINING_S, def: .nan, at: VT.RELOAD_REMAINING_S) }
   public static func add(AMMO_REMAINING: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AMMO_REMAINING, def: -1, at: VT.AMMO_REMAINING) }
   public static func add(READY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: READY, def: true,
    at: VT.READY) }
+  public static func add(COMPENSATOR_ENABLED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COMPENSATOR_ENABLED, def: false,
+   at: VT.COMPENSATOR_ENABLED) }
+  public static func add(COMPENSATOR_ACTIVE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COMPENSATOR_ACTIVE, def: false,
+   at: VT.COMPENSATOR_ACTIVE) }
   public static func endPVSWeaponState(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPVSWeaponState(
     _ fbb: inout FlatBufferBuilder,
     WEAPON_INDEX: UInt8 = 0,
     RELOAD_REMAINING_S: Float32 = .nan,
     AMMO_REMAINING: Int32 = -1,
-    READY: Bool = true
+    READY: Bool = true,
+    COMPENSATOR_ENABLED: Bool = false,
+    COMPENSATOR_ACTIVE: Bool = false
   ) -> Offset {
     let __start = PVSWeaponState.startPVSWeaponState(&fbb)
     PVSWeaponState.add(WEAPON_INDEX: WEAPON_INDEX, &fbb)
     PVSWeaponState.add(RELOAD_REMAINING_S: RELOAD_REMAINING_S, &fbb)
     PVSWeaponState.add(AMMO_REMAINING: AMMO_REMAINING, &fbb)
     PVSWeaponState.add(READY: READY, &fbb)
+    PVSWeaponState.add(COMPENSATOR_ENABLED: COMPENSATOR_ENABLED, &fbb)
+    PVSWeaponState.add(COMPENSATOR_ACTIVE: COMPENSATOR_ACTIVE, &fbb)
     return PVSWeaponState.endPVSWeaponState(&fbb, start: __start)
   }
 
@@ -2695,6 +2732,8 @@ public struct PVSWeaponState: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     try _v.visit(field: VT.RELOAD_REMAINING_S, fieldName: "RELOAD_REMAINING_S", required: false, type: Float32.self)
     try _v.visit(field: VT.AMMO_REMAINING, fieldName: "AMMO_REMAINING", required: false, type: Int32.self)
     try _v.visit(field: VT.READY, fieldName: "READY", required: false, type: Bool.self)
+    try _v.visit(field: VT.COMPENSATOR_ENABLED, fieldName: "COMPENSATOR_ENABLED", required: false, type: Bool.self)
+    try _v.visit(field: VT.COMPENSATOR_ACTIVE, fieldName: "COMPENSATOR_ACTIVE", required: false, type: Bool.self)
     _v.finish()
   }
 }

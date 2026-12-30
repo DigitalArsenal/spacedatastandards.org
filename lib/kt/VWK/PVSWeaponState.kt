@@ -61,6 +61,22 @@ class PVSWeaponState : Table() {
             val o = __offset(10)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else true
         }
+    /**
+     * True when this weapon's recoil compensator is switched on.
+     */
+    val compensatorEnabled : Boolean
+        get() {
+            val o = __offset(12)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * True while this weapon's counter-recoil thruster is actively firing.
+     */
+    val compensatorActive : Boolean
+        get() {
+            val o = __offset(14)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPVSWeaponState(_bb: ByteBuffer): PVSWeaponState = getRootAsPVSWeaponState(_bb, PVSWeaponState())
@@ -68,19 +84,23 @@ class PVSWeaponState : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createPVSWeaponState(builder: FlatBufferBuilder, weaponIndex: UByte, reloadRemainingS: Float, ammoRemaining: Int, ready: Boolean) : Int {
-            builder.startTable(4)
+        fun createPVSWeaponState(builder: FlatBufferBuilder, weaponIndex: UByte, reloadRemainingS: Float, ammoRemaining: Int, ready: Boolean, compensatorEnabled: Boolean, compensatorActive: Boolean) : Int {
+            builder.startTable(6)
             addAMMOREMAINING(builder, ammoRemaining)
             addRELOADREMAININGS(builder, reloadRemainingS)
+            addCOMPENSATORACTIVE(builder, compensatorActive)
+            addCOMPENSATORENABLED(builder, compensatorEnabled)
             addREADY(builder, ready)
             addWEAPONINDEX(builder, weaponIndex)
             return endPVSWeaponState(builder)
         }
-        fun startPVSWeaponState(builder: FlatBufferBuilder) = builder.startTable(4)
+        fun startPVSWeaponState(builder: FlatBufferBuilder) = builder.startTable(6)
         fun addWEAPONINDEX(builder: FlatBufferBuilder, weaponIndex: UByte) = builder.addByte(0, weaponIndex.toByte(), 0)
         fun addRELOADREMAININGS(builder: FlatBufferBuilder, reloadRemainingS: Float) = builder.addFloat(1, reloadRemainingS, Double.NaN)
         fun addAMMOREMAINING(builder: FlatBufferBuilder, ammoRemaining: Int) = builder.addInt(2, ammoRemaining, -1)
         fun addREADY(builder: FlatBufferBuilder, ready: Boolean) = builder.addBoolean(3, ready, true)
+        fun addCOMPENSATORENABLED(builder: FlatBufferBuilder, compensatorEnabled: Boolean) = builder.addBoolean(4, compensatorEnabled, false)
+        fun addCOMPENSATORACTIVE(builder: FlatBufferBuilder, compensatorActive: Boolean) = builder.addBoolean(5, compensatorActive, false)
         fun endPVSWeaponState(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

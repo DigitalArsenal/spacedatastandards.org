@@ -128,6 +128,14 @@ export declare class PVSControls implements flatbuffers.IUnpackableObject<PVSCon
      * Aerodynamic grid-fin / body-flap control authority gain [0, 1].
      */
     GRID_FIN_GAIN(): number;
+    /**
+     * When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.
+     */
+    RECOIL_COMPENSATOR_PRIMARY(): boolean;
+    /**
+     * When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
+     */
+    RECOIL_COMPENSATOR_SECONDARY(): boolean;
     static startPVSControls(builder: flatbuffers.Builder): void;
     static addPitch(builder: flatbuffers.Builder, PITCH: number): void;
     static addRoll(builder: flatbuffers.Builder, ROLL: number): void;
@@ -166,6 +174,8 @@ export declare class PVSControls implements flatbuffers.IUnpackableObject<PVSCon
     static addRcsEnabled(builder: flatbuffers.Builder, RCS_ENABLED: boolean): void;
     static addActionGroupMask(builder: flatbuffers.Builder, ACTION_GROUP_MASK: number): void;
     static addGridFinGain(builder: flatbuffers.Builder, GRID_FIN_GAIN: number): void;
+    static addRecoilCompensatorPrimary(builder: flatbuffers.Builder, RECOIL_COMPENSATOR_PRIMARY: boolean): void;
+    static addRecoilCompensatorSecondary(builder: flatbuffers.Builder, RECOIL_COMPENSATOR_SECONDARY: boolean): void;
     static endPVSControls(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): PVSControlsT;
     unpackTo(_o: PVSControlsT): void;
@@ -202,7 +212,9 @@ export declare class PVSControlsT implements flatbuffers.IGeneratedObject {
     RCS_ENABLED: boolean;
     ACTION_GROUP_MASK: number;
     GRID_FIN_GAIN: number;
-    constructor(PITCH?: number, ROLL?: number, YAW?: number, PITCH_TRIM?: number, THROTTLE?: number, ENGINE_THROTTLES?: (number)[], BOOST?: boolean, STEERING?: number, DRIVE?: number, BRAKE_LEFT?: number, BRAKE_RIGHT?: number, PARKING_BRAKE?: boolean, FLAPS?: number, GEAR_DOWN?: boolean, SPEED_BRAKE?: number, TRANSLATION?: PVSVectorT | null, ASSIST?: pvsAssist, TARGET_NAIF_ID?: number, TURRET_YAW_RATE?: number, TURRET_PITCH_RATE?: number, TURRET_YAW_RAD?: number, TURRET_PITCH_RAD?: number, FIRE_PRIMARY?: boolean, FIRE_SECONDARY?: boolean, STAGE_TRIGGER?: boolean, ABORT_TRIGGER?: boolean, RELEASE_CLAMPS?: boolean, DEPLOY_CHUTES?: boolean, RCS_ENABLED?: boolean, ACTION_GROUP_MASK?: number, GRID_FIN_GAIN?: number);
+    RECOIL_COMPENSATOR_PRIMARY: boolean;
+    RECOIL_COMPENSATOR_SECONDARY: boolean;
+    constructor(PITCH?: number, ROLL?: number, YAW?: number, PITCH_TRIM?: number, THROTTLE?: number, ENGINE_THROTTLES?: (number)[], BOOST?: boolean, STEERING?: number, DRIVE?: number, BRAKE_LEFT?: number, BRAKE_RIGHT?: number, PARKING_BRAKE?: boolean, FLAPS?: number, GEAR_DOWN?: boolean, SPEED_BRAKE?: number, TRANSLATION?: PVSVectorT | null, ASSIST?: pvsAssist, TARGET_NAIF_ID?: number, TURRET_YAW_RATE?: number, TURRET_PITCH_RATE?: number, TURRET_YAW_RAD?: number, TURRET_PITCH_RAD?: number, FIRE_PRIMARY?: boolean, FIRE_SECONDARY?: boolean, STAGE_TRIGGER?: boolean, ABORT_TRIGGER?: boolean, RELEASE_CLAMPS?: boolean, DEPLOY_CHUTES?: boolean, RCS_ENABLED?: boolean, ACTION_GROUP_MASK?: number, GRID_FIN_GAIN?: number, RECOIL_COMPENSATOR_PRIMARY?: boolean, RECOIL_COMPENSATOR_SECONDARY?: boolean);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PVSControls.d.ts.map

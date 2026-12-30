@@ -279,8 +279,24 @@ GRID_FIN_GAIN():number {
   return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.
+ */
+RECOIL_COMPENSATOR_PRIMARY():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : true;
+}
+
+/**
+ * When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
+ */
+RECOIL_COMPENSATOR_SECONDARY():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : true;
+}
+
 static startPVSControls(builder:flatbuffers.Builder) {
-  builder.startObject(31);
+  builder.startObject(33);
 }
 
 static addPitch(builder:flatbuffers.Builder, PITCH:number) {
@@ -424,6 +440,14 @@ static addGridFinGain(builder:flatbuffers.Builder, GRID_FIN_GAIN:number) {
   builder.addFieldFloat32(30, GRID_FIN_GAIN, NaN);
 }
 
+static addRecoilCompensatorPrimary(builder:flatbuffers.Builder, RECOIL_COMPENSATOR_PRIMARY:boolean) {
+  builder.addFieldInt8(31, +RECOIL_COMPENSATOR_PRIMARY, +true);
+}
+
+static addRecoilCompensatorSecondary(builder:flatbuffers.Builder, RECOIL_COMPENSATOR_SECONDARY:boolean) {
+  builder.addFieldInt8(32, +RECOIL_COMPENSATOR_SECONDARY, +true);
+}
+
 static endPVSControls(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -462,7 +486,9 @@ unpack(): PVSControlsT {
     this.DEPLOY_CHUTES(),
     this.RCS_ENABLED(),
     this.ACTION_GROUP_MASK(),
-    this.GRID_FIN_GAIN()
+    this.GRID_FIN_GAIN(),
+    this.RECOIL_COMPENSATOR_PRIMARY(),
+    this.RECOIL_COMPENSATOR_SECONDARY()
   );
 }
 
@@ -499,6 +525,8 @@ unpackTo(_o: PVSControlsT): void {
   _o.RCS_ENABLED = this.RCS_ENABLED();
   _o.ACTION_GROUP_MASK = this.ACTION_GROUP_MASK();
   _o.GRID_FIN_GAIN = this.GRID_FIN_GAIN();
+  _o.RECOIL_COMPENSATOR_PRIMARY = this.RECOIL_COMPENSATOR_PRIMARY();
+  _o.RECOIL_COMPENSATOR_SECONDARY = this.RECOIL_COMPENSATOR_SECONDARY();
 }
 }
 
@@ -534,7 +562,9 @@ constructor(
   public DEPLOY_CHUTES: boolean = false,
   public RCS_ENABLED: boolean = false,
   public ACTION_GROUP_MASK: number = 0,
-  public GRID_FIN_GAIN: number = NaN
+  public GRID_FIN_GAIN: number = NaN,
+  public RECOIL_COMPENSATOR_PRIMARY: boolean = true,
+  public RECOIL_COMPENSATOR_SECONDARY: boolean = true
 ){}
 
 
@@ -573,6 +603,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PVSControls.addRcsEnabled(builder, this.RCS_ENABLED);
   PVSControls.addActionGroupMask(builder, this.ACTION_GROUP_MASK);
   PVSControls.addGridFinGain(builder, this.GRID_FIN_GAIN);
+  PVSControls.addRecoilCompensatorPrimary(builder, this.RECOIL_COMPENSATOR_PRIMARY);
+  PVSControls.addRecoilCompensatorSecondary(builder, this.RECOIL_COMPENSATOR_SECONDARY);
 
   return PVSControls.endPVSControls(builder);
 }
