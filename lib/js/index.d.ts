@@ -224,6 +224,7 @@ export * as PLN from './PLN/main.js';
 export * as PMM from './PMM/main.js';
 export * as PNL from './PNL/main.js';
 export * as PNM from './PNM/main.js';
+export * as PNT from './PNT/main.js';
 export * as PNV from './PNV/main.js';
 export * as PPE from './PPE/main.js';
 export * as PPS from './PPS/main.js';

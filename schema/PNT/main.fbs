@@ -1,0 +1,160 @@
+// Hash: 3227eda73fc776533cf9d4bcd7370040dbc03191254d8383330fa5983f044ef7
+// Version: 1.396.0
+// -----------------------------------END_HEADER
+// Alternative-PNT Navigation Fix (PNT)
+// Description
+// One position, heading and attitude fix of one platform, and what it rests
+// on: stars, Sun, Moon, the polarization of the sky, the magnetic field,
+// inertial sensors, cameras, terrain, radio signals of opportunity, satellite
+// navigation, or several of these fused. It is made for navigation where GNSS
+// is jammed, spoofed or denied, so it also says what GNSS was doing and what
+// the sky was like at the fix.
+//
+// A fix may give only some quantities: a sky-polarization sensor gives a
+// heading and no position. Every number that is not stated is NaN, so 0 is
+// always data. Every accuracy is 1 sigma. Units are SI and named in the field;
+// angles are in degrees.
+//
+// The platform's own state stays in its record ($GVH, $ACR, $NAV); $GNC is the
+// boundary of spacecraft flight software; $EWR describes the jammer.
+
+/// What a fix rests on. Append new values only.
+enum pntSourceType : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// Satellite navigation.
+  GNSS = 1,
+  /// Star tracking.
+  CELESTIAL_STAR = 2,
+  /// Direction of the Sun.
+  CELESTIAL_SUN = 3,
+  /// Direction of the Moon.
+  CELESTIAL_MOON = 4,
+  /// Polarization pattern of skylight.
+  SKY_POLARIZATION = 5,
+  /// Magnetic field: compass or anomaly map.
+  MAGNETIC = 6,
+  /// Inertial sensors from a known start.
+  INERTIAL = 7,
+  /// Camera images: visual odometry or matched features.
+  VISION_OPTICAL = 8,
+  /// Terrain heights or images matched to a map.
+  TERRAIN_RELATIVE = 9,
+  /// Radio signals that were not sent for navigation.
+  RF_OPPORTUNITY = 10,
+  /// Several sources in one solution; CONTRIBUTING_SOURCES lists them.
+  FUSED = 11
+}
+
+/// State of GNSS at the platform. Append new values only.
+enum pntGnssStatus : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  AVAILABLE = 1,
+  /// Usable with reduced accuracy.
+  DEGRADED = 2,
+  /// Drowned out by interference.
+  JAMMED = 3,
+  /// Counterfeit signals present.
+  SPOOFED = 4,
+  /// No signal, whatever the cause.
+  DENIED = 5
+}
+
+/// Light of the sky by the Sun's elevation at the platform. Append new values
+/// only.
+enum pntTwilightPhase : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// Sun above the horizon.
+  DAYLIGHT = 1,
+  /// Sun 0 to 6 deg below the horizon.
+  CIVIL_TWILIGHT = 2,
+  /// Sun 6 to 12 deg below the horizon.
+  NAUTICAL_TWILIGHT = 3,
+  /// Sun 12 to 18 deg below the horizon.
+  ASTRONOMICAL_TWILIGHT = 4,
+  /// Sun more than 18 deg below the horizon.
+  NIGHT = 5
+}
+
+/// Whether the source gave a usable fix. Append new values only.
+enum pntFixAvailability : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  AVAILABLE = 1,
+  /// Usable outside its rated accuracy.
+  DEGRADED = 2,
+  /// The source was tried and gave no fix.
+  UNAVAILABLE = 3
+}
+
+/// Alternative-PNT Navigation Fix
+table PNT {
+  /// Unique identifier of the fix.
+  ID: string;
+  /// Entity or platform that carries the navigation sensor.
+  PLATFORM_ID: string;
+  /// Navigation sensor that made the fix, e.g. the identifier of a SkyPASS unit.
+  SENSOR_ID: string;
+  /// Instant of the fix, ISO 8601 UTC.
+  EPOCH: string;
+  /// What the fix rests on.
+  SOURCE_TYPE: pntSourceType = UNSPECIFIED;
+  /// The sources of a FUSED fix. Absent for a fix with one source.
+  CONTRIBUTING_SOURCES: [pntSourceType];
+  /// Whether the source gave a usable fix.
+  AVAILABILITY: pntFixAvailability = UNSPECIFIED;
+  /// State of GNSS at the platform at EPOCH.
+  GNSS_STATUS: pntGnssStatus = UNSPECIFIED;
+  /// Geodetic latitude on WGS-84, or latitude on CENTRAL_BODY in
+  /// REFERENCE_FRAME, deg, north positive.
+  LATITUDE_DEG: double = nan;
+  /// Longitude, deg, east positive.
+  LONGITUDE_DEG: double = nan;
+  /// Height above the reference surface of REFERENCE_FRAME (the WGS-84
+  /// ellipsoid on Earth), m.
+  ALTITUDE_M: double = nan;
+  /// Horizontal position error, 1 sigma, m.
+  HORIZONTAL_POS_SIGMA_M: double = nan;
+  /// Vertical position error, 1 sigma, m.
+  VERTICAL_POS_SIGMA_M: double = nan;
+  /// True heading, clockwise from north, 0 to 360 deg.
+  HEADING_DEG: double = nan;
+  /// Heading error, 1 sigma, deg.
+  HEADING_SIGMA_DEG: double = nan;
+  /// Pitch, deg, nose up positive.
+  PITCH_DEG: double = nan;
+  /// Pitch error, 1 sigma, deg.
+  PITCH_SIGMA_DEG: double = nan;
+  /// Roll, deg, right side down positive.
+  ROLL_DEG: double = nan;
+  /// Roll error, 1 sigma, deg.
+  ROLL_SIGMA_DEG: double = nan;
+  /// Time the source took to reach a valid fix, s.
+  TIME_TO_FIX_S: double = nan;
+  /// Elevation of the Sun at the platform at EPOCH, deg, negative below the
+  /// horizon.
+  SUN_ELEVATION_DEG: double = nan;
+  /// Elevation of the Moon at the platform at EPOCH, deg, negative below the
+  /// horizon.
+  MOON_ELEVATION_DEG: double = nan;
+  /// Illuminated fraction of the Moon's disc, 0-1.
+  MOON_ILLUMINATION_FRACTION: double = nan;
+  /// Light of the sky at EPOCH.
+  TWILIGHT_PHASE: pntTwilightPhase = UNSPECIFIED;
+  /// Fraction of the whole sky covered by cloud, 0-1.
+  CLOUD_COVER_FRACTION: double = nan;
+  /// Body the position is on, e.g. "MOON", "MARS". Empty = Earth.
+  CENTRAL_BODY: string;
+  /// Frame of the position, e.g. "WGS84", "MOON_ME". Empty = WGS84 on Earth,
+  /// not stated on another body.
+  REFERENCE_FRAME: string;
+  /// Confidence in the fix, 0-1, as the source states it.
+  CONFIDENCE: double = nan;
+  /// Where the fix comes from: the system, data set or publication.
+  PROVENANCE_SOURCE: string;
+}
+
+root_type PNT;
+file_identifier "$PNT";

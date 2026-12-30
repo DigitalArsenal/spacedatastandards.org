@@ -27,7 +27,9 @@ enum eventCategory {
   PAYLOAD_INSTALL(17),
   REFUEL(18),
   BERTH(19),
-  UNBERTH(20);
+  UNBERTH(20),
+  RETRACTION(21),
+  PARTIAL_DEPLOYMENT(22);
 
   final int value;
   const eventCategory(this.value);
@@ -55,6 +57,8 @@ enum eventCategory {
       case 18: return eventCategory.REFUEL;
       case 19: return eventCategory.BERTH;
       case 20: return eventCategory.UNBERTH;
+      case 21: return eventCategory.RETRACTION;
+      case 22: return eventCategory.PARTIAL_DEPLOYMENT;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -63,7 +67,7 @@ enum eventCategory {
       value == null ? null : eventCategory.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 20;
+  static const int maxValue = 22;
   static const fb.Reader<eventCategory> reader = _eventCategoryReader();
 }
 
@@ -554,10 +558,14 @@ class OOE {
   ///  Where the event was read: a citation or an address
   String? get SOURCE_CITATION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 114);
   String? get sourceCitation => SOURCE_CITATION;
+  ///  Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for
+  ///  DEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated
+  double get EXTENSION_FRACTION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 116, double.nan);
+  double get extensionFraction => EXTENSION_FRACTION;
 
   @override
   String toString() {
-    return 'OOE{ID: ${ID}, satNo: ${satNo}, origObjectId: ${origObjectId}, derivedFrom: ${derivedFrom}, declassificationDate: ${declassificationDate}, declassificationString: ${declassificationString}, eventTime: ${eventTime}, eventTimeNotes: ${eventTimeNotes}, CATEGORY: ${CATEGORY}, RESULT: ${RESULT}, eventType: ${eventType}, operatorOrgId: ${operatorOrgId}, ownerOrgId: ${ownerOrgId}, lesseeOrgId: ${lesseeOrgId}, operatedOnBehalfOfOrgId: ${operatedOnBehalfOfOrgId}, geoPosition: ${geoPosition}, planeSlot: ${planeSlot}, planeNumber: ${planeNumber}, positionStatus: ${positionStatus}, untilTime: ${untilTime}, officialLossDate: ${officialLossDate}, netAmount: ${netAmount}, underlyingCause: ${underlyingCause}, capabilityLoss: ${capabilityLoss}, capacityLoss: ${capacityLoss}, insuranceLoss: ${insuranceLoss}, thirdPartyInsuranceLoss: ${thirdPartyInsuranceLoss}, INJURED: ${INJURED}, KILLED: ${KILLED}, ageAtEvent: ${ageAtEvent}, lifeLost: ${lifeLost}, achievedFlightPhase: ${achievedFlightPhase}, occurrenceFlightPhase: ${occurrenceFlightPhase}, stageAtFault: ${stageAtFault}, equipmentAtFault: ${equipmentAtFault}, equipmentTypeAtFault: ${equipmentTypeAtFault}, equipmentPartAtFault: ${equipmentPartAtFault}, consequentialEquipmentFailure: ${consequentialEquipmentFailure}, INCLINED: ${INCLINED}, DESCRIPTION: ${DESCRIPTION}, REMARKS: ${REMARKS}, objectStatus: ${objectStatus}, satellitePosition: ${satellitePosition}, onOrbit: ${onOrbit}, secondaryObjectId: ${secondaryObjectId}, attachmentMode: ${attachmentMode}, plannedEpoch: ${plannedEpoch}, separationMechanism: ${separationMechanism}, outOfContact: ${outOfContact}, confirmationOutcome: ${confirmationOutcome}, ASSESSMENTS: ${ASSESSMENTS}, investigationStatus: ${investigationStatus}, spacecraftSafetyState: ${spacecraftSafetyState}, operationalConstraints: ${operationalConstraints}, nextUpdateDue: ${nextUpdateDue}, sourceCitation: ${sourceCitation}}';
+    return 'OOE{ID: ${ID}, satNo: ${satNo}, origObjectId: ${origObjectId}, derivedFrom: ${derivedFrom}, declassificationDate: ${declassificationDate}, declassificationString: ${declassificationString}, eventTime: ${eventTime}, eventTimeNotes: ${eventTimeNotes}, CATEGORY: ${CATEGORY}, RESULT: ${RESULT}, eventType: ${eventType}, operatorOrgId: ${operatorOrgId}, ownerOrgId: ${ownerOrgId}, lesseeOrgId: ${lesseeOrgId}, operatedOnBehalfOfOrgId: ${operatedOnBehalfOfOrgId}, geoPosition: ${geoPosition}, planeSlot: ${planeSlot}, planeNumber: ${planeNumber}, positionStatus: ${positionStatus}, untilTime: ${untilTime}, officialLossDate: ${officialLossDate}, netAmount: ${netAmount}, underlyingCause: ${underlyingCause}, capabilityLoss: ${capabilityLoss}, capacityLoss: ${capacityLoss}, insuranceLoss: ${insuranceLoss}, thirdPartyInsuranceLoss: ${thirdPartyInsuranceLoss}, INJURED: ${INJURED}, KILLED: ${KILLED}, ageAtEvent: ${ageAtEvent}, lifeLost: ${lifeLost}, achievedFlightPhase: ${achievedFlightPhase}, occurrenceFlightPhase: ${occurrenceFlightPhase}, stageAtFault: ${stageAtFault}, equipmentAtFault: ${equipmentAtFault}, equipmentTypeAtFault: ${equipmentTypeAtFault}, equipmentPartAtFault: ${equipmentPartAtFault}, consequentialEquipmentFailure: ${consequentialEquipmentFailure}, INCLINED: ${INCLINED}, DESCRIPTION: ${DESCRIPTION}, REMARKS: ${REMARKS}, objectStatus: ${objectStatus}, satellitePosition: ${satellitePosition}, onOrbit: ${onOrbit}, secondaryObjectId: ${secondaryObjectId}, attachmentMode: ${attachmentMode}, plannedEpoch: ${plannedEpoch}, separationMechanism: ${separationMechanism}, outOfContact: ${outOfContact}, confirmationOutcome: ${confirmationOutcome}, ASSESSMENTS: ${ASSESSMENTS}, investigationStatus: ${investigationStatus}, spacecraftSafetyState: ${spacecraftSafetyState}, operationalConstraints: ${operationalConstraints}, nextUpdateDue: ${nextUpdateDue}, sourceCitation: ${sourceCitation}, extensionFraction: ${extensionFraction}}';
   }
 }
 
@@ -575,7 +583,7 @@ class OOEBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(56);
+    fbBuilder.startTable(57);
   }
 
   int addIdOffset(int? offset) {
@@ -802,6 +810,10 @@ class OOEBuilder {
     fbBuilder.addOffset(55, offset);
     return fbBuilder.offset;
   }
+  int addExtensionFraction(double? EXTENSION_FRACTION) {
+    fbBuilder.addFloat64(56, EXTENSION_FRACTION);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -865,6 +877,7 @@ class OOEObjectBuilder extends fb.ObjectBuilder {
   final List<String>? _OPERATIONAL_CONSTRAINTS;
   final String? _NEXT_UPDATE_DUE;
   final String? _SOURCE_CITATION;
+  final double? _EXTENSION_FRACTION;
 
   OOEObjectBuilder({
     String? ID,
@@ -970,6 +983,8 @@ class OOEObjectBuilder extends fb.ObjectBuilder {
     String? nextUpdateDue,
     String? SOURCE_CITATION,
     String? sourceCitation,
+    double? EXTENSION_FRACTION,
+    double? extensionFraction,
   })
       : _ID = ID,
         _SAT_NO = satNo ?? SAT_NO,
@@ -1026,7 +1041,8 @@ class OOEObjectBuilder extends fb.ObjectBuilder {
         _SPACECRAFT_SAFETY_STATE = spacecraftSafetyState ?? SPACECRAFT_SAFETY_STATE,
         _OPERATIONAL_CONSTRAINTS = operationalConstraints ?? OPERATIONAL_CONSTRAINTS,
         _NEXT_UPDATE_DUE = nextUpdateDue ?? NEXT_UPDATE_DUE,
-        _SOURCE_CITATION = sourceCitation ?? SOURCE_CITATION;
+        _SOURCE_CITATION = sourceCitation ?? SOURCE_CITATION,
+        _EXTENSION_FRACTION = extensionFraction ?? EXTENSION_FRACTION;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1109,7 +1125,7 @@ class OOEObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_NEXT_UPDATE_DUE!);
     final int? SOURCE_CITATIONOffset = _SOURCE_CITATION == null ? null
         : fbBuilder.writeString(_SOURCE_CITATION!);
-    fbBuilder.startTable(56);
+    fbBuilder.startTable(57);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addUint32(1, _SAT_NO);
     fbBuilder.addOffset(2, ORIG_OBJECT_IDOffset);
@@ -1166,6 +1182,7 @@ class OOEObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(53, OPERATIONAL_CONSTRAINTSOffset);
     fbBuilder.addOffset(54, NEXT_UPDATE_DUEOffset);
     fbBuilder.addOffset(55, SOURCE_CITATIONOffset);
+    fbBuilder.addFloat64(56, _EXTENSION_FRACTION);
     return fbBuilder.endTable();
   }
 

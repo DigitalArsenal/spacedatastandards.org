@@ -523,6 +523,58 @@ class CAT : Table() {
             val o = __offset(84)
             return if(o != 0) bb.get(o + bb_pos) else 0
         }
+    /**
+     * Standing under the UN Registration Convention.
+     */
+    val unRegistrationStatus : Byte
+        get() {
+            val o = __offset(86)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * State of registry as UNOOSA gives it, code or name. It may be another
+     * State than OWNER. Empty when the object is not registered.
+     */
+    val unStateOfRegistry : String?
+        get() {
+            val o = __offset(88)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val unStateOfRegistryAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(88, 1)
+    fun unStateOfRegistryInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 88, 1)
+    /**
+     * Symbol of the UN document that registers the object, e.g.
+     * "ST/SG/SER.E/1142".
+     */
+    val unRegistrationDoc : String?
+        get() {
+            val o = __offset(90)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val unRegistrationDocAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(90, 1)
+    fun unRegistrationDocInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 90, 1)
+    /**
+     * Date of registration with UNOOSA [year-month-day] (ISO 8601).
+     */
+    val unRegistrationDate : String?
+        get() {
+            val o = __offset(92)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val unRegistrationDateAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(92, 1)
+    fun unRegistrationDateInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 92, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCAT(_bb: ByteBuffer): CAT = getRootAsCAT(_bb, CAT())
@@ -531,8 +583,8 @@ class CAT : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun CATBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$CAT")
-        fun createCAT(builder: FlatBufferBuilder, objectNameOffset: Int, objectIdOffset: Int, noradCatId: UInt, objectType: Byte, opsStatusCode: Byte, owner: UByte, launchDateOffset: Int, launchSiteOffset: Int, decayDateOffset: Int, period: Double, inclination: Double, apogee: Double, perigee: Double, rcs: Double, dataStatusCode: Byte, orbitCenterOffset: Int, orbitType: Byte, deploymentDateOffset: Int, maneuverable: Boolean, size: Double, mass: Double, massType: Byte, payloadsOffset: Int, busIdOffset: Int, catalogUriOffset: Int, catalogObjectIdOffset: Int, productsOffset: Int, productsAsOfOffset: Int, recommendedOffset: Int, estimatedDeltaVMps: Double, estimatedDeltaVUncMps: Double, historicalDeltaVMps: Double, maneuverCount: UInt, lastManeuverEpochOffset: Int, deltaVAsOfOffset: Int, deltaVProvenanceOffset: Int, catalogShortNameOffset: Int, manufacturerEpmIdOffset: Int, operationalControlEpmIdOffset: Int, filingGroupIdOffset: Int, orbitClass: Byte) : Int {
-            builder.startTable(41)
+        fun createCAT(builder: FlatBufferBuilder, objectNameOffset: Int, objectIdOffset: Int, noradCatId: UInt, objectType: Byte, opsStatusCode: Byte, owner: UByte, launchDateOffset: Int, launchSiteOffset: Int, decayDateOffset: Int, period: Double, inclination: Double, apogee: Double, perigee: Double, rcs: Double, dataStatusCode: Byte, orbitCenterOffset: Int, orbitType: Byte, deploymentDateOffset: Int, maneuverable: Boolean, size: Double, mass: Double, massType: Byte, payloadsOffset: Int, busIdOffset: Int, catalogUriOffset: Int, catalogObjectIdOffset: Int, productsOffset: Int, productsAsOfOffset: Int, recommendedOffset: Int, estimatedDeltaVMps: Double, estimatedDeltaVUncMps: Double, historicalDeltaVMps: Double, maneuverCount: UInt, lastManeuverEpochOffset: Int, deltaVAsOfOffset: Int, deltaVProvenanceOffset: Int, catalogShortNameOffset: Int, manufacturerEpmIdOffset: Int, operationalControlEpmIdOffset: Int, filingGroupIdOffset: Int, orbitClass: Byte, unRegistrationStatus: Byte, unStateOfRegistryOffset: Int, unRegistrationDocOffset: Int, unRegistrationDateOffset: Int) : Int {
+            builder.startTable(45)
             addHISTORICALDELTAVMPS(builder, historicalDeltaVMps)
             addESTIMATEDDELTAVUNCMPS(builder, estimatedDeltaVUncMps)
             addESTIMATEDDELTAVMPS(builder, estimatedDeltaVMps)
@@ -543,6 +595,9 @@ class CAT : Table() {
             addAPOGEE(builder, apogee)
             addINCLINATION(builder, inclination)
             addPERIOD(builder, period)
+            addUNREGISTRATIONDATE(builder, unRegistrationDateOffset)
+            addUNREGISTRATIONDOC(builder, unRegistrationDocOffset)
+            addUNSTATEOFREGISTRY(builder, unStateOfRegistryOffset)
             addFILINGGROUPID(builder, filingGroupIdOffset)
             addOPERATIONALCONTROLEPMID(builder, operationalControlEpmIdOffset)
             addMANUFACTUREREPMID(builder, manufacturerEpmIdOffset)
@@ -566,6 +621,7 @@ class CAT : Table() {
             addNORADCATID(builder, noradCatId)
             addOBJECTID(builder, objectIdOffset)
             addOBJECTNAME(builder, objectNameOffset)
+            addUNREGISTRATIONSTATUS(builder, unRegistrationStatus)
             addORBITCLASS(builder, orbitClass)
             addMASSTYPE(builder, massType)
             addMANEUVERABLE(builder, maneuverable)
@@ -576,7 +632,7 @@ class CAT : Table() {
             addOBJECTTYPE(builder, objectType)
             return endCAT(builder)
         }
-        fun startCAT(builder: FlatBufferBuilder) = builder.startTable(41)
+        fun startCAT(builder: FlatBufferBuilder) = builder.startTable(45)
         fun addOBJECTNAME(builder: FlatBufferBuilder, objectName: Int) = builder.addOffset(0, objectName, 0)
         fun addOBJECTID(builder: FlatBufferBuilder, objectId: Int) = builder.addOffset(1, objectId, 0)
         fun addNORADCATID(builder: FlatBufferBuilder, noradCatId: UInt) = builder.addInt(2, noradCatId.toInt(), 0)
@@ -642,6 +698,10 @@ class CAT : Table() {
         fun addOPERATIONALCONTROLEPMID(builder: FlatBufferBuilder, operationalControlEpmId: Int) = builder.addOffset(38, operationalControlEpmId, 0)
         fun addFILINGGROUPID(builder: FlatBufferBuilder, filingGroupId: Int) = builder.addOffset(39, filingGroupId, 0)
         fun addORBITCLASS(builder: FlatBufferBuilder, orbitClass: Byte) = builder.addByte(40, orbitClass, 0)
+        fun addUNREGISTRATIONSTATUS(builder: FlatBufferBuilder, unRegistrationStatus: Byte) = builder.addByte(41, unRegistrationStatus, 0)
+        fun addUNSTATEOFREGISTRY(builder: FlatBufferBuilder, unStateOfRegistry: Int) = builder.addOffset(42, unStateOfRegistry, 0)
+        fun addUNREGISTRATIONDOC(builder: FlatBufferBuilder, unRegistrationDoc: Int) = builder.addOffset(43, unRegistrationDoc, 0)
+        fun addUNREGISTRATIONDATE(builder: FlatBufferBuilder, unRegistrationDate: Int) = builder.addOffset(44, unRegistrationDate, 0)
         fun endCAT(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

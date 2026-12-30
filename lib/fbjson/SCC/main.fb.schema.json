@@ -7830,6 +7830,25 @@
           "description": "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
+        },
+        "AUTONOMOUSLY_COMPUTED": {
+          "type": "boolean",
+          "description": "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "AUTONOMY_LEVEL": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.",
+          "x-flatbuffer-type": "uint8",
+          "x-flatbuffer-default": "0"
+        },
+        "NAV_SENSOR_SOURCE": {
+          "type": "string",
+          "description": "Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. \"OPTICAL_CENTROID\", \"OPTICAL_LANDMARK_TRN\". Empty when not stated.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false

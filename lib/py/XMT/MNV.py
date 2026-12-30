@@ -550,8 +550,32 @@ class MNV(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.
+    # MNV
+    def AUTONOMOUSLY_COMPUTED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(104))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.
+    # MNV
+    def AUTONOMY_LEVEL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
+    # Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
+    # MNV
+    def NAV_SENSOR_SOURCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(108))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def MNVStart(builder):
-    builder.StartObject(50)
+    builder.StartObject(53)
 
 def Start(builder):
     MNVStart(builder)
@@ -940,6 +964,24 @@ def MNVAddEXECUTION_SIGMA_POINTING_PROPORTIONAL(builder, EXECUTION_SIGMA_POINTIN
 def AddEXECUTION_SIGMA_POINTING_PROPORTIONAL(builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL):
     MNVAddEXECUTION_SIGMA_POINTING_PROPORTIONAL(builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL)
 
+def MNVAddAUTONOMOUSLY_COMPUTED(builder, AUTONOMOUSLY_COMPUTED):
+    builder.PrependBoolSlot(50, AUTONOMOUSLY_COMPUTED, 0)
+
+def AddAUTONOMOUSLY_COMPUTED(builder, AUTONOMOUSLY_COMPUTED):
+    MNVAddAUTONOMOUSLY_COMPUTED(builder, AUTONOMOUSLY_COMPUTED)
+
+def MNVAddAUTONOMY_LEVEL(builder, AUTONOMY_LEVEL):
+    builder.PrependUint8Slot(51, AUTONOMY_LEVEL, 0)
+
+def AddAUTONOMY_LEVEL(builder, AUTONOMY_LEVEL):
+    MNVAddAUTONOMY_LEVEL(builder, AUTONOMY_LEVEL)
+
+def MNVAddNAV_SENSOR_SOURCE(builder, NAV_SENSOR_SOURCE):
+    builder.PrependUOffsetTRelativeSlot(52, flatbuffers.number_types.UOffsetTFlags.py_type(NAV_SENSOR_SOURCE), 0)
+
+def AddNAV_SENSOR_SOURCE(builder, NAV_SENSOR_SOURCE):
+    MNVAddNAV_SENSOR_SOURCE(builder, NAV_SENSOR_SOURCE)
+
 def MNVEnd(builder):
     return builder.EndObject()
 
@@ -1008,6 +1050,9 @@ class MNVT(object):
         EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = float('nan'),
         EXECUTION_SIGMA_POINTING_FIXED = float('nan'),
         EXECUTION_SIGMA_POINTING_PROPORTIONAL = float('nan'),
+        AUTONOMOUSLY_COMPUTED = False,
+        AUTONOMY_LEVEL = 0,
+        NAV_SENSOR_SOURCE = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.SAT_NO = SAT_NO  # type: int
@@ -1059,6 +1104,9 @@ class MNVT(object):
         self.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL  # type: float
         self.EXECUTION_SIGMA_POINTING_FIXED = EXECUTION_SIGMA_POINTING_FIXED  # type: float
         self.EXECUTION_SIGMA_POINTING_PROPORTIONAL = EXECUTION_SIGMA_POINTING_PROPORTIONAL  # type: float
+        self.AUTONOMOUSLY_COMPUTED = AUTONOMOUSLY_COMPUTED  # type: bool
+        self.AUTONOMY_LEVEL = AUTONOMY_LEVEL  # type: int
+        self.NAV_SENSOR_SOURCE = NAV_SENSOR_SOURCE  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1161,6 +1209,9 @@ class MNVT(object):
         self.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = MNV.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL()
         self.EXECUTION_SIGMA_POINTING_FIXED = MNV.EXECUTION_SIGMA_POINTING_FIXED()
         self.EXECUTION_SIGMA_POINTING_PROPORTIONAL = MNV.EXECUTION_SIGMA_POINTING_PROPORTIONAL()
+        self.AUTONOMOUSLY_COMPUTED = MNV.AUTONOMOUSLY_COMPUTED()
+        self.AUTONOMY_LEVEL = MNV.AUTONOMY_LEVEL()
+        self.NAV_SENSOR_SOURCE = MNV.NAV_SENSOR_SOURCE()
 
     # MNVT
     def Pack(self, builder):
@@ -1250,6 +1301,8 @@ class MNVT(object):
             TRANSACTION_ID = builder.CreateString(self.TRANSACTION_ID)
         if self.PROVENANCE is not None:
             PROVENANCE = self.PROVENANCE.Pack(builder)
+        if self.NAV_SENSOR_SOURCE is not None:
+            NAV_SENSOR_SOURCE = builder.CreateString(self.NAV_SENSOR_SOURCE)
         MNVStart(builder)
         if self.ID is not None:
             MNVAddID(builder, ID)
@@ -1326,5 +1379,9 @@ class MNVT(object):
         MNVAddEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(builder, self.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL)
         MNVAddEXECUTION_SIGMA_POINTING_FIXED(builder, self.EXECUTION_SIGMA_POINTING_FIXED)
         MNVAddEXECUTION_SIGMA_POINTING_PROPORTIONAL(builder, self.EXECUTION_SIGMA_POINTING_PROPORTIONAL)
+        MNVAddAUTONOMOUSLY_COMPUTED(builder, self.AUTONOMOUSLY_COMPUTED)
+        MNVAddAUTONOMY_LEVEL(builder, self.AUTONOMY_LEVEL)
+        if self.NAV_SENSOR_SOURCE is not None:
+            MNVAddNAV_SENSOR_SOURCE(builder, NAV_SENSOR_SOURCE)
         MNV = MNVEnd(builder)
         return MNV

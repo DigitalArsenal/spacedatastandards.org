@@ -195,6 +195,15 @@ public struct ppsTelemetry : IFlatbufferObject
   public ArraySegment<byte>? GetHOUSEKEEPING_SERVED_WBytes() { return __p.__vector_as_arraysegment(42); }
 #endif
   public double[] GetHOUSEKEEPING_SERVED_WArray() { return __p.__vector_as_array<double>(42); }
+  /// Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed).
+  public double SOLAR_ARRAY_EXTENSION_FRACTION(int j) { int o = __p.__offset(44); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int SOLAR_ARRAY_EXTENSION_FRACTIONLength { get { int o = __p.__offset(44); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetSOLAR_ARRAY_EXTENSION_FRACTIONBytes() { return __p.__vector_as_span<double>(44, 8); }
+#else
+  public ArraySegment<byte>? GetSOLAR_ARRAY_EXTENSION_FRACTIONBytes() { return __p.__vector_as_arraysegment(44); }
+#endif
+  public double[] GetSOLAR_ARRAY_EXTENSION_FRACTIONArray() { return __p.__vector_as_array<double>(44); }
 
   public static Offset<ppsTelemetry> CreateppsTelemetry(FlatBufferBuilder builder,
       uint SAMPLE_COUNT = 0,
@@ -216,8 +225,10 @@ public struct ppsTelemetry : IFlatbufferObject
       VectorOffset BATTERY_ENERGY_WHOffset = default(VectorOffset),
       VectorOffset UNMET_LOAD_WOffset = default(VectorOffset),
       VectorOffset CURTAILED_POWER_WOffset = default(VectorOffset),
-      VectorOffset HOUSEKEEPING_SERVED_WOffset = default(VectorOffset)) {
-    builder.StartTable(20);
+      VectorOffset HOUSEKEEPING_SERVED_WOffset = default(VectorOffset),
+      VectorOffset SOLAR_ARRAY_EXTENSION_FRACTIONOffset = default(VectorOffset)) {
+    builder.StartTable(21);
+    ppsTelemetry.AddSOLAR_ARRAY_EXTENSION_FRACTION(builder, SOLAR_ARRAY_EXTENSION_FRACTIONOffset);
     ppsTelemetry.AddHOUSEKEEPING_SERVED_W(builder, HOUSEKEEPING_SERVED_WOffset);
     ppsTelemetry.AddCURTAILED_POWER_W(builder, CURTAILED_POWER_WOffset);
     ppsTelemetry.AddUNMET_LOAD_W(builder, UNMET_LOAD_WOffset);
@@ -241,7 +252,7 @@ public struct ppsTelemetry : IFlatbufferObject
     return ppsTelemetry.EndppsTelemetry(builder);
   }
 
-  public static void StartppsTelemetry(FlatBufferBuilder builder) { builder.StartTable(20); }
+  public static void StartppsTelemetry(FlatBufferBuilder builder) { builder.StartTable(21); }
   public static void AddSAMPLE_COUNT(FlatBufferBuilder builder, uint SAMPLE_COUNT) { builder.AddUint(0, SAMPLE_COUNT, 0); }
   public static void AddELAPSED_S(FlatBufferBuilder builder, VectorOffset ELAPSED_SOffset) { builder.AddOffset(1, ELAPSED_SOffset.Value, 0); }
   public static VectorOffset CreateELAPSED_SVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
@@ -357,6 +368,12 @@ public struct ppsTelemetry : IFlatbufferObject
   public static VectorOffset CreateHOUSEKEEPING_SERVED_WVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateHOUSEKEEPING_SERVED_WVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartHOUSEKEEPING_SERVED_WVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddSOLAR_ARRAY_EXTENSION_FRACTION(FlatBufferBuilder builder, VectorOffset SOLAR_ARRAY_EXTENSION_FRACTIONOffset) { builder.AddOffset(20, SOLAR_ARRAY_EXTENSION_FRACTIONOffset.Value, 0); }
+  public static VectorOffset CreateSOLAR_ARRAY_EXTENSION_FRACTIONVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateSOLAR_ARRAY_EXTENSION_FRACTIONVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSOLAR_ARRAY_EXTENSION_FRACTIONVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSOLAR_ARRAY_EXTENSION_FRACTIONVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSOLAR_ARRAY_EXTENSION_FRACTIONVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
   public static Offset<ppsTelemetry> EndppsTelemetry(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ppsTelemetry>(o);
@@ -406,6 +423,8 @@ public struct ppsTelemetry : IFlatbufferObject
     for (var _j = 0; _j < this.CURTAILED_POWER_WLength; ++_j) {_o.CURTAILED_POWER_W.Add(this.CURTAILED_POWER_W(_j));}
     _o.HOUSEKEEPING_SERVED_W = new List<double>();
     for (var _j = 0; _j < this.HOUSEKEEPING_SERVED_WLength; ++_j) {_o.HOUSEKEEPING_SERVED_W.Add(this.HOUSEKEEPING_SERVED_W(_j));}
+    _o.SOLAR_ARRAY_EXTENSION_FRACTION = new List<double>();
+    for (var _j = 0; _j < this.SOLAR_ARRAY_EXTENSION_FRACTIONLength; ++_j) {_o.SOLAR_ARRAY_EXTENSION_FRACTION.Add(this.SOLAR_ARRAY_EXTENSION_FRACTION(_j));}
   }
   public static Offset<ppsTelemetry> Pack(FlatBufferBuilder builder, ppsTelemetryT _o) {
     if (_o == null) return default(Offset<ppsTelemetry>);
@@ -504,6 +523,11 @@ public struct ppsTelemetry : IFlatbufferObject
       var __HOUSEKEEPING_SERVED_W = _o.HOUSEKEEPING_SERVED_W.ToArray();
       _HOUSEKEEPING_SERVED_W = CreateHOUSEKEEPING_SERVED_WVector(builder, __HOUSEKEEPING_SERVED_W);
     }
+    var _SOLAR_ARRAY_EXTENSION_FRACTION = default(VectorOffset);
+    if (_o.SOLAR_ARRAY_EXTENSION_FRACTION != null) {
+      var __SOLAR_ARRAY_EXTENSION_FRACTION = _o.SOLAR_ARRAY_EXTENSION_FRACTION.ToArray();
+      _SOLAR_ARRAY_EXTENSION_FRACTION = CreateSOLAR_ARRAY_EXTENSION_FRACTIONVector(builder, __SOLAR_ARRAY_EXTENSION_FRACTION);
+    }
     return CreateppsTelemetry(
       builder,
       _o.SAMPLE_COUNT,
@@ -525,7 +549,8 @@ public struct ppsTelemetry : IFlatbufferObject
       _BATTERY_ENERGY_WH,
       _UNMET_LOAD_W,
       _CURTAILED_POWER_W,
-      _HOUSEKEEPING_SERVED_W);
+      _HOUSEKEEPING_SERVED_W,
+      _SOLAR_ARRAY_EXTENSION_FRACTION);
   }
 }
 
@@ -551,6 +576,7 @@ public class ppsTelemetryT
   public List<double> UNMET_LOAD_W { get; set; }
   public List<double> CURTAILED_POWER_W { get; set; }
   public List<double> HOUSEKEEPING_SERVED_W { get; set; }
+  public List<double> SOLAR_ARRAY_EXTENSION_FRACTION { get; set; }
 
   public ppsTelemetryT() {
     this.SAMPLE_COUNT = 0;
@@ -573,6 +599,7 @@ public class ppsTelemetryT
     this.UNMET_LOAD_W = null;
     this.CURTAILED_POWER_W = null;
     this.HOUSEKEEPING_SERVED_W = null;
+    this.SOLAR_ARRAY_EXTENSION_FRACTION = null;
   }
 }
 
@@ -602,6 +629,7 @@ static public class ppsTelemetryVerify
       && verifier.VerifyVectorOfData(tablePos, 38 /*UNMET_LOAD_W*/, 8 /*double*/, false)
       && verifier.VerifyVectorOfData(tablePos, 40 /*CURTAILED_POWER_W*/, 8 /*double*/, false)
       && verifier.VerifyVectorOfData(tablePos, 42 /*HOUSEKEEPING_SERVED_W*/, 8 /*double*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 44 /*SOLAR_ARRAY_EXTENSION_FRACTION*/, 8 /*double*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -322,6 +322,9 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: VOffset = 98
     static let EXECUTION_SIGMA_POINTING_FIXED: VOffset = 100
     static let EXECUTION_SIGMA_POINTING_PROPORTIONAL: VOffset = 102
+    static let AUTONOMOUSLY_COMPUTED: VOffset = 104
+    static let AUTONOMY_LEVEL: VOffset = 106
+    static let NAV_SENSOR_SOURCE: VOffset = 108
   }
 
   ///  Unique identifier
@@ -447,7 +450,14 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var EXECUTION_SIGMA_POINTING_FIXED: Double { let o = _accessor.offset(VT.EXECUTION_SIGMA_POINTING_FIXED); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
   public var EXECUTION_SIGMA_POINTING_PROPORTIONAL: Double { let o = _accessor.offset(VT.EXECUTION_SIGMA_POINTING_PROPORTIONAL); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startMNV(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 50) }
+  ///  True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.
+  public var AUTONOMOUSLY_COMPUTED: Bool { let o = _accessor.offset(VT.AUTONOMOUSLY_COMPUTED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.
+  public var AUTONOMY_LEVEL: UInt8 { let o = _accessor.offset(VT.AUTONOMY_LEVEL); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  ///  Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
+  public var NAV_SENSOR_SOURCE: String? { let o = _accessor.offset(VT.NAV_SENSOR_SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NAV_SENSOR_SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NAV_SENSOR_SOURCE) }
+  public static func startMNV(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 53) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(SAT_NO: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAT_NO, def: 0, at: VT.SAT_NO) }
   public static func add(ORIG_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIG_OBJECT_ID, at: VT.ORIG_OBJECT_ID) }
@@ -499,6 +509,10 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, def: .nan, at: VT.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL) }
   public static func add(EXECUTION_SIGMA_POINTING_FIXED: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXECUTION_SIGMA_POINTING_FIXED, def: .nan, at: VT.EXECUTION_SIGMA_POINTING_FIXED) }
   public static func add(EXECUTION_SIGMA_POINTING_PROPORTIONAL: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXECUTION_SIGMA_POINTING_PROPORTIONAL, def: .nan, at: VT.EXECUTION_SIGMA_POINTING_PROPORTIONAL) }
+  public static func add(AUTONOMOUSLY_COMPUTED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AUTONOMOUSLY_COMPUTED, def: false,
+   at: VT.AUTONOMOUSLY_COMPUTED) }
+  public static func add(AUTONOMY_LEVEL: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AUTONOMY_LEVEL, def: 0, at: VT.AUTONOMY_LEVEL) }
+  public static func add(NAV_SENSOR_SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAV_SENSOR_SOURCE, at: VT.NAV_SENSOR_SOURCE) }
   public static func endMNV(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createMNV(
     _ fbb: inout FlatBufferBuilder,
@@ -551,7 +565,10 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     EXECUTION_SIGMA_MAGNITUDE_FIXED: Double = .nan,
     EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: Double = .nan,
     EXECUTION_SIGMA_POINTING_FIXED: Double = .nan,
-    EXECUTION_SIGMA_POINTING_PROPORTIONAL: Double = .nan
+    EXECUTION_SIGMA_POINTING_PROPORTIONAL: Double = .nan,
+    AUTONOMOUSLY_COMPUTED: Bool = false,
+    AUTONOMY_LEVEL: UInt8 = 0,
+    NAV_SENSOR_SOURCEOffset NAV_SENSOR_SOURCE: Offset = Offset()
   ) -> Offset {
     let __start = MNV.startMNV(&fbb)
     MNV.add(ID: ID, &fbb)
@@ -604,6 +621,9 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MNV.add(EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, &fbb)
     MNV.add(EXECUTION_SIGMA_POINTING_FIXED: EXECUTION_SIGMA_POINTING_FIXED, &fbb)
     MNV.add(EXECUTION_SIGMA_POINTING_PROPORTIONAL: EXECUTION_SIGMA_POINTING_PROPORTIONAL, &fbb)
+    MNV.add(AUTONOMOUSLY_COMPUTED: AUTONOMOUSLY_COMPUTED, &fbb)
+    MNV.add(AUTONOMY_LEVEL: AUTONOMY_LEVEL, &fbb)
+    MNV.add(NAV_SENSOR_SOURCE: NAV_SENSOR_SOURCE, &fbb)
     return MNV.endMNV(&fbb, start: __start)
   }
 
@@ -659,6 +679,9 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, fieldName: "EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL", required: false, type: Double.self)
     try _v.visit(field: VT.EXECUTION_SIGMA_POINTING_FIXED, fieldName: "EXECUTION_SIGMA_POINTING_FIXED", required: false, type: Double.self)
     try _v.visit(field: VT.EXECUTION_SIGMA_POINTING_PROPORTIONAL, fieldName: "EXECUTION_SIGMA_POINTING_PROPORTIONAL", required: false, type: Double.self)
+    try _v.visit(field: VT.AUTONOMOUSLY_COMPUTED, fieldName: "AUTONOMOUSLY_COMPUTED", required: false, type: Bool.self)
+    try _v.visit(field: VT.AUTONOMY_LEVEL, fieldName: "AUTONOMY_LEVEL", required: false, type: UInt8.self)
+    try _v.visit(field: VT.NAV_SENSOR_SOURCE, fieldName: "NAV_SENSOR_SOURCE", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

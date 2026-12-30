@@ -297,6 +297,20 @@ public final class MNV extends com.google.flatbuffers.Table {
    * Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
    */
   public double EXECUTION_SIGMA_POINTING_PROPORTIONAL() { int o = __offset(102); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.
+   */
+  public boolean AUTONOMOUSLY_COMPUTED() { int o = __offset(104); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.
+   */
+  public int AUTONOMY_LEVEL() { int o = __offset(106); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  /**
+   * Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
+   */
+  public String NAV_SENSOR_SOURCE() { int o = __offset(108); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer NAV_SENSOR_SOURCEAsByteBuffer() { return __vector_as_bytebuffer(108, 1); }
+  public ByteBuffer NAV_SENSOR_SOURCEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 108, 1); }
 
   public static int createMNV(FlatBufferBuilder builder,
       int IDOffset,
@@ -348,8 +362,11 @@ public final class MNV extends com.google.flatbuffers.Table {
       double EXECUTION_SIGMA_MAGNITUDE_FIXED,
       double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL,
       double EXECUTION_SIGMA_POINTING_FIXED,
-      double EXECUTION_SIGMA_POINTING_PROPORTIONAL) {
-    builder.startTable(50);
+      double EXECUTION_SIGMA_POINTING_PROPORTIONAL,
+      boolean AUTONOMOUSLY_COMPUTED,
+      int AUTONOMY_LEVEL,
+      int NAV_SENSOR_SOURCEOffset) {
+    builder.startTable(53);
     MNV.addExecutionSigmaPointingProportional(builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL);
     MNV.addExecutionSigmaPointingFixed(builder, EXECUTION_SIGMA_POINTING_FIXED);
     MNV.addExecutionSigmaMagnitudeProportional(builder, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL);
@@ -369,6 +386,7 @@ public final class MNV extends com.google.flatbuffers.Table {
     MNV.addManeuverUnc(builder, MANEUVER_UNC);
     MNV.addTotalBurnTime(builder, TOTAL_BURN_TIME);
     MNV.addCharacterizationUnc(builder, CHARACTERIZATION_UNC);
+    MNV.addNavSensorSource(builder, NAV_SENSOR_SOURCEOffset);
     MNV.addProvenance(builder, PROVENANCEOffset);
     MNV.addTransactionId(builder, TRANSACTION_IDOffset);
     MNV.addSourcedDataTypes(builder, SOURCED_DATA_TYPESOffset);
@@ -397,13 +415,15 @@ public final class MNV extends com.google.flatbuffers.Table {
     MNV.addSatNo(builder, SAT_NO);
     MNV.addId(builder, IDOffset);
     MNV.addNumAccelPoints(builder, NUM_ACCEL_POINTS);
+    MNV.addAutonomyLevel(builder, AUTONOMY_LEVEL);
+    MNV.addAutonomouslyComputed(builder, AUTONOMOUSLY_COMPUTED);
     MNV.addUct(builder, UCT);
     MNV.addCharacterization(builder, CHARACTERIZATION);
     MNV.addStatus(builder, STATUS);
     return MNV.endMNV(builder);
   }
 
-  public static void startMNV(FlatBufferBuilder builder) { builder.startTable(50); }
+  public static void startMNV(FlatBufferBuilder builder) { builder.startTable(53); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addSatNo(FlatBufferBuilder builder, long SAT_NO) { builder.addInt(1, (int) SAT_NO, (int) 0L); }
   public static void addOrigObjectId(FlatBufferBuilder builder, int ORIG_OBJECT_IDOffset) { builder.addOffset(2, ORIG_OBJECT_IDOffset, 0); }
@@ -466,6 +486,9 @@ public final class MNV extends com.google.flatbuffers.Table {
   public static void addExecutionSigmaMagnitudeProportional(FlatBufferBuilder builder, double EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL) { builder.addDouble(47, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, Double.NaN); }
   public static void addExecutionSigmaPointingFixed(FlatBufferBuilder builder, double EXECUTION_SIGMA_POINTING_FIXED) { builder.addDouble(48, EXECUTION_SIGMA_POINTING_FIXED, Double.NaN); }
   public static void addExecutionSigmaPointingProportional(FlatBufferBuilder builder, double EXECUTION_SIGMA_POINTING_PROPORTIONAL) { builder.addDouble(49, EXECUTION_SIGMA_POINTING_PROPORTIONAL, Double.NaN); }
+  public static void addAutonomouslyComputed(FlatBufferBuilder builder, boolean AUTONOMOUSLY_COMPUTED) { builder.addBoolean(50, AUTONOMOUSLY_COMPUTED, false); }
+  public static void addAutonomyLevel(FlatBufferBuilder builder, int AUTONOMY_LEVEL) { builder.addByte(51, (byte) AUTONOMY_LEVEL, (byte) 0); }
+  public static void addNavSensorSource(FlatBufferBuilder builder, int NAV_SENSOR_SOURCEOffset) { builder.addOffset(52, NAV_SENSOR_SOURCEOffset, 0); }
   public static int endMNV(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

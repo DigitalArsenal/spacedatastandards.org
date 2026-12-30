@@ -571,8 +571,17 @@ SOURCE_CITATION(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for
+ * DEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated
+ */
+EXTENSION_FRACTION():number {
+  const offset = this.bb!.__offset(this.bb_pos, 116);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startOOE(builder:flatbuffers.Builder) {
-  builder.startObject(56);
+  builder.startObject(57);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -823,6 +832,10 @@ static addSourceCitation(builder:flatbuffers.Builder, SOURCE_CITATIONOffset:flat
   builder.addFieldOffset(55, SOURCE_CITATIONOffset, 0);
 }
 
+static addExtensionFraction(builder:flatbuffers.Builder, EXTENSION_FRACTION:number) {
+  builder.addFieldFloat64(56, EXTENSION_FRACTION, NaN);
+}
+
 static endOOE(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -836,7 +849,7 @@ static finishSizePrefixedOOEBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$OOE', true);
 }
 
-static createOOE(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SAT_NO:number, ORIG_OBJECT_IDOffset:flatbuffers.Offset, DERIVED_FROMOffset:flatbuffers.Offset, DECLASSIFICATION_DATEOffset:flatbuffers.Offset, DECLASSIFICATION_STRINGOffset:flatbuffers.Offset, EVENT_TIMEOffset:flatbuffers.Offset, EVENT_TIME_NOTESOffset:flatbuffers.Offset, CATEGORY:eventCategory, RESULT:eventResult, EVENT_TYPEOffset:flatbuffers.Offset, OPERATOR_ORG_IDOffset:flatbuffers.Offset, OWNER_ORG_IDOffset:flatbuffers.Offset, LESSEE_ORG_IDOffset:flatbuffers.Offset, OPERATED_ON_BEHALF_OF_ORG_IDOffset:flatbuffers.Offset, GEO_POSITION:number, PLANE_SLOTOffset:flatbuffers.Offset, PLANE_NUMBEROffset:flatbuffers.Offset, POSITION_STATUSOffset:flatbuffers.Offset, UNTIL_TIMEOffset:flatbuffers.Offset, OFFICIAL_LOSS_DATEOffset:flatbuffers.Offset, NET_AMOUNT:number, UNDERLYING_CAUSEOffset:flatbuffers.Offset, CAPABILITY_LOSS:number, CAPACITY_LOSS:number, INSURANCE_LOSS:number, THIRD_PARTY_INSURANCE_LOSS:number, INJURED:number, KILLED:number, AGE_AT_EVENT:number, LIFE_LOST:number, ACHIEVED_FLIGHT_PHASEOffset:flatbuffers.Offset, OCCURRENCE_FLIGHT_PHASEOffset:flatbuffers.Offset, STAGE_AT_FAULTOffset:flatbuffers.Offset, EQUIPMENT_AT_FAULTOffset:flatbuffers.Offset, EQUIPMENT_TYPE_AT_FAULTOffset:flatbuffers.Offset, EQUIPMENT_PART_AT_FAULTOffset:flatbuffers.Offset, CONSEQUENTIAL_EQUIPMENT_FAILUREOffset:flatbuffers.Offset, INCLINED:boolean, DESCRIPTIONOffset:flatbuffers.Offset, REMARKSOffset:flatbuffers.Offset, OBJECT_STATUSOffset:flatbuffers.Offset, SATELLITE_POSITIONOffset:flatbuffers.Offset, ON_ORBITOffset:flatbuffers.Offset, SECONDARY_OBJECT_IDOffset:flatbuffers.Offset, ATTACHMENT_MODE:ooeAttachmentMode, PLANNED_EPOCHOffset:flatbuffers.Offset, SEPARATION_MECHANISMOffset:flatbuffers.Offset, OUT_OF_CONTACT:boolean, CONFIRMATION_OUTCOME:ooeAssessmentOutcome, ASSESSMENTSOffset:flatbuffers.Offset, INVESTIGATION_STATUSOffset:flatbuffers.Offset, SPACECRAFT_SAFETY_STATEOffset:flatbuffers.Offset, OPERATIONAL_CONSTRAINTSOffset:flatbuffers.Offset, NEXT_UPDATE_DUEOffset:flatbuffers.Offset, SOURCE_CITATIONOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createOOE(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SAT_NO:number, ORIG_OBJECT_IDOffset:flatbuffers.Offset, DERIVED_FROMOffset:flatbuffers.Offset, DECLASSIFICATION_DATEOffset:flatbuffers.Offset, DECLASSIFICATION_STRINGOffset:flatbuffers.Offset, EVENT_TIMEOffset:flatbuffers.Offset, EVENT_TIME_NOTESOffset:flatbuffers.Offset, CATEGORY:eventCategory, RESULT:eventResult, EVENT_TYPEOffset:flatbuffers.Offset, OPERATOR_ORG_IDOffset:flatbuffers.Offset, OWNER_ORG_IDOffset:flatbuffers.Offset, LESSEE_ORG_IDOffset:flatbuffers.Offset, OPERATED_ON_BEHALF_OF_ORG_IDOffset:flatbuffers.Offset, GEO_POSITION:number, PLANE_SLOTOffset:flatbuffers.Offset, PLANE_NUMBEROffset:flatbuffers.Offset, POSITION_STATUSOffset:flatbuffers.Offset, UNTIL_TIMEOffset:flatbuffers.Offset, OFFICIAL_LOSS_DATEOffset:flatbuffers.Offset, NET_AMOUNT:number, UNDERLYING_CAUSEOffset:flatbuffers.Offset, CAPABILITY_LOSS:number, CAPACITY_LOSS:number, INSURANCE_LOSS:number, THIRD_PARTY_INSURANCE_LOSS:number, INJURED:number, KILLED:number, AGE_AT_EVENT:number, LIFE_LOST:number, ACHIEVED_FLIGHT_PHASEOffset:flatbuffers.Offset, OCCURRENCE_FLIGHT_PHASEOffset:flatbuffers.Offset, STAGE_AT_FAULTOffset:flatbuffers.Offset, EQUIPMENT_AT_FAULTOffset:flatbuffers.Offset, EQUIPMENT_TYPE_AT_FAULTOffset:flatbuffers.Offset, EQUIPMENT_PART_AT_FAULTOffset:flatbuffers.Offset, CONSEQUENTIAL_EQUIPMENT_FAILUREOffset:flatbuffers.Offset, INCLINED:boolean, DESCRIPTIONOffset:flatbuffers.Offset, REMARKSOffset:flatbuffers.Offset, OBJECT_STATUSOffset:flatbuffers.Offset, SATELLITE_POSITIONOffset:flatbuffers.Offset, ON_ORBITOffset:flatbuffers.Offset, SECONDARY_OBJECT_IDOffset:flatbuffers.Offset, ATTACHMENT_MODE:ooeAttachmentMode, PLANNED_EPOCHOffset:flatbuffers.Offset, SEPARATION_MECHANISMOffset:flatbuffers.Offset, OUT_OF_CONTACT:boolean, CONFIRMATION_OUTCOME:ooeAssessmentOutcome, ASSESSMENTSOffset:flatbuffers.Offset, INVESTIGATION_STATUSOffset:flatbuffers.Offset, SPACECRAFT_SAFETY_STATEOffset:flatbuffers.Offset, OPERATIONAL_CONSTRAINTSOffset:flatbuffers.Offset, NEXT_UPDATE_DUEOffset:flatbuffers.Offset, SOURCE_CITATIONOffset:flatbuffers.Offset, EXTENSION_FRACTION:number):flatbuffers.Offset {
   OOE.startOOE(builder);
   OOE.addId(builder, IDOffset);
   OOE.addSatNo(builder, SAT_NO);
@@ -894,6 +907,7 @@ static createOOE(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SAT_N
   OOE.addOperationalConstraints(builder, OPERATIONAL_CONSTRAINTSOffset);
   OOE.addNextUpdateDue(builder, NEXT_UPDATE_DUEOffset);
   OOE.addSourceCitation(builder, SOURCE_CITATIONOffset);
+  OOE.addExtensionFraction(builder, EXTENSION_FRACTION);
   return OOE.endOOE(builder);
 }
 
@@ -954,7 +968,8 @@ unpack(): OOET {
     this.SPACECRAFT_SAFETY_STATE(),
     this.bb!.createScalarList<string>(this.OPERATIONAL_CONSTRAINTS.bind(this), this.operationalConstraintsLength()),
     this.NEXT_UPDATE_DUE(),
-    this.SOURCE_CITATION()
+    this.SOURCE_CITATION(),
+    this.EXTENSION_FRACTION()
   );
 }
 
@@ -1016,6 +1031,7 @@ unpackTo(_o: OOET): void {
   _o.OPERATIONAL_CONSTRAINTS = this.bb!.createScalarList<string>(this.OPERATIONAL_CONSTRAINTS.bind(this), this.operationalConstraintsLength());
   _o.NEXT_UPDATE_DUE = this.NEXT_UPDATE_DUE();
   _o.SOURCE_CITATION = this.SOURCE_CITATION();
+  _o.EXTENSION_FRACTION = this.EXTENSION_FRACTION();
 }
 }
 
@@ -1076,7 +1092,8 @@ constructor(
   public SPACECRAFT_SAFETY_STATE: string|Uint8Array|null = null,
   public OPERATIONAL_CONSTRAINTS: (string)[] = [],
   public NEXT_UPDATE_DUE: string|Uint8Array|null = null,
-  public SOURCE_CITATION: string|Uint8Array|null = null
+  public SOURCE_CITATION: string|Uint8Array|null = null,
+  public EXTENSION_FRACTION: number = NaN
 ){}
 
 
@@ -1177,7 +1194,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     SPACECRAFT_SAFETY_STATE,
     OPERATIONAL_CONSTRAINTS,
     NEXT_UPDATE_DUE,
-    SOURCE_CITATION
+    SOURCE_CITATION,
+    this.EXTENSION_FRACTION
   );
 }
 }

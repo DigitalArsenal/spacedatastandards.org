@@ -557,22 +557,49 @@ class MNV extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.
+    /**
+     * @return bool
+     */
+    public function getAUTONOMOUSLY_COMPUTED()
+    {
+        $o = $this->__offset(104);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.
+    /**
+     * @return byte
+     */
+    public function getAUTONOMY_LEVEL()
+    {
+        $o = $this->__offset(106);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : 0;
+    }
+
+    /// Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
+    public function getNAV_SENSOR_SOURCE()
+    {
+        $o = $this->__offset(108);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startMNV(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(50);
+        $builder->StartObject(53);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return MNV
      */
-    public static function createMNV(FlatBufferBuilder $builder, $ID, $SAT_NO, $ORIG_OBJECT_ID, $ON_ORBIT, $STATUS, $CHARACTERIZATION, $CHARACTERIZATION_UNC, $REPORT_TIME, $EVENT_START_TIME, $EVENT_END_TIME, $TOTAL_BURN_TIME, $OD_FIT_END_TIME, $ID_SENSOR, $ORIG_SENSOR_ID, $EVENT_ID, $UCT, $MANEUVER_UNC, $DELTA_VEL, $DELTA_VEL_U, $DELTA_VEL_V, $DELTA_VEL_W, $DELTA_POS, $DELTA_POS_U, $DELTA_POS_V, $DELTA_POS_W, $DELTA_MASS, $PRE_EVENT, $POST_EVENT, $POST_MASS, $POST_AREA, $COV, $NUM_OBS, $STATE_MODEL, $STATE_MODEL_VERSION, $NUM_ACCEL_POINTS, $MNVR_ACCEL_TIMES, $MNVR_ACCELS, $MNVR_ACCEL_UNCS, $DESCRIPTION, $DESCRIPTOR, $ALGORITHM, $TAGS, $SOURCED_DATA, $SOURCED_DATA_TYPES, $TRANSACTION_ID, $PROVENANCE, $EXECUTION_SIGMA_MAGNITUDE_FIXED, $EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, $EXECUTION_SIGMA_POINTING_FIXED, $EXECUTION_SIGMA_POINTING_PROPORTIONAL)
+    public static function createMNV(FlatBufferBuilder $builder, $ID, $SAT_NO, $ORIG_OBJECT_ID, $ON_ORBIT, $STATUS, $CHARACTERIZATION, $CHARACTERIZATION_UNC, $REPORT_TIME, $EVENT_START_TIME, $EVENT_END_TIME, $TOTAL_BURN_TIME, $OD_FIT_END_TIME, $ID_SENSOR, $ORIG_SENSOR_ID, $EVENT_ID, $UCT, $MANEUVER_UNC, $DELTA_VEL, $DELTA_VEL_U, $DELTA_VEL_V, $DELTA_VEL_W, $DELTA_POS, $DELTA_POS_U, $DELTA_POS_V, $DELTA_POS_W, $DELTA_MASS, $PRE_EVENT, $POST_EVENT, $POST_MASS, $POST_AREA, $COV, $NUM_OBS, $STATE_MODEL, $STATE_MODEL_VERSION, $NUM_ACCEL_POINTS, $MNVR_ACCEL_TIMES, $MNVR_ACCELS, $MNVR_ACCEL_UNCS, $DESCRIPTION, $DESCRIPTOR, $ALGORITHM, $TAGS, $SOURCED_DATA, $SOURCED_DATA_TYPES, $TRANSACTION_ID, $PROVENANCE, $EXECUTION_SIGMA_MAGNITUDE_FIXED, $EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, $EXECUTION_SIGMA_POINTING_FIXED, $EXECUTION_SIGMA_POINTING_PROPORTIONAL, $AUTONOMOUSLY_COMPUTED, $AUTONOMY_LEVEL, $NAV_SENSOR_SOURCE)
     {
-        $builder->startObject(50);
+        $builder->startObject(53);
         self::addID($builder, $ID);
         self::addSAT_NO($builder, $SAT_NO);
         self::addORIG_OBJECT_ID($builder, $ORIG_OBJECT_ID);
@@ -623,6 +650,9 @@ class MNV extends Table
         self::addEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL($builder, $EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL);
         self::addEXECUTION_SIGMA_POINTING_FIXED($builder, $EXECUTION_SIGMA_POINTING_FIXED);
         self::addEXECUTION_SIGMA_POINTING_PROPORTIONAL($builder, $EXECUTION_SIGMA_POINTING_PROPORTIONAL);
+        self::addAUTONOMOUSLY_COMPUTED($builder, $AUTONOMOUSLY_COMPUTED);
+        self::addAUTONOMY_LEVEL($builder, $AUTONOMY_LEVEL);
+        self::addNAV_SENSOR_SOURCE($builder, $NAV_SENSOR_SOURCE);
         $o = $builder->endObject();
         return $o;
     }
@@ -1269,6 +1299,36 @@ class MNV extends Table
     public static function addEXECUTION_SIGMA_POINTING_PROPORTIONAL(FlatBufferBuilder $builder, $EXECUTION_SIGMA_POINTING_PROPORTIONAL)
     {
         $builder->addDoubleX(49, $EXECUTION_SIGMA_POINTING_PROPORTIONAL, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addAUTONOMOUSLY_COMPUTED(FlatBufferBuilder $builder, $AUTONOMOUSLY_COMPUTED)
+    {
+        $builder->addBoolX(50, $AUTONOMOUSLY_COMPUTED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addAUTONOMY_LEVEL(FlatBufferBuilder $builder, $AUTONOMY_LEVEL)
+    {
+        $builder->addByteX(51, $AUTONOMY_LEVEL, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addNAV_SENSOR_SOURCE(FlatBufferBuilder $builder, $NAV_SENSOR_SOURCE)
+    {
+        $builder->addOffsetX(52, $NAV_SENSOR_SOURCE, 0);
     }
 
     /**

@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { ppsDeployableType } from './ppsDeployableType.js';
 
 
 /**
@@ -79,8 +80,54 @@ DEGRADATION_PER_YEAR():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * How the array deploys, and whether it can be stowed again.
+ */
+DEPLOYABLE_TYPE():ppsDeployableType {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : ppsDeployableType.UNSPECIFIED;
+}
+
+/**
+ * Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a
+ * sample is this times its extension fraction.
+ */
+FULL_AREA_M2():number {
+  const offset = this.bb!.__offset(this.bb_pos, 16);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Rated number of deploy and retract cycles; 0 = not stated, or an array
+ * that deploys once.
+ */
+RATED_DEPLOY_CYCLES():number {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one
+ * per output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =
+ * fully deployed throughout.
+ */
+EXTENSION_FRACTION(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+extensionFractionLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+extensionFractionArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
 static startppsSolarArray(builder:flatbuffers.Builder) {
-  builder.startObject(5);
+  builder.startObject(9);
 }
 
 static addAreaM2(builder:flatbuffers.Builder, AREA_M2:number) {
@@ -120,18 +167,55 @@ static addDegradationPerYear(builder:flatbuffers.Builder, DEGRADATION_PER_YEAR:n
   builder.addFieldFloat64(4, DEGRADATION_PER_YEAR, 0.0);
 }
 
+static addDeployableType(builder:flatbuffers.Builder, DEPLOYABLE_TYPE:ppsDeployableType) {
+  builder.addFieldInt8(5, DEPLOYABLE_TYPE, ppsDeployableType.UNSPECIFIED);
+}
+
+static addFullAreaM2(builder:flatbuffers.Builder, FULL_AREA_M2:number) {
+  builder.addFieldFloat64(6, FULL_AREA_M2, 0.0);
+}
+
+static addRatedDeployCycles(builder:flatbuffers.Builder, RATED_DEPLOY_CYCLES:number) {
+  builder.addFieldInt32(7, RATED_DEPLOY_CYCLES, 0);
+}
+
+static addExtensionFraction(builder:flatbuffers.Builder, EXTENSION_FRACTIONOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(8, EXTENSION_FRACTIONOffset, 0);
+}
+
+static createExtensionFractionVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createExtensionFractionVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createExtensionFractionVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startExtensionFractionVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
 static endppsSolarArray(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createppsSolarArray(builder:flatbuffers.Builder, AREA_M2:number, EFFICIENCY:number, SOLAR_CONSTANT_W_M2:number, NORMAL_BODYOffset:flatbuffers.Offset, DEGRADATION_PER_YEAR:number):flatbuffers.Offset {
+static createppsSolarArray(builder:flatbuffers.Builder, AREA_M2:number, EFFICIENCY:number, SOLAR_CONSTANT_W_M2:number, NORMAL_BODYOffset:flatbuffers.Offset, DEGRADATION_PER_YEAR:number, DEPLOYABLE_TYPE:ppsDeployableType, FULL_AREA_M2:number, RATED_DEPLOY_CYCLES:number, EXTENSION_FRACTIONOffset:flatbuffers.Offset):flatbuffers.Offset {
   ppsSolarArray.startppsSolarArray(builder);
   ppsSolarArray.addAreaM2(builder, AREA_M2);
   ppsSolarArray.addEfficiency(builder, EFFICIENCY);
   ppsSolarArray.addSolarConstantWM2(builder, SOLAR_CONSTANT_W_M2);
   ppsSolarArray.addNormalBody(builder, NORMAL_BODYOffset);
   ppsSolarArray.addDegradationPerYear(builder, DEGRADATION_PER_YEAR);
+  ppsSolarArray.addDeployableType(builder, DEPLOYABLE_TYPE);
+  ppsSolarArray.addFullAreaM2(builder, FULL_AREA_M2);
+  ppsSolarArray.addRatedDeployCycles(builder, RATED_DEPLOY_CYCLES);
+  ppsSolarArray.addExtensionFraction(builder, EXTENSION_FRACTIONOffset);
   return ppsSolarArray.endppsSolarArray(builder);
 }
 
@@ -141,7 +225,11 @@ unpack(): ppsSolarArrayT {
     this.EFFICIENCY(),
     this.SOLAR_CONSTANT_W_M2(),
     this.bb!.createScalarList<number>(this.NORMAL_BODY.bind(this), this.normalBodyLength()),
-    this.DEGRADATION_PER_YEAR()
+    this.DEGRADATION_PER_YEAR(),
+    this.DEPLOYABLE_TYPE(),
+    this.FULL_AREA_M2(),
+    this.RATED_DEPLOY_CYCLES(),
+    this.bb!.createScalarList<number>(this.EXTENSION_FRACTION.bind(this), this.extensionFractionLength())
   );
 }
 
@@ -152,6 +240,10 @@ unpackTo(_o: ppsSolarArrayT): void {
   _o.SOLAR_CONSTANT_W_M2 = this.SOLAR_CONSTANT_W_M2();
   _o.NORMAL_BODY = this.bb!.createScalarList<number>(this.NORMAL_BODY.bind(this), this.normalBodyLength());
   _o.DEGRADATION_PER_YEAR = this.DEGRADATION_PER_YEAR();
+  _o.DEPLOYABLE_TYPE = this.DEPLOYABLE_TYPE();
+  _o.FULL_AREA_M2 = this.FULL_AREA_M2();
+  _o.RATED_DEPLOY_CYCLES = this.RATED_DEPLOY_CYCLES();
+  _o.EXTENSION_FRACTION = this.bb!.createScalarList<number>(this.EXTENSION_FRACTION.bind(this), this.extensionFractionLength());
 }
 }
 
@@ -161,19 +253,28 @@ constructor(
   public EFFICIENCY: number = 0.0,
   public SOLAR_CONSTANT_W_M2: number = 0.0,
   public NORMAL_BODY: (number)[] = [],
-  public DEGRADATION_PER_YEAR: number = 0.0
+  public DEGRADATION_PER_YEAR: number = 0.0,
+  public DEPLOYABLE_TYPE: ppsDeployableType = ppsDeployableType.UNSPECIFIED,
+  public FULL_AREA_M2: number = 0.0,
+  public RATED_DEPLOY_CYCLES: number = 0,
+  public EXTENSION_FRACTION: (number)[] = []
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const NORMAL_BODY = ppsSolarArray.createNormalBodyVector(builder, this.NORMAL_BODY);
+  const EXTENSION_FRACTION = ppsSolarArray.createExtensionFractionVector(builder, this.EXTENSION_FRACTION);
 
   return ppsSolarArray.createppsSolarArray(builder,
     this.AREA_M2,
     this.EFFICIENCY,
     this.SOLAR_CONSTANT_W_M2,
     NORMAL_BODY,
-    this.DEGRADATION_PER_YEAR
+    this.DEGRADATION_PER_YEAR,
+    this.DEPLOYABLE_TYPE,
+    this.FULL_AREA_M2,
+    this.RATED_DEPLOY_CYCLES,
+    EXTENSION_FRACTION
   );
 }
 }

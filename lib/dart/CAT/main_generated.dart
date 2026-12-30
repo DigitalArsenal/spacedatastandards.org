@@ -163,6 +163,48 @@ class _catOrbitClassReader extends fb.Reader<catOrbitClass> {
       catOrbitClass.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Standing of the object under the UN Registration Convention, as the UNOOSA
+///  register shows it. ORDINALS ARE WIRE VALUES. Append new values only.
+enum catUnRegistrationStatus {
+  UNSPECIFIED(0),
+  REGISTERED(1),
+  UNREGISTERED(2),
+  PENDING_NOTIFICATION(3),
+  EXEMPT_DEBRIS(4);
+
+  final int value;
+  const catUnRegistrationStatus(this.value);
+
+  factory catUnRegistrationStatus.fromValue(int value) {
+    switch (value) {
+      case 0: return catUnRegistrationStatus.UNSPECIFIED;
+      case 1: return catUnRegistrationStatus.REGISTERED;
+      case 2: return catUnRegistrationStatus.UNREGISTERED;
+      case 3: return catUnRegistrationStatus.PENDING_NOTIFICATION;
+      case 4: return catUnRegistrationStatus.EXEMPT_DEBRIS;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static catUnRegistrationStatus? _createOrNull(int? value) =>
+      value == null ? null : catUnRegistrationStatus.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<catUnRegistrationStatus> reader = _catUnRegistrationStatusReader();
+}
+
+class _catUnRegistrationStatusReader extends fb.Reader<catUnRegistrationStatus> {
+  const _catUnRegistrationStatusReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  catUnRegistrationStatus read(fb.BufferContext bc, int offset) =>
+      catUnRegistrationStatus.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 enum dataAvailability {
   NO_CURRENT_ELEMENTS(0),
   NO_INITIAL_ELEMENTS(1),
@@ -741,10 +783,24 @@ class CAT {
   ///  High-level orbital regime or multi-body orbit family classification.
   catOrbitClass get ORBIT_CLASS => catOrbitClass.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 84, 0));
   catOrbitClass get orbitClass => ORBIT_CLASS;
+  ///  Standing under the UN Registration Convention.
+  catUnRegistrationStatus get UN_REGISTRATION_STATUS => catUnRegistrationStatus.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 86, 0));
+  catUnRegistrationStatus get unRegistrationStatus => UN_REGISTRATION_STATUS;
+  ///  State of registry as UNOOSA gives it, code or name. It may be another
+  ///  State than OWNER. Empty when the object is not registered.
+  String? get UN_STATE_OF_REGISTRY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 88);
+  String? get unStateOfRegistry => UN_STATE_OF_REGISTRY;
+  ///  Symbol of the UN document that registers the object, e.g.
+  ///  "ST/SG/SER.E/1142".
+  String? get UN_REGISTRATION_DOC => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 90);
+  String? get unRegistrationDoc => UN_REGISTRATION_DOC;
+  ///  Date of registration with UNOOSA [year-month-day] (ISO 8601).
+  String? get UN_REGISTRATION_DATE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 92);
+  String? get unRegistrationDate => UN_REGISTRATION_DATE;
 
   @override
   String toString() {
-    return 'CAT{objectName: ${objectName}, objectId: ${objectId}, noradCatId: ${noradCatId}, objectType: ${objectType}, opsStatusCode: ${opsStatusCode}, OWNER: ${OWNER}, launchDate: ${launchDate}, launchSite: ${launchSite}, decayDate: ${decayDate}, PERIOD: ${PERIOD}, INCLINATION: ${INCLINATION}, APOGEE: ${APOGEE}, PERIGEE: ${PERIGEE}, RCS: ${RCS}, dataStatusCode: ${dataStatusCode}, orbitCenter: ${orbitCenter}, orbitType: ${orbitType}, deploymentDate: ${deploymentDate}, MANEUVERABLE: ${MANEUVERABLE}, SIZE: ${SIZE}, MASS: ${MASS}, massType: ${massType}, PAYLOADS: ${PAYLOADS}, busId: ${busId}, catalogUri: ${catalogUri}, catalogObjectId: ${catalogObjectId}, PRODUCTS: ${PRODUCTS}, productsAsOf: ${productsAsOf}, RECOMMENDED: ${RECOMMENDED}, estimatedDeltaVMps: ${estimatedDeltaVMps}, estimatedDeltaVUncMps: ${estimatedDeltaVUncMps}, historicalDeltaVMps: ${historicalDeltaVMps}, maneuverCount: ${maneuverCount}, lastManeuverEpoch: ${lastManeuverEpoch}, deltaVAsOf: ${deltaVAsOf}, deltaVProvenance: ${deltaVProvenance}, catalogShortName: ${catalogShortName}, manufacturerEpmId: ${manufacturerEpmId}, operationalControlEpmId: ${operationalControlEpmId}, filingGroupId: ${filingGroupId}, orbitClass: ${orbitClass}}';
+    return 'CAT{objectName: ${objectName}, objectId: ${objectId}, noradCatId: ${noradCatId}, objectType: ${objectType}, opsStatusCode: ${opsStatusCode}, OWNER: ${OWNER}, launchDate: ${launchDate}, launchSite: ${launchSite}, decayDate: ${decayDate}, PERIOD: ${PERIOD}, INCLINATION: ${INCLINATION}, APOGEE: ${APOGEE}, PERIGEE: ${PERIGEE}, RCS: ${RCS}, dataStatusCode: ${dataStatusCode}, orbitCenter: ${orbitCenter}, orbitType: ${orbitType}, deploymentDate: ${deploymentDate}, MANEUVERABLE: ${MANEUVERABLE}, SIZE: ${SIZE}, MASS: ${MASS}, massType: ${massType}, PAYLOADS: ${PAYLOADS}, busId: ${busId}, catalogUri: ${catalogUri}, catalogObjectId: ${catalogObjectId}, PRODUCTS: ${PRODUCTS}, productsAsOf: ${productsAsOf}, RECOMMENDED: ${RECOMMENDED}, estimatedDeltaVMps: ${estimatedDeltaVMps}, estimatedDeltaVUncMps: ${estimatedDeltaVUncMps}, historicalDeltaVMps: ${historicalDeltaVMps}, maneuverCount: ${maneuverCount}, lastManeuverEpoch: ${lastManeuverEpoch}, deltaVAsOf: ${deltaVAsOf}, deltaVProvenance: ${deltaVProvenance}, catalogShortName: ${catalogShortName}, manufacturerEpmId: ${manufacturerEpmId}, operationalControlEpmId: ${operationalControlEpmId}, filingGroupId: ${filingGroupId}, orbitClass: ${orbitClass}, unRegistrationStatus: ${unRegistrationStatus}, unStateOfRegistry: ${unStateOfRegistry}, unRegistrationDoc: ${unRegistrationDoc}, unRegistrationDate: ${unRegistrationDate}}';
   }
 }
 
@@ -762,7 +818,7 @@ class CATBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(41);
+    fbBuilder.startTable(45);
   }
 
   int addObjectNameOffset(int? offset) {
@@ -929,6 +985,22 @@ class CATBuilder {
     fbBuilder.addInt8(40, ORBIT_CLASS?.value);
     return fbBuilder.offset;
   }
+  int addUnRegistrationStatus(catUnRegistrationStatus? UN_REGISTRATION_STATUS) {
+    fbBuilder.addInt8(41, UN_REGISTRATION_STATUS?.value);
+    return fbBuilder.offset;
+  }
+  int addUnStateOfRegistryOffset(int? offset) {
+    fbBuilder.addOffset(42, offset);
+    return fbBuilder.offset;
+  }
+  int addUnRegistrationDocOffset(int? offset) {
+    fbBuilder.addOffset(43, offset);
+    return fbBuilder.offset;
+  }
+  int addUnRegistrationDateOffset(int? offset) {
+    fbBuilder.addOffset(44, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -977,6 +1049,10 @@ class CATObjectBuilder extends fb.ObjectBuilder {
   final String? _OPERATIONAL_CONTROL_EPM_ID;
   final String? _FILING_GROUP_ID;
   final catOrbitClass? _ORBIT_CLASS;
+  final catUnRegistrationStatus? _UN_REGISTRATION_STATUS;
+  final String? _UN_STATE_OF_REGISTRY;
+  final String? _UN_REGISTRATION_DOC;
+  final String? _UN_REGISTRATION_DATE;
 
   CATObjectBuilder({
     String? OBJECT_NAME,
@@ -1049,6 +1125,14 @@ class CATObjectBuilder extends fb.ObjectBuilder {
     String? filingGroupId,
     catOrbitClass? ORBIT_CLASS,
     catOrbitClass? orbitClass,
+    catUnRegistrationStatus? UN_REGISTRATION_STATUS,
+    catUnRegistrationStatus? unRegistrationStatus,
+    String? UN_STATE_OF_REGISTRY,
+    String? unStateOfRegistry,
+    String? UN_REGISTRATION_DOC,
+    String? unRegistrationDoc,
+    String? UN_REGISTRATION_DATE,
+    String? unRegistrationDate,
   })
       : _OBJECT_NAME = objectName ?? OBJECT_NAME,
         _OBJECT_ID = objectId ?? OBJECT_ID,
@@ -1090,7 +1174,11 @@ class CATObjectBuilder extends fb.ObjectBuilder {
         _MANUFACTURER_EPM_ID = manufacturerEpmId ?? MANUFACTURER_EPM_ID,
         _OPERATIONAL_CONTROL_EPM_ID = operationalControlEpmId ?? OPERATIONAL_CONTROL_EPM_ID,
         _FILING_GROUP_ID = filingGroupId ?? FILING_GROUP_ID,
-        _ORBIT_CLASS = orbitClass ?? ORBIT_CLASS;
+        _ORBIT_CLASS = orbitClass ?? ORBIT_CLASS,
+        _UN_REGISTRATION_STATUS = unRegistrationStatus ?? UN_REGISTRATION_STATUS,
+        _UN_STATE_OF_REGISTRY = unStateOfRegistry ?? UN_STATE_OF_REGISTRY,
+        _UN_REGISTRATION_DOC = unRegistrationDoc ?? UN_REGISTRATION_DOC,
+        _UN_REGISTRATION_DATE = unRegistrationDate ?? UN_REGISTRATION_DATE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1137,7 +1225,13 @@ class CATObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_OPERATIONAL_CONTROL_EPM_ID!);
     final int? FILING_GROUP_IDOffset = _FILING_GROUP_ID == null ? null
         : fbBuilder.writeString(_FILING_GROUP_ID!);
-    fbBuilder.startTable(41);
+    final int? UN_STATE_OF_REGISTRYOffset = _UN_STATE_OF_REGISTRY == null ? null
+        : fbBuilder.writeString(_UN_STATE_OF_REGISTRY!);
+    final int? UN_REGISTRATION_DOCOffset = _UN_REGISTRATION_DOC == null ? null
+        : fbBuilder.writeString(_UN_REGISTRATION_DOC!);
+    final int? UN_REGISTRATION_DATEOffset = _UN_REGISTRATION_DATE == null ? null
+        : fbBuilder.writeString(_UN_REGISTRATION_DATE!);
+    fbBuilder.startTable(45);
     fbBuilder.addOffset(0, OBJECT_NAMEOffset);
     fbBuilder.addOffset(1, OBJECT_IDOffset);
     fbBuilder.addUint32(2, _NORAD_CAT_ID);
@@ -1179,6 +1273,10 @@ class CATObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(38, OPERATIONAL_CONTROL_EPM_IDOffset);
     fbBuilder.addOffset(39, FILING_GROUP_IDOffset);
     fbBuilder.addInt8(40, _ORBIT_CLASS?.value);
+    fbBuilder.addInt8(41, _UN_REGISTRATION_STATUS?.value);
+    fbBuilder.addOffset(42, UN_STATE_OF_REGISTRYOffset);
+    fbBuilder.addOffset(43, UN_REGISTRATION_DOCOffset);
+    fbBuilder.addOffset(44, UN_REGISTRATION_DATEOffset);
     return fbBuilder.endTable();
   }
 

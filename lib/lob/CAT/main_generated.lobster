@@ -56,6 +56,22 @@ enum catOrbitClass:
     catOrbitClass_RESONANT_MULTIBODY = 16
     catOrbitClass_HELIOCENTRIC = 17
 
+/// Standing of the object under the UN Registration Convention, as the UNOOSA
+/// register shows it. ORDINALS ARE WIRE VALUES. Append new values only.
+enum catUnRegistrationStatus:
+    /// Not checked, or not stated.
+    catUnRegistrationStatus_UNSPECIFIED = 0
+    /// Found in the register.
+    catUnRegistrationStatus_REGISTERED = 1
+    /// Looked for in the register and not found. The register lags launches, so
+    /// this is not by itself a breach of the Convention.
+    catUnRegistrationStatus_UNREGISTERED = 2
+    /// The State of registry has said it will notify the UN, or its notification
+    /// is not published yet.
+    catUnRegistrationStatus_PENDING_NOTIFICATION = 3
+    /// Debris, which States do not register one by one.
+    catUnRegistrationStatus_EXEMPT_DEBRIS = 4
+
 enum dataAvailability:
     /// NCE
     dataAvailability_NO_CURRENT_ELEMENTS = 0
@@ -370,13 +386,27 @@ class CAT : flatbuffers.handle
     /// High-level orbital regime or multi-body orbit family classification.
     def ORBIT_CLASS() -> catOrbitClass:
         return catOrbitClass(flatbuffers.field_int8(buf_, pos_, 84, 0))
+    /// Standing under the UN Registration Convention.
+    def UN_REGISTRATION_STATUS() -> catUnRegistrationStatus:
+        return catUnRegistrationStatus(flatbuffers.field_int8(buf_, pos_, 86, 0))
+    /// State of registry as UNOOSA gives it, code or name. It may be another
+    /// State than OWNER. Empty when the object is not registered.
+    def UN_STATE_OF_REGISTRY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 88)
+    /// Symbol of the UN document that registers the object, e.g.
+    /// "ST/SG/SER.E/1142".
+    def UN_REGISTRATION_DOC() -> string:
+        return flatbuffers.field_string(buf_, pos_, 90)
+    /// Date of registration with UNOOSA [year-month-day] (ISO 8601).
+    def UN_REGISTRATION_DATE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 92)
 
 def GetRootAsCAT(buf:string): return CAT { buf, flatbuffers.indirect(buf, 0) }
 
 struct CATBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(41)
+        b_.StartObject(45)
         return this
     def add_OBJECT_NAME(OBJECT_NAME:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, OBJECT_NAME)
@@ -500,6 +530,18 @@ struct CATBuilder:
         return this
     def add_ORBIT_CLASS(ORBIT_CLASS:catOrbitClass):
         b_.PrependInt8Slot(40, ORBIT_CLASS, 0)
+        return this
+    def add_UN_REGISTRATION_STATUS(UN_REGISTRATION_STATUS:catUnRegistrationStatus):
+        b_.PrependInt8Slot(41, UN_REGISTRATION_STATUS, 0)
+        return this
+    def add_UN_STATE_OF_REGISTRY(UN_STATE_OF_REGISTRY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(42, UN_STATE_OF_REGISTRY)
+        return this
+    def add_UN_REGISTRATION_DOC(UN_REGISTRATION_DOC:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(43, UN_REGISTRATION_DOC)
+        return this
+    def add_UN_REGISTRATION_DATE(UN_REGISTRATION_DATE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(44, UN_REGISTRATION_DATE)
         return this
     def end():
         return b_.EndObject()

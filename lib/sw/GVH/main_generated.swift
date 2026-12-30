@@ -28,8 +28,10 @@ public enum VehicleType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
   case aaa = 13
   case sam = 14
   case radar = 15
+  case lunarTerrainVehicle = 16
+  case planetaryRover = 17
 
-  public static var max: VehicleType { return .radar }
+  public static var max: VehicleType { return .planetaryRover }
   public static var min: VehicleType { return .mbt }
 }
 
@@ -43,8 +45,10 @@ public enum DriveType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   case wheeled6x6 = 2
   case wheeled8x8 = 3
   case halfTrack = 4
+  case wheeled4x4AllSteer = 5
+  case wheeled6x6RockerBogie = 6
 
-  public static var max: DriveType { return .halfTrack }
+  public static var max: DriveType { return .wheeled6x6RockerBogie }
   public static var min: DriveType { return .tracked }
 }
 
@@ -62,6 +66,99 @@ public enum GVHEngineType: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
 
   public static var max: GVHEngineType { return .electric }
   public static var min: GVHEngineType { return .diesel }
+}
+
+
+///  Where the vehicle's power comes from. GVHEngineType is the machine that
+///  drives it. Append new values only.
+public enum gvhPowerSource: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  Fuel burned in an engine
+  case fuelInternalCombustion = 1
+  ///  Battery charged elsewhere
+  case battery = 2
+  ///  Battery charged by the vehicle's own solar array
+  case solarBattery = 3
+  ///  Radioisotope thermoelectric generator
+  case rtgRadioisotope = 4
+  ///  Fission reactor
+  case nuclearFission = 5
+  ///  Engine and battery together
+  case hybridElectric = 6
+
+  public static var max: gvhPowerSource { return .hybridElectric }
+  public static var min: gvhPowerSource { return .unspecified }
+}
+
+
+///  Who drives the vehicle. Append new values only.
+public enum gvhControlMode: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  Driven by crew aboard
+  case crewed = 1
+  ///  Driven by an operator elsewhere
+  case teleoperated = 2
+  ///  Drives itself
+  case autonomous = 3
+  ///  Drives itself while an operator watches and can take over
+  case supervisedAutonomy = 4
+
+  public static var max: gvhControlMode { return .supervisedAutonomy }
+  public static var min: gvhControlMode { return .unspecified }
+}
+
+
+///  What the vehicle's position and heading rest on. Append new values only.
+public enum gvhNavSolutionSource: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  Satellite navigation
+  case gnss = 1
+  ///  Cameras matched to the terrain
+  case visionTerrainRelative = 2
+  ///  Radio beacon on a lander
+  case landerBeacon = 3
+  ///  Navigation signals of a LunaNet relay
+  case lunanetRelay = 4
+  ///  Wheel odometry and inertial sensors from a known start
+  case deadReckoning = 5
+  ///  Sun, stars or the polarization of the sky
+  case celestialPolarization = 6
+  ///  Several of these together
+  case fusedMultiSensor = 7
+
+  public static var max: gvhNavSolutionSource { return .fusedMultiSensor }
+  public static var min: gvhNavSolutionSource { return .unspecified }
+}
+
+
+///  How far the vehicle's development has come. Append new values only.
+public enum gvhDevelopmentStatus: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  case concept = 1
+  case prototype = 2
+  case inDevelopment = 3
+  case qualified = 4
+  case operational = 5
+  case retired = 6
+
+  public static var max: gvhDevelopmentStatus { return .retired }
+  public static var min: gvhDevelopmentStatus { return .unspecified }
 }
 
 
@@ -106,6 +203,14 @@ public struct GVH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let ENGINE_RUNNING: VOffset = 54
     static let LIGHTS: VOffset = 56
     static let FUEL_LEVEL: VOffset = 58
+    static let CENTRAL_BODY: VOffset = 60
+    static let REFERENCE_FRAME: VOffset = 62
+    static let POWER_SOURCE: VOffset = 64
+    static let BATTERY_SOC: VOffset = 66
+    static let CONTROL_MODE: VOffset = 68
+    static let CREW_ONBOARD: VOffset = 70
+    static let NAV_SOLUTION_SOURCE: VOffset = 72
+    static let DEVELOPMENT_STATUS: VOffset = 74
   }
 
   public var POSITION_X: Double { let o = _accessor.offset(VT.POSITION_X); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
@@ -142,7 +247,28 @@ public struct GVH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var ENGINE_RUNNING: UInt8 { let o = _accessor.offset(VT.ENGINE_RUNNING); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
   public var LIGHTS: UInt8 { let o = _accessor.offset(VT.LIGHTS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
   public var FUEL_LEVEL: Float32 { let o = _accessor.offset(VT.FUEL_LEVEL); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
-  public static func startGVH(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 28) }
+  ///  Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".
+  ///  Empty = Earth.
+  public var CENTRAL_BODY: String? { let o = _accessor.offset(VT.CENTRAL_BODY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CENTRAL_BODYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CENTRAL_BODY) }
+  ///  Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",
+  ///  "MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.
+  public var REFERENCE_FRAME: String? { let o = _accessor.offset(VT.REFERENCE_FRAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var REFERENCE_FRAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REFERENCE_FRAME) }
+  ///  Where the vehicle's power comes from.
+  public var POWER_SOURCE: gvhPowerSource { let o = _accessor.offset(VT.POWER_SOURCE); return o == 0 ? .unspecified : gvhPowerSource(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.
+  public var BATTERY_SOC: Float32 { let o = _accessor.offset(VT.BATTERY_SOC); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Who drives the vehicle.
+  public var CONTROL_MODE: gvhControlMode { let o = _accessor.offset(VT.CONTROL_MODE); return o == 0 ? .unspecified : gvhControlMode(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Number of crew aboard.
+  public var CREW_ONBOARD: UInt8 { let o = _accessor.offset(VT.CREW_ONBOARD); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  ///  What the position and heading rest on. The fix itself, with its
+  ///  accuracies, is a $PNT.
+  public var NAV_SOLUTION_SOURCE: gvhNavSolutionSource { let o = _accessor.offset(VT.NAV_SOLUTION_SOURCE); return o == 0 ? .unspecified : gvhNavSolutionSource(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  How far the vehicle's development has come.
+  public var DEVELOPMENT_STATUS: gvhDevelopmentStatus { let o = _accessor.offset(VT.DEVELOPMENT_STATUS); return o == 0 ? .unspecified : gvhDevelopmentStatus(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  public static func startGVH(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 36) }
   public static func add(POSITION_X: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_X, def: 0.0, at: VT.POSITION_X) }
   public static func add(POSITION_Y: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Y, def: 0.0, at: VT.POSITION_Y) }
   public static func add(POSITION_Z: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Z, def: 0.0, at: VT.POSITION_Z) }
@@ -171,6 +297,14 @@ public struct GVH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(ENGINE_RUNNING: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENGINE_RUNNING, def: 0, at: VT.ENGINE_RUNNING) }
   public static func add(LIGHTS: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LIGHTS, def: 0, at: VT.LIGHTS) }
   public static func add(FUEL_LEVEL: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FUEL_LEVEL, def: 0.0, at: VT.FUEL_LEVEL) }
+  public static func add(CENTRAL_BODY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CENTRAL_BODY, at: VT.CENTRAL_BODY) }
+  public static func add(REFERENCE_FRAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCE_FRAME, at: VT.REFERENCE_FRAME) }
+  public static func add(POWER_SOURCE: gvhPowerSource, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POWER_SOURCE.rawValue, def: 0, at: VT.POWER_SOURCE) }
+  public static func add(BATTERY_SOC: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BATTERY_SOC, def: .nan, at: VT.BATTERY_SOC) }
+  public static func add(CONTROL_MODE: gvhControlMode, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CONTROL_MODE.rawValue, def: 0, at: VT.CONTROL_MODE) }
+  public static func add(CREW_ONBOARD: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CREW_ONBOARD, def: 0, at: VT.CREW_ONBOARD) }
+  public static func add(NAV_SOLUTION_SOURCE: gvhNavSolutionSource, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NAV_SOLUTION_SOURCE.rawValue, def: 0, at: VT.NAV_SOLUTION_SOURCE) }
+  public static func add(DEVELOPMENT_STATUS: gvhDevelopmentStatus, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEVELOPMENT_STATUS.rawValue, def: 0, at: VT.DEVELOPMENT_STATUS) }
   public static func endGVH(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createGVH(
     _ fbb: inout FlatBufferBuilder,
@@ -201,7 +335,15 @@ public struct GVH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DRIVE_TYPE: UInt8 = 0,
     ENGINE_RUNNING: UInt8 = 0,
     LIGHTS: UInt8 = 0,
-    FUEL_LEVEL: Float32 = 0.0
+    FUEL_LEVEL: Float32 = 0.0,
+    CENTRAL_BODYOffset CENTRAL_BODY: Offset = Offset(),
+    REFERENCE_FRAMEOffset REFERENCE_FRAME: Offset = Offset(),
+    POWER_SOURCE: gvhPowerSource = .unspecified,
+    BATTERY_SOC: Float32 = .nan,
+    CONTROL_MODE: gvhControlMode = .unspecified,
+    CREW_ONBOARD: UInt8 = 0,
+    NAV_SOLUTION_SOURCE: gvhNavSolutionSource = .unspecified,
+    DEVELOPMENT_STATUS: gvhDevelopmentStatus = .unspecified
   ) -> Offset {
     let __start = GVH.startGVH(&fbb)
     GVH.add(POSITION_X: POSITION_X, &fbb)
@@ -232,6 +374,14 @@ public struct GVH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     GVH.add(ENGINE_RUNNING: ENGINE_RUNNING, &fbb)
     GVH.add(LIGHTS: LIGHTS, &fbb)
     GVH.add(FUEL_LEVEL: FUEL_LEVEL, &fbb)
+    GVH.add(CENTRAL_BODY: CENTRAL_BODY, &fbb)
+    GVH.add(REFERENCE_FRAME: REFERENCE_FRAME, &fbb)
+    GVH.add(POWER_SOURCE: POWER_SOURCE, &fbb)
+    GVH.add(BATTERY_SOC: BATTERY_SOC, &fbb)
+    GVH.add(CONTROL_MODE: CONTROL_MODE, &fbb)
+    GVH.add(CREW_ONBOARD: CREW_ONBOARD, &fbb)
+    GVH.add(NAV_SOLUTION_SOURCE: NAV_SOLUTION_SOURCE, &fbb)
+    GVH.add(DEVELOPMENT_STATUS: DEVELOPMENT_STATUS, &fbb)
     return GVH.endGVH(&fbb, start: __start)
   }
 
@@ -265,6 +415,14 @@ public struct GVH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.ENGINE_RUNNING, fieldName: "ENGINE_RUNNING", required: false, type: UInt8.self)
     try _v.visit(field: VT.LIGHTS, fieldName: "LIGHTS", required: false, type: UInt8.self)
     try _v.visit(field: VT.FUEL_LEVEL, fieldName: "FUEL_LEVEL", required: false, type: Float32.self)
+    try _v.visit(field: VT.CENTRAL_BODY, fieldName: "CENTRAL_BODY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REFERENCE_FRAME, fieldName: "REFERENCE_FRAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.POWER_SOURCE, fieldName: "POWER_SOURCE", required: false, type: gvhPowerSource.self)
+    try _v.visit(field: VT.BATTERY_SOC, fieldName: "BATTERY_SOC", required: false, type: Float32.self)
+    try _v.visit(field: VT.CONTROL_MODE, fieldName: "CONTROL_MODE", required: false, type: gvhControlMode.self)
+    try _v.visit(field: VT.CREW_ONBOARD, fieldName: "CREW_ONBOARD", required: false, type: UInt8.self)
+    try _v.visit(field: VT.NAV_SOLUTION_SOURCE, fieldName: "NAV_SOLUTION_SOURCE", required: false, type: gvhNavSolutionSource.self)
+    try _v.visit(field: VT.DEVELOPMENT_STATUS, fieldName: "DEVELOPMENT_STATUS", required: false, type: gvhDevelopmentStatus.self)
     _v.finish()
   }
 }

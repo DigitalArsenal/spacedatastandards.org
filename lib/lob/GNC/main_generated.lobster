@@ -64,6 +64,40 @@ enum gncGateStatus:
     gncGateStatus_ABORT_SAFE_HOLD = 4
     gncGateStatus_ABORT_PASSIVE_RETREAT = 5
 
+/// Who decides what the spacecraft does next. Append new values only; $MNV
+/// carries the same ordinals in AUTONOMY_LEVEL.
+enum gncAutonomyLevel:
+    /// Not stated.
+    gncAutonomyLevel_UNSPECIFIED = 0
+    /// The ground computes and commands each action.
+    gncAutonomyLevel_GROUND_COMMANDED = 1
+    /// The spacecraft runs a sequence the ground computed.
+    gncAutonomyLevel_ONBOARD_SEQUENCED = 2
+    /// The spacecraft computes its actions and the ground can stop them.
+    gncAutonomyLevel_SUPERVISED_AUTONOMY = 3
+    /// The spacecraft computes and executes with no ground in the loop.
+    gncAutonomyLevel_FULL_ONBOARD_AUTONOMY = 4
+
+/// A sensor or measurement the navigation solution uses. Append new values only.
+enum gncNavSensorType:
+    /// Not stated.
+    gncNavSensorType_UNSPECIFIED = 0
+    gncNavSensorType_STAR_TRACKER = 1
+    /// Center of brightness of the target body in a camera image.
+    gncNavSensorType_OPTICAL_CENTROID = 2
+    /// Surface landmarks in a camera image (terrain relative navigation).
+    gncNavSensorType_OPTICAL_LANDMARK_TRN = 3
+    gncNavSensorType_LIDAR_ALTIMETER = 4
+    /// Range and Doppler from ground stations.
+    gncNavSensorType_RADIOMETRIC_GROUND = 5
+    /// Radio ranging to another spacecraft.
+    gncNavSensorType_RF_INTERSATELLITE = 6
+    /// Polarization of skylight.
+    gncNavSensorType_CELESTIAL_POLARIZATION = 7
+    gncNavSensorType_INERTIAL_IMU = 8
+    /// Camera and inertial measurements in one filter.
+    gncNavSensorType_FUSED_OPTICAL_INERTIAL = 9
+
 /// An assignment on one spacecraft. These are simulation events and loads,
 /// independent of the vehicle's attitude controller and commanded burns.
 enum gncBindingRole:
@@ -595,13 +629,25 @@ class GNC : flatbuffers.handle
     def BINDING_CONTEXT() -> GNCBindingContext?:
         let o = flatbuffers.field_table(buf_, pos_, 64)
         return if o: GNCBindingContext { buf_, o } else: nil
+    /// Who decides what the spacecraft does next.
+    def AUTONOMY_LEVEL() -> gncAutonomyLevel:
+        return gncAutonomyLevel(flatbuffers.field_int8(buf_, pos_, 66, 0))
+    /// Sensors the navigation solution of this invocation uses. Absent = not stated.
+    def NAV_SENSOR_TYPES(i:int) -> gncNavSensorType:
+        return gncNavSensorType(read_int8_le(buf_, buf_.flatbuffers.field_vector(pos_, 68) + i * 1))
+    def NAV_SENSOR_TYPES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 68)
+    /// Body the spacecraft operates at or navigates by, e.g. "65803 Didymos",
+    /// "Dimorphos". Empty = not stated.
+    def TARGET_BODY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 70)
 
 def GetRootAsGNC(buf:string): return GNC { buf, flatbuffers.indirect(buf, 0) }
 
 struct GNCBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(31)
+        b_.StartObject(34)
         return this
     def add_INVOCATION_ID(INVOCATION_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, INVOCATION_ID)
@@ -696,6 +742,15 @@ struct GNCBuilder:
     def add_BINDING_CONTEXT(BINDING_CONTEXT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(30, BINDING_CONTEXT)
         return this
+    def add_AUTONOMY_LEVEL(AUTONOMY_LEVEL:gncAutonomyLevel):
+        b_.PrependInt8Slot(31, AUTONOMY_LEVEL, 0)
+        return this
+    def add_NAV_SENSOR_TYPES(NAV_SENSOR_TYPES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(32, NAV_SENSOR_TYPES)
+        return this
+    def add_TARGET_BODY_ID(TARGET_BODY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(33, TARGET_BODY_ID)
+        return this
     def end():
         return b_.EndObject()
 
@@ -725,4 +780,11 @@ def GNCStartCHECKPOINTBYTESVector(b_:flatbuffers.builder, n_:int):
 def GNCCreateCHECKPOINTBYTESVector(b_:flatbuffers.builder, v_:[int]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def GNCStartNAVSENSORTYPESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def GNCCreateNAVSENSORTYPESVector(b_:flatbuffers.builder, v_:[gncNavSensorType]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependInt8(e_)
     return b_.EndVector(v_.length)

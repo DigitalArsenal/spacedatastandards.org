@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Ground Vehicles
@@ -566,8 +567,174 @@ func (rcv *GVH) MutateFuelLevel(n float32) bool {
 	return rcv.MutateFUEL_LEVEL(n)
 }
 
+/// Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".
+/// Empty = Earth.
+func (rcv *GVH) CENTRAL_BODY() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GVH) CentralBody() []byte {
+	return rcv.CENTRAL_BODY()
+}
+
+/// Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".
+/// Empty = Earth.
+/// Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",
+/// "MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.
+func (rcv *GVH) REFERENCE_FRAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GVH) ReferenceFrame() []byte {
+	return rcv.REFERENCE_FRAME()
+}
+
+/// Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",
+/// "MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.
+/// Where the vehicle's power comes from.
+func (rcv *GVH) POWER_SOURCE() gvhPowerSource {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return gvhPowerSource(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *GVH) PowerSource() gvhPowerSource {
+	return rcv.POWER_SOURCE()
+}
+
+/// Where the vehicle's power comes from.
+func (rcv *GVH) MutatePOWER_SOURCE(n gvhPowerSource) bool {
+	return rcv._tab.MutateInt8Slot(64, int8(n))
+}
+
+func (rcv *GVH) MutatePowerSource(n gvhPowerSource) bool {
+	return rcv.MutatePOWER_SOURCE(n)
+}
+
+/// Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.
+func (rcv *GVH) BATTERY_SOC() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *GVH) BatterySoc() float32 {
+	return rcv.BATTERY_SOC()
+}
+
+/// Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.
+func (rcv *GVH) MutateBATTERY_SOC(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(66, n)
+}
+
+func (rcv *GVH) MutateBatterySoc(n float32) bool {
+	return rcv.MutateBATTERY_SOC(n)
+}
+
+/// Who drives the vehicle.
+func (rcv *GVH) CONTROL_MODE() gvhControlMode {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return gvhControlMode(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *GVH) ControlMode() gvhControlMode {
+	return rcv.CONTROL_MODE()
+}
+
+/// Who drives the vehicle.
+func (rcv *GVH) MutateCONTROL_MODE(n gvhControlMode) bool {
+	return rcv._tab.MutateInt8Slot(68, int8(n))
+}
+
+func (rcv *GVH) MutateControlMode(n gvhControlMode) bool {
+	return rcv.MutateCONTROL_MODE(n)
+}
+
+/// Number of crew aboard.
+func (rcv *GVH) CREW_ONBOARD() byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return rcv._tab.GetByte(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *GVH) CrewOnboard() byte {
+	return rcv.CREW_ONBOARD()
+}
+
+/// Number of crew aboard.
+func (rcv *GVH) MutateCREW_ONBOARD(n byte) bool {
+	return rcv._tab.MutateByteSlot(70, n)
+}
+
+func (rcv *GVH) MutateCrewOnboard(n byte) bool {
+	return rcv.MutateCREW_ONBOARD(n)
+}
+
+/// What the position and heading rest on. The fix itself, with its
+/// accuracies, is a $PNT.
+func (rcv *GVH) NAV_SOLUTION_SOURCE() gvhNavSolutionSource {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return gvhNavSolutionSource(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *GVH) NavSolutionSource() gvhNavSolutionSource {
+	return rcv.NAV_SOLUTION_SOURCE()
+}
+
+/// What the position and heading rest on. The fix itself, with its
+/// accuracies, is a $PNT.
+func (rcv *GVH) MutateNAV_SOLUTION_SOURCE(n gvhNavSolutionSource) bool {
+	return rcv._tab.MutateInt8Slot(72, int8(n))
+}
+
+func (rcv *GVH) MutateNavSolutionSource(n gvhNavSolutionSource) bool {
+	return rcv.MutateNAV_SOLUTION_SOURCE(n)
+}
+
+/// How far the vehicle's development has come.
+func (rcv *GVH) DEVELOPMENT_STATUS() gvhDevelopmentStatus {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return gvhDevelopmentStatus(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *GVH) DevelopmentStatus() gvhDevelopmentStatus {
+	return rcv.DEVELOPMENT_STATUS()
+}
+
+/// How far the vehicle's development has come.
+func (rcv *GVH) MutateDEVELOPMENT_STATUS(n gvhDevelopmentStatus) bool {
+	return rcv._tab.MutateInt8Slot(74, int8(n))
+}
+
+func (rcv *GVH) MutateDevelopmentStatus(n gvhDevelopmentStatus) bool {
+	return rcv.MutateDEVELOPMENT_STATUS(n)
+}
+
 func GVHStart(builder *flatbuffers.Builder) {
-	builder.StartObject(28)
+	builder.StartObject(36)
 }
 func GVHAddPOSITION_X(builder *flatbuffers.Builder, POSITION_X float64) {
 	builder.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -736,6 +903,54 @@ func GVHAddFUEL_LEVEL(builder *flatbuffers.Builder, FUEL_LEVEL float32) {
 }
 func GVHAddFuelLevel(builder *flatbuffers.Builder, FUEL_LEVEL float32) {
 	GVHAddFUEL_LEVEL(builder, FUEL_LEVEL)
+}
+func GVHAddCENTRAL_BODY(builder *flatbuffers.Builder, CENTRAL_BODY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(28, flatbuffers.UOffsetT(CENTRAL_BODY), 0)
+}
+func GVHAddCentralBody(builder *flatbuffers.Builder, CENTRAL_BODY flatbuffers.UOffsetT) {
+	GVHAddCENTRAL_BODY(builder, CENTRAL_BODY)
+}
+func GVHAddREFERENCE_FRAME(builder *flatbuffers.Builder, REFERENCE_FRAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(29, flatbuffers.UOffsetT(REFERENCE_FRAME), 0)
+}
+func GVHAddReferenceFrame(builder *flatbuffers.Builder, REFERENCE_FRAME flatbuffers.UOffsetT) {
+	GVHAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+}
+func GVHAddPOWER_SOURCE(builder *flatbuffers.Builder, POWER_SOURCE gvhPowerSource) {
+	builder.PrependInt8Slot(30, int8(POWER_SOURCE), 0)
+}
+func GVHAddPowerSource(builder *flatbuffers.Builder, POWER_SOURCE gvhPowerSource) {
+	GVHAddPOWER_SOURCE(builder, POWER_SOURCE)
+}
+func GVHAddBATTERY_SOC(builder *flatbuffers.Builder, BATTERY_SOC float32) {
+	builder.PrependFloat32Slot(31, BATTERY_SOC, float32(math.NaN()))
+}
+func GVHAddBatterySoc(builder *flatbuffers.Builder, BATTERY_SOC float32) {
+	GVHAddBATTERY_SOC(builder, BATTERY_SOC)
+}
+func GVHAddCONTROL_MODE(builder *flatbuffers.Builder, CONTROL_MODE gvhControlMode) {
+	builder.PrependInt8Slot(32, int8(CONTROL_MODE), 0)
+}
+func GVHAddControlMode(builder *flatbuffers.Builder, CONTROL_MODE gvhControlMode) {
+	GVHAddCONTROL_MODE(builder, CONTROL_MODE)
+}
+func GVHAddCREW_ONBOARD(builder *flatbuffers.Builder, CREW_ONBOARD byte) {
+	builder.PrependByteSlot(33, CREW_ONBOARD, 0)
+}
+func GVHAddCrewOnboard(builder *flatbuffers.Builder, CREW_ONBOARD byte) {
+	GVHAddCREW_ONBOARD(builder, CREW_ONBOARD)
+}
+func GVHAddNAV_SOLUTION_SOURCE(builder *flatbuffers.Builder, NAV_SOLUTION_SOURCE gvhNavSolutionSource) {
+	builder.PrependInt8Slot(34, int8(NAV_SOLUTION_SOURCE), 0)
+}
+func GVHAddNavSolutionSource(builder *flatbuffers.Builder, NAV_SOLUTION_SOURCE gvhNavSolutionSource) {
+	GVHAddNAV_SOLUTION_SOURCE(builder, NAV_SOLUTION_SOURCE)
+}
+func GVHAddDEVELOPMENT_STATUS(builder *flatbuffers.Builder, DEVELOPMENT_STATUS gvhDevelopmentStatus) {
+	builder.PrependInt8Slot(35, int8(DEVELOPMENT_STATUS), 0)
+}
+func GVHAddDevelopmentStatus(builder *flatbuffers.Builder, DEVELOPMENT_STATUS gvhDevelopmentStatus) {
+	GVHAddDEVELOPMENT_STATUS(builder, DEVELOPMENT_STATUS)
 }
 func GVHEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

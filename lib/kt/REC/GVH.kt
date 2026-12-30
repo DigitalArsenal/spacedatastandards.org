@@ -205,6 +205,85 @@ class GVH : Table() {
             val o = __offset(58)
             return if(o != 0) bb.getFloat(o + bb_pos) else 0.0f
         }
+    /**
+     * Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".
+     * Empty = Earth.
+     */
+    val centralBody : String?
+        get() {
+            val o = __offset(60)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val centralBodyAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(60, 1)
+    fun centralBodyInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 60, 1)
+    /**
+     * Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",
+     * "MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.
+     */
+    val referenceFrame : String?
+        get() {
+            val o = __offset(62)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val referenceFrameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(62, 1)
+    fun referenceFrameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 62, 1)
+    /**
+     * Where the vehicle's power comes from.
+     */
+    val powerSource : Byte
+        get() {
+            val o = __offset(64)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.
+     */
+    val batterySoc : Float
+        get() {
+            val o = __offset(66)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
+    /**
+     * Who drives the vehicle.
+     */
+    val controlMode : Byte
+        get() {
+            val o = __offset(68)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Number of crew aboard.
+     */
+    val crewOnboard : UByte
+        get() {
+            val o = __offset(70)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
+    /**
+     * What the position and heading rest on. The fix itself, with its
+     * accuracies, is a $PNT.
+     */
+    val navSolutionSource : Byte
+        get() {
+            val o = __offset(72)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * How far the vehicle's development has come.
+     */
+    val developmentStatus : Byte
+        get() {
+            val o = __offset(74)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsGVH(_bb: ByteBuffer): GVH = getRootAsGVH(_bb, GVH())
@@ -213,8 +292,8 @@ class GVH : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun GVHBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$GVH")
-        fun createGVH(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, attitudeX: Double, attitudeY: Double, attitudeZ: Double, attitudeW: Double, omegaX: Double, omegaY: Double, omegaZ: Double, speed: Float, heading: Float, lateralG: Float, longitudinalG: Float, turretOffset: Int, drivetrainOffset: Int, suspensionLfOffset: Int, suspensionRfOffset: Int, suspensionLrOffset: Int, suspensionRrOffset: Int, vehicleType: UByte, driveType: UByte, engineRunning: UByte, lights: UByte, fuelLevel: Float) : Int {
-            builder.startTable(28)
+        fun createGVH(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, attitudeX: Double, attitudeY: Double, attitudeZ: Double, attitudeW: Double, omegaX: Double, omegaY: Double, omegaZ: Double, speed: Float, heading: Float, lateralG: Float, longitudinalG: Float, turretOffset: Int, drivetrainOffset: Int, suspensionLfOffset: Int, suspensionRfOffset: Int, suspensionLrOffset: Int, suspensionRrOffset: Int, vehicleType: UByte, driveType: UByte, engineRunning: UByte, lights: UByte, fuelLevel: Float, centralBodyOffset: Int, referenceFrameOffset: Int, powerSource: Byte, batterySoc: Float, controlMode: Byte, crewOnboard: UByte, navSolutionSource: Byte, developmentStatus: Byte) : Int {
+            builder.startTable(36)
             addOMEGAZ(builder, omegaZ)
             addOMEGAY(builder, omegaY)
             addOMEGAX(builder, omegaX)
@@ -228,6 +307,9 @@ class GVH : Table() {
             addPOSITIONZ(builder, positionZ)
             addPOSITIONY(builder, positionY)
             addPOSITIONX(builder, positionX)
+            addBATTERYSOC(builder, batterySoc)
+            addREFERENCEFRAME(builder, referenceFrameOffset)
+            addCENTRALBODY(builder, centralBodyOffset)
             addFUELLEVEL(builder, fuelLevel)
             addSUSPENSIONRR(builder, suspensionRrOffset)
             addSUSPENSIONLR(builder, suspensionLrOffset)
@@ -239,13 +321,18 @@ class GVH : Table() {
             addLATERALG(builder, lateralG)
             addHEADING(builder, heading)
             addSPEED(builder, speed)
+            addDEVELOPMENTSTATUS(builder, developmentStatus)
+            addNAVSOLUTIONSOURCE(builder, navSolutionSource)
+            addCREWONBOARD(builder, crewOnboard)
+            addCONTROLMODE(builder, controlMode)
+            addPOWERSOURCE(builder, powerSource)
             addLIGHTS(builder, lights)
             addENGINERUNNING(builder, engineRunning)
             addDRIVETYPE(builder, driveType)
             addVEHICLETYPE(builder, vehicleType)
             return endGVH(builder)
         }
-        fun startGVH(builder: FlatBufferBuilder) = builder.startTable(28)
+        fun startGVH(builder: FlatBufferBuilder) = builder.startTable(36)
         fun addPOSITIONX(builder: FlatBufferBuilder, positionX: Double) = builder.addDouble(0, positionX, 0.0)
         fun addPOSITIONY(builder: FlatBufferBuilder, positionY: Double) = builder.addDouble(1, positionY, 0.0)
         fun addPOSITIONZ(builder: FlatBufferBuilder, positionZ: Double) = builder.addDouble(2, positionZ, 0.0)
@@ -274,6 +361,14 @@ class GVH : Table() {
         fun addENGINERUNNING(builder: FlatBufferBuilder, engineRunning: UByte) = builder.addByte(25, engineRunning.toByte(), 0)
         fun addLIGHTS(builder: FlatBufferBuilder, lights: UByte) = builder.addByte(26, lights.toByte(), 0)
         fun addFUELLEVEL(builder: FlatBufferBuilder, fuelLevel: Float) = builder.addFloat(27, fuelLevel, 0.0)
+        fun addCENTRALBODY(builder: FlatBufferBuilder, centralBody: Int) = builder.addOffset(28, centralBody, 0)
+        fun addREFERENCEFRAME(builder: FlatBufferBuilder, referenceFrame: Int) = builder.addOffset(29, referenceFrame, 0)
+        fun addPOWERSOURCE(builder: FlatBufferBuilder, powerSource: Byte) = builder.addByte(30, powerSource, 0)
+        fun addBATTERYSOC(builder: FlatBufferBuilder, batterySoc: Float) = builder.addFloat(31, batterySoc, Double.NaN)
+        fun addCONTROLMODE(builder: FlatBufferBuilder, controlMode: Byte) = builder.addByte(32, controlMode, 0)
+        fun addCREWONBOARD(builder: FlatBufferBuilder, crewOnboard: UByte) = builder.addByte(33, crewOnboard.toByte(), 0)
+        fun addNAVSOLUTIONSOURCE(builder: FlatBufferBuilder, navSolutionSource: Byte) = builder.addByte(34, navSolutionSource, 0)
+        fun addDEVELOPMENTSTATUS(builder: FlatBufferBuilder, developmentStatus: Byte) = builder.addByte(35, developmentStatus, 0)
         fun endGVH(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

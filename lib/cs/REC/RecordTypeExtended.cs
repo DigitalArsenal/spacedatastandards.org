@@ -122,4 +122,5 @@ public enum RecordTypeExtended : ushort
   BLT = 362,
   VAS = 363,
   WLD = 364,
+  PNT = 365,
 };

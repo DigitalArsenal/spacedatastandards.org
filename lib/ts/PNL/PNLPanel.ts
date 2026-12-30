@@ -190,8 +190,58 @@ LIFT_COEFFICIENT():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The
+ * area exposed to drag and radiation pressure is AREA_M2 times this.
+ * Default 1: a panel that states nothing is at its full size. Applies
+ * wherever EXTENSION_SCHEDULE is absent.
+ */
+EXTENSION_FRACTION():number {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 1.0;
+}
+
+/**
+ * Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly
+ * increasing. Absent for a panel whose extension does not change.
+ */
+EXTENSION_EPOCHS_S(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+extensionEpochsSLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+extensionEpochsSArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same
+ * length. Linear between two entries; the first holds before the schedule
+ * and the last after it.
+ */
+EXTENSION_SCHEDULE(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+extensionScheduleLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+extensionScheduleArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
 static startPNLPanel(builder:flatbuffers.Builder) {
-  builder.startObject(16);
+  builder.startObject(19);
 }
 
 static addPanelId(builder:flatbuffers.Builder, PANEL_IDOffset:flatbuffers.Offset) {
@@ -292,12 +342,58 @@ static addLiftCoefficient(builder:flatbuffers.Builder, LIFT_COEFFICIENT:number) 
   builder.addFieldFloat64(15, LIFT_COEFFICIENT, 0.0);
 }
 
+static addExtensionFraction(builder:flatbuffers.Builder, EXTENSION_FRACTION:number) {
+  builder.addFieldFloat64(16, EXTENSION_FRACTION, 1.0);
+}
+
+static addExtensionEpochsS(builder:flatbuffers.Builder, EXTENSION_EPOCHS_SOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(17, EXTENSION_EPOCHS_SOffset, 0);
+}
+
+static createExtensionEpochsSVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createExtensionEpochsSVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createExtensionEpochsSVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startExtensionEpochsSVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addExtensionSchedule(builder:flatbuffers.Builder, EXTENSION_SCHEDULEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(18, EXTENSION_SCHEDULEOffset, 0);
+}
+
+static createExtensionScheduleVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createExtensionScheduleVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createExtensionScheduleVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startExtensionScheduleVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
 static endPNLPanel(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createPNLPanel(builder:flatbuffers.Builder, PANEL_IDOffset:flatbuffers.Offset, AREA_M2:number, NORMAL_X:number, NORMAL_Y:number, NORMAL_Z:number, TRACKING_MODE:pnlTrackingMode, SPECULAR_REFLECTIVITY:number, DIFFUSE_REFLECTIVITY:number, ABSORPTIVITY:number, EMISSIVITY:number, INSTANTANEOUS_RERADIATION:boolean, DRAG_COEFFICIENT:number, MATERIAL_NAMEOffset:flatbuffers.Offset, PRESSURE_CENTER_MOffset:flatbuffers.Offset, TRIANGLE_VERTICES_MOffset:flatbuffers.Offset, LIFT_COEFFICIENT:number):flatbuffers.Offset {
+static createPNLPanel(builder:flatbuffers.Builder, PANEL_IDOffset:flatbuffers.Offset, AREA_M2:number, NORMAL_X:number, NORMAL_Y:number, NORMAL_Z:number, TRACKING_MODE:pnlTrackingMode, SPECULAR_REFLECTIVITY:number, DIFFUSE_REFLECTIVITY:number, ABSORPTIVITY:number, EMISSIVITY:number, INSTANTANEOUS_RERADIATION:boolean, DRAG_COEFFICIENT:number, MATERIAL_NAMEOffset:flatbuffers.Offset, PRESSURE_CENTER_MOffset:flatbuffers.Offset, TRIANGLE_VERTICES_MOffset:flatbuffers.Offset, LIFT_COEFFICIENT:number, EXTENSION_FRACTION:number, EXTENSION_EPOCHS_SOffset:flatbuffers.Offset, EXTENSION_SCHEDULEOffset:flatbuffers.Offset):flatbuffers.Offset {
   PNLPanel.startPNLPanel(builder);
   PNLPanel.addPanelId(builder, PANEL_IDOffset);
   PNLPanel.addAreaM2(builder, AREA_M2);
@@ -315,6 +411,9 @@ static createPNLPanel(builder:flatbuffers.Builder, PANEL_IDOffset:flatbuffers.Of
   PNLPanel.addPressureCenterM(builder, PRESSURE_CENTER_MOffset);
   PNLPanel.addTriangleVerticesM(builder, TRIANGLE_VERTICES_MOffset);
   PNLPanel.addLiftCoefficient(builder, LIFT_COEFFICIENT);
+  PNLPanel.addExtensionFraction(builder, EXTENSION_FRACTION);
+  PNLPanel.addExtensionEpochsS(builder, EXTENSION_EPOCHS_SOffset);
+  PNLPanel.addExtensionSchedule(builder, EXTENSION_SCHEDULEOffset);
   return PNLPanel.endPNLPanel(builder);
 }
 
@@ -335,7 +434,10 @@ unpack(): PNLPanelT {
     this.MATERIAL_NAME(),
     this.bb!.createScalarList<number>(this.PRESSURE_CENTER_M.bind(this), this.pressureCenterMLength()),
     this.bb!.createScalarList<number>(this.TRIANGLE_VERTICES_M.bind(this), this.triangleVerticesMLength()),
-    this.LIFT_COEFFICIENT()
+    this.LIFT_COEFFICIENT(),
+    this.EXTENSION_FRACTION(),
+    this.bb!.createScalarList<number>(this.EXTENSION_EPOCHS_S.bind(this), this.extensionEpochsSLength()),
+    this.bb!.createScalarList<number>(this.EXTENSION_SCHEDULE.bind(this), this.extensionScheduleLength())
   );
 }
 
@@ -357,6 +459,9 @@ unpackTo(_o: PNLPanelT): void {
   _o.PRESSURE_CENTER_M = this.bb!.createScalarList<number>(this.PRESSURE_CENTER_M.bind(this), this.pressureCenterMLength());
   _o.TRIANGLE_VERTICES_M = this.bb!.createScalarList<number>(this.TRIANGLE_VERTICES_M.bind(this), this.triangleVerticesMLength());
   _o.LIFT_COEFFICIENT = this.LIFT_COEFFICIENT();
+  _o.EXTENSION_FRACTION = this.EXTENSION_FRACTION();
+  _o.EXTENSION_EPOCHS_S = this.bb!.createScalarList<number>(this.EXTENSION_EPOCHS_S.bind(this), this.extensionEpochsSLength());
+  _o.EXTENSION_SCHEDULE = this.bb!.createScalarList<number>(this.EXTENSION_SCHEDULE.bind(this), this.extensionScheduleLength());
 }
 }
 
@@ -377,7 +482,10 @@ constructor(
   public MATERIAL_NAME: string|Uint8Array|null = null,
   public PRESSURE_CENTER_M: (number)[] = [],
   public TRIANGLE_VERTICES_M: (number)[] = [],
-  public LIFT_COEFFICIENT: number = 0.0
+  public LIFT_COEFFICIENT: number = 0.0,
+  public EXTENSION_FRACTION: number = 1.0,
+  public EXTENSION_EPOCHS_S: (number)[] = [],
+  public EXTENSION_SCHEDULE: (number)[] = []
 ){}
 
 
@@ -386,6 +494,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const MATERIAL_NAME = (this.MATERIAL_NAME !== null ? builder.createString(this.MATERIAL_NAME!) : 0);
   const PRESSURE_CENTER_M = PNLPanel.createPressureCenterMVector(builder, this.PRESSURE_CENTER_M);
   const TRIANGLE_VERTICES_M = PNLPanel.createTriangleVerticesMVector(builder, this.TRIANGLE_VERTICES_M);
+  const EXTENSION_EPOCHS_S = PNLPanel.createExtensionEpochsSVector(builder, this.EXTENSION_EPOCHS_S);
+  const EXTENSION_SCHEDULE = PNLPanel.createExtensionScheduleVector(builder, this.EXTENSION_SCHEDULE);
 
   return PNLPanel.createPNLPanel(builder,
     PANEL_ID,
@@ -403,7 +513,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     MATERIAL_NAME,
     PRESSURE_CENTER_M,
     TRIANGLE_VERTICES_M,
-    this.LIFT_COEFFICIENT
+    this.LIFT_COEFFICIENT,
+    this.EXTENSION_FRACTION,
+    EXTENSION_EPOCHS_S,
+    EXTENSION_SCHEDULE
   );
 }
 }

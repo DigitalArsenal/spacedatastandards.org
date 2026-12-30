@@ -11,6 +11,7 @@ export * from './catalogProductKind.js';
 export * from './catOrbitClass.js';
 export * from './CATProduct.js';
 export * from './CATRecommendation.js';
+export * from './catUnRegistrationStatus.js';
 export * from './CDM.js';
 export * from './cdmManeuverable.js';
 export * from './CDMObject.js';

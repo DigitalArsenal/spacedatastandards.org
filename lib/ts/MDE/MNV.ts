@@ -528,8 +528,34 @@ EXECUTION_SIGMA_POINTING_PROPORTIONAL():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.
+ */
+AUTONOMOUSLY_COMPUTED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 104);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.
+ */
+AUTONOMY_LEVEL():number {
+  const offset = this.bb!.__offset(this.bb_pos, 106);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
+ */
+NAV_SENSOR_SOURCE():string|null
+NAV_SENSOR_SOURCE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+NAV_SENSOR_SOURCE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 108);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startMNV(builder:flatbuffers.Builder) {
-  builder.startObject(50);
+  builder.startObject(53);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -819,6 +845,18 @@ static addExecutionSigmaPointingProportional(builder:flatbuffers.Builder, EXECUT
   builder.addFieldFloat64(49, EXECUTION_SIGMA_POINTING_PROPORTIONAL, NaN);
 }
 
+static addAutonomouslyComputed(builder:flatbuffers.Builder, AUTONOMOUSLY_COMPUTED:boolean) {
+  builder.addFieldInt8(50, +AUTONOMOUSLY_COMPUTED, +false);
+}
+
+static addAutonomyLevel(builder:flatbuffers.Builder, AUTONOMY_LEVEL:number) {
+  builder.addFieldInt8(51, AUTONOMY_LEVEL, 0);
+}
+
+static addNavSensorSource(builder:flatbuffers.Builder, NAV_SENSOR_SOURCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(52, NAV_SENSOR_SOURCEOffset, 0);
+}
+
 static endMNV(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -884,7 +922,10 @@ unpack(): MNVT {
     this.EXECUTION_SIGMA_MAGNITUDE_FIXED(),
     this.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(),
     this.EXECUTION_SIGMA_POINTING_FIXED(),
-    this.EXECUTION_SIGMA_POINTING_PROPORTIONAL()
+    this.EXECUTION_SIGMA_POINTING_PROPORTIONAL(),
+    this.AUTONOMOUSLY_COMPUTED(),
+    this.AUTONOMY_LEVEL(),
+    this.NAV_SENSOR_SOURCE()
   );
 }
 
@@ -940,6 +981,9 @@ unpackTo(_o: MNVT): void {
   _o.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = this.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL();
   _o.EXECUTION_SIGMA_POINTING_FIXED = this.EXECUTION_SIGMA_POINTING_FIXED();
   _o.EXECUTION_SIGMA_POINTING_PROPORTIONAL = this.EXECUTION_SIGMA_POINTING_PROPORTIONAL();
+  _o.AUTONOMOUSLY_COMPUTED = this.AUTONOMOUSLY_COMPUTED();
+  _o.AUTONOMY_LEVEL = this.AUTONOMY_LEVEL();
+  _o.NAV_SENSOR_SOURCE = this.NAV_SENSOR_SOURCE();
 }
 }
 
@@ -994,7 +1038,10 @@ constructor(
   public EXECUTION_SIGMA_MAGNITUDE_FIXED: number = NaN,
   public EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: number = NaN,
   public EXECUTION_SIGMA_POINTING_FIXED: number = NaN,
-  public EXECUTION_SIGMA_POINTING_PROPORTIONAL: number = NaN
+  public EXECUTION_SIGMA_POINTING_PROPORTIONAL: number = NaN,
+  public AUTONOMOUSLY_COMPUTED: boolean = false,
+  public AUTONOMY_LEVEL: number = 0,
+  public NAV_SENSOR_SOURCE: string|Uint8Array|null = null
 ){}
 
 
@@ -1024,6 +1071,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SOURCED_DATA_TYPES = (this.SOURCED_DATA_TYPES !== null ? builder.createString(this.SOURCED_DATA_TYPES!) : 0);
   const TRANSACTION_ID = (this.TRANSACTION_ID !== null ? builder.createString(this.TRANSACTION_ID!) : 0);
   const PROVENANCE = (this.PROVENANCE !== null ? this.PROVENANCE!.pack(builder) : 0);
+  const NAV_SENSOR_SOURCE = (this.NAV_SENSOR_SOURCE !== null ? builder.createString(this.NAV_SENSOR_SOURCE!) : 0);
 
   MNV.startMNV(builder);
   MNV.addId(builder, ID);
@@ -1076,6 +1124,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   MNV.addExecutionSigmaMagnitudeProportional(builder, this.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL);
   MNV.addExecutionSigmaPointingFixed(builder, this.EXECUTION_SIGMA_POINTING_FIXED);
   MNV.addExecutionSigmaPointingProportional(builder, this.EXECUTION_SIGMA_POINTING_PROPORTIONAL);
+  MNV.addAutonomouslyComputed(builder, this.AUTONOMOUSLY_COMPUTED);
+  MNV.addAutonomyLevel(builder, this.AUTONOMY_LEVEL);
+  MNV.addNavSensorSource(builder, NAV_SENSOR_SOURCE);
 
   return MNV.endMNV(builder);
 }

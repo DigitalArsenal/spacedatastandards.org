@@ -68,6 +68,45 @@ public final class GVH extends com.google.flatbuffers.Table {
   public int ENGINE_RUNNING() { int o = __offset(54); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public int LIGHTS() { int o = __offset(56); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public float FUEL_LEVEL() { int o = __offset(58); return o != 0 ? bb.getFloat(o + bb_pos) : 0.0f; }
+  /**
+   * Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".
+   * Empty = Earth.
+   */
+  public String CENTRAL_BODY() { int o = __offset(60); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer CENTRAL_BODYAsByteBuffer() { return __vector_as_bytebuffer(60, 1); }
+  public ByteBuffer CENTRAL_BODYInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 60, 1); }
+  /**
+   * Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",
+   * "MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.
+   */
+  public String REFERENCE_FRAME() { int o = __offset(62); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer REFERENCE_FRAMEAsByteBuffer() { return __vector_as_bytebuffer(62, 1); }
+  public ByteBuffer REFERENCE_FRAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 62, 1); }
+  /**
+   * Where the vehicle's power comes from.
+   */
+  public byte POWER_SOURCE() { int o = __offset(64); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.
+   */
+  public float BATTERY_SOC() { int o = __offset(66); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * Who drives the vehicle.
+   */
+  public byte CONTROL_MODE() { int o = __offset(68); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Number of crew aboard.
+   */
+  public int CREW_ONBOARD() { int o = __offset(70); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  /**
+   * What the position and heading rest on. The fix itself, with its
+   * accuracies, is a $PNT.
+   */
+  public byte NAV_SOLUTION_SOURCE() { int o = __offset(72); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * How far the vehicle's development has come.
+   */
+  public byte DEVELOPMENT_STATUS() { int o = __offset(74); return o != 0 ? bb.get(o + bb_pos) : 0; }
 
   public static int createGVH(FlatBufferBuilder builder,
       double POSITION_X,
@@ -97,8 +136,16 @@ public final class GVH extends com.google.flatbuffers.Table {
       int DRIVE_TYPE,
       int ENGINE_RUNNING,
       int LIGHTS,
-      float FUEL_LEVEL) {
-    builder.startTable(28);
+      float FUEL_LEVEL,
+      int CENTRAL_BODYOffset,
+      int REFERENCE_FRAMEOffset,
+      byte POWER_SOURCE,
+      float BATTERY_SOC,
+      byte CONTROL_MODE,
+      int CREW_ONBOARD,
+      byte NAV_SOLUTION_SOURCE,
+      byte DEVELOPMENT_STATUS) {
+    builder.startTable(36);
     GVH.addOmegaZ(builder, OMEGA_Z);
     GVH.addOmegaY(builder, OMEGA_Y);
     GVH.addOmegaX(builder, OMEGA_X);
@@ -112,6 +159,9 @@ public final class GVH extends com.google.flatbuffers.Table {
     GVH.addPositionZ(builder, POSITION_Z);
     GVH.addPositionY(builder, POSITION_Y);
     GVH.addPositionX(builder, POSITION_X);
+    GVH.addBatterySoc(builder, BATTERY_SOC);
+    GVH.addReferenceFrame(builder, REFERENCE_FRAMEOffset);
+    GVH.addCentralBody(builder, CENTRAL_BODYOffset);
     GVH.addFuelLevel(builder, FUEL_LEVEL);
     GVH.addSuspensionRr(builder, SUSPENSION_RROffset);
     GVH.addSuspensionLr(builder, SUSPENSION_LROffset);
@@ -123,6 +173,11 @@ public final class GVH extends com.google.flatbuffers.Table {
     GVH.addLateralG(builder, LATERAL_G);
     GVH.addHeading(builder, HEADING);
     GVH.addSpeed(builder, SPEED);
+    GVH.addDevelopmentStatus(builder, DEVELOPMENT_STATUS);
+    GVH.addNavSolutionSource(builder, NAV_SOLUTION_SOURCE);
+    GVH.addCrewOnboard(builder, CREW_ONBOARD);
+    GVH.addControlMode(builder, CONTROL_MODE);
+    GVH.addPowerSource(builder, POWER_SOURCE);
     GVH.addLights(builder, LIGHTS);
     GVH.addEngineRunning(builder, ENGINE_RUNNING);
     GVH.addDriveType(builder, DRIVE_TYPE);
@@ -130,7 +185,7 @@ public final class GVH extends com.google.flatbuffers.Table {
     return GVH.endGVH(builder);
   }
 
-  public static void startGVH(FlatBufferBuilder builder) { builder.startTable(28); }
+  public static void startGVH(FlatBufferBuilder builder) { builder.startTable(36); }
   public static void addPositionX(FlatBufferBuilder builder, double POSITION_X) { builder.addDouble(0, POSITION_X, 0.0); }
   public static void addPositionY(FlatBufferBuilder builder, double POSITION_Y) { builder.addDouble(1, POSITION_Y, 0.0); }
   public static void addPositionZ(FlatBufferBuilder builder, double POSITION_Z) { builder.addDouble(2, POSITION_Z, 0.0); }
@@ -159,6 +214,14 @@ public final class GVH extends com.google.flatbuffers.Table {
   public static void addEngineRunning(FlatBufferBuilder builder, int ENGINE_RUNNING) { builder.addByte(25, (byte) ENGINE_RUNNING, (byte) 0); }
   public static void addLights(FlatBufferBuilder builder, int LIGHTS) { builder.addByte(26, (byte) LIGHTS, (byte) 0); }
   public static void addFuelLevel(FlatBufferBuilder builder, float FUEL_LEVEL) { builder.addFloat(27, FUEL_LEVEL, 0.0f); }
+  public static void addCentralBody(FlatBufferBuilder builder, int CENTRAL_BODYOffset) { builder.addOffset(28, CENTRAL_BODYOffset, 0); }
+  public static void addReferenceFrame(FlatBufferBuilder builder, int REFERENCE_FRAMEOffset) { builder.addOffset(29, REFERENCE_FRAMEOffset, 0); }
+  public static void addPowerSource(FlatBufferBuilder builder, byte POWER_SOURCE) { builder.addByte(30, POWER_SOURCE, 0); }
+  public static void addBatterySoc(FlatBufferBuilder builder, float BATTERY_SOC) { builder.addFloat(31, BATTERY_SOC, Float.NaN); }
+  public static void addControlMode(FlatBufferBuilder builder, byte CONTROL_MODE) { builder.addByte(32, CONTROL_MODE, 0); }
+  public static void addCrewOnboard(FlatBufferBuilder builder, int CREW_ONBOARD) { builder.addByte(33, (byte) CREW_ONBOARD, (byte) 0); }
+  public static void addNavSolutionSource(FlatBufferBuilder builder, byte NAV_SOLUTION_SOURCE) { builder.addByte(34, NAV_SOLUTION_SOURCE, 0); }
+  public static void addDevelopmentStatus(FlatBufferBuilder builder, byte DEVELOPMENT_STATUS) { builder.addByte(35, DEVELOPMENT_STATUS, 0); }
   public static int endGVH(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

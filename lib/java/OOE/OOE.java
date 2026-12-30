@@ -334,6 +334,11 @@ public final class OOE extends com.google.flatbuffers.Table {
   public String SOURCE_CITATION() { int o = __offset(114); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer SOURCE_CITATIONAsByteBuffer() { return __vector_as_bytebuffer(114, 1); }
   public ByteBuffer SOURCE_CITATIONInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 114, 1); }
+  /**
+   * Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for
+   * DEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated
+   */
+  public double EXTENSION_FRACTION() { int o = __offset(116); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createOOE(FlatBufferBuilder builder,
       int IDOffset,
@@ -391,8 +396,10 @@ public final class OOE extends com.google.flatbuffers.Table {
       int SPACECRAFT_SAFETY_STATEOffset,
       int OPERATIONAL_CONSTRAINTSOffset,
       int NEXT_UPDATE_DUEOffset,
-      int SOURCE_CITATIONOffset) {
-    builder.startTable(56);
+      int SOURCE_CITATIONOffset,
+      double EXTENSION_FRACTION) {
+    builder.startTable(57);
+    OOE.addExtensionFraction(builder, EXTENSION_FRACTION);
     OOE.addLifeLost(builder, LIFE_LOST);
     OOE.addAgeAtEvent(builder, AGE_AT_EVENT);
     OOE.addThirdPartyInsuranceLoss(builder, THIRD_PARTY_INSURANCE_LOSS);
@@ -452,7 +459,7 @@ public final class OOE extends com.google.flatbuffers.Table {
     return OOE.endOOE(builder);
   }
 
-  public static void startOOE(FlatBufferBuilder builder) { builder.startTable(56); }
+  public static void startOOE(FlatBufferBuilder builder) { builder.startTable(57); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addSatNo(FlatBufferBuilder builder, long SAT_NO) { builder.addInt(1, (int) SAT_NO, (int) 0L); }
   public static void addOrigObjectId(FlatBufferBuilder builder, int ORIG_OBJECT_IDOffset) { builder.addOffset(2, ORIG_OBJECT_IDOffset, 0); }
@@ -513,6 +520,7 @@ public final class OOE extends com.google.flatbuffers.Table {
   public static void startOperationalConstraintsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addNextUpdateDue(FlatBufferBuilder builder, int NEXT_UPDATE_DUEOffset) { builder.addOffset(54, NEXT_UPDATE_DUEOffset, 0); }
   public static void addSourceCitation(FlatBufferBuilder builder, int SOURCE_CITATIONOffset) { builder.addOffset(55, SOURCE_CITATIONOffset, 0); }
+  public static void addExtensionFraction(FlatBufferBuilder builder, double EXTENSION_FRACTION) { builder.addDouble(56, EXTENSION_FRACTION, Double.NaN); }
   public static int endOOE(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

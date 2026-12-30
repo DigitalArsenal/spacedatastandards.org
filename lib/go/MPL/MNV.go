@@ -1101,8 +1101,66 @@ func (rcv *MNV) MutateExecutionSigmaPointingProportional(n float64) bool {
 	return rcv.MutateEXECUTION_SIGMA_POINTING_PROPORTIONAL(n)
 }
 
+/// True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.
+func (rcv *MNV) AUTONOMOUSLY_COMPUTED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(104))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *MNV) AutonomouslyComputed() bool {
+	return rcv.AUTONOMOUSLY_COMPUTED()
+}
+
+/// True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.
+func (rcv *MNV) MutateAUTONOMOUSLY_COMPUTED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(104, n)
+}
+
+func (rcv *MNV) MutateAutonomouslyComputed(n bool) bool {
+	return rcv.MutateAUTONOMOUSLY_COMPUTED(n)
+}
+
+/// Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.
+func (rcv *MNV) AUTONOMY_LEVEL() byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(106))
+	if o != 0 {
+		return rcv._tab.GetByte(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *MNV) AutonomyLevel() byte {
+	return rcv.AUTONOMY_LEVEL()
+}
+
+/// Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.
+func (rcv *MNV) MutateAUTONOMY_LEVEL(n byte) bool {
+	return rcv._tab.MutateByteSlot(106, n)
+}
+
+func (rcv *MNV) MutateAutonomyLevel(n byte) bool {
+	return rcv.MutateAUTONOMY_LEVEL(n)
+}
+
+/// Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
+func (rcv *MNV) NAV_SENSOR_SOURCE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(108))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *MNV) NavSensorSource() []byte {
+	return rcv.NAV_SENSOR_SOURCE()
+}
+
+/// Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
 func MNVStart(builder *flatbuffers.Builder) {
-	builder.StartObject(50)
+	builder.StartObject(53)
 }
 func MNVAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1439,6 +1497,24 @@ func MNVAddEXECUTION_SIGMA_POINTING_PROPORTIONAL(builder *flatbuffers.Builder, E
 }
 func MNVAddExecutionSigmaPointingProportional(builder *flatbuffers.Builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL float64) {
 	MNVAddEXECUTION_SIGMA_POINTING_PROPORTIONAL(builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL)
+}
+func MNVAddAUTONOMOUSLY_COMPUTED(builder *flatbuffers.Builder, AUTONOMOUSLY_COMPUTED bool) {
+	builder.PrependBoolSlot(50, AUTONOMOUSLY_COMPUTED, false)
+}
+func MNVAddAutonomouslyComputed(builder *flatbuffers.Builder, AUTONOMOUSLY_COMPUTED bool) {
+	MNVAddAUTONOMOUSLY_COMPUTED(builder, AUTONOMOUSLY_COMPUTED)
+}
+func MNVAddAUTONOMY_LEVEL(builder *flatbuffers.Builder, AUTONOMY_LEVEL byte) {
+	builder.PrependByteSlot(51, AUTONOMY_LEVEL, 0)
+}
+func MNVAddAutonomyLevel(builder *flatbuffers.Builder, AUTONOMY_LEVEL byte) {
+	MNVAddAUTONOMY_LEVEL(builder, AUTONOMY_LEVEL)
+}
+func MNVAddNAV_SENSOR_SOURCE(builder *flatbuffers.Builder, NAV_SENSOR_SOURCE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(52, flatbuffers.UOffsetT(NAV_SENSOR_SOURCE), 0)
+}
+func MNVAddNavSensorSource(builder *flatbuffers.Builder, NAV_SENSOR_SOURCE flatbuffers.UOffsetT) {
+	MNVAddNAV_SENSOR_SOURCE(builder, NAV_SENSOR_SOURCE)
 }
 func MNVEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

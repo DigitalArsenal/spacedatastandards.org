@@ -19,5 +19,7 @@ class VehicleType private constructor() {
         const val AAA: Byte = 13
         const val SAM: Byte = 14
         const val RADAR: Byte = 15
+        const val LUNAR_TERRAIN_VEHICLE: Byte = 16
+        const val PLANETARY_ROVER: Byte = 17
     }
 }

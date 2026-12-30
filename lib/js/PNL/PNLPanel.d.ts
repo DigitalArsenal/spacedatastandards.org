@@ -89,6 +89,28 @@ export declare class PNLPanel implements flatbuffers.IUnpackableObject<PNLPanelT
      * to the relative velocity. Zero means no lift. Default zero.
      */
     LIFT_COEFFICIENT(): number;
+    /**
+     * Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The
+     * area exposed to drag and radiation pressure is AREA_M2 times this.
+     * Default 1: a panel that states nothing is at its full size. Applies
+     * wherever EXTENSION_SCHEDULE is absent.
+     */
+    EXTENSION_FRACTION(): number;
+    /**
+     * Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly
+     * increasing. Absent for a panel whose extension does not change.
+     */
+    EXTENSION_EPOCHS_S(index: number): number | null;
+    extensionEpochsSLength(): number;
+    extensionEpochsSArray(): Float64Array | null;
+    /**
+     * Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same
+     * length. Linear between two entries; the first holds before the schedule
+     * and the last after it.
+     */
+    EXTENSION_SCHEDULE(index: number): number | null;
+    extensionScheduleLength(): number;
+    extensionScheduleArray(): Float64Array | null;
     static startPNLPanel(builder: flatbuffers.Builder): void;
     static addPanelId(builder: flatbuffers.Builder, PANEL_IDOffset: flatbuffers.Offset): void;
     static addAreaM2(builder: flatbuffers.Builder, AREA_M2: number): void;
@@ -118,8 +140,23 @@ export declare class PNLPanel implements flatbuffers.IUnpackableObject<PNLPanelT
     static createTriangleVerticesMVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startTriangleVerticesMVector(builder: flatbuffers.Builder, numElems: number): void;
     static addLiftCoefficient(builder: flatbuffers.Builder, LIFT_COEFFICIENT: number): void;
+    static addExtensionFraction(builder: flatbuffers.Builder, EXTENSION_FRACTION: number): void;
+    static addExtensionEpochsS(builder: flatbuffers.Builder, EXTENSION_EPOCHS_SOffset: flatbuffers.Offset): void;
+    static createExtensionEpochsSVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createExtensionEpochsSVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startExtensionEpochsSVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addExtensionSchedule(builder: flatbuffers.Builder, EXTENSION_SCHEDULEOffset: flatbuffers.Offset): void;
+    static createExtensionScheduleVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createExtensionScheduleVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startExtensionScheduleVector(builder: flatbuffers.Builder, numElems: number): void;
     static endPNLPanel(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createPNLPanel(builder: flatbuffers.Builder, PANEL_IDOffset: flatbuffers.Offset, AREA_M2: number, NORMAL_X: number, NORMAL_Y: number, NORMAL_Z: number, TRACKING_MODE: pnlTrackingMode, SPECULAR_REFLECTIVITY: number, DIFFUSE_REFLECTIVITY: number, ABSORPTIVITY: number, EMISSIVITY: number, INSTANTANEOUS_RERADIATION: boolean, DRAG_COEFFICIENT: number, MATERIAL_NAMEOffset: flatbuffers.Offset, PRESSURE_CENTER_MOffset: flatbuffers.Offset, TRIANGLE_VERTICES_MOffset: flatbuffers.Offset, LIFT_COEFFICIENT: number): flatbuffers.Offset;
+    static createPNLPanel(builder: flatbuffers.Builder, PANEL_IDOffset: flatbuffers.Offset, AREA_M2: number, NORMAL_X: number, NORMAL_Y: number, NORMAL_Z: number, TRACKING_MODE: pnlTrackingMode, SPECULAR_REFLECTIVITY: number, DIFFUSE_REFLECTIVITY: number, ABSORPTIVITY: number, EMISSIVITY: number, INSTANTANEOUS_RERADIATION: boolean, DRAG_COEFFICIENT: number, MATERIAL_NAMEOffset: flatbuffers.Offset, PRESSURE_CENTER_MOffset: flatbuffers.Offset, TRIANGLE_VERTICES_MOffset: flatbuffers.Offset, LIFT_COEFFICIENT: number, EXTENSION_FRACTION: number, EXTENSION_EPOCHS_SOffset: flatbuffers.Offset, EXTENSION_SCHEDULEOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): PNLPanelT;
     unpackTo(_o: PNLPanelT): void;
 }
@@ -140,7 +177,10 @@ export declare class PNLPanelT implements flatbuffers.IGeneratedObject {
     PRESSURE_CENTER_M: (number)[];
     TRIANGLE_VERTICES_M: (number)[];
     LIFT_COEFFICIENT: number;
-    constructor(PANEL_ID?: string | Uint8Array | null, AREA_M2?: number, NORMAL_X?: number, NORMAL_Y?: number, NORMAL_Z?: number, TRACKING_MODE?: pnlTrackingMode, SPECULAR_REFLECTIVITY?: number, DIFFUSE_REFLECTIVITY?: number, ABSORPTIVITY?: number, EMISSIVITY?: number, INSTANTANEOUS_RERADIATION?: boolean, DRAG_COEFFICIENT?: number, MATERIAL_NAME?: string | Uint8Array | null, PRESSURE_CENTER_M?: (number)[], TRIANGLE_VERTICES_M?: (number)[], LIFT_COEFFICIENT?: number);
+    EXTENSION_FRACTION: number;
+    EXTENSION_EPOCHS_S: (number)[];
+    EXTENSION_SCHEDULE: (number)[];
+    constructor(PANEL_ID?: string | Uint8Array | null, AREA_M2?: number, NORMAL_X?: number, NORMAL_Y?: number, NORMAL_Z?: number, TRACKING_MODE?: pnlTrackingMode, SPECULAR_REFLECTIVITY?: number, DIFFUSE_REFLECTIVITY?: number, ABSORPTIVITY?: number, EMISSIVITY?: number, INSTANTANEOUS_RERADIATION?: boolean, DRAG_COEFFICIENT?: number, MATERIAL_NAME?: string | Uint8Array | null, PRESSURE_CENTER_M?: (number)[], TRIANGLE_VERTICES_M?: (number)[], LIFT_COEFFICIENT?: number, EXTENSION_FRACTION?: number, EXTENSION_EPOCHS_S?: (number)[], EXTENSION_SCHEDULE?: (number)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PNLPanel.d.ts.map

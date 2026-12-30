@@ -104,6 +104,30 @@ public enum ppsStatus: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
 }
 
 
+///  How the solar array deploys, and whether it can be stowed again. Append new
+///  values only; never reorder or reuse existing values.
+public enum ppsDeployableType: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  ///  Not stated.
+  case unspecified = 0
+  ///  Body-mounted or rigid: it does not deploy.
+  case fixed = 1
+  ///  Folded panels, deployed once.
+  case foldedOneShot = 2
+  ///  Rolled blanket, deployed once (ROSA, iROSA).
+  case rollOutOneShot = 3
+  ///  Rolled blanket that can be rolled up and deployed again.
+  case rollOutRetractable = 4
+  ///  Folded panels that can be stowed and deployed again.
+  case foldedRetractable = 5
+
+  public static var max: ppsDeployableType { return .foldedRetractable }
+  public static var min: ppsDeployableType { return .unspecified }
+}
+
+
 ///  One pointing-mode interval.
 public struct ppsPointingSegment: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -190,6 +214,10 @@ public struct ppsSolarArray: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     static let SOLAR_CONSTANT_W_M2: VOffset = 8
     static let NORMAL_BODY: VOffset = 10
     static let DEGRADATION_PER_YEAR: VOffset = 12
+    static let DEPLOYABLE_TYPE: VOffset = 14
+    static let FULL_AREA_M2: VOffset = 16
+    static let RATED_DEPLOY_CYCLES: VOffset = 18
+    static let EXTENSION_FRACTION: VOffset = 20
   }
 
   ///  Active area, m^2.
@@ -205,12 +233,29 @@ public struct ppsSolarArray: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public func withUnsafePointerToNormalBody<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.NORMAL_BODY, body: body) }
   ///  Fractional loss of output per year; 0 = none.
   public var DEGRADATION_PER_YEAR: Double { let o = _accessor.offset(VT.DEGRADATION_PER_YEAR); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startppsSolarArray(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  ///  How the array deploys, and whether it can be stowed again.
+  public var DEPLOYABLE_TYPE: ppsDeployableType { let o = _accessor.offset(VT.DEPLOYABLE_TYPE); return o == 0 ? .unspecified : ppsDeployableType(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  ///  Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a
+  ///  sample is this times its extension fraction.
+  public var FULL_AREA_M2: Double { let o = _accessor.offset(VT.FULL_AREA_M2); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Rated number of deploy and retract cycles; 0 = not stated, or an array
+  ///  that deploys once.
+  public var RATED_DEPLOY_CYCLES: UInt32 { let o = _accessor.offset(VT.RATED_DEPLOY_CYCLES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one
+  ///  per output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =
+  ///  fully deployed throughout.
+  public var EXTENSION_FRACTION: FlatbufferVector<Double> { return _accessor.vector(at: VT.EXTENSION_FRACTION, byteSize: 8) }
+  public func withUnsafePointerToExtensionFraction<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.EXTENSION_FRACTION, body: body) }
+  public static func startppsSolarArray(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
   public static func add(AREA_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AREA_M2, def: 0.0, at: VT.AREA_M2) }
   public static func add(EFFICIENCY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EFFICIENCY, def: 0.0, at: VT.EFFICIENCY) }
   public static func add(SOLAR_CONSTANT_W_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SOLAR_CONSTANT_W_M2, def: 0.0, at: VT.SOLAR_CONSTANT_W_M2) }
   public static func addVectorOf(NORMAL_BODY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NORMAL_BODY, at: VT.NORMAL_BODY) }
   public static func add(DEGRADATION_PER_YEAR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEGRADATION_PER_YEAR, def: 0.0, at: VT.DEGRADATION_PER_YEAR) }
+  public static func add(DEPLOYABLE_TYPE: ppsDeployableType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPLOYABLE_TYPE.rawValue, def: 0, at: VT.DEPLOYABLE_TYPE) }
+  public static func add(FULL_AREA_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FULL_AREA_M2, def: 0.0, at: VT.FULL_AREA_M2) }
+  public static func add(RATED_DEPLOY_CYCLES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RATED_DEPLOY_CYCLES, def: 0, at: VT.RATED_DEPLOY_CYCLES) }
+  public static func addVectorOf(EXTENSION_FRACTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EXTENSION_FRACTION, at: VT.EXTENSION_FRACTION) }
   public static func endppsSolarArray(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createppsSolarArray(
     _ fbb: inout FlatBufferBuilder,
@@ -218,7 +263,11 @@ public struct ppsSolarArray: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     EFFICIENCY: Double = 0.0,
     SOLAR_CONSTANT_W_M2: Double = 0.0,
     NORMAL_BODYVectorOffset NORMAL_BODY: Offset = Offset(),
-    DEGRADATION_PER_YEAR: Double = 0.0
+    DEGRADATION_PER_YEAR: Double = 0.0,
+    DEPLOYABLE_TYPE: ppsDeployableType = .unspecified,
+    FULL_AREA_M2: Double = 0.0,
+    RATED_DEPLOY_CYCLES: UInt32 = 0,
+    EXTENSION_FRACTIONVectorOffset EXTENSION_FRACTION: Offset = Offset()
   ) -> Offset {
     let __start = ppsSolarArray.startppsSolarArray(&fbb)
     ppsSolarArray.add(AREA_M2: AREA_M2, &fbb)
@@ -226,6 +275,10 @@ public struct ppsSolarArray: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     ppsSolarArray.add(SOLAR_CONSTANT_W_M2: SOLAR_CONSTANT_W_M2, &fbb)
     ppsSolarArray.addVectorOf(NORMAL_BODY: NORMAL_BODY, &fbb)
     ppsSolarArray.add(DEGRADATION_PER_YEAR: DEGRADATION_PER_YEAR, &fbb)
+    ppsSolarArray.add(DEPLOYABLE_TYPE: DEPLOYABLE_TYPE, &fbb)
+    ppsSolarArray.add(FULL_AREA_M2: FULL_AREA_M2, &fbb)
+    ppsSolarArray.add(RATED_DEPLOY_CYCLES: RATED_DEPLOY_CYCLES, &fbb)
+    ppsSolarArray.addVectorOf(EXTENSION_FRACTION: EXTENSION_FRACTION, &fbb)
     return ppsSolarArray.endppsSolarArray(&fbb, start: __start)
   }
 
@@ -236,6 +289,10 @@ public struct ppsSolarArray: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     try _v.visit(field: VT.SOLAR_CONSTANT_W_M2, fieldName: "SOLAR_CONSTANT_W_M2", required: false, type: Double.self)
     try _v.visit(field: VT.NORMAL_BODY, fieldName: "NORMAL_BODY", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.DEGRADATION_PER_YEAR, fieldName: "DEGRADATION_PER_YEAR", required: false, type: Double.self)
+    try _v.visit(field: VT.DEPLOYABLE_TYPE, fieldName: "DEPLOYABLE_TYPE", required: false, type: ppsDeployableType.self)
+    try _v.visit(field: VT.FULL_AREA_M2, fieldName: "FULL_AREA_M2", required: false, type: Double.self)
+    try _v.visit(field: VT.RATED_DEPLOY_CYCLES, fieldName: "RATED_DEPLOY_CYCLES", required: false, type: UInt32.self)
+    try _v.visit(field: VT.EXTENSION_FRACTION, fieldName: "EXTENSION_FRACTION", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     _v.finish()
   }
 }
@@ -611,6 +668,7 @@ public struct ppsTelemetry: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     static let UNMET_LOAD_W: VOffset = 38
     static let CURTAILED_POWER_W: VOffset = 40
     static let HOUSEKEEPING_SERVED_W: VOffset = 42
+    static let SOLAR_ARRAY_EXTENSION_FRACTION: VOffset = 44
   }
 
   ///  Number of samples; every per-sample series has this many entries (three
@@ -675,7 +733,10 @@ public struct ppsTelemetry: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   ///  Essential housekeeping power served, W.
   public var HOUSEKEEPING_SERVED_W: FlatbufferVector<Double> { return _accessor.vector(at: VT.HOUSEKEEPING_SERVED_W, byteSize: 8) }
   public func withUnsafePointerToHousekeepingServedW<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.HOUSEKEEPING_SERVED_W, body: body) }
-  public static func startppsTelemetry(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 20) }
+  ///  Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed).
+  public var SOLAR_ARRAY_EXTENSION_FRACTION: FlatbufferVector<Double> { return _accessor.vector(at: VT.SOLAR_ARRAY_EXTENSION_FRACTION, byteSize: 8) }
+  public func withUnsafePointerToSolarArrayExtensionFraction<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.SOLAR_ARRAY_EXTENSION_FRACTION, body: body) }
+  public static func startppsTelemetry(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 21) }
   public static func add(SAMPLE_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAMPLE_COUNT, def: 0, at: VT.SAMPLE_COUNT) }
   public static func addVectorOf(ELAPSED_S: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ELAPSED_S, at: VT.ELAPSED_S) }
   public static func addVectorOf(MODE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODE, at: VT.MODE) }
@@ -696,6 +757,7 @@ public struct ppsTelemetry: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   public static func addVectorOf(UNMET_LOAD_W: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UNMET_LOAD_W, at: VT.UNMET_LOAD_W) }
   public static func addVectorOf(CURTAILED_POWER_W: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CURTAILED_POWER_W, at: VT.CURTAILED_POWER_W) }
   public static func addVectorOf(HOUSEKEEPING_SERVED_W: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HOUSEKEEPING_SERVED_W, at: VT.HOUSEKEEPING_SERVED_W) }
+  public static func addVectorOf(SOLAR_ARRAY_EXTENSION_FRACTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOLAR_ARRAY_EXTENSION_FRACTION, at: VT.SOLAR_ARRAY_EXTENSION_FRACTION) }
   public static func endppsTelemetry(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createppsTelemetry(
     _ fbb: inout FlatBufferBuilder,
@@ -718,7 +780,8 @@ public struct ppsTelemetry: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     BATTERY_ENERGY_WHVectorOffset BATTERY_ENERGY_WH: Offset = Offset(),
     UNMET_LOAD_WVectorOffset UNMET_LOAD_W: Offset = Offset(),
     CURTAILED_POWER_WVectorOffset CURTAILED_POWER_W: Offset = Offset(),
-    HOUSEKEEPING_SERVED_WVectorOffset HOUSEKEEPING_SERVED_W: Offset = Offset()
+    HOUSEKEEPING_SERVED_WVectorOffset HOUSEKEEPING_SERVED_W: Offset = Offset(),
+    SOLAR_ARRAY_EXTENSION_FRACTIONVectorOffset SOLAR_ARRAY_EXTENSION_FRACTION: Offset = Offset()
   ) -> Offset {
     let __start = ppsTelemetry.startppsTelemetry(&fbb)
     ppsTelemetry.add(SAMPLE_COUNT: SAMPLE_COUNT, &fbb)
@@ -741,6 +804,7 @@ public struct ppsTelemetry: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     ppsTelemetry.addVectorOf(UNMET_LOAD_W: UNMET_LOAD_W, &fbb)
     ppsTelemetry.addVectorOf(CURTAILED_POWER_W: CURTAILED_POWER_W, &fbb)
     ppsTelemetry.addVectorOf(HOUSEKEEPING_SERVED_W: HOUSEKEEPING_SERVED_W, &fbb)
+    ppsTelemetry.addVectorOf(SOLAR_ARRAY_EXTENSION_FRACTION: SOLAR_ARRAY_EXTENSION_FRACTION, &fbb)
     return ppsTelemetry.endppsTelemetry(&fbb, start: __start)
   }
 
@@ -766,6 +830,7 @@ public struct ppsTelemetry: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     try _v.visit(field: VT.UNMET_LOAD_W, fieldName: "UNMET_LOAD_W", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.CURTAILED_POWER_W, fieldName: "CURTAILED_POWER_W", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.HOUSEKEEPING_SERVED_W, fieldName: "HOUSEKEEPING_SERVED_W", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.SOLAR_ARRAY_EXTENSION_FRACTION, fieldName: "SOLAR_ARRAY_EXTENSION_FRACTION", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     _v.finish()
   }
 }

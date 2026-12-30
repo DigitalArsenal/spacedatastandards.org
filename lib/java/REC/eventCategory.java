@@ -61,8 +61,16 @@ public final class eventCategory {
    * A berthed spacecraft leaves
    */
   public static final byte UNBERTH = 20;
+  /**
+   * A deployable appendage such as a solar array is retracted or stowed
+   */
+  public static final byte RETRACTION = 21;
+  /**
+   * A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far
+   */
+  public static final byte PARTIAL_DEPLOYMENT = 22;
 
-  public static final String[] names = { "ANOMALY", "FAILURE", "RETIREMENT", "DEORBIT", "BREAKUP", "COLLISION", "STATUS_CHANGE", "REPOSITIONING", "UNKNOWN", "SEPARATION", "RELEASE", "DEPLOYMENT", "CAPTURE", "RECAPTURE", "DOCK", "UNDOCK", "SERVICING_DOCK", "PAYLOAD_INSTALL", "REFUEL", "BERTH", "UNBERTH", };
+  public static final String[] names = { "ANOMALY", "FAILURE", "RETIREMENT", "DEORBIT", "BREAKUP", "COLLISION", "STATUS_CHANGE", "REPOSITIONING", "UNKNOWN", "SEPARATION", "RELEASE", "DEPLOYMENT", "CAPTURE", "RECAPTURE", "DOCK", "UNDOCK", "SERVICING_DOCK", "PAYLOAD_INSTALL", "REFUEL", "BERTH", "UNBERTH", "RETRACTION", "PARTIAL_DEPLOYMENT", };
 
   public static String name(int e) { return names[e]; }
 }

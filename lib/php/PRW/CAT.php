@@ -461,22 +461,55 @@ class CAT extends Table
         return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \catOrbitClass::UNSPECIFIED;
     }
 
+    /// Standing under the UN Registration Convention.
+    /**
+     * @return sbyte
+     */
+    public function getUN_REGISTRATION_STATUS()
+    {
+        $o = $this->__offset(86);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \catUnRegistrationStatus::UNSPECIFIED;
+    }
+
+    /// State of registry as UNOOSA gives it, code or name. It may be another
+    /// State than OWNER. Empty when the object is not registered.
+    public function getUN_STATE_OF_REGISTRY()
+    {
+        $o = $this->__offset(88);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Symbol of the UN document that registers the object, e.g.
+    /// "ST/SG/SER.E/1142".
+    public function getUN_REGISTRATION_DOC()
+    {
+        $o = $this->__offset(90);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Date of registration with UNOOSA [year-month-day] (ISO 8601).
+    public function getUN_REGISTRATION_DATE()
+    {
+        $o = $this->__offset(92);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCAT(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(41);
+        $builder->StartObject(45);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CAT
      */
-    public static function createCAT(FlatBufferBuilder $builder, $OBJECT_NAME, $OBJECT_ID, $NORAD_CAT_ID, $OBJECT_TYPE, $OPS_STATUS_CODE, $OWNER, $LAUNCH_DATE, $LAUNCH_SITE, $DECAY_DATE, $PERIOD, $INCLINATION, $APOGEE, $PERIGEE, $RCS, $DATA_STATUS_CODE, $ORBIT_CENTER, $ORBIT_TYPE, $DEPLOYMENT_DATE, $MANEUVERABLE, $SIZE, $MASS, $MASS_TYPE, $PAYLOADS, $BUS_ID, $CATALOG_URI, $CATALOG_OBJECT_ID, $PRODUCTS, $PRODUCTS_AS_OF, $RECOMMENDED, $ESTIMATED_DELTA_V_MPS, $ESTIMATED_DELTA_V_UNC_MPS, $HISTORICAL_DELTA_V_MPS, $MANEUVER_COUNT, $LAST_MANEUVER_EPOCH, $DELTA_V_AS_OF, $DELTA_V_PROVENANCE, $CATALOG_SHORT_NAME, $MANUFACTURER_EPM_ID, $OPERATIONAL_CONTROL_EPM_ID, $FILING_GROUP_ID, $ORBIT_CLASS)
+    public static function createCAT(FlatBufferBuilder $builder, $OBJECT_NAME, $OBJECT_ID, $NORAD_CAT_ID, $OBJECT_TYPE, $OPS_STATUS_CODE, $OWNER, $LAUNCH_DATE, $LAUNCH_SITE, $DECAY_DATE, $PERIOD, $INCLINATION, $APOGEE, $PERIGEE, $RCS, $DATA_STATUS_CODE, $ORBIT_CENTER, $ORBIT_TYPE, $DEPLOYMENT_DATE, $MANEUVERABLE, $SIZE, $MASS, $MASS_TYPE, $PAYLOADS, $BUS_ID, $CATALOG_URI, $CATALOG_OBJECT_ID, $PRODUCTS, $PRODUCTS_AS_OF, $RECOMMENDED, $ESTIMATED_DELTA_V_MPS, $ESTIMATED_DELTA_V_UNC_MPS, $HISTORICAL_DELTA_V_MPS, $MANEUVER_COUNT, $LAST_MANEUVER_EPOCH, $DELTA_V_AS_OF, $DELTA_V_PROVENANCE, $CATALOG_SHORT_NAME, $MANUFACTURER_EPM_ID, $OPERATIONAL_CONTROL_EPM_ID, $FILING_GROUP_ID, $ORBIT_CLASS, $UN_REGISTRATION_STATUS, $UN_STATE_OF_REGISTRY, $UN_REGISTRATION_DOC, $UN_REGISTRATION_DATE)
     {
-        $builder->startObject(41);
+        $builder->startObject(45);
         self::addOBJECT_NAME($builder, $OBJECT_NAME);
         self::addOBJECT_ID($builder, $OBJECT_ID);
         self::addNORAD_CAT_ID($builder, $NORAD_CAT_ID);
@@ -518,6 +551,10 @@ class CAT extends Table
         self::addOPERATIONAL_CONTROL_EPM_ID($builder, $OPERATIONAL_CONTROL_EPM_ID);
         self::addFILING_GROUP_ID($builder, $FILING_GROUP_ID);
         self::addORBIT_CLASS($builder, $ORBIT_CLASS);
+        self::addUN_REGISTRATION_STATUS($builder, $UN_REGISTRATION_STATUS);
+        self::addUN_STATE_OF_REGISTRY($builder, $UN_STATE_OF_REGISTRY);
+        self::addUN_REGISTRATION_DOC($builder, $UN_REGISTRATION_DOC);
+        self::addUN_REGISTRATION_DATE($builder, $UN_REGISTRATION_DATE);
         $o = $builder->endObject();
         return $o;
     }
@@ -1002,6 +1039,46 @@ class CAT extends Table
     public static function addORBIT_CLASS(FlatBufferBuilder $builder, $ORBIT_CLASS)
     {
         $builder->addSbyteX(40, $ORBIT_CLASS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addUN_REGISTRATION_STATUS(FlatBufferBuilder $builder, $UN_REGISTRATION_STATUS)
+    {
+        $builder->addSbyteX(41, $UN_REGISTRATION_STATUS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addUN_STATE_OF_REGISTRY(FlatBufferBuilder $builder, $UN_STATE_OF_REGISTRY)
+    {
+        $builder->addOffsetX(42, $UN_STATE_OF_REGISTRY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addUN_REGISTRATION_DOC(FlatBufferBuilder $builder, $UN_REGISTRATION_DOC)
+    {
+        $builder->addOffsetX(43, $UN_REGISTRATION_DOC, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addUN_REGISTRATION_DATE(FlatBufferBuilder $builder, $UN_REGISTRATION_DATE)
+    {
+        $builder->addOffsetX(44, $UN_REGISTRATION_DATE, 0);
     }
 
     /**

@@ -160,6 +160,9 @@ impl<'a> PNLPanel<'a> {
     pub const VT_PRESSURE_CENTER_M: ::flatbuffers::VOffsetT = 30;
     pub const VT_TRIANGLE_VERTICES_M: ::flatbuffers::VOffsetT = 32;
     pub const VT_LIFT_COEFFICIENT: ::flatbuffers::VOffsetT = 34;
+    pub const VT_EXTENSION_FRACTION: ::flatbuffers::VOffsetT = 36;
+    pub const VT_EXTENSION_EPOCHS_S: ::flatbuffers::VOffsetT = 38;
+    pub const VT_EXTENSION_SCHEDULE: ::flatbuffers::VOffsetT = 40;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -172,6 +175,7 @@ impl<'a> PNLPanel<'a> {
         args: &'args PNLPanelArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PNLPanel<'bldr>> {
         let mut builder = PNLPanelBuilder::new(_fbb);
+        builder.add_EXTENSION_FRACTION(args.EXTENSION_FRACTION);
         builder.add_LIFT_COEFFICIENT(args.LIFT_COEFFICIENT);
         builder.add_DRAG_COEFFICIENT(args.DRAG_COEFFICIENT);
         builder.add_EMISSIVITY(args.EMISSIVITY);
@@ -182,6 +186,8 @@ impl<'a> PNLPanel<'a> {
         builder.add_NORMAL_Y(args.NORMAL_Y);
         builder.add_NORMAL_X(args.NORMAL_X);
         builder.add_AREA_M2(args.AREA_M2);
+        if let Some(x) = args.EXTENSION_SCHEDULE { builder.add_EXTENSION_SCHEDULE(x); }
+        if let Some(x) = args.EXTENSION_EPOCHS_S { builder.add_EXTENSION_EPOCHS_S(x); }
         if let Some(x) = args.TRIANGLE_VERTICES_M { builder.add_TRIANGLE_VERTICES_M(x); }
         if let Some(x) = args.PRESSURE_CENTER_M { builder.add_PRESSURE_CENTER_M(x); }
         if let Some(x) = args.MATERIAL_NAME { builder.add_MATERIAL_NAME(x); }
@@ -216,6 +222,13 @@ impl<'a> PNLPanel<'a> {
             x.into_iter().collect()
         });
         let LIFT_COEFFICIENT = self.LIFT_COEFFICIENT();
+        let EXTENSION_FRACTION = self.EXTENSION_FRACTION();
+        let EXTENSION_EPOCHS_S = self.EXTENSION_EPOCHS_S().map(|x| {
+            x.into_iter().collect()
+        });
+        let EXTENSION_SCHEDULE = self.EXTENSION_SCHEDULE().map(|x| {
+            x.into_iter().collect()
+        });
         PNLPanelT {
             PANEL_ID,
             AREA_M2,
@@ -233,6 +246,9 @@ impl<'a> PNLPanel<'a> {
             PRESSURE_CENTER_M,
             TRIANGLE_VERTICES_M,
             LIFT_COEFFICIENT,
+            EXTENSION_FRACTION,
+            EXTENSION_EPOCHS_S,
+            EXTENSION_SCHEDULE,
         }
     }
 
@@ -387,6 +403,39 @@ impl<'a> PNLPanel<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(PNLPanel::VT_LIFT_COEFFICIENT, Some(0.0)).unwrap()}
     }
+
+    /// Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The
+    /// area exposed to drag and radiation pressure is AREA_M2 times this.
+    /// Default 1: a panel that states nothing is at its full size. Applies
+    /// wherever EXTENSION_SCHEDULE is absent.
+    #[inline]
+    pub fn EXTENSION_FRACTION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PNLPanel::VT_EXTENSION_FRACTION, Some(1.0)).unwrap()}
+    }
+
+    /// Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly
+    /// increasing. Absent for a panel whose extension does not change.
+    #[inline]
+    pub fn EXTENSION_EPOCHS_S(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(PNLPanel::VT_EXTENSION_EPOCHS_S, None)}
+    }
+
+    /// Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same
+    /// length. Linear between two entries; the first holds before the schedule
+    /// and the last after it.
+    #[inline]
+    pub fn EXTENSION_SCHEDULE(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(PNLPanel::VT_EXTENSION_SCHEDULE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PNLPanel<'_> {
@@ -411,6 +460,9 @@ impl ::flatbuffers::Verifiable for PNLPanel<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("PRESSURE_CENTER_M", Self::VT_PRESSURE_CENTER_M, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("TRIANGLE_VERTICES_M", Self::VT_TRIANGLE_VERTICES_M, false)?
             .visit_field::<f64>("LIFT_COEFFICIENT", Self::VT_LIFT_COEFFICIENT, false)?
+            .visit_field::<f64>("EXTENSION_FRACTION", Self::VT_EXTENSION_FRACTION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("EXTENSION_EPOCHS_S", Self::VT_EXTENSION_EPOCHS_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("EXTENSION_SCHEDULE", Self::VT_EXTENSION_SCHEDULE, false)?
             .finish();
         Ok(())
     }
@@ -433,6 +485,9 @@ pub struct PNLPanelArgs<'a> {
     pub PRESSURE_CENTER_M: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub TRIANGLE_VERTICES_M: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub LIFT_COEFFICIENT: f64,
+    pub EXTENSION_FRACTION: f64,
+    pub EXTENSION_EPOCHS_S: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub EXTENSION_SCHEDULE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
 }
 
 impl<'a> Default for PNLPanelArgs<'a> {
@@ -455,6 +510,9 @@ impl<'a> Default for PNLPanelArgs<'a> {
             PRESSURE_CENTER_M: None,
             TRIANGLE_VERTICES_M: None,
             LIFT_COEFFICIENT: 0.0,
+            EXTENSION_FRACTION: 1.0,
+            EXTENSION_EPOCHS_S: None,
+            EXTENSION_SCHEDULE: None,
         }
     }
 }
@@ -546,6 +604,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PNLPanelBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_EXTENSION_FRACTION(&mut self, EXTENSION_FRACTION: f64) {
+        self.fbb_.push_slot::<f64>(PNLPanel::VT_EXTENSION_FRACTION, EXTENSION_FRACTION, 1.0);
+    }
+
+    #[inline]
+    pub fn add_EXTENSION_EPOCHS_S(&mut self, EXTENSION_EPOCHS_S: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PNLPanel::VT_EXTENSION_EPOCHS_S, EXTENSION_EPOCHS_S);
+    }
+
+    #[inline]
+    pub fn add_EXTENSION_SCHEDULE(&mut self, EXTENSION_SCHEDULE: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PNLPanel::VT_EXTENSION_SCHEDULE, EXTENSION_SCHEDULE);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PNLPanelBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PNLPanelBuilder {
@@ -580,6 +653,9 @@ impl ::core::fmt::Debug for PNLPanel<'_> {
         ds.field("PRESSURE_CENTER_M", &self.PRESSURE_CENTER_M());
         ds.field("TRIANGLE_VERTICES_M", &self.TRIANGLE_VERTICES_M());
         ds.field("LIFT_COEFFICIENT", &self.LIFT_COEFFICIENT());
+        ds.field("EXTENSION_FRACTION", &self.EXTENSION_FRACTION());
+        ds.field("EXTENSION_EPOCHS_S", &self.EXTENSION_EPOCHS_S());
+        ds.field("EXTENSION_SCHEDULE", &self.EXTENSION_SCHEDULE());
         ds.finish()
     }
 }
@@ -603,6 +679,9 @@ pub struct PNLPanelT {
     pub PRESSURE_CENTER_M: Option<alloc::vec::Vec<f64>>,
     pub TRIANGLE_VERTICES_M: Option<alloc::vec::Vec<f64>>,
     pub LIFT_COEFFICIENT: f64,
+    pub EXTENSION_FRACTION: f64,
+    pub EXTENSION_EPOCHS_S: Option<alloc::vec::Vec<f64>>,
+    pub EXTENSION_SCHEDULE: Option<alloc::vec::Vec<f64>>,
 }
 
 impl Default for PNLPanelT {
@@ -624,6 +703,9 @@ impl Default for PNLPanelT {
             PRESSURE_CENTER_M: None,
             TRIANGLE_VERTICES_M: None,
             LIFT_COEFFICIENT: 0.0,
+            EXTENSION_FRACTION: 1.0,
+            EXTENSION_EPOCHS_S: None,
+            EXTENSION_SCHEDULE: None,
         }
     }
 }
@@ -657,6 +739,13 @@ impl PNLPanelT {
             _fbb.create_vector(x)
         });
         let LIFT_COEFFICIENT = self.LIFT_COEFFICIENT;
+        let EXTENSION_FRACTION = self.EXTENSION_FRACTION;
+        let EXTENSION_EPOCHS_S = self.EXTENSION_EPOCHS_S.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let EXTENSION_SCHEDULE = self.EXTENSION_SCHEDULE.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
         PNLPanel::create(_fbb, &PNLPanelArgs{
             PANEL_ID,
             AREA_M2,
@@ -674,6 +763,9 @@ impl PNLPanelT {
             PRESSURE_CENTER_M,
             TRIANGLE_VERTICES_M,
             LIFT_COEFFICIENT,
+            EXTENSION_FRACTION,
+            EXTENSION_EPOCHS_S,
+            EXTENSION_SCHEDULE,
         })
     }
 }

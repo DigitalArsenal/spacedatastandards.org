@@ -212,6 +212,56 @@ inline const char *EnumNameppsStatus(ppsStatus e) {
   return EnumNamesppsStatus()[index];
 }
 
+/// How the solar array deploys, and whether it can be stowed again. Append new
+/// values only; never reorder or reuse existing values.
+enum ppsDeployableType : uint8_t {
+  /// Not stated.
+  ppsDeployableType_UNSPECIFIED = 0,
+  /// Body-mounted or rigid: it does not deploy.
+  ppsDeployableType_FIXED = 1,
+  /// Folded panels, deployed once.
+  ppsDeployableType_FOLDED_ONE_SHOT = 2,
+  /// Rolled blanket, deployed once (ROSA, iROSA).
+  ppsDeployableType_ROLL_OUT_ONE_SHOT = 3,
+  /// Rolled blanket that can be rolled up and deployed again.
+  ppsDeployableType_ROLL_OUT_RETRACTABLE = 4,
+  /// Folded panels that can be stowed and deployed again.
+  ppsDeployableType_FOLDED_RETRACTABLE = 5,
+  ppsDeployableType_MIN = ppsDeployableType_UNSPECIFIED,
+  ppsDeployableType_MAX = ppsDeployableType_FOLDED_RETRACTABLE
+};
+
+inline const ppsDeployableType (&EnumValuesppsDeployableType())[6] {
+  static const ppsDeployableType values[] = {
+    ppsDeployableType_UNSPECIFIED,
+    ppsDeployableType_FIXED,
+    ppsDeployableType_FOLDED_ONE_SHOT,
+    ppsDeployableType_ROLL_OUT_ONE_SHOT,
+    ppsDeployableType_ROLL_OUT_RETRACTABLE,
+    ppsDeployableType_FOLDED_RETRACTABLE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesppsDeployableType() {
+  static const char * const names[7] = {
+    "UNSPECIFIED",
+    "FIXED",
+    "FOLDED_ONE_SHOT",
+    "ROLL_OUT_ONE_SHOT",
+    "ROLL_OUT_RETRACTABLE",
+    "FOLDED_RETRACTABLE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameppsDeployableType(ppsDeployableType e) {
+  if (::flatbuffers::IsOutRange(e, ppsDeployableType_UNSPECIFIED, ppsDeployableType_FOLDED_RETRACTABLE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesppsDeployableType()[index];
+}
+
 /// One pointing-mode interval.
 struct ppsPointingSegment FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef ppsPointingSegmentBuilder Builder;
@@ -330,7 +380,11 @@ struct ppsSolarArray FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_EFFICIENCY = 6,
     VT_SOLAR_CONSTANT_W_M2 = 8,
     VT_NORMAL_BODY = 10,
-    VT_DEGRADATION_PER_YEAR = 12
+    VT_DEGRADATION_PER_YEAR = 12,
+    VT_DEPLOYABLE_TYPE = 14,
+    VT_FULL_AREA_M2 = 16,
+    VT_RATED_DEPLOY_CYCLES = 18,
+    VT_EXTENSION_FRACTION = 20
   };
   /// Active area, m^2.
   double AREA_M2() const {
@@ -354,6 +408,26 @@ struct ppsSolarArray FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double DEGRADATION_PER_YEAR() const {
     return GetField<double>(VT_DEGRADATION_PER_YEAR, 0.0);
   }
+  /// How the array deploys, and whether it can be stowed again.
+  ppsDeployableType DEPLOYABLE_TYPE() const {
+    return static_cast<ppsDeployableType>(GetField<uint8_t>(VT_DEPLOYABLE_TYPE, 0));
+  }
+  /// Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a
+  /// sample is this times its extension fraction.
+  double FULL_AREA_M2() const {
+    return GetField<double>(VT_FULL_AREA_M2, 0.0);
+  }
+  /// Rated number of deploy and retract cycles; 0 = not stated, or an array
+  /// that deploys once.
+  uint32_t RATED_DEPLOY_CYCLES() const {
+    return GetField<uint32_t>(VT_RATED_DEPLOY_CYCLES, 0);
+  }
+  /// Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one
+  /// per output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =
+  /// fully deployed throughout.
+  const ::flatbuffers::Vector<double> *EXTENSION_FRACTION() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_EXTENSION_FRACTION);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -363,6 +437,11 @@ struct ppsSolarArray FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_NORMAL_BODY) &&
            verifier.VerifyVector(NORMAL_BODY()) &&
            VerifyField<double>(verifier, VT_DEGRADATION_PER_YEAR, 8) &&
+           VerifyField<uint8_t>(verifier, VT_DEPLOYABLE_TYPE, 1) &&
+           VerifyField<double>(verifier, VT_FULL_AREA_M2, 8) &&
+           VerifyField<uint32_t>(verifier, VT_RATED_DEPLOY_CYCLES, 4) &&
+           VerifyOffset(verifier, VT_EXTENSION_FRACTION) &&
+           verifier.VerifyVector(EXTENSION_FRACTION()) &&
            verifier.EndTable();
   }
 };
@@ -386,6 +465,18 @@ struct ppsSolarArrayBuilder {
   void add_DEGRADATION_PER_YEAR(double DEGRADATION_PER_YEAR) {
     fbb_.AddElement<double>(ppsSolarArray::VT_DEGRADATION_PER_YEAR, DEGRADATION_PER_YEAR, 0.0);
   }
+  void add_DEPLOYABLE_TYPE(ppsDeployableType DEPLOYABLE_TYPE) {
+    fbb_.AddElement<uint8_t>(ppsSolarArray::VT_DEPLOYABLE_TYPE, static_cast<uint8_t>(DEPLOYABLE_TYPE), 0);
+  }
+  void add_FULL_AREA_M2(double FULL_AREA_M2) {
+    fbb_.AddElement<double>(ppsSolarArray::VT_FULL_AREA_M2, FULL_AREA_M2, 0.0);
+  }
+  void add_RATED_DEPLOY_CYCLES(uint32_t RATED_DEPLOY_CYCLES) {
+    fbb_.AddElement<uint32_t>(ppsSolarArray::VT_RATED_DEPLOY_CYCLES, RATED_DEPLOY_CYCLES, 0);
+  }
+  void add_EXTENSION_FRACTION(::flatbuffers::Offset<::flatbuffers::Vector<double>> EXTENSION_FRACTION) {
+    fbb_.AddOffset(ppsSolarArray::VT_EXTENSION_FRACTION, EXTENSION_FRACTION);
+  }
   explicit ppsSolarArrayBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -403,13 +494,21 @@ inline ::flatbuffers::Offset<ppsSolarArray> CreateppsSolarArray(
     double EFFICIENCY = 0.0,
     double SOLAR_CONSTANT_W_M2 = 0.0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> NORMAL_BODY = 0,
-    double DEGRADATION_PER_YEAR = 0.0) {
+    double DEGRADATION_PER_YEAR = 0.0,
+    ppsDeployableType DEPLOYABLE_TYPE = ppsDeployableType_UNSPECIFIED,
+    double FULL_AREA_M2 = 0.0,
+    uint32_t RATED_DEPLOY_CYCLES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> EXTENSION_FRACTION = 0) {
   ppsSolarArrayBuilder builder_(_fbb);
+  builder_.add_FULL_AREA_M2(FULL_AREA_M2);
   builder_.add_DEGRADATION_PER_YEAR(DEGRADATION_PER_YEAR);
   builder_.add_SOLAR_CONSTANT_W_M2(SOLAR_CONSTANT_W_M2);
   builder_.add_EFFICIENCY(EFFICIENCY);
   builder_.add_AREA_M2(AREA_M2);
+  builder_.add_EXTENSION_FRACTION(EXTENSION_FRACTION);
+  builder_.add_RATED_DEPLOY_CYCLES(RATED_DEPLOY_CYCLES);
   builder_.add_NORMAL_BODY(NORMAL_BODY);
+  builder_.add_DEPLOYABLE_TYPE(DEPLOYABLE_TYPE);
   return builder_.Finish();
 }
 
@@ -419,15 +518,24 @@ inline ::flatbuffers::Offset<ppsSolarArray> CreateppsSolarArrayDirect(
     double EFFICIENCY = 0.0,
     double SOLAR_CONSTANT_W_M2 = 0.0,
     const std::vector<double> *NORMAL_BODY = nullptr,
-    double DEGRADATION_PER_YEAR = 0.0) {
+    double DEGRADATION_PER_YEAR = 0.0,
+    ppsDeployableType DEPLOYABLE_TYPE = ppsDeployableType_UNSPECIFIED,
+    double FULL_AREA_M2 = 0.0,
+    uint32_t RATED_DEPLOY_CYCLES = 0,
+    const std::vector<double> *EXTENSION_FRACTION = nullptr) {
   auto NORMAL_BODY__ = NORMAL_BODY ? _fbb.CreateVector<double>(*NORMAL_BODY) : 0;
+  auto EXTENSION_FRACTION__ = EXTENSION_FRACTION ? _fbb.CreateVector<double>(*EXTENSION_FRACTION) : 0;
   return CreateppsSolarArray(
       _fbb,
       AREA_M2,
       EFFICIENCY,
       SOLAR_CONSTANT_W_M2,
       NORMAL_BODY__,
-      DEGRADATION_PER_YEAR);
+      DEGRADATION_PER_YEAR,
+      DEPLOYABLE_TYPE,
+      FULL_AREA_M2,
+      RATED_DEPLOY_CYCLES,
+      EXTENSION_FRACTION__);
 }
 
 /// One scheduled electrical load change at elapsed time TIME_S.
@@ -1012,7 +1120,8 @@ struct ppsTelemetry FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_BATTERY_ENERGY_WH = 36,
     VT_UNMET_LOAD_W = 38,
     VT_CURTAILED_POWER_W = 40,
-    VT_HOUSEKEEPING_SERVED_W = 42
+    VT_HOUSEKEEPING_SERVED_W = 42,
+    VT_SOLAR_ARRAY_EXTENSION_FRACTION = 44
   };
   /// Number of samples; every per-sample series has this many entries (three
   /// or four times as many for vectors).
@@ -1098,6 +1207,10 @@ struct ppsTelemetry FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<double> *HOUSEKEEPING_SERVED_W() const {
     return GetPointer<const ::flatbuffers::Vector<double> *>(VT_HOUSEKEEPING_SERVED_W);
   }
+  /// Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed).
+  const ::flatbuffers::Vector<double> *SOLAR_ARRAY_EXTENSION_FRACTION() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_SOLAR_ARRAY_EXTENSION_FRACTION);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1140,6 +1253,8 @@ struct ppsTelemetry FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(CURTAILED_POWER_W()) &&
            VerifyOffset(verifier, VT_HOUSEKEEPING_SERVED_W) &&
            verifier.VerifyVector(HOUSEKEEPING_SERVED_W()) &&
+           VerifyOffset(verifier, VT_SOLAR_ARRAY_EXTENSION_FRACTION) &&
+           verifier.VerifyVector(SOLAR_ARRAY_EXTENSION_FRACTION()) &&
            verifier.EndTable();
   }
 };
@@ -1208,6 +1323,9 @@ struct ppsTelemetryBuilder {
   void add_HOUSEKEEPING_SERVED_W(::flatbuffers::Offset<::flatbuffers::Vector<double>> HOUSEKEEPING_SERVED_W) {
     fbb_.AddOffset(ppsTelemetry::VT_HOUSEKEEPING_SERVED_W, HOUSEKEEPING_SERVED_W);
   }
+  void add_SOLAR_ARRAY_EXTENSION_FRACTION(::flatbuffers::Offset<::flatbuffers::Vector<double>> SOLAR_ARRAY_EXTENSION_FRACTION) {
+    fbb_.AddOffset(ppsTelemetry::VT_SOLAR_ARRAY_EXTENSION_FRACTION, SOLAR_ARRAY_EXTENSION_FRACTION);
+  }
   explicit ppsTelemetryBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1240,8 +1358,10 @@ inline ::flatbuffers::Offset<ppsTelemetry> CreateppsTelemetry(
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> BATTERY_ENERGY_WH = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> UNMET_LOAD_W = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> CURTAILED_POWER_W = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<double>> HOUSEKEEPING_SERVED_W = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> HOUSEKEEPING_SERVED_W = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> SOLAR_ARRAY_EXTENSION_FRACTION = 0) {
   ppsTelemetryBuilder builder_(_fbb);
+  builder_.add_SOLAR_ARRAY_EXTENSION_FRACTION(SOLAR_ARRAY_EXTENSION_FRACTION);
   builder_.add_HOUSEKEEPING_SERVED_W(HOUSEKEEPING_SERVED_W);
   builder_.add_CURTAILED_POWER_W(CURTAILED_POWER_W);
   builder_.add_UNMET_LOAD_W(UNMET_LOAD_W);
@@ -1286,7 +1406,8 @@ inline ::flatbuffers::Offset<ppsTelemetry> CreateppsTelemetryDirect(
     const std::vector<double> *BATTERY_ENERGY_WH = nullptr,
     const std::vector<double> *UNMET_LOAD_W = nullptr,
     const std::vector<double> *CURTAILED_POWER_W = nullptr,
-    const std::vector<double> *HOUSEKEEPING_SERVED_W = nullptr) {
+    const std::vector<double> *HOUSEKEEPING_SERVED_W = nullptr,
+    const std::vector<double> *SOLAR_ARRAY_EXTENSION_FRACTION = nullptr) {
   auto ELAPSED_S__ = ELAPSED_S ? _fbb.CreateVector<double>(*ELAPSED_S) : 0;
   auto MODE__ = MODE ? _fbb.CreateVector<uint8_t>(*MODE) : 0;
   auto POINTING_ERROR_DEG__ = POINTING_ERROR_DEG ? _fbb.CreateVector<double>(*POINTING_ERROR_DEG) : 0;
@@ -1306,6 +1427,7 @@ inline ::flatbuffers::Offset<ppsTelemetry> CreateppsTelemetryDirect(
   auto UNMET_LOAD_W__ = UNMET_LOAD_W ? _fbb.CreateVector<double>(*UNMET_LOAD_W) : 0;
   auto CURTAILED_POWER_W__ = CURTAILED_POWER_W ? _fbb.CreateVector<double>(*CURTAILED_POWER_W) : 0;
   auto HOUSEKEEPING_SERVED_W__ = HOUSEKEEPING_SERVED_W ? _fbb.CreateVector<double>(*HOUSEKEEPING_SERVED_W) : 0;
+  auto SOLAR_ARRAY_EXTENSION_FRACTION__ = SOLAR_ARRAY_EXTENSION_FRACTION ? _fbb.CreateVector<double>(*SOLAR_ARRAY_EXTENSION_FRACTION) : 0;
   return CreateppsTelemetry(
       _fbb,
       SAMPLE_COUNT,
@@ -1327,7 +1449,8 @@ inline ::flatbuffers::Offset<ppsTelemetry> CreateppsTelemetryDirect(
       BATTERY_ENERGY_WH__,
       UNMET_LOAD_W__,
       CURTAILED_POWER_W__,
-      HOUSEKEEPING_SERVED_W__);
+      HOUSEKEEPING_SERVED_W__,
+      SOLAR_ARRAY_EXTENSION_FRACTION__);
 }
 
 /// Pointing and Power Scenario - a scenario, and the telemetry a run of it

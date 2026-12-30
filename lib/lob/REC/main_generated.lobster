@@ -226,6 +226,7 @@ import PLN.main_generated
 import PMM.main_generated
 import PNL.main_generated
 import PNM.main_generated
+import PNT.main_generated
 import PNV.main_generated
 import PPE.main_generated
 import PPS.main_generated
@@ -1134,6 +1135,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_BLT = 362
     RecordTypeExtended_VAS = 363
     RecordTypeExtended_WLD = 364
+    RecordTypeExtended_PNT = 365
 
 class Record
 

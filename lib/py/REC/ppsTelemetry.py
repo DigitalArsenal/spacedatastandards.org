@@ -574,8 +574,36 @@ class ppsTelemetry(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
         return o == 0
 
+    # Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed).
+    # ppsTelemetry
+    def SOLAR_ARRAY_EXTENSION_FRACTION(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # ppsTelemetry
+    def SOLAR_ARRAY_EXTENSION_FRACTIONAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # ppsTelemetry
+    def SOLAR_ARRAY_EXTENSION_FRACTIONLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ppsTelemetry
+    def SOLAR_ARRAY_EXTENSION_FRACTIONIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        return o == 0
+
 def ppsTelemetryStart(builder):
-    builder.StartObject(20)
+    builder.StartObject(21)
 
 def Start(builder):
     ppsTelemetryStart(builder)
@@ -1004,6 +1032,28 @@ def ppsTelemetryCreateHOUSEKEEPING_SERVED_WVector(builder, data):
 def CreateHOUSEKEEPING_SERVED_WVector(builder, data):
     return ppsTelemetryCreateHOUSEKEEPING_SERVED_WVector(builder, data)
 
+def ppsTelemetryAddSOLAR_ARRAY_EXTENSION_FRACTION(builder, SOLAR_ARRAY_EXTENSION_FRACTION):
+    builder.PrependUOffsetTRelativeSlot(20, flatbuffers.number_types.UOffsetTFlags.py_type(SOLAR_ARRAY_EXTENSION_FRACTION), 0)
+
+def AddSOLAR_ARRAY_EXTENSION_FRACTION(builder, SOLAR_ARRAY_EXTENSION_FRACTION):
+    ppsTelemetryAddSOLAR_ARRAY_EXTENSION_FRACTION(builder, SOLAR_ARRAY_EXTENSION_FRACTION)
+
+def ppsTelemetryStartSOLAR_ARRAY_EXTENSION_FRACTIONVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartSOLAR_ARRAY_EXTENSION_FRACTIONVector(builder, numElems):
+    return ppsTelemetryStartSOLAR_ARRAY_EXTENSION_FRACTIONVector(builder, numElems)
+
+def ppsTelemetryCreateSOLAR_ARRAY_EXTENSION_FRACTIONVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateSOLAR_ARRAY_EXTENSION_FRACTIONVector(builder, data):
+    return ppsTelemetryCreateSOLAR_ARRAY_EXTENSION_FRACTIONVector(builder, data)
+
 def ppsTelemetryEnd(builder):
     return builder.EndObject()
 
@@ -1040,6 +1090,7 @@ class ppsTelemetryT(object):
         UNMET_LOAD_W = None,
         CURTAILED_POWER_W = None,
         HOUSEKEEPING_SERVED_W = None,
+        SOLAR_ARRAY_EXTENSION_FRACTION = None,
     ):
         self.SAMPLE_COUNT = SAMPLE_COUNT  # type: int
         self.ELAPSED_S = ELAPSED_S  # type: Optional[List[float]]
@@ -1061,6 +1112,7 @@ class ppsTelemetryT(object):
         self.UNMET_LOAD_W = UNMET_LOAD_W  # type: Optional[List[float]]
         self.CURTAILED_POWER_W = CURTAILED_POWER_W  # type: Optional[List[float]]
         self.HOUSEKEEPING_SERVED_W = HOUSEKEEPING_SERVED_W  # type: Optional[List[float]]
+        self.SOLAR_ARRAY_EXTENSION_FRACTION = SOLAR_ARRAY_EXTENSION_FRACTION  # type: Optional[List[float]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1217,6 +1269,13 @@ class ppsTelemetryT(object):
                     self.HOUSEKEEPING_SERVED_W.append(ppsTelemetry.HOUSEKEEPING_SERVED_W(i))
             else:
                 self.HOUSEKEEPING_SERVED_W = ppsTelemetry.HOUSEKEEPING_SERVED_WAsNumpy()
+        if not ppsTelemetry.SOLAR_ARRAY_EXTENSION_FRACTIONIsNone():
+            if np is None:
+                self.SOLAR_ARRAY_EXTENSION_FRACTION = []
+                for i in range(ppsTelemetry.SOLAR_ARRAY_EXTENSION_FRACTIONLength()):
+                    self.SOLAR_ARRAY_EXTENSION_FRACTION.append(ppsTelemetry.SOLAR_ARRAY_EXTENSION_FRACTION(i))
+            else:
+                self.SOLAR_ARRAY_EXTENSION_FRACTION = ppsTelemetry.SOLAR_ARRAY_EXTENSION_FRACTIONAsNumpy()
 
     # ppsTelemetryT
     def Pack(self, builder):
@@ -1372,6 +1431,14 @@ class ppsTelemetryT(object):
                 for i in reversed(range(len(self.HOUSEKEEPING_SERVED_W))):
                     builder.PrependFloat64(self.HOUSEKEEPING_SERVED_W[i])
                 HOUSEKEEPING_SERVED_W = builder.EndVector()
+        if self.SOLAR_ARRAY_EXTENSION_FRACTION is not None:
+            if np is not None and type(self.SOLAR_ARRAY_EXTENSION_FRACTION) is np.ndarray:
+                SOLAR_ARRAY_EXTENSION_FRACTION = builder.CreateNumpyVector(self.SOLAR_ARRAY_EXTENSION_FRACTION)
+            else:
+                ppsTelemetryStartSOLAR_ARRAY_EXTENSION_FRACTIONVector(builder, len(self.SOLAR_ARRAY_EXTENSION_FRACTION))
+                for i in reversed(range(len(self.SOLAR_ARRAY_EXTENSION_FRACTION))):
+                    builder.PrependFloat64(self.SOLAR_ARRAY_EXTENSION_FRACTION[i])
+                SOLAR_ARRAY_EXTENSION_FRACTION = builder.EndVector()
         ppsTelemetryStart(builder)
         ppsTelemetryAddSAMPLE_COUNT(builder, self.SAMPLE_COUNT)
         if self.ELAPSED_S is not None:
@@ -1412,5 +1479,7 @@ class ppsTelemetryT(object):
             ppsTelemetryAddCURTAILED_POWER_W(builder, CURTAILED_POWER_W)
         if self.HOUSEKEEPING_SERVED_W is not None:
             ppsTelemetryAddHOUSEKEEPING_SERVED_W(builder, HOUSEKEEPING_SERVED_W)
+        if self.SOLAR_ARRAY_EXTENSION_FRACTION is not None:
+            ppsTelemetryAddSOLAR_ARRAY_EXTENSION_FRACTION(builder, SOLAR_ARRAY_EXTENSION_FRACTION)
         ppsTelemetry = ppsTelemetryEnd(builder)
         return ppsTelemetry

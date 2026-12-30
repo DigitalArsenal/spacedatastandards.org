@@ -1,5 +1,5 @@
-// Hash: 34a57c0118466c0f509393859763c410ce930f6c73c7bbb0d4bc19cbb6c98702
-// Version: 0.0.6
+// Hash: 534b50f45308459ddc3550f9a9f690bdb340c2986da2fd01b550a2105bd4ce17
+// Version: 0.0.7
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 
@@ -196,6 +196,12 @@ table MNV {
   EXECUTION_SIGMA_POINTING_FIXED:double = nan;
   /// Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
   EXECUTION_SIGMA_POINTING_PROPORTIONAL:double = nan;
+  /// True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.
+  AUTONOMOUSLY_COMPUTED:bool = false;
+  /// Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.
+  AUTONOMY_LEVEL:uint8 = 0;
+  /// Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
+  NAV_SENSOR_SOURCE:string;
 }
 
 root_type MNV;

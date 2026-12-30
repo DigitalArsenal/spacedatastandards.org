@@ -3,7 +3,7 @@
   "definitions": {
     "eventCategory" : {
       "type" : "string",
-      "enum": ["ANOMALY", "FAILURE", "RETIREMENT", "DEORBIT", "BREAKUP", "COLLISION", "STATUS_CHANGE", "REPOSITIONING", "UNKNOWN", "SEPARATION", "RELEASE", "DEPLOYMENT", "CAPTURE", "RECAPTURE", "DOCK", "UNDOCK", "SERVICING_DOCK", "PAYLOAD_INSTALL", "REFUEL", "BERTH", "UNBERTH"]
+      "enum": ["ANOMALY", "FAILURE", "RETIREMENT", "DEORBIT", "BREAKUP", "COLLISION", "STATUS_CHANGE", "REPOSITIONING", "UNKNOWN", "SEPARATION", "RELEASE", "DEPLOYMENT", "CAPTURE", "RECAPTURE", "DOCK", "UNDOCK", "SERVICING_DOCK", "PAYLOAD_INSTALL", "REFUEL", "BERTH", "UNBERTH", "RETRACTION", "PARTIAL_DEPLOYMENT"]
     },
     "eventResult" : {
       "type" : "string",
@@ -279,6 +279,10 @@
         "SOURCE_CITATION" : {
                 "type" : "string",
                 "description" : "Where the event was read: a citation or an address"
+              },
+        "EXTENSION_FRACTION" : {
+                "type" : "number",
+                "description" : "Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for\nDEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated"
               }
       },
       "additionalProperties" : false

@@ -444,22 +444,42 @@ class ppsTelemetry extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed).
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getSOLAR_ARRAY_EXTENSION_FRACTION($j)
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSOLAR_ARRAY_EXTENSION_FRACTIONLength()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startppsTelemetry(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(20);
+        $builder->StartObject(21);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ppsTelemetry
      */
-    public static function createppsTelemetry(FlatBufferBuilder $builder, $SAMPLE_COUNT, $ELAPSED_S, $MODE, $POINTING_ERROR_DEG, $BODY_RATE_DEG_S, $BODY_RATE_VECTOR_DEG_S, $ATTITUDE_QUATERNION, $WHEEL_MOMENTUM_NMS, $SENSOR_NOISE_ARCSEC, $RELATIVE_POSITION_M, $ILLUMINATION, $IN_ECLIPSE, $GENERATED_POWER_W, $LOAD_POWER_W, $NET_POWER_W, $BATTERY_STATE_OF_CHARGE, $BATTERY_ENERGY_WH, $UNMET_LOAD_W, $CURTAILED_POWER_W, $HOUSEKEEPING_SERVED_W)
+    public static function createppsTelemetry(FlatBufferBuilder $builder, $SAMPLE_COUNT, $ELAPSED_S, $MODE, $POINTING_ERROR_DEG, $BODY_RATE_DEG_S, $BODY_RATE_VECTOR_DEG_S, $ATTITUDE_QUATERNION, $WHEEL_MOMENTUM_NMS, $SENSOR_NOISE_ARCSEC, $RELATIVE_POSITION_M, $ILLUMINATION, $IN_ECLIPSE, $GENERATED_POWER_W, $LOAD_POWER_W, $NET_POWER_W, $BATTERY_STATE_OF_CHARGE, $BATTERY_ENERGY_WH, $UNMET_LOAD_W, $CURTAILED_POWER_W, $HOUSEKEEPING_SERVED_W, $SOLAR_ARRAY_EXTENSION_FRACTION)
     {
-        $builder->startObject(20);
+        $builder->startObject(21);
         self::addSAMPLE_COUNT($builder, $SAMPLE_COUNT);
         self::addELAPSED_S($builder, $ELAPSED_S);
         self::addMODE($builder, $MODE);
@@ -480,6 +500,7 @@ class ppsTelemetry extends Table
         self::addUNMET_LOAD_W($builder, $UNMET_LOAD_W);
         self::addCURTAILED_POWER_W($builder, $CURTAILED_POWER_W);
         self::addHOUSEKEEPING_SERVED_W($builder, $HOUSEKEEPING_SERVED_W);
+        self::addSOLAR_ARRAY_EXTENSION_FRACTION($builder, $SOLAR_ARRAY_EXTENSION_FRACTION);
         $o = $builder->endObject();
         return $o;
     }
@@ -1136,6 +1157,40 @@ class ppsTelemetry extends Table
      * @return void
      */
     public static function startHOUSEKEEPING_SERVED_WVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSOLAR_ARRAY_EXTENSION_FRACTION(FlatBufferBuilder $builder, $SOLAR_ARRAY_EXTENSION_FRACTION)
+    {
+        $builder->addOffsetX(20, $SOLAR_ARRAY_EXTENSION_FRACTION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSOLAR_ARRAY_EXTENSION_FRACTIONVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSOLAR_ARRAY_EXTENSION_FRACTIONVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(8, $numElems, 8);
     }

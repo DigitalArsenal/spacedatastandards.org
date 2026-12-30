@@ -205,6 +205,54 @@ inline const char *EnumNamecatOrbitClass(catOrbitClass e) {
   return EnumNamescatOrbitClass()[index];
 }
 
+/// Standing of the object under the UN Registration Convention, as the UNOOSA
+/// register shows it. ORDINALS ARE WIRE VALUES. Append new values only.
+enum catUnRegistrationStatus : int8_t {
+  /// Not checked, or not stated.
+  catUnRegistrationStatus_UNSPECIFIED = 0,
+  /// Found in the register.
+  catUnRegistrationStatus_REGISTERED = 1,
+  /// Looked for in the register and not found. The register lags launches, so
+  /// this is not by itself a breach of the Convention.
+  catUnRegistrationStatus_UNREGISTERED = 2,
+  /// The State of registry has said it will notify the UN, or its notification
+  /// is not published yet.
+  catUnRegistrationStatus_PENDING_NOTIFICATION = 3,
+  /// Debris, which States do not register one by one.
+  catUnRegistrationStatus_EXEMPT_DEBRIS = 4,
+  catUnRegistrationStatus_MIN = catUnRegistrationStatus_UNSPECIFIED,
+  catUnRegistrationStatus_MAX = catUnRegistrationStatus_EXEMPT_DEBRIS
+};
+
+inline const catUnRegistrationStatus (&EnumValuescatUnRegistrationStatus())[5] {
+  static const catUnRegistrationStatus values[] = {
+    catUnRegistrationStatus_UNSPECIFIED,
+    catUnRegistrationStatus_REGISTERED,
+    catUnRegistrationStatus_UNREGISTERED,
+    catUnRegistrationStatus_PENDING_NOTIFICATION,
+    catUnRegistrationStatus_EXEMPT_DEBRIS
+  };
+  return values;
+}
+
+inline const char * const *EnumNamescatUnRegistrationStatus() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "REGISTERED",
+    "UNREGISTERED",
+    "PENDING_NOTIFICATION",
+    "EXEMPT_DEBRIS",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamecatUnRegistrationStatus(catUnRegistrationStatus e) {
+  if (::flatbuffers::IsOutRange(e, catUnRegistrationStatus_UNSPECIFIED, catUnRegistrationStatus_EXEMPT_DEBRIS)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamescatUnRegistrationStatus()[index];
+}
+
 enum dataAvailability : int8_t {
   /// NCE
   dataAvailability_NO_CURRENT_ELEMENTS = 0,
@@ -651,7 +699,11 @@ struct CAT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_MANUFACTURER_EPM_ID = 78,
     VT_OPERATIONAL_CONTROL_EPM_ID = 80,
     VT_FILING_GROUP_ID = 82,
-    VT_ORBIT_CLASS = 84
+    VT_ORBIT_CLASS = 84,
+    VT_UN_REGISTRATION_STATUS = 86,
+    VT_UN_STATE_OF_REGISTRY = 88,
+    VT_UN_REGISTRATION_DOC = 90,
+    VT_UN_REGISTRATION_DATE = 92
   };
   /// Satellite Name(s)
   const ::flatbuffers::String *OBJECT_NAME() const {
@@ -851,6 +903,24 @@ struct CAT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   catOrbitClass ORBIT_CLASS() const {
     return static_cast<catOrbitClass>(GetField<int8_t>(VT_ORBIT_CLASS, 0));
   }
+  /// Standing under the UN Registration Convention.
+  catUnRegistrationStatus UN_REGISTRATION_STATUS() const {
+    return static_cast<catUnRegistrationStatus>(GetField<int8_t>(VT_UN_REGISTRATION_STATUS, 0));
+  }
+  /// State of registry as UNOOSA gives it, code or name. It may be another
+  /// State than OWNER. Empty when the object is not registered.
+  const ::flatbuffers::String *UN_STATE_OF_REGISTRY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_UN_STATE_OF_REGISTRY);
+  }
+  /// Symbol of the UN document that registers the object, e.g.
+  /// "ST/SG/SER.E/1142".
+  const ::flatbuffers::String *UN_REGISTRATION_DOC() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_UN_REGISTRATION_DOC);
+  }
+  /// Date of registration with UNOOSA [year-month-day] (ISO 8601).
+  const ::flatbuffers::String *UN_REGISTRATION_DATE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_UN_REGISTRATION_DATE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -919,6 +989,13 @@ struct CAT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_FILING_GROUP_ID) &&
            verifier.VerifyString(FILING_GROUP_ID()) &&
            VerifyField<int8_t>(verifier, VT_ORBIT_CLASS, 1) &&
+           VerifyField<int8_t>(verifier, VT_UN_REGISTRATION_STATUS, 1) &&
+           VerifyOffset(verifier, VT_UN_STATE_OF_REGISTRY) &&
+           verifier.VerifyString(UN_STATE_OF_REGISTRY()) &&
+           VerifyOffset(verifier, VT_UN_REGISTRATION_DOC) &&
+           verifier.VerifyString(UN_REGISTRATION_DOC()) &&
+           VerifyOffset(verifier, VT_UN_REGISTRATION_DATE) &&
+           verifier.VerifyString(UN_REGISTRATION_DATE()) &&
            verifier.EndTable();
   }
 };
@@ -1050,6 +1127,18 @@ struct CATBuilder {
   void add_ORBIT_CLASS(catOrbitClass ORBIT_CLASS) {
     fbb_.AddElement<int8_t>(CAT::VT_ORBIT_CLASS, static_cast<int8_t>(ORBIT_CLASS), 0);
   }
+  void add_UN_REGISTRATION_STATUS(catUnRegistrationStatus UN_REGISTRATION_STATUS) {
+    fbb_.AddElement<int8_t>(CAT::VT_UN_REGISTRATION_STATUS, static_cast<int8_t>(UN_REGISTRATION_STATUS), 0);
+  }
+  void add_UN_STATE_OF_REGISTRY(::flatbuffers::Offset<::flatbuffers::String> UN_STATE_OF_REGISTRY) {
+    fbb_.AddOffset(CAT::VT_UN_STATE_OF_REGISTRY, UN_STATE_OF_REGISTRY);
+  }
+  void add_UN_REGISTRATION_DOC(::flatbuffers::Offset<::flatbuffers::String> UN_REGISTRATION_DOC) {
+    fbb_.AddOffset(CAT::VT_UN_REGISTRATION_DOC, UN_REGISTRATION_DOC);
+  }
+  void add_UN_REGISTRATION_DATE(::flatbuffers::Offset<::flatbuffers::String> UN_REGISTRATION_DATE) {
+    fbb_.AddOffset(CAT::VT_UN_REGISTRATION_DATE, UN_REGISTRATION_DATE);
+  }
   explicit CATBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1103,7 +1192,11 @@ inline ::flatbuffers::Offset<CAT> CreateCAT(
     ::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_EPM_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> OPERATIONAL_CONTROL_EPM_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> FILING_GROUP_ID = 0,
-    catOrbitClass ORBIT_CLASS = catOrbitClass_UNSPECIFIED) {
+    catOrbitClass ORBIT_CLASS = catOrbitClass_UNSPECIFIED,
+    catUnRegistrationStatus UN_REGISTRATION_STATUS = catUnRegistrationStatus_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> UN_STATE_OF_REGISTRY = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> UN_REGISTRATION_DOC = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> UN_REGISTRATION_DATE = 0) {
   CATBuilder builder_(_fbb);
   builder_.add_HISTORICAL_DELTA_V_MPS(HISTORICAL_DELTA_V_MPS);
   builder_.add_ESTIMATED_DELTA_V_UNC_MPS(ESTIMATED_DELTA_V_UNC_MPS);
@@ -1115,6 +1208,9 @@ inline ::flatbuffers::Offset<CAT> CreateCAT(
   builder_.add_APOGEE(APOGEE);
   builder_.add_INCLINATION(INCLINATION);
   builder_.add_PERIOD(PERIOD);
+  builder_.add_UN_REGISTRATION_DATE(UN_REGISTRATION_DATE);
+  builder_.add_UN_REGISTRATION_DOC(UN_REGISTRATION_DOC);
+  builder_.add_UN_STATE_OF_REGISTRY(UN_STATE_OF_REGISTRY);
   builder_.add_FILING_GROUP_ID(FILING_GROUP_ID);
   builder_.add_OPERATIONAL_CONTROL_EPM_ID(OPERATIONAL_CONTROL_EPM_ID);
   builder_.add_MANUFACTURER_EPM_ID(MANUFACTURER_EPM_ID);
@@ -1138,6 +1234,7 @@ inline ::flatbuffers::Offset<CAT> CreateCAT(
   builder_.add_NORAD_CAT_ID(NORAD_CAT_ID);
   builder_.add_OBJECT_ID(OBJECT_ID);
   builder_.add_OBJECT_NAME(OBJECT_NAME);
+  builder_.add_UN_REGISTRATION_STATUS(UN_REGISTRATION_STATUS);
   builder_.add_ORBIT_CLASS(ORBIT_CLASS);
   builder_.add_MASS_TYPE(MASS_TYPE);
   builder_.add_MANEUVERABLE(MANEUVERABLE);
@@ -1191,7 +1288,11 @@ inline ::flatbuffers::Offset<CAT> CreateCATDirect(
     const char *MANUFACTURER_EPM_ID = nullptr,
     const char *OPERATIONAL_CONTROL_EPM_ID = nullptr,
     const char *FILING_GROUP_ID = nullptr,
-    catOrbitClass ORBIT_CLASS = catOrbitClass_UNSPECIFIED) {
+    catOrbitClass ORBIT_CLASS = catOrbitClass_UNSPECIFIED,
+    catUnRegistrationStatus UN_REGISTRATION_STATUS = catUnRegistrationStatus_UNSPECIFIED,
+    const char *UN_STATE_OF_REGISTRY = nullptr,
+    const char *UN_REGISTRATION_DOC = nullptr,
+    const char *UN_REGISTRATION_DATE = nullptr) {
   auto OBJECT_NAME__ = OBJECT_NAME ? _fbb.CreateString(OBJECT_NAME) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
   auto LAUNCH_DATE__ = LAUNCH_DATE ? _fbb.CreateString(LAUNCH_DATE) : 0;
@@ -1213,6 +1314,9 @@ inline ::flatbuffers::Offset<CAT> CreateCATDirect(
   auto MANUFACTURER_EPM_ID__ = MANUFACTURER_EPM_ID ? _fbb.CreateString(MANUFACTURER_EPM_ID) : 0;
   auto OPERATIONAL_CONTROL_EPM_ID__ = OPERATIONAL_CONTROL_EPM_ID ? _fbb.CreateString(OPERATIONAL_CONTROL_EPM_ID) : 0;
   auto FILING_GROUP_ID__ = FILING_GROUP_ID ? _fbb.CreateString(FILING_GROUP_ID) : 0;
+  auto UN_STATE_OF_REGISTRY__ = UN_STATE_OF_REGISTRY ? _fbb.CreateString(UN_STATE_OF_REGISTRY) : 0;
+  auto UN_REGISTRATION_DOC__ = UN_REGISTRATION_DOC ? _fbb.CreateString(UN_REGISTRATION_DOC) : 0;
+  auto UN_REGISTRATION_DATE__ = UN_REGISTRATION_DATE ? _fbb.CreateString(UN_REGISTRATION_DATE) : 0;
   return CreateCAT(
       _fbb,
       OBJECT_NAME__,
@@ -1255,7 +1359,11 @@ inline ::flatbuffers::Offset<CAT> CreateCATDirect(
       MANUFACTURER_EPM_ID__,
       OPERATIONAL_CONTROL_EPM_ID__,
       FILING_GROUP_ID__,
-      ORBIT_CLASS);
+      ORBIT_CLASS,
+      UN_REGISTRATION_STATUS,
+      UN_STATE_OF_REGISTRY__,
+      UN_REGISTRATION_DOC__,
+      UN_REGISTRATION_DATE__);
 }
 
 inline const CAT *GetCAT(const void *buf) {

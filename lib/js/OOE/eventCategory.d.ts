@@ -56,6 +56,14 @@ export declare enum eventCategory {
     /**
      * A berthed spacecraft leaves
      */
-    UNBERTH = 20
+    UNBERTH = 20,
+    /**
+     * A deployable appendage such as a solar array is retracted or stowed
+     */
+    RETRACTION = 21,
+    /**
+     * A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far
+     */
+    PARTIAL_DEPLOYMENT = 22
 }
 //# sourceMappingURL=eventCategory.d.ts.map

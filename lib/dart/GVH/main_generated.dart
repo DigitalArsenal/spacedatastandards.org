@@ -22,7 +22,9 @@ enum VehicleType {
   RECOVERY(12),
   AAA(13),
   SAM(14),
-  RADAR(15);
+  RADAR(15),
+  LUNAR_TERRAIN_VEHICLE(16),
+  PLANETARY_ROVER(17);
 
   final int value;
   const VehicleType(this.value);
@@ -45,6 +47,8 @@ enum VehicleType {
       case 13: return VehicleType.AAA;
       case 14: return VehicleType.SAM;
       case 15: return VehicleType.RADAR;
+      case 16: return VehicleType.LUNAR_TERRAIN_VEHICLE;
+      case 17: return VehicleType.PLANETARY_ROVER;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -53,7 +57,7 @@ enum VehicleType {
       value == null ? null : VehicleType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 15;
+  static const int maxValue = 17;
   static const fb.Reader<VehicleType> reader = _VehicleTypeReader();
 }
 
@@ -73,7 +77,9 @@ enum DriveType {
   WHEELED_4X4(1),
   WHEELED_6X6(2),
   WHEELED_8X8(3),
-  HALF_TRACK(4);
+  HALF_TRACK(4),
+  WHEELED_4X4_ALL_STEER(5),
+  WHEELED_6X6_ROCKER_BOGIE(6);
 
   final int value;
   const DriveType(this.value);
@@ -85,6 +91,8 @@ enum DriveType {
       case 2: return DriveType.WHEELED_6X6;
       case 3: return DriveType.WHEELED_8X8;
       case 4: return DriveType.HALF_TRACK;
+      case 5: return DriveType.WHEELED_4X4_ALL_STEER;
+      case 6: return DriveType.WHEELED_6X6_ROCKER_BOGIE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -93,7 +101,7 @@ enum DriveType {
       value == null ? null : DriveType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 4;
+  static const int maxValue = 6;
   static const fb.Reader<DriveType> reader = _DriveTypeReader();
 }
 
@@ -148,6 +156,185 @@ class _GVHEngineTypeReader extends fb.Reader<GVHEngineType> {
   @override
   GVHEngineType read(fb.BufferContext bc, int offset) =>
       GVHEngineType.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Where the vehicle's power comes from. GVHEngineType is the machine that
+///  drives it. Append new values only.
+enum gvhPowerSource {
+  UNSPECIFIED(0),
+  FUEL_INTERNAL_COMBUSTION(1),
+  BATTERY(2),
+  SOLAR_BATTERY(3),
+  RTG_RADIOISOTOPE(4),
+  NUCLEAR_FISSION(5),
+  HYBRID_ELECTRIC(6);
+
+  final int value;
+  const gvhPowerSource(this.value);
+
+  factory gvhPowerSource.fromValue(int value) {
+    switch (value) {
+      case 0: return gvhPowerSource.UNSPECIFIED;
+      case 1: return gvhPowerSource.FUEL_INTERNAL_COMBUSTION;
+      case 2: return gvhPowerSource.BATTERY;
+      case 3: return gvhPowerSource.SOLAR_BATTERY;
+      case 4: return gvhPowerSource.RTG_RADIOISOTOPE;
+      case 5: return gvhPowerSource.NUCLEAR_FISSION;
+      case 6: return gvhPowerSource.HYBRID_ELECTRIC;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static gvhPowerSource? _createOrNull(int? value) =>
+      value == null ? null : gvhPowerSource.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<gvhPowerSource> reader = _gvhPowerSourceReader();
+}
+
+class _gvhPowerSourceReader extends fb.Reader<gvhPowerSource> {
+  const _gvhPowerSourceReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  gvhPowerSource read(fb.BufferContext bc, int offset) =>
+      gvhPowerSource.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Who drives the vehicle. Append new values only.
+enum gvhControlMode {
+  UNSPECIFIED(0),
+  CREWED(1),
+  TELEOPERATED(2),
+  AUTONOMOUS(3),
+  SUPERVISED_AUTONOMY(4);
+
+  final int value;
+  const gvhControlMode(this.value);
+
+  factory gvhControlMode.fromValue(int value) {
+    switch (value) {
+      case 0: return gvhControlMode.UNSPECIFIED;
+      case 1: return gvhControlMode.CREWED;
+      case 2: return gvhControlMode.TELEOPERATED;
+      case 3: return gvhControlMode.AUTONOMOUS;
+      case 4: return gvhControlMode.SUPERVISED_AUTONOMY;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static gvhControlMode? _createOrNull(int? value) =>
+      value == null ? null : gvhControlMode.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<gvhControlMode> reader = _gvhControlModeReader();
+}
+
+class _gvhControlModeReader extends fb.Reader<gvhControlMode> {
+  const _gvhControlModeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  gvhControlMode read(fb.BufferContext bc, int offset) =>
+      gvhControlMode.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  What the vehicle's position and heading rest on. Append new values only.
+enum gvhNavSolutionSource {
+  UNSPECIFIED(0),
+  GNSS(1),
+  VISION_TERRAIN_RELATIVE(2),
+  LANDER_BEACON(3),
+  LUNANET_RELAY(4),
+  DEAD_RECKONING(5),
+  CELESTIAL_POLARIZATION(6),
+  FUSED_MULTI_SENSOR(7);
+
+  final int value;
+  const gvhNavSolutionSource(this.value);
+
+  factory gvhNavSolutionSource.fromValue(int value) {
+    switch (value) {
+      case 0: return gvhNavSolutionSource.UNSPECIFIED;
+      case 1: return gvhNavSolutionSource.GNSS;
+      case 2: return gvhNavSolutionSource.VISION_TERRAIN_RELATIVE;
+      case 3: return gvhNavSolutionSource.LANDER_BEACON;
+      case 4: return gvhNavSolutionSource.LUNANET_RELAY;
+      case 5: return gvhNavSolutionSource.DEAD_RECKONING;
+      case 6: return gvhNavSolutionSource.CELESTIAL_POLARIZATION;
+      case 7: return gvhNavSolutionSource.FUSED_MULTI_SENSOR;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static gvhNavSolutionSource? _createOrNull(int? value) =>
+      value == null ? null : gvhNavSolutionSource.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 7;
+  static const fb.Reader<gvhNavSolutionSource> reader = _gvhNavSolutionSourceReader();
+}
+
+class _gvhNavSolutionSourceReader extends fb.Reader<gvhNavSolutionSource> {
+  const _gvhNavSolutionSourceReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  gvhNavSolutionSource read(fb.BufferContext bc, int offset) =>
+      gvhNavSolutionSource.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  How far the vehicle's development has come. Append new values only.
+enum gvhDevelopmentStatus {
+  UNSPECIFIED(0),
+  CONCEPT(1),
+  PROTOTYPE(2),
+  IN_DEVELOPMENT(3),
+  QUALIFIED(4),
+  OPERATIONAL(5),
+  RETIRED(6);
+
+  final int value;
+  const gvhDevelopmentStatus(this.value);
+
+  factory gvhDevelopmentStatus.fromValue(int value) {
+    switch (value) {
+      case 0: return gvhDevelopmentStatus.UNSPECIFIED;
+      case 1: return gvhDevelopmentStatus.CONCEPT;
+      case 2: return gvhDevelopmentStatus.PROTOTYPE;
+      case 3: return gvhDevelopmentStatus.IN_DEVELOPMENT;
+      case 4: return gvhDevelopmentStatus.QUALIFIED;
+      case 5: return gvhDevelopmentStatus.OPERATIONAL;
+      case 6: return gvhDevelopmentStatus.RETIRED;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static gvhDevelopmentStatus? _createOrNull(int? value) =>
+      value == null ? null : gvhDevelopmentStatus.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<gvhDevelopmentStatus> reader = _gvhDevelopmentStatusReader();
+}
+
+class _gvhDevelopmentStatusReader extends fb.Reader<gvhDevelopmentStatus> {
+  const _gvhDevelopmentStatusReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  gvhDevelopmentStatus read(fb.BufferContext bc, int offset) =>
+      gvhDevelopmentStatus.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  Ground Vehicles
@@ -214,10 +401,37 @@ class GVH {
   int get LIGHTS => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 56, 0);
   double get FUEL_LEVEL => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 58, 0.0);
   double get fuelLevel => FUEL_LEVEL;
+  ///  Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".
+  ///  Empty = Earth.
+  String? get CENTRAL_BODY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 60);
+  String? get centralBody => CENTRAL_BODY;
+  ///  Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",
+  ///  "MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.
+  String? get REFERENCE_FRAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 62);
+  String? get referenceFrame => REFERENCE_FRAME;
+  ///  Where the vehicle's power comes from.
+  gvhPowerSource get POWER_SOURCE => gvhPowerSource.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 64, 0));
+  gvhPowerSource get powerSource => POWER_SOURCE;
+  ///  Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.
+  double get BATTERY_SOC => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 66, double.nan);
+  double get batterySoc => BATTERY_SOC;
+  ///  Who drives the vehicle.
+  gvhControlMode get CONTROL_MODE => gvhControlMode.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 68, 0));
+  gvhControlMode get controlMode => CONTROL_MODE;
+  ///  Number of crew aboard.
+  int get CREW_ONBOARD => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 70, 0);
+  int get crewOnboard => CREW_ONBOARD;
+  ///  What the position and heading rest on. The fix itself, with its
+  ///  accuracies, is a $PNT.
+  gvhNavSolutionSource get NAV_SOLUTION_SOURCE => gvhNavSolutionSource.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 72, 0));
+  gvhNavSolutionSource get navSolutionSource => NAV_SOLUTION_SOURCE;
+  ///  How far the vehicle's development has come.
+  gvhDevelopmentStatus get DEVELOPMENT_STATUS => gvhDevelopmentStatus.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 74, 0));
+  gvhDevelopmentStatus get developmentStatus => DEVELOPMENT_STATUS;
 
   @override
   String toString() {
-    return 'GVH{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, attitudeX: ${attitudeX}, attitudeY: ${attitudeY}, attitudeZ: ${attitudeZ}, attitudeW: ${attitudeW}, omegaX: ${omegaX}, omegaY: ${omegaY}, omegaZ: ${omegaZ}, SPEED: ${SPEED}, HEADING: ${HEADING}, lateralG: ${lateralG}, longitudinalG: ${longitudinalG}, TURRET: ${TURRET}, DRIVETRAIN: ${DRIVETRAIN}, suspensionLf: ${suspensionLf}, suspensionRf: ${suspensionRf}, suspensionLr: ${suspensionLr}, suspensionRr: ${suspensionRr}, vehicleType: ${vehicleType}, driveType: ${driveType}, engineRunning: ${engineRunning}, LIGHTS: ${LIGHTS}, fuelLevel: ${fuelLevel}}';
+    return 'GVH{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, attitudeX: ${attitudeX}, attitudeY: ${attitudeY}, attitudeZ: ${attitudeZ}, attitudeW: ${attitudeW}, omegaX: ${omegaX}, omegaY: ${omegaY}, omegaZ: ${omegaZ}, SPEED: ${SPEED}, HEADING: ${HEADING}, lateralG: ${lateralG}, longitudinalG: ${longitudinalG}, TURRET: ${TURRET}, DRIVETRAIN: ${DRIVETRAIN}, suspensionLf: ${suspensionLf}, suspensionRf: ${suspensionRf}, suspensionLr: ${suspensionLr}, suspensionRr: ${suspensionRr}, vehicleType: ${vehicleType}, driveType: ${driveType}, engineRunning: ${engineRunning}, LIGHTS: ${LIGHTS}, fuelLevel: ${fuelLevel}, centralBody: ${centralBody}, referenceFrame: ${referenceFrame}, powerSource: ${powerSource}, batterySoc: ${batterySoc}, controlMode: ${controlMode}, crewOnboard: ${crewOnboard}, navSolutionSource: ${navSolutionSource}, developmentStatus: ${developmentStatus}}';
   }
 }
 
@@ -235,7 +449,7 @@ class GVHBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(28);
+    fbBuilder.startTable(36);
   }
 
   int addPositionX(double? POSITION_X) {
@@ -350,6 +564,38 @@ class GVHBuilder {
     fbBuilder.addFloat32(27, FUEL_LEVEL);
     return fbBuilder.offset;
   }
+  int addCentralBodyOffset(int? offset) {
+    fbBuilder.addOffset(28, offset);
+    return fbBuilder.offset;
+  }
+  int addReferenceFrameOffset(int? offset) {
+    fbBuilder.addOffset(29, offset);
+    return fbBuilder.offset;
+  }
+  int addPowerSource(gvhPowerSource? POWER_SOURCE) {
+    fbBuilder.addInt8(30, POWER_SOURCE?.value);
+    return fbBuilder.offset;
+  }
+  int addBatterySoc(double? BATTERY_SOC) {
+    fbBuilder.addFloat32(31, BATTERY_SOC);
+    return fbBuilder.offset;
+  }
+  int addControlMode(gvhControlMode? CONTROL_MODE) {
+    fbBuilder.addInt8(32, CONTROL_MODE?.value);
+    return fbBuilder.offset;
+  }
+  int addCrewOnboard(int? CREW_ONBOARD) {
+    fbBuilder.addUint8(33, CREW_ONBOARD);
+    return fbBuilder.offset;
+  }
+  int addNavSolutionSource(gvhNavSolutionSource? NAV_SOLUTION_SOURCE) {
+    fbBuilder.addInt8(34, NAV_SOLUTION_SOURCE?.value);
+    return fbBuilder.offset;
+  }
+  int addDevelopmentStatus(gvhDevelopmentStatus? DEVELOPMENT_STATUS) {
+    fbBuilder.addInt8(35, DEVELOPMENT_STATUS?.value);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -385,6 +631,14 @@ class GVHObjectBuilder extends fb.ObjectBuilder {
   final int? _ENGINE_RUNNING;
   final int? _LIGHTS;
   final double? _FUEL_LEVEL;
+  final String? _CENTRAL_BODY;
+  final String? _REFERENCE_FRAME;
+  final gvhPowerSource? _POWER_SOURCE;
+  final double? _BATTERY_SOC;
+  final gvhControlMode? _CONTROL_MODE;
+  final int? _CREW_ONBOARD;
+  final gvhNavSolutionSource? _NAV_SOLUTION_SOURCE;
+  final gvhDevelopmentStatus? _DEVELOPMENT_STATUS;
 
   GVHObjectBuilder({
     double? POSITION_X,
@@ -438,6 +692,22 @@ class GVHObjectBuilder extends fb.ObjectBuilder {
     int? LIGHTS,
     double? FUEL_LEVEL,
     double? fuelLevel,
+    String? CENTRAL_BODY,
+    String? centralBody,
+    String? REFERENCE_FRAME,
+    String? referenceFrame,
+    gvhPowerSource? POWER_SOURCE,
+    gvhPowerSource? powerSource,
+    double? BATTERY_SOC,
+    double? batterySoc,
+    gvhControlMode? CONTROL_MODE,
+    gvhControlMode? controlMode,
+    int? CREW_ONBOARD,
+    int? crewOnboard,
+    gvhNavSolutionSource? NAV_SOLUTION_SOURCE,
+    gvhNavSolutionSource? navSolutionSource,
+    gvhDevelopmentStatus? DEVELOPMENT_STATUS,
+    gvhDevelopmentStatus? developmentStatus,
   })
       : _POSITION_X = positionX ?? POSITION_X,
         _POSITION_Y = positionY ?? POSITION_Y,
@@ -466,7 +736,15 @@ class GVHObjectBuilder extends fb.ObjectBuilder {
         _DRIVE_TYPE = driveType ?? DRIVE_TYPE,
         _ENGINE_RUNNING = engineRunning ?? ENGINE_RUNNING,
         _LIGHTS = LIGHTS,
-        _FUEL_LEVEL = fuelLevel ?? FUEL_LEVEL;
+        _FUEL_LEVEL = fuelLevel ?? FUEL_LEVEL,
+        _CENTRAL_BODY = centralBody ?? CENTRAL_BODY,
+        _REFERENCE_FRAME = referenceFrame ?? REFERENCE_FRAME,
+        _POWER_SOURCE = powerSource ?? POWER_SOURCE,
+        _BATTERY_SOC = batterySoc ?? BATTERY_SOC,
+        _CONTROL_MODE = controlMode ?? CONTROL_MODE,
+        _CREW_ONBOARD = crewOnboard ?? CREW_ONBOARD,
+        _NAV_SOLUTION_SOURCE = navSolutionSource ?? NAV_SOLUTION_SOURCE,
+        _DEVELOPMENT_STATUS = developmentStatus ?? DEVELOPMENT_STATUS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -483,7 +761,11 @@ class GVHObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SUSPENSION_LR!);
     final int? SUSPENSION_RROffset = _SUSPENSION_RR == null ? null
         : fbBuilder.writeString(_SUSPENSION_RR!);
-    fbBuilder.startTable(28);
+    final int? CENTRAL_BODYOffset = _CENTRAL_BODY == null ? null
+        : fbBuilder.writeString(_CENTRAL_BODY!);
+    final int? REFERENCE_FRAMEOffset = _REFERENCE_FRAME == null ? null
+        : fbBuilder.writeString(_REFERENCE_FRAME!);
+    fbBuilder.startTable(36);
     fbBuilder.addFloat64(0, _POSITION_X);
     fbBuilder.addFloat64(1, _POSITION_Y);
     fbBuilder.addFloat64(2, _POSITION_Z);
@@ -512,6 +794,14 @@ class GVHObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint8(25, _ENGINE_RUNNING);
     fbBuilder.addUint8(26, _LIGHTS);
     fbBuilder.addFloat32(27, _FUEL_LEVEL);
+    fbBuilder.addOffset(28, CENTRAL_BODYOffset);
+    fbBuilder.addOffset(29, REFERENCE_FRAMEOffset);
+    fbBuilder.addInt8(30, _POWER_SOURCE?.value);
+    fbBuilder.addFloat32(31, _BATTERY_SOC);
+    fbBuilder.addInt8(32, _CONTROL_MODE?.value);
+    fbBuilder.addUint8(33, _CREW_ONBOARD);
+    fbBuilder.addInt8(34, _NAV_SOLUTION_SOURCE?.value);
+    fbBuilder.addInt8(35, _DEVELOPMENT_STATUS?.value);
     return fbBuilder.endTable();
   }
 

@@ -123,10 +123,25 @@ class PNLPanel {
   ///  to the relative velocity. Zero means no lift. Default zero.
   double get LIFT_COEFFICIENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 34, 0.0);
   double get liftCoefficient => LIFT_COEFFICIENT;
+  ///  Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The
+  ///  area exposed to drag and radiation pressure is AREA_M2 times this.
+  ///  Default 1: a panel that states nothing is at its full size. Applies
+  ///  wherever EXTENSION_SCHEDULE is absent.
+  double get EXTENSION_FRACTION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, 1.0);
+  double get extensionFraction => EXTENSION_FRACTION;
+  ///  Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly
+  ///  increasing. Absent for a panel whose extension does not change.
+  List<double>? get EXTENSION_EPOCHS_S => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 38);
+  List<double>? get extensionEpochsS => EXTENSION_EPOCHS_S;
+  ///  Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same
+  ///  length. Linear between two entries; the first holds before the schedule
+  ///  and the last after it.
+  List<double>? get EXTENSION_SCHEDULE => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 40);
+  List<double>? get extensionSchedule => EXTENSION_SCHEDULE;
 
   @override
   String toString() {
-    return 'PNLPanel{panelId: ${panelId}, areaM2: ${areaM2}, normalX: ${normalX}, normalY: ${normalY}, normalZ: ${normalZ}, trackingMode: ${trackingMode}, specularReflectivity: ${specularReflectivity}, diffuseReflectivity: ${diffuseReflectivity}, ABSORPTIVITY: ${ABSORPTIVITY}, EMISSIVITY: ${EMISSIVITY}, instantaneousReradiation: ${instantaneousReradiation}, dragCoefficient: ${dragCoefficient}, materialName: ${materialName}, pressureCenterM: ${pressureCenterM}, triangleVerticesM: ${triangleVerticesM}, liftCoefficient: ${liftCoefficient}}';
+    return 'PNLPanel{panelId: ${panelId}, areaM2: ${areaM2}, normalX: ${normalX}, normalY: ${normalY}, normalZ: ${normalZ}, trackingMode: ${trackingMode}, specularReflectivity: ${specularReflectivity}, diffuseReflectivity: ${diffuseReflectivity}, ABSORPTIVITY: ${ABSORPTIVITY}, EMISSIVITY: ${EMISSIVITY}, instantaneousReradiation: ${instantaneousReradiation}, dragCoefficient: ${dragCoefficient}, materialName: ${materialName}, pressureCenterM: ${pressureCenterM}, triangleVerticesM: ${triangleVerticesM}, liftCoefficient: ${liftCoefficient}, extensionFraction: ${extensionFraction}, extensionEpochsS: ${extensionEpochsS}, extensionSchedule: ${extensionSchedule}}';
   }
 }
 
@@ -144,7 +159,7 @@ class PNLPanelBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(16);
+    fbBuilder.startTable(19);
   }
 
   int addPanelIdOffset(int? offset) {
@@ -211,6 +226,18 @@ class PNLPanelBuilder {
     fbBuilder.addFloat64(15, LIFT_COEFFICIENT);
     return fbBuilder.offset;
   }
+  int addExtensionFraction(double? EXTENSION_FRACTION) {
+    fbBuilder.addFloat64(16, EXTENSION_FRACTION);
+    return fbBuilder.offset;
+  }
+  int addExtensionEpochsSOffset(int? offset) {
+    fbBuilder.addOffset(17, offset);
+    return fbBuilder.offset;
+  }
+  int addExtensionScheduleOffset(int? offset) {
+    fbBuilder.addOffset(18, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -234,6 +261,9 @@ class PNLPanelObjectBuilder extends fb.ObjectBuilder {
   final List<double>? _PRESSURE_CENTER_M;
   final List<double>? _TRIANGLE_VERTICES_M;
   final double? _LIFT_COEFFICIENT;
+  final double? _EXTENSION_FRACTION;
+  final List<double>? _EXTENSION_EPOCHS_S;
+  final List<double>? _EXTENSION_SCHEDULE;
 
   PNLPanelObjectBuilder({
     String? PANEL_ID,
@@ -266,6 +296,12 @@ class PNLPanelObjectBuilder extends fb.ObjectBuilder {
     List<double>? triangleVerticesM,
     double? LIFT_COEFFICIENT,
     double? liftCoefficient,
+    double? EXTENSION_FRACTION,
+    double? extensionFraction,
+    List<double>? EXTENSION_EPOCHS_S,
+    List<double>? extensionEpochsS,
+    List<double>? EXTENSION_SCHEDULE,
+    List<double>? extensionSchedule,
   })
       : _PANEL_ID = panelId ?? PANEL_ID,
         _AREA_M2 = areaM2 ?? AREA_M2,
@@ -282,7 +318,10 @@ class PNLPanelObjectBuilder extends fb.ObjectBuilder {
         _MATERIAL_NAME = materialName ?? MATERIAL_NAME,
         _PRESSURE_CENTER_M = pressureCenterM ?? PRESSURE_CENTER_M,
         _TRIANGLE_VERTICES_M = triangleVerticesM ?? TRIANGLE_VERTICES_M,
-        _LIFT_COEFFICIENT = liftCoefficient ?? LIFT_COEFFICIENT;
+        _LIFT_COEFFICIENT = liftCoefficient ?? LIFT_COEFFICIENT,
+        _EXTENSION_FRACTION = extensionFraction ?? EXTENSION_FRACTION,
+        _EXTENSION_EPOCHS_S = extensionEpochsS ?? EXTENSION_EPOCHS_S,
+        _EXTENSION_SCHEDULE = extensionSchedule ?? EXTENSION_SCHEDULE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -295,7 +334,11 @@ class PNLPanelObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListFloat64(_PRESSURE_CENTER_M!);
     final int? TRIANGLE_VERTICES_MOffset = _TRIANGLE_VERTICES_M == null ? null
         : fbBuilder.writeListFloat64(_TRIANGLE_VERTICES_M!);
-    fbBuilder.startTable(16);
+    final int? EXTENSION_EPOCHS_SOffset = _EXTENSION_EPOCHS_S == null ? null
+        : fbBuilder.writeListFloat64(_EXTENSION_EPOCHS_S!);
+    final int? EXTENSION_SCHEDULEOffset = _EXTENSION_SCHEDULE == null ? null
+        : fbBuilder.writeListFloat64(_EXTENSION_SCHEDULE!);
+    fbBuilder.startTable(19);
     fbBuilder.addOffset(0, PANEL_IDOffset);
     fbBuilder.addFloat64(1, _AREA_M2);
     fbBuilder.addFloat64(2, _NORMAL_X);
@@ -312,6 +355,9 @@ class PNLPanelObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(13, PRESSURE_CENTER_MOffset);
     fbBuilder.addOffset(14, TRIANGLE_VERTICES_MOffset);
     fbBuilder.addFloat64(15, _LIFT_COEFFICIENT);
+    fbBuilder.addFloat64(16, _EXTENSION_FRACTION);
+    fbBuilder.addOffset(17, EXTENSION_EPOCHS_SOffset);
+    fbBuilder.addOffset(18, EXTENSION_SCHEDULEOffset);
     return fbBuilder.endTable();
   }
 

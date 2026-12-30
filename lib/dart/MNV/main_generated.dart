@@ -613,10 +613,19 @@ class MNV {
   ///  Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
   double get EXECUTION_SIGMA_POINTING_PROPORTIONAL => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 102, double.nan);
   double get executionSigmaPointingProportional => EXECUTION_SIGMA_POINTING_PROPORTIONAL;
+  ///  True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.
+  bool get AUTONOMOUSLY_COMPUTED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 104, false);
+  bool get autonomouslyComputed => AUTONOMOUSLY_COMPUTED;
+  ///  Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.
+  int get AUTONOMY_LEVEL => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 106, 0);
+  int get autonomyLevel => AUTONOMY_LEVEL;
+  ///  Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
+  String? get NAV_SENSOR_SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 108);
+  String? get navSensorSource => NAV_SENSOR_SOURCE;
 
   @override
   String toString() {
-    return 'MNV{ID: ${ID}, satNo: ${satNo}, origObjectId: ${origObjectId}, onOrbit: ${onOrbit}, STATUS: ${STATUS}, CHARACTERIZATION: ${CHARACTERIZATION}, characterizationUnc: ${characterizationUnc}, reportTime: ${reportTime}, eventStartTime: ${eventStartTime}, eventEndTime: ${eventEndTime}, totalBurnTime: ${totalBurnTime}, odFitEndTime: ${odFitEndTime}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, eventId: ${eventId}, UCT: ${UCT}, maneuverUnc: ${maneuverUnc}, deltaVel: ${deltaVel}, deltaVelU: ${deltaVelU}, deltaVelV: ${deltaVelV}, deltaVelW: ${deltaVelW}, deltaPos: ${deltaPos}, deltaPosU: ${deltaPosU}, deltaPosV: ${deltaPosV}, deltaPosW: ${deltaPosW}, deltaMass: ${deltaMass}, preEvent: ${preEvent}, postEvent: ${postEvent}, postMass: ${postMass}, postArea: ${postArea}, COV: ${COV}, numObs: ${numObs}, stateModel: ${stateModel}, stateModelVersion: ${stateModelVersion}, numAccelPoints: ${numAccelPoints}, mnvrAccelTimes: ${mnvrAccelTimes}, mnvrAccels: ${mnvrAccels}, mnvrAccelUncs: ${mnvrAccelUncs}, DESCRIPTION: ${DESCRIPTION}, DESCRIPTOR: ${DESCRIPTOR}, ALGORITHM: ${ALGORITHM}, TAGS: ${TAGS}, sourcedData: ${sourcedData}, sourcedDataTypes: ${sourcedDataTypes}, transactionId: ${transactionId}, PROVENANCE: ${PROVENANCE}, executionSigmaMagnitudeFixed: ${executionSigmaMagnitudeFixed}, executionSigmaMagnitudeProportional: ${executionSigmaMagnitudeProportional}, executionSigmaPointingFixed: ${executionSigmaPointingFixed}, executionSigmaPointingProportional: ${executionSigmaPointingProportional}}';
+    return 'MNV{ID: ${ID}, satNo: ${satNo}, origObjectId: ${origObjectId}, onOrbit: ${onOrbit}, STATUS: ${STATUS}, CHARACTERIZATION: ${CHARACTERIZATION}, characterizationUnc: ${characterizationUnc}, reportTime: ${reportTime}, eventStartTime: ${eventStartTime}, eventEndTime: ${eventEndTime}, totalBurnTime: ${totalBurnTime}, odFitEndTime: ${odFitEndTime}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, eventId: ${eventId}, UCT: ${UCT}, maneuverUnc: ${maneuverUnc}, deltaVel: ${deltaVel}, deltaVelU: ${deltaVelU}, deltaVelV: ${deltaVelV}, deltaVelW: ${deltaVelW}, deltaPos: ${deltaPos}, deltaPosU: ${deltaPosU}, deltaPosV: ${deltaPosV}, deltaPosW: ${deltaPosW}, deltaMass: ${deltaMass}, preEvent: ${preEvent}, postEvent: ${postEvent}, postMass: ${postMass}, postArea: ${postArea}, COV: ${COV}, numObs: ${numObs}, stateModel: ${stateModel}, stateModelVersion: ${stateModelVersion}, numAccelPoints: ${numAccelPoints}, mnvrAccelTimes: ${mnvrAccelTimes}, mnvrAccels: ${mnvrAccels}, mnvrAccelUncs: ${mnvrAccelUncs}, DESCRIPTION: ${DESCRIPTION}, DESCRIPTOR: ${DESCRIPTOR}, ALGORITHM: ${ALGORITHM}, TAGS: ${TAGS}, sourcedData: ${sourcedData}, sourcedDataTypes: ${sourcedDataTypes}, transactionId: ${transactionId}, PROVENANCE: ${PROVENANCE}, executionSigmaMagnitudeFixed: ${executionSigmaMagnitudeFixed}, executionSigmaMagnitudeProportional: ${executionSigmaMagnitudeProportional}, executionSigmaPointingFixed: ${executionSigmaPointingFixed}, executionSigmaPointingProportional: ${executionSigmaPointingProportional}, autonomouslyComputed: ${autonomouslyComputed}, autonomyLevel: ${autonomyLevel}, navSensorSource: ${navSensorSource}}';
   }
 }
 
@@ -634,7 +643,7 @@ class MNVBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(50);
+    fbBuilder.startTable(53);
   }
 
   int addIdOffset(int? offset) {
@@ -837,6 +846,18 @@ class MNVBuilder {
     fbBuilder.addFloat64(49, EXECUTION_SIGMA_POINTING_PROPORTIONAL);
     return fbBuilder.offset;
   }
+  int addAutonomouslyComputed(bool? AUTONOMOUSLY_COMPUTED) {
+    fbBuilder.addBool(50, AUTONOMOUSLY_COMPUTED);
+    return fbBuilder.offset;
+  }
+  int addAutonomyLevel(int? AUTONOMY_LEVEL) {
+    fbBuilder.addUint8(51, AUTONOMY_LEVEL);
+    return fbBuilder.offset;
+  }
+  int addNavSensorSourceOffset(int? offset) {
+    fbBuilder.addOffset(52, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -894,6 +915,9 @@ class MNVObjectBuilder extends fb.ObjectBuilder {
   final double? _EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL;
   final double? _EXECUTION_SIGMA_POINTING_FIXED;
   final double? _EXECUTION_SIGMA_POINTING_PROPORTIONAL;
+  final bool? _AUTONOMOUSLY_COMPUTED;
+  final int? _AUTONOMY_LEVEL;
+  final String? _NAV_SENSOR_SOURCE;
 
   MNVObjectBuilder({
     String? ID,
@@ -986,6 +1010,12 @@ class MNVObjectBuilder extends fb.ObjectBuilder {
     double? executionSigmaPointingFixed,
     double? EXECUTION_SIGMA_POINTING_PROPORTIONAL,
     double? executionSigmaPointingProportional,
+    bool? AUTONOMOUSLY_COMPUTED,
+    bool? autonomouslyComputed,
+    int? AUTONOMY_LEVEL,
+    int? autonomyLevel,
+    String? NAV_SENSOR_SOURCE,
+    String? navSensorSource,
   })
       : _ID = ID,
         _SAT_NO = satNo ?? SAT_NO,
@@ -1036,7 +1066,10 @@ class MNVObjectBuilder extends fb.ObjectBuilder {
         _EXECUTION_SIGMA_MAGNITUDE_FIXED = executionSigmaMagnitudeFixed ?? EXECUTION_SIGMA_MAGNITUDE_FIXED,
         _EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = executionSigmaMagnitudeProportional ?? EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL,
         _EXECUTION_SIGMA_POINTING_FIXED = executionSigmaPointingFixed ?? EXECUTION_SIGMA_POINTING_FIXED,
-        _EXECUTION_SIGMA_POINTING_PROPORTIONAL = executionSigmaPointingProportional ?? EXECUTION_SIGMA_POINTING_PROPORTIONAL;
+        _EXECUTION_SIGMA_POINTING_PROPORTIONAL = executionSigmaPointingProportional ?? EXECUTION_SIGMA_POINTING_PROPORTIONAL,
+        _AUTONOMOUSLY_COMPUTED = autonomouslyComputed ?? AUTONOMOUSLY_COMPUTED,
+        _AUTONOMY_LEVEL = autonomyLevel ?? AUTONOMY_LEVEL,
+        _NAV_SENSOR_SOURCE = navSensorSource ?? NAV_SENSOR_SOURCE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1088,7 +1121,9 @@ class MNVObjectBuilder extends fb.ObjectBuilder {
     final int? TRANSACTION_IDOffset = _TRANSACTION_ID == null ? null
         : fbBuilder.writeString(_TRANSACTION_ID!);
     final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(50);
+    final int? NAV_SENSOR_SOURCEOffset = _NAV_SENSOR_SOURCE == null ? null
+        : fbBuilder.writeString(_NAV_SENSOR_SOURCE!);
+    fbBuilder.startTable(53);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addUint32(1, _SAT_NO);
     fbBuilder.addOffset(2, ORIG_OBJECT_IDOffset);
@@ -1139,6 +1174,9 @@ class MNVObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(47, _EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL);
     fbBuilder.addFloat64(48, _EXECUTION_SIGMA_POINTING_FIXED);
     fbBuilder.addFloat64(49, _EXECUTION_SIGMA_POINTING_PROPORTIONAL);
+    fbBuilder.addBool(50, _AUTONOMOUSLY_COMPUTED);
+    fbBuilder.addUint8(51, _AUTONOMY_LEVEL);
+    fbBuilder.addOffset(52, NAV_SENSOR_SOURCEOffset);
     return fbBuilder.endTable();
   }
 

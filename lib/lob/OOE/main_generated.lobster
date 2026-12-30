@@ -36,6 +36,10 @@ enum eventCategory:
     eventCategory_BERTH = 19
     /// A berthed spacecraft leaves
     eventCategory_UNBERTH = 20
+    /// A deployable appendage such as a solar array is retracted or stowed
+    eventCategory_RETRACTION = 21
+    /// A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far
+    eventCategory_PARTIAL_DEPLOYMENT = 22
 
 enum eventResult:
     eventResult_TOTAL_LOSS = 0
@@ -315,13 +319,17 @@ class OOE : flatbuffers.handle
     /// Where the event was read: a citation or an address
     def SOURCE_CITATION() -> string:
         return flatbuffers.field_string(buf_, pos_, 114)
+    /// Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for
+    /// DEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated
+    def EXTENSION_FRACTION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 116, nan)
 
 def GetRootAsOOE(buf:string): return OOE { buf, flatbuffers.indirect(buf, 0) }
 
 struct OOEBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(56)
+        b_.StartObject(57)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -490,6 +498,9 @@ struct OOEBuilder:
         return this
     def add_SOURCE_CITATION(SOURCE_CITATION:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(55, SOURCE_CITATION)
+        return this
+    def add_EXTENSION_FRACTION(EXTENSION_FRACTION:float):
+        b_.PrependFloat64Slot(56, EXTENSION_FRACTION, nan)
         return this
     def end():
         return b_.EndObject()

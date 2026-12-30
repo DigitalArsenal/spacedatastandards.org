@@ -275,22 +275,99 @@ class GVH extends Table
         return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : 0.0;
     }
 
+    /// Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".
+    /// Empty = Earth.
+    public function getCENTRAL_BODY()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",
+    /// "MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.
+    public function getREFERENCE_FRAME()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Where the vehicle's power comes from.
+    /**
+     * @return sbyte
+     */
+    public function getPOWER_SOURCE()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \gvhPowerSource::UNSPECIFIED;
+    }
+
+    /// Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.
+    /**
+     * @return float
+     */
+    public function getBATTERY_SOC()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
+    /// Who drives the vehicle.
+    /**
+     * @return sbyte
+     */
+    public function getCONTROL_MODE()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \gvhControlMode::UNSPECIFIED;
+    }
+
+    /// Number of crew aboard.
+    /**
+     * @return byte
+     */
+    public function getCREW_ONBOARD()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : 0;
+    }
+
+    /// What the position and heading rest on. The fix itself, with its
+    /// accuracies, is a $PNT.
+    /**
+     * @return sbyte
+     */
+    public function getNAV_SOLUTION_SOURCE()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \gvhNavSolutionSource::UNSPECIFIED;
+    }
+
+    /// How far the vehicle's development has come.
+    /**
+     * @return sbyte
+     */
+    public function getDEVELOPMENT_STATUS()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \gvhDevelopmentStatus::UNSPECIFIED;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startGVH(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(28);
+        $builder->StartObject(36);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return GVH
      */
-    public static function createGVH(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $ATTITUDE_X, $ATTITUDE_Y, $ATTITUDE_Z, $ATTITUDE_W, $OMEGA_X, $OMEGA_Y, $OMEGA_Z, $SPEED, $HEADING, $LATERAL_G, $LONGITUDINAL_G, $TURRET, $DRIVETRAIN, $SUSPENSION_LF, $SUSPENSION_RF, $SUSPENSION_LR, $SUSPENSION_RR, $VEHICLE_TYPE, $DRIVE_TYPE, $ENGINE_RUNNING, $LIGHTS, $FUEL_LEVEL)
+    public static function createGVH(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $ATTITUDE_X, $ATTITUDE_Y, $ATTITUDE_Z, $ATTITUDE_W, $OMEGA_X, $OMEGA_Y, $OMEGA_Z, $SPEED, $HEADING, $LATERAL_G, $LONGITUDINAL_G, $TURRET, $DRIVETRAIN, $SUSPENSION_LF, $SUSPENSION_RF, $SUSPENSION_LR, $SUSPENSION_RR, $VEHICLE_TYPE, $DRIVE_TYPE, $ENGINE_RUNNING, $LIGHTS, $FUEL_LEVEL, $CENTRAL_BODY, $REFERENCE_FRAME, $POWER_SOURCE, $BATTERY_SOC, $CONTROL_MODE, $CREW_ONBOARD, $NAV_SOLUTION_SOURCE, $DEVELOPMENT_STATUS)
     {
-        $builder->startObject(28);
+        $builder->startObject(36);
         self::addPOSITION_X($builder, $POSITION_X);
         self::addPOSITION_Y($builder, $POSITION_Y);
         self::addPOSITION_Z($builder, $POSITION_Z);
@@ -319,6 +396,14 @@ class GVH extends Table
         self::addENGINE_RUNNING($builder, $ENGINE_RUNNING);
         self::addLIGHTS($builder, $LIGHTS);
         self::addFUEL_LEVEL($builder, $FUEL_LEVEL);
+        self::addCENTRAL_BODY($builder, $CENTRAL_BODY);
+        self::addREFERENCE_FRAME($builder, $REFERENCE_FRAME);
+        self::addPOWER_SOURCE($builder, $POWER_SOURCE);
+        self::addBATTERY_SOC($builder, $BATTERY_SOC);
+        self::addCONTROL_MODE($builder, $CONTROL_MODE);
+        self::addCREW_ONBOARD($builder, $CREW_ONBOARD);
+        self::addNAV_SOLUTION_SOURCE($builder, $NAV_SOLUTION_SOURCE);
+        self::addDEVELOPMENT_STATUS($builder, $DEVELOPMENT_STATUS);
         $o = $builder->endObject();
         return $o;
     }
@@ -601,6 +686,86 @@ class GVH extends Table
     public static function addFUEL_LEVEL(FlatBufferBuilder $builder, $FUEL_LEVEL)
     {
         $builder->addFloatX(27, $FUEL_LEVEL, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addCENTRAL_BODY(FlatBufferBuilder $builder, $CENTRAL_BODY)
+    {
+        $builder->addOffsetX(28, $CENTRAL_BODY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addREFERENCE_FRAME(FlatBufferBuilder $builder, $REFERENCE_FRAME)
+    {
+        $builder->addOffsetX(29, $REFERENCE_FRAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addPOWER_SOURCE(FlatBufferBuilder $builder, $POWER_SOURCE)
+    {
+        $builder->addSbyteX(30, $POWER_SOURCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addBATTERY_SOC(FlatBufferBuilder $builder, $BATTERY_SOC)
+    {
+        $builder->addFloatX(31, $BATTERY_SOC, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addCONTROL_MODE(FlatBufferBuilder $builder, $CONTROL_MODE)
+    {
+        $builder->addSbyteX(32, $CONTROL_MODE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addCREW_ONBOARD(FlatBufferBuilder $builder, $CREW_ONBOARD)
+    {
+        $builder->addByteX(33, $CREW_ONBOARD, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addNAV_SOLUTION_SOURCE(FlatBufferBuilder $builder, $NAV_SOLUTION_SOURCE)
+    {
+        $builder->addSbyteX(34, $NAV_SOLUTION_SOURCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addDEVELOPMENT_STATUS(FlatBufferBuilder $builder, $DEVELOPMENT_STATUS)
+    {
+        $builder->addSbyteX(35, $DEVELOPMENT_STATUS, 0);
     }
 
     /**

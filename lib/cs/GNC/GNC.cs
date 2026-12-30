@@ -109,6 +109,26 @@ public struct GNC : IFlatbufferObject
   public byte[] GetCHECKPOINT_BYTESArray() { return __p.__vector_as_array<byte>(62); }
   /// Optional external simulation bindings. Absent when none are configured.
   public GNCBindingContext? BINDING_CONTEXT { get { int o = __p.__offset(64); return o != 0 ? (GNCBindingContext?)(new GNCBindingContext()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Who decides what the spacecraft does next.
+  public gncAutonomyLevel AUTONOMY_LEVEL { get { int o = __p.__offset(66); return o != 0 ? (gncAutonomyLevel)__p.bb.GetSbyte(o + __p.bb_pos) : gncAutonomyLevel.UNSPECIFIED; } }
+  /// Sensors the navigation solution of this invocation uses. Absent = not stated.
+  public gncNavSensorType NAV_SENSOR_TYPES(int j) { int o = __p.__offset(68); return o != 0 ? (gncNavSensorType)__p.bb.GetSbyte(__p.__vector(o) + j * 1) : (gncNavSensorType)0; }
+  public int NAV_SENSOR_TYPESLength { get { int o = __p.__offset(68); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<gncNavSensorType> GetNAV_SENSOR_TYPESBytes() { return __p.__vector_as_span<gncNavSensorType>(68, 1); }
+#else
+  public ArraySegment<byte>? GetNAV_SENSOR_TYPESBytes() { return __p.__vector_as_arraysegment(68); }
+#endif
+  public gncNavSensorType[] GetNAV_SENSOR_TYPESArray() { int o = __p.__offset(68); if (o == 0) return null; int p = __p.__vector(o); int l = __p.__vector_len(o); gncNavSensorType[] a = new gncNavSensorType[l]; for (int i = 0; i < l; i++) { a[i] = (gncNavSensorType)__p.bb.GetSbyte(p + i * 1); } return a; }
+  /// Body the spacecraft operates at or navigates by, e.g. "65803 Didymos",
+  /// "Dimorphos". Empty = not stated.
+  public string TARGET_BODY_ID { get { int o = __p.__offset(70); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetTARGET_BODY_IDBytes() { return __p.__vector_as_span<byte>(70, 1); }
+#else
+  public ArraySegment<byte>? GetTARGET_BODY_IDBytes() { return __p.__vector_as_arraysegment(70); }
+#endif
+  public byte[] GetTARGET_BODY_IDArray() { return __p.__vector_as_array<byte>(70); }
 
   public static Offset<GNC> CreateGNC(FlatBufferBuilder builder,
       StringOffset INVOCATION_IDOffset = default(StringOffset),
@@ -141,8 +161,11 @@ public struct GNC : IFlatbufferObject
       VectorOffset TRANSITIONSOffset = default(VectorOffset),
       VectorOffset SAFETY_EVIDENCEOffset = default(VectorOffset),
       VectorOffset CHECKPOINT_BYTESOffset = default(VectorOffset),
-      Offset<GNCBindingContext> BINDING_CONTEXTOffset = default(Offset<GNCBindingContext>)) {
-    builder.StartTable(31);
+      Offset<GNCBindingContext> BINDING_CONTEXTOffset = default(Offset<GNCBindingContext>),
+      gncAutonomyLevel AUTONOMY_LEVEL = gncAutonomyLevel.UNSPECIFIED,
+      VectorOffset NAV_SENSOR_TYPESOffset = default(VectorOffset),
+      StringOffset TARGET_BODY_IDOffset = default(StringOffset)) {
+    builder.StartTable(34);
     GNC.AddCMD_TORQUE_BODY_Z_NM(builder, CMD_TORQUE_BODY_Z_NM);
     GNC.AddCMD_TORQUE_BODY_Y_NM(builder, CMD_TORQUE_BODY_Y_NM);
     GNC.AddCMD_TORQUE_BODY_X_NM(builder, CMD_TORQUE_BODY_X_NM);
@@ -155,6 +178,8 @@ public struct GNC : IFlatbufferObject
     GNC.AddTHRUST_ALIGN_TOL_RAD(builder, THRUST_ALIGN_TOL_RAD);
     GNC.AddDT_S(builder, DT_S);
     GNC.AddINVOCATION_TIME_NS(builder, INVOCATION_TIME_NS);
+    GNC.AddTARGET_BODY_ID(builder, TARGET_BODY_IDOffset);
+    GNC.AddNAV_SENSOR_TYPES(builder, NAV_SENSOR_TYPESOffset);
     GNC.AddBINDING_CONTEXT(builder, BINDING_CONTEXTOffset);
     GNC.AddCHECKPOINT_BYTES(builder, CHECKPOINT_BYTESOffset);
     GNC.AddSAFETY_EVIDENCE(builder, SAFETY_EVIDENCEOffset);
@@ -168,6 +193,7 @@ public struct GNC : IFlatbufferObject
     GNC.AddSTACK_ID(builder, STACK_IDOffset);
     GNC.AddOBJECT_ID(builder, OBJECT_IDOffset);
     GNC.AddINVOCATION_ID(builder, INVOCATION_IDOffset);
+    GNC.AddAUTONOMY_LEVEL(builder, AUTONOMY_LEVEL);
     GNC.AddBURN_APPLIED(builder, BURN_APPLIED);
     GNC.AddBURN_REQUESTED(builder, BURN_REQUESTED);
     GNC.AddGATE_STATUS(builder, GATE_STATUS);
@@ -177,7 +203,7 @@ public struct GNC : IFlatbufferObject
     return GNC.EndGNC(builder);
   }
 
-  public static void StartGNC(FlatBufferBuilder builder) { builder.StartTable(31); }
+  public static void StartGNC(FlatBufferBuilder builder) { builder.StartTable(34); }
   public static void AddINVOCATION_ID(FlatBufferBuilder builder, StringOffset INVOCATION_IDOffset) { builder.AddOffset(0, INVOCATION_IDOffset.Value, 0); }
   public static void AddOBJECT_ID(FlatBufferBuilder builder, StringOffset OBJECT_IDOffset) { builder.AddOffset(1, OBJECT_IDOffset.Value, 0); }
   public static void AddSTACK_ID(FlatBufferBuilder builder, StringOffset STACK_IDOffset) { builder.AddOffset(2, STACK_IDOffset.Value, 0); }
@@ -229,6 +255,14 @@ public struct GNC : IFlatbufferObject
   public static VectorOffset CreateCHECKPOINT_BYTESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartCHECKPOINT_BYTESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static void AddBINDING_CONTEXT(FlatBufferBuilder builder, Offset<GNCBindingContext> BINDING_CONTEXTOffset) { builder.AddOffset(30, BINDING_CONTEXTOffset.Value, 0); }
+  public static void AddAUTONOMY_LEVEL(FlatBufferBuilder builder, gncAutonomyLevel AUTONOMY_LEVEL) { builder.AddSbyte(31, (sbyte)AUTONOMY_LEVEL, 0); }
+  public static void AddNAV_SENSOR_TYPES(FlatBufferBuilder builder, VectorOffset NAV_SENSOR_TYPESOffset) { builder.AddOffset(32, NAV_SENSOR_TYPESOffset.Value, 0); }
+  public static VectorOffset CreateNAV_SENSOR_TYPESVector(FlatBufferBuilder builder, gncNavSensorType[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddSbyte((sbyte)data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateNAV_SENSOR_TYPESVectorBlock(FlatBufferBuilder builder, gncNavSensorType[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateNAV_SENSOR_TYPESVectorBlock(FlatBufferBuilder builder, ArraySegment<gncNavSensorType> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateNAV_SENSOR_TYPESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<gncNavSensorType>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartNAV_SENSOR_TYPESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddTARGET_BODY_ID(FlatBufferBuilder builder, StringOffset TARGET_BODY_IDOffset) { builder.AddOffset(33, TARGET_BODY_IDOffset.Value, 0); }
   public static Offset<GNC> EndGNC(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<GNC>(o);
@@ -276,6 +310,10 @@ public struct GNC : IFlatbufferObject
     _o.CHECKPOINT_BYTES = new List<byte>();
     for (var _j = 0; _j < this.CHECKPOINT_BYTESLength; ++_j) {_o.CHECKPOINT_BYTES.Add(this.CHECKPOINT_BYTES(_j));}
     _o.BINDING_CONTEXT = this.BINDING_CONTEXT.HasValue ? this.BINDING_CONTEXT.Value.UnPack() : null;
+    _o.AUTONOMY_LEVEL = this.AUTONOMY_LEVEL;
+    _o.NAV_SENSOR_TYPES = new List<gncNavSensorType>();
+    for (var _j = 0; _j < this.NAV_SENSOR_TYPESLength; ++_j) {_o.NAV_SENSOR_TYPES.Add(this.NAV_SENSOR_TYPES(_j));}
+    _o.TARGET_BODY_ID = this.TARGET_BODY_ID;
   }
   public static Offset<GNC> Pack(FlatBufferBuilder builder, GNCT _o) {
     if (_o == null) return default(Offset<GNC>);
@@ -311,6 +349,12 @@ public struct GNC : IFlatbufferObject
       _CHECKPOINT_BYTES = CreateCHECKPOINT_BYTESVector(builder, __CHECKPOINT_BYTES);
     }
     var _BINDING_CONTEXT = _o.BINDING_CONTEXT == null ? default(Offset<GNCBindingContext>) : GNCBindingContext.Pack(builder, _o.BINDING_CONTEXT);
+    var _NAV_SENSOR_TYPES = default(VectorOffset);
+    if (_o.NAV_SENSOR_TYPES != null) {
+      var __NAV_SENSOR_TYPES = _o.NAV_SENSOR_TYPES.ToArray();
+      _NAV_SENSOR_TYPES = CreateNAV_SENSOR_TYPESVector(builder, __NAV_SENSOR_TYPES);
+    }
+    var _TARGET_BODY_ID = _o.TARGET_BODY_ID == null ? default(StringOffset) : builder.CreateString(_o.TARGET_BODY_ID);
     return CreateGNC(
       builder,
       _INVOCATION_ID,
@@ -343,7 +387,10 @@ public struct GNC : IFlatbufferObject
       _TRANSITIONS,
       _SAFETY_EVIDENCE,
       _CHECKPOINT_BYTES,
-      _BINDING_CONTEXT);
+      _BINDING_CONTEXT,
+      _o.AUTONOMY_LEVEL,
+      _NAV_SENSOR_TYPES,
+      _TARGET_BODY_ID);
   }
 }
 
@@ -380,6 +427,9 @@ public class GNCT
   public List<GNCSafetyEvidenceT> SAFETY_EVIDENCE { get; set; }
   public List<byte> CHECKPOINT_BYTES { get; set; }
   public GNCBindingContextT BINDING_CONTEXT { get; set; }
+  public gncAutonomyLevel AUTONOMY_LEVEL { get; set; }
+  public List<gncNavSensorType> NAV_SENSOR_TYPES { get; set; }
+  public string TARGET_BODY_ID { get; set; }
 
   public GNCT() {
     this.INVOCATION_ID = null;
@@ -413,6 +463,9 @@ public class GNCT
     this.SAFETY_EVIDENCE = null;
     this.CHECKPOINT_BYTES = null;
     this.BINDING_CONTEXT = null;
+    this.AUTONOMY_LEVEL = gncAutonomyLevel.UNSPECIFIED;
+    this.NAV_SENSOR_TYPES = null;
+    this.TARGET_BODY_ID = null;
   }
   public static GNCT DeserializeFromBinary(byte[] fbBuffer) {
     return GNC.GetRootAsGNC(new ByteBuffer(fbBuffer)).UnPack();
@@ -461,6 +514,9 @@ static public class GNCVerify
       && verifier.VerifyVectorOfTables(tablePos, 60 /*SAFETY_EVIDENCE*/, GNCSafetyEvidenceVerify.Verify, false)
       && verifier.VerifyVectorOfData(tablePos, 62 /*CHECKPOINT_BYTES*/, 1 /*byte*/, false)
       && verifier.VerifyTable(tablePos, 64 /*BINDING_CONTEXT*/, GNCBindingContextVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 66 /*AUTONOMY_LEVEL*/, 1 /*gncAutonomyLevel*/, 1, false)
+      && verifier.VerifyVectorOfData(tablePos, 68 /*NAV_SENSOR_TYPES*/, 1 /*gncNavSensorType*/, false)
+      && verifier.VerifyString(tablePos, 70 /*TARGET_BODY_ID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

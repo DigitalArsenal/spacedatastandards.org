@@ -509,8 +509,17 @@ class OOE(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for
+    # DEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated
+    # OOE
+    def EXTENSION_FRACTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(116))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def OOEStart(builder):
-    builder.StartObject(56)
+    builder.StartObject(57)
 
 def Start(builder):
     OOEStart(builder)
@@ -875,6 +884,12 @@ def OOEAddSOURCE_CITATION(builder, SOURCE_CITATION):
 def AddSOURCE_CITATION(builder, SOURCE_CITATION):
     OOEAddSOURCE_CITATION(builder, SOURCE_CITATION)
 
+def OOEAddEXTENSION_FRACTION(builder, EXTENSION_FRACTION):
+    builder.PrependFloat64Slot(56, EXTENSION_FRACTION, float('nan'))
+
+def AddEXTENSION_FRACTION(builder, EXTENSION_FRACTION):
+    OOEAddEXTENSION_FRACTION(builder, EXTENSION_FRACTION)
+
 def OOEEnd(builder):
     return builder.EndObject()
 
@@ -948,6 +963,7 @@ class OOET(object):
         OPERATIONAL_CONSTRAINTS = None,
         NEXT_UPDATE_DUE = None,
         SOURCE_CITATION = None,
+        EXTENSION_FRACTION = float('nan'),
     ):
         self.ID = ID  # type: Optional[str]
         self.SAT_NO = SAT_NO  # type: int
@@ -1005,6 +1021,7 @@ class OOET(object):
         self.OPERATIONAL_CONSTRAINTS = OPERATIONAL_CONSTRAINTS  # type: Optional[List[Optional[str]]]
         self.NEXT_UPDATE_DUE = NEXT_UPDATE_DUE  # type: Optional[str]
         self.SOURCE_CITATION = SOURCE_CITATION  # type: Optional[str]
+        self.EXTENSION_FRACTION = EXTENSION_FRACTION  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1093,6 +1110,7 @@ class OOET(object):
                 self.OPERATIONAL_CONSTRAINTS.append(OOE.OPERATIONAL_CONSTRAINTS(i))
         self.NEXT_UPDATE_DUE = OOE.NEXT_UPDATE_DUE()
         self.SOURCE_CITATION = OOE.SOURCE_CITATION()
+        self.EXTENSION_FRACTION = OOE.EXTENSION_FRACTION()
 
     # OOET
     def Pack(self, builder):
@@ -1282,5 +1300,6 @@ class OOET(object):
             OOEAddNEXT_UPDATE_DUE(builder, NEXT_UPDATE_DUE)
         if self.SOURCE_CITATION is not None:
             OOEAddSOURCE_CITATION(builder, SOURCE_CITATION)
+        OOEAddEXTENSION_FRACTION(builder, self.EXTENSION_FRACTION)
         OOE = OOEEnd(builder)
         return OOE

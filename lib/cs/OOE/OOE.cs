@@ -356,6 +356,9 @@ public struct OOE : IFlatbufferObject
   public ArraySegment<byte>? GetSOURCE_CITATIONBytes() { return __p.__vector_as_arraysegment(114); }
 #endif
   public byte[] GetSOURCE_CITATIONArray() { return __p.__vector_as_array<byte>(114); }
+  /// Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for
+  /// DEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated
+  public double EXTENSION_FRACTION { get { int o = __p.__offset(116); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<OOE> CreateOOE(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -413,8 +416,10 @@ public struct OOE : IFlatbufferObject
       StringOffset SPACECRAFT_SAFETY_STATEOffset = default(StringOffset),
       VectorOffset OPERATIONAL_CONSTRAINTSOffset = default(VectorOffset),
       StringOffset NEXT_UPDATE_DUEOffset = default(StringOffset),
-      StringOffset SOURCE_CITATIONOffset = default(StringOffset)) {
-    builder.StartTable(56);
+      StringOffset SOURCE_CITATIONOffset = default(StringOffset),
+      double EXTENSION_FRACTION = Double.NaN) {
+    builder.StartTable(57);
+    OOE.AddEXTENSION_FRACTION(builder, EXTENSION_FRACTION);
     OOE.AddLIFE_LOST(builder, LIFE_LOST);
     OOE.AddAGE_AT_EVENT(builder, AGE_AT_EVENT);
     OOE.AddTHIRD_PARTY_INSURANCE_LOSS(builder, THIRD_PARTY_INSURANCE_LOSS);
@@ -474,7 +479,7 @@ public struct OOE : IFlatbufferObject
     return OOE.EndOOE(builder);
   }
 
-  public static void StartOOE(FlatBufferBuilder builder) { builder.StartTable(56); }
+  public static void StartOOE(FlatBufferBuilder builder) { builder.StartTable(57); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddSAT_NO(FlatBufferBuilder builder, uint SAT_NO) { builder.AddUint(1, SAT_NO, 0); }
   public static void AddORIG_OBJECT_ID(FlatBufferBuilder builder, StringOffset ORIG_OBJECT_IDOffset) { builder.AddOffset(2, ORIG_OBJECT_IDOffset.Value, 0); }
@@ -541,6 +546,7 @@ public struct OOE : IFlatbufferObject
   public static void StartOPERATIONAL_CONSTRAINTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddNEXT_UPDATE_DUE(FlatBufferBuilder builder, StringOffset NEXT_UPDATE_DUEOffset) { builder.AddOffset(54, NEXT_UPDATE_DUEOffset.Value, 0); }
   public static void AddSOURCE_CITATION(FlatBufferBuilder builder, StringOffset SOURCE_CITATIONOffset) { builder.AddOffset(55, SOURCE_CITATIONOffset.Value, 0); }
+  public static void AddEXTENSION_FRACTION(FlatBufferBuilder builder, double EXTENSION_FRACTION) { builder.AddDouble(56, EXTENSION_FRACTION, Double.NaN); }
   public static Offset<OOE> EndOOE(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<OOE>(o);
@@ -611,6 +617,7 @@ public struct OOE : IFlatbufferObject
     for (var _j = 0; _j < this.OPERATIONAL_CONSTRAINTSLength; ++_j) {_o.OPERATIONAL_CONSTRAINTS.Add(this.OPERATIONAL_CONSTRAINTS(_j));}
     _o.NEXT_UPDATE_DUE = this.NEXT_UPDATE_DUE;
     _o.SOURCE_CITATION = this.SOURCE_CITATION;
+    _o.EXTENSION_FRACTION = this.EXTENSION_FRACTION;
   }
   public static Offset<OOE> Pack(FlatBufferBuilder builder, OOET _o) {
     if (_o == null) return default(Offset<OOE>);
@@ -720,7 +727,8 @@ public struct OOE : IFlatbufferObject
       _SPACECRAFT_SAFETY_STATE,
       _OPERATIONAL_CONSTRAINTS,
       _NEXT_UPDATE_DUE,
-      _SOURCE_CITATION);
+      _SOURCE_CITATION,
+      _o.EXTENSION_FRACTION);
   }
 }
 
@@ -782,6 +790,7 @@ public class OOET
   public List<string> OPERATIONAL_CONSTRAINTS { get; set; }
   public string NEXT_UPDATE_DUE { get; set; }
   public string SOURCE_CITATION { get; set; }
+  public double EXTENSION_FRACTION { get; set; }
 
   public OOET() {
     this.ID = null;
@@ -840,6 +849,7 @@ public class OOET
     this.OPERATIONAL_CONSTRAINTS = null;
     this.NEXT_UPDATE_DUE = null;
     this.SOURCE_CITATION = null;
+    this.EXTENSION_FRACTION = Double.NaN;
   }
   public static OOET DeserializeFromBinary(byte[] fbBuffer) {
     return OOE.GetRootAsOOE(new ByteBuffer(fbBuffer)).UnPack();
@@ -913,6 +923,7 @@ static public class OOEVerify
       && verifier.VerifyVectorOfStrings(tablePos, 110 /*OPERATIONAL_CONSTRAINTS*/, false)
       && verifier.VerifyString(tablePos, 112 /*NEXT_UPDATE_DUE*/, false)
       && verifier.VerifyString(tablePos, 114 /*SOURCE_CITATION*/, false)
+      && verifier.VerifyField(tablePos, 116 /*EXTENSION_FRACTION*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

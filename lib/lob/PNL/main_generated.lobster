@@ -90,13 +90,32 @@ class PNLPanel : flatbuffers.handle
     /// to the relative velocity. Zero means no lift. Default zero.
     def LIFT_COEFFICIENT() -> float:
         return flatbuffers.field_float64(buf_, pos_, 34, 0.0)
+    /// Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The
+    /// area exposed to drag and radiation pressure is AREA_M2 times this.
+    /// Default 1: a panel that states nothing is at its full size. Applies
+    /// wherever EXTENSION_SCHEDULE is absent.
+    def EXTENSION_FRACTION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 36, 1.0)
+    /// Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly
+    /// increasing. Absent for a panel whose extension does not change.
+    def EXTENSION_EPOCHS_S(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 38) + i * 8)
+    def EXTENSION_EPOCHS_S_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 38)
+    /// Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same
+    /// length. Linear between two entries; the first holds before the schedule
+    /// and the last after it.
+    def EXTENSION_SCHEDULE(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 40) + i * 8)
+    def EXTENSION_SCHEDULE_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 40)
 
 def GetRootAsPNLPanel(buf:string): return PNLPanel { buf, flatbuffers.indirect(buf, 0) }
 
 struct PNLPanelBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(16)
+        b_.StartObject(19)
         return this
     def add_PANEL_ID(PANEL_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, PANEL_ID)
@@ -146,6 +165,15 @@ struct PNLPanelBuilder:
     def add_LIFT_COEFFICIENT(LIFT_COEFFICIENT:float):
         b_.PrependFloat64Slot(15, LIFT_COEFFICIENT, 0.0)
         return this
+    def add_EXTENSION_FRACTION(EXTENSION_FRACTION:float):
+        b_.PrependFloat64Slot(16, EXTENSION_FRACTION, 1.0)
+        return this
+    def add_EXTENSION_EPOCHS_S(EXTENSION_EPOCHS_S:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(17, EXTENSION_EPOCHS_S)
+        return this
+    def add_EXTENSION_SCHEDULE(EXTENSION_SCHEDULE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(18, EXTENSION_SCHEDULE)
+        return this
     def end():
         return b_.EndObject()
 
@@ -159,6 +187,20 @@ def PNLPanelCreatePRESSURECENTERMVector(b_:flatbuffers.builder, v_:[float]):
 def PNLPanelStartTRIANGLEVERTICESMVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(8, n_, 8)
 def PNLPanelCreateTRIANGLEVERTICESMVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def PNLPanelStartEXTENSIONEPOCHSSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def PNLPanelCreateEXTENSIONEPOCHSSVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def PNLPanelStartEXTENSIONSCHEDULEVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def PNLPanelCreateEXTENSIONSCHEDULEVector(b_:flatbuffers.builder, v_:[float]):
     b_.StartVector(8, v_.length, 8)
     reverse(v_) e_: b_.PrependFloat64(e_)
     return b_.EndVector(v_.length)

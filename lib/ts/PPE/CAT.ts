@@ -8,6 +8,7 @@ import { CATProduct, CATProductT } from './CATProduct.js';
 import { CATRecommendation, CATRecommendationT } from './CATRecommendation.js';
 import { PLD, PLDT } from './PLD.js';
 import { catOrbitClass } from './catOrbitClass.js';
+import { catUnRegistrationStatus } from './catUnRegistrationStatus.js';
 import { dataAvailability } from './dataAvailability.js';
 import { legacyCountryCode } from './legacyCountryCode.js';
 import { massCategory } from './massCategory.js';
@@ -454,8 +455,48 @@ ORBIT_CLASS():catOrbitClass {
   return offset ? this.bb!.readInt8(this.bb_pos + offset) : catOrbitClass.UNSPECIFIED;
 }
 
+/**
+ * Standing under the UN Registration Convention.
+ */
+UN_REGISTRATION_STATUS():catUnRegistrationStatus {
+  const offset = this.bb!.__offset(this.bb_pos, 86);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : catUnRegistrationStatus.UNSPECIFIED;
+}
+
+/**
+ * State of registry as UNOOSA gives it, code or name. It may be another
+ * State than OWNER. Empty when the object is not registered.
+ */
+UN_STATE_OF_REGISTRY():string|null
+UN_STATE_OF_REGISTRY(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+UN_STATE_OF_REGISTRY(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 88);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Symbol of the UN document that registers the object, e.g.
+ * "ST/SG/SER.E/1142".
+ */
+UN_REGISTRATION_DOC():string|null
+UN_REGISTRATION_DOC(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+UN_REGISTRATION_DOC(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 90);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Date of registration with UNOOSA [year-month-day] (ISO 8601).
+ */
+UN_REGISTRATION_DATE():string|null
+UN_REGISTRATION_DATE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+UN_REGISTRATION_DATE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 92);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startCAT(builder:flatbuffers.Builder) {
-  builder.startObject(41);
+  builder.startObject(45);
 }
 
 static addObjectName(builder:flatbuffers.Builder, OBJECT_NAMEOffset:flatbuffers.Offset) {
@@ -658,6 +699,22 @@ static addOrbitClass(builder:flatbuffers.Builder, ORBIT_CLASS:catOrbitClass) {
   builder.addFieldInt8(40, ORBIT_CLASS, catOrbitClass.UNSPECIFIED);
 }
 
+static addUnRegistrationStatus(builder:flatbuffers.Builder, UN_REGISTRATION_STATUS:catUnRegistrationStatus) {
+  builder.addFieldInt8(41, UN_REGISTRATION_STATUS, catUnRegistrationStatus.UNSPECIFIED);
+}
+
+static addUnStateOfRegistry(builder:flatbuffers.Builder, UN_STATE_OF_REGISTRYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(42, UN_STATE_OF_REGISTRYOffset, 0);
+}
+
+static addUnRegistrationDoc(builder:flatbuffers.Builder, UN_REGISTRATION_DOCOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(43, UN_REGISTRATION_DOCOffset, 0);
+}
+
+static addUnRegistrationDate(builder:flatbuffers.Builder, UN_REGISTRATION_DATEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(44, UN_REGISTRATION_DATEOffset, 0);
+}
+
 static endCAT(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -671,7 +728,7 @@ static finishSizePrefixedCATBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$CAT', true);
 }
 
-static createCAT(builder:flatbuffers.Builder, OBJECT_NAMEOffset:flatbuffers.Offset, OBJECT_IDOffset:flatbuffers.Offset, NORAD_CAT_ID:number, OBJECT_TYPE:spaceObjectClass, OPS_STATUS_CODE:operationalState, OWNER:legacyCountryCode, LAUNCH_DATEOffset:flatbuffers.Offset, LAUNCH_SITEOffset:flatbuffers.Offset, DECAY_DATEOffset:flatbuffers.Offset, PERIOD:number, INCLINATION:number, APOGEE:number, PERIGEE:number, RCS:number, DATA_STATUS_CODE:dataAvailability, ORBIT_CENTEROffset:flatbuffers.Offset, ORBIT_TYPE:orbitRegime, DEPLOYMENT_DATEOffset:flatbuffers.Offset, MANEUVERABLE:boolean, SIZE:number, MASS:number, MASS_TYPE:massCategory, PAYLOADSOffset:flatbuffers.Offset, BUS_IDOffset:flatbuffers.Offset, CATALOG_URIOffset:flatbuffers.Offset, CATALOG_OBJECT_IDOffset:flatbuffers.Offset, PRODUCTSOffset:flatbuffers.Offset, PRODUCTS_AS_OFOffset:flatbuffers.Offset, RECOMMENDEDOffset:flatbuffers.Offset, ESTIMATED_DELTA_V_MPS:number, ESTIMATED_DELTA_V_UNC_MPS:number, HISTORICAL_DELTA_V_MPS:number, MANEUVER_COUNT:number, LAST_MANEUVER_EPOCHOffset:flatbuffers.Offset, DELTA_V_AS_OFOffset:flatbuffers.Offset, DELTA_V_PROVENANCEOffset:flatbuffers.Offset, CATALOG_SHORT_NAMEOffset:flatbuffers.Offset, MANUFACTURER_EPM_IDOffset:flatbuffers.Offset, OPERATIONAL_CONTROL_EPM_IDOffset:flatbuffers.Offset, FILING_GROUP_IDOffset:flatbuffers.Offset, ORBIT_CLASS:catOrbitClass):flatbuffers.Offset {
+static createCAT(builder:flatbuffers.Builder, OBJECT_NAMEOffset:flatbuffers.Offset, OBJECT_IDOffset:flatbuffers.Offset, NORAD_CAT_ID:number, OBJECT_TYPE:spaceObjectClass, OPS_STATUS_CODE:operationalState, OWNER:legacyCountryCode, LAUNCH_DATEOffset:flatbuffers.Offset, LAUNCH_SITEOffset:flatbuffers.Offset, DECAY_DATEOffset:flatbuffers.Offset, PERIOD:number, INCLINATION:number, APOGEE:number, PERIGEE:number, RCS:number, DATA_STATUS_CODE:dataAvailability, ORBIT_CENTEROffset:flatbuffers.Offset, ORBIT_TYPE:orbitRegime, DEPLOYMENT_DATEOffset:flatbuffers.Offset, MANEUVERABLE:boolean, SIZE:number, MASS:number, MASS_TYPE:massCategory, PAYLOADSOffset:flatbuffers.Offset, BUS_IDOffset:flatbuffers.Offset, CATALOG_URIOffset:flatbuffers.Offset, CATALOG_OBJECT_IDOffset:flatbuffers.Offset, PRODUCTSOffset:flatbuffers.Offset, PRODUCTS_AS_OFOffset:flatbuffers.Offset, RECOMMENDEDOffset:flatbuffers.Offset, ESTIMATED_DELTA_V_MPS:number, ESTIMATED_DELTA_V_UNC_MPS:number, HISTORICAL_DELTA_V_MPS:number, MANEUVER_COUNT:number, LAST_MANEUVER_EPOCHOffset:flatbuffers.Offset, DELTA_V_AS_OFOffset:flatbuffers.Offset, DELTA_V_PROVENANCEOffset:flatbuffers.Offset, CATALOG_SHORT_NAMEOffset:flatbuffers.Offset, MANUFACTURER_EPM_IDOffset:flatbuffers.Offset, OPERATIONAL_CONTROL_EPM_IDOffset:flatbuffers.Offset, FILING_GROUP_IDOffset:flatbuffers.Offset, ORBIT_CLASS:catOrbitClass, UN_REGISTRATION_STATUS:catUnRegistrationStatus, UN_STATE_OF_REGISTRYOffset:flatbuffers.Offset, UN_REGISTRATION_DOCOffset:flatbuffers.Offset, UN_REGISTRATION_DATEOffset:flatbuffers.Offset):flatbuffers.Offset {
   CAT.startCAT(builder);
   CAT.addObjectName(builder, OBJECT_NAMEOffset);
   CAT.addObjectId(builder, OBJECT_IDOffset);
@@ -714,6 +771,10 @@ static createCAT(builder:flatbuffers.Builder, OBJECT_NAMEOffset:flatbuffers.Offs
   CAT.addOperationalControlEpmId(builder, OPERATIONAL_CONTROL_EPM_IDOffset);
   CAT.addFilingGroupId(builder, FILING_GROUP_IDOffset);
   CAT.addOrbitClass(builder, ORBIT_CLASS);
+  CAT.addUnRegistrationStatus(builder, UN_REGISTRATION_STATUS);
+  CAT.addUnStateOfRegistry(builder, UN_STATE_OF_REGISTRYOffset);
+  CAT.addUnRegistrationDoc(builder, UN_REGISTRATION_DOCOffset);
+  CAT.addUnRegistrationDate(builder, UN_REGISTRATION_DATEOffset);
   return CAT.endCAT(builder);
 }
 
@@ -759,7 +820,11 @@ unpack(): CATT {
     this.MANUFACTURER_EPM_ID(),
     this.OPERATIONAL_CONTROL_EPM_ID(),
     this.FILING_GROUP_ID(),
-    this.ORBIT_CLASS()
+    this.ORBIT_CLASS(),
+    this.UN_REGISTRATION_STATUS(),
+    this.UN_STATE_OF_REGISTRY(),
+    this.UN_REGISTRATION_DOC(),
+    this.UN_REGISTRATION_DATE()
   );
 }
 
@@ -806,6 +871,10 @@ unpackTo(_o: CATT): void {
   _o.OPERATIONAL_CONTROL_EPM_ID = this.OPERATIONAL_CONTROL_EPM_ID();
   _o.FILING_GROUP_ID = this.FILING_GROUP_ID();
   _o.ORBIT_CLASS = this.ORBIT_CLASS();
+  _o.UN_REGISTRATION_STATUS = this.UN_REGISTRATION_STATUS();
+  _o.UN_STATE_OF_REGISTRY = this.UN_STATE_OF_REGISTRY();
+  _o.UN_REGISTRATION_DOC = this.UN_REGISTRATION_DOC();
+  _o.UN_REGISTRATION_DATE = this.UN_REGISTRATION_DATE();
 }
 }
 
@@ -851,7 +920,11 @@ constructor(
   public MANUFACTURER_EPM_ID: string|Uint8Array|null = null,
   public OPERATIONAL_CONTROL_EPM_ID: string|Uint8Array|null = null,
   public FILING_GROUP_ID: string|Uint8Array|null = null,
-  public ORBIT_CLASS: catOrbitClass = catOrbitClass.UNSPECIFIED
+  public ORBIT_CLASS: catOrbitClass = catOrbitClass.UNSPECIFIED,
+  public UN_REGISTRATION_STATUS: catUnRegistrationStatus = catUnRegistrationStatus.UNSPECIFIED,
+  public UN_STATE_OF_REGISTRY: string|Uint8Array|null = null,
+  public UN_REGISTRATION_DOC: string|Uint8Array|null = null,
+  public UN_REGISTRATION_DATE: string|Uint8Array|null = null
 ){}
 
 
@@ -877,6 +950,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const MANUFACTURER_EPM_ID = (this.MANUFACTURER_EPM_ID !== null ? builder.createString(this.MANUFACTURER_EPM_ID!) : 0);
   const OPERATIONAL_CONTROL_EPM_ID = (this.OPERATIONAL_CONTROL_EPM_ID !== null ? builder.createString(this.OPERATIONAL_CONTROL_EPM_ID!) : 0);
   const FILING_GROUP_ID = (this.FILING_GROUP_ID !== null ? builder.createString(this.FILING_GROUP_ID!) : 0);
+  const UN_STATE_OF_REGISTRY = (this.UN_STATE_OF_REGISTRY !== null ? builder.createString(this.UN_STATE_OF_REGISTRY!) : 0);
+  const UN_REGISTRATION_DOC = (this.UN_REGISTRATION_DOC !== null ? builder.createString(this.UN_REGISTRATION_DOC!) : 0);
+  const UN_REGISTRATION_DATE = (this.UN_REGISTRATION_DATE !== null ? builder.createString(this.UN_REGISTRATION_DATE!) : 0);
 
   return CAT.createCAT(builder,
     OBJECT_NAME,
@@ -919,7 +995,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     MANUFACTURER_EPM_ID,
     OPERATIONAL_CONTROL_EPM_ID,
     FILING_GROUP_ID,
-    this.ORBIT_CLASS
+    this.ORBIT_CLASS,
+    this.UN_REGISTRATION_STATUS,
+    UN_STATE_OF_REGISTRY,
+    UN_REGISTRATION_DOC,
+    UN_REGISTRATION_DATE
   );
 }
 }

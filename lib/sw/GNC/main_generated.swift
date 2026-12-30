@@ -119,6 +119,56 @@ public enum gncGateStatus: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
 }
 
 
+///  Who decides what the spacecraft does next. Append new values only; $MNV
+///  carries the same ordinals in AUTONOMY_LEVEL.
+public enum gncAutonomyLevel: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated.
+  case unspecified = 0
+  ///  The ground computes and commands each action.
+  case groundCommanded = 1
+  ///  The spacecraft runs a sequence the ground computed.
+  case onboardSequenced = 2
+  ///  The spacecraft computes its actions and the ground can stop them.
+  case supervisedAutonomy = 3
+  ///  The spacecraft computes and executes with no ground in the loop.
+  case fullOnboardAutonomy = 4
+
+  public static var max: gncAutonomyLevel { return .fullOnboardAutonomy }
+  public static var min: gncAutonomyLevel { return .unspecified }
+}
+
+
+///  A sensor or measurement the navigation solution uses. Append new values only.
+public enum gncNavSensorType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated.
+  case unspecified = 0
+  case starTracker = 1
+  ///  Center of brightness of the target body in a camera image.
+  case opticalCentroid = 2
+  ///  Surface landmarks in a camera image (terrain relative navigation).
+  case opticalLandmarkTrn = 3
+  case lidarAltimeter = 4
+  ///  Range and Doppler from ground stations.
+  case radiometricGround = 5
+  ///  Radio ranging to another spacecraft.
+  case rfIntersatellite = 6
+  ///  Polarization of skylight.
+  case celestialPolarization = 7
+  case inertialImu = 8
+  ///  Camera and inertial measurements in one filter.
+  case fusedOpticalInertial = 9
+
+  public static var max: gncNavSensorType { return .fusedOpticalInertial }
+  public static var min: gncNavSensorType { return .unspecified }
+}
+
+
 ///  An assignment on one spacecraft. These are simulation events and loads,
 ///  independent of the vehicle's attitude controller and commanded burns.
 public enum gncBindingRole: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
@@ -778,6 +828,9 @@ public struct GNC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SAFETY_EVIDENCE: VOffset = 60
     static let CHECKPOINT_BYTES: VOffset = 62
     static let BINDING_CONTEXT: VOffset = 64
+    static let AUTONOMY_LEVEL: VOffset = 66
+    static let NAV_SENSOR_TYPES: VOffset = 68
+    static let TARGET_BODY_ID: VOffset = 70
   }
 
   public var INVOCATION_ID: String? { let o = _accessor.offset(VT.INVOCATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
@@ -821,7 +874,15 @@ public struct GNC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public func withUnsafePointerToCheckpointBytes<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.CHECKPOINT_BYTES, body: body) }
   ///  Optional external simulation bindings. Absent when none are configured.
   public var BINDING_CONTEXT: GNCBindingContext? { let o = _accessor.offset(VT.BINDING_CONTEXT); return o == 0 ? nil : GNCBindingContext(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startGNC(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 31) }
+  ///  Who decides what the spacecraft does next.
+  public var AUTONOMY_LEVEL: gncAutonomyLevel { let o = _accessor.offset(VT.AUTONOMY_LEVEL); return o == 0 ? .unspecified : gncAutonomyLevel(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Sensors the navigation solution of this invocation uses. Absent = not stated.
+  public var NAV_SENSOR_TYPES: FlatbufferVector<gncNavSensorType> { return _accessor.vector(at: VT.NAV_SENSOR_TYPES, byteSize: 1) }
+  ///  Body the spacecraft operates at or navigates by, e.g. "65803 Didymos",
+  ///  "Dimorphos". Empty = not stated.
+  public var TARGET_BODY_ID: String? { let o = _accessor.offset(VT.TARGET_BODY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TARGET_BODY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TARGET_BODY_ID) }
+  public static func startGNC(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 34) }
   public static func add(INVOCATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INVOCATION_ID, at: VT.INVOCATION_ID) }
   public static func add(OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_ID, at: VT.OBJECT_ID) }
   public static func add(STACK_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STACK_ID, at: VT.STACK_ID) }
@@ -855,6 +916,9 @@ public struct GNC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(SAFETY_EVIDENCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SAFETY_EVIDENCE, at: VT.SAFETY_EVIDENCE) }
   public static func addVectorOf(CHECKPOINT_BYTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CHECKPOINT_BYTES, at: VT.CHECKPOINT_BYTES) }
   public static func add(BINDING_CONTEXT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BINDING_CONTEXT, at: VT.BINDING_CONTEXT) }
+  public static func add(AUTONOMY_LEVEL: gncAutonomyLevel, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AUTONOMY_LEVEL.rawValue, def: 0, at: VT.AUTONOMY_LEVEL) }
+  public static func addVectorOf(NAV_SENSOR_TYPES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAV_SENSOR_TYPES, at: VT.NAV_SENSOR_TYPES) }
+  public static func add(TARGET_BODY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_BODY_ID, at: VT.TARGET_BODY_ID) }
   public static func endGNC(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createGNC(
     _ fbb: inout FlatBufferBuilder,
@@ -888,7 +952,10 @@ public struct GNC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     TRANSITIONSVectorOffset TRANSITIONS: Offset = Offset(),
     SAFETY_EVIDENCEVectorOffset SAFETY_EVIDENCE: Offset = Offset(),
     CHECKPOINT_BYTESVectorOffset CHECKPOINT_BYTES: Offset = Offset(),
-    BINDING_CONTEXTOffset BINDING_CONTEXT: Offset = Offset()
+    BINDING_CONTEXTOffset BINDING_CONTEXT: Offset = Offset(),
+    AUTONOMY_LEVEL: gncAutonomyLevel = .unspecified,
+    NAV_SENSOR_TYPESVectorOffset NAV_SENSOR_TYPES: Offset = Offset(),
+    TARGET_BODY_IDOffset TARGET_BODY_ID: Offset = Offset()
   ) -> Offset {
     let __start = GNC.startGNC(&fbb)
     GNC.add(INVOCATION_ID: INVOCATION_ID, &fbb)
@@ -922,6 +989,9 @@ public struct GNC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     GNC.addVectorOf(SAFETY_EVIDENCE: SAFETY_EVIDENCE, &fbb)
     GNC.addVectorOf(CHECKPOINT_BYTES: CHECKPOINT_BYTES, &fbb)
     GNC.add(BINDING_CONTEXT: BINDING_CONTEXT, &fbb)
+    GNC.add(AUTONOMY_LEVEL: AUTONOMY_LEVEL, &fbb)
+    GNC.addVectorOf(NAV_SENSOR_TYPES: NAV_SENSOR_TYPES, &fbb)
+    GNC.add(TARGET_BODY_ID: TARGET_BODY_ID, &fbb)
     return GNC.endGNC(&fbb, start: __start)
   }
 
@@ -958,6 +1028,9 @@ public struct GNC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SAFETY_EVIDENCE, fieldName: "SAFETY_EVIDENCE", required: false, type: ForwardOffset<Vector<ForwardOffset<GNCSafetyEvidence>, GNCSafetyEvidence>>.self)
     try _v.visit(field: VT.CHECKPOINT_BYTES, fieldName: "CHECKPOINT_BYTES", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
     try _v.visit(field: VT.BINDING_CONTEXT, fieldName: "BINDING_CONTEXT", required: false, type: ForwardOffset<GNCBindingContext>.self)
+    try _v.visit(field: VT.AUTONOMY_LEVEL, fieldName: "AUTONOMY_LEVEL", required: false, type: gncAutonomyLevel.self)
+    try _v.visit(field: VT.NAV_SENSOR_TYPES, fieldName: "NAV_SENSOR_TYPES", required: false, type: ForwardOffset<Vector<gncNavSensorType, gncNavSensorType>>.self)
+    try _v.visit(field: VT.TARGET_BODY_ID, fieldName: "TARGET_BODY_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

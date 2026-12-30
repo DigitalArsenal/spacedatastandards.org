@@ -436,8 +436,122 @@ func (rcv *PNLPanel) MutateLiftCoefficient(n float64) bool {
 	return rcv.MutateLIFT_COEFFICIENT(n)
 }
 
+/// Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The
+/// area exposed to drag and radiation pressure is AREA_M2 times this.
+/// Default 1: a panel that states nothing is at its full size. Applies
+/// wherever EXTENSION_SCHEDULE is absent.
+func (rcv *PNLPanel) EXTENSION_FRACTION() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 1.0
+}
+
+func (rcv *PNLPanel) ExtensionFraction() float64 {
+	return rcv.EXTENSION_FRACTION()
+}
+
+/// Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The
+/// area exposed to drag and radiation pressure is AREA_M2 times this.
+/// Default 1: a panel that states nothing is at its full size. Applies
+/// wherever EXTENSION_SCHEDULE is absent.
+func (rcv *PNLPanel) MutateEXTENSION_FRACTION(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(36, n)
+}
+
+func (rcv *PNLPanel) MutateExtensionFraction(n float64) bool {
+	return rcv.MutateEXTENSION_FRACTION(n)
+}
+
+/// Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly
+/// increasing. Absent for a panel whose extension does not change.
+func (rcv *PNLPanel) EXTENSION_EPOCHS_S(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *PNLPanel) ExtensionEpochsS(j int) float64 {
+	return rcv.EXTENSION_EPOCHS_S(j)
+}
+
+func (rcv *PNLPanel) EXTENSION_EPOCHS_SLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PNLPanel) ExtensionEpochsSLength() int {
+	return rcv.EXTENSION_EPOCHS_SLength()
+}
+
+/// Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly
+/// increasing. Absent for a panel whose extension does not change.
+func (rcv *PNLPanel) MutateEXTENSION_EPOCHS_S(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *PNLPanel) MutateExtensionEpochsS(j int, n float64) bool {
+	return rcv.MutateEXTENSION_EPOCHS_S(j, n)
+}
+
+/// Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same
+/// length. Linear between two entries; the first holds before the schedule
+/// and the last after it.
+func (rcv *PNLPanel) EXTENSION_SCHEDULE(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *PNLPanel) ExtensionSchedule(j int) float64 {
+	return rcv.EXTENSION_SCHEDULE(j)
+}
+
+func (rcv *PNLPanel) EXTENSION_SCHEDULELength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PNLPanel) ExtensionScheduleLength() int {
+	return rcv.EXTENSION_SCHEDULELength()
+}
+
+/// Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same
+/// length. Linear between two entries; the first holds before the schedule
+/// and the last after it.
+func (rcv *PNLPanel) MutateEXTENSION_SCHEDULE(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *PNLPanel) MutateExtensionSchedule(j int, n float64) bool {
+	return rcv.MutateEXTENSION_SCHEDULE(j, n)
+}
+
 func PNLPanelStart(builder *flatbuffers.Builder) {
-	builder.StartObject(16)
+	builder.StartObject(19)
 }
 func PNLPanelAddPANEL_ID(builder *flatbuffers.Builder, PANEL_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(PANEL_ID), 0)
@@ -546,6 +660,36 @@ func PNLPanelAddLIFT_COEFFICIENT(builder *flatbuffers.Builder, LIFT_COEFFICIENT 
 }
 func PNLPanelAddLiftCoefficient(builder *flatbuffers.Builder, LIFT_COEFFICIENT float64) {
 	PNLPanelAddLIFT_COEFFICIENT(builder, LIFT_COEFFICIENT)
+}
+func PNLPanelAddEXTENSION_FRACTION(builder *flatbuffers.Builder, EXTENSION_FRACTION float64) {
+	builder.PrependFloat64Slot(16, EXTENSION_FRACTION, 1.0)
+}
+func PNLPanelAddExtensionFraction(builder *flatbuffers.Builder, EXTENSION_FRACTION float64) {
+	PNLPanelAddEXTENSION_FRACTION(builder, EXTENSION_FRACTION)
+}
+func PNLPanelAddEXTENSION_EPOCHS_S(builder *flatbuffers.Builder, EXTENSION_EPOCHS_S flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(17, flatbuffers.UOffsetT(EXTENSION_EPOCHS_S), 0)
+}
+func PNLPanelAddExtensionEpochsS(builder *flatbuffers.Builder, EXTENSION_EPOCHS_S flatbuffers.UOffsetT) {
+	PNLPanelAddEXTENSION_EPOCHS_S(builder, EXTENSION_EPOCHS_S)
+}
+func PNLPanelStartEXTENSION_EPOCHS_SVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func PNLPanelStartExtensionEpochsSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PNLPanelStartEXTENSION_EPOCHS_SVector(builder, numElems)
+}
+func PNLPanelAddEXTENSION_SCHEDULE(builder *flatbuffers.Builder, EXTENSION_SCHEDULE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(18, flatbuffers.UOffsetT(EXTENSION_SCHEDULE), 0)
+}
+func PNLPanelAddExtensionSchedule(builder *flatbuffers.Builder, EXTENSION_SCHEDULE flatbuffers.UOffsetT) {
+	PNLPanelAddEXTENSION_SCHEDULE(builder, EXTENSION_SCHEDULE)
+}
+func PNLPanelStartEXTENSION_SCHEDULEVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func PNLPanelStartExtensionScheduleVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PNLPanelStartEXTENSION_SCHEDULEVector(builder, numElems)
 }
 func PNLPanelEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

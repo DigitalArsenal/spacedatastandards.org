@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.396.0+1798566153427",
+  version: "1.397.0+1798604189834",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -4537,8 +4537,8 @@ file_identifier "$CAR";`,
       ]
     },
     CAT: {
-      IDL: `// Hash: 2b322d4341853b68767b04687cd9c27130150f97d8c76be4c1b639e0dafbfbd9
-// Version: 1.0.13
+      IDL: `// Hash: 68bfef31308ec789967747d7de15969bf3842a3c71df10dd1b224e0da0d59f21
+// Version: 1.0.14
 // -----------------------------------END_HEADER
 include "../PLD/main.fbs";
 include "../LCC/main.fbs";
@@ -4598,6 +4598,23 @@ enum catOrbitClass: byte {
   CYCLER = 15,
   RESONANT_MULTIBODY = 16,
   HELIOCENTRIC = 17
+}
+
+/// Standing of the object under the UN Registration Convention, as the UNOOSA
+/// register shows it. ORDINALS ARE WIRE VALUES. Append new values only.
+enum catUnRegistrationStatus: byte {
+  /// Not checked, or not stated.
+  UNSPECIFIED = 0,
+  /// Found in the register.
+  REGISTERED = 1,
+  /// Looked for in the register and not found. The register lags launches, so
+  /// this is not by itself a breach of the Convention.
+  UNREGISTERED = 2,
+  /// The State of registry has said it will notify the UN, or its notification
+  /// is not published yet.
+  PENDING_NOTIFICATION = 3,
+  /// Debris, which States do not register one by one.
+  EXEMPT_DEBRIS = 4
 }
 
 enum dataAvailability: byte {
@@ -4803,6 +4820,16 @@ table CAT {
   FILING_GROUP_ID: string;
   /// High-level orbital regime or multi-body orbit family classification.
   ORBIT_CLASS: catOrbitClass = UNSPECIFIED;
+  /// Standing under the UN Registration Convention.
+  UN_REGISTRATION_STATUS: catUnRegistrationStatus = UNSPECIFIED;
+  /// State of registry as UNOOSA gives it, code or name. It may be another
+  /// State than OWNER. Empty when the object is not registered.
+  UN_STATE_OF_REGISTRY: string;
+  /// Symbol of the UN document that registers the object, e.g.
+  /// "ST/SG/SER.E/1142".
+  UN_REGISTRATION_DOC: string;
+  /// Date of registration with UNOOSA [year-month-day] (ISO 8601).
+  UN_REGISTRATION_DATE: string;
 }
 
 root_type CAT;
@@ -16195,8 +16222,8 @@ file_identifier "$GLX";`,
       ]
     },
     GNC: {
-      IDL: `// Hash: ec43bb72fa8434e8c5ba06d9a5dd0d84f6e7321656f88aaeaadbdf7d8b566f32
-// Version: 1.326.2
+      IDL: `// Hash: 416c8fad4e82e6535e5829b2eaf8dc9c2f6027192a641da276657a921fab40b7
+// Version: 1.326.3
 // -----------------------------------END_HEADER
 // Closed-Loop Guidance, Navigation and Control Boundary (GNC)
 //
@@ -16273,6 +16300,42 @@ enum gncGateStatus : byte {
   OVERRIDDEN_KEEP_OUT = 3,
   ABORT_SAFE_HOLD = 4,
   ABORT_PASSIVE_RETREAT = 5
+}
+
+/// Who decides what the spacecraft does next. Append new values only; $MNV
+/// carries the same ordinals in AUTONOMY_LEVEL.
+enum gncAutonomyLevel : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// The ground computes and commands each action.
+  GROUND_COMMANDED = 1,
+  /// The spacecraft runs a sequence the ground computed.
+  ONBOARD_SEQUENCED = 2,
+  /// The spacecraft computes its actions and the ground can stop them.
+  SUPERVISED_AUTONOMY = 3,
+  /// The spacecraft computes and executes with no ground in the loop.
+  FULL_ONBOARD_AUTONOMY = 4
+}
+
+/// A sensor or measurement the navigation solution uses. Append new values only.
+enum gncNavSensorType : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  STAR_TRACKER = 1,
+  /// Center of brightness of the target body in a camera image.
+  OPTICAL_CENTROID = 2,
+  /// Surface landmarks in a camera image (terrain relative navigation).
+  OPTICAL_LANDMARK_TRN = 3,
+  LIDAR_ALTIMETER = 4,
+  /// Range and Doppler from ground stations.
+  RADIOMETRIC_GROUND = 5,
+  /// Radio ranging to another spacecraft.
+  RF_INTERSATELLITE = 6,
+  /// Polarization of skylight.
+  CELESTIAL_POLARIZATION = 7,
+  INERTIAL_IMU = 8,
+  /// Camera and inertial measurements in one filter.
+  FUSED_OPTICAL_INERTIAL = 9
 }
 
 /// One priority transition rule in the onboard mission executive.
@@ -16445,6 +16508,13 @@ table GNC {
   CHECKPOINT_BYTES: [ubyte];
   /// Optional external simulation bindings. Absent when none are configured.
   BINDING_CONTEXT: GNCBindingContext;
+  /// Who decides what the spacecraft does next.
+  AUTONOMY_LEVEL: gncAutonomyLevel = UNSPECIFIED;
+  /// Sensors the navigation solution of this invocation uses. Absent = not stated.
+  NAV_SENSOR_TYPES: [gncNavSensorType];
+  /// Body the spacecraft operates at or navigates by, e.g. "65803 Didymos",
+  /// "Dimorphos". Empty = not stated.
+  TARGET_BODY_ID: string;
 }
 
 root_type GNC;
@@ -17157,7 +17227,167 @@ file_identifier "$GNP";`,
       ]
     },
     GVH: {
-      IDL: '// Hash: 4ef04db9e5a6af9d0fb49bf13674e160bfe1ae5c37bf70f9fcafeb089fb36234\n// Version: 0.0.2\n// -----------------------------------END_HEADER\nenum VehicleType : byte {\n  MBT = 0,                // Main Battle Tank\n  LIGHT_TANK = 1,         // Light tank\n  IFV = 2,                // Infantry Fighting Vehicle\n  APC = 3,                // Armored Personnel Carrier\n  SPAA = 4,               // Self-propelled anti-aircraft\n  SPG = 5,                // Self-propelled gun\n  MLRS = 6,               // Multiple launch rocket system\n  RECON = 7,              // Reconnaissance vehicle\n  TRUCK = 8,              // Cargo truck\n  JEEP = 9,               // Light utility vehicle\n  MRAP = 10,              // Mine-resistant vehicle\n  ENGINEERING = 11,       // Engineering vehicle\n  RECOVERY = 12,          // Recovery vehicle\n  AAA = 13,               // Anti-aircraft artillery\n  SAM = 14,               // Surface-to-air missile\n  RADAR = 15,             // Radar vehicle\n}\n\nenum DriveType : byte {\n  TRACKED = 0,\n  WHEELED_4X4 = 1,\n  WHEELED_6X6 = 2,\n  WHEELED_8X8 = 3,\n  HALF_TRACK = 4,\n}\n\nenum GVHEngineType : byte {\n  DIESEL = 0,\n  GASOLINE = 1,\n  GAS_TURBINE = 2,\n  MULTIFUEL = 3,\n  HYBRID = 4,\n  ELECTRIC = 5,\n}\n\n/// Ground Vehicles\ntable GVH {\n  POSITION_X:double;\n  POSITION_Y:double;\n  POSITION_Z:double;\n  VELOCITY_X:double;\n  VELOCITY_Y:double;\n  VELOCITY_Z:double;\n  ATTITUDE_X:double;\n  ATTITUDE_Y:double;\n  ATTITUDE_Z:double;\n  ATTITUDE_W:double;\n  OMEGA_X:double;\n  OMEGA_Y:double;\n  OMEGA_Z:double;\n  SPEED:float;\n  HEADING:float;\n  LATERAL_G:float;\n  LONGITUDINAL_G:float;\n  TURRET:string;\n  DRIVETRAIN:string;\n  SUSPENSION_LF:string;\n  SUSPENSION_RF:string;\n  SUSPENSION_LR:string;\n  SUSPENSION_RR:string;\n  VEHICLE_TYPE:ubyte;\n  DRIVE_TYPE:ubyte;\n  ENGINE_RUNNING:ubyte;\n  LIGHTS:ubyte;\n  FUEL_LEVEL:float;\n}\n\nroot_type GVH;\nfile_identifier "$GVH";',
+      IDL: `// Hash: e5aba86a130a3d63c24ec5e072c6bb7bf82698aea649296791260f2074fb7dd6
+// Version: 0.0.3
+// -----------------------------------END_HEADER
+enum VehicleType : byte {
+  MBT = 0,                // Main Battle Tank
+  LIGHT_TANK = 1,         // Light tank
+  IFV = 2,                // Infantry Fighting Vehicle
+  APC = 3,                // Armored Personnel Carrier
+  SPAA = 4,               // Self-propelled anti-aircraft
+  SPG = 5,                // Self-propelled gun
+  MLRS = 6,               // Multiple launch rocket system
+  RECON = 7,              // Reconnaissance vehicle
+  TRUCK = 8,              // Cargo truck
+  JEEP = 9,               // Light utility vehicle
+  MRAP = 10,              // Mine-resistant vehicle
+  ENGINEERING = 11,       // Engineering vehicle
+  RECOVERY = 12,          // Recovery vehicle
+  AAA = 13,               // Anti-aircraft artillery
+  SAM = 14,               // Surface-to-air missile
+  RADAR = 15,             // Radar vehicle
+  LUNAR_TERRAIN_VEHICLE = 16, // Lunar Terrain Vehicle: carries crew, and drives without them
+  PLANETARY_ROVER = 17,   // Robotic planetary surface rover
+}
+
+enum DriveType : byte {
+  TRACKED = 0,
+  WHEELED_4X4 = 1,
+  WHEELED_6X6 = 2,
+  WHEELED_8X8 = 3,
+  HALF_TRACK = 4,
+  WHEELED_4X4_ALL_STEER = 5,    // Four driven wheels, all four steered
+  WHEELED_6X6_ROCKER_BOGIE = 6, // Six driven wheels on a rocker-bogie suspension
+}
+
+enum GVHEngineType : byte {
+  DIESEL = 0,
+  GASOLINE = 1,
+  GAS_TURBINE = 2,
+  MULTIFUEL = 3,
+  HYBRID = 4,
+  ELECTRIC = 5,
+}
+
+/// Where the vehicle's power comes from. GVHEngineType is the machine that
+/// drives it. Append new values only.
+enum gvhPowerSource : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Fuel burned in an engine
+  FUEL_INTERNAL_COMBUSTION = 1,
+  /// Battery charged elsewhere
+  BATTERY = 2,
+  /// Battery charged by the vehicle's own solar array
+  SOLAR_BATTERY = 3,
+  /// Radioisotope thermoelectric generator
+  RTG_RADIOISOTOPE = 4,
+  /// Fission reactor
+  NUCLEAR_FISSION = 5,
+  /// Engine and battery together
+  HYBRID_ELECTRIC = 6
+}
+
+/// Who drives the vehicle. Append new values only.
+enum gvhControlMode : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Driven by crew aboard
+  CREWED = 1,
+  /// Driven by an operator elsewhere
+  TELEOPERATED = 2,
+  /// Drives itself
+  AUTONOMOUS = 3,
+  /// Drives itself while an operator watches and can take over
+  SUPERVISED_AUTONOMY = 4
+}
+
+/// What the vehicle's position and heading rest on. Append new values only.
+enum gvhNavSolutionSource : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Satellite navigation
+  GNSS = 1,
+  /// Cameras matched to the terrain
+  VISION_TERRAIN_RELATIVE = 2,
+  /// Radio beacon on a lander
+  LANDER_BEACON = 3,
+  /// Navigation signals of a LunaNet relay
+  LUNANET_RELAY = 4,
+  /// Wheel odometry and inertial sensors from a known start
+  DEAD_RECKONING = 5,
+  /// Sun, stars or the polarization of the sky
+  CELESTIAL_POLARIZATION = 6,
+  /// Several of these together
+  FUSED_MULTI_SENSOR = 7
+}
+
+/// How far the vehicle's development has come. Append new values only.
+enum gvhDevelopmentStatus : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  CONCEPT = 1,
+  PROTOTYPE = 2,
+  IN_DEVELOPMENT = 3,
+  QUALIFIED = 4,
+  OPERATIONAL = 5,
+  RETIRED = 6
+}
+
+/// Ground Vehicles
+table GVH {
+  POSITION_X:double;
+  POSITION_Y:double;
+  POSITION_Z:double;
+  VELOCITY_X:double;
+  VELOCITY_Y:double;
+  VELOCITY_Z:double;
+  ATTITUDE_X:double;
+  ATTITUDE_Y:double;
+  ATTITUDE_Z:double;
+  ATTITUDE_W:double;
+  OMEGA_X:double;
+  OMEGA_Y:double;
+  OMEGA_Z:double;
+  SPEED:float;
+  HEADING:float;
+  LATERAL_G:float;
+  LONGITUDINAL_G:float;
+  TURRET:string;
+  DRIVETRAIN:string;
+  SUSPENSION_LF:string;
+  SUSPENSION_RF:string;
+  SUSPENSION_LR:string;
+  SUSPENSION_RR:string;
+  VEHICLE_TYPE:ubyte;
+  DRIVE_TYPE:ubyte;
+  ENGINE_RUNNING:ubyte;
+  LIGHTS:ubyte;
+  FUEL_LEVEL:float;
+  /// Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".
+  /// Empty = Earth.
+  CENTRAL_BODY:string;
+  /// Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",
+  /// "MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.
+  REFERENCE_FRAME:string;
+  /// Where the vehicle's power comes from.
+  POWER_SOURCE:gvhPowerSource = UNSPECIFIED;
+  /// Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.
+  BATTERY_SOC:float = nan;
+  /// Who drives the vehicle.
+  CONTROL_MODE:gvhControlMode = UNSPECIFIED;
+  /// Number of crew aboard.
+  CREW_ONBOARD:uint8 = 0;
+  /// What the position and heading rest on. The fix itself, with its
+  /// accuracies, is a $PNT.
+  NAV_SOLUTION_SOURCE:gvhNavSolutionSource = UNSPECIFIED;
+  /// How far the vehicle's development has come.
+  DEVELOPMENT_STATUS:gvhDevelopmentStatus = UNSPECIFIED;
+}
+
+root_type GVH;
+file_identifier "$GVH";`,
       files: [
         "./dist/GVH/GVH.cpp.tar.gz",
         "./dist/GVH/GVH.cs.tar.gz",
@@ -21580,8 +21810,8 @@ file_identifier "$MLS";`,
       ]
     },
     MNV: {
-      IDL: `// Hash: 34a57c0118466c0f509393859763c410ce930f6c73c7bbb0d4bc19cbb6c98702
-// Version: 0.0.6
+      IDL: `// Hash: 534b50f45308459ddc3550f9a9f690bdb340c2986da2fd01b550a2105bd4ce17
+// Version: 0.0.7
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 
@@ -21778,6 +22008,12 @@ table MNV {
   EXECUTION_SIGMA_POINTING_FIXED:double = nan;
   /// Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.
   EXECUTION_SIGMA_POINTING_PROPORTIONAL:double = nan;
+  /// True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.
+  AUTONOMOUSLY_COMPUTED:bool = false;
+  /// Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.
+  AUTONOMY_LEVEL:uint8 = 0;
+  /// Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
+  NAV_SENSOR_SOURCE:string;
 }
 
 root_type MNV;
@@ -27768,8 +28004,8 @@ file_identifier "$OMM";`,
       ]
     },
     OOE: {
-      IDL: `// Hash: 036ccc2aa5de2a89a95d8d577ab80ef19781432319c68a4c00d6c1d28c6585f8
-// Version: 0.0.4
+      IDL: `// Hash: 18300f5017f2647e2f714d95737bb2de2c1ac07a98945f1e520c69f3a9d4ed4e
+// Version: 0.0.5
 // -----------------------------------END_HEADER
 enum eventCategory : byte {
   ANOMALY,
@@ -27805,7 +28041,11 @@ enum eventCategory : byte {
   /// A spacecraft is berthed to a station by an arm
   BERTH = 19,
   /// A berthed spacecraft leaves
-  UNBERTH = 20
+  UNBERTH = 20,
+  /// A deployable appendage such as a solar array is retracted or stowed
+  RETRACTION = 21,
+  /// A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far
+  PARTIAL_DEPLOYMENT = 22
 }
 
 enum eventResult : byte {
@@ -27993,6 +28233,9 @@ table OOE {
   NEXT_UPDATE_DUE:string;
   /// Where the event was read: a citation or an address
   SOURCE_CITATION:string;
+  /// Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for
+  /// DEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated
+  EXTENSION_FRACTION:double = nan;
 }
 
 root_type OOE;
@@ -32743,8 +32986,8 @@ file_identifier "$PLN";`,
       ]
     },
     PNL: {
-      IDL: `// Hash: 55baeeeed3678384156e004268dffa1e09bc51e0ecf311713f92e04db6afc978
-// Version: 1.166.1
+      IDL: `// Hash: 460a1f9c3e9df7e63e05b7eabfdd769c6c6429441da78ee55ec57033f7b5a62e
+// Version: 1.166.2
 // -----------------------------------END_HEADER
 /// How a panel is oriented over time. Append new values only; never reorder or
 /// reuse existing values.
@@ -32823,6 +33066,21 @@ table PNLPanel {
   /// Positive lift points away from the outward normal in the plane normal
   /// to the relative velocity. Zero means no lift. Default zero.
   LIFT_COEFFICIENT: double = 0;
+
+  /// Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The
+  /// area exposed to drag and radiation pressure is AREA_M2 times this.
+  /// Default 1: a panel that states nothing is at its full size. Applies
+  /// wherever EXTENSION_SCHEDULE is absent.
+  EXTENSION_FRACTION: double = 1.0;
+
+  /// Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly
+  /// increasing. Absent for a panel whose extension does not change.
+  EXTENSION_EPOCHS_S: [double];
+
+  /// Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same
+  /// length. Linear between two entries; the first holds before the schedule
+  /// and the last after it.
+  EXTENSION_SCHEDULE: [double];
 }
 
 /// Parameters for estimating an exterior panel model from a source mesh.
@@ -32930,6 +33188,185 @@ file_identifier "$PNL";`,
         "./dist/PNM/PNM.rs.tar.gz",
         "./dist/PNM/PNM.sw.tar.gz",
         "./dist/PNM/PNM.ts.tar.gz"
+      ]
+    },
+    PNT: {
+      IDL: `// Hash: 3227eda73fc776533cf9d4bcd7370040dbc03191254d8383330fa5983f044ef7
+// Version: 1.396.0
+// -----------------------------------END_HEADER
+// Alternative-PNT Navigation Fix (PNT)
+// Description
+// One position, heading and attitude fix of one platform, and what it rests
+// on: stars, Sun, Moon, the polarization of the sky, the magnetic field,
+// inertial sensors, cameras, terrain, radio signals of opportunity, satellite
+// navigation, or several of these fused. It is made for navigation where GNSS
+// is jammed, spoofed or denied, so it also says what GNSS was doing and what
+// the sky was like at the fix.
+//
+// A fix may give only some quantities: a sky-polarization sensor gives a
+// heading and no position. Every number that is not stated is NaN, so 0 is
+// always data. Every accuracy is 1 sigma. Units are SI and named in the field;
+// angles are in degrees.
+//
+// The platform's own state stays in its record ($GVH, $ACR, $NAV); $GNC is the
+// boundary of spacecraft flight software; $EWR describes the jammer.
+
+/// What a fix rests on. Append new values only.
+enum pntSourceType : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// Satellite navigation.
+  GNSS = 1,
+  /// Star tracking.
+  CELESTIAL_STAR = 2,
+  /// Direction of the Sun.
+  CELESTIAL_SUN = 3,
+  /// Direction of the Moon.
+  CELESTIAL_MOON = 4,
+  /// Polarization pattern of skylight.
+  SKY_POLARIZATION = 5,
+  /// Magnetic field: compass or anomaly map.
+  MAGNETIC = 6,
+  /// Inertial sensors from a known start.
+  INERTIAL = 7,
+  /// Camera images: visual odometry or matched features.
+  VISION_OPTICAL = 8,
+  /// Terrain heights or images matched to a map.
+  TERRAIN_RELATIVE = 9,
+  /// Radio signals that were not sent for navigation.
+  RF_OPPORTUNITY = 10,
+  /// Several sources in one solution; CONTRIBUTING_SOURCES lists them.
+  FUSED = 11
+}
+
+/// State of GNSS at the platform. Append new values only.
+enum pntGnssStatus : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  AVAILABLE = 1,
+  /// Usable with reduced accuracy.
+  DEGRADED = 2,
+  /// Drowned out by interference.
+  JAMMED = 3,
+  /// Counterfeit signals present.
+  SPOOFED = 4,
+  /// No signal, whatever the cause.
+  DENIED = 5
+}
+
+/// Light of the sky by the Sun's elevation at the platform. Append new values
+/// only.
+enum pntTwilightPhase : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// Sun above the horizon.
+  DAYLIGHT = 1,
+  /// Sun 0 to 6 deg below the horizon.
+  CIVIL_TWILIGHT = 2,
+  /// Sun 6 to 12 deg below the horizon.
+  NAUTICAL_TWILIGHT = 3,
+  /// Sun 12 to 18 deg below the horizon.
+  ASTRONOMICAL_TWILIGHT = 4,
+  /// Sun more than 18 deg below the horizon.
+  NIGHT = 5
+}
+
+/// Whether the source gave a usable fix. Append new values only.
+enum pntFixAvailability : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  AVAILABLE = 1,
+  /// Usable outside its rated accuracy.
+  DEGRADED = 2,
+  /// The source was tried and gave no fix.
+  UNAVAILABLE = 3
+}
+
+/// Alternative-PNT Navigation Fix
+table PNT {
+  /// Unique identifier of the fix.
+  ID: string;
+  /// Entity or platform that carries the navigation sensor.
+  PLATFORM_ID: string;
+  /// Navigation sensor that made the fix, e.g. the identifier of a SkyPASS unit.
+  SENSOR_ID: string;
+  /// Instant of the fix, ISO 8601 UTC.
+  EPOCH: string;
+  /// What the fix rests on.
+  SOURCE_TYPE: pntSourceType = UNSPECIFIED;
+  /// The sources of a FUSED fix. Absent for a fix with one source.
+  CONTRIBUTING_SOURCES: [pntSourceType];
+  /// Whether the source gave a usable fix.
+  AVAILABILITY: pntFixAvailability = UNSPECIFIED;
+  /// State of GNSS at the platform at EPOCH.
+  GNSS_STATUS: pntGnssStatus = UNSPECIFIED;
+  /// Geodetic latitude on WGS-84, or latitude on CENTRAL_BODY in
+  /// REFERENCE_FRAME, deg, north positive.
+  LATITUDE_DEG: double = nan;
+  /// Longitude, deg, east positive.
+  LONGITUDE_DEG: double = nan;
+  /// Height above the reference surface of REFERENCE_FRAME (the WGS-84
+  /// ellipsoid on Earth), m.
+  ALTITUDE_M: double = nan;
+  /// Horizontal position error, 1 sigma, m.
+  HORIZONTAL_POS_SIGMA_M: double = nan;
+  /// Vertical position error, 1 sigma, m.
+  VERTICAL_POS_SIGMA_M: double = nan;
+  /// True heading, clockwise from north, 0 to 360 deg.
+  HEADING_DEG: double = nan;
+  /// Heading error, 1 sigma, deg.
+  HEADING_SIGMA_DEG: double = nan;
+  /// Pitch, deg, nose up positive.
+  PITCH_DEG: double = nan;
+  /// Pitch error, 1 sigma, deg.
+  PITCH_SIGMA_DEG: double = nan;
+  /// Roll, deg, right side down positive.
+  ROLL_DEG: double = nan;
+  /// Roll error, 1 sigma, deg.
+  ROLL_SIGMA_DEG: double = nan;
+  /// Time the source took to reach a valid fix, s.
+  TIME_TO_FIX_S: double = nan;
+  /// Elevation of the Sun at the platform at EPOCH, deg, negative below the
+  /// horizon.
+  SUN_ELEVATION_DEG: double = nan;
+  /// Elevation of the Moon at the platform at EPOCH, deg, negative below the
+  /// horizon.
+  MOON_ELEVATION_DEG: double = nan;
+  /// Illuminated fraction of the Moon's disc, 0-1.
+  MOON_ILLUMINATION_FRACTION: double = nan;
+  /// Light of the sky at EPOCH.
+  TWILIGHT_PHASE: pntTwilightPhase = UNSPECIFIED;
+  /// Fraction of the whole sky covered by cloud, 0-1.
+  CLOUD_COVER_FRACTION: double = nan;
+  /// Body the position is on, e.g. "MOON", "MARS". Empty = Earth.
+  CENTRAL_BODY: string;
+  /// Frame of the position, e.g. "WGS84", "MOON_ME". Empty = WGS84 on Earth,
+  /// not stated on another body.
+  REFERENCE_FRAME: string;
+  /// Confidence in the fix, 0-1, as the source states it.
+  CONFIDENCE: double = nan;
+  /// Where the fix comes from: the system, data set or publication.
+  PROVENANCE_SOURCE: string;
+}
+
+root_type PNT;
+file_identifier "$PNT";`,
+      files: [
+        "./dist/PNT/PNT.cpp.tar.gz",
+        "./dist/PNT/PNT.cs.tar.gz",
+        "./dist/PNT/PNT.dart.tar.gz",
+        "./dist/PNT/PNT.fbjson.tar.gz",
+        "./dist/PNT/PNT.go.tar.gz",
+        "./dist/PNT/PNT.java.tar.gz",
+        "./dist/PNT/PNT.js.tar.gz",
+        "./dist/PNT/PNT.json.tar.gz",
+        "./dist/PNT/PNT.kt.tar.gz",
+        "./dist/PNT/PNT.lob.tar.gz",
+        "./dist/PNT/PNT.php.tar.gz",
+        "./dist/PNT/PNT.py.tar.gz",
+        "./dist/PNT/PNT.rs.tar.gz",
+        "./dist/PNT/PNT.sw.tar.gz",
+        "./dist/PNT/PNT.ts.tar.gz"
       ]
     },
     PNV: {
@@ -33067,8 +33504,8 @@ file_identifier "$PNV";`,
       ]
     },
     PPS: {
-      IDL: `// Hash: b50d487c69d00044f193fb23863b8720d690589b240eb518de8dfc4c375f92e1
-// Version: 1.248.1
+      IDL: `// Hash: 232ec7e423a024a8d034c32058160ec013a3bba04bafc5fd46d2503945b73f15
+// Version: 1.248.2
 // -----------------------------------END_HEADER
 include "../ACM/main.fbs";
 include "../BUS/main.fbs";
@@ -33165,6 +33602,23 @@ table ppsPointingSegment {
   ATTITUDE: attitudeState;
 }
 
+/// How the solar array deploys, and whether it can be stowed again. Append new
+/// values only; never reorder or reuse existing values.
+enum ppsDeployableType : ubyte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// Body-mounted or rigid: it does not deploy.
+  FIXED = 1,
+  /// Folded panels, deployed once.
+  FOLDED_ONE_SHOT = 2,
+  /// Rolled blanket, deployed once (ROSA, iROSA).
+  ROLL_OUT_ONE_SHOT = 3,
+  /// Rolled blanket that can be rolled up and deployed again.
+  ROLL_OUT_RETRACTABLE = 4,
+  /// Folded panels that can be stowed and deployed again.
+  FOLDED_RETRACTABLE = 5
+}
+
 /// The solar array.
 table ppsSolarArray {
   /// Active area, m^2.
@@ -33179,6 +33633,18 @@ table ppsSolarArray {
   NORMAL_BODY: [double];
   /// Fractional loss of output per year; 0 = none.
   DEGRADATION_PER_YEAR: double;
+  /// How the array deploys, and whether it can be stowed again.
+  DEPLOYABLE_TYPE: ppsDeployableType = UNSPECIFIED;
+  /// Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a
+  /// sample is this times its extension fraction.
+  FULL_AREA_M2: double = 0.0;
+  /// Rated number of deploy and retract cycles; 0 = not stated, or an array
+  /// that deploys once.
+  RATED_DEPLOY_CYCLES: uint32 = 0;
+  /// Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one
+  /// per output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =
+  /// fully deployed throughout.
+  EXTENSION_FRACTION: [double];
 }
 
 /// One scheduled electrical load change at elapsed time TIME_S.
@@ -33307,6 +33773,8 @@ table ppsTelemetry {
   CURTAILED_POWER_W: [double];
   /// Essential housekeeping power served, W.
   HOUSEKEEPING_SERVED_W: [double];
+  /// Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed).
+  SOLAR_ARRAY_EXTENSION_FRACTION: [double];
 }
 
 /// Pointing and Power Scenario - a scenario, and the telemetry a run of it
@@ -35646,8 +36114,8 @@ file_identifier "$RDO";`,
       ]
     },
     REC: {
-      IDL: `// Hash: 9f03cd81674df5edbfd42f29429c0c02157b143e4726fcca16d63b33a4049262
-// Version: 1.44.126
+      IDL: `// Hash: 0455d387eea4eac055d7e92114b1d6f07d832e7a408022725e3d2805ef79fa20
+// Version: 1.44.127
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -35875,6 +36343,7 @@ include "../PLN/main.fbs";
 include "../PMM/main.fbs";
 include "../PNL/main.fbs";
 include "../PNM/main.fbs";
+include "../PNT/main.fbs";
 include "../PNV/main.fbs";
 include "../PPE/main.fbs";
 include "../PPS/main.fbs";
@@ -36212,7 +36681,8 @@ enum RecordTypeExtended : ushort {
   SVC = 361,
   BLT = 362,
   VAS = 363,
-  WLD = 364
+  WLD = 364,
+  PNT = 365
 }  // Wide record types
 
 /// Individual record wrapper for any standard type.
@@ -74030,6 +74500,16 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             "HELIOCENTRIC"
           ]
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ]
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -74719,6 +75199,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -75219,6 +75715,16 @@ matching short name never shows that two records describe one object.`
             "CYCLER",
             "RESONANT_MULTIBODY",
             "HELIOCENTRIC"
+          ]
+        },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
           ]
         },
         dataAvailability: {
@@ -76260,6 +76766,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -83987,6 +84509,16 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             "HELIOCENTRIC"
           ]
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ]
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -87006,6 +87538,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -97826,6 +98374,16 @@ assumptions".`
             "HELIOCENTRIC"
           ]
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ]
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -103345,6 +103903,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -112881,6 +113455,16 @@ assumptions".`
             "HELIOCENTRIC"
           ]
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ]
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -113570,6 +114154,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -126243,6 +126843,16 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`
             "HELIOCENTRIC"
           ]
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ]
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -128948,6 +129558,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -162031,6 +162657,31 @@ Decoding applies the inverses from the last back.`
             "ABORT_PASSIVE_RETREAT"
           ]
         },
+        gncAutonomyLevel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GROUND_COMMANDED",
+            "ONBOARD_SEQUENCED",
+            "SUPERVISED_AUTONOMY",
+            "FULL_ONBOARD_AUTONOMY"
+          ]
+        },
+        gncNavSensorType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STAR_TRACKER",
+            "OPTICAL_CENTROID",
+            "OPTICAL_LANDMARK_TRN",
+            "LIDAR_ALTIMETER",
+            "RADIOMETRIC_GROUND",
+            "RF_INTERSATELLITE",
+            "CELESTIAL_POLARIZATION",
+            "INERTIAL_IMU",
+            "FUSED_OPTICAL_INERTIAL"
+          ]
+        },
         gncBindingRole: {
           type: "string",
           enum: [
@@ -162405,6 +163056,21 @@ Decoding applies the inverses from the last back.`
             BINDING_CONTEXT: {
               $ref: "#/definitions/GNCBindingContext",
               description: "Optional external simulation bindings. Absent when none are configured."
+            },
+            AUTONOMY_LEVEL: {
+              $ref: "#/definitions/gncAutonomyLevel",
+              description: "Who decides what the spacecraft does next."
+            },
+            NAV_SENSOR_TYPES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/gncNavSensorType"
+              },
+              description: "Sensors the navigation solution of this invocation uses. Absent = not stated."
+            },
+            TARGET_BODY_ID: {
+              type: "string",
+              description: 'Body the spacecraft operates at or navigates by, e.g. "65803 Didymos",\n"Dimorphos". Empty = not stated.'
             }
           },
           additionalProperties: false
@@ -164449,7 +165115,9 @@ Decoding applies the inverses from the last back.`
             "RECOVERY",
             "AAA",
             "SAM",
-            "RADAR"
+            "RADAR",
+            "LUNAR_TERRAIN_VEHICLE",
+            "PLANETARY_ROVER"
           ]
         },
         DriveType: {
@@ -164459,7 +165127,9 @@ Decoding applies the inverses from the last back.`
             "WHEELED_4X4",
             "WHEELED_6X6",
             "WHEELED_8X8",
-            "HALF_TRACK"
+            "HALF_TRACK",
+            "WHEELED_4X4_ALL_STEER",
+            "WHEELED_6X6_ROCKER_BOGIE"
           ]
         },
         GVHEngineType: {
@@ -164471,6 +165141,53 @@ Decoding applies the inverses from the last back.`
             "MULTIFUEL",
             "HYBRID",
             "ELECTRIC"
+          ]
+        },
+        gvhPowerSource: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FUEL_INTERNAL_COMBUSTION",
+            "BATTERY",
+            "SOLAR_BATTERY",
+            "RTG_RADIOISOTOPE",
+            "NUCLEAR_FISSION",
+            "HYBRID_ELECTRIC"
+          ]
+        },
+        gvhControlMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CREWED",
+            "TELEOPERATED",
+            "AUTONOMOUS",
+            "SUPERVISED_AUTONOMY"
+          ]
+        },
+        gvhNavSolutionSource: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GNSS",
+            "VISION_TERRAIN_RELATIVE",
+            "LANDER_BEACON",
+            "LUNANET_RELAY",
+            "DEAD_RECKONING",
+            "CELESTIAL_POLARIZATION",
+            "FUSED_MULTI_SENSOR"
+          ]
+        },
+        gvhDevelopmentStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CONCEPT",
+            "PROTOTYPE",
+            "IN_DEVELOPMENT",
+            "QUALIFIED",
+            "OPERATIONAL",
+            "RETIRED"
           ]
         },
         GVH: {
@@ -164568,6 +165285,40 @@ Decoding applies the inverses from the last back.`
             },
             FUEL_LEVEL: {
               type: "number"
+            },
+            CENTRAL_BODY: {
+              type: "string",
+              description: 'Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".\nEmpty = Earth.'
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",\n"MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.'
+            },
+            POWER_SOURCE: {
+              $ref: "#/definitions/gvhPowerSource",
+              description: "Where the vehicle's power comes from."
+            },
+            BATTERY_SOC: {
+              type: "number",
+              description: "Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery."
+            },
+            CONTROL_MODE: {
+              $ref: "#/definitions/gvhControlMode",
+              description: "Who drives the vehicle."
+            },
+            CREW_ONBOARD: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Number of crew aboard."
+            },
+            NAV_SOLUTION_SOURCE: {
+              $ref: "#/definitions/gvhNavSolutionSource",
+              description: "What the position and heading rest on. The fix itself, with its\naccuracies, is a $PNT."
+            },
+            DEVELOPMENT_STATUS: {
+              $ref: "#/definitions/gvhDevelopmentStatus",
+              description: "How far the vehicle's development has come."
             }
           },
           additionalProperties: false
@@ -165357,6 +166108,16 @@ Decoding applies the inverses from the last back.`
             "CYCLER",
             "RESONANT_MULTIBODY",
             "HELIOCENTRIC"
+          ]
+        },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
           ]
         },
         dataAvailability: {
@@ -167743,6 +168504,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -180880,6 +181657,16 @@ stated.`
             "HELIOCENTRIC"
           ]
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ]
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -184003,6 +184790,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -197157,6 +197960,16 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "HELIOCENTRIC"
           ]
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ]
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -199466,6 +200279,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -205290,6 +206119,20 @@ matching short name never shows that two records describe one object.`
             EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
               type: "number",
               description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
+            },
+            AUTONOMOUSLY_COMPUTED: {
+              type: "boolean",
+              description: "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated."
+            },
+            AUTONOMY_LEVEL: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy."
+            },
+            NAV_SENSOR_SOURCE: {
+              type: "string",
+              description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.'
             }
           },
           additionalProperties: false
@@ -211405,6 +212248,20 @@ matching short name never shows that two records describe one object.`
             EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
               type: "number",
               description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
+            },
+            AUTONOMOUSLY_COMPUTED: {
+              type: "boolean",
+              description: "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated."
+            },
+            AUTONOMY_LEVEL: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy."
+            },
+            NAV_SENSOR_SOURCE: {
+              type: "string",
+              description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.'
             }
           },
           additionalProperties: false
@@ -212846,6 +213703,16 @@ matching short name never shows that two records describe one object.`
             "CYCLER",
             "RESONANT_MULTIBODY",
             "HELIOCENTRIC"
+          ]
+        },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
           ]
         },
         dataAvailability: {
@@ -214560,6 +215427,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -215831,6 +216714,20 @@ matching short name never shows that two records describe one object.`
             EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
               type: "number",
               description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
+            },
+            AUTONOMOUSLY_COMPUTED: {
+              type: "boolean",
+              description: "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated."
+            },
+            AUTONOMY_LEVEL: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy."
+            },
+            NAV_SENSOR_SOURCE: {
+              type: "string",
+              description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.'
             }
           },
           additionalProperties: false
@@ -227144,6 +228041,16 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`
             "HELIOCENTRIC"
           ]
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ]
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -229680,6 +230587,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -239226,6 +240149,16 @@ stated.`
             "HELIOCENTRIC"
           ]
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ]
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -240460,6 +241393,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -243433,7 +244382,9 @@ matching short name never shows that two records describe one object.`
             "PAYLOAD_INSTALL",
             "REFUEL",
             "BERTH",
-            "UNBERTH"
+            "UNBERTH",
+            "RETRACTION",
+            "PARTIAL_DEPLOYMENT"
           ]
         },
         eventResult: {
@@ -243748,6 +244699,10 @@ matching short name never shows that two records describe one object.`
             SOURCE_CITATION: {
               type: "string",
               description: "Where the event was read: a citation or an address"
+            },
+            EXTENSION_FRACTION: {
+              type: "number",
+              description: "Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for\nDEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated"
             }
           },
           additionalProperties: false
@@ -260860,6 +261815,24 @@ compressed). Nothing hashes the payload before the protocol hash.`
             LIFT_COEFFICIENT: {
               type: "number",
               description: "Signed aerodynamic lift coefficient, dimensionless, per projected area.\nPositive lift points away from the outward normal in the plane normal\nto the relative velocity. Zero means no lift. Default zero."
+            },
+            EXTENSION_FRACTION: {
+              type: "number",
+              description: "Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The\narea exposed to drag and radiation pressure is AREA_M2 times this.\nDefault 1: a panel that states nothing is at its full size. Applies\nwherever EXTENSION_SCHEDULE is absent."
+            },
+            EXTENSION_EPOCHS_S: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly\nincreasing. Absent for a panel whose extension does not change."
+            },
+            EXTENSION_SCHEDULE: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same\nlength. Linear between two entries; the first holds before the schedule\nand the last after it."
             }
           },
           additionalProperties: false
@@ -261020,6 +261993,186 @@ compressed). Nothing hashes the payload before the protocol hash.`
         }
       },
       $ref: "#/definitions/PNM"
+    },
+    PNT: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        pntSourceType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GNSS",
+            "CELESTIAL_STAR",
+            "CELESTIAL_SUN",
+            "CELESTIAL_MOON",
+            "SKY_POLARIZATION",
+            "MAGNETIC",
+            "INERTIAL",
+            "VISION_OPTICAL",
+            "TERRAIN_RELATIVE",
+            "RF_OPPORTUNITY",
+            "FUSED"
+          ]
+        },
+        pntGnssStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "AVAILABLE",
+            "DEGRADED",
+            "JAMMED",
+            "SPOOFED",
+            "DENIED"
+          ]
+        },
+        pntTwilightPhase: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "DAYLIGHT",
+            "CIVIL_TWILIGHT",
+            "NAUTICAL_TWILIGHT",
+            "ASTRONOMICAL_TWILIGHT",
+            "NIGHT"
+          ]
+        },
+        pntFixAvailability: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "AVAILABLE",
+            "DEGRADED",
+            "UNAVAILABLE"
+          ]
+        },
+        PNT: {
+          type: "object",
+          description: "Alternative-PNT Navigation Fix",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Unique identifier of the fix."
+            },
+            PLATFORM_ID: {
+              type: "string",
+              description: "Entity or platform that carries the navigation sensor."
+            },
+            SENSOR_ID: {
+              type: "string",
+              description: "Navigation sensor that made the fix, e.g. the identifier of a SkyPASS unit."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Instant of the fix, ISO 8601 UTC."
+            },
+            SOURCE_TYPE: {
+              $ref: "#/definitions/pntSourceType",
+              description: "What the fix rests on."
+            },
+            CONTRIBUTING_SOURCES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/pntSourceType"
+              },
+              description: "The sources of a FUSED fix. Absent for a fix with one source."
+            },
+            AVAILABILITY: {
+              $ref: "#/definitions/pntFixAvailability",
+              description: "Whether the source gave a usable fix."
+            },
+            GNSS_STATUS: {
+              $ref: "#/definitions/pntGnssStatus",
+              description: "State of GNSS at the platform at EPOCH."
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Geodetic latitude on WGS-84, or latitude on CENTRAL_BODY in\nREFERENCE_FRAME, deg, north positive."
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Longitude, deg, east positive."
+            },
+            ALTITUDE_M: {
+              type: "number",
+              description: "Height above the reference surface of REFERENCE_FRAME (the WGS-84\nellipsoid on Earth), m."
+            },
+            HORIZONTAL_POS_SIGMA_M: {
+              type: "number",
+              description: "Horizontal position error, 1 sigma, m."
+            },
+            VERTICAL_POS_SIGMA_M: {
+              type: "number",
+              description: "Vertical position error, 1 sigma, m."
+            },
+            HEADING_DEG: {
+              type: "number",
+              description: "True heading, clockwise from north, 0 to 360 deg."
+            },
+            HEADING_SIGMA_DEG: {
+              type: "number",
+              description: "Heading error, 1 sigma, deg."
+            },
+            PITCH_DEG: {
+              type: "number",
+              description: "Pitch, deg, nose up positive."
+            },
+            PITCH_SIGMA_DEG: {
+              type: "number",
+              description: "Pitch error, 1 sigma, deg."
+            },
+            ROLL_DEG: {
+              type: "number",
+              description: "Roll, deg, right side down positive."
+            },
+            ROLL_SIGMA_DEG: {
+              type: "number",
+              description: "Roll error, 1 sigma, deg."
+            },
+            TIME_TO_FIX_S: {
+              type: "number",
+              description: "Time the source took to reach a valid fix, s."
+            },
+            SUN_ELEVATION_DEG: {
+              type: "number",
+              description: "Elevation of the Sun at the platform at EPOCH, deg, negative below the\nhorizon."
+            },
+            MOON_ELEVATION_DEG: {
+              type: "number",
+              description: "Elevation of the Moon at the platform at EPOCH, deg, negative below the\nhorizon."
+            },
+            MOON_ILLUMINATION_FRACTION: {
+              type: "number",
+              description: "Illuminated fraction of the Moon's disc, 0-1."
+            },
+            TWILIGHT_PHASE: {
+              $ref: "#/definitions/pntTwilightPhase",
+              description: "Light of the sky at EPOCH."
+            },
+            CLOUD_COVER_FRACTION: {
+              type: "number",
+              description: "Fraction of the whole sky covered by cloud, 0-1."
+            },
+            CENTRAL_BODY: {
+              type: "string",
+              description: 'Body the position is on, e.g. "MOON", "MARS". Empty = Earth.'
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Frame of the position, e.g. "WGS84", "MOON_ME". Empty = WGS84 on Earth,\nnot stated on another body.'
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the fix, 0-1, as the source states it."
+            },
+            PROVENANCE_SOURCE: {
+              type: "string",
+              description: "Where the fix comes from: the system, data set or publication."
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/PNT"
     },
     PNV: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
@@ -261757,6 +262910,16 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
             "CYCLER",
             "RESONANT_MULTIBODY",
             "HELIOCENTRIC"
+          ]
+        },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
           ]
         },
         dataAvailability: {
@@ -263072,6 +264235,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -264180,6 +265359,16 @@ matching short name never shows that two records describe one object.`
             "HELIOCENTRIC"
           ]
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ]
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -264313,6 +265502,17 @@ matching short name never shows that two records describe one object.`
             "Degraded",
             "InvalidRequest",
             "Failed"
+          ]
+        },
+        ppsDeployableType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FIXED",
+            "FOLDED_ONE_SHOT",
+            "ROLL_OUT_ONE_SHOT",
+            "ROLL_OUT_RETRACTABLE",
+            "FOLDED_RETRACTABLE"
           ]
         },
         attitudeState: {
@@ -266464,6 +267664,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -267460,6 +268676,27 @@ matching short name never shows that two records describe one object.`
             DEGRADATION_PER_YEAR: {
               type: "number",
               description: "Fractional loss of output per year; 0 = none."
+            },
+            DEPLOYABLE_TYPE: {
+              $ref: "#/definitions/ppsDeployableType",
+              description: "How the array deploys, and whether it can be stowed again."
+            },
+            FULL_AREA_M2: {
+              type: "number",
+              description: "Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a\nsample is this times its extension fraction."
+            },
+            RATED_DEPLOY_CYCLES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Rated number of deploy and retract cycles; 0 = not stated, or an array\nthat deploys once."
+            },
+            EXTENSION_FRACTION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one\nper output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =\nfully deployed throughout."
             }
           },
           additionalProperties: false
@@ -267769,6 +269006,13 @@ matching short name never shows that two records describe one object.`
                 type: "number"
               },
               description: "Essential housekeeping power served, W."
+            },
+            SOLAR_ARRAY_EXTENSION_FRACTION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed)."
             }
           },
           additionalProperties: false
@@ -269515,6 +270759,16 @@ matching short name never shows that two records describe one object.`
             "CYCLER",
             "RESONANT_MULTIBODY",
             "HELIOCENTRIC"
+          ]
+        },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
           ]
         },
         dataAvailability: {
@@ -272122,6 +273376,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -287705,6 +288975,16 @@ turned into a number.`
             "HELIOCENTRIC"
           ]
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ]
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -291957,6 +293237,31 @@ turned into a number.`
             "ABORT_PASSIVE_RETREAT"
           ]
         },
+        gncAutonomyLevel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GROUND_COMMANDED",
+            "ONBOARD_SEQUENCED",
+            "SUPERVISED_AUTONOMY",
+            "FULL_ONBOARD_AUTONOMY"
+          ]
+        },
+        gncNavSensorType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STAR_TRACKER",
+            "OPTICAL_CENTROID",
+            "OPTICAL_LANDMARK_TRN",
+            "LIDAR_ALTIMETER",
+            "RADIOMETRIC_GROUND",
+            "RF_INTERSATELLITE",
+            "CELESTIAL_POLARIZATION",
+            "INERTIAL_IMU",
+            "FUSED_OPTICAL_INERTIAL"
+          ]
+        },
         gncBindingRole: {
           type: "string",
           enum: [
@@ -292198,7 +293503,9 @@ turned into a number.`
             "RECOVERY",
             "AAA",
             "SAM",
-            "RADAR"
+            "RADAR",
+            "LUNAR_TERRAIN_VEHICLE",
+            "PLANETARY_ROVER"
           ]
         },
         DriveType: {
@@ -292208,7 +293515,9 @@ turned into a number.`
             "WHEELED_4X4",
             "WHEELED_6X6",
             "WHEELED_8X8",
-            "HALF_TRACK"
+            "HALF_TRACK",
+            "WHEELED_4X4_ALL_STEER",
+            "WHEELED_6X6_ROCKER_BOGIE"
           ]
         },
         GVHEngineType: {
@@ -292220,6 +293529,53 @@ turned into a number.`
             "MULTIFUEL",
             "HYBRID",
             "ELECTRIC"
+          ]
+        },
+        gvhPowerSource: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FUEL_INTERNAL_COMBUSTION",
+            "BATTERY",
+            "SOLAR_BATTERY",
+            "RTG_RADIOISOTOPE",
+            "NUCLEAR_FISSION",
+            "HYBRID_ELECTRIC"
+          ]
+        },
+        gvhControlMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CREWED",
+            "TELEOPERATED",
+            "AUTONOMOUS",
+            "SUPERVISED_AUTONOMY"
+          ]
+        },
+        gvhNavSolutionSource: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GNSS",
+            "VISION_TERRAIN_RELATIVE",
+            "LANDER_BEACON",
+            "LUNANET_RELAY",
+            "DEAD_RECKONING",
+            "CELESTIAL_POLARIZATION",
+            "FUSED_MULTI_SENSOR"
+          ]
+        },
+        gvhDevelopmentStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CONCEPT",
+            "PROTOTYPE",
+            "IN_DEVELOPMENT",
+            "QUALIFIED",
+            "OPERATIONAL",
+            "RETIRED"
           ]
         },
         RotorType: {
@@ -294054,7 +295410,9 @@ turned into a number.`
             "PAYLOAD_INSTALL",
             "REFUEL",
             "BERTH",
-            "UNBERTH"
+            "UNBERTH",
+            "RETRACTION",
+            "PARTIAL_DEPLOYMENT"
           ]
         },
         eventResult: {
@@ -294701,6 +296059,54 @@ turned into a number.`
             "OTHER"
           ]
         },
+        pntSourceType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GNSS",
+            "CELESTIAL_STAR",
+            "CELESTIAL_SUN",
+            "CELESTIAL_MOON",
+            "SKY_POLARIZATION",
+            "MAGNETIC",
+            "INERTIAL",
+            "VISION_OPTICAL",
+            "TERRAIN_RELATIVE",
+            "RF_OPPORTUNITY",
+            "FUSED"
+          ]
+        },
+        pntGnssStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "AVAILABLE",
+            "DEGRADED",
+            "JAMMED",
+            "SPOOFED",
+            "DENIED"
+          ]
+        },
+        pntTwilightPhase: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "DAYLIGHT",
+            "CIVIL_TWILIGHT",
+            "NAUTICAL_TWILIGHT",
+            "ASTRONOMICAL_TWILIGHT",
+            "NIGHT"
+          ]
+        },
+        pntFixAvailability: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "AVAILABLE",
+            "DEGRADED",
+            "UNAVAILABLE"
+          ]
+        },
         pnvAttribution: {
           type: "string",
           enum: [
@@ -294752,6 +296158,17 @@ turned into a number.`
             "Degraded",
             "InvalidRequest",
             "Failed"
+          ]
+        },
+        ppsDeployableType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FIXED",
+            "FOLDED_ONE_SHOT",
+            "ROLL_OUT_ONE_SHOT",
+            "ROLL_OUT_RETRACTABLE",
+            "FOLDED_RETRACTABLE"
           ]
         },
         viewerMapMode: {
@@ -299211,7 +300628,8 @@ turned into a number.`
             "SVC",
             "BLT",
             "VAS",
-            "WLD"
+            "WLD",
+            "PNT"
           ]
         },
         ABA: {
@@ -314195,6 +315613,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -346393,6 +347827,21 @@ WRAPPED_KEY as two big-endian bytes (00 01).`
             BINDING_CONTEXT: {
               $ref: "#/definitions/GNCBindingContext",
               description: "Optional external simulation bindings. Absent when none are configured."
+            },
+            AUTONOMY_LEVEL: {
+              $ref: "#/definitions/gncAutonomyLevel",
+              description: "Who decides what the spacecraft does next."
+            },
+            NAV_SENSOR_TYPES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/gncNavSensorType"
+              },
+              description: "Sensors the navigation solution of this invocation uses. Absent = not stated."
+            },
+            TARGET_BODY_ID: {
+              type: "string",
+              description: 'Body the spacecraft operates at or navigates by, e.g. "65803 Didymos",\n"Dimorphos". Empty = not stated.'
             }
           },
           additionalProperties: false
@@ -347963,6 +349412,40 @@ WRAPPED_KEY as two big-endian bytes (00 01).`
             },
             FUEL_LEVEL: {
               type: "number"
+            },
+            CENTRAL_BODY: {
+              type: "string",
+              description: 'Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".\nEmpty = Earth.'
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",\n"MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.'
+            },
+            POWER_SOURCE: {
+              $ref: "#/definitions/gvhPowerSource",
+              description: "Where the vehicle's power comes from."
+            },
+            BATTERY_SOC: {
+              type: "number",
+              description: "Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery."
+            },
+            CONTROL_MODE: {
+              $ref: "#/definitions/gvhControlMode",
+              description: "Who drives the vehicle."
+            },
+            CREW_ONBOARD: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Number of crew aboard."
+            },
+            NAV_SOLUTION_SOURCE: {
+              $ref: "#/definitions/gvhNavSolutionSource",
+              description: "What the position and heading rest on. The fix itself, with its\naccuracies, is a $PNT."
+            },
+            DEVELOPMENT_STATUS: {
+              $ref: "#/definitions/gvhDevelopmentStatus",
+              description: "How far the vehicle's development has come."
             }
           },
           additionalProperties: false
@@ -356851,6 +358334,20 @@ free text.`
             EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
               type: "number",
               description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
+            },
+            AUTONOMOUSLY_COMPUTED: {
+              type: "boolean",
+              description: "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated."
+            },
+            AUTONOMY_LEVEL: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy."
+            },
+            NAV_SENSOR_SOURCE: {
+              type: "string",
+              description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.'
             }
           },
           additionalProperties: false
@@ -365406,6 +366903,10 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`
             SOURCE_CITATION: {
               type: "string",
               description: "Where the event was read: a citation or an address"
+            },
+            EXTENSION_FRACTION: {
+              type: "number",
+              description: "Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for\nDEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated"
             }
           },
           additionalProperties: false
@@ -369685,6 +371186,24 @@ turned into a number.`
             LIFT_COEFFICIENT: {
               type: "number",
               description: "Signed aerodynamic lift coefficient, dimensionless, per projected area.\nPositive lift points away from the outward normal in the plane normal\nto the relative velocity. Zero means no lift. Default zero."
+            },
+            EXTENSION_FRACTION: {
+              type: "number",
+              description: "Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The\narea exposed to drag and radiation pressure is AREA_M2 times this.\nDefault 1: a panel that states nothing is at its full size. Applies\nwherever EXTENSION_SCHEDULE is absent."
+            },
+            EXTENSION_EPOCHS_S: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly\nincreasing. Absent for a panel whose extension does not change."
+            },
+            EXTENSION_SCHEDULE: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same\nlength. Linear between two entries; the first holds before the schedule\nand the last after it."
             }
           },
           additionalProperties: false
@@ -369778,6 +371297,132 @@ turned into a number.`
           required: [
             "OBJECT_ID"
           ],
+          additionalProperties: false
+        },
+        PNT: {
+          type: "object",
+          description: "Alternative-PNT Navigation Fix",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Unique identifier of the fix."
+            },
+            PLATFORM_ID: {
+              type: "string",
+              description: "Entity or platform that carries the navigation sensor."
+            },
+            SENSOR_ID: {
+              type: "string",
+              description: "Navigation sensor that made the fix, e.g. the identifier of a SkyPASS unit."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Instant of the fix, ISO 8601 UTC."
+            },
+            SOURCE_TYPE: {
+              $ref: "#/definitions/pntSourceType",
+              description: "What the fix rests on."
+            },
+            CONTRIBUTING_SOURCES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/pntSourceType"
+              },
+              description: "The sources of a FUSED fix. Absent for a fix with one source."
+            },
+            AVAILABILITY: {
+              $ref: "#/definitions/pntFixAvailability",
+              description: "Whether the source gave a usable fix."
+            },
+            GNSS_STATUS: {
+              $ref: "#/definitions/pntGnssStatus",
+              description: "State of GNSS at the platform at EPOCH."
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Geodetic latitude on WGS-84, or latitude on CENTRAL_BODY in\nREFERENCE_FRAME, deg, north positive."
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Longitude, deg, east positive."
+            },
+            ALTITUDE_M: {
+              type: "number",
+              description: "Height above the reference surface of REFERENCE_FRAME (the WGS-84\nellipsoid on Earth), m."
+            },
+            HORIZONTAL_POS_SIGMA_M: {
+              type: "number",
+              description: "Horizontal position error, 1 sigma, m."
+            },
+            VERTICAL_POS_SIGMA_M: {
+              type: "number",
+              description: "Vertical position error, 1 sigma, m."
+            },
+            HEADING_DEG: {
+              type: "number",
+              description: "True heading, clockwise from north, 0 to 360 deg."
+            },
+            HEADING_SIGMA_DEG: {
+              type: "number",
+              description: "Heading error, 1 sigma, deg."
+            },
+            PITCH_DEG: {
+              type: "number",
+              description: "Pitch, deg, nose up positive."
+            },
+            PITCH_SIGMA_DEG: {
+              type: "number",
+              description: "Pitch error, 1 sigma, deg."
+            },
+            ROLL_DEG: {
+              type: "number",
+              description: "Roll, deg, right side down positive."
+            },
+            ROLL_SIGMA_DEG: {
+              type: "number",
+              description: "Roll error, 1 sigma, deg."
+            },
+            TIME_TO_FIX_S: {
+              type: "number",
+              description: "Time the source took to reach a valid fix, s."
+            },
+            SUN_ELEVATION_DEG: {
+              type: "number",
+              description: "Elevation of the Sun at the platform at EPOCH, deg, negative below the\nhorizon."
+            },
+            MOON_ELEVATION_DEG: {
+              type: "number",
+              description: "Elevation of the Moon at the platform at EPOCH, deg, negative below the\nhorizon."
+            },
+            MOON_ILLUMINATION_FRACTION: {
+              type: "number",
+              description: "Illuminated fraction of the Moon's disc, 0-1."
+            },
+            TWILIGHT_PHASE: {
+              $ref: "#/definitions/pntTwilightPhase",
+              description: "Light of the sky at EPOCH."
+            },
+            CLOUD_COVER_FRACTION: {
+              type: "number",
+              description: "Fraction of the whole sky covered by cloud, 0-1."
+            },
+            CENTRAL_BODY: {
+              type: "string",
+              description: 'Body the position is on, e.g. "MOON", "MARS". Empty = Earth.'
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Frame of the position, e.g. "WGS84", "MOON_ME". Empty = WGS84 on Earth,\nnot stated on another body.'
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the fix, 0-1, as the source states it."
+            },
+            PROVENANCE_SOURCE: {
+              type: "string",
+              description: "Where the fix comes from: the system, data set or publication."
+            }
+          },
           additionalProperties: false
         },
         PNVEntry: {
@@ -369962,6 +371607,27 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
             DEGRADATION_PER_YEAR: {
               type: "number",
               description: "Fractional loss of output per year; 0 = none."
+            },
+            DEPLOYABLE_TYPE: {
+              $ref: "#/definitions/ppsDeployableType",
+              description: "How the array deploys, and whether it can be stowed again."
+            },
+            FULL_AREA_M2: {
+              type: "number",
+              description: "Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a\nsample is this times its extension fraction."
+            },
+            RATED_DEPLOY_CYCLES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Rated number of deploy and retract cycles; 0 = not stated, or an array\nthat deploys once."
+            },
+            EXTENSION_FRACTION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one\nper output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =\nfully deployed throughout."
             }
           },
           additionalProperties: false
@@ -370271,6 +371937,13 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
                 type: "number"
               },
               description: "Essential housekeeping power served, W."
+            },
+            SOLAR_ARRAY_EXTENSION_FRACTION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed)."
             }
           },
           additionalProperties: false
@@ -404065,6 +405738,16 @@ match a CID. A cited CID with no matching record is unchecked.`,
             "HELIOCENTRIC"
           ]
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ]
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -406499,6 +408182,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -424212,6 +425911,16 @@ stated.`
             "HELIOCENTRIC"
           ]
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ]
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -426784,6 +428493,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -438203,6 +439928,20 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`
             EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
               type: "number",
               description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
+            },
+            AUTONOMOUSLY_COMPUTED: {
+              type: "boolean",
+              description: "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated."
+            },
+            AUTONOMY_LEVEL: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy."
+            },
+            NAV_SENSOR_SOURCE: {
+              type: "string",
+              description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.'
             }
           },
           additionalProperties: false
@@ -444462,6 +446201,20 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
             EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
               type: "number",
               description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
+            },
+            AUTONOMOUSLY_COMPUTED: {
+              type: "boolean",
+              description: "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated."
+            },
+            AUTONOMY_LEVEL: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy."
+            },
+            NAV_SENSOR_SOURCE: {
+              type: "string",
+              description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.'
             }
           },
           additionalProperties: false
@@ -477514,6 +479267,16 @@ verbatim what that source states about itself.`,
             "HELIOCENTRIC"
           ]
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ]
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -479331,6 +481094,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -480602,6 +482381,20 @@ matching short name never shows that two records describe one object.`
             EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
               type: "number",
               description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
+            },
+            AUTONOMOUSLY_COMPUTED: {
+              type: "boolean",
+              description: "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated."
+            },
+            AUTONOMY_LEVEL: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy."
+            },
+            NAV_SENSOR_SOURCE: {
+              type: "string",
+              description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.'
             }
           },
           additionalProperties: false
@@ -506555,6 +508348,16 @@ Decoding applies the inverses from the last back.`
             "HELIOCENTRIC"
           ]
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ]
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -508131,6 +509934,20 @@ Decoding applies the inverses from the last back.`
             EXECUTION_SIGMA_POINTING_PROPORTIONAL: {
               type: "number",
               description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated."
+            },
+            AUTONOMOUSLY_COMPUTED: {
+              type: "boolean",
+              description: "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated."
+            },
+            AUTONOMY_LEVEL: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy."
+            },
+            NAV_SENSOR_SOURCE: {
+              type: "string",
+              description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.'
             }
           },
           additionalProperties: false
@@ -509990,6 +511807,22 @@ matching short name never shows that two records describe one object.`
             ORBIT_CLASS: {
               $ref: "#/definitions/catOrbitClass",
               description: "High-level orbital regime or multi-body orbit family classification."
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention."
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered."
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".'
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601)."
             }
           },
           additionalProperties: false
@@ -562311,6 +564144,40 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             }
           }
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
+            }
+          }
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -565019,6 +566886,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -567023,6 +568934,40 @@ matching short name never shows that two records describe one object.`,
             },
             HELIOCENTRIC: {
               value: 17
+            }
+          }
+        },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
             }
           }
         },
@@ -570899,6 +572844,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -588092,6 +590081,40 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             }
           }
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
+            }
+          }
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -600417,6 +602440,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -622313,6 +624380,40 @@ assumptions".`,
             }
           }
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
+            }
+          }
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -639260,6 +641361,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -656949,6 +659094,40 @@ assumptions".`,
             }
           }
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
+            }
+          }
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -659657,6 +661836,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -687920,6 +690143,40 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
             }
           }
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
+            }
+          }
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -699299,6 +701556,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -768925,6 +771226,96 @@ Decoding applies the inverses from the last back.`,
             }
           }
         },
+        gncAutonomyLevel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GROUND_COMMANDED",
+            "ONBOARD_SEQUENCED",
+            "SUPERVISED_AUTONOMY",
+            "FULL_ONBOARD_AUTONOMY"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            GROUND_COMMANDED: {
+              value: 1,
+              description: "The ground computes and commands each action."
+            },
+            ONBOARD_SEQUENCED: {
+              value: 2,
+              description: "The spacecraft runs a sequence the ground computed."
+            },
+            SUPERVISED_AUTONOMY: {
+              value: 3,
+              description: "The spacecraft computes its actions and the ground can stop them."
+            },
+            FULL_ONBOARD_AUTONOMY: {
+              value: 4,
+              description: "The spacecraft computes and executes with no ground in the loop."
+            }
+          }
+        },
+        gncNavSensorType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STAR_TRACKER",
+            "OPTICAL_CENTROID",
+            "OPTICAL_LANDMARK_TRN",
+            "LIDAR_ALTIMETER",
+            "RADIOMETRIC_GROUND",
+            "RF_INTERSATELLITE",
+            "CELESTIAL_POLARIZATION",
+            "INERTIAL_IMU",
+            "FUSED_OPTICAL_INERTIAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            STAR_TRACKER: {
+              value: 1
+            },
+            OPTICAL_CENTROID: {
+              value: 2,
+              description: "Center of brightness of the target body in a camera image."
+            },
+            OPTICAL_LANDMARK_TRN: {
+              value: 3,
+              description: "Surface landmarks in a camera image (terrain relative navigation)."
+            },
+            LIDAR_ALTIMETER: {
+              value: 4
+            },
+            RADIOMETRIC_GROUND: {
+              value: 5,
+              description: "Range and Doppler from ground stations."
+            },
+            RF_INTERSATELLITE: {
+              value: 6,
+              description: "Radio ranging to another spacecraft."
+            },
+            CELESTIAL_POLARIZATION: {
+              value: 7,
+              description: "Polarization of skylight."
+            },
+            INERTIAL_IMU: {
+              value: 8
+            },
+            FUSED_OPTICAL_INERTIAL: {
+              value: 9,
+              description: "Camera and inertial measurements in one filter."
+            }
+          }
+        },
         gncBindingRole: {
           type: "string",
           enum: [
@@ -769691,6 +772082,48 @@ Decoding applies the inverses from the last back.`,
               $ref: "#/definitions/GNCBindingContext",
               description: "Optional external simulation bindings. Absent when none are configured.",
               "x-flatbuffer-type": "GNCBindingContext"
+            },
+            AUTONOMY_LEVEL: {
+              $ref: "#/definitions/gncAutonomyLevel",
+              description: "Who decides what the spacecraft does next.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                GROUND_COMMANDED: {
+                  value: 1,
+                  description: "The ground computes and commands each action."
+                },
+                ONBOARD_SEQUENCED: {
+                  value: 2,
+                  description: "The spacecraft runs a sequence the ground computed."
+                },
+                SUPERVISED_AUTONOMY: {
+                  value: 3,
+                  description: "The spacecraft computes its actions and the ground can stop them."
+                },
+                FULL_ONBOARD_AUTONOMY: {
+                  value: 4,
+                  description: "The spacecraft computes and executes with no ground in the loop."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            NAV_SENSOR_TYPES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/gncNavSensorType"
+              },
+              description: "Sensors the navigation solution of this invocation uses. Absent = not stated.",
+              "x-flatbuffer-type": "[gncNavSensorType]"
+            },
+            TARGET_BODY_ID: {
+              type: "string",
+              description: 'Body the spacecraft operates at or navigates by, e.g. "65803 Didymos",\n"Dimorphos". Empty = not stated.',
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -773298,7 +775731,9 @@ Decoding applies the inverses from the last back.`,
             "RECOVERY",
             "AAA",
             "SAM",
-            "RADAR"
+            "RADAR",
+            "LUNAR_TERRAIN_VEHICLE",
+            "PLANETARY_ROVER"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -773350,6 +775785,12 @@ Decoding applies the inverses from the last back.`,
             },
             RADAR: {
               value: 15
+            },
+            LUNAR_TERRAIN_VEHICLE: {
+              value: 16
+            },
+            PLANETARY_ROVER: {
+              value: 17
             }
           }
         },
@@ -773360,7 +775801,9 @@ Decoding applies the inverses from the last back.`,
             "WHEELED_4X4",
             "WHEELED_6X6",
             "WHEELED_8X8",
-            "HALF_TRACK"
+            "HALF_TRACK",
+            "WHEELED_4X4_ALL_STEER",
+            "WHEELED_6X6_ROCKER_BOGIE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -773379,6 +775822,12 @@ Decoding applies the inverses from the last back.`,
             },
             HALF_TRACK: {
               value: 4
+            },
+            WHEELED_4X4_ALL_STEER: {
+              value: 5
+            },
+            WHEELED_6X6_ROCKER_BOGIE: {
+              value: 6
             }
           }
         },
@@ -773412,6 +775861,171 @@ Decoding applies the inverses from the last back.`,
             },
             ELECTRIC: {
               value: 5
+            }
+          }
+        },
+        gvhPowerSource: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FUEL_INTERNAL_COMBUSTION",
+            "BATTERY",
+            "SOLAR_BATTERY",
+            "RTG_RADIOISOTOPE",
+            "NUCLEAR_FISSION",
+            "HYBRID_ELECTRIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            FUEL_INTERNAL_COMBUSTION: {
+              value: 1,
+              description: "Fuel burned in an engine"
+            },
+            BATTERY: {
+              value: 2,
+              description: "Battery charged elsewhere"
+            },
+            SOLAR_BATTERY: {
+              value: 3,
+              description: "Battery charged by the vehicle's own solar array"
+            },
+            RTG_RADIOISOTOPE: {
+              value: 4,
+              description: "Radioisotope thermoelectric generator"
+            },
+            NUCLEAR_FISSION: {
+              value: 5,
+              description: "Fission reactor"
+            },
+            HYBRID_ELECTRIC: {
+              value: 6,
+              description: "Engine and battery together"
+            }
+          }
+        },
+        gvhControlMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CREWED",
+            "TELEOPERATED",
+            "AUTONOMOUS",
+            "SUPERVISED_AUTONOMY"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            CREWED: {
+              value: 1,
+              description: "Driven by crew aboard"
+            },
+            TELEOPERATED: {
+              value: 2,
+              description: "Driven by an operator elsewhere"
+            },
+            AUTONOMOUS: {
+              value: 3,
+              description: "Drives itself"
+            },
+            SUPERVISED_AUTONOMY: {
+              value: 4,
+              description: "Drives itself while an operator watches and can take over"
+            }
+          }
+        },
+        gvhNavSolutionSource: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GNSS",
+            "VISION_TERRAIN_RELATIVE",
+            "LANDER_BEACON",
+            "LUNANET_RELAY",
+            "DEAD_RECKONING",
+            "CELESTIAL_POLARIZATION",
+            "FUSED_MULTI_SENSOR"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            GNSS: {
+              value: 1,
+              description: "Satellite navigation"
+            },
+            VISION_TERRAIN_RELATIVE: {
+              value: 2,
+              description: "Cameras matched to the terrain"
+            },
+            LANDER_BEACON: {
+              value: 3,
+              description: "Radio beacon on a lander"
+            },
+            LUNANET_RELAY: {
+              value: 4,
+              description: "Navigation signals of a LunaNet relay"
+            },
+            DEAD_RECKONING: {
+              value: 5,
+              description: "Wheel odometry and inertial sensors from a known start"
+            },
+            CELESTIAL_POLARIZATION: {
+              value: 6,
+              description: "Sun, stars or the polarization of the sky"
+            },
+            FUSED_MULTI_SENSOR: {
+              value: 7,
+              description: "Several of these together"
+            }
+          }
+        },
+        gvhDevelopmentStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CONCEPT",
+            "PROTOTYPE",
+            "IN_DEVELOPMENT",
+            "QUALIFIED",
+            "OPERATIONAL",
+            "RETIRED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            CONCEPT: {
+              value: 1
+            },
+            PROTOTYPE: {
+              value: 2
+            },
+            IN_DEVELOPMENT: {
+              value: 3
+            },
+            QUALIFIED: {
+              value: 4
+            },
+            OPERATIONAL: {
+              value: 5
+            },
+            RETIRED: {
+              value: 6
             }
           }
         },
@@ -773538,6 +776152,168 @@ Decoding applies the inverses from the last back.`,
             FUEL_LEVEL: {
               type: "number",
               "x-flatbuffer-type": "float"
+            },
+            CENTRAL_BODY: {
+              type: "string",
+              description: 'Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".\nEmpty = Earth.',
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",\n"MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.',
+              "x-flatbuffer-type": "string"
+            },
+            POWER_SOURCE: {
+              $ref: "#/definitions/gvhPowerSource",
+              description: "Where the vehicle's power comes from.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                FUEL_INTERNAL_COMBUSTION: {
+                  value: 1,
+                  description: "Fuel burned in an engine"
+                },
+                BATTERY: {
+                  value: 2,
+                  description: "Battery charged elsewhere"
+                },
+                SOLAR_BATTERY: {
+                  value: 3,
+                  description: "Battery charged by the vehicle's own solar array"
+                },
+                RTG_RADIOISOTOPE: {
+                  value: 4,
+                  description: "Radioisotope thermoelectric generator"
+                },
+                NUCLEAR_FISSION: {
+                  value: 5,
+                  description: "Fission reactor"
+                },
+                HYBRID_ELECTRIC: {
+                  value: 6,
+                  description: "Engine and battery together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BATTERY_SOC: {
+              type: "number",
+              description: "Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            CONTROL_MODE: {
+              $ref: "#/definitions/gvhControlMode",
+              description: "Who drives the vehicle.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                CREWED: {
+                  value: 1,
+                  description: "Driven by crew aboard"
+                },
+                TELEOPERATED: {
+                  value: 2,
+                  description: "Driven by an operator elsewhere"
+                },
+                AUTONOMOUS: {
+                  value: 3,
+                  description: "Drives itself"
+                },
+                SUPERVISED_AUTONOMY: {
+                  value: 4,
+                  description: "Drives itself while an operator watches and can take over"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            CREW_ONBOARD: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Number of crew aboard.",
+              "x-flatbuffer-type": "uint8",
+              "x-flatbuffer-default": "0"
+            },
+            NAV_SOLUTION_SOURCE: {
+              $ref: "#/definitions/gvhNavSolutionSource",
+              description: "What the position and heading rest on. The fix itself, with its\naccuracies, is a $PNT.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                GNSS: {
+                  value: 1,
+                  description: "Satellite navigation"
+                },
+                VISION_TERRAIN_RELATIVE: {
+                  value: 2,
+                  description: "Cameras matched to the terrain"
+                },
+                LANDER_BEACON: {
+                  value: 3,
+                  description: "Radio beacon on a lander"
+                },
+                LUNANET_RELAY: {
+                  value: 4,
+                  description: "Navigation signals of a LunaNet relay"
+                },
+                DEAD_RECKONING: {
+                  value: 5,
+                  description: "Wheel odometry and inertial sensors from a known start"
+                },
+                CELESTIAL_POLARIZATION: {
+                  value: 6,
+                  description: "Sun, stars or the polarization of the sky"
+                },
+                FUSED_MULTI_SENSOR: {
+                  value: 7,
+                  description: "Several of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            DEVELOPMENT_STATUS: {
+              $ref: "#/definitions/gvhDevelopmentStatus",
+              description: "How far the vehicle's development has come.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                CONCEPT: {
+                  value: 1
+                },
+                PROTOTYPE: {
+                  value: 2
+                },
+                IN_DEVELOPMENT: {
+                  value: 3
+                },
+                QUALIFIED: {
+                  value: 4
+                },
+                OPERATIONAL: {
+                  value: 5
+                },
+                RETIRED: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -776355,6 +779131,40 @@ Decoding applies the inverses from the last back.`,
             },
             HELIOCENTRIC: {
               value: 17
+            }
+          }
+        },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
             }
           }
         },
@@ -784716,6 +787526,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -813739,6 +816593,40 @@ stated.`,
             }
           }
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
+            }
+          }
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -824262,6 +827150,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -854022,6 +856954,40 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             }
           }
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
+            }
+          }
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -859950,6 +862916,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -871590,6 +874600,25 @@ matching short name never shows that two records describe one object.`,
               description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            AUTONOMOUSLY_COMPUTED: {
+              type: "boolean",
+              description: "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            AUTONOMY_LEVEL: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.",
+              "x-flatbuffer-type": "uint8",
+              "x-flatbuffer-default": "0"
+            },
+            NAV_SENSOR_SOURCE: {
+              type: "string",
+              description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.',
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -883372,6 +886401,25 @@ matching short name never shows that two records describe one object.`,
               description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            AUTONOMOUSLY_COMPUTED: {
+              type: "boolean",
+              description: "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            AUTONOMY_LEVEL: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.",
+              "x-flatbuffer-type": "uint8",
+              "x-flatbuffer-default": "0"
+            },
+            NAV_SENSOR_SOURCE: {
+              type: "string",
+              description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.',
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -887261,6 +890309,40 @@ matching short name never shows that two records describe one object.`,
             },
             HELIOCENTRIC: {
               value: 17
+            }
+          }
+        },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
             }
           }
         },
@@ -893466,6 +896548,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -895401,6 +898527,25 @@ matching short name never shows that two records describe one object.`,
               description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            AUTONOMOUSLY_COMPUTED: {
+              type: "boolean",
+              description: "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            AUTONOMY_LEVEL: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.",
+              "x-flatbuffer-type": "uint8",
+              "x-flatbuffer-default": "0"
+            },
+            NAV_SENSOR_SOURCE: {
+              type: "string",
+              description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.',
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -917763,6 +920908,40 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`,
             }
           }
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
+            }
+          }
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -926289,6 +929468,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -954222,6 +957445,40 @@ stated.`,
             }
           }
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
+            }
+          }
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -958678,6 +961935,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -964852,7 +968153,9 @@ matching short name never shows that two records describe one object.`,
             "PAYLOAD_INSTALL",
             "REFUEL",
             "BERTH",
-            "UNBERTH"
+            "UNBERTH",
+            "RETRACTION",
+            "PARTIAL_DEPLOYMENT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -964931,6 +968234,14 @@ matching short name never shows that two records describe one object.`,
             UNBERTH: {
               value: 20,
               description: "A berthed spacecraft leaves"
+            },
+            RETRACTION: {
+              value: 21,
+              description: "A deployable appendage such as a solar array is retracted or stowed"
+            },
+            PARTIAL_DEPLOYMENT: {
+              value: 22,
+              description: "A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far"
             }
           }
         },
@@ -965286,6 +968597,14 @@ matching short name never shows that two records describe one object.`,
                 UNBERTH: {
                   value: 20,
                   description: "A berthed spacecraft leaves"
+                },
+                RETRACTION: {
+                  value: 21,
+                  description: "A deployable appendage such as a solar array is retracted or stowed"
+                },
+                PARTIAL_DEPLOYMENT: {
+                  value: 22,
+                  description: "A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far"
                 }
               }
             },
@@ -965603,6 +968922,12 @@ matching short name never shows that two records describe one object.`,
               type: "string",
               description: "Where the event was read: a citation or an address",
               "x-flatbuffer-type": "string"
+            },
+            EXTENSION_FRACTION: {
+              type: "number",
+              description: "Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for\nDEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1012438,6 +1015763,28 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               description: "Signed aerodynamic lift coefficient, dimensionless, per projected area.\nPositive lift points away from the outward normal in the plane normal\nto the relative velocity. Zero means no lift. Default zero.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "0"
+            },
+            EXTENSION_FRACTION: {
+              type: "number",
+              description: "Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The\narea exposed to drag and radiation pressure is AREA_M2 times this.\nDefault 1: a panel that states nothing is at its full size. Applies\nwherever EXTENSION_SCHEDULE is absent.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1.0"
+            },
+            EXTENSION_EPOCHS_S: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly\nincreasing. Absent for a panel whose extension does not change.",
+              "x-flatbuffer-type": "[double]"
+            },
+            EXTENSION_SCHEDULE: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same\nlength. Linear between two entries; the first holds before the schedule\nand the last after it.",
+              "x-flatbuffer-type": "[double]"
             }
           },
           additionalProperties: false
@@ -1012634,6 +1015981,486 @@ compressed). Nothing hashes the payload before the protocol hash.`,
       $ref: "#/definitions/PNM",
       "x-flatbuffer-root-type": "PNM",
       "x-flatbuffer-file-identifier": "$PNM"
+    },
+    PNT: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        pntSourceType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GNSS",
+            "CELESTIAL_STAR",
+            "CELESTIAL_SUN",
+            "CELESTIAL_MOON",
+            "SKY_POLARIZATION",
+            "MAGNETIC",
+            "INERTIAL",
+            "VISION_OPTICAL",
+            "TERRAIN_RELATIVE",
+            "RF_OPPORTUNITY",
+            "FUSED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            GNSS: {
+              value: 1,
+              description: "Satellite navigation."
+            },
+            CELESTIAL_STAR: {
+              value: 2,
+              description: "Star tracking."
+            },
+            CELESTIAL_SUN: {
+              value: 3,
+              description: "Direction of the Sun."
+            },
+            CELESTIAL_MOON: {
+              value: 4,
+              description: "Direction of the Moon."
+            },
+            SKY_POLARIZATION: {
+              value: 5,
+              description: "Polarization pattern of skylight."
+            },
+            MAGNETIC: {
+              value: 6,
+              description: "Magnetic field: compass or anomaly map."
+            },
+            INERTIAL: {
+              value: 7,
+              description: "Inertial sensors from a known start."
+            },
+            VISION_OPTICAL: {
+              value: 8,
+              description: "Camera images: visual odometry or matched features."
+            },
+            TERRAIN_RELATIVE: {
+              value: 9,
+              description: "Terrain heights or images matched to a map."
+            },
+            RF_OPPORTUNITY: {
+              value: 10,
+              description: "Radio signals that were not sent for navigation."
+            },
+            FUSED: {
+              value: 11,
+              description: "Several sources in one solution; CONTRIBUTING_SOURCES lists them."
+            }
+          }
+        },
+        pntGnssStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "AVAILABLE",
+            "DEGRADED",
+            "JAMMED",
+            "SPOOFED",
+            "DENIED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            AVAILABLE: {
+              value: 1
+            },
+            DEGRADED: {
+              value: 2,
+              description: "Usable with reduced accuracy."
+            },
+            JAMMED: {
+              value: 3,
+              description: "Drowned out by interference."
+            },
+            SPOOFED: {
+              value: 4,
+              description: "Counterfeit signals present."
+            },
+            DENIED: {
+              value: 5,
+              description: "No signal, whatever the cause."
+            }
+          }
+        },
+        pntTwilightPhase: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "DAYLIGHT",
+            "CIVIL_TWILIGHT",
+            "NAUTICAL_TWILIGHT",
+            "ASTRONOMICAL_TWILIGHT",
+            "NIGHT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            DAYLIGHT: {
+              value: 1,
+              description: "Sun above the horizon."
+            },
+            CIVIL_TWILIGHT: {
+              value: 2,
+              description: "Sun 0 to 6 deg below the horizon."
+            },
+            NAUTICAL_TWILIGHT: {
+              value: 3,
+              description: "Sun 6 to 12 deg below the horizon."
+            },
+            ASTRONOMICAL_TWILIGHT: {
+              value: 4,
+              description: "Sun 12 to 18 deg below the horizon."
+            },
+            NIGHT: {
+              value: 5,
+              description: "Sun more than 18 deg below the horizon."
+            }
+          }
+        },
+        pntFixAvailability: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "AVAILABLE",
+            "DEGRADED",
+            "UNAVAILABLE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            AVAILABLE: {
+              value: 1
+            },
+            DEGRADED: {
+              value: 2,
+              description: "Usable outside its rated accuracy."
+            },
+            UNAVAILABLE: {
+              value: 3,
+              description: "The source was tried and gave no fix."
+            }
+          }
+        },
+        PNT: {
+          type: "object",
+          description: "Alternative-PNT Navigation Fix",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Unique identifier of the fix.",
+              "x-flatbuffer-type": "string"
+            },
+            PLATFORM_ID: {
+              type: "string",
+              description: "Entity or platform that carries the navigation sensor.",
+              "x-flatbuffer-type": "string"
+            },
+            SENSOR_ID: {
+              type: "string",
+              description: "Navigation sensor that made the fix, e.g. the identifier of a SkyPASS unit.",
+              "x-flatbuffer-type": "string"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Instant of the fix, ISO 8601 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_TYPE: {
+              $ref: "#/definitions/pntSourceType",
+              description: "What the fix rests on.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                GNSS: {
+                  value: 1,
+                  description: "Satellite navigation."
+                },
+                CELESTIAL_STAR: {
+                  value: 2,
+                  description: "Star tracking."
+                },
+                CELESTIAL_SUN: {
+                  value: 3,
+                  description: "Direction of the Sun."
+                },
+                CELESTIAL_MOON: {
+                  value: 4,
+                  description: "Direction of the Moon."
+                },
+                SKY_POLARIZATION: {
+                  value: 5,
+                  description: "Polarization pattern of skylight."
+                },
+                MAGNETIC: {
+                  value: 6,
+                  description: "Magnetic field: compass or anomaly map."
+                },
+                INERTIAL: {
+                  value: 7,
+                  description: "Inertial sensors from a known start."
+                },
+                VISION_OPTICAL: {
+                  value: 8,
+                  description: "Camera images: visual odometry or matched features."
+                },
+                TERRAIN_RELATIVE: {
+                  value: 9,
+                  description: "Terrain heights or images matched to a map."
+                },
+                RF_OPPORTUNITY: {
+                  value: 10,
+                  description: "Radio signals that were not sent for navigation."
+                },
+                FUSED: {
+                  value: 11,
+                  description: "Several sources in one solution; CONTRIBUTING_SOURCES lists them."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            CONTRIBUTING_SOURCES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/pntSourceType"
+              },
+              description: "The sources of a FUSED fix. Absent for a fix with one source.",
+              "x-flatbuffer-type": "[pntSourceType]"
+            },
+            AVAILABILITY: {
+              $ref: "#/definitions/pntFixAvailability",
+              description: "Whether the source gave a usable fix.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                AVAILABLE: {
+                  value: 1
+                },
+                DEGRADED: {
+                  value: 2,
+                  description: "Usable outside its rated accuracy."
+                },
+                UNAVAILABLE: {
+                  value: 3,
+                  description: "The source was tried and gave no fix."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            GNSS_STATUS: {
+              $ref: "#/definitions/pntGnssStatus",
+              description: "State of GNSS at the platform at EPOCH.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                AVAILABLE: {
+                  value: 1
+                },
+                DEGRADED: {
+                  value: 2,
+                  description: "Usable with reduced accuracy."
+                },
+                JAMMED: {
+                  value: 3,
+                  description: "Drowned out by interference."
+                },
+                SPOOFED: {
+                  value: 4,
+                  description: "Counterfeit signals present."
+                },
+                DENIED: {
+                  value: 5,
+                  description: "No signal, whatever the cause."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Geodetic latitude on WGS-84, or latitude on CENTRAL_BODY in\nREFERENCE_FRAME, deg, north positive.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Longitude, deg, east positive.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ALTITUDE_M: {
+              type: "number",
+              description: "Height above the reference surface of REFERENCE_FRAME (the WGS-84\nellipsoid on Earth), m.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            HORIZONTAL_POS_SIGMA_M: {
+              type: "number",
+              description: "Horizontal position error, 1 sigma, m.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            VERTICAL_POS_SIGMA_M: {
+              type: "number",
+              description: "Vertical position error, 1 sigma, m.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            HEADING_DEG: {
+              type: "number",
+              description: "True heading, clockwise from north, 0 to 360 deg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            HEADING_SIGMA_DEG: {
+              type: "number",
+              description: "Heading error, 1 sigma, deg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PITCH_DEG: {
+              type: "number",
+              description: "Pitch, deg, nose up positive.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PITCH_SIGMA_DEG: {
+              type: "number",
+              description: "Pitch error, 1 sigma, deg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ROLL_DEG: {
+              type: "number",
+              description: "Roll, deg, right side down positive.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ROLL_SIGMA_DEG: {
+              type: "number",
+              description: "Roll error, 1 sigma, deg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TIME_TO_FIX_S: {
+              type: "number",
+              description: "Time the source took to reach a valid fix, s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SUN_ELEVATION_DEG: {
+              type: "number",
+              description: "Elevation of the Sun at the platform at EPOCH, deg, negative below the\nhorizon.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MOON_ELEVATION_DEG: {
+              type: "number",
+              description: "Elevation of the Moon at the platform at EPOCH, deg, negative below the\nhorizon.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MOON_ILLUMINATION_FRACTION: {
+              type: "number",
+              description: "Illuminated fraction of the Moon's disc, 0-1.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TWILIGHT_PHASE: {
+              $ref: "#/definitions/pntTwilightPhase",
+              description: "Light of the sky at EPOCH.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                DAYLIGHT: {
+                  value: 1,
+                  description: "Sun above the horizon."
+                },
+                CIVIL_TWILIGHT: {
+                  value: 2,
+                  description: "Sun 0 to 6 deg below the horizon."
+                },
+                NAUTICAL_TWILIGHT: {
+                  value: 3,
+                  description: "Sun 6 to 12 deg below the horizon."
+                },
+                ASTRONOMICAL_TWILIGHT: {
+                  value: 4,
+                  description: "Sun 12 to 18 deg below the horizon."
+                },
+                NIGHT: {
+                  value: 5,
+                  description: "Sun more than 18 deg below the horizon."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            CLOUD_COVER_FRACTION: {
+              type: "number",
+              description: "Fraction of the whole sky covered by cloud, 0-1.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CENTRAL_BODY: {
+              type: "string",
+              description: 'Body the position is on, e.g. "MOON", "MARS". Empty = Earth.',
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Frame of the position, e.g. "WGS84", "MOON_ME". Empty = WGS84 on Earth,\nnot stated on another body.',
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the fix, 0-1, as the source states it.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PROVENANCE_SOURCE: {
+              type: "string",
+              description: "Where the fix comes from: the system, data set or publication.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/PNT",
+      "x-flatbuffer-root-type": "PNT",
+      "x-flatbuffer-file-identifier": "$PNT"
     },
     PNV: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
@@ -1015319,6 +1019146,40 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
             },
             HELIOCENTRIC: {
               value: 17
+            }
+          }
+        },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
             }
           }
         },
@@ -1019877,6 +1023738,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1023217,6 +1027122,40 @@ matching short name never shows that two records describe one object.`,
             }
           }
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
+            }
+          }
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -1023657,6 +1027596,45 @@ matching short name never shows that two records describe one object.`,
             },
             Failed: {
               value: 4
+            }
+          }
+        },
+        ppsDeployableType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FIXED",
+            "FOLDED_ONE_SHOT",
+            "ROLL_OUT_ONE_SHOT",
+            "ROLL_OUT_RETRACTABLE",
+            "FOLDED_RETRACTABLE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            FIXED: {
+              value: 1,
+              description: "Body-mounted or rigid: it does not deploy."
+            },
+            FOLDED_ONE_SHOT: {
+              value: 2,
+              description: "Folded panels, deployed once."
+            },
+            ROLL_OUT_ONE_SHOT: {
+              value: 3,
+              description: "Rolled blanket, deployed once (ROSA, iROSA)."
+            },
+            ROLL_OUT_RETRACTABLE: {
+              value: 4,
+              description: "Rolled blanket that can be rolled up and deployed again."
+            },
+            FOLDED_RETRACTABLE: {
+              value: 5,
+              description: "Folded panels that can be stowed and deployed again."
             }
           }
         },
@@ -1029206,6 +1033184,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1030769,6 +1034791,61 @@ matching short name never shows that two records describe one object.`,
               type: "number",
               description: "Fractional loss of output per year; 0 = none.",
               "x-flatbuffer-type": "double"
+            },
+            DEPLOYABLE_TYPE: {
+              $ref: "#/definitions/ppsDeployableType",
+              description: "How the array deploys, and whether it can be stowed again.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                FIXED: {
+                  value: 1,
+                  description: "Body-mounted or rigid: it does not deploy."
+                },
+                FOLDED_ONE_SHOT: {
+                  value: 2,
+                  description: "Folded panels, deployed once."
+                },
+                ROLL_OUT_ONE_SHOT: {
+                  value: 3,
+                  description: "Rolled blanket, deployed once (ROSA, iROSA)."
+                },
+                ROLL_OUT_RETRACTABLE: {
+                  value: 4,
+                  description: "Rolled blanket that can be rolled up and deployed again."
+                },
+                FOLDED_RETRACTABLE: {
+                  value: 5,
+                  description: "Folded panels that can be stowed and deployed again."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FULL_AREA_M2: {
+              type: "number",
+              description: "Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a\nsample is this times its extension fraction.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0.0"
+            },
+            RATED_DEPLOY_CYCLES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Rated number of deploy and retract cycles; 0 = not stated, or an array\nthat deploys once.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            EXTENSION_FRACTION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one\nper output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =\nfully deployed throughout.",
+              "x-flatbuffer-type": "[double]"
             }
           },
           additionalProperties: false
@@ -1031141,6 +1035218,14 @@ matching short name never shows that two records describe one object.`,
                 type: "number"
               },
               description: "Essential housekeeping power served, W.",
+              "x-flatbuffer-type": "[double]"
+            },
+            SOLAR_ARRAY_EXTENSION_FRACTION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed).",
               "x-flatbuffer-type": "[double]"
             }
           },
@@ -1036330,6 +1040415,40 @@ matching short name never shows that two records describe one object.`,
             },
             HELIOCENTRIC: {
               value: 17
+            }
+          }
+        },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
             }
           }
         },
@@ -1047364,6 +1051483,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1083933,6 +1088096,40 @@ turned into a number.`,
             }
           }
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
+            }
+          }
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -1097903,6 +1102100,96 @@ turned into a number.`,
             }
           }
         },
+        gncAutonomyLevel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GROUND_COMMANDED",
+            "ONBOARD_SEQUENCED",
+            "SUPERVISED_AUTONOMY",
+            "FULL_ONBOARD_AUTONOMY"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            GROUND_COMMANDED: {
+              value: 1,
+              description: "The ground computes and commands each action."
+            },
+            ONBOARD_SEQUENCED: {
+              value: 2,
+              description: "The spacecraft runs a sequence the ground computed."
+            },
+            SUPERVISED_AUTONOMY: {
+              value: 3,
+              description: "The spacecraft computes its actions and the ground can stop them."
+            },
+            FULL_ONBOARD_AUTONOMY: {
+              value: 4,
+              description: "The spacecraft computes and executes with no ground in the loop."
+            }
+          }
+        },
+        gncNavSensorType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STAR_TRACKER",
+            "OPTICAL_CENTROID",
+            "OPTICAL_LANDMARK_TRN",
+            "LIDAR_ALTIMETER",
+            "RADIOMETRIC_GROUND",
+            "RF_INTERSATELLITE",
+            "CELESTIAL_POLARIZATION",
+            "INERTIAL_IMU",
+            "FUSED_OPTICAL_INERTIAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            STAR_TRACKER: {
+              value: 1
+            },
+            OPTICAL_CENTROID: {
+              value: 2,
+              description: "Center of brightness of the target body in a camera image."
+            },
+            OPTICAL_LANDMARK_TRN: {
+              value: 3,
+              description: "Surface landmarks in a camera image (terrain relative navigation)."
+            },
+            LIDAR_ALTIMETER: {
+              value: 4
+            },
+            RADIOMETRIC_GROUND: {
+              value: 5,
+              description: "Range and Doppler from ground stations."
+            },
+            RF_INTERSATELLITE: {
+              value: 6,
+              description: "Radio ranging to another spacecraft."
+            },
+            CELESTIAL_POLARIZATION: {
+              value: 7,
+              description: "Polarization of skylight."
+            },
+            INERTIAL_IMU: {
+              value: 8
+            },
+            FUSED_OPTICAL_INERTIAL: {
+              value: 9,
+              description: "Camera and inertial measurements in one filter."
+            }
+          }
+        },
         gncBindingRole: {
           type: "string",
           enum: [
@@ -1098666,7 +1102953,9 @@ turned into a number.`,
             "RECOVERY",
             "AAA",
             "SAM",
-            "RADAR"
+            "RADAR",
+            "LUNAR_TERRAIN_VEHICLE",
+            "PLANETARY_ROVER"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1098718,6 +1103007,12 @@ turned into a number.`,
             },
             RADAR: {
               value: 15
+            },
+            LUNAR_TERRAIN_VEHICLE: {
+              value: 16
+            },
+            PLANETARY_ROVER: {
+              value: 17
             }
           }
         },
@@ -1098728,7 +1103023,9 @@ turned into a number.`,
             "WHEELED_4X4",
             "WHEELED_6X6",
             "WHEELED_8X8",
-            "HALF_TRACK"
+            "HALF_TRACK",
+            "WHEELED_4X4_ALL_STEER",
+            "WHEELED_6X6_ROCKER_BOGIE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1098747,6 +1103044,12 @@ turned into a number.`,
             },
             HALF_TRACK: {
               value: 4
+            },
+            WHEELED_4X4_ALL_STEER: {
+              value: 5
+            },
+            WHEELED_6X6_ROCKER_BOGIE: {
+              value: 6
             }
           }
         },
@@ -1098780,6 +1103083,171 @@ turned into a number.`,
             },
             ELECTRIC: {
               value: 5
+            }
+          }
+        },
+        gvhPowerSource: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FUEL_INTERNAL_COMBUSTION",
+            "BATTERY",
+            "SOLAR_BATTERY",
+            "RTG_RADIOISOTOPE",
+            "NUCLEAR_FISSION",
+            "HYBRID_ELECTRIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            FUEL_INTERNAL_COMBUSTION: {
+              value: 1,
+              description: "Fuel burned in an engine"
+            },
+            BATTERY: {
+              value: 2,
+              description: "Battery charged elsewhere"
+            },
+            SOLAR_BATTERY: {
+              value: 3,
+              description: "Battery charged by the vehicle's own solar array"
+            },
+            RTG_RADIOISOTOPE: {
+              value: 4,
+              description: "Radioisotope thermoelectric generator"
+            },
+            NUCLEAR_FISSION: {
+              value: 5,
+              description: "Fission reactor"
+            },
+            HYBRID_ELECTRIC: {
+              value: 6,
+              description: "Engine and battery together"
+            }
+          }
+        },
+        gvhControlMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CREWED",
+            "TELEOPERATED",
+            "AUTONOMOUS",
+            "SUPERVISED_AUTONOMY"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            CREWED: {
+              value: 1,
+              description: "Driven by crew aboard"
+            },
+            TELEOPERATED: {
+              value: 2,
+              description: "Driven by an operator elsewhere"
+            },
+            AUTONOMOUS: {
+              value: 3,
+              description: "Drives itself"
+            },
+            SUPERVISED_AUTONOMY: {
+              value: 4,
+              description: "Drives itself while an operator watches and can take over"
+            }
+          }
+        },
+        gvhNavSolutionSource: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GNSS",
+            "VISION_TERRAIN_RELATIVE",
+            "LANDER_BEACON",
+            "LUNANET_RELAY",
+            "DEAD_RECKONING",
+            "CELESTIAL_POLARIZATION",
+            "FUSED_MULTI_SENSOR"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            GNSS: {
+              value: 1,
+              description: "Satellite navigation"
+            },
+            VISION_TERRAIN_RELATIVE: {
+              value: 2,
+              description: "Cameras matched to the terrain"
+            },
+            LANDER_BEACON: {
+              value: 3,
+              description: "Radio beacon on a lander"
+            },
+            LUNANET_RELAY: {
+              value: 4,
+              description: "Navigation signals of a LunaNet relay"
+            },
+            DEAD_RECKONING: {
+              value: 5,
+              description: "Wheel odometry and inertial sensors from a known start"
+            },
+            CELESTIAL_POLARIZATION: {
+              value: 6,
+              description: "Sun, stars or the polarization of the sky"
+            },
+            FUSED_MULTI_SENSOR: {
+              value: 7,
+              description: "Several of these together"
+            }
+          }
+        },
+        gvhDevelopmentStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CONCEPT",
+            "PROTOTYPE",
+            "IN_DEVELOPMENT",
+            "QUALIFIED",
+            "OPERATIONAL",
+            "RETIRED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            CONCEPT: {
+              value: 1
+            },
+            PROTOTYPE: {
+              value: 2
+            },
+            IN_DEVELOPMENT: {
+              value: 3
+            },
+            QUALIFIED: {
+              value: 4
+            },
+            OPERATIONAL: {
+              value: 5
+            },
+            RETIRED: {
+              value: 6
             }
           }
         },
@@ -1104656,7 +1109124,9 @@ turned into a number.`,
             "PAYLOAD_INSTALL",
             "REFUEL",
             "BERTH",
-            "UNBERTH"
+            "UNBERTH",
+            "RETRACTION",
+            "PARTIAL_DEPLOYMENT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1104735,6 +1109205,14 @@ turned into a number.`,
             UNBERTH: {
               value: 20,
               description: "A berthed spacecraft leaves"
+            },
+            RETRACTION: {
+              value: 21,
+              description: "A deployable appendage such as a solar array is retracted or stowed"
+            },
+            PARTIAL_DEPLOYMENT: {
+              value: 22,
+              description: "A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far"
             }
           }
         },
@@ -1106927,6 +1111405,180 @@ turned into a number.`,
             }
           }
         },
+        pntSourceType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GNSS",
+            "CELESTIAL_STAR",
+            "CELESTIAL_SUN",
+            "CELESTIAL_MOON",
+            "SKY_POLARIZATION",
+            "MAGNETIC",
+            "INERTIAL",
+            "VISION_OPTICAL",
+            "TERRAIN_RELATIVE",
+            "RF_OPPORTUNITY",
+            "FUSED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            GNSS: {
+              value: 1,
+              description: "Satellite navigation."
+            },
+            CELESTIAL_STAR: {
+              value: 2,
+              description: "Star tracking."
+            },
+            CELESTIAL_SUN: {
+              value: 3,
+              description: "Direction of the Sun."
+            },
+            CELESTIAL_MOON: {
+              value: 4,
+              description: "Direction of the Moon."
+            },
+            SKY_POLARIZATION: {
+              value: 5,
+              description: "Polarization pattern of skylight."
+            },
+            MAGNETIC: {
+              value: 6,
+              description: "Magnetic field: compass or anomaly map."
+            },
+            INERTIAL: {
+              value: 7,
+              description: "Inertial sensors from a known start."
+            },
+            VISION_OPTICAL: {
+              value: 8,
+              description: "Camera images: visual odometry or matched features."
+            },
+            TERRAIN_RELATIVE: {
+              value: 9,
+              description: "Terrain heights or images matched to a map."
+            },
+            RF_OPPORTUNITY: {
+              value: 10,
+              description: "Radio signals that were not sent for navigation."
+            },
+            FUSED: {
+              value: 11,
+              description: "Several sources in one solution; CONTRIBUTING_SOURCES lists them."
+            }
+          }
+        },
+        pntGnssStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "AVAILABLE",
+            "DEGRADED",
+            "JAMMED",
+            "SPOOFED",
+            "DENIED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            AVAILABLE: {
+              value: 1
+            },
+            DEGRADED: {
+              value: 2,
+              description: "Usable with reduced accuracy."
+            },
+            JAMMED: {
+              value: 3,
+              description: "Drowned out by interference."
+            },
+            SPOOFED: {
+              value: 4,
+              description: "Counterfeit signals present."
+            },
+            DENIED: {
+              value: 5,
+              description: "No signal, whatever the cause."
+            }
+          }
+        },
+        pntTwilightPhase: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "DAYLIGHT",
+            "CIVIL_TWILIGHT",
+            "NAUTICAL_TWILIGHT",
+            "ASTRONOMICAL_TWILIGHT",
+            "NIGHT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            DAYLIGHT: {
+              value: 1,
+              description: "Sun above the horizon."
+            },
+            CIVIL_TWILIGHT: {
+              value: 2,
+              description: "Sun 0 to 6 deg below the horizon."
+            },
+            NAUTICAL_TWILIGHT: {
+              value: 3,
+              description: "Sun 6 to 12 deg below the horizon."
+            },
+            ASTRONOMICAL_TWILIGHT: {
+              value: 4,
+              description: "Sun 12 to 18 deg below the horizon."
+            },
+            NIGHT: {
+              value: 5,
+              description: "Sun more than 18 deg below the horizon."
+            }
+          }
+        },
+        pntFixAvailability: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "AVAILABLE",
+            "DEGRADED",
+            "UNAVAILABLE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            AVAILABLE: {
+              value: 1
+            },
+            DEGRADED: {
+              value: 2,
+              description: "Usable outside its rated accuracy."
+            },
+            UNAVAILABLE: {
+              value: 3,
+              description: "The source was tried and gave no fix."
+            }
+          }
+        },
         pnvAttribution: {
           type: "string",
           enum: [
@@ -1107103,6 +1111755,45 @@ turned into a number.`,
             },
             Failed: {
               value: 4
+            }
+          }
+        },
+        ppsDeployableType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "FIXED",
+            "FOLDED_ONE_SHOT",
+            "ROLL_OUT_ONE_SHOT",
+            "ROLL_OUT_RETRACTABLE",
+            "FOLDED_RETRACTABLE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            FIXED: {
+              value: 1,
+              description: "Body-mounted or rigid: it does not deploy."
+            },
+            FOLDED_ONE_SHOT: {
+              value: 2,
+              description: "Folded panels, deployed once."
+            },
+            ROLL_OUT_ONE_SHOT: {
+              value: 3,
+              description: "Rolled blanket, deployed once (ROSA, iROSA)."
+            },
+            ROLL_OUT_RETRACTABLE: {
+              value: 4,
+              description: "Rolled blanket that can be rolled up and deployed again."
+            },
+            FOLDED_RETRACTABLE: {
+              value: 5,
+              description: "Folded panels that can be stowed and deployed again."
             }
           }
         },
@@ -1120922,7 +1125613,8 @@ turned into a number.`,
             "SVC",
             "BLT",
             "VAS",
-            "WLD"
+            "WLD",
+            "PNT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ushort",
@@ -1121253,6 +1125945,9 @@ turned into a number.`,
             },
             WLD: {
               value: 364
+            },
+            PNT: {
+              value: 365
             }
           }
         },
@@ -1148105,6 +1152800,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1203776,6 +1208515,48 @@ WRAPPED_KEY as two big-endian bytes (00 01).`,
               $ref: "#/definitions/GNCBindingContext",
               description: "Optional external simulation bindings. Absent when none are configured.",
               "x-flatbuffer-type": "GNCBindingContext"
+            },
+            AUTONOMY_LEVEL: {
+              $ref: "#/definitions/gncAutonomyLevel",
+              description: "Who decides what the spacecraft does next.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                GROUND_COMMANDED: {
+                  value: 1,
+                  description: "The ground computes and commands each action."
+                },
+                ONBOARD_SEQUENCED: {
+                  value: 2,
+                  description: "The spacecraft runs a sequence the ground computed."
+                },
+                SUPERVISED_AUTONOMY: {
+                  value: 3,
+                  description: "The spacecraft computes its actions and the ground can stop them."
+                },
+                FULL_ONBOARD_AUTONOMY: {
+                  value: 4,
+                  description: "The spacecraft computes and executes with no ground in the loop."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            NAV_SENSOR_TYPES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/gncNavSensorType"
+              },
+              description: "Sensors the navigation solution of this invocation uses. Absent = not stated.",
+              "x-flatbuffer-type": "[gncNavSensorType]"
+            },
+            TARGET_BODY_ID: {
+              type: "string",
+              description: 'Body the spacecraft operates at or navigates by, e.g. "65803 Didymos",\n"Dimorphos". Empty = not stated.',
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1206232,6 +1211013,168 @@ WRAPPED_KEY as two big-endian bytes (00 01).`,
             FUEL_LEVEL: {
               type: "number",
               "x-flatbuffer-type": "float"
+            },
+            CENTRAL_BODY: {
+              type: "string",
+              description: 'Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".\nEmpty = Earth.',
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",\n"MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.',
+              "x-flatbuffer-type": "string"
+            },
+            POWER_SOURCE: {
+              $ref: "#/definitions/gvhPowerSource",
+              description: "Where the vehicle's power comes from.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                FUEL_INTERNAL_COMBUSTION: {
+                  value: 1,
+                  description: "Fuel burned in an engine"
+                },
+                BATTERY: {
+                  value: 2,
+                  description: "Battery charged elsewhere"
+                },
+                SOLAR_BATTERY: {
+                  value: 3,
+                  description: "Battery charged by the vehicle's own solar array"
+                },
+                RTG_RADIOISOTOPE: {
+                  value: 4,
+                  description: "Radioisotope thermoelectric generator"
+                },
+                NUCLEAR_FISSION: {
+                  value: 5,
+                  description: "Fission reactor"
+                },
+                HYBRID_ELECTRIC: {
+                  value: 6,
+                  description: "Engine and battery together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BATTERY_SOC: {
+              type: "number",
+              description: "Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            CONTROL_MODE: {
+              $ref: "#/definitions/gvhControlMode",
+              description: "Who drives the vehicle.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                CREWED: {
+                  value: 1,
+                  description: "Driven by crew aboard"
+                },
+                TELEOPERATED: {
+                  value: 2,
+                  description: "Driven by an operator elsewhere"
+                },
+                AUTONOMOUS: {
+                  value: 3,
+                  description: "Drives itself"
+                },
+                SUPERVISED_AUTONOMY: {
+                  value: 4,
+                  description: "Drives itself while an operator watches and can take over"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            CREW_ONBOARD: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Number of crew aboard.",
+              "x-flatbuffer-type": "uint8",
+              "x-flatbuffer-default": "0"
+            },
+            NAV_SOLUTION_SOURCE: {
+              $ref: "#/definitions/gvhNavSolutionSource",
+              description: "What the position and heading rest on. The fix itself, with its\naccuracies, is a $PNT.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                GNSS: {
+                  value: 1,
+                  description: "Satellite navigation"
+                },
+                VISION_TERRAIN_RELATIVE: {
+                  value: 2,
+                  description: "Cameras matched to the terrain"
+                },
+                LANDER_BEACON: {
+                  value: 3,
+                  description: "Radio beacon on a lander"
+                },
+                LUNANET_RELAY: {
+                  value: 4,
+                  description: "Navigation signals of a LunaNet relay"
+                },
+                DEAD_RECKONING: {
+                  value: 5,
+                  description: "Wheel odometry and inertial sensors from a known start"
+                },
+                CELESTIAL_POLARIZATION: {
+                  value: 6,
+                  description: "Sun, stars or the polarization of the sky"
+                },
+                FUSED_MULTI_SENSOR: {
+                  value: 7,
+                  description: "Several of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            DEVELOPMENT_STATUS: {
+              $ref: "#/definitions/gvhDevelopmentStatus",
+              description: "How far the vehicle's development has come.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                CONCEPT: {
+                  value: 1
+                },
+                PROTOTYPE: {
+                  value: 2
+                },
+                IN_DEVELOPMENT: {
+                  value: 3
+                },
+                QUALIFIED: {
+                  value: 4
+                },
+                OPERATIONAL: {
+                  value: 5
+                },
+                RETIRED: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -1219984,6 +1224927,25 @@ free text.`,
               description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            AUTONOMOUSLY_COMPUTED: {
+              type: "boolean",
+              description: "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            AUTONOMY_LEVEL: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.",
+              "x-flatbuffer-type": "uint8",
+              "x-flatbuffer-default": "0"
+            },
+            NAV_SENSOR_SOURCE: {
+              type: "string",
+              description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.',
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1232703,6 +1237665,14 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`,
                 UNBERTH: {
                   value: 20,
                   description: "A berthed spacecraft leaves"
+                },
+                RETRACTION: {
+                  value: 21,
+                  description: "A deployable appendage such as a solar array is retracted or stowed"
+                },
+                PARTIAL_DEPLOYMENT: {
+                  value: 22,
+                  description: "A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far"
                 }
               }
             },
@@ -1233020,6 +1237990,12 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`,
               type: "string",
               description: "Where the event was read: a citation or an address",
               "x-flatbuffer-type": "string"
+            },
+            EXTENSION_FRACTION: {
+              type: "number",
+              description: "Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for\nDEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1239865,6 +1244841,28 @@ turned into a number.`,
               description: "Signed aerodynamic lift coefficient, dimensionless, per projected area.\nPositive lift points away from the outward normal in the plane normal\nto the relative velocity. Zero means no lift. Default zero.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "0"
+            },
+            EXTENSION_FRACTION: {
+              type: "number",
+              description: "Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The\narea exposed to drag and radiation pressure is AREA_M2 times this.\nDefault 1: a panel that states nothing is at its full size. Applies\nwherever EXTENSION_SCHEDULE is absent.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1.0"
+            },
+            EXTENSION_EPOCHS_S: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly\nincreasing. Absent for a panel whose extension does not change.",
+              "x-flatbuffer-type": "[double]"
+            },
+            EXTENSION_SCHEDULE: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same\nlength. Linear between two entries; the first holds before the schedule\nand the last after it.",
+              "x-flatbuffer-type": "[double]"
             }
           },
           additionalProperties: false
@@ -1239978,6 +1244976,304 @@ turned into a number.`,
           required: [
             "OBJECT_ID"
           ],
+          additionalProperties: false
+        },
+        PNT: {
+          type: "object",
+          description: "Alternative-PNT Navigation Fix",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Unique identifier of the fix.",
+              "x-flatbuffer-type": "string"
+            },
+            PLATFORM_ID: {
+              type: "string",
+              description: "Entity or platform that carries the navigation sensor.",
+              "x-flatbuffer-type": "string"
+            },
+            SENSOR_ID: {
+              type: "string",
+              description: "Navigation sensor that made the fix, e.g. the identifier of a SkyPASS unit.",
+              "x-flatbuffer-type": "string"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Instant of the fix, ISO 8601 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_TYPE: {
+              $ref: "#/definitions/pntSourceType",
+              description: "What the fix rests on.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                GNSS: {
+                  value: 1,
+                  description: "Satellite navigation."
+                },
+                CELESTIAL_STAR: {
+                  value: 2,
+                  description: "Star tracking."
+                },
+                CELESTIAL_SUN: {
+                  value: 3,
+                  description: "Direction of the Sun."
+                },
+                CELESTIAL_MOON: {
+                  value: 4,
+                  description: "Direction of the Moon."
+                },
+                SKY_POLARIZATION: {
+                  value: 5,
+                  description: "Polarization pattern of skylight."
+                },
+                MAGNETIC: {
+                  value: 6,
+                  description: "Magnetic field: compass or anomaly map."
+                },
+                INERTIAL: {
+                  value: 7,
+                  description: "Inertial sensors from a known start."
+                },
+                VISION_OPTICAL: {
+                  value: 8,
+                  description: "Camera images: visual odometry or matched features."
+                },
+                TERRAIN_RELATIVE: {
+                  value: 9,
+                  description: "Terrain heights or images matched to a map."
+                },
+                RF_OPPORTUNITY: {
+                  value: 10,
+                  description: "Radio signals that were not sent for navigation."
+                },
+                FUSED: {
+                  value: 11,
+                  description: "Several sources in one solution; CONTRIBUTING_SOURCES lists them."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            CONTRIBUTING_SOURCES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/pntSourceType"
+              },
+              description: "The sources of a FUSED fix. Absent for a fix with one source.",
+              "x-flatbuffer-type": "[pntSourceType]"
+            },
+            AVAILABILITY: {
+              $ref: "#/definitions/pntFixAvailability",
+              description: "Whether the source gave a usable fix.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                AVAILABLE: {
+                  value: 1
+                },
+                DEGRADED: {
+                  value: 2,
+                  description: "Usable outside its rated accuracy."
+                },
+                UNAVAILABLE: {
+                  value: 3,
+                  description: "The source was tried and gave no fix."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            GNSS_STATUS: {
+              $ref: "#/definitions/pntGnssStatus",
+              description: "State of GNSS at the platform at EPOCH.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                AVAILABLE: {
+                  value: 1
+                },
+                DEGRADED: {
+                  value: 2,
+                  description: "Usable with reduced accuracy."
+                },
+                JAMMED: {
+                  value: 3,
+                  description: "Drowned out by interference."
+                },
+                SPOOFED: {
+                  value: 4,
+                  description: "Counterfeit signals present."
+                },
+                DENIED: {
+                  value: 5,
+                  description: "No signal, whatever the cause."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Geodetic latitude on WGS-84, or latitude on CENTRAL_BODY in\nREFERENCE_FRAME, deg, north positive.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Longitude, deg, east positive.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ALTITUDE_M: {
+              type: "number",
+              description: "Height above the reference surface of REFERENCE_FRAME (the WGS-84\nellipsoid on Earth), m.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            HORIZONTAL_POS_SIGMA_M: {
+              type: "number",
+              description: "Horizontal position error, 1 sigma, m.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            VERTICAL_POS_SIGMA_M: {
+              type: "number",
+              description: "Vertical position error, 1 sigma, m.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            HEADING_DEG: {
+              type: "number",
+              description: "True heading, clockwise from north, 0 to 360 deg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            HEADING_SIGMA_DEG: {
+              type: "number",
+              description: "Heading error, 1 sigma, deg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PITCH_DEG: {
+              type: "number",
+              description: "Pitch, deg, nose up positive.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PITCH_SIGMA_DEG: {
+              type: "number",
+              description: "Pitch error, 1 sigma, deg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ROLL_DEG: {
+              type: "number",
+              description: "Roll, deg, right side down positive.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ROLL_SIGMA_DEG: {
+              type: "number",
+              description: "Roll error, 1 sigma, deg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TIME_TO_FIX_S: {
+              type: "number",
+              description: "Time the source took to reach a valid fix, s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SUN_ELEVATION_DEG: {
+              type: "number",
+              description: "Elevation of the Sun at the platform at EPOCH, deg, negative below the\nhorizon.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MOON_ELEVATION_DEG: {
+              type: "number",
+              description: "Elevation of the Moon at the platform at EPOCH, deg, negative below the\nhorizon.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MOON_ILLUMINATION_FRACTION: {
+              type: "number",
+              description: "Illuminated fraction of the Moon's disc, 0-1.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TWILIGHT_PHASE: {
+              $ref: "#/definitions/pntTwilightPhase",
+              description: "Light of the sky at EPOCH.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                DAYLIGHT: {
+                  value: 1,
+                  description: "Sun above the horizon."
+                },
+                CIVIL_TWILIGHT: {
+                  value: 2,
+                  description: "Sun 0 to 6 deg below the horizon."
+                },
+                NAUTICAL_TWILIGHT: {
+                  value: 3,
+                  description: "Sun 6 to 12 deg below the horizon."
+                },
+                ASTRONOMICAL_TWILIGHT: {
+                  value: 4,
+                  description: "Sun 12 to 18 deg below the horizon."
+                },
+                NIGHT: {
+                  value: 5,
+                  description: "Sun more than 18 deg below the horizon."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            CLOUD_COVER_FRACTION: {
+              type: "number",
+              description: "Fraction of the whole sky covered by cloud, 0-1.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CENTRAL_BODY: {
+              type: "string",
+              description: 'Body the position is on, e.g. "MOON", "MARS". Empty = Earth.',
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              type: "string",
+              description: 'Frame of the position, e.g. "WGS84", "MOON_ME". Empty = WGS84 on Earth,\nnot stated on another body.',
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the fix, 0-1, as the source states it.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PROVENANCE_SOURCE: {
+              type: "string",
+              description: "Where the fix comes from: the system, data set or publication.",
+              "x-flatbuffer-type": "string"
+            }
+          },
           additionalProperties: false
         },
         PNVEntry: {
@@ -1240282,6 +1245578,61 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
               type: "number",
               description: "Fractional loss of output per year; 0 = none.",
               "x-flatbuffer-type": "double"
+            },
+            DEPLOYABLE_TYPE: {
+              $ref: "#/definitions/ppsDeployableType",
+              description: "How the array deploys, and whether it can be stowed again.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                FIXED: {
+                  value: 1,
+                  description: "Body-mounted or rigid: it does not deploy."
+                },
+                FOLDED_ONE_SHOT: {
+                  value: 2,
+                  description: "Folded panels, deployed once."
+                },
+                ROLL_OUT_ONE_SHOT: {
+                  value: 3,
+                  description: "Rolled blanket, deployed once (ROSA, iROSA)."
+                },
+                ROLL_OUT_RETRACTABLE: {
+                  value: 4,
+                  description: "Rolled blanket that can be rolled up and deployed again."
+                },
+                FOLDED_RETRACTABLE: {
+                  value: 5,
+                  description: "Folded panels that can be stowed and deployed again."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FULL_AREA_M2: {
+              type: "number",
+              description: "Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a\nsample is this times its extension fraction.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0.0"
+            },
+            RATED_DEPLOY_CYCLES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Rated number of deploy and retract cycles; 0 = not stated, or an array\nthat deploys once.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "0"
+            },
+            EXTENSION_FRACTION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one\nper output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =\nfully deployed throughout.",
+              "x-flatbuffer-type": "[double]"
             }
           },
           additionalProperties: false
@@ -1240654,6 +1246005,14 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
                 type: "number"
               },
               description: "Essential housekeeping power served, W.",
+              "x-flatbuffer-type": "[double]"
+            },
+            SOLAR_ARRAY_EXTENSION_FRACTION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed).",
               "x-flatbuffer-type": "[double]"
             }
           },
@@ -1295396,6 +1300755,9 @@ match a CID. A cited CID with no matching record is unchecked.`,
                 },
                 WLD: {
                   value: 364
+                },
+                PNT: {
+                  value: 365
                 }
               },
               "x-flatbuffer-default": "NONE"
@@ -1297865,6 +1303227,40 @@ match a CID. A cited CID with no matching record is unchecked.`,
             },
             HELIOCENTRIC: {
               value: 17
+            }
+          }
+        },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
             }
           }
         },
@@ -1306371,6 +1311767,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1346316,6 +1351756,40 @@ stated.`,
             }
           }
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
+            }
+          }
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -1354958,6 +1360432,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1381470,6 +1386988,25 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`,
               description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            AUTONOMOUSLY_COMPUTED: {
+              type: "boolean",
+              description: "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            AUTONOMY_LEVEL: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.",
+              "x-flatbuffer-type": "uint8",
+              "x-flatbuffer-default": "0"
+            },
+            NAV_SENSOR_SOURCE: {
+              type: "string",
+              description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.',
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1394385,6 +1399922,25 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
               description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            AUTONOMOUSLY_COMPUTED: {
+              type: "boolean",
+              description: "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            AUTONOMY_LEVEL: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.",
+              "x-flatbuffer-type": "uint8",
+              "x-flatbuffer-default": "0"
+            },
+            NAV_SENSOR_SOURCE: {
+              type: "string",
+              description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.',
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1469639,6 +1475195,40 @@ verbatim what that source states about itself.`,
             }
           }
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
+            }
+          }
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -1476239,6 +1481829,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1478174,6 +1483808,25 @@ matching short name never shows that two records describe one object.`,
               description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            AUTONOMOUSLY_COMPUTED: {
+              type: "boolean",
+              description: "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            AUTONOMY_LEVEL: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.",
+              "x-flatbuffer-type": "uint8",
+              "x-flatbuffer-default": "0"
+            },
+            NAV_SENSOR_SOURCE: {
+              type: "string",
+              description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.',
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1530450,6 +1536103,40 @@ Decoding applies the inverses from the last back.`,
             }
           }
         },
+        catUnRegistrationStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "REGISTERED",
+            "UNREGISTERED",
+            "PENDING_NOTIFICATION",
+            "EXEMPT_DEBRIS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not checked, or not stated."
+            },
+            REGISTERED: {
+              value: 1,
+              description: "Found in the register."
+            },
+            UNREGISTERED: {
+              value: 2,
+              description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+            },
+            PENDING_NOTIFICATION: {
+              value: 3,
+              description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+            },
+            EXEMPT_DEBRIS: {
+              value: 4,
+              description: "Debris, which States do not register one by one."
+            }
+          }
+        },
         dataAvailability: {
           type: "string",
           enum: [
@@ -1534047,6 +1539734,25 @@ Decoding applies the inverses from the last back.`,
               description: "Proportional pointing burn execution error per axis orthogonal to delta-V (Gates k_p, 1-sigma, dimensionless / rad; JPL TR 32-504). NaN when not stated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            AUTONOMOUSLY_COMPUTED: {
+              type: "boolean",
+              description: "True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            AUTONOMY_LEVEL: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.",
+              "x-flatbuffer-type": "uint8",
+              "x-flatbuffer-default": "0"
+            },
+            NAV_SENSOR_SOURCE: {
+              type: "string",
+              description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.',
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1542936,6 +1548642,50 @@ matching short name never shows that two records describe one object.`,
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_REGISTRATION_STATUS: {
+              $ref: "#/definitions/catUnRegistrationStatus",
+              description: "Standing under the UN Registration Convention.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not checked, or not stated."
+                },
+                REGISTERED: {
+                  value: 1,
+                  description: "Found in the register."
+                },
+                UNREGISTERED: {
+                  value: 2,
+                  description: "Looked for in the register and not found. The register lags launches, so this is not by itself a breach of the Convention."
+                },
+                PENDING_NOTIFICATION: {
+                  value: 3,
+                  description: "The State of registry has said it will notify the UN, or its notification is not published yet."
+                },
+                EXEMPT_DEBRIS: {
+                  value: 4,
+                  description: "Debris, which States do not register one by one."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            UN_STATE_OF_REGISTRY: {
+              type: "string",
+              description: "State of registry as UNOOSA gives it, code or name. It may be another\nState than OWNER. Empty when the object is not registered.",
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DOC: {
+              type: "string",
+              description: 'Symbol of the UN document that registers the object, e.g.\n"ST/SG/SER.E/1142".',
+              "x-flatbuffer-type": "string"
+            },
+            UN_REGISTRATION_DATE: {
+              type: "string",
+              description: "Date of registration with UNOOSA [year-month-day] (ISO 8601).",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false

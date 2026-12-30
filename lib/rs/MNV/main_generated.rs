@@ -1086,6 +1086,9 @@ impl<'a> MNV<'a> {
     pub const VT_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: ::flatbuffers::VOffsetT = 98;
     pub const VT_EXECUTION_SIGMA_POINTING_FIXED: ::flatbuffers::VOffsetT = 100;
     pub const VT_EXECUTION_SIGMA_POINTING_PROPORTIONAL: ::flatbuffers::VOffsetT = 102;
+    pub const VT_AUTONOMOUSLY_COMPUTED: ::flatbuffers::VOffsetT = 104;
+    pub const VT_AUTONOMY_LEVEL: ::flatbuffers::VOffsetT = 106;
+    pub const VT_NAV_SENSOR_SOURCE: ::flatbuffers::VOffsetT = 108;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1117,6 +1120,7 @@ impl<'a> MNV<'a> {
         builder.add_MANEUVER_UNC(args.MANEUVER_UNC);
         builder.add_TOTAL_BURN_TIME(args.TOTAL_BURN_TIME);
         builder.add_CHARACTERIZATION_UNC(args.CHARACTERIZATION_UNC);
+        if let Some(x) = args.NAV_SENSOR_SOURCE { builder.add_NAV_SENSOR_SOURCE(x); }
         if let Some(x) = args.PROVENANCE { builder.add_PROVENANCE(x); }
         if let Some(x) = args.TRANSACTION_ID { builder.add_TRANSACTION_ID(x); }
         if let Some(x) = args.SOURCED_DATA_TYPES { builder.add_SOURCED_DATA_TYPES(x); }
@@ -1145,6 +1149,8 @@ impl<'a> MNV<'a> {
         builder.add_SAT_NO(args.SAT_NO);
         if let Some(x) = args.ID { builder.add_ID(x); }
         builder.add_NUM_ACCEL_POINTS(args.NUM_ACCEL_POINTS);
+        builder.add_AUTONOMY_LEVEL(args.AUTONOMY_LEVEL);
+        builder.add_AUTONOMOUSLY_COMPUTED(args.AUTONOMOUSLY_COMPUTED);
         builder.add_UCT(args.UCT);
         builder.add_CHARACTERIZATION(args.CHARACTERIZATION);
         builder.add_STATUS(args.STATUS);
@@ -1252,6 +1258,11 @@ impl<'a> MNV<'a> {
         let EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = self.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL();
         let EXECUTION_SIGMA_POINTING_FIXED = self.EXECUTION_SIGMA_POINTING_FIXED();
         let EXECUTION_SIGMA_POINTING_PROPORTIONAL = self.EXECUTION_SIGMA_POINTING_PROPORTIONAL();
+        let AUTONOMOUSLY_COMPUTED = self.AUTONOMOUSLY_COMPUTED();
+        let AUTONOMY_LEVEL = self.AUTONOMY_LEVEL();
+        let NAV_SENSOR_SOURCE = self.NAV_SENSOR_SOURCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         MNVT {
             ID,
             SAT_NO,
@@ -1303,6 +1314,9 @@ impl<'a> MNV<'a> {
             EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL,
             EXECUTION_SIGMA_POINTING_FIXED,
             EXECUTION_SIGMA_POINTING_PROPORTIONAL,
+            AUTONOMOUSLY_COMPUTED,
+            AUTONOMY_LEVEL,
+            NAV_SENSOR_SOURCE,
         }
     }
 
@@ -1759,6 +1773,33 @@ impl<'a> MNV<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(MNV::VT_EXECUTION_SIGMA_POINTING_PROPORTIONAL, Some(f64::NAN)).unwrap()}
     }
+
+    /// True when the spacecraft computed the maneuver's vector and time itself, with no ground in the loop. False also when not stated.
+    #[inline]
+    pub fn AUTONOMOUSLY_COMPUTED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(MNV::VT_AUTONOMOUSLY_COMPUTED, Some(false)).unwrap()}
+    }
+
+    /// Who decided the maneuver, as the ordinal of $GNC gncAutonomyLevel: 0 not stated, 1 commanded by the ground, 2 onboard sequence, 3 supervised autonomy, 4 full onboard autonomy.
+    #[inline]
+    pub fn AUTONOMY_LEVEL(&self) -> u8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u8>(MNV::VT_AUTONOMY_LEVEL, Some(0)).unwrap()}
+    }
+
+    /// Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
+    #[inline]
+    pub fn NAV_SENSOR_SOURCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MNV::VT_NAV_SENSOR_SOURCE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MNV<'_> {
@@ -1817,6 +1858,9 @@ impl ::flatbuffers::Verifiable for MNV<'_> {
             .visit_field::<f64>("EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL", Self::VT_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, false)?
             .visit_field::<f64>("EXECUTION_SIGMA_POINTING_FIXED", Self::VT_EXECUTION_SIGMA_POINTING_FIXED, false)?
             .visit_field::<f64>("EXECUTION_SIGMA_POINTING_PROPORTIONAL", Self::VT_EXECUTION_SIGMA_POINTING_PROPORTIONAL, false)?
+            .visit_field::<bool>("AUTONOMOUSLY_COMPUTED", Self::VT_AUTONOMOUSLY_COMPUTED, false)?
+            .visit_field::<u8>("AUTONOMY_LEVEL", Self::VT_AUTONOMY_LEVEL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NAV_SENSOR_SOURCE", Self::VT_NAV_SENSOR_SOURCE, false)?
             .finish();
         Ok(())
     }
@@ -1873,6 +1917,9 @@ pub struct MNVArgs<'a> {
     pub EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: f64,
     pub EXECUTION_SIGMA_POINTING_FIXED: f64,
     pub EXECUTION_SIGMA_POINTING_PROPORTIONAL: f64,
+    pub AUTONOMOUSLY_COMPUTED: bool,
+    pub AUTONOMY_LEVEL: u8,
+    pub NAV_SENSOR_SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for MNVArgs<'a> {
@@ -1929,6 +1976,9 @@ impl<'a> Default for MNVArgs<'a> {
             EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: f64::NAN,
             EXECUTION_SIGMA_POINTING_FIXED: f64::NAN,
             EXECUTION_SIGMA_POINTING_PROPORTIONAL: f64::NAN,
+            AUTONOMOUSLY_COMPUTED: false,
+            AUTONOMY_LEVEL: 0,
+            NAV_SENSOR_SOURCE: None,
         }
     }
 }
@@ -2190,6 +2240,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MNVBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_AUTONOMOUSLY_COMPUTED(&mut self, AUTONOMOUSLY_COMPUTED: bool) {
+        self.fbb_.push_slot::<bool>(MNV::VT_AUTONOMOUSLY_COMPUTED, AUTONOMOUSLY_COMPUTED, false);
+    }
+
+    #[inline]
+    pub fn add_AUTONOMY_LEVEL(&mut self, AUTONOMY_LEVEL: u8) {
+        self.fbb_.push_slot::<u8>(MNV::VT_AUTONOMY_LEVEL, AUTONOMY_LEVEL, 0);
+    }
+
+    #[inline]
+    pub fn add_NAV_SENSOR_SOURCE(&mut self, NAV_SENSOR_SOURCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MNV::VT_NAV_SENSOR_SOURCE, NAV_SENSOR_SOURCE);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MNVBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MNVBuilder {
@@ -2258,6 +2323,9 @@ impl ::core::fmt::Debug for MNV<'_> {
         ds.field("EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL", &self.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL());
         ds.field("EXECUTION_SIGMA_POINTING_FIXED", &self.EXECUTION_SIGMA_POINTING_FIXED());
         ds.field("EXECUTION_SIGMA_POINTING_PROPORTIONAL", &self.EXECUTION_SIGMA_POINTING_PROPORTIONAL());
+        ds.field("AUTONOMOUSLY_COMPUTED", &self.AUTONOMOUSLY_COMPUTED());
+        ds.field("AUTONOMY_LEVEL", &self.AUTONOMY_LEVEL());
+        ds.field("NAV_SENSOR_SOURCE", &self.NAV_SENSOR_SOURCE());
         ds.finish()
     }
 }
@@ -2315,6 +2383,9 @@ pub struct MNVT {
     pub EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: f64,
     pub EXECUTION_SIGMA_POINTING_FIXED: f64,
     pub EXECUTION_SIGMA_POINTING_PROPORTIONAL: f64,
+    pub AUTONOMOUSLY_COMPUTED: bool,
+    pub AUTONOMY_LEVEL: u8,
+    pub NAV_SENSOR_SOURCE: Option<alloc::string::String>,
 }
 
 impl Default for MNVT {
@@ -2370,6 +2441,9 @@ impl Default for MNVT {
             EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: f64::NAN,
             EXECUTION_SIGMA_POINTING_FIXED: f64::NAN,
             EXECUTION_SIGMA_POINTING_PROPORTIONAL: f64::NAN,
+            AUTONOMOUSLY_COMPUTED: false,
+            AUTONOMY_LEVEL: 0,
+            NAV_SENSOR_SOURCE: None,
         }
     }
 }
@@ -2479,6 +2553,11 @@ impl MNVT {
         let EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL = self.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL;
         let EXECUTION_SIGMA_POINTING_FIXED = self.EXECUTION_SIGMA_POINTING_FIXED;
         let EXECUTION_SIGMA_POINTING_PROPORTIONAL = self.EXECUTION_SIGMA_POINTING_PROPORTIONAL;
+        let AUTONOMOUSLY_COMPUTED = self.AUTONOMOUSLY_COMPUTED;
+        let AUTONOMY_LEVEL = self.AUTONOMY_LEVEL;
+        let NAV_SENSOR_SOURCE = self.NAV_SENSOR_SOURCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         MNV::create(_fbb, &MNVArgs{
             ID,
             SAT_NO,
@@ -2530,6 +2609,9 @@ impl MNVT {
             EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL,
             EXECUTION_SIGMA_POINTING_FIXED,
             EXECUTION_SIGMA_POINTING_PROPORTIONAL,
+            AUTONOMOUSLY_COMPUTED,
+            AUTONOMY_LEVEL,
+            NAV_SENSOR_SOURCE,
         })
     }
 }

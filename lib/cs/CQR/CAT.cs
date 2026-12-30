@@ -246,6 +246,34 @@ public struct CAT : IFlatbufferObject
   public byte[] GetFILING_GROUP_IDArray() { return __p.__vector_as_array<byte>(82); }
   /// High-level orbital regime or multi-body orbit family classification.
   public catOrbitClass ORBIT_CLASS { get { int o = __p.__offset(84); return o != 0 ? (catOrbitClass)__p.bb.GetSbyte(o + __p.bb_pos) : catOrbitClass.UNSPECIFIED; } }
+  /// Standing under the UN Registration Convention.
+  public catUnRegistrationStatus UN_REGISTRATION_STATUS { get { int o = __p.__offset(86); return o != 0 ? (catUnRegistrationStatus)__p.bb.GetSbyte(o + __p.bb_pos) : catUnRegistrationStatus.UNSPECIFIED; } }
+  /// State of registry as UNOOSA gives it, code or name. It may be another
+  /// State than OWNER. Empty when the object is not registered.
+  public string UN_STATE_OF_REGISTRY { get { int o = __p.__offset(88); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetUN_STATE_OF_REGISTRYBytes() { return __p.__vector_as_span<byte>(88, 1); }
+#else
+  public ArraySegment<byte>? GetUN_STATE_OF_REGISTRYBytes() { return __p.__vector_as_arraysegment(88); }
+#endif
+  public byte[] GetUN_STATE_OF_REGISTRYArray() { return __p.__vector_as_array<byte>(88); }
+  /// Symbol of the UN document that registers the object, e.g.
+  /// "ST/SG/SER.E/1142".
+  public string UN_REGISTRATION_DOC { get { int o = __p.__offset(90); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetUN_REGISTRATION_DOCBytes() { return __p.__vector_as_span<byte>(90, 1); }
+#else
+  public ArraySegment<byte>? GetUN_REGISTRATION_DOCBytes() { return __p.__vector_as_arraysegment(90); }
+#endif
+  public byte[] GetUN_REGISTRATION_DOCArray() { return __p.__vector_as_array<byte>(90); }
+  /// Date of registration with UNOOSA [year-month-day] (ISO 8601).
+  public string UN_REGISTRATION_DATE { get { int o = __p.__offset(92); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetUN_REGISTRATION_DATEBytes() { return __p.__vector_as_span<byte>(92, 1); }
+#else
+  public ArraySegment<byte>? GetUN_REGISTRATION_DATEBytes() { return __p.__vector_as_arraysegment(92); }
+#endif
+  public byte[] GetUN_REGISTRATION_DATEArray() { return __p.__vector_as_array<byte>(92); }
 
   public static Offset<CAT> CreateCAT(FlatBufferBuilder builder,
       StringOffset OBJECT_NAMEOffset = default(StringOffset),
@@ -288,8 +316,12 @@ public struct CAT : IFlatbufferObject
       StringOffset MANUFACTURER_EPM_IDOffset = default(StringOffset),
       StringOffset OPERATIONAL_CONTROL_EPM_IDOffset = default(StringOffset),
       StringOffset FILING_GROUP_IDOffset = default(StringOffset),
-      catOrbitClass ORBIT_CLASS = catOrbitClass.UNSPECIFIED) {
-    builder.StartTable(41);
+      catOrbitClass ORBIT_CLASS = catOrbitClass.UNSPECIFIED,
+      catUnRegistrationStatus UN_REGISTRATION_STATUS = catUnRegistrationStatus.UNSPECIFIED,
+      StringOffset UN_STATE_OF_REGISTRYOffset = default(StringOffset),
+      StringOffset UN_REGISTRATION_DOCOffset = default(StringOffset),
+      StringOffset UN_REGISTRATION_DATEOffset = default(StringOffset)) {
+    builder.StartTable(45);
     CAT.AddHISTORICAL_DELTA_V_MPS(builder, HISTORICAL_DELTA_V_MPS);
     CAT.AddESTIMATED_DELTA_V_UNC_MPS(builder, ESTIMATED_DELTA_V_UNC_MPS);
     CAT.AddESTIMATED_DELTA_V_MPS(builder, ESTIMATED_DELTA_V_MPS);
@@ -300,6 +332,9 @@ public struct CAT : IFlatbufferObject
     CAT.AddAPOGEE(builder, APOGEE);
     CAT.AddINCLINATION(builder, INCLINATION);
     CAT.AddPERIOD(builder, PERIOD);
+    CAT.AddUN_REGISTRATION_DATE(builder, UN_REGISTRATION_DATEOffset);
+    CAT.AddUN_REGISTRATION_DOC(builder, UN_REGISTRATION_DOCOffset);
+    CAT.AddUN_STATE_OF_REGISTRY(builder, UN_STATE_OF_REGISTRYOffset);
     CAT.AddFILING_GROUP_ID(builder, FILING_GROUP_IDOffset);
     CAT.AddOPERATIONAL_CONTROL_EPM_ID(builder, OPERATIONAL_CONTROL_EPM_IDOffset);
     CAT.AddMANUFACTURER_EPM_ID(builder, MANUFACTURER_EPM_IDOffset);
@@ -323,6 +358,7 @@ public struct CAT : IFlatbufferObject
     CAT.AddNORAD_CAT_ID(builder, NORAD_CAT_ID);
     CAT.AddOBJECT_ID(builder, OBJECT_IDOffset);
     CAT.AddOBJECT_NAME(builder, OBJECT_NAMEOffset);
+    CAT.AddUN_REGISTRATION_STATUS(builder, UN_REGISTRATION_STATUS);
     CAT.AddORBIT_CLASS(builder, ORBIT_CLASS);
     CAT.AddMASS_TYPE(builder, MASS_TYPE);
     CAT.AddMANEUVERABLE(builder, MANEUVERABLE);
@@ -334,7 +370,7 @@ public struct CAT : IFlatbufferObject
     return CAT.EndCAT(builder);
   }
 
-  public static void StartCAT(FlatBufferBuilder builder) { builder.StartTable(41); }
+  public static void StartCAT(FlatBufferBuilder builder) { builder.StartTable(45); }
   public static void AddOBJECT_NAME(FlatBufferBuilder builder, StringOffset OBJECT_NAMEOffset) { builder.AddOffset(0, OBJECT_NAMEOffset.Value, 0); }
   public static void AddOBJECT_ID(FlatBufferBuilder builder, StringOffset OBJECT_IDOffset) { builder.AddOffset(1, OBJECT_IDOffset.Value, 0); }
   public static void AddNORAD_CAT_ID(FlatBufferBuilder builder, uint NORAD_CAT_ID) { builder.AddUint(2, NORAD_CAT_ID, 0); }
@@ -391,6 +427,10 @@ public struct CAT : IFlatbufferObject
   public static void AddOPERATIONAL_CONTROL_EPM_ID(FlatBufferBuilder builder, StringOffset OPERATIONAL_CONTROL_EPM_IDOffset) { builder.AddOffset(38, OPERATIONAL_CONTROL_EPM_IDOffset.Value, 0); }
   public static void AddFILING_GROUP_ID(FlatBufferBuilder builder, StringOffset FILING_GROUP_IDOffset) { builder.AddOffset(39, FILING_GROUP_IDOffset.Value, 0); }
   public static void AddORBIT_CLASS(FlatBufferBuilder builder, catOrbitClass ORBIT_CLASS) { builder.AddSbyte(40, (sbyte)ORBIT_CLASS, 0); }
+  public static void AddUN_REGISTRATION_STATUS(FlatBufferBuilder builder, catUnRegistrationStatus UN_REGISTRATION_STATUS) { builder.AddSbyte(41, (sbyte)UN_REGISTRATION_STATUS, 0); }
+  public static void AddUN_STATE_OF_REGISTRY(FlatBufferBuilder builder, StringOffset UN_STATE_OF_REGISTRYOffset) { builder.AddOffset(42, UN_STATE_OF_REGISTRYOffset.Value, 0); }
+  public static void AddUN_REGISTRATION_DOC(FlatBufferBuilder builder, StringOffset UN_REGISTRATION_DOCOffset) { builder.AddOffset(43, UN_REGISTRATION_DOCOffset.Value, 0); }
+  public static void AddUN_REGISTRATION_DATE(FlatBufferBuilder builder, StringOffset UN_REGISTRATION_DATEOffset) { builder.AddOffset(44, UN_REGISTRATION_DATEOffset.Value, 0); }
   public static Offset<CAT> EndCAT(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<CAT>(o);
@@ -447,6 +487,10 @@ public struct CAT : IFlatbufferObject
     _o.OPERATIONAL_CONTROL_EPM_ID = this.OPERATIONAL_CONTROL_EPM_ID;
     _o.FILING_GROUP_ID = this.FILING_GROUP_ID;
     _o.ORBIT_CLASS = this.ORBIT_CLASS;
+    _o.UN_REGISTRATION_STATUS = this.UN_REGISTRATION_STATUS;
+    _o.UN_STATE_OF_REGISTRY = this.UN_STATE_OF_REGISTRY;
+    _o.UN_REGISTRATION_DOC = this.UN_REGISTRATION_DOC;
+    _o.UN_REGISTRATION_DATE = this.UN_REGISTRATION_DATE;
   }
   public static Offset<CAT> Pack(FlatBufferBuilder builder, CATT _o) {
     if (_o == null) return default(Offset<CAT>);
@@ -486,6 +530,9 @@ public struct CAT : IFlatbufferObject
     var _MANUFACTURER_EPM_ID = _o.MANUFACTURER_EPM_ID == null ? default(StringOffset) : builder.CreateString(_o.MANUFACTURER_EPM_ID);
     var _OPERATIONAL_CONTROL_EPM_ID = _o.OPERATIONAL_CONTROL_EPM_ID == null ? default(StringOffset) : builder.CreateString(_o.OPERATIONAL_CONTROL_EPM_ID);
     var _FILING_GROUP_ID = _o.FILING_GROUP_ID == null ? default(StringOffset) : builder.CreateString(_o.FILING_GROUP_ID);
+    var _UN_STATE_OF_REGISTRY = _o.UN_STATE_OF_REGISTRY == null ? default(StringOffset) : builder.CreateString(_o.UN_STATE_OF_REGISTRY);
+    var _UN_REGISTRATION_DOC = _o.UN_REGISTRATION_DOC == null ? default(StringOffset) : builder.CreateString(_o.UN_REGISTRATION_DOC);
+    var _UN_REGISTRATION_DATE = _o.UN_REGISTRATION_DATE == null ? default(StringOffset) : builder.CreateString(_o.UN_REGISTRATION_DATE);
     return CreateCAT(
       builder,
       _OBJECT_NAME,
@@ -528,7 +575,11 @@ public struct CAT : IFlatbufferObject
       _MANUFACTURER_EPM_ID,
       _OPERATIONAL_CONTROL_EPM_ID,
       _FILING_GROUP_ID,
-      _o.ORBIT_CLASS);
+      _o.ORBIT_CLASS,
+      _o.UN_REGISTRATION_STATUS,
+      _UN_STATE_OF_REGISTRY,
+      _UN_REGISTRATION_DOC,
+      _UN_REGISTRATION_DATE);
   }
 }
 
@@ -575,6 +626,10 @@ public class CATT
   public string OPERATIONAL_CONTROL_EPM_ID { get; set; }
   public string FILING_GROUP_ID { get; set; }
   public catOrbitClass ORBIT_CLASS { get; set; }
+  public catUnRegistrationStatus UN_REGISTRATION_STATUS { get; set; }
+  public string UN_STATE_OF_REGISTRY { get; set; }
+  public string UN_REGISTRATION_DOC { get; set; }
+  public string UN_REGISTRATION_DATE { get; set; }
 
   public CATT() {
     this.OBJECT_NAME = null;
@@ -618,6 +673,10 @@ public class CATT
     this.OPERATIONAL_CONTROL_EPM_ID = null;
     this.FILING_GROUP_ID = null;
     this.ORBIT_CLASS = catOrbitClass.UNSPECIFIED;
+    this.UN_REGISTRATION_STATUS = catUnRegistrationStatus.UNSPECIFIED;
+    this.UN_STATE_OF_REGISTRY = null;
+    this.UN_REGISTRATION_DOC = null;
+    this.UN_REGISTRATION_DATE = null;
   }
   public static CATT DeserializeFromBinary(byte[] fbBuffer) {
     return CAT.GetRootAsCAT(new ByteBuffer(fbBuffer)).UnPack();
@@ -676,6 +735,10 @@ static public class CATVerify
       && verifier.VerifyString(tablePos, 80 /*OPERATIONAL_CONTROL_EPM_ID*/, false)
       && verifier.VerifyString(tablePos, 82 /*FILING_GROUP_ID*/, false)
       && verifier.VerifyField(tablePos, 84 /*ORBIT_CLASS*/, 1 /*catOrbitClass*/, 1, false)
+      && verifier.VerifyField(tablePos, 86 /*UN_REGISTRATION_STATUS*/, 1 /*catUnRegistrationStatus*/, 1, false)
+      && verifier.VerifyString(tablePos, 88 /*UN_STATE_OF_REGISTRY*/, false)
+      && verifier.VerifyString(tablePos, 90 /*UN_REGISTRATION_DOC*/, false)
+      && verifier.VerifyString(tablePos, 92 /*UN_REGISTRATION_DATE*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -394,6 +394,125 @@ impl<'a> ::flatbuffers::Verifiable for ppsStatus {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for ppsStatus {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_PPS_DEPLOYABLE_TYPE: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_PPS_DEPLOYABLE_TYPE: u8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_PPS_DEPLOYABLE_TYPE: [ppsDeployableType; 6] = [
+    ppsDeployableType::UNSPECIFIED,
+    ppsDeployableType::FIXED,
+    ppsDeployableType::FOLDED_ONE_SHOT,
+    ppsDeployableType::ROLL_OUT_ONE_SHOT,
+    ppsDeployableType::ROLL_OUT_RETRACTABLE,
+    ppsDeployableType::FOLDED_RETRACTABLE,
+];
+
+/// How the solar array deploys, and whether it can be stowed again. Append new
+/// values only; never reorder or reuse existing values.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ppsDeployableType(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl ppsDeployableType {
+    /// Not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Body-mounted or rigid: it does not deploy.
+    pub const FIXED: Self = Self(1);
+    /// Folded panels, deployed once.
+    pub const FOLDED_ONE_SHOT: Self = Self(2);
+    /// Rolled blanket, deployed once (ROSA, iROSA).
+    pub const ROLL_OUT_ONE_SHOT: Self = Self(3);
+    /// Rolled blanket that can be rolled up and deployed again.
+    pub const ROLL_OUT_RETRACTABLE: Self = Self(4);
+    /// Folded panels that can be stowed and deployed again.
+    pub const FOLDED_RETRACTABLE: Self = Self(5);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::FIXED,
+        Self::FOLDED_ONE_SHOT,
+        Self::ROLL_OUT_ONE_SHOT,
+        Self::ROLL_OUT_RETRACTABLE,
+        Self::FOLDED_RETRACTABLE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::FIXED => Some("FIXED"),
+            Self::FOLDED_ONE_SHOT => Some("FOLDED_ONE_SHOT"),
+            Self::ROLL_OUT_ONE_SHOT => Some("ROLL_OUT_ONE_SHOT"),
+            Self::ROLL_OUT_RETRACTABLE => Some("ROLL_OUT_RETRACTABLE"),
+            Self::FOLDED_RETRACTABLE => Some("FOLDED_RETRACTABLE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ppsDeployableType {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ppsDeployableType {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ppsDeployableType {
+    type Output = ppsDeployableType;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ppsDeployableType {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ppsDeployableType {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ppsDeployableType {}
+
 pub enum ppsPointingSegmentOffset {}
 
 /// One pointing-mode interval.
@@ -672,6 +791,10 @@ impl<'a> ppsSolarArray<'a> {
     pub const VT_SOLAR_CONSTANT_W_M2: ::flatbuffers::VOffsetT = 8;
     pub const VT_NORMAL_BODY: ::flatbuffers::VOffsetT = 10;
     pub const VT_DEGRADATION_PER_YEAR: ::flatbuffers::VOffsetT = 12;
+    pub const VT_DEPLOYABLE_TYPE: ::flatbuffers::VOffsetT = 14;
+    pub const VT_FULL_AREA_M2: ::flatbuffers::VOffsetT = 16;
+    pub const VT_RATED_DEPLOY_CYCLES: ::flatbuffers::VOffsetT = 18;
+    pub const VT_EXTENSION_FRACTION: ::flatbuffers::VOffsetT = 20;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -684,11 +807,15 @@ impl<'a> ppsSolarArray<'a> {
         args: &'args ppsSolarArrayArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ppsSolarArray<'bldr>> {
         let mut builder = ppsSolarArrayBuilder::new(_fbb);
+        builder.add_FULL_AREA_M2(args.FULL_AREA_M2);
         builder.add_DEGRADATION_PER_YEAR(args.DEGRADATION_PER_YEAR);
         builder.add_SOLAR_CONSTANT_W_M2(args.SOLAR_CONSTANT_W_M2);
         builder.add_EFFICIENCY(args.EFFICIENCY);
         builder.add_AREA_M2(args.AREA_M2);
+        if let Some(x) = args.EXTENSION_FRACTION { builder.add_EXTENSION_FRACTION(x); }
+        builder.add_RATED_DEPLOY_CYCLES(args.RATED_DEPLOY_CYCLES);
         if let Some(x) = args.NORMAL_BODY { builder.add_NORMAL_BODY(x); }
+        builder.add_DEPLOYABLE_TYPE(args.DEPLOYABLE_TYPE);
         builder.finish()
     }
 
@@ -700,12 +827,22 @@ impl<'a> ppsSolarArray<'a> {
             x.into_iter().collect()
         });
         let DEGRADATION_PER_YEAR = self.DEGRADATION_PER_YEAR();
+        let DEPLOYABLE_TYPE = self.DEPLOYABLE_TYPE();
+        let FULL_AREA_M2 = self.FULL_AREA_M2();
+        let RATED_DEPLOY_CYCLES = self.RATED_DEPLOY_CYCLES();
+        let EXTENSION_FRACTION = self.EXTENSION_FRACTION().map(|x| {
+            x.into_iter().collect()
+        });
         ppsSolarArrayT {
             AREA_M2,
             EFFICIENCY,
             SOLAR_CONSTANT_W_M2,
             NORMAL_BODY,
             DEGRADATION_PER_YEAR,
+            DEPLOYABLE_TYPE,
+            FULL_AREA_M2,
+            RATED_DEPLOY_CYCLES,
+            EXTENSION_FRACTION,
         }
     }
 
@@ -755,6 +892,46 @@ impl<'a> ppsSolarArray<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(ppsSolarArray::VT_DEGRADATION_PER_YEAR, Some(0.0)).unwrap()}
     }
+
+    /// How the array deploys, and whether it can be stowed again.
+    #[inline]
+    pub fn DEPLOYABLE_TYPE(&self) -> ppsDeployableType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ppsDeployableType>(ppsSolarArray::VT_DEPLOYABLE_TYPE, Some(ppsDeployableType::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a
+    /// sample is this times its extension fraction.
+    #[inline]
+    pub fn FULL_AREA_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ppsSolarArray::VT_FULL_AREA_M2, Some(0.0)).unwrap()}
+    }
+
+    /// Rated number of deploy and retract cycles; 0 = not stated, or an array
+    /// that deploys once.
+    #[inline]
+    pub fn RATED_DEPLOY_CYCLES(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(ppsSolarArray::VT_RATED_DEPLOY_CYCLES, Some(0)).unwrap()}
+    }
+
+    /// Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one
+    /// per output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =
+    /// fully deployed throughout.
+    #[inline]
+    pub fn EXTENSION_FRACTION(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(ppsSolarArray::VT_EXTENSION_FRACTION, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ppsSolarArray<'_> {
@@ -768,6 +945,10 @@ impl ::flatbuffers::Verifiable for ppsSolarArray<'_> {
             .visit_field::<f64>("SOLAR_CONSTANT_W_M2", Self::VT_SOLAR_CONSTANT_W_M2, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("NORMAL_BODY", Self::VT_NORMAL_BODY, false)?
             .visit_field::<f64>("DEGRADATION_PER_YEAR", Self::VT_DEGRADATION_PER_YEAR, false)?
+            .visit_field::<ppsDeployableType>("DEPLOYABLE_TYPE", Self::VT_DEPLOYABLE_TYPE, false)?
+            .visit_field::<f64>("FULL_AREA_M2", Self::VT_FULL_AREA_M2, false)?
+            .visit_field::<u32>("RATED_DEPLOY_CYCLES", Self::VT_RATED_DEPLOY_CYCLES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("EXTENSION_FRACTION", Self::VT_EXTENSION_FRACTION, false)?
             .finish();
         Ok(())
     }
@@ -779,6 +960,10 @@ pub struct ppsSolarArrayArgs<'a> {
     pub SOLAR_CONSTANT_W_M2: f64,
     pub NORMAL_BODY: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub DEGRADATION_PER_YEAR: f64,
+    pub DEPLOYABLE_TYPE: ppsDeployableType,
+    pub FULL_AREA_M2: f64,
+    pub RATED_DEPLOY_CYCLES: u32,
+    pub EXTENSION_FRACTION: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
 }
 
 impl<'a> Default for ppsSolarArrayArgs<'a> {
@@ -790,6 +975,10 @@ impl<'a> Default for ppsSolarArrayArgs<'a> {
             SOLAR_CONSTANT_W_M2: 0.0,
             NORMAL_BODY: None,
             DEGRADATION_PER_YEAR: 0.0,
+            DEPLOYABLE_TYPE: ppsDeployableType::UNSPECIFIED,
+            FULL_AREA_M2: 0.0,
+            RATED_DEPLOY_CYCLES: 0,
+            EXTENSION_FRACTION: None,
         }
     }
 }
@@ -826,6 +1015,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ppsSolarArrayBuilder<'a, 'b, 
     }
 
     #[inline]
+    pub fn add_DEPLOYABLE_TYPE(&mut self, DEPLOYABLE_TYPE: ppsDeployableType) {
+        self.fbb_.push_slot::<ppsDeployableType>(ppsSolarArray::VT_DEPLOYABLE_TYPE, DEPLOYABLE_TYPE, ppsDeployableType::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_FULL_AREA_M2(&mut self, FULL_AREA_M2: f64) {
+        self.fbb_.push_slot::<f64>(ppsSolarArray::VT_FULL_AREA_M2, FULL_AREA_M2, 0.0);
+    }
+
+    #[inline]
+    pub fn add_RATED_DEPLOY_CYCLES(&mut self, RATED_DEPLOY_CYCLES: u32) {
+        self.fbb_.push_slot::<u32>(ppsSolarArray::VT_RATED_DEPLOY_CYCLES, RATED_DEPLOY_CYCLES, 0);
+    }
+
+    #[inline]
+    pub fn add_EXTENSION_FRACTION(&mut self, EXTENSION_FRACTION: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ppsSolarArray::VT_EXTENSION_FRACTION, EXTENSION_FRACTION);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ppsSolarArrayBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ppsSolarArrayBuilder {
@@ -849,6 +1058,10 @@ impl ::core::fmt::Debug for ppsSolarArray<'_> {
         ds.field("SOLAR_CONSTANT_W_M2", &self.SOLAR_CONSTANT_W_M2());
         ds.field("NORMAL_BODY", &self.NORMAL_BODY());
         ds.field("DEGRADATION_PER_YEAR", &self.DEGRADATION_PER_YEAR());
+        ds.field("DEPLOYABLE_TYPE", &self.DEPLOYABLE_TYPE());
+        ds.field("FULL_AREA_M2", &self.FULL_AREA_M2());
+        ds.field("RATED_DEPLOY_CYCLES", &self.RATED_DEPLOY_CYCLES());
+        ds.field("EXTENSION_FRACTION", &self.EXTENSION_FRACTION());
         ds.finish()
     }
 }
@@ -861,6 +1074,10 @@ pub struct ppsSolarArrayT {
     pub SOLAR_CONSTANT_W_M2: f64,
     pub NORMAL_BODY: Option<alloc::vec::Vec<f64>>,
     pub DEGRADATION_PER_YEAR: f64,
+    pub DEPLOYABLE_TYPE: ppsDeployableType,
+    pub FULL_AREA_M2: f64,
+    pub RATED_DEPLOY_CYCLES: u32,
+    pub EXTENSION_FRACTION: Option<alloc::vec::Vec<f64>>,
 }
 
 impl Default for ppsSolarArrayT {
@@ -871,6 +1088,10 @@ impl Default for ppsSolarArrayT {
             SOLAR_CONSTANT_W_M2: 0.0,
             NORMAL_BODY: None,
             DEGRADATION_PER_YEAR: 0.0,
+            DEPLOYABLE_TYPE: ppsDeployableType::UNSPECIFIED,
+            FULL_AREA_M2: 0.0,
+            RATED_DEPLOY_CYCLES: 0,
+            EXTENSION_FRACTION: None,
         }
     }
 }
@@ -887,12 +1108,22 @@ impl ppsSolarArrayT {
             _fbb.create_vector(x)
         });
         let DEGRADATION_PER_YEAR = self.DEGRADATION_PER_YEAR;
+        let DEPLOYABLE_TYPE = self.DEPLOYABLE_TYPE;
+        let FULL_AREA_M2 = self.FULL_AREA_M2;
+        let RATED_DEPLOY_CYCLES = self.RATED_DEPLOY_CYCLES;
+        let EXTENSION_FRACTION = self.EXTENSION_FRACTION.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
         ppsSolarArray::create(_fbb, &ppsSolarArrayArgs{
             AREA_M2,
             EFFICIENCY,
             SOLAR_CONSTANT_W_M2,
             NORMAL_BODY,
             DEGRADATION_PER_YEAR,
+            DEPLOYABLE_TYPE,
+            FULL_AREA_M2,
+            RATED_DEPLOY_CYCLES,
+            EXTENSION_FRACTION,
         })
     }
 }
@@ -2227,6 +2458,7 @@ impl<'a> ppsTelemetry<'a> {
     pub const VT_UNMET_LOAD_W: ::flatbuffers::VOffsetT = 38;
     pub const VT_CURTAILED_POWER_W: ::flatbuffers::VOffsetT = 40;
     pub const VT_HOUSEKEEPING_SERVED_W: ::flatbuffers::VOffsetT = 42;
+    pub const VT_SOLAR_ARRAY_EXTENSION_FRACTION: ::flatbuffers::VOffsetT = 44;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2239,6 +2471,7 @@ impl<'a> ppsTelemetry<'a> {
         args: &'args ppsTelemetryArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ppsTelemetry<'bldr>> {
         let mut builder = ppsTelemetryBuilder::new(_fbb);
+        if let Some(x) = args.SOLAR_ARRAY_EXTENSION_FRACTION { builder.add_SOLAR_ARRAY_EXTENSION_FRACTION(x); }
         if let Some(x) = args.HOUSEKEEPING_SERVED_W { builder.add_HOUSEKEEPING_SERVED_W(x); }
         if let Some(x) = args.CURTAILED_POWER_W { builder.add_CURTAILED_POWER_W(x); }
         if let Some(x) = args.UNMET_LOAD_W { builder.add_UNMET_LOAD_W(x); }
@@ -2321,6 +2554,9 @@ impl<'a> ppsTelemetry<'a> {
         let HOUSEKEEPING_SERVED_W = self.HOUSEKEEPING_SERVED_W().map(|x| {
             x.into_iter().collect()
         });
+        let SOLAR_ARRAY_EXTENSION_FRACTION = self.SOLAR_ARRAY_EXTENSION_FRACTION().map(|x| {
+            x.into_iter().collect()
+        });
         ppsTelemetryT {
             SAMPLE_COUNT,
             ELAPSED_S,
@@ -2342,6 +2578,7 @@ impl<'a> ppsTelemetry<'a> {
             UNMET_LOAD_W,
             CURTAILED_POWER_W,
             HOUSEKEEPING_SERVED_W,
+            SOLAR_ARRAY_EXTENSION_FRACTION,
         }
     }
 
@@ -2528,6 +2765,15 @@ impl<'a> ppsTelemetry<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(ppsTelemetry::VT_HOUSEKEEPING_SERVED_W, None)}
     }
+
+    /// Simulated extension of the solar array, 0 (stowed) to 1 (fully deployed).
+    #[inline]
+    pub fn SOLAR_ARRAY_EXTENSION_FRACTION(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(ppsTelemetry::VT_SOLAR_ARRAY_EXTENSION_FRACTION, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ppsTelemetry<'_> {
@@ -2556,6 +2802,7 @@ impl ::flatbuffers::Verifiable for ppsTelemetry<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("UNMET_LOAD_W", Self::VT_UNMET_LOAD_W, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("CURTAILED_POWER_W", Self::VT_CURTAILED_POWER_W, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("HOUSEKEEPING_SERVED_W", Self::VT_HOUSEKEEPING_SERVED_W, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("SOLAR_ARRAY_EXTENSION_FRACTION", Self::VT_SOLAR_ARRAY_EXTENSION_FRACTION, false)?
             .finish();
         Ok(())
     }
@@ -2582,6 +2829,7 @@ pub struct ppsTelemetryArgs<'a> {
     pub UNMET_LOAD_W: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub CURTAILED_POWER_W: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub HOUSEKEEPING_SERVED_W: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub SOLAR_ARRAY_EXTENSION_FRACTION: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
 }
 
 impl<'a> Default for ppsTelemetryArgs<'a> {
@@ -2608,6 +2856,7 @@ impl<'a> Default for ppsTelemetryArgs<'a> {
             UNMET_LOAD_W: None,
             CURTAILED_POWER_W: None,
             HOUSEKEEPING_SERVED_W: None,
+            SOLAR_ARRAY_EXTENSION_FRACTION: None,
         }
     }
 }
@@ -2719,6 +2968,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ppsTelemetryBuilder<'a, 'b, A
     }
 
     #[inline]
+    pub fn add_SOLAR_ARRAY_EXTENSION_FRACTION(&mut self, SOLAR_ARRAY_EXTENSION_FRACTION: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ppsTelemetry::VT_SOLAR_ARRAY_EXTENSION_FRACTION, SOLAR_ARRAY_EXTENSION_FRACTION);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ppsTelemetryBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ppsTelemetryBuilder {
@@ -2757,6 +3011,7 @@ impl ::core::fmt::Debug for ppsTelemetry<'_> {
         ds.field("UNMET_LOAD_W", &self.UNMET_LOAD_W());
         ds.field("CURTAILED_POWER_W", &self.CURTAILED_POWER_W());
         ds.field("HOUSEKEEPING_SERVED_W", &self.HOUSEKEEPING_SERVED_W());
+        ds.field("SOLAR_ARRAY_EXTENSION_FRACTION", &self.SOLAR_ARRAY_EXTENSION_FRACTION());
         ds.finish()
     }
 }
@@ -2784,6 +3039,7 @@ pub struct ppsTelemetryT {
     pub UNMET_LOAD_W: Option<alloc::vec::Vec<f64>>,
     pub CURTAILED_POWER_W: Option<alloc::vec::Vec<f64>>,
     pub HOUSEKEEPING_SERVED_W: Option<alloc::vec::Vec<f64>>,
+    pub SOLAR_ARRAY_EXTENSION_FRACTION: Option<alloc::vec::Vec<f64>>,
 }
 
 impl Default for ppsTelemetryT {
@@ -2809,6 +3065,7 @@ impl Default for ppsTelemetryT {
             UNMET_LOAD_W: None,
             CURTAILED_POWER_W: None,
             HOUSEKEEPING_SERVED_W: None,
+            SOLAR_ARRAY_EXTENSION_FRACTION: None,
         }
     }
 }
@@ -2876,6 +3133,9 @@ impl ppsTelemetryT {
         let HOUSEKEEPING_SERVED_W = self.HOUSEKEEPING_SERVED_W.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let SOLAR_ARRAY_EXTENSION_FRACTION = self.SOLAR_ARRAY_EXTENSION_FRACTION.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
         ppsTelemetry::create(_fbb, &ppsTelemetryArgs{
             SAMPLE_COUNT,
             ELAPSED_S,
@@ -2897,6 +3157,7 @@ impl ppsTelemetryT {
             UNMET_LOAD_W,
             CURTAILED_POWER_W,
             HOUSEKEEPING_SERVED_W,
+            SOLAR_ARRAY_EXTENSION_FRACTION,
         })
     }
 }

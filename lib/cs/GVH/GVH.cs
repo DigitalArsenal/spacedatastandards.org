@@ -83,6 +83,37 @@ public struct GVH : IFlatbufferObject
   public byte ENGINE_RUNNING { get { int o = __p.__offset(54); return o != 0 ? __p.bb.Get(o + __p.bb_pos) : (byte)0; } }
   public byte LIGHTS { get { int o = __p.__offset(56); return o != 0 ? __p.bb.Get(o + __p.bb_pos) : (byte)0; } }
   public float FUEL_LEVEL { get { int o = __p.__offset(58); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)0.0f; } }
+  /// Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".
+  /// Empty = Earth.
+  public string CENTRAL_BODY { get { int o = __p.__offset(60); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetCENTRAL_BODYBytes() { return __p.__vector_as_span<byte>(60, 1); }
+#else
+  public ArraySegment<byte>? GetCENTRAL_BODYBytes() { return __p.__vector_as_arraysegment(60); }
+#endif
+  public byte[] GetCENTRAL_BODYArray() { return __p.__vector_as_array<byte>(60); }
+  /// Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",
+  /// "MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.
+  public string REFERENCE_FRAME { get { int o = __p.__offset(62); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetREFERENCE_FRAMEBytes() { return __p.__vector_as_span<byte>(62, 1); }
+#else
+  public ArraySegment<byte>? GetREFERENCE_FRAMEBytes() { return __p.__vector_as_arraysegment(62); }
+#endif
+  public byte[] GetREFERENCE_FRAMEArray() { return __p.__vector_as_array<byte>(62); }
+  /// Where the vehicle's power comes from.
+  public gvhPowerSource POWER_SOURCE { get { int o = __p.__offset(64); return o != 0 ? (gvhPowerSource)__p.bb.GetSbyte(o + __p.bb_pos) : gvhPowerSource.UNSPECIFIED; } }
+  /// Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.
+  public float BATTERY_SOC { get { int o = __p.__offset(66); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// Who drives the vehicle.
+  public gvhControlMode CONTROL_MODE { get { int o = __p.__offset(68); return o != 0 ? (gvhControlMode)__p.bb.GetSbyte(o + __p.bb_pos) : gvhControlMode.UNSPECIFIED; } }
+  /// Number of crew aboard.
+  public byte CREW_ONBOARD { get { int o = __p.__offset(70); return o != 0 ? __p.bb.Get(o + __p.bb_pos) : (byte)0; } }
+  /// What the position and heading rest on. The fix itself, with its
+  /// accuracies, is a $PNT.
+  public gvhNavSolutionSource NAV_SOLUTION_SOURCE { get { int o = __p.__offset(72); return o != 0 ? (gvhNavSolutionSource)__p.bb.GetSbyte(o + __p.bb_pos) : gvhNavSolutionSource.UNSPECIFIED; } }
+  /// How far the vehicle's development has come.
+  public gvhDevelopmentStatus DEVELOPMENT_STATUS { get { int o = __p.__offset(74); return o != 0 ? (gvhDevelopmentStatus)__p.bb.GetSbyte(o + __p.bb_pos) : gvhDevelopmentStatus.UNSPECIFIED; } }
 
   public static Offset<GVH> CreateGVH(FlatBufferBuilder builder,
       double POSITION_X = 0.0,
@@ -112,8 +143,16 @@ public struct GVH : IFlatbufferObject
       byte DRIVE_TYPE = 0,
       byte ENGINE_RUNNING = 0,
       byte LIGHTS = 0,
-      float FUEL_LEVEL = 0.0f) {
-    builder.StartTable(28);
+      float FUEL_LEVEL = 0.0f,
+      StringOffset CENTRAL_BODYOffset = default(StringOffset),
+      StringOffset REFERENCE_FRAMEOffset = default(StringOffset),
+      gvhPowerSource POWER_SOURCE = gvhPowerSource.UNSPECIFIED,
+      float BATTERY_SOC = Single.NaN,
+      gvhControlMode CONTROL_MODE = gvhControlMode.UNSPECIFIED,
+      byte CREW_ONBOARD = 0,
+      gvhNavSolutionSource NAV_SOLUTION_SOURCE = gvhNavSolutionSource.UNSPECIFIED,
+      gvhDevelopmentStatus DEVELOPMENT_STATUS = gvhDevelopmentStatus.UNSPECIFIED) {
+    builder.StartTable(36);
     GVH.AddOMEGA_Z(builder, OMEGA_Z);
     GVH.AddOMEGA_Y(builder, OMEGA_Y);
     GVH.AddOMEGA_X(builder, OMEGA_X);
@@ -127,6 +166,9 @@ public struct GVH : IFlatbufferObject
     GVH.AddPOSITION_Z(builder, POSITION_Z);
     GVH.AddPOSITION_Y(builder, POSITION_Y);
     GVH.AddPOSITION_X(builder, POSITION_X);
+    GVH.AddBATTERY_SOC(builder, BATTERY_SOC);
+    GVH.AddREFERENCE_FRAME(builder, REFERENCE_FRAMEOffset);
+    GVH.AddCENTRAL_BODY(builder, CENTRAL_BODYOffset);
     GVH.AddFUEL_LEVEL(builder, FUEL_LEVEL);
     GVH.AddSUSPENSION_RR(builder, SUSPENSION_RROffset);
     GVH.AddSUSPENSION_LR(builder, SUSPENSION_LROffset);
@@ -138,6 +180,11 @@ public struct GVH : IFlatbufferObject
     GVH.AddLATERAL_G(builder, LATERAL_G);
     GVH.AddHEADING(builder, HEADING);
     GVH.AddSPEED(builder, SPEED);
+    GVH.AddDEVELOPMENT_STATUS(builder, DEVELOPMENT_STATUS);
+    GVH.AddNAV_SOLUTION_SOURCE(builder, NAV_SOLUTION_SOURCE);
+    GVH.AddCREW_ONBOARD(builder, CREW_ONBOARD);
+    GVH.AddCONTROL_MODE(builder, CONTROL_MODE);
+    GVH.AddPOWER_SOURCE(builder, POWER_SOURCE);
     GVH.AddLIGHTS(builder, LIGHTS);
     GVH.AddENGINE_RUNNING(builder, ENGINE_RUNNING);
     GVH.AddDRIVE_TYPE(builder, DRIVE_TYPE);
@@ -145,7 +192,7 @@ public struct GVH : IFlatbufferObject
     return GVH.EndGVH(builder);
   }
 
-  public static void StartGVH(FlatBufferBuilder builder) { builder.StartTable(28); }
+  public static void StartGVH(FlatBufferBuilder builder) { builder.StartTable(36); }
   public static void AddPOSITION_X(FlatBufferBuilder builder, double POSITION_X) { builder.AddDouble(0, POSITION_X, 0.0); }
   public static void AddPOSITION_Y(FlatBufferBuilder builder, double POSITION_Y) { builder.AddDouble(1, POSITION_Y, 0.0); }
   public static void AddPOSITION_Z(FlatBufferBuilder builder, double POSITION_Z) { builder.AddDouble(2, POSITION_Z, 0.0); }
@@ -174,6 +221,14 @@ public struct GVH : IFlatbufferObject
   public static void AddENGINE_RUNNING(FlatBufferBuilder builder, byte ENGINE_RUNNING) { builder.AddByte(25, ENGINE_RUNNING, 0); }
   public static void AddLIGHTS(FlatBufferBuilder builder, byte LIGHTS) { builder.AddByte(26, LIGHTS, 0); }
   public static void AddFUEL_LEVEL(FlatBufferBuilder builder, float FUEL_LEVEL) { builder.AddFloat(27, FUEL_LEVEL, 0.0f); }
+  public static void AddCENTRAL_BODY(FlatBufferBuilder builder, StringOffset CENTRAL_BODYOffset) { builder.AddOffset(28, CENTRAL_BODYOffset.Value, 0); }
+  public static void AddREFERENCE_FRAME(FlatBufferBuilder builder, StringOffset REFERENCE_FRAMEOffset) { builder.AddOffset(29, REFERENCE_FRAMEOffset.Value, 0); }
+  public static void AddPOWER_SOURCE(FlatBufferBuilder builder, gvhPowerSource POWER_SOURCE) { builder.AddSbyte(30, (sbyte)POWER_SOURCE, 0); }
+  public static void AddBATTERY_SOC(FlatBufferBuilder builder, float BATTERY_SOC) { builder.AddFloat(31, BATTERY_SOC, Single.NaN); }
+  public static void AddCONTROL_MODE(FlatBufferBuilder builder, gvhControlMode CONTROL_MODE) { builder.AddSbyte(32, (sbyte)CONTROL_MODE, 0); }
+  public static void AddCREW_ONBOARD(FlatBufferBuilder builder, byte CREW_ONBOARD) { builder.AddByte(33, CREW_ONBOARD, 0); }
+  public static void AddNAV_SOLUTION_SOURCE(FlatBufferBuilder builder, gvhNavSolutionSource NAV_SOLUTION_SOURCE) { builder.AddSbyte(34, (sbyte)NAV_SOLUTION_SOURCE, 0); }
+  public static void AddDEVELOPMENT_STATUS(FlatBufferBuilder builder, gvhDevelopmentStatus DEVELOPMENT_STATUS) { builder.AddSbyte(35, (sbyte)DEVELOPMENT_STATUS, 0); }
   public static Offset<GVH> EndGVH(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<GVH>(o);
@@ -214,6 +269,14 @@ public struct GVH : IFlatbufferObject
     _o.ENGINE_RUNNING = this.ENGINE_RUNNING;
     _o.LIGHTS = this.LIGHTS;
     _o.FUEL_LEVEL = this.FUEL_LEVEL;
+    _o.CENTRAL_BODY = this.CENTRAL_BODY;
+    _o.REFERENCE_FRAME = this.REFERENCE_FRAME;
+    _o.POWER_SOURCE = this.POWER_SOURCE;
+    _o.BATTERY_SOC = this.BATTERY_SOC;
+    _o.CONTROL_MODE = this.CONTROL_MODE;
+    _o.CREW_ONBOARD = this.CREW_ONBOARD;
+    _o.NAV_SOLUTION_SOURCE = this.NAV_SOLUTION_SOURCE;
+    _o.DEVELOPMENT_STATUS = this.DEVELOPMENT_STATUS;
   }
   public static Offset<GVH> Pack(FlatBufferBuilder builder, GVHT _o) {
     if (_o == null) return default(Offset<GVH>);
@@ -223,6 +286,8 @@ public struct GVH : IFlatbufferObject
     var _SUSPENSION_RF = _o.SUSPENSION_RF == null ? default(StringOffset) : builder.CreateString(_o.SUSPENSION_RF);
     var _SUSPENSION_LR = _o.SUSPENSION_LR == null ? default(StringOffset) : builder.CreateString(_o.SUSPENSION_LR);
     var _SUSPENSION_RR = _o.SUSPENSION_RR == null ? default(StringOffset) : builder.CreateString(_o.SUSPENSION_RR);
+    var _CENTRAL_BODY = _o.CENTRAL_BODY == null ? default(StringOffset) : builder.CreateString(_o.CENTRAL_BODY);
+    var _REFERENCE_FRAME = _o.REFERENCE_FRAME == null ? default(StringOffset) : builder.CreateString(_o.REFERENCE_FRAME);
     return CreateGVH(
       builder,
       _o.POSITION_X,
@@ -252,7 +317,15 @@ public struct GVH : IFlatbufferObject
       _o.DRIVE_TYPE,
       _o.ENGINE_RUNNING,
       _o.LIGHTS,
-      _o.FUEL_LEVEL);
+      _o.FUEL_LEVEL,
+      _CENTRAL_BODY,
+      _REFERENCE_FRAME,
+      _o.POWER_SOURCE,
+      _o.BATTERY_SOC,
+      _o.CONTROL_MODE,
+      _o.CREW_ONBOARD,
+      _o.NAV_SOLUTION_SOURCE,
+      _o.DEVELOPMENT_STATUS);
   }
 }
 
@@ -286,6 +359,14 @@ public class GVHT
   public byte ENGINE_RUNNING { get; set; }
   public byte LIGHTS { get; set; }
   public float FUEL_LEVEL { get; set; }
+  public string CENTRAL_BODY { get; set; }
+  public string REFERENCE_FRAME { get; set; }
+  public gvhPowerSource POWER_SOURCE { get; set; }
+  public float BATTERY_SOC { get; set; }
+  public gvhControlMode CONTROL_MODE { get; set; }
+  public byte CREW_ONBOARD { get; set; }
+  public gvhNavSolutionSource NAV_SOLUTION_SOURCE { get; set; }
+  public gvhDevelopmentStatus DEVELOPMENT_STATUS { get; set; }
 
   public GVHT() {
     this.POSITION_X = 0.0;
@@ -316,6 +397,14 @@ public class GVHT
     this.ENGINE_RUNNING = 0;
     this.LIGHTS = 0;
     this.FUEL_LEVEL = 0.0f;
+    this.CENTRAL_BODY = null;
+    this.REFERENCE_FRAME = null;
+    this.POWER_SOURCE = gvhPowerSource.UNSPECIFIED;
+    this.BATTERY_SOC = Single.NaN;
+    this.CONTROL_MODE = gvhControlMode.UNSPECIFIED;
+    this.CREW_ONBOARD = 0;
+    this.NAV_SOLUTION_SOURCE = gvhNavSolutionSource.UNSPECIFIED;
+    this.DEVELOPMENT_STATUS = gvhDevelopmentStatus.UNSPECIFIED;
   }
   public static GVHT DeserializeFromBinary(byte[] fbBuffer) {
     return GVH.GetRootAsGVH(new ByteBuffer(fbBuffer)).UnPack();
@@ -361,6 +450,14 @@ static public class GVHVerify
       && verifier.VerifyField(tablePos, 54 /*ENGINE_RUNNING*/, 1 /*byte*/, 1, false)
       && verifier.VerifyField(tablePos, 56 /*LIGHTS*/, 1 /*byte*/, 1, false)
       && verifier.VerifyField(tablePos, 58 /*FUEL_LEVEL*/, 4 /*float*/, 4, false)
+      && verifier.VerifyString(tablePos, 60 /*CENTRAL_BODY*/, false)
+      && verifier.VerifyString(tablePos, 62 /*REFERENCE_FRAME*/, false)
+      && verifier.VerifyField(tablePos, 64 /*POWER_SOURCE*/, 1 /*gvhPowerSource*/, 1, false)
+      && verifier.VerifyField(tablePos, 66 /*BATTERY_SOC*/, 4 /*float*/, 4, false)
+      && verifier.VerifyField(tablePos, 68 /*CONTROL_MODE*/, 1 /*gvhControlMode*/, 1, false)
+      && verifier.VerifyField(tablePos, 70 /*CREW_ONBOARD*/, 1 /*byte*/, 1, false)
+      && verifier.VerifyField(tablePos, 72 /*NAV_SOLUTION_SOURCE*/, 1 /*gvhNavSolutionSource*/, 1, false)
+      && verifier.VerifyField(tablePos, 74 /*DEVELOPMENT_STATUS*/, 1 /*gvhDevelopmentStatus*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

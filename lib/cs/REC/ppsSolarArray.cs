@@ -36,23 +36,50 @@ public struct ppsSolarArray : IFlatbufferObject
   public double[] GetNORMAL_BODYArray() { return __p.__vector_as_array<double>(10); }
   /// Fractional loss of output per year; 0 = none.
   public double DEGRADATION_PER_YEAR { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// How the array deploys, and whether it can be stowed again.
+  public ppsDeployableType DEPLOYABLE_TYPE { get { int o = __p.__offset(14); return o != 0 ? (ppsDeployableType)__p.bb.Get(o + __p.bb_pos) : ppsDeployableType.UNSPECIFIED; } }
+  /// Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a
+  /// sample is this times its extension fraction.
+  public double FULL_AREA_M2 { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Rated number of deploy and retract cycles; 0 = not stated, or an array
+  /// that deploys once.
+  public uint RATED_DEPLOY_CYCLES { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  /// Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one
+  /// per output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =
+  /// fully deployed throughout.
+  public double EXTENSION_FRACTION(int j) { int o = __p.__offset(20); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int EXTENSION_FRACTIONLength { get { int o = __p.__offset(20); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetEXTENSION_FRACTIONBytes() { return __p.__vector_as_span<double>(20, 8); }
+#else
+  public ArraySegment<byte>? GetEXTENSION_FRACTIONBytes() { return __p.__vector_as_arraysegment(20); }
+#endif
+  public double[] GetEXTENSION_FRACTIONArray() { return __p.__vector_as_array<double>(20); }
 
   public static Offset<ppsSolarArray> CreateppsSolarArray(FlatBufferBuilder builder,
       double AREA_M2 = 0.0,
       double EFFICIENCY = 0.0,
       double SOLAR_CONSTANT_W_M2 = 0.0,
       VectorOffset NORMAL_BODYOffset = default(VectorOffset),
-      double DEGRADATION_PER_YEAR = 0.0) {
-    builder.StartTable(5);
+      double DEGRADATION_PER_YEAR = 0.0,
+      ppsDeployableType DEPLOYABLE_TYPE = ppsDeployableType.UNSPECIFIED,
+      double FULL_AREA_M2 = 0.0,
+      uint RATED_DEPLOY_CYCLES = 0,
+      VectorOffset EXTENSION_FRACTIONOffset = default(VectorOffset)) {
+    builder.StartTable(9);
+    ppsSolarArray.AddFULL_AREA_M2(builder, FULL_AREA_M2);
     ppsSolarArray.AddDEGRADATION_PER_YEAR(builder, DEGRADATION_PER_YEAR);
     ppsSolarArray.AddSOLAR_CONSTANT_W_M2(builder, SOLAR_CONSTANT_W_M2);
     ppsSolarArray.AddEFFICIENCY(builder, EFFICIENCY);
     ppsSolarArray.AddAREA_M2(builder, AREA_M2);
+    ppsSolarArray.AddEXTENSION_FRACTION(builder, EXTENSION_FRACTIONOffset);
+    ppsSolarArray.AddRATED_DEPLOY_CYCLES(builder, RATED_DEPLOY_CYCLES);
     ppsSolarArray.AddNORMAL_BODY(builder, NORMAL_BODYOffset);
+    ppsSolarArray.AddDEPLOYABLE_TYPE(builder, DEPLOYABLE_TYPE);
     return ppsSolarArray.EndppsSolarArray(builder);
   }
 
-  public static void StartppsSolarArray(FlatBufferBuilder builder) { builder.StartTable(5); }
+  public static void StartppsSolarArray(FlatBufferBuilder builder) { builder.StartTable(9); }
   public static void AddAREA_M2(FlatBufferBuilder builder, double AREA_M2) { builder.AddDouble(0, AREA_M2, 0.0); }
   public static void AddEFFICIENCY(FlatBufferBuilder builder, double EFFICIENCY) { builder.AddDouble(1, EFFICIENCY, 0.0); }
   public static void AddSOLAR_CONSTANT_W_M2(FlatBufferBuilder builder, double SOLAR_CONSTANT_W_M2) { builder.AddDouble(2, SOLAR_CONSTANT_W_M2, 0.0); }
@@ -63,6 +90,15 @@ public struct ppsSolarArray : IFlatbufferObject
   public static VectorOffset CreateNORMAL_BODYVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartNORMAL_BODYVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
   public static void AddDEGRADATION_PER_YEAR(FlatBufferBuilder builder, double DEGRADATION_PER_YEAR) { builder.AddDouble(4, DEGRADATION_PER_YEAR, 0.0); }
+  public static void AddDEPLOYABLE_TYPE(FlatBufferBuilder builder, ppsDeployableType DEPLOYABLE_TYPE) { builder.AddByte(5, (byte)DEPLOYABLE_TYPE, 0); }
+  public static void AddFULL_AREA_M2(FlatBufferBuilder builder, double FULL_AREA_M2) { builder.AddDouble(6, FULL_AREA_M2, 0.0); }
+  public static void AddRATED_DEPLOY_CYCLES(FlatBufferBuilder builder, uint RATED_DEPLOY_CYCLES) { builder.AddUint(7, RATED_DEPLOY_CYCLES, 0); }
+  public static void AddEXTENSION_FRACTION(FlatBufferBuilder builder, VectorOffset EXTENSION_FRACTIONOffset) { builder.AddOffset(8, EXTENSION_FRACTIONOffset.Value, 0); }
+  public static VectorOffset CreateEXTENSION_FRACTIONVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateEXTENSION_FRACTIONVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateEXTENSION_FRACTIONVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateEXTENSION_FRACTIONVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartEXTENSION_FRACTIONVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
   public static Offset<ppsSolarArray> EndppsSolarArray(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ppsSolarArray>(o);
@@ -79,6 +115,11 @@ public struct ppsSolarArray : IFlatbufferObject
     _o.NORMAL_BODY = new List<double>();
     for (var _j = 0; _j < this.NORMAL_BODYLength; ++_j) {_o.NORMAL_BODY.Add(this.NORMAL_BODY(_j));}
     _o.DEGRADATION_PER_YEAR = this.DEGRADATION_PER_YEAR;
+    _o.DEPLOYABLE_TYPE = this.DEPLOYABLE_TYPE;
+    _o.FULL_AREA_M2 = this.FULL_AREA_M2;
+    _o.RATED_DEPLOY_CYCLES = this.RATED_DEPLOY_CYCLES;
+    _o.EXTENSION_FRACTION = new List<double>();
+    for (var _j = 0; _j < this.EXTENSION_FRACTIONLength; ++_j) {_o.EXTENSION_FRACTION.Add(this.EXTENSION_FRACTION(_j));}
   }
   public static Offset<ppsSolarArray> Pack(FlatBufferBuilder builder, ppsSolarArrayT _o) {
     if (_o == null) return default(Offset<ppsSolarArray>);
@@ -87,13 +128,22 @@ public struct ppsSolarArray : IFlatbufferObject
       var __NORMAL_BODY = _o.NORMAL_BODY.ToArray();
       _NORMAL_BODY = CreateNORMAL_BODYVector(builder, __NORMAL_BODY);
     }
+    var _EXTENSION_FRACTION = default(VectorOffset);
+    if (_o.EXTENSION_FRACTION != null) {
+      var __EXTENSION_FRACTION = _o.EXTENSION_FRACTION.ToArray();
+      _EXTENSION_FRACTION = CreateEXTENSION_FRACTIONVector(builder, __EXTENSION_FRACTION);
+    }
     return CreateppsSolarArray(
       builder,
       _o.AREA_M2,
       _o.EFFICIENCY,
       _o.SOLAR_CONSTANT_W_M2,
       _NORMAL_BODY,
-      _o.DEGRADATION_PER_YEAR);
+      _o.DEGRADATION_PER_YEAR,
+      _o.DEPLOYABLE_TYPE,
+      _o.FULL_AREA_M2,
+      _o.RATED_DEPLOY_CYCLES,
+      _EXTENSION_FRACTION);
   }
 }
 
@@ -104,6 +154,10 @@ public class ppsSolarArrayT
   public double SOLAR_CONSTANT_W_M2 { get; set; }
   public List<double> NORMAL_BODY { get; set; }
   public double DEGRADATION_PER_YEAR { get; set; }
+  public ppsDeployableType DEPLOYABLE_TYPE { get; set; }
+  public double FULL_AREA_M2 { get; set; }
+  public uint RATED_DEPLOY_CYCLES { get; set; }
+  public List<double> EXTENSION_FRACTION { get; set; }
 
   public ppsSolarArrayT() {
     this.AREA_M2 = 0.0;
@@ -111,6 +165,10 @@ public class ppsSolarArrayT
     this.SOLAR_CONSTANT_W_M2 = 0.0;
     this.NORMAL_BODY = null;
     this.DEGRADATION_PER_YEAR = 0.0;
+    this.DEPLOYABLE_TYPE = ppsDeployableType.UNSPECIFIED;
+    this.FULL_AREA_M2 = 0.0;
+    this.RATED_DEPLOY_CYCLES = 0;
+    this.EXTENSION_FRACTION = null;
   }
 }
 
@@ -125,6 +183,10 @@ static public class ppsSolarArrayVerify
       && verifier.VerifyField(tablePos, 8 /*SOLAR_CONSTANT_W_M2*/, 8 /*double*/, 8, false)
       && verifier.VerifyVectorOfData(tablePos, 10 /*NORMAL_BODY*/, 8 /*double*/, false)
       && verifier.VerifyField(tablePos, 12 /*DEGRADATION_PER_YEAR*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 14 /*DEPLOYABLE_TYPE*/, 1 /*ppsDeployableType*/, 1, false)
+      && verifier.VerifyField(tablePos, 16 /*FULL_AREA_M2*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 18 /*RATED_DEPLOY_CYCLES*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyVectorOfData(tablePos, 20 /*EXTENSION_FRACTION*/, 8 /*double*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

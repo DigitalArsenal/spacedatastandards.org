@@ -1,5 +1,6 @@
 export * from './GNC.js';
 export * from './gncAttitudeLaw.js';
+export * from './gncAutonomyLevel.js';
 export * from './GNCBinding.js';
 export * from './GNCBindingContext.js';
 export * from './gncBindingLanguage.js';
@@ -13,6 +14,7 @@ export * from './gncEnvelopeKind.js';
 export * from './gncGateStatus.js';
 export * from './GNCModeRule.js';
 export * from './GNCModeTransition.js';
+export * from './gncNavSensorType.js';
 export * from './gncPointingReference.js';
 export * from './GNCSafetyEvidence.js';
 export * from './gncTriggerKind.js';

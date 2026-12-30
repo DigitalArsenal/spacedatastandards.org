@@ -24,7 +24,9 @@
         "PAYLOAD_INSTALL",
         "REFUEL",
         "BERTH",
-        "UNBERTH"
+        "UNBERTH",
+        "RETRACTION",
+        "PARTIAL_DEPLOYMENT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -103,6 +105,14 @@
         "UNBERTH": {
           "value": 20,
           "description": "A berthed spacecraft leaves"
+        },
+        "RETRACTION": {
+          "value": 21,
+          "description": "A deployable appendage such as a solar array is retracted or stowed"
+        },
+        "PARTIAL_DEPLOYMENT": {
+          "value": 22,
+          "description": "A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far"
         }
       }
     },
@@ -458,6 +468,14 @@
             "UNBERTH": {
               "value": 20,
               "description": "A berthed spacecraft leaves"
+            },
+            "RETRACTION": {
+              "value": 21,
+              "description": "A deployable appendage such as a solar array is retracted or stowed"
+            },
+            "PARTIAL_DEPLOYMENT": {
+              "value": 22,
+              "description": "A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far"
             }
           }
         },
@@ -775,6 +793,12 @@
           "type": "string",
           "description": "Where the event was read: a citation or an address",
           "x-flatbuffer-type": "string"
+        },
+        "EXTENSION_FRACTION": {
+          "type": "number",
+          "description": "Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for\nDEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false

@@ -197,6 +197,54 @@ class PNLPanel : Table() {
             val o = __offset(34)
             return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
+    /**
+     * Extension of a deployable panel, 0 (stowed) to 1 (fully deployed). The
+     * area exposed to drag and radiation pressure is AREA_M2 times this.
+     * Default 1: a panel that states nothing is at its full size. Applies
+     * wherever EXTENSION_SCHEDULE is absent.
+     */
+    val extensionFraction : Double
+        get() {
+            val o = __offset(36)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 1.0
+        }
+    /**
+     * Times of EXTENSION_SCHEDULE, elapsed seconds from PNL.EPOCH, strictly
+     * increasing. Absent for a panel whose extension does not change.
+     */
+    fun extensionEpochsS(j: Int) : Double {
+        val o = __offset(38)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val extensionEpochsSLength : Int
+        get() {
+            val o = __offset(38); return if (o != 0) __vector_len(o) else 0
+        }
+    val extensionEpochsSAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(38, 8)
+    fun extensionEpochsSInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 38, 8)
+    /**
+     * Extension fraction, 0 to 1, at each of EXTENSION_EPOCHS_S and of the same
+     * length. Linear between two entries; the first holds before the schedule
+     * and the last after it.
+     */
+    fun extensionSchedule(j: Int) : Double {
+        val o = __offset(40)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val extensionScheduleLength : Int
+        get() {
+            val o = __offset(40); return if (o != 0) __vector_len(o) else 0
+        }
+    val extensionScheduleAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(40, 8)
+    fun extensionScheduleInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 40, 8)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPNLPanel(_bb: ByteBuffer): PNLPanel = getRootAsPNLPanel(_bb, PNLPanel())
@@ -204,8 +252,9 @@ class PNLPanel : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createPNLPanel(builder: FlatBufferBuilder, panelIdOffset: Int, areaM2: Double, normalX: Double, normalY: Double, normalZ: Double, trackingMode: UByte, specularReflectivity: Double, diffuseReflectivity: Double, absorptivity: Double, emissivity: Double, instantaneousReradiation: Boolean, dragCoefficient: Double, materialNameOffset: Int, pressureCenterMOffset: Int, triangleVerticesMOffset: Int, liftCoefficient: Double) : Int {
-            builder.startTable(16)
+        fun createPNLPanel(builder: FlatBufferBuilder, panelIdOffset: Int, areaM2: Double, normalX: Double, normalY: Double, normalZ: Double, trackingMode: UByte, specularReflectivity: Double, diffuseReflectivity: Double, absorptivity: Double, emissivity: Double, instantaneousReradiation: Boolean, dragCoefficient: Double, materialNameOffset: Int, pressureCenterMOffset: Int, triangleVerticesMOffset: Int, liftCoefficient: Double, extensionFraction: Double, extensionEpochsSOffset: Int, extensionScheduleOffset: Int) : Int {
+            builder.startTable(19)
+            addEXTENSIONFRACTION(builder, extensionFraction)
             addLIFTCOEFFICIENT(builder, liftCoefficient)
             addDRAGCOEFFICIENT(builder, dragCoefficient)
             addEMISSIVITY(builder, emissivity)
@@ -216,6 +265,8 @@ class PNLPanel : Table() {
             addNORMALY(builder, normalY)
             addNORMALX(builder, normalX)
             addAREAM2(builder, areaM2)
+            addEXTENSIONSCHEDULE(builder, extensionScheduleOffset)
+            addEXTENSIONEPOCHSS(builder, extensionEpochsSOffset)
             addTRIANGLEVERTICESM(builder, triangleVerticesMOffset)
             addPRESSURECENTERM(builder, pressureCenterMOffset)
             addMATERIALNAME(builder, materialNameOffset)
@@ -224,7 +275,7 @@ class PNLPanel : Table() {
             addTRACKINGMODE(builder, trackingMode)
             return endPNLPanel(builder)
         }
-        fun startPNLPanel(builder: FlatBufferBuilder) = builder.startTable(16)
+        fun startPNLPanel(builder: FlatBufferBuilder) = builder.startTable(19)
         fun addPANELID(builder: FlatBufferBuilder, panelId: Int) = builder.addOffset(0, panelId, 0)
         fun addAREAM2(builder: FlatBufferBuilder, areaM2: Double) = builder.addDouble(1, areaM2, 0.0)
         fun addNORMALX(builder: FlatBufferBuilder, normalX: Double) = builder.addDouble(2, normalX, 0.0)
@@ -257,6 +308,25 @@ class PNLPanel : Table() {
         }
         fun startTriangleVerticesMVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
         fun addLIFTCOEFFICIENT(builder: FlatBufferBuilder, liftCoefficient: Double) = builder.addDouble(15, liftCoefficient, 0.0)
+        fun addEXTENSIONFRACTION(builder: FlatBufferBuilder, extensionFraction: Double) = builder.addDouble(16, extensionFraction, 1.0)
+        fun addEXTENSIONEPOCHSS(builder: FlatBufferBuilder, extensionEpochsS: Int) = builder.addOffset(17, extensionEpochsS, 0)
+        fun createExtensionEpochsSVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startExtensionEpochsSVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addEXTENSIONSCHEDULE(builder: FlatBufferBuilder, extensionSchedule: Int) = builder.addOffset(18, extensionSchedule, 0)
+        fun createExtensionScheduleVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startExtensionScheduleVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
         fun endPNLPanel(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -18,6 +18,8 @@ enum VehicleType:
     VehicleType_AAA = 13
     VehicleType_SAM = 14
     VehicleType_RADAR = 15
+    VehicleType_LUNAR_TERRAIN_VEHICLE = 16
+    VehicleType_PLANETARY_ROVER = 17
 
 enum DriveType:
     DriveType_TRACKED = 0
@@ -25,6 +27,8 @@ enum DriveType:
     DriveType_WHEELED_6X6 = 2
     DriveType_WHEELED_8X8 = 3
     DriveType_HALF_TRACK = 4
+    DriveType_WHEELED_4X4_ALL_STEER = 5
+    DriveType_WHEELED_6X6_ROCKER_BOGIE = 6
 
 enum GVHEngineType:
     GVHEngineType_DIESEL = 0
@@ -33,6 +37,67 @@ enum GVHEngineType:
     GVHEngineType_MULTIFUEL = 3
     GVHEngineType_HYBRID = 4
     GVHEngineType_ELECTRIC = 5
+
+/// Where the vehicle's power comes from. GVHEngineType is the machine that
+/// drives it. Append new values only.
+enum gvhPowerSource:
+    /// Not stated
+    gvhPowerSource_UNSPECIFIED = 0
+    /// Fuel burned in an engine
+    gvhPowerSource_FUEL_INTERNAL_COMBUSTION = 1
+    /// Battery charged elsewhere
+    gvhPowerSource_BATTERY = 2
+    /// Battery charged by the vehicle's own solar array
+    gvhPowerSource_SOLAR_BATTERY = 3
+    /// Radioisotope thermoelectric generator
+    gvhPowerSource_RTG_RADIOISOTOPE = 4
+    /// Fission reactor
+    gvhPowerSource_NUCLEAR_FISSION = 5
+    /// Engine and battery together
+    gvhPowerSource_HYBRID_ELECTRIC = 6
+
+/// Who drives the vehicle. Append new values only.
+enum gvhControlMode:
+    /// Not stated
+    gvhControlMode_UNSPECIFIED = 0
+    /// Driven by crew aboard
+    gvhControlMode_CREWED = 1
+    /// Driven by an operator elsewhere
+    gvhControlMode_TELEOPERATED = 2
+    /// Drives itself
+    gvhControlMode_AUTONOMOUS = 3
+    /// Drives itself while an operator watches and can take over
+    gvhControlMode_SUPERVISED_AUTONOMY = 4
+
+/// What the vehicle's position and heading rest on. Append new values only.
+enum gvhNavSolutionSource:
+    /// Not stated
+    gvhNavSolutionSource_UNSPECIFIED = 0
+    /// Satellite navigation
+    gvhNavSolutionSource_GNSS = 1
+    /// Cameras matched to the terrain
+    gvhNavSolutionSource_VISION_TERRAIN_RELATIVE = 2
+    /// Radio beacon on a lander
+    gvhNavSolutionSource_LANDER_BEACON = 3
+    /// Navigation signals of a LunaNet relay
+    gvhNavSolutionSource_LUNANET_RELAY = 4
+    /// Wheel odometry and inertial sensors from a known start
+    gvhNavSolutionSource_DEAD_RECKONING = 5
+    /// Sun, stars or the polarization of the sky
+    gvhNavSolutionSource_CELESTIAL_POLARIZATION = 6
+    /// Several of these together
+    gvhNavSolutionSource_FUSED_MULTI_SENSOR = 7
+
+/// How far the vehicle's development has come. Append new values only.
+enum gvhDevelopmentStatus:
+    /// Not stated
+    gvhDevelopmentStatus_UNSPECIFIED = 0
+    gvhDevelopmentStatus_CONCEPT = 1
+    gvhDevelopmentStatus_PROTOTYPE = 2
+    gvhDevelopmentStatus_IN_DEVELOPMENT = 3
+    gvhDevelopmentStatus_QUALIFIED = 4
+    gvhDevelopmentStatus_OPERATIONAL = 5
+    gvhDevelopmentStatus_RETIRED = 6
 
 class GVH
 
@@ -94,13 +159,40 @@ class GVH : flatbuffers.handle
         return flatbuffers.field_uint8(buf_, pos_, 56, 0)
     def FUEL_LEVEL() -> float:
         return flatbuffers.field_float32(buf_, pos_, 58, 0.0)
+    /// Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".
+    /// Empty = Earth.
+    def CENTRAL_BODY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 60)
+    /// Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",
+    /// "MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.
+    def REFERENCE_FRAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 62)
+    /// Where the vehicle's power comes from.
+    def POWER_SOURCE() -> gvhPowerSource:
+        return gvhPowerSource(flatbuffers.field_int8(buf_, pos_, 64, 0))
+    /// Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.
+    def BATTERY_SOC() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 66, nan)
+    /// Who drives the vehicle.
+    def CONTROL_MODE() -> gvhControlMode:
+        return gvhControlMode(flatbuffers.field_int8(buf_, pos_, 68, 0))
+    /// Number of crew aboard.
+    def CREW_ONBOARD() -> int:
+        return flatbuffers.field_uint8(buf_, pos_, 70, 0)
+    /// What the position and heading rest on. The fix itself, with its
+    /// accuracies, is a $PNT.
+    def NAV_SOLUTION_SOURCE() -> gvhNavSolutionSource:
+        return gvhNavSolutionSource(flatbuffers.field_int8(buf_, pos_, 72, 0))
+    /// How far the vehicle's development has come.
+    def DEVELOPMENT_STATUS() -> gvhDevelopmentStatus:
+        return gvhDevelopmentStatus(flatbuffers.field_int8(buf_, pos_, 74, 0))
 
 def GetRootAsGVH(buf:string): return GVH { buf, flatbuffers.indirect(buf, 0) }
 
 struct GVHBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(28)
+        b_.StartObject(36)
         return this
     def add_POSITION_X(POSITION_X:float):
         b_.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -185,6 +277,30 @@ struct GVHBuilder:
         return this
     def add_FUEL_LEVEL(FUEL_LEVEL:float):
         b_.PrependFloat32Slot(27, FUEL_LEVEL, 0.0)
+        return this
+    def add_CENTRAL_BODY(CENTRAL_BODY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(28, CENTRAL_BODY)
+        return this
+    def add_REFERENCE_FRAME(REFERENCE_FRAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(29, REFERENCE_FRAME)
+        return this
+    def add_POWER_SOURCE(POWER_SOURCE:gvhPowerSource):
+        b_.PrependInt8Slot(30, POWER_SOURCE, 0)
+        return this
+    def add_BATTERY_SOC(BATTERY_SOC:float):
+        b_.PrependFloat32Slot(31, BATTERY_SOC, nan)
+        return this
+    def add_CONTROL_MODE(CONTROL_MODE:gvhControlMode):
+        b_.PrependInt8Slot(32, CONTROL_MODE, 0)
+        return this
+    def add_CREW_ONBOARD(CREW_ONBOARD:int):
+        b_.PrependUint8Slot(33, CREW_ONBOARD, 0)
+        return this
+    def add_NAV_SOLUTION_SOURCE(NAV_SOLUTION_SOURCE:gvhNavSolutionSource):
+        b_.PrependInt8Slot(34, NAV_SOLUTION_SOURCE, 0)
+        return this
+    def add_DEVELOPMENT_STATUS(DEVELOPMENT_STATUS:gvhDevelopmentStatus):
+        b_.PrependInt8Slot(35, DEVELOPMENT_STATUS, 0)
         return this
     def end():
         return b_.EndObject()

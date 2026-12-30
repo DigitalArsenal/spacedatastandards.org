@@ -91,8 +91,64 @@ class ppsSolarArray(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
+    # How the array deploys, and whether it can be stowed again.
+    # ppsSolarArray
+    def DEPLOYABLE_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
+    # Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a
+    # sample is this times its extension fraction.
+    # ppsSolarArray
+    def FULL_AREA_M2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Rated number of deploy and retract cycles; 0 = not stated, or an array
+    # that deploys once.
+    # ppsSolarArray
+    def RATED_DEPLOY_CYCLES(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
+    # Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one
+    # per output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =
+    # fully deployed throughout.
+    # ppsSolarArray
+    def EXTENSION_FRACTION(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # ppsSolarArray
+    def EXTENSION_FRACTIONAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # ppsSolarArray
+    def EXTENSION_FRACTIONLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ppsSolarArray
+    def EXTENSION_FRACTIONIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        return o == 0
+
 def ppsSolarArrayStart(builder):
-    builder.StartObject(5)
+    builder.StartObject(9)
 
 def Start(builder):
     ppsSolarArrayStart(builder)
@@ -143,6 +199,46 @@ def ppsSolarArrayAddDEGRADATION_PER_YEAR(builder, DEGRADATION_PER_YEAR):
 def AddDEGRADATION_PER_YEAR(builder, DEGRADATION_PER_YEAR):
     ppsSolarArrayAddDEGRADATION_PER_YEAR(builder, DEGRADATION_PER_YEAR)
 
+def ppsSolarArrayAddDEPLOYABLE_TYPE(builder, DEPLOYABLE_TYPE):
+    builder.PrependUint8Slot(5, DEPLOYABLE_TYPE, 0)
+
+def AddDEPLOYABLE_TYPE(builder, DEPLOYABLE_TYPE):
+    ppsSolarArrayAddDEPLOYABLE_TYPE(builder, DEPLOYABLE_TYPE)
+
+def ppsSolarArrayAddFULL_AREA_M2(builder, FULL_AREA_M2):
+    builder.PrependFloat64Slot(6, FULL_AREA_M2, 0.0)
+
+def AddFULL_AREA_M2(builder, FULL_AREA_M2):
+    ppsSolarArrayAddFULL_AREA_M2(builder, FULL_AREA_M2)
+
+def ppsSolarArrayAddRATED_DEPLOY_CYCLES(builder, RATED_DEPLOY_CYCLES):
+    builder.PrependUint32Slot(7, RATED_DEPLOY_CYCLES, 0)
+
+def AddRATED_DEPLOY_CYCLES(builder, RATED_DEPLOY_CYCLES):
+    ppsSolarArrayAddRATED_DEPLOY_CYCLES(builder, RATED_DEPLOY_CYCLES)
+
+def ppsSolarArrayAddEXTENSION_FRACTION(builder, EXTENSION_FRACTION):
+    builder.PrependUOffsetTRelativeSlot(8, flatbuffers.number_types.UOffsetTFlags.py_type(EXTENSION_FRACTION), 0)
+
+def AddEXTENSION_FRACTION(builder, EXTENSION_FRACTION):
+    ppsSolarArrayAddEXTENSION_FRACTION(builder, EXTENSION_FRACTION)
+
+def ppsSolarArrayStartEXTENSION_FRACTIONVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartEXTENSION_FRACTIONVector(builder, numElems):
+    return ppsSolarArrayStartEXTENSION_FRACTIONVector(builder, numElems)
+
+def ppsSolarArrayCreateEXTENSION_FRACTIONVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateEXTENSION_FRACTIONVector(builder, data):
+    return ppsSolarArrayCreateEXTENSION_FRACTIONVector(builder, data)
+
 def ppsSolarArrayEnd(builder):
     return builder.EndObject()
 
@@ -164,12 +260,20 @@ class ppsSolarArrayT(object):
         SOLAR_CONSTANT_W_M2 = 0.0,
         NORMAL_BODY = None,
         DEGRADATION_PER_YEAR = 0.0,
+        DEPLOYABLE_TYPE = 0,
+        FULL_AREA_M2 = 0.0,
+        RATED_DEPLOY_CYCLES = 0,
+        EXTENSION_FRACTION = None,
     ):
         self.AREA_M2 = AREA_M2  # type: float
         self.EFFICIENCY = EFFICIENCY  # type: float
         self.SOLAR_CONSTANT_W_M2 = SOLAR_CONSTANT_W_M2  # type: float
         self.NORMAL_BODY = NORMAL_BODY  # type: Optional[List[float]]
         self.DEGRADATION_PER_YEAR = DEGRADATION_PER_YEAR  # type: float
+        self.DEPLOYABLE_TYPE = DEPLOYABLE_TYPE  # type: int
+        self.FULL_AREA_M2 = FULL_AREA_M2  # type: float
+        self.RATED_DEPLOY_CYCLES = RATED_DEPLOY_CYCLES  # type: int
+        self.EXTENSION_FRACTION = EXTENSION_FRACTION  # type: Optional[List[float]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -203,6 +307,16 @@ class ppsSolarArrayT(object):
             else:
                 self.NORMAL_BODY = ppsSolarArray.NORMAL_BODYAsNumpy()
         self.DEGRADATION_PER_YEAR = ppsSolarArray.DEGRADATION_PER_YEAR()
+        self.DEPLOYABLE_TYPE = ppsSolarArray.DEPLOYABLE_TYPE()
+        self.FULL_AREA_M2 = ppsSolarArray.FULL_AREA_M2()
+        self.RATED_DEPLOY_CYCLES = ppsSolarArray.RATED_DEPLOY_CYCLES()
+        if not ppsSolarArray.EXTENSION_FRACTIONIsNone():
+            if np is None:
+                self.EXTENSION_FRACTION = []
+                for i in range(ppsSolarArray.EXTENSION_FRACTIONLength()):
+                    self.EXTENSION_FRACTION.append(ppsSolarArray.EXTENSION_FRACTION(i))
+            else:
+                self.EXTENSION_FRACTION = ppsSolarArray.EXTENSION_FRACTIONAsNumpy()
 
     # ppsSolarArrayT
     def Pack(self, builder):
@@ -214,6 +328,14 @@ class ppsSolarArrayT(object):
                 for i in reversed(range(len(self.NORMAL_BODY))):
                     builder.PrependFloat64(self.NORMAL_BODY[i])
                 NORMAL_BODY = builder.EndVector()
+        if self.EXTENSION_FRACTION is not None:
+            if np is not None and type(self.EXTENSION_FRACTION) is np.ndarray:
+                EXTENSION_FRACTION = builder.CreateNumpyVector(self.EXTENSION_FRACTION)
+            else:
+                ppsSolarArrayStartEXTENSION_FRACTIONVector(builder, len(self.EXTENSION_FRACTION))
+                for i in reversed(range(len(self.EXTENSION_FRACTION))):
+                    builder.PrependFloat64(self.EXTENSION_FRACTION[i])
+                EXTENSION_FRACTION = builder.EndVector()
         ppsSolarArrayStart(builder)
         ppsSolarArrayAddAREA_M2(builder, self.AREA_M2)
         ppsSolarArrayAddEFFICIENCY(builder, self.EFFICIENCY)
@@ -221,5 +343,10 @@ class ppsSolarArrayT(object):
         if self.NORMAL_BODY is not None:
             ppsSolarArrayAddNORMAL_BODY(builder, NORMAL_BODY)
         ppsSolarArrayAddDEGRADATION_PER_YEAR(builder, self.DEGRADATION_PER_YEAR)
+        ppsSolarArrayAddDEPLOYABLE_TYPE(builder, self.DEPLOYABLE_TYPE)
+        ppsSolarArrayAddFULL_AREA_M2(builder, self.FULL_AREA_M2)
+        ppsSolarArrayAddRATED_DEPLOY_CYCLES(builder, self.RATED_DEPLOY_CYCLES)
+        if self.EXTENSION_FRACTION is not None:
+            ppsSolarArrayAddEXTENSION_FRACTION(builder, EXTENSION_FRACTION)
         ppsSolarArray = ppsSolarArrayEnd(builder)
         return ppsSolarArray

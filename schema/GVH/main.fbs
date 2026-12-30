@@ -1,5 +1,5 @@
-// Hash: 4ef04db9e5a6af9d0fb49bf13674e160bfe1ae5c37bf70f9fcafeb089fb36234
-// Version: 0.0.2
+// Hash: e5aba86a130a3d63c24ec5e072c6bb7bf82698aea649296791260f2074fb7dd6
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 enum VehicleType : byte {
   MBT = 0,                // Main Battle Tank
@@ -18,6 +18,8 @@ enum VehicleType : byte {
   AAA = 13,               // Anti-aircraft artillery
   SAM = 14,               // Surface-to-air missile
   RADAR = 15,             // Radar vehicle
+  LUNAR_TERRAIN_VEHICLE = 16, // Lunar Terrain Vehicle: carries crew, and drives without them
+  PLANETARY_ROVER = 17,   // Robotic planetary surface rover
 }
 
 enum DriveType : byte {
@@ -26,6 +28,8 @@ enum DriveType : byte {
   WHEELED_6X6 = 2,
   WHEELED_8X8 = 3,
   HALF_TRACK = 4,
+  WHEELED_4X4_ALL_STEER = 5,    // Four driven wheels, all four steered
+  WHEELED_6X6_ROCKER_BOGIE = 6, // Six driven wheels on a rocker-bogie suspension
 }
 
 enum GVHEngineType : byte {
@@ -35,6 +39,71 @@ enum GVHEngineType : byte {
   MULTIFUEL = 3,
   HYBRID = 4,
   ELECTRIC = 5,
+}
+
+/// Where the vehicle's power comes from. GVHEngineType is the machine that
+/// drives it. Append new values only.
+enum gvhPowerSource : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Fuel burned in an engine
+  FUEL_INTERNAL_COMBUSTION = 1,
+  /// Battery charged elsewhere
+  BATTERY = 2,
+  /// Battery charged by the vehicle's own solar array
+  SOLAR_BATTERY = 3,
+  /// Radioisotope thermoelectric generator
+  RTG_RADIOISOTOPE = 4,
+  /// Fission reactor
+  NUCLEAR_FISSION = 5,
+  /// Engine and battery together
+  HYBRID_ELECTRIC = 6
+}
+
+/// Who drives the vehicle. Append new values only.
+enum gvhControlMode : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Driven by crew aboard
+  CREWED = 1,
+  /// Driven by an operator elsewhere
+  TELEOPERATED = 2,
+  /// Drives itself
+  AUTONOMOUS = 3,
+  /// Drives itself while an operator watches and can take over
+  SUPERVISED_AUTONOMY = 4
+}
+
+/// What the vehicle's position and heading rest on. Append new values only.
+enum gvhNavSolutionSource : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Satellite navigation
+  GNSS = 1,
+  /// Cameras matched to the terrain
+  VISION_TERRAIN_RELATIVE = 2,
+  /// Radio beacon on a lander
+  LANDER_BEACON = 3,
+  /// Navigation signals of a LunaNet relay
+  LUNANET_RELAY = 4,
+  /// Wheel odometry and inertial sensors from a known start
+  DEAD_RECKONING = 5,
+  /// Sun, stars or the polarization of the sky
+  CELESTIAL_POLARIZATION = 6,
+  /// Several of these together
+  FUSED_MULTI_SENSOR = 7
+}
+
+/// How far the vehicle's development has come. Append new values only.
+enum gvhDevelopmentStatus : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  CONCEPT = 1,
+  PROTOTYPE = 2,
+  IN_DEVELOPMENT = 3,
+  QUALIFIED = 4,
+  OPERATIONAL = 5,
+  RETIRED = 6
 }
 
 /// Ground Vehicles
@@ -67,6 +136,25 @@ table GVH {
   ENGINE_RUNNING:ubyte;
   LIGHTS:ubyte;
   FUEL_LEVEL:float;
+  /// Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".
+  /// Empty = Earth.
+  CENTRAL_BODY:string;
+  /// Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",
+  /// "MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.
+  REFERENCE_FRAME:string;
+  /// Where the vehicle's power comes from.
+  POWER_SOURCE:gvhPowerSource = UNSPECIFIED;
+  /// Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.
+  BATTERY_SOC:float = nan;
+  /// Who drives the vehicle.
+  CONTROL_MODE:gvhControlMode = UNSPECIFIED;
+  /// Number of crew aboard.
+  CREW_ONBOARD:uint8 = 0;
+  /// What the position and heading rest on. The fix itself, with its
+  /// accuracies, is a $PNT.
+  NAV_SOLUTION_SOURCE:gvhNavSolutionSource = UNSPECIFIED;
+  /// How far the vehicle's development has come.
+  DEVELOPMENT_STATUS:gvhDevelopmentStatus = UNSPECIFIED;
 }
 
 root_type GVH;

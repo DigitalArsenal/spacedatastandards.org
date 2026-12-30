@@ -225,8 +225,75 @@ class GVH(object):
             return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
         return 0.0
 
+    # Body whose surface the vehicle is on, e.g. "EARTH", "MOON", "MARS".
+    # Empty = Earth.
+    # GVH
+    def CENTRAL_BODY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Body-fixed frame of the position, velocity and attitude, e.g. "ECEF",
+    # "MOON_ME", "MOON_PA", "IAU_MARS". Empty = not stated.
+    # GVH
+    def REFERENCE_FRAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Where the vehicle's power comes from.
+    # GVH
+    def POWER_SOURCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.
+    # GVH
+    def BATTERY_SOC(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Who drives the vehicle.
+    # GVH
+    def CONTROL_MODE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Number of crew aboard.
+    # GVH
+    def CREW_ONBOARD(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
+    # What the position and heading rest on. The fix itself, with its
+    # accuracies, is a $PNT.
+    # GVH
+    def NAV_SOLUTION_SOURCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # How far the vehicle's development has come.
+    # GVH
+    def DEVELOPMENT_STATUS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
 def GVHStart(builder):
-    builder.StartObject(28)
+    builder.StartObject(36)
 
 def Start(builder):
     GVHStart(builder)
@@ -399,6 +466,54 @@ def GVHAddFUEL_LEVEL(builder, FUEL_LEVEL):
 def AddFUEL_LEVEL(builder, FUEL_LEVEL):
     GVHAddFUEL_LEVEL(builder, FUEL_LEVEL)
 
+def GVHAddCENTRAL_BODY(builder, CENTRAL_BODY):
+    builder.PrependUOffsetTRelativeSlot(28, flatbuffers.number_types.UOffsetTFlags.py_type(CENTRAL_BODY), 0)
+
+def AddCENTRAL_BODY(builder, CENTRAL_BODY):
+    GVHAddCENTRAL_BODY(builder, CENTRAL_BODY)
+
+def GVHAddREFERENCE_FRAME(builder, REFERENCE_FRAME):
+    builder.PrependUOffsetTRelativeSlot(29, flatbuffers.number_types.UOffsetTFlags.py_type(REFERENCE_FRAME), 0)
+
+def AddREFERENCE_FRAME(builder, REFERENCE_FRAME):
+    GVHAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+
+def GVHAddPOWER_SOURCE(builder, POWER_SOURCE):
+    builder.PrependInt8Slot(30, POWER_SOURCE, 0)
+
+def AddPOWER_SOURCE(builder, POWER_SOURCE):
+    GVHAddPOWER_SOURCE(builder, POWER_SOURCE)
+
+def GVHAddBATTERY_SOC(builder, BATTERY_SOC):
+    builder.PrependFloat32Slot(31, BATTERY_SOC, float('nan'))
+
+def AddBATTERY_SOC(builder, BATTERY_SOC):
+    GVHAddBATTERY_SOC(builder, BATTERY_SOC)
+
+def GVHAddCONTROL_MODE(builder, CONTROL_MODE):
+    builder.PrependInt8Slot(32, CONTROL_MODE, 0)
+
+def AddCONTROL_MODE(builder, CONTROL_MODE):
+    GVHAddCONTROL_MODE(builder, CONTROL_MODE)
+
+def GVHAddCREW_ONBOARD(builder, CREW_ONBOARD):
+    builder.PrependUint8Slot(33, CREW_ONBOARD, 0)
+
+def AddCREW_ONBOARD(builder, CREW_ONBOARD):
+    GVHAddCREW_ONBOARD(builder, CREW_ONBOARD)
+
+def GVHAddNAV_SOLUTION_SOURCE(builder, NAV_SOLUTION_SOURCE):
+    builder.PrependInt8Slot(34, NAV_SOLUTION_SOURCE, 0)
+
+def AddNAV_SOLUTION_SOURCE(builder, NAV_SOLUTION_SOURCE):
+    GVHAddNAV_SOLUTION_SOURCE(builder, NAV_SOLUTION_SOURCE)
+
+def GVHAddDEVELOPMENT_STATUS(builder, DEVELOPMENT_STATUS):
+    builder.PrependInt8Slot(35, DEVELOPMENT_STATUS, 0)
+
+def AddDEVELOPMENT_STATUS(builder, DEVELOPMENT_STATUS):
+    GVHAddDEVELOPMENT_STATUS(builder, DEVELOPMENT_STATUS)
+
 def GVHEnd(builder):
     return builder.EndObject()
 
@@ -439,6 +554,14 @@ class GVHT(object):
         ENGINE_RUNNING = 0,
         LIGHTS = 0,
         FUEL_LEVEL = 0.0,
+        CENTRAL_BODY = None,
+        REFERENCE_FRAME = None,
+        POWER_SOURCE = 0,
+        BATTERY_SOC = float('nan'),
+        CONTROL_MODE = 0,
+        CREW_ONBOARD = 0,
+        NAV_SOLUTION_SOURCE = 0,
+        DEVELOPMENT_STATUS = 0,
     ):
         self.POSITION_X = POSITION_X  # type: float
         self.POSITION_Y = POSITION_Y  # type: float
@@ -468,6 +591,14 @@ class GVHT(object):
         self.ENGINE_RUNNING = ENGINE_RUNNING  # type: int
         self.LIGHTS = LIGHTS  # type: int
         self.FUEL_LEVEL = FUEL_LEVEL  # type: float
+        self.CENTRAL_BODY = CENTRAL_BODY  # type: Optional[str]
+        self.REFERENCE_FRAME = REFERENCE_FRAME  # type: Optional[str]
+        self.POWER_SOURCE = POWER_SOURCE  # type: int
+        self.BATTERY_SOC = BATTERY_SOC  # type: float
+        self.CONTROL_MODE = CONTROL_MODE  # type: int
+        self.CREW_ONBOARD = CREW_ONBOARD  # type: int
+        self.NAV_SOLUTION_SOURCE = NAV_SOLUTION_SOURCE  # type: int
+        self.DEVELOPMENT_STATUS = DEVELOPMENT_STATUS  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -518,6 +649,14 @@ class GVHT(object):
         self.ENGINE_RUNNING = GVH.ENGINE_RUNNING()
         self.LIGHTS = GVH.LIGHTS()
         self.FUEL_LEVEL = GVH.FUEL_LEVEL()
+        self.CENTRAL_BODY = GVH.CENTRAL_BODY()
+        self.REFERENCE_FRAME = GVH.REFERENCE_FRAME()
+        self.POWER_SOURCE = GVH.POWER_SOURCE()
+        self.BATTERY_SOC = GVH.BATTERY_SOC()
+        self.CONTROL_MODE = GVH.CONTROL_MODE()
+        self.CREW_ONBOARD = GVH.CREW_ONBOARD()
+        self.NAV_SOLUTION_SOURCE = GVH.NAV_SOLUTION_SOURCE()
+        self.DEVELOPMENT_STATUS = GVH.DEVELOPMENT_STATUS()
 
     # GVHT
     def Pack(self, builder):
@@ -533,6 +672,10 @@ class GVHT(object):
             SUSPENSION_LR = builder.CreateString(self.SUSPENSION_LR)
         if self.SUSPENSION_RR is not None:
             SUSPENSION_RR = builder.CreateString(self.SUSPENSION_RR)
+        if self.CENTRAL_BODY is not None:
+            CENTRAL_BODY = builder.CreateString(self.CENTRAL_BODY)
+        if self.REFERENCE_FRAME is not None:
+            REFERENCE_FRAME = builder.CreateString(self.REFERENCE_FRAME)
         GVHStart(builder)
         GVHAddPOSITION_X(builder, self.POSITION_X)
         GVHAddPOSITION_Y(builder, self.POSITION_Y)
@@ -568,5 +711,15 @@ class GVHT(object):
         GVHAddENGINE_RUNNING(builder, self.ENGINE_RUNNING)
         GVHAddLIGHTS(builder, self.LIGHTS)
         GVHAddFUEL_LEVEL(builder, self.FUEL_LEVEL)
+        if self.CENTRAL_BODY is not None:
+            GVHAddCENTRAL_BODY(builder, CENTRAL_BODY)
+        if self.REFERENCE_FRAME is not None:
+            GVHAddREFERENCE_FRAME(builder, REFERENCE_FRAME)
+        GVHAddPOWER_SOURCE(builder, self.POWER_SOURCE)
+        GVHAddBATTERY_SOC(builder, self.BATTERY_SOC)
+        GVHAddCONTROL_MODE(builder, self.CONTROL_MODE)
+        GVHAddCREW_ONBOARD(builder, self.CREW_ONBOARD)
+        GVHAddNAV_SOLUTION_SOURCE(builder, self.NAV_SOLUTION_SOURCE)
+        GVHAddDEVELOPMENT_STATUS(builder, self.DEVELOPMENT_STATUS)
         GVH = GVHEnd(builder)
         return GVH

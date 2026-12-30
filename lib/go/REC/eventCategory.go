@@ -7,88 +7,96 @@ import "strconv"
 type eventCategory int8
 
 const (
-	eventCategoryANOMALY         eventCategory = 0
-	eventCategoryFAILURE         eventCategory = 1
-	eventCategoryRETIREMENT      eventCategory = 2
-	eventCategoryDEORBIT         eventCategory = 3
-	eventCategoryBREAKUP         eventCategory = 4
-	eventCategoryCOLLISION       eventCategory = 5
-	eventCategorySTATUS_CHANGE   eventCategory = 6
-	eventCategoryREPOSITIONING   eventCategory = 7
-	eventCategoryUNKNOWN         eventCategory = 8
+	eventCategoryANOMALY            eventCategory = 0
+	eventCategoryFAILURE            eventCategory = 1
+	eventCategoryRETIREMENT         eventCategory = 2
+	eventCategoryDEORBIT            eventCategory = 3
+	eventCategoryBREAKUP            eventCategory = 4
+	eventCategoryCOLLISION          eventCategory = 5
+	eventCategorySTATUS_CHANGE      eventCategory = 6
+	eventCategoryREPOSITIONING      eventCategory = 7
+	eventCategoryUNKNOWN            eventCategory = 8
 	/// Modules of one spacecraft come apart. A writer sets RESULT on this and on
 	/// every later category: left out, it reads TOTAL_LOSS
-	eventCategorySEPARATION      eventCategory = 9
+	eventCategorySEPARATION         eventCategory = 9
 	/// An object is let go
-	eventCategoryRELEASE         eventCategory = 10
+	eventCategoryRELEASE            eventCategory = 10
 	/// An object or a part is put into use
-	eventCategoryDEPLOYMENT      eventCategory = 11
+	eventCategoryDEPLOYMENT         eventCategory = 11
 	/// An object is taken hold of for the first time
-	eventCategoryCAPTURE         eventCategory = 12
+	eventCategoryCAPTURE            eventCategory = 12
 	/// An object that was released is taken hold of again
-	eventCategoryRECAPTURE       eventCategory = 13
+	eventCategoryRECAPTURE          eventCategory = 13
 	/// Two spacecraft dock
-	eventCategoryDOCK            eventCategory = 14
+	eventCategoryDOCK               eventCategory = 14
 	/// Two spacecraft undock
-	eventCategoryUNDOCK          eventCategory = 15
+	eventCategoryUNDOCK             eventCategory = 15
 	/// A servicer docks to its client; $SVC describes the operation
-	eventCategorySERVICING_DOCK  eventCategory = 16
+	eventCategorySERVICING_DOCK     eventCategory = 16
 	/// A payload or module is installed on a spacecraft in orbit
-	eventCategoryPAYLOAD_INSTALL eventCategory = 17
+	eventCategoryPAYLOAD_INSTALL    eventCategory = 17
 	/// Propellant is transferred; $SVC describes the transfer
-	eventCategoryREFUEL          eventCategory = 18
+	eventCategoryREFUEL             eventCategory = 18
 	/// A spacecraft is berthed to a station by an arm
-	eventCategoryBERTH           eventCategory = 19
+	eventCategoryBERTH              eventCategory = 19
 	/// A berthed spacecraft leaves
-	eventCategoryUNBERTH         eventCategory = 20
+	eventCategoryUNBERTH            eventCategory = 20
+	/// A deployable appendage such as a solar array is retracted or stowed
+	eventCategoryRETRACTION         eventCategory = 21
+	/// A deployable appendage is set to a partial extension; EXTENSION_FRACTION says how far
+	eventCategoryPARTIAL_DEPLOYMENT eventCategory = 22
 )
 
 var EnumNameseventCategory = map[eventCategory]string{
-	eventCategoryANOMALY:         "ANOMALY",
-	eventCategoryFAILURE:         "FAILURE",
-	eventCategoryRETIREMENT:      "RETIREMENT",
-	eventCategoryDEORBIT:         "DEORBIT",
-	eventCategoryBREAKUP:         "BREAKUP",
-	eventCategoryCOLLISION:       "COLLISION",
-	eventCategorySTATUS_CHANGE:   "STATUS_CHANGE",
-	eventCategoryREPOSITIONING:   "REPOSITIONING",
-	eventCategoryUNKNOWN:         "UNKNOWN",
-	eventCategorySEPARATION:      "SEPARATION",
-	eventCategoryRELEASE:         "RELEASE",
-	eventCategoryDEPLOYMENT:      "DEPLOYMENT",
-	eventCategoryCAPTURE:         "CAPTURE",
-	eventCategoryRECAPTURE:       "RECAPTURE",
-	eventCategoryDOCK:            "DOCK",
-	eventCategoryUNDOCK:          "UNDOCK",
-	eventCategorySERVICING_DOCK:  "SERVICING_DOCK",
-	eventCategoryPAYLOAD_INSTALL: "PAYLOAD_INSTALL",
-	eventCategoryREFUEL:          "REFUEL",
-	eventCategoryBERTH:           "BERTH",
-	eventCategoryUNBERTH:         "UNBERTH",
+	eventCategoryANOMALY:            "ANOMALY",
+	eventCategoryFAILURE:            "FAILURE",
+	eventCategoryRETIREMENT:         "RETIREMENT",
+	eventCategoryDEORBIT:            "DEORBIT",
+	eventCategoryBREAKUP:            "BREAKUP",
+	eventCategoryCOLLISION:          "COLLISION",
+	eventCategorySTATUS_CHANGE:      "STATUS_CHANGE",
+	eventCategoryREPOSITIONING:      "REPOSITIONING",
+	eventCategoryUNKNOWN:            "UNKNOWN",
+	eventCategorySEPARATION:         "SEPARATION",
+	eventCategoryRELEASE:            "RELEASE",
+	eventCategoryDEPLOYMENT:         "DEPLOYMENT",
+	eventCategoryCAPTURE:            "CAPTURE",
+	eventCategoryRECAPTURE:          "RECAPTURE",
+	eventCategoryDOCK:               "DOCK",
+	eventCategoryUNDOCK:             "UNDOCK",
+	eventCategorySERVICING_DOCK:     "SERVICING_DOCK",
+	eventCategoryPAYLOAD_INSTALL:    "PAYLOAD_INSTALL",
+	eventCategoryREFUEL:             "REFUEL",
+	eventCategoryBERTH:              "BERTH",
+	eventCategoryUNBERTH:            "UNBERTH",
+	eventCategoryRETRACTION:         "RETRACTION",
+	eventCategoryPARTIAL_DEPLOYMENT: "PARTIAL_DEPLOYMENT",
 }
 
 var EnumValueseventCategory = map[string]eventCategory{
-	"ANOMALY":         eventCategoryANOMALY,
-	"FAILURE":         eventCategoryFAILURE,
-	"RETIREMENT":      eventCategoryRETIREMENT,
-	"DEORBIT":         eventCategoryDEORBIT,
-	"BREAKUP":         eventCategoryBREAKUP,
-	"COLLISION":       eventCategoryCOLLISION,
-	"STATUS_CHANGE":   eventCategorySTATUS_CHANGE,
-	"REPOSITIONING":   eventCategoryREPOSITIONING,
-	"UNKNOWN":         eventCategoryUNKNOWN,
-	"SEPARATION":      eventCategorySEPARATION,
-	"RELEASE":         eventCategoryRELEASE,
-	"DEPLOYMENT":      eventCategoryDEPLOYMENT,
-	"CAPTURE":         eventCategoryCAPTURE,
-	"RECAPTURE":       eventCategoryRECAPTURE,
-	"DOCK":            eventCategoryDOCK,
-	"UNDOCK":          eventCategoryUNDOCK,
-	"SERVICING_DOCK":  eventCategorySERVICING_DOCK,
-	"PAYLOAD_INSTALL": eventCategoryPAYLOAD_INSTALL,
-	"REFUEL":          eventCategoryREFUEL,
-	"BERTH":           eventCategoryBERTH,
-	"UNBERTH":         eventCategoryUNBERTH,
+	"ANOMALY":            eventCategoryANOMALY,
+	"FAILURE":            eventCategoryFAILURE,
+	"RETIREMENT":         eventCategoryRETIREMENT,
+	"DEORBIT":            eventCategoryDEORBIT,
+	"BREAKUP":            eventCategoryBREAKUP,
+	"COLLISION":          eventCategoryCOLLISION,
+	"STATUS_CHANGE":      eventCategorySTATUS_CHANGE,
+	"REPOSITIONING":      eventCategoryREPOSITIONING,
+	"UNKNOWN":            eventCategoryUNKNOWN,
+	"SEPARATION":         eventCategorySEPARATION,
+	"RELEASE":            eventCategoryRELEASE,
+	"DEPLOYMENT":         eventCategoryDEPLOYMENT,
+	"CAPTURE":            eventCategoryCAPTURE,
+	"RECAPTURE":          eventCategoryRECAPTURE,
+	"DOCK":               eventCategoryDOCK,
+	"UNDOCK":             eventCategoryUNDOCK,
+	"SERVICING_DOCK":     eventCategorySERVICING_DOCK,
+	"PAYLOAD_INSTALL":    eventCategoryPAYLOAD_INSTALL,
+	"REFUEL":             eventCategoryREFUEL,
+	"BERTH":              eventCategoryBERTH,
+	"UNBERTH":            eventCategoryUNBERTH,
+	"RETRACTION":         eventCategoryRETRACTION,
+	"PARTIAL_DEPLOYMENT": eventCategoryPARTIAL_DEPLOYMENT,
 }
 
 func (v eventCategory) String() string {

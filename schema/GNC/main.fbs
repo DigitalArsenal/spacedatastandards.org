@@ -1,5 +1,5 @@
-// Hash: ec43bb72fa8434e8c5ba06d9a5dd0d84f6e7321656f88aaeaadbdf7d8b566f32
-// Version: 1.326.2
+// Hash: 416c8fad4e82e6535e5829b2eaf8dc9c2f6027192a641da276657a921fab40b7
+// Version: 1.326.3
 // -----------------------------------END_HEADER
 // Closed-Loop Guidance, Navigation and Control Boundary (GNC)
 //
@@ -76,6 +76,42 @@ enum gncGateStatus : byte {
   OVERRIDDEN_KEEP_OUT = 3,
   ABORT_SAFE_HOLD = 4,
   ABORT_PASSIVE_RETREAT = 5
+}
+
+/// Who decides what the spacecraft does next. Append new values only; $MNV
+/// carries the same ordinals in AUTONOMY_LEVEL.
+enum gncAutonomyLevel : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// The ground computes and commands each action.
+  GROUND_COMMANDED = 1,
+  /// The spacecraft runs a sequence the ground computed.
+  ONBOARD_SEQUENCED = 2,
+  /// The spacecraft computes its actions and the ground can stop them.
+  SUPERVISED_AUTONOMY = 3,
+  /// The spacecraft computes and executes with no ground in the loop.
+  FULL_ONBOARD_AUTONOMY = 4
+}
+
+/// A sensor or measurement the navigation solution uses. Append new values only.
+enum gncNavSensorType : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  STAR_TRACKER = 1,
+  /// Center of brightness of the target body in a camera image.
+  OPTICAL_CENTROID = 2,
+  /// Surface landmarks in a camera image (terrain relative navigation).
+  OPTICAL_LANDMARK_TRN = 3,
+  LIDAR_ALTIMETER = 4,
+  /// Range and Doppler from ground stations.
+  RADIOMETRIC_GROUND = 5,
+  /// Radio ranging to another spacecraft.
+  RF_INTERSATELLITE = 6,
+  /// Polarization of skylight.
+  CELESTIAL_POLARIZATION = 7,
+  INERTIAL_IMU = 8,
+  /// Camera and inertial measurements in one filter.
+  FUSED_OPTICAL_INERTIAL = 9
 }
 
 /// One priority transition rule in the onboard mission executive.
@@ -248,6 +284,13 @@ table GNC {
   CHECKPOINT_BYTES: [ubyte];
   /// Optional external simulation bindings. Absent when none are configured.
   BINDING_CONTEXT: GNCBindingContext;
+  /// Who decides what the spacecraft does next.
+  AUTONOMY_LEVEL: gncAutonomyLevel = UNSPECIFIED;
+  /// Sensors the navigation solution of this invocation uses. Absent = not stated.
+  NAV_SENSOR_TYPES: [gncNavSensorType];
+  /// Body the spacecraft operates at or navigates by, e.g. "65803 Didymos",
+  /// "Dimorphos". Empty = not stated.
+  TARGET_BODY_ID: string;
 }
 
 root_type GNC;

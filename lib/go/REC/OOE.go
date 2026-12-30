@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// On-Orbit Event
@@ -1008,8 +1009,32 @@ func (rcv *OOE) SourceCitation() []byte {
 }
 
 /// Where the event was read: a citation or an address
+/// Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for
+/// DEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated
+func (rcv *OOE) EXTENSION_FRACTION() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(116))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OOE) ExtensionFraction() float64 {
+	return rcv.EXTENSION_FRACTION()
+}
+
+/// Extension of the appendage that the event aims for or reached, 0 (stowed) to 1 (fully deployed), for
+/// DEPLOYMENT, RETRACTION and PARTIAL_DEPLOYMENT. NaN when it does not apply or is not stated
+func (rcv *OOE) MutateEXTENSION_FRACTION(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(116, n)
+}
+
+func (rcv *OOE) MutateExtensionFraction(n float64) bool {
+	return rcv.MutateEXTENSION_FRACTION(n)
+}
+
 func OOEStart(builder *flatbuffers.Builder) {
-	builder.StartObject(56)
+	builder.StartObject(57)
 }
 func OOEAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1358,6 +1383,12 @@ func OOEAddSOURCE_CITATION(builder *flatbuffers.Builder, SOURCE_CITATION flatbuf
 }
 func OOEAddSourceCitation(builder *flatbuffers.Builder, SOURCE_CITATION flatbuffers.UOffsetT) {
 	OOEAddSOURCE_CITATION(builder, SOURCE_CITATION)
+}
+func OOEAddEXTENSION_FRACTION(builder *flatbuffers.Builder, EXTENSION_FRACTION float64) {
+	builder.PrependFloat64Slot(56, EXTENSION_FRACTION, float64(math.NaN()))
+}
+func OOEAddExtensionFraction(builder *flatbuffers.Builder, EXTENSION_FRACTION float64) {
+	OOEAddEXTENSION_FRACTION(builder, EXTENSION_FRACTION)
 }
 func OOEEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

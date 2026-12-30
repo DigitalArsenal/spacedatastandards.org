@@ -103,27 +103,85 @@ class ppsSolarArray extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
     }
 
+    /// How the array deploys, and whether it can be stowed again.
+    /**
+     * @return byte
+     */
+    public function getDEPLOYABLE_TYPE()
+    {
+        $o = $this->__offset(14);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : \ppsDeployableType::UNSPECIFIED;
+    }
+
+    /// Active area when fully deployed, m^2; 0 = AREA_M2. The area in use at a
+    /// sample is this times its extension fraction.
+    /**
+     * @return double
+     */
+    public function getFULL_AREA_M2()
+    {
+        $o = $this->__offset(16);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Rated number of deploy and retract cycles; 0 = not stated, or an array
+    /// that deploys once.
+    /**
+     * @return uint
+     */
+    public function getRATED_DEPLOY_CYCLES()
+    {
+        $o = $this->__offset(18);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
+    /// Commanded extension of the array, 0 (stowed) to 1 (fully deployed), one
+    /// per output sample and so parallel to ppsTelemetry.ELAPSED_S; empty =
+    /// fully deployed throughout.
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getEXTENSION_FRACTION($j)
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getEXTENSION_FRACTIONLength()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startppsSolarArray(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(5);
+        $builder->StartObject(9);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ppsSolarArray
      */
-    public static function createppsSolarArray(FlatBufferBuilder $builder, $AREA_M2, $EFFICIENCY, $SOLAR_CONSTANT_W_M2, $NORMAL_BODY, $DEGRADATION_PER_YEAR)
+    public static function createppsSolarArray(FlatBufferBuilder $builder, $AREA_M2, $EFFICIENCY, $SOLAR_CONSTANT_W_M2, $NORMAL_BODY, $DEGRADATION_PER_YEAR, $DEPLOYABLE_TYPE, $FULL_AREA_M2, $RATED_DEPLOY_CYCLES, $EXTENSION_FRACTION)
     {
-        $builder->startObject(5);
+        $builder->startObject(9);
         self::addAREA_M2($builder, $AREA_M2);
         self::addEFFICIENCY($builder, $EFFICIENCY);
         self::addSOLAR_CONSTANT_W_M2($builder, $SOLAR_CONSTANT_W_M2);
         self::addNORMAL_BODY($builder, $NORMAL_BODY);
         self::addDEGRADATION_PER_YEAR($builder, $DEGRADATION_PER_YEAR);
+        self::addDEPLOYABLE_TYPE($builder, $DEPLOYABLE_TYPE);
+        self::addFULL_AREA_M2($builder, $FULL_AREA_M2);
+        self::addRATED_DEPLOY_CYCLES($builder, $RATED_DEPLOY_CYCLES);
+        self::addEXTENSION_FRACTION($builder, $EXTENSION_FRACTION);
         $o = $builder->endObject();
         return $o;
     }
@@ -200,6 +258,70 @@ class ppsSolarArray extends Table
     public static function addDEGRADATION_PER_YEAR(FlatBufferBuilder $builder, $DEGRADATION_PER_YEAR)
     {
         $builder->addDoubleX(4, $DEGRADATION_PER_YEAR, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addDEPLOYABLE_TYPE(FlatBufferBuilder $builder, $DEPLOYABLE_TYPE)
+    {
+        $builder->addByteX(5, $DEPLOYABLE_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addFULL_AREA_M2(FlatBufferBuilder $builder, $FULL_AREA_M2)
+    {
+        $builder->addDoubleX(6, $FULL_AREA_M2, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addRATED_DEPLOY_CYCLES(FlatBufferBuilder $builder, $RATED_DEPLOY_CYCLES)
+    {
+        $builder->addUintX(7, $RATED_DEPLOY_CYCLES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addEXTENSION_FRACTION(FlatBufferBuilder $builder, $EXTENSION_FRACTION)
+    {
+        $builder->addOffsetX(8, $EXTENSION_FRACTION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createEXTENSION_FRACTIONVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startEXTENSION_FRACTIONVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
     }
 
     /**

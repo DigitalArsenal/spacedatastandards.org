@@ -325,6 +325,114 @@ inline const char *EnumNamegncGateStatus(gncGateStatus e) {
   return EnumNamesgncGateStatus()[index];
 }
 
+/// Who decides what the spacecraft does next. Append new values only; $MNV
+/// carries the same ordinals in AUTONOMY_LEVEL.
+enum gncAutonomyLevel : int8_t {
+  /// Not stated.
+  gncAutonomyLevel_UNSPECIFIED = 0,
+  /// The ground computes and commands each action.
+  gncAutonomyLevel_GROUND_COMMANDED = 1,
+  /// The spacecraft runs a sequence the ground computed.
+  gncAutonomyLevel_ONBOARD_SEQUENCED = 2,
+  /// The spacecraft computes its actions and the ground can stop them.
+  gncAutonomyLevel_SUPERVISED_AUTONOMY = 3,
+  /// The spacecraft computes and executes with no ground in the loop.
+  gncAutonomyLevel_FULL_ONBOARD_AUTONOMY = 4,
+  gncAutonomyLevel_MIN = gncAutonomyLevel_UNSPECIFIED,
+  gncAutonomyLevel_MAX = gncAutonomyLevel_FULL_ONBOARD_AUTONOMY
+};
+
+inline const gncAutonomyLevel (&EnumValuesgncAutonomyLevel())[5] {
+  static const gncAutonomyLevel values[] = {
+    gncAutonomyLevel_UNSPECIFIED,
+    gncAutonomyLevel_GROUND_COMMANDED,
+    gncAutonomyLevel_ONBOARD_SEQUENCED,
+    gncAutonomyLevel_SUPERVISED_AUTONOMY,
+    gncAutonomyLevel_FULL_ONBOARD_AUTONOMY
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesgncAutonomyLevel() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "GROUND_COMMANDED",
+    "ONBOARD_SEQUENCED",
+    "SUPERVISED_AUTONOMY",
+    "FULL_ONBOARD_AUTONOMY",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamegncAutonomyLevel(gncAutonomyLevel e) {
+  if (::flatbuffers::IsOutRange(e, gncAutonomyLevel_UNSPECIFIED, gncAutonomyLevel_FULL_ONBOARD_AUTONOMY)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesgncAutonomyLevel()[index];
+}
+
+/// A sensor or measurement the navigation solution uses. Append new values only.
+enum gncNavSensorType : int8_t {
+  /// Not stated.
+  gncNavSensorType_UNSPECIFIED = 0,
+  gncNavSensorType_STAR_TRACKER = 1,
+  /// Center of brightness of the target body in a camera image.
+  gncNavSensorType_OPTICAL_CENTROID = 2,
+  /// Surface landmarks in a camera image (terrain relative navigation).
+  gncNavSensorType_OPTICAL_LANDMARK_TRN = 3,
+  gncNavSensorType_LIDAR_ALTIMETER = 4,
+  /// Range and Doppler from ground stations.
+  gncNavSensorType_RADIOMETRIC_GROUND = 5,
+  /// Radio ranging to another spacecraft.
+  gncNavSensorType_RF_INTERSATELLITE = 6,
+  /// Polarization of skylight.
+  gncNavSensorType_CELESTIAL_POLARIZATION = 7,
+  gncNavSensorType_INERTIAL_IMU = 8,
+  /// Camera and inertial measurements in one filter.
+  gncNavSensorType_FUSED_OPTICAL_INERTIAL = 9,
+  gncNavSensorType_MIN = gncNavSensorType_UNSPECIFIED,
+  gncNavSensorType_MAX = gncNavSensorType_FUSED_OPTICAL_INERTIAL
+};
+
+inline const gncNavSensorType (&EnumValuesgncNavSensorType())[10] {
+  static const gncNavSensorType values[] = {
+    gncNavSensorType_UNSPECIFIED,
+    gncNavSensorType_STAR_TRACKER,
+    gncNavSensorType_OPTICAL_CENTROID,
+    gncNavSensorType_OPTICAL_LANDMARK_TRN,
+    gncNavSensorType_LIDAR_ALTIMETER,
+    gncNavSensorType_RADIOMETRIC_GROUND,
+    gncNavSensorType_RF_INTERSATELLITE,
+    gncNavSensorType_CELESTIAL_POLARIZATION,
+    gncNavSensorType_INERTIAL_IMU,
+    gncNavSensorType_FUSED_OPTICAL_INERTIAL
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesgncNavSensorType() {
+  static const char * const names[11] = {
+    "UNSPECIFIED",
+    "STAR_TRACKER",
+    "OPTICAL_CENTROID",
+    "OPTICAL_LANDMARK_TRN",
+    "LIDAR_ALTIMETER",
+    "RADIOMETRIC_GROUND",
+    "RF_INTERSATELLITE",
+    "CELESTIAL_POLARIZATION",
+    "INERTIAL_IMU",
+    "FUSED_OPTICAL_INERTIAL",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamegncNavSensorType(gncNavSensorType e) {
+  if (::flatbuffers::IsOutRange(e, gncNavSensorType_UNSPECIFIED, gncNavSensorType_FUSED_OPTICAL_INERTIAL)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesgncNavSensorType()[index];
+}
+
 /// An assignment on one spacecraft. These are simulation events and loads,
 /// independent of the vehicle's attitude controller and commanded burns.
 enum gncBindingRole : int8_t {
@@ -1419,7 +1527,10 @@ struct GNC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_TRANSITIONS = 58,
     VT_SAFETY_EVIDENCE = 60,
     VT_CHECKPOINT_BYTES = 62,
-    VT_BINDING_CONTEXT = 64
+    VT_BINDING_CONTEXT = 64,
+    VT_AUTONOMY_LEVEL = 66,
+    VT_NAV_SENSOR_TYPES = 68,
+    VT_TARGET_BODY_ID = 70
   };
   const ::flatbuffers::String *INVOCATION_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_INVOCATION_ID);
@@ -1515,6 +1626,19 @@ struct GNC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const GNCBindingContext *BINDING_CONTEXT() const {
     return GetPointer<const GNCBindingContext *>(VT_BINDING_CONTEXT);
   }
+  /// Who decides what the spacecraft does next.
+  gncAutonomyLevel AUTONOMY_LEVEL() const {
+    return static_cast<gncAutonomyLevel>(GetField<int8_t>(VT_AUTONOMY_LEVEL, 0));
+  }
+  /// Sensors the navigation solution of this invocation uses. Absent = not stated.
+  const ::flatbuffers::Vector<int8_t> *NAV_SENSOR_TYPES() const {
+    return GetPointer<const ::flatbuffers::Vector<int8_t> *>(VT_NAV_SENSOR_TYPES);
+  }
+  /// Body the spacecraft operates at or navigates by, e.g. "65803 Didymos",
+  /// "Dimorphos". Empty = not stated.
+  const ::flatbuffers::String *TARGET_BODY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TARGET_BODY_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1565,6 +1689,11 @@ struct GNC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(CHECKPOINT_BYTES()) &&
            VerifyOffset(verifier, VT_BINDING_CONTEXT) &&
            verifier.VerifyTable(BINDING_CONTEXT()) &&
+           VerifyField<int8_t>(verifier, VT_AUTONOMY_LEVEL, 1) &&
+           VerifyOffset(verifier, VT_NAV_SENSOR_TYPES) &&
+           verifier.VerifyVector(NAV_SENSOR_TYPES()) &&
+           VerifyOffset(verifier, VT_TARGET_BODY_ID) &&
+           verifier.VerifyString(TARGET_BODY_ID()) &&
            verifier.EndTable();
   }
 };
@@ -1666,6 +1795,15 @@ struct GNCBuilder {
   void add_BINDING_CONTEXT(::flatbuffers::Offset<GNCBindingContext> BINDING_CONTEXT) {
     fbb_.AddOffset(GNC::VT_BINDING_CONTEXT, BINDING_CONTEXT);
   }
+  void add_AUTONOMY_LEVEL(gncAutonomyLevel AUTONOMY_LEVEL) {
+    fbb_.AddElement<int8_t>(GNC::VT_AUTONOMY_LEVEL, static_cast<int8_t>(AUTONOMY_LEVEL), 0);
+  }
+  void add_NAV_SENSOR_TYPES(::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> NAV_SENSOR_TYPES) {
+    fbb_.AddOffset(GNC::VT_NAV_SENSOR_TYPES, NAV_SENSOR_TYPES);
+  }
+  void add_TARGET_BODY_ID(::flatbuffers::Offset<::flatbuffers::String> TARGET_BODY_ID) {
+    fbb_.AddOffset(GNC::VT_TARGET_BODY_ID, TARGET_BODY_ID);
+  }
   explicit GNCBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1709,7 +1847,10 @@ inline ::flatbuffers::Offset<GNC> CreateGNC(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GNCModeTransition>>> TRANSITIONS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GNCSafetyEvidence>>> SAFETY_EVIDENCE = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CHECKPOINT_BYTES = 0,
-    ::flatbuffers::Offset<GNCBindingContext> BINDING_CONTEXT = 0) {
+    ::flatbuffers::Offset<GNCBindingContext> BINDING_CONTEXT = 0,
+    gncAutonomyLevel AUTONOMY_LEVEL = gncAutonomyLevel_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> NAV_SENSOR_TYPES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TARGET_BODY_ID = 0) {
   GNCBuilder builder_(_fbb);
   builder_.add_CMD_TORQUE_BODY_Z_NM(CMD_TORQUE_BODY_Z_NM);
   builder_.add_CMD_TORQUE_BODY_Y_NM(CMD_TORQUE_BODY_Y_NM);
@@ -1723,6 +1864,8 @@ inline ::flatbuffers::Offset<GNC> CreateGNC(
   builder_.add_THRUST_ALIGN_TOL_RAD(THRUST_ALIGN_TOL_RAD);
   builder_.add_DT_S(DT_S);
   builder_.add_INVOCATION_TIME_NS(INVOCATION_TIME_NS);
+  builder_.add_TARGET_BODY_ID(TARGET_BODY_ID);
+  builder_.add_NAV_SENSOR_TYPES(NAV_SENSOR_TYPES);
   builder_.add_BINDING_CONTEXT(BINDING_CONTEXT);
   builder_.add_CHECKPOINT_BYTES(CHECKPOINT_BYTES);
   builder_.add_SAFETY_EVIDENCE(SAFETY_EVIDENCE);
@@ -1736,6 +1879,7 @@ inline ::flatbuffers::Offset<GNC> CreateGNC(
   builder_.add_STACK_ID(STACK_ID);
   builder_.add_OBJECT_ID(OBJECT_ID);
   builder_.add_INVOCATION_ID(INVOCATION_ID);
+  builder_.add_AUTONOMY_LEVEL(AUTONOMY_LEVEL);
   builder_.add_BURN_APPLIED(BURN_APPLIED);
   builder_.add_BURN_REQUESTED(BURN_REQUESTED);
   builder_.add_GATE_STATUS(GATE_STATUS);
@@ -1777,7 +1921,10 @@ inline ::flatbuffers::Offset<GNC> CreateGNCDirect(
     const std::vector<::flatbuffers::Offset<GNCModeTransition>> *TRANSITIONS = nullptr,
     const std::vector<::flatbuffers::Offset<GNCSafetyEvidence>> *SAFETY_EVIDENCE = nullptr,
     const std::vector<uint8_t> *CHECKPOINT_BYTES = nullptr,
-    ::flatbuffers::Offset<GNCBindingContext> BINDING_CONTEXT = 0) {
+    ::flatbuffers::Offset<GNCBindingContext> BINDING_CONTEXT = 0,
+    gncAutonomyLevel AUTONOMY_LEVEL = gncAutonomyLevel_UNSPECIFIED,
+    const std::vector<int8_t> *NAV_SENSOR_TYPES = nullptr,
+    const char *TARGET_BODY_ID = nullptr) {
   auto INVOCATION_ID__ = INVOCATION_ID ? _fbb.CreateString(INVOCATION_ID) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
   auto STACK_ID__ = STACK_ID ? _fbb.CreateString(STACK_ID) : 0;
@@ -1790,6 +1937,8 @@ inline ::flatbuffers::Offset<GNC> CreateGNCDirect(
   auto TRANSITIONS__ = TRANSITIONS ? _fbb.CreateVector<::flatbuffers::Offset<GNCModeTransition>>(*TRANSITIONS) : 0;
   auto SAFETY_EVIDENCE__ = SAFETY_EVIDENCE ? _fbb.CreateVector<::flatbuffers::Offset<GNCSafetyEvidence>>(*SAFETY_EVIDENCE) : 0;
   auto CHECKPOINT_BYTES__ = CHECKPOINT_BYTES ? _fbb.CreateVector<uint8_t>(*CHECKPOINT_BYTES) : 0;
+  auto NAV_SENSOR_TYPES__ = NAV_SENSOR_TYPES ? _fbb.CreateVector<int8_t>(*NAV_SENSOR_TYPES) : 0;
+  auto TARGET_BODY_ID__ = TARGET_BODY_ID ? _fbb.CreateString(TARGET_BODY_ID) : 0;
   return CreateGNC(
       _fbb,
       INVOCATION_ID__,
@@ -1822,7 +1971,10 @@ inline ::flatbuffers::Offset<GNC> CreateGNCDirect(
       TRANSITIONS__,
       SAFETY_EVIDENCE__,
       CHECKPOINT_BYTES__,
-      BINDING_CONTEXT);
+      BINDING_CONTEXT,
+      AUTONOMY_LEVEL,
+      NAV_SENSOR_TYPES__,
+      TARGET_BODY_ID__);
 }
 
 inline const GNC *GetGNC(const void *buf) {

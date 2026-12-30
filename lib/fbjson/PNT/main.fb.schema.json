@@ -1,0 +1,480 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "pntSourceType": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "GNSS",
+        "CELESTIAL_STAR",
+        "CELESTIAL_SUN",
+        "CELESTIAL_MOON",
+        "SKY_POLARIZATION",
+        "MAGNETIC",
+        "INERTIAL",
+        "VISION_OPTICAL",
+        "TERRAIN_RELATIVE",
+        "RF_OPPORTUNITY",
+        "FUSED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "GNSS": {
+          "value": 1,
+          "description": "Satellite navigation."
+        },
+        "CELESTIAL_STAR": {
+          "value": 2,
+          "description": "Star tracking."
+        },
+        "CELESTIAL_SUN": {
+          "value": 3,
+          "description": "Direction of the Sun."
+        },
+        "CELESTIAL_MOON": {
+          "value": 4,
+          "description": "Direction of the Moon."
+        },
+        "SKY_POLARIZATION": {
+          "value": 5,
+          "description": "Polarization pattern of skylight."
+        },
+        "MAGNETIC": {
+          "value": 6,
+          "description": "Magnetic field: compass or anomaly map."
+        },
+        "INERTIAL": {
+          "value": 7,
+          "description": "Inertial sensors from a known start."
+        },
+        "VISION_OPTICAL": {
+          "value": 8,
+          "description": "Camera images: visual odometry or matched features."
+        },
+        "TERRAIN_RELATIVE": {
+          "value": 9,
+          "description": "Terrain heights or images matched to a map."
+        },
+        "RF_OPPORTUNITY": {
+          "value": 10,
+          "description": "Radio signals that were not sent for navigation."
+        },
+        "FUSED": {
+          "value": 11,
+          "description": "Several sources in one solution; CONTRIBUTING_SOURCES lists them."
+        }
+      }
+    },
+    "pntGnssStatus": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "AVAILABLE",
+        "DEGRADED",
+        "JAMMED",
+        "SPOOFED",
+        "DENIED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "AVAILABLE": {
+          "value": 1
+        },
+        "DEGRADED": {
+          "value": 2,
+          "description": "Usable with reduced accuracy."
+        },
+        "JAMMED": {
+          "value": 3,
+          "description": "Drowned out by interference."
+        },
+        "SPOOFED": {
+          "value": 4,
+          "description": "Counterfeit signals present."
+        },
+        "DENIED": {
+          "value": 5,
+          "description": "No signal, whatever the cause."
+        }
+      }
+    },
+    "pntTwilightPhase": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "DAYLIGHT",
+        "CIVIL_TWILIGHT",
+        "NAUTICAL_TWILIGHT",
+        "ASTRONOMICAL_TWILIGHT",
+        "NIGHT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "DAYLIGHT": {
+          "value": 1,
+          "description": "Sun above the horizon."
+        },
+        "CIVIL_TWILIGHT": {
+          "value": 2,
+          "description": "Sun 0 to 6 deg below the horizon."
+        },
+        "NAUTICAL_TWILIGHT": {
+          "value": 3,
+          "description": "Sun 6 to 12 deg below the horizon."
+        },
+        "ASTRONOMICAL_TWILIGHT": {
+          "value": 4,
+          "description": "Sun 12 to 18 deg below the horizon."
+        },
+        "NIGHT": {
+          "value": 5,
+          "description": "Sun more than 18 deg below the horizon."
+        }
+      }
+    },
+    "pntFixAvailability": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "AVAILABLE",
+        "DEGRADED",
+        "UNAVAILABLE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "AVAILABLE": {
+          "value": 1
+        },
+        "DEGRADED": {
+          "value": 2,
+          "description": "Usable outside its rated accuracy."
+        },
+        "UNAVAILABLE": {
+          "value": 3,
+          "description": "The source was tried and gave no fix."
+        }
+      }
+    },
+    "PNT": {
+      "type": "object",
+      "description": "Alternative-PNT Navigation Fix",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Unique identifier of the fix.",
+          "x-flatbuffer-type": "string"
+        },
+        "PLATFORM_ID": {
+          "type": "string",
+          "description": "Entity or platform that carries the navigation sensor.",
+          "x-flatbuffer-type": "string"
+        },
+        "SENSOR_ID": {
+          "type": "string",
+          "description": "Navigation sensor that made the fix, e.g. the identifier of a SkyPASS unit.",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH": {
+          "type": "string",
+          "description": "Instant of the fix, ISO 8601 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_TYPE": {
+          "$ref": "#/definitions/pntSourceType",
+          "description": "What the fix rests on.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "GNSS": {
+              "value": 1,
+              "description": "Satellite navigation."
+            },
+            "CELESTIAL_STAR": {
+              "value": 2,
+              "description": "Star tracking."
+            },
+            "CELESTIAL_SUN": {
+              "value": 3,
+              "description": "Direction of the Sun."
+            },
+            "CELESTIAL_MOON": {
+              "value": 4,
+              "description": "Direction of the Moon."
+            },
+            "SKY_POLARIZATION": {
+              "value": 5,
+              "description": "Polarization pattern of skylight."
+            },
+            "MAGNETIC": {
+              "value": 6,
+              "description": "Magnetic field: compass or anomaly map."
+            },
+            "INERTIAL": {
+              "value": 7,
+              "description": "Inertial sensors from a known start."
+            },
+            "VISION_OPTICAL": {
+              "value": 8,
+              "description": "Camera images: visual odometry or matched features."
+            },
+            "TERRAIN_RELATIVE": {
+              "value": 9,
+              "description": "Terrain heights or images matched to a map."
+            },
+            "RF_OPPORTUNITY": {
+              "value": 10,
+              "description": "Radio signals that were not sent for navigation."
+            },
+            "FUSED": {
+              "value": 11,
+              "description": "Several sources in one solution; CONTRIBUTING_SOURCES lists them."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "CONTRIBUTING_SOURCES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/pntSourceType"
+          },
+          "description": "The sources of a FUSED fix. Absent for a fix with one source.",
+          "x-flatbuffer-type": "[pntSourceType]"
+        },
+        "AVAILABILITY": {
+          "$ref": "#/definitions/pntFixAvailability",
+          "description": "Whether the source gave a usable fix.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "AVAILABLE": {
+              "value": 1
+            },
+            "DEGRADED": {
+              "value": 2,
+              "description": "Usable outside its rated accuracy."
+            },
+            "UNAVAILABLE": {
+              "value": 3,
+              "description": "The source was tried and gave no fix."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "GNSS_STATUS": {
+          "$ref": "#/definitions/pntGnssStatus",
+          "description": "State of GNSS at the platform at EPOCH.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "AVAILABLE": {
+              "value": 1
+            },
+            "DEGRADED": {
+              "value": 2,
+              "description": "Usable with reduced accuracy."
+            },
+            "JAMMED": {
+              "value": 3,
+              "description": "Drowned out by interference."
+            },
+            "SPOOFED": {
+              "value": 4,
+              "description": "Counterfeit signals present."
+            },
+            "DENIED": {
+              "value": 5,
+              "description": "No signal, whatever the cause."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "LATITUDE_DEG": {
+          "type": "number",
+          "description": "Geodetic latitude on WGS-84, or latitude on CENTRAL_BODY in\nREFERENCE_FRAME, deg, north positive.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LONGITUDE_DEG": {
+          "type": "number",
+          "description": "Longitude, deg, east positive.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ALTITUDE_M": {
+          "type": "number",
+          "description": "Height above the reference surface of REFERENCE_FRAME (the WGS-84\nellipsoid on Earth), m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HORIZONTAL_POS_SIGMA_M": {
+          "type": "number",
+          "description": "Horizontal position error, 1 sigma, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "VERTICAL_POS_SIGMA_M": {
+          "type": "number",
+          "description": "Vertical position error, 1 sigma, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HEADING_DEG": {
+          "type": "number",
+          "description": "True heading, clockwise from north, 0 to 360 deg.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HEADING_SIGMA_DEG": {
+          "type": "number",
+          "description": "Heading error, 1 sigma, deg.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PITCH_DEG": {
+          "type": "number",
+          "description": "Pitch, deg, nose up positive.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PITCH_SIGMA_DEG": {
+          "type": "number",
+          "description": "Pitch error, 1 sigma, deg.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ROLL_DEG": {
+          "type": "number",
+          "description": "Roll, deg, right side down positive.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ROLL_SIGMA_DEG": {
+          "type": "number",
+          "description": "Roll error, 1 sigma, deg.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TIME_TO_FIX_S": {
+          "type": "number",
+          "description": "Time the source took to reach a valid fix, s.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SUN_ELEVATION_DEG": {
+          "type": "number",
+          "description": "Elevation of the Sun at the platform at EPOCH, deg, negative below the\nhorizon.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MOON_ELEVATION_DEG": {
+          "type": "number",
+          "description": "Elevation of the Moon at the platform at EPOCH, deg, negative below the\nhorizon.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MOON_ILLUMINATION_FRACTION": {
+          "type": "number",
+          "description": "Illuminated fraction of the Moon's disc, 0-1.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TWILIGHT_PHASE": {
+          "$ref": "#/definitions/pntTwilightPhase",
+          "description": "Light of the sky at EPOCH.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "DAYLIGHT": {
+              "value": 1,
+              "description": "Sun above the horizon."
+            },
+            "CIVIL_TWILIGHT": {
+              "value": 2,
+              "description": "Sun 0 to 6 deg below the horizon."
+            },
+            "NAUTICAL_TWILIGHT": {
+              "value": 3,
+              "description": "Sun 6 to 12 deg below the horizon."
+            },
+            "ASTRONOMICAL_TWILIGHT": {
+              "value": 4,
+              "description": "Sun 12 to 18 deg below the horizon."
+            },
+            "NIGHT": {
+              "value": 5,
+              "description": "Sun more than 18 deg below the horizon."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "CLOUD_COVER_FRACTION": {
+          "type": "number",
+          "description": "Fraction of the whole sky covered by cloud, 0-1.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CENTRAL_BODY": {
+          "type": "string",
+          "description": "Body the position is on, e.g. \"MOON\", \"MARS\". Empty = Earth.",
+          "x-flatbuffer-type": "string"
+        },
+        "REFERENCE_FRAME": {
+          "type": "string",
+          "description": "Frame of the position, e.g. \"WGS84\", \"MOON_ME\". Empty = WGS84 on Earth,\nnot stated on another body.",
+          "x-flatbuffer-type": "string"
+        },
+        "CONFIDENCE": {
+          "type": "number",
+          "description": "Confidence in the fix, 0-1, as the source states it.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PROVENANCE_SOURCE": {
+          "type": "string",
+          "description": "Where the fix comes from: the system, data set or publication.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/PNT",
+  "x-flatbuffer-root-type": "PNT",
+  "x-flatbuffer-file-identifier": "$PNT"
+}

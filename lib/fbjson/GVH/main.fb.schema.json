@@ -19,7 +19,9 @@
         "RECOVERY",
         "AAA",
         "SAM",
-        "RADAR"
+        "RADAR",
+        "LUNAR_TERRAIN_VEHICLE",
+        "PLANETARY_ROVER"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -71,6 +73,12 @@
         },
         "RADAR": {
           "value": 15
+        },
+        "LUNAR_TERRAIN_VEHICLE": {
+          "value": 16
+        },
+        "PLANETARY_ROVER": {
+          "value": 17
         }
       }
     },
@@ -81,7 +89,9 @@
         "WHEELED_4X4",
         "WHEELED_6X6",
         "WHEELED_8X8",
-        "HALF_TRACK"
+        "HALF_TRACK",
+        "WHEELED_4X4_ALL_STEER",
+        "WHEELED_6X6_ROCKER_BOGIE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -100,6 +110,12 @@
         },
         "HALF_TRACK": {
           "value": 4
+        },
+        "WHEELED_4X4_ALL_STEER": {
+          "value": 5
+        },
+        "WHEELED_6X6_ROCKER_BOGIE": {
+          "value": 6
         }
       }
     },
@@ -133,6 +149,171 @@
         },
         "ELECTRIC": {
           "value": 5
+        }
+      }
+    },
+    "gvhPowerSource": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "FUEL_INTERNAL_COMBUSTION",
+        "BATTERY",
+        "SOLAR_BATTERY",
+        "RTG_RADIOISOTOPE",
+        "NUCLEAR_FISSION",
+        "HYBRID_ELECTRIC"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "FUEL_INTERNAL_COMBUSTION": {
+          "value": 1,
+          "description": "Fuel burned in an engine"
+        },
+        "BATTERY": {
+          "value": 2,
+          "description": "Battery charged elsewhere"
+        },
+        "SOLAR_BATTERY": {
+          "value": 3,
+          "description": "Battery charged by the vehicle's own solar array"
+        },
+        "RTG_RADIOISOTOPE": {
+          "value": 4,
+          "description": "Radioisotope thermoelectric generator"
+        },
+        "NUCLEAR_FISSION": {
+          "value": 5,
+          "description": "Fission reactor"
+        },
+        "HYBRID_ELECTRIC": {
+          "value": 6,
+          "description": "Engine and battery together"
+        }
+      }
+    },
+    "gvhControlMode": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CREWED",
+        "TELEOPERATED",
+        "AUTONOMOUS",
+        "SUPERVISED_AUTONOMY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "CREWED": {
+          "value": 1,
+          "description": "Driven by crew aboard"
+        },
+        "TELEOPERATED": {
+          "value": 2,
+          "description": "Driven by an operator elsewhere"
+        },
+        "AUTONOMOUS": {
+          "value": 3,
+          "description": "Drives itself"
+        },
+        "SUPERVISED_AUTONOMY": {
+          "value": 4,
+          "description": "Drives itself while an operator watches and can take over"
+        }
+      }
+    },
+    "gvhNavSolutionSource": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "GNSS",
+        "VISION_TERRAIN_RELATIVE",
+        "LANDER_BEACON",
+        "LUNANET_RELAY",
+        "DEAD_RECKONING",
+        "CELESTIAL_POLARIZATION",
+        "FUSED_MULTI_SENSOR"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "GNSS": {
+          "value": 1,
+          "description": "Satellite navigation"
+        },
+        "VISION_TERRAIN_RELATIVE": {
+          "value": 2,
+          "description": "Cameras matched to the terrain"
+        },
+        "LANDER_BEACON": {
+          "value": 3,
+          "description": "Radio beacon on a lander"
+        },
+        "LUNANET_RELAY": {
+          "value": 4,
+          "description": "Navigation signals of a LunaNet relay"
+        },
+        "DEAD_RECKONING": {
+          "value": 5,
+          "description": "Wheel odometry and inertial sensors from a known start"
+        },
+        "CELESTIAL_POLARIZATION": {
+          "value": 6,
+          "description": "Sun, stars or the polarization of the sky"
+        },
+        "FUSED_MULTI_SENSOR": {
+          "value": 7,
+          "description": "Several of these together"
+        }
+      }
+    },
+    "gvhDevelopmentStatus": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONCEPT",
+        "PROTOTYPE",
+        "IN_DEVELOPMENT",
+        "QUALIFIED",
+        "OPERATIONAL",
+        "RETIRED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "CONCEPT": {
+          "value": 1
+        },
+        "PROTOTYPE": {
+          "value": 2
+        },
+        "IN_DEVELOPMENT": {
+          "value": 3
+        },
+        "QUALIFIED": {
+          "value": 4
+        },
+        "OPERATIONAL": {
+          "value": 5
+        },
+        "RETIRED": {
+          "value": 6
         }
       }
     },
@@ -259,6 +440,168 @@
         "FUEL_LEVEL": {
           "type": "number",
           "x-flatbuffer-type": "float"
+        },
+        "CENTRAL_BODY": {
+          "type": "string",
+          "description": "Body whose surface the vehicle is on, e.g. \"EARTH\", \"MOON\", \"MARS\".\nEmpty = Earth.",
+          "x-flatbuffer-type": "string"
+        },
+        "REFERENCE_FRAME": {
+          "type": "string",
+          "description": "Body-fixed frame of the position, velocity and attitude, e.g. \"ECEF\",\n\"MOON_ME\", \"MOON_PA\", \"IAU_MARS\". Empty = not stated.",
+          "x-flatbuffer-type": "string"
+        },
+        "POWER_SOURCE": {
+          "$ref": "#/definitions/gvhPowerSource",
+          "description": "Where the vehicle's power comes from.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "FUEL_INTERNAL_COMBUSTION": {
+              "value": 1,
+              "description": "Fuel burned in an engine"
+            },
+            "BATTERY": {
+              "value": 2,
+              "description": "Battery charged elsewhere"
+            },
+            "SOLAR_BATTERY": {
+              "value": 3,
+              "description": "Battery charged by the vehicle's own solar array"
+            },
+            "RTG_RADIOISOTOPE": {
+              "value": 4,
+              "description": "Radioisotope thermoelectric generator"
+            },
+            "NUCLEAR_FISSION": {
+              "value": 5,
+              "description": "Fission reactor"
+            },
+            "HYBRID_ELECTRIC": {
+              "value": 6,
+              "description": "Engine and battery together"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "BATTERY_SOC": {
+          "type": "number",
+          "description": "Battery state of charge, 0-1. NaN when not stated; 0 is an empty battery.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "CONTROL_MODE": {
+          "$ref": "#/definitions/gvhControlMode",
+          "description": "Who drives the vehicle.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "CREWED": {
+              "value": 1,
+              "description": "Driven by crew aboard"
+            },
+            "TELEOPERATED": {
+              "value": 2,
+              "description": "Driven by an operator elsewhere"
+            },
+            "AUTONOMOUS": {
+              "value": 3,
+              "description": "Drives itself"
+            },
+            "SUPERVISED_AUTONOMY": {
+              "value": 4,
+              "description": "Drives itself while an operator watches and can take over"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "CREW_ONBOARD": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Number of crew aboard.",
+          "x-flatbuffer-type": "uint8",
+          "x-flatbuffer-default": "0"
+        },
+        "NAV_SOLUTION_SOURCE": {
+          "$ref": "#/definitions/gvhNavSolutionSource",
+          "description": "What the position and heading rest on. The fix itself, with its\naccuracies, is a $PNT.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "GNSS": {
+              "value": 1,
+              "description": "Satellite navigation"
+            },
+            "VISION_TERRAIN_RELATIVE": {
+              "value": 2,
+              "description": "Cameras matched to the terrain"
+            },
+            "LANDER_BEACON": {
+              "value": 3,
+              "description": "Radio beacon on a lander"
+            },
+            "LUNANET_RELAY": {
+              "value": 4,
+              "description": "Navigation signals of a LunaNet relay"
+            },
+            "DEAD_RECKONING": {
+              "value": 5,
+              "description": "Wheel odometry and inertial sensors from a known start"
+            },
+            "CELESTIAL_POLARIZATION": {
+              "value": 6,
+              "description": "Sun, stars or the polarization of the sky"
+            },
+            "FUSED_MULTI_SENSOR": {
+              "value": 7,
+              "description": "Several of these together"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "DEVELOPMENT_STATUS": {
+          "$ref": "#/definitions/gvhDevelopmentStatus",
+          "description": "How far the vehicle's development has come.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "CONCEPT": {
+              "value": 1
+            },
+            "PROTOTYPE": {
+              "value": 2
+            },
+            "IN_DEVELOPMENT": {
+              "value": 3
+            },
+            "QUALIFIED": {
+              "value": 4
+            },
+            "OPERATIONAL": {
+              "value": 5
+            },
+            "RETIRED": {
+              "value": 6
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
         }
       },
       "additionalProperties": false
