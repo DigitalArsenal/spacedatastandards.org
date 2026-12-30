@@ -28,6 +28,8 @@ public struct PVSShot : IFlatbufferObject
   public PVSVector? MUZZLE_VELOCITY_BODY_M_S { get { int o = __p.__offset(12); return o != 0 ? (PVSVector?)(new PVSVector()).__assign(o + __p.bb_pos, __p.bb) : null; } }
   /// Size of the impulse the shot gave the vehicle, N s.
   public double RECOIL_IMPULSE_NS { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.
+  public double COMPENSATOR_IMPULSE_NS { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<PVSShot> CreatePVSShot(FlatBufferBuilder builder,
       byte WEAPON_INDEX = 0,
@@ -35,8 +37,10 @@ public struct PVSShot : IFlatbufferObject
       float CALIBER_MM = Single.NaN,
       PVSVectorT MUZZLE_POSITION_BODY_M = null,
       PVSVectorT MUZZLE_VELOCITY_BODY_M_S = null,
-      double RECOIL_IMPULSE_NS = Double.NaN) {
-    builder.StartTable(6);
+      double RECOIL_IMPULSE_NS = Double.NaN,
+      double COMPENSATOR_IMPULSE_NS = Double.NaN) {
+    builder.StartTable(7);
+    PVSShot.AddCOMPENSATOR_IMPULSE_NS(builder, COMPENSATOR_IMPULSE_NS);
     PVSShot.AddRECOIL_IMPULSE_NS(builder, RECOIL_IMPULSE_NS);
     PVSShot.AddMUZZLE_VELOCITY_BODY_M_S(builder, PVSVector.Pack(builder, MUZZLE_VELOCITY_BODY_M_S));
     PVSShot.AddMUZZLE_POSITION_BODY_M(builder, PVSVector.Pack(builder, MUZZLE_POSITION_BODY_M));
@@ -46,13 +50,14 @@ public struct PVSShot : IFlatbufferObject
     return PVSShot.EndPVSShot(builder);
   }
 
-  public static void StartPVSShot(FlatBufferBuilder builder) { builder.StartTable(6); }
+  public static void StartPVSShot(FlatBufferBuilder builder) { builder.StartTable(7); }
   public static void AddWEAPON_INDEX(FlatBufferBuilder builder, byte WEAPON_INDEX) { builder.AddByte(0, WEAPON_INDEX, 0); }
   public static void AddKIND(FlatBufferBuilder builder, pvsProjectileKind KIND) { builder.AddByte(1, (byte)KIND, 0); }
   public static void AddCALIBER_MM(FlatBufferBuilder builder, float CALIBER_MM) { builder.AddFloat(2, CALIBER_MM, Single.NaN); }
   public static void AddMUZZLE_POSITION_BODY_M(FlatBufferBuilder builder, Offset<PVSVector> MUZZLE_POSITION_BODY_MOffset) { builder.AddStruct(3, MUZZLE_POSITION_BODY_MOffset.Value, 0); }
   public static void AddMUZZLE_VELOCITY_BODY_M_S(FlatBufferBuilder builder, Offset<PVSVector> MUZZLE_VELOCITY_BODY_M_SOffset) { builder.AddStruct(4, MUZZLE_VELOCITY_BODY_M_SOffset.Value, 0); }
   public static void AddRECOIL_IMPULSE_NS(FlatBufferBuilder builder, double RECOIL_IMPULSE_NS) { builder.AddDouble(5, RECOIL_IMPULSE_NS, Double.NaN); }
+  public static void AddCOMPENSATOR_IMPULSE_NS(FlatBufferBuilder builder, double COMPENSATOR_IMPULSE_NS) { builder.AddDouble(6, COMPENSATOR_IMPULSE_NS, Double.NaN); }
   public static Offset<PVSShot> EndPVSShot(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PVSShot>(o);
@@ -69,6 +74,7 @@ public struct PVSShot : IFlatbufferObject
     _o.MUZZLE_POSITION_BODY_M = this.MUZZLE_POSITION_BODY_M.HasValue ? this.MUZZLE_POSITION_BODY_M.Value.UnPack() : null;
     _o.MUZZLE_VELOCITY_BODY_M_S = this.MUZZLE_VELOCITY_BODY_M_S.HasValue ? this.MUZZLE_VELOCITY_BODY_M_S.Value.UnPack() : null;
     _o.RECOIL_IMPULSE_NS = this.RECOIL_IMPULSE_NS;
+    _o.COMPENSATOR_IMPULSE_NS = this.COMPENSATOR_IMPULSE_NS;
   }
   public static Offset<PVSShot> Pack(FlatBufferBuilder builder, PVSShotT _o) {
     if (_o == null) return default(Offset<PVSShot>);
@@ -79,7 +85,8 @@ public struct PVSShot : IFlatbufferObject
       _o.CALIBER_MM,
       _o.MUZZLE_POSITION_BODY_M,
       _o.MUZZLE_VELOCITY_BODY_M_S,
-      _o.RECOIL_IMPULSE_NS);
+      _o.RECOIL_IMPULSE_NS,
+      _o.COMPENSATOR_IMPULSE_NS);
   }
 }
 
@@ -91,6 +98,7 @@ public class PVSShotT
   public PVSVectorT MUZZLE_POSITION_BODY_M { get; set; }
   public PVSVectorT MUZZLE_VELOCITY_BODY_M_S { get; set; }
   public double RECOIL_IMPULSE_NS { get; set; }
+  public double COMPENSATOR_IMPULSE_NS { get; set; }
 
   public PVSShotT() {
     this.WEAPON_INDEX = 0;
@@ -99,6 +107,7 @@ public class PVSShotT
     this.MUZZLE_POSITION_BODY_M = new PVSVectorT();
     this.MUZZLE_VELOCITY_BODY_M_S = new PVSVectorT();
     this.RECOIL_IMPULSE_NS = Double.NaN;
+    this.COMPENSATOR_IMPULSE_NS = Double.NaN;
   }
 }
 
@@ -114,6 +123,7 @@ static public class PVSShotVerify
       && verifier.VerifyField(tablePos, 10 /*MUZZLE_POSITION_BODY_M*/, 24 /*PVSVector*/, 8, false)
       && verifier.VerifyField(tablePos, 12 /*MUZZLE_VELOCITY_BODY_M_S*/, 24 /*PVSVector*/, 8, false)
       && verifier.VerifyField(tablePos, 14 /*RECOIL_IMPULSE_NS*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 16 /*COMPENSATOR_IMPULSE_NS*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

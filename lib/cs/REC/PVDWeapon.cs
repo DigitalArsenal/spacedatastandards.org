@@ -41,6 +41,12 @@ public struct PVDWeapon : IFlatbufferObject
   public double ELEVATION_MAX_DEG { get { int o = __p.__offset(20); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Fastest the weapon turns to the side, degrees per second.
   public double TRAVERSE_RATE_DEG_S { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// True when the weapon carries a switchable counter-recoil compensator (e.g. cold-gas thruster).
+  public bool HAS_RECOIL_COMPENSATOR { get { int o = __p.__offset(24); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Fraction of recoil impulse and trunnion torque neutralized when the compensator is on, 0 to 1.
+  public double RECOIL_COMPENSATOR_FRACTION { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Exhaust speed of a gas-driven recoil compensator jet, m/s.
+  public double COMPENSATOR_EXHAUST_SPEED_M_S { get { int o = __p.__offset(28); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<PVDWeapon> CreatePVDWeapon(FlatBufferBuilder builder,
       StringOffset NAMEOffset = default(StringOffset),
@@ -52,8 +58,13 @@ public struct PVDWeapon : IFlatbufferObject
       int AMMO_CAPACITY = -1,
       double ELEVATION_MIN_DEG = Double.NaN,
       double ELEVATION_MAX_DEG = Double.NaN,
-      double TRAVERSE_RATE_DEG_S = Double.NaN) {
-    builder.StartTable(10);
+      double TRAVERSE_RATE_DEG_S = Double.NaN,
+      bool HAS_RECOIL_COMPENSATOR = false,
+      double RECOIL_COMPENSATOR_FRACTION = Double.NaN,
+      double COMPENSATOR_EXHAUST_SPEED_M_S = Double.NaN) {
+    builder.StartTable(13);
+    PVDWeapon.AddCOMPENSATOR_EXHAUST_SPEED_M_S(builder, COMPENSATOR_EXHAUST_SPEED_M_S);
+    PVDWeapon.AddRECOIL_COMPENSATOR_FRACTION(builder, RECOIL_COMPENSATOR_FRACTION);
     PVDWeapon.AddTRAVERSE_RATE_DEG_S(builder, TRAVERSE_RATE_DEG_S);
     PVDWeapon.AddELEVATION_MAX_DEG(builder, ELEVATION_MAX_DEG);
     PVDWeapon.AddELEVATION_MIN_DEG(builder, ELEVATION_MIN_DEG);
@@ -63,11 +74,12 @@ public struct PVDWeapon : IFlatbufferObject
     PVDWeapon.AddCALIBER_MM(builder, CALIBER_MM);
     PVDWeapon.AddAMMO_CAPACITY(builder, AMMO_CAPACITY);
     PVDWeapon.AddNAME(builder, NAMEOffset);
+    PVDWeapon.AddHAS_RECOIL_COMPENSATOR(builder, HAS_RECOIL_COMPENSATOR);
     PVDWeapon.AddKIND(builder, KIND);
     return PVDWeapon.EndPVDWeapon(builder);
   }
 
-  public static void StartPVDWeapon(FlatBufferBuilder builder) { builder.StartTable(10); }
+  public static void StartPVDWeapon(FlatBufferBuilder builder) { builder.StartTable(13); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(0, NAMEOffset.Value, 0); }
   public static void AddKIND(FlatBufferBuilder builder, pvdWeaponKind KIND) { builder.AddByte(1, (byte)KIND, 0); }
   public static void AddCALIBER_MM(FlatBufferBuilder builder, double CALIBER_MM) { builder.AddDouble(2, CALIBER_MM, Double.NaN); }
@@ -78,6 +90,9 @@ public struct PVDWeapon : IFlatbufferObject
   public static void AddELEVATION_MIN_DEG(FlatBufferBuilder builder, double ELEVATION_MIN_DEG) { builder.AddDouble(7, ELEVATION_MIN_DEG, Double.NaN); }
   public static void AddELEVATION_MAX_DEG(FlatBufferBuilder builder, double ELEVATION_MAX_DEG) { builder.AddDouble(8, ELEVATION_MAX_DEG, Double.NaN); }
   public static void AddTRAVERSE_RATE_DEG_S(FlatBufferBuilder builder, double TRAVERSE_RATE_DEG_S) { builder.AddDouble(9, TRAVERSE_RATE_DEG_S, Double.NaN); }
+  public static void AddHAS_RECOIL_COMPENSATOR(FlatBufferBuilder builder, bool HAS_RECOIL_COMPENSATOR) { builder.AddBool(10, HAS_RECOIL_COMPENSATOR, false); }
+  public static void AddRECOIL_COMPENSATOR_FRACTION(FlatBufferBuilder builder, double RECOIL_COMPENSATOR_FRACTION) { builder.AddDouble(11, RECOIL_COMPENSATOR_FRACTION, Double.NaN); }
+  public static void AddCOMPENSATOR_EXHAUST_SPEED_M_S(FlatBufferBuilder builder, double COMPENSATOR_EXHAUST_SPEED_M_S) { builder.AddDouble(12, COMPENSATOR_EXHAUST_SPEED_M_S, Double.NaN); }
   public static Offset<PVDWeapon> EndPVDWeapon(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // NAME
@@ -99,6 +114,9 @@ public struct PVDWeapon : IFlatbufferObject
     _o.ELEVATION_MIN_DEG = this.ELEVATION_MIN_DEG;
     _o.ELEVATION_MAX_DEG = this.ELEVATION_MAX_DEG;
     _o.TRAVERSE_RATE_DEG_S = this.TRAVERSE_RATE_DEG_S;
+    _o.HAS_RECOIL_COMPENSATOR = this.HAS_RECOIL_COMPENSATOR;
+    _o.RECOIL_COMPENSATOR_FRACTION = this.RECOIL_COMPENSATOR_FRACTION;
+    _o.COMPENSATOR_EXHAUST_SPEED_M_S = this.COMPENSATOR_EXHAUST_SPEED_M_S;
   }
   public static Offset<PVDWeapon> Pack(FlatBufferBuilder builder, PVDWeaponT _o) {
     if (_o == null) return default(Offset<PVDWeapon>);
@@ -114,7 +132,10 @@ public struct PVDWeapon : IFlatbufferObject
       _o.AMMO_CAPACITY,
       _o.ELEVATION_MIN_DEG,
       _o.ELEVATION_MAX_DEG,
-      _o.TRAVERSE_RATE_DEG_S);
+      _o.TRAVERSE_RATE_DEG_S,
+      _o.HAS_RECOIL_COMPENSATOR,
+      _o.RECOIL_COMPENSATOR_FRACTION,
+      _o.COMPENSATOR_EXHAUST_SPEED_M_S);
   }
 }
 
@@ -130,6 +151,9 @@ public class PVDWeaponT
   public double ELEVATION_MIN_DEG { get; set; }
   public double ELEVATION_MAX_DEG { get; set; }
   public double TRAVERSE_RATE_DEG_S { get; set; }
+  public bool HAS_RECOIL_COMPENSATOR { get; set; }
+  public double RECOIL_COMPENSATOR_FRACTION { get; set; }
+  public double COMPENSATOR_EXHAUST_SPEED_M_S { get; set; }
 
   public PVDWeaponT() {
     this.NAME = null;
@@ -142,6 +166,9 @@ public class PVDWeaponT
     this.ELEVATION_MIN_DEG = Double.NaN;
     this.ELEVATION_MAX_DEG = Double.NaN;
     this.TRAVERSE_RATE_DEG_S = Double.NaN;
+    this.HAS_RECOIL_COMPENSATOR = false;
+    this.RECOIL_COMPENSATOR_FRACTION = Double.NaN;
+    this.COMPENSATOR_EXHAUST_SPEED_M_S = Double.NaN;
   }
 }
 
@@ -161,6 +188,9 @@ static public class PVDWeaponVerify
       && verifier.VerifyField(tablePos, 18 /*ELEVATION_MIN_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 20 /*ELEVATION_MAX_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 22 /*TRAVERSE_RATE_DEG_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 24 /*HAS_RECOIL_COMPENSATOR*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 26 /*RECOIL_COMPENSATOR_FRACTION*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 28 /*COMPENSATOR_EXHAUST_SPEED_M_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

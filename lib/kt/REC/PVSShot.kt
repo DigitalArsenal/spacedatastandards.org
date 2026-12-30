@@ -82,6 +82,14 @@ class PVSShot : Table() {
             val o = __offset(14)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.
+     */
+    val compensatorImpulseNs : Double
+        get() {
+            val o = __offset(16)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPVSShot(_bb: ByteBuffer): PVSShot = getRootAsPVSShot(_bb, PVSShot())
@@ -89,13 +97,14 @@ class PVSShot : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun startPVSShot(builder: FlatBufferBuilder) = builder.startTable(6)
+        fun startPVSShot(builder: FlatBufferBuilder) = builder.startTable(7)
         fun addWEAPONINDEX(builder: FlatBufferBuilder, weaponIndex: UByte) = builder.addByte(0, weaponIndex.toByte(), 0)
         fun addKIND(builder: FlatBufferBuilder, kind: UByte) = builder.addByte(1, kind.toByte(), 0)
         fun addCALIBERMM(builder: FlatBufferBuilder, caliberMm: Float) = builder.addFloat(2, caliberMm, Double.NaN)
         fun addMUZZLEPOSITIONBODYM(builder: FlatBufferBuilder, muzzlePositionBodyM: Int) = builder.addStruct(3, muzzlePositionBodyM, 0)
         fun addMUZZLEVELOCITYBODYMS(builder: FlatBufferBuilder, muzzleVelocityBodyMS: Int) = builder.addStruct(4, muzzleVelocityBodyMS, 0)
         fun addRECOILIMPULSENS(builder: FlatBufferBuilder, recoilImpulseNs: Double) = builder.addDouble(5, recoilImpulseNs, Double.NaN)
+        fun addCOMPENSATORIMPULSENS(builder: FlatBufferBuilder, compensatorImpulseNs: Double) = builder.addDouble(6, compensatorImpulseNs, Double.NaN)
         fun endPVSShot(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

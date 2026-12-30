@@ -1,5 +1,5 @@
-// Hash: 3670db20a100e0525a5b1b0fa5f3ae865e6eae871b7c3e891439dea31782f219
-// Version: 1.381.2
+// Hash: f6286ef7bd142d73c955a8286a4e3a7959448d8c334057862237d49ee043cc2a
+// Version: 1.381.3
 // -----------------------------------END_HEADER
 include "../RFM/main.fbs";
 include "../SHC/main.fbs";
@@ -560,6 +560,10 @@ table PVSControls {
   ACTION_GROUP_MASK: uint32 = 0;
   /// Aerodynamic grid-fin / body-flap control authority gain [0, 1].
   GRID_FIN_GAIN: float = nan;
+  /// When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.
+  RECOIL_COMPENSATOR_PRIMARY: bool = true;
+  /// When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
+  RECOIL_COMPENSATOR_SECONDARY: bool = true;
 }
 
 /// A body that attracts the vehicle, at the start of the call it is sent on. From
@@ -840,6 +844,8 @@ table PVSShot {
   MUZZLE_VELOCITY_BODY_M_S: PVSVector;
   /// Size of the impulse the shot gave the vehicle, N s.
   RECOIL_IMPULSE_NS: double = nan;
+  /// Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.
+  COMPENSATOR_IMPULSE_NS: double = nan;
 }
 
 /// One weapon as it is now.
@@ -852,6 +858,10 @@ table PVSWeaponState {
   AMMO_REMAINING: int = -1;
   /// False while it cannot fire.
   READY: bool = true;
+  /// True when this weapon's recoil compensator is switched on.
+  COMPENSATOR_ENABLED: bool = false;
+  /// True while this weapon's counter-recoil thruster is actively firing.
+  COMPENSATOR_ACTIVE: bool = false;
 }
 
 /// What the module answers: the state at SIM_TIME_S.

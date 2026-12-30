@@ -96,28 +96,39 @@ class PVSShot extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.
+    /**
+     * @return double
+     */
+    public function getCOMPENSATOR_IMPULSE_NS()
+    {
+        $o = $this->__offset(16);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPVSShot(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(6);
+        $builder->StartObject(7);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PVSShot
      */
-    public static function createPVSShot(FlatBufferBuilder $builder, $WEAPON_INDEX, $KIND, $CALIBER_MM, $MUZZLE_POSITION_BODY_M, $MUZZLE_VELOCITY_BODY_M_S, $RECOIL_IMPULSE_NS)
+    public static function createPVSShot(FlatBufferBuilder $builder, $WEAPON_INDEX, $KIND, $CALIBER_MM, $MUZZLE_POSITION_BODY_M, $MUZZLE_VELOCITY_BODY_M_S, $RECOIL_IMPULSE_NS, $COMPENSATOR_IMPULSE_NS)
     {
-        $builder->startObject(6);
+        $builder->startObject(7);
         self::addWEAPON_INDEX($builder, $WEAPON_INDEX);
         self::addKIND($builder, $KIND);
         self::addCALIBER_MM($builder, $CALIBER_MM);
         self::addMUZZLE_POSITION_BODY_M($builder, $MUZZLE_POSITION_BODY_M);
         self::addMUZZLE_VELOCITY_BODY_M_S($builder, $MUZZLE_VELOCITY_BODY_M_S);
         self::addRECOIL_IMPULSE_NS($builder, $RECOIL_IMPULSE_NS);
+        self::addCOMPENSATOR_IMPULSE_NS($builder, $COMPENSATOR_IMPULSE_NS);
         $o = $builder->endObject();
         return $o;
     }
@@ -180,6 +191,16 @@ class PVSShot extends Table
     public static function addRECOIL_IMPULSE_NS(FlatBufferBuilder $builder, $RECOIL_IMPULSE_NS)
     {
         $builder->addDoubleX(5, $RECOIL_IMPULSE_NS, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addCOMPENSATOR_IMPULSE_NS(FlatBufferBuilder $builder, $COMPENSATOR_IMPULSE_NS)
+    {
+        $builder->addDoubleX(6, $COMPENSATOR_IMPULSE_NS, NAN);
     }
 
     /**

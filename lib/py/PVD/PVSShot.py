@@ -84,8 +84,16 @@ class PVSShot(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.
+    # PVSShot
+    def COMPENSATOR_IMPULSE_NS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def PVSShotStart(builder):
-    builder.StartObject(6)
+    builder.StartObject(7)
 
 def Start(builder):
     PVSShotStart(builder)
@@ -126,6 +134,12 @@ def PVSShotAddRECOIL_IMPULSE_NS(builder, RECOIL_IMPULSE_NS):
 def AddRECOIL_IMPULSE_NS(builder, RECOIL_IMPULSE_NS):
     PVSShotAddRECOIL_IMPULSE_NS(builder, RECOIL_IMPULSE_NS)
 
+def PVSShotAddCOMPENSATOR_IMPULSE_NS(builder, COMPENSATOR_IMPULSE_NS):
+    builder.PrependFloat64Slot(6, COMPENSATOR_IMPULSE_NS, float('nan'))
+
+def AddCOMPENSATOR_IMPULSE_NS(builder, COMPENSATOR_IMPULSE_NS):
+    PVSShotAddCOMPENSATOR_IMPULSE_NS(builder, COMPENSATOR_IMPULSE_NS)
+
 def PVSShotEnd(builder):
     return builder.EndObject()
 
@@ -149,6 +163,7 @@ class PVSShotT(object):
         MUZZLE_POSITION_BODY_M = None,
         MUZZLE_VELOCITY_BODY_M_S = None,
         RECOIL_IMPULSE_NS = float('nan'),
+        COMPENSATOR_IMPULSE_NS = float('nan'),
     ):
         self.WEAPON_INDEX = WEAPON_INDEX  # type: int
         self.KIND = KIND  # type: int
@@ -156,6 +171,7 @@ class PVSShotT(object):
         self.MUZZLE_POSITION_BODY_M = MUZZLE_POSITION_BODY_M  # type: Optional[PVSVector.PVSVectorT]
         self.MUZZLE_VELOCITY_BODY_M_S = MUZZLE_VELOCITY_BODY_M_S  # type: Optional[PVSVector.PVSVectorT]
         self.RECOIL_IMPULSE_NS = RECOIL_IMPULSE_NS  # type: float
+        self.COMPENSATOR_IMPULSE_NS = COMPENSATOR_IMPULSE_NS  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -186,6 +202,7 @@ class PVSShotT(object):
         if PVSShot.MUZZLE_VELOCITY_BODY_M_S() is not None:
             self.MUZZLE_VELOCITY_BODY_M_S = PVSVector.PVSVectorT.InitFromObj(PVSShot.MUZZLE_VELOCITY_BODY_M_S())
         self.RECOIL_IMPULSE_NS = PVSShot.RECOIL_IMPULSE_NS()
+        self.COMPENSATOR_IMPULSE_NS = PVSShot.COMPENSATOR_IMPULSE_NS()
 
     # PVSShotT
     def Pack(self, builder):
@@ -200,5 +217,6 @@ class PVSShotT(object):
             MUZZLE_VELOCITY_BODY_M_S = self.MUZZLE_VELOCITY_BODY_M_S.Pack(builder)
             PVSShotAddMUZZLE_VELOCITY_BODY_M_S(builder, MUZZLE_VELOCITY_BODY_M_S)
         PVSShotAddRECOIL_IMPULSE_NS(builder, self.RECOIL_IMPULSE_NS)
+        PVSShotAddCOMPENSATOR_IMPULSE_NS(builder, self.COMPENSATOR_IMPULSE_NS)
         PVSShot = PVSShotEnd(builder)
         return PVSShot

@@ -282,6 +282,22 @@ class PVSControls : Table() {
             val o = __offset(64)
             return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
         }
+    /**
+     * When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.
+     */
+    val recoilCompensatorPrimary : Boolean
+        get() {
+            val o = __offset(66)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else true
+        }
+    /**
+     * When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
+     */
+    val recoilCompensatorSecondary : Boolean
+        get() {
+            val o = __offset(68)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else true
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPVSControls(_bb: ByteBuffer): PVSControls = getRootAsPVSControls(_bb, PVSControls())
@@ -289,7 +305,7 @@ class PVSControls : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun startPVSControls(builder: FlatBufferBuilder) = builder.startTable(31)
+        fun startPVSControls(builder: FlatBufferBuilder) = builder.startTable(33)
         fun addPITCH(builder: FlatBufferBuilder, pitch: Float) = builder.addFloat(0, pitch, 0.0)
         fun addROLL(builder: FlatBufferBuilder, roll: Float) = builder.addFloat(1, roll, 0.0)
         fun addYAW(builder: FlatBufferBuilder, yaw: Float) = builder.addFloat(2, yaw, 0.0)
@@ -329,6 +345,8 @@ class PVSControls : Table() {
         fun addRCSENABLED(builder: FlatBufferBuilder, rcsEnabled: Boolean) = builder.addBoolean(28, rcsEnabled, false)
         fun addACTIONGROUPMASK(builder: FlatBufferBuilder, actionGroupMask: UInt) = builder.addInt(29, actionGroupMask.toInt(), 0)
         fun addGRIDFINGAIN(builder: FlatBufferBuilder, gridFinGain: Float) = builder.addFloat(30, gridFinGain, Double.NaN)
+        fun addRECOILCOMPENSATORPRIMARY(builder: FlatBufferBuilder, recoilCompensatorPrimary: Boolean) = builder.addBoolean(31, recoilCompensatorPrimary, true)
+        fun addRECOILCOMPENSATORSECONDARY(builder: FlatBufferBuilder, recoilCompensatorSecondary: Boolean) = builder.addBoolean(32, recoilCompensatorSecondary, true)
         fun endPVSControls(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

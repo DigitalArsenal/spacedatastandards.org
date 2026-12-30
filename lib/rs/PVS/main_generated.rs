@@ -4885,6 +4885,8 @@ impl<'a> PVSControls<'a> {
     pub const VT_RCS_ENABLED: ::flatbuffers::VOffsetT = 60;
     pub const VT_ACTION_GROUP_MASK: ::flatbuffers::VOffsetT = 62;
     pub const VT_GRID_FIN_GAIN: ::flatbuffers::VOffsetT = 64;
+    pub const VT_RECOIL_COMPENSATOR_PRIMARY: ::flatbuffers::VOffsetT = 66;
+    pub const VT_RECOIL_COMPENSATOR_SECONDARY: ::flatbuffers::VOffsetT = 68;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -4917,6 +4919,8 @@ impl<'a> PVSControls<'a> {
         builder.add_YAW(args.YAW);
         builder.add_ROLL(args.ROLL);
         builder.add_PITCH(args.PITCH);
+        builder.add_RECOIL_COMPENSATOR_SECONDARY(args.RECOIL_COMPENSATOR_SECONDARY);
+        builder.add_RECOIL_COMPENSATOR_PRIMARY(args.RECOIL_COMPENSATOR_PRIMARY);
         builder.add_RCS_ENABLED(args.RCS_ENABLED);
         builder.add_DEPLOY_CHUTES(args.DEPLOY_CHUTES);
         builder.add_RELEASE_CLAMPS(args.RELEASE_CLAMPS);
@@ -4967,6 +4971,8 @@ impl<'a> PVSControls<'a> {
         let RCS_ENABLED = self.RCS_ENABLED();
         let ACTION_GROUP_MASK = self.ACTION_GROUP_MASK();
         let GRID_FIN_GAIN = self.GRID_FIN_GAIN();
+        let RECOIL_COMPENSATOR_PRIMARY = self.RECOIL_COMPENSATOR_PRIMARY();
+        let RECOIL_COMPENSATOR_SECONDARY = self.RECOIL_COMPENSATOR_SECONDARY();
         PVSControlsT {
             PITCH,
             ROLL,
@@ -4999,6 +5005,8 @@ impl<'a> PVSControls<'a> {
             RCS_ENABLED,
             ACTION_GROUP_MASK,
             GRID_FIN_GAIN,
+            RECOIL_COMPENSATOR_PRIMARY,
+            RECOIL_COMPENSATOR_SECONDARY,
         }
     }
 
@@ -5281,6 +5289,24 @@ impl<'a> PVSControls<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f32>(PVSControls::VT_GRID_FIN_GAIN, Some(f32::NAN)).unwrap()}
     }
+
+    /// When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.
+    #[inline]
+    pub fn RECOIL_COMPENSATOR_PRIMARY(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVSControls::VT_RECOIL_COMPENSATOR_PRIMARY, Some(true)).unwrap()}
+    }
+
+    /// When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
+    #[inline]
+    pub fn RECOIL_COMPENSATOR_SECONDARY(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVSControls::VT_RECOIL_COMPENSATOR_SECONDARY, Some(true)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PVSControls<'_> {
@@ -5320,6 +5346,8 @@ impl ::flatbuffers::Verifiable for PVSControls<'_> {
             .visit_field::<bool>("RCS_ENABLED", Self::VT_RCS_ENABLED, false)?
             .visit_field::<u32>("ACTION_GROUP_MASK", Self::VT_ACTION_GROUP_MASK, false)?
             .visit_field::<f32>("GRID_FIN_GAIN", Self::VT_GRID_FIN_GAIN, false)?
+            .visit_field::<bool>("RECOIL_COMPENSATOR_PRIMARY", Self::VT_RECOIL_COMPENSATOR_PRIMARY, false)?
+            .visit_field::<bool>("RECOIL_COMPENSATOR_SECONDARY", Self::VT_RECOIL_COMPENSATOR_SECONDARY, false)?
             .finish();
         Ok(())
     }
@@ -5357,6 +5385,8 @@ pub struct PVSControlsArgs<'a> {
     pub RCS_ENABLED: bool,
     pub ACTION_GROUP_MASK: u32,
     pub GRID_FIN_GAIN: f32,
+    pub RECOIL_COMPENSATOR_PRIMARY: bool,
+    pub RECOIL_COMPENSATOR_SECONDARY: bool,
 }
 
 impl<'a> Default for PVSControlsArgs<'a> {
@@ -5394,6 +5424,8 @@ impl<'a> Default for PVSControlsArgs<'a> {
             RCS_ENABLED: false,
             ACTION_GROUP_MASK: 0,
             GRID_FIN_GAIN: f32::NAN,
+            RECOIL_COMPENSATOR_PRIMARY: true,
+            RECOIL_COMPENSATOR_SECONDARY: true,
         }
     }
 }
@@ -5560,6 +5592,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSControlsBuilder<'a, 'b, A>
     }
 
     #[inline]
+    pub fn add_RECOIL_COMPENSATOR_PRIMARY(&mut self, RECOIL_COMPENSATOR_PRIMARY: bool) {
+        self.fbb_.push_slot::<bool>(PVSControls::VT_RECOIL_COMPENSATOR_PRIMARY, RECOIL_COMPENSATOR_PRIMARY, true);
+    }
+
+    #[inline]
+    pub fn add_RECOIL_COMPENSATOR_SECONDARY(&mut self, RECOIL_COMPENSATOR_SECONDARY: bool) {
+        self.fbb_.push_slot::<bool>(PVSControls::VT_RECOIL_COMPENSATOR_SECONDARY, RECOIL_COMPENSATOR_SECONDARY, true);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSControlsBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PVSControlsBuilder {
@@ -5609,6 +5651,8 @@ impl ::core::fmt::Debug for PVSControls<'_> {
         ds.field("RCS_ENABLED", &self.RCS_ENABLED());
         ds.field("ACTION_GROUP_MASK", &self.ACTION_GROUP_MASK());
         ds.field("GRID_FIN_GAIN", &self.GRID_FIN_GAIN());
+        ds.field("RECOIL_COMPENSATOR_PRIMARY", &self.RECOIL_COMPENSATOR_PRIMARY());
+        ds.field("RECOIL_COMPENSATOR_SECONDARY", &self.RECOIL_COMPENSATOR_SECONDARY());
         ds.finish()
     }
 }
@@ -5647,6 +5691,8 @@ pub struct PVSControlsT {
     pub RCS_ENABLED: bool,
     pub ACTION_GROUP_MASK: u32,
     pub GRID_FIN_GAIN: f32,
+    pub RECOIL_COMPENSATOR_PRIMARY: bool,
+    pub RECOIL_COMPENSATOR_SECONDARY: bool,
 }
 
 impl Default for PVSControlsT {
@@ -5683,6 +5729,8 @@ impl Default for PVSControlsT {
             RCS_ENABLED: false,
             ACTION_GROUP_MASK: 0,
             GRID_FIN_GAIN: f32::NAN,
+            RECOIL_COMPENSATOR_PRIMARY: true,
+            RECOIL_COMPENSATOR_SECONDARY: true,
         }
     }
 }
@@ -5726,6 +5774,8 @@ impl PVSControlsT {
         let RCS_ENABLED = self.RCS_ENABLED;
         let ACTION_GROUP_MASK = self.ACTION_GROUP_MASK;
         let GRID_FIN_GAIN = self.GRID_FIN_GAIN;
+        let RECOIL_COMPENSATOR_PRIMARY = self.RECOIL_COMPENSATOR_PRIMARY;
+        let RECOIL_COMPENSATOR_SECONDARY = self.RECOIL_COMPENSATOR_SECONDARY;
         PVSControls::create(_fbb, &PVSControlsArgs{
             PITCH,
             ROLL,
@@ -5758,6 +5808,8 @@ impl PVSControlsT {
             RCS_ENABLED,
             ACTION_GROUP_MASK,
             GRID_FIN_GAIN,
+            RECOIL_COMPENSATOR_PRIMARY,
+            RECOIL_COMPENSATOR_SECONDARY,
         })
     }
 }
@@ -9717,6 +9769,7 @@ impl<'a> PVSShot<'a> {
     pub const VT_MUZZLE_POSITION_BODY_M: ::flatbuffers::VOffsetT = 10;
     pub const VT_MUZZLE_VELOCITY_BODY_M_S: ::flatbuffers::VOffsetT = 12;
     pub const VT_RECOIL_IMPULSE_NS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_COMPENSATOR_IMPULSE_NS: ::flatbuffers::VOffsetT = 16;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -9729,6 +9782,7 @@ impl<'a> PVSShot<'a> {
         args: &'args PVSShotArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PVSShot<'bldr>> {
         let mut builder = PVSShotBuilder::new(_fbb);
+        builder.add_COMPENSATOR_IMPULSE_NS(args.COMPENSATOR_IMPULSE_NS);
         builder.add_RECOIL_IMPULSE_NS(args.RECOIL_IMPULSE_NS);
         if let Some(x) = args.MUZZLE_VELOCITY_BODY_M_S { builder.add_MUZZLE_VELOCITY_BODY_M_S(x); }
         if let Some(x) = args.MUZZLE_POSITION_BODY_M { builder.add_MUZZLE_POSITION_BODY_M(x); }
@@ -9749,6 +9803,7 @@ impl<'a> PVSShot<'a> {
             x.unpack()
         });
         let RECOIL_IMPULSE_NS = self.RECOIL_IMPULSE_NS();
+        let COMPENSATOR_IMPULSE_NS = self.COMPENSATOR_IMPULSE_NS();
         PVSShotT {
             WEAPON_INDEX,
             KIND,
@@ -9756,6 +9811,7 @@ impl<'a> PVSShot<'a> {
             MUZZLE_POSITION_BODY_M,
             MUZZLE_VELOCITY_BODY_M_S,
             RECOIL_IMPULSE_NS,
+            COMPENSATOR_IMPULSE_NS,
         }
     }
 
@@ -9811,6 +9867,15 @@ impl<'a> PVSShot<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(PVSShot::VT_RECOIL_IMPULSE_NS, Some(f64::NAN)).unwrap()}
     }
+
+    /// Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.
+    #[inline]
+    pub fn COMPENSATOR_IMPULSE_NS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVSShot::VT_COMPENSATOR_IMPULSE_NS, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PVSShot<'_> {
@@ -9825,6 +9890,7 @@ impl ::flatbuffers::Verifiable for PVSShot<'_> {
             .visit_field::<PVSVector>("MUZZLE_POSITION_BODY_M", Self::VT_MUZZLE_POSITION_BODY_M, false)?
             .visit_field::<PVSVector>("MUZZLE_VELOCITY_BODY_M_S", Self::VT_MUZZLE_VELOCITY_BODY_M_S, false)?
             .visit_field::<f64>("RECOIL_IMPULSE_NS", Self::VT_RECOIL_IMPULSE_NS, false)?
+            .visit_field::<f64>("COMPENSATOR_IMPULSE_NS", Self::VT_COMPENSATOR_IMPULSE_NS, false)?
             .finish();
         Ok(())
     }
@@ -9837,6 +9903,7 @@ pub struct PVSShotArgs<'a> {
     pub MUZZLE_POSITION_BODY_M: Option<&'a PVSVector>,
     pub MUZZLE_VELOCITY_BODY_M_S: Option<&'a PVSVector>,
     pub RECOIL_IMPULSE_NS: f64,
+    pub COMPENSATOR_IMPULSE_NS: f64,
 }
 
 impl<'a> Default for PVSShotArgs<'a> {
@@ -9849,6 +9916,7 @@ impl<'a> Default for PVSShotArgs<'a> {
             MUZZLE_POSITION_BODY_M: None,
             MUZZLE_VELOCITY_BODY_M_S: None,
             RECOIL_IMPULSE_NS: f64::NAN,
+            COMPENSATOR_IMPULSE_NS: f64::NAN,
         }
     }
 }
@@ -9890,6 +9958,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSShotBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_COMPENSATOR_IMPULSE_NS(&mut self, COMPENSATOR_IMPULSE_NS: f64) {
+        self.fbb_.push_slot::<f64>(PVSShot::VT_COMPENSATOR_IMPULSE_NS, COMPENSATOR_IMPULSE_NS, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSShotBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PVSShotBuilder {
@@ -9914,6 +9987,7 @@ impl ::core::fmt::Debug for PVSShot<'_> {
         ds.field("MUZZLE_POSITION_BODY_M", &self.MUZZLE_POSITION_BODY_M());
         ds.field("MUZZLE_VELOCITY_BODY_M_S", &self.MUZZLE_VELOCITY_BODY_M_S());
         ds.field("RECOIL_IMPULSE_NS", &self.RECOIL_IMPULSE_NS());
+        ds.field("COMPENSATOR_IMPULSE_NS", &self.COMPENSATOR_IMPULSE_NS());
         ds.finish()
     }
 }
@@ -9927,6 +10001,7 @@ pub struct PVSShotT {
     pub MUZZLE_POSITION_BODY_M: Option<PVSVectorT>,
     pub MUZZLE_VELOCITY_BODY_M_S: Option<PVSVectorT>,
     pub RECOIL_IMPULSE_NS: f64,
+    pub COMPENSATOR_IMPULSE_NS: f64,
 }
 
 impl Default for PVSShotT {
@@ -9938,6 +10013,7 @@ impl Default for PVSShotT {
             MUZZLE_POSITION_BODY_M: None,
             MUZZLE_VELOCITY_BODY_M_S: None,
             RECOIL_IMPULSE_NS: f64::NAN,
+            COMPENSATOR_IMPULSE_NS: f64::NAN,
         }
     }
 }
@@ -9955,6 +10031,7 @@ impl PVSShotT {
         let MUZZLE_VELOCITY_BODY_M_S_tmp = self.MUZZLE_VELOCITY_BODY_M_S.as_ref().map(|x| x.pack());
         let MUZZLE_VELOCITY_BODY_M_S = MUZZLE_VELOCITY_BODY_M_S_tmp.as_ref();
         let RECOIL_IMPULSE_NS = self.RECOIL_IMPULSE_NS;
+        let COMPENSATOR_IMPULSE_NS = self.COMPENSATOR_IMPULSE_NS;
         PVSShot::create(_fbb, &PVSShotArgs{
             WEAPON_INDEX,
             KIND,
@@ -9962,6 +10039,7 @@ impl PVSShotT {
             MUZZLE_POSITION_BODY_M,
             MUZZLE_VELOCITY_BODY_M_S,
             RECOIL_IMPULSE_NS,
+            COMPENSATOR_IMPULSE_NS,
         })
     }
 }
@@ -9988,6 +10066,8 @@ impl<'a> PVSWeaponState<'a> {
     pub const VT_RELOAD_REMAINING_S: ::flatbuffers::VOffsetT = 6;
     pub const VT_AMMO_REMAINING: ::flatbuffers::VOffsetT = 8;
     pub const VT_READY: ::flatbuffers::VOffsetT = 10;
+    pub const VT_COMPENSATOR_ENABLED: ::flatbuffers::VOffsetT = 12;
+    pub const VT_COMPENSATOR_ACTIVE: ::flatbuffers::VOffsetT = 14;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -10002,6 +10082,8 @@ impl<'a> PVSWeaponState<'a> {
         let mut builder = PVSWeaponStateBuilder::new(_fbb);
         builder.add_AMMO_REMAINING(args.AMMO_REMAINING);
         builder.add_RELOAD_REMAINING_S(args.RELOAD_REMAINING_S);
+        builder.add_COMPENSATOR_ACTIVE(args.COMPENSATOR_ACTIVE);
+        builder.add_COMPENSATOR_ENABLED(args.COMPENSATOR_ENABLED);
         builder.add_READY(args.READY);
         builder.add_WEAPON_INDEX(args.WEAPON_INDEX);
         builder.finish()
@@ -10012,11 +10094,15 @@ impl<'a> PVSWeaponState<'a> {
         let RELOAD_REMAINING_S = self.RELOAD_REMAINING_S();
         let AMMO_REMAINING = self.AMMO_REMAINING();
         let READY = self.READY();
+        let COMPENSATOR_ENABLED = self.COMPENSATOR_ENABLED();
+        let COMPENSATOR_ACTIVE = self.COMPENSATOR_ACTIVE();
         PVSWeaponStateT {
             WEAPON_INDEX,
             RELOAD_REMAINING_S,
             AMMO_REMAINING,
             READY,
+            COMPENSATOR_ENABLED,
+            COMPENSATOR_ACTIVE,
         }
     }
 
@@ -10055,6 +10141,24 @@ impl<'a> PVSWeaponState<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(PVSWeaponState::VT_READY, Some(true)).unwrap()}
     }
+
+    /// True when this weapon's recoil compensator is switched on.
+    #[inline]
+    pub fn COMPENSATOR_ENABLED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVSWeaponState::VT_COMPENSATOR_ENABLED, Some(false)).unwrap()}
+    }
+
+    /// True while this weapon's counter-recoil thruster is actively firing.
+    #[inline]
+    pub fn COMPENSATOR_ACTIVE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVSWeaponState::VT_COMPENSATOR_ACTIVE, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PVSWeaponState<'_> {
@@ -10067,6 +10171,8 @@ impl ::flatbuffers::Verifiable for PVSWeaponState<'_> {
             .visit_field::<f32>("RELOAD_REMAINING_S", Self::VT_RELOAD_REMAINING_S, false)?
             .visit_field::<i32>("AMMO_REMAINING", Self::VT_AMMO_REMAINING, false)?
             .visit_field::<bool>("READY", Self::VT_READY, false)?
+            .visit_field::<bool>("COMPENSATOR_ENABLED", Self::VT_COMPENSATOR_ENABLED, false)?
+            .visit_field::<bool>("COMPENSATOR_ACTIVE", Self::VT_COMPENSATOR_ACTIVE, false)?
             .finish();
         Ok(())
     }
@@ -10077,6 +10183,8 @@ pub struct PVSWeaponStateArgs {
     pub RELOAD_REMAINING_S: f32,
     pub AMMO_REMAINING: i32,
     pub READY: bool,
+    pub COMPENSATOR_ENABLED: bool,
+    pub COMPENSATOR_ACTIVE: bool,
 }
 
 impl<'a> Default for PVSWeaponStateArgs {
@@ -10087,6 +10195,8 @@ impl<'a> Default for PVSWeaponStateArgs {
             RELOAD_REMAINING_S: f32::NAN,
             AMMO_REMAINING: -1,
             READY: true,
+            COMPENSATOR_ENABLED: false,
+            COMPENSATOR_ACTIVE: false,
         }
     }
 }
@@ -10118,6 +10228,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSWeaponStateBuilder<'a, 'b,
     }
 
     #[inline]
+    pub fn add_COMPENSATOR_ENABLED(&mut self, COMPENSATOR_ENABLED: bool) {
+        self.fbb_.push_slot::<bool>(PVSWeaponState::VT_COMPENSATOR_ENABLED, COMPENSATOR_ENABLED, false);
+    }
+
+    #[inline]
+    pub fn add_COMPENSATOR_ACTIVE(&mut self, COMPENSATOR_ACTIVE: bool) {
+        self.fbb_.push_slot::<bool>(PVSWeaponState::VT_COMPENSATOR_ACTIVE, COMPENSATOR_ACTIVE, false);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSWeaponStateBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PVSWeaponStateBuilder {
@@ -10140,6 +10260,8 @@ impl ::core::fmt::Debug for PVSWeaponState<'_> {
         ds.field("RELOAD_REMAINING_S", &self.RELOAD_REMAINING_S());
         ds.field("AMMO_REMAINING", &self.AMMO_REMAINING());
         ds.field("READY", &self.READY());
+        ds.field("COMPENSATOR_ENABLED", &self.COMPENSATOR_ENABLED());
+        ds.field("COMPENSATOR_ACTIVE", &self.COMPENSATOR_ACTIVE());
         ds.finish()
     }
 }
@@ -10151,6 +10273,8 @@ pub struct PVSWeaponStateT {
     pub RELOAD_REMAINING_S: f32,
     pub AMMO_REMAINING: i32,
     pub READY: bool,
+    pub COMPENSATOR_ENABLED: bool,
+    pub COMPENSATOR_ACTIVE: bool,
 }
 
 impl Default for PVSWeaponStateT {
@@ -10160,6 +10284,8 @@ impl Default for PVSWeaponStateT {
             RELOAD_REMAINING_S: f32::NAN,
             AMMO_REMAINING: -1,
             READY: true,
+            COMPENSATOR_ENABLED: false,
+            COMPENSATOR_ACTIVE: false,
         }
     }
 }
@@ -10173,11 +10299,15 @@ impl PVSWeaponStateT {
         let RELOAD_REMAINING_S = self.RELOAD_REMAINING_S;
         let AMMO_REMAINING = self.AMMO_REMAINING;
         let READY = self.READY;
+        let COMPENSATOR_ENABLED = self.COMPENSATOR_ENABLED;
+        let COMPENSATOR_ACTIVE = self.COMPENSATOR_ACTIVE;
         PVSWeaponState::create(_fbb, &PVSWeaponStateArgs{
             WEAPON_INDEX,
             RELOAD_REMAINING_S,
             AMMO_REMAINING,
             READY,
+            COMPENSATOR_ENABLED,
+            COMPENSATOR_ACTIVE,
         })
     }
 }

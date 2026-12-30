@@ -149,8 +149,16 @@ public final class PVSControls extends com.google.flatbuffers.Table {
    * Aerodynamic grid-fin / body-flap control authority gain [0, 1].
    */
   public float GRID_FIN_GAIN() { int o = __offset(64); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.
+   */
+  public boolean RECOIL_COMPENSATOR_PRIMARY() { int o = __offset(66); return o != 0 ? 0!=bb.get(o + bb_pos) : true; }
+  /**
+   * When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
+   */
+  public boolean RECOIL_COMPENSATOR_SECONDARY() { int o = __offset(68); return o != 0 ? 0!=bb.get(o + bb_pos) : true; }
 
-  public static void startPVSControls(FlatBufferBuilder builder) { builder.startTable(31); }
+  public static void startPVSControls(FlatBufferBuilder builder) { builder.startTable(33); }
   public static void addPitch(FlatBufferBuilder builder, float PITCH) { builder.addFloat(0, PITCH, 0.0f); }
   public static void addRoll(FlatBufferBuilder builder, float ROLL) { builder.addFloat(1, ROLL, 0.0f); }
   public static void addYaw(FlatBufferBuilder builder, float YAW) { builder.addFloat(2, YAW, 0.0f); }
@@ -184,6 +192,8 @@ public final class PVSControls extends com.google.flatbuffers.Table {
   public static void addRcsEnabled(FlatBufferBuilder builder, boolean RCS_ENABLED) { builder.addBoolean(28, RCS_ENABLED, false); }
   public static void addActionGroupMask(FlatBufferBuilder builder, long ACTION_GROUP_MASK) { builder.addInt(29, (int) ACTION_GROUP_MASK, (int) 0L); }
   public static void addGridFinGain(FlatBufferBuilder builder, float GRID_FIN_GAIN) { builder.addFloat(30, GRID_FIN_GAIN, Float.NaN); }
+  public static void addRecoilCompensatorPrimary(FlatBufferBuilder builder, boolean RECOIL_COMPENSATOR_PRIMARY) { builder.addBoolean(31, RECOIL_COMPENSATOR_PRIMARY, true); }
+  public static void addRecoilCompensatorSecondary(FlatBufferBuilder builder, boolean RECOIL_COMPENSATOR_SECONDARY) { builder.addBoolean(32, RECOIL_COMPENSATOR_SECONDARY, true); }
   public static int endPVSControls(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

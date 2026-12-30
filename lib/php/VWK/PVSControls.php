@@ -361,22 +361,42 @@ class PVSControls extends Table
         return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
     }
 
+    /// When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.
+    /**
+     * @return bool
+     */
+    public function getRECOIL_COMPENSATOR_PRIMARY()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : true;
+    }
+
+    /// When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
+    /**
+     * @return bool
+     */
+    public function getRECOIL_COMPENSATOR_SECONDARY()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : true;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPVSControls(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(31);
+        $builder->StartObject(33);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PVSControls
      */
-    public static function createPVSControls(FlatBufferBuilder $builder, $PITCH, $ROLL, $YAW, $PITCH_TRIM, $THROTTLE, $ENGINE_THROTTLES, $BOOST, $STEERING, $DRIVE, $BRAKE_LEFT, $BRAKE_RIGHT, $PARKING_BRAKE, $FLAPS, $GEAR_DOWN, $SPEED_BRAKE, $TRANSLATION, $ASSIST, $TARGET_NAIF_ID, $TURRET_YAW_RATE, $TURRET_PITCH_RATE, $TURRET_YAW_RAD, $TURRET_PITCH_RAD, $FIRE_PRIMARY, $FIRE_SECONDARY, $STAGE_TRIGGER, $ABORT_TRIGGER, $RELEASE_CLAMPS, $DEPLOY_CHUTES, $RCS_ENABLED, $ACTION_GROUP_MASK, $GRID_FIN_GAIN)
+    public static function createPVSControls(FlatBufferBuilder $builder, $PITCH, $ROLL, $YAW, $PITCH_TRIM, $THROTTLE, $ENGINE_THROTTLES, $BOOST, $STEERING, $DRIVE, $BRAKE_LEFT, $BRAKE_RIGHT, $PARKING_BRAKE, $FLAPS, $GEAR_DOWN, $SPEED_BRAKE, $TRANSLATION, $ASSIST, $TARGET_NAIF_ID, $TURRET_YAW_RATE, $TURRET_PITCH_RATE, $TURRET_YAW_RAD, $TURRET_PITCH_RAD, $FIRE_PRIMARY, $FIRE_SECONDARY, $STAGE_TRIGGER, $ABORT_TRIGGER, $RELEASE_CLAMPS, $DEPLOY_CHUTES, $RCS_ENABLED, $ACTION_GROUP_MASK, $GRID_FIN_GAIN, $RECOIL_COMPENSATOR_PRIMARY, $RECOIL_COMPENSATOR_SECONDARY)
     {
-        $builder->startObject(31);
+        $builder->startObject(33);
         self::addPITCH($builder, $PITCH);
         self::addROLL($builder, $ROLL);
         self::addYAW($builder, $YAW);
@@ -408,6 +428,8 @@ class PVSControls extends Table
         self::addRCS_ENABLED($builder, $RCS_ENABLED);
         self::addACTION_GROUP_MASK($builder, $ACTION_GROUP_MASK);
         self::addGRID_FIN_GAIN($builder, $GRID_FIN_GAIN);
+        self::addRECOIL_COMPENSATOR_PRIMARY($builder, $RECOIL_COMPENSATOR_PRIMARY);
+        self::addRECOIL_COMPENSATOR_SECONDARY($builder, $RECOIL_COMPENSATOR_SECONDARY);
         $o = $builder->endObject();
         return $o;
     }
@@ -744,6 +766,26 @@ class PVSControls extends Table
     public static function addGRID_FIN_GAIN(FlatBufferBuilder $builder, $GRID_FIN_GAIN)
     {
         $builder->addFloatX(30, $GRID_FIN_GAIN, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addRECOIL_COMPENSATOR_PRIMARY(FlatBufferBuilder $builder, $RECOIL_COMPENSATOR_PRIMARY)
+    {
+        $builder->addBoolX(31, $RECOIL_COMPENSATOR_PRIMARY, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addRECOIL_COMPENSATOR_SECONDARY(FlatBufferBuilder $builder, $RECOIL_COMPENSATOR_SECONDARY)
+    {
+        $builder->addBoolX(32, $RECOIL_COMPENSATOR_SECONDARY, false);
     }
 
     /**

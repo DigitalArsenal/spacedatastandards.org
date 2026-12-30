@@ -25,25 +25,35 @@ public struct PVSWeaponState : IFlatbufferObject
   public int AMMO_REMAINING { get { int o = __p.__offset(8); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)-1; } }
   /// False while it cannot fire.
   public bool READY { get { int o = __p.__offset(10); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)true; } }
+  /// True when this weapon's recoil compensator is switched on.
+  public bool COMPENSATOR_ENABLED { get { int o = __p.__offset(12); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// True while this weapon's counter-recoil thruster is actively firing.
+  public bool COMPENSATOR_ACTIVE { get { int o = __p.__offset(14); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<PVSWeaponState> CreatePVSWeaponState(FlatBufferBuilder builder,
       byte WEAPON_INDEX = 0,
       float RELOAD_REMAINING_S = Single.NaN,
       int AMMO_REMAINING = -1,
-      bool READY = true) {
-    builder.StartTable(4);
+      bool READY = true,
+      bool COMPENSATOR_ENABLED = false,
+      bool COMPENSATOR_ACTIVE = false) {
+    builder.StartTable(6);
     PVSWeaponState.AddAMMO_REMAINING(builder, AMMO_REMAINING);
     PVSWeaponState.AddRELOAD_REMAINING_S(builder, RELOAD_REMAINING_S);
+    PVSWeaponState.AddCOMPENSATOR_ACTIVE(builder, COMPENSATOR_ACTIVE);
+    PVSWeaponState.AddCOMPENSATOR_ENABLED(builder, COMPENSATOR_ENABLED);
     PVSWeaponState.AddREADY(builder, READY);
     PVSWeaponState.AddWEAPON_INDEX(builder, WEAPON_INDEX);
     return PVSWeaponState.EndPVSWeaponState(builder);
   }
 
-  public static void StartPVSWeaponState(FlatBufferBuilder builder) { builder.StartTable(4); }
+  public static void StartPVSWeaponState(FlatBufferBuilder builder) { builder.StartTable(6); }
   public static void AddWEAPON_INDEX(FlatBufferBuilder builder, byte WEAPON_INDEX) { builder.AddByte(0, WEAPON_INDEX, 0); }
   public static void AddRELOAD_REMAINING_S(FlatBufferBuilder builder, float RELOAD_REMAINING_S) { builder.AddFloat(1, RELOAD_REMAINING_S, Single.NaN); }
   public static void AddAMMO_REMAINING(FlatBufferBuilder builder, int AMMO_REMAINING) { builder.AddInt(2, AMMO_REMAINING, -1); }
   public static void AddREADY(FlatBufferBuilder builder, bool READY) { builder.AddBool(3, READY, true); }
+  public static void AddCOMPENSATOR_ENABLED(FlatBufferBuilder builder, bool COMPENSATOR_ENABLED) { builder.AddBool(4, COMPENSATOR_ENABLED, false); }
+  public static void AddCOMPENSATOR_ACTIVE(FlatBufferBuilder builder, bool COMPENSATOR_ACTIVE) { builder.AddBool(5, COMPENSATOR_ACTIVE, false); }
   public static Offset<PVSWeaponState> EndPVSWeaponState(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PVSWeaponState>(o);
@@ -58,6 +68,8 @@ public struct PVSWeaponState : IFlatbufferObject
     _o.RELOAD_REMAINING_S = this.RELOAD_REMAINING_S;
     _o.AMMO_REMAINING = this.AMMO_REMAINING;
     _o.READY = this.READY;
+    _o.COMPENSATOR_ENABLED = this.COMPENSATOR_ENABLED;
+    _o.COMPENSATOR_ACTIVE = this.COMPENSATOR_ACTIVE;
   }
   public static Offset<PVSWeaponState> Pack(FlatBufferBuilder builder, PVSWeaponStateT _o) {
     if (_o == null) return default(Offset<PVSWeaponState>);
@@ -66,7 +78,9 @@ public struct PVSWeaponState : IFlatbufferObject
       _o.WEAPON_INDEX,
       _o.RELOAD_REMAINING_S,
       _o.AMMO_REMAINING,
-      _o.READY);
+      _o.READY,
+      _o.COMPENSATOR_ENABLED,
+      _o.COMPENSATOR_ACTIVE);
   }
 }
 
@@ -76,12 +90,16 @@ public class PVSWeaponStateT
   public float RELOAD_REMAINING_S { get; set; }
   public int AMMO_REMAINING { get; set; }
   public bool READY { get; set; }
+  public bool COMPENSATOR_ENABLED { get; set; }
+  public bool COMPENSATOR_ACTIVE { get; set; }
 
   public PVSWeaponStateT() {
     this.WEAPON_INDEX = 0;
     this.RELOAD_REMAINING_S = Single.NaN;
     this.AMMO_REMAINING = -1;
     this.READY = true;
+    this.COMPENSATOR_ENABLED = false;
+    this.COMPENSATOR_ACTIVE = false;
   }
 }
 
@@ -95,6 +113,8 @@ static public class PVSWeaponStateVerify
       && verifier.VerifyField(tablePos, 6 /*RELOAD_REMAINING_S*/, 4 /*float*/, 4, false)
       && verifier.VerifyField(tablePos, 8 /*AMMO_REMAINING*/, 4 /*int*/, 4, false)
       && verifier.VerifyField(tablePos, 10 /*READY*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 12 /*COMPENSATOR_ENABLED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 14 /*COMPENSATOR_ACTIVE*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

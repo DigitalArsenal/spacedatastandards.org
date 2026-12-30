@@ -59,8 +59,24 @@ READY():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : true;
 }
 
+/**
+ * True when this weapon's recoil compensator is switched on.
+ */
+COMPENSATOR_ENABLED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 12);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * True while this weapon's counter-recoil thruster is actively firing.
+ */
+COMPENSATOR_ACTIVE():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startPVSWeaponState(builder:flatbuffers.Builder) {
-  builder.startObject(4);
+  builder.startObject(6);
 }
 
 static addWeaponIndex(builder:flatbuffers.Builder, WEAPON_INDEX:number) {
@@ -79,17 +95,27 @@ static addReady(builder:flatbuffers.Builder, READY:boolean) {
   builder.addFieldInt8(3, +READY, +true);
 }
 
+static addCompensatorEnabled(builder:flatbuffers.Builder, COMPENSATOR_ENABLED:boolean) {
+  builder.addFieldInt8(4, +COMPENSATOR_ENABLED, +false);
+}
+
+static addCompensatorActive(builder:flatbuffers.Builder, COMPENSATOR_ACTIVE:boolean) {
+  builder.addFieldInt8(5, +COMPENSATOR_ACTIVE, +false);
+}
+
 static endPVSWeaponState(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createPVSWeaponState(builder:flatbuffers.Builder, WEAPON_INDEX:number, RELOAD_REMAINING_S:number, AMMO_REMAINING:number, READY:boolean):flatbuffers.Offset {
+static createPVSWeaponState(builder:flatbuffers.Builder, WEAPON_INDEX:number, RELOAD_REMAINING_S:number, AMMO_REMAINING:number, READY:boolean, COMPENSATOR_ENABLED:boolean, COMPENSATOR_ACTIVE:boolean):flatbuffers.Offset {
   PVSWeaponState.startPVSWeaponState(builder);
   PVSWeaponState.addWeaponIndex(builder, WEAPON_INDEX);
   PVSWeaponState.addReloadRemainingS(builder, RELOAD_REMAINING_S);
   PVSWeaponState.addAmmoRemaining(builder, AMMO_REMAINING);
   PVSWeaponState.addReady(builder, READY);
+  PVSWeaponState.addCompensatorEnabled(builder, COMPENSATOR_ENABLED);
+  PVSWeaponState.addCompensatorActive(builder, COMPENSATOR_ACTIVE);
   return PVSWeaponState.endPVSWeaponState(builder);
 }
 
@@ -98,7 +124,9 @@ unpack(): PVSWeaponStateT {
     this.WEAPON_INDEX(),
     this.RELOAD_REMAINING_S(),
     this.AMMO_REMAINING(),
-    this.READY()
+    this.READY(),
+    this.COMPENSATOR_ENABLED(),
+    this.COMPENSATOR_ACTIVE()
   );
 }
 
@@ -108,6 +136,8 @@ unpackTo(_o: PVSWeaponStateT): void {
   _o.RELOAD_REMAINING_S = this.RELOAD_REMAINING_S();
   _o.AMMO_REMAINING = this.AMMO_REMAINING();
   _o.READY = this.READY();
+  _o.COMPENSATOR_ENABLED = this.COMPENSATOR_ENABLED();
+  _o.COMPENSATOR_ACTIVE = this.COMPENSATOR_ACTIVE();
 }
 }
 
@@ -116,7 +146,9 @@ constructor(
   public WEAPON_INDEX: number = 0,
   public RELOAD_REMAINING_S: number = NaN,
   public AMMO_REMAINING: number = -1,
-  public READY: boolean = true
+  public READY: boolean = true,
+  public COMPENSATOR_ENABLED: boolean = false,
+  public COMPENSATOR_ACTIVE: boolean = false
 ){}
 
 
@@ -125,7 +157,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.WEAPON_INDEX,
     this.RELOAD_REMAINING_S,
     this.AMMO_REMAINING,
-    this.READY
+    this.READY,
+    this.COMPENSATOR_ENABLED,
+    this.COMPENSATOR_ACTIVE
   );
 }
 }

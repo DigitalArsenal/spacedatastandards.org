@@ -2232,10 +2232,16 @@ class PVSControls {
   ///  Aerodynamic grid-fin / body-flap control authority gain [0, 1].
   double get GRID_FIN_GAIN => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 64, double.nan);
   double get gridFinGain => GRID_FIN_GAIN;
+  ///  When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.
+  bool get RECOIL_COMPENSATOR_PRIMARY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 66, true);
+  bool get recoilCompensatorPrimary => RECOIL_COMPENSATOR_PRIMARY;
+  ///  When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
+  bool get RECOIL_COMPENSATOR_SECONDARY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 68, true);
+  bool get recoilCompensatorSecondary => RECOIL_COMPENSATOR_SECONDARY;
 
   @override
   String toString() {
-    return 'PVSControls{PITCH: ${PITCH}, ROLL: ${ROLL}, YAW: ${YAW}, pitchTrim: ${pitchTrim}, THROTTLE: ${THROTTLE}, engineThrottles: ${engineThrottles}, BOOST: ${BOOST}, STEERING: ${STEERING}, DRIVE: ${DRIVE}, brakeLeft: ${brakeLeft}, brakeRight: ${brakeRight}, parkingBrake: ${parkingBrake}, FLAPS: ${FLAPS}, gearDown: ${gearDown}, speedBrake: ${speedBrake}, TRANSLATION: ${TRANSLATION}, ASSIST: ${ASSIST}, targetNaifId: ${targetNaifId}, turretYawRate: ${turretYawRate}, turretPitchRate: ${turretPitchRate}, turretYawRad: ${turretYawRad}, turretPitchRad: ${turretPitchRad}, firePrimary: ${firePrimary}, fireSecondary: ${fireSecondary}, stageTrigger: ${stageTrigger}, abortTrigger: ${abortTrigger}, releaseClamps: ${releaseClamps}, deployChutes: ${deployChutes}, rcsEnabled: ${rcsEnabled}, actionGroupMask: ${actionGroupMask}, gridFinGain: ${gridFinGain}}';
+    return 'PVSControls{PITCH: ${PITCH}, ROLL: ${ROLL}, YAW: ${YAW}, pitchTrim: ${pitchTrim}, THROTTLE: ${THROTTLE}, engineThrottles: ${engineThrottles}, BOOST: ${BOOST}, STEERING: ${STEERING}, DRIVE: ${DRIVE}, brakeLeft: ${brakeLeft}, brakeRight: ${brakeRight}, parkingBrake: ${parkingBrake}, FLAPS: ${FLAPS}, gearDown: ${gearDown}, speedBrake: ${speedBrake}, TRANSLATION: ${TRANSLATION}, ASSIST: ${ASSIST}, targetNaifId: ${targetNaifId}, turretYawRate: ${turretYawRate}, turretPitchRate: ${turretPitchRate}, turretYawRad: ${turretYawRad}, turretPitchRad: ${turretPitchRad}, firePrimary: ${firePrimary}, fireSecondary: ${fireSecondary}, stageTrigger: ${stageTrigger}, abortTrigger: ${abortTrigger}, releaseClamps: ${releaseClamps}, deployChutes: ${deployChutes}, rcsEnabled: ${rcsEnabled}, actionGroupMask: ${actionGroupMask}, gridFinGain: ${gridFinGain}, recoilCompensatorPrimary: ${recoilCompensatorPrimary}, recoilCompensatorSecondary: ${recoilCompensatorSecondary}}';
   }
 }
 
@@ -2253,7 +2259,7 @@ class PVSControlsBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(31);
+    fbBuilder.startTable(33);
   }
 
   int addPitch(double? PITCH) {
@@ -2380,6 +2386,14 @@ class PVSControlsBuilder {
     fbBuilder.addFloat32(30, GRID_FIN_GAIN);
     return fbBuilder.offset;
   }
+  int addRecoilCompensatorPrimary(bool? RECOIL_COMPENSATOR_PRIMARY) {
+    fbBuilder.addBool(31, RECOIL_COMPENSATOR_PRIMARY);
+    return fbBuilder.offset;
+  }
+  int addRecoilCompensatorSecondary(bool? RECOIL_COMPENSATOR_SECONDARY) {
+    fbBuilder.addBool(32, RECOIL_COMPENSATOR_SECONDARY);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2418,6 +2432,8 @@ class PVSControlsObjectBuilder extends fb.ObjectBuilder {
   final bool? _RCS_ENABLED;
   final int? _ACTION_GROUP_MASK;
   final double? _GRID_FIN_GAIN;
+  final bool? _RECOIL_COMPENSATOR_PRIMARY;
+  final bool? _RECOIL_COMPENSATOR_SECONDARY;
 
   PVSControlsObjectBuilder({
     double? PITCH,
@@ -2472,6 +2488,10 @@ class PVSControlsObjectBuilder extends fb.ObjectBuilder {
     int? actionGroupMask,
     double? GRID_FIN_GAIN,
     double? gridFinGain,
+    bool? RECOIL_COMPENSATOR_PRIMARY,
+    bool? recoilCompensatorPrimary,
+    bool? RECOIL_COMPENSATOR_SECONDARY,
+    bool? recoilCompensatorSecondary,
   })
       : _PITCH = PITCH,
         _ROLL = ROLL,
@@ -2503,14 +2523,16 @@ class PVSControlsObjectBuilder extends fb.ObjectBuilder {
         _DEPLOY_CHUTES = deployChutes ?? DEPLOY_CHUTES,
         _RCS_ENABLED = rcsEnabled ?? RCS_ENABLED,
         _ACTION_GROUP_MASK = actionGroupMask ?? ACTION_GROUP_MASK,
-        _GRID_FIN_GAIN = gridFinGain ?? GRID_FIN_GAIN;
+        _GRID_FIN_GAIN = gridFinGain ?? GRID_FIN_GAIN,
+        _RECOIL_COMPENSATOR_PRIMARY = recoilCompensatorPrimary ?? RECOIL_COMPENSATOR_PRIMARY,
+        _RECOIL_COMPENSATOR_SECONDARY = recoilCompensatorSecondary ?? RECOIL_COMPENSATOR_SECONDARY;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? ENGINE_THROTTLESOffset = _ENGINE_THROTTLES == null ? null
         : fbBuilder.writeListFloat32(_ENGINE_THROTTLES!);
-    fbBuilder.startTable(31);
+    fbBuilder.startTable(33);
     fbBuilder.addFloat32(0, _PITCH);
     fbBuilder.addFloat32(1, _ROLL);
     fbBuilder.addFloat32(2, _YAW);
@@ -2544,6 +2566,8 @@ class PVSControlsObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addBool(28, _RCS_ENABLED);
     fbBuilder.addUint32(29, _ACTION_GROUP_MASK);
     fbBuilder.addFloat32(30, _GRID_FIN_GAIN);
+    fbBuilder.addBool(31, _RECOIL_COMPENSATOR_PRIMARY);
+    fbBuilder.addBool(32, _RECOIL_COMPENSATOR_SECONDARY);
     return fbBuilder.endTable();
   }
 
@@ -4469,10 +4493,13 @@ class PVSShot {
   ///  Size of the impulse the shot gave the vehicle, N s.
   double get RECOIL_IMPULSE_NS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
   double get recoilImpulseNs => RECOIL_IMPULSE_NS;
+  ///  Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.
+  double get COMPENSATOR_IMPULSE_NS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get compensatorImpulseNs => COMPENSATOR_IMPULSE_NS;
 
   @override
   String toString() {
-    return 'PVSShot{weaponIndex: ${weaponIndex}, KIND: ${KIND}, caliberMm: ${caliberMm}, muzzlePositionBodyM: ${muzzlePositionBodyM}, muzzleVelocityBodyMS: ${muzzleVelocityBodyMS}, recoilImpulseNs: ${recoilImpulseNs}}';
+    return 'PVSShot{weaponIndex: ${weaponIndex}, KIND: ${KIND}, caliberMm: ${caliberMm}, muzzlePositionBodyM: ${muzzlePositionBodyM}, muzzleVelocityBodyMS: ${muzzleVelocityBodyMS}, recoilImpulseNs: ${recoilImpulseNs}, compensatorImpulseNs: ${compensatorImpulseNs}}';
   }
 }
 
@@ -4490,7 +4517,7 @@ class PVSShotBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(6);
+    fbBuilder.startTable(7);
   }
 
   int addWeaponIndex(int? WEAPON_INDEX) {
@@ -4517,6 +4544,10 @@ class PVSShotBuilder {
     fbBuilder.addFloat64(5, RECOIL_IMPULSE_NS);
     return fbBuilder.offset;
   }
+  int addCompensatorImpulseNs(double? COMPENSATOR_IMPULSE_NS) {
+    fbBuilder.addFloat64(6, COMPENSATOR_IMPULSE_NS);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -4530,6 +4561,7 @@ class PVSShotObjectBuilder extends fb.ObjectBuilder {
   final PVSVectorObjectBuilder? _MUZZLE_POSITION_BODY_M;
   final PVSVectorObjectBuilder? _MUZZLE_VELOCITY_BODY_M_S;
   final double? _RECOIL_IMPULSE_NS;
+  final double? _COMPENSATOR_IMPULSE_NS;
 
   PVSShotObjectBuilder({
     int? WEAPON_INDEX,
@@ -4543,18 +4575,21 @@ class PVSShotObjectBuilder extends fb.ObjectBuilder {
     PVSVectorObjectBuilder? muzzleVelocityBodyMS,
     double? RECOIL_IMPULSE_NS,
     double? recoilImpulseNs,
+    double? COMPENSATOR_IMPULSE_NS,
+    double? compensatorImpulseNs,
   })
       : _WEAPON_INDEX = weaponIndex ?? WEAPON_INDEX,
         _KIND = KIND,
         _CALIBER_MM = caliberMm ?? CALIBER_MM,
         _MUZZLE_POSITION_BODY_M = muzzlePositionBodyM ?? MUZZLE_POSITION_BODY_M,
         _MUZZLE_VELOCITY_BODY_M_S = muzzleVelocityBodyMS ?? MUZZLE_VELOCITY_BODY_M_S,
-        _RECOIL_IMPULSE_NS = recoilImpulseNs ?? RECOIL_IMPULSE_NS;
+        _RECOIL_IMPULSE_NS = recoilImpulseNs ?? RECOIL_IMPULSE_NS,
+        _COMPENSATOR_IMPULSE_NS = compensatorImpulseNs ?? COMPENSATOR_IMPULSE_NS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
-    fbBuilder.startTable(6);
+    fbBuilder.startTable(7);
     fbBuilder.addUint8(0, _WEAPON_INDEX);
     fbBuilder.addUint8(1, _KIND?.value);
     fbBuilder.addFloat32(2, _CALIBER_MM);
@@ -4565,6 +4600,7 @@ class PVSShotObjectBuilder extends fb.ObjectBuilder {
       fbBuilder.addStruct(4, _MUZZLE_VELOCITY_BODY_M_S!.finish(fbBuilder));
     }
     fbBuilder.addFloat64(5, _RECOIL_IMPULSE_NS);
+    fbBuilder.addFloat64(6, _COMPENSATOR_IMPULSE_NS);
     return fbBuilder.endTable();
   }
 
@@ -4600,10 +4636,16 @@ class PVSWeaponState {
   int get ammoRemaining => AMMO_REMAINING;
   ///  False while it cannot fire.
   bool get READY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 10, true);
+  ///  True when this weapon's recoil compensator is switched on.
+  bool get COMPENSATOR_ENABLED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 12, false);
+  bool get compensatorEnabled => COMPENSATOR_ENABLED;
+  ///  True while this weapon's counter-recoil thruster is actively firing.
+  bool get COMPENSATOR_ACTIVE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 14, false);
+  bool get compensatorActive => COMPENSATOR_ACTIVE;
 
   @override
   String toString() {
-    return 'PVSWeaponState{weaponIndex: ${weaponIndex}, reloadRemainingS: ${reloadRemainingS}, ammoRemaining: ${ammoRemaining}, READY: ${READY}}';
+    return 'PVSWeaponState{weaponIndex: ${weaponIndex}, reloadRemainingS: ${reloadRemainingS}, ammoRemaining: ${ammoRemaining}, READY: ${READY}, compensatorEnabled: ${compensatorEnabled}, compensatorActive: ${compensatorActive}}';
   }
 }
 
@@ -4621,7 +4663,7 @@ class PVSWeaponStateBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(4);
+    fbBuilder.startTable(6);
   }
 
   int addWeaponIndex(int? WEAPON_INDEX) {
@@ -4640,6 +4682,14 @@ class PVSWeaponStateBuilder {
     fbBuilder.addBool(3, READY);
     return fbBuilder.offset;
   }
+  int addCompensatorEnabled(bool? COMPENSATOR_ENABLED) {
+    fbBuilder.addBool(4, COMPENSATOR_ENABLED);
+    return fbBuilder.offset;
+  }
+  int addCompensatorActive(bool? COMPENSATOR_ACTIVE) {
+    fbBuilder.addBool(5, COMPENSATOR_ACTIVE);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -4651,6 +4701,8 @@ class PVSWeaponStateObjectBuilder extends fb.ObjectBuilder {
   final double? _RELOAD_REMAINING_S;
   final int? _AMMO_REMAINING;
   final bool? _READY;
+  final bool? _COMPENSATOR_ENABLED;
+  final bool? _COMPENSATOR_ACTIVE;
 
   PVSWeaponStateObjectBuilder({
     int? WEAPON_INDEX,
@@ -4660,20 +4712,28 @@ class PVSWeaponStateObjectBuilder extends fb.ObjectBuilder {
     int? AMMO_REMAINING,
     int? ammoRemaining,
     bool? READY,
+    bool? COMPENSATOR_ENABLED,
+    bool? compensatorEnabled,
+    bool? COMPENSATOR_ACTIVE,
+    bool? compensatorActive,
   })
       : _WEAPON_INDEX = weaponIndex ?? WEAPON_INDEX,
         _RELOAD_REMAINING_S = reloadRemainingS ?? RELOAD_REMAINING_S,
         _AMMO_REMAINING = ammoRemaining ?? AMMO_REMAINING,
-        _READY = READY;
+        _READY = READY,
+        _COMPENSATOR_ENABLED = compensatorEnabled ?? COMPENSATOR_ENABLED,
+        _COMPENSATOR_ACTIVE = compensatorActive ?? COMPENSATOR_ACTIVE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
-    fbBuilder.startTable(4);
+    fbBuilder.startTable(6);
     fbBuilder.addUint8(0, _WEAPON_INDEX);
     fbBuilder.addFloat32(1, _RELOAD_REMAINING_S);
     fbBuilder.addInt32(2, _AMMO_REMAINING);
     fbBuilder.addBool(3, _READY);
+    fbBuilder.addBool(4, _COMPENSATOR_ENABLED);
+    fbBuilder.addBool(5, _COMPENSATOR_ACTIVE);
     return fbBuilder.endTable();
   }
 

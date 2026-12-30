@@ -61,8 +61,24 @@ class PVSWeaponState(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return True
 
+    # True when this weapon's recoil compensator is switched on.
+    # PVSWeaponState
+    def COMPENSATOR_ENABLED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # True while this weapon's counter-recoil thruster is actively firing.
+    # PVSWeaponState
+    def COMPENSATOR_ACTIVE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def PVSWeaponStateStart(builder):
-    builder.StartObject(4)
+    builder.StartObject(6)
 
 def Start(builder):
     PVSWeaponStateStart(builder)
@@ -91,6 +107,18 @@ def PVSWeaponStateAddREADY(builder, READY):
 def AddREADY(builder, READY):
     PVSWeaponStateAddREADY(builder, READY)
 
+def PVSWeaponStateAddCOMPENSATOR_ENABLED(builder, COMPENSATOR_ENABLED):
+    builder.PrependBoolSlot(4, COMPENSATOR_ENABLED, 0)
+
+def AddCOMPENSATOR_ENABLED(builder, COMPENSATOR_ENABLED):
+    PVSWeaponStateAddCOMPENSATOR_ENABLED(builder, COMPENSATOR_ENABLED)
+
+def PVSWeaponStateAddCOMPENSATOR_ACTIVE(builder, COMPENSATOR_ACTIVE):
+    builder.PrependBoolSlot(5, COMPENSATOR_ACTIVE, 0)
+
+def AddCOMPENSATOR_ACTIVE(builder, COMPENSATOR_ACTIVE):
+    PVSWeaponStateAddCOMPENSATOR_ACTIVE(builder, COMPENSATOR_ACTIVE)
+
 def PVSWeaponStateEnd(builder):
     return builder.EndObject()
 
@@ -107,11 +135,15 @@ class PVSWeaponStateT(object):
         RELOAD_REMAINING_S = float('nan'),
         AMMO_REMAINING = -1,
         READY = True,
+        COMPENSATOR_ENABLED = False,
+        COMPENSATOR_ACTIVE = False,
     ):
         self.WEAPON_INDEX = WEAPON_INDEX  # type: int
         self.RELOAD_REMAINING_S = RELOAD_REMAINING_S  # type: float
         self.AMMO_REMAINING = AMMO_REMAINING  # type: int
         self.READY = READY  # type: bool
+        self.COMPENSATOR_ENABLED = COMPENSATOR_ENABLED  # type: bool
+        self.COMPENSATOR_ACTIVE = COMPENSATOR_ACTIVE  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -138,6 +170,8 @@ class PVSWeaponStateT(object):
         self.RELOAD_REMAINING_S = PVSWeaponState.RELOAD_REMAINING_S()
         self.AMMO_REMAINING = PVSWeaponState.AMMO_REMAINING()
         self.READY = PVSWeaponState.READY()
+        self.COMPENSATOR_ENABLED = PVSWeaponState.COMPENSATOR_ENABLED()
+        self.COMPENSATOR_ACTIVE = PVSWeaponState.COMPENSATOR_ACTIVE()
 
     # PVSWeaponStateT
     def Pack(self, builder):
@@ -146,5 +180,7 @@ class PVSWeaponStateT(object):
         PVSWeaponStateAddRELOAD_REMAINING_S(builder, self.RELOAD_REMAINING_S)
         PVSWeaponStateAddAMMO_REMAINING(builder, self.AMMO_REMAINING)
         PVSWeaponStateAddREADY(builder, self.READY)
+        PVSWeaponStateAddCOMPENSATOR_ENABLED(builder, self.COMPENSATOR_ENABLED)
+        PVSWeaponStateAddCOMPENSATOR_ACTIVE(builder, self.COMPENSATOR_ACTIVE)
         PVSWeaponState = PVSWeaponStateEnd(builder)
         return PVSWeaponState

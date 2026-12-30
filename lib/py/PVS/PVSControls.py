@@ -303,8 +303,24 @@ class PVSControls(object):
             return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
         return float('nan')
 
+    # When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.
+    # PVSControls
+    def RECOIL_COMPENSATOR_PRIMARY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return True
+
+    # When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
+    # PVSControls
+    def RECOIL_COMPENSATOR_SECONDARY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return True
+
 def PVSControlsStart(builder):
-    builder.StartObject(31)
+    builder.StartObject(33)
 
 def Start(builder):
     PVSControlsStart(builder)
@@ -511,6 +527,18 @@ def PVSControlsAddGRID_FIN_GAIN(builder, GRID_FIN_GAIN):
 def AddGRID_FIN_GAIN(builder, GRID_FIN_GAIN):
     PVSControlsAddGRID_FIN_GAIN(builder, GRID_FIN_GAIN)
 
+def PVSControlsAddRECOIL_COMPENSATOR_PRIMARY(builder, RECOIL_COMPENSATOR_PRIMARY):
+    builder.PrependBoolSlot(31, RECOIL_COMPENSATOR_PRIMARY, 1)
+
+def AddRECOIL_COMPENSATOR_PRIMARY(builder, RECOIL_COMPENSATOR_PRIMARY):
+    PVSControlsAddRECOIL_COMPENSATOR_PRIMARY(builder, RECOIL_COMPENSATOR_PRIMARY)
+
+def PVSControlsAddRECOIL_COMPENSATOR_SECONDARY(builder, RECOIL_COMPENSATOR_SECONDARY):
+    builder.PrependBoolSlot(32, RECOIL_COMPENSATOR_SECONDARY, 1)
+
+def AddRECOIL_COMPENSATOR_SECONDARY(builder, RECOIL_COMPENSATOR_SECONDARY):
+    PVSControlsAddRECOIL_COMPENSATOR_SECONDARY(builder, RECOIL_COMPENSATOR_SECONDARY)
+
 def PVSControlsEnd(builder):
     return builder.EndObject()
 
@@ -559,6 +587,8 @@ class PVSControlsT(object):
         RCS_ENABLED = False,
         ACTION_GROUP_MASK = 0,
         GRID_FIN_GAIN = float('nan'),
+        RECOIL_COMPENSATOR_PRIMARY = True,
+        RECOIL_COMPENSATOR_SECONDARY = True,
     ):
         self.PITCH = PITCH  # type: float
         self.ROLL = ROLL  # type: float
@@ -591,6 +621,8 @@ class PVSControlsT(object):
         self.RCS_ENABLED = RCS_ENABLED  # type: bool
         self.ACTION_GROUP_MASK = ACTION_GROUP_MASK  # type: int
         self.GRID_FIN_GAIN = GRID_FIN_GAIN  # type: float
+        self.RECOIL_COMPENSATOR_PRIMARY = RECOIL_COMPENSATOR_PRIMARY  # type: bool
+        self.RECOIL_COMPENSATOR_SECONDARY = RECOIL_COMPENSATOR_SECONDARY  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -651,6 +683,8 @@ class PVSControlsT(object):
         self.RCS_ENABLED = PVSControls.RCS_ENABLED()
         self.ACTION_GROUP_MASK = PVSControls.ACTION_GROUP_MASK()
         self.GRID_FIN_GAIN = PVSControls.GRID_FIN_GAIN()
+        self.RECOIL_COMPENSATOR_PRIMARY = PVSControls.RECOIL_COMPENSATOR_PRIMARY()
+        self.RECOIL_COMPENSATOR_SECONDARY = PVSControls.RECOIL_COMPENSATOR_SECONDARY()
 
     # PVSControlsT
     def Pack(self, builder):
@@ -697,5 +731,7 @@ class PVSControlsT(object):
         PVSControlsAddRCS_ENABLED(builder, self.RCS_ENABLED)
         PVSControlsAddACTION_GROUP_MASK(builder, self.ACTION_GROUP_MASK)
         PVSControlsAddGRID_FIN_GAIN(builder, self.GRID_FIN_GAIN)
+        PVSControlsAddRECOIL_COMPENSATOR_PRIMARY(builder, self.RECOIL_COMPENSATOR_PRIMARY)
+        PVSControlsAddRECOIL_COMPENSATOR_SECONDARY(builder, self.RECOIL_COMPENSATOR_SECONDARY)
         PVSControls = PVSControlsEnd(builder)
         return PVSControls

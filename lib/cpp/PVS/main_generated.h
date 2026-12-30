@@ -2112,7 +2112,9 @@ struct PVSControls FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_DEPLOY_CHUTES = 58,
     VT_RCS_ENABLED = 60,
     VT_ACTION_GROUP_MASK = 62,
-    VT_GRID_FIN_GAIN = 64
+    VT_GRID_FIN_GAIN = 64,
+    VT_RECOIL_COMPENSATOR_PRIMARY = 66,
+    VT_RECOIL_COMPENSATOR_SECONDARY = 68
   };
   /// -1 to 1; positive raises the nose.
   float PITCH() const {
@@ -2239,6 +2241,14 @@ struct PVSControls FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   float GRID_FIN_GAIN() const {
     return GetField<float>(VT_GRID_FIN_GAIN, std::numeric_limits<float>::quiet_NaN());
   }
+  /// When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.
+  bool RECOIL_COMPENSATOR_PRIMARY() const {
+    return GetField<uint8_t>(VT_RECOIL_COMPENSATOR_PRIMARY, 1) != 0;
+  }
+  /// When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
+  bool RECOIL_COMPENSATOR_SECONDARY() const {
+    return GetField<uint8_t>(VT_RECOIL_COMPENSATOR_SECONDARY, 1) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2274,6 +2284,8 @@ struct PVSControls FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_RCS_ENABLED, 1) &&
            VerifyField<uint32_t>(verifier, VT_ACTION_GROUP_MASK, 4) &&
            VerifyField<float>(verifier, VT_GRID_FIN_GAIN, 4) &&
+           VerifyField<uint8_t>(verifier, VT_RECOIL_COMPENSATOR_PRIMARY, 1) &&
+           VerifyField<uint8_t>(verifier, VT_RECOIL_COMPENSATOR_SECONDARY, 1) &&
            verifier.EndTable();
   }
 };
@@ -2375,6 +2387,12 @@ struct PVSControlsBuilder {
   void add_GRID_FIN_GAIN(float GRID_FIN_GAIN) {
     fbb_.AddElement<float>(PVSControls::VT_GRID_FIN_GAIN, GRID_FIN_GAIN, std::numeric_limits<float>::quiet_NaN());
   }
+  void add_RECOIL_COMPENSATOR_PRIMARY(bool RECOIL_COMPENSATOR_PRIMARY) {
+    fbb_.AddElement<uint8_t>(PVSControls::VT_RECOIL_COMPENSATOR_PRIMARY, static_cast<uint8_t>(RECOIL_COMPENSATOR_PRIMARY), 1);
+  }
+  void add_RECOIL_COMPENSATOR_SECONDARY(bool RECOIL_COMPENSATOR_SECONDARY) {
+    fbb_.AddElement<uint8_t>(PVSControls::VT_RECOIL_COMPENSATOR_SECONDARY, static_cast<uint8_t>(RECOIL_COMPENSATOR_SECONDARY), 1);
+  }
   explicit PVSControlsBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2418,7 +2436,9 @@ inline ::flatbuffers::Offset<PVSControls> CreatePVSControls(
     bool DEPLOY_CHUTES = false,
     bool RCS_ENABLED = false,
     uint32_t ACTION_GROUP_MASK = 0,
-    float GRID_FIN_GAIN = std::numeric_limits<float>::quiet_NaN()) {
+    float GRID_FIN_GAIN = std::numeric_limits<float>::quiet_NaN(),
+    bool RECOIL_COMPENSATOR_PRIMARY = true,
+    bool RECOIL_COMPENSATOR_SECONDARY = true) {
   PVSControlsBuilder builder_(_fbb);
   builder_.add_GRID_FIN_GAIN(GRID_FIN_GAIN);
   builder_.add_ACTION_GROUP_MASK(ACTION_GROUP_MASK);
@@ -2440,6 +2460,8 @@ inline ::flatbuffers::Offset<PVSControls> CreatePVSControls(
   builder_.add_YAW(YAW);
   builder_.add_ROLL(ROLL);
   builder_.add_PITCH(PITCH);
+  builder_.add_RECOIL_COMPENSATOR_SECONDARY(RECOIL_COMPENSATOR_SECONDARY);
+  builder_.add_RECOIL_COMPENSATOR_PRIMARY(RECOIL_COMPENSATOR_PRIMARY);
   builder_.add_RCS_ENABLED(RCS_ENABLED);
   builder_.add_DEPLOY_CHUTES(DEPLOY_CHUTES);
   builder_.add_RELEASE_CLAMPS(RELEASE_CLAMPS);
@@ -2486,7 +2508,9 @@ inline ::flatbuffers::Offset<PVSControls> CreatePVSControlsDirect(
     bool DEPLOY_CHUTES = false,
     bool RCS_ENABLED = false,
     uint32_t ACTION_GROUP_MASK = 0,
-    float GRID_FIN_GAIN = std::numeric_limits<float>::quiet_NaN()) {
+    float GRID_FIN_GAIN = std::numeric_limits<float>::quiet_NaN(),
+    bool RECOIL_COMPENSATOR_PRIMARY = true,
+    bool RECOIL_COMPENSATOR_SECONDARY = true) {
   auto ENGINE_THROTTLES__ = ENGINE_THROTTLES ? _fbb.CreateVector<float>(*ENGINE_THROTTLES) : 0;
   return CreatePVSControls(
       _fbb,
@@ -2520,7 +2544,9 @@ inline ::flatbuffers::Offset<PVSControls> CreatePVSControlsDirect(
       DEPLOY_CHUTES,
       RCS_ENABLED,
       ACTION_GROUP_MASK,
-      GRID_FIN_GAIN);
+      GRID_FIN_GAIN,
+      RECOIL_COMPENSATOR_PRIMARY,
+      RECOIL_COMPENSATOR_SECONDARY);
 }
 
 /// A body that attracts the vehicle, at the start of the call it is sent on. From
@@ -4109,7 +4135,8 @@ struct PVSShot FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_CALIBER_MM = 8,
     VT_MUZZLE_POSITION_BODY_M = 10,
     VT_MUZZLE_VELOCITY_BODY_M_S = 12,
-    VT_RECOIL_IMPULSE_NS = 14
+    VT_RECOIL_IMPULSE_NS = 14,
+    VT_COMPENSATOR_IMPULSE_NS = 16
   };
   /// The weapon's place in PVD.WEAPONS, from 0.
   uint8_t WEAPON_INDEX() const {
@@ -4134,6 +4161,10 @@ struct PVSShot FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double RECOIL_IMPULSE_NS() const {
     return GetField<double>(VT_RECOIL_IMPULSE_NS, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.
+  double COMPENSATOR_IMPULSE_NS() const {
+    return GetField<double>(VT_COMPENSATOR_IMPULSE_NS, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -4143,6 +4174,7 @@ struct PVSShot FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<PVSVector>(verifier, VT_MUZZLE_POSITION_BODY_M, 8) &&
            VerifyField<PVSVector>(verifier, VT_MUZZLE_VELOCITY_BODY_M_S, 8) &&
            VerifyField<double>(verifier, VT_RECOIL_IMPULSE_NS, 8) &&
+           VerifyField<double>(verifier, VT_COMPENSATOR_IMPULSE_NS, 8) &&
            verifier.EndTable();
   }
 };
@@ -4169,6 +4201,9 @@ struct PVSShotBuilder {
   void add_RECOIL_IMPULSE_NS(double RECOIL_IMPULSE_NS) {
     fbb_.AddElement<double>(PVSShot::VT_RECOIL_IMPULSE_NS, RECOIL_IMPULSE_NS, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_COMPENSATOR_IMPULSE_NS(double COMPENSATOR_IMPULSE_NS) {
+    fbb_.AddElement<double>(PVSShot::VT_COMPENSATOR_IMPULSE_NS, COMPENSATOR_IMPULSE_NS, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit PVSShotBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -4187,8 +4222,10 @@ inline ::flatbuffers::Offset<PVSShot> CreatePVSShot(
     float CALIBER_MM = std::numeric_limits<float>::quiet_NaN(),
     const PVSVector *MUZZLE_POSITION_BODY_M = nullptr,
     const PVSVector *MUZZLE_VELOCITY_BODY_M_S = nullptr,
-    double RECOIL_IMPULSE_NS = std::numeric_limits<double>::quiet_NaN()) {
+    double RECOIL_IMPULSE_NS = std::numeric_limits<double>::quiet_NaN(),
+    double COMPENSATOR_IMPULSE_NS = std::numeric_limits<double>::quiet_NaN()) {
   PVSShotBuilder builder_(_fbb);
+  builder_.add_COMPENSATOR_IMPULSE_NS(COMPENSATOR_IMPULSE_NS);
   builder_.add_RECOIL_IMPULSE_NS(RECOIL_IMPULSE_NS);
   builder_.add_MUZZLE_VELOCITY_BODY_M_S(MUZZLE_VELOCITY_BODY_M_S);
   builder_.add_MUZZLE_POSITION_BODY_M(MUZZLE_POSITION_BODY_M);
@@ -4205,7 +4242,9 @@ struct PVSWeaponState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_WEAPON_INDEX = 4,
     VT_RELOAD_REMAINING_S = 6,
     VT_AMMO_REMAINING = 8,
-    VT_READY = 10
+    VT_READY = 10,
+    VT_COMPENSATOR_ENABLED = 12,
+    VT_COMPENSATOR_ACTIVE = 14
   };
   /// The weapon's place in PVD.WEAPONS, from 0.
   uint8_t WEAPON_INDEX() const {
@@ -4223,6 +4262,14 @@ struct PVSWeaponState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   bool READY() const {
     return GetField<uint8_t>(VT_READY, 1) != 0;
   }
+  /// True when this weapon's recoil compensator is switched on.
+  bool COMPENSATOR_ENABLED() const {
+    return GetField<uint8_t>(VT_COMPENSATOR_ENABLED, 0) != 0;
+  }
+  /// True while this weapon's counter-recoil thruster is actively firing.
+  bool COMPENSATOR_ACTIVE() const {
+    return GetField<uint8_t>(VT_COMPENSATOR_ACTIVE, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -4230,6 +4277,8 @@ struct PVSWeaponState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<float>(verifier, VT_RELOAD_REMAINING_S, 4) &&
            VerifyField<int32_t>(verifier, VT_AMMO_REMAINING, 4) &&
            VerifyField<uint8_t>(verifier, VT_READY, 1) &&
+           VerifyField<uint8_t>(verifier, VT_COMPENSATOR_ENABLED, 1) &&
+           VerifyField<uint8_t>(verifier, VT_COMPENSATOR_ACTIVE, 1) &&
            verifier.EndTable();
   }
 };
@@ -4250,6 +4299,12 @@ struct PVSWeaponStateBuilder {
   void add_READY(bool READY) {
     fbb_.AddElement<uint8_t>(PVSWeaponState::VT_READY, static_cast<uint8_t>(READY), 1);
   }
+  void add_COMPENSATOR_ENABLED(bool COMPENSATOR_ENABLED) {
+    fbb_.AddElement<uint8_t>(PVSWeaponState::VT_COMPENSATOR_ENABLED, static_cast<uint8_t>(COMPENSATOR_ENABLED), 0);
+  }
+  void add_COMPENSATOR_ACTIVE(bool COMPENSATOR_ACTIVE) {
+    fbb_.AddElement<uint8_t>(PVSWeaponState::VT_COMPENSATOR_ACTIVE, static_cast<uint8_t>(COMPENSATOR_ACTIVE), 0);
+  }
   explicit PVSWeaponStateBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -4266,10 +4321,14 @@ inline ::flatbuffers::Offset<PVSWeaponState> CreatePVSWeaponState(
     uint8_t WEAPON_INDEX = 0,
     float RELOAD_REMAINING_S = std::numeric_limits<float>::quiet_NaN(),
     int32_t AMMO_REMAINING = -1,
-    bool READY = true) {
+    bool READY = true,
+    bool COMPENSATOR_ENABLED = false,
+    bool COMPENSATOR_ACTIVE = false) {
   PVSWeaponStateBuilder builder_(_fbb);
   builder_.add_AMMO_REMAINING(AMMO_REMAINING);
   builder_.add_RELOAD_REMAINING_S(RELOAD_REMAINING_S);
+  builder_.add_COMPENSATOR_ACTIVE(COMPENSATOR_ACTIVE);
+  builder_.add_COMPENSATOR_ENABLED(COMPENSATOR_ENABLED);
   builder_.add_READY(READY);
   builder_.add_WEAPON_INDEX(WEAPON_INDEX);
   return builder_.Finish();

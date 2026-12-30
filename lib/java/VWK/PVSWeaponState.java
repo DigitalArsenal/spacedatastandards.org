@@ -43,25 +43,39 @@ public final class PVSWeaponState extends com.google.flatbuffers.Table {
    * False while it cannot fire.
    */
   public boolean READY() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : true; }
+  /**
+   * True when this weapon's recoil compensator is switched on.
+   */
+  public boolean COMPENSATOR_ENABLED() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * True while this weapon's counter-recoil thruster is actively firing.
+   */
+  public boolean COMPENSATOR_ACTIVE() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createPVSWeaponState(FlatBufferBuilder builder,
       int WEAPON_INDEX,
       float RELOAD_REMAINING_S,
       int AMMO_REMAINING,
-      boolean READY) {
-    builder.startTable(4);
+      boolean READY,
+      boolean COMPENSATOR_ENABLED,
+      boolean COMPENSATOR_ACTIVE) {
+    builder.startTable(6);
     PVSWeaponState.addAmmoRemaining(builder, AMMO_REMAINING);
     PVSWeaponState.addReloadRemainingS(builder, RELOAD_REMAINING_S);
+    PVSWeaponState.addCompensatorActive(builder, COMPENSATOR_ACTIVE);
+    PVSWeaponState.addCompensatorEnabled(builder, COMPENSATOR_ENABLED);
     PVSWeaponState.addReady(builder, READY);
     PVSWeaponState.addWeaponIndex(builder, WEAPON_INDEX);
     return PVSWeaponState.endPVSWeaponState(builder);
   }
 
-  public static void startPVSWeaponState(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startPVSWeaponState(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addWeaponIndex(FlatBufferBuilder builder, int WEAPON_INDEX) { builder.addByte(0, (byte) WEAPON_INDEX, (byte) 0); }
   public static void addReloadRemainingS(FlatBufferBuilder builder, float RELOAD_REMAINING_S) { builder.addFloat(1, RELOAD_REMAINING_S, Float.NaN); }
   public static void addAmmoRemaining(FlatBufferBuilder builder, int AMMO_REMAINING) { builder.addInt(2, AMMO_REMAINING, -1); }
   public static void addReady(FlatBufferBuilder builder, boolean READY) { builder.addBoolean(3, READY, true); }
+  public static void addCompensatorEnabled(FlatBufferBuilder builder, boolean COMPENSATOR_ENABLED) { builder.addBoolean(4, COMPENSATOR_ENABLED, false); }
+  public static void addCompensatorActive(FlatBufferBuilder builder, boolean COMPENSATOR_ACTIVE) { builder.addBoolean(5, COMPENSATOR_ACTIVE, false); }
   public static int endPVSWeaponState(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

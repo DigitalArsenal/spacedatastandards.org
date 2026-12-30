@@ -74,8 +74,16 @@ RECOIL_IMPULSE_NS():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.
+ */
+COMPENSATOR_IMPULSE_NS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 16);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startPVSShot(builder:flatbuffers.Builder) {
-  builder.startObject(6);
+  builder.startObject(7);
 }
 
 static addWeaponIndex(builder:flatbuffers.Builder, WEAPON_INDEX:number) {
@@ -102,6 +110,10 @@ static addRecoilImpulseNs(builder:flatbuffers.Builder, RECOIL_IMPULSE_NS:number)
   builder.addFieldFloat64(5, RECOIL_IMPULSE_NS, NaN);
 }
 
+static addCompensatorImpulseNs(builder:flatbuffers.Builder, COMPENSATOR_IMPULSE_NS:number) {
+  builder.addFieldFloat64(6, COMPENSATOR_IMPULSE_NS, NaN);
+}
+
 static endPVSShot(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -115,7 +127,8 @@ unpack(): PVSShotT {
     this.CALIBER_MM(),
     (this.MUZZLE_POSITION_BODY_M() !== null ? this.MUZZLE_POSITION_BODY_M()!.unpack() : null),
     (this.MUZZLE_VELOCITY_BODY_M_S() !== null ? this.MUZZLE_VELOCITY_BODY_M_S()!.unpack() : null),
-    this.RECOIL_IMPULSE_NS()
+    this.RECOIL_IMPULSE_NS(),
+    this.COMPENSATOR_IMPULSE_NS()
   );
 }
 
@@ -127,6 +140,7 @@ unpackTo(_o: PVSShotT): void {
   _o.MUZZLE_POSITION_BODY_M = (this.MUZZLE_POSITION_BODY_M() !== null ? this.MUZZLE_POSITION_BODY_M()!.unpack() : null);
   _o.MUZZLE_VELOCITY_BODY_M_S = (this.MUZZLE_VELOCITY_BODY_M_S() !== null ? this.MUZZLE_VELOCITY_BODY_M_S()!.unpack() : null);
   _o.RECOIL_IMPULSE_NS = this.RECOIL_IMPULSE_NS();
+  _o.COMPENSATOR_IMPULSE_NS = this.COMPENSATOR_IMPULSE_NS();
 }
 }
 
@@ -137,7 +151,8 @@ constructor(
   public CALIBER_MM: number = NaN,
   public MUZZLE_POSITION_BODY_M: PVSVectorT|null = null,
   public MUZZLE_VELOCITY_BODY_M_S: PVSVectorT|null = null,
-  public RECOIL_IMPULSE_NS: number = NaN
+  public RECOIL_IMPULSE_NS: number = NaN,
+  public COMPENSATOR_IMPULSE_NS: number = NaN
 ){}
 
 
@@ -149,6 +164,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PVSShot.addMuzzlePositionBodyM(builder, (this.MUZZLE_POSITION_BODY_M !== null ? this.MUZZLE_POSITION_BODY_M!.pack(builder) : 0));
   PVSShot.addMuzzleVelocityBodyMS(builder, (this.MUZZLE_VELOCITY_BODY_M_S !== null ? this.MUZZLE_VELOCITY_BODY_M_S!.pack(builder) : 0));
   PVSShot.addRecoilImpulseNs(builder, this.RECOIL_IMPULSE_NS);
+  PVSShot.addCompensatorImpulseNs(builder, this.COMPENSATOR_IMPULSE_NS);
 
   return PVSShot.endPVSShot(builder);
 }

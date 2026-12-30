@@ -50,14 +50,19 @@ public final class PVSShot extends com.google.flatbuffers.Table {
    * Size of the impulse the shot gave the vehicle, N s.
    */
   public double RECOIL_IMPULSE_NS() { int o = __offset(14); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Impulse counteracted by the weapon's recoil compensator on this shot, N s; 0 when switched off.
+   */
+  public double COMPENSATOR_IMPULSE_NS() { int o = __offset(16); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
-  public static void startPVSShot(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startPVSShot(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addWeaponIndex(FlatBufferBuilder builder, int WEAPON_INDEX) { builder.addByte(0, (byte) WEAPON_INDEX, (byte) 0); }
   public static void addKind(FlatBufferBuilder builder, int KIND) { builder.addByte(1, (byte) KIND, (byte) 0); }
   public static void addCaliberMm(FlatBufferBuilder builder, float CALIBER_MM) { builder.addFloat(2, CALIBER_MM, Float.NaN); }
   public static void addMuzzlePositionBodyM(FlatBufferBuilder builder, int MUZZLE_POSITION_BODY_MOffset) { builder.addStruct(3, MUZZLE_POSITION_BODY_MOffset, 0); }
   public static void addMuzzleVelocityBodyMS(FlatBufferBuilder builder, int MUZZLE_VELOCITY_BODY_M_SOffset) { builder.addStruct(4, MUZZLE_VELOCITY_BODY_M_SOffset, 0); }
   public static void addRecoilImpulseNs(FlatBufferBuilder builder, double RECOIL_IMPULSE_NS) { builder.addDouble(5, RECOIL_IMPULSE_NS, Double.NaN); }
+  public static void addCompensatorImpulseNs(FlatBufferBuilder builder, double COMPENSATOR_IMPULSE_NS) { builder.addDouble(6, COMPENSATOR_IMPULSE_NS, Double.NaN); }
   public static int endPVSShot(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

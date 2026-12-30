@@ -107,8 +107,32 @@ class PVDWeapon(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # True when the weapon carries a switchable counter-recoil compensator (e.g. cold-gas thruster).
+    # PVDWeapon
+    def HAS_RECOIL_COMPENSATOR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Fraction of recoil impulse and trunnion torque neutralized when the compensator is on, 0 to 1.
+    # PVDWeapon
+    def RECOIL_COMPENSATOR_FRACTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Exhaust speed of a gas-driven recoil compensator jet, m/s.
+    # PVDWeapon
+    def COMPENSATOR_EXHAUST_SPEED_M_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def PVDWeaponStart(builder):
-    builder.StartObject(10)
+    builder.StartObject(13)
 
 def Start(builder):
     PVDWeaponStart(builder)
@@ -173,6 +197,24 @@ def PVDWeaponAddTRAVERSE_RATE_DEG_S(builder, TRAVERSE_RATE_DEG_S):
 def AddTRAVERSE_RATE_DEG_S(builder, TRAVERSE_RATE_DEG_S):
     PVDWeaponAddTRAVERSE_RATE_DEG_S(builder, TRAVERSE_RATE_DEG_S)
 
+def PVDWeaponAddHAS_RECOIL_COMPENSATOR(builder, HAS_RECOIL_COMPENSATOR):
+    builder.PrependBoolSlot(10, HAS_RECOIL_COMPENSATOR, 0)
+
+def AddHAS_RECOIL_COMPENSATOR(builder, HAS_RECOIL_COMPENSATOR):
+    PVDWeaponAddHAS_RECOIL_COMPENSATOR(builder, HAS_RECOIL_COMPENSATOR)
+
+def PVDWeaponAddRECOIL_COMPENSATOR_FRACTION(builder, RECOIL_COMPENSATOR_FRACTION):
+    builder.PrependFloat64Slot(11, RECOIL_COMPENSATOR_FRACTION, float('nan'))
+
+def AddRECOIL_COMPENSATOR_FRACTION(builder, RECOIL_COMPENSATOR_FRACTION):
+    PVDWeaponAddRECOIL_COMPENSATOR_FRACTION(builder, RECOIL_COMPENSATOR_FRACTION)
+
+def PVDWeaponAddCOMPENSATOR_EXHAUST_SPEED_M_S(builder, COMPENSATOR_EXHAUST_SPEED_M_S):
+    builder.PrependFloat64Slot(12, COMPENSATOR_EXHAUST_SPEED_M_S, float('nan'))
+
+def AddCOMPENSATOR_EXHAUST_SPEED_M_S(builder, COMPENSATOR_EXHAUST_SPEED_M_S):
+    PVDWeaponAddCOMPENSATOR_EXHAUST_SPEED_M_S(builder, COMPENSATOR_EXHAUST_SPEED_M_S)
+
 def PVDWeaponEnd(builder):
     return builder.EndObject()
 
@@ -195,6 +237,9 @@ class PVDWeaponT(object):
         ELEVATION_MIN_DEG = float('nan'),
         ELEVATION_MAX_DEG = float('nan'),
         TRAVERSE_RATE_DEG_S = float('nan'),
+        HAS_RECOIL_COMPENSATOR = False,
+        RECOIL_COMPENSATOR_FRACTION = float('nan'),
+        COMPENSATOR_EXHAUST_SPEED_M_S = float('nan'),
     ):
         self.NAME = NAME  # type: Optional[str]
         self.KIND = KIND  # type: int
@@ -206,6 +251,9 @@ class PVDWeaponT(object):
         self.ELEVATION_MIN_DEG = ELEVATION_MIN_DEG  # type: float
         self.ELEVATION_MAX_DEG = ELEVATION_MAX_DEG  # type: float
         self.TRAVERSE_RATE_DEG_S = TRAVERSE_RATE_DEG_S  # type: float
+        self.HAS_RECOIL_COMPENSATOR = HAS_RECOIL_COMPENSATOR  # type: bool
+        self.RECOIL_COMPENSATOR_FRACTION = RECOIL_COMPENSATOR_FRACTION  # type: float
+        self.COMPENSATOR_EXHAUST_SPEED_M_S = COMPENSATOR_EXHAUST_SPEED_M_S  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -238,6 +286,9 @@ class PVDWeaponT(object):
         self.ELEVATION_MIN_DEG = PVDWeapon.ELEVATION_MIN_DEG()
         self.ELEVATION_MAX_DEG = PVDWeapon.ELEVATION_MAX_DEG()
         self.TRAVERSE_RATE_DEG_S = PVDWeapon.TRAVERSE_RATE_DEG_S()
+        self.HAS_RECOIL_COMPENSATOR = PVDWeapon.HAS_RECOIL_COMPENSATOR()
+        self.RECOIL_COMPENSATOR_FRACTION = PVDWeapon.RECOIL_COMPENSATOR_FRACTION()
+        self.COMPENSATOR_EXHAUST_SPEED_M_S = PVDWeapon.COMPENSATOR_EXHAUST_SPEED_M_S()
 
     # PVDWeaponT
     def Pack(self, builder):
@@ -255,5 +306,8 @@ class PVDWeaponT(object):
         PVDWeaponAddELEVATION_MIN_DEG(builder, self.ELEVATION_MIN_DEG)
         PVDWeaponAddELEVATION_MAX_DEG(builder, self.ELEVATION_MAX_DEG)
         PVDWeaponAddTRAVERSE_RATE_DEG_S(builder, self.TRAVERSE_RATE_DEG_S)
+        PVDWeaponAddHAS_RECOIL_COMPENSATOR(builder, self.HAS_RECOIL_COMPENSATOR)
+        PVDWeaponAddRECOIL_COMPENSATOR_FRACTION(builder, self.RECOIL_COMPENSATOR_FRACTION)
+        PVDWeaponAddCOMPENSATOR_EXHAUST_SPEED_M_S(builder, self.COMPENSATOR_EXHAUST_SPEED_M_S)
         PVDWeapon = PVDWeaponEnd(builder)
         return PVDWeapon

@@ -88,6 +88,10 @@ public struct PVSControls : IFlatbufferObject
   public uint ACTION_GROUP_MASK { get { int o = __p.__offset(62); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
   /// Aerodynamic grid-fin / body-flap control authority gain [0, 1].
   public float GRID_FIN_GAIN { get { int o = __p.__offset(64); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// When true (default), the primary weapon's recoil compensator fires counter-thrust with each shot.
+  public bool RECOIL_COMPENSATOR_PRIMARY { get { int o = __p.__offset(66); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)true; } }
+  /// When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
+  public bool RECOIL_COMPENSATOR_SECONDARY { get { int o = __p.__offset(68); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)true; } }
 
   public static Offset<PVSControls> CreatePVSControls(FlatBufferBuilder builder,
       float PITCH = 0.0f,
@@ -120,8 +124,10 @@ public struct PVSControls : IFlatbufferObject
       bool DEPLOY_CHUTES = false,
       bool RCS_ENABLED = false,
       uint ACTION_GROUP_MASK = 0,
-      float GRID_FIN_GAIN = Single.NaN) {
-    builder.StartTable(31);
+      float GRID_FIN_GAIN = Single.NaN,
+      bool RECOIL_COMPENSATOR_PRIMARY = true,
+      bool RECOIL_COMPENSATOR_SECONDARY = true) {
+    builder.StartTable(33);
     PVSControls.AddGRID_FIN_GAIN(builder, GRID_FIN_GAIN);
     PVSControls.AddACTION_GROUP_MASK(builder, ACTION_GROUP_MASK);
     PVSControls.AddTURRET_PITCH_RAD(builder, TURRET_PITCH_RAD);
@@ -142,6 +148,8 @@ public struct PVSControls : IFlatbufferObject
     PVSControls.AddYAW(builder, YAW);
     PVSControls.AddROLL(builder, ROLL);
     PVSControls.AddPITCH(builder, PITCH);
+    PVSControls.AddRECOIL_COMPENSATOR_SECONDARY(builder, RECOIL_COMPENSATOR_SECONDARY);
+    PVSControls.AddRECOIL_COMPENSATOR_PRIMARY(builder, RECOIL_COMPENSATOR_PRIMARY);
     PVSControls.AddRCS_ENABLED(builder, RCS_ENABLED);
     PVSControls.AddDEPLOY_CHUTES(builder, DEPLOY_CHUTES);
     PVSControls.AddRELEASE_CLAMPS(builder, RELEASE_CLAMPS);
@@ -156,7 +164,7 @@ public struct PVSControls : IFlatbufferObject
     return PVSControls.EndPVSControls(builder);
   }
 
-  public static void StartPVSControls(FlatBufferBuilder builder) { builder.StartTable(31); }
+  public static void StartPVSControls(FlatBufferBuilder builder) { builder.StartTable(33); }
   public static void AddPITCH(FlatBufferBuilder builder, float PITCH) { builder.AddFloat(0, PITCH, 0.0f); }
   public static void AddROLL(FlatBufferBuilder builder, float ROLL) { builder.AddFloat(1, ROLL, 0.0f); }
   public static void AddYAW(FlatBufferBuilder builder, float YAW) { builder.AddFloat(2, YAW, 0.0f); }
@@ -193,6 +201,8 @@ public struct PVSControls : IFlatbufferObject
   public static void AddRCS_ENABLED(FlatBufferBuilder builder, bool RCS_ENABLED) { builder.AddBool(28, RCS_ENABLED, false); }
   public static void AddACTION_GROUP_MASK(FlatBufferBuilder builder, uint ACTION_GROUP_MASK) { builder.AddUint(29, ACTION_GROUP_MASK, 0); }
   public static void AddGRID_FIN_GAIN(FlatBufferBuilder builder, float GRID_FIN_GAIN) { builder.AddFloat(30, GRID_FIN_GAIN, Single.NaN); }
+  public static void AddRECOIL_COMPENSATOR_PRIMARY(FlatBufferBuilder builder, bool RECOIL_COMPENSATOR_PRIMARY) { builder.AddBool(31, RECOIL_COMPENSATOR_PRIMARY, true); }
+  public static void AddRECOIL_COMPENSATOR_SECONDARY(FlatBufferBuilder builder, bool RECOIL_COMPENSATOR_SECONDARY) { builder.AddBool(32, RECOIL_COMPENSATOR_SECONDARY, true); }
   public static Offset<PVSControls> EndPVSControls(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PVSControls>(o);
@@ -235,6 +245,8 @@ public struct PVSControls : IFlatbufferObject
     _o.RCS_ENABLED = this.RCS_ENABLED;
     _o.ACTION_GROUP_MASK = this.ACTION_GROUP_MASK;
     _o.GRID_FIN_GAIN = this.GRID_FIN_GAIN;
+    _o.RECOIL_COMPENSATOR_PRIMARY = this.RECOIL_COMPENSATOR_PRIMARY;
+    _o.RECOIL_COMPENSATOR_SECONDARY = this.RECOIL_COMPENSATOR_SECONDARY;
   }
   public static Offset<PVSControls> Pack(FlatBufferBuilder builder, PVSControlsT _o) {
     if (_o == null) return default(Offset<PVSControls>);
@@ -275,7 +287,9 @@ public struct PVSControls : IFlatbufferObject
       _o.DEPLOY_CHUTES,
       _o.RCS_ENABLED,
       _o.ACTION_GROUP_MASK,
-      _o.GRID_FIN_GAIN);
+      _o.GRID_FIN_GAIN,
+      _o.RECOIL_COMPENSATOR_PRIMARY,
+      _o.RECOIL_COMPENSATOR_SECONDARY);
   }
 }
 
@@ -312,6 +326,8 @@ public class PVSControlsT
   public bool RCS_ENABLED { get; set; }
   public uint ACTION_GROUP_MASK { get; set; }
   public float GRID_FIN_GAIN { get; set; }
+  public bool RECOIL_COMPENSATOR_PRIMARY { get; set; }
+  public bool RECOIL_COMPENSATOR_SECONDARY { get; set; }
 
   public PVSControlsT() {
     this.PITCH = 0.0f;
@@ -345,6 +361,8 @@ public class PVSControlsT
     this.RCS_ENABLED = false;
     this.ACTION_GROUP_MASK = 0;
     this.GRID_FIN_GAIN = Single.NaN;
+    this.RECOIL_COMPENSATOR_PRIMARY = true;
+    this.RECOIL_COMPENSATOR_SECONDARY = true;
   }
 }
 
@@ -385,6 +403,8 @@ static public class PVSControlsVerify
       && verifier.VerifyField(tablePos, 60 /*RCS_ENABLED*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 62 /*ACTION_GROUP_MASK*/, 4 /*uint*/, 4, false)
       && verifier.VerifyField(tablePos, 64 /*GRID_FIN_GAIN*/, 4 /*float*/, 4, false)
+      && verifier.VerifyField(tablePos, 66 /*RECOIL_COMPENSATOR_PRIMARY*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 68 /*RECOIL_COMPENSATOR_SECONDARY*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

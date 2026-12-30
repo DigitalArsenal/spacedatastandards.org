@@ -81,26 +81,48 @@ class PVSWeaponState extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : true;
     }
 
+    /// True when this weapon's recoil compensator is switched on.
+    /**
+     * @return bool
+     */
+    public function getCOMPENSATOR_ENABLED()
+    {
+        $o = $this->__offset(12);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// True while this weapon's counter-recoil thruster is actively firing.
+    /**
+     * @return bool
+     */
+    public function getCOMPENSATOR_ACTIVE()
+    {
+        $o = $this->__offset(14);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPVSWeaponState(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(4);
+        $builder->StartObject(6);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PVSWeaponState
      */
-    public static function createPVSWeaponState(FlatBufferBuilder $builder, $WEAPON_INDEX, $RELOAD_REMAINING_S, $AMMO_REMAINING, $READY)
+    public static function createPVSWeaponState(FlatBufferBuilder $builder, $WEAPON_INDEX, $RELOAD_REMAINING_S, $AMMO_REMAINING, $READY, $COMPENSATOR_ENABLED, $COMPENSATOR_ACTIVE)
     {
-        $builder->startObject(4);
+        $builder->startObject(6);
         self::addWEAPON_INDEX($builder, $WEAPON_INDEX);
         self::addRELOAD_REMAINING_S($builder, $RELOAD_REMAINING_S);
         self::addAMMO_REMAINING($builder, $AMMO_REMAINING);
         self::addREADY($builder, $READY);
+        self::addCOMPENSATOR_ENABLED($builder, $COMPENSATOR_ENABLED);
+        self::addCOMPENSATOR_ACTIVE($builder, $COMPENSATOR_ACTIVE);
         $o = $builder->endObject();
         return $o;
     }
@@ -143,6 +165,26 @@ class PVSWeaponState extends Table
     public static function addREADY(FlatBufferBuilder $builder, $READY)
     {
         $builder->addBoolX(3, $READY, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addCOMPENSATOR_ENABLED(FlatBufferBuilder $builder, $COMPENSATOR_ENABLED)
+    {
+        $builder->addBoolX(4, $COMPENSATOR_ENABLED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addCOMPENSATOR_ACTIVE(FlatBufferBuilder $builder, $COMPENSATOR_ACTIVE)
+    {
+        $builder->addBoolX(5, $COMPENSATOR_ACTIVE, false);
     }
 
     /**
