@@ -272,6 +272,92 @@ class DPMAsset : Table() {
         get() {
             val o = __offset(36); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * The daily space weather the asset's records fly under ($MOR
+     * WEATHER_SOURCE RECORDS), stated once for the asset: exactly the
+     * PERTURBATIONS.SPACE_WEATHER of each record's $OCM. One $SPW row per UTC
+     * day, DATE ascending, no gap, from the day before the first day any of
+     * those records is flown or was fitted through the last day. A record is
+     * flown to the end of the last row's day and no further. Each row carries
+     * DATE, F107_OBS, F107_OBS_CENTER81, AP_AVG and F107_DATA_TYPE; other SPW
+     * fields unwritten. Records that need other rows belong to another asset.
+     * Absent: no record of the asset reads daily rows.
+     */
+    fun spaceWeather(j: Int) : SPW? = spaceWeather(SPW(), j)
+    fun spaceWeather(obj: SPW, j: Int) : SPW? {
+        val o = __offset(38)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val spaceWeatherLength : Int
+        get() {
+            val o = __offset(38); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Source of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_SOURCE.
+     */
+    val swDataSource : String?
+        get() {
+            val o = __offset(40)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val swDataSourceAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(40, 1)
+    fun swDataSourceInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 40, 1)
+    /**
+     * Epoch of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_EPOCH.
+     */
+    val swDataEpoch : String?
+        get() {
+            val o = __offset(42)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val swDataEpochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(42, 1)
+    fun swDataEpochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 42, 1)
+    /**
+     * How SPACE_WEATHER is interpolated, as $OCM
+     * PERTURBATIONS.SW_INTERP_METHOD.
+     */
+    val swInterpMethod : String?
+        get() {
+            val o = __offset(44)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val swInterpMethodAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(44, 1)
+    fun swInterpMethodInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 44, 1)
+    /**
+     * The density corrections the asset's records name by ID ($MOR
+     * DENSITY_CORRECTION_ID), each stated once with its nodes. IDs are 1 or
+     * more and unique within the asset; a reader refuses a list that repeats
+     * one.
+     */
+    fun densityCorrections(j: Int) : DPMDensityCorrection? = densityCorrections(DPMDensityCorrection(), j)
+    fun densityCorrections(obj: DPMDensityCorrection, j: Int) : DPMDensityCorrection? {
+        val o = __offset(46)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val densityCorrectionsLength : Int
+        get() {
+            val o = __offset(46); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsDPMAsset(_bb: ByteBuffer): DPMAsset = getRootAsDPMAsset(_bb, DPMAsset())
@@ -279,10 +365,15 @@ class DPMAsset : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createDPMAsset(builder: FlatBufferBuilder, assetKind: Byte, transportKind: Byte, cidOffset: Int, multiformatAddressOffset: Int, fileNameOffset: Int, fileIdOffset: Int, transportProtocolOffset: Int, byteLength: ULong, byteSha256Offset: Int, dataRootOffset: Int, schemaNameOffset: Int, schemaHashOffset: Int, contentKeyIdOffset: Int, throughSeq: ULong, recordProvenanceOffset: Int, derivedBuildOffset: Int, covRealismModelsOffset: Int) : Int {
-            builder.startTable(17)
+        fun createDPMAsset(builder: FlatBufferBuilder, assetKind: Byte, transportKind: Byte, cidOffset: Int, multiformatAddressOffset: Int, fileNameOffset: Int, fileIdOffset: Int, transportProtocolOffset: Int, byteLength: ULong, byteSha256Offset: Int, dataRootOffset: Int, schemaNameOffset: Int, schemaHashOffset: Int, contentKeyIdOffset: Int, throughSeq: ULong, recordProvenanceOffset: Int, derivedBuildOffset: Int, covRealismModelsOffset: Int, spaceWeatherOffset: Int, swDataSourceOffset: Int, swDataEpochOffset: Int, swInterpMethodOffset: Int, densityCorrectionsOffset: Int) : Int {
+            builder.startTable(22)
             addTHROUGHSEQ(builder, throughSeq)
             addBYTELENGTH(builder, byteLength)
+            addDENSITYCORRECTIONS(builder, densityCorrectionsOffset)
+            addSWINTERPMETHOD(builder, swInterpMethodOffset)
+            addSWDATAEPOCH(builder, swDataEpochOffset)
+            addSWDATASOURCE(builder, swDataSourceOffset)
+            addSPACEWEATHER(builder, spaceWeatherOffset)
             addCOVREALISMMODELS(builder, covRealismModelsOffset)
             addDERIVEDBUILD(builder, derivedBuildOffset)
             addRECORDPROVENANCE(builder, recordProvenanceOffset)
@@ -300,7 +391,7 @@ class DPMAsset : Table() {
             addASSETKIND(builder, assetKind)
             return endDPMAsset(builder)
         }
-        fun startDPMAsset(builder: FlatBufferBuilder) = builder.startTable(17)
+        fun startDPMAsset(builder: FlatBufferBuilder) = builder.startTable(22)
         fun addASSETKIND(builder: FlatBufferBuilder, assetKind: Byte) = builder.addByte(0, assetKind, 3)
         fun addTRANSPORTKIND(builder: FlatBufferBuilder, transportKind: Byte) = builder.addByte(1, transportKind, 0)
         fun addCID(builder: FlatBufferBuilder, cid: Int) = builder.addOffset(2, cid, 0)
@@ -326,6 +417,27 @@ class DPMAsset : Table() {
             return builder.endVector()
         }
         fun startCovRealismModelsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addSPACEWEATHER(builder: FlatBufferBuilder, spaceWeather: Int) = builder.addOffset(17, spaceWeather, 0)
+        fun createSpaceWeatherVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startSpaceWeatherVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addSWDATASOURCE(builder: FlatBufferBuilder, swDataSource: Int) = builder.addOffset(18, swDataSource, 0)
+        fun addSWDATAEPOCH(builder: FlatBufferBuilder, swDataEpoch: Int) = builder.addOffset(19, swDataEpoch, 0)
+        fun addSWINTERPMETHOD(builder: FlatBufferBuilder, swInterpMethod: Int) = builder.addOffset(20, swInterpMethod, 0)
+        fun addDENSITYCORRECTIONS(builder: FlatBufferBuilder, densityCorrections: Int) = builder.addOffset(21, densityCorrections, 0)
+        fun createDensityCorrectionsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startDensityCorrectionsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endDPMAsset(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

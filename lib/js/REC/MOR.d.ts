@@ -5,6 +5,7 @@ import { MORWindow, MORWindowT } from './MORWindow.js';
 import { MPE, MPET } from './MPE.js';
 import { covarianceCalibration } from './covarianceCalibration.js';
 import { meanElementSource } from './meanElementSource.js';
+import { morAtmosphereModel } from './morAtmosphereModel.js';
 import { morCovFactorFormat } from './morCovFactorFormat.js';
 import { morCovarianceFloor } from './morCovarianceFloor.js';
 import { morGravityField } from './morGravityField.js';
@@ -12,6 +13,7 @@ import { morMessageStatus } from './morMessageStatus.js';
 import { morRadiationModel } from './morRadiationModel.js';
 import { morRecordKind } from './morRecordKind.js';
 import { morSolidTideModel } from './morSolidTideModel.js';
+import { morWeatherSource } from './morWeatherSource.js';
 /**
  * Minimum Orbit Record.
  */
@@ -253,6 +255,43 @@ export declare class MOR implements flatbuffers.IUnpackableObject<MORT> {
      * covariance from COV_FACTOR; its other fields are read under their own rules.
      */
     COV_FACTOR_ENCODING(): morCovFactorFormat;
+    /**
+     * The atmosphere the set's drag reads. THEORY: the theory's own.
+     */
+    ATMOSPHERE_MODEL(): morAtmosphereModel;
+    /**
+     * Where the space weather behind the drag comes from. UNSPECIFIED: the theory's own; RECORDS: the asset's
+     * $DPM DPMAsset.SPACE_WEATHER, without which the record cannot be flown.
+     */
+    WEATHER_SOURCE(): morWeatherSource;
+    /**
+     * The density correction the set flies under, among its asset's $DPM DPMAsset.DENSITY_CORRECTIONS, by ID;
+     * 0: none. A record whose ID the asset does not list is refused, never flown uncorrected.
+     */
+    DENSITY_CORRECTION_ID(): number;
+    /**
+     * Epoch of the element set this set was made from ($OCM SEED_SETS EPOCH), in the form of EPOCH_UNIX_US: the
+     * age of the source set at a time t is t minus this. -9223372036854775807 is a sentinel meaning not stated,
+     * as for OD_EPOCH_UNIX_US.
+     */
+    SEED_EPOCH_UNIX_US(): bigint;
+    /**
+     * How far a shift of the density moves the object along its track, km/day**2 per unit s, s = ln(rho /
+     * rho_model) the dimensionless log-density shift: at D days after the start of the rate errors
+     * (COV_PROPAGATION.NOISE_START_MINUTES after EPOCH_UNIX_US; EPOCH_UNIX_US itself without COV_PROPAGATION) a
+     * constant shift s moves the object by DENSITY_SENSITIVITY_KM_PER_DAY2 * s * D**2 km along V of the UVW axes
+     * (in-track, ahead positive), and by nothing before that start. The 1/2 of a constant acceleration is in the
+     * value. It is the sensitivity alone: the sigma of s is NOT multiplied in; whoever forecasts the density
+     * supplies it, once for all objects, because the shift is common to them. NaN when not stated.
+     */
+    DENSITY_SENSITIVITY_KM_PER_DAY2(): number;
+    /**
+     * Least and greatest factor to multiply this covariance by to make it realistic ($OCM OCMCovarianceBlock,
+     * CCSDS 502.0-B-3 COV_SCALE_MIN and COV_SCALE_MAX), dimensionless, on variances; the covariance here has
+     * neither applied. NaN when not stated.
+     */
+    COV_SCALE_MIN(): number;
+    COV_SCALE_MAX(): number;
     static startMOR(builder: flatbuffers.Builder): void;
     static addNoradCatId(builder: flatbuffers.Builder, NORAD_CAT_ID: number): void;
     static addInternationalDesignator(builder: flatbuffers.Builder, INTERNATIONAL_DESIGNATOROffset: flatbuffers.Offset): void;
@@ -322,6 +361,13 @@ export declare class MOR implements flatbuffers.IUnpackableObject<MORT> {
     static createCovFactorVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startCovFactorVector(builder: flatbuffers.Builder, numElems: number): void;
     static addCovFactorEncoding(builder: flatbuffers.Builder, COV_FACTOR_ENCODING: morCovFactorFormat): void;
+    static addAtmosphereModel(builder: flatbuffers.Builder, ATMOSPHERE_MODEL: morAtmosphereModel): void;
+    static addWeatherSource(builder: flatbuffers.Builder, WEATHER_SOURCE: morWeatherSource): void;
+    static addDensityCorrectionId(builder: flatbuffers.Builder, DENSITY_CORRECTION_ID: number): void;
+    static addSeedEpochUnixUs(builder: flatbuffers.Builder, SEED_EPOCH_UNIX_US: bigint): void;
+    static addDensitySensitivityKmPerDay2(builder: flatbuffers.Builder, DENSITY_SENSITIVITY_KM_PER_DAY2: number): void;
+    static addCovScaleMin(builder: flatbuffers.Builder, COV_SCALE_MIN: number): void;
+    static addCovScaleMax(builder: flatbuffers.Builder, COV_SCALE_MAX: number): void;
     static endMOR(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishMORBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedMORBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -376,7 +422,14 @@ export declare class MORT implements flatbuffers.IGeneratedObject {
     COV_CALIBRATION_REFERENCE: string | Uint8Array | null;
     COV_FACTOR: (number)[];
     COV_FACTOR_ENCODING: morCovFactorFormat;
-    constructor(NORAD_CAT_ID?: number, INTERNATIONAL_DESIGNATOR?: string | Uint8Array | null, ORIGINATOR?: string | Uint8Array | null, MEAN_ELEMENT_THEORY?: meanElementSource, EPOCH_UNIX_US?: bigint, RECORD_KIND?: morRecordKind, WINDOWS?: (MORWindowT)[], WINDOW_COEFF_HEADS?: (number)[], WINDOW_COEFF_TAILS?: (number)[], WINDOW_RECORD_CHECK?: bigint, MEAN_MOTION?: number, ECCENTRICITY?: number, INCLINATION?: number, RA_OF_ASC_NODE?: number, ARG_OF_PERICENTER?: number, MEAN_ANOMALY?: number, BTERM?: number, AGOM?: number, GRAVITY_FIELD?: morGravityField, MAXIMUM_TESSERAL_DEGREE?: number, MAXIMUM_ZONAL_DEGREE?: number, OD_PARAMETERS?: number, OD_SOLVED_FOR?: number, ACTUAL_OD_SPAN?: number, OD_OBSERVATIONS_USED?: number, WEIGHTED_RMS?: number, OD_EPOCH_UNIX_US?: bigint, OD_TRACKS_USED?: number, DAYS_SINCE_LAST_OBS?: number, COVARIANCE_DATA?: (number)[], COV_PROPAGATION?: MORCovariancePropagationT | null, COV_FLOOR?: morCovarianceFloor, COV_REALISM_ID?: number, COV_CALIBRATION?: covarianceCalibration, FALLBACK?: MPET | null, BSTAR?: number, MEAN_MOTION_DOT?: number, MEAN_MOTION_DDOT?: number, SOLID_TIDES_MODEL?: morSolidTideModel, SOLAR_RAD_PRESSURE?: morRadiationModel, ECOM2_Y0?: number, MESSAGE_STATUS?: morMessageStatus, OBJECT_NAME?: string | Uint8Array | null, COV_REALISM?: CVRT | null, COV_CALIBRATION_REFERENCE?: string | Uint8Array | null, COV_FACTOR?: (number)[], COV_FACTOR_ENCODING?: morCovFactorFormat);
+    ATMOSPHERE_MODEL: morAtmosphereModel;
+    WEATHER_SOURCE: morWeatherSource;
+    DENSITY_CORRECTION_ID: number;
+    SEED_EPOCH_UNIX_US: bigint;
+    DENSITY_SENSITIVITY_KM_PER_DAY2: number;
+    COV_SCALE_MIN: number;
+    COV_SCALE_MAX: number;
+    constructor(NORAD_CAT_ID?: number, INTERNATIONAL_DESIGNATOR?: string | Uint8Array | null, ORIGINATOR?: string | Uint8Array | null, MEAN_ELEMENT_THEORY?: meanElementSource, EPOCH_UNIX_US?: bigint, RECORD_KIND?: morRecordKind, WINDOWS?: (MORWindowT)[], WINDOW_COEFF_HEADS?: (number)[], WINDOW_COEFF_TAILS?: (number)[], WINDOW_RECORD_CHECK?: bigint, MEAN_MOTION?: number, ECCENTRICITY?: number, INCLINATION?: number, RA_OF_ASC_NODE?: number, ARG_OF_PERICENTER?: number, MEAN_ANOMALY?: number, BTERM?: number, AGOM?: number, GRAVITY_FIELD?: morGravityField, MAXIMUM_TESSERAL_DEGREE?: number, MAXIMUM_ZONAL_DEGREE?: number, OD_PARAMETERS?: number, OD_SOLVED_FOR?: number, ACTUAL_OD_SPAN?: number, OD_OBSERVATIONS_USED?: number, WEIGHTED_RMS?: number, OD_EPOCH_UNIX_US?: bigint, OD_TRACKS_USED?: number, DAYS_SINCE_LAST_OBS?: number, COVARIANCE_DATA?: (number)[], COV_PROPAGATION?: MORCovariancePropagationT | null, COV_FLOOR?: morCovarianceFloor, COV_REALISM_ID?: number, COV_CALIBRATION?: covarianceCalibration, FALLBACK?: MPET | null, BSTAR?: number, MEAN_MOTION_DOT?: number, MEAN_MOTION_DDOT?: number, SOLID_TIDES_MODEL?: morSolidTideModel, SOLAR_RAD_PRESSURE?: morRadiationModel, ECOM2_Y0?: number, MESSAGE_STATUS?: morMessageStatus, OBJECT_NAME?: string | Uint8Array | null, COV_REALISM?: CVRT | null, COV_CALIBRATION_REFERENCE?: string | Uint8Array | null, COV_FACTOR?: (number)[], COV_FACTOR_ENCODING?: morCovFactorFormat, ATMOSPHERE_MODEL?: morAtmosphereModel, WEATHER_SOURCE?: morWeatherSource, DENSITY_CORRECTION_ID?: number, SEED_EPOCH_UNIX_US?: bigint, DENSITY_SENSITIVITY_KM_PER_DAY2?: number, COV_SCALE_MIN?: number, COV_SCALE_MAX?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=MOR.d.ts.map

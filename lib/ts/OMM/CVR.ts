@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { CVRMixtureComponent, CVRMixtureComponentT } from './CVRMixtureComponent.js';
 import { covarianceCalibration } from './covarianceCalibration.js';
 import { covarianceRule } from './covarianceRule.js';
 
@@ -267,8 +268,32 @@ COVERAGE_3_SIGMA_AXIS3():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * The error distribution as a mixture of Gaussians about the same mean, for
+ * errors with heavier tails than one Gaussian: with P the covariance as the
+ * record carries it, SCALE_FACTOR already in it, and at the time it is used,
+ * the density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of
+ * objects 1 and 2 with independent errors is then
+ * Pc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with
+ * w_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component
+ * of WEIGHT 1 and SCALE 1. The mixture's own covariance is
+ * (sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test
+ * figures above are those of P. Empty: one Gaussian, N(0, P). A reader
+ * refuses a mixture whose weights do not sum to 1 within 1e-9, or with a
+ * WEIGHT or SCALE that is not finite and above 0.
+ */
+MIXTURE_COMPONENTS(index: number, obj?:CVRMixtureComponent):CVRMixtureComponent|null {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? (obj || new CVRMixtureComponent()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+mixtureComponentsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startCVR(builder:flatbuffers.Builder) {
-  builder.startObject(25);
+  builder.startObject(26);
 }
 
 static addRule(builder:flatbuffers.Builder, RULE:covarianceRule) {
@@ -371,6 +396,22 @@ static addCoverage3SigmaAxis3(builder:flatbuffers.Builder, COVERAGE_3_SIGMA_AXIS
   builder.addFieldFloat64(24, COVERAGE_3_SIGMA_AXIS3, NaN);
 }
 
+static addMixtureComponents(builder:flatbuffers.Builder, MIXTURE_COMPONENTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(25, MIXTURE_COMPONENTSOffset, 0);
+}
+
+static createMixtureComponentsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startMixtureComponentsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endCVR(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -384,7 +425,7 @@ static finishSizePrefixedCVRBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$CVR', true);
 }
 
-static createCVR(builder:flatbuffers.Builder, RULE:covarianceRule, MODEL_IDOffset:flatbuffers.Offset, REGIMEOffset:flatbuffers.Offset, AGE_DAYS:number, HORIZON_DAYS:number, MEASURED_LINEAGEOffset:flatbuffers.Offset, TEST_WINDOWOffset:flatbuffers.Offset, MEAN_D2_OVER_3:number, COVERAGE_95:number, SAMPLES:number, OBJECTS:number, SCALE_FACTOR:number, CALIBRATION:covarianceCalibration, EVIDENCEOffset:flatbuffers.Offset, HISTORY_SAMPLES:number, HISTORY_SETS:number, HISTORY_WINDOWOffset:flatbuffers.Offset, SHRINKAGE_WEIGHT:number, TRUTH_EPOCHS:number, COVERAGE_1_SIGMA_AXIS1:number, COVERAGE_1_SIGMA_AXIS2:number, COVERAGE_1_SIGMA_AXIS3:number, COVERAGE_3_SIGMA_AXIS1:number, COVERAGE_3_SIGMA_AXIS2:number, COVERAGE_3_SIGMA_AXIS3:number):flatbuffers.Offset {
+static createCVR(builder:flatbuffers.Builder, RULE:covarianceRule, MODEL_IDOffset:flatbuffers.Offset, REGIMEOffset:flatbuffers.Offset, AGE_DAYS:number, HORIZON_DAYS:number, MEASURED_LINEAGEOffset:flatbuffers.Offset, TEST_WINDOWOffset:flatbuffers.Offset, MEAN_D2_OVER_3:number, COVERAGE_95:number, SAMPLES:number, OBJECTS:number, SCALE_FACTOR:number, CALIBRATION:covarianceCalibration, EVIDENCEOffset:flatbuffers.Offset, HISTORY_SAMPLES:number, HISTORY_SETS:number, HISTORY_WINDOWOffset:flatbuffers.Offset, SHRINKAGE_WEIGHT:number, TRUTH_EPOCHS:number, COVERAGE_1_SIGMA_AXIS1:number, COVERAGE_1_SIGMA_AXIS2:number, COVERAGE_1_SIGMA_AXIS3:number, COVERAGE_3_SIGMA_AXIS1:number, COVERAGE_3_SIGMA_AXIS2:number, COVERAGE_3_SIGMA_AXIS3:number, MIXTURE_COMPONENTSOffset:flatbuffers.Offset):flatbuffers.Offset {
   CVR.startCVR(builder);
   CVR.addRule(builder, RULE);
   CVR.addModelId(builder, MODEL_IDOffset);
@@ -411,6 +452,7 @@ static createCVR(builder:flatbuffers.Builder, RULE:covarianceRule, MODEL_IDOffse
   CVR.addCoverage3SigmaAxis1(builder, COVERAGE_3_SIGMA_AXIS1);
   CVR.addCoverage3SigmaAxis2(builder, COVERAGE_3_SIGMA_AXIS2);
   CVR.addCoverage3SigmaAxis3(builder, COVERAGE_3_SIGMA_AXIS3);
+  CVR.addMixtureComponents(builder, MIXTURE_COMPONENTSOffset);
   return CVR.endCVR(builder);
 }
 
@@ -440,7 +482,8 @@ unpack(): CVRT {
     this.COVERAGE_1_SIGMA_AXIS3(),
     this.COVERAGE_3_SIGMA_AXIS1(),
     this.COVERAGE_3_SIGMA_AXIS2(),
-    this.COVERAGE_3_SIGMA_AXIS3()
+    this.COVERAGE_3_SIGMA_AXIS3(),
+    this.bb!.createObjList<CVRMixtureComponent, CVRMixtureComponentT>(this.MIXTURE_COMPONENTS.bind(this), this.mixtureComponentsLength())
   );
 }
 
@@ -471,6 +514,7 @@ unpackTo(_o: CVRT): void {
   _o.COVERAGE_3_SIGMA_AXIS1 = this.COVERAGE_3_SIGMA_AXIS1();
   _o.COVERAGE_3_SIGMA_AXIS2 = this.COVERAGE_3_SIGMA_AXIS2();
   _o.COVERAGE_3_SIGMA_AXIS3 = this.COVERAGE_3_SIGMA_AXIS3();
+  _o.MIXTURE_COMPONENTS = this.bb!.createObjList<CVRMixtureComponent, CVRMixtureComponentT>(this.MIXTURE_COMPONENTS.bind(this), this.mixtureComponentsLength());
 }
 }
 
@@ -500,7 +544,8 @@ constructor(
   public COVERAGE_1_SIGMA_AXIS3: number = NaN,
   public COVERAGE_3_SIGMA_AXIS1: number = NaN,
   public COVERAGE_3_SIGMA_AXIS2: number = NaN,
-  public COVERAGE_3_SIGMA_AXIS3: number = NaN
+  public COVERAGE_3_SIGMA_AXIS3: number = NaN,
+  public MIXTURE_COMPONENTS: (CVRMixtureComponentT)[] = []
 ){}
 
 
@@ -511,6 +556,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const TEST_WINDOW = (this.TEST_WINDOW !== null ? builder.createString(this.TEST_WINDOW!) : 0);
   const EVIDENCE = (this.EVIDENCE !== null ? builder.createString(this.EVIDENCE!) : 0);
   const HISTORY_WINDOW = (this.HISTORY_WINDOW !== null ? builder.createString(this.HISTORY_WINDOW!) : 0);
+  const MIXTURE_COMPONENTS = CVR.createMixtureComponentsVector(builder, builder.createObjectOffsetList(this.MIXTURE_COMPONENTS));
 
   return CVR.createCVR(builder,
     this.RULE,
@@ -537,7 +583,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.COVERAGE_1_SIGMA_AXIS3,
     this.COVERAGE_3_SIGMA_AXIS1,
     this.COVERAGE_3_SIGMA_AXIS2,
-    this.COVERAGE_3_SIGMA_AXIS3
+    this.COVERAGE_3_SIGMA_AXIS3,
+    MIXTURE_COMPONENTS
   );
 }
 }

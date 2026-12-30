@@ -135,6 +135,20 @@ public struct CVR : IFlatbufferObject
   public double COVERAGE_3_SIGMA_AXIS1 { get { int o = __p.__offset(48); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   public double COVERAGE_3_SIGMA_AXIS2 { get { int o = __p.__offset(50); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   public double COVERAGE_3_SIGMA_AXIS3 { get { int o = __p.__offset(52); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// The error distribution as a mixture of Gaussians about the same mean, for
+  /// errors with heavier tails than one Gaussian: with P the covariance as the
+  /// record carries it, SCALE_FACTOR already in it, and at the time it is used,
+  /// the density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of
+  /// objects 1 and 2 with independent errors is then
+  /// Pc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with
+  /// w_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component
+  /// of WEIGHT 1 and SCALE 1. The mixture's own covariance is
+  /// (sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test
+  /// figures above are those of P. Empty: one Gaussian, N(0, P). A reader
+  /// refuses a mixture whose weights do not sum to 1 within 1e-9, or with a
+  /// WEIGHT or SCALE that is not finite and above 0.
+  public CVRMixtureComponent? MIXTURE_COMPONENTS(int j) { int o = __p.__offset(54); return o != 0 ? (CVRMixtureComponent?)(new CVRMixtureComponent()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int MIXTURE_COMPONENTSLength { get { int o = __p.__offset(54); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<CVR> CreateCVR(FlatBufferBuilder builder,
       covarianceRule RULE = covarianceRule.Unspecified,
@@ -161,8 +175,9 @@ public struct CVR : IFlatbufferObject
       double COVERAGE_1_SIGMA_AXIS3 = Double.NaN,
       double COVERAGE_3_SIGMA_AXIS1 = Double.NaN,
       double COVERAGE_3_SIGMA_AXIS2 = Double.NaN,
-      double COVERAGE_3_SIGMA_AXIS3 = Double.NaN) {
-    builder.StartTable(25);
+      double COVERAGE_3_SIGMA_AXIS3 = Double.NaN,
+      VectorOffset MIXTURE_COMPONENTSOffset = default(VectorOffset)) {
+    builder.StartTable(26);
     CVR.AddCOVERAGE_3_SIGMA_AXIS3(builder, COVERAGE_3_SIGMA_AXIS3);
     CVR.AddCOVERAGE_3_SIGMA_AXIS2(builder, COVERAGE_3_SIGMA_AXIS2);
     CVR.AddCOVERAGE_3_SIGMA_AXIS1(builder, COVERAGE_3_SIGMA_AXIS1);
@@ -175,6 +190,7 @@ public struct CVR : IFlatbufferObject
     CVR.AddMEAN_D2_OVER_3(builder, MEAN_D2_OVER_3);
     CVR.AddHORIZON_DAYS(builder, HORIZON_DAYS);
     CVR.AddAGE_DAYS(builder, AGE_DAYS);
+    CVR.AddMIXTURE_COMPONENTS(builder, MIXTURE_COMPONENTSOffset);
     CVR.AddTRUTH_EPOCHS(builder, TRUTH_EPOCHS);
     CVR.AddHISTORY_WINDOW(builder, HISTORY_WINDOWOffset);
     CVR.AddHISTORY_SETS(builder, HISTORY_SETS);
@@ -191,7 +207,7 @@ public struct CVR : IFlatbufferObject
     return CVR.EndCVR(builder);
   }
 
-  public static void StartCVR(FlatBufferBuilder builder) { builder.StartTable(25); }
+  public static void StartCVR(FlatBufferBuilder builder) { builder.StartTable(26); }
   public static void AddRULE(FlatBufferBuilder builder, covarianceRule RULE) { builder.AddSbyte(0, (sbyte)RULE, 0); }
   public static void AddMODEL_ID(FlatBufferBuilder builder, StringOffset MODEL_IDOffset) { builder.AddOffset(1, MODEL_IDOffset.Value, 0); }
   public static void AddREGIME(FlatBufferBuilder builder, StringOffset REGIMEOffset) { builder.AddOffset(2, REGIMEOffset.Value, 0); }
@@ -217,6 +233,12 @@ public struct CVR : IFlatbufferObject
   public static void AddCOVERAGE_3_SIGMA_AXIS1(FlatBufferBuilder builder, double COVERAGE_3_SIGMA_AXIS1) { builder.AddDouble(22, COVERAGE_3_SIGMA_AXIS1, Double.NaN); }
   public static void AddCOVERAGE_3_SIGMA_AXIS2(FlatBufferBuilder builder, double COVERAGE_3_SIGMA_AXIS2) { builder.AddDouble(23, COVERAGE_3_SIGMA_AXIS2, Double.NaN); }
   public static void AddCOVERAGE_3_SIGMA_AXIS3(FlatBufferBuilder builder, double COVERAGE_3_SIGMA_AXIS3) { builder.AddDouble(24, COVERAGE_3_SIGMA_AXIS3, Double.NaN); }
+  public static void AddMIXTURE_COMPONENTS(FlatBufferBuilder builder, VectorOffset MIXTURE_COMPONENTSOffset) { builder.AddOffset(25, MIXTURE_COMPONENTSOffset.Value, 0); }
+  public static VectorOffset CreateMIXTURE_COMPONENTSVector(FlatBufferBuilder builder, Offset<CVRMixtureComponent>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateMIXTURE_COMPONENTSVectorBlock(FlatBufferBuilder builder, Offset<CVRMixtureComponent>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateMIXTURE_COMPONENTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<CVRMixtureComponent>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateMIXTURE_COMPONENTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<CVRMixtureComponent>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartMIXTURE_COMPONENTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<CVR> EndCVR(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<CVR>(o);
@@ -254,6 +276,8 @@ public struct CVR : IFlatbufferObject
     _o.COVERAGE_3_SIGMA_AXIS1 = this.COVERAGE_3_SIGMA_AXIS1;
     _o.COVERAGE_3_SIGMA_AXIS2 = this.COVERAGE_3_SIGMA_AXIS2;
     _o.COVERAGE_3_SIGMA_AXIS3 = this.COVERAGE_3_SIGMA_AXIS3;
+    _o.MIXTURE_COMPONENTS = new List<CVRMixtureComponentT>();
+    for (var _j = 0; _j < this.MIXTURE_COMPONENTSLength; ++_j) {_o.MIXTURE_COMPONENTS.Add(this.MIXTURE_COMPONENTS(_j).HasValue ? this.MIXTURE_COMPONENTS(_j).Value.UnPack() : null);}
   }
   public static Offset<CVR> Pack(FlatBufferBuilder builder, CVRT _o) {
     if (_o == null) return default(Offset<CVR>);
@@ -263,6 +287,12 @@ public struct CVR : IFlatbufferObject
     var _TEST_WINDOW = _o.TEST_WINDOW == null ? default(StringOffset) : builder.CreateString(_o.TEST_WINDOW);
     var _EVIDENCE = _o.EVIDENCE == null ? default(StringOffset) : builder.CreateString(_o.EVIDENCE);
     var _HISTORY_WINDOW = _o.HISTORY_WINDOW == null ? default(StringOffset) : builder.CreateString(_o.HISTORY_WINDOW);
+    var _MIXTURE_COMPONENTS = default(VectorOffset);
+    if (_o.MIXTURE_COMPONENTS != null) {
+      var __MIXTURE_COMPONENTS = new Offset<CVRMixtureComponent>[_o.MIXTURE_COMPONENTS.Count];
+      for (var _j = 0; _j < __MIXTURE_COMPONENTS.Length; ++_j) { __MIXTURE_COMPONENTS[_j] = CVRMixtureComponent.Pack(builder, _o.MIXTURE_COMPONENTS[_j]); }
+      _MIXTURE_COMPONENTS = CreateMIXTURE_COMPONENTSVector(builder, __MIXTURE_COMPONENTS);
+    }
     return CreateCVR(
       builder,
       _o.RULE,
@@ -289,7 +319,8 @@ public struct CVR : IFlatbufferObject
       _o.COVERAGE_1_SIGMA_AXIS3,
       _o.COVERAGE_3_SIGMA_AXIS1,
       _o.COVERAGE_3_SIGMA_AXIS2,
-      _o.COVERAGE_3_SIGMA_AXIS3);
+      _o.COVERAGE_3_SIGMA_AXIS3,
+      _MIXTURE_COMPONENTS);
   }
 }
 
@@ -320,6 +351,7 @@ public class CVRT
   public double COVERAGE_3_SIGMA_AXIS1 { get; set; }
   public double COVERAGE_3_SIGMA_AXIS2 { get; set; }
   public double COVERAGE_3_SIGMA_AXIS3 { get; set; }
+  public List<CVRMixtureComponentT> MIXTURE_COMPONENTS { get; set; }
 
   public CVRT() {
     this.RULE = covarianceRule.Unspecified;
@@ -347,6 +379,7 @@ public class CVRT
     this.COVERAGE_3_SIGMA_AXIS1 = Double.NaN;
     this.COVERAGE_3_SIGMA_AXIS2 = Double.NaN;
     this.COVERAGE_3_SIGMA_AXIS3 = Double.NaN;
+    this.MIXTURE_COMPONENTS = null;
   }
   public static CVRT DeserializeFromBinary(byte[] fbBuffer) {
     return CVR.GetRootAsCVR(new ByteBuffer(fbBuffer)).UnPack();
@@ -389,6 +422,7 @@ static public class CVRVerify
       && verifier.VerifyField(tablePos, 48 /*COVERAGE_3_SIGMA_AXIS1*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 50 /*COVERAGE_3_SIGMA_AXIS2*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 52 /*COVERAGE_3_SIGMA_AXIS3*/, 8 /*double*/, 8, false)
+      && verifier.VerifyVectorOfTables(tablePos, 54 /*MIXTURE_COMPONENTS*/, CVRMixtureComponentVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -432,8 +432,9 @@ pub const ENUM_VALUES_MOR_SOLID_TIDE_MODEL: [morSolidTideModel; 2] = [
     morSolidTideModel::IERS_2010,
 ];
 
-/// The ordinals and meanings of $PCF pcfSolidTideModel: PERTURBATIONS.SOLID_TIDES_MODEL absent (NONE) or
-/// "IERS 2010" (IERS_2010).
+/// The solid tide a set flies with, PERTURBATIONS.SOLID_TIDES_MODEL of its $OCM: absent (NONE) or "IERS 2010"
+/// (IERS_2010). The names of $PCF pcfSolidTideModel, not its ordinals: 0 here is 1 there, 1 here is 2 there
+/// ($PCF has UNSPECIFIED at 0).
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 #[repr(transparent)]
 pub struct morSolidTideModel(pub u8);
@@ -625,6 +626,236 @@ impl<'a> ::flatbuffers::Verifiable for morRadiationModel {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for morRadiationModel {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_MOR_ATMOSPHERE_MODEL: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_MOR_ATMOSPHERE_MODEL: u8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_MOR_ATMOSPHERE_MODEL: [morAtmosphereModel; 5] = [
+    morAtmosphereModel::THEORY,
+    morAtmosphereModel::JXX_1970,
+    morAtmosphereModel::NRLMSIS00E_2000,
+    morAtmosphereModel::DTM2020,
+    morAtmosphereModel::JB2008,
+];
+
+/// The atmosphere the drag of a set reads, PERTURBATIONS.ATMOSPHERIC_MODEL of its $OCM as the $ATM pair
+/// {MODEL, YEAR}. The ordinals are this enum's own: $PCF pcfAtmosphereFamily, named beside each, has other
+/// ordinals and no DTM2020. See "Atmosphere" above for what each may be combined with. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct morAtmosphereModel(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl morAtmosphereModel {
+    /// The theory's own: none for SGP4, {JXX, 1970} for SGP4XP and AP.
+    pub const THEORY: Self = Self(0);
+    /// {JXX, 1970}, Jacchia 1970. $PCF JACCHIA70 (8).
+    pub const JXX_1970: Self = Self(1);
+    /// {NRLMSIS00E, 2000}, NRLMSISE-00. $PCF NRLMSISE00 (1).
+    pub const NRLMSIS00E_2000: Self = Self(2);
+    /// {DTM_XX, 2020}, DTM2020. No $PCF value.
+    pub const DTM2020: Self = Self(3);
+    /// {JB08, 2008}, Jacchia-Bowman 2008. $PCF JB2008 (6).
+    pub const JB2008: Self = Self(4);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::THEORY,
+        Self::JXX_1970,
+        Self::NRLMSIS00E_2000,
+        Self::DTM2020,
+        Self::JB2008,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::THEORY => Some("THEORY"),
+            Self::JXX_1970 => Some("JXX_1970"),
+            Self::NRLMSIS00E_2000 => Some("NRLMSIS00E_2000"),
+            Self::DTM2020 => Some("DTM2020"),
+            Self::JB2008 => Some("JB2008"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for morAtmosphereModel {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for morAtmosphereModel {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for morAtmosphereModel {
+    type Output = morAtmosphereModel;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for morAtmosphereModel {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for morAtmosphereModel {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for morAtmosphereModel {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_MOR_WEATHER_SOURCE: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_MOR_WEATHER_SOURCE: u8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_MOR_WEATHER_SOURCE: [morWeatherSource; 5] = [
+    morWeatherSource::UNSPECIFIED,
+    morWeatherSource::CONSTANT,
+    morWeatherSource::RECORDS,
+    morWeatherSource::THEORY_FLUX_MODEL,
+    morWeatherSource::NONE,
+];
+
+/// The ordinals and meanings of $PCF pcfWeatherSource, one for one: PERTURBATIONS.WEATHER_SOURCE of the $OCM,
+/// but for UNSPECIFIED. Append new values only, with $PCF's.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct morWeatherSource(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl morWeatherSource {
+    /// Not stated: the theory's own, which the $OCM states as NONE for SGP4 and THEORY_FLUX_MODEL for SGP4XP and
+    /// AP.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// One set of fixed values for the whole arc. A record has no place for the values: never written, refused.
+    pub const CONSTANT: Self = Self(1);
+    /// The daily rows of the asset's $DPM DPMAsset.SPACE_WEATHER.
+    pub const RECORDS: Self = Self(2);
+    /// The theory's own generic flux model (SGP4XP and AP).
+    pub const THEORY_FLUX_MODEL: Self = Self(3);
+    /// No drag weather: SGP4's BSTAR.
+    pub const NONE: Self = Self(4);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::CONSTANT,
+        Self::RECORDS,
+        Self::THEORY_FLUX_MODEL,
+        Self::NONE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::CONSTANT => Some("CONSTANT"),
+            Self::RECORDS => Some("RECORDS"),
+            Self::THEORY_FLUX_MODEL => Some("THEORY_FLUX_MODEL"),
+            Self::NONE => Some("NONE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for morWeatherSource {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for morWeatherSource {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for morWeatherSource {
+    type Output = morWeatherSource;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for morWeatherSource {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for morWeatherSource {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for morWeatherSource {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_MOR_WINDOW_STATUS: u8 = 0;
@@ -1819,6 +2050,13 @@ impl<'a> MOR<'a> {
     pub const VT_COV_CALIBRATION_REFERENCE: ::flatbuffers::VOffsetT = 92;
     pub const VT_COV_FACTOR: ::flatbuffers::VOffsetT = 94;
     pub const VT_COV_FACTOR_ENCODING: ::flatbuffers::VOffsetT = 96;
+    pub const VT_ATMOSPHERE_MODEL: ::flatbuffers::VOffsetT = 98;
+    pub const VT_WEATHER_SOURCE: ::flatbuffers::VOffsetT = 100;
+    pub const VT_DENSITY_CORRECTION_ID: ::flatbuffers::VOffsetT = 102;
+    pub const VT_SEED_EPOCH_UNIX_US: ::flatbuffers::VOffsetT = 104;
+    pub const VT_DENSITY_SENSITIVITY_KM_PER_DAY2: ::flatbuffers::VOffsetT = 106;
+    pub const VT_COV_SCALE_MIN: ::flatbuffers::VOffsetT = 108;
+    pub const VT_COV_SCALE_MAX: ::flatbuffers::VOffsetT = 110;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1831,6 +2069,10 @@ impl<'a> MOR<'a> {
         args: &'args MORArgs<'args>
     ) -> ::flatbuffers::WIPOffset<MOR<'bldr>> {
         let mut builder = MORBuilder::new(_fbb);
+        builder.add_COV_SCALE_MAX(args.COV_SCALE_MAX);
+        builder.add_COV_SCALE_MIN(args.COV_SCALE_MIN);
+        builder.add_DENSITY_SENSITIVITY_KM_PER_DAY2(args.DENSITY_SENSITIVITY_KM_PER_DAY2);
+        builder.add_SEED_EPOCH_UNIX_US(args.SEED_EPOCH_UNIX_US);
         builder.add_ECOM2_Y0(args.ECOM2_Y0);
         builder.add_MEAN_MOTION_DDOT(args.MEAN_MOTION_DDOT);
         builder.add_MEAN_MOTION_DOT(args.MEAN_MOTION_DOT);
@@ -1866,7 +2108,10 @@ impl<'a> MOR<'a> {
         if let Some(x) = args.ORIGINATOR { builder.add_ORIGINATOR(x); }
         if let Some(x) = args.INTERNATIONAL_DESIGNATOR { builder.add_INTERNATIONAL_DESIGNATOR(x); }
         builder.add_NORAD_CAT_ID(args.NORAD_CAT_ID);
+        builder.add_DENSITY_CORRECTION_ID(args.DENSITY_CORRECTION_ID);
         builder.add_COV_REALISM_ID(args.COV_REALISM_ID);
+        builder.add_WEATHER_SOURCE(args.WEATHER_SOURCE);
+        builder.add_ATMOSPHERE_MODEL(args.ATMOSPHERE_MODEL);
         builder.add_COV_FACTOR_ENCODING(args.COV_FACTOR_ENCODING);
         builder.add_MESSAGE_STATUS(args.MESSAGE_STATUS);
         builder.add_SOLAR_RAD_PRESSURE(args.SOLAR_RAD_PRESSURE);
@@ -1953,6 +2198,13 @@ impl<'a> MOR<'a> {
             x.into_iter().collect()
         });
         let COV_FACTOR_ENCODING = self.COV_FACTOR_ENCODING();
+        let ATMOSPHERE_MODEL = self.ATMOSPHERE_MODEL();
+        let WEATHER_SOURCE = self.WEATHER_SOURCE();
+        let DENSITY_CORRECTION_ID = self.DENSITY_CORRECTION_ID();
+        let SEED_EPOCH_UNIX_US = self.SEED_EPOCH_UNIX_US();
+        let DENSITY_SENSITIVITY_KM_PER_DAY2 = self.DENSITY_SENSITIVITY_KM_PER_DAY2();
+        let COV_SCALE_MIN = self.COV_SCALE_MIN();
+        let COV_SCALE_MAX = self.COV_SCALE_MAX();
         MORT {
             NORAD_CAT_ID,
             INTERNATIONAL_DESIGNATOR,
@@ -2001,6 +2253,13 @@ impl<'a> MOR<'a> {
             COV_CALIBRATION_REFERENCE,
             COV_FACTOR,
             COV_FACTOR_ENCODING,
+            ATMOSPHERE_MODEL,
+            WEATHER_SOURCE,
+            DENSITY_CORRECTION_ID,
+            SEED_EPOCH_UNIX_US,
+            DENSITY_SENSITIVITY_KM_PER_DAY2,
+            COV_SCALE_MIN,
+            COV_SCALE_MAX,
         }
     }
 
@@ -2456,6 +2715,80 @@ impl<'a> MOR<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<morCovFactorFormat>(MOR::VT_COV_FACTOR_ENCODING, Some(morCovFactorFormat::NONE)).unwrap()}
     }
+
+    /// The atmosphere the set's drag reads. THEORY: the theory's own.
+    #[inline]
+    pub fn ATMOSPHERE_MODEL(&self) -> morAtmosphereModel {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<morAtmosphereModel>(MOR::VT_ATMOSPHERE_MODEL, Some(morAtmosphereModel::THEORY)).unwrap()}
+    }
+
+    /// Where the space weather behind the drag comes from. UNSPECIFIED: the theory's own; RECORDS: the asset's
+    /// $DPM DPMAsset.SPACE_WEATHER, without which the record cannot be flown.
+    #[inline]
+    pub fn WEATHER_SOURCE(&self) -> morWeatherSource {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<morWeatherSource>(MOR::VT_WEATHER_SOURCE, Some(morWeatherSource::UNSPECIFIED)).unwrap()}
+    }
+
+    /// The density correction the set flies under, among its asset's $DPM DPMAsset.DENSITY_CORRECTIONS, by ID;
+    /// 0: none. A record whose ID the asset does not list is refused, never flown uncorrected.
+    #[inline]
+    pub fn DENSITY_CORRECTION_ID(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(MOR::VT_DENSITY_CORRECTION_ID, Some(0)).unwrap()}
+    }
+
+    /// Epoch of the element set this set was made from ($OCM SEED_SETS EPOCH), in the form of EPOCH_UNIX_US: the
+    /// age of the source set at a time t is t minus this. -9223372036854775807 is a sentinel meaning not stated,
+    /// as for OD_EPOCH_UNIX_US.
+    #[inline]
+    pub fn SEED_EPOCH_UNIX_US(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(MOR::VT_SEED_EPOCH_UNIX_US, Some(-9223372036854775807)).unwrap()}
+    }
+
+    /// How far a shift of the density moves the object along its track, km/day**2 per unit s, s = ln(rho /
+    /// rho_model) the dimensionless log-density shift: at D days after the start of the rate errors
+    /// (COV_PROPAGATION.NOISE_START_MINUTES after EPOCH_UNIX_US; EPOCH_UNIX_US itself without COV_PROPAGATION) a
+    /// constant shift s moves the object by DENSITY_SENSITIVITY_KM_PER_DAY2 * s * D**2 km along V of the UVW axes
+    /// (in-track, ahead positive), and by nothing before that start. The 1/2 of a constant acceleration is in the
+    /// value. It is the sensitivity alone: the sigma of s is NOT multiplied in; whoever forecasts the density
+    /// supplies it, once for all objects, because the shift is common to them. NaN when not stated.
+    #[inline]
+    pub fn DENSITY_SENSITIVITY_KM_PER_DAY2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MOR::VT_DENSITY_SENSITIVITY_KM_PER_DAY2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Least and greatest factor to multiply this covariance by to make it realistic ($OCM OCMCovarianceBlock,
+    /// CCSDS 502.0-B-3 COV_SCALE_MIN and COV_SCALE_MAX), dimensionless, on variances; the covariance here has
+    /// neither applied. NaN when not stated.
+    #[inline]
+    pub fn COV_SCALE_MIN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MOR::VT_COV_SCALE_MIN, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn COV_SCALE_MAX(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MOR::VT_COV_SCALE_MAX, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MOR<'_> {
@@ -2511,6 +2844,13 @@ impl ::flatbuffers::Verifiable for MOR<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("COV_CALIBRATION_REFERENCE", Self::VT_COV_CALIBRATION_REFERENCE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("COV_FACTOR", Self::VT_COV_FACTOR, false)?
             .visit_field::<morCovFactorFormat>("COV_FACTOR_ENCODING", Self::VT_COV_FACTOR_ENCODING, false)?
+            .visit_field::<morAtmosphereModel>("ATMOSPHERE_MODEL", Self::VT_ATMOSPHERE_MODEL, false)?
+            .visit_field::<morWeatherSource>("WEATHER_SOURCE", Self::VT_WEATHER_SOURCE, false)?
+            .visit_field::<u16>("DENSITY_CORRECTION_ID", Self::VT_DENSITY_CORRECTION_ID, false)?
+            .visit_field::<i64>("SEED_EPOCH_UNIX_US", Self::VT_SEED_EPOCH_UNIX_US, false)?
+            .visit_field::<f64>("DENSITY_SENSITIVITY_KM_PER_DAY2", Self::VT_DENSITY_SENSITIVITY_KM_PER_DAY2, false)?
+            .visit_field::<f64>("COV_SCALE_MIN", Self::VT_COV_SCALE_MIN, false)?
+            .visit_field::<f64>("COV_SCALE_MAX", Self::VT_COV_SCALE_MAX, false)?
             .finish();
         Ok(())
     }
@@ -2564,6 +2904,13 @@ pub struct MORArgs<'a> {
     pub COV_CALIBRATION_REFERENCE: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub COV_FACTOR: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
     pub COV_FACTOR_ENCODING: morCovFactorFormat,
+    pub ATMOSPHERE_MODEL: morAtmosphereModel,
+    pub WEATHER_SOURCE: morWeatherSource,
+    pub DENSITY_CORRECTION_ID: u16,
+    pub SEED_EPOCH_UNIX_US: i64,
+    pub DENSITY_SENSITIVITY_KM_PER_DAY2: f64,
+    pub COV_SCALE_MIN: f64,
+    pub COV_SCALE_MAX: f64,
 }
 
 impl<'a> Default for MORArgs<'a> {
@@ -2617,6 +2964,13 @@ impl<'a> Default for MORArgs<'a> {
             COV_CALIBRATION_REFERENCE: None,
             COV_FACTOR: None,
             COV_FACTOR_ENCODING: morCovFactorFormat::NONE,
+            ATMOSPHERE_MODEL: morAtmosphereModel::THEORY,
+            WEATHER_SOURCE: morWeatherSource::UNSPECIFIED,
+            DENSITY_CORRECTION_ID: 0,
+            SEED_EPOCH_UNIX_US: -9223372036854775807,
+            DENSITY_SENSITIVITY_KM_PER_DAY2: f64::NAN,
+            COV_SCALE_MIN: f64::NAN,
+            COV_SCALE_MAX: f64::NAN,
         }
     }
 }
@@ -2863,6 +3217,41 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MORBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ATMOSPHERE_MODEL(&mut self, ATMOSPHERE_MODEL: morAtmosphereModel) {
+        self.fbb_.push_slot::<morAtmosphereModel>(MOR::VT_ATMOSPHERE_MODEL, ATMOSPHERE_MODEL, morAtmosphereModel::THEORY);
+    }
+
+    #[inline]
+    pub fn add_WEATHER_SOURCE(&mut self, WEATHER_SOURCE: morWeatherSource) {
+        self.fbb_.push_slot::<morWeatherSource>(MOR::VT_WEATHER_SOURCE, WEATHER_SOURCE, morWeatherSource::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_DENSITY_CORRECTION_ID(&mut self, DENSITY_CORRECTION_ID: u16) {
+        self.fbb_.push_slot::<u16>(MOR::VT_DENSITY_CORRECTION_ID, DENSITY_CORRECTION_ID, 0);
+    }
+
+    #[inline]
+    pub fn add_SEED_EPOCH_UNIX_US(&mut self, SEED_EPOCH_UNIX_US: i64) {
+        self.fbb_.push_slot::<i64>(MOR::VT_SEED_EPOCH_UNIX_US, SEED_EPOCH_UNIX_US, -9223372036854775807);
+    }
+
+    #[inline]
+    pub fn add_DENSITY_SENSITIVITY_KM_PER_DAY2(&mut self, DENSITY_SENSITIVITY_KM_PER_DAY2: f64) {
+        self.fbb_.push_slot::<f64>(MOR::VT_DENSITY_SENSITIVITY_KM_PER_DAY2, DENSITY_SENSITIVITY_KM_PER_DAY2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_COV_SCALE_MIN(&mut self, COV_SCALE_MIN: f64) {
+        self.fbb_.push_slot::<f64>(MOR::VT_COV_SCALE_MIN, COV_SCALE_MIN, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_COV_SCALE_MAX(&mut self, COV_SCALE_MAX: f64) {
+        self.fbb_.push_slot::<f64>(MOR::VT_COV_SCALE_MAX, COV_SCALE_MAX, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MORBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MORBuilder {
@@ -2928,6 +3317,13 @@ impl ::core::fmt::Debug for MOR<'_> {
         ds.field("COV_CALIBRATION_REFERENCE", &self.COV_CALIBRATION_REFERENCE());
         ds.field("COV_FACTOR", &self.COV_FACTOR());
         ds.field("COV_FACTOR_ENCODING", &self.COV_FACTOR_ENCODING());
+        ds.field("ATMOSPHERE_MODEL", &self.ATMOSPHERE_MODEL());
+        ds.field("WEATHER_SOURCE", &self.WEATHER_SOURCE());
+        ds.field("DENSITY_CORRECTION_ID", &self.DENSITY_CORRECTION_ID());
+        ds.field("SEED_EPOCH_UNIX_US", &self.SEED_EPOCH_UNIX_US());
+        ds.field("DENSITY_SENSITIVITY_KM_PER_DAY2", &self.DENSITY_SENSITIVITY_KM_PER_DAY2());
+        ds.field("COV_SCALE_MIN", &self.COV_SCALE_MIN());
+        ds.field("COV_SCALE_MAX", &self.COV_SCALE_MAX());
         ds.finish()
     }
 }
@@ -2982,6 +3378,13 @@ pub struct MORT {
     pub COV_CALIBRATION_REFERENCE: Option<alloc::string::String>,
     pub COV_FACTOR: Option<alloc::vec::Vec<u8>>,
     pub COV_FACTOR_ENCODING: morCovFactorFormat,
+    pub ATMOSPHERE_MODEL: morAtmosphereModel,
+    pub WEATHER_SOURCE: morWeatherSource,
+    pub DENSITY_CORRECTION_ID: u16,
+    pub SEED_EPOCH_UNIX_US: i64,
+    pub DENSITY_SENSITIVITY_KM_PER_DAY2: f64,
+    pub COV_SCALE_MIN: f64,
+    pub COV_SCALE_MAX: f64,
 }
 
 impl Default for MORT {
@@ -3034,6 +3437,13 @@ impl Default for MORT {
             COV_CALIBRATION_REFERENCE: None,
             COV_FACTOR: None,
             COV_FACTOR_ENCODING: morCovFactorFormat::NONE,
+            ATMOSPHERE_MODEL: morAtmosphereModel::THEORY,
+            WEATHER_SOURCE: morWeatherSource::UNSPECIFIED,
+            DENSITY_CORRECTION_ID: 0,
+            SEED_EPOCH_UNIX_US: -9223372036854775807,
+            DENSITY_SENSITIVITY_KM_PER_DAY2: f64::NAN,
+            COV_SCALE_MIN: f64::NAN,
+            COV_SCALE_MAX: f64::NAN,
         }
     }
 }
@@ -3113,6 +3523,13 @@ impl MORT {
             _fbb.create_vector(x)
         });
         let COV_FACTOR_ENCODING = self.COV_FACTOR_ENCODING;
+        let ATMOSPHERE_MODEL = self.ATMOSPHERE_MODEL;
+        let WEATHER_SOURCE = self.WEATHER_SOURCE;
+        let DENSITY_CORRECTION_ID = self.DENSITY_CORRECTION_ID;
+        let SEED_EPOCH_UNIX_US = self.SEED_EPOCH_UNIX_US;
+        let DENSITY_SENSITIVITY_KM_PER_DAY2 = self.DENSITY_SENSITIVITY_KM_PER_DAY2;
+        let COV_SCALE_MIN = self.COV_SCALE_MIN;
+        let COV_SCALE_MAX = self.COV_SCALE_MAX;
         MOR::create(_fbb, &MORArgs{
             NORAD_CAT_ID,
             INTERNATIONAL_DESIGNATOR,
@@ -3161,6 +3578,13 @@ impl MORT {
             COV_CALIBRATION_REFERENCE,
             COV_FACTOR,
             COV_FACTOR_ENCODING,
+            ATMOSPHERE_MODEL,
+            WEATHER_SOURCE,
+            DENSITY_CORRECTION_ID,
+            SEED_EPOCH_UNIX_US,
+            DENSITY_SENSITIVITY_KM_PER_DAY2,
+            COV_SCALE_MIN,
+            COV_SCALE_MAX,
         })
     }
 }

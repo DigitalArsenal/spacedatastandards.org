@@ -1,6 +1,7 @@
 export * from './covarianceCalibration.js';
 export * from './covarianceRule.js';
 export * from './CVR.js';
+export * from './CVRMixtureComponent.js';
 export * from './ERM.js';
 export * from './ERMAccumulator.js';
 export * from './ERMAccumulatorStratum.js';

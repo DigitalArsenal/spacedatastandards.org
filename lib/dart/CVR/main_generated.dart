@@ -89,6 +89,92 @@ class _covarianceRuleReader extends fb.Reader<covarianceRule> {
       covarianceRule.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  One Gaussian of a mixture that states heavier tails than the covariance
+///  alone (CVR MIXTURE_COMPONENTS).
+class CVRMixtureComponent {
+  CVRMixtureComponent._(this._bc, this._bcOffset);
+  factory CVRMixtureComponent(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<CVRMixtureComponent> reader = _CVRMixtureComponentReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The component's share of the probability, dimensionless: above 0, at most
+  ///  1. The weights of one mixture sum to 1.
+  double get WEIGHT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  ///  Factor on the covariance for this component, dimensionless, above 0. It
+  ///  multiplies variances, as SCALE_FACTOR does, not sigmas.
+  double get SCALE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+
+  @override
+  String toString() {
+    return 'CVRMixtureComponent{WEIGHT: ${WEIGHT}, SCALE: ${SCALE}}';
+  }
+}
+
+class _CVRMixtureComponentReader extends fb.TableReader<CVRMixtureComponent> {
+  const _CVRMixtureComponentReader();
+
+  @override
+  CVRMixtureComponent createObject(fb.BufferContext bc, int offset) =>
+    CVRMixtureComponent._(bc, offset);
+}
+
+class CVRMixtureComponentBuilder {
+  CVRMixtureComponentBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(2);
+  }
+
+  int addWeight(double? WEIGHT) {
+    fbBuilder.addFloat64(0, WEIGHT);
+    return fbBuilder.offset;
+  }
+  int addScale(double? SCALE) {
+    fbBuilder.addFloat64(1, SCALE);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class CVRMixtureComponentObjectBuilder extends fb.ObjectBuilder {
+  final double? _WEIGHT;
+  final double? _SCALE;
+
+  CVRMixtureComponentObjectBuilder({
+    double? WEIGHT,
+    double? SCALE,
+  })
+      : _WEIGHT = WEIGHT,
+        _SCALE = SCALE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(2);
+    fbBuilder.addFloat64(0, _WEIGHT);
+    fbBuilder.addFloat64(1, _SCALE);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Covariance Realism
 class CVR {
   CVR._(this._bc, this._bcOffset);
@@ -201,10 +287,24 @@ class CVR {
   double get coverage3SigmaAxis2 => COVERAGE_3_SIGMA_AXIS2;
   double get COVERAGE_3_SIGMA_AXIS3 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 52, double.nan);
   double get coverage3SigmaAxis3 => COVERAGE_3_SIGMA_AXIS3;
+  ///  The error distribution as a mixture of Gaussians about the same mean, for
+  ///  errors with heavier tails than one Gaussian: with P the covariance as the
+  ///  record carries it, SCALE_FACTOR already in it, and at the time it is used,
+  ///  the density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of
+  ///  objects 1 and 2 with independent errors is then
+  ///  Pc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with
+  ///  w_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component
+  ///  of WEIGHT 1 and SCALE 1. The mixture's own covariance is
+  ///  (sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test
+  ///  figures above are those of P. Empty: one Gaussian, N(0, P). A reader
+  ///  refuses a mixture whose weights do not sum to 1 within 1e-9, or with a
+  ///  WEIGHT or SCALE that is not finite and above 0.
+  List<CVRMixtureComponent>? get MIXTURE_COMPONENTS => const fb.ListReader<CVRMixtureComponent>(CVRMixtureComponent.reader).vTableGetNullable(_bc, _bcOffset, 54);
+  List<CVRMixtureComponent>? get mixtureComponents => MIXTURE_COMPONENTS;
 
   @override
   String toString() {
-    return 'CVR{RULE: ${RULE}, modelId: ${modelId}, REGIME: ${REGIME}, ageDays: ${ageDays}, horizonDays: ${horizonDays}, measuredLineage: ${measuredLineage}, testWindow: ${testWindow}, meanD2Over3: ${meanD2Over3}, coverage95: ${coverage95}, SAMPLES: ${SAMPLES}, OBJECTS: ${OBJECTS}, scaleFactor: ${scaleFactor}, CALIBRATION: ${CALIBRATION}, EVIDENCE: ${EVIDENCE}, historySamples: ${historySamples}, historySets: ${historySets}, historyWindow: ${historyWindow}, shrinkageWeight: ${shrinkageWeight}, truthEpochs: ${truthEpochs}, coverage1SigmaAxis1: ${coverage1SigmaAxis1}, coverage1SigmaAxis2: ${coverage1SigmaAxis2}, coverage1SigmaAxis3: ${coverage1SigmaAxis3}, coverage3SigmaAxis1: ${coverage3SigmaAxis1}, coverage3SigmaAxis2: ${coverage3SigmaAxis2}, coverage3SigmaAxis3: ${coverage3SigmaAxis3}}';
+    return 'CVR{RULE: ${RULE}, modelId: ${modelId}, REGIME: ${REGIME}, ageDays: ${ageDays}, horizonDays: ${horizonDays}, measuredLineage: ${measuredLineage}, testWindow: ${testWindow}, meanD2Over3: ${meanD2Over3}, coverage95: ${coverage95}, SAMPLES: ${SAMPLES}, OBJECTS: ${OBJECTS}, scaleFactor: ${scaleFactor}, CALIBRATION: ${CALIBRATION}, EVIDENCE: ${EVIDENCE}, historySamples: ${historySamples}, historySets: ${historySets}, historyWindow: ${historyWindow}, shrinkageWeight: ${shrinkageWeight}, truthEpochs: ${truthEpochs}, coverage1SigmaAxis1: ${coverage1SigmaAxis1}, coverage1SigmaAxis2: ${coverage1SigmaAxis2}, coverage1SigmaAxis3: ${coverage1SigmaAxis3}, coverage3SigmaAxis1: ${coverage3SigmaAxis1}, coverage3SigmaAxis2: ${coverage3SigmaAxis2}, coverage3SigmaAxis3: ${coverage3SigmaAxis3}, mixtureComponents: ${mixtureComponents}}';
   }
 }
 
@@ -222,7 +322,7 @@ class CVRBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(25);
+    fbBuilder.startTable(26);
   }
 
   int addRule(covarianceRule? RULE) {
@@ -325,6 +425,10 @@ class CVRBuilder {
     fbBuilder.addFloat64(24, COVERAGE_3_SIGMA_AXIS3);
     return fbBuilder.offset;
   }
+  int addMixtureComponentsOffset(int? offset) {
+    fbBuilder.addOffset(25, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -357,6 +461,7 @@ class CVRObjectBuilder extends fb.ObjectBuilder {
   final double? _COVERAGE_3_SIGMA_AXIS1;
   final double? _COVERAGE_3_SIGMA_AXIS2;
   final double? _COVERAGE_3_SIGMA_AXIS3;
+  final List<CVRMixtureComponentObjectBuilder>? _MIXTURE_COMPONENTS;
 
   CVRObjectBuilder({
     covarianceRule? RULE,
@@ -403,6 +508,8 @@ class CVRObjectBuilder extends fb.ObjectBuilder {
     double? coverage3SigmaAxis2,
     double? COVERAGE_3_SIGMA_AXIS3,
     double? coverage3SigmaAxis3,
+    List<CVRMixtureComponentObjectBuilder>? MIXTURE_COMPONENTS,
+    List<CVRMixtureComponentObjectBuilder>? mixtureComponents,
   })
       : _RULE = RULE,
         _MODEL_ID = modelId ?? MODEL_ID,
@@ -428,7 +535,8 @@ class CVRObjectBuilder extends fb.ObjectBuilder {
         _COVERAGE_1_SIGMA_AXIS3 = coverage1SigmaAxis3 ?? COVERAGE_1_SIGMA_AXIS3,
         _COVERAGE_3_SIGMA_AXIS1 = coverage3SigmaAxis1 ?? COVERAGE_3_SIGMA_AXIS1,
         _COVERAGE_3_SIGMA_AXIS2 = coverage3SigmaAxis2 ?? COVERAGE_3_SIGMA_AXIS2,
-        _COVERAGE_3_SIGMA_AXIS3 = coverage3SigmaAxis3 ?? COVERAGE_3_SIGMA_AXIS3;
+        _COVERAGE_3_SIGMA_AXIS3 = coverage3SigmaAxis3 ?? COVERAGE_3_SIGMA_AXIS3,
+        _MIXTURE_COMPONENTS = mixtureComponents ?? MIXTURE_COMPONENTS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -445,7 +553,9 @@ class CVRObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_EVIDENCE!);
     final int? HISTORY_WINDOWOffset = _HISTORY_WINDOW == null ? null
         : fbBuilder.writeString(_HISTORY_WINDOW!);
-    fbBuilder.startTable(25);
+    final int? MIXTURE_COMPONENTSOffset = _MIXTURE_COMPONENTS == null ? null
+        : fbBuilder.writeList(_MIXTURE_COMPONENTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(26);
     fbBuilder.addInt8(0, _RULE?.value);
     fbBuilder.addOffset(1, MODEL_IDOffset);
     fbBuilder.addOffset(2, REGIMEOffset);
@@ -471,6 +581,7 @@ class CVRObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(22, _COVERAGE_3_SIGMA_AXIS1);
     fbBuilder.addFloat64(23, _COVERAGE_3_SIGMA_AXIS2);
     fbBuilder.addFloat64(24, _COVERAGE_3_SIGMA_AXIS3);
+    fbBuilder.addOffset(25, MIXTURE_COMPONENTSOffset);
     return fbBuilder.endTable();
   }
 

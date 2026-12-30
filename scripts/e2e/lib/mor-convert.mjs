@@ -1,12 +1,14 @@
 // The $MOR <-> $OCM conversion that schema/MOR/main.fbs states, written once for the E2E and for size
 // measurements. `O` is a bundle of the generated OCM bindings (object API classes), `M` of the MOR bindings.
 //
-//   expand(M-object, asset, O)            -> { ocm: OCMT, fallback: MPET | null }
+//   expand(M-object, asset, O)            -> { ocm: OCMT, fallback: MPET | null, beside: the stated fields an $OCM has no place for }
 //   reduce(OCMT, asset, O, M)             -> { mor: MORT | null, dropped: [path], problems: [path] }
 //   encode(fb, M, MORT)                   -> Uint8Array, size-prefixed $MOR, only stated fields written
 //
 // `asset` is the publication's statement for the asset that carries the record: { provenance: PVN object or
-// null, build: DPMDerivedBuild-like object or null, recordDigest(mor) -> number[] (the builder's rule) }.
+// null, build: DPMDerivedBuild-like object or null, recordDigest(mor) -> number[] (the builder's rule),
+// realismModels: DPMRealismModel-like list, spaceWeather: SPW object list, weatherTexts: { SW_DATA_SOURCE, SW_DATA_EPOCH,
+// SW_INTERP_METHOD }, densityCorrections: DPMDensityCorrection-like list }; every member may be absent.
 
 import { MOR_COV_FACTOR_FORMAT, decodeCovFactor, encodeCovFactor } from './mor-cov-factor.mjs';
 export { MOR_COV_FACTOR_FORMAT, decodeCovFactor, encodeCovFactor };
@@ -23,6 +25,14 @@ export const SRP_TEXT = {
   3: 'SPHERE (AGOM) THROUGH THE OUTPUT MAP, CYLINDRICAL SHADOW OVER THE STEP, AND ECOM2 Y0 (ARNOLD ET AL. 2015)',
 };
 export const TIDE_TEXT = { 1: 'IERS 2010' };
+/// morAtmosphereModel -> the $ATM pair of its $OCM: [AtmosphericModelFamily name, YEAR]; THEORY is the theory's own.
+export const ATMOSPHERE = { 1: ['JXX', 1970], 2: ['NRLMSIS00E', 2000], 3: ['DTM_XX', 2020], 4: ['JB08', 2008] };
+/// morWeatherSource, the ordinals of $PCF pcfWeatherSource.
+export const WEATHER = { UNSPECIFIED: 0, CONSTANT: 1, RECORDS: 2, THEORY_FLUX_MODEL: 3, NONE: 4 };
+const NRLMSISE00 = 2;
+const SW_TEXTS = ['SW_DATA_SOURCE', 'SW_DATA_EPOCH', 'SW_INTERP_METHOD'];
+/// The fields of a record its $OCM has no place for (they belong to an OCMCovarianceBlock there).
+const BESIDE = ['DENSITY_SENSITIVITY_KM_PER_DAY2', 'COV_SCALE_MIN', 'COV_SCALE_MAX'];
 const DAY_US = 86400000000n;
 export const NOT_STATED_US = -9223372036854775807n;
 export const KIND = { FULL: 0, ROWS_ONLY: 1 };
@@ -87,6 +97,35 @@ function frame(O, ofEpoch) {
 const gravityText = (m) => GRAVITY_TEXT[m.GRAVITY_FIELD] ?? (m.MEAN_ELEMENT_THEORY === THEORY.SGP4 ? 'WGS-72' : 'EGM-96');
 
 // ---- expansion ---------------------------------------------------------------------------------------------------
+/// What a reader refuses in a record's atmosphere (schema/MOR/main.fbs "Atmosphere").
+function invalidAtmosphere(m) {
+  const model = m.ATMOSPHERE_MODEL, source = m.WEATHER_SOURCE, sgp4 = m.MEAN_ELEMENT_THEORY === THEORY.SGP4;
+  const out = [];
+  if (model !== 0 && !(model in ATMOSPHERE)) out.push(`ATMOSPHERE_MODEL ${model} unknown`);
+  if (!Object.values(WEATHER).includes(source)) out.push(`WEATHER_SOURCE ${source} unknown`);
+  if (out.length > 0) return out;
+  const theoryOwn = (model === 0 && (source === WEATHER.UNSPECIFIED || source === (sgp4 ? WEATHER.NONE : WEATHER.THEORY_FLUX_MODEL)))
+    || (model === 1 && !sgp4 && source === WEATHER.THEORY_FLUX_MODEL);
+  const onRows = m.MEAN_ELEMENT_THEORY === THEORY.AP && model !== 0 && source === WEATHER.RECORDS;
+  if (!theoryOwn && !onRows) out.push(`ATMOSPHERE_MODEL ${model} with WEATHER_SOURCE ${source} is not a stated combination`);
+  if (m.DENSITY_CORRECTION_ID > 0 && !(onRows && model === NRLMSISE00)) out.push('DENSITY_CORRECTION_ID without NRLMSISE-00 on daily rows');
+  return out;
+}
+/// The rows and the correction a record names in its asset, or why it cannot be flown.
+function atmosphereOf(m, asset) {
+  const missing = [];
+  const rows = m.WEATHER_SOURCE === WEATHER.RECORDS ? asset?.spaceWeather ?? [] : null;
+  if (rows && rows.length === 0) missing.push('WEATHER_SOURCE RECORDS without the asset SPACE_WEATHER');
+  let correction = null;
+  if (m.DENSITY_CORRECTION_ID > 0) {
+    const list = asset?.densityCorrections ?? [], ids = list.map((x) => x.ID);
+    correction = list.find((x) => x.ID === m.DENSITY_CORRECTION_ID) ?? null;
+    if (ids.some((id) => id < 1) || new Set(ids).size !== ids.length) missing.push('the asset DENSITY_CORRECTIONS repeats an ID or has one below 1');
+    else if (!correction) missing.push(`DENSITY_CORRECTION_ID ${m.DENSITY_CORRECTION_ID} not in the asset`);
+    else if (correction.KIND !== 1 || !correction.CID || correction.NODE_TIMES_MS.length === 0 || correction.NODE_TIMES_MS.length !== correction.NODE_LOG_DENSITY_SCALE_DIMENSIONLESS.length) missing.push(`the asset's density correction ${m.DENSITY_CORRECTION_ID} is not complete`);
+  }
+  return { rows, correction, missing };
+}
 /// What a reader refuses in a record (schema/MOR/main.fbs "Validity"), and a ROWS_ONLY record's own rules.
 export function invalid(m) {
   const out = [];
@@ -97,6 +136,7 @@ export function invalid(m) {
     if (i > 0 && !(w[i - 1].EPOCH_MID_SECONDS + w[i - 1].EPOCH_HALF_SPAN <= w[i].EPOCH_MID_SECONDS - w[i].EPOCH_HALF_SPAN)) out.push(`WINDOWS[${i}] out of order or overlapping`);
   }
   if (m.FALLBACK && (m.FALLBACK.ENTITY_ID != null || m.FALLBACK.TARGETER != null)) out.push('FALLBACK states an ENTITY_ID or a TARGETER');
+  out.push(...invalidAtmosphere(m));
   if (m.RECORD_KIND === KIND.ROWS_ONLY) {
     if (w.length === 0 || BigInt(m.WINDOW_RECORD_CHECK ?? 0) === 0n) out.push('ROWS_ONLY without WINDOWS or WINDOW_RECORD_CHECK');
     if (![THEORY.SGP4, THEORY.SGP4XP, THEORY.AP].includes(m.MEAN_ELEMENT_THEORY)) out.push('ROWS_ONLY without a theory');
@@ -135,6 +175,8 @@ export function expand(m, asset, O) {
   const { cov, note } = m.RECORD_KIND === KIND.FULL ? covarianceOf(m) : { cov: [], note: null };
   // COV_FLOOR governs; an $OCM can state the floor only through PRODUCER, so a contradicting asset text is refused
   if (cov.length > 0 && asset?.provenance && floorOf(asset.provenance.PRODUCER) !== m.COV_FLOOR) refused.push('COV_FLOOR differs from the asset PRODUCER');
+  const { rows, correction, missing } = atmosphereOf(m, asset);
+  refused.push(...missing);
   if (refused.length > 0) return { ocm: null, fallback: null, refused, unresolved: [] };
   const unresolved = note ? [note] : [];
   const sgp4 = m.MEAN_ELEMENT_THEORY === THEORY.SGP4, ofEpoch = ofEpochFrame(m), text = epochText(m.EPOCH_UNIX_US);
@@ -161,13 +203,25 @@ export function expand(m, asset, O) {
   pt.SOLID_TIDES_MODEL = TIDE_TEXT[m.SOLID_TIDES_MODEL] ?? null;
   pt.SOLAR_RAD_PRESSURE = SRP_TEXT[m.SOLAR_RAD_PRESSURE] ?? null;
   pt.DENSITY_CORRECTION = O.pcfDensityCorrection.NONE;
+  if (correction) {
+    pt.DENSITY_CORRECTION = correction.KIND;
+    pt.DENSITY_CORRECTION_CID = correction.CID;
+    pt.DENSITY_CORRECTION_NODE_TIMES_MS = [...correction.NODE_TIMES_MS];
+    pt.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS = [...correction.NODE_LOG_DENSITY_SCALE_DIMENSIONLESS];
+  }
   if (sgp4) pt.WEATHER_SOURCE = O.pcfWeatherSource.NONE;
   else {
-    pt.ATMOSPHERIC_MODEL = new O.ATMT(O.AtmosphericModelFamily.JXX, 1970);
-    pt.WEATHER_SOURCE = O.pcfWeatherSource.THEORY_FLUX_MODEL;
+    const [family, year] = ATMOSPHERE[m.ATMOSPHERE_MODEL || 1];
+    pt.ATMOSPHERIC_MODEL = new O.ATMT(O.AtmosphericModelFamily[family], year);
+    pt.WEATHER_SOURCE = rows ? O.pcfWeatherSource.RECORDS : O.pcfWeatherSource.THEORY_FLUX_MODEL;
+    if (rows) {
+      pt.SPACE_WEATHER = rows.map((r) => copyInto(new O.SPWT(), r));
+      for (const k of SW_TEXTS) pt[k] = asset.weatherTexts?.[k] ?? null;
+    }
     pt.MAXIMUM_TESSERAL_DEGREE = m.MAXIMUM_TESSERAL_DEGREE;
     pt.MAXIMUM_ZONAL_DEGREE = m.MAXIMUM_ZONAL_DEGREE;
   }
+  if (BigInt(m.SEED_EPOCH_UNIX_US) !== NOT_STATED_US) o.SEED_SETS = [Object.assign(new O.OCMSeedSetT(), { NORAD_CAT_ID: m.NORAD_CAT_ID, EPOCH: epochText(m.SEED_EPOCH_UNIX_US) })];
   const odStated = m.OD_OBSERVATIONS_USED !== -1 || m.OD_TRACKS_USED !== -1 || !Number.isNaN(m.WEIGHTED_RMS) || BigInt(m.OD_EPOCH_UNIX_US) !== NOT_STATED_US || !Number.isNaN(m.DAYS_SINCE_LAST_OBS);
   if (!Number.isNaN(m.ACTUAL_OD_SPAN) || m.OD_PARAMETERS !== 0 || odStated) {
     const od = (o.ORBIT_DETERMINATION = new O.OrbitDeterminationT());
@@ -252,7 +306,8 @@ export function expand(m, asset, O) {
   }
   let fallback = null;
   if (m.FALLBACK) { fallback = clone(m.FALLBACK); fallback.ENTITY_ID = m.NORAD_CAT_ID > 0 ? String(m.NORAD_CAT_ID) : (m.INTERNATIONAL_DESIGNATOR ?? null); }
-  return { ocm: o, fallback, refused: [], unresolved };
+  const beside = Object.fromEntries(BESIDE.filter((k) => !Number.isNaN(m[k])).map((k) => [k, m[k]]));
+  return { ocm: o, fallback, beside, refused: [], unresolved };
 }
 
 // ---- reduction ---------------------------------------------------------------------------------------------------
@@ -264,6 +319,7 @@ function stripDescriptive(o, O, dropped) {
   };
   if (o.HEADER) reset(o.HEADER, ['COMMENT', 'CREATION_DATE', 'MESSAGE_ID'], new O.HeaderT(), 'HEADER');
   if (o.METADATA) reset(o.METADATA, ['COMMENT', 'ORIGINATOR_POC', 'ORIGINATOR_POSITION', 'ORIGINATOR_PHONE', 'ORIGINATOR_EMAIL', 'ORIGINATOR_ADDRESS'], new O.MetadataT(), 'METADATA');
+  for (const s of o.SEED_SETS) reset(s, ['CREATION_DATE', 'MESSAGE_ID'], new O.OCMSeedSetT(), 'SEED_SETS');
   if (o.ORBIT_DETERMINATION) {
     const fresh = new O.OrbitDeterminationT();
     reset(o.ORBIT_DETERMINATION, Object.keys(fresh).filter((k) => !OD_KEPT.has(k)), fresh, 'ORBIT_DETERMINATION');
@@ -283,6 +339,19 @@ const minimal = (axes, head) => {
   while (n > Math.max(head, 1) && axes.every((a) => Object.is(a[n - 1], 0))) n--;
   return n;
 };
+/// The atmosphere of an $OCM as the record states it. The theory's own is the defaults; the comparison at the end of the
+/// reduction names whatever the asset does not state.
+function reduceAtmosphere(pt, asset, O, m, problems) {
+  if (pt.WEATHER_SOURCE !== O.pcfWeatherSource.RECORDS) return;
+  const model = Object.keys(ATMOSPHERE).find((k) => pt.ATMOSPHERIC_MODEL?.MODEL === O.AtmosphericModelFamily[ATMOSPHERE[k][0]] && pt.ATMOSPHERIC_MODEL.YEAR === ATMOSPHERE[k][1]);
+  if (!model) { problems.push('PERTURBATIONS.ATMOSPHERIC_MODEL'); return; }
+  m.ATMOSPHERE_MODEL = Number(model);
+  m.WEATHER_SOURCE = WEATHER.RECORDS;
+  if (pt.DENSITY_CORRECTION === O.pcfDensityCorrection.NONE) return;
+  const entry = (asset?.densityCorrections ?? []).find((x) => x.KIND === pt.DENSITY_CORRECTION && x.CID === pt.DENSITY_CORRECTION_CID
+    && same(x.NODE_TIMES_MS, pt.DENSITY_CORRECTION_NODE_TIMES_MS) && same(x.NODE_LOG_DENSITY_SCALE_DIMENSIONLESS, pt.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS));
+  if (entry) m.DENSITY_CORRECTION_ID = entry.ID; else problems.push('PERTURBATIONS.DENSITY_CORRECTION not in the asset');
+}
 export function reduce(source, asset, O, M, options = {}) {
   const dropped = [], problems = [];
   const o = clone(source);
@@ -311,6 +380,12 @@ export function reduce(source, asset, O, M, options = {}) {
     const tide = text2enum(TIDE_TEXT, pt.SOLID_TIDES_MODEL), srp = text2enum(SRP_TEXT, pt.SOLAR_RAD_PRESSURE);
     if (tide < 0) problems.push('PERTURBATIONS.SOLID_TIDES_MODEL'); else m.SOLID_TIDES_MODEL = tide;
     if (srp < 0) problems.push('PERTURBATIONS.SOLAR_RAD_PRESSURE'); else m.SOLAR_RAD_PRESSURE = srp;
+    reduceAtmosphere(pt, asset, O, m, problems);
+  }
+  if (o.SEED_SETS.length > 1) problems.push('SEED_SETS has more than one entry');
+  if (o.SEED_SETS.length === 1) {
+    const seed = epochUs(o.SEED_SETS[0].EPOCH);
+    if (seed === null) problems.push('SEED_SETS.EPOCH has no microsecond value'); else m.SEED_EPOCH_UNIX_US = seed;
   }
   if (od) {
     m.ACTUAL_OD_SPAN = od.ACTUAL_OD_SPAN;
@@ -404,12 +479,16 @@ export function diff(a, b, where, out) {
 const camel = (k) => k.split('_').map((p) => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join('');
 /// A table of strings and scalars with only its stated fields: the generated object-API pack() writes a field whose
 /// default is NaN even when it is NaN (the JavaScript builder compares with !=), which a C++ builder does not.
+/// A vector of tables ($CVR MIXTURE_COMPONENTS) is packed by its own classes; an empty one is not written.
 function packStated(b, T, name, value, fresh) {
-  const strings = {};
-  for (const [k, v] of Object.entries(value)) if (typeof v === 'string') strings[k] = b.createString(v);
+  const offsets = {};
+  for (const [k, v] of Object.entries(value)) {
+    if (typeof v === 'string') offsets[k] = b.createString(v);
+    else if (Array.isArray(v) && v.length > 0) offsets[k] = T[`create${camel(k)}Vector`](b, b.createObjectOffsetList(v));
+  }
   T[`start${name}`](b);
   for (const [k, v] of Object.entries(value)) {
-    if (k in strings) T[`add${camel(k)}`](b, strings[k]);
+    if (k in offsets) T[`add${camel(k)}`](b, offsets[k]);
     else if ((typeof v === 'number' || typeof v === 'boolean') && !Object.is(v, fresh[k])) T[`add${camel(k)}`](b, v);
   }
   return T[`end${name}`](b);
@@ -440,6 +519,8 @@ export function encode(fb, M, m) {
   if (!Number.isNaN(m.WEIGHTED_RMS)) M.MOR.addWeightedRms(b, m.WEIGHTED_RMS);
   if (!Number.isNaN(m.DAYS_SINCE_LAST_OBS)) M.MOR.addDaysSinceLastObs(b, m.DAYS_SINCE_LAST_OBS);
   M.MOR.addOdEpochUnixUs(b, BigInt(m.OD_EPOCH_UNIX_US));
+  for (const [k, add] of [['DENSITY_SENSITIVITY_KM_PER_DAY2', 'addDensitySensitivityKmPerDay2'], ['COV_SCALE_MIN', 'addCovScaleMin'], ['COV_SCALE_MAX', 'addCovScaleMax']]) if (!Number.isNaN(m[k] ?? NaN)) M.MOR[add](b, m[k]);
+  if (BigInt(m.SEED_EPOCH_UNIX_US ?? NOT_STATED_US) !== NOT_STATED_US) M.MOR.addSeedEpochUnixUs(b, BigInt(m.SEED_EPOCH_UNIX_US));
   if (m.WINDOWS?.length) M.MOR.addWindowRecordCheck(b, BigInt(m.WINDOW_RECORD_CHECK));
   M.MOR.addOdObservationsUsed(b, m.OD_OBSERVATIONS_USED);
   M.MOR.addOdTracksUsed(b, m.OD_TRACKS_USED);
@@ -448,6 +529,7 @@ export function encode(fb, M, m) {
   M.MOR.addOdSolvedFor(b, m.OD_SOLVED_FOR);
   for (const [v, add] of [[intl, 'addInternationalDesignator'], [orig, 'addOriginator'], [name, "addObjectName"], [calRef, "addCovCalibrationReference"], [cov, 'addCovarianceData'], [covFactor, 'addCovFactor'], [realism, 'addCovRealism'], [windows, 'addWindows'], [heads, 'addWindowCoeffHeads'], [tails, 'addWindowCoeffTails'], [fallback, 'addFallback']]) if (v) M.MOR[add](b, v);
   M.MOR.addCovRealismId(b, m.COV_REALISM_ID);
+  M.MOR.addDensityCorrectionId(b, m.DENSITY_CORRECTION_ID ?? 0);
   M.MOR.addMessageStatus(b, m.MESSAGE_STATUS);
   M.MOR.addMeanElementTheory(b, m.MEAN_ELEMENT_THEORY);
   M.MOR.addGravityField(b, m.GRAVITY_FIELD);
@@ -459,6 +541,8 @@ export function encode(fb, M, m) {
   M.MOR.addCovFloor(b, m.COV_FLOOR);
   M.MOR.addCovFactorEncoding(b, m.COV_FACTOR_ENCODING ?? 0);
   M.MOR.addRecordKind(b, m.RECORD_KIND);
+  M.MOR.addAtmosphereModel(b, m.ATMOSPHERE_MODEL ?? 0);
+  M.MOR.addWeatherSource(b, m.WEATHER_SOURCE ?? 0);
   M.MOR.finishSizePrefixedMORBuffer(b, M.MOR.endMOR(b));
   return b.asUint8Array();
 }

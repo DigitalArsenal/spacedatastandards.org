@@ -58,6 +58,53 @@ public enum covarianceRule: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
 }
 
 
+///  One Gaussian of a mixture that states heavier tails than the covariance
+///  alone (CVR MIXTURE_COMPONENTS).
+public struct CVRMixtureComponent: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$CVR" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: CVRMixtureComponent.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let WEIGHT: VOffset = 4
+    static let SCALE: VOffset = 6
+  }
+
+  ///  The component's share of the probability, dimensionless: above 0, at most
+  ///  1. The weights of one mixture sum to 1.
+  public var WEIGHT: Double { let o = _accessor.offset(VT.WEIGHT); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Factor on the covariance for this component, dimensionless, above 0. It
+  ///  multiplies variances, as SCALE_FACTOR does, not sigmas.
+  public var SCALE: Double { let o = _accessor.offset(VT.SCALE); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startCVRMixtureComponent(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 2) }
+  public static func add(WEIGHT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WEIGHT, def: 0.0, at: VT.WEIGHT) }
+  public static func add(SCALE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SCALE, def: 0.0, at: VT.SCALE) }
+  public static func endCVRMixtureComponent(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createCVRMixtureComponent(
+    _ fbb: inout FlatBufferBuilder,
+    WEIGHT: Double = 0.0,
+    SCALE: Double = 0.0
+  ) -> Offset {
+    let __start = CVRMixtureComponent.startCVRMixtureComponent(&fbb)
+    CVRMixtureComponent.add(WEIGHT: WEIGHT, &fbb)
+    CVRMixtureComponent.add(SCALE: SCALE, &fbb)
+    return CVRMixtureComponent.endCVRMixtureComponent(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.WEIGHT, fieldName: "WEIGHT", required: false, type: Double.self)
+    try _v.visit(field: VT.SCALE, fieldName: "SCALE", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 ///  Covariance Realism
 public struct CVR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -96,6 +143,7 @@ public struct CVR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let COVERAGE_3_SIGMA_AXIS1: VOffset = 48
     static let COVERAGE_3_SIGMA_AXIS2: VOffset = 50
     static let COVERAGE_3_SIGMA_AXIS3: VOffset = 52
+    static let MIXTURE_COMPONENTS: VOffset = 54
   }
 
   ///  The rule that produced the covariance. In a CCSDS covariance block,
@@ -184,7 +232,20 @@ public struct CVR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var COVERAGE_3_SIGMA_AXIS1: Double { let o = _accessor.offset(VT.COVERAGE_3_SIGMA_AXIS1); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   public var COVERAGE_3_SIGMA_AXIS2: Double { let o = _accessor.offset(VT.COVERAGE_3_SIGMA_AXIS2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   public var COVERAGE_3_SIGMA_AXIS3: Double { let o = _accessor.offset(VT.COVERAGE_3_SIGMA_AXIS3); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startCVR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 25) }
+  ///  The error distribution as a mixture of Gaussians about the same mean, for
+  ///  errors with heavier tails than one Gaussian: with P the covariance as the
+  ///  record carries it, SCALE_FACTOR already in it, and at the time it is used,
+  ///  the density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of
+  ///  objects 1 and 2 with independent errors is then
+  ///  Pc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with
+  ///  w_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component
+  ///  of WEIGHT 1 and SCALE 1. The mixture's own covariance is
+  ///  (sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test
+  ///  figures above are those of P. Empty: one Gaussian, N(0, P). A reader
+  ///  refuses a mixture whose weights do not sum to 1 within 1e-9, or with a
+  ///  WEIGHT or SCALE that is not finite and above 0.
+  public var MIXTURE_COMPONENTS: FlatbufferVector<CVRMixtureComponent> { return _accessor.vector(at: VT.MIXTURE_COMPONENTS, byteSize: 4) }
+  public static func startCVR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 26) }
   public static func add(RULE: covarianceRule, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RULE.rawValue, def: 0, at: VT.RULE) }
   public static func add(MODEL_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODEL_ID, at: VT.MODEL_ID) }
   public static func add(REGIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REGIME, at: VT.REGIME) }
@@ -210,6 +271,7 @@ public struct CVR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(COVERAGE_3_SIGMA_AXIS1: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COVERAGE_3_SIGMA_AXIS1, def: .nan, at: VT.COVERAGE_3_SIGMA_AXIS1) }
   public static func add(COVERAGE_3_SIGMA_AXIS2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COVERAGE_3_SIGMA_AXIS2, def: .nan, at: VT.COVERAGE_3_SIGMA_AXIS2) }
   public static func add(COVERAGE_3_SIGMA_AXIS3: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COVERAGE_3_SIGMA_AXIS3, def: .nan, at: VT.COVERAGE_3_SIGMA_AXIS3) }
+  public static func addVectorOf(MIXTURE_COMPONENTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MIXTURE_COMPONENTS, at: VT.MIXTURE_COMPONENTS) }
   public static func endCVR(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCVR(
     _ fbb: inout FlatBufferBuilder,
@@ -237,7 +299,8 @@ public struct CVR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     COVERAGE_1_SIGMA_AXIS3: Double = .nan,
     COVERAGE_3_SIGMA_AXIS1: Double = .nan,
     COVERAGE_3_SIGMA_AXIS2: Double = .nan,
-    COVERAGE_3_SIGMA_AXIS3: Double = .nan
+    COVERAGE_3_SIGMA_AXIS3: Double = .nan,
+    MIXTURE_COMPONENTSVectorOffset MIXTURE_COMPONENTS: Offset = Offset()
   ) -> Offset {
     let __start = CVR.startCVR(&fbb)
     CVR.add(RULE: RULE, &fbb)
@@ -265,6 +328,7 @@ public struct CVR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CVR.add(COVERAGE_3_SIGMA_AXIS1: COVERAGE_3_SIGMA_AXIS1, &fbb)
     CVR.add(COVERAGE_3_SIGMA_AXIS2: COVERAGE_3_SIGMA_AXIS2, &fbb)
     CVR.add(COVERAGE_3_SIGMA_AXIS3: COVERAGE_3_SIGMA_AXIS3, &fbb)
+    CVR.addVectorOf(MIXTURE_COMPONENTS: MIXTURE_COMPONENTS, &fbb)
     return CVR.endCVR(&fbb, start: __start)
   }
 
@@ -295,6 +359,7 @@ public struct CVR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.COVERAGE_3_SIGMA_AXIS1, fieldName: "COVERAGE_3_SIGMA_AXIS1", required: false, type: Double.self)
     try _v.visit(field: VT.COVERAGE_3_SIGMA_AXIS2, fieldName: "COVERAGE_3_SIGMA_AXIS2", required: false, type: Double.self)
     try _v.visit(field: VT.COVERAGE_3_SIGMA_AXIS3, fieldName: "COVERAGE_3_SIGMA_AXIS3", required: false, type: Double.self)
+    try _v.visit(field: VT.MIXTURE_COMPONENTS, fieldName: "MIXTURE_COMPONENTS", required: false, type: ForwardOffset<Vector<ForwardOffset<CVRMixtureComponent>, CVRMixtureComponent>>.self)
     _v.finish()
   }
 }

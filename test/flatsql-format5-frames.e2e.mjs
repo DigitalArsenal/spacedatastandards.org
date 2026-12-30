@@ -55,7 +55,9 @@ function flatbuffersInclude() {
 
 // --- C++ deep copy, generated from the IDL so every field is exercised ------
 const CPP_SCALARS = { bool: 'bool', byte: 'int8_t', ubyte: 'uint8_t', short: 'int16_t', ushort: 'uint16_t',
-  int: 'int32_t', uint: 'uint32_t', long: 'int64_t', ulong: 'uint64_t', float: 'float', double: 'double' };
+  int: 'int32_t', uint: 'uint32_t', long: 'int64_t', ulong: 'uint64_t', float: 'float', double: 'double',
+  int8: 'int8_t', uint8: 'uint8_t', int16: 'int16_t', uint16: 'uint16_t', int32: 'int32_t', uint32: 'uint32_t',
+  int64: 'int64_t', uint64: 'uint64_t', float32: 'float', float64: 'double' };
 
 function parseIdl(codes) {
   const tables = new Map(), structs = new Set();
@@ -74,7 +76,13 @@ function parseIdl(codes) {
         .map(([, field, type]) => ({ field, type })));
     }
   }
-  return { tables, structs };
+  // only what the listed roots can hold: an include for one enum (DPM's PCF) brings no table to copy
+  const held = new Set(codes);
+  for (const table of held) for (const { type } of tables.get(table)) {
+    const element = type.replace(/^\[|\]$/g, '');
+    if (tables.has(element)) held.add(element);
+  }
+  return { tables: new Map([...tables].filter(([name]) => held.has(name))), structs };
 }
 
 function cppCopier({ tables, structs }) {

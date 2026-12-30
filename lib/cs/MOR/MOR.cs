@@ -196,6 +196,31 @@ public struct MOR : IFlatbufferObject
   /// Encoding and version of COV_FACTOR; NONE when absent. An unknown ordinal leaves the record without
   /// covariance from COV_FACTOR; its other fields are read under their own rules.
   public morCovFactorFormat COV_FACTOR_ENCODING { get { int o = __p.__offset(96); return o != 0 ? (morCovFactorFormat)__p.bb.Get(o + __p.bb_pos) : morCovFactorFormat.NONE; } }
+  /// The atmosphere the set's drag reads. THEORY: the theory's own.
+  public morAtmosphereModel ATMOSPHERE_MODEL { get { int o = __p.__offset(98); return o != 0 ? (morAtmosphereModel)__p.bb.Get(o + __p.bb_pos) : morAtmosphereModel.THEORY; } }
+  /// Where the space weather behind the drag comes from. UNSPECIFIED: the theory's own; RECORDS: the asset's
+  /// $DPM DPMAsset.SPACE_WEATHER, without which the record cannot be flown.
+  public morWeatherSource WEATHER_SOURCE { get { int o = __p.__offset(100); return o != 0 ? (morWeatherSource)__p.bb.Get(o + __p.bb_pos) : morWeatherSource.UNSPECIFIED; } }
+  /// The density correction the set flies under, among its asset's $DPM DPMAsset.DENSITY_CORRECTIONS, by ID;
+  /// 0: none. A record whose ID the asset does not list is refused, never flown uncorrected.
+  public ushort DENSITY_CORRECTION_ID { get { int o = __p.__offset(102); return o != 0 ? __p.bb.GetUshort(o + __p.bb_pos) : (ushort)0; } }
+  /// Epoch of the element set this set was made from ($OCM SEED_SETS EPOCH), in the form of EPOCH_UNIX_US: the
+  /// age of the source set at a time t is t minus this. -9223372036854775807 is a sentinel meaning not stated,
+  /// as for OD_EPOCH_UNIX_US.
+  public long SEED_EPOCH_UNIX_US { get { int o = __p.__offset(104); return o != 0 ? __p.bb.GetLong(o + __p.bb_pos) : (long)-9223372036854775807; } }
+  /// How far a shift of the density moves the object along its track, km/day**2 per unit s, s = ln(rho /
+  /// rho_model) the dimensionless log-density shift: at D days after the start of the rate errors
+  /// (COV_PROPAGATION.NOISE_START_MINUTES after EPOCH_UNIX_US; EPOCH_UNIX_US itself without COV_PROPAGATION) a
+  /// constant shift s moves the object by DENSITY_SENSITIVITY_KM_PER_DAY2 * s * D**2 km along V of the UVW axes
+  /// (in-track, ahead positive), and by nothing before that start. The 1/2 of a constant acceleration is in the
+  /// value. It is the sensitivity alone: the sigma of s is NOT multiplied in; whoever forecasts the density
+  /// supplies it, once for all objects, because the shift is common to them. NaN when not stated.
+  public double DENSITY_SENSITIVITY_KM_PER_DAY2 { get { int o = __p.__offset(106); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Least and greatest factor to multiply this covariance by to make it realistic ($OCM OCMCovarianceBlock,
+  /// CCSDS 502.0-B-3 COV_SCALE_MIN and COV_SCALE_MAX), dimensionless, on variances; the covariance here has
+  /// neither applied. NaN when not stated.
+  public double COV_SCALE_MIN { get { int o = __p.__offset(108); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double COV_SCALE_MAX { get { int o = __p.__offset(110); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<MOR> CreateMOR(FlatBufferBuilder builder,
       uint NORAD_CAT_ID = 0,
@@ -244,8 +269,19 @@ public struct MOR : IFlatbufferObject
       Offset<CVR> COV_REALISMOffset = default(Offset<CVR>),
       StringOffset COV_CALIBRATION_REFERENCEOffset = default(StringOffset),
       VectorOffset COV_FACTOROffset = default(VectorOffset),
-      morCovFactorFormat COV_FACTOR_ENCODING = morCovFactorFormat.NONE) {
-    builder.StartTable(47);
+      morCovFactorFormat COV_FACTOR_ENCODING = morCovFactorFormat.NONE,
+      morAtmosphereModel ATMOSPHERE_MODEL = morAtmosphereModel.THEORY,
+      morWeatherSource WEATHER_SOURCE = morWeatherSource.UNSPECIFIED,
+      ushort DENSITY_CORRECTION_ID = 0,
+      long SEED_EPOCH_UNIX_US = -9223372036854775807,
+      double DENSITY_SENSITIVITY_KM_PER_DAY2 = Double.NaN,
+      double COV_SCALE_MIN = Double.NaN,
+      double COV_SCALE_MAX = Double.NaN) {
+    builder.StartTable(54);
+    MOR.AddCOV_SCALE_MAX(builder, COV_SCALE_MAX);
+    MOR.AddCOV_SCALE_MIN(builder, COV_SCALE_MIN);
+    MOR.AddDENSITY_SENSITIVITY_KM_PER_DAY2(builder, DENSITY_SENSITIVITY_KM_PER_DAY2);
+    MOR.AddSEED_EPOCH_UNIX_US(builder, SEED_EPOCH_UNIX_US);
     MOR.AddECOM2_Y0(builder, ECOM2_Y0);
     MOR.AddMEAN_MOTION_DDOT(builder, MEAN_MOTION_DDOT);
     MOR.AddMEAN_MOTION_DOT(builder, MEAN_MOTION_DOT);
@@ -281,7 +317,10 @@ public struct MOR : IFlatbufferObject
     MOR.AddORIGINATOR(builder, ORIGINATOROffset);
     MOR.AddINTERNATIONAL_DESIGNATOR(builder, INTERNATIONAL_DESIGNATOROffset);
     MOR.AddNORAD_CAT_ID(builder, NORAD_CAT_ID);
+    MOR.AddDENSITY_CORRECTION_ID(builder, DENSITY_CORRECTION_ID);
     MOR.AddCOV_REALISM_ID(builder, COV_REALISM_ID);
+    MOR.AddWEATHER_SOURCE(builder, WEATHER_SOURCE);
+    MOR.AddATMOSPHERE_MODEL(builder, ATMOSPHERE_MODEL);
     MOR.AddCOV_FACTOR_ENCODING(builder, COV_FACTOR_ENCODING);
     MOR.AddMESSAGE_STATUS(builder, MESSAGE_STATUS);
     MOR.AddSOLAR_RAD_PRESSURE(builder, SOLAR_RAD_PRESSURE);
@@ -296,7 +335,7 @@ public struct MOR : IFlatbufferObject
     return MOR.EndMOR(builder);
   }
 
-  public static void StartMOR(FlatBufferBuilder builder) { builder.StartTable(47); }
+  public static void StartMOR(FlatBufferBuilder builder) { builder.StartTable(54); }
   public static void AddNORAD_CAT_ID(FlatBufferBuilder builder, uint NORAD_CAT_ID) { builder.AddUint(0, NORAD_CAT_ID, 0); }
   public static void AddINTERNATIONAL_DESIGNATOR(FlatBufferBuilder builder, StringOffset INTERNATIONAL_DESIGNATOROffset) { builder.AddOffset(1, INTERNATIONAL_DESIGNATOROffset.Value, 0); }
   public static void AddORIGINATOR(FlatBufferBuilder builder, StringOffset ORIGINATOROffset) { builder.AddOffset(2, ORIGINATOROffset.Value, 0); }
@@ -365,6 +404,13 @@ public struct MOR : IFlatbufferObject
   public static VectorOffset CreateCOV_FACTORVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartCOV_FACTORVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static void AddCOV_FACTOR_ENCODING(FlatBufferBuilder builder, morCovFactorFormat COV_FACTOR_ENCODING) { builder.AddByte(46, (byte)COV_FACTOR_ENCODING, 0); }
+  public static void AddATMOSPHERE_MODEL(FlatBufferBuilder builder, morAtmosphereModel ATMOSPHERE_MODEL) { builder.AddByte(47, (byte)ATMOSPHERE_MODEL, 0); }
+  public static void AddWEATHER_SOURCE(FlatBufferBuilder builder, morWeatherSource WEATHER_SOURCE) { builder.AddByte(48, (byte)WEATHER_SOURCE, 0); }
+  public static void AddDENSITY_CORRECTION_ID(FlatBufferBuilder builder, ushort DENSITY_CORRECTION_ID) { builder.AddUshort(49, DENSITY_CORRECTION_ID, 0); }
+  public static void AddSEED_EPOCH_UNIX_US(FlatBufferBuilder builder, long SEED_EPOCH_UNIX_US) { builder.AddLong(50, SEED_EPOCH_UNIX_US, -9223372036854775807); }
+  public static void AddDENSITY_SENSITIVITY_KM_PER_DAY2(FlatBufferBuilder builder, double DENSITY_SENSITIVITY_KM_PER_DAY2) { builder.AddDouble(51, DENSITY_SENSITIVITY_KM_PER_DAY2, Double.NaN); }
+  public static void AddCOV_SCALE_MIN(FlatBufferBuilder builder, double COV_SCALE_MIN) { builder.AddDouble(52, COV_SCALE_MIN, Double.NaN); }
+  public static void AddCOV_SCALE_MAX(FlatBufferBuilder builder, double COV_SCALE_MAX) { builder.AddDouble(53, COV_SCALE_MAX, Double.NaN); }
   public static Offset<MOR> EndMOR(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<MOR>(o);
@@ -429,6 +475,13 @@ public struct MOR : IFlatbufferObject
     _o.COV_FACTOR = new List<byte>();
     for (var _j = 0; _j < this.COV_FACTORLength; ++_j) {_o.COV_FACTOR.Add(this.COV_FACTOR(_j));}
     _o.COV_FACTOR_ENCODING = this.COV_FACTOR_ENCODING;
+    _o.ATMOSPHERE_MODEL = this.ATMOSPHERE_MODEL;
+    _o.WEATHER_SOURCE = this.WEATHER_SOURCE;
+    _o.DENSITY_CORRECTION_ID = this.DENSITY_CORRECTION_ID;
+    _o.SEED_EPOCH_UNIX_US = this.SEED_EPOCH_UNIX_US;
+    _o.DENSITY_SENSITIVITY_KM_PER_DAY2 = this.DENSITY_SENSITIVITY_KM_PER_DAY2;
+    _o.COV_SCALE_MIN = this.COV_SCALE_MIN;
+    _o.COV_SCALE_MAX = this.COV_SCALE_MAX;
   }
   public static Offset<MOR> Pack(FlatBufferBuilder builder, MORT _o) {
     if (_o == null) return default(Offset<MOR>);
@@ -512,7 +565,14 @@ public struct MOR : IFlatbufferObject
       _COV_REALISM,
       _COV_CALIBRATION_REFERENCE,
       _COV_FACTOR,
-      _o.COV_FACTOR_ENCODING);
+      _o.COV_FACTOR_ENCODING,
+      _o.ATMOSPHERE_MODEL,
+      _o.WEATHER_SOURCE,
+      _o.DENSITY_CORRECTION_ID,
+      _o.SEED_EPOCH_UNIX_US,
+      _o.DENSITY_SENSITIVITY_KM_PER_DAY2,
+      _o.COV_SCALE_MIN,
+      _o.COV_SCALE_MAX);
   }
 }
 
@@ -565,6 +625,13 @@ public class MORT
   public string COV_CALIBRATION_REFERENCE { get; set; }
   public List<byte> COV_FACTOR { get; set; }
   public morCovFactorFormat COV_FACTOR_ENCODING { get; set; }
+  public morAtmosphereModel ATMOSPHERE_MODEL { get; set; }
+  public morWeatherSource WEATHER_SOURCE { get; set; }
+  public ushort DENSITY_CORRECTION_ID { get; set; }
+  public long SEED_EPOCH_UNIX_US { get; set; }
+  public double DENSITY_SENSITIVITY_KM_PER_DAY2 { get; set; }
+  public double COV_SCALE_MIN { get; set; }
+  public double COV_SCALE_MAX { get; set; }
 
   public MORT() {
     this.NORAD_CAT_ID = 0;
@@ -614,6 +681,13 @@ public class MORT
     this.COV_CALIBRATION_REFERENCE = null;
     this.COV_FACTOR = null;
     this.COV_FACTOR_ENCODING = morCovFactorFormat.NONE;
+    this.ATMOSPHERE_MODEL = morAtmosphereModel.THEORY;
+    this.WEATHER_SOURCE = morWeatherSource.UNSPECIFIED;
+    this.DENSITY_CORRECTION_ID = 0;
+    this.SEED_EPOCH_UNIX_US = -9223372036854775807;
+    this.DENSITY_SENSITIVITY_KM_PER_DAY2 = Double.NaN;
+    this.COV_SCALE_MIN = Double.NaN;
+    this.COV_SCALE_MAX = Double.NaN;
   }
   public static MORT DeserializeFromBinary(byte[] fbBuffer) {
     return MOR.GetRootAsMOR(new ByteBuffer(fbBuffer)).UnPack();
@@ -678,6 +752,13 @@ static public class MORVerify
       && verifier.VerifyString(tablePos, 92 /*COV_CALIBRATION_REFERENCE*/, false)
       && verifier.VerifyVectorOfData(tablePos, 94 /*COV_FACTOR*/, 1 /*byte*/, false)
       && verifier.VerifyField(tablePos, 96 /*COV_FACTOR_ENCODING*/, 1 /*morCovFactorFormat*/, 1, false)
+      && verifier.VerifyField(tablePos, 98 /*ATMOSPHERE_MODEL*/, 1 /*morAtmosphereModel*/, 1, false)
+      && verifier.VerifyField(tablePos, 100 /*WEATHER_SOURCE*/, 1 /*morWeatherSource*/, 1, false)
+      && verifier.VerifyField(tablePos, 102 /*DENSITY_CORRECTION_ID*/, 2 /*ushort*/, 2, false)
+      && verifier.VerifyField(tablePos, 104 /*SEED_EPOCH_UNIX_US*/, 8 /*long*/, 8, false)
+      && verifier.VerifyField(tablePos, 106 /*DENSITY_SENSITIVITY_KM_PER_DAY2*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 108 /*COV_SCALE_MIN*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 110 /*COV_SCALE_MAX*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

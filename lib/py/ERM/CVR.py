@@ -259,8 +259,45 @@ class CVR(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # The error distribution as a mixture of Gaussians about the same mean, for
+    # errors with heavier tails than one Gaussian: with P the covariance as the
+    # record carries it, SCALE_FACTOR already in it, and at the time it is used,
+    # the density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of
+    # objects 1 and 2 with independent errors is then
+    # Pc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with
+    # w_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component
+    # of WEIGHT 1 and SCALE 1. The mixture's own covariance is
+    # (sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test
+    # figures above are those of P. Empty: one Gaussian, N(0, P). A reader
+    # refuses a mixture whose weights do not sum to 1 within 1e-9, or with a
+    # WEIGHT or SCALE that is not finite and above 0.
+    # CVR
+    def MIXTURE_COMPONENTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from CVRMixtureComponent import CVRMixtureComponent
+            obj = CVRMixtureComponent()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # CVR
+    def MIXTURE_COMPONENTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # CVR
+    def MIXTURE_COMPONENTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        return o == 0
+
 def CVRStart(builder):
-    builder.StartObject(25)
+    builder.StartObject(26)
 
 def Start(builder):
     CVRStart(builder)
@@ -415,12 +452,35 @@ def CVRAddCOVERAGE_3_SIGMA_AXIS3(builder, COVERAGE_3_SIGMA_AXIS3):
 def AddCOVERAGE_3_SIGMA_AXIS3(builder, COVERAGE_3_SIGMA_AXIS3):
     CVRAddCOVERAGE_3_SIGMA_AXIS3(builder, COVERAGE_3_SIGMA_AXIS3)
 
+def CVRAddMIXTURE_COMPONENTS(builder, MIXTURE_COMPONENTS):
+    builder.PrependUOffsetTRelativeSlot(25, flatbuffers.number_types.UOffsetTFlags.py_type(MIXTURE_COMPONENTS), 0)
+
+def AddMIXTURE_COMPONENTS(builder, MIXTURE_COMPONENTS):
+    CVRAddMIXTURE_COMPONENTS(builder, MIXTURE_COMPONENTS)
+
+def CVRStartMIXTURE_COMPONENTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartMIXTURE_COMPONENTSVector(builder, numElems):
+    return CVRStartMIXTURE_COMPONENTSVector(builder, numElems)
+
+def CVRCreateMIXTURE_COMPONENTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateMIXTURE_COMPONENTSVector(builder, data):
+    return CVRCreateMIXTURE_COMPONENTSVector(builder, data)
+
 def CVREnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return CVREnd(builder)
 
+import CVRMixtureComponent
+try:
+    from typing import List
+except:
+    pass
 
 class CVRT(object):
 
@@ -452,6 +512,7 @@ class CVRT(object):
         COVERAGE_3_SIGMA_AXIS1 = float('nan'),
         COVERAGE_3_SIGMA_AXIS2 = float('nan'),
         COVERAGE_3_SIGMA_AXIS3 = float('nan'),
+        MIXTURE_COMPONENTS = None,
     ):
         self.RULE = RULE  # type: int
         self.MODEL_ID = MODEL_ID  # type: Optional[str]
@@ -478,6 +539,7 @@ class CVRT(object):
         self.COVERAGE_3_SIGMA_AXIS1 = COVERAGE_3_SIGMA_AXIS1  # type: float
         self.COVERAGE_3_SIGMA_AXIS2 = COVERAGE_3_SIGMA_AXIS2  # type: float
         self.COVERAGE_3_SIGMA_AXIS3 = COVERAGE_3_SIGMA_AXIS3  # type: float
+        self.MIXTURE_COMPONENTS = MIXTURE_COMPONENTS  # type: Optional[List[CVRMixtureComponent.CVRMixtureComponentT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -525,6 +587,14 @@ class CVRT(object):
         self.COVERAGE_3_SIGMA_AXIS1 = CVR.COVERAGE_3_SIGMA_AXIS1()
         self.COVERAGE_3_SIGMA_AXIS2 = CVR.COVERAGE_3_SIGMA_AXIS2()
         self.COVERAGE_3_SIGMA_AXIS3 = CVR.COVERAGE_3_SIGMA_AXIS3()
+        if not CVR.MIXTURE_COMPONENTSIsNone():
+            self.MIXTURE_COMPONENTS = []
+            for i in range(CVR.MIXTURE_COMPONENTSLength()):
+                if CVR.MIXTURE_COMPONENTS(i) is None:
+                    self.MIXTURE_COMPONENTS.append(None)
+                else:
+                    cVRMixtureComponent_ = CVRMixtureComponent.CVRMixtureComponentT.InitFromObj(CVR.MIXTURE_COMPONENTS(i))
+                    self.MIXTURE_COMPONENTS.append(cVRMixtureComponent_)
 
     # CVRT
     def Pack(self, builder):
@@ -540,6 +610,14 @@ class CVRT(object):
             EVIDENCE = builder.CreateString(self.EVIDENCE)
         if self.HISTORY_WINDOW is not None:
             HISTORY_WINDOW = builder.CreateString(self.HISTORY_WINDOW)
+        if self.MIXTURE_COMPONENTS is not None:
+            MIXTURE_COMPONENTSlist = []
+            for i in range(len(self.MIXTURE_COMPONENTS)):
+                MIXTURE_COMPONENTSlist.append(self.MIXTURE_COMPONENTS[i].Pack(builder))
+            CVRStartMIXTURE_COMPONENTSVector(builder, len(self.MIXTURE_COMPONENTS))
+            for i in reversed(range(len(self.MIXTURE_COMPONENTS))):
+                builder.PrependUOffsetTRelative(MIXTURE_COMPONENTSlist[i])
+            MIXTURE_COMPONENTS = builder.EndVector()
         CVRStart(builder)
         CVRAddRULE(builder, self.RULE)
         if self.MODEL_ID is not None:
@@ -572,5 +650,7 @@ class CVRT(object):
         CVRAddCOVERAGE_3_SIGMA_AXIS1(builder, self.COVERAGE_3_SIGMA_AXIS1)
         CVRAddCOVERAGE_3_SIGMA_AXIS2(builder, self.COVERAGE_3_SIGMA_AXIS2)
         CVRAddCOVERAGE_3_SIGMA_AXIS3(builder, self.COVERAGE_3_SIGMA_AXIS3)
+        if self.MIXTURE_COMPONENTS is not None:
+            CVRAddMIXTURE_COMPONENTS(builder, MIXTURE_COMPONENTS)
         CVR = CVREnd(builder)
         return CVR

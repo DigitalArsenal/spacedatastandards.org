@@ -159,8 +159,9 @@ class _morGravityFieldReader extends fb.Reader<morGravityField> {
       morGravityField.fromValue(const fb.Uint8Reader().read(bc, offset));
 }
 
-///  The ordinals and meanings of $PCF pcfSolidTideModel: PERTURBATIONS.SOLID_TIDES_MODEL absent (NONE) or
-///  "IERS 2010" (IERS_2010).
+///  The solid tide a set flies with, PERTURBATIONS.SOLID_TIDES_MODEL of its $OCM: absent (NONE) or "IERS 2010"
+///  (IERS_2010). The names of $PCF pcfSolidTideModel, not its ordinals: 0 here is 1 there, 1 here is 2 there
+///  ($PCF has UNSPECIFIED at 0).
 enum morSolidTideModel {
   NONE(0),
   IERS_2010(1);
@@ -233,6 +234,91 @@ class _morRadiationModelReader extends fb.Reader<morRadiationModel> {
   @override
   morRadiationModel read(fb.BufferContext bc, int offset) =>
       morRadiationModel.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  The atmosphere the drag of a set reads, PERTURBATIONS.ATMOSPHERIC_MODEL of its $OCM as the $ATM pair
+///  {MODEL, YEAR}. The ordinals are this enum's own: $PCF pcfAtmosphereFamily, named beside each, has other
+///  ordinals and no DTM2020. See "Atmosphere" above for what each may be combined with. Append new values only.
+enum morAtmosphereModel {
+  THEORY(0),
+  JXX_1970(1),
+  NRLMSIS00E_2000(2),
+  DTM2020(3),
+  JB2008(4);
+
+  final int value;
+  const morAtmosphereModel(this.value);
+
+  factory morAtmosphereModel.fromValue(int value) {
+    switch (value) {
+      case 0: return morAtmosphereModel.THEORY;
+      case 1: return morAtmosphereModel.JXX_1970;
+      case 2: return morAtmosphereModel.NRLMSIS00E_2000;
+      case 3: return morAtmosphereModel.DTM2020;
+      case 4: return morAtmosphereModel.JB2008;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static morAtmosphereModel? _createOrNull(int? value) =>
+      value == null ? null : morAtmosphereModel.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<morAtmosphereModel> reader = _morAtmosphereModelReader();
+}
+
+class _morAtmosphereModelReader extends fb.Reader<morAtmosphereModel> {
+  const _morAtmosphereModelReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  morAtmosphereModel read(fb.BufferContext bc, int offset) =>
+      morAtmosphereModel.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  The ordinals and meanings of $PCF pcfWeatherSource, one for one: PERTURBATIONS.WEATHER_SOURCE of the $OCM,
+///  but for UNSPECIFIED. Append new values only, with $PCF's.
+enum morWeatherSource {
+  UNSPECIFIED(0),
+  CONSTANT(1),
+  RECORDS(2),
+  THEORY_FLUX_MODEL(3),
+  NONE(4);
+
+  final int value;
+  const morWeatherSource(this.value);
+
+  factory morWeatherSource.fromValue(int value) {
+    switch (value) {
+      case 0: return morWeatherSource.UNSPECIFIED;
+      case 1: return morWeatherSource.CONSTANT;
+      case 2: return morWeatherSource.RECORDS;
+      case 3: return morWeatherSource.THEORY_FLUX_MODEL;
+      case 4: return morWeatherSource.NONE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static morWeatherSource? _createOrNull(int? value) =>
+      value == null ? null : morWeatherSource.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<morWeatherSource> reader = _morWeatherSourceReader();
+}
+
+class _morWeatherSourceReader extends fb.Reader<morWeatherSource> {
+  const _morWeatherSourceReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  morWeatherSource read(fb.BufferContext bc, int offset) =>
+      morWeatherSource.fromValue(const fb.Uint8Reader().read(bc, offset));
 }
 
 ///  A window of WINDOWS: served (its coefficients follow) or one no record serves, with the ordinals of
@@ -755,10 +841,42 @@ class MOR {
   ///  covariance from COV_FACTOR; its other fields are read under their own rules.
   morCovFactorFormat get COV_FACTOR_ENCODING => morCovFactorFormat.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 96, 0));
   morCovFactorFormat get covFactorEncoding => COV_FACTOR_ENCODING;
+  ///  The atmosphere the set's drag reads. THEORY: the theory's own.
+  morAtmosphereModel get ATMOSPHERE_MODEL => morAtmosphereModel.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 98, 0));
+  morAtmosphereModel get atmosphereModel => ATMOSPHERE_MODEL;
+  ///  Where the space weather behind the drag comes from. UNSPECIFIED: the theory's own; RECORDS: the asset's
+  ///  $DPM DPMAsset.SPACE_WEATHER, without which the record cannot be flown.
+  morWeatherSource get WEATHER_SOURCE => morWeatherSource.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 100, 0));
+  morWeatherSource get weatherSource => WEATHER_SOURCE;
+  ///  The density correction the set flies under, among its asset's $DPM DPMAsset.DENSITY_CORRECTIONS, by ID;
+  ///  0: none. A record whose ID the asset does not list is refused, never flown uncorrected.
+  int get DENSITY_CORRECTION_ID => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 102, 0);
+  int get densityCorrectionId => DENSITY_CORRECTION_ID;
+  ///  Epoch of the element set this set was made from ($OCM SEED_SETS EPOCH), in the form of EPOCH_UNIX_US: the
+  ///  age of the source set at a time t is t minus this. -9223372036854775807 is a sentinel meaning not stated,
+  ///  as for OD_EPOCH_UNIX_US.
+  int get SEED_EPOCH_UNIX_US => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 104, -9223372036854775807);
+  int get seedEpochUnixUs => SEED_EPOCH_UNIX_US;
+  ///  How far a shift of the density moves the object along its track, km/day**2 per unit s, s = ln(rho /
+  ///  rho_model) the dimensionless log-density shift: at D days after the start of the rate errors
+  ///  (COV_PROPAGATION.NOISE_START_MINUTES after EPOCH_UNIX_US; EPOCH_UNIX_US itself without COV_PROPAGATION) a
+  ///  constant shift s moves the object by DENSITY_SENSITIVITY_KM_PER_DAY2 * s * D**2 km along V of the UVW axes
+  ///  (in-track, ahead positive), and by nothing before that start. The 1/2 of a constant acceleration is in the
+  ///  value. It is the sensitivity alone: the sigma of s is NOT multiplied in; whoever forecasts the density
+  ///  supplies it, once for all objects, because the shift is common to them. NaN when not stated.
+  double get DENSITY_SENSITIVITY_KM_PER_DAY2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 106, double.nan);
+  double get densitySensitivityKmPerDay2 => DENSITY_SENSITIVITY_KM_PER_DAY2;
+  ///  Least and greatest factor to multiply this covariance by to make it realistic ($OCM OCMCovarianceBlock,
+  ///  CCSDS 502.0-B-3 COV_SCALE_MIN and COV_SCALE_MAX), dimensionless, on variances; the covariance here has
+  ///  neither applied. NaN when not stated.
+  double get COV_SCALE_MIN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 108, double.nan);
+  double get covScaleMin => COV_SCALE_MIN;
+  double get COV_SCALE_MAX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 110, double.nan);
+  double get covScaleMax => COV_SCALE_MAX;
 
   @override
   String toString() {
-    return 'MOR{noradCatId: ${noradCatId}, internationalDesignator: ${internationalDesignator}, ORIGINATOR: ${ORIGINATOR}, meanElementTheory: ${meanElementTheory}, epochUnixUs: ${epochUnixUs}, recordKind: ${recordKind}, WINDOWS: ${WINDOWS}, windowCoeffHeads: ${windowCoeffHeads}, windowCoeffTails: ${windowCoeffTails}, windowRecordCheck: ${windowRecordCheck}, meanMotion: ${meanMotion}, ECCENTRICITY: ${ECCENTRICITY}, INCLINATION: ${INCLINATION}, raOfAscNode: ${raOfAscNode}, argOfPericenter: ${argOfPericenter}, meanAnomaly: ${meanAnomaly}, BTERM: ${BTERM}, AGOM: ${AGOM}, gravityField: ${gravityField}, maximumTesseralDegree: ${maximumTesseralDegree}, maximumZonalDegree: ${maximumZonalDegree}, odParameters: ${odParameters}, odSolvedFor: ${odSolvedFor}, actualOdSpan: ${actualOdSpan}, odObservationsUsed: ${odObservationsUsed}, weightedRms: ${weightedRms}, odEpochUnixUs: ${odEpochUnixUs}, odTracksUsed: ${odTracksUsed}, daysSinceLastObs: ${daysSinceLastObs}, covarianceData: ${covarianceData}, covPropagation: ${covPropagation}, covFloor: ${covFloor}, covRealismId: ${covRealismId}, covCalibration: ${covCalibration}, FALLBACK: ${FALLBACK}, BSTAR: ${BSTAR}, meanMotionDot: ${meanMotionDot}, meanMotionDdot: ${meanMotionDdot}, solidTidesModel: ${solidTidesModel}, solarRadPressure: ${solarRadPressure}, ecom2Y0: ${ecom2Y0}, messageStatus: ${messageStatus}, objectName: ${objectName}, covRealism: ${covRealism}, covCalibrationReference: ${covCalibrationReference}, covFactor: ${covFactor}, covFactorEncoding: ${covFactorEncoding}}';
+    return 'MOR{noradCatId: ${noradCatId}, internationalDesignator: ${internationalDesignator}, ORIGINATOR: ${ORIGINATOR}, meanElementTheory: ${meanElementTheory}, epochUnixUs: ${epochUnixUs}, recordKind: ${recordKind}, WINDOWS: ${WINDOWS}, windowCoeffHeads: ${windowCoeffHeads}, windowCoeffTails: ${windowCoeffTails}, windowRecordCheck: ${windowRecordCheck}, meanMotion: ${meanMotion}, ECCENTRICITY: ${ECCENTRICITY}, INCLINATION: ${INCLINATION}, raOfAscNode: ${raOfAscNode}, argOfPericenter: ${argOfPericenter}, meanAnomaly: ${meanAnomaly}, BTERM: ${BTERM}, AGOM: ${AGOM}, gravityField: ${gravityField}, maximumTesseralDegree: ${maximumTesseralDegree}, maximumZonalDegree: ${maximumZonalDegree}, odParameters: ${odParameters}, odSolvedFor: ${odSolvedFor}, actualOdSpan: ${actualOdSpan}, odObservationsUsed: ${odObservationsUsed}, weightedRms: ${weightedRms}, odEpochUnixUs: ${odEpochUnixUs}, odTracksUsed: ${odTracksUsed}, daysSinceLastObs: ${daysSinceLastObs}, covarianceData: ${covarianceData}, covPropagation: ${covPropagation}, covFloor: ${covFloor}, covRealismId: ${covRealismId}, covCalibration: ${covCalibration}, FALLBACK: ${FALLBACK}, BSTAR: ${BSTAR}, meanMotionDot: ${meanMotionDot}, meanMotionDdot: ${meanMotionDdot}, solidTidesModel: ${solidTidesModel}, solarRadPressure: ${solarRadPressure}, ecom2Y0: ${ecom2Y0}, messageStatus: ${messageStatus}, objectName: ${objectName}, covRealism: ${covRealism}, covCalibrationReference: ${covCalibrationReference}, covFactor: ${covFactor}, covFactorEncoding: ${covFactorEncoding}, atmosphereModel: ${atmosphereModel}, weatherSource: ${weatherSource}, densityCorrectionId: ${densityCorrectionId}, seedEpochUnixUs: ${seedEpochUnixUs}, densitySensitivityKmPerDay2: ${densitySensitivityKmPerDay2}, covScaleMin: ${covScaleMin}, covScaleMax: ${covScaleMax}}';
   }
 }
 
@@ -776,7 +894,7 @@ class MORBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(47);
+    fbBuilder.startTable(54);
   }
 
   int addNoradCatId(int? NORAD_CAT_ID) {
@@ -967,6 +1085,34 @@ class MORBuilder {
     fbBuilder.addUint8(46, COV_FACTOR_ENCODING?.value);
     return fbBuilder.offset;
   }
+  int addAtmosphereModel(morAtmosphereModel? ATMOSPHERE_MODEL) {
+    fbBuilder.addUint8(47, ATMOSPHERE_MODEL?.value);
+    return fbBuilder.offset;
+  }
+  int addWeatherSource(morWeatherSource? WEATHER_SOURCE) {
+    fbBuilder.addUint8(48, WEATHER_SOURCE?.value);
+    return fbBuilder.offset;
+  }
+  int addDensityCorrectionId(int? DENSITY_CORRECTION_ID) {
+    fbBuilder.addUint16(49, DENSITY_CORRECTION_ID);
+    return fbBuilder.offset;
+  }
+  int addSeedEpochUnixUs(int? SEED_EPOCH_UNIX_US) {
+    fbBuilder.addInt64(50, SEED_EPOCH_UNIX_US);
+    return fbBuilder.offset;
+  }
+  int addDensitySensitivityKmPerDay2(double? DENSITY_SENSITIVITY_KM_PER_DAY2) {
+    fbBuilder.addFloat64(51, DENSITY_SENSITIVITY_KM_PER_DAY2);
+    return fbBuilder.offset;
+  }
+  int addCovScaleMin(double? COV_SCALE_MIN) {
+    fbBuilder.addFloat64(52, COV_SCALE_MIN);
+    return fbBuilder.offset;
+  }
+  int addCovScaleMax(double? COV_SCALE_MAX) {
+    fbBuilder.addFloat64(53, COV_SCALE_MAX);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1021,6 +1167,13 @@ class MORObjectBuilder extends fb.ObjectBuilder {
   final String? _COV_CALIBRATION_REFERENCE;
   final List<int>? _COV_FACTOR;
   final morCovFactorFormat? _COV_FACTOR_ENCODING;
+  final morAtmosphereModel? _ATMOSPHERE_MODEL;
+  final morWeatherSource? _WEATHER_SOURCE;
+  final int? _DENSITY_CORRECTION_ID;
+  final int? _SEED_EPOCH_UNIX_US;
+  final double? _DENSITY_SENSITIVITY_KM_PER_DAY2;
+  final double? _COV_SCALE_MIN;
+  final double? _COV_SCALE_MAX;
 
   MORObjectBuilder({
     int? NORAD_CAT_ID,
@@ -1109,6 +1262,20 @@ class MORObjectBuilder extends fb.ObjectBuilder {
     List<int>? covFactor,
     morCovFactorFormat? COV_FACTOR_ENCODING,
     morCovFactorFormat? covFactorEncoding,
+    morAtmosphereModel? ATMOSPHERE_MODEL,
+    morAtmosphereModel? atmosphereModel,
+    morWeatherSource? WEATHER_SOURCE,
+    morWeatherSource? weatherSource,
+    int? DENSITY_CORRECTION_ID,
+    int? densityCorrectionId,
+    int? SEED_EPOCH_UNIX_US,
+    int? seedEpochUnixUs,
+    double? DENSITY_SENSITIVITY_KM_PER_DAY2,
+    double? densitySensitivityKmPerDay2,
+    double? COV_SCALE_MIN,
+    double? covScaleMin,
+    double? COV_SCALE_MAX,
+    double? covScaleMax,
   })
       : _NORAD_CAT_ID = noradCatId ?? NORAD_CAT_ID,
         _INTERNATIONAL_DESIGNATOR = internationalDesignator ?? INTERNATIONAL_DESIGNATOR,
@@ -1156,7 +1323,14 @@ class MORObjectBuilder extends fb.ObjectBuilder {
         _COV_REALISM = covRealism ?? COV_REALISM,
         _COV_CALIBRATION_REFERENCE = covCalibrationReference ?? COV_CALIBRATION_REFERENCE,
         _COV_FACTOR = covFactor ?? COV_FACTOR,
-        _COV_FACTOR_ENCODING = covFactorEncoding ?? COV_FACTOR_ENCODING;
+        _COV_FACTOR_ENCODING = covFactorEncoding ?? COV_FACTOR_ENCODING,
+        _ATMOSPHERE_MODEL = atmosphereModel ?? ATMOSPHERE_MODEL,
+        _WEATHER_SOURCE = weatherSource ?? WEATHER_SOURCE,
+        _DENSITY_CORRECTION_ID = densityCorrectionId ?? DENSITY_CORRECTION_ID,
+        _SEED_EPOCH_UNIX_US = seedEpochUnixUs ?? SEED_EPOCH_UNIX_US,
+        _DENSITY_SENSITIVITY_KM_PER_DAY2 = densitySensitivityKmPerDay2 ?? DENSITY_SENSITIVITY_KM_PER_DAY2,
+        _COV_SCALE_MIN = covScaleMin ?? COV_SCALE_MIN,
+        _COV_SCALE_MAX = covScaleMax ?? COV_SCALE_MAX;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1181,7 +1355,7 @@ class MORObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_COV_CALIBRATION_REFERENCE!);
     final int? COV_FACTOROffset = _COV_FACTOR == null ? null
         : fbBuilder.writeListUint8(_COV_FACTOR!);
-    fbBuilder.startTable(47);
+    fbBuilder.startTable(54);
     fbBuilder.addUint32(0, _NORAD_CAT_ID);
     fbBuilder.addOffset(1, INTERNATIONAL_DESIGNATOROffset);
     fbBuilder.addOffset(2, ORIGINATOROffset);
@@ -1231,6 +1405,13 @@ class MORObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(44, COV_CALIBRATION_REFERENCEOffset);
     fbBuilder.addOffset(45, COV_FACTOROffset);
     fbBuilder.addUint8(46, _COV_FACTOR_ENCODING?.value);
+    fbBuilder.addUint8(47, _ATMOSPHERE_MODEL?.value);
+    fbBuilder.addUint8(48, _WEATHER_SOURCE?.value);
+    fbBuilder.addUint16(49, _DENSITY_CORRECTION_ID);
+    fbBuilder.addInt64(50, _SEED_EPOCH_UNIX_US);
+    fbBuilder.addFloat64(51, _DENSITY_SENSITIVITY_KM_PER_DAY2);
+    fbBuilder.addFloat64(52, _COV_SCALE_MIN);
+    fbBuilder.addFloat64(53, _COV_SCALE_MAX);
     return fbBuilder.endTable();
   }
 

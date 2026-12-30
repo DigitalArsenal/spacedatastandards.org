@@ -162,6 +162,25 @@ public final class CVR extends com.google.flatbuffers.Table {
   public double COVERAGE_3_SIGMA_AXIS1() { int o = __offset(48); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   public double COVERAGE_3_SIGMA_AXIS2() { int o = __offset(50); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   public double COVERAGE_3_SIGMA_AXIS3() { int o = __offset(52); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * The error distribution as a mixture of Gaussians about the same mean, for
+   * errors with heavier tails than one Gaussian: with P the covariance as the
+   * record carries it, SCALE_FACTOR already in it, and at the time it is used,
+   * the density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of
+   * objects 1 and 2 with independent errors is then
+   * Pc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with
+   * w_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component
+   * of WEIGHT 1 and SCALE 1. The mixture's own covariance is
+   * (sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test
+   * figures above are those of P. Empty: one Gaussian, N(0, P). A reader
+   * refuses a mixture whose weights do not sum to 1 within 1e-9, or with a
+   * WEIGHT or SCALE that is not finite and above 0.
+   */
+  public CVRMixtureComponent MIXTURE_COMPONENTS(int j) { return MIXTURE_COMPONENTS(new CVRMixtureComponent(), j); }
+  public CVRMixtureComponent MIXTURE_COMPONENTS(CVRMixtureComponent obj, int j) { int o = __offset(54); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int MIXTURE_COMPONENTSLength() { int o = __offset(54); return o != 0 ? __vector_len(o) : 0; }
+  public CVRMixtureComponent.Vector mixtureComponentsVector() { return mixtureComponentsVector(new CVRMixtureComponent.Vector()); }
+  public CVRMixtureComponent.Vector mixtureComponentsVector(CVRMixtureComponent.Vector obj) { int o = __offset(54); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createCVR(FlatBufferBuilder builder,
       byte RULE,
@@ -188,8 +207,9 @@ public final class CVR extends com.google.flatbuffers.Table {
       double COVERAGE_1_SIGMA_AXIS3,
       double COVERAGE_3_SIGMA_AXIS1,
       double COVERAGE_3_SIGMA_AXIS2,
-      double COVERAGE_3_SIGMA_AXIS3) {
-    builder.startTable(25);
+      double COVERAGE_3_SIGMA_AXIS3,
+      int MIXTURE_COMPONENTSOffset) {
+    builder.startTable(26);
     CVR.addCoverage3SigmaAxis3(builder, COVERAGE_3_SIGMA_AXIS3);
     CVR.addCoverage3SigmaAxis2(builder, COVERAGE_3_SIGMA_AXIS2);
     CVR.addCoverage3SigmaAxis1(builder, COVERAGE_3_SIGMA_AXIS1);
@@ -202,6 +222,7 @@ public final class CVR extends com.google.flatbuffers.Table {
     CVR.addMeanD2Over3(builder, MEAN_D2_OVER_3);
     CVR.addHorizonDays(builder, HORIZON_DAYS);
     CVR.addAgeDays(builder, AGE_DAYS);
+    CVR.addMixtureComponents(builder, MIXTURE_COMPONENTSOffset);
     CVR.addTruthEpochs(builder, TRUTH_EPOCHS);
     CVR.addHistoryWindow(builder, HISTORY_WINDOWOffset);
     CVR.addHistorySets(builder, HISTORY_SETS);
@@ -218,7 +239,7 @@ public final class CVR extends com.google.flatbuffers.Table {
     return CVR.endCVR(builder);
   }
 
-  public static void startCVR(FlatBufferBuilder builder) { builder.startTable(25); }
+  public static void startCVR(FlatBufferBuilder builder) { builder.startTable(26); }
   public static void addRule(FlatBufferBuilder builder, byte RULE) { builder.addByte(0, RULE, 0); }
   public static void addModelId(FlatBufferBuilder builder, int MODEL_IDOffset) { builder.addOffset(1, MODEL_IDOffset, 0); }
   public static void addRegime(FlatBufferBuilder builder, int REGIMEOffset) { builder.addOffset(2, REGIMEOffset, 0); }
@@ -244,6 +265,9 @@ public final class CVR extends com.google.flatbuffers.Table {
   public static void addCoverage3SigmaAxis1(FlatBufferBuilder builder, double COVERAGE_3_SIGMA_AXIS1) { builder.addDouble(22, COVERAGE_3_SIGMA_AXIS1, Double.NaN); }
   public static void addCoverage3SigmaAxis2(FlatBufferBuilder builder, double COVERAGE_3_SIGMA_AXIS2) { builder.addDouble(23, COVERAGE_3_SIGMA_AXIS2, Double.NaN); }
   public static void addCoverage3SigmaAxis3(FlatBufferBuilder builder, double COVERAGE_3_SIGMA_AXIS3) { builder.addDouble(24, COVERAGE_3_SIGMA_AXIS3, Double.NaN); }
+  public static void addMixtureComponents(FlatBufferBuilder builder, int MIXTURE_COMPONENTSOffset) { builder.addOffset(25, MIXTURE_COMPONENTSOffset, 0); }
+  public static int createMixtureComponentsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startMixtureComponentsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endCVR(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

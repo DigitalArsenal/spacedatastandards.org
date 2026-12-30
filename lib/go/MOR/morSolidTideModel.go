@@ -4,8 +4,9 @@ package MOR
 
 import "strconv"
 
-/// The ordinals and meanings of $PCF pcfSolidTideModel: PERTURBATIONS.SOLID_TIDES_MODEL absent (NONE) or
-/// "IERS 2010" (IERS_2010).
+/// The solid tide a set flies with, PERTURBATIONS.SOLID_TIDES_MODEL of its $OCM: absent (NONE) or "IERS 2010"
+/// (IERS_2010). The names of $PCF pcfSolidTideModel, not its ordinals: 0 here is 1 there, 1 here is 2 there
+/// ($PCF has UNSPECIFIED at 0).
 type morSolidTideModel byte
 
 const (

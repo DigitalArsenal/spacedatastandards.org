@@ -45,8 +45,9 @@ enum morGravityField:
     /// carries terms beyond the shallow set's.
     morGravityField_EGM2008_SLOW_TESSERAL_70 = 2
 
-/// The ordinals and meanings of $PCF pcfSolidTideModel: PERTURBATIONS.SOLID_TIDES_MODEL absent (NONE) or
-/// "IERS 2010" (IERS_2010).
+/// The solid tide a set flies with, PERTURBATIONS.SOLID_TIDES_MODEL of its $OCM: absent (NONE) or "IERS 2010"
+/// (IERS_2010). The names of $PCF pcfSolidTideModel, not its ordinals: 0 here is 1 there, 1 here is 2 there
+/// ($PCF has UNSPECIFIED at 0).
 enum morSolidTideModel:
     morSolidTideModel_NONE = 0
     morSolidTideModel_IERS_2010 = 1
@@ -63,6 +64,36 @@ enum morRadiationModel:
     /// "SPHERE (AGOM) THROUGH THE OUTPUT MAP, CYLINDRICAL SHADOW OVER THE STEP, AND ECOM2 Y0 (ARNOLD ET AL.
     /// 2015)".
     morRadiationModel_SPHERE_OUTPUT_MAP_ECOM2_Y0 = 3
+
+/// The atmosphere the drag of a set reads, PERTURBATIONS.ATMOSPHERIC_MODEL of its $OCM as the $ATM pair
+/// {MODEL, YEAR}. The ordinals are this enum's own: $PCF pcfAtmosphereFamily, named beside each, has other
+/// ordinals and no DTM2020. See "Atmosphere" above for what each may be combined with. Append new values only.
+enum morAtmosphereModel:
+    /// The theory's own: none for SGP4, {JXX, 1970} for SGP4XP and AP.
+    morAtmosphereModel_THEORY = 0
+    /// {JXX, 1970}, Jacchia 1970. $PCF JACCHIA70 (8).
+    morAtmosphereModel_JXX_1970 = 1
+    /// {NRLMSIS00E, 2000}, NRLMSISE-00. $PCF NRLMSISE00 (1).
+    morAtmosphereModel_NRLMSIS00E_2000 = 2
+    /// {DTM_XX, 2020}, DTM2020. No $PCF value.
+    morAtmosphereModel_DTM2020 = 3
+    /// {JB08, 2008}, Jacchia-Bowman 2008. $PCF JB2008 (6).
+    morAtmosphereModel_JB2008 = 4
+
+/// The ordinals and meanings of $PCF pcfWeatherSource, one for one: PERTURBATIONS.WEATHER_SOURCE of the $OCM,
+/// but for UNSPECIFIED. Append new values only, with $PCF's.
+enum morWeatherSource:
+    /// Not stated: the theory's own, which the $OCM states as NONE for SGP4 and THEORY_FLUX_MODEL for SGP4XP and
+    /// AP.
+    morWeatherSource_UNSPECIFIED = 0
+    /// One set of fixed values for the whole arc. A record has no place for the values: never written, refused.
+    morWeatherSource_CONSTANT = 1
+    /// The daily rows of the asset's $DPM DPMAsset.SPACE_WEATHER.
+    morWeatherSource_RECORDS = 2
+    /// The theory's own generic flux model (SGP4XP and AP).
+    morWeatherSource_THEORY_FLUX_MODEL = 3
+    /// No drag weather: SGP4's BSTAR.
+    morWeatherSource_NONE = 4
 
 /// A window of WINDOWS: served (its coefficients follow) or one no record serves, with the ordinals of
 /// $PPE ppeWindowStatus for the refusals. Append new values only.
@@ -366,13 +397,45 @@ class MOR : flatbuffers.handle
     /// covariance from COV_FACTOR; its other fields are read under their own rules.
     def COV_FACTOR_ENCODING() -> morCovFactorFormat:
         return morCovFactorFormat(flatbuffers.field_uint8(buf_, pos_, 96, 0))
+    /// The atmosphere the set's drag reads. THEORY: the theory's own.
+    def ATMOSPHERE_MODEL() -> morAtmosphereModel:
+        return morAtmosphereModel(flatbuffers.field_uint8(buf_, pos_, 98, 0))
+    /// Where the space weather behind the drag comes from. UNSPECIFIED: the theory's own; RECORDS: the asset's
+    /// $DPM DPMAsset.SPACE_WEATHER, without which the record cannot be flown.
+    def WEATHER_SOURCE() -> morWeatherSource:
+        return morWeatherSource(flatbuffers.field_uint8(buf_, pos_, 100, 0))
+    /// The density correction the set flies under, among its asset's $DPM DPMAsset.DENSITY_CORRECTIONS, by ID;
+    /// 0: none. A record whose ID the asset does not list is refused, never flown uncorrected.
+    def DENSITY_CORRECTION_ID() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 102, 0)
+    /// Epoch of the element set this set was made from ($OCM SEED_SETS EPOCH), in the form of EPOCH_UNIX_US: the
+    /// age of the source set at a time t is t minus this. -9223372036854775807 is a sentinel meaning not stated,
+    /// as for OD_EPOCH_UNIX_US.
+    def SEED_EPOCH_UNIX_US() -> int:
+        return flatbuffers.field_int64(buf_, pos_, 104, -9223372036854775807)
+    /// How far a shift of the density moves the object along its track, km/day**2 per unit s, s = ln(rho /
+    /// rho_model) the dimensionless log-density shift: at D days after the start of the rate errors
+    /// (COV_PROPAGATION.NOISE_START_MINUTES after EPOCH_UNIX_US; EPOCH_UNIX_US itself without COV_PROPAGATION) a
+    /// constant shift s moves the object by DENSITY_SENSITIVITY_KM_PER_DAY2 * s * D**2 km along V of the UVW axes
+    /// (in-track, ahead positive), and by nothing before that start. The 1/2 of a constant acceleration is in the
+    /// value. It is the sensitivity alone: the sigma of s is NOT multiplied in; whoever forecasts the density
+    /// supplies it, once for all objects, because the shift is common to them. NaN when not stated.
+    def DENSITY_SENSITIVITY_KM_PER_DAY2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 106, nan)
+    /// Least and greatest factor to multiply this covariance by to make it realistic ($OCM OCMCovarianceBlock,
+    /// CCSDS 502.0-B-3 COV_SCALE_MIN and COV_SCALE_MAX), dimensionless, on variances; the covariance here has
+    /// neither applied. NaN when not stated.
+    def COV_SCALE_MIN() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 108, nan)
+    def COV_SCALE_MAX() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 110, nan)
 
 def GetRootAsMOR(buf:string): return MOR { buf, flatbuffers.indirect(buf, 0) }
 
 struct MORBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(47)
+        b_.StartObject(54)
         return this
     def add_NORAD_CAT_ID(NORAD_CAT_ID:int):
         b_.PrependUint32Slot(0, NORAD_CAT_ID, 0)
@@ -514,6 +577,27 @@ struct MORBuilder:
         return this
     def add_COV_FACTOR_ENCODING(COV_FACTOR_ENCODING:morCovFactorFormat):
         b_.PrependUint8Slot(46, COV_FACTOR_ENCODING, 0)
+        return this
+    def add_ATMOSPHERE_MODEL(ATMOSPHERE_MODEL:morAtmosphereModel):
+        b_.PrependUint8Slot(47, ATMOSPHERE_MODEL, 0)
+        return this
+    def add_WEATHER_SOURCE(WEATHER_SOURCE:morWeatherSource):
+        b_.PrependUint8Slot(48, WEATHER_SOURCE, 0)
+        return this
+    def add_DENSITY_CORRECTION_ID(DENSITY_CORRECTION_ID:int):
+        b_.PrependUint16Slot(49, DENSITY_CORRECTION_ID, 0)
+        return this
+    def add_SEED_EPOCH_UNIX_US(SEED_EPOCH_UNIX_US:int):
+        b_.PrependInt64Slot(50, SEED_EPOCH_UNIX_US, -9223372036854775807)
+        return this
+    def add_DENSITY_SENSITIVITY_KM_PER_DAY2(DENSITY_SENSITIVITY_KM_PER_DAY2:float):
+        b_.PrependFloat64Slot(51, DENSITY_SENSITIVITY_KM_PER_DAY2, nan)
+        return this
+    def add_COV_SCALE_MIN(COV_SCALE_MIN:float):
+        b_.PrependFloat64Slot(52, COV_SCALE_MIN, nan)
+        return this
+    def add_COV_SCALE_MAX(COV_SCALE_MAX:float):
+        b_.PrependFloat64Slot(53, COV_SCALE_MAX, nan)
         return this
     def end():
         return b_.EndObject()

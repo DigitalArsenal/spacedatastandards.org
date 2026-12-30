@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { CVRMixtureComponent, CVRMixtureComponentT } from './CVRMixtureComponent.js';
 import { covarianceCalibration } from './covarianceCalibration.js';
 import { covarianceRule } from './covarianceRule.js';
 /**
@@ -139,6 +140,22 @@ export declare class CVR implements flatbuffers.IUnpackableObject<CVRT> {
     COVERAGE_3_SIGMA_AXIS1(): number;
     COVERAGE_3_SIGMA_AXIS2(): number;
     COVERAGE_3_SIGMA_AXIS3(): number;
+    /**
+     * The error distribution as a mixture of Gaussians about the same mean, for
+     * errors with heavier tails than one Gaussian: with P the covariance as the
+     * record carries it, SCALE_FACTOR already in it, and at the time it is used,
+     * the density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of
+     * objects 1 and 2 with independent errors is then
+     * Pc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with
+     * w_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component
+     * of WEIGHT 1 and SCALE 1. The mixture's own covariance is
+     * (sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test
+     * figures above are those of P. Empty: one Gaussian, N(0, P). A reader
+     * refuses a mixture whose weights do not sum to 1 within 1e-9, or with a
+     * WEIGHT or SCALE that is not finite and above 0.
+     */
+    MIXTURE_COMPONENTS(index: number, obj?: CVRMixtureComponent): CVRMixtureComponent | null;
+    mixtureComponentsLength(): number;
     static startCVR(builder: flatbuffers.Builder): void;
     static addRule(builder: flatbuffers.Builder, RULE: covarianceRule): void;
     static addModelId(builder: flatbuffers.Builder, MODEL_IDOffset: flatbuffers.Offset): void;
@@ -165,10 +182,13 @@ export declare class CVR implements flatbuffers.IUnpackableObject<CVRT> {
     static addCoverage3SigmaAxis1(builder: flatbuffers.Builder, COVERAGE_3_SIGMA_AXIS1: number): void;
     static addCoverage3SigmaAxis2(builder: flatbuffers.Builder, COVERAGE_3_SIGMA_AXIS2: number): void;
     static addCoverage3SigmaAxis3(builder: flatbuffers.Builder, COVERAGE_3_SIGMA_AXIS3: number): void;
+    static addMixtureComponents(builder: flatbuffers.Builder, MIXTURE_COMPONENTSOffset: flatbuffers.Offset): void;
+    static createMixtureComponentsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startMixtureComponentsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endCVR(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishCVRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedCVRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createCVR(builder: flatbuffers.Builder, RULE: covarianceRule, MODEL_IDOffset: flatbuffers.Offset, REGIMEOffset: flatbuffers.Offset, AGE_DAYS: number, HORIZON_DAYS: number, MEASURED_LINEAGEOffset: flatbuffers.Offset, TEST_WINDOWOffset: flatbuffers.Offset, MEAN_D2_OVER_3: number, COVERAGE_95: number, SAMPLES: number, OBJECTS: number, SCALE_FACTOR: number, CALIBRATION: covarianceCalibration, EVIDENCEOffset: flatbuffers.Offset, HISTORY_SAMPLES: number, HISTORY_SETS: number, HISTORY_WINDOWOffset: flatbuffers.Offset, SHRINKAGE_WEIGHT: number, TRUTH_EPOCHS: number, COVERAGE_1_SIGMA_AXIS1: number, COVERAGE_1_SIGMA_AXIS2: number, COVERAGE_1_SIGMA_AXIS3: number, COVERAGE_3_SIGMA_AXIS1: number, COVERAGE_3_SIGMA_AXIS2: number, COVERAGE_3_SIGMA_AXIS3: number): flatbuffers.Offset;
+    static createCVR(builder: flatbuffers.Builder, RULE: covarianceRule, MODEL_IDOffset: flatbuffers.Offset, REGIMEOffset: flatbuffers.Offset, AGE_DAYS: number, HORIZON_DAYS: number, MEASURED_LINEAGEOffset: flatbuffers.Offset, TEST_WINDOWOffset: flatbuffers.Offset, MEAN_D2_OVER_3: number, COVERAGE_95: number, SAMPLES: number, OBJECTS: number, SCALE_FACTOR: number, CALIBRATION: covarianceCalibration, EVIDENCEOffset: flatbuffers.Offset, HISTORY_SAMPLES: number, HISTORY_SETS: number, HISTORY_WINDOWOffset: flatbuffers.Offset, SHRINKAGE_WEIGHT: number, TRUTH_EPOCHS: number, COVERAGE_1_SIGMA_AXIS1: number, COVERAGE_1_SIGMA_AXIS2: number, COVERAGE_1_SIGMA_AXIS3: number, COVERAGE_3_SIGMA_AXIS1: number, COVERAGE_3_SIGMA_AXIS2: number, COVERAGE_3_SIGMA_AXIS3: number, MIXTURE_COMPONENTSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): CVRT;
     unpackTo(_o: CVRT): void;
 }
@@ -198,7 +218,8 @@ export declare class CVRT implements flatbuffers.IGeneratedObject {
     COVERAGE_3_SIGMA_AXIS1: number;
     COVERAGE_3_SIGMA_AXIS2: number;
     COVERAGE_3_SIGMA_AXIS3: number;
-    constructor(RULE?: covarianceRule, MODEL_ID?: string | Uint8Array | null, REGIME?: string | Uint8Array | null, AGE_DAYS?: number, HORIZON_DAYS?: number, MEASURED_LINEAGE?: string | Uint8Array | null, TEST_WINDOW?: string | Uint8Array | null, MEAN_D2_OVER_3?: number, COVERAGE_95?: number, SAMPLES?: number, OBJECTS?: number, SCALE_FACTOR?: number, CALIBRATION?: covarianceCalibration, EVIDENCE?: string | Uint8Array | null, HISTORY_SAMPLES?: number, HISTORY_SETS?: number, HISTORY_WINDOW?: string | Uint8Array | null, SHRINKAGE_WEIGHT?: number, TRUTH_EPOCHS?: number, COVERAGE_1_SIGMA_AXIS1?: number, COVERAGE_1_SIGMA_AXIS2?: number, COVERAGE_1_SIGMA_AXIS3?: number, COVERAGE_3_SIGMA_AXIS1?: number, COVERAGE_3_SIGMA_AXIS2?: number, COVERAGE_3_SIGMA_AXIS3?: number);
+    MIXTURE_COMPONENTS: (CVRMixtureComponentT)[];
+    constructor(RULE?: covarianceRule, MODEL_ID?: string | Uint8Array | null, REGIME?: string | Uint8Array | null, AGE_DAYS?: number, HORIZON_DAYS?: number, MEASURED_LINEAGE?: string | Uint8Array | null, TEST_WINDOW?: string | Uint8Array | null, MEAN_D2_OVER_3?: number, COVERAGE_95?: number, SAMPLES?: number, OBJECTS?: number, SCALE_FACTOR?: number, CALIBRATION?: covarianceCalibration, EVIDENCE?: string | Uint8Array | null, HISTORY_SAMPLES?: number, HISTORY_SETS?: number, HISTORY_WINDOW?: string | Uint8Array | null, SHRINKAGE_WEIGHT?: number, TRUTH_EPOCHS?: number, COVERAGE_1_SIGMA_AXIS1?: number, COVERAGE_1_SIGMA_AXIS2?: number, COVERAGE_1_SIGMA_AXIS3?: number, COVERAGE_3_SIGMA_AXIS1?: number, COVERAGE_3_SIGMA_AXIS2?: number, COVERAGE_3_SIGMA_AXIS3?: number, MIXTURE_COMPONENTS?: (CVRMixtureComponentT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=CVR.d.ts.map

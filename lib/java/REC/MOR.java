@@ -281,8 +281,45 @@ public final class MOR extends com.google.flatbuffers.Table {
    * covariance from COV_FACTOR; its other fields are read under their own rules.
    */
   public int COV_FACTOR_ENCODING() { int o = __offset(96); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  /**
+   * The atmosphere the set's drag reads. THEORY: the theory's own.
+   */
+  public int ATMOSPHERE_MODEL() { int o = __offset(98); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  /**
+   * Where the space weather behind the drag comes from. UNSPECIFIED: the theory's own; RECORDS: the asset's
+   * $DPM DPMAsset.SPACE_WEATHER, without which the record cannot be flown.
+   */
+  public int WEATHER_SOURCE() { int o = __offset(100); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  /**
+   * The density correction the set flies under, among its asset's $DPM DPMAsset.DENSITY_CORRECTIONS, by ID;
+   * 0: none. A record whose ID the asset does not list is refused, never flown uncorrected.
+   */
+  public int DENSITY_CORRECTION_ID() { int o = __offset(102); return o != 0 ? bb.getShort(o + bb_pos) & 0xFFFF : 0; }
+  /**
+   * Epoch of the element set this set was made from ($OCM SEED_SETS EPOCH), in the form of EPOCH_UNIX_US: the
+   * age of the source set at a time t is t minus this. -9223372036854775807 is a sentinel meaning not stated,
+   * as for OD_EPOCH_UNIX_US.
+   */
+  public long SEED_EPOCH_UNIX_US() { int o = __offset(104); return o != 0 ? bb.getLong(o + bb_pos) : -9223372036854775807L; }
+  /**
+   * How far a shift of the density moves the object along its track, km/day**2 per unit s, s = ln(rho /
+   * rho_model) the dimensionless log-density shift: at D days after the start of the rate errors
+   * (COV_PROPAGATION.NOISE_START_MINUTES after EPOCH_UNIX_US; EPOCH_UNIX_US itself without COV_PROPAGATION) a
+   * constant shift s moves the object by DENSITY_SENSITIVITY_KM_PER_DAY2 * s * D**2 km along V of the UVW axes
+   * (in-track, ahead positive), and by nothing before that start. The 1/2 of a constant acceleration is in the
+   * value. It is the sensitivity alone: the sigma of s is NOT multiplied in; whoever forecasts the density
+   * supplies it, once for all objects, because the shift is common to them. NaN when not stated.
+   */
+  public double DENSITY_SENSITIVITY_KM_PER_DAY2() { int o = __offset(106); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Least and greatest factor to multiply this covariance by to make it realistic ($OCM OCMCovarianceBlock,
+   * CCSDS 502.0-B-3 COV_SCALE_MIN and COV_SCALE_MAX), dimensionless, on variances; the covariance here has
+   * neither applied. NaN when not stated.
+   */
+  public double COV_SCALE_MIN() { int o = __offset(108); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double COV_SCALE_MAX() { int o = __offset(110); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
-  public static void startMOR(FlatBufferBuilder builder) { builder.startTable(47); }
+  public static void startMOR(FlatBufferBuilder builder) { builder.startTable(54); }
   public static void addNoradCatId(FlatBufferBuilder builder, long NORAD_CAT_ID) { builder.addInt(0, (int) NORAD_CAT_ID, (int) 0L); }
   public static void addInternationalDesignator(FlatBufferBuilder builder, int INTERNATIONAL_DESIGNATOROffset) { builder.addOffset(1, INTERNATIONAL_DESIGNATOROffset, 0); }
   public static void addOriginator(FlatBufferBuilder builder, int ORIGINATOROffset) { builder.addOffset(2, ORIGINATOROffset, 0); }
@@ -340,6 +377,13 @@ public final class MOR extends com.google.flatbuffers.Table {
   public static int createCovFactorVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startCovFactorVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static void addCovFactorEncoding(FlatBufferBuilder builder, int COV_FACTOR_ENCODING) { builder.addByte(46, (byte) COV_FACTOR_ENCODING, (byte) 0); }
+  public static void addAtmosphereModel(FlatBufferBuilder builder, int ATMOSPHERE_MODEL) { builder.addByte(47, (byte) ATMOSPHERE_MODEL, (byte) 0); }
+  public static void addWeatherSource(FlatBufferBuilder builder, int WEATHER_SOURCE) { builder.addByte(48, (byte) WEATHER_SOURCE, (byte) 0); }
+  public static void addDensityCorrectionId(FlatBufferBuilder builder, int DENSITY_CORRECTION_ID) { builder.addShort(49, (short) DENSITY_CORRECTION_ID, (short) 0); }
+  public static void addSeedEpochUnixUs(FlatBufferBuilder builder, long SEED_EPOCH_UNIX_US) { builder.addLong(50, SEED_EPOCH_UNIX_US, -9223372036854775807L); }
+  public static void addDensitySensitivityKmPerDay2(FlatBufferBuilder builder, double DENSITY_SENSITIVITY_KM_PER_DAY2) { builder.addDouble(51, DENSITY_SENSITIVITY_KM_PER_DAY2, Double.NaN); }
+  public static void addCovScaleMin(FlatBufferBuilder builder, double COV_SCALE_MIN) { builder.addDouble(52, COV_SCALE_MIN, Double.NaN); }
+  public static void addCovScaleMax(FlatBufferBuilder builder, double COV_SCALE_MAX) { builder.addDouble(53, COV_SCALE_MAX, Double.NaN); }
   public static int endMOR(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -617,8 +617,63 @@ func (rcv *CVR) MutateCoverage3SigmaAxis3(n float64) bool {
 	return rcv.MutateCOVERAGE_3_SIGMA_AXIS3(n)
 }
 
+/// The error distribution as a mixture of Gaussians about the same mean, for
+/// errors with heavier tails than one Gaussian: with P the covariance as the
+/// record carries it, SCALE_FACTOR already in it, and at the time it is used,
+/// the density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of
+/// objects 1 and 2 with independent errors is then
+/// Pc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with
+/// w_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component
+/// of WEIGHT 1 and SCALE 1. The mixture's own covariance is
+/// (sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test
+/// figures above are those of P. Empty: one Gaussian, N(0, P). A reader
+/// refuses a mixture whose weights do not sum to 1 within 1e-9, or with a
+/// WEIGHT or SCALE that is not finite and above 0.
+func (rcv *CVR) MIXTURE_COMPONENTS(obj *CVRMixtureComponent, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(CVRMixtureComponent)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *CVR) MixtureComponents(obj *CVRMixtureComponent, j int) bool {
+	return rcv.MIXTURE_COMPONENTS(obj, j)
+}
+
+func (rcv *CVR) MIXTURE_COMPONENTSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *CVR) MixtureComponentsLength() int {
+	return rcv.MIXTURE_COMPONENTSLength()
+}
+
+/// The error distribution as a mixture of Gaussians about the same mean, for
+/// errors with heavier tails than one Gaussian: with P the covariance as the
+/// record carries it, SCALE_FACTOR already in it, and at the time it is used,
+/// the density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of
+/// objects 1 and 2 with independent errors is then
+/// Pc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with
+/// w_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component
+/// of WEIGHT 1 and SCALE 1. The mixture's own covariance is
+/// (sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test
+/// figures above are those of P. Empty: one Gaussian, N(0, P). A reader
+/// refuses a mixture whose weights do not sum to 1 within 1e-9, or with a
+/// WEIGHT or SCALE that is not finite and above 0.
 func CVRStart(builder *flatbuffers.Builder) {
-	builder.StartObject(25)
+	builder.StartObject(26)
 }
 func CVRAddRULE(builder *flatbuffers.Builder, RULE covarianceRule) {
 	builder.PrependInt8Slot(0, int8(RULE), 0)
@@ -769,6 +824,18 @@ func CVRAddCOVERAGE_3_SIGMA_AXIS3(builder *flatbuffers.Builder, COVERAGE_3_SIGMA
 }
 func CVRAddCoverage3SigmaAxis3(builder *flatbuffers.Builder, COVERAGE_3_SIGMA_AXIS3 float64) {
 	CVRAddCOVERAGE_3_SIGMA_AXIS3(builder, COVERAGE_3_SIGMA_AXIS3)
+}
+func CVRAddMIXTURE_COMPONENTS(builder *flatbuffers.Builder, MIXTURE_COMPONENTS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(25, flatbuffers.UOffsetT(MIXTURE_COMPONENTS), 0)
+}
+func CVRAddMixtureComponents(builder *flatbuffers.Builder, MIXTURE_COMPONENTS flatbuffers.UOffsetT) {
+	CVRAddMIXTURE_COMPONENTS(builder, MIXTURE_COMPONENTS)
+}
+func CVRStartMIXTURE_COMPONENTSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func CVRStartMixtureComponentsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return CVRStartMIXTURE_COMPONENTSVector(builder, numElems)
 }
 func CVREnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

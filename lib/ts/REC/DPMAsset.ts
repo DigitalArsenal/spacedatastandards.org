@@ -4,9 +4,11 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { DPMDensityCorrection, DPMDensityCorrectionT } from './DPMDensityCorrection.js';
 import { DPMDerivedBuild, DPMDerivedBuildT } from './DPMDerivedBuild.js';
 import { DPMRealismModel, DPMRealismModelT } from './DPMRealismModel.js';
 import { PVN, PVNT } from './PVN.js';
+import { SPW, SPWT } from './SPW.js';
 import { dpmTransportKind } from './dpmTransportKind.js';
 import { publicationAssetKind } from './publicationAssetKind.js';
 
@@ -224,8 +226,76 @@ covRealismModelsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * The daily space weather the asset's records fly under ($MOR
+ * WEATHER_SOURCE RECORDS), stated once for the asset: exactly the
+ * PERTURBATIONS.SPACE_WEATHER of each record's $OCM. One $SPW row per UTC
+ * day, DATE ascending, no gap, from the day before the first day any of
+ * those records is flown or was fitted through the last day. A record is
+ * flown to the end of the last row's day and no further. Each row carries
+ * DATE, F107_OBS, F107_OBS_CENTER81, AP_AVG and F107_DATA_TYPE; other SPW
+ * fields unwritten. Records that need other rows belong to another asset.
+ * Absent: no record of the asset reads daily rows.
+ */
+SPACE_WEATHER(index: number, obj?:SPW):SPW|null {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? (obj || new SPW()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+spaceWeatherLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Source of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_SOURCE.
+ */
+SW_DATA_SOURCE():string|null
+SW_DATA_SOURCE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SW_DATA_SOURCE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Epoch of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_EPOCH.
+ */
+SW_DATA_EPOCH():string|null
+SW_DATA_EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SW_DATA_EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * How SPACE_WEATHER is interpolated, as $OCM
+ * PERTURBATIONS.SW_INTERP_METHOD.
+ */
+SW_INTERP_METHOD():string|null
+SW_INTERP_METHOD(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SW_INTERP_METHOD(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * The density corrections the asset's records name by ID ($MOR
+ * DENSITY_CORRECTION_ID), each stated once with its nodes. IDs are 1 or
+ * more and unique within the asset; a reader refuses a list that repeats
+ * one.
+ */
+DENSITY_CORRECTIONS(index: number, obj?:DPMDensityCorrection):DPMDensityCorrection|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? (obj || new DPMDensityCorrection()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+densityCorrectionsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startDPMAsset(builder:flatbuffers.Builder) {
-  builder.startObject(17);
+  builder.startObject(22);
 }
 
 static addAssetKind(builder:flatbuffers.Builder, ASSET_KIND:publicationAssetKind) {
@@ -308,6 +378,50 @@ static startCovRealismModelsVector(builder:flatbuffers.Builder, numElems:number)
   builder.startVector(4, numElems, 4);
 }
 
+static addSpaceWeather(builder:flatbuffers.Builder, SPACE_WEATHEROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(17, SPACE_WEATHEROffset, 0);
+}
+
+static createSpaceWeatherVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startSpaceWeatherVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addSwDataSource(builder:flatbuffers.Builder, SW_DATA_SOURCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(18, SW_DATA_SOURCEOffset, 0);
+}
+
+static addSwDataEpoch(builder:flatbuffers.Builder, SW_DATA_EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(19, SW_DATA_EPOCHOffset, 0);
+}
+
+static addSwInterpMethod(builder:flatbuffers.Builder, SW_INTERP_METHODOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(20, SW_INTERP_METHODOffset, 0);
+}
+
+static addDensityCorrections(builder:flatbuffers.Builder, DENSITY_CORRECTIONSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, DENSITY_CORRECTIONSOffset, 0);
+}
+
+static createDensityCorrectionsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startDensityCorrectionsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endDPMAsset(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -332,7 +446,12 @@ unpack(): DPMAssetT {
     this.THROUGH_SEQ(),
     (this.RECORD_PROVENANCE() !== null ? this.RECORD_PROVENANCE()!.unpack() : null),
     (this.DERIVED_BUILD() !== null ? this.DERIVED_BUILD()!.unpack() : null),
-    this.bb!.createObjList<DPMRealismModel, DPMRealismModelT>(this.COV_REALISM_MODELS.bind(this), this.covRealismModelsLength())
+    this.bb!.createObjList<DPMRealismModel, DPMRealismModelT>(this.COV_REALISM_MODELS.bind(this), this.covRealismModelsLength()),
+    this.bb!.createObjList<SPW, SPWT>(this.SPACE_WEATHER.bind(this), this.spaceWeatherLength()),
+    this.SW_DATA_SOURCE(),
+    this.SW_DATA_EPOCH(),
+    this.SW_INTERP_METHOD(),
+    this.bb!.createObjList<DPMDensityCorrection, DPMDensityCorrectionT>(this.DENSITY_CORRECTIONS.bind(this), this.densityCorrectionsLength())
   );
 }
 
@@ -355,6 +474,11 @@ unpackTo(_o: DPMAssetT): void {
   _o.RECORD_PROVENANCE = (this.RECORD_PROVENANCE() !== null ? this.RECORD_PROVENANCE()!.unpack() : null);
   _o.DERIVED_BUILD = (this.DERIVED_BUILD() !== null ? this.DERIVED_BUILD()!.unpack() : null);
   _o.COV_REALISM_MODELS = this.bb!.createObjList<DPMRealismModel, DPMRealismModelT>(this.COV_REALISM_MODELS.bind(this), this.covRealismModelsLength());
+  _o.SPACE_WEATHER = this.bb!.createObjList<SPW, SPWT>(this.SPACE_WEATHER.bind(this), this.spaceWeatherLength());
+  _o.SW_DATA_SOURCE = this.SW_DATA_SOURCE();
+  _o.SW_DATA_EPOCH = this.SW_DATA_EPOCH();
+  _o.SW_INTERP_METHOD = this.SW_INTERP_METHOD();
+  _o.DENSITY_CORRECTIONS = this.bb!.createObjList<DPMDensityCorrection, DPMDensityCorrectionT>(this.DENSITY_CORRECTIONS.bind(this), this.densityCorrectionsLength());
 }
 }
 
@@ -376,7 +500,12 @@ constructor(
   public THROUGH_SEQ: bigint = BigInt('0'),
   public RECORD_PROVENANCE: PVNT|null = null,
   public DERIVED_BUILD: DPMDerivedBuildT|null = null,
-  public COV_REALISM_MODELS: (DPMRealismModelT)[] = []
+  public COV_REALISM_MODELS: (DPMRealismModelT)[] = [],
+  public SPACE_WEATHER: (SPWT)[] = [],
+  public SW_DATA_SOURCE: string|Uint8Array|null = null,
+  public SW_DATA_EPOCH: string|Uint8Array|null = null,
+  public SW_INTERP_METHOD: string|Uint8Array|null = null,
+  public DENSITY_CORRECTIONS: (DPMDensityCorrectionT)[] = []
 ){}
 
 
@@ -394,6 +523,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const RECORD_PROVENANCE = (this.RECORD_PROVENANCE !== null ? this.RECORD_PROVENANCE!.pack(builder) : 0);
   const DERIVED_BUILD = (this.DERIVED_BUILD !== null ? this.DERIVED_BUILD!.pack(builder) : 0);
   const COV_REALISM_MODELS = DPMAsset.createCovRealismModelsVector(builder, builder.createObjectOffsetList(this.COV_REALISM_MODELS));
+  const SPACE_WEATHER = DPMAsset.createSpaceWeatherVector(builder, builder.createObjectOffsetList(this.SPACE_WEATHER));
+  const SW_DATA_SOURCE = (this.SW_DATA_SOURCE !== null ? builder.createString(this.SW_DATA_SOURCE!) : 0);
+  const SW_DATA_EPOCH = (this.SW_DATA_EPOCH !== null ? builder.createString(this.SW_DATA_EPOCH!) : 0);
+  const SW_INTERP_METHOD = (this.SW_INTERP_METHOD !== null ? builder.createString(this.SW_INTERP_METHOD!) : 0);
+  const DENSITY_CORRECTIONS = DPMAsset.createDensityCorrectionsVector(builder, builder.createObjectOffsetList(this.DENSITY_CORRECTIONS));
 
   DPMAsset.startDPMAsset(builder);
   DPMAsset.addAssetKind(builder, this.ASSET_KIND);
@@ -413,6 +547,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   DPMAsset.addRecordProvenance(builder, RECORD_PROVENANCE);
   DPMAsset.addDerivedBuild(builder, DERIVED_BUILD);
   DPMAsset.addCovRealismModels(builder, COV_REALISM_MODELS);
+  DPMAsset.addSpaceWeather(builder, SPACE_WEATHER);
+  DPMAsset.addSwDataSource(builder, SW_DATA_SOURCE);
+  DPMAsset.addSwDataEpoch(builder, SW_DATA_EPOCH);
+  DPMAsset.addSwInterpMethod(builder, SW_INTERP_METHOD);
+  DPMAsset.addDensityCorrections(builder, DENSITY_CORRECTIONS);
 
   return DPMAsset.endDPMAsset(builder);
 }

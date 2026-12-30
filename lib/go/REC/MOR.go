@@ -1202,8 +1202,184 @@ func (rcv *MOR) MutateCovFactorEncoding(n morCovFactorFormat) bool {
 	return rcv.MutateCOV_FACTOR_ENCODING(n)
 }
 
+/// The atmosphere the set's drag reads. THEORY: the theory's own.
+func (rcv *MOR) ATMOSPHERE_MODEL() morAtmosphereModel {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(98))
+	if o != 0 {
+		return morAtmosphereModel(rcv._tab.GetByte(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *MOR) AtmosphereModel() morAtmosphereModel {
+	return rcv.ATMOSPHERE_MODEL()
+}
+
+/// The atmosphere the set's drag reads. THEORY: the theory's own.
+func (rcv *MOR) MutateATMOSPHERE_MODEL(n morAtmosphereModel) bool {
+	return rcv._tab.MutateByteSlot(98, byte(n))
+}
+
+func (rcv *MOR) MutateAtmosphereModel(n morAtmosphereModel) bool {
+	return rcv.MutateATMOSPHERE_MODEL(n)
+}
+
+/// Where the space weather behind the drag comes from. UNSPECIFIED: the theory's own; RECORDS: the asset's
+/// $DPM DPMAsset.SPACE_WEATHER, without which the record cannot be flown.
+func (rcv *MOR) WEATHER_SOURCE() morWeatherSource {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(100))
+	if o != 0 {
+		return morWeatherSource(rcv._tab.GetByte(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *MOR) WeatherSource() morWeatherSource {
+	return rcv.WEATHER_SOURCE()
+}
+
+/// Where the space weather behind the drag comes from. UNSPECIFIED: the theory's own; RECORDS: the asset's
+/// $DPM DPMAsset.SPACE_WEATHER, without which the record cannot be flown.
+func (rcv *MOR) MutateWEATHER_SOURCE(n morWeatherSource) bool {
+	return rcv._tab.MutateByteSlot(100, byte(n))
+}
+
+func (rcv *MOR) MutateWeatherSource(n morWeatherSource) bool {
+	return rcv.MutateWEATHER_SOURCE(n)
+}
+
+/// The density correction the set flies under, among its asset's $DPM DPMAsset.DENSITY_CORRECTIONS, by ID;
+/// 0: none. A record whose ID the asset does not list is refused, never flown uncorrected.
+func (rcv *MOR) DENSITY_CORRECTION_ID() uint16 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(102))
+	if o != 0 {
+		return rcv._tab.GetUint16(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *MOR) DensityCorrectionId() uint16 {
+	return rcv.DENSITY_CORRECTION_ID()
+}
+
+/// The density correction the set flies under, among its asset's $DPM DPMAsset.DENSITY_CORRECTIONS, by ID;
+/// 0: none. A record whose ID the asset does not list is refused, never flown uncorrected.
+func (rcv *MOR) MutateDENSITY_CORRECTION_ID(n uint16) bool {
+	return rcv._tab.MutateUint16Slot(102, n)
+}
+
+func (rcv *MOR) MutateDensityCorrectionId(n uint16) bool {
+	return rcv.MutateDENSITY_CORRECTION_ID(n)
+}
+
+/// Epoch of the element set this set was made from ($OCM SEED_SETS EPOCH), in the form of EPOCH_UNIX_US: the
+/// age of the source set at a time t is t minus this. -9223372036854775807 is a sentinel meaning not stated,
+/// as for OD_EPOCH_UNIX_US.
+func (rcv *MOR) SEED_EPOCH_UNIX_US() int64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(104))
+	if o != 0 {
+		return rcv._tab.GetInt64(o + rcv._tab.Pos)
+	}
+	return -9223372036854775807
+}
+
+func (rcv *MOR) SeedEpochUnixUs() int64 {
+	return rcv.SEED_EPOCH_UNIX_US()
+}
+
+/// Epoch of the element set this set was made from ($OCM SEED_SETS EPOCH), in the form of EPOCH_UNIX_US: the
+/// age of the source set at a time t is t minus this. -9223372036854775807 is a sentinel meaning not stated,
+/// as for OD_EPOCH_UNIX_US.
+func (rcv *MOR) MutateSEED_EPOCH_UNIX_US(n int64) bool {
+	return rcv._tab.MutateInt64Slot(104, n)
+}
+
+func (rcv *MOR) MutateSeedEpochUnixUs(n int64) bool {
+	return rcv.MutateSEED_EPOCH_UNIX_US(n)
+}
+
+/// How far a shift of the density moves the object along its track, km/day**2 per unit s, s = ln(rho /
+/// rho_model) the dimensionless log-density shift: at D days after the start of the rate errors
+/// (COV_PROPAGATION.NOISE_START_MINUTES after EPOCH_UNIX_US; EPOCH_UNIX_US itself without COV_PROPAGATION) a
+/// constant shift s moves the object by DENSITY_SENSITIVITY_KM_PER_DAY2 * s * D**2 km along V of the UVW axes
+/// (in-track, ahead positive), and by nothing before that start. The 1/2 of a constant acceleration is in the
+/// value. It is the sensitivity alone: the sigma of s is NOT multiplied in; whoever forecasts the density
+/// supplies it, once for all objects, because the shift is common to them. NaN when not stated.
+func (rcv *MOR) DENSITY_SENSITIVITY_KM_PER_DAY2() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(106))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MOR) DensitySensitivityKmPerDay2() float64 {
+	return rcv.DENSITY_SENSITIVITY_KM_PER_DAY2()
+}
+
+/// How far a shift of the density moves the object along its track, km/day**2 per unit s, s = ln(rho /
+/// rho_model) the dimensionless log-density shift: at D days after the start of the rate errors
+/// (COV_PROPAGATION.NOISE_START_MINUTES after EPOCH_UNIX_US; EPOCH_UNIX_US itself without COV_PROPAGATION) a
+/// constant shift s moves the object by DENSITY_SENSITIVITY_KM_PER_DAY2 * s * D**2 km along V of the UVW axes
+/// (in-track, ahead positive), and by nothing before that start. The 1/2 of a constant acceleration is in the
+/// value. It is the sensitivity alone: the sigma of s is NOT multiplied in; whoever forecasts the density
+/// supplies it, once for all objects, because the shift is common to them. NaN when not stated.
+func (rcv *MOR) MutateDENSITY_SENSITIVITY_KM_PER_DAY2(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(106, n)
+}
+
+func (rcv *MOR) MutateDensitySensitivityKmPerDay2(n float64) bool {
+	return rcv.MutateDENSITY_SENSITIVITY_KM_PER_DAY2(n)
+}
+
+/// Least and greatest factor to multiply this covariance by to make it realistic ($OCM OCMCovarianceBlock,
+/// CCSDS 502.0-B-3 COV_SCALE_MIN and COV_SCALE_MAX), dimensionless, on variances; the covariance here has
+/// neither applied. NaN when not stated.
+func (rcv *MOR) COV_SCALE_MIN() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(108))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MOR) CovScaleMin() float64 {
+	return rcv.COV_SCALE_MIN()
+}
+
+/// Least and greatest factor to multiply this covariance by to make it realistic ($OCM OCMCovarianceBlock,
+/// CCSDS 502.0-B-3 COV_SCALE_MIN and COV_SCALE_MAX), dimensionless, on variances; the covariance here has
+/// neither applied. NaN when not stated.
+func (rcv *MOR) MutateCOV_SCALE_MIN(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(108, n)
+}
+
+func (rcv *MOR) MutateCovScaleMin(n float64) bool {
+	return rcv.MutateCOV_SCALE_MIN(n)
+}
+
+func (rcv *MOR) COV_SCALE_MAX() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(110))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MOR) CovScaleMax() float64 {
+	return rcv.COV_SCALE_MAX()
+}
+
+func (rcv *MOR) MutateCOV_SCALE_MAX(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(110, n)
+}
+
+func (rcv *MOR) MutateCovScaleMax(n float64) bool {
+	return rcv.MutateCOV_SCALE_MAX(n)
+}
+
 func MORStart(builder *flatbuffers.Builder) {
-	builder.StartObject(47)
+	builder.StartObject(54)
 }
 func MORAddNORAD_CAT_ID(builder *flatbuffers.Builder, NORAD_CAT_ID uint32) {
 	builder.PrependUint32Slot(0, NORAD_CAT_ID, 0)
@@ -1516,6 +1692,48 @@ func MORAddCOV_FACTOR_ENCODING(builder *flatbuffers.Builder, COV_FACTOR_ENCODING
 }
 func MORAddCovFactorEncoding(builder *flatbuffers.Builder, COV_FACTOR_ENCODING morCovFactorFormat) {
 	MORAddCOV_FACTOR_ENCODING(builder, COV_FACTOR_ENCODING)
+}
+func MORAddATMOSPHERE_MODEL(builder *flatbuffers.Builder, ATMOSPHERE_MODEL morAtmosphereModel) {
+	builder.PrependByteSlot(47, byte(ATMOSPHERE_MODEL), 0)
+}
+func MORAddAtmosphereModel(builder *flatbuffers.Builder, ATMOSPHERE_MODEL morAtmosphereModel) {
+	MORAddATMOSPHERE_MODEL(builder, ATMOSPHERE_MODEL)
+}
+func MORAddWEATHER_SOURCE(builder *flatbuffers.Builder, WEATHER_SOURCE morWeatherSource) {
+	builder.PrependByteSlot(48, byte(WEATHER_SOURCE), 0)
+}
+func MORAddWeatherSource(builder *flatbuffers.Builder, WEATHER_SOURCE morWeatherSource) {
+	MORAddWEATHER_SOURCE(builder, WEATHER_SOURCE)
+}
+func MORAddDENSITY_CORRECTION_ID(builder *flatbuffers.Builder, DENSITY_CORRECTION_ID uint16) {
+	builder.PrependUint16Slot(49, DENSITY_CORRECTION_ID, 0)
+}
+func MORAddDensityCorrectionId(builder *flatbuffers.Builder, DENSITY_CORRECTION_ID uint16) {
+	MORAddDENSITY_CORRECTION_ID(builder, DENSITY_CORRECTION_ID)
+}
+func MORAddSEED_EPOCH_UNIX_US(builder *flatbuffers.Builder, SEED_EPOCH_UNIX_US int64) {
+	builder.PrependInt64Slot(50, SEED_EPOCH_UNIX_US, -9223372036854775807)
+}
+func MORAddSeedEpochUnixUs(builder *flatbuffers.Builder, SEED_EPOCH_UNIX_US int64) {
+	MORAddSEED_EPOCH_UNIX_US(builder, SEED_EPOCH_UNIX_US)
+}
+func MORAddDENSITY_SENSITIVITY_KM_PER_DAY2(builder *flatbuffers.Builder, DENSITY_SENSITIVITY_KM_PER_DAY2 float64) {
+	builder.PrependFloat64Slot(51, DENSITY_SENSITIVITY_KM_PER_DAY2, float64(math.NaN()))
+}
+func MORAddDensitySensitivityKmPerDay2(builder *flatbuffers.Builder, DENSITY_SENSITIVITY_KM_PER_DAY2 float64) {
+	MORAddDENSITY_SENSITIVITY_KM_PER_DAY2(builder, DENSITY_SENSITIVITY_KM_PER_DAY2)
+}
+func MORAddCOV_SCALE_MIN(builder *flatbuffers.Builder, COV_SCALE_MIN float64) {
+	builder.PrependFloat64Slot(52, COV_SCALE_MIN, float64(math.NaN()))
+}
+func MORAddCovScaleMin(builder *flatbuffers.Builder, COV_SCALE_MIN float64) {
+	MORAddCOV_SCALE_MIN(builder, COV_SCALE_MIN)
+}
+func MORAddCOV_SCALE_MAX(builder *flatbuffers.Builder, COV_SCALE_MAX float64) {
+	builder.PrependFloat64Slot(53, COV_SCALE_MAX, float64(math.NaN()))
+}
+func MORAddCovScaleMax(builder *flatbuffers.Builder, COV_SCALE_MAX float64) {
+	MORAddCOV_SCALE_MAX(builder, COV_SCALE_MAX)
 }
 func MOREnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

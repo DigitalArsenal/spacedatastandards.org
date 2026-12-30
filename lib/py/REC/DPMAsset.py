@@ -222,8 +222,96 @@ class DPMAsset(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
         return o == 0
 
+    # The daily space weather the asset's records fly under ($MOR
+    # WEATHER_SOURCE RECORDS), stated once for the asset: exactly the
+    # PERTURBATIONS.SPACE_WEATHER of each record's $OCM. One $SPW row per UTC
+    # day, DATE ascending, no gap, from the day before the first day any of
+    # those records is flown or was fitted through the last day. A record is
+    # flown to the end of the last row's day and no further. Each row carries
+    # DATE, F107_OBS, F107_OBS_CENTER81, AP_AVG and F107_DATA_TYPE; other SPW
+    # fields unwritten. Records that need other rows belong to another asset.
+    # Absent: no record of the asset reads daily rows.
+    # DPMAsset
+    def SPACE_WEATHER(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from SPW import SPW
+            obj = SPW()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # DPMAsset
+    def SPACE_WEATHERLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # DPMAsset
+    def SPACE_WEATHERIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        return o == 0
+
+    # Source of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_SOURCE.
+    # DPMAsset
+    def SW_DATA_SOURCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Epoch of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_EPOCH.
+    # DPMAsset
+    def SW_DATA_EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # How SPACE_WEATHER is interpolated, as $OCM
+    # PERTURBATIONS.SW_INTERP_METHOD.
+    # DPMAsset
+    def SW_INTERP_METHOD(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # The density corrections the asset's records name by ID ($MOR
+    # DENSITY_CORRECTION_ID), each stated once with its nodes. IDs are 1 or
+    # more and unique within the asset; a reader refuses a list that repeats
+    # one.
+    # DPMAsset
+    def DENSITY_CORRECTIONS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from DPMDensityCorrection import DPMDensityCorrection
+            obj = DPMDensityCorrection()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # DPMAsset
+    def DENSITY_CORRECTIONSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # DPMAsset
+    def DENSITY_CORRECTIONSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        return o == 0
+
 def DPMAssetStart(builder):
-    builder.StartObject(17)
+    builder.StartObject(22)
 
 def Start(builder):
     DPMAssetStart(builder)
@@ -342,15 +430,71 @@ def DPMAssetCreateCOV_REALISM_MODELSVector(builder, data):
 def CreateCOV_REALISM_MODELSVector(builder, data):
     return DPMAssetCreateCOV_REALISM_MODELSVector(builder, data)
 
+def DPMAssetAddSPACE_WEATHER(builder, SPACE_WEATHER):
+    builder.PrependUOffsetTRelativeSlot(17, flatbuffers.number_types.UOffsetTFlags.py_type(SPACE_WEATHER), 0)
+
+def AddSPACE_WEATHER(builder, SPACE_WEATHER):
+    DPMAssetAddSPACE_WEATHER(builder, SPACE_WEATHER)
+
+def DPMAssetStartSPACE_WEATHERVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartSPACE_WEATHERVector(builder, numElems):
+    return DPMAssetStartSPACE_WEATHERVector(builder, numElems)
+
+def DPMAssetCreateSPACE_WEATHERVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateSPACE_WEATHERVector(builder, data):
+    return DPMAssetCreateSPACE_WEATHERVector(builder, data)
+
+def DPMAssetAddSW_DATA_SOURCE(builder, SW_DATA_SOURCE):
+    builder.PrependUOffsetTRelativeSlot(18, flatbuffers.number_types.UOffsetTFlags.py_type(SW_DATA_SOURCE), 0)
+
+def AddSW_DATA_SOURCE(builder, SW_DATA_SOURCE):
+    DPMAssetAddSW_DATA_SOURCE(builder, SW_DATA_SOURCE)
+
+def DPMAssetAddSW_DATA_EPOCH(builder, SW_DATA_EPOCH):
+    builder.PrependUOffsetTRelativeSlot(19, flatbuffers.number_types.UOffsetTFlags.py_type(SW_DATA_EPOCH), 0)
+
+def AddSW_DATA_EPOCH(builder, SW_DATA_EPOCH):
+    DPMAssetAddSW_DATA_EPOCH(builder, SW_DATA_EPOCH)
+
+def DPMAssetAddSW_INTERP_METHOD(builder, SW_INTERP_METHOD):
+    builder.PrependUOffsetTRelativeSlot(20, flatbuffers.number_types.UOffsetTFlags.py_type(SW_INTERP_METHOD), 0)
+
+def AddSW_INTERP_METHOD(builder, SW_INTERP_METHOD):
+    DPMAssetAddSW_INTERP_METHOD(builder, SW_INTERP_METHOD)
+
+def DPMAssetAddDENSITY_CORRECTIONS(builder, DENSITY_CORRECTIONS):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(DENSITY_CORRECTIONS), 0)
+
+def AddDENSITY_CORRECTIONS(builder, DENSITY_CORRECTIONS):
+    DPMAssetAddDENSITY_CORRECTIONS(builder, DENSITY_CORRECTIONS)
+
+def DPMAssetStartDENSITY_CORRECTIONSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartDENSITY_CORRECTIONSVector(builder, numElems):
+    return DPMAssetStartDENSITY_CORRECTIONSVector(builder, numElems)
+
+def DPMAssetCreateDENSITY_CORRECTIONSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateDENSITY_CORRECTIONSVector(builder, data):
+    return DPMAssetCreateDENSITY_CORRECTIONSVector(builder, data)
+
 def DPMAssetEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return DPMAssetEnd(builder)
 
+import DPMDensityCorrection
 import DPMDerivedBuild
 import DPMRealismModel
 import PVN
+import SPW
 try:
     from typing import List, Optional
 except:
@@ -378,6 +522,11 @@ class DPMAssetT(object):
         RECORD_PROVENANCE = None,
         DERIVED_BUILD = None,
         COV_REALISM_MODELS = None,
+        SPACE_WEATHER = None,
+        SW_DATA_SOURCE = None,
+        SW_DATA_EPOCH = None,
+        SW_INTERP_METHOD = None,
+        DENSITY_CORRECTIONS = None,
     ):
         self.ASSET_KIND = ASSET_KIND  # type: int
         self.TRANSPORT_KIND = TRANSPORT_KIND  # type: int
@@ -396,6 +545,11 @@ class DPMAssetT(object):
         self.RECORD_PROVENANCE = RECORD_PROVENANCE  # type: Optional[PVN.PVNT]
         self.DERIVED_BUILD = DERIVED_BUILD  # type: Optional[DPMDerivedBuild.DPMDerivedBuildT]
         self.COV_REALISM_MODELS = COV_REALISM_MODELS  # type: Optional[List[DPMRealismModel.DPMRealismModelT]]
+        self.SPACE_WEATHER = SPACE_WEATHER  # type: Optional[List[SPW.SPWT]]
+        self.SW_DATA_SOURCE = SW_DATA_SOURCE  # type: Optional[str]
+        self.SW_DATA_EPOCH = SW_DATA_EPOCH  # type: Optional[str]
+        self.SW_INTERP_METHOD = SW_INTERP_METHOD  # type: Optional[str]
+        self.DENSITY_CORRECTIONS = DENSITY_CORRECTIONS  # type: Optional[List[DPMDensityCorrection.DPMDensityCorrectionT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -444,6 +598,25 @@ class DPMAssetT(object):
                 else:
                     dPMRealismModel_ = DPMRealismModel.DPMRealismModelT.InitFromObj(DPMAsset.COV_REALISM_MODELS(i))
                     self.COV_REALISM_MODELS.append(dPMRealismModel_)
+        if not DPMAsset.SPACE_WEATHERIsNone():
+            self.SPACE_WEATHER = []
+            for i in range(DPMAsset.SPACE_WEATHERLength()):
+                if DPMAsset.SPACE_WEATHER(i) is None:
+                    self.SPACE_WEATHER.append(None)
+                else:
+                    sPW_ = SPW.SPWT.InitFromObj(DPMAsset.SPACE_WEATHER(i))
+                    self.SPACE_WEATHER.append(sPW_)
+        self.SW_DATA_SOURCE = DPMAsset.SW_DATA_SOURCE()
+        self.SW_DATA_EPOCH = DPMAsset.SW_DATA_EPOCH()
+        self.SW_INTERP_METHOD = DPMAsset.SW_INTERP_METHOD()
+        if not DPMAsset.DENSITY_CORRECTIONSIsNone():
+            self.DENSITY_CORRECTIONS = []
+            for i in range(DPMAsset.DENSITY_CORRECTIONSLength()):
+                if DPMAsset.DENSITY_CORRECTIONS(i) is None:
+                    self.DENSITY_CORRECTIONS.append(None)
+                else:
+                    dPMDensityCorrection_ = DPMDensityCorrection.DPMDensityCorrectionT.InitFromObj(DPMAsset.DENSITY_CORRECTIONS(i))
+                    self.DENSITY_CORRECTIONS.append(dPMDensityCorrection_)
 
     # DPMAssetT
     def Pack(self, builder):
@@ -479,6 +652,28 @@ class DPMAssetT(object):
             for i in reversed(range(len(self.COV_REALISM_MODELS))):
                 builder.PrependUOffsetTRelative(COV_REALISM_MODELSlist[i])
             COV_REALISM_MODELS = builder.EndVector()
+        if self.SPACE_WEATHER is not None:
+            SPACE_WEATHERlist = []
+            for i in range(len(self.SPACE_WEATHER)):
+                SPACE_WEATHERlist.append(self.SPACE_WEATHER[i].Pack(builder))
+            DPMAssetStartSPACE_WEATHERVector(builder, len(self.SPACE_WEATHER))
+            for i in reversed(range(len(self.SPACE_WEATHER))):
+                builder.PrependUOffsetTRelative(SPACE_WEATHERlist[i])
+            SPACE_WEATHER = builder.EndVector()
+        if self.SW_DATA_SOURCE is not None:
+            SW_DATA_SOURCE = builder.CreateString(self.SW_DATA_SOURCE)
+        if self.SW_DATA_EPOCH is not None:
+            SW_DATA_EPOCH = builder.CreateString(self.SW_DATA_EPOCH)
+        if self.SW_INTERP_METHOD is not None:
+            SW_INTERP_METHOD = builder.CreateString(self.SW_INTERP_METHOD)
+        if self.DENSITY_CORRECTIONS is not None:
+            DENSITY_CORRECTIONSlist = []
+            for i in range(len(self.DENSITY_CORRECTIONS)):
+                DENSITY_CORRECTIONSlist.append(self.DENSITY_CORRECTIONS[i].Pack(builder))
+            DPMAssetStartDENSITY_CORRECTIONSVector(builder, len(self.DENSITY_CORRECTIONS))
+            for i in reversed(range(len(self.DENSITY_CORRECTIONS))):
+                builder.PrependUOffsetTRelative(DENSITY_CORRECTIONSlist[i])
+            DENSITY_CORRECTIONS = builder.EndVector()
         DPMAssetStart(builder)
         DPMAssetAddASSET_KIND(builder, self.ASSET_KIND)
         DPMAssetAddTRANSPORT_KIND(builder, self.TRANSPORT_KIND)
@@ -510,5 +705,15 @@ class DPMAssetT(object):
             DPMAssetAddDERIVED_BUILD(builder, DERIVED_BUILD)
         if self.COV_REALISM_MODELS is not None:
             DPMAssetAddCOV_REALISM_MODELS(builder, COV_REALISM_MODELS)
+        if self.SPACE_WEATHER is not None:
+            DPMAssetAddSPACE_WEATHER(builder, SPACE_WEATHER)
+        if self.SW_DATA_SOURCE is not None:
+            DPMAssetAddSW_DATA_SOURCE(builder, SW_DATA_SOURCE)
+        if self.SW_DATA_EPOCH is not None:
+            DPMAssetAddSW_DATA_EPOCH(builder, SW_DATA_EPOCH)
+        if self.SW_INTERP_METHOD is not None:
+            DPMAssetAddSW_INTERP_METHOD(builder, SW_INTERP_METHOD)
+        if self.DENSITY_CORRECTIONS is not None:
+            DPMAssetAddDENSITY_CORRECTIONS(builder, DENSITY_CORRECTIONS)
         DPMAsset = DPMAssetEnd(builder)
         return DPMAsset

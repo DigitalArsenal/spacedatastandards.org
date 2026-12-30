@@ -240,6 +240,52 @@
         }
       }
     },
+    "morAtmosphereModel": {
+      "type": "string",
+      "enum": [
+        "THEORY",
+        "JXX_1970",
+        "NRLMSIS00E_2000",
+        "DTM2020",
+        "JB2008"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte"
+    },
+    "morWeatherSource": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONSTANT",
+        "RECORDS",
+        "THEORY_FLUX_MODEL",
+        "NONE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated: the theory's own, which the $OCM states as NONE for SGP4 and THEORY_FLUX_MODEL for SGP4XP and AP."
+        },
+        "CONSTANT": {
+          "value": 1,
+          "description": "One set of fixed values for the whole arc. A record has no place for the values: never written, refused."
+        },
+        "RECORDS": {
+          "value": 2,
+          "description": "The daily rows of the asset's $DPM DPMAsset.SPACE_WEATHER."
+        },
+        "THEORY_FLUX_MODEL": {
+          "value": 3,
+          "description": "The theory's own generic flux model (SGP4XP and AP)."
+        },
+        "NONE": {
+          "value": 4,
+          "description": "No drag weather: SGP4's BSTAR."
+        }
+      }
+    },
     "morWindowStatus": {
       "type": "string",
       "enum": [
@@ -317,6 +363,23 @@
               "description": "Not stated. A reader of an element set refuses UNSPECIFIED by name: the theory of a set is always written."
             }
           }
+        }
+      },
+      "additionalProperties": false
+    },
+    "CVRMixtureComponent": {
+      "type": "object",
+      "description": "One Gaussian of a mixture that states heavier tails than the covariance\nalone (CVR MIXTURE_COMPONENTS).",
+      "properties": {
+        "WEIGHT": {
+          "type": "number",
+          "description": "The component's share of the probability, dimensionless: above 0, at most\n1. The weights of one mixture sum to 1.",
+          "x-flatbuffer-type": "double"
+        },
+        "SCALE": {
+          "type": "number",
+          "description": "Factor on the covariance for this component, dimensionless, above 0. It\nmultiplies variances, as SCALE_FACTOR does, not sigmas.",
+          "x-flatbuffer-type": "double"
         }
       },
       "additionalProperties": false
@@ -511,6 +574,14 @@
           "type": "number",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
+        },
+        "MIXTURE_COMPONENTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CVRMixtureComponent"
+          },
+          "description": "The error distribution as a mixture of Gaussians about the same mean, for\nerrors with heavier tails than one Gaussian: with P the covariance as the\nrecord carries it, SCALE_FACTOR already in it, and at the time it is used,\nthe density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of\nobjects 1 and 2 with independent errors is then\nPc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with\nw_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component\nof WEIGHT 1 and SCALE 1. The mixture's own covariance is\n(sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test\nfigures above are those of P. Empty: one Gaussian, N(0, P). A reader\nrefuses a mixture whose weights do not sum to 1 within 1e-9, or with a\nWEIGHT or SCALE that is not finite and above 0.",
+          "x-flatbuffer-type": "[CVRMixtureComponent]"
         }
       },
       "additionalProperties": false
@@ -1242,6 +1313,75 @@
             }
           },
           "x-flatbuffer-default": "NONE"
+        },
+        "ATMOSPHERE_MODEL": {
+          "$ref": "#/definitions/morAtmosphereModel",
+          "description": "The atmosphere the set's drag reads. THEORY: the theory's own.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-default": "THEORY"
+        },
+        "WEATHER_SOURCE": {
+          "$ref": "#/definitions/morWeatherSource",
+          "description": "Where the space weather behind the drag comes from. UNSPECIFIED: the theory's own; RECORDS: the asset's\n$DPM DPMAsset.SPACE_WEATHER, without which the record cannot be flown.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated: the theory's own, which the $OCM states as NONE for SGP4 and THEORY_FLUX_MODEL for SGP4XP and AP."
+            },
+            "CONSTANT": {
+              "value": 1,
+              "description": "One set of fixed values for the whole arc. A record has no place for the values: never written, refused."
+            },
+            "RECORDS": {
+              "value": 2,
+              "description": "The daily rows of the asset's $DPM DPMAsset.SPACE_WEATHER."
+            },
+            "THEORY_FLUX_MODEL": {
+              "value": 3,
+              "description": "The theory's own generic flux model (SGP4XP and AP)."
+            },
+            "NONE": {
+              "value": 4,
+              "description": "No drag weather: SGP4's BSTAR."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "DENSITY_CORRECTION_ID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "The density correction the set flies under, among its asset's $DPM DPMAsset.DENSITY_CORRECTIONS, by ID;\n0: none. A record whose ID the asset does not list is refused, never flown uncorrected.",
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        },
+        "SEED_EPOCH_UNIX_US": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807,
+          "description": "Epoch of the element set this set was made from ($OCM SEED_SETS EPOCH), in the form of EPOCH_UNIX_US: the\nage of the source set at a time t is t minus this. -9223372036854775807 is a sentinel meaning not stated,\nas for OD_EPOCH_UNIX_US.",
+          "x-flatbuffer-type": "int64",
+          "x-flatbuffer-default": "-9223372036854775807"
+        },
+        "DENSITY_SENSITIVITY_KM_PER_DAY2": {
+          "type": "number",
+          "description": "How far a shift of the density moves the object along its track, km/day**2 per unit s, s = ln(rho /\nrho_model) the dimensionless log-density shift: at D days after the start of the rate errors\n(COV_PROPAGATION.NOISE_START_MINUTES after EPOCH_UNIX_US; EPOCH_UNIX_US itself without COV_PROPAGATION) a\nconstant shift s moves the object by DENSITY_SENSITIVITY_KM_PER_DAY2 * s * D**2 km along V of the UVW axes\n(in-track, ahead positive), and by nothing before that start. The 1/2 of a constant acceleration is in the\nvalue. It is the sensitivity alone: the sigma of s is NOT multiplied in; whoever forecasts the density\nsupplies it, once for all objects, because the shift is common to them. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COV_SCALE_MIN": {
+          "type": "number",
+          "description": "Least and greatest factor to multiply this covariance by to make it realistic ($OCM OCMCovarianceBlock,\nCCSDS 502.0-B-3 COV_SCALE_MIN and COV_SCALE_MAX), dimensionless, on variances; the covariance here has\nneither applied. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COV_SCALE_MAX": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false

@@ -6,7 +6,14 @@ import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
 import '../CVR/main_generated.dart';
+import '../EVL/main_generated.dart';
+import '../FRM/main_generated.dart';
+import '../PCE/main_generated.dart';
+import '../PCF/main_generated.dart';
 import '../PVN/main_generated.dart';
+import '../RFM/main_generated.dart';
+import '../SPW/main_generated.dart';
+import '../TIM/main_generated.dart';
 
 ///  Dataset Publication Manifest.
 ///
@@ -440,10 +447,37 @@ class DPMAsset {
   ///  repeats one.
   List<DPMRealismModel>? get COV_REALISM_MODELS => const fb.ListReader<DPMRealismModel>(DPMRealismModel.reader).vTableGetNullable(_bc, _bcOffset, 36);
   List<DPMRealismModel>? get covRealismModels => COV_REALISM_MODELS;
+  ///  The daily space weather the asset's records fly under ($MOR
+  ///  WEATHER_SOURCE RECORDS), stated once for the asset: exactly the
+  ///  PERTURBATIONS.SPACE_WEATHER of each record's $OCM. One $SPW row per UTC
+  ///  day, DATE ascending, no gap, from the day before the first day any of
+  ///  those records is flown or was fitted through the last day. A record is
+  ///  flown to the end of the last row's day and no further. Each row carries
+  ///  DATE, F107_OBS, F107_OBS_CENTER81, AP_AVG and F107_DATA_TYPE; other SPW
+  ///  fields unwritten. Records that need other rows belong to another asset.
+  ///  Absent: no record of the asset reads daily rows.
+  List<SPW>? get SPACE_WEATHER => const fb.ListReader<SPW>(SPW.reader).vTableGetNullable(_bc, _bcOffset, 38);
+  List<SPW>? get spaceWeather => SPACE_WEATHER;
+  ///  Source of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_SOURCE.
+  String? get SW_DATA_SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 40);
+  String? get swDataSource => SW_DATA_SOURCE;
+  ///  Epoch of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_EPOCH.
+  String? get SW_DATA_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 42);
+  String? get swDataEpoch => SW_DATA_EPOCH;
+  ///  How SPACE_WEATHER is interpolated, as $OCM
+  ///  PERTURBATIONS.SW_INTERP_METHOD.
+  String? get SW_INTERP_METHOD => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 44);
+  String? get swInterpMethod => SW_INTERP_METHOD;
+  ///  The density corrections the asset's records name by ID ($MOR
+  ///  DENSITY_CORRECTION_ID), each stated once with its nodes. IDs are 1 or
+  ///  more and unique within the asset; a reader refuses a list that repeats
+  ///  one.
+  List<DPMDensityCorrection>? get DENSITY_CORRECTIONS => const fb.ListReader<DPMDensityCorrection>(DPMDensityCorrection.reader).vTableGetNullable(_bc, _bcOffset, 46);
+  List<DPMDensityCorrection>? get densityCorrections => DENSITY_CORRECTIONS;
 
   @override
   String toString() {
-    return 'DPMAsset{assetKind: ${assetKind}, transportKind: ${transportKind}, CID: ${CID}, multiformatAddress: ${multiformatAddress}, fileName: ${fileName}, fileId: ${fileId}, transportProtocol: ${transportProtocol}, byteLength: ${byteLength}, byteSha256: ${byteSha256}, dataRoot: ${dataRoot}, schemaName: ${schemaName}, schemaHash: ${schemaHash}, contentKeyId: ${contentKeyId}, throughSeq: ${throughSeq}, recordProvenance: ${recordProvenance}, derivedBuild: ${derivedBuild}, covRealismModels: ${covRealismModels}}';
+    return 'DPMAsset{assetKind: ${assetKind}, transportKind: ${transportKind}, CID: ${CID}, multiformatAddress: ${multiformatAddress}, fileName: ${fileName}, fileId: ${fileId}, transportProtocol: ${transportProtocol}, byteLength: ${byteLength}, byteSha256: ${byteSha256}, dataRoot: ${dataRoot}, schemaName: ${schemaName}, schemaHash: ${schemaHash}, contentKeyId: ${contentKeyId}, throughSeq: ${throughSeq}, recordProvenance: ${recordProvenance}, derivedBuild: ${derivedBuild}, covRealismModels: ${covRealismModels}, spaceWeather: ${spaceWeather}, swDataSource: ${swDataSource}, swDataEpoch: ${swDataEpoch}, swInterpMethod: ${swInterpMethod}, densityCorrections: ${densityCorrections}}';
   }
 }
 
@@ -461,7 +495,7 @@ class DPMAssetBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(17);
+    fbBuilder.startTable(22);
   }
 
   int addAssetKind(publicationAssetKind? ASSET_KIND) {
@@ -532,6 +566,26 @@ class DPMAssetBuilder {
     fbBuilder.addOffset(16, offset);
     return fbBuilder.offset;
   }
+  int addSpaceWeatherOffset(int? offset) {
+    fbBuilder.addOffset(17, offset);
+    return fbBuilder.offset;
+  }
+  int addSwDataSourceOffset(int? offset) {
+    fbBuilder.addOffset(18, offset);
+    return fbBuilder.offset;
+  }
+  int addSwDataEpochOffset(int? offset) {
+    fbBuilder.addOffset(19, offset);
+    return fbBuilder.offset;
+  }
+  int addSwInterpMethodOffset(int? offset) {
+    fbBuilder.addOffset(20, offset);
+    return fbBuilder.offset;
+  }
+  int addDensityCorrectionsOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -556,6 +610,11 @@ class DPMAssetObjectBuilder extends fb.ObjectBuilder {
   final PVNObjectBuilder? _RECORD_PROVENANCE;
   final DPMDerivedBuildObjectBuilder? _DERIVED_BUILD;
   final List<DPMRealismModelObjectBuilder>? _COV_REALISM_MODELS;
+  final List<SPWObjectBuilder>? _SPACE_WEATHER;
+  final String? _SW_DATA_SOURCE;
+  final String? _SW_DATA_EPOCH;
+  final String? _SW_INTERP_METHOD;
+  final List<DPMDensityCorrectionObjectBuilder>? _DENSITY_CORRECTIONS;
 
   DPMAssetObjectBuilder({
     publicationAssetKind? ASSET_KIND,
@@ -591,6 +650,16 @@ class DPMAssetObjectBuilder extends fb.ObjectBuilder {
     DPMDerivedBuildObjectBuilder? derivedBuild,
     List<DPMRealismModelObjectBuilder>? COV_REALISM_MODELS,
     List<DPMRealismModelObjectBuilder>? covRealismModels,
+    List<SPWObjectBuilder>? SPACE_WEATHER,
+    List<SPWObjectBuilder>? spaceWeather,
+    String? SW_DATA_SOURCE,
+    String? swDataSource,
+    String? SW_DATA_EPOCH,
+    String? swDataEpoch,
+    String? SW_INTERP_METHOD,
+    String? swInterpMethod,
+    List<DPMDensityCorrectionObjectBuilder>? DENSITY_CORRECTIONS,
+    List<DPMDensityCorrectionObjectBuilder>? densityCorrections,
   })
       : _ASSET_KIND = assetKind ?? ASSET_KIND,
         _TRANSPORT_KIND = transportKind ?? TRANSPORT_KIND,
@@ -608,7 +677,12 @@ class DPMAssetObjectBuilder extends fb.ObjectBuilder {
         _THROUGH_SEQ = throughSeq ?? THROUGH_SEQ,
         _RECORD_PROVENANCE = recordProvenance ?? RECORD_PROVENANCE,
         _DERIVED_BUILD = derivedBuild ?? DERIVED_BUILD,
-        _COV_REALISM_MODELS = covRealismModels ?? COV_REALISM_MODELS;
+        _COV_REALISM_MODELS = covRealismModels ?? COV_REALISM_MODELS,
+        _SPACE_WEATHER = spaceWeather ?? SPACE_WEATHER,
+        _SW_DATA_SOURCE = swDataSource ?? SW_DATA_SOURCE,
+        _SW_DATA_EPOCH = swDataEpoch ?? SW_DATA_EPOCH,
+        _SW_INTERP_METHOD = swInterpMethod ?? SW_INTERP_METHOD,
+        _DENSITY_CORRECTIONS = densityCorrections ?? DENSITY_CORRECTIONS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -637,7 +711,17 @@ class DPMAssetObjectBuilder extends fb.ObjectBuilder {
     final int? DERIVED_BUILDOffset = _DERIVED_BUILD?.getOrCreateOffset(fbBuilder);
     final int? COV_REALISM_MODELSOffset = _COV_REALISM_MODELS == null ? null
         : fbBuilder.writeList(_COV_REALISM_MODELS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(17);
+    final int? SPACE_WEATHEROffset = _SPACE_WEATHER == null ? null
+        : fbBuilder.writeList(_SPACE_WEATHER!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? SW_DATA_SOURCEOffset = _SW_DATA_SOURCE == null ? null
+        : fbBuilder.writeString(_SW_DATA_SOURCE!);
+    final int? SW_DATA_EPOCHOffset = _SW_DATA_EPOCH == null ? null
+        : fbBuilder.writeString(_SW_DATA_EPOCH!);
+    final int? SW_INTERP_METHODOffset = _SW_INTERP_METHOD == null ? null
+        : fbBuilder.writeString(_SW_INTERP_METHOD!);
+    final int? DENSITY_CORRECTIONSOffset = _DENSITY_CORRECTIONS == null ? null
+        : fbBuilder.writeList(_DENSITY_CORRECTIONS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(22);
     fbBuilder.addInt8(0, _ASSET_KIND?.value);
     fbBuilder.addInt8(1, _TRANSPORT_KIND?.value);
     fbBuilder.addOffset(2, CIDOffset);
@@ -655,6 +739,11 @@ class DPMAssetObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(14, RECORD_PROVENANCEOffset);
     fbBuilder.addOffset(15, DERIVED_BUILDOffset);
     fbBuilder.addOffset(16, COV_REALISM_MODELSOffset);
+    fbBuilder.addOffset(17, SPACE_WEATHEROffset);
+    fbBuilder.addOffset(18, SW_DATA_SOURCEOffset);
+    fbBuilder.addOffset(19, SW_DATA_EPOCHOffset);
+    fbBuilder.addOffset(20, SW_INTERP_METHODOffset);
+    fbBuilder.addOffset(21, DENSITY_CORRECTIONSOffset);
     return fbBuilder.endTable();
   }
 
@@ -741,6 +830,140 @@ class DPMRealismModelObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.startTable(2);
     fbBuilder.addUint16(0, _ID);
     fbBuilder.addOffset(1, REALISMOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  One density correction of an asset: what the $OCM of each record that names
+///  it states in PERTURBATIONS DENSITY_CORRECTION and the three
+///  DENSITY_CORRECTION_ fields.
+class DPMDensityCorrection {
+  DPMDensityCorrection._(this._bc, this._bcOffset);
+  factory DPMDensityCorrection(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<DPMDensityCorrection> reader = _DPMDensityCorrectionReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The correction's number within the asset, 1 or more; a record names it.
+  int get ID => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  ///  The correction, as $OCM PERTURBATIONS.DENSITY_CORRECTION. A reader refuses
+  ///  NONE here, and a value it does not know.
+  pcfDensityCorrection get KIND => pcfDensityCorrection.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  ///  CID of the $DCL whose nodes the two vectors copy, as $OCM
+  ///  PERTURBATIONS.DENSITY_CORRECTION_CID; required. Provenance: not compared
+  ///  at flight.
+  String? get CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  ///  That $DCL's CORRECTION.NODE_TIMES_MS over the span of SPACE_WEATHER: UTC
+  ///  Unix milliseconds, strictly increasing. $OCM
+  ///  PERTURBATIONS.DENSITY_CORRECTION_NODE_TIMES_MS.
+  List<int>? get NODE_TIMES_MS => const fb.ListReader<int>(fb.Int64Reader()).vTableGetNullable(_bc, _bcOffset, 10);
+  List<int>? get nodeTimesMs => NODE_TIMES_MS;
+  ///  One finite s = ln(rho / rho_NRLMSISE00) per NODE_TIMES_MS entry,
+  ///  dimensionless, as that $DCL's
+  ///  CORRECTION.NODE_LOG_DENSITY_SCALE_DIMENSIONLESS: linear between nodes,
+  ///  held at the end values outside them. $OCM
+  ///  PERTURBATIONS.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS.
+  List<double>? get NODE_LOG_DENSITY_SCALE_DIMENSIONLESS => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 12);
+  List<double>? get nodeLogDensityScaleDimensionless => NODE_LOG_DENSITY_SCALE_DIMENSIONLESS;
+
+  @override
+  String toString() {
+    return 'DPMDensityCorrection{ID: ${ID}, KIND: ${KIND}, CID: ${CID}, nodeTimesMs: ${nodeTimesMs}, nodeLogDensityScaleDimensionless: ${nodeLogDensityScaleDimensionless}}';
+  }
+}
+
+class _DPMDensityCorrectionReader extends fb.TableReader<DPMDensityCorrection> {
+  const _DPMDensityCorrectionReader();
+
+  @override
+  DPMDensityCorrection createObject(fb.BufferContext bc, int offset) =>
+    DPMDensityCorrection._(bc, offset);
+}
+
+class DPMDensityCorrectionBuilder {
+  DPMDensityCorrectionBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addId(int? ID) {
+    fbBuilder.addUint16(0, ID);
+    return fbBuilder.offset;
+  }
+  int addKind(pcfDensityCorrection? KIND) {
+    fbBuilder.addUint8(1, KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addCidOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addNodeTimesMsOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addNodeLogDensityScaleDimensionlessOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class DPMDensityCorrectionObjectBuilder extends fb.ObjectBuilder {
+  final int? _ID;
+  final pcfDensityCorrection? _KIND;
+  final String? _CID;
+  final List<int>? _NODE_TIMES_MS;
+  final List<double>? _NODE_LOG_DENSITY_SCALE_DIMENSIONLESS;
+
+  DPMDensityCorrectionObjectBuilder({
+    int? ID,
+    pcfDensityCorrection? KIND,
+    String? CID,
+    List<int>? NODE_TIMES_MS,
+    List<int>? nodeTimesMs,
+    List<double>? NODE_LOG_DENSITY_SCALE_DIMENSIONLESS,
+    List<double>? nodeLogDensityScaleDimensionless,
+  })
+      : _ID = ID,
+        _KIND = KIND,
+        _CID = CID,
+        _NODE_TIMES_MS = nodeTimesMs ?? NODE_TIMES_MS,
+        _NODE_LOG_DENSITY_SCALE_DIMENSIONLESS = nodeLogDensityScaleDimensionless ?? NODE_LOG_DENSITY_SCALE_DIMENSIONLESS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? CIDOffset = _CID == null ? null
+        : fbBuilder.writeString(_CID!);
+    final int? NODE_TIMES_MSOffset = _NODE_TIMES_MS == null ? null
+        : fbBuilder.writeListInt64(_NODE_TIMES_MS!);
+    final int? NODE_LOG_DENSITY_SCALE_DIMENSIONLESSOffset = _NODE_LOG_DENSITY_SCALE_DIMENSIONLESS == null ? null
+        : fbBuilder.writeListFloat64(_NODE_LOG_DENSITY_SCALE_DIMENSIONLESS!);
+    fbBuilder.startTable(5);
+    fbBuilder.addUint16(0, _ID);
+    fbBuilder.addUint8(1, _KIND?.value);
+    fbBuilder.addOffset(2, CIDOffset);
+    fbBuilder.addOffset(3, NODE_TIMES_MSOffset);
+    fbBuilder.addOffset(4, NODE_LOG_DENSITY_SCALE_DIMENSIONLESSOffset);
     return fbBuilder.endTable();
   }
 

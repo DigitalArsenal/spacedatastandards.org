@@ -15,6 +15,7 @@ export * from './covarianceRule.js';
 export * from './CustomFrame.js';
 export * from './CustomFrameWrapper.js';
 export * from './CVR.js';
+export * from './CVRMixtureComponent.js';
 export * from './DataMode.js';
 export * from './DeviceType.js';
 export * from './EOO.js';

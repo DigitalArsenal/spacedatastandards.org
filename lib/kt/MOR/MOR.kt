@@ -515,6 +515,71 @@ class MOR : Table() {
             val o = __offset(96)
             return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
         }
+    /**
+     * The atmosphere the set's drag reads. THEORY: the theory's own.
+     */
+    val atmosphereModel : UByte
+        get() {
+            val o = __offset(98)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
+    /**
+     * Where the space weather behind the drag comes from. UNSPECIFIED: the theory's own; RECORDS: the asset's
+     * $DPM DPMAsset.SPACE_WEATHER, without which the record cannot be flown.
+     */
+    val weatherSource : UByte
+        get() {
+            val o = __offset(100)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
+    /**
+     * The density correction the set flies under, among its asset's $DPM DPMAsset.DENSITY_CORRECTIONS, by ID;
+     * 0: none. A record whose ID the asset does not list is refused, never flown uncorrected.
+     */
+    val densityCorrectionId : UShort
+        get() {
+            val o = __offset(102)
+            return if(o != 0) bb.getShort(o + bb_pos).toUShort() else 0u
+        }
+    /**
+     * Epoch of the element set this set was made from ($OCM SEED_SETS EPOCH), in the form of EPOCH_UNIX_US: the
+     * age of the source set at a time t is t minus this. -9223372036854775807 is a sentinel meaning not stated,
+     * as for OD_EPOCH_UNIX_US.
+     */
+    val seedEpochUnixUs : Long
+        get() {
+            val o = __offset(104)
+            return if(o != 0) bb.getLong(o + bb_pos) else -9223372036854775807L
+        }
+    /**
+     * How far a shift of the density moves the object along its track, km/day**2 per unit s, s = ln(rho /
+     * rho_model) the dimensionless log-density shift: at D days after the start of the rate errors
+     * (COV_PROPAGATION.NOISE_START_MINUTES after EPOCH_UNIX_US; EPOCH_UNIX_US itself without COV_PROPAGATION) a
+     * constant shift s moves the object by DENSITY_SENSITIVITY_KM_PER_DAY2 * s * D**2 km along V of the UVW axes
+     * (in-track, ahead positive), and by nothing before that start. The 1/2 of a constant acceleration is in the
+     * value. It is the sensitivity alone: the sigma of s is NOT multiplied in; whoever forecasts the density
+     * supplies it, once for all objects, because the shift is common to them. NaN when not stated.
+     */
+    val densitySensitivityKmPerDay2 : Double
+        get() {
+            val o = __offset(106)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Least and greatest factor to multiply this covariance by to make it realistic ($OCM OCMCovarianceBlock,
+     * CCSDS 502.0-B-3 COV_SCALE_MIN and COV_SCALE_MAX), dimensionless, on variances; the covariance here has
+     * neither applied. NaN when not stated.
+     */
+    val covScaleMin : Double
+        get() {
+            val o = __offset(108)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val covScaleMax : Double
+        get() {
+            val o = __offset(110)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMOR(_bb: ByteBuffer): MOR = getRootAsMOR(_bb, MOR())
@@ -523,7 +588,7 @@ class MOR : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun MORBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$MOR")
-        fun startMOR(builder: FlatBufferBuilder) = builder.startTable(47)
+        fun startMOR(builder: FlatBufferBuilder) = builder.startTable(54)
         fun addNORADCATID(builder: FlatBufferBuilder, noradCatId: UInt) = builder.addInt(0, noradCatId.toInt(), 0)
         fun addINTERNATIONALDESIGNATOR(builder: FlatBufferBuilder, internationalDesignator: Int) = builder.addOffset(1, internationalDesignator, 0)
         fun addORIGINATOR(builder: FlatBufferBuilder, originator: Int) = builder.addOffset(2, originator, 0)
@@ -605,6 +670,13 @@ class MOR : Table() {
         }
         fun startCovFactorVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun addCOVFACTORENCODING(builder: FlatBufferBuilder, covFactorEncoding: UByte) = builder.addByte(46, covFactorEncoding.toByte(), 0)
+        fun addATMOSPHEREMODEL(builder: FlatBufferBuilder, atmosphereModel: UByte) = builder.addByte(47, atmosphereModel.toByte(), 0)
+        fun addWEATHERSOURCE(builder: FlatBufferBuilder, weatherSource: UByte) = builder.addByte(48, weatherSource.toByte(), 0)
+        fun addDENSITYCORRECTIONID(builder: FlatBufferBuilder, densityCorrectionId: UShort) = builder.addShort(49, densityCorrectionId.toShort(), 0)
+        fun addSEEDEPOCHUNIXUS(builder: FlatBufferBuilder, seedEpochUnixUs: Long) = builder.addLong(50, seedEpochUnixUs, -9223372036854775807L)
+        fun addDENSITYSENSITIVITYKMPERDAY2(builder: FlatBufferBuilder, densitySensitivityKmPerDay2: Double) = builder.addDouble(51, densitySensitivityKmPerDay2, Double.NaN)
+        fun addCOVSCALEMIN(builder: FlatBufferBuilder, covScaleMin: Double) = builder.addDouble(52, covScaleMin, Double.NaN)
+        fun addCOVSCALEMAX(builder: FlatBufferBuilder, covScaleMax: Double) = builder.addDouble(53, covScaleMax, Double.NaN)
         fun endMOR(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -41,7 +41,8 @@ export const near = (a, b, relative, message) => assert.ok(Math.abs(a - b) <= re
 /**
  * The bindings and the IDL of the standards in `added` (code -> type -> declarations), and what makes records of them.
  * `hidden` names, by code, union fields that the records leave unset: { REC: { Record: ['value'] } }. Without it the
- * copy programs would hold every standard there is. A record that sets one all the same fails the round trip.
+ * copy programs would hold every standard there is. It also names released struct fields, which the copy programs do
+ * not carry: { MOR: { MOR: ['WINDOWS'] } }. A record that sets one all the same fails the round trip.
  */
 export async function openWave({ added, hidden = {} }) {
   const codes = Object.keys(added);
@@ -49,7 +50,7 @@ export async function openWave({ added, hidden = {} }) {
   const models = Object.fromEntries(codes.map((c) => [c, parseIdl(schemaRoot, c)]));
   for (const [code, tables] of Object.entries(hidden)) for (const [name, fields] of Object.entries(tables)) {
     const table = models[code].tables.get(name);
-    for (const f of fields) assert.equal(kindOf(models[code], table.fields.find((x) => x.name === f).elem), 'union', `${name}.${f}`);
+    for (const f of fields) assert.ok(['union', 'struct'].includes(kindOf(models[code], table.fields.find((x) => x.name === f).elem)), `${name}.${f}`);
     table.fields = table.fields.filter((f) => !fields.includes(f.name));
   }
   /** Refuses a name the binding does not have, and rounds a float field to 32 bits. */
@@ -153,11 +154,11 @@ export async function checkWave(wave, { release, prior, cases, required = {}, un
     }
     return record;
   };
-  /** Plain data without the hidden union fields, which must be unset. */
+  /** Plain data without the hidden fields, which must be unset. */
   const seenPlain = (code, record) => {
     const names = new Set(Object.values(hidden[code] ?? {}).flat().flatMap((f) => [f, `${f}_type`]));
     const strip = (v) => (Array.isArray(v) ? v.map(strip) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k, x]) => {
-      if (names.has(k)) assert.ok(x === null || x === 0, `${k} is unset`);
+      if (names.has(k)) assert.ok(x === null || x === 0 || (Array.isArray(x) && x.length === 0), `${k} is unset`);
       return !names.has(k);
     }).map(([k, x]) => [k, strip(x)])) : v);
     return strip(plain(record));
@@ -321,7 +322,7 @@ export async function checkWave(wave, { release, prior, cases, required = {}, un
     let keys = 0;
     for (const code of codes) {
       const input = await loadSchemaInput(code);
-      const names = new Set([...models[code].tables.values()].flatMap((t) => t.fields.map((f) => f.name)));
+      const names = new Set([...[...models[code].tables.values()].flatMap((t) => t.fields.map((f) => f.name)), ...Object.values(hidden[code] ?? {}).flat()]);
       for (const name of Object.keys(cases[code])) {
         const json = flatc.generateJSON(input, { path: `/${code}-${name}.bin`, data: new Uint8Array(wire[code][name]) }, { strictJson: true, sizePrefix: false });
         const check = (v) => {
@@ -331,8 +332,8 @@ export async function checkWave(wave, { release, prior, cases, required = {}, un
         check(JSON.parse(json.replace(/([:[,]\s*)-?nan\b/g, '$1null')));
         const fromJson = (text) => seenPlain(code, decode(code, flatc.generateBinary(input, text, { sizePrefix: false })));
         const record = seenPlain(code, cases[code][name]);
-        // JSON written by a program keeps every digit. flatc's own JSON prints 12 decimals of a double and 6 of a float.
-        const stated = JSON.stringify(record, (_k, v) => (v === null || Number.isNaN(v) ? undefined : typeof v === 'bigint' ? Number(v) : v));
+        // JSON written by a program keeps every digit, those of a 64-bit integer too. flatc's own JSON prints 12 decimals of a double and 6 of a float.
+        const stated = JSON.stringify(record, (_k, v) => (v === null || Number.isNaN(v) ? undefined : typeof v === 'bigint' ? JSON.rawJSON(String(v)) : v));
         assert.deepStrictEqual(fromJson(stated), record, `$${code} ${name}: JSON -> binary`);
         const decimals = (v, type) => (type === 'float' || type === 'float32' ? Math.fround(Number(v.toFixed(6))) : Number(v.toFixed(12)));
         const printed = (v, type) => {

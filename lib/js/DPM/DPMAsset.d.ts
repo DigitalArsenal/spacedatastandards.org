@@ -1,7 +1,9 @@
 import * as flatbuffers from 'flatbuffers';
+import { DPMDensityCorrection, DPMDensityCorrectionT } from './DPMDensityCorrection.js';
 import { DPMDerivedBuild, DPMDerivedBuildT } from './DPMDerivedBuild.js';
 import { DPMRealismModel, DPMRealismModelT } from './DPMRealismModel.js';
 import { PVN, PVNT } from './PVN.js';
+import { SPW, SPWT } from './SPW.js';
 import { dpmTransportKind } from './dpmTransportKind.js';
 import { publicationAssetKind } from './publicationAssetKind.js';
 /**
@@ -123,6 +125,43 @@ export declare class DPMAsset implements flatbuffers.IUnpackableObject<DPMAssetT
      */
     COV_REALISM_MODELS(index: number, obj?: DPMRealismModel): DPMRealismModel | null;
     covRealismModelsLength(): number;
+    /**
+     * The daily space weather the asset's records fly under ($MOR
+     * WEATHER_SOURCE RECORDS), stated once for the asset: exactly the
+     * PERTURBATIONS.SPACE_WEATHER of each record's $OCM. One $SPW row per UTC
+     * day, DATE ascending, no gap, from the day before the first day any of
+     * those records is flown or was fitted through the last day. A record is
+     * flown to the end of the last row's day and no further. Each row carries
+     * DATE, F107_OBS, F107_OBS_CENTER81, AP_AVG and F107_DATA_TYPE; other SPW
+     * fields unwritten. Records that need other rows belong to another asset.
+     * Absent: no record of the asset reads daily rows.
+     */
+    SPACE_WEATHER(index: number, obj?: SPW): SPW | null;
+    spaceWeatherLength(): number;
+    /**
+     * Source of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_SOURCE.
+     */
+    SW_DATA_SOURCE(): string | null;
+    SW_DATA_SOURCE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Epoch of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_EPOCH.
+     */
+    SW_DATA_EPOCH(): string | null;
+    SW_DATA_EPOCH(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * How SPACE_WEATHER is interpolated, as $OCM
+     * PERTURBATIONS.SW_INTERP_METHOD.
+     */
+    SW_INTERP_METHOD(): string | null;
+    SW_INTERP_METHOD(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * The density corrections the asset's records name by ID ($MOR
+     * DENSITY_CORRECTION_ID), each stated once with its nodes. IDs are 1 or
+     * more and unique within the asset; a reader refuses a list that repeats
+     * one.
+     */
+    DENSITY_CORRECTIONS(index: number, obj?: DPMDensityCorrection): DPMDensityCorrection | null;
+    densityCorrectionsLength(): number;
     static startDPMAsset(builder: flatbuffers.Builder): void;
     static addAssetKind(builder: flatbuffers.Builder, ASSET_KIND: publicationAssetKind): void;
     static addTransportKind(builder: flatbuffers.Builder, TRANSPORT_KIND: dpmTransportKind): void;
@@ -143,6 +182,15 @@ export declare class DPMAsset implements flatbuffers.IUnpackableObject<DPMAssetT
     static addCovRealismModels(builder: flatbuffers.Builder, COV_REALISM_MODELSOffset: flatbuffers.Offset): void;
     static createCovRealismModelsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startCovRealismModelsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addSpaceWeather(builder: flatbuffers.Builder, SPACE_WEATHEROffset: flatbuffers.Offset): void;
+    static createSpaceWeatherVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startSpaceWeatherVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addSwDataSource(builder: flatbuffers.Builder, SW_DATA_SOURCEOffset: flatbuffers.Offset): void;
+    static addSwDataEpoch(builder: flatbuffers.Builder, SW_DATA_EPOCHOffset: flatbuffers.Offset): void;
+    static addSwInterpMethod(builder: flatbuffers.Builder, SW_INTERP_METHODOffset: flatbuffers.Offset): void;
+    static addDensityCorrections(builder: flatbuffers.Builder, DENSITY_CORRECTIONSOffset: flatbuffers.Offset): void;
+    static createDensityCorrectionsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startDensityCorrectionsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endDPMAsset(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): DPMAssetT;
     unpackTo(_o: DPMAssetT): void;
@@ -165,7 +213,12 @@ export declare class DPMAssetT implements flatbuffers.IGeneratedObject {
     RECORD_PROVENANCE: PVNT | null;
     DERIVED_BUILD: DPMDerivedBuildT | null;
     COV_REALISM_MODELS: (DPMRealismModelT)[];
-    constructor(ASSET_KIND?: publicationAssetKind, TRANSPORT_KIND?: dpmTransportKind, CID?: string | Uint8Array | null, MULTIFORMAT_ADDRESS?: string | Uint8Array | null, FILE_NAME?: string | Uint8Array | null, FILE_ID?: string | Uint8Array | null, TRANSPORT_PROTOCOL?: string | Uint8Array | null, BYTE_LENGTH?: bigint, BYTE_SHA256?: string | Uint8Array | null, DATA_ROOT?: string | Uint8Array | null, SCHEMA_NAME?: string | Uint8Array | null, SCHEMA_HASH?: string | Uint8Array | null, CONTENT_KEY_ID?: string | Uint8Array | null, THROUGH_SEQ?: bigint, RECORD_PROVENANCE?: PVNT | null, DERIVED_BUILD?: DPMDerivedBuildT | null, COV_REALISM_MODELS?: (DPMRealismModelT)[]);
+    SPACE_WEATHER: (SPWT)[];
+    SW_DATA_SOURCE: string | Uint8Array | null;
+    SW_DATA_EPOCH: string | Uint8Array | null;
+    SW_INTERP_METHOD: string | Uint8Array | null;
+    DENSITY_CORRECTIONS: (DPMDensityCorrectionT)[];
+    constructor(ASSET_KIND?: publicationAssetKind, TRANSPORT_KIND?: dpmTransportKind, CID?: string | Uint8Array | null, MULTIFORMAT_ADDRESS?: string | Uint8Array | null, FILE_NAME?: string | Uint8Array | null, FILE_ID?: string | Uint8Array | null, TRANSPORT_PROTOCOL?: string | Uint8Array | null, BYTE_LENGTH?: bigint, BYTE_SHA256?: string | Uint8Array | null, DATA_ROOT?: string | Uint8Array | null, SCHEMA_NAME?: string | Uint8Array | null, SCHEMA_HASH?: string | Uint8Array | null, CONTENT_KEY_ID?: string | Uint8Array | null, THROUGH_SEQ?: bigint, RECORD_PROVENANCE?: PVNT | null, DERIVED_BUILD?: DPMDerivedBuildT | null, COV_REALISM_MODELS?: (DPMRealismModelT)[], SPACE_WEATHER?: (SPWT)[], SW_DATA_SOURCE?: string | Uint8Array | null, SW_DATA_EPOCH?: string | Uint8Array | null, SW_INTERP_METHOD?: string | Uint8Array | null, DENSITY_CORRECTIONS?: (DPMDensityCorrectionT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=DPMAsset.d.ts.map

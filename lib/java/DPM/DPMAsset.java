@@ -152,6 +152,52 @@ public final class DPMAsset extends com.google.flatbuffers.Table {
   public int COV_REALISM_MODELSLength() { int o = __offset(36); return o != 0 ? __vector_len(o) : 0; }
   public DPMRealismModel.Vector covRealismModelsVector() { return covRealismModelsVector(new DPMRealismModel.Vector()); }
   public DPMRealismModel.Vector covRealismModelsVector(DPMRealismModel.Vector obj) { int o = __offset(36); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * The daily space weather the asset's records fly under ($MOR
+   * WEATHER_SOURCE RECORDS), stated once for the asset: exactly the
+   * PERTURBATIONS.SPACE_WEATHER of each record's $OCM. One $SPW row per UTC
+   * day, DATE ascending, no gap, from the day before the first day any of
+   * those records is flown or was fitted through the last day. A record is
+   * flown to the end of the last row's day and no further. Each row carries
+   * DATE, F107_OBS, F107_OBS_CENTER81, AP_AVG and F107_DATA_TYPE; other SPW
+   * fields unwritten. Records that need other rows belong to another asset.
+   * Absent: no record of the asset reads daily rows.
+   */
+  public SPW SPACE_WEATHER(int j) { return SPACE_WEATHER(new SPW(), j); }
+  public SPW SPACE_WEATHER(SPW obj, int j) { int o = __offset(38); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int SPACE_WEATHERLength() { int o = __offset(38); return o != 0 ? __vector_len(o) : 0; }
+  public SPW.Vector spaceWeatherVector() { return spaceWeatherVector(new SPW.Vector()); }
+  public SPW.Vector spaceWeatherVector(SPW.Vector obj) { int o = __offset(38); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Source of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_SOURCE.
+   */
+  public String SW_DATA_SOURCE() { int o = __offset(40); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SW_DATA_SOURCEAsByteBuffer() { return __vector_as_bytebuffer(40, 1); }
+  public ByteBuffer SW_DATA_SOURCEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 40, 1); }
+  /**
+   * Epoch of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_EPOCH.
+   */
+  public String SW_DATA_EPOCH() { int o = __offset(42); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SW_DATA_EPOCHAsByteBuffer() { return __vector_as_bytebuffer(42, 1); }
+  public ByteBuffer SW_DATA_EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 42, 1); }
+  /**
+   * How SPACE_WEATHER is interpolated, as $OCM
+   * PERTURBATIONS.SW_INTERP_METHOD.
+   */
+  public String SW_INTERP_METHOD() { int o = __offset(44); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SW_INTERP_METHODAsByteBuffer() { return __vector_as_bytebuffer(44, 1); }
+  public ByteBuffer SW_INTERP_METHODInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 44, 1); }
+  /**
+   * The density corrections the asset's records name by ID ($MOR
+   * DENSITY_CORRECTION_ID), each stated once with its nodes. IDs are 1 or
+   * more and unique within the asset; a reader refuses a list that repeats
+   * one.
+   */
+  public DPMDensityCorrection DENSITY_CORRECTIONS(int j) { return DENSITY_CORRECTIONS(new DPMDensityCorrection(), j); }
+  public DPMDensityCorrection DENSITY_CORRECTIONS(DPMDensityCorrection obj, int j) { int o = __offset(46); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int DENSITY_CORRECTIONSLength() { int o = __offset(46); return o != 0 ? __vector_len(o) : 0; }
+  public DPMDensityCorrection.Vector densityCorrectionsVector() { return densityCorrectionsVector(new DPMDensityCorrection.Vector()); }
+  public DPMDensityCorrection.Vector densityCorrectionsVector(DPMDensityCorrection.Vector obj) { int o = __offset(46); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createDPMAsset(FlatBufferBuilder builder,
       byte ASSET_KIND,
@@ -170,10 +216,20 @@ public final class DPMAsset extends com.google.flatbuffers.Table {
       long THROUGH_SEQ,
       int RECORD_PROVENANCEOffset,
       int DERIVED_BUILDOffset,
-      int COV_REALISM_MODELSOffset) {
-    builder.startTable(17);
+      int COV_REALISM_MODELSOffset,
+      int SPACE_WEATHEROffset,
+      int SW_DATA_SOURCEOffset,
+      int SW_DATA_EPOCHOffset,
+      int SW_INTERP_METHODOffset,
+      int DENSITY_CORRECTIONSOffset) {
+    builder.startTable(22);
     DPMAsset.addThroughSeq(builder, THROUGH_SEQ);
     DPMAsset.addByteLength(builder, BYTE_LENGTH);
+    DPMAsset.addDensityCorrections(builder, DENSITY_CORRECTIONSOffset);
+    DPMAsset.addSwInterpMethod(builder, SW_INTERP_METHODOffset);
+    DPMAsset.addSwDataEpoch(builder, SW_DATA_EPOCHOffset);
+    DPMAsset.addSwDataSource(builder, SW_DATA_SOURCEOffset);
+    DPMAsset.addSpaceWeather(builder, SPACE_WEATHEROffset);
     DPMAsset.addCovRealismModels(builder, COV_REALISM_MODELSOffset);
     DPMAsset.addDerivedBuild(builder, DERIVED_BUILDOffset);
     DPMAsset.addRecordProvenance(builder, RECORD_PROVENANCEOffset);
@@ -192,7 +248,7 @@ public final class DPMAsset extends com.google.flatbuffers.Table {
     return DPMAsset.endDPMAsset(builder);
   }
 
-  public static void startDPMAsset(FlatBufferBuilder builder) { builder.startTable(17); }
+  public static void startDPMAsset(FlatBufferBuilder builder) { builder.startTable(22); }
   public static void addAssetKind(FlatBufferBuilder builder, byte ASSET_KIND) { builder.addByte(0, ASSET_KIND, 3); }
   public static void addTransportKind(FlatBufferBuilder builder, byte TRANSPORT_KIND) { builder.addByte(1, TRANSPORT_KIND, 0); }
   public static void addCid(FlatBufferBuilder builder, int CIDOffset) { builder.addOffset(2, CIDOffset, 0); }
@@ -212,6 +268,15 @@ public final class DPMAsset extends com.google.flatbuffers.Table {
   public static void addCovRealismModels(FlatBufferBuilder builder, int COV_REALISM_MODELSOffset) { builder.addOffset(16, COV_REALISM_MODELSOffset, 0); }
   public static int createCovRealismModelsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startCovRealismModelsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addSpaceWeather(FlatBufferBuilder builder, int SPACE_WEATHEROffset) { builder.addOffset(17, SPACE_WEATHEROffset, 0); }
+  public static int createSpaceWeatherVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startSpaceWeatherVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addSwDataSource(FlatBufferBuilder builder, int SW_DATA_SOURCEOffset) { builder.addOffset(18, SW_DATA_SOURCEOffset, 0); }
+  public static void addSwDataEpoch(FlatBufferBuilder builder, int SW_DATA_EPOCHOffset) { builder.addOffset(19, SW_DATA_EPOCHOffset, 0); }
+  public static void addSwInterpMethod(FlatBufferBuilder builder, int SW_INTERP_METHODOffset) { builder.addOffset(20, SW_INTERP_METHODOffset, 0); }
+  public static void addDensityCorrections(FlatBufferBuilder builder, int DENSITY_CORRECTIONSOffset) { builder.addOffset(21, DENSITY_CORRECTIONSOffset, 0); }
+  public static int createDensityCorrectionsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startDensityCorrectionsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endDPMAsset(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

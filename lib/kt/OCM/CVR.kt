@@ -287,6 +287,33 @@ class CVR : Table() {
             val o = __offset(52)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * The error distribution as a mixture of Gaussians about the same mean, for
+     * errors with heavier tails than one Gaussian: with P the covariance as the
+     * record carries it, SCALE_FACTOR already in it, and at the time it is used,
+     * the density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of
+     * objects 1 and 2 with independent errors is then
+     * Pc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with
+     * w_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component
+     * of WEIGHT 1 and SCALE 1. The mixture's own covariance is
+     * (sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test
+     * figures above are those of P. Empty: one Gaussian, N(0, P). A reader
+     * refuses a mixture whose weights do not sum to 1 within 1e-9, or with a
+     * WEIGHT or SCALE that is not finite and above 0.
+     */
+    fun mixtureComponents(j: Int) : CVRMixtureComponent? = mixtureComponents(CVRMixtureComponent(), j)
+    fun mixtureComponents(obj: CVRMixtureComponent, j: Int) : CVRMixtureComponent? {
+        val o = __offset(54)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val mixtureComponentsLength : Int
+        get() {
+            val o = __offset(54); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCVR(_bb: ByteBuffer): CVR = getRootAsCVR(_bb, CVR())
@@ -295,8 +322,8 @@ class CVR : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun CVRBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$CVR")
-        fun createCVR(builder: FlatBufferBuilder, rule: Byte, modelIdOffset: Int, regimeOffset: Int, ageDays: Double, horizonDays: Double, measuredLineageOffset: Int, testWindowOffset: Int, meanD2Over3: Double, coverage95: Double, samples: UInt, objects: UInt, scaleFactor: Double, calibration: Byte, evidenceOffset: Int, historySamples: UInt, historySets: UInt, historyWindowOffset: Int, shrinkageWeight: Double, truthEpochs: UInt, coverage1SigmaAxis1: Double, coverage1SigmaAxis2: Double, coverage1SigmaAxis3: Double, coverage3SigmaAxis1: Double, coverage3SigmaAxis2: Double, coverage3SigmaAxis3: Double) : Int {
-            builder.startTable(25)
+        fun createCVR(builder: FlatBufferBuilder, rule: Byte, modelIdOffset: Int, regimeOffset: Int, ageDays: Double, horizonDays: Double, measuredLineageOffset: Int, testWindowOffset: Int, meanD2Over3: Double, coverage95: Double, samples: UInt, objects: UInt, scaleFactor: Double, calibration: Byte, evidenceOffset: Int, historySamples: UInt, historySets: UInt, historyWindowOffset: Int, shrinkageWeight: Double, truthEpochs: UInt, coverage1SigmaAxis1: Double, coverage1SigmaAxis2: Double, coverage1SigmaAxis3: Double, coverage3SigmaAxis1: Double, coverage3SigmaAxis2: Double, coverage3SigmaAxis3: Double, mixtureComponentsOffset: Int) : Int {
+            builder.startTable(26)
             addCOVERAGE3SIGMAAXIS3(builder, coverage3SigmaAxis3)
             addCOVERAGE3SIGMAAXIS2(builder, coverage3SigmaAxis2)
             addCOVERAGE3SIGMAAXIS1(builder, coverage3SigmaAxis1)
@@ -309,6 +336,7 @@ class CVR : Table() {
             addMEAND2OVER3(builder, meanD2Over3)
             addHORIZONDAYS(builder, horizonDays)
             addAGEDAYS(builder, ageDays)
+            addMIXTURECOMPONENTS(builder, mixtureComponentsOffset)
             addTRUTHEPOCHS(builder, truthEpochs)
             addHISTORYWINDOW(builder, historyWindowOffset)
             addHISTORYSETS(builder, historySets)
@@ -324,7 +352,7 @@ class CVR : Table() {
             addRULE(builder, rule)
             return endCVR(builder)
         }
-        fun startCVR(builder: FlatBufferBuilder) = builder.startTable(25)
+        fun startCVR(builder: FlatBufferBuilder) = builder.startTable(26)
         fun addRULE(builder: FlatBufferBuilder, rule: Byte) = builder.addByte(0, rule, 0)
         fun addMODELID(builder: FlatBufferBuilder, modelId: Int) = builder.addOffset(1, modelId, 0)
         fun addREGIME(builder: FlatBufferBuilder, regime: Int) = builder.addOffset(2, regime, 0)
@@ -350,6 +378,15 @@ class CVR : Table() {
         fun addCOVERAGE3SIGMAAXIS1(builder: FlatBufferBuilder, coverage3SigmaAxis1: Double) = builder.addDouble(22, coverage3SigmaAxis1, Double.NaN)
         fun addCOVERAGE3SIGMAAXIS2(builder: FlatBufferBuilder, coverage3SigmaAxis2: Double) = builder.addDouble(23, coverage3SigmaAxis2, Double.NaN)
         fun addCOVERAGE3SIGMAAXIS3(builder: FlatBufferBuilder, coverage3SigmaAxis3: Double) = builder.addDouble(24, coverage3SigmaAxis3, Double.NaN)
+        fun addMIXTURECOMPONENTS(builder: FlatBufferBuilder, mixtureComponents: Int) = builder.addOffset(25, mixtureComponents, 0)
+        fun createMixtureComponentsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startMixtureComponentsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endCVR(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

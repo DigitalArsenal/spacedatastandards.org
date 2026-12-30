@@ -402,8 +402,140 @@ func (rcv *DPMAsset) CovRealismModelsLength() int {
 /// COV_REALISM_ID), each stated once with its population figures. IDs are
 /// 1 or more and unique within the asset; a reader refuses a list that
 /// repeats one.
+/// The daily space weather the asset's records fly under ($MOR
+/// WEATHER_SOURCE RECORDS), stated once for the asset: exactly the
+/// PERTURBATIONS.SPACE_WEATHER of each record's $OCM. One $SPW row per UTC
+/// day, DATE ascending, no gap, from the day before the first day any of
+/// those records is flown or was fitted through the last day. A record is
+/// flown to the end of the last row's day and no further. Each row carries
+/// DATE, F107_OBS, F107_OBS_CENTER81, AP_AVG and F107_DATA_TYPE; other SPW
+/// fields unwritten. Records that need other rows belong to another asset.
+/// Absent: no record of the asset reads daily rows.
+func (rcv *DPMAsset) SPACE_WEATHER(obj *SPW, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(SPW)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *DPMAsset) SpaceWeather(obj *SPW, j int) bool {
+	return rcv.SPACE_WEATHER(obj, j)
+}
+
+func (rcv *DPMAsset) SPACE_WEATHERLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *DPMAsset) SpaceWeatherLength() int {
+	return rcv.SPACE_WEATHERLength()
+}
+
+/// The daily space weather the asset's records fly under ($MOR
+/// WEATHER_SOURCE RECORDS), stated once for the asset: exactly the
+/// PERTURBATIONS.SPACE_WEATHER of each record's $OCM. One $SPW row per UTC
+/// day, DATE ascending, no gap, from the day before the first day any of
+/// those records is flown or was fitted through the last day. A record is
+/// flown to the end of the last row's day and no further. Each row carries
+/// DATE, F107_OBS, F107_OBS_CENTER81, AP_AVG and F107_DATA_TYPE; other SPW
+/// fields unwritten. Records that need other rows belong to another asset.
+/// Absent: no record of the asset reads daily rows.
+/// Source of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_SOURCE.
+func (rcv *DPMAsset) SW_DATA_SOURCE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *DPMAsset) SwDataSource() []byte {
+	return rcv.SW_DATA_SOURCE()
+}
+
+/// Source of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_SOURCE.
+/// Epoch of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_EPOCH.
+func (rcv *DPMAsset) SW_DATA_EPOCH() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *DPMAsset) SwDataEpoch() []byte {
+	return rcv.SW_DATA_EPOCH()
+}
+
+/// Epoch of SPACE_WEATHER, as $OCM PERTURBATIONS.SW_DATA_EPOCH.
+/// How SPACE_WEATHER is interpolated, as $OCM
+/// PERTURBATIONS.SW_INTERP_METHOD.
+func (rcv *DPMAsset) SW_INTERP_METHOD() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *DPMAsset) SwInterpMethod() []byte {
+	return rcv.SW_INTERP_METHOD()
+}
+
+/// How SPACE_WEATHER is interpolated, as $OCM
+/// PERTURBATIONS.SW_INTERP_METHOD.
+/// The density corrections the asset's records name by ID ($MOR
+/// DENSITY_CORRECTION_ID), each stated once with its nodes. IDs are 1 or
+/// more and unique within the asset; a reader refuses a list that repeats
+/// one.
+func (rcv *DPMAsset) DENSITY_CORRECTIONS(obj *DPMDensityCorrection, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(DPMDensityCorrection)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *DPMAsset) DensityCorrections(obj *DPMDensityCorrection, j int) bool {
+	return rcv.DENSITY_CORRECTIONS(obj, j)
+}
+
+func (rcv *DPMAsset) DENSITY_CORRECTIONSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *DPMAsset) DensityCorrectionsLength() int {
+	return rcv.DENSITY_CORRECTIONSLength()
+}
+
+/// The density corrections the asset's records name by ID ($MOR
+/// DENSITY_CORRECTION_ID), each stated once with its nodes. IDs are 1 or
+/// more and unique within the asset; a reader refuses a list that repeats
+/// one.
 func DPMAssetStart(builder *flatbuffers.Builder) {
-	builder.StartObject(17)
+	builder.StartObject(22)
 }
 func DPMAssetAddASSET_KIND(builder *flatbuffers.Builder, ASSET_KIND publicationAssetKind) {
 	builder.PrependInt8Slot(0, int8(ASSET_KIND), 3)
@@ -512,6 +644,48 @@ func DPMAssetStartCOV_REALISM_MODELSVector(builder *flatbuffers.Builder, numElem
 }
 func DPMAssetStartCovRealismModelsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return DPMAssetStartCOV_REALISM_MODELSVector(builder, numElems)
+}
+func DPMAssetAddSPACE_WEATHER(builder *flatbuffers.Builder, SPACE_WEATHER flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(17, flatbuffers.UOffsetT(SPACE_WEATHER), 0)
+}
+func DPMAssetAddSpaceWeather(builder *flatbuffers.Builder, SPACE_WEATHER flatbuffers.UOffsetT) {
+	DPMAssetAddSPACE_WEATHER(builder, SPACE_WEATHER)
+}
+func DPMAssetStartSPACE_WEATHERVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func DPMAssetStartSpaceWeatherVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return DPMAssetStartSPACE_WEATHERVector(builder, numElems)
+}
+func DPMAssetAddSW_DATA_SOURCE(builder *flatbuffers.Builder, SW_DATA_SOURCE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(18, flatbuffers.UOffsetT(SW_DATA_SOURCE), 0)
+}
+func DPMAssetAddSwDataSource(builder *flatbuffers.Builder, SW_DATA_SOURCE flatbuffers.UOffsetT) {
+	DPMAssetAddSW_DATA_SOURCE(builder, SW_DATA_SOURCE)
+}
+func DPMAssetAddSW_DATA_EPOCH(builder *flatbuffers.Builder, SW_DATA_EPOCH flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(19, flatbuffers.UOffsetT(SW_DATA_EPOCH), 0)
+}
+func DPMAssetAddSwDataEpoch(builder *flatbuffers.Builder, SW_DATA_EPOCH flatbuffers.UOffsetT) {
+	DPMAssetAddSW_DATA_EPOCH(builder, SW_DATA_EPOCH)
+}
+func DPMAssetAddSW_INTERP_METHOD(builder *flatbuffers.Builder, SW_INTERP_METHOD flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(20, flatbuffers.UOffsetT(SW_INTERP_METHOD), 0)
+}
+func DPMAssetAddSwInterpMethod(builder *flatbuffers.Builder, SW_INTERP_METHOD flatbuffers.UOffsetT) {
+	DPMAssetAddSW_INTERP_METHOD(builder, SW_INTERP_METHOD)
+}
+func DPMAssetAddDENSITY_CORRECTIONS(builder *flatbuffers.Builder, DENSITY_CORRECTIONS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(DENSITY_CORRECTIONS), 0)
+}
+func DPMAssetAddDensityCorrections(builder *flatbuffers.Builder, DENSITY_CORRECTIONS flatbuffers.UOffsetT) {
+	DPMAssetAddDENSITY_CORRECTIONS(builder, DENSITY_CORRECTIONS)
+}
+func DPMAssetStartDENSITY_CORRECTIONSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func DPMAssetStartDensityCorrectionsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return DPMAssetStartDENSITY_CORRECTIONSVector(builder, numElems)
 }
 func DPMAssetEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()
