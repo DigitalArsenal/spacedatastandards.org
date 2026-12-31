@@ -457,8 +457,25 @@ class GDI(object):
             return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
         return float('nan')
 
+    # End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+    # GDI
+    def IMAGE_END_TIME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # The source catalog's identifier for the collection this product belongs to, verbatim
+    # (e.g. a NASA CMR collection concept id). Absent means not stated.
+    # GDI
+    def COLLECTION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(94))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def GDIStart(builder):
-    builder.StartObject(44)
+    builder.StartObject(46)
 
 def Start(builder):
     GDIStart(builder)
@@ -775,6 +792,18 @@ def GDIAddSUN_AZIMUTH_DEG(builder, SUN_AZIMUTH_DEG):
 def AddSUN_AZIMUTH_DEG(builder, SUN_AZIMUTH_DEG):
     GDIAddSUN_AZIMUTH_DEG(builder, SUN_AZIMUTH_DEG)
 
+def GDIAddIMAGE_END_TIME(builder, IMAGE_END_TIME):
+    builder.PrependUOffsetTRelativeSlot(44, flatbuffers.number_types.UOffsetTFlags.py_type(IMAGE_END_TIME), 0)
+
+def AddIMAGE_END_TIME(builder, IMAGE_END_TIME):
+    GDIAddIMAGE_END_TIME(builder, IMAGE_END_TIME)
+
+def GDIAddCOLLECTION_ID(builder, COLLECTION_ID):
+    builder.PrependUOffsetTRelativeSlot(45, flatbuffers.number_types.UOffsetTFlags.py_type(COLLECTION_ID), 0)
+
+def AddCOLLECTION_ID(builder, COLLECTION_ID):
+    GDIAddCOLLECTION_ID(builder, COLLECTION_ID)
+
 def GDIEnd(builder):
     return builder.EndObject()
 
@@ -839,6 +868,8 @@ class GDIT(object):
         OFF_NADIR_DEG = float('nan'),
         SUN_ELEVATION_DEG = float('nan'),
         SUN_AZIMUTH_DEG = float('nan'),
+        IMAGE_END_TIME = None,
+        COLLECTION_ID = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.ID_SENSOR = ID_SENSOR  # type: Optional[str]
@@ -884,6 +915,8 @@ class GDIT(object):
         self.OFF_NADIR_DEG = OFF_NADIR_DEG  # type: float
         self.SUN_ELEVATION_DEG = SUN_ELEVATION_DEG  # type: float
         self.SUN_AZIMUTH_DEG = SUN_AZIMUTH_DEG  # type: float
+        self.IMAGE_END_TIME = IMAGE_END_TIME  # type: Optional[str]
+        self.COLLECTION_ID = COLLECTION_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -972,6 +1005,8 @@ class GDIT(object):
         self.OFF_NADIR_DEG = GDI.OFF_NADIR_DEG()
         self.SUN_ELEVATION_DEG = GDI.SUN_ELEVATION_DEG()
         self.SUN_AZIMUTH_DEG = GDI.SUN_AZIMUTH_DEG()
+        self.IMAGE_END_TIME = GDI.IMAGE_END_TIME()
+        self.COLLECTION_ID = GDI.COLLECTION_ID()
 
     # GDIT
     def Pack(self, builder):
@@ -1059,6 +1094,10 @@ class GDIT(object):
             PROVENANCE = self.PROVENANCE.Pack(builder)
         if self.IMAGER_OBJECT_ID is not None:
             IMAGER_OBJECT_ID = builder.CreateString(self.IMAGER_OBJECT_ID)
+        if self.IMAGE_END_TIME is not None:
+            IMAGE_END_TIME = builder.CreateString(self.IMAGE_END_TIME)
+        if self.COLLECTION_ID is not None:
+            COLLECTION_ID = builder.CreateString(self.COLLECTION_ID)
         GDIStart(builder)
         if self.ID is not None:
             GDIAddID(builder, ID)
@@ -1134,5 +1173,9 @@ class GDIT(object):
         GDIAddOFF_NADIR_DEG(builder, self.OFF_NADIR_DEG)
         GDIAddSUN_ELEVATION_DEG(builder, self.SUN_ELEVATION_DEG)
         GDIAddSUN_AZIMUTH_DEG(builder, self.SUN_AZIMUTH_DEG)
+        if self.IMAGE_END_TIME is not None:
+            GDIAddIMAGE_END_TIME(builder, IMAGE_END_TIME)
+        if self.COLLECTION_ID is not None:
+            GDIAddCOLLECTION_ID(builder, COLLECTION_ID)
         GDI = GDIEnd(builder)
         return GDI

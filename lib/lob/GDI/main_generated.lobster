@@ -358,13 +358,20 @@ class GDI : flatbuffers.handle
     /// Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
     def SUN_AZIMUTH_DEG() -> float:
         return flatbuffers.field_float32(buf_, pos_, 90, nan)
+    /// End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+    def IMAGE_END_TIME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 92)
+    /// The source catalog's identifier for the collection this product belongs to, verbatim
+    /// (e.g. a NASA CMR collection concept id). Absent means not stated.
+    def COLLECTION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 94)
 
 def GetRootAsGDI(buf:string): return GDI { buf, flatbuffers.indirect(buf, 0) }
 
 struct GDIBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(44)
+        b_.StartObject(46)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -497,6 +504,12 @@ struct GDIBuilder:
         return this
     def add_SUN_AZIMUTH_DEG(SUN_AZIMUTH_DEG:float):
         b_.PrependFloat32Slot(43, SUN_AZIMUTH_DEG, nan)
+        return this
+    def add_IMAGE_END_TIME(IMAGE_END_TIME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(44, IMAGE_END_TIME)
+        return this
+    def add_COLLECTION_ID(COLLECTION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(45, COLLECTION_ID)
         return this
     def end():
         return b_.EndObject()

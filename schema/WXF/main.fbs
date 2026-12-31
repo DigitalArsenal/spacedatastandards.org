@@ -1,5 +1,5 @@
-// Hash: a1d6f2a99b3df28fc9989e8797867d769219635cd5f8b1ebea15b7df45406b89
-// Version: 1.208.15
+// Hash: 09517d1c0e898e9e1ef2cfc98bcca2f108b0406a56ec7d429bec4b76f7f75f8b
+// Version: 1.208.16
 // -----------------------------------END_HEADER
 /// Weather Forecast Field (WXF)
 /// Description
@@ -337,7 +337,14 @@ enum wxfVariable : byte {
   SeaSaltColumnMassDensity = 80,
   /// Mass of sulfate aerosol in the whole column of air above a unit of area,
   /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
-  SulfateColumnMassDensity = 81
+  SulfateColumnMassDensity = 81,
+  /// Total ozone in the whole column of air above a unit of area, Dobson
+  /// units (units "DU"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND
+  /// EntireAtmosphere. Not a surface concentration.
+  TotalColumnOzone = 82,
+  /// Mass of carbon monoxide in the whole column of air above a unit of area,
+  /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+  CarbonMonoxideColumnMassDensity = 83
 }
 
 /// Vertical coordinate of the field. Append new values only; never reorder or

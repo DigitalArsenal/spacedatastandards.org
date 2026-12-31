@@ -356,6 +356,8 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let OFF_NADIR_DEG: VOffset = 86
     static let SUN_ELEVATION_DEG: VOffset = 88
     static let SUN_AZIMUTH_DEG: VOffset = 90
+    static let IMAGE_END_TIME: VOffset = 92
+    static let COLLECTION_ID: VOffset = 94
   }
 
   ///  Unique identifier
@@ -476,7 +478,14 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var SUN_ELEVATION_DEG: Float32 { let o = _accessor.offset(VT.SUN_ELEVATION_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
   ///  Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
   public var SUN_AZIMUTH_DEG: Float32 { let o = _accessor.offset(VT.SUN_AZIMUTH_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
-  public static func startGDI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 44) }
+  ///  End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+  public var IMAGE_END_TIME: String? { let o = _accessor.offset(VT.IMAGE_END_TIME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var IMAGE_END_TIMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.IMAGE_END_TIME) }
+  ///  The source catalog's identifier for the collection this product belongs to, verbatim
+  ///  (e.g. a NASA CMR collection concept id). Absent means not stated.
+  public var COLLECTION_ID: String? { let o = _accessor.offset(VT.COLLECTION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var COLLECTION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.COLLECTION_ID) }
+  public static func startGDI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 46) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(ID_SENSOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_SENSOR, at: VT.ID_SENSOR) }
   public static func add(ORIG_SENSOR_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIG_SENSOR_ID, at: VT.ORIG_SENSOR_ID) }
@@ -521,6 +530,8 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(OFF_NADIR_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OFF_NADIR_DEG, def: .nan, at: VT.OFF_NADIR_DEG) }
   public static func add(SUN_ELEVATION_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SUN_ELEVATION_DEG, def: .nan, at: VT.SUN_ELEVATION_DEG) }
   public static func add(SUN_AZIMUTH_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SUN_AZIMUTH_DEG, def: .nan, at: VT.SUN_AZIMUTH_DEG) }
+  public static func add(IMAGE_END_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: IMAGE_END_TIME, at: VT.IMAGE_END_TIME) }
+  public static func add(COLLECTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COLLECTION_ID, at: VT.COLLECTION_ID) }
   public static func endGDI(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createGDI(
     _ fbb: inout FlatBufferBuilder,
@@ -567,7 +578,9 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     IMAGER_OBJECT_IDOffset IMAGER_OBJECT_ID: Offset = Offset(),
     OFF_NADIR_DEG: Float32 = .nan,
     SUN_ELEVATION_DEG: Float32 = .nan,
-    SUN_AZIMUTH_DEG: Float32 = .nan
+    SUN_AZIMUTH_DEG: Float32 = .nan,
+    IMAGE_END_TIMEOffset IMAGE_END_TIME: Offset = Offset(),
+    COLLECTION_IDOffset COLLECTION_ID: Offset = Offset()
   ) -> Offset {
     let __start = GDI.startGDI(&fbb)
     GDI.add(ID: ID, &fbb)
@@ -614,6 +627,8 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     GDI.add(OFF_NADIR_DEG: OFF_NADIR_DEG, &fbb)
     GDI.add(SUN_ELEVATION_DEG: SUN_ELEVATION_DEG, &fbb)
     GDI.add(SUN_AZIMUTH_DEG: SUN_AZIMUTH_DEG, &fbb)
+    GDI.add(IMAGE_END_TIME: IMAGE_END_TIME, &fbb)
+    GDI.add(COLLECTION_ID: COLLECTION_ID, &fbb)
     return GDI.endGDI(&fbb, start: __start)
   }
 
@@ -663,6 +678,8 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.OFF_NADIR_DEG, fieldName: "OFF_NADIR_DEG", required: false, type: Float32.self)
     try _v.visit(field: VT.SUN_ELEVATION_DEG, fieldName: "SUN_ELEVATION_DEG", required: false, type: Float32.self)
     try _v.visit(field: VT.SUN_AZIMUTH_DEG, fieldName: "SUN_AZIMUTH_DEG", required: false, type: Float32.self)
+    try _v.visit(field: VT.IMAGE_END_TIME, fieldName: "IMAGE_END_TIME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.COLLECTION_ID, fieldName: "COLLECTION_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

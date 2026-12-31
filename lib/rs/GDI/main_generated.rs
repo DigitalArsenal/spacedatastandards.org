@@ -1267,6 +1267,8 @@ impl<'a> GDI<'a> {
     pub const VT_OFF_NADIR_DEG: ::flatbuffers::VOffsetT = 86;
     pub const VT_SUN_ELEVATION_DEG: ::flatbuffers::VOffsetT = 88;
     pub const VT_SUN_AZIMUTH_DEG: ::flatbuffers::VOffsetT = 90;
+    pub const VT_IMAGE_END_TIME: ::flatbuffers::VOffsetT = 92;
+    pub const VT_COLLECTION_ID: ::flatbuffers::VOffsetT = 94;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1284,6 +1286,8 @@ impl<'a> GDI<'a> {
         builder.add_GROUND_SAMPLE_DISTANCE_M(args.GROUND_SAMPLE_DISTANCE_M);
         builder.add_CLOUD_COVER_PCT(args.CLOUD_COVER_PCT);
         builder.add_FILESIZE(args.FILESIZE);
+        if let Some(x) = args.COLLECTION_ID { builder.add_COLLECTION_ID(x); }
+        if let Some(x) = args.IMAGE_END_TIME { builder.add_IMAGE_END_TIME(x); }
         builder.add_SUN_AZIMUTH_DEG(args.SUN_AZIMUTH_DEG);
         builder.add_SUN_ELEVATION_DEG(args.SUN_ELEVATION_DEG);
         builder.add_OFF_NADIR_DEG(args.OFF_NADIR_DEG);
@@ -1431,6 +1435,12 @@ impl<'a> GDI<'a> {
         let OFF_NADIR_DEG = self.OFF_NADIR_DEG();
         let SUN_ELEVATION_DEG = self.SUN_ELEVATION_DEG();
         let SUN_AZIMUTH_DEG = self.SUN_AZIMUTH_DEG();
+        let IMAGE_END_TIME = self.IMAGE_END_TIME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let COLLECTION_ID = self.COLLECTION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         GDIT {
             ID,
             ID_SENSOR,
@@ -1476,6 +1486,8 @@ impl<'a> GDI<'a> {
             OFF_NADIR_DEG,
             SUN_ELEVATION_DEG,
             SUN_AZIMUTH_DEG,
+            IMAGE_END_TIME,
+            COLLECTION_ID,
         }
     }
 
@@ -1880,6 +1892,25 @@ impl<'a> GDI<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f32>(GDI::VT_SUN_AZIMUTH_DEG, Some(f32::NAN)).unwrap()}
     }
+
+    /// End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+    #[inline]
+    pub fn IMAGE_END_TIME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDI::VT_IMAGE_END_TIME, None)}
+    }
+
+    /// The source catalog's identifier for the collection this product belongs to, verbatim
+    /// (e.g. a NASA CMR collection concept id). Absent means not stated.
+    #[inline]
+    pub fn COLLECTION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDI::VT_COLLECTION_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for GDI<'_> {
@@ -1932,6 +1963,8 @@ impl ::flatbuffers::Verifiable for GDI<'_> {
             .visit_field::<f32>("OFF_NADIR_DEG", Self::VT_OFF_NADIR_DEG, false)?
             .visit_field::<f32>("SUN_ELEVATION_DEG", Self::VT_SUN_ELEVATION_DEG, false)?
             .visit_field::<f32>("SUN_AZIMUTH_DEG", Self::VT_SUN_AZIMUTH_DEG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("IMAGE_END_TIME", Self::VT_IMAGE_END_TIME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("COLLECTION_ID", Self::VT_COLLECTION_ID, false)?
             .finish();
         Ok(())
     }
@@ -1982,6 +2015,8 @@ pub struct GDIArgs<'a> {
     pub OFF_NADIR_DEG: f32,
     pub SUN_ELEVATION_DEG: f32,
     pub SUN_AZIMUTH_DEG: f32,
+    pub IMAGE_END_TIME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub COLLECTION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for GDIArgs<'a> {
@@ -2032,6 +2067,8 @@ impl<'a> Default for GDIArgs<'a> {
             OFF_NADIR_DEG: f32::NAN,
             SUN_ELEVATION_DEG: f32::NAN,
             SUN_AZIMUTH_DEG: f32::NAN,
+            IMAGE_END_TIME: None,
+            COLLECTION_ID: None,
         }
     }
 }
@@ -2263,6 +2300,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GDIBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_IMAGE_END_TIME(&mut self, IMAGE_END_TIME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDI::VT_IMAGE_END_TIME, IMAGE_END_TIME);
+    }
+
+    #[inline]
+    pub fn add_COLLECTION_ID(&mut self, COLLECTION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDI::VT_COLLECTION_ID, COLLECTION_ID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GDIBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         GDIBuilder {
@@ -2325,6 +2372,8 @@ impl ::core::fmt::Debug for GDI<'_> {
         ds.field("OFF_NADIR_DEG", &self.OFF_NADIR_DEG());
         ds.field("SUN_ELEVATION_DEG", &self.SUN_ELEVATION_DEG());
         ds.field("SUN_AZIMUTH_DEG", &self.SUN_AZIMUTH_DEG());
+        ds.field("IMAGE_END_TIME", &self.IMAGE_END_TIME());
+        ds.field("COLLECTION_ID", &self.COLLECTION_ID());
         ds.finish()
     }
 }
@@ -2376,6 +2425,8 @@ pub struct GDIT {
     pub OFF_NADIR_DEG: f32,
     pub SUN_ELEVATION_DEG: f32,
     pub SUN_AZIMUTH_DEG: f32,
+    pub IMAGE_END_TIME: Option<alloc::string::String>,
+    pub COLLECTION_ID: Option<alloc::string::String>,
 }
 
 impl Default for GDIT {
@@ -2425,6 +2476,8 @@ impl Default for GDIT {
             OFF_NADIR_DEG: f32::NAN,
             SUN_ELEVATION_DEG: f32::NAN,
             SUN_AZIMUTH_DEG: f32::NAN,
+            IMAGE_END_TIME: None,
+            COLLECTION_ID: None,
         }
     }
 }
@@ -2538,6 +2591,12 @@ impl GDIT {
         let OFF_NADIR_DEG = self.OFF_NADIR_DEG;
         let SUN_ELEVATION_DEG = self.SUN_ELEVATION_DEG;
         let SUN_AZIMUTH_DEG = self.SUN_AZIMUTH_DEG;
+        let IMAGE_END_TIME = self.IMAGE_END_TIME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let COLLECTION_ID = self.COLLECTION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         GDI::create(_fbb, &GDIArgs{
             ID,
             ID_SENSOR,
@@ -2583,6 +2642,8 @@ impl GDIT {
             OFF_NADIR_DEG,
             SUN_ELEVATION_DEG,
             SUN_AZIMUTH_DEG,
+            IMAGE_END_TIME,
+            COLLECTION_ID,
         })
     }
 }

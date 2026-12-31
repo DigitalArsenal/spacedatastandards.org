@@ -275,6 +275,13 @@ const (
 	/// Mass of sulfate aerosol in the whole column of air above a unit of area,
 	/// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
 	wxfVariableSulfateColumnMassDensity              wxfVariable = 81
+	/// Total ozone in the whole column of air above a unit of area, Dobson
+	/// units (units "DU"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND
+	/// EntireAtmosphere. Not a surface concentration.
+	wxfVariableTotalColumnOzone                      wxfVariable = 82
+	/// Mass of carbon monoxide in the whole column of air above a unit of area,
+	/// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+	wxfVariableCarbonMonoxideColumnMassDensity       wxfVariable = 83
 )
 
 var EnumNameswxfVariable = map[wxfVariable]string{
@@ -360,6 +367,8 @@ var EnumNameswxfVariable = map[wxfVariable]string{
 	wxfVariableOrganicCarbonColumnMassDensity:        "OrganicCarbonColumnMassDensity",
 	wxfVariableSeaSaltColumnMassDensity:              "SeaSaltColumnMassDensity",
 	wxfVariableSulfateColumnMassDensity:              "SulfateColumnMassDensity",
+	wxfVariableTotalColumnOzone:                      "TotalColumnOzone",
+	wxfVariableCarbonMonoxideColumnMassDensity:       "CarbonMonoxideColumnMassDensity",
 }
 
 var EnumValueswxfVariable = map[string]wxfVariable{
@@ -445,6 +454,8 @@ var EnumValueswxfVariable = map[string]wxfVariable{
 	"OrganicCarbonColumnMassDensity":        wxfVariableOrganicCarbonColumnMassDensity,
 	"SeaSaltColumnMassDensity":              wxfVariableSeaSaltColumnMassDensity,
 	"SulfateColumnMassDensity":              wxfVariableSulfateColumnMassDensity,
+	"TotalColumnOzone":                      wxfVariableTotalColumnOzone,
+	"CarbonMonoxideColumnMassDensity":       wxfVariableCarbonMonoxideColumnMassDensity,
 }
 
 func (v wxfVariable) String() string {

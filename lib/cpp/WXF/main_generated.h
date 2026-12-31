@@ -442,11 +442,18 @@ enum wxfVariable : int8_t {
   /// Mass of sulfate aerosol in the whole column of air above a unit of area,
   /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
   wxfVariable_SulfateColumnMassDensity = 81,
+  /// Total ozone in the whole column of air above a unit of area, Dobson
+  /// units (units "DU"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND
+  /// EntireAtmosphere. Not a surface concentration.
+  wxfVariable_TotalColumnOzone = 82,
+  /// Mass of carbon monoxide in the whole column of air above a unit of area,
+  /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+  wxfVariable_CarbonMonoxideColumnMassDensity = 83,
   wxfVariable_MIN = wxfVariable_Unspecified,
-  wxfVariable_MAX = wxfVariable_SulfateColumnMassDensity
+  wxfVariable_MAX = wxfVariable_CarbonMonoxideColumnMassDensity
 };
 
-inline const wxfVariable (&EnumValueswxfVariable())[82] {
+inline const wxfVariable (&EnumValueswxfVariable())[84] {
   static const wxfVariable values[] = {
     wxfVariable_Unspecified,
     wxfVariable_Temperature2m,
@@ -529,13 +536,15 @@ inline const wxfVariable (&EnumValueswxfVariable())[82] {
     wxfVariable_BlackCarbonColumnMassDensity,
     wxfVariable_OrganicCarbonColumnMassDensity,
     wxfVariable_SeaSaltColumnMassDensity,
-    wxfVariable_SulfateColumnMassDensity
+    wxfVariable_SulfateColumnMassDensity,
+    wxfVariable_TotalColumnOzone,
+    wxfVariable_CarbonMonoxideColumnMassDensity
   };
   return values;
 }
 
 inline const char * const *EnumNameswxfVariable() {
-  static const char * const names[83] = {
+  static const char * const names[85] = {
     "Unspecified",
     "Temperature2m",
     "DewpointTemperature2m",
@@ -618,13 +627,15 @@ inline const char * const *EnumNameswxfVariable() {
     "OrganicCarbonColumnMassDensity",
     "SeaSaltColumnMassDensity",
     "SulfateColumnMassDensity",
+    "TotalColumnOzone",
+    "CarbonMonoxideColumnMassDensity",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamewxfVariable(wxfVariable e) {
-  if (::flatbuffers::IsOutRange(e, wxfVariable_Unspecified, wxfVariable_SulfateColumnMassDensity)) return "";
+  if (::flatbuffers::IsOutRange(e, wxfVariable_Unspecified, wxfVariable_CarbonMonoxideColumnMassDensity)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameswxfVariable()[index];
 }

@@ -1,5 +1,5 @@
-// Hash: c8ad524a79a0b0dbe3f2b3972bd7439325269c8ff091c08de376c23a149a673e
-// Version: 0.0.6
+// Hash: d174ba5f9d96f418be2bb203f30a71769ec3381d5e7b8a66c68f82e0c7e4c35a
+// Version: 0.0.7
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 
@@ -213,6 +213,11 @@ table GDI {
   SUN_ELEVATION_DEG:float = nan;
   /// Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
   SUN_AZIMUTH_DEG:float = nan;
+  /// End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+  IMAGE_END_TIME:string;
+  /// The source catalog's identifier for the collection this product belongs to, verbatim
+  /// (e.g. a NASA CMR collection concept id). Absent means not stated.
+  COLLECTION_ID:string;
 }
 
 root_type GDI;

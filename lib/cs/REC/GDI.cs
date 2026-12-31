@@ -261,6 +261,23 @@ public struct GDI : IFlatbufferObject
   public float SUN_ELEVATION_DEG { get { int o = __p.__offset(88); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
   /// Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
   public float SUN_AZIMUTH_DEG { get { int o = __p.__offset(90); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+  public string IMAGE_END_TIME { get { int o = __p.__offset(92); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetIMAGE_END_TIMEBytes() { return __p.__vector_as_span<byte>(92, 1); }
+#else
+  public ArraySegment<byte>? GetIMAGE_END_TIMEBytes() { return __p.__vector_as_arraysegment(92); }
+#endif
+  public byte[] GetIMAGE_END_TIMEArray() { return __p.__vector_as_array<byte>(92); }
+  /// The source catalog's identifier for the collection this product belongs to, verbatim
+  /// (e.g. a NASA CMR collection concept id). Absent means not stated.
+  public string COLLECTION_ID { get { int o = __p.__offset(94); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetCOLLECTION_IDBytes() { return __p.__vector_as_span<byte>(94, 1); }
+#else
+  public ArraySegment<byte>? GetCOLLECTION_IDBytes() { return __p.__vector_as_arraysegment(94); }
+#endif
+  public byte[] GetCOLLECTION_IDArray() { return __p.__vector_as_array<byte>(94); }
 
   public static Offset<GDI> CreateGDI(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -306,13 +323,17 @@ public struct GDI : IFlatbufferObject
       StringOffset IMAGER_OBJECT_IDOffset = default(StringOffset),
       float OFF_NADIR_DEG = Single.NaN,
       float SUN_ELEVATION_DEG = Single.NaN,
-      float SUN_AZIMUTH_DEG = Single.NaN) {
-    builder.StartTable(44);
+      float SUN_AZIMUTH_DEG = Single.NaN,
+      StringOffset IMAGE_END_TIMEOffset = default(StringOffset),
+      StringOffset COLLECTION_IDOffset = default(StringOffset)) {
+    builder.StartTable(46);
     GDI.AddPOSE_FIT_RMS_PX(builder, POSE_FIT_RMS_PX);
     GDI.AddIMAGE_TIME_UNCERTAINTY_S(builder, IMAGE_TIME_UNCERTAINTY_S);
     GDI.AddGROUND_SAMPLE_DISTANCE_M(builder, GROUND_SAMPLE_DISTANCE_M);
     GDI.AddCLOUD_COVER_PCT(builder, CLOUD_COVER_PCT);
     GDI.AddFILESIZE(builder, FILESIZE);
+    GDI.AddCOLLECTION_ID(builder, COLLECTION_IDOffset);
+    GDI.AddIMAGE_END_TIME(builder, IMAGE_END_TIMEOffset);
     GDI.AddSUN_AZIMUTH_DEG(builder, SUN_AZIMUTH_DEG);
     GDI.AddSUN_ELEVATION_DEG(builder, SUN_ELEVATION_DEG);
     GDI.AddOFF_NADIR_DEG(builder, OFF_NADIR_DEG);
@@ -355,7 +376,7 @@ public struct GDI : IFlatbufferObject
     return GDI.EndGDI(builder);
   }
 
-  public static void StartGDI(FlatBufferBuilder builder) { builder.StartTable(44); }
+  public static void StartGDI(FlatBufferBuilder builder) { builder.StartTable(46); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddID_SENSOR(FlatBufferBuilder builder, StringOffset ID_SENSOROffset) { builder.AddOffset(1, ID_SENSOROffset.Value, 0); }
   public static void AddORIG_SENSOR_ID(FlatBufferBuilder builder, StringOffset ORIG_SENSOR_IDOffset) { builder.AddOffset(2, ORIG_SENSOR_IDOffset.Value, 0); }
@@ -420,6 +441,8 @@ public struct GDI : IFlatbufferObject
   public static void AddOFF_NADIR_DEG(FlatBufferBuilder builder, float OFF_NADIR_DEG) { builder.AddFloat(41, OFF_NADIR_DEG, Single.NaN); }
   public static void AddSUN_ELEVATION_DEG(FlatBufferBuilder builder, float SUN_ELEVATION_DEG) { builder.AddFloat(42, SUN_ELEVATION_DEG, Single.NaN); }
   public static void AddSUN_AZIMUTH_DEG(FlatBufferBuilder builder, float SUN_AZIMUTH_DEG) { builder.AddFloat(43, SUN_AZIMUTH_DEG, Single.NaN); }
+  public static void AddIMAGE_END_TIME(FlatBufferBuilder builder, StringOffset IMAGE_END_TIMEOffset) { builder.AddOffset(44, IMAGE_END_TIMEOffset.Value, 0); }
+  public static void AddCOLLECTION_ID(FlatBufferBuilder builder, StringOffset COLLECTION_IDOffset) { builder.AddOffset(45, COLLECTION_IDOffset.Value, 0); }
   public static Offset<GDI> EndGDI(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<GDI>(o);
@@ -480,6 +503,8 @@ public struct GDI : IFlatbufferObject
     _o.OFF_NADIR_DEG = this.OFF_NADIR_DEG;
     _o.SUN_ELEVATION_DEG = this.SUN_ELEVATION_DEG;
     _o.SUN_AZIMUTH_DEG = this.SUN_AZIMUTH_DEG;
+    _o.IMAGE_END_TIME = this.IMAGE_END_TIME;
+    _o.COLLECTION_ID = this.COLLECTION_ID;
   }
   public static Offset<GDI> Pack(FlatBufferBuilder builder, GDIT _o) {
     if (_o == null) return default(Offset<GDI>);
@@ -533,6 +558,8 @@ public struct GDI : IFlatbufferObject
     var _EPHEMERIS_REF = _o.EPHEMERIS_REF == null ? default(StringOffset) : builder.CreateString(_o.EPHEMERIS_REF);
     var _PROVENANCE = _o.PROVENANCE == null ? default(Offset<PVN>) : PVN.Pack(builder, _o.PROVENANCE);
     var _IMAGER_OBJECT_ID = _o.IMAGER_OBJECT_ID == null ? default(StringOffset) : builder.CreateString(_o.IMAGER_OBJECT_ID);
+    var _IMAGE_END_TIME = _o.IMAGE_END_TIME == null ? default(StringOffset) : builder.CreateString(_o.IMAGE_END_TIME);
+    var _COLLECTION_ID = _o.COLLECTION_ID == null ? default(StringOffset) : builder.CreateString(_o.COLLECTION_ID);
     return CreateGDI(
       builder,
       _ID,
@@ -578,7 +605,9 @@ public struct GDI : IFlatbufferObject
       _IMAGER_OBJECT_ID,
       _o.OFF_NADIR_DEG,
       _o.SUN_ELEVATION_DEG,
-      _o.SUN_AZIMUTH_DEG);
+      _o.SUN_AZIMUTH_DEG,
+      _IMAGE_END_TIME,
+      _COLLECTION_ID);
   }
 }
 
@@ -628,6 +657,8 @@ public class GDIT
   public float OFF_NADIR_DEG { get; set; }
   public float SUN_ELEVATION_DEG { get; set; }
   public float SUN_AZIMUTH_DEG { get; set; }
+  public string IMAGE_END_TIME { get; set; }
+  public string COLLECTION_ID { get; set; }
 
   public GDIT() {
     this.ID = null;
@@ -674,6 +705,8 @@ public class GDIT
     this.OFF_NADIR_DEG = Single.NaN;
     this.SUN_ELEVATION_DEG = Single.NaN;
     this.SUN_AZIMUTH_DEG = Single.NaN;
+    this.IMAGE_END_TIME = null;
+    this.COLLECTION_ID = null;
   }
   public static GDIT DeserializeFromBinary(byte[] fbBuffer) {
     return GDI.GetRootAsGDI(new ByteBuffer(fbBuffer)).UnPack();
@@ -735,6 +768,8 @@ static public class GDIVerify
       && verifier.VerifyField(tablePos, 86 /*OFF_NADIR_DEG*/, 4 /*float*/, 4, false)
       && verifier.VerifyField(tablePos, 88 /*SUN_ELEVATION_DEG*/, 4 /*float*/, 4, false)
       && verifier.VerifyField(tablePos, 90 /*SUN_AZIMUTH_DEG*/, 4 /*float*/, 4, false)
+      && verifier.VerifyString(tablePos, 92 /*IMAGE_END_TIME*/, false)
+      && verifier.VerifyString(tablePos, 94 /*COLLECTION_ID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

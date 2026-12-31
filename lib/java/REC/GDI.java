@@ -274,6 +274,19 @@ public final class GDI extends com.google.flatbuffers.Table {
    * Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
    */
   public float SUN_AZIMUTH_DEG() { int o = __offset(90); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+   */
+  public String IMAGE_END_TIME() { int o = __offset(92); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer IMAGE_END_TIMEAsByteBuffer() { return __vector_as_bytebuffer(92, 1); }
+  public ByteBuffer IMAGE_END_TIMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 92, 1); }
+  /**
+   * The source catalog's identifier for the collection this product belongs to, verbatim
+   * (e.g. a NASA CMR collection concept id). Absent means not stated.
+   */
+  public String COLLECTION_ID() { int o = __offset(94); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer COLLECTION_IDAsByteBuffer() { return __vector_as_bytebuffer(94, 1); }
+  public ByteBuffer COLLECTION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 94, 1); }
 
   public static int createGDI(FlatBufferBuilder builder,
       int IDOffset,
@@ -319,13 +332,17 @@ public final class GDI extends com.google.flatbuffers.Table {
       int IMAGER_OBJECT_IDOffset,
       float OFF_NADIR_DEG,
       float SUN_ELEVATION_DEG,
-      float SUN_AZIMUTH_DEG) {
-    builder.startTable(44);
+      float SUN_AZIMUTH_DEG,
+      int IMAGE_END_TIMEOffset,
+      int COLLECTION_IDOffset) {
+    builder.startTable(46);
     GDI.addPoseFitRmsPx(builder, POSE_FIT_RMS_PX);
     GDI.addImageTimeUncertaintyS(builder, IMAGE_TIME_UNCERTAINTY_S);
     GDI.addGroundSampleDistanceM(builder, GROUND_SAMPLE_DISTANCE_M);
     GDI.addCloudCoverPct(builder, CLOUD_COVER_PCT);
     GDI.addFilesize(builder, FILESIZE);
+    GDI.addCollectionId(builder, COLLECTION_IDOffset);
+    GDI.addImageEndTime(builder, IMAGE_END_TIMEOffset);
     GDI.addSunAzimuthDeg(builder, SUN_AZIMUTH_DEG);
     GDI.addSunElevationDeg(builder, SUN_ELEVATION_DEG);
     GDI.addOffNadirDeg(builder, OFF_NADIR_DEG);
@@ -368,7 +385,7 @@ public final class GDI extends com.google.flatbuffers.Table {
     return GDI.endGDI(builder);
   }
 
-  public static void startGDI(FlatBufferBuilder builder) { builder.startTable(44); }
+  public static void startGDI(FlatBufferBuilder builder) { builder.startTable(46); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addIdSensor(FlatBufferBuilder builder, int ID_SENSOROffset) { builder.addOffset(1, ID_SENSOROffset, 0); }
   public static void addOrigSensorId(FlatBufferBuilder builder, int ORIG_SENSOR_IDOffset) { builder.addOffset(2, ORIG_SENSOR_IDOffset, 0); }
@@ -421,6 +438,8 @@ public final class GDI extends com.google.flatbuffers.Table {
   public static void addOffNadirDeg(FlatBufferBuilder builder, float OFF_NADIR_DEG) { builder.addFloat(41, OFF_NADIR_DEG, Float.NaN); }
   public static void addSunElevationDeg(FlatBufferBuilder builder, float SUN_ELEVATION_DEG) { builder.addFloat(42, SUN_ELEVATION_DEG, Float.NaN); }
   public static void addSunAzimuthDeg(FlatBufferBuilder builder, float SUN_AZIMUTH_DEG) { builder.addFloat(43, SUN_AZIMUTH_DEG, Float.NaN); }
+  public static void addImageEndTime(FlatBufferBuilder builder, int IMAGE_END_TIMEOffset) { builder.addOffset(44, IMAGE_END_TIMEOffset, 0); }
+  public static void addCollectionId(FlatBufferBuilder builder, int COLLECTION_IDOffset) { builder.addOffset(45, COLLECTION_IDOffset, 0); }
   public static int endGDI(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

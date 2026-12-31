@@ -468,8 +468,29 @@ SUN_AZIMUTH_DEG():number {
   return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+ */
+IMAGE_END_TIME():string|null
+IMAGE_END_TIME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+IMAGE_END_TIME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 92);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * The source catalog's identifier for the collection this product belongs to, verbatim
+ * (e.g. a NASA CMR collection concept id). Absent means not stated.
+ */
+COLLECTION_ID():string|null
+COLLECTION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+COLLECTION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 94);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startGDI(builder:flatbuffers.Builder) {
-  builder.startObject(44);
+  builder.startObject(46);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -696,6 +717,14 @@ static addSunAzimuthDeg(builder:flatbuffers.Builder, SUN_AZIMUTH_DEG:number) {
   builder.addFieldFloat32(43, SUN_AZIMUTH_DEG, NaN);
 }
 
+static addImageEndTime(builder:flatbuffers.Builder, IMAGE_END_TIMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(44, IMAGE_END_TIMEOffset, 0);
+}
+
+static addCollectionId(builder:flatbuffers.Builder, COLLECTION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(45, COLLECTION_IDOffset, 0);
+}
+
 static endGDI(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -755,7 +784,9 @@ unpack(): GDIT {
     this.IMAGER_OBJECT_ID(),
     this.OFF_NADIR_DEG(),
     this.SUN_ELEVATION_DEG(),
-    this.SUN_AZIMUTH_DEG()
+    this.SUN_AZIMUTH_DEG(),
+    this.IMAGE_END_TIME(),
+    this.COLLECTION_ID()
   );
 }
 
@@ -805,6 +836,8 @@ unpackTo(_o: GDIT): void {
   _o.OFF_NADIR_DEG = this.OFF_NADIR_DEG();
   _o.SUN_ELEVATION_DEG = this.SUN_ELEVATION_DEG();
   _o.SUN_AZIMUTH_DEG = this.SUN_AZIMUTH_DEG();
+  _o.IMAGE_END_TIME = this.IMAGE_END_TIME();
+  _o.COLLECTION_ID = this.COLLECTION_ID();
 }
 }
 
@@ -853,7 +886,9 @@ constructor(
   public IMAGER_OBJECT_ID: string|Uint8Array|null = null,
   public OFF_NADIR_DEG: number = NaN,
   public SUN_ELEVATION_DEG: number = NaN,
-  public SUN_AZIMUTH_DEG: number = NaN
+  public SUN_AZIMUTH_DEG: number = NaN,
+  public IMAGE_END_TIME: string|Uint8Array|null = null,
+  public COLLECTION_ID: string|Uint8Array|null = null
 ){}
 
 
@@ -888,6 +923,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const EPHEMERIS_REF = (this.EPHEMERIS_REF !== null ? builder.createString(this.EPHEMERIS_REF!) : 0);
   const PROVENANCE = (this.PROVENANCE !== null ? this.PROVENANCE!.pack(builder) : 0);
   const IMAGER_OBJECT_ID = (this.IMAGER_OBJECT_ID !== null ? builder.createString(this.IMAGER_OBJECT_ID!) : 0);
+  const IMAGE_END_TIME = (this.IMAGE_END_TIME !== null ? builder.createString(this.IMAGE_END_TIME!) : 0);
+  const COLLECTION_ID = (this.COLLECTION_ID !== null ? builder.createString(this.COLLECTION_ID!) : 0);
 
   GDI.startGDI(builder);
   GDI.addId(builder, ID);
@@ -934,6 +971,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   GDI.addOffNadirDeg(builder, this.OFF_NADIR_DEG);
   GDI.addSunElevationDeg(builder, this.SUN_ELEVATION_DEG);
   GDI.addSunAzimuthDeg(builder, this.SUN_AZIMUTH_DEG);
+  GDI.addImageEndTime(builder, IMAGE_END_TIME);
+  GDI.addCollectionId(builder, COLLECTION_ID);
 
   return GDI.endGDI(builder);
 }

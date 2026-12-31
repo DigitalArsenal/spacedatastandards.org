@@ -577,7 +577,9 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_IMAGER_OBJECT_ID = 84,
     VT_OFF_NADIR_DEG = 86,
     VT_SUN_ELEVATION_DEG = 88,
-    VT_SUN_AZIMUTH_DEG = 90
+    VT_SUN_AZIMUTH_DEG = 90,
+    VT_IMAGE_END_TIME = 92,
+    VT_COLLECTION_ID = 94
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -761,6 +763,15 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   float SUN_AZIMUTH_DEG() const {
     return GetField<float>(VT_SUN_AZIMUTH_DEG, std::numeric_limits<float>::quiet_NaN());
   }
+  /// End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+  const ::flatbuffers::String *IMAGE_END_TIME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_IMAGE_END_TIME);
+  }
+  /// The source catalog's identifier for the collection this product belongs to, verbatim
+  /// (e.g. a NASA CMR collection concept id). Absent means not stated.
+  const ::flatbuffers::String *COLLECTION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_COLLECTION_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -842,6 +853,10 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<float>(verifier, VT_OFF_NADIR_DEG, 4) &&
            VerifyField<float>(verifier, VT_SUN_ELEVATION_DEG, 4) &&
            VerifyField<float>(verifier, VT_SUN_AZIMUTH_DEG, 4) &&
+           VerifyOffset(verifier, VT_IMAGE_END_TIME) &&
+           verifier.VerifyString(IMAGE_END_TIME()) &&
+           VerifyOffset(verifier, VT_COLLECTION_ID) &&
+           verifier.VerifyString(COLLECTION_ID()) &&
            verifier.EndTable();
   }
 };
@@ -982,6 +997,12 @@ struct GDIBuilder {
   void add_SUN_AZIMUTH_DEG(float SUN_AZIMUTH_DEG) {
     fbb_.AddElement<float>(GDI::VT_SUN_AZIMUTH_DEG, SUN_AZIMUTH_DEG, std::numeric_limits<float>::quiet_NaN());
   }
+  void add_IMAGE_END_TIME(::flatbuffers::Offset<::flatbuffers::String> IMAGE_END_TIME) {
+    fbb_.AddOffset(GDI::VT_IMAGE_END_TIME, IMAGE_END_TIME);
+  }
+  void add_COLLECTION_ID(::flatbuffers::Offset<::flatbuffers::String> COLLECTION_ID) {
+    fbb_.AddOffset(GDI::VT_COLLECTION_ID, COLLECTION_ID);
+  }
   explicit GDIBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1038,13 +1059,17 @@ inline ::flatbuffers::Offset<GDI> CreateGDI(
     ::flatbuffers::Offset<::flatbuffers::String> IMAGER_OBJECT_ID = 0,
     float OFF_NADIR_DEG = std::numeric_limits<float>::quiet_NaN(),
     float SUN_ELEVATION_DEG = std::numeric_limits<float>::quiet_NaN(),
-    float SUN_AZIMUTH_DEG = std::numeric_limits<float>::quiet_NaN()) {
+    float SUN_AZIMUTH_DEG = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> IMAGE_END_TIME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> COLLECTION_ID = 0) {
   GDIBuilder builder_(_fbb);
   builder_.add_POSE_FIT_RMS_PX(POSE_FIT_RMS_PX);
   builder_.add_IMAGE_TIME_UNCERTAINTY_S(IMAGE_TIME_UNCERTAINTY_S);
   builder_.add_GROUND_SAMPLE_DISTANCE_M(GROUND_SAMPLE_DISTANCE_M);
   builder_.add_CLOUD_COVER_PCT(CLOUD_COVER_PCT);
   builder_.add_FILESIZE(FILESIZE);
+  builder_.add_COLLECTION_ID(COLLECTION_ID);
+  builder_.add_IMAGE_END_TIME(IMAGE_END_TIME);
   builder_.add_SUN_AZIMUTH_DEG(SUN_AZIMUTH_DEG);
   builder_.add_SUN_ELEVATION_DEG(SUN_ELEVATION_DEG);
   builder_.add_OFF_NADIR_DEG(OFF_NADIR_DEG);
@@ -1132,7 +1157,9 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
     const char *IMAGER_OBJECT_ID = nullptr,
     float OFF_NADIR_DEG = std::numeric_limits<float>::quiet_NaN(),
     float SUN_ELEVATION_DEG = std::numeric_limits<float>::quiet_NaN(),
-    float SUN_AZIMUTH_DEG = std::numeric_limits<float>::quiet_NaN()) {
+    float SUN_AZIMUTH_DEG = std::numeric_limits<float>::quiet_NaN(),
+    const char *IMAGE_END_TIME = nullptr,
+    const char *COLLECTION_ID = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ID_SENSOR__ = ID_SENSOR ? _fbb.CreateString(ID_SENSOR) : 0;
   auto ORIG_SENSOR_ID__ = ORIG_SENSOR_ID ? _fbb.CreateString(ORIG_SENSOR_ID) : 0;
@@ -1161,6 +1188,8 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
   auto LICENSE_URL__ = LICENSE_URL ? _fbb.CreateString(LICENSE_URL) : 0;
   auto EPHEMERIS_REF__ = EPHEMERIS_REF ? _fbb.CreateString(EPHEMERIS_REF) : 0;
   auto IMAGER_OBJECT_ID__ = IMAGER_OBJECT_ID ? _fbb.CreateString(IMAGER_OBJECT_ID) : 0;
+  auto IMAGE_END_TIME__ = IMAGE_END_TIME ? _fbb.CreateString(IMAGE_END_TIME) : 0;
+  auto COLLECTION_ID__ = COLLECTION_ID ? _fbb.CreateString(COLLECTION_ID) : 0;
   return CreateGDI(
       _fbb,
       ID__,
@@ -1206,7 +1235,9 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
       IMAGER_OBJECT_ID__,
       OFF_NADIR_DEG,
       SUN_ELEVATION_DEG,
-      SUN_AZIMUTH_DEG);
+      SUN_AZIMUTH_DEG,
+      IMAGE_END_TIME__,
+      COLLECTION_ID__);
 }
 
 inline const GDI *GetGDI(const void *buf) {

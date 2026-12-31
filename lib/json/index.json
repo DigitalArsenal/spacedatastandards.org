@@ -6035,7 +6035,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ]
                 },
                 "wxfLevelKind": {
@@ -109020,7 +109022,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ]
                 },
                 "wxfLevelKind": {
@@ -110542,6 +110546,14 @@
                         "SUN_AZIMUTH_DEG": {
                             "type": "number",
                             "description": "Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated."
+                        },
+                        "IMAGE_END_TIME": {
+                            "type": "string",
+                            "description": "End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated."
+                        },
+                        "COLLECTION_ID": {
+                            "type": "string",
+                            "description": "The source catalog's identifier for the collection this product belongs to, verbatim\n(e.g. a NASA CMR collection concept id). Absent means not stated."
                         }
                     },
                     "additionalProperties": false
@@ -164917,7 +164929,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ]
                 },
                 "wxfLevelKind": {
@@ -238387,7 +238401,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ]
                 },
                 "wxfLevelKind": {
@@ -298016,6 +298032,14 @@
                         "SUN_AZIMUTH_DEG": {
                             "type": "number",
                             "description": "Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated."
+                        },
+                        "IMAGE_END_TIME": {
+                            "type": "string",
+                            "description": "End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated."
+                        },
+                        "COLLECTION_ID": {
+                            "type": "string",
+                            "description": "The source catalog's identifier for the collection this product belongs to, verbatim\n(e.g. a NASA CMR collection concept id). Absent means not stated."
                         }
                     },
                     "additionalProperties": false
@@ -430878,7 +430902,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ]
                 },
                 "wxfLevelKind": {
@@ -438703,7 +438729,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ]
                 },
                 "wxfLevelKind": {
@@ -458040,7 +458068,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ]
                 },
                 "wxfLevelKind": {

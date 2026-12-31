@@ -119,7 +119,7 @@ const version = (dir, code) => fs.readFileSync(path.join(dir, code, 'main.fbs'),
 /**
  * Checks the release. `release` and `prior` are versions such as '1.390.0'. `cases` is code -> name -> record, and
  * `required` gives, by code, the fields without which a record cannot be written. `unreferenced` lists enums that no
- * field has as its type. `control` is { code, name, field }: a new double that the case `name` sets, which the copy
+ * field has as its type. `control` is { code, name, field }: a new double or string that the case `name` sets, which the copy
  * that must be caught drops; a double in a table below the root also has { table, at }, where at(record) gives the
  * table's object. A standard listed in `added` with nothing carries what a standard it includes gains: its own file is
  * unchanged, and its cases are checked like the others. `together(read)` checks that the figures agree with each other, and `sql(ingest)` that
@@ -246,7 +246,7 @@ export async function checkWave(wave, { release, prior, cases, required = {}, un
     const go = JSON.parse(await run('go', ['mod', 'download', '-json', `github.com/google/flatbuffers@${RUNTIME}`]));
     const include = process.env.FLATBUFFERS_INCLUDE || path.join(go.Dir, 'include');
     assert.ok(fs.existsSync(path.join(include, 'flatbuffers/flatbuffers.h')), 'FlatBuffers C++ headers');
-    const drop = (source, line) => { assert.ok(source.includes(line), `the control finds ${line}`); return source.replace(line, ''); };
+    const drop = (source, line) => { assert.match(source, line, `the control finds ${line}`); return source.replace(line, ''); };
     const jobs = [...codes.map((code) => ({ code, tag: code })), { code: control.code, tag: 'control', control: true }];
     const file = (tag, name, leg) => path.join(tmp, `${tag}.${name}.${leg}`);
     fs.writeFileSync(path.join(tmp, 'go.mod'), `module wave\n\ngo 1.21\n\nrequire github.com/google/flatbuffers ${RUNTIME}\n`);
@@ -256,8 +256,8 @@ export async function checkWave(wave, { release, prior, cases, required = {}, un
       let cpp = cppCopySource({ model, root: job.code, include: `${job.code}/main_generated.h`, populated });
       let goSource = goCopySource({ model, root: job.code, pkg: job.code, populated });
       if (job.control) {
-        cpp = drop(cpp, `x.add_${control.field}(s->${control.field}());`);
-        goSource = drop(goSource, `${control.table ?? control.code}Add${control.field}(b, s.${control.field}())`);
+        cpp = drop(cpp, new RegExp(`(if \\(s->${control.field}\\(\\)\\) )?x\\.add_${control.field}\\([^;]*\\);`));
+        goSource = drop(goSource, new RegExp(`${control.table ?? control.code}Add${control.field}\\(b, (s\\.${control.field}\\(\\)|\\w+)\\)`));
       }
       for (const [name, record] of messages[job.code]) fs.writeFileSync(file(job.tag, name, 'js'), encode(job.code, record));
       // The headers below define TIME_UTC, BYTE_ORDER and friends as macros, which hide fields of released standards.
@@ -298,7 +298,8 @@ export async function checkWave(wave, { release, prior, cases, required = {}, un
     }
     for (const leg of ['cpp.fb', 'go.fb']) {
       const back = decode(control.code, fs.readFileSync(file('control', control.name, leg)));
-      assert.ok(Number.isNaN((control.at?.(back) ?? back)[control.field]));
+      const unset = (control.at?.(back) ?? back)[control.field];
+      assert.ok(unset === null || Number.isNaN(unset));
       assert.throws(() => assert.deepStrictEqual(back, cases[control.code][control.name]), `a field dropped on the way through ${leg} is caught`);
     }
 

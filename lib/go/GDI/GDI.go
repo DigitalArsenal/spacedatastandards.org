@@ -869,8 +869,38 @@ func (rcv *GDI) MutateSunAzimuthDeg(n float32) bool {
 	return rcv.MutateSUN_AZIMUTH_DEG(n)
 }
 
+/// End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+func (rcv *GDI) IMAGE_END_TIME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(92))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GDI) ImageEndTime() []byte {
+	return rcv.IMAGE_END_TIME()
+}
+
+/// End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+/// The source catalog's identifier for the collection this product belongs to, verbatim
+/// (e.g. a NASA CMR collection concept id). Absent means not stated.
+func (rcv *GDI) COLLECTION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(94))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GDI) CollectionId() []byte {
+	return rcv.COLLECTION_ID()
+}
+
+/// The source catalog's identifier for the collection this product belongs to, verbatim
+/// (e.g. a NASA CMR collection concept id). Absent means not stated.
 func GDIStart(builder *flatbuffers.Builder) {
-	builder.StartObject(44)
+	builder.StartObject(46)
 }
 func GDIAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1159,6 +1189,18 @@ func GDIAddSUN_AZIMUTH_DEG(builder *flatbuffers.Builder, SUN_AZIMUTH_DEG float32
 }
 func GDIAddSunAzimuthDeg(builder *flatbuffers.Builder, SUN_AZIMUTH_DEG float32) {
 	GDIAddSUN_AZIMUTH_DEG(builder, SUN_AZIMUTH_DEG)
+}
+func GDIAddIMAGE_END_TIME(builder *flatbuffers.Builder, IMAGE_END_TIME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(44, flatbuffers.UOffsetT(IMAGE_END_TIME), 0)
+}
+func GDIAddImageEndTime(builder *flatbuffers.Builder, IMAGE_END_TIME flatbuffers.UOffsetT) {
+	GDIAddIMAGE_END_TIME(builder, IMAGE_END_TIME)
+}
+func GDIAddCOLLECTION_ID(builder *flatbuffers.Builder, COLLECTION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(45, flatbuffers.UOffsetT(COLLECTION_ID), 0)
+}
+func GDIAddCollectionId(builder *flatbuffers.Builder, COLLECTION_ID flatbuffers.UOffsetT) {
+	GDIAddCOLLECTION_ID(builder, COLLECTION_ID)
 }
 func GDIEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

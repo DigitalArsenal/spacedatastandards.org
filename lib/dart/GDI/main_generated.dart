@@ -680,10 +680,17 @@ class GDI {
   ///  Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
   double get SUN_AZIMUTH_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 90, double.nan);
   double get sunAzimuthDeg => SUN_AZIMUTH_DEG;
+  ///  End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+  String? get IMAGE_END_TIME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 92);
+  String? get imageEndTime => IMAGE_END_TIME;
+  ///  The source catalog's identifier for the collection this product belongs to, verbatim
+  ///  (e.g. a NASA CMR collection concept id). Absent means not stated.
+  String? get COLLECTION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 94);
+  String? get collectionId => COLLECTION_ID;
 
   @override
   String toString() {
-    return 'GDI{ID: ${ID}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, imageTime: ${imageTime}, FILENAME: ${FILENAME}, FORMAT: ${FORMAT}, FILESIZE: ${FILESIZE}, checksumValue: ${checksumValue}, regionGeoJson: ${regionGeoJson}, regionText: ${regionText}, REGION: ${REGION}, regionType: ${regionType}, regionNdims: ${regionNdims}, regionSrid: ${regionSrid}, subjectId: ${subjectId}, NAME: ${NAME}, transactionId: ${transactionId}, TAGS: ${TAGS}, KEYWORDS: ${KEYWORDS}, NOTES: ${NOTES}, STREAMS: ${STREAMS}, previewUrl: ${previewUrl}, BOUNDS: ${BOUNDS}, FOOTPRINT: ${FOOTPRINT}, validFrom: ${validFrom}, validUntil: ${validUntil}, providerId: ${providerId}, providerName: ${providerName}, MODALITY: ${MODALITY}, ATTRIBUTION: ${ATTRIBUTION}, LICENSE: ${LICENSE}, licenseUrl: ${licenseUrl}, cloudCoverPct: ${cloudCoverPct}, groundSampleDistanceM: ${groundSampleDistanceM}, imageTimeUncertaintyS: ${imageTimeUncertaintyS}, epochSource: ${epochSource}, poseFitRmsPx: ${poseFitRmsPx}, ephemerisRef: ${ephemerisRef}, PROVENANCE: ${PROVENANCE}, imagerNoradCatId: ${imagerNoradCatId}, imagerObjectId: ${imagerObjectId}, offNadirDeg: ${offNadirDeg}, sunElevationDeg: ${sunElevationDeg}, sunAzimuthDeg: ${sunAzimuthDeg}}';
+    return 'GDI{ID: ${ID}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, imageTime: ${imageTime}, FILENAME: ${FILENAME}, FORMAT: ${FORMAT}, FILESIZE: ${FILESIZE}, checksumValue: ${checksumValue}, regionGeoJson: ${regionGeoJson}, regionText: ${regionText}, REGION: ${REGION}, regionType: ${regionType}, regionNdims: ${regionNdims}, regionSrid: ${regionSrid}, subjectId: ${subjectId}, NAME: ${NAME}, transactionId: ${transactionId}, TAGS: ${TAGS}, KEYWORDS: ${KEYWORDS}, NOTES: ${NOTES}, STREAMS: ${STREAMS}, previewUrl: ${previewUrl}, BOUNDS: ${BOUNDS}, FOOTPRINT: ${FOOTPRINT}, validFrom: ${validFrom}, validUntil: ${validUntil}, providerId: ${providerId}, providerName: ${providerName}, MODALITY: ${MODALITY}, ATTRIBUTION: ${ATTRIBUTION}, LICENSE: ${LICENSE}, licenseUrl: ${licenseUrl}, cloudCoverPct: ${cloudCoverPct}, groundSampleDistanceM: ${groundSampleDistanceM}, imageTimeUncertaintyS: ${imageTimeUncertaintyS}, epochSource: ${epochSource}, poseFitRmsPx: ${poseFitRmsPx}, ephemerisRef: ${ephemerisRef}, PROVENANCE: ${PROVENANCE}, imagerNoradCatId: ${imagerNoradCatId}, imagerObjectId: ${imagerObjectId}, offNadirDeg: ${offNadirDeg}, sunElevationDeg: ${sunElevationDeg}, sunAzimuthDeg: ${sunAzimuthDeg}, imageEndTime: ${imageEndTime}, collectionId: ${collectionId}}';
   }
 }
 
@@ -701,7 +708,7 @@ class GDIBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(44);
+    fbBuilder.startTable(46);
   }
 
   int addIdOffset(int? offset) {
@@ -880,6 +887,14 @@ class GDIBuilder {
     fbBuilder.addFloat32(43, SUN_AZIMUTH_DEG);
     return fbBuilder.offset;
   }
+  int addImageEndTimeOffset(int? offset) {
+    fbBuilder.addOffset(44, offset);
+    return fbBuilder.offset;
+  }
+  int addCollectionIdOffset(int? offset) {
+    fbBuilder.addOffset(45, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -931,6 +946,8 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
   final double? _OFF_NADIR_DEG;
   final double? _SUN_ELEVATION_DEG;
   final double? _SUN_AZIMUTH_DEG;
+  final String? _IMAGE_END_TIME;
+  final String? _COLLECTION_ID;
 
   GDIObjectBuilder({
     String? ID,
@@ -1005,6 +1022,10 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
     double? sunElevationDeg,
     double? SUN_AZIMUTH_DEG,
     double? sunAzimuthDeg,
+    String? IMAGE_END_TIME,
+    String? imageEndTime,
+    String? COLLECTION_ID,
+    String? collectionId,
   })
       : _ID = ID,
         _ID_SENSOR = idSensor ?? ID_SENSOR,
@@ -1049,7 +1070,9 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
         _IMAGER_OBJECT_ID = imagerObjectId ?? IMAGER_OBJECT_ID,
         _OFF_NADIR_DEG = offNadirDeg ?? OFF_NADIR_DEG,
         _SUN_ELEVATION_DEG = sunElevationDeg ?? SUN_ELEVATION_DEG,
-        _SUN_AZIMUTH_DEG = sunAzimuthDeg ?? SUN_AZIMUTH_DEG;
+        _SUN_AZIMUTH_DEG = sunAzimuthDeg ?? SUN_AZIMUTH_DEG,
+        _IMAGE_END_TIME = imageEndTime ?? IMAGE_END_TIME,
+        _COLLECTION_ID = collectionId ?? COLLECTION_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1112,7 +1135,11 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
     final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
     final int? IMAGER_OBJECT_IDOffset = _IMAGER_OBJECT_ID == null ? null
         : fbBuilder.writeString(_IMAGER_OBJECT_ID!);
-    fbBuilder.startTable(44);
+    final int? IMAGE_END_TIMEOffset = _IMAGE_END_TIME == null ? null
+        : fbBuilder.writeString(_IMAGE_END_TIME!);
+    final int? COLLECTION_IDOffset = _COLLECTION_ID == null ? null
+        : fbBuilder.writeString(_COLLECTION_ID!);
+    fbBuilder.startTable(46);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, ID_SENSOROffset);
     fbBuilder.addOffset(2, ORIG_SENSOR_IDOffset);
@@ -1157,6 +1184,8 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat32(41, _OFF_NADIR_DEG);
     fbBuilder.addFloat32(42, _SUN_ELEVATION_DEG);
     fbBuilder.addFloat32(43, _SUN_AZIMUTH_DEG);
+    fbBuilder.addOffset(44, IMAGE_END_TIMEOffset);
+    fbBuilder.addOffset(45, COLLECTION_IDOffset);
     return fbBuilder.endTable();
   }
 

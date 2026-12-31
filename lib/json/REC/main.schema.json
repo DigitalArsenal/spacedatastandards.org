@@ -251,7 +251,7 @@
     },
     "wxfVariable" : {
       "type" : "string",
-      "enum": ["Unspecified", "Temperature2m", "DewpointTemperature2m", "WindU10m", "WindV10m", "WindSpeed10m", "WindU100m", "WindV100m", "WindSpeed100m", "MeanSeaLevelPressure", "SeaSurfaceTemperature", "TotalCloudCover", "HighCloudCover", "MediumCloudCover", "LowCloudCover", "SurfaceSolarRadiationDownwards", "TotalSkyDirectSolarRadiationAtSurface", "TotalPrecipitation", "TotalPrecipitationSatelliteBlended", "TotalPrecipitationExperimental", "Geopotential", "Temperature", "SpecificHumidity", "WindU", "WindV", "VerticalVelocity", "PrecipitationRate", "RelativeHumidity", "TotalColumnWaterVapour", "SurfacePressure", "GeopotentialHeight", "BrightnessTemperature", "Reflectance", "CloudMask", "CloudPhase", "CloudOpticalDepth", "CloudEffectiveRadius", "CloudEmissivity", "AuroraProbability", "CloudWaterMixingRatio", "CloudIceMixingRatio", "RainMixingRatio", "SnowMixingRatio", "GraupelMixingRatio", "RadarReflectivity", "LightningFlashDensity", "UpdraftHelicity", "MaximumHailDiameter", "StormRelativeHelicity", "DRegionAbsorptionMHz", "RadialVelocity", "AzimuthalShear", "SpectrumWidth", "CloudBaseHeight", "CloudCeilingHeight", "FloodDepth", "WaterSurfaceElevation", "WindGust10m", "ConvectiveAvailablePotentialEnergy", "SignificantWaveHeight", "MeanWaveDirection", "MeanWavePeriod", "SnowDepth", "SnowCoverFraction", "SnowWaterEquivalent", "PM2p5MassConcentration", "PM10MassConcentration", "OzoneSurfaceConcentration", "NitrogenDioxideSurfaceConcentration", "AirQualityIndex", "ApparentTemperature2m", "TotalAerosolOpticalDepth", "DustAerosolOpticalDepth", "BlackCarbonAerosolOpticalDepth", "OrganicCarbonAerosolOpticalDepth", "SeaSaltAerosolOpticalDepth", "SulfateAerosolOpticalDepth", "DustColumnMassDensity", "BlackCarbonColumnMassDensity", "OrganicCarbonColumnMassDensity", "SeaSaltColumnMassDensity", "SulfateColumnMassDensity"]
+      "enum": ["Unspecified", "Temperature2m", "DewpointTemperature2m", "WindU10m", "WindV10m", "WindSpeed10m", "WindU100m", "WindV100m", "WindSpeed100m", "MeanSeaLevelPressure", "SeaSurfaceTemperature", "TotalCloudCover", "HighCloudCover", "MediumCloudCover", "LowCloudCover", "SurfaceSolarRadiationDownwards", "TotalSkyDirectSolarRadiationAtSurface", "TotalPrecipitation", "TotalPrecipitationSatelliteBlended", "TotalPrecipitationExperimental", "Geopotential", "Temperature", "SpecificHumidity", "WindU", "WindV", "VerticalVelocity", "PrecipitationRate", "RelativeHumidity", "TotalColumnWaterVapour", "SurfacePressure", "GeopotentialHeight", "BrightnessTemperature", "Reflectance", "CloudMask", "CloudPhase", "CloudOpticalDepth", "CloudEffectiveRadius", "CloudEmissivity", "AuroraProbability", "CloudWaterMixingRatio", "CloudIceMixingRatio", "RainMixingRatio", "SnowMixingRatio", "GraupelMixingRatio", "RadarReflectivity", "LightningFlashDensity", "UpdraftHelicity", "MaximumHailDiameter", "StormRelativeHelicity", "DRegionAbsorptionMHz", "RadialVelocity", "AzimuthalShear", "SpectrumWidth", "CloudBaseHeight", "CloudCeilingHeight", "FloodDepth", "WaterSurfaceElevation", "WindGust10m", "ConvectiveAvailablePotentialEnergy", "SignificantWaveHeight", "MeanWaveDirection", "MeanWavePeriod", "SnowDepth", "SnowCoverFraction", "SnowWaterEquivalent", "PM2p5MassConcentration", "PM10MassConcentration", "OzoneSurfaceConcentration", "NitrogenDioxideSurfaceConcentration", "AirQualityIndex", "ApparentTemperature2m", "TotalAerosolOpticalDepth", "DustAerosolOpticalDepth", "BlackCarbonAerosolOpticalDepth", "OrganicCarbonAerosolOpticalDepth", "SeaSaltAerosolOpticalDepth", "SulfateAerosolOpticalDepth", "DustColumnMassDensity", "BlackCarbonColumnMassDensity", "OrganicCarbonColumnMassDensity", "SeaSaltColumnMassDensity", "SulfateColumnMassDensity", "TotalColumnOzone", "CarbonMonoxideColumnMassDensity"]
     },
     "wxfLevelKind" : {
       "type" : "string",
@@ -44053,6 +44053,14 @@
         "SUN_AZIMUTH_DEG" : {
                 "type" : "number",
                 "description" : "Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated."
+              },
+        "IMAGE_END_TIME" : {
+                "type" : "string",
+                "description" : "End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated."
+              },
+        "COLLECTION_ID" : {
+                "type" : "string",
+                "description" : "The source catalog's identifier for the collection this product belongs to, verbatim\n(e.g. a NASA CMR collection concept id). Absent means not stated."
               }
       },
       "additionalProperties" : false

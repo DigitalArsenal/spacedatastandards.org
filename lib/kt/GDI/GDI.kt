@@ -569,6 +569,35 @@ class GDI : Table() {
             val o = __offset(90)
             return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
         }
+    /**
+     * End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+     */
+    val imageEndTime : String?
+        get() {
+            val o = __offset(92)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val imageEndTimeAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(92, 1)
+    fun imageEndTimeInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 92, 1)
+    /**
+     * The source catalog's identifier for the collection this product belongs to, verbatim
+     * (e.g. a NASA CMR collection concept id). Absent means not stated.
+     */
+    val collectionId : String?
+        get() {
+            val o = __offset(94)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val collectionIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(94, 1)
+    fun collectionIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 94, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsGDI(_bb: ByteBuffer): GDI = getRootAsGDI(_bb, GDI())
@@ -577,13 +606,15 @@ class GDI : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun GDIBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$GDI")
-        fun createGDI(builder: FlatBufferBuilder, idOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, imageTimeOffset: Int, filenameOffset: Int, format: Byte, filesize: Long, checksumValueOffset: Int, regionGeoJsonOffset: Int, regionTextOffset: Int, regionOffset: Int, regionTypeOffset: Int, regionNdims: UByte, regionSrid: UShort, subjectIdOffset: Int, nameOffset: Int, transactionIdOffset: Int, tagsOffset: Int, keywordsOffset: Int, notesOffset: Int, streamsOffset: Int, previewUrlOffset: Int, boundsOffset: Int, footprintOffset: Int, validFromOffset: Int, validUntilOffset: Int, providerIdOffset: Int, providerNameOffset: Int, modality: Byte, attributionOffset: Int, licenseOffset: Int, licenseUrlOffset: Int, cloudCoverPct: Double, groundSampleDistanceM: Double, imageTimeUncertaintyS: Double, epochSource: Byte, poseFitRmsPx: Double, ephemerisRefOffset: Int, provenanceOffset: Int, imagerNoradCatId: UInt, imagerObjectIdOffset: Int, offNadirDeg: Float, sunElevationDeg: Float, sunAzimuthDeg: Float) : Int {
-            builder.startTable(44)
+        fun createGDI(builder: FlatBufferBuilder, idOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, imageTimeOffset: Int, filenameOffset: Int, format: Byte, filesize: Long, checksumValueOffset: Int, regionGeoJsonOffset: Int, regionTextOffset: Int, regionOffset: Int, regionTypeOffset: Int, regionNdims: UByte, regionSrid: UShort, subjectIdOffset: Int, nameOffset: Int, transactionIdOffset: Int, tagsOffset: Int, keywordsOffset: Int, notesOffset: Int, streamsOffset: Int, previewUrlOffset: Int, boundsOffset: Int, footprintOffset: Int, validFromOffset: Int, validUntilOffset: Int, providerIdOffset: Int, providerNameOffset: Int, modality: Byte, attributionOffset: Int, licenseOffset: Int, licenseUrlOffset: Int, cloudCoverPct: Double, groundSampleDistanceM: Double, imageTimeUncertaintyS: Double, epochSource: Byte, poseFitRmsPx: Double, ephemerisRefOffset: Int, provenanceOffset: Int, imagerNoradCatId: UInt, imagerObjectIdOffset: Int, offNadirDeg: Float, sunElevationDeg: Float, sunAzimuthDeg: Float, imageEndTimeOffset: Int, collectionIdOffset: Int) : Int {
+            builder.startTable(46)
             addPOSEFITRMSPX(builder, poseFitRmsPx)
             addIMAGETIMEUNCERTAINTYS(builder, imageTimeUncertaintyS)
             addGROUNDSAMPLEDISTANCEM(builder, groundSampleDistanceM)
             addCLOUDCOVERPCT(builder, cloudCoverPct)
             addFILESIZE(builder, filesize)
+            addCOLLECTIONID(builder, collectionIdOffset)
+            addIMAGEENDTIME(builder, imageEndTimeOffset)
             addSUNAZIMUTHDEG(builder, sunAzimuthDeg)
             addSUNELEVATIONDEG(builder, sunElevationDeg)
             addOFFNADIRDEG(builder, offNadirDeg)
@@ -625,7 +656,7 @@ class GDI : Table() {
             addFORMAT(builder, format)
             return endGDI(builder)
         }
-        fun startGDI(builder: FlatBufferBuilder) = builder.startTable(44)
+        fun startGDI(builder: FlatBufferBuilder) = builder.startTable(46)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addIDSENSOR(builder: FlatBufferBuilder, idSensor: Int) = builder.addOffset(1, idSensor, 0)
         fun addORIGSENSORID(builder: FlatBufferBuilder, origSensorId: Int) = builder.addOffset(2, origSensorId, 0)
@@ -702,6 +733,8 @@ class GDI : Table() {
         fun addOFFNADIRDEG(builder: FlatBufferBuilder, offNadirDeg: Float) = builder.addFloat(41, offNadirDeg, Double.NaN)
         fun addSUNELEVATIONDEG(builder: FlatBufferBuilder, sunElevationDeg: Float) = builder.addFloat(42, sunElevationDeg, Double.NaN)
         fun addSUNAZIMUTHDEG(builder: FlatBufferBuilder, sunAzimuthDeg: Float) = builder.addFloat(43, sunAzimuthDeg, Double.NaN)
+        fun addIMAGEENDTIME(builder: FlatBufferBuilder, imageEndTime: Int) = builder.addOffset(44, imageEndTime, 0)
+        fun addCOLLECTIONID(builder: FlatBufferBuilder, collectionId: Int) = builder.addOffset(45, collectionId, 0)
         fun endGDI(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -451,22 +451,37 @@ class GDI extends Table
         return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
     }
 
+    /// End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+    public function getIMAGE_END_TIME()
+    {
+        $o = $this->__offset(92);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// The source catalog's identifier for the collection this product belongs to, verbatim
+    /// (e.g. a NASA CMR collection concept id). Absent means not stated.
+    public function getCOLLECTION_ID()
+    {
+        $o = $this->__offset(94);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startGDI(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(44);
+        $builder->StartObject(46);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return GDI
      */
-    public static function createGDI(FlatBufferBuilder $builder, $ID, $ID_SENSOR, $ORIG_SENSOR_ID, $IMAGE_TIME, $FILENAME, $FORMAT, $FILESIZE, $CHECKSUM_VALUE, $REGION_GEO_JSON, $REGION_TEXT, $REGION, $REGION_TYPE, $REGION_NDIMS, $REGION_SRID, $SUBJECT_ID, $NAME, $TRANSACTION_ID, $TAGS, $KEYWORDS, $NOTES, $STREAMS, $PREVIEW_URL, $BOUNDS, $FOOTPRINT, $VALID_FROM, $VALID_UNTIL, $PROVIDER_ID, $PROVIDER_NAME, $MODALITY, $ATTRIBUTION, $LICENSE, $LICENSE_URL, $CLOUD_COVER_PCT, $GROUND_SAMPLE_DISTANCE_M, $IMAGE_TIME_UNCERTAINTY_S, $EPOCH_SOURCE, $POSE_FIT_RMS_PX, $EPHEMERIS_REF, $PROVENANCE, $IMAGER_NORAD_CAT_ID, $IMAGER_OBJECT_ID, $OFF_NADIR_DEG, $SUN_ELEVATION_DEG, $SUN_AZIMUTH_DEG)
+    public static function createGDI(FlatBufferBuilder $builder, $ID, $ID_SENSOR, $ORIG_SENSOR_ID, $IMAGE_TIME, $FILENAME, $FORMAT, $FILESIZE, $CHECKSUM_VALUE, $REGION_GEO_JSON, $REGION_TEXT, $REGION, $REGION_TYPE, $REGION_NDIMS, $REGION_SRID, $SUBJECT_ID, $NAME, $TRANSACTION_ID, $TAGS, $KEYWORDS, $NOTES, $STREAMS, $PREVIEW_URL, $BOUNDS, $FOOTPRINT, $VALID_FROM, $VALID_UNTIL, $PROVIDER_ID, $PROVIDER_NAME, $MODALITY, $ATTRIBUTION, $LICENSE, $LICENSE_URL, $CLOUD_COVER_PCT, $GROUND_SAMPLE_DISTANCE_M, $IMAGE_TIME_UNCERTAINTY_S, $EPOCH_SOURCE, $POSE_FIT_RMS_PX, $EPHEMERIS_REF, $PROVENANCE, $IMAGER_NORAD_CAT_ID, $IMAGER_OBJECT_ID, $OFF_NADIR_DEG, $SUN_ELEVATION_DEG, $SUN_AZIMUTH_DEG, $IMAGE_END_TIME, $COLLECTION_ID)
     {
-        $builder->startObject(44);
+        $builder->startObject(46);
         self::addID($builder, $ID);
         self::addID_SENSOR($builder, $ID_SENSOR);
         self::addORIG_SENSOR_ID($builder, $ORIG_SENSOR_ID);
@@ -511,6 +526,8 @@ class GDI extends Table
         self::addOFF_NADIR_DEG($builder, $OFF_NADIR_DEG);
         self::addSUN_ELEVATION_DEG($builder, $SUN_ELEVATION_DEG);
         self::addSUN_AZIMUTH_DEG($builder, $SUN_AZIMUTH_DEG);
+        self::addIMAGE_END_TIME($builder, $IMAGE_END_TIME);
+        self::addCOLLECTION_ID($builder, $COLLECTION_ID);
         $o = $builder->endObject();
         return $o;
     }
@@ -1049,6 +1066,26 @@ class GDI extends Table
     public static function addSUN_AZIMUTH_DEG(FlatBufferBuilder $builder, $SUN_AZIMUTH_DEG)
     {
         $builder->addFloatX(43, $SUN_AZIMUTH_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addIMAGE_END_TIME(FlatBufferBuilder $builder, $IMAGE_END_TIME)
+    {
+        $builder->addOffsetX(44, $IMAGE_END_TIME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addCOLLECTION_ID(FlatBufferBuilder $builder, $COLLECTION_ID)
+    {
+        $builder->addOffsetX(45, $COLLECTION_ID, 0);
     }
 
     /**

@@ -207,7 +207,9 @@
         "BlackCarbonColumnMassDensity",
         "OrganicCarbonColumnMassDensity",
         "SeaSaltColumnMassDensity",
-        "SulfateColumnMassDensity"
+        "SulfateColumnMassDensity",
+        "TotalColumnOzone",
+        "CarbonMonoxideColumnMassDensity"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -539,6 +541,14 @@
         "SulfateColumnMassDensity": {
           "value": 81,
           "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+        },
+        "TotalColumnOzone": {
+          "value": 82,
+          "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+        },
+        "CarbonMonoxideColumnMassDensity": {
+          "value": 83,
+          "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
         }
       }
     },
@@ -1313,6 +1323,14 @@
             "SulfateColumnMassDensity": {
               "value": 81,
               "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+            },
+            "TotalColumnOzone": {
+              "value": 82,
+              "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+            },
+            "CarbonMonoxideColumnMassDensity": {
+              "value": 83,
+              "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
             }
           },
           "x-flatbuffer-default": "Unspecified"
