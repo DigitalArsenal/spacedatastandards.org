@@ -592,8 +592,99 @@ func (rcv *OPS) MutateSignature(j int, n byte) bool {
 	return rcv.MutateSIGNATURE(j, n)
 }
 
+/// Multi-domain battle arena classification for bounded tactical engagements.
+func (rcv *OPS) ARENA() opsBattleArena {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return opsBattleArena(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *OPS) Arena() opsBattleArena {
+	return rcv.ARENA()
+}
+
+/// Multi-domain battle arena classification for bounded tactical engagements.
+func (rcv *OPS) MutateARENA(n opsBattleArena) bool {
+	return rcv._tab.MutateInt8Slot(56, int8(n))
+}
+
+func (rcv *OPS) MutateArena(n opsBattleArena) bool {
+	return rcv.MutateARENA(n)
+}
+
+/// Overall match outcome once victory/defeat criteria resolve.
+func (rcv *OPS) MATCH_OUTCOME() opsMatchOutcome {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return opsMatchOutcome(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *OPS) MatchOutcome() opsMatchOutcome {
+	return rcv.MATCH_OUTCOME()
+}
+
+/// Overall match outcome once victory/defeat criteria resolve.
+func (rcv *OPS) MutateMATCH_OUTCOME(n opsMatchOutcome) bool {
+	return rcv._tab.MutateInt8Slot(58, int8(n))
+}
+
+func (rcv *OPS) MutateMatchOutcome(n opsMatchOutcome) bool {
+	return rcv.MutateMATCH_OUTCOME(n)
+}
+
+/// Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw).
+func (rcv *OPS) WINNER_FACTION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *OPS) WinnerFactionId() []byte {
+	return rcv.WINNER_FACTION_ID()
+}
+
+/// Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw).
+/// Structured victory/defeat objectives evaluated during this engagement.
+func (rcv *OPS) OBJECTIVES(obj *OPSObjective, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(OPSObjective)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *OPS) Objectives(obj *OPSObjective, j int) bool {
+	return rcv.OBJECTIVES(obj, j)
+}
+
+func (rcv *OPS) OBJECTIVESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *OPS) ObjectivesLength() int {
+	return rcv.OBJECTIVESLength()
+}
+
+/// Structured victory/defeat objectives evaluated during this engagement.
 func OPSStart(builder *flatbuffers.Builder) {
-	builder.StartObject(26)
+	builder.StartObject(30)
 }
 func OPSAddSESSION_ID(builder *flatbuffers.Builder, SESSION_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SESSION_ID), 0)
@@ -774,6 +865,36 @@ func OPSStartSIGNATUREVector(builder *flatbuffers.Builder, numElems int) flatbuf
 }
 func OPSStartSignatureVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return OPSStartSIGNATUREVector(builder, numElems)
+}
+func OPSAddARENA(builder *flatbuffers.Builder, ARENA opsBattleArena) {
+	builder.PrependInt8Slot(26, int8(ARENA), 0)
+}
+func OPSAddArena(builder *flatbuffers.Builder, ARENA opsBattleArena) {
+	OPSAddARENA(builder, ARENA)
+}
+func OPSAddMATCH_OUTCOME(builder *flatbuffers.Builder, MATCH_OUTCOME opsMatchOutcome) {
+	builder.PrependInt8Slot(27, int8(MATCH_OUTCOME), 0)
+}
+func OPSAddMatchOutcome(builder *flatbuffers.Builder, MATCH_OUTCOME opsMatchOutcome) {
+	OPSAddMATCH_OUTCOME(builder, MATCH_OUTCOME)
+}
+func OPSAddWINNER_FACTION_ID(builder *flatbuffers.Builder, WINNER_FACTION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(28, flatbuffers.UOffsetT(WINNER_FACTION_ID), 0)
+}
+func OPSAddWinnerFactionId(builder *flatbuffers.Builder, WINNER_FACTION_ID flatbuffers.UOffsetT) {
+	OPSAddWINNER_FACTION_ID(builder, WINNER_FACTION_ID)
+}
+func OPSAddOBJECTIVES(builder *flatbuffers.Builder, OBJECTIVES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(29, flatbuffers.UOffsetT(OBJECTIVES), 0)
+}
+func OPSAddObjectives(builder *flatbuffers.Builder, OBJECTIVES flatbuffers.UOffsetT) {
+	OPSAddOBJECTIVES(builder, OBJECTIVES)
+}
+func OPSStartOBJECTIVESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func OPSStartObjectivesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return OPSStartOBJECTIVESVector(builder, numElems)
 }
 func OPSEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

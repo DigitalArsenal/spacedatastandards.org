@@ -122,5 +122,25 @@ class SiteType private constructor() {
          * A military naval base or surface fleet port
          */
         const val NAVAL_BASE: Byte = 41
+        /**
+         * An electromagnetic mass driver launch track
+         */
+        const val MASS_DRIVER: Byte = 42
+        /**
+         * A modular photovoltaic solar panel array field
+         */
+        const val SOLAR_FIELD: Byte = 43
+        /**
+         * A surface fission reactor and thermal radiator power station
+         */
+        const val FISSION_REACTOR: Byte = 44
+        /**
+         * An in-situ resource utilization propellant production and cryo storage plant
+         */
+        const val ISRU_PLANT: Byte = 45
+        /**
+         * A phased-array radar tracking or deep-space communications dome
+         */
+        const val RADAR_DOME: Byte = 46
     }
 }

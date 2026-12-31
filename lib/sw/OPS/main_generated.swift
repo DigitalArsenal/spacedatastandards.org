@@ -97,6 +97,184 @@ public enum opsFogMode: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
 }
 
 
+///  Multi-domain battle scenario arena class. Append new values only.
+public enum opsBattleArena: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case spaceVsSpace = 1
+  case groundVsGround = 2
+  case groundVsSpace = 3
+
+  public static var max: opsBattleArena { return .groundVsSpace }
+  public static var min: opsBattleArena { return .unspecified }
+}
+
+
+///  Objective evaluation category for a bounded engagement scenario. Append new values only.
+public enum opsObjectiveKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case destroyEntity = 1
+  case disableEntity = 2
+  case protectEntity = 3
+  case holdRegion = 4
+  case denyLaunch = 5
+  case interceptBeforeEpoch = 6
+  case keepPowerOnline = 7
+
+  public static var max: opsObjectiveKind { return .keepPowerOnline }
+  public static var min: opsObjectiveKind { return .unspecified }
+}
+
+
+///  Live evaluation state of one scenario objective. Append new values only.
+public enum opsObjectiveState: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case pending = 0
+  case inProgress = 1
+  case achieved = 2
+  case failed = 3
+
+  public static var max: opsObjectiveState { return .failed }
+  public static var min: opsObjectiveState { return .pending }
+}
+
+
+///  Overall engagement outcome for a bounded battle scenario. Append new values only.
+public enum opsMatchOutcome: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case inProgress = 0
+  case blueVictory = 1
+  case redVictory = 2
+  case draw = 3
+  case aborted = 4
+
+  public static var max: opsMatchOutcome { return .aborted }
+  public static var min: opsMatchOutcome { return .inProgress }
+}
+
+
+///  Structured victory or defeat objective tracked during an $OPS engagement.
+public struct OPSObjective: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$OPS" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: OPSObjective.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let OBJECTIVE_ID: VOffset = 4
+    static let FACTION_ID: VOffset = 6
+    static let KIND: VOffset = 8
+    static let STATE: VOffset = 10
+    static let TARGET_ENTITY_ID: VOffset = 12
+    static let IS_PRIMARY: VOffset = 14
+    static let PROGRESS_BPS: VOffset = 16
+    static let THRESHOLD_BPS: VOffset = 18
+    static let DEADLINE_EPOCH_TAI_MS: VOffset = 20
+    static let LABEL: VOffset = 22
+    static let DETAIL: VOffset = 24
+  }
+
+  ///  Stable objective identifier within the scenario.
+  public var OBJECTIVE_ID: String? { let o = _accessor.offset(VT.OBJECTIVE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OBJECTIVE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OBJECTIVE_ID) }
+  ///  Faction that owns this objective ($OPS.FACTIONS[].FACTION_ID).
+  public var FACTION_ID: String? { let o = _accessor.offset(VT.FACTION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FACTION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FACTION_ID) }
+  ///  Evaluation rule kind.
+  public var KIND: opsObjectiveKind { let o = _accessor.offset(VT.KIND); return o == 0 ? .unspecified : opsObjectiveKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Current evaluation state.
+  public var STATE: opsObjectiveState { let o = _accessor.offset(VT.STATE); return o == 0 ? .pending : opsObjectiveState(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .pending }
+  ///  Canonical target entity or site identifier evaluated by this objective.
+  public var TARGET_ENTITY_ID: String? { let o = _accessor.offset(VT.TARGET_ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TARGET_ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TARGET_ENTITY_ID) }
+  ///  True when required for victory (false for secondary bonus objective).
+  public var IS_PRIMARY: Bool { let o = _accessor.offset(VT.IS_PRIMARY); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Current completion progress in basis points [0..10000].
+  public var PROGRESS_BPS: UInt16 { let o = _accessor.offset(VT.PROGRESS_BPS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  ///  Required completion threshold in basis points [0..10000].
+  public var THRESHOLD_BPS: UInt16 { let o = _accessor.offset(VT.THRESHOLD_BPS); return o == 0 ? 10000 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  ///  Optional deadline epoch in milliseconds since Unix epoch (TAI; 0 = no deadline).
+  public var DEADLINE_EPOCH_TAI_MS: Int64 { let o = _accessor.offset(VT.DEADLINE_EPOCH_TAI_MS); return o == 0 ? 0 : _accessor.readBuffer(of: Int64.self, at: o) }
+  ///  Short human-readable objective title.
+  public var LABEL: String? { let o = _accessor.offset(VT.LABEL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LABELSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LABEL) }
+  ///  Human-readable status detail.
+  public var DETAIL: String? { let o = _accessor.offset(VT.DETAIL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DETAILSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DETAIL) }
+  public static func startOPSObjective(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  public static func add(OBJECTIVE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECTIVE_ID, at: VT.OBJECTIVE_ID) }
+  public static func add(FACTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FACTION_ID, at: VT.FACTION_ID) }
+  public static func add(KIND: opsObjectiveKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
+  public static func add(STATE: opsObjectiveState, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STATE.rawValue, def: 0, at: VT.STATE) }
+  public static func add(TARGET_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_ENTITY_ID, at: VT.TARGET_ENTITY_ID) }
+  public static func add(IS_PRIMARY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_PRIMARY, def: true,
+   at: VT.IS_PRIMARY) }
+  public static func add(PROGRESS_BPS: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PROGRESS_BPS, def: 0, at: VT.PROGRESS_BPS) }
+  public static func add(THRESHOLD_BPS: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THRESHOLD_BPS, def: 10000, at: VT.THRESHOLD_BPS) }
+  public static func add(DEADLINE_EPOCH_TAI_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEADLINE_EPOCH_TAI_MS, def: 0, at: VT.DEADLINE_EPOCH_TAI_MS) }
+  public static func add(LABEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LABEL, at: VT.LABEL) }
+  public static func add(DETAIL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DETAIL, at: VT.DETAIL) }
+  public static func endOPSObjective(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createOPSObjective(
+    _ fbb: inout FlatBufferBuilder,
+    OBJECTIVE_IDOffset OBJECTIVE_ID: Offset = Offset(),
+    FACTION_IDOffset FACTION_ID: Offset = Offset(),
+    KIND: opsObjectiveKind = .unspecified,
+    STATE: opsObjectiveState = .pending,
+    TARGET_ENTITY_IDOffset TARGET_ENTITY_ID: Offset = Offset(),
+    IS_PRIMARY: Bool = true,
+    PROGRESS_BPS: UInt16 = 0,
+    THRESHOLD_BPS: UInt16 = 10000,
+    DEADLINE_EPOCH_TAI_MS: Int64 = 0,
+    LABELOffset LABEL: Offset = Offset(),
+    DETAILOffset DETAIL: Offset = Offset()
+  ) -> Offset {
+    let __start = OPSObjective.startOPSObjective(&fbb)
+    OPSObjective.add(OBJECTIVE_ID: OBJECTIVE_ID, &fbb)
+    OPSObjective.add(FACTION_ID: FACTION_ID, &fbb)
+    OPSObjective.add(KIND: KIND, &fbb)
+    OPSObjective.add(STATE: STATE, &fbb)
+    OPSObjective.add(TARGET_ENTITY_ID: TARGET_ENTITY_ID, &fbb)
+    OPSObjective.add(IS_PRIMARY: IS_PRIMARY, &fbb)
+    OPSObjective.add(PROGRESS_BPS: PROGRESS_BPS, &fbb)
+    OPSObjective.add(THRESHOLD_BPS: THRESHOLD_BPS, &fbb)
+    OPSObjective.add(DEADLINE_EPOCH_TAI_MS: DEADLINE_EPOCH_TAI_MS, &fbb)
+    OPSObjective.add(LABEL: LABEL, &fbb)
+    OPSObjective.add(DETAIL: DETAIL, &fbb)
+    return OPSObjective.endOPSObjective(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.OBJECTIVE_ID, fieldName: "OBJECTIVE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FACTION_ID, fieldName: "FACTION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.KIND, fieldName: "KIND", required: false, type: opsObjectiveKind.self)
+    try _v.visit(field: VT.STATE, fieldName: "STATE", required: false, type: opsObjectiveState.self)
+    try _v.visit(field: VT.TARGET_ENTITY_ID, fieldName: "TARGET_ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.IS_PRIMARY, fieldName: "IS_PRIMARY", required: false, type: Bool.self)
+    try _v.visit(field: VT.PROGRESS_BPS, fieldName: "PROGRESS_BPS", required: false, type: UInt16.self)
+    try _v.visit(field: VT.THRESHOLD_BPS, fieldName: "THRESHOLD_BPS", required: false, type: UInt16.self)
+    try _v.visit(field: VT.DEADLINE_EPOCH_TAI_MS, fieldName: "DEADLINE_EPOCH_TAI_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.LABEL, fieldName: "LABEL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DETAIL, fieldName: "DETAIL", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Role assignment for one member within a faction.
 public struct OPSMemberRole: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -322,6 +500,8 @@ public struct OPSRoePolicy: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     static let MAX_TURN_DELTA_V_MPS: VOffset = 14
     static let TRAFFIC_PADDING_BYTES: VOffset = 16
     static let REQUIRE_EXECUTION_RECEIPT: VOffset = 18
+    static let ALLOW_NUCLEAR: VOffset = 20
+    static let ALLOW_GROUND_TROOPERS: VOffset = 22
   }
 
   ///  Whether kinetic breakup / debris generation ($SBM) is enabled.
@@ -340,7 +520,11 @@ public struct OPSRoePolicy: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   public var TRAFFIC_PADDING_BYTES: UInt32 { let o = _accessor.offset(VT.TRAFFIC_PADDING_BYTES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
   ///  True when every turn's deterministic adjudication requires a signed $XRC execution receipt.
   public var REQUIRE_EXECUTION_RECEIPT: Bool { let o = _accessor.offset(VT.REQUIRE_EXECUTION_RECEIPT); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startOPSRoePolicy(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  ///  Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized.
+  public var ALLOW_NUCLEAR: Bool { let o = _accessor.offset(VT.ALLOW_NUCLEAR); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Whether EVA ground trooper squads participate in surface engagements.
+  public var ALLOW_GROUND_TROOPERS: Bool { let o = _accessor.offset(VT.ALLOW_GROUND_TROOPERS); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startOPSRoePolicy(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
   public static func add(ALLOW_KINETIC_DEBRIS: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALLOW_KINETIC_DEBRIS, def: true,
    at: VT.ALLOW_KINETIC_DEBRIS) }
   public static func add(ALLOW_DIRECTED_ENERGY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALLOW_DIRECTED_ENERGY, def: true,
@@ -355,6 +539,10 @@ public struct OPSRoePolicy: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   public static func add(TRAFFIC_PADDING_BYTES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRAFFIC_PADDING_BYTES, def: 0, at: VT.TRAFFIC_PADDING_BYTES) }
   public static func add(REQUIRE_EXECUTION_RECEIPT: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REQUIRE_EXECUTION_RECEIPT, def: true,
    at: VT.REQUIRE_EXECUTION_RECEIPT) }
+  public static func add(ALLOW_NUCLEAR: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALLOW_NUCLEAR, def: false,
+   at: VT.ALLOW_NUCLEAR) }
+  public static func add(ALLOW_GROUND_TROOPERS: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALLOW_GROUND_TROOPERS, def: true,
+   at: VT.ALLOW_GROUND_TROOPERS) }
   public static func endOPSRoePolicy(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOPSRoePolicy(
     _ fbb: inout FlatBufferBuilder,
@@ -365,7 +553,9 @@ public struct OPSRoePolicy: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     REQUIRE_COVARIANCE_GATE: Bool = true,
     MAX_TURN_DELTA_V_MPS: Double = 0.0,
     TRAFFIC_PADDING_BYTES: UInt32 = 0,
-    REQUIRE_EXECUTION_RECEIPT: Bool = true
+    REQUIRE_EXECUTION_RECEIPT: Bool = true,
+    ALLOW_NUCLEAR: Bool = false,
+    ALLOW_GROUND_TROOPERS: Bool = true
   ) -> Offset {
     let __start = OPSRoePolicy.startOPSRoePolicy(&fbb)
     OPSRoePolicy.add(ALLOW_KINETIC_DEBRIS: ALLOW_KINETIC_DEBRIS, &fbb)
@@ -376,6 +566,8 @@ public struct OPSRoePolicy: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     OPSRoePolicy.add(MAX_TURN_DELTA_V_MPS: MAX_TURN_DELTA_V_MPS, &fbb)
     OPSRoePolicy.add(TRAFFIC_PADDING_BYTES: TRAFFIC_PADDING_BYTES, &fbb)
     OPSRoePolicy.add(REQUIRE_EXECUTION_RECEIPT: REQUIRE_EXECUTION_RECEIPT, &fbb)
+    OPSRoePolicy.add(ALLOW_NUCLEAR: ALLOW_NUCLEAR, &fbb)
+    OPSRoePolicy.add(ALLOW_GROUND_TROOPERS: ALLOW_GROUND_TROOPERS, &fbb)
     return OPSRoePolicy.endOPSRoePolicy(&fbb, start: __start)
   }
 
@@ -389,6 +581,8 @@ public struct OPSRoePolicy: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     try _v.visit(field: VT.MAX_TURN_DELTA_V_MPS, fieldName: "MAX_TURN_DELTA_V_MPS", required: false, type: Double.self)
     try _v.visit(field: VT.TRAFFIC_PADDING_BYTES, fieldName: "TRAFFIC_PADDING_BYTES", required: false, type: UInt32.self)
     try _v.visit(field: VT.REQUIRE_EXECUTION_RECEIPT, fieldName: "REQUIRE_EXECUTION_RECEIPT", required: false, type: Bool.self)
+    try _v.visit(field: VT.ALLOW_NUCLEAR, fieldName: "ALLOW_NUCLEAR", required: false, type: Bool.self)
+    try _v.visit(field: VT.ALLOW_GROUND_TROOPERS, fieldName: "ALLOW_GROUND_TROOPERS", required: false, type: Bool.self)
     _v.finish()
   }
 }
@@ -432,6 +626,10 @@ public struct OPS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let ENTITY_CONTROLS: VOffset = 50
     static let ROE_POLICY: VOffset = 52
     static let SIGNATURE: VOffset = 54
+    static let ARENA: VOffset = 56
+    static let MATCH_OUTCOME: VOffset = 58
+    static let WINNER_FACTION_ID: VOffset = 60
+    static let OBJECTIVES: VOffset = 62
   }
 
   ///  Globally unique session identifier (UUIDv4).
@@ -498,7 +696,16 @@ public struct OPS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Signature over "$OPS\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
   public var SIGNATURE: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.SIGNATURE, byteSize: 1) }
   public func withUnsafePointerToSignature<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.SIGNATURE, body: body) }
-  public static func startOPS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 26) }
+  ///  Multi-domain battle arena classification for bounded tactical engagements.
+  public var ARENA: opsBattleArena { let o = _accessor.offset(VT.ARENA); return o == 0 ? .unspecified : opsBattleArena(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Overall match outcome once victory/defeat criteria resolve.
+  public var MATCH_OUTCOME: opsMatchOutcome { let o = _accessor.offset(VT.MATCH_OUTCOME); return o == 0 ? .inProgress : opsMatchOutcome(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .inProgress }
+  ///  Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw).
+  public var WINNER_FACTION_ID: String? { let o = _accessor.offset(VT.WINNER_FACTION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var WINNER_FACTION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WINNER_FACTION_ID) }
+  ///  Structured victory/defeat objectives evaluated during this engagement.
+  public var OBJECTIVES: FlatbufferVector<OPSObjective> { return _accessor.vector(at: VT.OBJECTIVES, byteSize: 4) }
+  public static func startOPS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
   public static func add(SESSION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SESSION_ID, at: VT.SESSION_ID) }
   public static func add(PREV_SESSION_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PREV_SESSION_CID, at: VT.PREV_SESSION_CID) }
   public static func add(ROOT_ROOM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROOT_ROOM_ID, at: VT.ROOT_ROOM_ID) }
@@ -528,6 +735,10 @@ public struct OPS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(ENTITY_CONTROLS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENTITY_CONTROLS, at: VT.ENTITY_CONTROLS) }
   public static func add(ROE_POLICY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROE_POLICY, at: VT.ROE_POLICY) }
   public static func addVectorOf(SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE, at: VT.SIGNATURE) }
+  public static func add(ARENA: opsBattleArena, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ARENA.rawValue, def: 0, at: VT.ARENA) }
+  public static func add(MATCH_OUTCOME: opsMatchOutcome, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MATCH_OUTCOME.rawValue, def: 0, at: VT.MATCH_OUTCOME) }
+  public static func add(WINNER_FACTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WINNER_FACTION_ID, at: VT.WINNER_FACTION_ID) }
+  public static func addVectorOf(OBJECTIVES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECTIVES, at: VT.OBJECTIVES) }
   public static func endOPS(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 8, 34]); return end }
   public static func createOPS(
     _ fbb: inout FlatBufferBuilder,
@@ -556,7 +767,11 @@ public struct OPS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     FACTIONSVectorOffset FACTIONS: Offset = Offset(),
     ENTITY_CONTROLSVectorOffset ENTITY_CONTROLS: Offset = Offset(),
     ROE_POLICYOffset ROE_POLICY: Offset = Offset(),
-    SIGNATUREVectorOffset SIGNATURE: Offset = Offset()
+    SIGNATUREVectorOffset SIGNATURE: Offset = Offset(),
+    ARENA: opsBattleArena = .unspecified,
+    MATCH_OUTCOME: opsMatchOutcome = .inProgress,
+    WINNER_FACTION_IDOffset WINNER_FACTION_ID: Offset = Offset(),
+    OBJECTIVESVectorOffset OBJECTIVES: Offset = Offset()
   ) -> Offset {
     let __start = OPS.startOPS(&fbb)
     OPS.add(SESSION_ID: SESSION_ID, &fbb)
@@ -585,6 +800,10 @@ public struct OPS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     OPS.addVectorOf(ENTITY_CONTROLS: ENTITY_CONTROLS, &fbb)
     OPS.add(ROE_POLICY: ROE_POLICY, &fbb)
     OPS.addVectorOf(SIGNATURE: SIGNATURE, &fbb)
+    OPS.add(ARENA: ARENA, &fbb)
+    OPS.add(MATCH_OUTCOME: MATCH_OUTCOME, &fbb)
+    OPS.add(WINNER_FACTION_ID: WINNER_FACTION_ID, &fbb)
+    OPS.addVectorOf(OBJECTIVES: OBJECTIVES, &fbb)
     return OPS.endOPS(&fbb, start: __start)
   }
 
@@ -616,6 +835,10 @@ public struct OPS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.ENTITY_CONTROLS, fieldName: "ENTITY_CONTROLS", required: false, type: ForwardOffset<Vector<ForwardOffset<OPSEntityControl>, OPSEntityControl>>.self)
     try _v.visit(field: VT.ROE_POLICY, fieldName: "ROE_POLICY", required: false, type: ForwardOffset<OPSRoePolicy>.self)
     try _v.visit(field: VT.SIGNATURE, fieldName: "SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.ARENA, fieldName: "ARENA", required: false, type: opsBattleArena.self)
+    try _v.visit(field: VT.MATCH_OUTCOME, fieldName: "MATCH_OUTCOME", required: false, type: opsMatchOutcome.self)
+    try _v.visit(field: VT.WINNER_FACTION_ID, fieldName: "WINNER_FACTION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OBJECTIVES, fieldName: "OBJECTIVES", required: false, type: ForwardOffset<Vector<ForwardOffset<OPSObjective>, OPSObjective>>.self)
     _v.finish()
   }
 }

@@ -84,6 +84,34 @@ public final class ORDPayload extends com.google.flatbuffers.Table {
   public String NOTE() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer NOTEAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
   public ByteBuffer NOTEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
+  /**
+   * Requested firing/engagement posture for the commanded unit.
+   */
+  public byte STANCE() { int o = __offset(20); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE).
+   */
+  public boolean NUCLEAR_AUTHORIZED() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Target waypoint latitude in degrees north (NaN when not stated).
+   */
+  public double WAYPOINT_LAT_DEG() { int o = __offset(24); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Target waypoint longitude in degrees east (NaN when not stated).
+   */
+  public double WAYPOINT_LON_DEG() { int o = __offset(26); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Target waypoint altitude above body ellipsoid in meters (NaN when not stated).
+   */
+  public double WAYPOINT_ALT_M() { int o = __offset(28); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Patrol orbit or surface loop radius in meters (NaN when not stated).
+   */
+  public double PATROL_RADIUS_M() { int o = __offset(30); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Selected weapon station index on the acting unit (-1 = automatic / primary).
+   */
+  public short WEAPON_SLOT() { int o = __offset(32); return o != 0 ? bb.getShort(o + bb_pos) : -1; }
 
   public static int createORDPayload(FlatBufferBuilder builder,
       int TARGET_ENTITY_IDOffset,
@@ -93,8 +121,19 @@ public final class ORDPayload extends com.google.flatbuffers.Table {
       int PAYLOAD_BYTESOffset,
       int REVEAL_NONCEOffset,
       int RNG_SEED_SHAREOffset,
-      int NOTEOffset) {
-    builder.startTable(8);
+      int NOTEOffset,
+      byte STANCE,
+      boolean NUCLEAR_AUTHORIZED,
+      double WAYPOINT_LAT_DEG,
+      double WAYPOINT_LON_DEG,
+      double WAYPOINT_ALT_M,
+      double PATROL_RADIUS_M,
+      short WEAPON_SLOT) {
+    builder.startTable(15);
+    ORDPayload.addPatrolRadiusM(builder, PATROL_RADIUS_M);
+    ORDPayload.addWaypointAltM(builder, WAYPOINT_ALT_M);
+    ORDPayload.addWaypointLonDeg(builder, WAYPOINT_LON_DEG);
+    ORDPayload.addWaypointLatDeg(builder, WAYPOINT_LAT_DEG);
     ORDPayload.addNote(builder, NOTEOffset);
     ORDPayload.addRngSeedShare(builder, RNG_SEED_SHAREOffset);
     ORDPayload.addRevealNonce(builder, REVEAL_NONCEOffset);
@@ -103,10 +142,13 @@ public final class ORDPayload extends com.google.flatbuffers.Table {
     ORDPayload.addPayloadStandard(builder, PAYLOAD_STANDARDOffset);
     ORDPayload.addSecondaryTargetId(builder, SECONDARY_TARGET_IDOffset);
     ORDPayload.addTargetEntityId(builder, TARGET_ENTITY_IDOffset);
+    ORDPayload.addWeaponSlot(builder, WEAPON_SLOT);
+    ORDPayload.addNuclearAuthorized(builder, NUCLEAR_AUTHORIZED);
+    ORDPayload.addStance(builder, STANCE);
     return ORDPayload.endORDPayload(builder);
   }
 
-  public static void startORDPayload(FlatBufferBuilder builder) { builder.startTable(8); }
+  public static void startORDPayload(FlatBufferBuilder builder) { builder.startTable(15); }
   public static void addTargetEntityId(FlatBufferBuilder builder, int TARGET_ENTITY_IDOffset) { builder.addOffset(0, TARGET_ENTITY_IDOffset, 0); }
   public static void addSecondaryTargetId(FlatBufferBuilder builder, int SECONDARY_TARGET_IDOffset) { builder.addOffset(1, SECONDARY_TARGET_IDOffset, 0); }
   public static void addPayloadStandard(FlatBufferBuilder builder, int PAYLOAD_STANDARDOffset) { builder.addOffset(2, PAYLOAD_STANDARDOffset, 0); }
@@ -124,6 +166,13 @@ public final class ORDPayload extends com.google.flatbuffers.Table {
   public static int createRngSeedShareVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startRngSeedShareVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static void addNote(FlatBufferBuilder builder, int NOTEOffset) { builder.addOffset(7, NOTEOffset, 0); }
+  public static void addStance(FlatBufferBuilder builder, byte STANCE) { builder.addByte(8, STANCE, 0); }
+  public static void addNuclearAuthorized(FlatBufferBuilder builder, boolean NUCLEAR_AUTHORIZED) { builder.addBoolean(9, NUCLEAR_AUTHORIZED, false); }
+  public static void addWaypointLatDeg(FlatBufferBuilder builder, double WAYPOINT_LAT_DEG) { builder.addDouble(10, WAYPOINT_LAT_DEG, Double.NaN); }
+  public static void addWaypointLonDeg(FlatBufferBuilder builder, double WAYPOINT_LON_DEG) { builder.addDouble(11, WAYPOINT_LON_DEG, Double.NaN); }
+  public static void addWaypointAltM(FlatBufferBuilder builder, double WAYPOINT_ALT_M) { builder.addDouble(12, WAYPOINT_ALT_M, Double.NaN); }
+  public static void addPatrolRadiusM(FlatBufferBuilder builder, double PATROL_RADIUS_M) { builder.addDouble(13, PATROL_RADIUS_M, Double.NaN); }
+  public static void addWeaponSlot(FlatBufferBuilder builder, short WEAPON_SLOT) { builder.addShort(14, WEAPON_SLOT, -1); }
   public static int endORDPayload(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

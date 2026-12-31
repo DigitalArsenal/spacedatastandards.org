@@ -54,5 +54,21 @@ class ordKind private constructor() {
          * Cancellation or revocation of a previously submitted unexecuted order.
          */
         const val CANCEL_ORDER: Byte = 11
+        /**
+         * Tactical unit movement command to a designated surface or orbital waypoint.
+         */
+        const val UNIT_MOVE: Byte = 12
+        /**
+         * Tactical unit hold-position or station-keeping command.
+         */
+        const val UNIT_HOLD: Byte = 13
+        /**
+         * Tactical unit area-patrol command around a waypoint.
+         */
+        const val UNIT_PATROL: Byte = 14
+        /**
+         * Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
+         */
+        const val UNIT_FIRE_MISSION: Byte = 15
     }
 }

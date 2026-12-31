@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Plaintext or decrypted operational order payload.
@@ -268,8 +269,162 @@ func (rcv *ORDPayload) Note() []byte {
 }
 
 /// Optional human-readable rationale or instructor note.
+/// Requested firing/engagement posture for the commanded unit.
+func (rcv *ORDPayload) STANCE() ordTacticalStance {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return ordTacticalStance(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *ORDPayload) Stance() ordTacticalStance {
+	return rcv.STANCE()
+}
+
+/// Requested firing/engagement posture for the commanded unit.
+func (rcv *ORDPayload) MutateSTANCE(n ordTacticalStance) bool {
+	return rcv._tab.MutateInt8Slot(20, int8(n))
+}
+
+func (rcv *ORDPayload) MutateStance(n ordTacticalStance) bool {
+	return rcv.MutateSTANCE(n)
+}
+
+/// Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE).
+func (rcv *ORDPayload) NUCLEAR_AUTHORIZED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *ORDPayload) NuclearAuthorized() bool {
+	return rcv.NUCLEAR_AUTHORIZED()
+}
+
+/// Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE).
+func (rcv *ORDPayload) MutateNUCLEAR_AUTHORIZED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(22, n)
+}
+
+func (rcv *ORDPayload) MutateNuclearAuthorized(n bool) bool {
+	return rcv.MutateNUCLEAR_AUTHORIZED(n)
+}
+
+/// Target waypoint latitude in degrees north (NaN when not stated).
+func (rcv *ORDPayload) WAYPOINT_LAT_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ORDPayload) WaypointLatDeg() float64 {
+	return rcv.WAYPOINT_LAT_DEG()
+}
+
+/// Target waypoint latitude in degrees north (NaN when not stated).
+func (rcv *ORDPayload) MutateWAYPOINT_LAT_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(24, n)
+}
+
+func (rcv *ORDPayload) MutateWaypointLatDeg(n float64) bool {
+	return rcv.MutateWAYPOINT_LAT_DEG(n)
+}
+
+/// Target waypoint longitude in degrees east (NaN when not stated).
+func (rcv *ORDPayload) WAYPOINT_LON_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ORDPayload) WaypointLonDeg() float64 {
+	return rcv.WAYPOINT_LON_DEG()
+}
+
+/// Target waypoint longitude in degrees east (NaN when not stated).
+func (rcv *ORDPayload) MutateWAYPOINT_LON_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(26, n)
+}
+
+func (rcv *ORDPayload) MutateWaypointLonDeg(n float64) bool {
+	return rcv.MutateWAYPOINT_LON_DEG(n)
+}
+
+/// Target waypoint altitude above body ellipsoid in meters (NaN when not stated).
+func (rcv *ORDPayload) WAYPOINT_ALT_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ORDPayload) WaypointAltM() float64 {
+	return rcv.WAYPOINT_ALT_M()
+}
+
+/// Target waypoint altitude above body ellipsoid in meters (NaN when not stated).
+func (rcv *ORDPayload) MutateWAYPOINT_ALT_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(28, n)
+}
+
+func (rcv *ORDPayload) MutateWaypointAltM(n float64) bool {
+	return rcv.MutateWAYPOINT_ALT_M(n)
+}
+
+/// Patrol orbit or surface loop radius in meters (NaN when not stated).
+func (rcv *ORDPayload) PATROL_RADIUS_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ORDPayload) PatrolRadiusM() float64 {
+	return rcv.PATROL_RADIUS_M()
+}
+
+/// Patrol orbit or surface loop radius in meters (NaN when not stated).
+func (rcv *ORDPayload) MutatePATROL_RADIUS_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(30, n)
+}
+
+func (rcv *ORDPayload) MutatePatrolRadiusM(n float64) bool {
+	return rcv.MutatePATROL_RADIUS_M(n)
+}
+
+/// Selected weapon station index on the acting unit (-1 = automatic / primary).
+func (rcv *ORDPayload) WEAPON_SLOT() int16 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.GetInt16(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *ORDPayload) WeaponSlot() int16 {
+	return rcv.WEAPON_SLOT()
+}
+
+/// Selected weapon station index on the acting unit (-1 = automatic / primary).
+func (rcv *ORDPayload) MutateWEAPON_SLOT(n int16) bool {
+	return rcv._tab.MutateInt16Slot(32, n)
+}
+
+func (rcv *ORDPayload) MutateWeaponSlot(n int16) bool {
+	return rcv.MutateWEAPON_SLOT(n)
+}
+
 func ORDPayloadStart(builder *flatbuffers.Builder) {
-	builder.StartObject(8)
+	builder.StartObject(15)
 }
 func ORDPayloadAddTARGET_ENTITY_ID(builder *flatbuffers.Builder, TARGET_ENTITY_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(TARGET_ENTITY_ID), 0)
@@ -336,6 +491,48 @@ func ORDPayloadAddNOTE(builder *flatbuffers.Builder, NOTE flatbuffers.UOffsetT) 
 }
 func ORDPayloadAddNote(builder *flatbuffers.Builder, NOTE flatbuffers.UOffsetT) {
 	ORDPayloadAddNOTE(builder, NOTE)
+}
+func ORDPayloadAddSTANCE(builder *flatbuffers.Builder, STANCE ordTacticalStance) {
+	builder.PrependInt8Slot(8, int8(STANCE), 0)
+}
+func ORDPayloadAddStance(builder *flatbuffers.Builder, STANCE ordTacticalStance) {
+	ORDPayloadAddSTANCE(builder, STANCE)
+}
+func ORDPayloadAddNUCLEAR_AUTHORIZED(builder *flatbuffers.Builder, NUCLEAR_AUTHORIZED bool) {
+	builder.PrependBoolSlot(9, NUCLEAR_AUTHORIZED, false)
+}
+func ORDPayloadAddNuclearAuthorized(builder *flatbuffers.Builder, NUCLEAR_AUTHORIZED bool) {
+	ORDPayloadAddNUCLEAR_AUTHORIZED(builder, NUCLEAR_AUTHORIZED)
+}
+func ORDPayloadAddWAYPOINT_LAT_DEG(builder *flatbuffers.Builder, WAYPOINT_LAT_DEG float64) {
+	builder.PrependFloat64Slot(10, WAYPOINT_LAT_DEG, float64(math.NaN()))
+}
+func ORDPayloadAddWaypointLatDeg(builder *flatbuffers.Builder, WAYPOINT_LAT_DEG float64) {
+	ORDPayloadAddWAYPOINT_LAT_DEG(builder, WAYPOINT_LAT_DEG)
+}
+func ORDPayloadAddWAYPOINT_LON_DEG(builder *flatbuffers.Builder, WAYPOINT_LON_DEG float64) {
+	builder.PrependFloat64Slot(11, WAYPOINT_LON_DEG, float64(math.NaN()))
+}
+func ORDPayloadAddWaypointLonDeg(builder *flatbuffers.Builder, WAYPOINT_LON_DEG float64) {
+	ORDPayloadAddWAYPOINT_LON_DEG(builder, WAYPOINT_LON_DEG)
+}
+func ORDPayloadAddWAYPOINT_ALT_M(builder *flatbuffers.Builder, WAYPOINT_ALT_M float64) {
+	builder.PrependFloat64Slot(12, WAYPOINT_ALT_M, float64(math.NaN()))
+}
+func ORDPayloadAddWaypointAltM(builder *flatbuffers.Builder, WAYPOINT_ALT_M float64) {
+	ORDPayloadAddWAYPOINT_ALT_M(builder, WAYPOINT_ALT_M)
+}
+func ORDPayloadAddPATROL_RADIUS_M(builder *flatbuffers.Builder, PATROL_RADIUS_M float64) {
+	builder.PrependFloat64Slot(13, PATROL_RADIUS_M, float64(math.NaN()))
+}
+func ORDPayloadAddPatrolRadiusM(builder *flatbuffers.Builder, PATROL_RADIUS_M float64) {
+	ORDPayloadAddPATROL_RADIUS_M(builder, PATROL_RADIUS_M)
+}
+func ORDPayloadAddWEAPON_SLOT(builder *flatbuffers.Builder, WEAPON_SLOT int16) {
+	builder.PrependInt16Slot(14, WEAPON_SLOT, -1)
+}
+func ORDPayloadAddWeaponSlot(builder *flatbuffers.Builder, WEAPON_SLOT int16) {
+	ORDPayloadAddWEAPON_SLOT(builder, WEAPON_SLOT)
 }
 func ORDPayloadEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

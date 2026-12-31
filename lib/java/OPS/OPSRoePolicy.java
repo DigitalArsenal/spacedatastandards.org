@@ -59,6 +59,14 @@ public final class OPSRoePolicy extends com.google.flatbuffers.Table {
    * True when every turn's deterministic adjudication requires a signed $XRC execution receipt.
    */
   public boolean REQUIRE_EXECUTION_RECEIPT() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : true; }
+  /**
+   * Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized.
+   */
+  public boolean ALLOW_NUCLEAR() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Whether EVA ground trooper squads participate in surface engagements.
+   */
+  public boolean ALLOW_GROUND_TROOPERS() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : true; }
 
   public static int createOPSRoePolicy(FlatBufferBuilder builder,
       boolean ALLOW_KINETIC_DEBRIS,
@@ -68,10 +76,14 @@ public final class OPSRoePolicy extends com.google.flatbuffers.Table {
       boolean REQUIRE_COVARIANCE_GATE,
       double MAX_TURN_DELTA_V_MPS,
       long TRAFFIC_PADDING_BYTES,
-      boolean REQUIRE_EXECUTION_RECEIPT) {
-    builder.startTable(8);
+      boolean REQUIRE_EXECUTION_RECEIPT,
+      boolean ALLOW_NUCLEAR,
+      boolean ALLOW_GROUND_TROOPERS) {
+    builder.startTable(10);
     OPSRoePolicy.addMaxTurnDeltaVMps(builder, MAX_TURN_DELTA_V_MPS);
     OPSRoePolicy.addTrafficPaddingBytes(builder, TRAFFIC_PADDING_BYTES);
+    OPSRoePolicy.addAllowGroundTroopers(builder, ALLOW_GROUND_TROOPERS);
+    OPSRoePolicy.addAllowNuclear(builder, ALLOW_NUCLEAR);
     OPSRoePolicy.addRequireExecutionReceipt(builder, REQUIRE_EXECUTION_RECEIPT);
     OPSRoePolicy.addRequireCovarianceGate(builder, REQUIRE_COVARIANCE_GATE);
     OPSRoePolicy.addAllowCyberDisruption(builder, ALLOW_CYBER_DISRUPTION);
@@ -81,7 +93,7 @@ public final class OPSRoePolicy extends com.google.flatbuffers.Table {
     return OPSRoePolicy.endOPSRoePolicy(builder);
   }
 
-  public static void startOPSRoePolicy(FlatBufferBuilder builder) { builder.startTable(8); }
+  public static void startOPSRoePolicy(FlatBufferBuilder builder) { builder.startTable(10); }
   public static void addAllowKineticDebris(FlatBufferBuilder builder, boolean ALLOW_KINETIC_DEBRIS) { builder.addBoolean(0, ALLOW_KINETIC_DEBRIS, true); }
   public static void addAllowDirectedEnergy(FlatBufferBuilder builder, boolean ALLOW_DIRECTED_ENERGY) { builder.addBoolean(1, ALLOW_DIRECTED_ENERGY, true); }
   public static void addAllowRfEw(FlatBufferBuilder builder, boolean ALLOW_RF_EW) { builder.addBoolean(2, ALLOW_RF_EW, true); }
@@ -90,6 +102,8 @@ public final class OPSRoePolicy extends com.google.flatbuffers.Table {
   public static void addMaxTurnDeltaVMps(FlatBufferBuilder builder, double MAX_TURN_DELTA_V_MPS) { builder.addDouble(5, MAX_TURN_DELTA_V_MPS, 0.0); }
   public static void addTrafficPaddingBytes(FlatBufferBuilder builder, long TRAFFIC_PADDING_BYTES) { builder.addInt(6, (int) TRAFFIC_PADDING_BYTES, (int) 0L); }
   public static void addRequireExecutionReceipt(FlatBufferBuilder builder, boolean REQUIRE_EXECUTION_RECEIPT) { builder.addBoolean(7, REQUIRE_EXECUTION_RECEIPT, true); }
+  public static void addAllowNuclear(FlatBufferBuilder builder, boolean ALLOW_NUCLEAR) { builder.addBoolean(8, ALLOW_NUCLEAR, false); }
+  public static void addAllowGroundTroopers(FlatBufferBuilder builder, boolean ALLOW_GROUND_TROOPERS) { builder.addBoolean(9, ALLOW_GROUND_TROOPERS, true); }
   public static int endOPSRoePolicy(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

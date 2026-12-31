@@ -9,11 +9,11 @@ extern crate alloc;
 pub const ENUM_MIN_SITE_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_SITE_TYPE: i8 = 41;
+pub const ENUM_MAX_SITE_TYPE: i8 = 46;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_SITE_TYPE: [SiteType; 42] = [
+pub const ENUM_VALUES_SITE_TYPE: [SiteType; 47] = [
     SiteType::LAUNCH_SITE,
     SiteType::OBSERVATION_STATION,
     SiteType::HOBBYIST_OBSERVER,
@@ -56,6 +56,11 @@ pub const ENUM_VALUES_SITE_TYPE: [SiteType; 42] = [
     SiteType::MISSILE_GARRISON,
     SiteType::ABM_DEFENSE_SITE,
     SiteType::NAVAL_BASE,
+    SiteType::MASS_DRIVER,
+    SiteType::SOLAR_FIELD,
+    SiteType::FISSION_REACTOR,
+    SiteType::ISRU_PLANT,
+    SiteType::RADAR_DOME,
 ];
 
 /// Enum for the type of site
@@ -133,9 +138,19 @@ impl SiteType {
     pub const ABM_DEFENSE_SITE: Self = Self(40);
     /// A military naval base or surface fleet port
     pub const NAVAL_BASE: Self = Self(41);
+    /// An electromagnetic mass driver launch track
+    pub const MASS_DRIVER: Self = Self(42);
+    /// A modular photovoltaic solar panel array field
+    pub const SOLAR_FIELD: Self = Self(43);
+    /// A surface fission reactor and thermal radiator power station
+    pub const FISSION_REACTOR: Self = Self(44);
+    /// An in-situ resource utilization propellant production and cryo storage plant
+    pub const ISRU_PLANT: Self = Self(45);
+    /// A phased-array radar tracking or deep-space communications dome
+    pub const RADAR_DOME: Self = Self(46);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 41;
+    pub const ENUM_MAX: i8 = 46;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::LAUNCH_SITE,
         Self::OBSERVATION_STATION,
@@ -179,6 +194,11 @@ impl SiteType {
         Self::MISSILE_GARRISON,
         Self::ABM_DEFENSE_SITE,
         Self::NAVAL_BASE,
+        Self::MASS_DRIVER,
+        Self::SOLAR_FIELD,
+        Self::FISSION_REACTOR,
+        Self::ISRU_PLANT,
+        Self::RADAR_DOME,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -226,6 +246,11 @@ impl SiteType {
             Self::MISSILE_GARRISON => Some("MISSILE_GARRISON"),
             Self::ABM_DEFENSE_SITE => Some("ABM_DEFENSE_SITE"),
             Self::NAVAL_BASE => Some("NAVAL_BASE"),
+            Self::MASS_DRIVER => Some("MASS_DRIVER"),
+            Self::SOLAR_FIELD => Some("SOLAR_FIELD"),
+            Self::FISSION_REACTOR => Some("FISSION_REACTOR"),
+            Self::ISRU_PLANT => Some("ISRU_PLANT"),
+            Self::RADAR_DOME => Some("RADAR_DOME"),
             _ => None,
         }
     }
@@ -286,6 +311,115 @@ impl<'a> ::flatbuffers::Verifiable for SiteType {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for SiteType {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SIT_DEPENDENCY_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SIT_DEPENDENCY_KIND: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SIT_DEPENDENCY_KIND: [sitDependencyKind; 5] = [
+    sitDependencyKind::UNSPECIFIED,
+    sitDependencyKind::POWER_BUS,
+    sitDependencyKind::COMMS_UPLINK,
+    sitDependencyKind::PROPELLANT_FEED,
+    sitDependencyKind::FIRE_CONTROL_TRACK,
+];
+
+/// Functional infrastructure dependency class linking a consumer site to a provider site.
+/// Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct sitDependencyKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl sitDependencyKind {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const POWER_BUS: Self = Self(1);
+    pub const COMMS_UPLINK: Self = Self(2);
+    pub const PROPELLANT_FEED: Self = Self(3);
+    pub const FIRE_CONTROL_TRACK: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::POWER_BUS,
+        Self::COMMS_UPLINK,
+        Self::PROPELLANT_FEED,
+        Self::FIRE_CONTROL_TRACK,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::POWER_BUS => Some("POWER_BUS"),
+            Self::COMMS_UPLINK => Some("COMMS_UPLINK"),
+            Self::PROPELLANT_FEED => Some("PROPELLANT_FEED"),
+            Self::FIRE_CONTROL_TRACK => Some("FIRE_CONTROL_TRACK"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for sitDependencyKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for sitDependencyKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for sitDependencyKind {
+    type Output = sitDependencyKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for sitDependencyKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for sitDependencyKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for sitDependencyKind {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_SITE_LIFECYCLE_STATUS: i8 = 0;
@@ -1011,6 +1145,226 @@ impl<'a> ::flatbuffers::Verifiable for SiteMobilityType {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for SiteMobilityType {}
+
+pub enum SITDependencyLinkOffset {}
+
+/// Directed operational dependency from this site onto another infrastructure site.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SITDependencyLink<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SITDependencyLink<'a> {
+    type Inner = SITDependencyLink<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SITDependencyLink<'a> {
+    pub const VT_PROVIDER_SITE_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_DEPENDENCY_KIND: ::flatbuffers::VOffsetT = 6;
+    pub const VT_MIN_POWER_KW: ::flatbuffers::VOffsetT = 8;
+    pub const VT_REQUIRED_FOR_OPS: ::flatbuffers::VOffsetT = 10;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SITDependencyLink { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SITDependencyLinkArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SITDependencyLink<'bldr>> {
+        let mut builder = SITDependencyLinkBuilder::new(_fbb);
+        builder.add_MIN_POWER_KW(args.MIN_POWER_KW);
+        if let Some(x) = args.PROVIDER_SITE_ID { builder.add_PROVIDER_SITE_ID(x); }
+        builder.add_REQUIRED_FOR_OPS(args.REQUIRED_FOR_OPS);
+        builder.add_DEPENDENCY_KIND(args.DEPENDENCY_KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SITDependencyLinkT {
+        let PROVIDER_SITE_ID = self.PROVIDER_SITE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DEPENDENCY_KIND = self.DEPENDENCY_KIND();
+        let MIN_POWER_KW = self.MIN_POWER_KW();
+        let REQUIRED_FOR_OPS = self.REQUIRED_FOR_OPS();
+        SITDependencyLinkT {
+            PROVIDER_SITE_ID,
+            DEPENDENCY_KIND,
+            MIN_POWER_KW,
+            REQUIRED_FOR_OPS,
+        }
+    }
+
+    /// Canonical site identifier ($SIT.ID) of the upstream provider facility.
+    #[inline]
+    pub fn PROVIDER_SITE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SITDependencyLink::VT_PROVIDER_SITE_ID, None)}
+    }
+
+    /// Functional link class.
+    #[inline]
+    pub fn DEPENDENCY_KIND(&self) -> sitDependencyKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<sitDependencyKind>(SITDependencyLink::VT_DEPENDENCY_KIND, Some(sitDependencyKind::POWER_BUS)).unwrap()}
+    }
+
+    /// Minimum required electrical power from this provider in kW (NaN when not power-bound).
+    #[inline]
+    pub fn MIN_POWER_KW(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SITDependencyLink::VT_MIN_POWER_KW, Some(f64::NAN)).unwrap()}
+    }
+
+    /// True when losing this provider disables or degrades primary operations.
+    #[inline]
+    pub fn REQUIRED_FOR_OPS(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(SITDependencyLink::VT_REQUIRED_FOR_OPS, Some(true)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SITDependencyLink<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROVIDER_SITE_ID", Self::VT_PROVIDER_SITE_ID, false)?
+            .visit_field::<sitDependencyKind>("DEPENDENCY_KIND", Self::VT_DEPENDENCY_KIND, false)?
+            .visit_field::<f64>("MIN_POWER_KW", Self::VT_MIN_POWER_KW, false)?
+            .visit_field::<bool>("REQUIRED_FOR_OPS", Self::VT_REQUIRED_FOR_OPS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SITDependencyLinkArgs<'a> {
+    pub PROVIDER_SITE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DEPENDENCY_KIND: sitDependencyKind,
+    pub MIN_POWER_KW: f64,
+    pub REQUIRED_FOR_OPS: bool,
+}
+
+impl<'a> Default for SITDependencyLinkArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SITDependencyLinkArgs {
+            PROVIDER_SITE_ID: None,
+            DEPENDENCY_KIND: sitDependencyKind::POWER_BUS,
+            MIN_POWER_KW: f64::NAN,
+            REQUIRED_FOR_OPS: true,
+        }
+    }
+}
+
+pub struct SITDependencyLinkBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SITDependencyLinkBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_PROVIDER_SITE_ID(&mut self, PROVIDER_SITE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SITDependencyLink::VT_PROVIDER_SITE_ID, PROVIDER_SITE_ID);
+    }
+
+    #[inline]
+    pub fn add_DEPENDENCY_KIND(&mut self, DEPENDENCY_KIND: sitDependencyKind) {
+        self.fbb_.push_slot::<sitDependencyKind>(SITDependencyLink::VT_DEPENDENCY_KIND, DEPENDENCY_KIND, sitDependencyKind::POWER_BUS);
+    }
+
+    #[inline]
+    pub fn add_MIN_POWER_KW(&mut self, MIN_POWER_KW: f64) {
+        self.fbb_.push_slot::<f64>(SITDependencyLink::VT_MIN_POWER_KW, MIN_POWER_KW, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_REQUIRED_FOR_OPS(&mut self, REQUIRED_FOR_OPS: bool) {
+        self.fbb_.push_slot::<bool>(SITDependencyLink::VT_REQUIRED_FOR_OPS, REQUIRED_FOR_OPS, true);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SITDependencyLinkBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SITDependencyLinkBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SITDependencyLink<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SITDependencyLink<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SITDependencyLink");
+        ds.field("PROVIDER_SITE_ID", &self.PROVIDER_SITE_ID());
+        ds.field("DEPENDENCY_KIND", &self.DEPENDENCY_KIND());
+        ds.field("MIN_POWER_KW", &self.MIN_POWER_KW());
+        ds.field("REQUIRED_FOR_OPS", &self.REQUIRED_FOR_OPS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SITDependencyLinkT {
+    pub PROVIDER_SITE_ID: Option<alloc::string::String>,
+    pub DEPENDENCY_KIND: sitDependencyKind,
+    pub MIN_POWER_KW: f64,
+    pub REQUIRED_FOR_OPS: bool,
+}
+
+impl Default for SITDependencyLinkT {
+    fn default() -> Self {
+        Self {
+            PROVIDER_SITE_ID: None,
+            DEPENDENCY_KIND: sitDependencyKind::POWER_BUS,
+            MIN_POWER_KW: f64::NAN,
+            REQUIRED_FOR_OPS: true,
+        }
+    }
+}
+
+impl SITDependencyLinkT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SITDependencyLink<'b>> {
+        let PROVIDER_SITE_ID = self.PROVIDER_SITE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DEPENDENCY_KIND = self.DEPENDENCY_KIND;
+        let MIN_POWER_KW = self.MIN_POWER_KW;
+        let REQUIRED_FOR_OPS = self.REQUIRED_FOR_OPS;
+        SITDependencyLink::create(_fbb, &SITDependencyLinkArgs{
+            PROVIDER_SITE_ID,
+            DEPENDENCY_KIND,
+            MIN_POWER_KW,
+            REQUIRED_FOR_OPS,
+        })
+    }
+}
 
 pub enum SITCitationOffset {}
 
@@ -4320,6 +4674,9 @@ impl<'a> SIT<'a> {
     pub const VT_MAX_SUBARRAY_COUNT: ::flatbuffers::VOffsetT = 96;
     pub const VT_ASSET_INVENTORY: ::flatbuffers::VOffsetT = 98;
     pub const VT_LAUNCH_PAD_SPEC: ::flatbuffers::VOffsetT = 100;
+    pub const VT_POWER_OUTPUT_KW: ::flatbuffers::VOffsetT = 102;
+    pub const VT_POWER_DEMAND_KW: ::flatbuffers::VOffsetT = 104;
+    pub const VT_DEPENDENCY_LINKS: ::flatbuffers::VOffsetT = 106;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -4332,6 +4689,9 @@ impl<'a> SIT<'a> {
         args: &'args SITArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SIT<'bldr>> {
         let mut builder = SITBuilder::new(_fbb);
+        builder.add_POWER_DEMAND_KW(args.POWER_DEMAND_KW);
+        builder.add_POWER_OUTPUT_KW(args.POWER_OUTPUT_KW);
+        if let Some(x) = args.DEPENDENCY_LINKS { builder.add_DEPENDENCY_LINKS(x); }
         if let Some(x) = args.LAUNCH_PAD_SPEC { builder.add_LAUNCH_PAD_SPEC(x); }
         if let Some(x) = args.ASSET_INVENTORY { builder.add_ASSET_INVENTORY(x); }
         builder.add_ARRAY_ELEMENT_COUNT(args.ARRAY_ELEMENT_COUNT);
@@ -4512,6 +4872,11 @@ impl<'a> SIT<'a> {
         let LAUNCH_PAD_SPEC = self.LAUNCH_PAD_SPEC().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let POWER_OUTPUT_KW = self.POWER_OUTPUT_KW();
+        let POWER_DEMAND_KW = self.POWER_DEMAND_KW();
+        let DEPENDENCY_LINKS = self.DEPENDENCY_LINKS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         SITT {
             ID,
             NAME,
@@ -4562,6 +4927,9 @@ impl<'a> SIT<'a> {
             MAX_SUBARRAY_COUNT,
             ASSET_INVENTORY,
             LAUNCH_PAD_SPEC,
+            POWER_OUTPUT_KW,
+            POWER_DEMAND_KW,
+            DEPENDENCY_LINKS,
         }
     }
 
@@ -5025,6 +5393,33 @@ impl<'a> SIT<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SITLaunchPadSpec>>(SIT::VT_LAUNCH_PAD_SPEC, None)}
     }
+
+    /// Rated electrical power generation capacity in kW (NaN when not a power source or not stated).
+    #[inline]
+    pub fn POWER_OUTPUT_KW(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SIT::VT_POWER_OUTPUT_KW, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Nominal electrical power demand required for full operation in kW (NaN when not stated).
+    #[inline]
+    pub fn POWER_DEMAND_KW(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SIT::VT_POWER_DEMAND_KW, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
+    #[inline]
+    pub fn DEPENDENCY_LINKS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SITDependencyLink<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SITDependencyLink>>>>(SIT::VT_DEPENDENCY_LINKS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SIT<'_> {
@@ -5082,6 +5477,9 @@ impl ::flatbuffers::Verifiable for SIT<'_> {
             .visit_field::<u16>("MAX_SUBARRAY_COUNT", Self::VT_MAX_SUBARRAY_COUNT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SITAssetInventory>>>>("ASSET_INVENTORY", Self::VT_ASSET_INVENTORY, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<SITLaunchPadSpec>>("LAUNCH_PAD_SPEC", Self::VT_LAUNCH_PAD_SPEC, false)?
+            .visit_field::<f64>("POWER_OUTPUT_KW", Self::VT_POWER_OUTPUT_KW, false)?
+            .visit_field::<f64>("POWER_DEMAND_KW", Self::VT_POWER_DEMAND_KW, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SITDependencyLink>>>>("DEPENDENCY_LINKS", Self::VT_DEPENDENCY_LINKS, false)?
             .finish();
         Ok(())
     }
@@ -5137,6 +5535,9 @@ pub struct SITArgs<'a> {
     pub MAX_SUBARRAY_COUNT: u16,
     pub ASSET_INVENTORY: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SITAssetInventory<'a>>>>>,
     pub LAUNCH_PAD_SPEC: Option<::flatbuffers::WIPOffset<SITLaunchPadSpec<'a>>>,
+    pub POWER_OUTPUT_KW: f64,
+    pub POWER_DEMAND_KW: f64,
+    pub DEPENDENCY_LINKS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SITDependencyLink<'a>>>>>,
 }
 
 impl<'a> Default for SITArgs<'a> {
@@ -5192,6 +5593,9 @@ impl<'a> Default for SITArgs<'a> {
             MAX_SUBARRAY_COUNT: 0,
             ASSET_INVENTORY: None,
             LAUNCH_PAD_SPEC: None,
+            POWER_OUTPUT_KW: f64::NAN,
+            POWER_DEMAND_KW: f64::NAN,
+            DEPENDENCY_LINKS: None,
         }
     }
 }
@@ -5448,6 +5852,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SITBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_POWER_OUTPUT_KW(&mut self, POWER_OUTPUT_KW: f64) {
+        self.fbb_.push_slot::<f64>(SIT::VT_POWER_OUTPUT_KW, POWER_OUTPUT_KW, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_POWER_DEMAND_KW(&mut self, POWER_DEMAND_KW: f64) {
+        self.fbb_.push_slot::<f64>(SIT::VT_POWER_DEMAND_KW, POWER_DEMAND_KW, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DEPENDENCY_LINKS(&mut self, DEPENDENCY_LINKS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<SITDependencyLink<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SIT::VT_DEPENDENCY_LINKS, DEPENDENCY_LINKS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SITBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SITBuilder {
@@ -5515,6 +5934,9 @@ impl ::core::fmt::Debug for SIT<'_> {
         ds.field("MAX_SUBARRAY_COUNT", &self.MAX_SUBARRAY_COUNT());
         ds.field("ASSET_INVENTORY", &self.ASSET_INVENTORY());
         ds.field("LAUNCH_PAD_SPEC", &self.LAUNCH_PAD_SPEC());
+        ds.field("POWER_OUTPUT_KW", &self.POWER_OUTPUT_KW());
+        ds.field("POWER_DEMAND_KW", &self.POWER_DEMAND_KW());
+        ds.field("DEPENDENCY_LINKS", &self.DEPENDENCY_LINKS());
         ds.finish()
     }
 }
@@ -5571,6 +5993,9 @@ pub struct SITT {
     pub MAX_SUBARRAY_COUNT: u16,
     pub ASSET_INVENTORY: Option<alloc::vec::Vec<SITAssetInventoryT>>,
     pub LAUNCH_PAD_SPEC: Option<alloc::boxed::Box<SITLaunchPadSpecT>>,
+    pub POWER_OUTPUT_KW: f64,
+    pub POWER_DEMAND_KW: f64,
+    pub DEPENDENCY_LINKS: Option<alloc::vec::Vec<SITDependencyLinkT>>,
 }
 
 impl Default for SITT {
@@ -5625,6 +6050,9 @@ impl Default for SITT {
             MAX_SUBARRAY_COUNT: 0,
             ASSET_INVENTORY: None,
             LAUNCH_PAD_SPEC: None,
+            POWER_OUTPUT_KW: f64::NAN,
+            POWER_DEMAND_KW: f64::NAN,
+            DEPENDENCY_LINKS: None,
         }
     }
 }
@@ -5761,6 +6189,11 @@ impl SITT {
         let LAUNCH_PAD_SPEC = self.LAUNCH_PAD_SPEC.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let POWER_OUTPUT_KW = self.POWER_OUTPUT_KW;
+        let POWER_DEMAND_KW = self.POWER_DEMAND_KW;
+        let DEPENDENCY_LINKS = self.DEPENDENCY_LINKS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         SIT::create(_fbb, &SITArgs{
             ID,
             NAME,
@@ -5811,6 +6244,9 @@ impl SITT {
             MAX_SUBARRAY_COUNT,
             ASSET_INVENTORY,
             LAUNCH_PAD_SPEC,
+            POWER_OUTPUT_KW,
+            POWER_DEMAND_KW,
+            DEPENDENCY_LINKS,
         })
     }
 }

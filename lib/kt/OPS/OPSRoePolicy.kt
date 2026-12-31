@@ -93,6 +93,22 @@ class OPSRoePolicy : Table() {
             val o = __offset(18)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else true
         }
+    /**
+     * Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized.
+     */
+    val allowNuclear : Boolean
+        get() {
+            val o = __offset(20)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Whether EVA ground trooper squads participate in surface engagements.
+     */
+    val allowGroundTroopers : Boolean
+        get() {
+            val o = __offset(22)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else true
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOPSRoePolicy(_bb: ByteBuffer): OPSRoePolicy = getRootAsOPSRoePolicy(_bb, OPSRoePolicy())
@@ -100,10 +116,12 @@ class OPSRoePolicy : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createOPSRoePolicy(builder: FlatBufferBuilder, allowKineticDebris: Boolean, allowDirectedEnergy: Boolean, allowRfEw: Boolean, allowCyberDisruption: Boolean, requireCovarianceGate: Boolean, maxTurnDeltaVMps: Double, trafficPaddingBytes: UInt, requireExecutionReceipt: Boolean) : Int {
-            builder.startTable(8)
+        fun createOPSRoePolicy(builder: FlatBufferBuilder, allowKineticDebris: Boolean, allowDirectedEnergy: Boolean, allowRfEw: Boolean, allowCyberDisruption: Boolean, requireCovarianceGate: Boolean, maxTurnDeltaVMps: Double, trafficPaddingBytes: UInt, requireExecutionReceipt: Boolean, allowNuclear: Boolean, allowGroundTroopers: Boolean) : Int {
+            builder.startTable(10)
             addMAXTURNDELTAVMPS(builder, maxTurnDeltaVMps)
             addTRAFFICPADDINGBYTES(builder, trafficPaddingBytes)
+            addALLOWGROUNDTROOPERS(builder, allowGroundTroopers)
+            addALLOWNUCLEAR(builder, allowNuclear)
             addREQUIREEXECUTIONRECEIPT(builder, requireExecutionReceipt)
             addREQUIRECOVARIANCEGATE(builder, requireCovarianceGate)
             addALLOWCYBERDISRUPTION(builder, allowCyberDisruption)
@@ -112,7 +130,7 @@ class OPSRoePolicy : Table() {
             addALLOWKINETICDEBRIS(builder, allowKineticDebris)
             return endOPSRoePolicy(builder)
         }
-        fun startOPSRoePolicy(builder: FlatBufferBuilder) = builder.startTable(8)
+        fun startOPSRoePolicy(builder: FlatBufferBuilder) = builder.startTable(10)
         fun addALLOWKINETICDEBRIS(builder: FlatBufferBuilder, allowKineticDebris: Boolean) = builder.addBoolean(0, allowKineticDebris, true)
         fun addALLOWDIRECTEDENERGY(builder: FlatBufferBuilder, allowDirectedEnergy: Boolean) = builder.addBoolean(1, allowDirectedEnergy, true)
         fun addALLOWRFEW(builder: FlatBufferBuilder, allowRfEw: Boolean) = builder.addBoolean(2, allowRfEw, true)
@@ -121,6 +139,8 @@ class OPSRoePolicy : Table() {
         fun addMAXTURNDELTAVMPS(builder: FlatBufferBuilder, maxTurnDeltaVMps: Double) = builder.addDouble(5, maxTurnDeltaVMps, 0.0)
         fun addTRAFFICPADDINGBYTES(builder: FlatBufferBuilder, trafficPaddingBytes: UInt) = builder.addInt(6, trafficPaddingBytes.toInt(), 0)
         fun addREQUIREEXECUTIONRECEIPT(builder: FlatBufferBuilder, requireExecutionReceipt: Boolean) = builder.addBoolean(7, requireExecutionReceipt, true)
+        fun addALLOWNUCLEAR(builder: FlatBufferBuilder, allowNuclear: Boolean) = builder.addBoolean(8, allowNuclear, false)
+        fun addALLOWGROUNDTROOPERS(builder: FlatBufferBuilder, allowGroundTroopers: Boolean) = builder.addBoolean(9, allowGroundTroopers, true)
         fun endOPSRoePolicy(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

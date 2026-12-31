@@ -153,8 +153,64 @@ class ORDPayload(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Requested firing/engagement posture for the commanded unit.
+    # ORDPayload
+    def STANCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE).
+    # ORDPayload
+    def NUCLEAR_AUTHORIZED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Target waypoint latitude in degrees north (NaN when not stated).
+    # ORDPayload
+    def WAYPOINT_LAT_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Target waypoint longitude in degrees east (NaN when not stated).
+    # ORDPayload
+    def WAYPOINT_LON_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Target waypoint altitude above body ellipsoid in meters (NaN when not stated).
+    # ORDPayload
+    def WAYPOINT_ALT_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Patrol orbit or surface loop radius in meters (NaN when not stated).
+    # ORDPayload
+    def PATROL_RADIUS_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Selected weapon station index on the acting unit (-1 = automatic / primary).
+    # ORDPayload
+    def WEAPON_SLOT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int16Flags, o + self._tab.Pos)
+        return -1
+
 def ORDPayloadStart(builder):
-    builder.StartObject(8)
+    builder.StartObject(15)
 
 def Start(builder):
     ORDPayloadStart(builder)
@@ -255,6 +311,48 @@ def ORDPayloadAddNOTE(builder, NOTE):
 def AddNOTE(builder, NOTE):
     ORDPayloadAddNOTE(builder, NOTE)
 
+def ORDPayloadAddSTANCE(builder, STANCE):
+    builder.PrependInt8Slot(8, STANCE, 0)
+
+def AddSTANCE(builder, STANCE):
+    ORDPayloadAddSTANCE(builder, STANCE)
+
+def ORDPayloadAddNUCLEAR_AUTHORIZED(builder, NUCLEAR_AUTHORIZED):
+    builder.PrependBoolSlot(9, NUCLEAR_AUTHORIZED, 0)
+
+def AddNUCLEAR_AUTHORIZED(builder, NUCLEAR_AUTHORIZED):
+    ORDPayloadAddNUCLEAR_AUTHORIZED(builder, NUCLEAR_AUTHORIZED)
+
+def ORDPayloadAddWAYPOINT_LAT_DEG(builder, WAYPOINT_LAT_DEG):
+    builder.PrependFloat64Slot(10, WAYPOINT_LAT_DEG, float('nan'))
+
+def AddWAYPOINT_LAT_DEG(builder, WAYPOINT_LAT_DEG):
+    ORDPayloadAddWAYPOINT_LAT_DEG(builder, WAYPOINT_LAT_DEG)
+
+def ORDPayloadAddWAYPOINT_LON_DEG(builder, WAYPOINT_LON_DEG):
+    builder.PrependFloat64Slot(11, WAYPOINT_LON_DEG, float('nan'))
+
+def AddWAYPOINT_LON_DEG(builder, WAYPOINT_LON_DEG):
+    ORDPayloadAddWAYPOINT_LON_DEG(builder, WAYPOINT_LON_DEG)
+
+def ORDPayloadAddWAYPOINT_ALT_M(builder, WAYPOINT_ALT_M):
+    builder.PrependFloat64Slot(12, WAYPOINT_ALT_M, float('nan'))
+
+def AddWAYPOINT_ALT_M(builder, WAYPOINT_ALT_M):
+    ORDPayloadAddWAYPOINT_ALT_M(builder, WAYPOINT_ALT_M)
+
+def ORDPayloadAddPATROL_RADIUS_M(builder, PATROL_RADIUS_M):
+    builder.PrependFloat64Slot(13, PATROL_RADIUS_M, float('nan'))
+
+def AddPATROL_RADIUS_M(builder, PATROL_RADIUS_M):
+    ORDPayloadAddPATROL_RADIUS_M(builder, PATROL_RADIUS_M)
+
+def ORDPayloadAddWEAPON_SLOT(builder, WEAPON_SLOT):
+    builder.PrependInt16Slot(14, WEAPON_SLOT, -1)
+
+def AddWEAPON_SLOT(builder, WEAPON_SLOT):
+    ORDPayloadAddWEAPON_SLOT(builder, WEAPON_SLOT)
+
 def ORDPayloadEnd(builder):
     return builder.EndObject()
 
@@ -279,6 +377,13 @@ class ORDPayloadT(object):
         REVEAL_NONCE = None,
         RNG_SEED_SHARE = None,
         NOTE = None,
+        STANCE = 0,
+        NUCLEAR_AUTHORIZED = False,
+        WAYPOINT_LAT_DEG = float('nan'),
+        WAYPOINT_LON_DEG = float('nan'),
+        WAYPOINT_ALT_M = float('nan'),
+        PATROL_RADIUS_M = float('nan'),
+        WEAPON_SLOT = -1,
     ):
         self.TARGET_ENTITY_ID = TARGET_ENTITY_ID  # type: Optional[str]
         self.SECONDARY_TARGET_ID = SECONDARY_TARGET_ID  # type: Optional[str]
@@ -288,6 +393,13 @@ class ORDPayloadT(object):
         self.REVEAL_NONCE = REVEAL_NONCE  # type: Optional[List[int]]
         self.RNG_SEED_SHARE = RNG_SEED_SHARE  # type: Optional[List[int]]
         self.NOTE = NOTE  # type: Optional[str]
+        self.STANCE = STANCE  # type: int
+        self.NUCLEAR_AUTHORIZED = NUCLEAR_AUTHORIZED  # type: bool
+        self.WAYPOINT_LAT_DEG = WAYPOINT_LAT_DEG  # type: float
+        self.WAYPOINT_LON_DEG = WAYPOINT_LON_DEG  # type: float
+        self.WAYPOINT_ALT_M = WAYPOINT_ALT_M  # type: float
+        self.PATROL_RADIUS_M = PATROL_RADIUS_M  # type: float
+        self.WEAPON_SLOT = WEAPON_SLOT  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -336,6 +448,13 @@ class ORDPayloadT(object):
             else:
                 self.RNG_SEED_SHARE = ORDPayload.RNG_SEED_SHAREAsNumpy()
         self.NOTE = ORDPayload.NOTE()
+        self.STANCE = ORDPayload.STANCE()
+        self.NUCLEAR_AUTHORIZED = ORDPayload.NUCLEAR_AUTHORIZED()
+        self.WAYPOINT_LAT_DEG = ORDPayload.WAYPOINT_LAT_DEG()
+        self.WAYPOINT_LON_DEG = ORDPayload.WAYPOINT_LON_DEG()
+        self.WAYPOINT_ALT_M = ORDPayload.WAYPOINT_ALT_M()
+        self.PATROL_RADIUS_M = ORDPayload.PATROL_RADIUS_M()
+        self.WEAPON_SLOT = ORDPayload.WEAPON_SLOT()
 
     # ORDPayloadT
     def Pack(self, builder):
@@ -390,5 +509,12 @@ class ORDPayloadT(object):
             ORDPayloadAddRNG_SEED_SHARE(builder, RNG_SEED_SHARE)
         if self.NOTE is not None:
             ORDPayloadAddNOTE(builder, NOTE)
+        ORDPayloadAddSTANCE(builder, self.STANCE)
+        ORDPayloadAddNUCLEAR_AUTHORIZED(builder, self.NUCLEAR_AUTHORIZED)
+        ORDPayloadAddWAYPOINT_LAT_DEG(builder, self.WAYPOINT_LAT_DEG)
+        ORDPayloadAddWAYPOINT_LON_DEG(builder, self.WAYPOINT_LON_DEG)
+        ORDPayloadAddWAYPOINT_ALT_M(builder, self.WAYPOINT_ALT_M)
+        ORDPayloadAddPATROL_RADIUS_M(builder, self.PATROL_RADIUS_M)
+        ORDPayloadAddWEAPON_SLOT(builder, self.WEAPON_SLOT)
         ORDPayload = ORDPayloadEnd(builder)
         return ORDPayload

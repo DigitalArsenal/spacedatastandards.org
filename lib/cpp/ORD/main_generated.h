@@ -47,11 +47,19 @@ enum ordKind : int8_t {
   ordKind_TURN_REVEAL = 10,
   /// Cancellation or revocation of a previously submitted unexecuted order.
   ordKind_CANCEL_ORDER = 11,
+  /// Tactical unit movement command to a designated surface or orbital waypoint.
+  ordKind_UNIT_MOVE = 12,
+  /// Tactical unit hold-position or station-keeping command.
+  ordKind_UNIT_HOLD = 13,
+  /// Tactical unit area-patrol command around a waypoint.
+  ordKind_UNIT_PATROL = 14,
+  /// Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
+  ordKind_UNIT_FIRE_MISSION = 15,
   ordKind_MIN = ordKind_UNSPECIFIED,
-  ordKind_MAX = ordKind_CANCEL_ORDER
+  ordKind_MAX = ordKind_UNIT_FIRE_MISSION
 };
 
-inline const ordKind (&EnumValuesordKind())[12] {
+inline const ordKind (&EnumValuesordKind())[16] {
   static const ordKind values[] = {
     ordKind_UNSPECIFIED,
     ordKind_SCENARIO_PATCH,
@@ -64,13 +72,17 @@ inline const ordKind (&EnumValuesordKind())[12] {
     ordKind_CLOCK_CONTROL,
     ordKind_TURN_COMMIT,
     ordKind_TURN_REVEAL,
-    ordKind_CANCEL_ORDER
+    ordKind_CANCEL_ORDER,
+    ordKind_UNIT_MOVE,
+    ordKind_UNIT_HOLD,
+    ordKind_UNIT_PATROL,
+    ordKind_UNIT_FIRE_MISSION
   };
   return values;
 }
 
 inline const char * const *EnumNamesordKind() {
-  static const char * const names[13] = {
+  static const char * const names[17] = {
     "UNSPECIFIED",
     "SCENARIO_PATCH",
     "MANEUVER_BURN",
@@ -83,15 +95,59 @@ inline const char * const *EnumNamesordKind() {
     "TURN_COMMIT",
     "TURN_REVEAL",
     "CANCEL_ORDER",
+    "UNIT_MOVE",
+    "UNIT_HOLD",
+    "UNIT_PATROL",
+    "UNIT_FIRE_MISSION",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameordKind(ordKind e) {
-  if (::flatbuffers::IsOutRange(e, ordKind_UNSPECIFIED, ordKind_CANCEL_ORDER)) return "";
+  if (::flatbuffers::IsOutRange(e, ordKind_UNSPECIFIED, ordKind_UNIT_FIRE_MISSION)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesordKind()[index];
+}
+
+/// Rules-of-engagement firing posture for a commanded tactical unit. Append new values only.
+enum ordTacticalStance : int8_t {
+  ordTacticalStance_UNSPECIFIED = 0,
+  ordTacticalStance_HOLD_FIRE = 1,
+  ordTacticalStance_DEFENSIVE = 2,
+  ordTacticalStance_AGGRESSIVE = 3,
+  ordTacticalStance_DIRECT_CONTROL = 4,
+  ordTacticalStance_MIN = ordTacticalStance_UNSPECIFIED,
+  ordTacticalStance_MAX = ordTacticalStance_DIRECT_CONTROL
+};
+
+inline const ordTacticalStance (&EnumValuesordTacticalStance())[5] {
+  static const ordTacticalStance values[] = {
+    ordTacticalStance_UNSPECIFIED,
+    ordTacticalStance_HOLD_FIRE,
+    ordTacticalStance_DEFENSIVE,
+    ordTacticalStance_AGGRESSIVE,
+    ordTacticalStance_DIRECT_CONTROL
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesordTacticalStance() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "HOLD_FIRE",
+    "DEFENSIVE",
+    "AGGRESSIVE",
+    "DIRECT_CONTROL",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameordTacticalStance(ordTacticalStance e) {
+  if (::flatbuffers::IsOutRange(e, ordTacticalStance_UNSPECIFIED, ordTacticalStance_DIRECT_CONTROL)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesordTacticalStance()[index];
 }
 
 /// Mutation scope key for per-field causal LWW CRDT scenario patches (#2801). Append new values only.
@@ -162,7 +218,14 @@ struct ORDPayload FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PAYLOAD_BYTES = 12,
     VT_REVEAL_NONCE = 14,
     VT_RNG_SEED_SHARE = 16,
-    VT_NOTE = 18
+    VT_NOTE = 18,
+    VT_STANCE = 20,
+    VT_NUCLEAR_AUTHORIZED = 22,
+    VT_WAYPOINT_LAT_DEG = 24,
+    VT_WAYPOINT_LON_DEG = 26,
+    VT_WAYPOINT_ALT_M = 28,
+    VT_PATROL_RADIUS_M = 30,
+    VT_WEAPON_SLOT = 32
   };
   /// Target entity or catalog object identifier (empty for session-wide commands).
   const ::flatbuffers::String *TARGET_ENTITY_ID() const {
@@ -196,6 +259,34 @@ struct ORDPayload FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *NOTE() const {
     return GetPointer<const ::flatbuffers::String *>(VT_NOTE);
   }
+  /// Requested firing/engagement posture for the commanded unit.
+  ordTacticalStance STANCE() const {
+    return static_cast<ordTacticalStance>(GetField<int8_t>(VT_STANCE, 0));
+  }
+  /// Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE).
+  bool NUCLEAR_AUTHORIZED() const {
+    return GetField<uint8_t>(VT_NUCLEAR_AUTHORIZED, 0) != 0;
+  }
+  /// Target waypoint latitude in degrees north (NaN when not stated).
+  double WAYPOINT_LAT_DEG() const {
+    return GetField<double>(VT_WAYPOINT_LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Target waypoint longitude in degrees east (NaN when not stated).
+  double WAYPOINT_LON_DEG() const {
+    return GetField<double>(VT_WAYPOINT_LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Target waypoint altitude above body ellipsoid in meters (NaN when not stated).
+  double WAYPOINT_ALT_M() const {
+    return GetField<double>(VT_WAYPOINT_ALT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Patrol orbit or surface loop radius in meters (NaN when not stated).
+  double PATROL_RADIUS_M() const {
+    return GetField<double>(VT_PATROL_RADIUS_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Selected weapon station index on the acting unit (-1 = automatic / primary).
+  int16_t WEAPON_SLOT() const {
+    return GetField<int16_t>(VT_WEAPON_SLOT, -1);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -215,6 +306,13 @@ struct ORDPayload FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(RNG_SEED_SHARE()) &&
            VerifyOffset(verifier, VT_NOTE) &&
            verifier.VerifyString(NOTE()) &&
+           VerifyField<int8_t>(verifier, VT_STANCE, 1) &&
+           VerifyField<uint8_t>(verifier, VT_NUCLEAR_AUTHORIZED, 1) &&
+           VerifyField<double>(verifier, VT_WAYPOINT_LAT_DEG, 8) &&
+           VerifyField<double>(verifier, VT_WAYPOINT_LON_DEG, 8) &&
+           VerifyField<double>(verifier, VT_WAYPOINT_ALT_M, 8) &&
+           VerifyField<double>(verifier, VT_PATROL_RADIUS_M, 8) &&
+           VerifyField<int16_t>(verifier, VT_WEAPON_SLOT, 2) &&
            verifier.EndTable();
   }
 };
@@ -247,6 +345,27 @@ struct ORDPayloadBuilder {
   void add_NOTE(::flatbuffers::Offset<::flatbuffers::String> NOTE) {
     fbb_.AddOffset(ORDPayload::VT_NOTE, NOTE);
   }
+  void add_STANCE(ordTacticalStance STANCE) {
+    fbb_.AddElement<int8_t>(ORDPayload::VT_STANCE, static_cast<int8_t>(STANCE), 0);
+  }
+  void add_NUCLEAR_AUTHORIZED(bool NUCLEAR_AUTHORIZED) {
+    fbb_.AddElement<uint8_t>(ORDPayload::VT_NUCLEAR_AUTHORIZED, static_cast<uint8_t>(NUCLEAR_AUTHORIZED), 0);
+  }
+  void add_WAYPOINT_LAT_DEG(double WAYPOINT_LAT_DEG) {
+    fbb_.AddElement<double>(ORDPayload::VT_WAYPOINT_LAT_DEG, WAYPOINT_LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_WAYPOINT_LON_DEG(double WAYPOINT_LON_DEG) {
+    fbb_.AddElement<double>(ORDPayload::VT_WAYPOINT_LON_DEG, WAYPOINT_LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_WAYPOINT_ALT_M(double WAYPOINT_ALT_M) {
+    fbb_.AddElement<double>(ORDPayload::VT_WAYPOINT_ALT_M, WAYPOINT_ALT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PATROL_RADIUS_M(double PATROL_RADIUS_M) {
+    fbb_.AddElement<double>(ORDPayload::VT_PATROL_RADIUS_M, PATROL_RADIUS_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_WEAPON_SLOT(int16_t WEAPON_SLOT) {
+    fbb_.AddElement<int16_t>(ORDPayload::VT_WEAPON_SLOT, WEAPON_SLOT, -1);
+  }
   explicit ORDPayloadBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -267,8 +386,19 @@ inline ::flatbuffers::Offset<ORDPayload> CreateORDPayload(
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> PAYLOAD_BYTES = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> REVEAL_NONCE = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RNG_SEED_SHARE = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> NOTE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> NOTE = 0,
+    ordTacticalStance STANCE = ordTacticalStance_UNSPECIFIED,
+    bool NUCLEAR_AUTHORIZED = false,
+    double WAYPOINT_LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double WAYPOINT_LON_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double WAYPOINT_ALT_M = std::numeric_limits<double>::quiet_NaN(),
+    double PATROL_RADIUS_M = std::numeric_limits<double>::quiet_NaN(),
+    int16_t WEAPON_SLOT = -1) {
   ORDPayloadBuilder builder_(_fbb);
+  builder_.add_PATROL_RADIUS_M(PATROL_RADIUS_M);
+  builder_.add_WAYPOINT_ALT_M(WAYPOINT_ALT_M);
+  builder_.add_WAYPOINT_LON_DEG(WAYPOINT_LON_DEG);
+  builder_.add_WAYPOINT_LAT_DEG(WAYPOINT_LAT_DEG);
   builder_.add_NOTE(NOTE);
   builder_.add_RNG_SEED_SHARE(RNG_SEED_SHARE);
   builder_.add_REVEAL_NONCE(REVEAL_NONCE);
@@ -277,6 +407,9 @@ inline ::flatbuffers::Offset<ORDPayload> CreateORDPayload(
   builder_.add_PAYLOAD_STANDARD(PAYLOAD_STANDARD);
   builder_.add_SECONDARY_TARGET_ID(SECONDARY_TARGET_ID);
   builder_.add_TARGET_ENTITY_ID(TARGET_ENTITY_ID);
+  builder_.add_WEAPON_SLOT(WEAPON_SLOT);
+  builder_.add_NUCLEAR_AUTHORIZED(NUCLEAR_AUTHORIZED);
+  builder_.add_STANCE(STANCE);
   return builder_.Finish();
 }
 
@@ -289,7 +422,14 @@ inline ::flatbuffers::Offset<ORDPayload> CreateORDPayloadDirect(
     const std::vector<uint8_t> *PAYLOAD_BYTES = nullptr,
     const std::vector<uint8_t> *REVEAL_NONCE = nullptr,
     const std::vector<uint8_t> *RNG_SEED_SHARE = nullptr,
-    const char *NOTE = nullptr) {
+    const char *NOTE = nullptr,
+    ordTacticalStance STANCE = ordTacticalStance_UNSPECIFIED,
+    bool NUCLEAR_AUTHORIZED = false,
+    double WAYPOINT_LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double WAYPOINT_LON_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double WAYPOINT_ALT_M = std::numeric_limits<double>::quiet_NaN(),
+    double PATROL_RADIUS_M = std::numeric_limits<double>::quiet_NaN(),
+    int16_t WEAPON_SLOT = -1) {
   auto TARGET_ENTITY_ID__ = TARGET_ENTITY_ID ? _fbb.CreateString(TARGET_ENTITY_ID) : 0;
   auto SECONDARY_TARGET_ID__ = SECONDARY_TARGET_ID ? _fbb.CreateString(SECONDARY_TARGET_ID) : 0;
   auto PAYLOAD_STANDARD__ = PAYLOAD_STANDARD ? _fbb.CreateString(PAYLOAD_STANDARD) : 0;
@@ -307,7 +447,14 @@ inline ::flatbuffers::Offset<ORDPayload> CreateORDPayloadDirect(
       PAYLOAD_BYTES__,
       REVEAL_NONCE__,
       RNG_SEED_SHARE__,
-      NOTE__);
+      NOTE__,
+      STANCE,
+      NUCLEAR_AUTHORIZED,
+      WAYPOINT_LAT_DEG,
+      WAYPOINT_LON_DEG,
+      WAYPOINT_ALT_M,
+      PATROL_RADIUS_M,
+      WEAPON_SLOT);
 }
 
 /// Signed Operational Order, Live Patch & Exercise Inject ($ORD)

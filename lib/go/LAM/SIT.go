@@ -4,6 +4,7 @@ package LAM
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Site Information Message
@@ -1045,8 +1046,85 @@ func (rcv *SIT) LaunchPadSpec(obj *SITLaunchPadSpec) *SITLaunchPadSpec {
 }
 
 /// Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.
+/// Rated electrical power generation capacity in kW (NaN when not a power source or not stated).
+func (rcv *SIT) POWER_OUTPUT_KW() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(102))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SIT) PowerOutputKw() float64 {
+	return rcv.POWER_OUTPUT_KW()
+}
+
+/// Rated electrical power generation capacity in kW (NaN when not a power source or not stated).
+func (rcv *SIT) MutatePOWER_OUTPUT_KW(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(102, n)
+}
+
+func (rcv *SIT) MutatePowerOutputKw(n float64) bool {
+	return rcv.MutatePOWER_OUTPUT_KW(n)
+}
+
+/// Nominal electrical power demand required for full operation in kW (NaN when not stated).
+func (rcv *SIT) POWER_DEMAND_KW() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(104))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SIT) PowerDemandKw() float64 {
+	return rcv.POWER_DEMAND_KW()
+}
+
+/// Nominal electrical power demand required for full operation in kW (NaN when not stated).
+func (rcv *SIT) MutatePOWER_DEMAND_KW(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(104, n)
+}
+
+func (rcv *SIT) MutatePowerDemandKw(n float64) bool {
+	return rcv.MutatePOWER_DEMAND_KW(n)
+}
+
+/// Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
+func (rcv *SIT) DEPENDENCY_LINKS(obj *SITDependencyLink, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(106))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(SITDependencyLink)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *SIT) DependencyLinks(obj *SITDependencyLink, j int) bool {
+	return rcv.DEPENDENCY_LINKS(obj, j)
+}
+
+func (rcv *SIT) DEPENDENCY_LINKSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(106))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *SIT) DependencyLinksLength() int {
+	return rcv.DEPENDENCY_LINKSLength()
+}
+
+/// Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
 func SITStart(builder *flatbuffers.Builder) {
-	builder.StartObject(49)
+	builder.StartObject(52)
 }
 func SITAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1383,6 +1461,30 @@ func SITAddLAUNCH_PAD_SPEC(builder *flatbuffers.Builder, LAUNCH_PAD_SPEC flatbuf
 }
 func SITAddLaunchPadSpec(builder *flatbuffers.Builder, LAUNCH_PAD_SPEC flatbuffers.UOffsetT) {
 	SITAddLAUNCH_PAD_SPEC(builder, LAUNCH_PAD_SPEC)
+}
+func SITAddPOWER_OUTPUT_KW(builder *flatbuffers.Builder, POWER_OUTPUT_KW float64) {
+	builder.PrependFloat64Slot(49, POWER_OUTPUT_KW, float64(math.NaN()))
+}
+func SITAddPowerOutputKw(builder *flatbuffers.Builder, POWER_OUTPUT_KW float64) {
+	SITAddPOWER_OUTPUT_KW(builder, POWER_OUTPUT_KW)
+}
+func SITAddPOWER_DEMAND_KW(builder *flatbuffers.Builder, POWER_DEMAND_KW float64) {
+	builder.PrependFloat64Slot(50, POWER_DEMAND_KW, float64(math.NaN()))
+}
+func SITAddPowerDemandKw(builder *flatbuffers.Builder, POWER_DEMAND_KW float64) {
+	SITAddPOWER_DEMAND_KW(builder, POWER_DEMAND_KW)
+}
+func SITAddDEPENDENCY_LINKS(builder *flatbuffers.Builder, DEPENDENCY_LINKS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(51, flatbuffers.UOffsetT(DEPENDENCY_LINKS), 0)
+}
+func SITAddDependencyLinks(builder *flatbuffers.Builder, DEPENDENCY_LINKS flatbuffers.UOffsetT) {
+	SITAddDEPENDENCY_LINKS(builder, DEPENDENCY_LINKS)
+}
+func SITStartDEPENDENCY_LINKSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func SITStartDependencyLinksVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return SITStartDEPENDENCY_LINKSVector(builder, numElems)
 }
 func SITEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -133622,7 +133622,22 @@
                         "AIRBASE",
                         "MISSILE_GARRISON",
                         "ABM_DEFENSE_SITE",
-                        "NAVAL_BASE"
+                        "NAVAL_BASE",
+                        "MASS_DRIVER",
+                        "SOLAR_FIELD",
+                        "FISSION_REACTOR",
+                        "ISRU_PLANT",
+                        "RADAR_DOME"
+                    ]
+                },
+                "sitDependencyKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "POWER_BUS",
+                        "COMMS_UPLINK",
+                        "PROPELLANT_FEED",
+                        "FIRE_CONTROL_TRACK"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -143200,6 +143215,29 @@
                     },
                     "additionalProperties": false
                 },
+                "SITDependencyLink": {
+                    "type": "object",
+                    "description": "Directed operational dependency from this site onto another infrastructure site.",
+                    "properties": {
+                        "PROVIDER_SITE_ID": {
+                            "type": "string",
+                            "description": "Canonical site identifier ($SIT.ID) of the upstream provider facility."
+                        },
+                        "DEPENDENCY_KIND": {
+                            "$ref": "#/definitions/sitDependencyKind",
+                            "description": "Functional link class."
+                        },
+                        "MIN_POWER_KW": {
+                            "type": "number",
+                            "description": "Minimum required electrical power from this provider in kW (NaN when not power-bound)."
+                        },
+                        "REQUIRED_FOR_OPS": {
+                            "type": "boolean",
+                            "description": "True when losing this provider disables or degrades primary operations."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SITCitation": {
                     "type": "object",
                     "description": "Where one statement about a site was read: the source, the record, the\nversion of the record and the field the statement came from.",
@@ -143806,6 +143844,21 @@
                         "LAUNCH_PAD_SPEC": {
                             "$ref": "#/definitions/SITLaunchPadSpec",
                             "description": "Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters."
+                        },
+                        "POWER_OUTPUT_KW": {
+                            "type": "number",
+                            "description": "Rated electrical power generation capacity in kW (NaN when not a power source or not stated)."
+                        },
+                        "POWER_DEMAND_KW": {
+                            "type": "number",
+                            "description": "Nominal electrical power demand required for full operation in kW (NaN when not stated)."
+                        },
+                        "DEPENDENCY_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SITDependencyLink"
+                            },
+                            "description": "Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers."
                         }
                     },
                     "additionalProperties": false
@@ -148212,7 +148265,22 @@
                         "AIRBASE",
                         "MISSILE_GARRISON",
                         "ABM_DEFENSE_SITE",
-                        "NAVAL_BASE"
+                        "NAVAL_BASE",
+                        "MASS_DRIVER",
+                        "SOLAR_FIELD",
+                        "FISSION_REACTOR",
+                        "ISRU_PLANT",
+                        "RADAR_DOME"
+                    ]
+                },
+                "sitDependencyKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "POWER_BUS",
+                        "COMMS_UPLINK",
+                        "PROPELLANT_FEED",
+                        "FIRE_CONTROL_TRACK"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -149303,6 +149371,29 @@
                     },
                     "additionalProperties": false
                 },
+                "SITDependencyLink": {
+                    "type": "object",
+                    "description": "Directed operational dependency from this site onto another infrastructure site.",
+                    "properties": {
+                        "PROVIDER_SITE_ID": {
+                            "type": "string",
+                            "description": "Canonical site identifier ($SIT.ID) of the upstream provider facility."
+                        },
+                        "DEPENDENCY_KIND": {
+                            "$ref": "#/definitions/sitDependencyKind",
+                            "description": "Functional link class."
+                        },
+                        "MIN_POWER_KW": {
+                            "type": "number",
+                            "description": "Minimum required electrical power from this provider in kW (NaN when not power-bound)."
+                        },
+                        "REQUIRED_FOR_OPS": {
+                            "type": "boolean",
+                            "description": "True when losing this provider disables or degrades primary operations."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SITCitation": {
                     "type": "object",
                     "description": "Where one statement about a site was read: the source, the record, the\nversion of the record and the field the statement came from.",
@@ -149909,6 +150000,21 @@
                         "LAUNCH_PAD_SPEC": {
                             "$ref": "#/definitions/SITLaunchPadSpec",
                             "description": "Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters."
+                        },
+                        "POWER_OUTPUT_KW": {
+                            "type": "number",
+                            "description": "Rated electrical power generation capacity in kW (NaN when not a power source or not stated)."
+                        },
+                        "POWER_DEMAND_KW": {
+                            "type": "number",
+                            "description": "Nominal electrical power demand required for full operation in kW (NaN when not stated)."
+                        },
+                        "DEPENDENCY_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SITDependencyLink"
+                            },
+                            "description": "Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers."
                         }
                     },
                     "additionalProperties": false
@@ -196816,6 +196922,104 @@
                         "OPTIMISTIC_COVERT_COMMIT"
                     ]
                 },
+                "opsBattleArena": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "SPACE_VS_SPACE",
+                        "GROUND_VS_GROUND",
+                        "GROUND_VS_SPACE"
+                    ]
+                },
+                "opsObjectiveKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "DESTROY_ENTITY",
+                        "DISABLE_ENTITY",
+                        "PROTECT_ENTITY",
+                        "HOLD_REGION",
+                        "DENY_LAUNCH",
+                        "INTERCEPT_BEFORE_EPOCH",
+                        "KEEP_POWER_ONLINE"
+                    ]
+                },
+                "opsObjectiveState": {
+                    "type": "string",
+                    "enum": [
+                        "PENDING",
+                        "IN_PROGRESS",
+                        "ACHIEVED",
+                        "FAILED"
+                    ]
+                },
+                "opsMatchOutcome": {
+                    "type": "string",
+                    "enum": [
+                        "IN_PROGRESS",
+                        "BLUE_VICTORY",
+                        "RED_VICTORY",
+                        "DRAW",
+                        "ABORTED"
+                    ]
+                },
+                "OPSObjective": {
+                    "type": "object",
+                    "description": "Structured victory or defeat objective tracked during an $OPS engagement.",
+                    "properties": {
+                        "OBJECTIVE_ID": {
+                            "type": "string",
+                            "description": "Stable objective identifier within the scenario."
+                        },
+                        "FACTION_ID": {
+                            "type": "string",
+                            "description": "Faction that owns this objective ($OPS.FACTIONS[].FACTION_ID)."
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/opsObjectiveKind",
+                            "description": "Evaluation rule kind."
+                        },
+                        "STATE": {
+                            "$ref": "#/definitions/opsObjectiveState",
+                            "description": "Current evaluation state."
+                        },
+                        "TARGET_ENTITY_ID": {
+                            "type": "string",
+                            "description": "Canonical target entity or site identifier evaluated by this objective."
+                        },
+                        "IS_PRIMARY": {
+                            "type": "boolean",
+                            "description": "True when required for victory (false for secondary bonus objective)."
+                        },
+                        "PROGRESS_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Current completion progress in basis points [0..10000]."
+                        },
+                        "THRESHOLD_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Required completion threshold in basis points [0..10000]."
+                        },
+                        "DEADLINE_EPOCH_TAI_MS": {
+                            "type": "integer",
+                            "minimum": -9223372036854775808,
+                            "maximum": 9223372036854775807,
+                            "description": "Optional deadline epoch in milliseconds since Unix epoch (TAI; 0 = no deadline)."
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "Short human-readable objective title."
+                        },
+                        "DETAIL": {
+                            "type": "string",
+                            "description": "Human-readable status detail."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "OPSMemberRole": {
                     "type": "object",
                     "description": "Role assignment for one member within a faction.",
@@ -196954,6 +197158,14 @@
                         "REQUIRE_EXECUTION_RECEIPT": {
                             "type": "boolean",
                             "description": "True when every turn's deterministic adjudication requires a signed $XRC execution receipt."
+                        },
+                        "ALLOW_NUCLEAR": {
+                            "type": "boolean",
+                            "description": "Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized."
+                        },
+                        "ALLOW_GROUND_TROOPERS": {
+                            "type": "boolean",
+                            "description": "Whether EVA ground trooper squads participate in surface engagements."
                         }
                     },
                     "additionalProperties": false
@@ -197085,6 +197297,25 @@
                                 "maximum": 255
                             },
                             "description": "Signature over \"$OPS\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed."
+                        },
+                        "ARENA": {
+                            "$ref": "#/definitions/opsBattleArena",
+                            "description": "Multi-domain battle arena classification for bounded tactical engagements."
+                        },
+                        "MATCH_OUTCOME": {
+                            "$ref": "#/definitions/opsMatchOutcome",
+                            "description": "Overall match outcome once victory/defeat criteria resolve."
+                        },
+                        "WINNER_FACTION_ID": {
+                            "type": "string",
+                            "description": "Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw)."
+                        },
+                        "OBJECTIVES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/OPSObjective"
+                            },
+                            "description": "Structured victory/defeat objectives evaluated during this engagement."
                         }
                     },
                     "required": [
@@ -197140,7 +197371,21 @@
                         "CLOCK_CONTROL",
                         "TURN_COMMIT",
                         "TURN_REVEAL",
-                        "CANCEL_ORDER"
+                        "CANCEL_ORDER",
+                        "UNIT_MOVE",
+                        "UNIT_HOLD",
+                        "UNIT_PATROL",
+                        "UNIT_FIRE_MISSION"
+                    ]
+                },
+                "ordTacticalStance": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "HOLD_FIRE",
+                        "DEFENSIVE",
+                        "AGGRESSIVE",
+                        "DIRECT_CONTROL"
                     ]
                 },
                 "ordPatchScope": {
@@ -197303,6 +197548,36 @@
                         "NOTE": {
                             "type": "string",
                             "description": "Optional human-readable rationale or instructor note."
+                        },
+                        "STANCE": {
+                            "$ref": "#/definitions/ordTacticalStance",
+                            "description": "Requested firing/engagement posture for the commanded unit."
+                        },
+                        "NUCLEAR_AUTHORIZED": {
+                            "type": "boolean",
+                            "description": "Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE)."
+                        },
+                        "WAYPOINT_LAT_DEG": {
+                            "type": "number",
+                            "description": "Target waypoint latitude in degrees north (NaN when not stated)."
+                        },
+                        "WAYPOINT_LON_DEG": {
+                            "type": "number",
+                            "description": "Target waypoint longitude in degrees east (NaN when not stated)."
+                        },
+                        "WAYPOINT_ALT_M": {
+                            "type": "number",
+                            "description": "Target waypoint altitude above body ellipsoid in meters (NaN when not stated)."
+                        },
+                        "PATROL_RADIUS_M": {
+                            "type": "number",
+                            "description": "Patrol orbit or surface loop radius in meters (NaN when not stated)."
+                        },
+                        "WEAPON_SLOT": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Selected weapon station index on the acting unit (-1 = automatic / primary)."
                         }
                     },
                     "additionalProperties": false
@@ -244699,7 +244974,22 @@
                         "AIRBASE",
                         "MISSILE_GARRISON",
                         "ABM_DEFENSE_SITE",
-                        "NAVAL_BASE"
+                        "NAVAL_BASE",
+                        "MASS_DRIVER",
+                        "SOLAR_FIELD",
+                        "FISSION_REACTOR",
+                        "ISRU_PLANT",
+                        "RADAR_DOME"
+                    ]
+                },
+                "sitDependencyKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "POWER_BUS",
+                        "COMMS_UPLINK",
+                        "PROPELLANT_FEED",
+                        "FIRE_CONTROL_TRACK"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -246321,6 +246611,47 @@
                         "OPTIMISTIC_COVERT_COMMIT"
                     ]
                 },
+                "opsBattleArena": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "SPACE_VS_SPACE",
+                        "GROUND_VS_GROUND",
+                        "GROUND_VS_SPACE"
+                    ]
+                },
+                "opsObjectiveKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "DESTROY_ENTITY",
+                        "DISABLE_ENTITY",
+                        "PROTECT_ENTITY",
+                        "HOLD_REGION",
+                        "DENY_LAUNCH",
+                        "INTERCEPT_BEFORE_EPOCH",
+                        "KEEP_POWER_ONLINE"
+                    ]
+                },
+                "opsObjectiveState": {
+                    "type": "string",
+                    "enum": [
+                        "PENDING",
+                        "IN_PROGRESS",
+                        "ACHIEVED",
+                        "FAILED"
+                    ]
+                },
+                "opsMatchOutcome": {
+                    "type": "string",
+                    "enum": [
+                        "IN_PROGRESS",
+                        "BLUE_VICTORY",
+                        "RED_VICTORY",
+                        "DRAW",
+                        "ABORTED"
+                    ]
+                },
                 "ordKind": {
                     "type": "string",
                     "enum": [
@@ -246335,7 +246666,21 @@
                         "CLOCK_CONTROL",
                         "TURN_COMMIT",
                         "TURN_REVEAL",
-                        "CANCEL_ORDER"
+                        "CANCEL_ORDER",
+                        "UNIT_MOVE",
+                        "UNIT_HOLD",
+                        "UNIT_PATROL",
+                        "UNIT_FIRE_MISSION"
+                    ]
+                },
+                "ordTacticalStance": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "HOLD_FIRE",
+                        "DEFENSIVE",
+                        "AGGRESSIVE",
+                        "DIRECT_CONTROL"
                     ]
                 },
                 "ordPatchScope": {
@@ -304067,6 +304412,29 @@
                     },
                     "additionalProperties": false
                 },
+                "SITDependencyLink": {
+                    "type": "object",
+                    "description": "Directed operational dependency from this site onto another infrastructure site.",
+                    "properties": {
+                        "PROVIDER_SITE_ID": {
+                            "type": "string",
+                            "description": "Canonical site identifier ($SIT.ID) of the upstream provider facility."
+                        },
+                        "DEPENDENCY_KIND": {
+                            "$ref": "#/definitions/sitDependencyKind",
+                            "description": "Functional link class."
+                        },
+                        "MIN_POWER_KW": {
+                            "type": "number",
+                            "description": "Minimum required electrical power from this provider in kW (NaN when not power-bound)."
+                        },
+                        "REQUIRED_FOR_OPS": {
+                            "type": "boolean",
+                            "description": "True when losing this provider disables or degrades primary operations."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SITCitation": {
                     "type": "object",
                     "description": "Where one statement about a site was read: the source, the record, the\nversion of the record and the field the statement came from.",
@@ -304673,6 +305041,21 @@
                         "LAUNCH_PAD_SPEC": {
                             "$ref": "#/definitions/SITLaunchPadSpec",
                             "description": "Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters."
+                        },
+                        "POWER_OUTPUT_KW": {
+                            "type": "number",
+                            "description": "Rated electrical power generation capacity in kW (NaN when not a power source or not stated)."
+                        },
+                        "POWER_DEMAND_KW": {
+                            "type": "number",
+                            "description": "Nominal electrical power demand required for full operation in kW (NaN when not stated)."
+                        },
+                        "DEPENDENCY_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SITDependencyLink"
+                            },
+                            "description": "Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers."
                         }
                     },
                     "additionalProperties": false
@@ -318758,6 +319141,63 @@
                     ],
                     "additionalProperties": false
                 },
+                "OPSObjective": {
+                    "type": "object",
+                    "description": "Structured victory or defeat objective tracked during an $OPS engagement.",
+                    "properties": {
+                        "OBJECTIVE_ID": {
+                            "type": "string",
+                            "description": "Stable objective identifier within the scenario."
+                        },
+                        "FACTION_ID": {
+                            "type": "string",
+                            "description": "Faction that owns this objective ($OPS.FACTIONS[].FACTION_ID)."
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/opsObjectiveKind",
+                            "description": "Evaluation rule kind."
+                        },
+                        "STATE": {
+                            "$ref": "#/definitions/opsObjectiveState",
+                            "description": "Current evaluation state."
+                        },
+                        "TARGET_ENTITY_ID": {
+                            "type": "string",
+                            "description": "Canonical target entity or site identifier evaluated by this objective."
+                        },
+                        "IS_PRIMARY": {
+                            "type": "boolean",
+                            "description": "True when required for victory (false for secondary bonus objective)."
+                        },
+                        "PROGRESS_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Current completion progress in basis points [0..10000]."
+                        },
+                        "THRESHOLD_BPS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Required completion threshold in basis points [0..10000]."
+                        },
+                        "DEADLINE_EPOCH_TAI_MS": {
+                            "type": "integer",
+                            "minimum": -9223372036854775808,
+                            "maximum": 9223372036854775807,
+                            "description": "Optional deadline epoch in milliseconds since Unix epoch (TAI; 0 = no deadline)."
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "Short human-readable objective title."
+                        },
+                        "DETAIL": {
+                            "type": "string",
+                            "description": "Human-readable status detail."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "OPSMemberRole": {
                     "type": "object",
                     "description": "Role assignment for one member within a faction.",
@@ -318896,6 +319336,14 @@
                         "REQUIRE_EXECUTION_RECEIPT": {
                             "type": "boolean",
                             "description": "True when every turn's deterministic adjudication requires a signed $XRC execution receipt."
+                        },
+                        "ALLOW_NUCLEAR": {
+                            "type": "boolean",
+                            "description": "Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized."
+                        },
+                        "ALLOW_GROUND_TROOPERS": {
+                            "type": "boolean",
+                            "description": "Whether EVA ground trooper squads participate in surface engagements."
                         }
                     },
                     "additionalProperties": false
@@ -319027,6 +319475,25 @@
                                 "maximum": 255
                             },
                             "description": "Signature over \"$OPS\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed."
+                        },
+                        "ARENA": {
+                            "$ref": "#/definitions/opsBattleArena",
+                            "description": "Multi-domain battle arena classification for bounded tactical engagements."
+                        },
+                        "MATCH_OUTCOME": {
+                            "$ref": "#/definitions/opsMatchOutcome",
+                            "description": "Overall match outcome once victory/defeat criteria resolve."
+                        },
+                        "WINNER_FACTION_ID": {
+                            "type": "string",
+                            "description": "Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw)."
+                        },
+                        "OBJECTIVES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/OPSObjective"
+                            },
+                            "description": "Structured victory/defeat objectives evaluated during this engagement."
                         }
                     },
                     "required": [
@@ -319086,6 +319553,36 @@
                         "NOTE": {
                             "type": "string",
                             "description": "Optional human-readable rationale or instructor note."
+                        },
+                        "STANCE": {
+                            "$ref": "#/definitions/ordTacticalStance",
+                            "description": "Requested firing/engagement posture for the commanded unit."
+                        },
+                        "NUCLEAR_AUTHORIZED": {
+                            "type": "boolean",
+                            "description": "Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE)."
+                        },
+                        "WAYPOINT_LAT_DEG": {
+                            "type": "number",
+                            "description": "Target waypoint latitude in degrees north (NaN when not stated)."
+                        },
+                        "WAYPOINT_LON_DEG": {
+                            "type": "number",
+                            "description": "Target waypoint longitude in degrees east (NaN when not stated)."
+                        },
+                        "WAYPOINT_ALT_M": {
+                            "type": "number",
+                            "description": "Target waypoint altitude above body ellipsoid in meters (NaN when not stated)."
+                        },
+                        "PATROL_RADIUS_M": {
+                            "type": "number",
+                            "description": "Patrol orbit or surface loop radius in meters (NaN when not stated)."
+                        },
+                        "WEAPON_SLOT": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Selected weapon station index on the acting unit (-1 = automatic / primary)."
                         }
                     },
                     "additionalProperties": false
@@ -387782,7 +388279,22 @@
                         "AIRBASE",
                         "MISSILE_GARRISON",
                         "ABM_DEFENSE_SITE",
-                        "NAVAL_BASE"
+                        "NAVAL_BASE",
+                        "MASS_DRIVER",
+                        "SOLAR_FIELD",
+                        "FISSION_REACTOR",
+                        "ISRU_PLANT",
+                        "RADAR_DOME"
+                    ]
+                },
+                "sitDependencyKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "POWER_BUS",
+                        "COMMS_UPLINK",
+                        "PROPELLANT_FEED",
+                        "FIRE_CONTROL_TRACK"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -390568,6 +391080,29 @@
                     },
                     "additionalProperties": false
                 },
+                "SITDependencyLink": {
+                    "type": "object",
+                    "description": "Directed operational dependency from this site onto another infrastructure site.",
+                    "properties": {
+                        "PROVIDER_SITE_ID": {
+                            "type": "string",
+                            "description": "Canonical site identifier ($SIT.ID) of the upstream provider facility."
+                        },
+                        "DEPENDENCY_KIND": {
+                            "$ref": "#/definitions/sitDependencyKind",
+                            "description": "Functional link class."
+                        },
+                        "MIN_POWER_KW": {
+                            "type": "number",
+                            "description": "Minimum required electrical power from this provider in kW (NaN when not power-bound)."
+                        },
+                        "REQUIRED_FOR_OPS": {
+                            "type": "boolean",
+                            "description": "True when losing this provider disables or degrades primary operations."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SITCitation": {
                     "type": "object",
                     "description": "Where one statement about a site was read: the source, the record, the\nversion of the record and the field the statement came from.",
@@ -391174,6 +391709,21 @@
                         "LAUNCH_PAD_SPEC": {
                             "$ref": "#/definitions/SITLaunchPadSpec",
                             "description": "Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters."
+                        },
+                        "POWER_OUTPUT_KW": {
+                            "type": "number",
+                            "description": "Rated electrical power generation capacity in kW (NaN when not a power source or not stated)."
+                        },
+                        "POWER_DEMAND_KW": {
+                            "type": "number",
+                            "description": "Nominal electrical power demand required for full operation in kW (NaN when not stated)."
+                        },
+                        "DEPENDENCY_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SITDependencyLink"
+                            },
+                            "description": "Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers."
                         }
                     },
                     "additionalProperties": false
@@ -394094,7 +394644,22 @@
                         "AIRBASE",
                         "MISSILE_GARRISON",
                         "ABM_DEFENSE_SITE",
-                        "NAVAL_BASE"
+                        "NAVAL_BASE",
+                        "MASS_DRIVER",
+                        "SOLAR_FIELD",
+                        "FISSION_REACTOR",
+                        "ISRU_PLANT",
+                        "RADAR_DOME"
+                    ]
+                },
+                "sitDependencyKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "POWER_BUS",
+                        "COMMS_UPLINK",
+                        "PROPELLANT_FEED",
+                        "FIRE_CONTROL_TRACK"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -396851,6 +397416,29 @@
                     },
                     "additionalProperties": false
                 },
+                "SITDependencyLink": {
+                    "type": "object",
+                    "description": "Directed operational dependency from this site onto another infrastructure site.",
+                    "properties": {
+                        "PROVIDER_SITE_ID": {
+                            "type": "string",
+                            "description": "Canonical site identifier ($SIT.ID) of the upstream provider facility."
+                        },
+                        "DEPENDENCY_KIND": {
+                            "$ref": "#/definitions/sitDependencyKind",
+                            "description": "Functional link class."
+                        },
+                        "MIN_POWER_KW": {
+                            "type": "number",
+                            "description": "Minimum required electrical power from this provider in kW (NaN when not power-bound)."
+                        },
+                        "REQUIRED_FOR_OPS": {
+                            "type": "boolean",
+                            "description": "True when losing this provider disables or degrades primary operations."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SITCitation": {
                     "type": "object",
                     "description": "Where one statement about a site was read: the source, the record, the\nversion of the record and the field the statement came from.",
@@ -397457,6 +398045,21 @@
                         "LAUNCH_PAD_SPEC": {
                             "$ref": "#/definitions/SITLaunchPadSpec",
                             "description": "Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters."
+                        },
+                        "POWER_OUTPUT_KW": {
+                            "type": "number",
+                            "description": "Rated electrical power generation capacity in kW (NaN when not a power source or not stated)."
+                        },
+                        "POWER_DEMAND_KW": {
+                            "type": "number",
+                            "description": "Nominal electrical power demand required for full operation in kW (NaN when not stated)."
+                        },
+                        "DEPENDENCY_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SITDependencyLink"
+                            },
+                            "description": "Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers."
                         }
                     },
                     "additionalProperties": false
@@ -404720,7 +405323,22 @@
                         "AIRBASE",
                         "MISSILE_GARRISON",
                         "ABM_DEFENSE_SITE",
-                        "NAVAL_BASE"
+                        "NAVAL_BASE",
+                        "MASS_DRIVER",
+                        "SOLAR_FIELD",
+                        "FISSION_REACTOR",
+                        "ISRU_PLANT",
+                        "RADAR_DOME"
+                    ]
+                },
+                "sitDependencyKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "POWER_BUS",
+                        "COMMS_UPLINK",
+                        "PROPELLANT_FEED",
+                        "FIRE_CONTROL_TRACK"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -405363,6 +405981,29 @@
                     },
                     "additionalProperties": false
                 },
+                "SITDependencyLink": {
+                    "type": "object",
+                    "description": "Directed operational dependency from this site onto another infrastructure site.",
+                    "properties": {
+                        "PROVIDER_SITE_ID": {
+                            "type": "string",
+                            "description": "Canonical site identifier ($SIT.ID) of the upstream provider facility."
+                        },
+                        "DEPENDENCY_KIND": {
+                            "$ref": "#/definitions/sitDependencyKind",
+                            "description": "Functional link class."
+                        },
+                        "MIN_POWER_KW": {
+                            "type": "number",
+                            "description": "Minimum required electrical power from this provider in kW (NaN when not power-bound)."
+                        },
+                        "REQUIRED_FOR_OPS": {
+                            "type": "boolean",
+                            "description": "True when losing this provider disables or degrades primary operations."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SITCitation": {
                     "type": "object",
                     "description": "Where one statement about a site was read: the source, the record, the\nversion of the record and the field the statement came from.",
@@ -405969,6 +406610,21 @@
                         "LAUNCH_PAD_SPEC": {
                             "$ref": "#/definitions/SITLaunchPadSpec",
                             "description": "Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters."
+                        },
+                        "POWER_OUTPUT_KW": {
+                            "type": "number",
+                            "description": "Rated electrical power generation capacity in kW (NaN when not a power source or not stated)."
+                        },
+                        "POWER_DEMAND_KW": {
+                            "type": "number",
+                            "description": "Nominal electrical power demand required for full operation in kW (NaN when not stated)."
+                        },
+                        "DEPENDENCY_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SITDependencyLink"
+                            },
+                            "description": "Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers."
                         }
                     },
                     "additionalProperties": false

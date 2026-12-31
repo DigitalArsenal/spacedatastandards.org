@@ -76,6 +76,16 @@ const (
 	SiteTypeABM_DEFENSE_SITE                 SiteType = 40
 	/// A military naval base or surface fleet port
 	SiteTypeNAVAL_BASE                       SiteType = 41
+	/// An electromagnetic mass driver launch track
+	SiteTypeMASS_DRIVER                      SiteType = 42
+	/// A modular photovoltaic solar panel array field
+	SiteTypeSOLAR_FIELD                      SiteType = 43
+	/// A surface fission reactor and thermal radiator power station
+	SiteTypeFISSION_REACTOR                  SiteType = 44
+	/// An in-situ resource utilization propellant production and cryo storage plant
+	SiteTypeISRU_PLANT                       SiteType = 45
+	/// A phased-array radar tracking or deep-space communications dome
+	SiteTypeRADAR_DOME                       SiteType = 46
 )
 
 var EnumNamesSiteType = map[SiteType]string{
@@ -121,6 +131,11 @@ var EnumNamesSiteType = map[SiteType]string{
 	SiteTypeMISSILE_GARRISON:                 "MISSILE_GARRISON",
 	SiteTypeABM_DEFENSE_SITE:                 "ABM_DEFENSE_SITE",
 	SiteTypeNAVAL_BASE:                       "NAVAL_BASE",
+	SiteTypeMASS_DRIVER:                      "MASS_DRIVER",
+	SiteTypeSOLAR_FIELD:                      "SOLAR_FIELD",
+	SiteTypeFISSION_REACTOR:                  "FISSION_REACTOR",
+	SiteTypeISRU_PLANT:                       "ISRU_PLANT",
+	SiteTypeRADAR_DOME:                       "RADAR_DOME",
 }
 
 var EnumValuesSiteType = map[string]SiteType{
@@ -166,6 +181,11 @@ var EnumValuesSiteType = map[string]SiteType{
 	"MISSILE_GARRISON":                 SiteTypeMISSILE_GARRISON,
 	"ABM_DEFENSE_SITE":                 SiteTypeABM_DEFENSE_SITE,
 	"NAVAL_BASE":                       SiteTypeNAVAL_BASE,
+	"MASS_DRIVER":                      SiteTypeMASS_DRIVER,
+	"SOLAR_FIELD":                      SiteTypeSOLAR_FIELD,
+	"FISSION_REACTOR":                  SiteTypeFISSION_REACTOR,
+	"ISRU_PLANT":                       SiteTypeISRU_PLANT,
+	"RADAR_DOME":                       SiteTypeRADAR_DOME,
 }
 
 func (v SiteType) String() string {

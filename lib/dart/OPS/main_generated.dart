@@ -174,6 +174,369 @@ class _opsFogModeReader extends fb.Reader<opsFogMode> {
       opsFogMode.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Multi-domain battle scenario arena class. Append new values only.
+enum opsBattleArena {
+  UNSPECIFIED(0),
+  SPACE_VS_SPACE(1),
+  GROUND_VS_GROUND(2),
+  GROUND_VS_SPACE(3);
+
+  final int value;
+  const opsBattleArena(this.value);
+
+  factory opsBattleArena.fromValue(int value) {
+    switch (value) {
+      case 0: return opsBattleArena.UNSPECIFIED;
+      case 1: return opsBattleArena.SPACE_VS_SPACE;
+      case 2: return opsBattleArena.GROUND_VS_GROUND;
+      case 3: return opsBattleArena.GROUND_VS_SPACE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static opsBattleArena? _createOrNull(int? value) =>
+      value == null ? null : opsBattleArena.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<opsBattleArena> reader = _opsBattleArenaReader();
+}
+
+class _opsBattleArenaReader extends fb.Reader<opsBattleArena> {
+  const _opsBattleArenaReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  opsBattleArena read(fb.BufferContext bc, int offset) =>
+      opsBattleArena.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Objective evaluation category for a bounded engagement scenario. Append new values only.
+enum opsObjectiveKind {
+  UNSPECIFIED(0),
+  DESTROY_ENTITY(1),
+  DISABLE_ENTITY(2),
+  PROTECT_ENTITY(3),
+  HOLD_REGION(4),
+  DENY_LAUNCH(5),
+  INTERCEPT_BEFORE_EPOCH(6),
+  KEEP_POWER_ONLINE(7);
+
+  final int value;
+  const opsObjectiveKind(this.value);
+
+  factory opsObjectiveKind.fromValue(int value) {
+    switch (value) {
+      case 0: return opsObjectiveKind.UNSPECIFIED;
+      case 1: return opsObjectiveKind.DESTROY_ENTITY;
+      case 2: return opsObjectiveKind.DISABLE_ENTITY;
+      case 3: return opsObjectiveKind.PROTECT_ENTITY;
+      case 4: return opsObjectiveKind.HOLD_REGION;
+      case 5: return opsObjectiveKind.DENY_LAUNCH;
+      case 6: return opsObjectiveKind.INTERCEPT_BEFORE_EPOCH;
+      case 7: return opsObjectiveKind.KEEP_POWER_ONLINE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static opsObjectiveKind? _createOrNull(int? value) =>
+      value == null ? null : opsObjectiveKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 7;
+  static const fb.Reader<opsObjectiveKind> reader = _opsObjectiveKindReader();
+}
+
+class _opsObjectiveKindReader extends fb.Reader<opsObjectiveKind> {
+  const _opsObjectiveKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  opsObjectiveKind read(fb.BufferContext bc, int offset) =>
+      opsObjectiveKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Live evaluation state of one scenario objective. Append new values only.
+enum opsObjectiveState {
+  PENDING(0),
+  IN_PROGRESS(1),
+  ACHIEVED(2),
+  FAILED(3);
+
+  final int value;
+  const opsObjectiveState(this.value);
+
+  factory opsObjectiveState.fromValue(int value) {
+    switch (value) {
+      case 0: return opsObjectiveState.PENDING;
+      case 1: return opsObjectiveState.IN_PROGRESS;
+      case 2: return opsObjectiveState.ACHIEVED;
+      case 3: return opsObjectiveState.FAILED;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static opsObjectiveState? _createOrNull(int? value) =>
+      value == null ? null : opsObjectiveState.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<opsObjectiveState> reader = _opsObjectiveStateReader();
+}
+
+class _opsObjectiveStateReader extends fb.Reader<opsObjectiveState> {
+  const _opsObjectiveStateReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  opsObjectiveState read(fb.BufferContext bc, int offset) =>
+      opsObjectiveState.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Overall engagement outcome for a bounded battle scenario. Append new values only.
+enum opsMatchOutcome {
+  IN_PROGRESS(0),
+  BLUE_VICTORY(1),
+  RED_VICTORY(2),
+  DRAW(3),
+  ABORTED(4);
+
+  final int value;
+  const opsMatchOutcome(this.value);
+
+  factory opsMatchOutcome.fromValue(int value) {
+    switch (value) {
+      case 0: return opsMatchOutcome.IN_PROGRESS;
+      case 1: return opsMatchOutcome.BLUE_VICTORY;
+      case 2: return opsMatchOutcome.RED_VICTORY;
+      case 3: return opsMatchOutcome.DRAW;
+      case 4: return opsMatchOutcome.ABORTED;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static opsMatchOutcome? _createOrNull(int? value) =>
+      value == null ? null : opsMatchOutcome.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<opsMatchOutcome> reader = _opsMatchOutcomeReader();
+}
+
+class _opsMatchOutcomeReader extends fb.Reader<opsMatchOutcome> {
+  const _opsMatchOutcomeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  opsMatchOutcome read(fb.BufferContext bc, int offset) =>
+      opsMatchOutcome.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Structured victory or defeat objective tracked during an $OPS engagement.
+class OPSObjective {
+  OPSObjective._(this._bc, this._bcOffset);
+  factory OPSObjective(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<OPSObjective> reader = _OPSObjectiveReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Stable objective identifier within the scenario.
+  String? get OBJECTIVE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get objectiveId => OBJECTIVE_ID;
+  ///  Faction that owns this objective ($OPS.FACTIONS[].FACTION_ID).
+  String? get FACTION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get factionId => FACTION_ID;
+  ///  Evaluation rule kind.
+  opsObjectiveKind get KIND => opsObjectiveKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 8, 0));
+  ///  Current evaluation state.
+  opsObjectiveState get STATE => opsObjectiveState.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 10, 0));
+  ///  Canonical target entity or site identifier evaluated by this objective.
+  String? get TARGET_ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get targetEntityId => TARGET_ENTITY_ID;
+  ///  True when required for victory (false for secondary bonus objective).
+  bool get IS_PRIMARY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 14, true);
+  bool get isPrimary => IS_PRIMARY;
+  ///  Current completion progress in basis points [0..10000].
+  int get PROGRESS_BPS => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 16, 0);
+  int get progressBps => PROGRESS_BPS;
+  ///  Required completion threshold in basis points [0..10000].
+  int get THRESHOLD_BPS => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 18, 10000);
+  int get thresholdBps => THRESHOLD_BPS;
+  ///  Optional deadline epoch in milliseconds since Unix epoch (TAI; 0 = no deadline).
+  int get DEADLINE_EPOCH_TAI_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 20, 0);
+  int get deadlineEpochTaiMs => DEADLINE_EPOCH_TAI_MS;
+  ///  Short human-readable objective title.
+  String? get LABEL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  ///  Human-readable status detail.
+  String? get DETAIL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+
+  @override
+  String toString() {
+    return 'OPSObjective{objectiveId: ${objectiveId}, factionId: ${factionId}, KIND: ${KIND}, STATE: ${STATE}, targetEntityId: ${targetEntityId}, isPrimary: ${isPrimary}, progressBps: ${progressBps}, thresholdBps: ${thresholdBps}, deadlineEpochTaiMs: ${deadlineEpochTaiMs}, LABEL: ${LABEL}, DETAIL: ${DETAIL}}';
+  }
+}
+
+class _OPSObjectiveReader extends fb.TableReader<OPSObjective> {
+  const _OPSObjectiveReader();
+
+  @override
+  OPSObjective createObject(fb.BufferContext bc, int offset) =>
+    OPSObjective._(bc, offset);
+}
+
+class OPSObjectiveBuilder {
+  OPSObjectiveBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(11);
+  }
+
+  int addObjectiveIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addFactionIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addKind(opsObjectiveKind? KIND) {
+    fbBuilder.addInt8(2, KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addState(opsObjectiveState? STATE) {
+    fbBuilder.addInt8(3, STATE?.value);
+    return fbBuilder.offset;
+  }
+  int addTargetEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addIsPrimary(bool? IS_PRIMARY) {
+    fbBuilder.addBool(5, IS_PRIMARY);
+    return fbBuilder.offset;
+  }
+  int addProgressBps(int? PROGRESS_BPS) {
+    fbBuilder.addUint16(6, PROGRESS_BPS);
+    return fbBuilder.offset;
+  }
+  int addThresholdBps(int? THRESHOLD_BPS) {
+    fbBuilder.addUint16(7, THRESHOLD_BPS);
+    return fbBuilder.offset;
+  }
+  int addDeadlineEpochTaiMs(int? DEADLINE_EPOCH_TAI_MS) {
+    fbBuilder.addInt64(8, DEADLINE_EPOCH_TAI_MS);
+    return fbBuilder.offset;
+  }
+  int addLabelOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addDetailOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class OPSObjectiveObjectBuilder extends fb.ObjectBuilder {
+  final String? _OBJECTIVE_ID;
+  final String? _FACTION_ID;
+  final opsObjectiveKind? _KIND;
+  final opsObjectiveState? _STATE;
+  final String? _TARGET_ENTITY_ID;
+  final bool? _IS_PRIMARY;
+  final int? _PROGRESS_BPS;
+  final int? _THRESHOLD_BPS;
+  final int? _DEADLINE_EPOCH_TAI_MS;
+  final String? _LABEL;
+  final String? _DETAIL;
+
+  OPSObjectiveObjectBuilder({
+    String? OBJECTIVE_ID,
+    String? objectiveId,
+    String? FACTION_ID,
+    String? factionId,
+    opsObjectiveKind? KIND,
+    opsObjectiveState? STATE,
+    String? TARGET_ENTITY_ID,
+    String? targetEntityId,
+    bool? IS_PRIMARY,
+    bool? isPrimary,
+    int? PROGRESS_BPS,
+    int? progressBps,
+    int? THRESHOLD_BPS,
+    int? thresholdBps,
+    int? DEADLINE_EPOCH_TAI_MS,
+    int? deadlineEpochTaiMs,
+    String? LABEL,
+    String? DETAIL,
+  })
+      : _OBJECTIVE_ID = objectiveId ?? OBJECTIVE_ID,
+        _FACTION_ID = factionId ?? FACTION_ID,
+        _KIND = KIND,
+        _STATE = STATE,
+        _TARGET_ENTITY_ID = targetEntityId ?? TARGET_ENTITY_ID,
+        _IS_PRIMARY = isPrimary ?? IS_PRIMARY,
+        _PROGRESS_BPS = progressBps ?? PROGRESS_BPS,
+        _THRESHOLD_BPS = thresholdBps ?? THRESHOLD_BPS,
+        _DEADLINE_EPOCH_TAI_MS = deadlineEpochTaiMs ?? DEADLINE_EPOCH_TAI_MS,
+        _LABEL = LABEL,
+        _DETAIL = DETAIL;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? OBJECTIVE_IDOffset = _OBJECTIVE_ID == null ? null
+        : fbBuilder.writeString(_OBJECTIVE_ID!);
+    final int? FACTION_IDOffset = _FACTION_ID == null ? null
+        : fbBuilder.writeString(_FACTION_ID!);
+    final int? TARGET_ENTITY_IDOffset = _TARGET_ENTITY_ID == null ? null
+        : fbBuilder.writeString(_TARGET_ENTITY_ID!);
+    final int? LABELOffset = _LABEL == null ? null
+        : fbBuilder.writeString(_LABEL!);
+    final int? DETAILOffset = _DETAIL == null ? null
+        : fbBuilder.writeString(_DETAIL!);
+    fbBuilder.startTable(11);
+    fbBuilder.addOffset(0, OBJECTIVE_IDOffset);
+    fbBuilder.addOffset(1, FACTION_IDOffset);
+    fbBuilder.addInt8(2, _KIND?.value);
+    fbBuilder.addInt8(3, _STATE?.value);
+    fbBuilder.addOffset(4, TARGET_ENTITY_IDOffset);
+    fbBuilder.addBool(5, _IS_PRIMARY);
+    fbBuilder.addUint16(6, _PROGRESS_BPS);
+    fbBuilder.addUint16(7, _THRESHOLD_BPS);
+    fbBuilder.addInt64(8, _DEADLINE_EPOCH_TAI_MS);
+    fbBuilder.addOffset(9, LABELOffset);
+    fbBuilder.addOffset(10, DETAILOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Role assignment for one member within a faction.
 class OPSMemberRole {
   OPSMemberRole._(this._bc, this._bcOffset);
@@ -594,10 +957,16 @@ class OPSRoePolicy {
   ///  True when every turn's deterministic adjudication requires a signed $XRC execution receipt.
   bool get REQUIRE_EXECUTION_RECEIPT => const fb.BoolReader().vTableGet(_bc, _bcOffset, 18, true);
   bool get requireExecutionReceipt => REQUIRE_EXECUTION_RECEIPT;
+  ///  Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized.
+  bool get ALLOW_NUCLEAR => const fb.BoolReader().vTableGet(_bc, _bcOffset, 20, false);
+  bool get allowNuclear => ALLOW_NUCLEAR;
+  ///  Whether EVA ground trooper squads participate in surface engagements.
+  bool get ALLOW_GROUND_TROOPERS => const fb.BoolReader().vTableGet(_bc, _bcOffset, 22, true);
+  bool get allowGroundTroopers => ALLOW_GROUND_TROOPERS;
 
   @override
   String toString() {
-    return 'OPSRoePolicy{allowKineticDebris: ${allowKineticDebris}, allowDirectedEnergy: ${allowDirectedEnergy}, allowRfEw: ${allowRfEw}, allowCyberDisruption: ${allowCyberDisruption}, requireCovarianceGate: ${requireCovarianceGate}, maxTurnDeltaVMps: ${maxTurnDeltaVMps}, trafficPaddingBytes: ${trafficPaddingBytes}, requireExecutionReceipt: ${requireExecutionReceipt}}';
+    return 'OPSRoePolicy{allowKineticDebris: ${allowKineticDebris}, allowDirectedEnergy: ${allowDirectedEnergy}, allowRfEw: ${allowRfEw}, allowCyberDisruption: ${allowCyberDisruption}, requireCovarianceGate: ${requireCovarianceGate}, maxTurnDeltaVMps: ${maxTurnDeltaVMps}, trafficPaddingBytes: ${trafficPaddingBytes}, requireExecutionReceipt: ${requireExecutionReceipt}, allowNuclear: ${allowNuclear}, allowGroundTroopers: ${allowGroundTroopers}}';
   }
 }
 
@@ -615,7 +984,7 @@ class OPSRoePolicyBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(8);
+    fbBuilder.startTable(10);
   }
 
   int addAllowKineticDebris(bool? ALLOW_KINETIC_DEBRIS) {
@@ -650,6 +1019,14 @@ class OPSRoePolicyBuilder {
     fbBuilder.addBool(7, REQUIRE_EXECUTION_RECEIPT);
     return fbBuilder.offset;
   }
+  int addAllowNuclear(bool? ALLOW_NUCLEAR) {
+    fbBuilder.addBool(8, ALLOW_NUCLEAR);
+    return fbBuilder.offset;
+  }
+  int addAllowGroundTroopers(bool? ALLOW_GROUND_TROOPERS) {
+    fbBuilder.addBool(9, ALLOW_GROUND_TROOPERS);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -665,6 +1042,8 @@ class OPSRoePolicyObjectBuilder extends fb.ObjectBuilder {
   final double? _MAX_TURN_DELTA_V_MPS;
   final int? _TRAFFIC_PADDING_BYTES;
   final bool? _REQUIRE_EXECUTION_RECEIPT;
+  final bool? _ALLOW_NUCLEAR;
+  final bool? _ALLOW_GROUND_TROOPERS;
 
   OPSRoePolicyObjectBuilder({
     bool? ALLOW_KINETIC_DEBRIS,
@@ -683,6 +1062,10 @@ class OPSRoePolicyObjectBuilder extends fb.ObjectBuilder {
     int? trafficPaddingBytes,
     bool? REQUIRE_EXECUTION_RECEIPT,
     bool? requireExecutionReceipt,
+    bool? ALLOW_NUCLEAR,
+    bool? allowNuclear,
+    bool? ALLOW_GROUND_TROOPERS,
+    bool? allowGroundTroopers,
   })
       : _ALLOW_KINETIC_DEBRIS = allowKineticDebris ?? ALLOW_KINETIC_DEBRIS,
         _ALLOW_DIRECTED_ENERGY = allowDirectedEnergy ?? ALLOW_DIRECTED_ENERGY,
@@ -691,12 +1074,14 @@ class OPSRoePolicyObjectBuilder extends fb.ObjectBuilder {
         _REQUIRE_COVARIANCE_GATE = requireCovarianceGate ?? REQUIRE_COVARIANCE_GATE,
         _MAX_TURN_DELTA_V_MPS = maxTurnDeltaVMps ?? MAX_TURN_DELTA_V_MPS,
         _TRAFFIC_PADDING_BYTES = trafficPaddingBytes ?? TRAFFIC_PADDING_BYTES,
-        _REQUIRE_EXECUTION_RECEIPT = requireExecutionReceipt ?? REQUIRE_EXECUTION_RECEIPT;
+        _REQUIRE_EXECUTION_RECEIPT = requireExecutionReceipt ?? REQUIRE_EXECUTION_RECEIPT,
+        _ALLOW_NUCLEAR = allowNuclear ?? ALLOW_NUCLEAR,
+        _ALLOW_GROUND_TROOPERS = allowGroundTroopers ?? ALLOW_GROUND_TROOPERS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
-    fbBuilder.startTable(8);
+    fbBuilder.startTable(10);
     fbBuilder.addBool(0, _ALLOW_KINETIC_DEBRIS);
     fbBuilder.addBool(1, _ALLOW_DIRECTED_ENERGY);
     fbBuilder.addBool(2, _ALLOW_RF_EW);
@@ -705,6 +1090,8 @@ class OPSRoePolicyObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(5, _MAX_TURN_DELTA_V_MPS);
     fbBuilder.addUint32(6, _TRAFFIC_PADDING_BYTES);
     fbBuilder.addBool(7, _REQUIRE_EXECUTION_RECEIPT);
+    fbBuilder.addBool(8, _ALLOW_NUCLEAR);
+    fbBuilder.addBool(9, _ALLOW_GROUND_TROOPERS);
     return fbBuilder.endTable();
   }
 
@@ -800,10 +1187,20 @@ class OPS {
   OPSRoePolicy? get roePolicy => ROE_POLICY;
   ///  Signature over "$OPS\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
   List<int>? get SIGNATURE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 54);
+  ///  Multi-domain battle arena classification for bounded tactical engagements.
+  opsBattleArena get ARENA => opsBattleArena.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 56, 0));
+  ///  Overall match outcome once victory/defeat criteria resolve.
+  opsMatchOutcome get MATCH_OUTCOME => opsMatchOutcome.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 58, 0));
+  opsMatchOutcome get matchOutcome => MATCH_OUTCOME;
+  ///  Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw).
+  String? get WINNER_FACTION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 60);
+  String? get winnerFactionId => WINNER_FACTION_ID;
+  ///  Structured victory/defeat objectives evaluated during this engagement.
+  List<OPSObjective>? get OBJECTIVES => const fb.ListReader<OPSObjective>(OPSObjective.reader).vTableGetNullable(_bc, _bcOffset, 62);
 
   @override
   String toString() {
-    return 'OPS{sessionId: ${sessionId}, prevSessionCid: ${prevSessionCid}, rootRoomId: ${rootRoomId}, scenarioCid: ${scenarioCid}, MODE: ${MODE}, fogMode: ${fogMode}, clockAuthorityPubkey: ${clockAuthorityPubkey}, turnDurationS: ${turnDurationS}, lookaheadS: ${lookaheadS}, revisionSeq: ${revisionSeq}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, recordingEnabled: ${recordingEnabled}, CLOSED: ${CLOSED}, NOTIONAL: ${NOTIONAL}, signerPubkey: ${signerPubkey}, signatureAlgorithm: ${signatureAlgorithm}, TITLE: ${TITLE}, DESCRIPTION: ${DESCRIPTION}, refereePubkeys: ${refereePubkeys}, adjudicationModuleId: ${adjudicationModuleId}, adjudicationWasmSha256: ${adjudicationWasmSha256}, FACTIONS: ${FACTIONS}, entityControls: ${entityControls}, roePolicy: ${roePolicy}, SIGNATURE: ${SIGNATURE}}';
+    return 'OPS{sessionId: ${sessionId}, prevSessionCid: ${prevSessionCid}, rootRoomId: ${rootRoomId}, scenarioCid: ${scenarioCid}, MODE: ${MODE}, fogMode: ${fogMode}, clockAuthorityPubkey: ${clockAuthorityPubkey}, turnDurationS: ${turnDurationS}, lookaheadS: ${lookaheadS}, revisionSeq: ${revisionSeq}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, recordingEnabled: ${recordingEnabled}, CLOSED: ${CLOSED}, NOTIONAL: ${NOTIONAL}, signerPubkey: ${signerPubkey}, signatureAlgorithm: ${signatureAlgorithm}, TITLE: ${TITLE}, DESCRIPTION: ${DESCRIPTION}, refereePubkeys: ${refereePubkeys}, adjudicationModuleId: ${adjudicationModuleId}, adjudicationWasmSha256: ${adjudicationWasmSha256}, FACTIONS: ${FACTIONS}, entityControls: ${entityControls}, roePolicy: ${roePolicy}, SIGNATURE: ${SIGNATURE}, ARENA: ${ARENA}, matchOutcome: ${matchOutcome}, winnerFactionId: ${winnerFactionId}, OBJECTIVES: ${OBJECTIVES}}';
   }
 }
 
@@ -821,7 +1218,7 @@ class OPSBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(26);
+    fbBuilder.startTable(30);
   }
 
   int addSessionIdOffset(int? offset) {
@@ -928,6 +1325,22 @@ class OPSBuilder {
     fbBuilder.addOffset(25, offset);
     return fbBuilder.offset;
   }
+  int addArena(opsBattleArena? ARENA) {
+    fbBuilder.addInt8(26, ARENA?.value);
+    return fbBuilder.offset;
+  }
+  int addMatchOutcome(opsMatchOutcome? MATCH_OUTCOME) {
+    fbBuilder.addInt8(27, MATCH_OUTCOME?.value);
+    return fbBuilder.offset;
+  }
+  int addWinnerFactionIdOffset(int? offset) {
+    fbBuilder.addOffset(28, offset);
+    return fbBuilder.offset;
+  }
+  int addObjectivesOffset(int? offset) {
+    fbBuilder.addOffset(29, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -961,6 +1374,10 @@ class OPSObjectBuilder extends fb.ObjectBuilder {
   final List<OPSEntityControlObjectBuilder>? _ENTITY_CONTROLS;
   final OPSRoePolicyObjectBuilder? _ROE_POLICY;
   final List<int>? _SIGNATURE;
+  final opsBattleArena? _ARENA;
+  final opsMatchOutcome? _MATCH_OUTCOME;
+  final String? _WINNER_FACTION_ID;
+  final List<OPSObjectiveObjectBuilder>? _OBJECTIVES;
 
   OPSObjectBuilder({
     String? SESSION_ID,
@@ -1008,6 +1425,12 @@ class OPSObjectBuilder extends fb.ObjectBuilder {
     OPSRoePolicyObjectBuilder? ROE_POLICY,
     OPSRoePolicyObjectBuilder? roePolicy,
     List<int>? SIGNATURE,
+    opsBattleArena? ARENA,
+    opsMatchOutcome? MATCH_OUTCOME,
+    opsMatchOutcome? matchOutcome,
+    String? WINNER_FACTION_ID,
+    String? winnerFactionId,
+    List<OPSObjectiveObjectBuilder>? OBJECTIVES,
   })
       : _SESSION_ID = sessionId ?? SESSION_ID,
         _PREV_SESSION_CID = prevSessionCid ?? PREV_SESSION_CID,
@@ -1034,7 +1457,11 @@ class OPSObjectBuilder extends fb.ObjectBuilder {
         _FACTIONS = FACTIONS,
         _ENTITY_CONTROLS = entityControls ?? ENTITY_CONTROLS,
         _ROE_POLICY = roePolicy ?? ROE_POLICY,
-        _SIGNATURE = SIGNATURE;
+        _SIGNATURE = SIGNATURE,
+        _ARENA = ARENA,
+        _MATCH_OUTCOME = matchOutcome ?? MATCH_OUTCOME,
+        _WINNER_FACTION_ID = winnerFactionId ?? WINNER_FACTION_ID,
+        _OBJECTIVES = OBJECTIVES;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1070,7 +1497,11 @@ class OPSObjectBuilder extends fb.ObjectBuilder {
     final int? ROE_POLICYOffset = _ROE_POLICY?.getOrCreateOffset(fbBuilder);
     final int? SIGNATUREOffset = _SIGNATURE == null ? null
         : fbBuilder.writeListUint8(_SIGNATURE!);
-    fbBuilder.startTable(26);
+    final int? WINNER_FACTION_IDOffset = _WINNER_FACTION_ID == null ? null
+        : fbBuilder.writeString(_WINNER_FACTION_ID!);
+    final int? OBJECTIVESOffset = _OBJECTIVES == null ? null
+        : fbBuilder.writeList(_OBJECTIVES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(30);
     fbBuilder.addOffset(0, SESSION_IDOffset);
     fbBuilder.addOffset(1, PREV_SESSION_CIDOffset);
     fbBuilder.addOffset(2, ROOT_ROOM_IDOffset);
@@ -1097,6 +1528,10 @@ class OPSObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(23, ENTITY_CONTROLSOffset);
     fbBuilder.addOffset(24, ROE_POLICYOffset);
     fbBuilder.addOffset(25, SIGNATUREOffset);
+    fbBuilder.addInt8(26, _ARENA?.value);
+    fbBuilder.addInt8(27, _MATCH_OUTCOME?.value);
+    fbBuilder.addOffset(28, WINNER_FACTION_IDOffset);
+    fbBuilder.addOffset(29, OBJECTIVESOffset);
     return fbBuilder.endTable();
   }
 

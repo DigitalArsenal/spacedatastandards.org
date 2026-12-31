@@ -147,6 +147,242 @@
         }
       }
     },
+    "opsBattleArena": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "SPACE_VS_SPACE",
+        "GROUND_VS_GROUND",
+        "GROUND_VS_SPACE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "SPACE_VS_SPACE": {
+          "value": 1
+        },
+        "GROUND_VS_GROUND": {
+          "value": 2
+        },
+        "GROUND_VS_SPACE": {
+          "value": 3
+        }
+      }
+    },
+    "opsObjectiveKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "DESTROY_ENTITY",
+        "DISABLE_ENTITY",
+        "PROTECT_ENTITY",
+        "HOLD_REGION",
+        "DENY_LAUNCH",
+        "INTERCEPT_BEFORE_EPOCH",
+        "KEEP_POWER_ONLINE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "DESTROY_ENTITY": {
+          "value": 1
+        },
+        "DISABLE_ENTITY": {
+          "value": 2
+        },
+        "PROTECT_ENTITY": {
+          "value": 3
+        },
+        "HOLD_REGION": {
+          "value": 4
+        },
+        "DENY_LAUNCH": {
+          "value": 5
+        },
+        "INTERCEPT_BEFORE_EPOCH": {
+          "value": 6
+        },
+        "KEEP_POWER_ONLINE": {
+          "value": 7
+        }
+      }
+    },
+    "opsObjectiveState": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "IN_PROGRESS",
+        "ACHIEVED",
+        "FAILED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "PENDING": {
+          "value": 0
+        },
+        "IN_PROGRESS": {
+          "value": 1
+        },
+        "ACHIEVED": {
+          "value": 2
+        },
+        "FAILED": {
+          "value": 3
+        }
+      }
+    },
+    "opsMatchOutcome": {
+      "type": "string",
+      "enum": [
+        "IN_PROGRESS",
+        "BLUE_VICTORY",
+        "RED_VICTORY",
+        "DRAW",
+        "ABORTED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "IN_PROGRESS": {
+          "value": 0
+        },
+        "BLUE_VICTORY": {
+          "value": 1
+        },
+        "RED_VICTORY": {
+          "value": 2
+        },
+        "DRAW": {
+          "value": 3
+        },
+        "ABORTED": {
+          "value": 4
+        }
+      }
+    },
+    "OPSObjective": {
+      "type": "object",
+      "description": "Structured victory or defeat objective tracked during an $OPS engagement.",
+      "properties": {
+        "OBJECTIVE_ID": {
+          "type": "string",
+          "description": "Stable objective identifier within the scenario.",
+          "x-flatbuffer-type": "string"
+        },
+        "FACTION_ID": {
+          "type": "string",
+          "description": "Faction that owns this objective ($OPS.FACTIONS[].FACTION_ID).",
+          "x-flatbuffer-type": "string"
+        },
+        "KIND": {
+          "$ref": "#/definitions/opsObjectiveKind",
+          "description": "Evaluation rule kind.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "DESTROY_ENTITY": {
+              "value": 1
+            },
+            "DISABLE_ENTITY": {
+              "value": 2
+            },
+            "PROTECT_ENTITY": {
+              "value": 3
+            },
+            "HOLD_REGION": {
+              "value": 4
+            },
+            "DENY_LAUNCH": {
+              "value": 5
+            },
+            "INTERCEPT_BEFORE_EPOCH": {
+              "value": 6
+            },
+            "KEEP_POWER_ONLINE": {
+              "value": 7
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "STATE": {
+          "$ref": "#/definitions/opsObjectiveState",
+          "description": "Current evaluation state.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "PENDING": {
+              "value": 0
+            },
+            "IN_PROGRESS": {
+              "value": 1
+            },
+            "ACHIEVED": {
+              "value": 2
+            },
+            "FAILED": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "PENDING"
+        },
+        "TARGET_ENTITY_ID": {
+          "type": "string",
+          "description": "Canonical target entity or site identifier evaluated by this objective.",
+          "x-flatbuffer-type": "string"
+        },
+        "IS_PRIMARY": {
+          "type": "boolean",
+          "description": "True when required for victory (false for secondary bonus objective).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "PROGRESS_BPS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Current completion progress in basis points [0..10000].",
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        },
+        "THRESHOLD_BPS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Required completion threshold in basis points [0..10000].",
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "10000"
+        },
+        "DEADLINE_EPOCH_TAI_MS": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807,
+          "description": "Optional deadline epoch in milliseconds since Unix epoch (TAI; 0 = no deadline).",
+          "x-flatbuffer-type": "int64",
+          "x-flatbuffer-default": "0"
+        },
+        "LABEL": {
+          "type": "string",
+          "description": "Short human-readable objective title.",
+          "x-flatbuffer-type": "string"
+        },
+        "DETAIL": {
+          "type": "string",
+          "description": "Human-readable status detail.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "OPSMemberRole": {
       "type": "object",
       "description": "Role assignment for one member within a faction.",
@@ -378,6 +614,18 @@
           "description": "True when every turn's deterministic adjudication requires a signed $XRC execution receipt.",
           "x-flatbuffer-type": "bool",
           "x-flatbuffer-default": "true"
+        },
+        "ALLOW_NUCLEAR": {
+          "type": "boolean",
+          "description": "Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ALLOW_GROUND_TROOPERS": {
+          "type": "boolean",
+          "description": "Whether EVA ground trooper squads participate in surface engagements.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
         }
       },
       "additionalProperties": false
@@ -592,6 +840,64 @@
           },
           "description": "Signature over \"$OPS\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.",
           "x-flatbuffer-type": "[ubyte]"
+        },
+        "ARENA": {
+          "$ref": "#/definitions/opsBattleArena",
+          "description": "Multi-domain battle arena classification for bounded tactical engagements.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "SPACE_VS_SPACE": {
+              "value": 1
+            },
+            "GROUND_VS_GROUND": {
+              "value": 2
+            },
+            "GROUND_VS_SPACE": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "MATCH_OUTCOME": {
+          "$ref": "#/definitions/opsMatchOutcome",
+          "description": "Overall match outcome once victory/defeat criteria resolve.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "IN_PROGRESS": {
+              "value": 0
+            },
+            "BLUE_VICTORY": {
+              "value": 1
+            },
+            "RED_VICTORY": {
+              "value": 2
+            },
+            "DRAW": {
+              "value": 3
+            },
+            "ABORTED": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "IN_PROGRESS"
+        },
+        "WINNER_FACTION_ID": {
+          "type": "string",
+          "description": "Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw).",
+          "x-flatbuffer-type": "string"
+        },
+        "OBJECTIVES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OPSObjective"
+          },
+          "description": "Structured victory/defeat objectives evaluated during this engagement.",
+          "x-flatbuffer-type": "[OPSObjective]"
         }
       },
       "required": [

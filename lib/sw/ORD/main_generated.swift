@@ -37,9 +37,33 @@ public enum ordKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   case turnReveal = 10
   ///  Cancellation or revocation of a previously submitted unexecuted order.
   case cancelOrder = 11
+  ///  Tactical unit movement command to a designated surface or orbital waypoint.
+  case unitMove = 12
+  ///  Tactical unit hold-position or station-keeping command.
+  case unitHold = 13
+  ///  Tactical unit area-patrol command around a waypoint.
+  case unitPatrol = 14
+  ///  Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
+  case unitFireMission = 15
 
-  public static var max: ordKind { return .cancelOrder }
+  public static var max: ordKind { return .unitFireMission }
   public static var min: ordKind { return .unspecified }
+}
+
+
+///  Rules-of-engagement firing posture for a commanded tactical unit. Append new values only.
+public enum ordTacticalStance: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case holdFire = 1
+  case defensive = 2
+  case aggressive = 3
+  case directControl = 4
+
+  public static var max: ordTacticalStance { return .directControl }
+  public static var min: ordTacticalStance { return .unspecified }
 }
 
 
@@ -91,6 +115,13 @@ public struct ORDPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     static let REVEAL_NONCE: VOffset = 14
     static let RNG_SEED_SHARE: VOffset = 16
     static let NOTE: VOffset = 18
+    static let STANCE: VOffset = 20
+    static let NUCLEAR_AUTHORIZED: VOffset = 22
+    static let WAYPOINT_LAT_DEG: VOffset = 24
+    static let WAYPOINT_LON_DEG: VOffset = 26
+    static let WAYPOINT_ALT_M: VOffset = 28
+    static let PATROL_RADIUS_M: VOffset = 30
+    static let WEAPON_SLOT: VOffset = 32
   }
 
   ///  Target entity or catalog object identifier (empty for session-wide commands).
@@ -117,7 +148,21 @@ public struct ORDPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   ///  Optional human-readable rationale or instructor note.
   public var NOTE: String? { let o = _accessor.offset(VT.NOTE); return o == 0 ? nil : _accessor.string(at: o) }
   public var NOTESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTE) }
-  public static func startORDPayload(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  ///  Requested firing/engagement posture for the commanded unit.
+  public var STANCE: ordTacticalStance { let o = _accessor.offset(VT.STANCE); return o == 0 ? .unspecified : ordTacticalStance(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE).
+  public var NUCLEAR_AUTHORIZED: Bool { let o = _accessor.offset(VT.NUCLEAR_AUTHORIZED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Target waypoint latitude in degrees north (NaN when not stated).
+  public var WAYPOINT_LAT_DEG: Double { let o = _accessor.offset(VT.WAYPOINT_LAT_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Target waypoint longitude in degrees east (NaN when not stated).
+  public var WAYPOINT_LON_DEG: Double { let o = _accessor.offset(VT.WAYPOINT_LON_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Target waypoint altitude above body ellipsoid in meters (NaN when not stated).
+  public var WAYPOINT_ALT_M: Double { let o = _accessor.offset(VT.WAYPOINT_ALT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Patrol orbit or surface loop radius in meters (NaN when not stated).
+  public var PATROL_RADIUS_M: Double { let o = _accessor.offset(VT.PATROL_RADIUS_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Selected weapon station index on the acting unit (-1 = automatic / primary).
+  public var WEAPON_SLOT: Int16 { let o = _accessor.offset(VT.WEAPON_SLOT); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  public static func startORDPayload(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 15) }
   public static func add(TARGET_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_ENTITY_ID, at: VT.TARGET_ENTITY_ID) }
   public static func add(SECONDARY_TARGET_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SECONDARY_TARGET_ID, at: VT.SECONDARY_TARGET_ID) }
   public static func add(PAYLOAD_STANDARD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PAYLOAD_STANDARD, at: VT.PAYLOAD_STANDARD) }
@@ -126,6 +171,14 @@ public struct ORDPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   public static func addVectorOf(REVEAL_NONCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REVEAL_NONCE, at: VT.REVEAL_NONCE) }
   public static func addVectorOf(RNG_SEED_SHARE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RNG_SEED_SHARE, at: VT.RNG_SEED_SHARE) }
   public static func add(NOTE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTE, at: VT.NOTE) }
+  public static func add(STANCE: ordTacticalStance, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STANCE.rawValue, def: 0, at: VT.STANCE) }
+  public static func add(NUCLEAR_AUTHORIZED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NUCLEAR_AUTHORIZED, def: false,
+   at: VT.NUCLEAR_AUTHORIZED) }
+  public static func add(WAYPOINT_LAT_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WAYPOINT_LAT_DEG, def: .nan, at: VT.WAYPOINT_LAT_DEG) }
+  public static func add(WAYPOINT_LON_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WAYPOINT_LON_DEG, def: .nan, at: VT.WAYPOINT_LON_DEG) }
+  public static func add(WAYPOINT_ALT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WAYPOINT_ALT_M, def: .nan, at: VT.WAYPOINT_ALT_M) }
+  public static func add(PATROL_RADIUS_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PATROL_RADIUS_M, def: .nan, at: VT.PATROL_RADIUS_M) }
+  public static func add(WEAPON_SLOT: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WEAPON_SLOT, def: -1, at: VT.WEAPON_SLOT) }
   public static func endORDPayload(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createORDPayload(
     _ fbb: inout FlatBufferBuilder,
@@ -136,7 +189,14 @@ public struct ORDPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     PAYLOAD_BYTESVectorOffset PAYLOAD_BYTES: Offset = Offset(),
     REVEAL_NONCEVectorOffset REVEAL_NONCE: Offset = Offset(),
     RNG_SEED_SHAREVectorOffset RNG_SEED_SHARE: Offset = Offset(),
-    NOTEOffset NOTE: Offset = Offset()
+    NOTEOffset NOTE: Offset = Offset(),
+    STANCE: ordTacticalStance = .unspecified,
+    NUCLEAR_AUTHORIZED: Bool = false,
+    WAYPOINT_LAT_DEG: Double = .nan,
+    WAYPOINT_LON_DEG: Double = .nan,
+    WAYPOINT_ALT_M: Double = .nan,
+    PATROL_RADIUS_M: Double = .nan,
+    WEAPON_SLOT: Int16 = -1
   ) -> Offset {
     let __start = ORDPayload.startORDPayload(&fbb)
     ORDPayload.add(TARGET_ENTITY_ID: TARGET_ENTITY_ID, &fbb)
@@ -147,6 +207,13 @@ public struct ORDPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     ORDPayload.addVectorOf(REVEAL_NONCE: REVEAL_NONCE, &fbb)
     ORDPayload.addVectorOf(RNG_SEED_SHARE: RNG_SEED_SHARE, &fbb)
     ORDPayload.add(NOTE: NOTE, &fbb)
+    ORDPayload.add(STANCE: STANCE, &fbb)
+    ORDPayload.add(NUCLEAR_AUTHORIZED: NUCLEAR_AUTHORIZED, &fbb)
+    ORDPayload.add(WAYPOINT_LAT_DEG: WAYPOINT_LAT_DEG, &fbb)
+    ORDPayload.add(WAYPOINT_LON_DEG: WAYPOINT_LON_DEG, &fbb)
+    ORDPayload.add(WAYPOINT_ALT_M: WAYPOINT_ALT_M, &fbb)
+    ORDPayload.add(PATROL_RADIUS_M: PATROL_RADIUS_M, &fbb)
+    ORDPayload.add(WEAPON_SLOT: WEAPON_SLOT, &fbb)
     return ORDPayload.endORDPayload(&fbb, start: __start)
   }
 
@@ -160,6 +227,13 @@ public struct ORDPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     try _v.visit(field: VT.REVEAL_NONCE, fieldName: "REVEAL_NONCE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
     try _v.visit(field: VT.RNG_SEED_SHARE, fieldName: "RNG_SEED_SHARE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
     try _v.visit(field: VT.NOTE, fieldName: "NOTE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STANCE, fieldName: "STANCE", required: false, type: ordTacticalStance.self)
+    try _v.visit(field: VT.NUCLEAR_AUTHORIZED, fieldName: "NUCLEAR_AUTHORIZED", required: false, type: Bool.self)
+    try _v.visit(field: VT.WAYPOINT_LAT_DEG, fieldName: "WAYPOINT_LAT_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.WAYPOINT_LON_DEG, fieldName: "WAYPOINT_LON_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.WAYPOINT_ALT_M, fieldName: "WAYPOINT_ALT_M", required: false, type: Double.self)
+    try _v.visit(field: VT.PATROL_RADIUS_M, fieldName: "PATROL_RADIUS_M", required: false, type: Double.self)
+    try _v.visit(field: VT.WEAPON_SLOT, fieldName: "WEAPON_SLOT", required: false, type: Int16.self)
     _v.finish()
   }
 }

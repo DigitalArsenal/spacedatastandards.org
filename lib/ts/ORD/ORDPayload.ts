@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { ordTacticalStance } from './ordTacticalStance.js';
 
 
 /**
@@ -131,8 +132,64 @@ NOTE(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Requested firing/engagement posture for the commanded unit.
+ */
+STANCE():ordTacticalStance {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : ordTacticalStance.UNSPECIFIED;
+}
+
+/**
+ * Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE).
+ */
+NUCLEAR_AUTHORIZED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Target waypoint latitude in degrees north (NaN when not stated).
+ */
+WAYPOINT_LAT_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Target waypoint longitude in degrees east (NaN when not stated).
+ */
+WAYPOINT_LON_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Target waypoint altitude above body ellipsoid in meters (NaN when not stated).
+ */
+WAYPOINT_ALT_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Patrol orbit or surface loop radius in meters (NaN when not stated).
+ */
+PATROL_RADIUS_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Selected weapon station index on the acting unit (-1 = automatic / primary).
+ */
+WEAPON_SLOT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.readInt16(this.bb_pos + offset) : -1;
+}
+
 static startORDPayload(builder:flatbuffers.Builder) {
-  builder.startObject(8);
+  builder.startObject(15);
 }
 
 static addTargetEntityId(builder:flatbuffers.Builder, TARGET_ENTITY_IDOffset:flatbuffers.Offset) {
@@ -203,12 +260,40 @@ static addNote(builder:flatbuffers.Builder, NOTEOffset:flatbuffers.Offset) {
   builder.addFieldOffset(7, NOTEOffset, 0);
 }
 
+static addStance(builder:flatbuffers.Builder, STANCE:ordTacticalStance) {
+  builder.addFieldInt8(8, STANCE, ordTacticalStance.UNSPECIFIED);
+}
+
+static addNuclearAuthorized(builder:flatbuffers.Builder, NUCLEAR_AUTHORIZED:boolean) {
+  builder.addFieldInt8(9, +NUCLEAR_AUTHORIZED, +false);
+}
+
+static addWaypointLatDeg(builder:flatbuffers.Builder, WAYPOINT_LAT_DEG:number) {
+  builder.addFieldFloat64(10, WAYPOINT_LAT_DEG, NaN);
+}
+
+static addWaypointLonDeg(builder:flatbuffers.Builder, WAYPOINT_LON_DEG:number) {
+  builder.addFieldFloat64(11, WAYPOINT_LON_DEG, NaN);
+}
+
+static addWaypointAltM(builder:flatbuffers.Builder, WAYPOINT_ALT_M:number) {
+  builder.addFieldFloat64(12, WAYPOINT_ALT_M, NaN);
+}
+
+static addPatrolRadiusM(builder:flatbuffers.Builder, PATROL_RADIUS_M:number) {
+  builder.addFieldFloat64(13, PATROL_RADIUS_M, NaN);
+}
+
+static addWeaponSlot(builder:flatbuffers.Builder, WEAPON_SLOT:number) {
+  builder.addFieldInt16(14, WEAPON_SLOT, -1);
+}
+
 static endORDPayload(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createORDPayload(builder:flatbuffers.Builder, TARGET_ENTITY_IDOffset:flatbuffers.Offset, SECONDARY_TARGET_IDOffset:flatbuffers.Offset, PAYLOAD_STANDARDOffset:flatbuffers.Offset, PAYLOAD_CIDOffset:flatbuffers.Offset, PAYLOAD_BYTESOffset:flatbuffers.Offset, REVEAL_NONCEOffset:flatbuffers.Offset, RNG_SEED_SHAREOffset:flatbuffers.Offset, NOTEOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createORDPayload(builder:flatbuffers.Builder, TARGET_ENTITY_IDOffset:flatbuffers.Offset, SECONDARY_TARGET_IDOffset:flatbuffers.Offset, PAYLOAD_STANDARDOffset:flatbuffers.Offset, PAYLOAD_CIDOffset:flatbuffers.Offset, PAYLOAD_BYTESOffset:flatbuffers.Offset, REVEAL_NONCEOffset:flatbuffers.Offset, RNG_SEED_SHAREOffset:flatbuffers.Offset, NOTEOffset:flatbuffers.Offset, STANCE:ordTacticalStance, NUCLEAR_AUTHORIZED:boolean, WAYPOINT_LAT_DEG:number, WAYPOINT_LON_DEG:number, WAYPOINT_ALT_M:number, PATROL_RADIUS_M:number, WEAPON_SLOT:number):flatbuffers.Offset {
   ORDPayload.startORDPayload(builder);
   ORDPayload.addTargetEntityId(builder, TARGET_ENTITY_IDOffset);
   ORDPayload.addSecondaryTargetId(builder, SECONDARY_TARGET_IDOffset);
@@ -218,6 +303,13 @@ static createORDPayload(builder:flatbuffers.Builder, TARGET_ENTITY_IDOffset:flat
   ORDPayload.addRevealNonce(builder, REVEAL_NONCEOffset);
   ORDPayload.addRngSeedShare(builder, RNG_SEED_SHAREOffset);
   ORDPayload.addNote(builder, NOTEOffset);
+  ORDPayload.addStance(builder, STANCE);
+  ORDPayload.addNuclearAuthorized(builder, NUCLEAR_AUTHORIZED);
+  ORDPayload.addWaypointLatDeg(builder, WAYPOINT_LAT_DEG);
+  ORDPayload.addWaypointLonDeg(builder, WAYPOINT_LON_DEG);
+  ORDPayload.addWaypointAltM(builder, WAYPOINT_ALT_M);
+  ORDPayload.addPatrolRadiusM(builder, PATROL_RADIUS_M);
+  ORDPayload.addWeaponSlot(builder, WEAPON_SLOT);
   return ORDPayload.endORDPayload(builder);
 }
 
@@ -230,7 +322,14 @@ unpack(): ORDPayloadT {
     this.bb!.createScalarList<number>(this.PAYLOAD_BYTES.bind(this), this.payloadBytesLength()),
     this.bb!.createScalarList<number>(this.REVEAL_NONCE.bind(this), this.revealNonceLength()),
     this.bb!.createScalarList<number>(this.RNG_SEED_SHARE.bind(this), this.rngSeedShareLength()),
-    this.NOTE()
+    this.NOTE(),
+    this.STANCE(),
+    this.NUCLEAR_AUTHORIZED(),
+    this.WAYPOINT_LAT_DEG(),
+    this.WAYPOINT_LON_DEG(),
+    this.WAYPOINT_ALT_M(),
+    this.PATROL_RADIUS_M(),
+    this.WEAPON_SLOT()
   );
 }
 
@@ -244,6 +343,13 @@ unpackTo(_o: ORDPayloadT): void {
   _o.REVEAL_NONCE = this.bb!.createScalarList<number>(this.REVEAL_NONCE.bind(this), this.revealNonceLength());
   _o.RNG_SEED_SHARE = this.bb!.createScalarList<number>(this.RNG_SEED_SHARE.bind(this), this.rngSeedShareLength());
   _o.NOTE = this.NOTE();
+  _o.STANCE = this.STANCE();
+  _o.NUCLEAR_AUTHORIZED = this.NUCLEAR_AUTHORIZED();
+  _o.WAYPOINT_LAT_DEG = this.WAYPOINT_LAT_DEG();
+  _o.WAYPOINT_LON_DEG = this.WAYPOINT_LON_DEG();
+  _o.WAYPOINT_ALT_M = this.WAYPOINT_ALT_M();
+  _o.PATROL_RADIUS_M = this.PATROL_RADIUS_M();
+  _o.WEAPON_SLOT = this.WEAPON_SLOT();
 }
 }
 
@@ -256,7 +362,14 @@ constructor(
   public PAYLOAD_BYTES: (number)[] = [],
   public REVEAL_NONCE: (number)[] = [],
   public RNG_SEED_SHARE: (number)[] = [],
-  public NOTE: string|Uint8Array|null = null
+  public NOTE: string|Uint8Array|null = null,
+  public STANCE: ordTacticalStance = ordTacticalStance.UNSPECIFIED,
+  public NUCLEAR_AUTHORIZED: boolean = false,
+  public WAYPOINT_LAT_DEG: number = NaN,
+  public WAYPOINT_LON_DEG: number = NaN,
+  public WAYPOINT_ALT_M: number = NaN,
+  public PATROL_RADIUS_M: number = NaN,
+  public WEAPON_SLOT: number = -1
 ){}
 
 
@@ -278,7 +391,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     PAYLOAD_BYTES,
     REVEAL_NONCE,
     RNG_SEED_SHARE,
-    NOTE
+    NOTE,
+    this.STANCE,
+    this.NUCLEAR_AUTHORIZED,
+    this.WAYPOINT_LAT_DEG,
+    this.WAYPOINT_LON_DEG,
+    this.WAYPOINT_ALT_M,
+    this.PATROL_RADIUS_M,
+    this.WEAPON_SLOT
   );
 }
 }

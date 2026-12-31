@@ -54,8 +54,24 @@ public final class ordKind {
    * Cancellation or revocation of a previously submitted unexecuted order.
    */
   public static final byte CANCEL_ORDER = 11;
+  /**
+   * Tactical unit movement command to a designated surface or orbital waypoint.
+   */
+  public static final byte UNIT_MOVE = 12;
+  /**
+   * Tactical unit hold-position or station-keeping command.
+   */
+  public static final byte UNIT_HOLD = 13;
+  /**
+   * Tactical unit area-patrol command around a waypoint.
+   */
+  public static final byte UNIT_PATROL = 14;
+  /**
+   * Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
+   */
+  public static final byte UNIT_FIRE_MISSION = 15;
 
-  public static final String[] names = { "UNSPECIFIED", "SCENARIO_PATCH", "MANEUVER_BURN", "SENSOR_TASK", "RF_EW_ACTION", "WEAPON_ENGAGE", "CYBER_ACTION", "EXERCISE_INJECT", "CLOCK_CONTROL", "TURN_COMMIT", "TURN_REVEAL", "CANCEL_ORDER", };
+  public static final String[] names = { "UNSPECIFIED", "SCENARIO_PATCH", "MANEUVER_BURN", "SENSOR_TASK", "RF_EW_ACTION", "WEAPON_ENGAGE", "CYBER_ACTION", "EXERCISE_INJECT", "CLOCK_CONTROL", "TURN_COMMIT", "TURN_REVEAL", "CANCEL_ORDER", "UNIT_MOVE", "UNIT_HOLD", "UNIT_PATROL", "UNIT_FIRE_MISSION", };
 
   public static String name(int e) { return names[e]; }
 }

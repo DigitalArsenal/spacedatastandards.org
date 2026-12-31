@@ -150,6 +150,62 @@ class ORDPayload : Table() {
         }
     val noteAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(18, 1)
     fun noteInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 18, 1)
+    /**
+     * Requested firing/engagement posture for the commanded unit.
+     */
+    val stance : Byte
+        get() {
+            val o = __offset(20)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE).
+     */
+    val nuclearAuthorized : Boolean
+        get() {
+            val o = __offset(22)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Target waypoint latitude in degrees north (NaN when not stated).
+     */
+    val waypointLatDeg : Double
+        get() {
+            val o = __offset(24)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Target waypoint longitude in degrees east (NaN when not stated).
+     */
+    val waypointLonDeg : Double
+        get() {
+            val o = __offset(26)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Target waypoint altitude above body ellipsoid in meters (NaN when not stated).
+     */
+    val waypointAltM : Double
+        get() {
+            val o = __offset(28)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Patrol orbit or surface loop radius in meters (NaN when not stated).
+     */
+    val patrolRadiusM : Double
+        get() {
+            val o = __offset(30)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Selected weapon station index on the acting unit (-1 = automatic / primary).
+     */
+    val weaponSlot : Short
+        get() {
+            val o = __offset(32)
+            return if(o != 0) bb.getShort(o + bb_pos) else -1
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsORDPayload(_bb: ByteBuffer): ORDPayload = getRootAsORDPayload(_bb, ORDPayload())
@@ -157,8 +213,12 @@ class ORDPayload : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createORDPayload(builder: FlatBufferBuilder, targetEntityIdOffset: Int, secondaryTargetIdOffset: Int, payloadStandardOffset: Int, payloadCidOffset: Int, payloadBytesOffset: Int, revealNonceOffset: Int, rngSeedShareOffset: Int, noteOffset: Int) : Int {
-            builder.startTable(8)
+        fun createORDPayload(builder: FlatBufferBuilder, targetEntityIdOffset: Int, secondaryTargetIdOffset: Int, payloadStandardOffset: Int, payloadCidOffset: Int, payloadBytesOffset: Int, revealNonceOffset: Int, rngSeedShareOffset: Int, noteOffset: Int, stance: Byte, nuclearAuthorized: Boolean, waypointLatDeg: Double, waypointLonDeg: Double, waypointAltM: Double, patrolRadiusM: Double, weaponSlot: Short) : Int {
+            builder.startTable(15)
+            addPATROLRADIUSM(builder, patrolRadiusM)
+            addWAYPOINTALTM(builder, waypointAltM)
+            addWAYPOINTLONDEG(builder, waypointLonDeg)
+            addWAYPOINTLATDEG(builder, waypointLatDeg)
             addNOTE(builder, noteOffset)
             addRNGSEEDSHARE(builder, rngSeedShareOffset)
             addREVEALNONCE(builder, revealNonceOffset)
@@ -167,9 +227,12 @@ class ORDPayload : Table() {
             addPAYLOADSTANDARD(builder, payloadStandardOffset)
             addSECONDARYTARGETID(builder, secondaryTargetIdOffset)
             addTARGETENTITYID(builder, targetEntityIdOffset)
+            addWEAPONSLOT(builder, weaponSlot)
+            addNUCLEARAUTHORIZED(builder, nuclearAuthorized)
+            addSTANCE(builder, stance)
             return endORDPayload(builder)
         }
-        fun startORDPayload(builder: FlatBufferBuilder) = builder.startTable(8)
+        fun startORDPayload(builder: FlatBufferBuilder) = builder.startTable(15)
         fun addTARGETENTITYID(builder: FlatBufferBuilder, targetEntityId: Int) = builder.addOffset(0, targetEntityId, 0)
         fun addSECONDARYTARGETID(builder: FlatBufferBuilder, secondaryTargetId: Int) = builder.addOffset(1, secondaryTargetId, 0)
         fun addPAYLOADSTANDARD(builder: FlatBufferBuilder, payloadStandard: Int) = builder.addOffset(2, payloadStandard, 0)
@@ -205,6 +268,13 @@ class ORDPayload : Table() {
         }
         fun startRngSeedShareVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun addNOTE(builder: FlatBufferBuilder, note: Int) = builder.addOffset(7, note, 0)
+        fun addSTANCE(builder: FlatBufferBuilder, stance: Byte) = builder.addByte(8, stance, 0)
+        fun addNUCLEARAUTHORIZED(builder: FlatBufferBuilder, nuclearAuthorized: Boolean) = builder.addBoolean(9, nuclearAuthorized, false)
+        fun addWAYPOINTLATDEG(builder: FlatBufferBuilder, waypointLatDeg: Double) = builder.addDouble(10, waypointLatDeg, Double.NaN)
+        fun addWAYPOINTLONDEG(builder: FlatBufferBuilder, waypointLonDeg: Double) = builder.addDouble(11, waypointLonDeg, Double.NaN)
+        fun addWAYPOINTALTM(builder: FlatBufferBuilder, waypointAltM: Double) = builder.addDouble(12, waypointAltM, Double.NaN)
+        fun addPATROLRADIUSM(builder: FlatBufferBuilder, patrolRadiusM: Double) = builder.addDouble(13, patrolRadiusM, Double.NaN)
+        fun addWEAPONSLOT(builder: FlatBufferBuilder, weaponSlot: Short) = builder.addShort(14, weaponSlot, -1)
         fun endORDPayload(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

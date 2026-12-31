@@ -28,6 +28,14 @@ class ordKind
     const TURN_REVEAL = 10;
     /// Cancellation or revocation of a previously submitted unexecuted order.
     const CANCEL_ORDER = 11;
+    /// Tactical unit movement command to a designated surface or orbital waypoint.
+    const UNIT_MOVE = 12;
+    /// Tactical unit hold-position or station-keeping command.
+    const UNIT_HOLD = 13;
+    /// Tactical unit area-patrol command around a waypoint.
+    const UNIT_PATROL = 14;
+    /// Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
+    const UNIT_FIRE_MISSION = 15;
 
     private static $names = array(
         ordKind::UNSPECIFIED=>"UNSPECIFIED",
@@ -42,6 +50,10 @@ class ordKind
         ordKind::TURN_COMMIT=>"TURN_COMMIT",
         ordKind::TURN_REVEAL=>"TURN_REVEAL",
         ordKind::CANCEL_ORDER=>"CANCEL_ORDER",
+        ordKind::UNIT_MOVE=>"UNIT_MOVE",
+        ordKind::UNIT_HOLD=>"UNIT_HOLD",
+        ordKind::UNIT_PATROL=>"UNIT_PATROL",
+        ordKind::UNIT_FIRE_MISSION=>"UNIT_FIRE_MISSION",
     );
 
     public static function Name($e)

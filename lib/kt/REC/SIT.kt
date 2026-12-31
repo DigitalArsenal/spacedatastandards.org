@@ -672,6 +672,38 @@ class SIT : Table() {
             null
         }
     }
+    /**
+     * Rated electrical power generation capacity in kW (NaN when not a power source or not stated).
+     */
+    val powerOutputKw : Double
+        get() {
+            val o = __offset(102)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Nominal electrical power demand required for full operation in kW (NaN when not stated).
+     */
+    val powerDemandKw : Double
+        get() {
+            val o = __offset(104)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
+     */
+    fun dependencyLinks(j: Int) : SITDependencyLink? = dependencyLinks(SITDependencyLink(), j)
+    fun dependencyLinks(obj: SITDependencyLink, j: Int) : SITDependencyLink? {
+        val o = __offset(106)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val dependencyLinksLength : Int
+        get() {
+            val o = __offset(106); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSIT(_bb: ByteBuffer): SIT = getRootAsSIT(_bb, SIT())
@@ -680,8 +712,11 @@ class SIT : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SITBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SIT")
-        fun createSIT(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, abbreviationOffset: Int, siteType: Byte, catcodeOffset: Int, networkOffset: Int, latitude: Float, longitude: Float, altitude: Float, geometryOffset: Int, centerPointGeometryOffset: Int, classificationOffset: Int, ctrIdOffset: Int, createdByOffset: Int, descriptionOffset: Int, modelUrlOffset: Int, sourceOffset: Int, taskable: Boolean, operationalStatusOffset: Int, establishmentDateOffset: Int, contactInfoOffset: Int, environmentalImpactOffset: Int, accessibilityInfraOffset: Int, integratedDevicesOffset: Int, lifecycleStatus: Byte, lifecycleStatusDateOffset: Int, statusVerifiedAtOffset: Int, statusEvidenceOffset: Int, siteKindOffset: Int, descriptionLanguageOffset: Int, descriptionCitationOffset: Int, positionCitationOffset: Int, externalReferencesOffset: Int, partiesOffset: Int, quantitiesOffset: Int, provenanceOffset: Int, centerNameOffset: Int, referenceFrameOffset: Int, missionOffset: Int, eventEpochOffset: Int, dryDockSpecOffset: Int, integrationBayCount: Int, rectennaReceiverOffset: Int, mobilityType: Byte, offshoreConstraintsOffset: Int, arrayElementCount: UInt, maxSubarrayCount: UShort, assetInventoryOffset: Int, launchPadSpecOffset: Int) : Int {
-            builder.startTable(49)
+        fun createSIT(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, abbreviationOffset: Int, siteType: Byte, catcodeOffset: Int, networkOffset: Int, latitude: Float, longitude: Float, altitude: Float, geometryOffset: Int, centerPointGeometryOffset: Int, classificationOffset: Int, ctrIdOffset: Int, createdByOffset: Int, descriptionOffset: Int, modelUrlOffset: Int, sourceOffset: Int, taskable: Boolean, operationalStatusOffset: Int, establishmentDateOffset: Int, contactInfoOffset: Int, environmentalImpactOffset: Int, accessibilityInfraOffset: Int, integratedDevicesOffset: Int, lifecycleStatus: Byte, lifecycleStatusDateOffset: Int, statusVerifiedAtOffset: Int, statusEvidenceOffset: Int, siteKindOffset: Int, descriptionLanguageOffset: Int, descriptionCitationOffset: Int, positionCitationOffset: Int, externalReferencesOffset: Int, partiesOffset: Int, quantitiesOffset: Int, provenanceOffset: Int, centerNameOffset: Int, referenceFrameOffset: Int, missionOffset: Int, eventEpochOffset: Int, dryDockSpecOffset: Int, integrationBayCount: Int, rectennaReceiverOffset: Int, mobilityType: Byte, offshoreConstraintsOffset: Int, arrayElementCount: UInt, maxSubarrayCount: UShort, assetInventoryOffset: Int, launchPadSpecOffset: Int, powerOutputKw: Double, powerDemandKw: Double, dependencyLinksOffset: Int) : Int {
+            builder.startTable(52)
+            addPOWERDEMANDKW(builder, powerDemandKw)
+            addPOWEROUTPUTKW(builder, powerOutputKw)
+            addDEPENDENCYLINKS(builder, dependencyLinksOffset)
             addLAUNCHPADSPEC(builder, launchPadSpecOffset)
             addASSETINVENTORY(builder, assetInventoryOffset)
             addARRAYELEMENTCOUNT(builder, arrayElementCount)
@@ -733,7 +768,7 @@ class SIT : Table() {
             addSITETYPE(builder, siteType)
             return endSIT(builder)
         }
-        fun startSIT(builder: FlatBufferBuilder) = builder.startTable(49)
+        fun startSIT(builder: FlatBufferBuilder) = builder.startTable(52)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addABBREVIATION(builder: FlatBufferBuilder, abbreviation: Int) = builder.addOffset(2, abbreviation, 0)
@@ -839,6 +874,17 @@ class SIT : Table() {
         }
         fun startAssetInventoryVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addLAUNCHPADSPEC(builder: FlatBufferBuilder, launchPadSpec: Int) = builder.addOffset(48, launchPadSpec, 0)
+        fun addPOWEROUTPUTKW(builder: FlatBufferBuilder, powerOutputKw: Double) = builder.addDouble(49, powerOutputKw, Double.NaN)
+        fun addPOWERDEMANDKW(builder: FlatBufferBuilder, powerDemandKw: Double) = builder.addDouble(50, powerDemandKw, Double.NaN)
+        fun addDEPENDENCYLINKS(builder: FlatBufferBuilder, dependencyLinks: Int) = builder.addOffset(51, dependencyLinks, 0)
+        fun createDependencyLinksVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startDependencyLinksVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endSIT(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

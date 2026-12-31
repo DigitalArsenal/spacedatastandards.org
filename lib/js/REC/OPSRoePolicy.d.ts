@@ -40,6 +40,14 @@ export declare class OPSRoePolicy implements flatbuffers.IUnpackableObject<OPSRo
      * True when every turn's deterministic adjudication requires a signed $XRC execution receipt.
      */
     REQUIRE_EXECUTION_RECEIPT(): boolean;
+    /**
+     * Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized.
+     */
+    ALLOW_NUCLEAR(): boolean;
+    /**
+     * Whether EVA ground trooper squads participate in surface engagements.
+     */
+    ALLOW_GROUND_TROOPERS(): boolean;
     static startOPSRoePolicy(builder: flatbuffers.Builder): void;
     static addAllowKineticDebris(builder: flatbuffers.Builder, ALLOW_KINETIC_DEBRIS: boolean): void;
     static addAllowDirectedEnergy(builder: flatbuffers.Builder, ALLOW_DIRECTED_ENERGY: boolean): void;
@@ -49,8 +57,10 @@ export declare class OPSRoePolicy implements flatbuffers.IUnpackableObject<OPSRo
     static addMaxTurnDeltaVMps(builder: flatbuffers.Builder, MAX_TURN_DELTA_V_MPS: number): void;
     static addTrafficPaddingBytes(builder: flatbuffers.Builder, TRAFFIC_PADDING_BYTES: number): void;
     static addRequireExecutionReceipt(builder: flatbuffers.Builder, REQUIRE_EXECUTION_RECEIPT: boolean): void;
+    static addAllowNuclear(builder: flatbuffers.Builder, ALLOW_NUCLEAR: boolean): void;
+    static addAllowGroundTroopers(builder: flatbuffers.Builder, ALLOW_GROUND_TROOPERS: boolean): void;
     static endOPSRoePolicy(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createOPSRoePolicy(builder: flatbuffers.Builder, ALLOW_KINETIC_DEBRIS: boolean, ALLOW_DIRECTED_ENERGY: boolean, ALLOW_RF_EW: boolean, ALLOW_CYBER_DISRUPTION: boolean, REQUIRE_COVARIANCE_GATE: boolean, MAX_TURN_DELTA_V_MPS: number, TRAFFIC_PADDING_BYTES: number, REQUIRE_EXECUTION_RECEIPT: boolean): flatbuffers.Offset;
+    static createOPSRoePolicy(builder: flatbuffers.Builder, ALLOW_KINETIC_DEBRIS: boolean, ALLOW_DIRECTED_ENERGY: boolean, ALLOW_RF_EW: boolean, ALLOW_CYBER_DISRUPTION: boolean, REQUIRE_COVARIANCE_GATE: boolean, MAX_TURN_DELTA_V_MPS: number, TRAFFIC_PADDING_BYTES: number, REQUIRE_EXECUTION_RECEIPT: boolean, ALLOW_NUCLEAR: boolean, ALLOW_GROUND_TROOPERS: boolean): flatbuffers.Offset;
     unpack(): OPSRoePolicyT;
     unpackTo(_o: OPSRoePolicyT): void;
 }
@@ -63,7 +73,9 @@ export declare class OPSRoePolicyT implements flatbuffers.IGeneratedObject {
     MAX_TURN_DELTA_V_MPS: number;
     TRAFFIC_PADDING_BYTES: number;
     REQUIRE_EXECUTION_RECEIPT: boolean;
-    constructor(ALLOW_KINETIC_DEBRIS?: boolean, ALLOW_DIRECTED_ENERGY?: boolean, ALLOW_RF_EW?: boolean, ALLOW_CYBER_DISRUPTION?: boolean, REQUIRE_COVARIANCE_GATE?: boolean, MAX_TURN_DELTA_V_MPS?: number, TRAFFIC_PADDING_BYTES?: number, REQUIRE_EXECUTION_RECEIPT?: boolean);
+    ALLOW_NUCLEAR: boolean;
+    ALLOW_GROUND_TROOPERS: boolean;
+    constructor(ALLOW_KINETIC_DEBRIS?: boolean, ALLOW_DIRECTED_ENERGY?: boolean, ALLOW_RF_EW?: boolean, ALLOW_CYBER_DISRUPTION?: boolean, REQUIRE_COVARIANCE_GATE?: boolean, MAX_TURN_DELTA_V_MPS?: number, TRAFFIC_PADDING_BYTES?: number, REQUIRE_EXECUTION_RECEIPT?: boolean, ALLOW_NUCLEAR?: boolean, ALLOW_GROUND_TROOPERS?: boolean);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=OPSRoePolicy.d.ts.map

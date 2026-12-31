@@ -72,6 +72,16 @@ class SiteType
     const ABM_DEFENSE_SITE = 40;
     /// A military naval base or surface fleet port
     const NAVAL_BASE = 41;
+    /// An electromagnetic mass driver launch track
+    const MASS_DRIVER = 42;
+    /// A modular photovoltaic solar panel array field
+    const SOLAR_FIELD = 43;
+    /// A surface fission reactor and thermal radiator power station
+    const FISSION_REACTOR = 44;
+    /// An in-situ resource utilization propellant production and cryo storage plant
+    const ISRU_PLANT = 45;
+    /// A phased-array radar tracking or deep-space communications dome
+    const RADAR_DOME = 46;
 
     private static $names = array(
         SiteType::LAUNCH_SITE=>"LAUNCH_SITE",
@@ -116,6 +126,11 @@ class SiteType
         SiteType::MISSILE_GARRISON=>"MISSILE_GARRISON",
         SiteType::ABM_DEFENSE_SITE=>"ABM_DEFENSE_SITE",
         SiteType::NAVAL_BASE=>"NAVAL_BASE",
+        SiteType::MASS_DRIVER=>"MASS_DRIVER",
+        SiteType::SOLAR_FIELD=>"SOLAR_FIELD",
+        SiteType::FISSION_REACTOR=>"FISSION_REACTOR",
+        SiteType::ISRU_PLANT=>"ISRU_PLANT",
+        SiteType::RADAR_DOME=>"RADAR_DOME",
     );
 
     public static function Name($e)

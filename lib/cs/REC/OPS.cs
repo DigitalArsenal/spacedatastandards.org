@@ -147,6 +147,21 @@ public struct OPS : IFlatbufferObject
   public ArraySegment<byte>? GetSIGNATUREBytes() { return __p.__vector_as_arraysegment(54); }
 #endif
   public byte[] GetSIGNATUREArray() { return __p.__vector_as_array<byte>(54); }
+  /// Multi-domain battle arena classification for bounded tactical engagements.
+  public opsBattleArena ARENA { get { int o = __p.__offset(56); return o != 0 ? (opsBattleArena)__p.bb.GetSbyte(o + __p.bb_pos) : opsBattleArena.UNSPECIFIED; } }
+  /// Overall match outcome once victory/defeat criteria resolve.
+  public opsMatchOutcome MATCH_OUTCOME { get { int o = __p.__offset(58); return o != 0 ? (opsMatchOutcome)__p.bb.GetSbyte(o + __p.bb_pos) : opsMatchOutcome.IN_PROGRESS; } }
+  /// Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw).
+  public string WINNER_FACTION_ID { get { int o = __p.__offset(60); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetWINNER_FACTION_IDBytes() { return __p.__vector_as_span<byte>(60, 1); }
+#else
+  public ArraySegment<byte>? GetWINNER_FACTION_IDBytes() { return __p.__vector_as_arraysegment(60); }
+#endif
+  public byte[] GetWINNER_FACTION_IDArray() { return __p.__vector_as_array<byte>(60); }
+  /// Structured victory/defeat objectives evaluated during this engagement.
+  public OPSObjective? OBJECTIVES(int j) { int o = __p.__offset(62); return o != 0 ? (OPSObjective?)(new OPSObjective()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int OBJECTIVESLength { get { int o = __p.__offset(62); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<OPS> CreateOPS(FlatBufferBuilder builder,
       StringOffset SESSION_IDOffset = default(StringOffset),
@@ -174,13 +189,19 @@ public struct OPS : IFlatbufferObject
       VectorOffset FACTIONSOffset = default(VectorOffset),
       VectorOffset ENTITY_CONTROLSOffset = default(VectorOffset),
       Offset<OPSRoePolicy> ROE_POLICYOffset = default(Offset<OPSRoePolicy>),
-      VectorOffset SIGNATUREOffset = default(VectorOffset)) {
-    builder.StartTable(26);
+      VectorOffset SIGNATUREOffset = default(VectorOffset),
+      opsBattleArena ARENA = opsBattleArena.UNSPECIFIED,
+      opsMatchOutcome MATCH_OUTCOME = opsMatchOutcome.IN_PROGRESS,
+      StringOffset WINNER_FACTION_IDOffset = default(StringOffset),
+      VectorOffset OBJECTIVESOffset = default(VectorOffset)) {
+    builder.StartTable(30);
     OPS.AddUPDATED_AT(builder, UPDATED_AT);
     OPS.AddCREATED_AT(builder, CREATED_AT);
     OPS.AddREVISION_SEQ(builder, REVISION_SEQ);
     OPS.AddLOOKAHEAD_S(builder, LOOKAHEAD_S);
     OPS.AddTURN_DURATION_S(builder, TURN_DURATION_S);
+    OPS.AddOBJECTIVES(builder, OBJECTIVESOffset);
+    OPS.AddWINNER_FACTION_ID(builder, WINNER_FACTION_IDOffset);
     OPS.AddSIGNATURE(builder, SIGNATUREOffset);
     OPS.AddROE_POLICY(builder, ROE_POLICYOffset);
     OPS.AddENTITY_CONTROLS(builder, ENTITY_CONTROLSOffset);
@@ -197,6 +218,8 @@ public struct OPS : IFlatbufferObject
     OPS.AddROOT_ROOM_ID(builder, ROOT_ROOM_IDOffset);
     OPS.AddPREV_SESSION_CID(builder, PREV_SESSION_CIDOffset);
     OPS.AddSESSION_ID(builder, SESSION_IDOffset);
+    OPS.AddMATCH_OUTCOME(builder, MATCH_OUTCOME);
+    OPS.AddARENA(builder, ARENA);
     OPS.AddNOTIONAL(builder, NOTIONAL);
     OPS.AddCLOSED(builder, CLOSED);
     OPS.AddRECORDING_ENABLED(builder, RECORDING_ENABLED);
@@ -205,7 +228,7 @@ public struct OPS : IFlatbufferObject
     return OPS.EndOPS(builder);
   }
 
-  public static void StartOPS(FlatBufferBuilder builder) { builder.StartTable(26); }
+  public static void StartOPS(FlatBufferBuilder builder) { builder.StartTable(30); }
   public static void AddSESSION_ID(FlatBufferBuilder builder, StringOffset SESSION_IDOffset) { builder.AddOffset(0, SESSION_IDOffset.Value, 0); }
   public static void AddPREV_SESSION_CID(FlatBufferBuilder builder, StringOffset PREV_SESSION_CIDOffset) { builder.AddOffset(1, PREV_SESSION_CIDOffset.Value, 0); }
   public static void AddROOT_ROOM_ID(FlatBufferBuilder builder, StringOffset ROOT_ROOM_IDOffset) { builder.AddOffset(2, ROOT_ROOM_IDOffset.Value, 0); }
@@ -252,6 +275,15 @@ public struct OPS : IFlatbufferObject
   public static VectorOffset CreateSIGNATUREVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateSIGNATUREVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartSIGNATUREVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddARENA(FlatBufferBuilder builder, opsBattleArena ARENA) { builder.AddSbyte(26, (sbyte)ARENA, 0); }
+  public static void AddMATCH_OUTCOME(FlatBufferBuilder builder, opsMatchOutcome MATCH_OUTCOME) { builder.AddSbyte(27, (sbyte)MATCH_OUTCOME, 0); }
+  public static void AddWINNER_FACTION_ID(FlatBufferBuilder builder, StringOffset WINNER_FACTION_IDOffset) { builder.AddOffset(28, WINNER_FACTION_IDOffset.Value, 0); }
+  public static void AddOBJECTIVES(FlatBufferBuilder builder, VectorOffset OBJECTIVESOffset) { builder.AddOffset(29, OBJECTIVESOffset.Value, 0); }
+  public static VectorOffset CreateOBJECTIVESVector(FlatBufferBuilder builder, Offset<OPSObjective>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateOBJECTIVESVectorBlock(FlatBufferBuilder builder, Offset<OPSObjective>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateOBJECTIVESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<OPSObjective>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateOBJECTIVESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<OPSObjective>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartOBJECTIVESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<OPS> EndOPS(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // SESSION_ID
@@ -297,6 +329,11 @@ public struct OPS : IFlatbufferObject
     _o.ROE_POLICY = this.ROE_POLICY.HasValue ? this.ROE_POLICY.Value.UnPack() : null;
     _o.SIGNATURE = new List<byte>();
     for (var _j = 0; _j < this.SIGNATURELength; ++_j) {_o.SIGNATURE.Add(this.SIGNATURE(_j));}
+    _o.ARENA = this.ARENA;
+    _o.MATCH_OUTCOME = this.MATCH_OUTCOME;
+    _o.WINNER_FACTION_ID = this.WINNER_FACTION_ID;
+    _o.OBJECTIVES = new List<OPSObjectiveT>();
+    for (var _j = 0; _j < this.OBJECTIVESLength; ++_j) {_o.OBJECTIVES.Add(this.OBJECTIVES(_j).HasValue ? this.OBJECTIVES(_j).Value.UnPack() : null);}
   }
   public static Offset<OPS> Pack(FlatBufferBuilder builder, OPST _o) {
     if (_o == null) return default(Offset<OPS>);
@@ -335,6 +372,13 @@ public struct OPS : IFlatbufferObject
       var __SIGNATURE = _o.SIGNATURE.ToArray();
       _SIGNATURE = CreateSIGNATUREVector(builder, __SIGNATURE);
     }
+    var _WINNER_FACTION_ID = _o.WINNER_FACTION_ID == null ? default(StringOffset) : builder.CreateString(_o.WINNER_FACTION_ID);
+    var _OBJECTIVES = default(VectorOffset);
+    if (_o.OBJECTIVES != null) {
+      var __OBJECTIVES = new Offset<OPSObjective>[_o.OBJECTIVES.Count];
+      for (var _j = 0; _j < __OBJECTIVES.Length; ++_j) { __OBJECTIVES[_j] = OPSObjective.Pack(builder, _o.OBJECTIVES[_j]); }
+      _OBJECTIVES = CreateOBJECTIVESVector(builder, __OBJECTIVES);
+    }
     return CreateOPS(
       builder,
       _SESSION_ID,
@@ -362,7 +406,11 @@ public struct OPS : IFlatbufferObject
       _FACTIONS,
       _ENTITY_CONTROLS,
       _ROE_POLICY,
-      _SIGNATURE);
+      _SIGNATURE,
+      _o.ARENA,
+      _o.MATCH_OUTCOME,
+      _WINNER_FACTION_ID,
+      _OBJECTIVES);
   }
 }
 
@@ -394,6 +442,10 @@ public class OPST
   public List<OPSEntityControlT> ENTITY_CONTROLS { get; set; }
   public OPSRoePolicyT ROE_POLICY { get; set; }
   public List<byte> SIGNATURE { get; set; }
+  public opsBattleArena ARENA { get; set; }
+  public opsMatchOutcome MATCH_OUTCOME { get; set; }
+  public string WINNER_FACTION_ID { get; set; }
+  public List<OPSObjectiveT> OBJECTIVES { get; set; }
 
   public OPST() {
     this.SESSION_ID = null;
@@ -422,6 +474,10 @@ public class OPST
     this.ENTITY_CONTROLS = null;
     this.ROE_POLICY = null;
     this.SIGNATURE = null;
+    this.ARENA = opsBattleArena.UNSPECIFIED;
+    this.MATCH_OUTCOME = opsMatchOutcome.IN_PROGRESS;
+    this.WINNER_FACTION_ID = null;
+    this.OBJECTIVES = null;
   }
   public static OPST DeserializeFromBinary(byte[] fbBuffer) {
     return OPS.GetRootAsOPS(new ByteBuffer(fbBuffer)).UnPack();
@@ -465,6 +521,10 @@ static public class OPSVerify
       && verifier.VerifyVectorOfTables(tablePos, 50 /*ENTITY_CONTROLS*/, OPSEntityControlVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 52 /*ROE_POLICY*/, OPSRoePolicyVerify.Verify, false)
       && verifier.VerifyVectorOfData(tablePos, 54 /*SIGNATURE*/, 1 /*byte*/, false)
+      && verifier.VerifyField(tablePos, 56 /*ARENA*/, 1 /*opsBattleArena*/, 1, false)
+      && verifier.VerifyField(tablePos, 58 /*MATCH_OUTCOME*/, 1 /*opsMatchOutcome*/, 1, false)
+      && verifier.VerifyString(tablePos, 60 /*WINNER_FACTION_ID*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 62 /*OBJECTIVES*/, OPSObjectiveVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

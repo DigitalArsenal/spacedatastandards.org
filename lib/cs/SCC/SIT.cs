@@ -288,6 +288,13 @@ public struct SIT : IFlatbufferObject
   public int ASSET_INVENTORYLength { get { int o = __p.__offset(98); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.
   public SITLaunchPadSpec? LAUNCH_PAD_SPEC { get { int o = __p.__offset(100); return o != 0 ? (SITLaunchPadSpec?)(new SITLaunchPadSpec()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Rated electrical power generation capacity in kW (NaN when not a power source or not stated).
+  public double POWER_OUTPUT_KW { get { int o = __p.__offset(102); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Nominal electrical power demand required for full operation in kW (NaN when not stated).
+  public double POWER_DEMAND_KW { get { int o = __p.__offset(104); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
+  public SITDependencyLink? DEPENDENCY_LINKS(int j) { int o = __p.__offset(106); return o != 0 ? (SITDependencyLink?)(new SITDependencyLink()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int DEPENDENCY_LINKSLength { get { int o = __p.__offset(106); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<SIT> CreateSIT(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -338,8 +345,14 @@ public struct SIT : IFlatbufferObject
       uint ARRAY_ELEMENT_COUNT = 0,
       ushort MAX_SUBARRAY_COUNT = 0,
       VectorOffset ASSET_INVENTORYOffset = default(VectorOffset),
-      Offset<SITLaunchPadSpec> LAUNCH_PAD_SPECOffset = default(Offset<SITLaunchPadSpec>)) {
-    builder.StartTable(49);
+      Offset<SITLaunchPadSpec> LAUNCH_PAD_SPECOffset = default(Offset<SITLaunchPadSpec>),
+      double POWER_OUTPUT_KW = Double.NaN,
+      double POWER_DEMAND_KW = Double.NaN,
+      VectorOffset DEPENDENCY_LINKSOffset = default(VectorOffset)) {
+    builder.StartTable(52);
+    SIT.AddPOWER_DEMAND_KW(builder, POWER_DEMAND_KW);
+    SIT.AddPOWER_OUTPUT_KW(builder, POWER_OUTPUT_KW);
+    SIT.AddDEPENDENCY_LINKS(builder, DEPENDENCY_LINKSOffset);
     SIT.AddLAUNCH_PAD_SPEC(builder, LAUNCH_PAD_SPECOffset);
     SIT.AddASSET_INVENTORY(builder, ASSET_INVENTORYOffset);
     SIT.AddARRAY_ELEMENT_COUNT(builder, ARRAY_ELEMENT_COUNT);
@@ -392,7 +405,7 @@ public struct SIT : IFlatbufferObject
     return SIT.EndSIT(builder);
   }
 
-  public static void StartSIT(FlatBufferBuilder builder) { builder.StartTable(49); }
+  public static void StartSIT(FlatBufferBuilder builder) { builder.StartTable(52); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddABBREVIATION(FlatBufferBuilder builder, StringOffset ABBREVIATIONOffset) { builder.AddOffset(2, ABBREVIATIONOffset.Value, 0); }
@@ -477,6 +490,14 @@ public struct SIT : IFlatbufferObject
   public static VectorOffset CreateASSET_INVENTORYVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SITAssetInventory>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartASSET_INVENTORYVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddLAUNCH_PAD_SPEC(FlatBufferBuilder builder, Offset<SITLaunchPadSpec> LAUNCH_PAD_SPECOffset) { builder.AddOffset(48, LAUNCH_PAD_SPECOffset.Value, 0); }
+  public static void AddPOWER_OUTPUT_KW(FlatBufferBuilder builder, double POWER_OUTPUT_KW) { builder.AddDouble(49, POWER_OUTPUT_KW, Double.NaN); }
+  public static void AddPOWER_DEMAND_KW(FlatBufferBuilder builder, double POWER_DEMAND_KW) { builder.AddDouble(50, POWER_DEMAND_KW, Double.NaN); }
+  public static void AddDEPENDENCY_LINKS(FlatBufferBuilder builder, VectorOffset DEPENDENCY_LINKSOffset) { builder.AddOffset(51, DEPENDENCY_LINKSOffset.Value, 0); }
+  public static VectorOffset CreateDEPENDENCY_LINKSVector(FlatBufferBuilder builder, Offset<SITDependencyLink>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateDEPENDENCY_LINKSVectorBlock(FlatBufferBuilder builder, Offset<SITDependencyLink>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateDEPENDENCY_LINKSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<SITDependencyLink>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateDEPENDENCY_LINKSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SITDependencyLink>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartDEPENDENCY_LINKSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<SIT> EndSIT(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SIT>(o);
@@ -545,6 +566,10 @@ public struct SIT : IFlatbufferObject
     _o.ASSET_INVENTORY = new List<SITAssetInventoryT>();
     for (var _j = 0; _j < this.ASSET_INVENTORYLength; ++_j) {_o.ASSET_INVENTORY.Add(this.ASSET_INVENTORY(_j).HasValue ? this.ASSET_INVENTORY(_j).Value.UnPack() : null);}
     _o.LAUNCH_PAD_SPEC = this.LAUNCH_PAD_SPEC.HasValue ? this.LAUNCH_PAD_SPEC.Value.UnPack() : null;
+    _o.POWER_OUTPUT_KW = this.POWER_OUTPUT_KW;
+    _o.POWER_DEMAND_KW = this.POWER_DEMAND_KW;
+    _o.DEPENDENCY_LINKS = new List<SITDependencyLinkT>();
+    for (var _j = 0; _j < this.DEPENDENCY_LINKSLength; ++_j) {_o.DEPENDENCY_LINKS.Add(this.DEPENDENCY_LINKS(_j).HasValue ? this.DEPENDENCY_LINKS(_j).Value.UnPack() : null);}
   }
   public static Offset<SIT> Pack(FlatBufferBuilder builder, SITT _o) {
     if (_o == null) return default(Offset<SIT>);
@@ -621,6 +646,12 @@ public struct SIT : IFlatbufferObject
       _ASSET_INVENTORY = CreateASSET_INVENTORYVector(builder, __ASSET_INVENTORY);
     }
     var _LAUNCH_PAD_SPEC = _o.LAUNCH_PAD_SPEC == null ? default(Offset<SITLaunchPadSpec>) : SITLaunchPadSpec.Pack(builder, _o.LAUNCH_PAD_SPEC);
+    var _DEPENDENCY_LINKS = default(VectorOffset);
+    if (_o.DEPENDENCY_LINKS != null) {
+      var __DEPENDENCY_LINKS = new Offset<SITDependencyLink>[_o.DEPENDENCY_LINKS.Count];
+      for (var _j = 0; _j < __DEPENDENCY_LINKS.Length; ++_j) { __DEPENDENCY_LINKS[_j] = SITDependencyLink.Pack(builder, _o.DEPENDENCY_LINKS[_j]); }
+      _DEPENDENCY_LINKS = CreateDEPENDENCY_LINKSVector(builder, __DEPENDENCY_LINKS);
+    }
     return CreateSIT(
       builder,
       _ID,
@@ -671,7 +702,10 @@ public struct SIT : IFlatbufferObject
       _o.ARRAY_ELEMENT_COUNT,
       _o.MAX_SUBARRAY_COUNT,
       _ASSET_INVENTORY,
-      _LAUNCH_PAD_SPEC);
+      _LAUNCH_PAD_SPEC,
+      _o.POWER_OUTPUT_KW,
+      _o.POWER_DEMAND_KW,
+      _DEPENDENCY_LINKS);
   }
 }
 
@@ -726,6 +760,9 @@ public class SITT
   public ushort MAX_SUBARRAY_COUNT { get; set; }
   public List<SITAssetInventoryT> ASSET_INVENTORY { get; set; }
   public SITLaunchPadSpecT LAUNCH_PAD_SPEC { get; set; }
+  public double POWER_OUTPUT_KW { get; set; }
+  public double POWER_DEMAND_KW { get; set; }
+  public List<SITDependencyLinkT> DEPENDENCY_LINKS { get; set; }
 
   public SITT() {
     this.ID = null;
@@ -777,6 +814,9 @@ public class SITT
     this.MAX_SUBARRAY_COUNT = 0;
     this.ASSET_INVENTORY = null;
     this.LAUNCH_PAD_SPEC = null;
+    this.POWER_OUTPUT_KW = Double.NaN;
+    this.POWER_DEMAND_KW = Double.NaN;
+    this.DEPENDENCY_LINKS = null;
   }
   public static SITT DeserializeFromBinary(byte[] fbBuffer) {
     return SIT.GetRootAsSIT(new ByteBuffer(fbBuffer)).UnPack();
@@ -843,6 +883,9 @@ static public class SITVerify
       && verifier.VerifyField(tablePos, 96 /*MAX_SUBARRAY_COUNT*/, 2 /*ushort*/, 2, false)
       && verifier.VerifyVectorOfTables(tablePos, 98 /*ASSET_INVENTORY*/, SITAssetInventoryVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 100 /*LAUNCH_PAD_SPEC*/, SITLaunchPadSpecVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 102 /*POWER_OUTPUT_KW*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 104 /*POWER_DEMAND_KW*/, 8 /*double*/, 8, false)
+      && verifier.VerifyVectorOfTables(tablePos, 106 /*DEPENDENCY_LINKS*/, SITDependencyLinkVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

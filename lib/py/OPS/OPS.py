@@ -310,8 +310,58 @@ class OPS(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
         return o == 0
 
+    # Multi-domain battle arena classification for bounded tactical engagements.
+    # OPS
+    def ARENA(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Overall match outcome once victory/defeat criteria resolve.
+    # OPS
+    def MATCH_OUTCOME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw).
+    # OPS
+    def WINNER_FACTION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Structured victory/defeat objectives evaluated during this engagement.
+    # OPS
+    def OBJECTIVES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from OPSObjective import OPSObjective
+            obj = OPSObjective()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # OPS
+    def OBJECTIVESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # OPS
+    def OBJECTIVESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        return o == 0
+
 def OPSStart(builder):
-    builder.StartObject(26)
+    builder.StartObject(30)
 
 def Start(builder):
     OPSStart(builder)
@@ -524,6 +574,42 @@ def OPSCreateSIGNATUREVector(builder, data):
 def CreateSIGNATUREVector(builder, data):
     return OPSCreateSIGNATUREVector(builder, data)
 
+def OPSAddARENA(builder, ARENA):
+    builder.PrependInt8Slot(26, ARENA, 0)
+
+def AddARENA(builder, ARENA):
+    OPSAddARENA(builder, ARENA)
+
+def OPSAddMATCH_OUTCOME(builder, MATCH_OUTCOME):
+    builder.PrependInt8Slot(27, MATCH_OUTCOME, 0)
+
+def AddMATCH_OUTCOME(builder, MATCH_OUTCOME):
+    OPSAddMATCH_OUTCOME(builder, MATCH_OUTCOME)
+
+def OPSAddWINNER_FACTION_ID(builder, WINNER_FACTION_ID):
+    builder.PrependUOffsetTRelativeSlot(28, flatbuffers.number_types.UOffsetTFlags.py_type(WINNER_FACTION_ID), 0)
+
+def AddWINNER_FACTION_ID(builder, WINNER_FACTION_ID):
+    OPSAddWINNER_FACTION_ID(builder, WINNER_FACTION_ID)
+
+def OPSAddOBJECTIVES(builder, OBJECTIVES):
+    builder.PrependUOffsetTRelativeSlot(29, flatbuffers.number_types.UOffsetTFlags.py_type(OBJECTIVES), 0)
+
+def AddOBJECTIVES(builder, OBJECTIVES):
+    OPSAddOBJECTIVES(builder, OBJECTIVES)
+
+def OPSStartOBJECTIVESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartOBJECTIVESVector(builder, numElems):
+    return OPSStartOBJECTIVESVector(builder, numElems)
+
+def OPSCreateOBJECTIVESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateOBJECTIVESVector(builder, data):
+    return OPSCreateOBJECTIVESVector(builder, data)
+
 def OPSEnd(builder):
     return builder.EndObject()
 
@@ -532,6 +618,7 @@ def End(builder):
 
 import OPSEntityControl
 import OPSFaction
+import OPSObjective
 import OPSRoePolicy
 try:
     from typing import List, Optional
@@ -569,6 +656,10 @@ class OPST(object):
         ENTITY_CONTROLS = None,
         ROE_POLICY = None,
         SIGNATURE = None,
+        ARENA = 0,
+        MATCH_OUTCOME = 0,
+        WINNER_FACTION_ID = None,
+        OBJECTIVES = None,
     ):
         self.SESSION_ID = SESSION_ID  # type: Optional[str]
         self.PREV_SESSION_CID = PREV_SESSION_CID  # type: Optional[str]
@@ -596,6 +687,10 @@ class OPST(object):
         self.ENTITY_CONTROLS = ENTITY_CONTROLS  # type: Optional[List[OPSEntityControl.OPSEntityControlT]]
         self.ROE_POLICY = ROE_POLICY  # type: Optional[OPSRoePolicy.OPSRoePolicyT]
         self.SIGNATURE = SIGNATURE  # type: Optional[List[int]]
+        self.ARENA = ARENA  # type: int
+        self.MATCH_OUTCOME = MATCH_OUTCOME  # type: int
+        self.WINNER_FACTION_ID = WINNER_FACTION_ID  # type: Optional[str]
+        self.OBJECTIVES = OBJECTIVES  # type: Optional[List[OPSObjective.OPSObjectiveT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -668,6 +763,17 @@ class OPST(object):
                     self.SIGNATURE.append(OPS.SIGNATURE(i))
             else:
                 self.SIGNATURE = OPS.SIGNATUREAsNumpy()
+        self.ARENA = OPS.ARENA()
+        self.MATCH_OUTCOME = OPS.MATCH_OUTCOME()
+        self.WINNER_FACTION_ID = OPS.WINNER_FACTION_ID()
+        if not OPS.OBJECTIVESIsNone():
+            self.OBJECTIVES = []
+            for i in range(OPS.OBJECTIVESLength()):
+                if OPS.OBJECTIVES(i) is None:
+                    self.OBJECTIVES.append(None)
+                else:
+                    oPSObjective_ = OPSObjective.OPSObjectiveT.InitFromObj(OPS.OBJECTIVES(i))
+                    self.OBJECTIVES.append(oPSObjective_)
 
     # OPST
     def Pack(self, builder):
@@ -727,6 +833,16 @@ class OPST(object):
                 for i in reversed(range(len(self.SIGNATURE))):
                     builder.PrependUint8(self.SIGNATURE[i])
                 SIGNATURE = builder.EndVector()
+        if self.WINNER_FACTION_ID is not None:
+            WINNER_FACTION_ID = builder.CreateString(self.WINNER_FACTION_ID)
+        if self.OBJECTIVES is not None:
+            OBJECTIVESlist = []
+            for i in range(len(self.OBJECTIVES)):
+                OBJECTIVESlist.append(self.OBJECTIVES[i].Pack(builder))
+            OPSStartOBJECTIVESVector(builder, len(self.OBJECTIVES))
+            for i in reversed(range(len(self.OBJECTIVES))):
+                builder.PrependUOffsetTRelative(OBJECTIVESlist[i])
+            OBJECTIVES = builder.EndVector()
         OPSStart(builder)
         if self.SESSION_ID is not None:
             OPSAddSESSION_ID(builder, SESSION_ID)
@@ -770,5 +886,11 @@ class OPST(object):
             OPSAddROE_POLICY(builder, ROE_POLICY)
         if self.SIGNATURE is not None:
             OPSAddSIGNATURE(builder, SIGNATURE)
+        OPSAddARENA(builder, self.ARENA)
+        OPSAddMATCH_OUTCOME(builder, self.MATCH_OUTCOME)
+        if self.WINNER_FACTION_ID is not None:
+            OPSAddWINNER_FACTION_ID(builder, WINNER_FACTION_ID)
+        if self.OBJECTIVES is not None:
+            OPSAddOBJECTIVES(builder, OBJECTIVES)
         OPS = OPSEnd(builder)
         return OPS

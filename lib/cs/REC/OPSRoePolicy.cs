@@ -33,6 +33,10 @@ public struct OPSRoePolicy : IFlatbufferObject
   public uint TRAFFIC_PADDING_BYTES { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
   /// True when every turn's deterministic adjudication requires a signed $XRC execution receipt.
   public bool REQUIRE_EXECUTION_RECEIPT { get { int o = __p.__offset(18); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)true; } }
+  /// Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized.
+  public bool ALLOW_NUCLEAR { get { int o = __p.__offset(20); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Whether EVA ground trooper squads participate in surface engagements.
+  public bool ALLOW_GROUND_TROOPERS { get { int o = __p.__offset(22); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)true; } }
 
   public static Offset<OPSRoePolicy> CreateOPSRoePolicy(FlatBufferBuilder builder,
       bool ALLOW_KINETIC_DEBRIS = true,
@@ -42,10 +46,14 @@ public struct OPSRoePolicy : IFlatbufferObject
       bool REQUIRE_COVARIANCE_GATE = true,
       double MAX_TURN_DELTA_V_MPS = 0.0,
       uint TRAFFIC_PADDING_BYTES = 0,
-      bool REQUIRE_EXECUTION_RECEIPT = true) {
-    builder.StartTable(8);
+      bool REQUIRE_EXECUTION_RECEIPT = true,
+      bool ALLOW_NUCLEAR = false,
+      bool ALLOW_GROUND_TROOPERS = true) {
+    builder.StartTable(10);
     OPSRoePolicy.AddMAX_TURN_DELTA_V_MPS(builder, MAX_TURN_DELTA_V_MPS);
     OPSRoePolicy.AddTRAFFIC_PADDING_BYTES(builder, TRAFFIC_PADDING_BYTES);
+    OPSRoePolicy.AddALLOW_GROUND_TROOPERS(builder, ALLOW_GROUND_TROOPERS);
+    OPSRoePolicy.AddALLOW_NUCLEAR(builder, ALLOW_NUCLEAR);
     OPSRoePolicy.AddREQUIRE_EXECUTION_RECEIPT(builder, REQUIRE_EXECUTION_RECEIPT);
     OPSRoePolicy.AddREQUIRE_COVARIANCE_GATE(builder, REQUIRE_COVARIANCE_GATE);
     OPSRoePolicy.AddALLOW_CYBER_DISRUPTION(builder, ALLOW_CYBER_DISRUPTION);
@@ -55,7 +63,7 @@ public struct OPSRoePolicy : IFlatbufferObject
     return OPSRoePolicy.EndOPSRoePolicy(builder);
   }
 
-  public static void StartOPSRoePolicy(FlatBufferBuilder builder) { builder.StartTable(8); }
+  public static void StartOPSRoePolicy(FlatBufferBuilder builder) { builder.StartTable(10); }
   public static void AddALLOW_KINETIC_DEBRIS(FlatBufferBuilder builder, bool ALLOW_KINETIC_DEBRIS) { builder.AddBool(0, ALLOW_KINETIC_DEBRIS, true); }
   public static void AddALLOW_DIRECTED_ENERGY(FlatBufferBuilder builder, bool ALLOW_DIRECTED_ENERGY) { builder.AddBool(1, ALLOW_DIRECTED_ENERGY, true); }
   public static void AddALLOW_RF_EW(FlatBufferBuilder builder, bool ALLOW_RF_EW) { builder.AddBool(2, ALLOW_RF_EW, true); }
@@ -64,6 +72,8 @@ public struct OPSRoePolicy : IFlatbufferObject
   public static void AddMAX_TURN_DELTA_V_MPS(FlatBufferBuilder builder, double MAX_TURN_DELTA_V_MPS) { builder.AddDouble(5, MAX_TURN_DELTA_V_MPS, 0.0); }
   public static void AddTRAFFIC_PADDING_BYTES(FlatBufferBuilder builder, uint TRAFFIC_PADDING_BYTES) { builder.AddUint(6, TRAFFIC_PADDING_BYTES, 0); }
   public static void AddREQUIRE_EXECUTION_RECEIPT(FlatBufferBuilder builder, bool REQUIRE_EXECUTION_RECEIPT) { builder.AddBool(7, REQUIRE_EXECUTION_RECEIPT, true); }
+  public static void AddALLOW_NUCLEAR(FlatBufferBuilder builder, bool ALLOW_NUCLEAR) { builder.AddBool(8, ALLOW_NUCLEAR, false); }
+  public static void AddALLOW_GROUND_TROOPERS(FlatBufferBuilder builder, bool ALLOW_GROUND_TROOPERS) { builder.AddBool(9, ALLOW_GROUND_TROOPERS, true); }
   public static Offset<OPSRoePolicy> EndOPSRoePolicy(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<OPSRoePolicy>(o);
@@ -82,6 +92,8 @@ public struct OPSRoePolicy : IFlatbufferObject
     _o.MAX_TURN_DELTA_V_MPS = this.MAX_TURN_DELTA_V_MPS;
     _o.TRAFFIC_PADDING_BYTES = this.TRAFFIC_PADDING_BYTES;
     _o.REQUIRE_EXECUTION_RECEIPT = this.REQUIRE_EXECUTION_RECEIPT;
+    _o.ALLOW_NUCLEAR = this.ALLOW_NUCLEAR;
+    _o.ALLOW_GROUND_TROOPERS = this.ALLOW_GROUND_TROOPERS;
   }
   public static Offset<OPSRoePolicy> Pack(FlatBufferBuilder builder, OPSRoePolicyT _o) {
     if (_o == null) return default(Offset<OPSRoePolicy>);
@@ -94,7 +106,9 @@ public struct OPSRoePolicy : IFlatbufferObject
       _o.REQUIRE_COVARIANCE_GATE,
       _o.MAX_TURN_DELTA_V_MPS,
       _o.TRAFFIC_PADDING_BYTES,
-      _o.REQUIRE_EXECUTION_RECEIPT);
+      _o.REQUIRE_EXECUTION_RECEIPT,
+      _o.ALLOW_NUCLEAR,
+      _o.ALLOW_GROUND_TROOPERS);
   }
 }
 
@@ -108,6 +122,8 @@ public class OPSRoePolicyT
   public double MAX_TURN_DELTA_V_MPS { get; set; }
   public uint TRAFFIC_PADDING_BYTES { get; set; }
   public bool REQUIRE_EXECUTION_RECEIPT { get; set; }
+  public bool ALLOW_NUCLEAR { get; set; }
+  public bool ALLOW_GROUND_TROOPERS { get; set; }
 
   public OPSRoePolicyT() {
     this.ALLOW_KINETIC_DEBRIS = true;
@@ -118,6 +134,8 @@ public class OPSRoePolicyT
     this.MAX_TURN_DELTA_V_MPS = 0.0;
     this.TRAFFIC_PADDING_BYTES = 0;
     this.REQUIRE_EXECUTION_RECEIPT = true;
+    this.ALLOW_NUCLEAR = false;
+    this.ALLOW_GROUND_TROOPERS = true;
   }
 }
 
@@ -135,6 +153,8 @@ static public class OPSRoePolicyVerify
       && verifier.VerifyField(tablePos, 14 /*MAX_TURN_DELTA_V_MPS*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 16 /*TRAFFIC_PADDING_BYTES*/, 4 /*uint*/, 4, false)
       && verifier.VerifyField(tablePos, 18 /*REQUIRE_EXECUTION_RECEIPT*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 20 /*ALLOW_NUCLEAR*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 22 /*ALLOW_GROUND_TROOPERS*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

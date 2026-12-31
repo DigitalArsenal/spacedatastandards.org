@@ -93,8 +93,24 @@ class OPSRoePolicy(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return True
 
+    # Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized.
+    # OPSRoePolicy
+    def ALLOW_NUCLEAR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Whether EVA ground trooper squads participate in surface engagements.
+    # OPSRoePolicy
+    def ALLOW_GROUND_TROOPERS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return True
+
 def OPSRoePolicyStart(builder):
-    builder.StartObject(8)
+    builder.StartObject(10)
 
 def Start(builder):
     OPSRoePolicyStart(builder)
@@ -147,6 +163,18 @@ def OPSRoePolicyAddREQUIRE_EXECUTION_RECEIPT(builder, REQUIRE_EXECUTION_RECEIPT)
 def AddREQUIRE_EXECUTION_RECEIPT(builder, REQUIRE_EXECUTION_RECEIPT):
     OPSRoePolicyAddREQUIRE_EXECUTION_RECEIPT(builder, REQUIRE_EXECUTION_RECEIPT)
 
+def OPSRoePolicyAddALLOW_NUCLEAR(builder, ALLOW_NUCLEAR):
+    builder.PrependBoolSlot(8, ALLOW_NUCLEAR, 0)
+
+def AddALLOW_NUCLEAR(builder, ALLOW_NUCLEAR):
+    OPSRoePolicyAddALLOW_NUCLEAR(builder, ALLOW_NUCLEAR)
+
+def OPSRoePolicyAddALLOW_GROUND_TROOPERS(builder, ALLOW_GROUND_TROOPERS):
+    builder.PrependBoolSlot(9, ALLOW_GROUND_TROOPERS, 1)
+
+def AddALLOW_GROUND_TROOPERS(builder, ALLOW_GROUND_TROOPERS):
+    OPSRoePolicyAddALLOW_GROUND_TROOPERS(builder, ALLOW_GROUND_TROOPERS)
+
 def OPSRoePolicyEnd(builder):
     return builder.EndObject()
 
@@ -167,6 +195,8 @@ class OPSRoePolicyT(object):
         MAX_TURN_DELTA_V_MPS = 0.0,
         TRAFFIC_PADDING_BYTES = 0,
         REQUIRE_EXECUTION_RECEIPT = True,
+        ALLOW_NUCLEAR = False,
+        ALLOW_GROUND_TROOPERS = True,
     ):
         self.ALLOW_KINETIC_DEBRIS = ALLOW_KINETIC_DEBRIS  # type: bool
         self.ALLOW_DIRECTED_ENERGY = ALLOW_DIRECTED_ENERGY  # type: bool
@@ -176,6 +206,8 @@ class OPSRoePolicyT(object):
         self.MAX_TURN_DELTA_V_MPS = MAX_TURN_DELTA_V_MPS  # type: float
         self.TRAFFIC_PADDING_BYTES = TRAFFIC_PADDING_BYTES  # type: int
         self.REQUIRE_EXECUTION_RECEIPT = REQUIRE_EXECUTION_RECEIPT  # type: bool
+        self.ALLOW_NUCLEAR = ALLOW_NUCLEAR  # type: bool
+        self.ALLOW_GROUND_TROOPERS = ALLOW_GROUND_TROOPERS  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -206,6 +238,8 @@ class OPSRoePolicyT(object):
         self.MAX_TURN_DELTA_V_MPS = OPSRoePolicy.MAX_TURN_DELTA_V_MPS()
         self.TRAFFIC_PADDING_BYTES = OPSRoePolicy.TRAFFIC_PADDING_BYTES()
         self.REQUIRE_EXECUTION_RECEIPT = OPSRoePolicy.REQUIRE_EXECUTION_RECEIPT()
+        self.ALLOW_NUCLEAR = OPSRoePolicy.ALLOW_NUCLEAR()
+        self.ALLOW_GROUND_TROOPERS = OPSRoePolicy.ALLOW_GROUND_TROOPERS()
 
     # OPSRoePolicyT
     def Pack(self, builder):
@@ -218,5 +252,7 @@ class OPSRoePolicyT(object):
         OPSRoePolicyAddMAX_TURN_DELTA_V_MPS(builder, self.MAX_TURN_DELTA_V_MPS)
         OPSRoePolicyAddTRAFFIC_PADDING_BYTES(builder, self.TRAFFIC_PADDING_BYTES)
         OPSRoePolicyAddREQUIRE_EXECUTION_RECEIPT(builder, self.REQUIRE_EXECUTION_RECEIPT)
+        OPSRoePolicyAddALLOW_NUCLEAR(builder, self.ALLOW_NUCLEAR)
+        OPSRoePolicyAddALLOW_GROUND_TROOPERS(builder, self.ALLOW_GROUND_TROOPERS)
         OPSRoePolicy = OPSRoePolicyEnd(builder)
         return OPSRoePolicy
