@@ -15,7 +15,11 @@
     },
     "ordKind" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "SCENARIO_PATCH", "MANEUVER_BURN", "SENSOR_TASK", "RF_EW_ACTION", "WEAPON_ENGAGE", "CYBER_ACTION", "EXERCISE_INJECT", "CLOCK_CONTROL", "TURN_COMMIT", "TURN_REVEAL", "CANCEL_ORDER"]
+      "enum": ["UNSPECIFIED", "SCENARIO_PATCH", "MANEUVER_BURN", "SENSOR_TASK", "RF_EW_ACTION", "WEAPON_ENGAGE", "CYBER_ACTION", "EXERCISE_INJECT", "CLOCK_CONTROL", "TURN_COMMIT", "TURN_REVEAL", "CANCEL_ORDER", "UNIT_MOVE", "UNIT_HOLD", "UNIT_PATROL", "UNIT_FIRE_MISSION"]
+    },
+    "ordTacticalStance" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "HOLD_FIRE", "DEFENSIVE", "AGGRESSIVE", "DIRECT_CONTROL"]
     },
     "ordPatchScope" : {
       "type" : "string",
@@ -116,6 +120,34 @@
         "NOTE" : {
                 "type" : "string",
                 "description" : "Optional human-readable rationale or instructor note."
+              },
+        "STANCE" : {
+                "$ref" : "#/definitions/ordTacticalStance",
+                "description" : "Requested firing/engagement posture for the commanded unit."
+              },
+        "NUCLEAR_AUTHORIZED" : {
+                "type" : "boolean",
+                "description" : "Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE)."
+              },
+        "WAYPOINT_LAT_DEG" : {
+                "type" : "number",
+                "description" : "Target waypoint latitude in degrees north (NaN when not stated)."
+              },
+        "WAYPOINT_LON_DEG" : {
+                "type" : "number",
+                "description" : "Target waypoint longitude in degrees east (NaN when not stated)."
+              },
+        "WAYPOINT_ALT_M" : {
+                "type" : "number",
+                "description" : "Target waypoint altitude above body ellipsoid in meters (NaN when not stated)."
+              },
+        "PATROL_RADIUS_M" : {
+                "type" : "number",
+                "description" : "Patrol orbit or surface loop radius in meters (NaN when not stated)."
+              },
+        "WEAPON_SLOT" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Selected weapon station index on the acting unit (-1 = automatic / primary)."
               }
       },
       "additionalProperties" : false

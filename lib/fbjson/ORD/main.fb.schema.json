@@ -92,7 +92,11 @@
         "CLOCK_CONTROL",
         "TURN_COMMIT",
         "TURN_REVEAL",
-        "CANCEL_ORDER"
+        "CANCEL_ORDER",
+        "UNIT_MOVE",
+        "UNIT_HOLD",
+        "UNIT_PATROL",
+        "UNIT_FIRE_MISSION"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -144,6 +148,51 @@
         "CANCEL_ORDER": {
           "value": 11,
           "description": "Cancellation or revocation of a previously submitted unexecuted order."
+        },
+        "UNIT_MOVE": {
+          "value": 12,
+          "description": "Tactical unit movement command to a designated surface or orbital waypoint."
+        },
+        "UNIT_HOLD": {
+          "value": 13,
+          "description": "Tactical unit hold-position or station-keeping command."
+        },
+        "UNIT_PATROL": {
+          "value": 14,
+          "description": "Tactical unit area-patrol command around a waypoint."
+        },
+        "UNIT_FIRE_MISSION": {
+          "value": 15,
+          "description": "Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command."
+        }
+      }
+    },
+    "ordTacticalStance": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "HOLD_FIRE",
+        "DEFENSIVE",
+        "AGGRESSIVE",
+        "DIRECT_CONTROL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "HOLD_FIRE": {
+          "value": 1
+        },
+        "DEFENSIVE": {
+          "value": 2
+        },
+        "AGGRESSIVE": {
+          "value": 3
+        },
+        "DIRECT_CONTROL": {
+          "value": 4
         }
       }
     },
@@ -418,6 +467,68 @@
           "type": "string",
           "description": "Optional human-readable rationale or instructor note.",
           "x-flatbuffer-type": "string"
+        },
+        "STANCE": {
+          "$ref": "#/definitions/ordTacticalStance",
+          "description": "Requested firing/engagement posture for the commanded unit.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "HOLD_FIRE": {
+              "value": 1
+            },
+            "DEFENSIVE": {
+              "value": 2
+            },
+            "AGGRESSIVE": {
+              "value": 3
+            },
+            "DIRECT_CONTROL": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "NUCLEAR_AUTHORIZED": {
+          "type": "boolean",
+          "description": "Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "WAYPOINT_LAT_DEG": {
+          "type": "number",
+          "description": "Target waypoint latitude in degrees north (NaN when not stated).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WAYPOINT_LON_DEG": {
+          "type": "number",
+          "description": "Target waypoint longitude in degrees east (NaN when not stated).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WAYPOINT_ALT_M": {
+          "type": "number",
+          "description": "Target waypoint altitude above body ellipsoid in meters (NaN when not stated).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PATROL_RADIUS_M": {
+          "type": "number",
+          "description": "Patrol orbit or surface loop radius in meters (NaN when not stated).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WEAPON_SLOT": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Selected weapon station index on the acting unit (-1 = automatic / primary).",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
         }
       },
       "additionalProperties": false
@@ -513,6 +624,22 @@
             "CANCEL_ORDER": {
               "value": 11,
               "description": "Cancellation or revocation of a previously submitted unexecuted order."
+            },
+            "UNIT_MOVE": {
+              "value": 12,
+              "description": "Tactical unit movement command to a designated surface or orbital waypoint."
+            },
+            "UNIT_HOLD": {
+              "value": 13,
+              "description": "Tactical unit hold-position or station-keeping command."
+            },
+            "UNIT_PATROL": {
+              "value": 14,
+              "description": "Tactical unit area-patrol command around a waypoint."
+            },
+            "UNIT_FIRE_MISSION": {
+              "value": 15,
+              "description": "Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"

@@ -7,11 +7,11 @@ extern crate alloc;
 pub const ENUM_MIN_ORD_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_ORD_KIND: i8 = 11;
+pub const ENUM_MAX_ORD_KIND: i8 = 15;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_ORD_KIND: [ordKind; 12] = [
+pub const ENUM_VALUES_ORD_KIND: [ordKind; 16] = [
     ordKind::UNSPECIFIED,
     ordKind::SCENARIO_PATCH,
     ordKind::MANEUVER_BURN,
@@ -24,6 +24,10 @@ pub const ENUM_VALUES_ORD_KIND: [ordKind; 12] = [
     ordKind::TURN_COMMIT,
     ordKind::TURN_REVEAL,
     ordKind::CANCEL_ORDER,
+    ordKind::UNIT_MOVE,
+    ordKind::UNIT_HOLD,
+    ordKind::UNIT_PATROL,
+    ordKind::UNIT_FIRE_MISSION,
 ];
 
 /// Kind of operational command or scenario mutation. Append new values only.
@@ -57,9 +61,17 @@ impl ordKind {
     pub const TURN_REVEAL: Self = Self(10);
     /// Cancellation or revocation of a previously submitted unexecuted order.
     pub const CANCEL_ORDER: Self = Self(11);
+    /// Tactical unit movement command to a designated surface or orbital waypoint.
+    pub const UNIT_MOVE: Self = Self(12);
+    /// Tactical unit hold-position or station-keeping command.
+    pub const UNIT_HOLD: Self = Self(13);
+    /// Tactical unit area-patrol command around a waypoint.
+    pub const UNIT_PATROL: Self = Self(14);
+    /// Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
+    pub const UNIT_FIRE_MISSION: Self = Self(15);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 11;
+    pub const ENUM_MAX: i8 = 15;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::SCENARIO_PATCH,
@@ -73,6 +85,10 @@ impl ordKind {
         Self::TURN_COMMIT,
         Self::TURN_REVEAL,
         Self::CANCEL_ORDER,
+        Self::UNIT_MOVE,
+        Self::UNIT_HOLD,
+        Self::UNIT_PATROL,
+        Self::UNIT_FIRE_MISSION,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -90,6 +106,10 @@ impl ordKind {
             Self::TURN_COMMIT => Some("TURN_COMMIT"),
             Self::TURN_REVEAL => Some("TURN_REVEAL"),
             Self::CANCEL_ORDER => Some("CANCEL_ORDER"),
+            Self::UNIT_MOVE => Some("UNIT_MOVE"),
+            Self::UNIT_HOLD => Some("UNIT_HOLD"),
+            Self::UNIT_PATROL => Some("UNIT_PATROL"),
+            Self::UNIT_FIRE_MISSION => Some("UNIT_FIRE_MISSION"),
             _ => None,
         }
     }
@@ -150,6 +170,114 @@ impl<'a> ::flatbuffers::Verifiable for ordKind {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for ordKind {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_ORD_TACTICAL_STANCE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_ORD_TACTICAL_STANCE: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_ORD_TACTICAL_STANCE: [ordTacticalStance; 5] = [
+    ordTacticalStance::UNSPECIFIED,
+    ordTacticalStance::HOLD_FIRE,
+    ordTacticalStance::DEFENSIVE,
+    ordTacticalStance::AGGRESSIVE,
+    ordTacticalStance::DIRECT_CONTROL,
+];
+
+/// Rules-of-engagement firing posture for a commanded tactical unit. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ordTacticalStance(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl ordTacticalStance {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const HOLD_FIRE: Self = Self(1);
+    pub const DEFENSIVE: Self = Self(2);
+    pub const AGGRESSIVE: Self = Self(3);
+    pub const DIRECT_CONTROL: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::HOLD_FIRE,
+        Self::DEFENSIVE,
+        Self::AGGRESSIVE,
+        Self::DIRECT_CONTROL,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::HOLD_FIRE => Some("HOLD_FIRE"),
+            Self::DEFENSIVE => Some("DEFENSIVE"),
+            Self::AGGRESSIVE => Some("AGGRESSIVE"),
+            Self::DIRECT_CONTROL => Some("DIRECT_CONTROL"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ordTacticalStance {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ordTacticalStance {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ordTacticalStance {
+    type Output = ordTacticalStance;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ordTacticalStance {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ordTacticalStance {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ordTacticalStance {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_ORD_PATCH_SCOPE: i8 = 0;
@@ -305,6 +433,13 @@ impl<'a> ORDPayload<'a> {
     pub const VT_REVEAL_NONCE: ::flatbuffers::VOffsetT = 14;
     pub const VT_RNG_SEED_SHARE: ::flatbuffers::VOffsetT = 16;
     pub const VT_NOTE: ::flatbuffers::VOffsetT = 18;
+    pub const VT_STANCE: ::flatbuffers::VOffsetT = 20;
+    pub const VT_NUCLEAR_AUTHORIZED: ::flatbuffers::VOffsetT = 22;
+    pub const VT_WAYPOINT_LAT_DEG: ::flatbuffers::VOffsetT = 24;
+    pub const VT_WAYPOINT_LON_DEG: ::flatbuffers::VOffsetT = 26;
+    pub const VT_WAYPOINT_ALT_M: ::flatbuffers::VOffsetT = 28;
+    pub const VT_PATROL_RADIUS_M: ::flatbuffers::VOffsetT = 30;
+    pub const VT_WEAPON_SLOT: ::flatbuffers::VOffsetT = 32;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -317,6 +452,10 @@ impl<'a> ORDPayload<'a> {
         args: &'args ORDPayloadArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ORDPayload<'bldr>> {
         let mut builder = ORDPayloadBuilder::new(_fbb);
+        builder.add_PATROL_RADIUS_M(args.PATROL_RADIUS_M);
+        builder.add_WAYPOINT_ALT_M(args.WAYPOINT_ALT_M);
+        builder.add_WAYPOINT_LON_DEG(args.WAYPOINT_LON_DEG);
+        builder.add_WAYPOINT_LAT_DEG(args.WAYPOINT_LAT_DEG);
         if let Some(x) = args.NOTE { builder.add_NOTE(x); }
         if let Some(x) = args.RNG_SEED_SHARE { builder.add_RNG_SEED_SHARE(x); }
         if let Some(x) = args.REVEAL_NONCE { builder.add_REVEAL_NONCE(x); }
@@ -325,6 +464,9 @@ impl<'a> ORDPayload<'a> {
         if let Some(x) = args.PAYLOAD_STANDARD { builder.add_PAYLOAD_STANDARD(x); }
         if let Some(x) = args.SECONDARY_TARGET_ID { builder.add_SECONDARY_TARGET_ID(x); }
         if let Some(x) = args.TARGET_ENTITY_ID { builder.add_TARGET_ENTITY_ID(x); }
+        builder.add_WEAPON_SLOT(args.WEAPON_SLOT);
+        builder.add_NUCLEAR_AUTHORIZED(args.NUCLEAR_AUTHORIZED);
+        builder.add_STANCE(args.STANCE);
         builder.finish()
     }
 
@@ -353,6 +495,13 @@ impl<'a> ORDPayload<'a> {
         let NOTE = self.NOTE().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let STANCE = self.STANCE();
+        let NUCLEAR_AUTHORIZED = self.NUCLEAR_AUTHORIZED();
+        let WAYPOINT_LAT_DEG = self.WAYPOINT_LAT_DEG();
+        let WAYPOINT_LON_DEG = self.WAYPOINT_LON_DEG();
+        let WAYPOINT_ALT_M = self.WAYPOINT_ALT_M();
+        let PATROL_RADIUS_M = self.PATROL_RADIUS_M();
+        let WEAPON_SLOT = self.WEAPON_SLOT();
         ORDPayloadT {
             TARGET_ENTITY_ID,
             SECONDARY_TARGET_ID,
@@ -362,6 +511,13 @@ impl<'a> ORDPayload<'a> {
             REVEAL_NONCE,
             RNG_SEED_SHARE,
             NOTE,
+            STANCE,
+            NUCLEAR_AUTHORIZED,
+            WAYPOINT_LAT_DEG,
+            WAYPOINT_LON_DEG,
+            WAYPOINT_ALT_M,
+            PATROL_RADIUS_M,
+            WEAPON_SLOT,
         }
     }
 
@@ -436,6 +592,69 @@ impl<'a> ORDPayload<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ORDPayload::VT_NOTE, None)}
     }
+
+    /// Requested firing/engagement posture for the commanded unit.
+    #[inline]
+    pub fn STANCE(&self) -> ordTacticalStance {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ordTacticalStance>(ORDPayload::VT_STANCE, Some(ordTacticalStance::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE).
+    #[inline]
+    pub fn NUCLEAR_AUTHORIZED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ORDPayload::VT_NUCLEAR_AUTHORIZED, Some(false)).unwrap()}
+    }
+
+    /// Target waypoint latitude in degrees north (NaN when not stated).
+    #[inline]
+    pub fn WAYPOINT_LAT_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ORDPayload::VT_WAYPOINT_LAT_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Target waypoint longitude in degrees east (NaN when not stated).
+    #[inline]
+    pub fn WAYPOINT_LON_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ORDPayload::VT_WAYPOINT_LON_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Target waypoint altitude above body ellipsoid in meters (NaN when not stated).
+    #[inline]
+    pub fn WAYPOINT_ALT_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ORDPayload::VT_WAYPOINT_ALT_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Patrol orbit or surface loop radius in meters (NaN when not stated).
+    #[inline]
+    pub fn PATROL_RADIUS_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ORDPayload::VT_PATROL_RADIUS_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Selected weapon station index on the acting unit (-1 = automatic / primary).
+    #[inline]
+    pub fn WEAPON_SLOT(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(ORDPayload::VT_WEAPON_SLOT, Some(-1)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ORDPayload<'_> {
@@ -452,6 +671,13 @@ impl ::flatbuffers::Verifiable for ORDPayload<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("REVEAL_NONCE", Self::VT_REVEAL_NONCE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("RNG_SEED_SHARE", Self::VT_RNG_SEED_SHARE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTE", Self::VT_NOTE, false)?
+            .visit_field::<ordTacticalStance>("STANCE", Self::VT_STANCE, false)?
+            .visit_field::<bool>("NUCLEAR_AUTHORIZED", Self::VT_NUCLEAR_AUTHORIZED, false)?
+            .visit_field::<f64>("WAYPOINT_LAT_DEG", Self::VT_WAYPOINT_LAT_DEG, false)?
+            .visit_field::<f64>("WAYPOINT_LON_DEG", Self::VT_WAYPOINT_LON_DEG, false)?
+            .visit_field::<f64>("WAYPOINT_ALT_M", Self::VT_WAYPOINT_ALT_M, false)?
+            .visit_field::<f64>("PATROL_RADIUS_M", Self::VT_PATROL_RADIUS_M, false)?
+            .visit_field::<i16>("WEAPON_SLOT", Self::VT_WEAPON_SLOT, false)?
             .finish();
         Ok(())
     }
@@ -466,6 +692,13 @@ pub struct ORDPayloadArgs<'a> {
     pub REVEAL_NONCE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
     pub RNG_SEED_SHARE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
     pub NOTE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STANCE: ordTacticalStance,
+    pub NUCLEAR_AUTHORIZED: bool,
+    pub WAYPOINT_LAT_DEG: f64,
+    pub WAYPOINT_LON_DEG: f64,
+    pub WAYPOINT_ALT_M: f64,
+    pub PATROL_RADIUS_M: f64,
+    pub WEAPON_SLOT: i16,
 }
 
 impl<'a> Default for ORDPayloadArgs<'a> {
@@ -480,6 +713,13 @@ impl<'a> Default for ORDPayloadArgs<'a> {
             REVEAL_NONCE: None,
             RNG_SEED_SHARE: None,
             NOTE: None,
+            STANCE: ordTacticalStance::UNSPECIFIED,
+            NUCLEAR_AUTHORIZED: false,
+            WAYPOINT_LAT_DEG: f64::NAN,
+            WAYPOINT_LON_DEG: f64::NAN,
+            WAYPOINT_ALT_M: f64::NAN,
+            PATROL_RADIUS_M: f64::NAN,
+            WEAPON_SLOT: -1,
         }
     }
 }
@@ -531,6 +771,41 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ORDPayloadBuilder<'a, 'b, A> 
     }
 
     #[inline]
+    pub fn add_STANCE(&mut self, STANCE: ordTacticalStance) {
+        self.fbb_.push_slot::<ordTacticalStance>(ORDPayload::VT_STANCE, STANCE, ordTacticalStance::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_NUCLEAR_AUTHORIZED(&mut self, NUCLEAR_AUTHORIZED: bool) {
+        self.fbb_.push_slot::<bool>(ORDPayload::VT_NUCLEAR_AUTHORIZED, NUCLEAR_AUTHORIZED, false);
+    }
+
+    #[inline]
+    pub fn add_WAYPOINT_LAT_DEG(&mut self, WAYPOINT_LAT_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ORDPayload::VT_WAYPOINT_LAT_DEG, WAYPOINT_LAT_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_WAYPOINT_LON_DEG(&mut self, WAYPOINT_LON_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ORDPayload::VT_WAYPOINT_LON_DEG, WAYPOINT_LON_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_WAYPOINT_ALT_M(&mut self, WAYPOINT_ALT_M: f64) {
+        self.fbb_.push_slot::<f64>(ORDPayload::VT_WAYPOINT_ALT_M, WAYPOINT_ALT_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PATROL_RADIUS_M(&mut self, PATROL_RADIUS_M: f64) {
+        self.fbb_.push_slot::<f64>(ORDPayload::VT_PATROL_RADIUS_M, PATROL_RADIUS_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_WEAPON_SLOT(&mut self, WEAPON_SLOT: i16) {
+        self.fbb_.push_slot::<i16>(ORDPayload::VT_WEAPON_SLOT, WEAPON_SLOT, -1);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ORDPayloadBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ORDPayloadBuilder {
@@ -557,6 +832,13 @@ impl ::core::fmt::Debug for ORDPayload<'_> {
         ds.field("REVEAL_NONCE", &self.REVEAL_NONCE());
         ds.field("RNG_SEED_SHARE", &self.RNG_SEED_SHARE());
         ds.field("NOTE", &self.NOTE());
+        ds.field("STANCE", &self.STANCE());
+        ds.field("NUCLEAR_AUTHORIZED", &self.NUCLEAR_AUTHORIZED());
+        ds.field("WAYPOINT_LAT_DEG", &self.WAYPOINT_LAT_DEG());
+        ds.field("WAYPOINT_LON_DEG", &self.WAYPOINT_LON_DEG());
+        ds.field("WAYPOINT_ALT_M", &self.WAYPOINT_ALT_M());
+        ds.field("PATROL_RADIUS_M", &self.PATROL_RADIUS_M());
+        ds.field("WEAPON_SLOT", &self.WEAPON_SLOT());
         ds.finish()
     }
 }
@@ -572,6 +854,13 @@ pub struct ORDPayloadT {
     pub REVEAL_NONCE: Option<alloc::vec::Vec<u8>>,
     pub RNG_SEED_SHARE: Option<alloc::vec::Vec<u8>>,
     pub NOTE: Option<alloc::string::String>,
+    pub STANCE: ordTacticalStance,
+    pub NUCLEAR_AUTHORIZED: bool,
+    pub WAYPOINT_LAT_DEG: f64,
+    pub WAYPOINT_LON_DEG: f64,
+    pub WAYPOINT_ALT_M: f64,
+    pub PATROL_RADIUS_M: f64,
+    pub WEAPON_SLOT: i16,
 }
 
 impl Default for ORDPayloadT {
@@ -585,6 +874,13 @@ impl Default for ORDPayloadT {
             REVEAL_NONCE: None,
             RNG_SEED_SHARE: None,
             NOTE: None,
+            STANCE: ordTacticalStance::UNSPECIFIED,
+            NUCLEAR_AUTHORIZED: false,
+            WAYPOINT_LAT_DEG: f64::NAN,
+            WAYPOINT_LON_DEG: f64::NAN,
+            WAYPOINT_ALT_M: f64::NAN,
+            PATROL_RADIUS_M: f64::NAN,
+            WEAPON_SLOT: -1,
         }
     }
 }
@@ -618,6 +914,13 @@ impl ORDPayloadT {
         let NOTE = self.NOTE.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let STANCE = self.STANCE;
+        let NUCLEAR_AUTHORIZED = self.NUCLEAR_AUTHORIZED;
+        let WAYPOINT_LAT_DEG = self.WAYPOINT_LAT_DEG;
+        let WAYPOINT_LON_DEG = self.WAYPOINT_LON_DEG;
+        let WAYPOINT_ALT_M = self.WAYPOINT_ALT_M;
+        let PATROL_RADIUS_M = self.PATROL_RADIUS_M;
+        let WEAPON_SLOT = self.WEAPON_SLOT;
         ORDPayload::create(_fbb, &ORDPayloadArgs{
             TARGET_ENTITY_ID,
             SECONDARY_TARGET_ID,
@@ -627,6 +930,13 @@ impl ORDPayloadT {
             REVEAL_NONCE,
             RNG_SEED_SHARE,
             NOTE,
+            STANCE,
+            NUCLEAR_AUTHORIZED,
+            WAYPOINT_LAT_DEG,
+            WAYPOINT_LON_DEG,
+            WAYPOINT_ALT_M,
+            PATROL_RADIUS_M,
+            WEAPON_SLOT,
         })
     }
 }

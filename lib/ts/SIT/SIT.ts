@@ -12,6 +12,7 @@ import { RFM, RFMT } from './RFM.js';
 import { RectennaReceiver, RectennaReceiverT } from './RectennaReceiver.js';
 import { SITAssetInventory, SITAssetInventoryT } from './SITAssetInventory.js';
 import { SITCitation, SITCitationT } from './SITCitation.js';
+import { SITDependencyLink, SITDependencyLinkT } from './SITDependencyLink.js';
 import { SITDryDockSpec, SITDryDockSpecT } from './SITDryDockSpec.js';
 import { SITLaunchPadSpec, SITLaunchPadSpecT } from './SITLaunchPadSpec.js';
 import { SITParty, SITPartyT } from './SITParty.js';
@@ -546,8 +547,37 @@ LAUNCH_PAD_SPEC(obj?:SITLaunchPadSpec):SITLaunchPadSpec|null {
   return offset ? (obj || new SITLaunchPadSpec()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Rated electrical power generation capacity in kW (NaN when not a power source or not stated).
+ */
+POWER_OUTPUT_KW():number {
+  const offset = this.bb!.__offset(this.bb_pos, 102);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Nominal electrical power demand required for full operation in kW (NaN when not stated).
+ */
+POWER_DEMAND_KW():number {
+  const offset = this.bb!.__offset(this.bb_pos, 104);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
+ */
+DEPENDENCY_LINKS(index: number, obj?:SITDependencyLink):SITDependencyLink|null {
+  const offset = this.bb!.__offset(this.bb_pos, 106);
+  return offset ? (obj || new SITDependencyLink()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+dependencyLinksLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 106);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startSIT(builder:flatbuffers.Builder) {
-  builder.startObject(49);
+  builder.startObject(52);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -835,6 +865,30 @@ static addLaunchPadSpec(builder:flatbuffers.Builder, LAUNCH_PAD_SPECOffset:flatb
   builder.addFieldOffset(48, LAUNCH_PAD_SPECOffset, 0);
 }
 
+static addPowerOutputKw(builder:flatbuffers.Builder, POWER_OUTPUT_KW:number) {
+  builder.addFieldFloat64(49, POWER_OUTPUT_KW, NaN);
+}
+
+static addPowerDemandKw(builder:flatbuffers.Builder, POWER_DEMAND_KW:number) {
+  builder.addFieldFloat64(50, POWER_DEMAND_KW, NaN);
+}
+
+static addDependencyLinks(builder:flatbuffers.Builder, DEPENDENCY_LINKSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(51, DEPENDENCY_LINKSOffset, 0);
+}
+
+static createDependencyLinksVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startDependencyLinksVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endSIT(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -899,7 +953,10 @@ unpack(): SITT {
     this.ARRAY_ELEMENT_COUNT(),
     this.MAX_SUBARRAY_COUNT(),
     this.bb!.createObjList<SITAssetInventory, SITAssetInventoryT>(this.ASSET_INVENTORY.bind(this), this.assetInventoryLength()),
-    (this.LAUNCH_PAD_SPEC() !== null ? this.LAUNCH_PAD_SPEC()!.unpack() : null)
+    (this.LAUNCH_PAD_SPEC() !== null ? this.LAUNCH_PAD_SPEC()!.unpack() : null),
+    this.POWER_OUTPUT_KW(),
+    this.POWER_DEMAND_KW(),
+    this.bb!.createObjList<SITDependencyLink, SITDependencyLinkT>(this.DEPENDENCY_LINKS.bind(this), this.dependencyLinksLength())
   );
 }
 
@@ -954,6 +1011,9 @@ unpackTo(_o: SITT): void {
   _o.MAX_SUBARRAY_COUNT = this.MAX_SUBARRAY_COUNT();
   _o.ASSET_INVENTORY = this.bb!.createObjList<SITAssetInventory, SITAssetInventoryT>(this.ASSET_INVENTORY.bind(this), this.assetInventoryLength());
   _o.LAUNCH_PAD_SPEC = (this.LAUNCH_PAD_SPEC() !== null ? this.LAUNCH_PAD_SPEC()!.unpack() : null);
+  _o.POWER_OUTPUT_KW = this.POWER_OUTPUT_KW();
+  _o.POWER_DEMAND_KW = this.POWER_DEMAND_KW();
+  _o.DEPENDENCY_LINKS = this.bb!.createObjList<SITDependencyLink, SITDependencyLinkT>(this.DEPENDENCY_LINKS.bind(this), this.dependencyLinksLength());
 }
 }
 
@@ -1007,7 +1067,10 @@ constructor(
   public ARRAY_ELEMENT_COUNT: number = 0,
   public MAX_SUBARRAY_COUNT: number = 0,
   public ASSET_INVENTORY: (SITAssetInventoryT)[] = [],
-  public LAUNCH_PAD_SPEC: SITLaunchPadSpecT|null = null
+  public LAUNCH_PAD_SPEC: SITLaunchPadSpecT|null = null,
+  public POWER_OUTPUT_KW: number = NaN,
+  public POWER_DEMAND_KW: number = NaN,
+  public DEPENDENCY_LINKS: (SITDependencyLinkT)[] = []
 ){}
 
 
@@ -1051,6 +1114,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const OFFSHORE_CONSTRAINTS = (this.OFFSHORE_CONSTRAINTS !== null ? this.OFFSHORE_CONSTRAINTS!.pack(builder) : 0);
   const ASSET_INVENTORY = SIT.createAssetInventoryVector(builder, builder.createObjectOffsetList(this.ASSET_INVENTORY));
   const LAUNCH_PAD_SPEC = (this.LAUNCH_PAD_SPEC !== null ? this.LAUNCH_PAD_SPEC!.pack(builder) : 0);
+  const DEPENDENCY_LINKS = SIT.createDependencyLinksVector(builder, builder.createObjectOffsetList(this.DEPENDENCY_LINKS));
 
   SIT.startSIT(builder);
   SIT.addId(builder, ID);
@@ -1102,6 +1166,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SIT.addMaxSubarrayCount(builder, this.MAX_SUBARRAY_COUNT);
   SIT.addAssetInventory(builder, ASSET_INVENTORY);
   SIT.addLaunchPadSpec(builder, LAUNCH_PAD_SPEC);
+  SIT.addPowerOutputKw(builder, this.POWER_OUTPUT_KW);
+  SIT.addPowerDemandKw(builder, this.POWER_DEMAND_KW);
+  SIT.addDependencyLinks(builder, DEPENDENCY_LINKS);
 
   return SIT.endSIT(builder);
 }

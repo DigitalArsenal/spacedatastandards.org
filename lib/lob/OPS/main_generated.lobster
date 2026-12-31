@@ -58,6 +58,41 @@ enum opsFogMode:
     /// Serverless optimistic covert-track commitments verified at detection or match reveal.
     opsFogMode_OPTIMISTIC_COVERT_COMMIT = 3
 
+/// Multi-domain battle scenario arena class. Append new values only.
+enum opsBattleArena:
+    opsBattleArena_UNSPECIFIED = 0
+    opsBattleArena_SPACE_VS_SPACE = 1
+    opsBattleArena_GROUND_VS_GROUND = 2
+    opsBattleArena_GROUND_VS_SPACE = 3
+
+/// Objective evaluation category for a bounded engagement scenario. Append new values only.
+enum opsObjectiveKind:
+    opsObjectiveKind_UNSPECIFIED = 0
+    opsObjectiveKind_DESTROY_ENTITY = 1
+    opsObjectiveKind_DISABLE_ENTITY = 2
+    opsObjectiveKind_PROTECT_ENTITY = 3
+    opsObjectiveKind_HOLD_REGION = 4
+    opsObjectiveKind_DENY_LAUNCH = 5
+    opsObjectiveKind_INTERCEPT_BEFORE_EPOCH = 6
+    opsObjectiveKind_KEEP_POWER_ONLINE = 7
+
+/// Live evaluation state of one scenario objective. Append new values only.
+enum opsObjectiveState:
+    opsObjectiveState_PENDING = 0
+    opsObjectiveState_IN_PROGRESS = 1
+    opsObjectiveState_ACHIEVED = 2
+    opsObjectiveState_FAILED = 3
+
+/// Overall engagement outcome for a bounded battle scenario. Append new values only.
+enum opsMatchOutcome:
+    opsMatchOutcome_IN_PROGRESS = 0
+    opsMatchOutcome_BLUE_VICTORY = 1
+    opsMatchOutcome_RED_VICTORY = 2
+    opsMatchOutcome_DRAW = 3
+    opsMatchOutcome_ABORTED = 4
+
+class OPSObjective
+
 class OPSMemberRole
 
 class OPSFaction
@@ -67,6 +102,85 @@ class OPSEntityControl
 class OPSRoePolicy
 
 class OPS
+
+/// Structured victory or defeat objective tracked during an $OPS engagement.
+class OPSObjective : flatbuffers.handle
+    /// Stable objective identifier within the scenario.
+    def OBJECTIVE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Faction that owns this objective ($OPS.FACTIONS[].FACTION_ID).
+    def FACTION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Evaluation rule kind.
+    def KIND() -> opsObjectiveKind:
+        return opsObjectiveKind(flatbuffers.field_int8(buf_, pos_, 8, 0))
+    /// Current evaluation state.
+    def STATE() -> opsObjectiveState:
+        return opsObjectiveState(flatbuffers.field_int8(buf_, pos_, 10, 0))
+    /// Canonical target entity or site identifier evaluated by this objective.
+    def TARGET_ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// True when required for victory (false for secondary bonus objective).
+    def IS_PRIMARY() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 14, 1))
+    /// Current completion progress in basis points [0..10000].
+    def PROGRESS_BPS() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 16, 0)
+    /// Required completion threshold in basis points [0..10000].
+    def THRESHOLD_BPS() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 18, 10000)
+    /// Optional deadline epoch in milliseconds since Unix epoch (TAI; 0 = no deadline).
+    def DEADLINE_EPOCH_TAI_MS() -> int:
+        return flatbuffers.field_int64(buf_, pos_, 20, 0)
+    /// Short human-readable objective title.
+    def LABEL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
+    /// Human-readable status detail.
+    def DETAIL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 24)
+
+def GetRootAsOPSObjective(buf:string): return OPSObjective { buf, flatbuffers.indirect(buf, 0) }
+
+struct OPSObjectiveBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(11)
+        return this
+    def add_OBJECTIVE_ID(OBJECTIVE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, OBJECTIVE_ID)
+        return this
+    def add_FACTION_ID(FACTION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, FACTION_ID)
+        return this
+    def add_KIND(KIND:opsObjectiveKind):
+        b_.PrependInt8Slot(2, KIND, 0)
+        return this
+    def add_STATE(STATE:opsObjectiveState):
+        b_.PrependInt8Slot(3, STATE, 0)
+        return this
+    def add_TARGET_ENTITY_ID(TARGET_ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, TARGET_ENTITY_ID)
+        return this
+    def add_IS_PRIMARY(IS_PRIMARY:bool):
+        b_.PrependBoolSlot(5, IS_PRIMARY, 1)
+        return this
+    def add_PROGRESS_BPS(PROGRESS_BPS:int):
+        b_.PrependUint16Slot(6, PROGRESS_BPS, 0)
+        return this
+    def add_THRESHOLD_BPS(THRESHOLD_BPS:int):
+        b_.PrependUint16Slot(7, THRESHOLD_BPS, 10000)
+        return this
+    def add_DEADLINE_EPOCH_TAI_MS(DEADLINE_EPOCH_TAI_MS:int):
+        b_.PrependInt64Slot(8, DEADLINE_EPOCH_TAI_MS, 0)
+        return this
+    def add_LABEL(LABEL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, LABEL)
+        return this
+    def add_DETAIL(DETAIL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, DETAIL)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Role assignment for one member within a faction.
 class OPSMemberRole : flatbuffers.handle
@@ -241,13 +355,19 @@ class OPSRoePolicy : flatbuffers.handle
     /// True when every turn's deterministic adjudication requires a signed $XRC execution receipt.
     def REQUIRE_EXECUTION_RECEIPT() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 18, 1))
+    /// Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized.
+    def ALLOW_NUCLEAR() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 20, 0))
+    /// Whether EVA ground trooper squads participate in surface engagements.
+    def ALLOW_GROUND_TROOPERS() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 22, 1))
 
 def GetRootAsOPSRoePolicy(buf:string): return OPSRoePolicy { buf, flatbuffers.indirect(buf, 0) }
 
 struct OPSRoePolicyBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(8)
+        b_.StartObject(10)
         return this
     def add_ALLOW_KINETIC_DEBRIS(ALLOW_KINETIC_DEBRIS:bool):
         b_.PrependBoolSlot(0, ALLOW_KINETIC_DEBRIS, 1)
@@ -272,6 +392,12 @@ struct OPSRoePolicyBuilder:
         return this
     def add_REQUIRE_EXECUTION_RECEIPT(REQUIRE_EXECUTION_RECEIPT:bool):
         b_.PrependBoolSlot(7, REQUIRE_EXECUTION_RECEIPT, 1)
+        return this
+    def add_ALLOW_NUCLEAR(ALLOW_NUCLEAR:bool):
+        b_.PrependBoolSlot(8, ALLOW_NUCLEAR, 0)
+        return this
+    def add_ALLOW_GROUND_TROOPERS(ALLOW_GROUND_TROOPERS:bool):
+        b_.PrependBoolSlot(9, ALLOW_GROUND_TROOPERS, 1)
         return this
     def end():
         return b_.EndObject()
@@ -365,13 +491,27 @@ class OPS : flatbuffers.handle
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 54) + i * 1)
     def SIGNATURE_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 54)
+    /// Multi-domain battle arena classification for bounded tactical engagements.
+    def ARENA() -> opsBattleArena:
+        return opsBattleArena(flatbuffers.field_int8(buf_, pos_, 56, 0))
+    /// Overall match outcome once victory/defeat criteria resolve.
+    def MATCH_OUTCOME() -> opsMatchOutcome:
+        return opsMatchOutcome(flatbuffers.field_int8(buf_, pos_, 58, 0))
+    /// Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw).
+    def WINNER_FACTION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 60)
+    /// Structured victory/defeat objectives evaluated during this engagement.
+    def OBJECTIVES(i:int) -> OPSObjective:
+        return OPSObjective { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 62) + i * 4) }
+    def OBJECTIVES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 62)
 
 def GetRootAsOPS(buf:string): return OPS { buf, flatbuffers.indirect(buf, 0) }
 
 struct OPSBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(26)
+        b_.StartObject(30)
         return this
     def add_SESSION_ID(SESSION_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SESSION_ID)
@@ -451,6 +591,18 @@ struct OPSBuilder:
     def add_SIGNATURE(SIGNATURE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(25, SIGNATURE)
         return this
+    def add_ARENA(ARENA:opsBattleArena):
+        b_.PrependInt8Slot(26, ARENA, 0)
+        return this
+    def add_MATCH_OUTCOME(MATCH_OUTCOME:opsMatchOutcome):
+        b_.PrependInt8Slot(27, MATCH_OUTCOME, 0)
+        return this
+    def add_WINNER_FACTION_ID(WINNER_FACTION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(28, WINNER_FACTION_ID)
+        return this
+    def add_OBJECTIVES(OBJECTIVES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(29, OBJECTIVES)
+        return this
     def end():
         return b_.EndObject()
 
@@ -480,4 +632,11 @@ def OPSStartSIGNATUREVector(b_:flatbuffers.builder, n_:int):
 def OPSCreateSIGNATUREVector(b_:flatbuffers.builder, v_:[int]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def OPSStartOBJECTIVESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def OPSCreateOBJECTIVESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

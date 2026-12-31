@@ -328,6 +328,22 @@ public final class SIT extends com.google.flatbuffers.Table {
    */
   public SITLaunchPadSpec LAUNCH_PAD_SPEC() { return LAUNCH_PAD_SPEC(new SITLaunchPadSpec()); }
   public SITLaunchPadSpec LAUNCH_PAD_SPEC(SITLaunchPadSpec obj) { int o = __offset(100); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Rated electrical power generation capacity in kW (NaN when not a power source or not stated).
+   */
+  public double POWER_OUTPUT_KW() { int o = __offset(102); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Nominal electrical power demand required for full operation in kW (NaN when not stated).
+   */
+  public double POWER_DEMAND_KW() { int o = __offset(104); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
+   */
+  public SITDependencyLink DEPENDENCY_LINKS(int j) { return DEPENDENCY_LINKS(new SITDependencyLink(), j); }
+  public SITDependencyLink DEPENDENCY_LINKS(SITDependencyLink obj, int j) { int o = __offset(106); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int DEPENDENCY_LINKSLength() { int o = __offset(106); return o != 0 ? __vector_len(o) : 0; }
+  public SITDependencyLink.Vector dependencyLinksVector() { return dependencyLinksVector(new SITDependencyLink.Vector()); }
+  public SITDependencyLink.Vector dependencyLinksVector(SITDependencyLink.Vector obj) { int o = __offset(106); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createSIT(FlatBufferBuilder builder,
       int IDOffset,
@@ -378,8 +394,14 @@ public final class SIT extends com.google.flatbuffers.Table {
       long ARRAY_ELEMENT_COUNT,
       int MAX_SUBARRAY_COUNT,
       int ASSET_INVENTORYOffset,
-      int LAUNCH_PAD_SPECOffset) {
-    builder.startTable(49);
+      int LAUNCH_PAD_SPECOffset,
+      double POWER_OUTPUT_KW,
+      double POWER_DEMAND_KW,
+      int DEPENDENCY_LINKSOffset) {
+    builder.startTable(52);
+    SIT.addPowerDemandKw(builder, POWER_DEMAND_KW);
+    SIT.addPowerOutputKw(builder, POWER_OUTPUT_KW);
+    SIT.addDependencyLinks(builder, DEPENDENCY_LINKSOffset);
     SIT.addLaunchPadSpec(builder, LAUNCH_PAD_SPECOffset);
     SIT.addAssetInventory(builder, ASSET_INVENTORYOffset);
     SIT.addArrayElementCount(builder, ARRAY_ELEMENT_COUNT);
@@ -432,7 +454,7 @@ public final class SIT extends com.google.flatbuffers.Table {
     return SIT.endSIT(builder);
   }
 
-  public static void startSIT(FlatBufferBuilder builder) { builder.startTable(49); }
+  public static void startSIT(FlatBufferBuilder builder) { builder.startTable(52); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addAbbreviation(FlatBufferBuilder builder, int ABBREVIATIONOffset) { builder.addOffset(2, ABBREVIATIONOffset, 0); }
@@ -496,6 +518,11 @@ public final class SIT extends com.google.flatbuffers.Table {
   public static int createAssetInventoryVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startAssetInventoryVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addLaunchPadSpec(FlatBufferBuilder builder, int LAUNCH_PAD_SPECOffset) { builder.addOffset(48, LAUNCH_PAD_SPECOffset, 0); }
+  public static void addPowerOutputKw(FlatBufferBuilder builder, double POWER_OUTPUT_KW) { builder.addDouble(49, POWER_OUTPUT_KW, Double.NaN); }
+  public static void addPowerDemandKw(FlatBufferBuilder builder, double POWER_DEMAND_KW) { builder.addDouble(50, POWER_DEMAND_KW, Double.NaN); }
+  public static void addDependencyLinks(FlatBufferBuilder builder, int DEPENDENCY_LINKSOffset) { builder.addOffset(51, DEPENDENCY_LINKSOffset, 0); }
+  public static int createDependencyLinksVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startDependencyLinksVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endSIT(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

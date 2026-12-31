@@ -171,6 +171,28 @@ public final class OPS extends com.google.flatbuffers.Table {
   public ByteVector signatureVector(ByteVector obj) { int o = __offset(54); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer SIGNATUREAsByteBuffer() { return __vector_as_bytebuffer(54, 1); }
   public ByteBuffer SIGNATUREInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 54, 1); }
+  /**
+   * Multi-domain battle arena classification for bounded tactical engagements.
+   */
+  public byte ARENA() { int o = __offset(56); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Overall match outcome once victory/defeat criteria resolve.
+   */
+  public byte MATCH_OUTCOME() { int o = __offset(58); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw).
+   */
+  public String WINNER_FACTION_ID() { int o = __offset(60); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer WINNER_FACTION_IDAsByteBuffer() { return __vector_as_bytebuffer(60, 1); }
+  public ByteBuffer WINNER_FACTION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 60, 1); }
+  /**
+   * Structured victory/defeat objectives evaluated during this engagement.
+   */
+  public OPSObjective OBJECTIVES(int j) { return OBJECTIVES(new OPSObjective(), j); }
+  public OPSObjective OBJECTIVES(OPSObjective obj, int j) { int o = __offset(62); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int OBJECTIVESLength() { int o = __offset(62); return o != 0 ? __vector_len(o) : 0; }
+  public OPSObjective.Vector objectivesVector() { return objectivesVector(new OPSObjective.Vector()); }
+  public OPSObjective.Vector objectivesVector(OPSObjective.Vector obj) { int o = __offset(62); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createOPS(FlatBufferBuilder builder,
       int SESSION_IDOffset,
@@ -198,13 +220,19 @@ public final class OPS extends com.google.flatbuffers.Table {
       int FACTIONSOffset,
       int ENTITY_CONTROLSOffset,
       int ROE_POLICYOffset,
-      int SIGNATUREOffset) {
-    builder.startTable(26);
+      int SIGNATUREOffset,
+      byte ARENA,
+      byte MATCH_OUTCOME,
+      int WINNER_FACTION_IDOffset,
+      int OBJECTIVESOffset) {
+    builder.startTable(30);
     OPS.addUpdatedAt(builder, UPDATED_AT);
     OPS.addCreatedAt(builder, CREATED_AT);
     OPS.addRevisionSeq(builder, REVISION_SEQ);
     OPS.addLookaheadS(builder, LOOKAHEAD_S);
     OPS.addTurnDurationS(builder, TURN_DURATION_S);
+    OPS.addObjectives(builder, OBJECTIVESOffset);
+    OPS.addWinnerFactionId(builder, WINNER_FACTION_IDOffset);
     OPS.addSignature(builder, SIGNATUREOffset);
     OPS.addRoePolicy(builder, ROE_POLICYOffset);
     OPS.addEntityControls(builder, ENTITY_CONTROLSOffset);
@@ -221,6 +249,8 @@ public final class OPS extends com.google.flatbuffers.Table {
     OPS.addRootRoomId(builder, ROOT_ROOM_IDOffset);
     OPS.addPrevSessionCid(builder, PREV_SESSION_CIDOffset);
     OPS.addSessionId(builder, SESSION_IDOffset);
+    OPS.addMatchOutcome(builder, MATCH_OUTCOME);
+    OPS.addArena(builder, ARENA);
     OPS.addNotional(builder, NOTIONAL);
     OPS.addClosed(builder, CLOSED);
     OPS.addRecordingEnabled(builder, RECORDING_ENABLED);
@@ -229,7 +259,7 @@ public final class OPS extends com.google.flatbuffers.Table {
     return OPS.endOPS(builder);
   }
 
-  public static void startOPS(FlatBufferBuilder builder) { builder.startTable(26); }
+  public static void startOPS(FlatBufferBuilder builder) { builder.startTable(30); }
   public static void addSessionId(FlatBufferBuilder builder, int SESSION_IDOffset) { builder.addOffset(0, SESSION_IDOffset, 0); }
   public static void addPrevSessionCid(FlatBufferBuilder builder, int PREV_SESSION_CIDOffset) { builder.addOffset(1, PREV_SESSION_CIDOffset, 0); }
   public static void addRootRoomId(FlatBufferBuilder builder, int ROOT_ROOM_IDOffset) { builder.addOffset(2, ROOT_ROOM_IDOffset, 0); }
@@ -265,6 +295,12 @@ public final class OPS extends com.google.flatbuffers.Table {
   public static int createSignatureVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createSignatureVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addArena(FlatBufferBuilder builder, byte ARENA) { builder.addByte(26, ARENA, 0); }
+  public static void addMatchOutcome(FlatBufferBuilder builder, byte MATCH_OUTCOME) { builder.addByte(27, MATCH_OUTCOME, 0); }
+  public static void addWinnerFactionId(FlatBufferBuilder builder, int WINNER_FACTION_IDOffset) { builder.addOffset(28, WINNER_FACTION_IDOffset, 0); }
+  public static void addObjectives(FlatBufferBuilder builder, int OBJECTIVESOffset) { builder.addOffset(29, OBJECTIVESOffset, 0); }
+  public static int createObjectivesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startObjectivesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endOPS(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // SESSION_ID

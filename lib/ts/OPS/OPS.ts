@@ -6,8 +6,11 @@ import * as flatbuffers from 'flatbuffers';
 
 import { OPSEntityControl, OPSEntityControlT } from './OPSEntityControl.js';
 import { OPSFaction, OPSFactionT } from './OPSFaction.js';
+import { OPSObjective, OPSObjectiveT } from './OPSObjective.js';
 import { OPSRoePolicy, OPSRoePolicyT } from './OPSRoePolicy.js';
+import { opsBattleArena } from './opsBattleArena.js';
 import { opsFogMode } from './opsFogMode.js';
+import { opsMatchOutcome } from './opsMatchOutcome.js';
 import { opsMode } from './opsMode.js';
 
 
@@ -293,8 +296,47 @@ signatureArray():Uint8Array|null {
   return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Multi-domain battle arena classification for bounded tactical engagements.
+ */
+ARENA():opsBattleArena {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : opsBattleArena.UNSPECIFIED;
+}
+
+/**
+ * Overall match outcome once victory/defeat criteria resolve.
+ */
+MATCH_OUTCOME():opsMatchOutcome {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : opsMatchOutcome.IN_PROGRESS;
+}
+
+/**
+ * Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw).
+ */
+WINNER_FACTION_ID():string|null
+WINNER_FACTION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+WINNER_FACTION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Structured victory/defeat objectives evaluated during this engagement.
+ */
+OBJECTIVES(index: number, obj?:OPSObjective):OPSObjective|null {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? (obj || new OPSObjective()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+objectivesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startOPS(builder:flatbuffers.Builder) {
-  builder.startObject(26);
+  builder.startObject(30);
 }
 
 static addSessionId(builder:flatbuffers.Builder, SESSION_IDOffset:flatbuffers.Offset) {
@@ -449,6 +491,34 @@ static startSignatureVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(1, numElems, 1);
 }
 
+static addArena(builder:flatbuffers.Builder, ARENA:opsBattleArena) {
+  builder.addFieldInt8(26, ARENA, opsBattleArena.UNSPECIFIED);
+}
+
+static addMatchOutcome(builder:flatbuffers.Builder, MATCH_OUTCOME:opsMatchOutcome) {
+  builder.addFieldInt8(27, MATCH_OUTCOME, opsMatchOutcome.IN_PROGRESS);
+}
+
+static addWinnerFactionId(builder:flatbuffers.Builder, WINNER_FACTION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(28, WINNER_FACTION_IDOffset, 0);
+}
+
+static addObjectives(builder:flatbuffers.Builder, OBJECTIVESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(29, OBJECTIVESOffset, 0);
+}
+
+static createObjectivesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startObjectivesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endOPS(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // SESSION_ID
@@ -493,7 +563,11 @@ unpack(): OPST {
     this.bb!.createObjList<OPSFaction, OPSFactionT>(this.FACTIONS.bind(this), this.factionsLength()),
     this.bb!.createObjList<OPSEntityControl, OPSEntityControlT>(this.ENTITY_CONTROLS.bind(this), this.entityControlsLength()),
     (this.ROE_POLICY() !== null ? this.ROE_POLICY()!.unpack() : null),
-    this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength())
+    this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength()),
+    this.ARENA(),
+    this.MATCH_OUTCOME(),
+    this.WINNER_FACTION_ID(),
+    this.bb!.createObjList<OPSObjective, OPSObjectiveT>(this.OBJECTIVES.bind(this), this.objectivesLength())
   );
 }
 
@@ -525,6 +599,10 @@ unpackTo(_o: OPST): void {
   _o.ENTITY_CONTROLS = this.bb!.createObjList<OPSEntityControl, OPSEntityControlT>(this.ENTITY_CONTROLS.bind(this), this.entityControlsLength());
   _o.ROE_POLICY = (this.ROE_POLICY() !== null ? this.ROE_POLICY()!.unpack() : null);
   _o.SIGNATURE = this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength());
+  _o.ARENA = this.ARENA();
+  _o.MATCH_OUTCOME = this.MATCH_OUTCOME();
+  _o.WINNER_FACTION_ID = this.WINNER_FACTION_ID();
+  _o.OBJECTIVES = this.bb!.createObjList<OPSObjective, OPSObjectiveT>(this.OBJECTIVES.bind(this), this.objectivesLength());
 }
 }
 
@@ -555,7 +633,11 @@ constructor(
   public FACTIONS: (OPSFactionT)[] = [],
   public ENTITY_CONTROLS: (OPSEntityControlT)[] = [],
   public ROE_POLICY: OPSRoePolicyT|null = null,
-  public SIGNATURE: (number)[] = []
+  public SIGNATURE: (number)[] = [],
+  public ARENA: opsBattleArena = opsBattleArena.UNSPECIFIED,
+  public MATCH_OUTCOME: opsMatchOutcome = opsMatchOutcome.IN_PROGRESS,
+  public WINNER_FACTION_ID: string|Uint8Array|null = null,
+  public OBJECTIVES: (OPSObjectiveT)[] = []
 ){}
 
 
@@ -576,6 +658,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ENTITY_CONTROLS = OPS.createEntityControlsVector(builder, builder.createObjectOffsetList(this.ENTITY_CONTROLS));
   const ROE_POLICY = (this.ROE_POLICY !== null ? this.ROE_POLICY!.pack(builder) : 0);
   const SIGNATURE = OPS.createSignatureVector(builder, this.SIGNATURE);
+  const WINNER_FACTION_ID = (this.WINNER_FACTION_ID !== null ? builder.createString(this.WINNER_FACTION_ID!) : 0);
+  const OBJECTIVES = OPS.createObjectivesVector(builder, builder.createObjectOffsetList(this.OBJECTIVES));
 
   OPS.startOPS(builder);
   OPS.addSessionId(builder, SESSION_ID);
@@ -604,6 +688,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   OPS.addEntityControls(builder, ENTITY_CONTROLS);
   OPS.addRoePolicy(builder, ROE_POLICY);
   OPS.addSignature(builder, SIGNATURE);
+  OPS.addArena(builder, this.ARENA);
+  OPS.addMatchOutcome(builder, this.MATCH_OUTCOME);
+  OPS.addWinnerFactionId(builder, WINNER_FACTION_ID);
+  OPS.addObjectives(builder, OBJECTIVES);
 
   return OPS.endOPS(builder);
 }

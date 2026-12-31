@@ -72,3 +72,13 @@ class SiteType(object):
     ABM_DEFENSE_SITE = 40
     # A military naval base or surface fleet port
     NAVAL_BASE = 41
+    # An electromagnetic mass driver launch track
+    MASS_DRIVER = 42
+    # A modular photovoltaic solar panel array field
+    SOLAR_FIELD = 43
+    # A surface fission reactor and thermal radiator power station
+    FISSION_REACTOR = 44
+    # An in-situ resource utilization propellant production and cryo storage plant
+    ISRU_PLANT = 45
+    # A phased-array radar tracking or deep-space communications dome
+    RADAR_DOME = 46

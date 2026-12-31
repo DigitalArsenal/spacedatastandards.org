@@ -160,22 +160,92 @@ class ORDPayload extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Requested firing/engagement posture for the commanded unit.
+    /**
+     * @return sbyte
+     */
+    public function getSTANCE()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \ordTacticalStance::UNSPECIFIED;
+    }
+
+    /// Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE).
+    /**
+     * @return bool
+     */
+    public function getNUCLEAR_AUTHORIZED()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Target waypoint latitude in degrees north (NaN when not stated).
+    /**
+     * @return double
+     */
+    public function getWAYPOINT_LAT_DEG()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Target waypoint longitude in degrees east (NaN when not stated).
+    /**
+     * @return double
+     */
+    public function getWAYPOINT_LON_DEG()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Target waypoint altitude above body ellipsoid in meters (NaN when not stated).
+    /**
+     * @return double
+     */
+    public function getWAYPOINT_ALT_M()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Patrol orbit or surface loop radius in meters (NaN when not stated).
+    /**
+     * @return double
+     */
+    public function getPATROL_RADIUS_M()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Selected weapon station index on the acting unit (-1 = automatic / primary).
+    /**
+     * @return short
+     */
+    public function getWEAPON_SLOT()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->bb->getShort($o + $this->bb_pos) : -1;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startORDPayload(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(8);
+        $builder->StartObject(15);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ORDPayload
      */
-    public static function createORDPayload(FlatBufferBuilder $builder, $TARGET_ENTITY_ID, $SECONDARY_TARGET_ID, $PAYLOAD_STANDARD, $PAYLOAD_CID, $PAYLOAD_BYTES, $REVEAL_NONCE, $RNG_SEED_SHARE, $NOTE)
+    public static function createORDPayload(FlatBufferBuilder $builder, $TARGET_ENTITY_ID, $SECONDARY_TARGET_ID, $PAYLOAD_STANDARD, $PAYLOAD_CID, $PAYLOAD_BYTES, $REVEAL_NONCE, $RNG_SEED_SHARE, $NOTE, $STANCE, $NUCLEAR_AUTHORIZED, $WAYPOINT_LAT_DEG, $WAYPOINT_LON_DEG, $WAYPOINT_ALT_M, $PATROL_RADIUS_M, $WEAPON_SLOT)
     {
-        $builder->startObject(8);
+        $builder->startObject(15);
         self::addTARGET_ENTITY_ID($builder, $TARGET_ENTITY_ID);
         self::addSECONDARY_TARGET_ID($builder, $SECONDARY_TARGET_ID);
         self::addPAYLOAD_STANDARD($builder, $PAYLOAD_STANDARD);
@@ -184,6 +254,13 @@ class ORDPayload extends Table
         self::addREVEAL_NONCE($builder, $REVEAL_NONCE);
         self::addRNG_SEED_SHARE($builder, $RNG_SEED_SHARE);
         self::addNOTE($builder, $NOTE);
+        self::addSTANCE($builder, $STANCE);
+        self::addNUCLEAR_AUTHORIZED($builder, $NUCLEAR_AUTHORIZED);
+        self::addWAYPOINT_LAT_DEG($builder, $WAYPOINT_LAT_DEG);
+        self::addWAYPOINT_LON_DEG($builder, $WAYPOINT_LON_DEG);
+        self::addWAYPOINT_ALT_M($builder, $WAYPOINT_ALT_M);
+        self::addPATROL_RADIUS_M($builder, $PATROL_RADIUS_M);
+        self::addWEAPON_SLOT($builder, $WEAPON_SLOT);
         $o = $builder->endObject();
         return $o;
     }
@@ -338,6 +415,76 @@ class ORDPayload extends Table
     public static function addNOTE(FlatBufferBuilder $builder, $NOTE)
     {
         $builder->addOffsetX(7, $NOTE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addSTANCE(FlatBufferBuilder $builder, $STANCE)
+    {
+        $builder->addSbyteX(8, $STANCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addNUCLEAR_AUTHORIZED(FlatBufferBuilder $builder, $NUCLEAR_AUTHORIZED)
+    {
+        $builder->addBoolX(9, $NUCLEAR_AUTHORIZED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addWAYPOINT_LAT_DEG(FlatBufferBuilder $builder, $WAYPOINT_LAT_DEG)
+    {
+        $builder->addDoubleX(10, $WAYPOINT_LAT_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addWAYPOINT_LON_DEG(FlatBufferBuilder $builder, $WAYPOINT_LON_DEG)
+    {
+        $builder->addDoubleX(11, $WAYPOINT_LON_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addWAYPOINT_ALT_M(FlatBufferBuilder $builder, $WAYPOINT_ALT_M)
+    {
+        $builder->addDoubleX(12, $WAYPOINT_ALT_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPATROL_RADIUS_M(FlatBufferBuilder $builder, $PATROL_RADIUS_M)
+    {
+        $builder->addDoubleX(13, $PATROL_RADIUS_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param short
+     * @return void
+     */
+    public static function addWEAPON_SLOT(FlatBufferBuilder $builder, $WEAPON_SLOT)
+    {
+        $builder->addShortX(14, $WEAPON_SLOT, -1);
     }
 
     /**

@@ -9,59 +9,75 @@ type ordKind int8
 
 const (
 	/// Order kind not specified.
-	ordKindUNSPECIFIED     ordKind = 0
+	ordKindUNSPECIFIED       ordKind = 0
 	/// Fine-grained CRDT scenario mutation (site, sensor, group, card input, RIC box).
-	ordKindSCENARIO_PATCH  ordKind = 1
+	ordKindSCENARIO_PATCH    ordKind = 1
 	/// Spacecraft maneuver burn command ($MNV / $MPL payload).
-	ordKindMANEUVER_BURN   ordKind = 2
+	ordKindMANEUVER_BURN     ordKind = 2
 	/// Sensor or ground-site tasking command ($SEN / $SNR / $SLO payload).
-	ordKindSENSOR_TASK     ordKind = 3
+	ordKindSENSOR_TASK       ordKind = 3
 	/// RF emitter, comms, or EW jamming command ($RFE / $EWR / $COM payload).
-	ordKindRF_EW_ACTION    ordKind = 4
+	ordKindRF_EW_ACTION      ordKind = 4
 	/// Kinetic, direct-ascent, or directed-energy weapon engagement ($WPN / $MSL / $COA payload).
-	ordKindWEAPON_ENGAGE   ordKind = 5
+	ordKindWEAPON_ENGAGE     ordKind = 5
 	/// Cyber or ground-segment outage/disruption command ($GSD outage payload).
-	ordKindCYBER_ACTION    ordKind = 6
+	ordKindCYBER_ACTION      ordKind = 6
 	/// Instructor exercise inject (sensor outage, jammer, unplanned burn, weather surge).
-	ordKindEXERCISE_INJECT ordKind = 7
+	ordKindEXERCISE_INJECT   ordKind = 7
 	/// Synchronized clock control or authority transfer command.
-	ordKindCLOCK_CONTROL   ordKind = 8
+	ordKindCLOCK_CONTROL     ordKind = 8
 	/// Simultaneous-turn cryptographic commitment (COMMIT_HASH_SHA256 only; payload withheld).
-	ordKindTURN_COMMIT     ordKind = 9
+	ordKindTURN_COMMIT       ordKind = 9
 	/// Simultaneous-turn reveal matching a prior TURN_COMMIT (supplies REVEAL_NONCE + RNG_SEED_SHARE + payload).
-	ordKindTURN_REVEAL     ordKind = 10
+	ordKindTURN_REVEAL       ordKind = 10
 	/// Cancellation or revocation of a previously submitted unexecuted order.
-	ordKindCANCEL_ORDER    ordKind = 11
+	ordKindCANCEL_ORDER      ordKind = 11
+	/// Tactical unit movement command to a designated surface or orbital waypoint.
+	ordKindUNIT_MOVE         ordKind = 12
+	/// Tactical unit hold-position or station-keeping command.
+	ordKindUNIT_HOLD         ordKind = 13
+	/// Tactical unit area-patrol command around a waypoint.
+	ordKindUNIT_PATROL       ordKind = 14
+	/// Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
+	ordKindUNIT_FIRE_MISSION ordKind = 15
 )
 
 var EnumNamesordKind = map[ordKind]string{
-	ordKindUNSPECIFIED:     "UNSPECIFIED",
-	ordKindSCENARIO_PATCH:  "SCENARIO_PATCH",
-	ordKindMANEUVER_BURN:   "MANEUVER_BURN",
-	ordKindSENSOR_TASK:     "SENSOR_TASK",
-	ordKindRF_EW_ACTION:    "RF_EW_ACTION",
-	ordKindWEAPON_ENGAGE:   "WEAPON_ENGAGE",
-	ordKindCYBER_ACTION:    "CYBER_ACTION",
-	ordKindEXERCISE_INJECT: "EXERCISE_INJECT",
-	ordKindCLOCK_CONTROL:   "CLOCK_CONTROL",
-	ordKindTURN_COMMIT:     "TURN_COMMIT",
-	ordKindTURN_REVEAL:     "TURN_REVEAL",
-	ordKindCANCEL_ORDER:    "CANCEL_ORDER",
+	ordKindUNSPECIFIED:       "UNSPECIFIED",
+	ordKindSCENARIO_PATCH:    "SCENARIO_PATCH",
+	ordKindMANEUVER_BURN:     "MANEUVER_BURN",
+	ordKindSENSOR_TASK:       "SENSOR_TASK",
+	ordKindRF_EW_ACTION:      "RF_EW_ACTION",
+	ordKindWEAPON_ENGAGE:     "WEAPON_ENGAGE",
+	ordKindCYBER_ACTION:      "CYBER_ACTION",
+	ordKindEXERCISE_INJECT:   "EXERCISE_INJECT",
+	ordKindCLOCK_CONTROL:     "CLOCK_CONTROL",
+	ordKindTURN_COMMIT:       "TURN_COMMIT",
+	ordKindTURN_REVEAL:       "TURN_REVEAL",
+	ordKindCANCEL_ORDER:      "CANCEL_ORDER",
+	ordKindUNIT_MOVE:         "UNIT_MOVE",
+	ordKindUNIT_HOLD:         "UNIT_HOLD",
+	ordKindUNIT_PATROL:       "UNIT_PATROL",
+	ordKindUNIT_FIRE_MISSION: "UNIT_FIRE_MISSION",
 }
 
 var EnumValuesordKind = map[string]ordKind{
-	"UNSPECIFIED":     ordKindUNSPECIFIED,
-	"SCENARIO_PATCH":  ordKindSCENARIO_PATCH,
-	"MANEUVER_BURN":   ordKindMANEUVER_BURN,
-	"SENSOR_TASK":     ordKindSENSOR_TASK,
-	"RF_EW_ACTION":    ordKindRF_EW_ACTION,
-	"WEAPON_ENGAGE":   ordKindWEAPON_ENGAGE,
-	"CYBER_ACTION":    ordKindCYBER_ACTION,
-	"EXERCISE_INJECT": ordKindEXERCISE_INJECT,
-	"CLOCK_CONTROL":   ordKindCLOCK_CONTROL,
-	"TURN_COMMIT":     ordKindTURN_COMMIT,
-	"TURN_REVEAL":     ordKindTURN_REVEAL,
-	"CANCEL_ORDER":    ordKindCANCEL_ORDER,
+	"UNSPECIFIED":       ordKindUNSPECIFIED,
+	"SCENARIO_PATCH":    ordKindSCENARIO_PATCH,
+	"MANEUVER_BURN":     ordKindMANEUVER_BURN,
+	"SENSOR_TASK":       ordKindSENSOR_TASK,
+	"RF_EW_ACTION":      ordKindRF_EW_ACTION,
+	"WEAPON_ENGAGE":     ordKindWEAPON_ENGAGE,
+	"CYBER_ACTION":      ordKindCYBER_ACTION,
+	"EXERCISE_INJECT":   ordKindEXERCISE_INJECT,
+	"CLOCK_CONTROL":     ordKindCLOCK_CONTROL,
+	"TURN_COMMIT":       ordKindTURN_COMMIT,
+	"TURN_REVEAL":       ordKindTURN_REVEAL,
+	"CANCEL_ORDER":      ordKindCANCEL_ORDER,
+	"UNIT_MOVE":         ordKindUNIT_MOVE,
+	"UNIT_HOLD":         ordKindUNIT_HOLD,
+	"UNIT_PATROL":       ordKindUNIT_PATROL,
+	"UNIT_FIRE_MISSION": ordKindUNIT_FIRE_MISSION,
 }
 
 func (v ordKind) String() string {

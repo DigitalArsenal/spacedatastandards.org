@@ -339,6 +339,52 @@ class OPS : Table() {
         }
     val signatureAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(54, 1)
     fun signatureInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 54, 1)
+    /**
+     * Multi-domain battle arena classification for bounded tactical engagements.
+     */
+    val arena : Byte
+        get() {
+            val o = __offset(56)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Overall match outcome once victory/defeat criteria resolve.
+     */
+    val matchOutcome : Byte
+        get() {
+            val o = __offset(58)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw).
+     */
+    val winnerFactionId : String?
+        get() {
+            val o = __offset(60)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val winnerFactionIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(60, 1)
+    fun winnerFactionIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 60, 1)
+    /**
+     * Structured victory/defeat objectives evaluated during this engagement.
+     */
+    fun objectives(j: Int) : OPSObjective? = objectives(OPSObjective(), j)
+    fun objectives(obj: OPSObjective, j: Int) : OPSObjective? {
+        val o = __offset(62)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val objectivesLength : Int
+        get() {
+            val o = __offset(62); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOPS(_bb: ByteBuffer): OPS = getRootAsOPS(_bb, OPS())
@@ -347,13 +393,15 @@ class OPS : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun OPSBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$OPS")
-        fun createOPS(builder: FlatBufferBuilder, sessionIdOffset: Int, prevSessionCidOffset: Int, rootRoomIdOffset: Int, scenarioCidOffset: Int, mode: Byte, fogMode: Byte, clockAuthorityPubkeyOffset: Int, turnDurationS: Double, lookaheadS: Double, revisionSeq: ULong, createdAt: ULong, updatedAt: ULong, recordingEnabled: Boolean, closed: Boolean, notional: Boolean, signerPubkeyOffset: Int, signatureAlgorithmOffset: Int, titleOffset: Int, descriptionOffset: Int, refereePubkeysOffset: Int, adjudicationModuleIdOffset: Int, adjudicationWasmSha256Offset: Int, factionsOffset: Int, entityControlsOffset: Int, roePolicyOffset: Int, signatureOffset: Int) : Int {
-            builder.startTable(26)
+        fun createOPS(builder: FlatBufferBuilder, sessionIdOffset: Int, prevSessionCidOffset: Int, rootRoomIdOffset: Int, scenarioCidOffset: Int, mode: Byte, fogMode: Byte, clockAuthorityPubkeyOffset: Int, turnDurationS: Double, lookaheadS: Double, revisionSeq: ULong, createdAt: ULong, updatedAt: ULong, recordingEnabled: Boolean, closed: Boolean, notional: Boolean, signerPubkeyOffset: Int, signatureAlgorithmOffset: Int, titleOffset: Int, descriptionOffset: Int, refereePubkeysOffset: Int, adjudicationModuleIdOffset: Int, adjudicationWasmSha256Offset: Int, factionsOffset: Int, entityControlsOffset: Int, roePolicyOffset: Int, signatureOffset: Int, arena: Byte, matchOutcome: Byte, winnerFactionIdOffset: Int, objectivesOffset: Int) : Int {
+            builder.startTable(30)
             addUPDATEDAT(builder, updatedAt)
             addCREATEDAT(builder, createdAt)
             addREVISIONSEQ(builder, revisionSeq)
             addLOOKAHEADS(builder, lookaheadS)
             addTURNDURATIONS(builder, turnDurationS)
+            addOBJECTIVES(builder, objectivesOffset)
+            addWINNERFACTIONID(builder, winnerFactionIdOffset)
             addSIGNATURE(builder, signatureOffset)
             addROEPOLICY(builder, roePolicyOffset)
             addENTITYCONTROLS(builder, entityControlsOffset)
@@ -370,6 +418,8 @@ class OPS : Table() {
             addROOTROOMID(builder, rootRoomIdOffset)
             addPREVSESSIONCID(builder, prevSessionCidOffset)
             addSESSIONID(builder, sessionIdOffset)
+            addMATCHOUTCOME(builder, matchOutcome)
+            addARENA(builder, arena)
             addNOTIONAL(builder, notional)
             addCLOSED(builder, closed)
             addRECORDINGENABLED(builder, recordingEnabled)
@@ -377,7 +427,7 @@ class OPS : Table() {
             addMODE(builder, mode)
             return endOPS(builder)
         }
-        fun startOPS(builder: FlatBufferBuilder) = builder.startTable(26)
+        fun startOPS(builder: FlatBufferBuilder) = builder.startTable(30)
         fun addSESSIONID(builder: FlatBufferBuilder, sessionId: Int) = builder.addOffset(0, sessionId, 0)
         fun addPREVSESSIONCID(builder: FlatBufferBuilder, prevSessionCid: Int) = builder.addOffset(1, prevSessionCid, 0)
         fun addROOTROOMID(builder: FlatBufferBuilder, rootRoomId: Int) = builder.addOffset(2, rootRoomId, 0)
@@ -437,6 +487,18 @@ class OPS : Table() {
             return builder.endVector()
         }
         fun startSignatureVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addARENA(builder: FlatBufferBuilder, arena: Byte) = builder.addByte(26, arena, 0)
+        fun addMATCHOUTCOME(builder: FlatBufferBuilder, matchOutcome: Byte) = builder.addByte(27, matchOutcome, 0)
+        fun addWINNERFACTIONID(builder: FlatBufferBuilder, winnerFactionId: Int) = builder.addOffset(28, winnerFactionId, 0)
+        fun addOBJECTIVES(builder: FlatBufferBuilder, objectives: Int) = builder.addOffset(29, objectives, 0)
+        fun createObjectivesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startObjectivesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endOPS(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

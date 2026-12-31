@@ -121,22 +121,42 @@ class OPSRoePolicy extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : true;
     }
 
+    /// Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized.
+    /**
+     * @return bool
+     */
+    public function getALLOW_NUCLEAR()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Whether EVA ground trooper squads participate in surface engagements.
+    /**
+     * @return bool
+     */
+    public function getALLOW_GROUND_TROOPERS()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : true;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOPSRoePolicy(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(8);
+        $builder->StartObject(10);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OPSRoePolicy
      */
-    public static function createOPSRoePolicy(FlatBufferBuilder $builder, $ALLOW_KINETIC_DEBRIS, $ALLOW_DIRECTED_ENERGY, $ALLOW_RF_EW, $ALLOW_CYBER_DISRUPTION, $REQUIRE_COVARIANCE_GATE, $MAX_TURN_DELTA_V_MPS, $TRAFFIC_PADDING_BYTES, $REQUIRE_EXECUTION_RECEIPT)
+    public static function createOPSRoePolicy(FlatBufferBuilder $builder, $ALLOW_KINETIC_DEBRIS, $ALLOW_DIRECTED_ENERGY, $ALLOW_RF_EW, $ALLOW_CYBER_DISRUPTION, $REQUIRE_COVARIANCE_GATE, $MAX_TURN_DELTA_V_MPS, $TRAFFIC_PADDING_BYTES, $REQUIRE_EXECUTION_RECEIPT, $ALLOW_NUCLEAR, $ALLOW_GROUND_TROOPERS)
     {
-        $builder->startObject(8);
+        $builder->startObject(10);
         self::addALLOW_KINETIC_DEBRIS($builder, $ALLOW_KINETIC_DEBRIS);
         self::addALLOW_DIRECTED_ENERGY($builder, $ALLOW_DIRECTED_ENERGY);
         self::addALLOW_RF_EW($builder, $ALLOW_RF_EW);
@@ -145,6 +165,8 @@ class OPSRoePolicy extends Table
         self::addMAX_TURN_DELTA_V_MPS($builder, $MAX_TURN_DELTA_V_MPS);
         self::addTRAFFIC_PADDING_BYTES($builder, $TRAFFIC_PADDING_BYTES);
         self::addREQUIRE_EXECUTION_RECEIPT($builder, $REQUIRE_EXECUTION_RECEIPT);
+        self::addALLOW_NUCLEAR($builder, $ALLOW_NUCLEAR);
+        self::addALLOW_GROUND_TROOPERS($builder, $ALLOW_GROUND_TROOPERS);
         $o = $builder->endObject();
         return $o;
     }
@@ -227,6 +249,26 @@ class OPSRoePolicy extends Table
     public static function addREQUIRE_EXECUTION_RECEIPT(FlatBufferBuilder $builder, $REQUIRE_EXECUTION_RECEIPT)
     {
         $builder->addBoolX(7, $REQUIRE_EXECUTION_RECEIPT, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addALLOW_NUCLEAR(FlatBufferBuilder $builder, $ALLOW_NUCLEAR)
+    {
+        $builder->addBoolX(8, $ALLOW_NUCLEAR, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addALLOW_GROUND_TROOPERS(FlatBufferBuilder $builder, $ALLOW_GROUND_TROOPERS)
+    {
+        $builder->addBoolX(9, $ALLOW_GROUND_TROOPERS, false);
     }
 
     /**

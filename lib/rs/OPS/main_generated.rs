@@ -465,6 +465,860 @@ impl<'a> ::flatbuffers::Verifiable for opsFogMode {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for opsFogMode {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_OPS_BATTLE_ARENA: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_OPS_BATTLE_ARENA: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_OPS_BATTLE_ARENA: [opsBattleArena; 4] = [
+    opsBattleArena::UNSPECIFIED,
+    opsBattleArena::SPACE_VS_SPACE,
+    opsBattleArena::GROUND_VS_GROUND,
+    opsBattleArena::GROUND_VS_SPACE,
+];
+
+/// Multi-domain battle scenario arena class. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct opsBattleArena(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl opsBattleArena {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const SPACE_VS_SPACE: Self = Self(1);
+    pub const GROUND_VS_GROUND: Self = Self(2);
+    pub const GROUND_VS_SPACE: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::SPACE_VS_SPACE,
+        Self::GROUND_VS_GROUND,
+        Self::GROUND_VS_SPACE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::SPACE_VS_SPACE => Some("SPACE_VS_SPACE"),
+            Self::GROUND_VS_GROUND => Some("GROUND_VS_GROUND"),
+            Self::GROUND_VS_SPACE => Some("GROUND_VS_SPACE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for opsBattleArena {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for opsBattleArena {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for opsBattleArena {
+    type Output = opsBattleArena;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for opsBattleArena {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for opsBattleArena {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for opsBattleArena {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_OPS_OBJECTIVE_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_OPS_OBJECTIVE_KIND: i8 = 7;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_OPS_OBJECTIVE_KIND: [opsObjectiveKind; 8] = [
+    opsObjectiveKind::UNSPECIFIED,
+    opsObjectiveKind::DESTROY_ENTITY,
+    opsObjectiveKind::DISABLE_ENTITY,
+    opsObjectiveKind::PROTECT_ENTITY,
+    opsObjectiveKind::HOLD_REGION,
+    opsObjectiveKind::DENY_LAUNCH,
+    opsObjectiveKind::INTERCEPT_BEFORE_EPOCH,
+    opsObjectiveKind::KEEP_POWER_ONLINE,
+];
+
+/// Objective evaluation category for a bounded engagement scenario. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct opsObjectiveKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl opsObjectiveKind {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const DESTROY_ENTITY: Self = Self(1);
+    pub const DISABLE_ENTITY: Self = Self(2);
+    pub const PROTECT_ENTITY: Self = Self(3);
+    pub const HOLD_REGION: Self = Self(4);
+    pub const DENY_LAUNCH: Self = Self(5);
+    pub const INTERCEPT_BEFORE_EPOCH: Self = Self(6);
+    pub const KEEP_POWER_ONLINE: Self = Self(7);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::DESTROY_ENTITY,
+        Self::DISABLE_ENTITY,
+        Self::PROTECT_ENTITY,
+        Self::HOLD_REGION,
+        Self::DENY_LAUNCH,
+        Self::INTERCEPT_BEFORE_EPOCH,
+        Self::KEEP_POWER_ONLINE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::DESTROY_ENTITY => Some("DESTROY_ENTITY"),
+            Self::DISABLE_ENTITY => Some("DISABLE_ENTITY"),
+            Self::PROTECT_ENTITY => Some("PROTECT_ENTITY"),
+            Self::HOLD_REGION => Some("HOLD_REGION"),
+            Self::DENY_LAUNCH => Some("DENY_LAUNCH"),
+            Self::INTERCEPT_BEFORE_EPOCH => Some("INTERCEPT_BEFORE_EPOCH"),
+            Self::KEEP_POWER_ONLINE => Some("KEEP_POWER_ONLINE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for opsObjectiveKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for opsObjectiveKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for opsObjectiveKind {
+    type Output = opsObjectiveKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for opsObjectiveKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for opsObjectiveKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for opsObjectiveKind {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_OPS_OBJECTIVE_STATE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_OPS_OBJECTIVE_STATE: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_OPS_OBJECTIVE_STATE: [opsObjectiveState; 4] = [
+    opsObjectiveState::PENDING,
+    opsObjectiveState::IN_PROGRESS,
+    opsObjectiveState::ACHIEVED,
+    opsObjectiveState::FAILED,
+];
+
+/// Live evaluation state of one scenario objective. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct opsObjectiveState(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl opsObjectiveState {
+    pub const PENDING: Self = Self(0);
+    pub const IN_PROGRESS: Self = Self(1);
+    pub const ACHIEVED: Self = Self(2);
+    pub const FAILED: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::PENDING,
+        Self::IN_PROGRESS,
+        Self::ACHIEVED,
+        Self::FAILED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::PENDING => Some("PENDING"),
+            Self::IN_PROGRESS => Some("IN_PROGRESS"),
+            Self::ACHIEVED => Some("ACHIEVED"),
+            Self::FAILED => Some("FAILED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for opsObjectiveState {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for opsObjectiveState {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for opsObjectiveState {
+    type Output = opsObjectiveState;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for opsObjectiveState {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for opsObjectiveState {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for opsObjectiveState {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_OPS_MATCH_OUTCOME: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_OPS_MATCH_OUTCOME: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_OPS_MATCH_OUTCOME: [opsMatchOutcome; 5] = [
+    opsMatchOutcome::IN_PROGRESS,
+    opsMatchOutcome::BLUE_VICTORY,
+    opsMatchOutcome::RED_VICTORY,
+    opsMatchOutcome::DRAW,
+    opsMatchOutcome::ABORTED,
+];
+
+/// Overall engagement outcome for a bounded battle scenario. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct opsMatchOutcome(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl opsMatchOutcome {
+    pub const IN_PROGRESS: Self = Self(0);
+    pub const BLUE_VICTORY: Self = Self(1);
+    pub const RED_VICTORY: Self = Self(2);
+    pub const DRAW: Self = Self(3);
+    pub const ABORTED: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::IN_PROGRESS,
+        Self::BLUE_VICTORY,
+        Self::RED_VICTORY,
+        Self::DRAW,
+        Self::ABORTED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::IN_PROGRESS => Some("IN_PROGRESS"),
+            Self::BLUE_VICTORY => Some("BLUE_VICTORY"),
+            Self::RED_VICTORY => Some("RED_VICTORY"),
+            Self::DRAW => Some("DRAW"),
+            Self::ABORTED => Some("ABORTED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for opsMatchOutcome {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for opsMatchOutcome {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for opsMatchOutcome {
+    type Output = opsMatchOutcome;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for opsMatchOutcome {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for opsMatchOutcome {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for opsMatchOutcome {}
+
+pub enum OPSObjectiveOffset {}
+
+/// Structured victory or defeat objective tracked during an $OPS engagement.
+#[derive(Copy, Clone, PartialEq)]
+pub struct OPSObjective<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for OPSObjective<'a> {
+    type Inner = OPSObjective<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> OPSObjective<'a> {
+    pub const VT_OBJECTIVE_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_FACTION_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_KIND: ::flatbuffers::VOffsetT = 8;
+    pub const VT_STATE: ::flatbuffers::VOffsetT = 10;
+    pub const VT_TARGET_ENTITY_ID: ::flatbuffers::VOffsetT = 12;
+    pub const VT_IS_PRIMARY: ::flatbuffers::VOffsetT = 14;
+    pub const VT_PROGRESS_BPS: ::flatbuffers::VOffsetT = 16;
+    pub const VT_THRESHOLD_BPS: ::flatbuffers::VOffsetT = 18;
+    pub const VT_DEADLINE_EPOCH_TAI_MS: ::flatbuffers::VOffsetT = 20;
+    pub const VT_LABEL: ::flatbuffers::VOffsetT = 22;
+    pub const VT_DETAIL: ::flatbuffers::VOffsetT = 24;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        OPSObjective { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args OPSObjectiveArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<OPSObjective<'bldr>> {
+        let mut builder = OPSObjectiveBuilder::new(_fbb);
+        builder.add_DEADLINE_EPOCH_TAI_MS(args.DEADLINE_EPOCH_TAI_MS);
+        if let Some(x) = args.DETAIL { builder.add_DETAIL(x); }
+        if let Some(x) = args.LABEL { builder.add_LABEL(x); }
+        if let Some(x) = args.TARGET_ENTITY_ID { builder.add_TARGET_ENTITY_ID(x); }
+        if let Some(x) = args.FACTION_ID { builder.add_FACTION_ID(x); }
+        if let Some(x) = args.OBJECTIVE_ID { builder.add_OBJECTIVE_ID(x); }
+        builder.add_THRESHOLD_BPS(args.THRESHOLD_BPS);
+        builder.add_PROGRESS_BPS(args.PROGRESS_BPS);
+        builder.add_IS_PRIMARY(args.IS_PRIMARY);
+        builder.add_STATE(args.STATE);
+        builder.add_KIND(args.KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> OPSObjectiveT {
+        let OBJECTIVE_ID = self.OBJECTIVE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FACTION_ID = self.FACTION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let KIND = self.KIND();
+        let STATE = self.STATE();
+        let TARGET_ENTITY_ID = self.TARGET_ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let IS_PRIMARY = self.IS_PRIMARY();
+        let PROGRESS_BPS = self.PROGRESS_BPS();
+        let THRESHOLD_BPS = self.THRESHOLD_BPS();
+        let DEADLINE_EPOCH_TAI_MS = self.DEADLINE_EPOCH_TAI_MS();
+        let LABEL = self.LABEL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DETAIL = self.DETAIL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        OPSObjectiveT {
+            OBJECTIVE_ID,
+            FACTION_ID,
+            KIND,
+            STATE,
+            TARGET_ENTITY_ID,
+            IS_PRIMARY,
+            PROGRESS_BPS,
+            THRESHOLD_BPS,
+            DEADLINE_EPOCH_TAI_MS,
+            LABEL,
+            DETAIL,
+        }
+    }
+
+    /// Stable objective identifier within the scenario.
+    #[inline]
+    pub fn OBJECTIVE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OPSObjective::VT_OBJECTIVE_ID, None)}
+    }
+
+    /// Faction that owns this objective ($OPS.FACTIONS[].FACTION_ID).
+    #[inline]
+    pub fn FACTION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OPSObjective::VT_FACTION_ID, None)}
+    }
+
+    /// Evaluation rule kind.
+    #[inline]
+    pub fn KIND(&self) -> opsObjectiveKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<opsObjectiveKind>(OPSObjective::VT_KIND, Some(opsObjectiveKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Current evaluation state.
+    #[inline]
+    pub fn STATE(&self) -> opsObjectiveState {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<opsObjectiveState>(OPSObjective::VT_STATE, Some(opsObjectiveState::PENDING)).unwrap()}
+    }
+
+    /// Canonical target entity or site identifier evaluated by this objective.
+    #[inline]
+    pub fn TARGET_ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OPSObjective::VT_TARGET_ENTITY_ID, None)}
+    }
+
+    /// True when required for victory (false for secondary bonus objective).
+    #[inline]
+    pub fn IS_PRIMARY(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(OPSObjective::VT_IS_PRIMARY, Some(true)).unwrap()}
+    }
+
+    /// Current completion progress in basis points [0..10000].
+    #[inline]
+    pub fn PROGRESS_BPS(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(OPSObjective::VT_PROGRESS_BPS, Some(0)).unwrap()}
+    }
+
+    /// Required completion threshold in basis points [0..10000].
+    #[inline]
+    pub fn THRESHOLD_BPS(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(OPSObjective::VT_THRESHOLD_BPS, Some(10000)).unwrap()}
+    }
+
+    /// Optional deadline epoch in milliseconds since Unix epoch (TAI; 0 = no deadline).
+    #[inline]
+    pub fn DEADLINE_EPOCH_TAI_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(OPSObjective::VT_DEADLINE_EPOCH_TAI_MS, Some(0)).unwrap()}
+    }
+
+    /// Short human-readable objective title.
+    #[inline]
+    pub fn LABEL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OPSObjective::VT_LABEL, None)}
+    }
+
+    /// Human-readable status detail.
+    #[inline]
+    pub fn DETAIL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OPSObjective::VT_DETAIL, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for OPSObjective<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OBJECTIVE_ID", Self::VT_OBJECTIVE_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FACTION_ID", Self::VT_FACTION_ID, false)?
+            .visit_field::<opsObjectiveKind>("KIND", Self::VT_KIND, false)?
+            .visit_field::<opsObjectiveState>("STATE", Self::VT_STATE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TARGET_ENTITY_ID", Self::VT_TARGET_ENTITY_ID, false)?
+            .visit_field::<bool>("IS_PRIMARY", Self::VT_IS_PRIMARY, false)?
+            .visit_field::<u16>("PROGRESS_BPS", Self::VT_PROGRESS_BPS, false)?
+            .visit_field::<u16>("THRESHOLD_BPS", Self::VT_THRESHOLD_BPS, false)?
+            .visit_field::<i64>("DEADLINE_EPOCH_TAI_MS", Self::VT_DEADLINE_EPOCH_TAI_MS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LABEL", Self::VT_LABEL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DETAIL", Self::VT_DETAIL, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct OPSObjectiveArgs<'a> {
+    pub OBJECTIVE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FACTION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub KIND: opsObjectiveKind,
+    pub STATE: opsObjectiveState,
+    pub TARGET_ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub IS_PRIMARY: bool,
+    pub PROGRESS_BPS: u16,
+    pub THRESHOLD_BPS: u16,
+    pub DEADLINE_EPOCH_TAI_MS: i64,
+    pub LABEL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DETAIL: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for OPSObjectiveArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        OPSObjectiveArgs {
+            OBJECTIVE_ID: None,
+            FACTION_ID: None,
+            KIND: opsObjectiveKind::UNSPECIFIED,
+            STATE: opsObjectiveState::PENDING,
+            TARGET_ENTITY_ID: None,
+            IS_PRIMARY: true,
+            PROGRESS_BPS: 0,
+            THRESHOLD_BPS: 10000,
+            DEADLINE_EPOCH_TAI_MS: 0,
+            LABEL: None,
+            DETAIL: None,
+        }
+    }
+}
+
+pub struct OPSObjectiveBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OPSObjectiveBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_OBJECTIVE_ID(&mut self, OBJECTIVE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OPSObjective::VT_OBJECTIVE_ID, OBJECTIVE_ID);
+    }
+
+    #[inline]
+    pub fn add_FACTION_ID(&mut self, FACTION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OPSObjective::VT_FACTION_ID, FACTION_ID);
+    }
+
+    #[inline]
+    pub fn add_KIND(&mut self, KIND: opsObjectiveKind) {
+        self.fbb_.push_slot::<opsObjectiveKind>(OPSObjective::VT_KIND, KIND, opsObjectiveKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_STATE(&mut self, STATE: opsObjectiveState) {
+        self.fbb_.push_slot::<opsObjectiveState>(OPSObjective::VT_STATE, STATE, opsObjectiveState::PENDING);
+    }
+
+    #[inline]
+    pub fn add_TARGET_ENTITY_ID(&mut self, TARGET_ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OPSObjective::VT_TARGET_ENTITY_ID, TARGET_ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_IS_PRIMARY(&mut self, IS_PRIMARY: bool) {
+        self.fbb_.push_slot::<bool>(OPSObjective::VT_IS_PRIMARY, IS_PRIMARY, true);
+    }
+
+    #[inline]
+    pub fn add_PROGRESS_BPS(&mut self, PROGRESS_BPS: u16) {
+        self.fbb_.push_slot::<u16>(OPSObjective::VT_PROGRESS_BPS, PROGRESS_BPS, 0);
+    }
+
+    #[inline]
+    pub fn add_THRESHOLD_BPS(&mut self, THRESHOLD_BPS: u16) {
+        self.fbb_.push_slot::<u16>(OPSObjective::VT_THRESHOLD_BPS, THRESHOLD_BPS, 10000);
+    }
+
+    #[inline]
+    pub fn add_DEADLINE_EPOCH_TAI_MS(&mut self, DEADLINE_EPOCH_TAI_MS: i64) {
+        self.fbb_.push_slot::<i64>(OPSObjective::VT_DEADLINE_EPOCH_TAI_MS, DEADLINE_EPOCH_TAI_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_LABEL(&mut self, LABEL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OPSObjective::VT_LABEL, LABEL);
+    }
+
+    #[inline]
+    pub fn add_DETAIL(&mut self, DETAIL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OPSObjective::VT_DETAIL, DETAIL);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OPSObjectiveBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        OPSObjectiveBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<OPSObjective<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for OPSObjective<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("OPSObjective");
+        ds.field("OBJECTIVE_ID", &self.OBJECTIVE_ID());
+        ds.field("FACTION_ID", &self.FACTION_ID());
+        ds.field("KIND", &self.KIND());
+        ds.field("STATE", &self.STATE());
+        ds.field("TARGET_ENTITY_ID", &self.TARGET_ENTITY_ID());
+        ds.field("IS_PRIMARY", &self.IS_PRIMARY());
+        ds.field("PROGRESS_BPS", &self.PROGRESS_BPS());
+        ds.field("THRESHOLD_BPS", &self.THRESHOLD_BPS());
+        ds.field("DEADLINE_EPOCH_TAI_MS", &self.DEADLINE_EPOCH_TAI_MS());
+        ds.field("LABEL", &self.LABEL());
+        ds.field("DETAIL", &self.DETAIL());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct OPSObjectiveT {
+    pub OBJECTIVE_ID: Option<alloc::string::String>,
+    pub FACTION_ID: Option<alloc::string::String>,
+    pub KIND: opsObjectiveKind,
+    pub STATE: opsObjectiveState,
+    pub TARGET_ENTITY_ID: Option<alloc::string::String>,
+    pub IS_PRIMARY: bool,
+    pub PROGRESS_BPS: u16,
+    pub THRESHOLD_BPS: u16,
+    pub DEADLINE_EPOCH_TAI_MS: i64,
+    pub LABEL: Option<alloc::string::String>,
+    pub DETAIL: Option<alloc::string::String>,
+}
+
+impl Default for OPSObjectiveT {
+    fn default() -> Self {
+        Self {
+            OBJECTIVE_ID: None,
+            FACTION_ID: None,
+            KIND: opsObjectiveKind::UNSPECIFIED,
+            STATE: opsObjectiveState::PENDING,
+            TARGET_ENTITY_ID: None,
+            IS_PRIMARY: true,
+            PROGRESS_BPS: 0,
+            THRESHOLD_BPS: 10000,
+            DEADLINE_EPOCH_TAI_MS: 0,
+            LABEL: None,
+            DETAIL: None,
+        }
+    }
+}
+
+impl OPSObjectiveT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<OPSObjective<'b>> {
+        let OBJECTIVE_ID = self.OBJECTIVE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FACTION_ID = self.FACTION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let KIND = self.KIND;
+        let STATE = self.STATE;
+        let TARGET_ENTITY_ID = self.TARGET_ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let IS_PRIMARY = self.IS_PRIMARY;
+        let PROGRESS_BPS = self.PROGRESS_BPS;
+        let THRESHOLD_BPS = self.THRESHOLD_BPS;
+        let DEADLINE_EPOCH_TAI_MS = self.DEADLINE_EPOCH_TAI_MS;
+        let LABEL = self.LABEL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DETAIL = self.DETAIL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        OPSObjective::create(_fbb, &OPSObjectiveArgs{
+            OBJECTIVE_ID,
+            FACTION_ID,
+            KIND,
+            STATE,
+            TARGET_ENTITY_ID,
+            IS_PRIMARY,
+            PROGRESS_BPS,
+            THRESHOLD_BPS,
+            DEADLINE_EPOCH_TAI_MS,
+            LABEL,
+            DETAIL,
+        })
+    }
+}
+
 pub enum OPSMemberRoleOffset {}
 
 /// Role assignment for one member within a faction.
@@ -1273,6 +2127,8 @@ impl<'a> OPSRoePolicy<'a> {
     pub const VT_MAX_TURN_DELTA_V_MPS: ::flatbuffers::VOffsetT = 14;
     pub const VT_TRAFFIC_PADDING_BYTES: ::flatbuffers::VOffsetT = 16;
     pub const VT_REQUIRE_EXECUTION_RECEIPT: ::flatbuffers::VOffsetT = 18;
+    pub const VT_ALLOW_NUCLEAR: ::flatbuffers::VOffsetT = 20;
+    pub const VT_ALLOW_GROUND_TROOPERS: ::flatbuffers::VOffsetT = 22;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1287,6 +2143,8 @@ impl<'a> OPSRoePolicy<'a> {
         let mut builder = OPSRoePolicyBuilder::new(_fbb);
         builder.add_MAX_TURN_DELTA_V_MPS(args.MAX_TURN_DELTA_V_MPS);
         builder.add_TRAFFIC_PADDING_BYTES(args.TRAFFIC_PADDING_BYTES);
+        builder.add_ALLOW_GROUND_TROOPERS(args.ALLOW_GROUND_TROOPERS);
+        builder.add_ALLOW_NUCLEAR(args.ALLOW_NUCLEAR);
         builder.add_REQUIRE_EXECUTION_RECEIPT(args.REQUIRE_EXECUTION_RECEIPT);
         builder.add_REQUIRE_COVARIANCE_GATE(args.REQUIRE_COVARIANCE_GATE);
         builder.add_ALLOW_CYBER_DISRUPTION(args.ALLOW_CYBER_DISRUPTION);
@@ -1305,6 +2163,8 @@ impl<'a> OPSRoePolicy<'a> {
         let MAX_TURN_DELTA_V_MPS = self.MAX_TURN_DELTA_V_MPS();
         let TRAFFIC_PADDING_BYTES = self.TRAFFIC_PADDING_BYTES();
         let REQUIRE_EXECUTION_RECEIPT = self.REQUIRE_EXECUTION_RECEIPT();
+        let ALLOW_NUCLEAR = self.ALLOW_NUCLEAR();
+        let ALLOW_GROUND_TROOPERS = self.ALLOW_GROUND_TROOPERS();
         OPSRoePolicyT {
             ALLOW_KINETIC_DEBRIS,
             ALLOW_DIRECTED_ENERGY,
@@ -1314,6 +2174,8 @@ impl<'a> OPSRoePolicy<'a> {
             MAX_TURN_DELTA_V_MPS,
             TRAFFIC_PADDING_BYTES,
             REQUIRE_EXECUTION_RECEIPT,
+            ALLOW_NUCLEAR,
+            ALLOW_GROUND_TROOPERS,
         }
     }
 
@@ -1388,6 +2250,24 @@ impl<'a> OPSRoePolicy<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(OPSRoePolicy::VT_REQUIRE_EXECUTION_RECEIPT, Some(true)).unwrap()}
     }
+
+    /// Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized.
+    #[inline]
+    pub fn ALLOW_NUCLEAR(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(OPSRoePolicy::VT_ALLOW_NUCLEAR, Some(false)).unwrap()}
+    }
+
+    /// Whether EVA ground trooper squads participate in surface engagements.
+    #[inline]
+    pub fn ALLOW_GROUND_TROOPERS(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(OPSRoePolicy::VT_ALLOW_GROUND_TROOPERS, Some(true)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OPSRoePolicy<'_> {
@@ -1404,6 +2284,8 @@ impl ::flatbuffers::Verifiable for OPSRoePolicy<'_> {
             .visit_field::<f64>("MAX_TURN_DELTA_V_MPS", Self::VT_MAX_TURN_DELTA_V_MPS, false)?
             .visit_field::<u32>("TRAFFIC_PADDING_BYTES", Self::VT_TRAFFIC_PADDING_BYTES, false)?
             .visit_field::<bool>("REQUIRE_EXECUTION_RECEIPT", Self::VT_REQUIRE_EXECUTION_RECEIPT, false)?
+            .visit_field::<bool>("ALLOW_NUCLEAR", Self::VT_ALLOW_NUCLEAR, false)?
+            .visit_field::<bool>("ALLOW_GROUND_TROOPERS", Self::VT_ALLOW_GROUND_TROOPERS, false)?
             .finish();
         Ok(())
     }
@@ -1418,6 +2300,8 @@ pub struct OPSRoePolicyArgs {
     pub MAX_TURN_DELTA_V_MPS: f64,
     pub TRAFFIC_PADDING_BYTES: u32,
     pub REQUIRE_EXECUTION_RECEIPT: bool,
+    pub ALLOW_NUCLEAR: bool,
+    pub ALLOW_GROUND_TROOPERS: bool,
 }
 
 impl<'a> Default for OPSRoePolicyArgs {
@@ -1432,6 +2316,8 @@ impl<'a> Default for OPSRoePolicyArgs {
             MAX_TURN_DELTA_V_MPS: 0.0,
             TRAFFIC_PADDING_BYTES: 0,
             REQUIRE_EXECUTION_RECEIPT: true,
+            ALLOW_NUCLEAR: false,
+            ALLOW_GROUND_TROOPERS: true,
         }
     }
 }
@@ -1483,6 +2369,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OPSRoePolicyBuilder<'a, 'b, A
     }
 
     #[inline]
+    pub fn add_ALLOW_NUCLEAR(&mut self, ALLOW_NUCLEAR: bool) {
+        self.fbb_.push_slot::<bool>(OPSRoePolicy::VT_ALLOW_NUCLEAR, ALLOW_NUCLEAR, false);
+    }
+
+    #[inline]
+    pub fn add_ALLOW_GROUND_TROOPERS(&mut self, ALLOW_GROUND_TROOPERS: bool) {
+        self.fbb_.push_slot::<bool>(OPSRoePolicy::VT_ALLOW_GROUND_TROOPERS, ALLOW_GROUND_TROOPERS, true);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OPSRoePolicyBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OPSRoePolicyBuilder {
@@ -1509,6 +2405,8 @@ impl ::core::fmt::Debug for OPSRoePolicy<'_> {
         ds.field("MAX_TURN_DELTA_V_MPS", &self.MAX_TURN_DELTA_V_MPS());
         ds.field("TRAFFIC_PADDING_BYTES", &self.TRAFFIC_PADDING_BYTES());
         ds.field("REQUIRE_EXECUTION_RECEIPT", &self.REQUIRE_EXECUTION_RECEIPT());
+        ds.field("ALLOW_NUCLEAR", &self.ALLOW_NUCLEAR());
+        ds.field("ALLOW_GROUND_TROOPERS", &self.ALLOW_GROUND_TROOPERS());
         ds.finish()
     }
 }
@@ -1524,6 +2422,8 @@ pub struct OPSRoePolicyT {
     pub MAX_TURN_DELTA_V_MPS: f64,
     pub TRAFFIC_PADDING_BYTES: u32,
     pub REQUIRE_EXECUTION_RECEIPT: bool,
+    pub ALLOW_NUCLEAR: bool,
+    pub ALLOW_GROUND_TROOPERS: bool,
 }
 
 impl Default for OPSRoePolicyT {
@@ -1537,6 +2437,8 @@ impl Default for OPSRoePolicyT {
             MAX_TURN_DELTA_V_MPS: 0.0,
             TRAFFIC_PADDING_BYTES: 0,
             REQUIRE_EXECUTION_RECEIPT: true,
+            ALLOW_NUCLEAR: false,
+            ALLOW_GROUND_TROOPERS: true,
         }
     }
 }
@@ -1554,6 +2456,8 @@ impl OPSRoePolicyT {
         let MAX_TURN_DELTA_V_MPS = self.MAX_TURN_DELTA_V_MPS;
         let TRAFFIC_PADDING_BYTES = self.TRAFFIC_PADDING_BYTES;
         let REQUIRE_EXECUTION_RECEIPT = self.REQUIRE_EXECUTION_RECEIPT;
+        let ALLOW_NUCLEAR = self.ALLOW_NUCLEAR;
+        let ALLOW_GROUND_TROOPERS = self.ALLOW_GROUND_TROOPERS;
         OPSRoePolicy::create(_fbb, &OPSRoePolicyArgs{
             ALLOW_KINETIC_DEBRIS,
             ALLOW_DIRECTED_ENERGY,
@@ -1563,6 +2467,8 @@ impl OPSRoePolicyT {
             MAX_TURN_DELTA_V_MPS,
             TRAFFIC_PADDING_BYTES,
             REQUIRE_EXECUTION_RECEIPT,
+            ALLOW_NUCLEAR,
+            ALLOW_GROUND_TROOPERS,
         })
     }
 }
@@ -1611,6 +2517,10 @@ impl<'a> OPS<'a> {
     pub const VT_ENTITY_CONTROLS: ::flatbuffers::VOffsetT = 50;
     pub const VT_ROE_POLICY: ::flatbuffers::VOffsetT = 52;
     pub const VT_SIGNATURE: ::flatbuffers::VOffsetT = 54;
+    pub const VT_ARENA: ::flatbuffers::VOffsetT = 56;
+    pub const VT_MATCH_OUTCOME: ::flatbuffers::VOffsetT = 58;
+    pub const VT_WINNER_FACTION_ID: ::flatbuffers::VOffsetT = 60;
+    pub const VT_OBJECTIVES: ::flatbuffers::VOffsetT = 62;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1628,6 +2538,8 @@ impl<'a> OPS<'a> {
         builder.add_REVISION_SEQ(args.REVISION_SEQ);
         builder.add_LOOKAHEAD_S(args.LOOKAHEAD_S);
         builder.add_TURN_DURATION_S(args.TURN_DURATION_S);
+        if let Some(x) = args.OBJECTIVES { builder.add_OBJECTIVES(x); }
+        if let Some(x) = args.WINNER_FACTION_ID { builder.add_WINNER_FACTION_ID(x); }
         if let Some(x) = args.SIGNATURE { builder.add_SIGNATURE(x); }
         if let Some(x) = args.ROE_POLICY { builder.add_ROE_POLICY(x); }
         if let Some(x) = args.ENTITY_CONTROLS { builder.add_ENTITY_CONTROLS(x); }
@@ -1644,6 +2556,8 @@ impl<'a> OPS<'a> {
         if let Some(x) = args.ROOT_ROOM_ID { builder.add_ROOT_ROOM_ID(x); }
         if let Some(x) = args.PREV_SESSION_CID { builder.add_PREV_SESSION_CID(x); }
         if let Some(x) = args.SESSION_ID { builder.add_SESSION_ID(x); }
+        builder.add_MATCH_OUTCOME(args.MATCH_OUTCOME);
+        builder.add_ARENA(args.ARENA);
         builder.add_NOTIONAL(args.NOTIONAL);
         builder.add_CLOSED(args.CLOSED);
         builder.add_RECORDING_ENABLED(args.RECORDING_ENABLED);
@@ -1714,6 +2628,14 @@ impl<'a> OPS<'a> {
         let SIGNATURE = self.SIGNATURE().map(|x| {
             x.into_iter().collect()
         });
+        let ARENA = self.ARENA();
+        let MATCH_OUTCOME = self.MATCH_OUTCOME();
+        let WINNER_FACTION_ID = self.WINNER_FACTION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OBJECTIVES = self.OBJECTIVES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         OPST {
             SESSION_ID,
             PREV_SESSION_CID,
@@ -1741,6 +2663,10 @@ impl<'a> OPS<'a> {
             ENTITY_CONTROLS,
             ROE_POLICY,
             SIGNATURE,
+            ARENA,
+            MATCH_OUTCOME,
+            WINNER_FACTION_ID,
+            OBJECTIVES,
         }
     }
 
@@ -1977,6 +2903,42 @@ impl<'a> OPS<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(OPS::VT_SIGNATURE, None)}
     }
+
+    /// Multi-domain battle arena classification for bounded tactical engagements.
+    #[inline]
+    pub fn ARENA(&self) -> opsBattleArena {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<opsBattleArena>(OPS::VT_ARENA, Some(opsBattleArena::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Overall match outcome once victory/defeat criteria resolve.
+    #[inline]
+    pub fn MATCH_OUTCOME(&self) -> opsMatchOutcome {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<opsMatchOutcome>(OPS::VT_MATCH_OUTCOME, Some(opsMatchOutcome::IN_PROGRESS)).unwrap()}
+    }
+
+    /// Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw).
+    #[inline]
+    pub fn WINNER_FACTION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OPS::VT_WINNER_FACTION_ID, None)}
+    }
+
+    /// Structured victory/defeat objectives evaluated during this engagement.
+    #[inline]
+    pub fn OBJECTIVES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<OPSObjective<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<OPSObjective>>>>(OPS::VT_OBJECTIVES, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OPS<'_> {
@@ -2011,6 +2973,10 @@ impl ::flatbuffers::Verifiable for OPS<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<OPSEntityControl>>>>("ENTITY_CONTROLS", Self::VT_ENTITY_CONTROLS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<OPSRoePolicy>>("ROE_POLICY", Self::VT_ROE_POLICY, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("SIGNATURE", Self::VT_SIGNATURE, false)?
+            .visit_field::<opsBattleArena>("ARENA", Self::VT_ARENA, false)?
+            .visit_field::<opsMatchOutcome>("MATCH_OUTCOME", Self::VT_MATCH_OUTCOME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WINNER_FACTION_ID", Self::VT_WINNER_FACTION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<OPSObjective>>>>("OBJECTIVES", Self::VT_OBJECTIVES, false)?
             .finish();
         Ok(())
     }
@@ -2043,6 +3009,10 @@ pub struct OPSArgs<'a> {
     pub ENTITY_CONTROLS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<OPSEntityControl<'a>>>>>,
     pub ROE_POLICY: Option<::flatbuffers::WIPOffset<OPSRoePolicy<'a>>>,
     pub SIGNATURE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub ARENA: opsBattleArena,
+    pub MATCH_OUTCOME: opsMatchOutcome,
+    pub WINNER_FACTION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OBJECTIVES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<OPSObjective<'a>>>>>,
 }
 
 impl<'a> Default for OPSArgs<'a> {
@@ -2075,6 +3045,10 @@ impl<'a> Default for OPSArgs<'a> {
             ENTITY_CONTROLS: None,
             ROE_POLICY: None,
             SIGNATURE: None,
+            ARENA: opsBattleArena::UNSPECIFIED,
+            MATCH_OUTCOME: opsMatchOutcome::IN_PROGRESS,
+            WINNER_FACTION_ID: None,
+            OBJECTIVES: None,
         }
     }
 }
@@ -2216,6 +3190,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OPSBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ARENA(&mut self, ARENA: opsBattleArena) {
+        self.fbb_.push_slot::<opsBattleArena>(OPS::VT_ARENA, ARENA, opsBattleArena::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_MATCH_OUTCOME(&mut self, MATCH_OUTCOME: opsMatchOutcome) {
+        self.fbb_.push_slot::<opsMatchOutcome>(OPS::VT_MATCH_OUTCOME, MATCH_OUTCOME, opsMatchOutcome::IN_PROGRESS);
+    }
+
+    #[inline]
+    pub fn add_WINNER_FACTION_ID(&mut self, WINNER_FACTION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OPS::VT_WINNER_FACTION_ID, WINNER_FACTION_ID);
+    }
+
+    #[inline]
+    pub fn add_OBJECTIVES(&mut self, OBJECTIVES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<OPSObjective<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OPS::VT_OBJECTIVES, OBJECTIVES);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OPSBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OPSBuilder {
@@ -2263,6 +3257,10 @@ impl ::core::fmt::Debug for OPS<'_> {
         ds.field("ENTITY_CONTROLS", &self.ENTITY_CONTROLS());
         ds.field("ROE_POLICY", &self.ROE_POLICY());
         ds.field("SIGNATURE", &self.SIGNATURE());
+        ds.field("ARENA", &self.ARENA());
+        ds.field("MATCH_OUTCOME", &self.MATCH_OUTCOME());
+        ds.field("WINNER_FACTION_ID", &self.WINNER_FACTION_ID());
+        ds.field("OBJECTIVES", &self.OBJECTIVES());
         ds.finish()
     }
 }
@@ -2296,6 +3294,10 @@ pub struct OPST {
     pub ENTITY_CONTROLS: Option<alloc::vec::Vec<OPSEntityControlT>>,
     pub ROE_POLICY: Option<alloc::boxed::Box<OPSRoePolicyT>>,
     pub SIGNATURE: Option<alloc::vec::Vec<u8>>,
+    pub ARENA: opsBattleArena,
+    pub MATCH_OUTCOME: opsMatchOutcome,
+    pub WINNER_FACTION_ID: Option<alloc::string::String>,
+    pub OBJECTIVES: Option<alloc::vec::Vec<OPSObjectiveT>>,
 }
 
 impl Default for OPST {
@@ -2327,6 +3329,10 @@ impl Default for OPST {
             ENTITY_CONTROLS: None,
             ROE_POLICY: None,
             SIGNATURE: None,
+            ARENA: opsBattleArena::UNSPECIFIED,
+            MATCH_OUTCOME: opsMatchOutcome::IN_PROGRESS,
+            WINNER_FACTION_ID: None,
+            OBJECTIVES: None,
         }
     }
 }
@@ -2397,6 +3403,14 @@ impl OPST {
         let SIGNATURE = self.SIGNATURE.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let ARENA = self.ARENA;
+        let MATCH_OUTCOME = self.MATCH_OUTCOME;
+        let WINNER_FACTION_ID = self.WINNER_FACTION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OBJECTIVES = self.OBJECTIVES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         OPS::create(_fbb, &OPSArgs{
             SESSION_ID,
             PREV_SESSION_CID,
@@ -2424,6 +3438,10 @@ impl OPST {
             ENTITY_CONTROLS,
             ROE_POLICY,
             SIGNATURE,
+            ARENA,
+            MATCH_OUTCOME,
+            WINNER_FACTION_ID,
+            OBJECTIVES,
         })
     }
 }

@@ -534,22 +534,62 @@ class SIT extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Rated electrical power generation capacity in kW (NaN when not a power source or not stated).
+    /**
+     * @return double
+     */
+    public function getPOWER_OUTPUT_KW()
+    {
+        $o = $this->__offset(102);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Nominal electrical power demand required for full operation in kW (NaN when not stated).
+    /**
+     * @return double
+     */
+    public function getPOWER_DEMAND_KW()
+    {
+        $o = $this->__offset(104);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
+    /**
+     * @returnVectorOffset
+     */
+    public function getDEPENDENCY_LINKS($j)
+    {
+        $o = $this->__offset(106);
+        $obj = new SITDependencyLink();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getDEPENDENCY_LINKSLength()
+    {
+        $o = $this->__offset(106);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSIT(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(49);
+        $builder->StartObject(52);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SIT
      */
-    public static function createSIT(FlatBufferBuilder $builder, $ID, $NAME, $ABBREVIATION, $SITE_TYPE, $CATCODE, $NETWORK, $LATITUDE, $LONGITUDE, $ALTITUDE, $GEOMETRY, $CENTER_POINT_GEOMETRY, $CLASSIFICATION, $CTR_ID, $CREATED_BY, $DESCRIPTION, $MODEL_URL, $SOURCE, $TASKABLE, $OPERATIONAL_STATUS, $ESTABLISHMENT_DATE, $CONTACT_INFO, $ENVIRONMENTAL_IMPACT, $ACCESSIBILITY_INFRA, $INTEGRATED_DEVICES, $LIFECYCLE_STATUS, $LIFECYCLE_STATUS_DATE, $STATUS_VERIFIED_AT, $STATUS_EVIDENCE, $SITE_KIND, $DESCRIPTION_LANGUAGE, $DESCRIPTION_CITATION, $POSITION_CITATION, $EXTERNAL_REFERENCES, $PARTIES, $QUANTITIES, $PROVENANCE, $CENTER_NAME, $REFERENCE_FRAME, $MISSION, $EVENT_EPOCH, $DRY_DOCK_SPEC, $INTEGRATION_BAY_COUNT, $RECTENNA_RECEIVER, $MOBILITY_TYPE, $OFFSHORE_CONSTRAINTS, $ARRAY_ELEMENT_COUNT, $MAX_SUBARRAY_COUNT, $ASSET_INVENTORY, $LAUNCH_PAD_SPEC)
+    public static function createSIT(FlatBufferBuilder $builder, $ID, $NAME, $ABBREVIATION, $SITE_TYPE, $CATCODE, $NETWORK, $LATITUDE, $LONGITUDE, $ALTITUDE, $GEOMETRY, $CENTER_POINT_GEOMETRY, $CLASSIFICATION, $CTR_ID, $CREATED_BY, $DESCRIPTION, $MODEL_URL, $SOURCE, $TASKABLE, $OPERATIONAL_STATUS, $ESTABLISHMENT_DATE, $CONTACT_INFO, $ENVIRONMENTAL_IMPACT, $ACCESSIBILITY_INFRA, $INTEGRATED_DEVICES, $LIFECYCLE_STATUS, $LIFECYCLE_STATUS_DATE, $STATUS_VERIFIED_AT, $STATUS_EVIDENCE, $SITE_KIND, $DESCRIPTION_LANGUAGE, $DESCRIPTION_CITATION, $POSITION_CITATION, $EXTERNAL_REFERENCES, $PARTIES, $QUANTITIES, $PROVENANCE, $CENTER_NAME, $REFERENCE_FRAME, $MISSION, $EVENT_EPOCH, $DRY_DOCK_SPEC, $INTEGRATION_BAY_COUNT, $RECTENNA_RECEIVER, $MOBILITY_TYPE, $OFFSHORE_CONSTRAINTS, $ARRAY_ELEMENT_COUNT, $MAX_SUBARRAY_COUNT, $ASSET_INVENTORY, $LAUNCH_PAD_SPEC, $POWER_OUTPUT_KW, $POWER_DEMAND_KW, $DEPENDENCY_LINKS)
     {
-        $builder->startObject(49);
+        $builder->startObject(52);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addABBREVIATION($builder, $ABBREVIATION);
@@ -599,6 +639,9 @@ class SIT extends Table
         self::addMAX_SUBARRAY_COUNT($builder, $MAX_SUBARRAY_COUNT);
         self::addASSET_INVENTORY($builder, $ASSET_INVENTORY);
         self::addLAUNCH_PAD_SPEC($builder, $LAUNCH_PAD_SPEC);
+        self::addPOWER_OUTPUT_KW($builder, $POWER_OUTPUT_KW);
+        self::addPOWER_DEMAND_KW($builder, $POWER_DEMAND_KW);
+        self::addDEPENDENCY_LINKS($builder, $DEPENDENCY_LINKS);
         $o = $builder->endObject();
         return $o;
     }
@@ -1259,6 +1302,60 @@ class SIT extends Table
     public static function addLAUNCH_PAD_SPEC(FlatBufferBuilder $builder, $LAUNCH_PAD_SPEC)
     {
         $builder->addOffsetX(48, $LAUNCH_PAD_SPEC, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPOWER_OUTPUT_KW(FlatBufferBuilder $builder, $POWER_OUTPUT_KW)
+    {
+        $builder->addDoubleX(49, $POWER_OUTPUT_KW, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPOWER_DEMAND_KW(FlatBufferBuilder $builder, $POWER_DEMAND_KW)
+    {
+        $builder->addDoubleX(50, $POWER_DEMAND_KW, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addDEPENDENCY_LINKS(FlatBufferBuilder $builder, $DEPENDENCY_LINKS)
+    {
+        $builder->addOffsetX(51, $DEPENDENCY_LINKS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createDEPENDENCY_LINKSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startDEPENDENCY_LINKSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

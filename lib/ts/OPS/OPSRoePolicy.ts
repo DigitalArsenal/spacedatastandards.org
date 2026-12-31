@@ -91,8 +91,24 @@ REQUIRE_EXECUTION_RECEIPT():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : true;
 }
 
+/**
+ * Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized.
+ */
+ALLOW_NUCLEAR():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Whether EVA ground trooper squads participate in surface engagements.
+ */
+ALLOW_GROUND_TROOPERS():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : true;
+}
+
 static startOPSRoePolicy(builder:flatbuffers.Builder) {
-  builder.startObject(8);
+  builder.startObject(10);
 }
 
 static addAllowKineticDebris(builder:flatbuffers.Builder, ALLOW_KINETIC_DEBRIS:boolean) {
@@ -127,12 +143,20 @@ static addRequireExecutionReceipt(builder:flatbuffers.Builder, REQUIRE_EXECUTION
   builder.addFieldInt8(7, +REQUIRE_EXECUTION_RECEIPT, +true);
 }
 
+static addAllowNuclear(builder:flatbuffers.Builder, ALLOW_NUCLEAR:boolean) {
+  builder.addFieldInt8(8, +ALLOW_NUCLEAR, +false);
+}
+
+static addAllowGroundTroopers(builder:flatbuffers.Builder, ALLOW_GROUND_TROOPERS:boolean) {
+  builder.addFieldInt8(9, +ALLOW_GROUND_TROOPERS, +true);
+}
+
 static endOPSRoePolicy(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createOPSRoePolicy(builder:flatbuffers.Builder, ALLOW_KINETIC_DEBRIS:boolean, ALLOW_DIRECTED_ENERGY:boolean, ALLOW_RF_EW:boolean, ALLOW_CYBER_DISRUPTION:boolean, REQUIRE_COVARIANCE_GATE:boolean, MAX_TURN_DELTA_V_MPS:number, TRAFFIC_PADDING_BYTES:number, REQUIRE_EXECUTION_RECEIPT:boolean):flatbuffers.Offset {
+static createOPSRoePolicy(builder:flatbuffers.Builder, ALLOW_KINETIC_DEBRIS:boolean, ALLOW_DIRECTED_ENERGY:boolean, ALLOW_RF_EW:boolean, ALLOW_CYBER_DISRUPTION:boolean, REQUIRE_COVARIANCE_GATE:boolean, MAX_TURN_DELTA_V_MPS:number, TRAFFIC_PADDING_BYTES:number, REQUIRE_EXECUTION_RECEIPT:boolean, ALLOW_NUCLEAR:boolean, ALLOW_GROUND_TROOPERS:boolean):flatbuffers.Offset {
   OPSRoePolicy.startOPSRoePolicy(builder);
   OPSRoePolicy.addAllowKineticDebris(builder, ALLOW_KINETIC_DEBRIS);
   OPSRoePolicy.addAllowDirectedEnergy(builder, ALLOW_DIRECTED_ENERGY);
@@ -142,6 +166,8 @@ static createOPSRoePolicy(builder:flatbuffers.Builder, ALLOW_KINETIC_DEBRIS:bool
   OPSRoePolicy.addMaxTurnDeltaVMps(builder, MAX_TURN_DELTA_V_MPS);
   OPSRoePolicy.addTrafficPaddingBytes(builder, TRAFFIC_PADDING_BYTES);
   OPSRoePolicy.addRequireExecutionReceipt(builder, REQUIRE_EXECUTION_RECEIPT);
+  OPSRoePolicy.addAllowNuclear(builder, ALLOW_NUCLEAR);
+  OPSRoePolicy.addAllowGroundTroopers(builder, ALLOW_GROUND_TROOPERS);
   return OPSRoePolicy.endOPSRoePolicy(builder);
 }
 
@@ -154,7 +180,9 @@ unpack(): OPSRoePolicyT {
     this.REQUIRE_COVARIANCE_GATE(),
     this.MAX_TURN_DELTA_V_MPS(),
     this.TRAFFIC_PADDING_BYTES(),
-    this.REQUIRE_EXECUTION_RECEIPT()
+    this.REQUIRE_EXECUTION_RECEIPT(),
+    this.ALLOW_NUCLEAR(),
+    this.ALLOW_GROUND_TROOPERS()
   );
 }
 
@@ -168,6 +196,8 @@ unpackTo(_o: OPSRoePolicyT): void {
   _o.MAX_TURN_DELTA_V_MPS = this.MAX_TURN_DELTA_V_MPS();
   _o.TRAFFIC_PADDING_BYTES = this.TRAFFIC_PADDING_BYTES();
   _o.REQUIRE_EXECUTION_RECEIPT = this.REQUIRE_EXECUTION_RECEIPT();
+  _o.ALLOW_NUCLEAR = this.ALLOW_NUCLEAR();
+  _o.ALLOW_GROUND_TROOPERS = this.ALLOW_GROUND_TROOPERS();
 }
 }
 
@@ -180,7 +210,9 @@ constructor(
   public REQUIRE_COVARIANCE_GATE: boolean = true,
   public MAX_TURN_DELTA_V_MPS: number = 0.0,
   public TRAFFIC_PADDING_BYTES: number = 0,
-  public REQUIRE_EXECUTION_RECEIPT: boolean = true
+  public REQUIRE_EXECUTION_RECEIPT: boolean = true,
+  public ALLOW_NUCLEAR: boolean = false,
+  public ALLOW_GROUND_TROOPERS: boolean = true
 ){}
 
 
@@ -193,7 +225,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.REQUIRE_COVARIANCE_GATE,
     this.MAX_TURN_DELTA_V_MPS,
     this.TRAFFIC_PADDING_BYTES,
-    this.REQUIRE_EXECUTION_RECEIPT
+    this.REQUIRE_EXECUTION_RECEIPT,
+    this.ALLOW_NUCLEAR,
+    this.ALLOW_GROUND_TROOPERS
   );
 }
 }

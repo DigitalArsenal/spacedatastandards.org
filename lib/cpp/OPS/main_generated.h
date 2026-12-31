@@ -13,6 +13,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct OPSObjective;
+struct OPSObjectiveBuilder;
+
 struct OPSMemberRole;
 struct OPSMemberRoleBuilder;
 
@@ -215,6 +218,361 @@ inline const char *EnumNameopsFogMode(opsFogMode e) {
   if (::flatbuffers::IsOutRange(e, opsFogMode_UNSPECIFIED, opsFogMode_OPTIMISTIC_COVERT_COMMIT)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesopsFogMode()[index];
+}
+
+/// Multi-domain battle scenario arena class. Append new values only.
+enum opsBattleArena : int8_t {
+  opsBattleArena_UNSPECIFIED = 0,
+  opsBattleArena_SPACE_VS_SPACE = 1,
+  opsBattleArena_GROUND_VS_GROUND = 2,
+  opsBattleArena_GROUND_VS_SPACE = 3,
+  opsBattleArena_MIN = opsBattleArena_UNSPECIFIED,
+  opsBattleArena_MAX = opsBattleArena_GROUND_VS_SPACE
+};
+
+inline const opsBattleArena (&EnumValuesopsBattleArena())[4] {
+  static const opsBattleArena values[] = {
+    opsBattleArena_UNSPECIFIED,
+    opsBattleArena_SPACE_VS_SPACE,
+    opsBattleArena_GROUND_VS_GROUND,
+    opsBattleArena_GROUND_VS_SPACE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesopsBattleArena() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "SPACE_VS_SPACE",
+    "GROUND_VS_GROUND",
+    "GROUND_VS_SPACE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameopsBattleArena(opsBattleArena e) {
+  if (::flatbuffers::IsOutRange(e, opsBattleArena_UNSPECIFIED, opsBattleArena_GROUND_VS_SPACE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesopsBattleArena()[index];
+}
+
+/// Objective evaluation category for a bounded engagement scenario. Append new values only.
+enum opsObjectiveKind : int8_t {
+  opsObjectiveKind_UNSPECIFIED = 0,
+  opsObjectiveKind_DESTROY_ENTITY = 1,
+  opsObjectiveKind_DISABLE_ENTITY = 2,
+  opsObjectiveKind_PROTECT_ENTITY = 3,
+  opsObjectiveKind_HOLD_REGION = 4,
+  opsObjectiveKind_DENY_LAUNCH = 5,
+  opsObjectiveKind_INTERCEPT_BEFORE_EPOCH = 6,
+  opsObjectiveKind_KEEP_POWER_ONLINE = 7,
+  opsObjectiveKind_MIN = opsObjectiveKind_UNSPECIFIED,
+  opsObjectiveKind_MAX = opsObjectiveKind_KEEP_POWER_ONLINE
+};
+
+inline const opsObjectiveKind (&EnumValuesopsObjectiveKind())[8] {
+  static const opsObjectiveKind values[] = {
+    opsObjectiveKind_UNSPECIFIED,
+    opsObjectiveKind_DESTROY_ENTITY,
+    opsObjectiveKind_DISABLE_ENTITY,
+    opsObjectiveKind_PROTECT_ENTITY,
+    opsObjectiveKind_HOLD_REGION,
+    opsObjectiveKind_DENY_LAUNCH,
+    opsObjectiveKind_INTERCEPT_BEFORE_EPOCH,
+    opsObjectiveKind_KEEP_POWER_ONLINE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesopsObjectiveKind() {
+  static const char * const names[9] = {
+    "UNSPECIFIED",
+    "DESTROY_ENTITY",
+    "DISABLE_ENTITY",
+    "PROTECT_ENTITY",
+    "HOLD_REGION",
+    "DENY_LAUNCH",
+    "INTERCEPT_BEFORE_EPOCH",
+    "KEEP_POWER_ONLINE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameopsObjectiveKind(opsObjectiveKind e) {
+  if (::flatbuffers::IsOutRange(e, opsObjectiveKind_UNSPECIFIED, opsObjectiveKind_KEEP_POWER_ONLINE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesopsObjectiveKind()[index];
+}
+
+/// Live evaluation state of one scenario objective. Append new values only.
+enum opsObjectiveState : int8_t {
+  opsObjectiveState_PENDING = 0,
+  opsObjectiveState_IN_PROGRESS = 1,
+  opsObjectiveState_ACHIEVED = 2,
+  opsObjectiveState_FAILED = 3,
+  opsObjectiveState_MIN = opsObjectiveState_PENDING,
+  opsObjectiveState_MAX = opsObjectiveState_FAILED
+};
+
+inline const opsObjectiveState (&EnumValuesopsObjectiveState())[4] {
+  static const opsObjectiveState values[] = {
+    opsObjectiveState_PENDING,
+    opsObjectiveState_IN_PROGRESS,
+    opsObjectiveState_ACHIEVED,
+    opsObjectiveState_FAILED
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesopsObjectiveState() {
+  static const char * const names[5] = {
+    "PENDING",
+    "IN_PROGRESS",
+    "ACHIEVED",
+    "FAILED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameopsObjectiveState(opsObjectiveState e) {
+  if (::flatbuffers::IsOutRange(e, opsObjectiveState_PENDING, opsObjectiveState_FAILED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesopsObjectiveState()[index];
+}
+
+/// Overall engagement outcome for a bounded battle scenario. Append new values only.
+enum opsMatchOutcome : int8_t {
+  opsMatchOutcome_IN_PROGRESS = 0,
+  opsMatchOutcome_BLUE_VICTORY = 1,
+  opsMatchOutcome_RED_VICTORY = 2,
+  opsMatchOutcome_DRAW = 3,
+  opsMatchOutcome_ABORTED = 4,
+  opsMatchOutcome_MIN = opsMatchOutcome_IN_PROGRESS,
+  opsMatchOutcome_MAX = opsMatchOutcome_ABORTED
+};
+
+inline const opsMatchOutcome (&EnumValuesopsMatchOutcome())[5] {
+  static const opsMatchOutcome values[] = {
+    opsMatchOutcome_IN_PROGRESS,
+    opsMatchOutcome_BLUE_VICTORY,
+    opsMatchOutcome_RED_VICTORY,
+    opsMatchOutcome_DRAW,
+    opsMatchOutcome_ABORTED
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesopsMatchOutcome() {
+  static const char * const names[6] = {
+    "IN_PROGRESS",
+    "BLUE_VICTORY",
+    "RED_VICTORY",
+    "DRAW",
+    "ABORTED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameopsMatchOutcome(opsMatchOutcome e) {
+  if (::flatbuffers::IsOutRange(e, opsMatchOutcome_IN_PROGRESS, opsMatchOutcome_ABORTED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesopsMatchOutcome()[index];
+}
+
+/// Structured victory or defeat objective tracked during an $OPS engagement.
+struct OPSObjective FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef OPSObjectiveBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_OBJECTIVE_ID = 4,
+    VT_FACTION_ID = 6,
+    VT_KIND = 8,
+    VT_STATE = 10,
+    VT_TARGET_ENTITY_ID = 12,
+    VT_IS_PRIMARY = 14,
+    VT_PROGRESS_BPS = 16,
+    VT_THRESHOLD_BPS = 18,
+    VT_DEADLINE_EPOCH_TAI_MS = 20,
+    VT_LABEL = 22,
+    VT_DETAIL = 24
+  };
+  /// Stable objective identifier within the scenario.
+  const ::flatbuffers::String *OBJECTIVE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OBJECTIVE_ID);
+  }
+  /// Faction that owns this objective ($OPS.FACTIONS[].FACTION_ID).
+  const ::flatbuffers::String *FACTION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FACTION_ID);
+  }
+  /// Evaluation rule kind.
+  opsObjectiveKind KIND() const {
+    return static_cast<opsObjectiveKind>(GetField<int8_t>(VT_KIND, 0));
+  }
+  /// Current evaluation state.
+  opsObjectiveState STATE() const {
+    return static_cast<opsObjectiveState>(GetField<int8_t>(VT_STATE, 0));
+  }
+  /// Canonical target entity or site identifier evaluated by this objective.
+  const ::flatbuffers::String *TARGET_ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TARGET_ENTITY_ID);
+  }
+  /// True when required for victory (false for secondary bonus objective).
+  bool IS_PRIMARY() const {
+    return GetField<uint8_t>(VT_IS_PRIMARY, 1) != 0;
+  }
+  /// Current completion progress in basis points [0..10000].
+  uint16_t PROGRESS_BPS() const {
+    return GetField<uint16_t>(VT_PROGRESS_BPS, 0);
+  }
+  /// Required completion threshold in basis points [0..10000].
+  uint16_t THRESHOLD_BPS() const {
+    return GetField<uint16_t>(VT_THRESHOLD_BPS, 10000);
+  }
+  /// Optional deadline epoch in milliseconds since Unix epoch (TAI; 0 = no deadline).
+  int64_t DEADLINE_EPOCH_TAI_MS() const {
+    return GetField<int64_t>(VT_DEADLINE_EPOCH_TAI_MS, 0);
+  }
+  /// Short human-readable objective title.
+  const ::flatbuffers::String *LABEL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LABEL);
+  }
+  /// Human-readable status detail.
+  const ::flatbuffers::String *DETAIL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DETAIL);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_OBJECTIVE_ID) &&
+           verifier.VerifyString(OBJECTIVE_ID()) &&
+           VerifyOffset(verifier, VT_FACTION_ID) &&
+           verifier.VerifyString(FACTION_ID()) &&
+           VerifyField<int8_t>(verifier, VT_KIND, 1) &&
+           VerifyField<int8_t>(verifier, VT_STATE, 1) &&
+           VerifyOffset(verifier, VT_TARGET_ENTITY_ID) &&
+           verifier.VerifyString(TARGET_ENTITY_ID()) &&
+           VerifyField<uint8_t>(verifier, VT_IS_PRIMARY, 1) &&
+           VerifyField<uint16_t>(verifier, VT_PROGRESS_BPS, 2) &&
+           VerifyField<uint16_t>(verifier, VT_THRESHOLD_BPS, 2) &&
+           VerifyField<int64_t>(verifier, VT_DEADLINE_EPOCH_TAI_MS, 8) &&
+           VerifyOffset(verifier, VT_LABEL) &&
+           verifier.VerifyString(LABEL()) &&
+           VerifyOffset(verifier, VT_DETAIL) &&
+           verifier.VerifyString(DETAIL()) &&
+           verifier.EndTable();
+  }
+};
+
+struct OPSObjectiveBuilder {
+  typedef OPSObjective Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_OBJECTIVE_ID(::flatbuffers::Offset<::flatbuffers::String> OBJECTIVE_ID) {
+    fbb_.AddOffset(OPSObjective::VT_OBJECTIVE_ID, OBJECTIVE_ID);
+  }
+  void add_FACTION_ID(::flatbuffers::Offset<::flatbuffers::String> FACTION_ID) {
+    fbb_.AddOffset(OPSObjective::VT_FACTION_ID, FACTION_ID);
+  }
+  void add_KIND(opsObjectiveKind KIND) {
+    fbb_.AddElement<int8_t>(OPSObjective::VT_KIND, static_cast<int8_t>(KIND), 0);
+  }
+  void add_STATE(opsObjectiveState STATE) {
+    fbb_.AddElement<int8_t>(OPSObjective::VT_STATE, static_cast<int8_t>(STATE), 0);
+  }
+  void add_TARGET_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> TARGET_ENTITY_ID) {
+    fbb_.AddOffset(OPSObjective::VT_TARGET_ENTITY_ID, TARGET_ENTITY_ID);
+  }
+  void add_IS_PRIMARY(bool IS_PRIMARY) {
+    fbb_.AddElement<uint8_t>(OPSObjective::VT_IS_PRIMARY, static_cast<uint8_t>(IS_PRIMARY), 1);
+  }
+  void add_PROGRESS_BPS(uint16_t PROGRESS_BPS) {
+    fbb_.AddElement<uint16_t>(OPSObjective::VT_PROGRESS_BPS, PROGRESS_BPS, 0);
+  }
+  void add_THRESHOLD_BPS(uint16_t THRESHOLD_BPS) {
+    fbb_.AddElement<uint16_t>(OPSObjective::VT_THRESHOLD_BPS, THRESHOLD_BPS, 10000);
+  }
+  void add_DEADLINE_EPOCH_TAI_MS(int64_t DEADLINE_EPOCH_TAI_MS) {
+    fbb_.AddElement<int64_t>(OPSObjective::VT_DEADLINE_EPOCH_TAI_MS, DEADLINE_EPOCH_TAI_MS, 0);
+  }
+  void add_LABEL(::flatbuffers::Offset<::flatbuffers::String> LABEL) {
+    fbb_.AddOffset(OPSObjective::VT_LABEL, LABEL);
+  }
+  void add_DETAIL(::flatbuffers::Offset<::flatbuffers::String> DETAIL) {
+    fbb_.AddOffset(OPSObjective::VT_DETAIL, DETAIL);
+  }
+  explicit OPSObjectiveBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<OPSObjective> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<OPSObjective>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<OPSObjective> CreateOPSObjective(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> OBJECTIVE_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FACTION_ID = 0,
+    opsObjectiveKind KIND = opsObjectiveKind_UNSPECIFIED,
+    opsObjectiveState STATE = opsObjectiveState_PENDING,
+    ::flatbuffers::Offset<::flatbuffers::String> TARGET_ENTITY_ID = 0,
+    bool IS_PRIMARY = true,
+    uint16_t PROGRESS_BPS = 0,
+    uint16_t THRESHOLD_BPS = 10000,
+    int64_t DEADLINE_EPOCH_TAI_MS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> LABEL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> DETAIL = 0) {
+  OPSObjectiveBuilder builder_(_fbb);
+  builder_.add_DEADLINE_EPOCH_TAI_MS(DEADLINE_EPOCH_TAI_MS);
+  builder_.add_DETAIL(DETAIL);
+  builder_.add_LABEL(LABEL);
+  builder_.add_TARGET_ENTITY_ID(TARGET_ENTITY_ID);
+  builder_.add_FACTION_ID(FACTION_ID);
+  builder_.add_OBJECTIVE_ID(OBJECTIVE_ID);
+  builder_.add_THRESHOLD_BPS(THRESHOLD_BPS);
+  builder_.add_PROGRESS_BPS(PROGRESS_BPS);
+  builder_.add_IS_PRIMARY(IS_PRIMARY);
+  builder_.add_STATE(STATE);
+  builder_.add_KIND(KIND);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<OPSObjective> CreateOPSObjectiveDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *OBJECTIVE_ID = nullptr,
+    const char *FACTION_ID = nullptr,
+    opsObjectiveKind KIND = opsObjectiveKind_UNSPECIFIED,
+    opsObjectiveState STATE = opsObjectiveState_PENDING,
+    const char *TARGET_ENTITY_ID = nullptr,
+    bool IS_PRIMARY = true,
+    uint16_t PROGRESS_BPS = 0,
+    uint16_t THRESHOLD_BPS = 10000,
+    int64_t DEADLINE_EPOCH_TAI_MS = 0,
+    const char *LABEL = nullptr,
+    const char *DETAIL = nullptr) {
+  auto OBJECTIVE_ID__ = OBJECTIVE_ID ? _fbb.CreateString(OBJECTIVE_ID) : 0;
+  auto FACTION_ID__ = FACTION_ID ? _fbb.CreateString(FACTION_ID) : 0;
+  auto TARGET_ENTITY_ID__ = TARGET_ENTITY_ID ? _fbb.CreateString(TARGET_ENTITY_ID) : 0;
+  auto LABEL__ = LABEL ? _fbb.CreateString(LABEL) : 0;
+  auto DETAIL__ = DETAIL ? _fbb.CreateString(DETAIL) : 0;
+  return CreateOPSObjective(
+      _fbb,
+      OBJECTIVE_ID__,
+      FACTION_ID__,
+      KIND,
+      STATE,
+      TARGET_ENTITY_ID__,
+      IS_PRIMARY,
+      PROGRESS_BPS,
+      THRESHOLD_BPS,
+      DEADLINE_EPOCH_TAI_MS,
+      LABEL__,
+      DETAIL__);
 }
 
 /// Role assignment for one member within a faction.
@@ -568,7 +926,9 @@ struct OPSRoePolicy FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_REQUIRE_COVARIANCE_GATE = 12,
     VT_MAX_TURN_DELTA_V_MPS = 14,
     VT_TRAFFIC_PADDING_BYTES = 16,
-    VT_REQUIRE_EXECUTION_RECEIPT = 18
+    VT_REQUIRE_EXECUTION_RECEIPT = 18,
+    VT_ALLOW_NUCLEAR = 20,
+    VT_ALLOW_GROUND_TROOPERS = 22
   };
   /// Whether kinetic breakup / debris generation ($SBM) is enabled.
   bool ALLOW_KINETIC_DEBRIS() const {
@@ -602,6 +962,14 @@ struct OPSRoePolicy FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   bool REQUIRE_EXECUTION_RECEIPT() const {
     return GetField<uint8_t>(VT_REQUIRE_EXECUTION_RECEIPT, 1) != 0;
   }
+  /// Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized.
+  bool ALLOW_NUCLEAR() const {
+    return GetField<uint8_t>(VT_ALLOW_NUCLEAR, 0) != 0;
+  }
+  /// Whether EVA ground trooper squads participate in surface engagements.
+  bool ALLOW_GROUND_TROOPERS() const {
+    return GetField<uint8_t>(VT_ALLOW_GROUND_TROOPERS, 1) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -613,6 +981,8 @@ struct OPSRoePolicy FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_MAX_TURN_DELTA_V_MPS, 8) &&
            VerifyField<uint32_t>(verifier, VT_TRAFFIC_PADDING_BYTES, 4) &&
            VerifyField<uint8_t>(verifier, VT_REQUIRE_EXECUTION_RECEIPT, 1) &&
+           VerifyField<uint8_t>(verifier, VT_ALLOW_NUCLEAR, 1) &&
+           VerifyField<uint8_t>(verifier, VT_ALLOW_GROUND_TROOPERS, 1) &&
            verifier.EndTable();
   }
 };
@@ -645,6 +1015,12 @@ struct OPSRoePolicyBuilder {
   void add_REQUIRE_EXECUTION_RECEIPT(bool REQUIRE_EXECUTION_RECEIPT) {
     fbb_.AddElement<uint8_t>(OPSRoePolicy::VT_REQUIRE_EXECUTION_RECEIPT, static_cast<uint8_t>(REQUIRE_EXECUTION_RECEIPT), 1);
   }
+  void add_ALLOW_NUCLEAR(bool ALLOW_NUCLEAR) {
+    fbb_.AddElement<uint8_t>(OPSRoePolicy::VT_ALLOW_NUCLEAR, static_cast<uint8_t>(ALLOW_NUCLEAR), 0);
+  }
+  void add_ALLOW_GROUND_TROOPERS(bool ALLOW_GROUND_TROOPERS) {
+    fbb_.AddElement<uint8_t>(OPSRoePolicy::VT_ALLOW_GROUND_TROOPERS, static_cast<uint8_t>(ALLOW_GROUND_TROOPERS), 1);
+  }
   explicit OPSRoePolicyBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -665,10 +1041,14 @@ inline ::flatbuffers::Offset<OPSRoePolicy> CreateOPSRoePolicy(
     bool REQUIRE_COVARIANCE_GATE = true,
     double MAX_TURN_DELTA_V_MPS = 0.0,
     uint32_t TRAFFIC_PADDING_BYTES = 0,
-    bool REQUIRE_EXECUTION_RECEIPT = true) {
+    bool REQUIRE_EXECUTION_RECEIPT = true,
+    bool ALLOW_NUCLEAR = false,
+    bool ALLOW_GROUND_TROOPERS = true) {
   OPSRoePolicyBuilder builder_(_fbb);
   builder_.add_MAX_TURN_DELTA_V_MPS(MAX_TURN_DELTA_V_MPS);
   builder_.add_TRAFFIC_PADDING_BYTES(TRAFFIC_PADDING_BYTES);
+  builder_.add_ALLOW_GROUND_TROOPERS(ALLOW_GROUND_TROOPERS);
+  builder_.add_ALLOW_NUCLEAR(ALLOW_NUCLEAR);
   builder_.add_REQUIRE_EXECUTION_RECEIPT(REQUIRE_EXECUTION_RECEIPT);
   builder_.add_REQUIRE_COVARIANCE_GATE(REQUIRE_COVARIANCE_GATE);
   builder_.add_ALLOW_CYBER_DISRUPTION(ALLOW_CYBER_DISRUPTION);
@@ -707,7 +1087,11 @@ struct OPS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_FACTIONS = 48,
     VT_ENTITY_CONTROLS = 50,
     VT_ROE_POLICY = 52,
-    VT_SIGNATURE = 54
+    VT_SIGNATURE = 54,
+    VT_ARENA = 56,
+    VT_MATCH_OUTCOME = 58,
+    VT_WINNER_FACTION_ID = 60,
+    VT_OBJECTIVES = 62
   };
   /// Globally unique session identifier (UUIDv4).
   const ::flatbuffers::String *SESSION_ID() const {
@@ -813,6 +1197,22 @@ struct OPS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *SIGNATURE() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_SIGNATURE);
   }
+  /// Multi-domain battle arena classification for bounded tactical engagements.
+  opsBattleArena ARENA() const {
+    return static_cast<opsBattleArena>(GetField<int8_t>(VT_ARENA, 0));
+  }
+  /// Overall match outcome once victory/defeat criteria resolve.
+  opsMatchOutcome MATCH_OUTCOME() const {
+    return static_cast<opsMatchOutcome>(GetField<int8_t>(VT_MATCH_OUTCOME, 0));
+  }
+  /// Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw).
+  const ::flatbuffers::String *WINNER_FACTION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_WINNER_FACTION_ID);
+  }
+  /// Structured victory/defeat objectives evaluated during this engagement.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<OPSObjective>> *OBJECTIVES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<OPSObjective>> *>(VT_OBJECTIVES);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -861,6 +1261,13 @@ struct OPS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(ROE_POLICY()) &&
            VerifyOffset(verifier, VT_SIGNATURE) &&
            verifier.VerifyVector(SIGNATURE()) &&
+           VerifyField<int8_t>(verifier, VT_ARENA, 1) &&
+           VerifyField<int8_t>(verifier, VT_MATCH_OUTCOME, 1) &&
+           VerifyOffset(verifier, VT_WINNER_FACTION_ID) &&
+           verifier.VerifyString(WINNER_FACTION_ID()) &&
+           VerifyOffset(verifier, VT_OBJECTIVES) &&
+           verifier.VerifyVector(OBJECTIVES()) &&
+           verifier.VerifyVectorOfTables(OBJECTIVES()) &&
            verifier.EndTable();
   }
 };
@@ -947,6 +1354,18 @@ struct OPSBuilder {
   void add_SIGNATURE(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE) {
     fbb_.AddOffset(OPS::VT_SIGNATURE, SIGNATURE);
   }
+  void add_ARENA(opsBattleArena ARENA) {
+    fbb_.AddElement<int8_t>(OPS::VT_ARENA, static_cast<int8_t>(ARENA), 0);
+  }
+  void add_MATCH_OUTCOME(opsMatchOutcome MATCH_OUTCOME) {
+    fbb_.AddElement<int8_t>(OPS::VT_MATCH_OUTCOME, static_cast<int8_t>(MATCH_OUTCOME), 0);
+  }
+  void add_WINNER_FACTION_ID(::flatbuffers::Offset<::flatbuffers::String> WINNER_FACTION_ID) {
+    fbb_.AddOffset(OPS::VT_WINNER_FACTION_ID, WINNER_FACTION_ID);
+  }
+  void add_OBJECTIVES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<OPSObjective>>> OBJECTIVES) {
+    fbb_.AddOffset(OPS::VT_OBJECTIVES, OBJECTIVES);
+  }
   explicit OPSBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -988,13 +1407,19 @@ inline ::flatbuffers::Offset<OPS> CreateOPS(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<OPSFaction>>> FACTIONS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<OPSEntityControl>>> ENTITY_CONTROLS = 0,
     ::flatbuffers::Offset<OPSRoePolicy> ROE_POLICY = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE = 0,
+    opsBattleArena ARENA = opsBattleArena_UNSPECIFIED,
+    opsMatchOutcome MATCH_OUTCOME = opsMatchOutcome_IN_PROGRESS,
+    ::flatbuffers::Offset<::flatbuffers::String> WINNER_FACTION_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<OPSObjective>>> OBJECTIVES = 0) {
   OPSBuilder builder_(_fbb);
   builder_.add_UPDATED_AT(UPDATED_AT);
   builder_.add_CREATED_AT(CREATED_AT);
   builder_.add_REVISION_SEQ(REVISION_SEQ);
   builder_.add_LOOKAHEAD_S(LOOKAHEAD_S);
   builder_.add_TURN_DURATION_S(TURN_DURATION_S);
+  builder_.add_OBJECTIVES(OBJECTIVES);
+  builder_.add_WINNER_FACTION_ID(WINNER_FACTION_ID);
   builder_.add_SIGNATURE(SIGNATURE);
   builder_.add_ROE_POLICY(ROE_POLICY);
   builder_.add_ENTITY_CONTROLS(ENTITY_CONTROLS);
@@ -1011,6 +1436,8 @@ inline ::flatbuffers::Offset<OPS> CreateOPS(
   builder_.add_ROOT_ROOM_ID(ROOT_ROOM_ID);
   builder_.add_PREV_SESSION_CID(PREV_SESSION_CID);
   builder_.add_SESSION_ID(SESSION_ID);
+  builder_.add_MATCH_OUTCOME(MATCH_OUTCOME);
+  builder_.add_ARENA(ARENA);
   builder_.add_NOTIONAL(NOTIONAL);
   builder_.add_CLOSED(CLOSED);
   builder_.add_RECORDING_ENABLED(RECORDING_ENABLED);
@@ -1046,7 +1473,11 @@ inline ::flatbuffers::Offset<OPS> CreateOPSDirect(
     const std::vector<::flatbuffers::Offset<OPSFaction>> *FACTIONS = nullptr,
     const std::vector<::flatbuffers::Offset<OPSEntityControl>> *ENTITY_CONTROLS = nullptr,
     ::flatbuffers::Offset<OPSRoePolicy> ROE_POLICY = 0,
-    const std::vector<uint8_t> *SIGNATURE = nullptr) {
+    const std::vector<uint8_t> *SIGNATURE = nullptr,
+    opsBattleArena ARENA = opsBattleArena_UNSPECIFIED,
+    opsMatchOutcome MATCH_OUTCOME = opsMatchOutcome_IN_PROGRESS,
+    const char *WINNER_FACTION_ID = nullptr,
+    const std::vector<::flatbuffers::Offset<OPSObjective>> *OBJECTIVES = nullptr) {
   auto SESSION_ID__ = SESSION_ID ? _fbb.CreateString(SESSION_ID) : 0;
   auto PREV_SESSION_CID__ = PREV_SESSION_CID ? _fbb.CreateString(PREV_SESSION_CID) : 0;
   auto ROOT_ROOM_ID__ = ROOT_ROOM_ID ? _fbb.CreateString(ROOT_ROOM_ID) : 0;
@@ -1062,6 +1493,8 @@ inline ::flatbuffers::Offset<OPS> CreateOPSDirect(
   auto FACTIONS__ = FACTIONS ? _fbb.CreateVector<::flatbuffers::Offset<OPSFaction>>(*FACTIONS) : 0;
   auto ENTITY_CONTROLS__ = ENTITY_CONTROLS ? _fbb.CreateVector<::flatbuffers::Offset<OPSEntityControl>>(*ENTITY_CONTROLS) : 0;
   auto SIGNATURE__ = SIGNATURE ? _fbb.CreateVector<uint8_t>(*SIGNATURE) : 0;
+  auto WINNER_FACTION_ID__ = WINNER_FACTION_ID ? _fbb.CreateString(WINNER_FACTION_ID) : 0;
+  auto OBJECTIVES__ = OBJECTIVES ? _fbb.CreateVector<::flatbuffers::Offset<OPSObjective>>(*OBJECTIVES) : 0;
   return CreateOPS(
       _fbb,
       SESSION_ID__,
@@ -1089,7 +1522,11 @@ inline ::flatbuffers::Offset<OPS> CreateOPSDirect(
       FACTIONS__,
       ENTITY_CONTROLS__,
       ROE_POLICY,
-      SIGNATURE__);
+      SIGNATURE__,
+      ARENA,
+      MATCH_OUTCOME,
+      WINNER_FACTION_ID__,
+      OBJECTIVES__);
 }
 
 inline const OPS *GetOPS(const void *buf) {

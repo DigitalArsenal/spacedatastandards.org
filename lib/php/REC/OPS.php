@@ -314,22 +314,69 @@ class OPS extends Table
         return $this->__vector_as_bytes(54);
     }
 
+    /// Multi-domain battle arena classification for bounded tactical engagements.
+    /**
+     * @return sbyte
+     */
+    public function getARENA()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \opsBattleArena::UNSPECIFIED;
+    }
+
+    /// Overall match outcome once victory/defeat criteria resolve.
+    /**
+     * @return sbyte
+     */
+    public function getMATCH_OUTCOME()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \opsMatchOutcome::IN_PROGRESS;
+    }
+
+    /// Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw).
+    public function getWINNER_FACTION_ID()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Structured victory/defeat objectives evaluated during this engagement.
+    /**
+     * @returnVectorOffset
+     */
+    public function getOBJECTIVES($j)
+    {
+        $o = $this->__offset(62);
+        $obj = new OPSObjective();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getOBJECTIVESLength()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOPS(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(26);
+        $builder->StartObject(30);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OPS
      */
-    public static function createOPS(FlatBufferBuilder $builder, $SESSION_ID, $PREV_SESSION_CID, $ROOT_ROOM_ID, $SCENARIO_CID, $MODE, $FOG_MODE, $CLOCK_AUTHORITY_PUBKEY, $TURN_DURATION_S, $LOOKAHEAD_S, $REVISION_SEQ, $CREATED_AT, $UPDATED_AT, $RECORDING_ENABLED, $CLOSED, $NOTIONAL, $SIGNER_PUBKEY, $SIGNATURE_ALGORITHM, $TITLE, $DESCRIPTION, $REFEREE_PUBKEYS, $ADJUDICATION_MODULE_ID, $ADJUDICATION_WASM_SHA256, $FACTIONS, $ENTITY_CONTROLS, $ROE_POLICY, $SIGNATURE)
+    public static function createOPS(FlatBufferBuilder $builder, $SESSION_ID, $PREV_SESSION_CID, $ROOT_ROOM_ID, $SCENARIO_CID, $MODE, $FOG_MODE, $CLOCK_AUTHORITY_PUBKEY, $TURN_DURATION_S, $LOOKAHEAD_S, $REVISION_SEQ, $CREATED_AT, $UPDATED_AT, $RECORDING_ENABLED, $CLOSED, $NOTIONAL, $SIGNER_PUBKEY, $SIGNATURE_ALGORITHM, $TITLE, $DESCRIPTION, $REFEREE_PUBKEYS, $ADJUDICATION_MODULE_ID, $ADJUDICATION_WASM_SHA256, $FACTIONS, $ENTITY_CONTROLS, $ROE_POLICY, $SIGNATURE, $ARENA, $MATCH_OUTCOME, $WINNER_FACTION_ID, $OBJECTIVES)
     {
-        $builder->startObject(26);
+        $builder->startObject(30);
         self::addSESSION_ID($builder, $SESSION_ID);
         self::addPREV_SESSION_CID($builder, $PREV_SESSION_CID);
         self::addROOT_ROOM_ID($builder, $ROOT_ROOM_ID);
@@ -356,6 +403,10 @@ class OPS extends Table
         self::addENTITY_CONTROLS($builder, $ENTITY_CONTROLS);
         self::addROE_POLICY($builder, $ROE_POLICY);
         self::addSIGNATURE($builder, $SIGNATURE);
+        self::addARENA($builder, $ARENA);
+        self::addMATCH_OUTCOME($builder, $MATCH_OUTCOME);
+        self::addWINNER_FACTION_ID($builder, $WINNER_FACTION_ID);
+        self::addOBJECTIVES($builder, $OBJECTIVES);
         $o = $builder->endObject();
         $builder->required($o, 4);  // SESSION_ID
         $builder->required($o, 8);  // ROOT_ROOM_ID
@@ -717,6 +768,70 @@ class OPS extends Table
     public static function startSIGNATUREVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addARENA(FlatBufferBuilder $builder, $ARENA)
+    {
+        $builder->addSbyteX(26, $ARENA, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addMATCH_OUTCOME(FlatBufferBuilder $builder, $MATCH_OUTCOME)
+    {
+        $builder->addSbyteX(27, $MATCH_OUTCOME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addWINNER_FACTION_ID(FlatBufferBuilder $builder, $WINNER_FACTION_ID)
+    {
+        $builder->addOffsetX(28, $WINNER_FACTION_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addOBJECTIVES(FlatBufferBuilder $builder, $OBJECTIVES)
+    {
+        $builder->addOffsetX(29, $OBJECTIVES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createOBJECTIVESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startOBJECTIVESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

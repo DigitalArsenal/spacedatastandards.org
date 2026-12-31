@@ -84,6 +84,20 @@ public struct ORDPayload : IFlatbufferObject
   public ArraySegment<byte>? GetNOTEBytes() { return __p.__vector_as_arraysegment(18); }
 #endif
   public byte[] GetNOTEArray() { return __p.__vector_as_array<byte>(18); }
+  /// Requested firing/engagement posture for the commanded unit.
+  public ordTacticalStance STANCE { get { int o = __p.__offset(20); return o != 0 ? (ordTacticalStance)__p.bb.GetSbyte(o + __p.bb_pos) : ordTacticalStance.UNSPECIFIED; } }
+  /// Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE).
+  public bool NUCLEAR_AUTHORIZED { get { int o = __p.__offset(22); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Target waypoint latitude in degrees north (NaN when not stated).
+  public double WAYPOINT_LAT_DEG { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Target waypoint longitude in degrees east (NaN when not stated).
+  public double WAYPOINT_LON_DEG { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Target waypoint altitude above body ellipsoid in meters (NaN when not stated).
+  public double WAYPOINT_ALT_M { get { int o = __p.__offset(28); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Patrol orbit or surface loop radius in meters (NaN when not stated).
+  public double PATROL_RADIUS_M { get { int o = __p.__offset(30); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Selected weapon station index on the acting unit (-1 = automatic / primary).
+  public short WEAPON_SLOT { get { int o = __p.__offset(32); return o != 0 ? __p.bb.GetShort(o + __p.bb_pos) : (short)-1; } }
 
   public static Offset<ORDPayload> CreateORDPayload(FlatBufferBuilder builder,
       StringOffset TARGET_ENTITY_IDOffset = default(StringOffset),
@@ -93,8 +107,19 @@ public struct ORDPayload : IFlatbufferObject
       VectorOffset PAYLOAD_BYTESOffset = default(VectorOffset),
       VectorOffset REVEAL_NONCEOffset = default(VectorOffset),
       VectorOffset RNG_SEED_SHAREOffset = default(VectorOffset),
-      StringOffset NOTEOffset = default(StringOffset)) {
-    builder.StartTable(8);
+      StringOffset NOTEOffset = default(StringOffset),
+      ordTacticalStance STANCE = ordTacticalStance.UNSPECIFIED,
+      bool NUCLEAR_AUTHORIZED = false,
+      double WAYPOINT_LAT_DEG = Double.NaN,
+      double WAYPOINT_LON_DEG = Double.NaN,
+      double WAYPOINT_ALT_M = Double.NaN,
+      double PATROL_RADIUS_M = Double.NaN,
+      short WEAPON_SLOT = -1) {
+    builder.StartTable(15);
+    ORDPayload.AddPATROL_RADIUS_M(builder, PATROL_RADIUS_M);
+    ORDPayload.AddWAYPOINT_ALT_M(builder, WAYPOINT_ALT_M);
+    ORDPayload.AddWAYPOINT_LON_DEG(builder, WAYPOINT_LON_DEG);
+    ORDPayload.AddWAYPOINT_LAT_DEG(builder, WAYPOINT_LAT_DEG);
     ORDPayload.AddNOTE(builder, NOTEOffset);
     ORDPayload.AddRNG_SEED_SHARE(builder, RNG_SEED_SHAREOffset);
     ORDPayload.AddREVEAL_NONCE(builder, REVEAL_NONCEOffset);
@@ -103,10 +128,13 @@ public struct ORDPayload : IFlatbufferObject
     ORDPayload.AddPAYLOAD_STANDARD(builder, PAYLOAD_STANDARDOffset);
     ORDPayload.AddSECONDARY_TARGET_ID(builder, SECONDARY_TARGET_IDOffset);
     ORDPayload.AddTARGET_ENTITY_ID(builder, TARGET_ENTITY_IDOffset);
+    ORDPayload.AddWEAPON_SLOT(builder, WEAPON_SLOT);
+    ORDPayload.AddNUCLEAR_AUTHORIZED(builder, NUCLEAR_AUTHORIZED);
+    ORDPayload.AddSTANCE(builder, STANCE);
     return ORDPayload.EndORDPayload(builder);
   }
 
-  public static void StartORDPayload(FlatBufferBuilder builder) { builder.StartTable(8); }
+  public static void StartORDPayload(FlatBufferBuilder builder) { builder.StartTable(15); }
   public static void AddTARGET_ENTITY_ID(FlatBufferBuilder builder, StringOffset TARGET_ENTITY_IDOffset) { builder.AddOffset(0, TARGET_ENTITY_IDOffset.Value, 0); }
   public static void AddSECONDARY_TARGET_ID(FlatBufferBuilder builder, StringOffset SECONDARY_TARGET_IDOffset) { builder.AddOffset(1, SECONDARY_TARGET_IDOffset.Value, 0); }
   public static void AddPAYLOAD_STANDARD(FlatBufferBuilder builder, StringOffset PAYLOAD_STANDARDOffset) { builder.AddOffset(2, PAYLOAD_STANDARDOffset.Value, 0); }
@@ -130,6 +158,13 @@ public struct ORDPayload : IFlatbufferObject
   public static VectorOffset CreateRNG_SEED_SHAREVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartRNG_SEED_SHAREVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static void AddNOTE(FlatBufferBuilder builder, StringOffset NOTEOffset) { builder.AddOffset(7, NOTEOffset.Value, 0); }
+  public static void AddSTANCE(FlatBufferBuilder builder, ordTacticalStance STANCE) { builder.AddSbyte(8, (sbyte)STANCE, 0); }
+  public static void AddNUCLEAR_AUTHORIZED(FlatBufferBuilder builder, bool NUCLEAR_AUTHORIZED) { builder.AddBool(9, NUCLEAR_AUTHORIZED, false); }
+  public static void AddWAYPOINT_LAT_DEG(FlatBufferBuilder builder, double WAYPOINT_LAT_DEG) { builder.AddDouble(10, WAYPOINT_LAT_DEG, Double.NaN); }
+  public static void AddWAYPOINT_LON_DEG(FlatBufferBuilder builder, double WAYPOINT_LON_DEG) { builder.AddDouble(11, WAYPOINT_LON_DEG, Double.NaN); }
+  public static void AddWAYPOINT_ALT_M(FlatBufferBuilder builder, double WAYPOINT_ALT_M) { builder.AddDouble(12, WAYPOINT_ALT_M, Double.NaN); }
+  public static void AddPATROL_RADIUS_M(FlatBufferBuilder builder, double PATROL_RADIUS_M) { builder.AddDouble(13, PATROL_RADIUS_M, Double.NaN); }
+  public static void AddWEAPON_SLOT(FlatBufferBuilder builder, short WEAPON_SLOT) { builder.AddShort(14, WEAPON_SLOT, -1); }
   public static Offset<ORDPayload> EndORDPayload(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ORDPayload>(o);
@@ -151,6 +186,13 @@ public struct ORDPayload : IFlatbufferObject
     _o.RNG_SEED_SHARE = new List<byte>();
     for (var _j = 0; _j < this.RNG_SEED_SHARELength; ++_j) {_o.RNG_SEED_SHARE.Add(this.RNG_SEED_SHARE(_j));}
     _o.NOTE = this.NOTE;
+    _o.STANCE = this.STANCE;
+    _o.NUCLEAR_AUTHORIZED = this.NUCLEAR_AUTHORIZED;
+    _o.WAYPOINT_LAT_DEG = this.WAYPOINT_LAT_DEG;
+    _o.WAYPOINT_LON_DEG = this.WAYPOINT_LON_DEG;
+    _o.WAYPOINT_ALT_M = this.WAYPOINT_ALT_M;
+    _o.PATROL_RADIUS_M = this.PATROL_RADIUS_M;
+    _o.WEAPON_SLOT = this.WEAPON_SLOT;
   }
   public static Offset<ORDPayload> Pack(FlatBufferBuilder builder, ORDPayloadT _o) {
     if (_o == null) return default(Offset<ORDPayload>);
@@ -183,7 +225,14 @@ public struct ORDPayload : IFlatbufferObject
       _PAYLOAD_BYTES,
       _REVEAL_NONCE,
       _RNG_SEED_SHARE,
-      _NOTE);
+      _NOTE,
+      _o.STANCE,
+      _o.NUCLEAR_AUTHORIZED,
+      _o.WAYPOINT_LAT_DEG,
+      _o.WAYPOINT_LON_DEG,
+      _o.WAYPOINT_ALT_M,
+      _o.PATROL_RADIUS_M,
+      _o.WEAPON_SLOT);
   }
 }
 
@@ -197,6 +246,13 @@ public class ORDPayloadT
   public List<byte> REVEAL_NONCE { get; set; }
   public List<byte> RNG_SEED_SHARE { get; set; }
   public string NOTE { get; set; }
+  public ordTacticalStance STANCE { get; set; }
+  public bool NUCLEAR_AUTHORIZED { get; set; }
+  public double WAYPOINT_LAT_DEG { get; set; }
+  public double WAYPOINT_LON_DEG { get; set; }
+  public double WAYPOINT_ALT_M { get; set; }
+  public double PATROL_RADIUS_M { get; set; }
+  public short WEAPON_SLOT { get; set; }
 
   public ORDPayloadT() {
     this.TARGET_ENTITY_ID = null;
@@ -207,6 +263,13 @@ public class ORDPayloadT
     this.REVEAL_NONCE = null;
     this.RNG_SEED_SHARE = null;
     this.NOTE = null;
+    this.STANCE = ordTacticalStance.UNSPECIFIED;
+    this.NUCLEAR_AUTHORIZED = false;
+    this.WAYPOINT_LAT_DEG = Double.NaN;
+    this.WAYPOINT_LON_DEG = Double.NaN;
+    this.WAYPOINT_ALT_M = Double.NaN;
+    this.PATROL_RADIUS_M = Double.NaN;
+    this.WEAPON_SLOT = -1;
   }
 }
 
@@ -224,6 +287,13 @@ static public class ORDPayloadVerify
       && verifier.VerifyVectorOfData(tablePos, 14 /*REVEAL_NONCE*/, 1 /*byte*/, false)
       && verifier.VerifyVectorOfData(tablePos, 16 /*RNG_SEED_SHARE*/, 1 /*byte*/, false)
       && verifier.VerifyString(tablePos, 18 /*NOTE*/, false)
+      && verifier.VerifyField(tablePos, 20 /*STANCE*/, 1 /*ordTacticalStance*/, 1, false)
+      && verifier.VerifyField(tablePos, 22 /*NUCLEAR_AUTHORIZED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 24 /*WAYPOINT_LAT_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 26 /*WAYPOINT_LON_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 28 /*WAYPOINT_ALT_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 30 /*PATROL_RADIUS_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 32 /*WEAPON_SLOT*/, 2 /*short*/, 2, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -25068,7 +25068,12 @@
         "AIRBASE",
         "MISSILE_GARRISON",
         "ABM_DEFENSE_SITE",
-        "NAVAL_BASE"
+        "NAVAL_BASE",
+        "MASS_DRIVER",
+        "SOLAR_FIELD",
+        "FISSION_REACTOR",
+        "ISRU_PLANT",
+        "RADAR_DOME"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -25222,6 +25227,55 @@
         "NAVAL_BASE": {
           "value": 41,
           "description": "A military naval base or surface fleet port"
+        },
+        "MASS_DRIVER": {
+          "value": 42,
+          "description": "An electromagnetic mass driver launch track"
+        },
+        "SOLAR_FIELD": {
+          "value": 43,
+          "description": "A modular photovoltaic solar panel array field"
+        },
+        "FISSION_REACTOR": {
+          "value": 44,
+          "description": "A surface fission reactor and thermal radiator power station"
+        },
+        "ISRU_PLANT": {
+          "value": 45,
+          "description": "An in-situ resource utilization propellant production and cryo storage plant"
+        },
+        "RADAR_DOME": {
+          "value": 46,
+          "description": "A phased-array radar tracking or deep-space communications dome"
+        }
+      }
+    },
+    "sitDependencyKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "POWER_BUS",
+        "COMMS_UPLINK",
+        "PROPELLANT_FEED",
+        "FIRE_CONTROL_TRACK"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "POWER_BUS": {
+          "value": 1
+        },
+        "COMMS_UPLINK": {
+          "value": 2
+        },
+        "PROPELLANT_FEED": {
+          "value": 3
+        },
+        "FIRE_CONTROL_TRACK": {
+          "value": 4
         }
       }
     },
@@ -30496,6 +30550,126 @@
         }
       }
     },
+    "opsBattleArena": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "SPACE_VS_SPACE",
+        "GROUND_VS_GROUND",
+        "GROUND_VS_SPACE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "SPACE_VS_SPACE": {
+          "value": 1
+        },
+        "GROUND_VS_GROUND": {
+          "value": 2
+        },
+        "GROUND_VS_SPACE": {
+          "value": 3
+        }
+      }
+    },
+    "opsObjectiveKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "DESTROY_ENTITY",
+        "DISABLE_ENTITY",
+        "PROTECT_ENTITY",
+        "HOLD_REGION",
+        "DENY_LAUNCH",
+        "INTERCEPT_BEFORE_EPOCH",
+        "KEEP_POWER_ONLINE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "DESTROY_ENTITY": {
+          "value": 1
+        },
+        "DISABLE_ENTITY": {
+          "value": 2
+        },
+        "PROTECT_ENTITY": {
+          "value": 3
+        },
+        "HOLD_REGION": {
+          "value": 4
+        },
+        "DENY_LAUNCH": {
+          "value": 5
+        },
+        "INTERCEPT_BEFORE_EPOCH": {
+          "value": 6
+        },
+        "KEEP_POWER_ONLINE": {
+          "value": 7
+        }
+      }
+    },
+    "opsObjectiveState": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "IN_PROGRESS",
+        "ACHIEVED",
+        "FAILED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "PENDING": {
+          "value": 0
+        },
+        "IN_PROGRESS": {
+          "value": 1
+        },
+        "ACHIEVED": {
+          "value": 2
+        },
+        "FAILED": {
+          "value": 3
+        }
+      }
+    },
+    "opsMatchOutcome": {
+      "type": "string",
+      "enum": [
+        "IN_PROGRESS",
+        "BLUE_VICTORY",
+        "RED_VICTORY",
+        "DRAW",
+        "ABORTED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "IN_PROGRESS": {
+          "value": 0
+        },
+        "BLUE_VICTORY": {
+          "value": 1
+        },
+        "RED_VICTORY": {
+          "value": 2
+        },
+        "DRAW": {
+          "value": 3
+        },
+        "ABORTED": {
+          "value": 4
+        }
+      }
+    },
     "ordKind": {
       "type": "string",
       "enum": [
@@ -30510,7 +30684,11 @@
         "CLOCK_CONTROL",
         "TURN_COMMIT",
         "TURN_REVEAL",
-        "CANCEL_ORDER"
+        "CANCEL_ORDER",
+        "UNIT_MOVE",
+        "UNIT_HOLD",
+        "UNIT_PATROL",
+        "UNIT_FIRE_MISSION"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -30562,6 +30740,51 @@
         "CANCEL_ORDER": {
           "value": 11,
           "description": "Cancellation or revocation of a previously submitted unexecuted order."
+        },
+        "UNIT_MOVE": {
+          "value": 12,
+          "description": "Tactical unit movement command to a designated surface or orbital waypoint."
+        },
+        "UNIT_HOLD": {
+          "value": 13,
+          "description": "Tactical unit hold-position or station-keeping command."
+        },
+        "UNIT_PATROL": {
+          "value": 14,
+          "description": "Tactical unit area-patrol command around a waypoint."
+        },
+        "UNIT_FIRE_MISSION": {
+          "value": 15,
+          "description": "Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command."
+        }
+      }
+    },
+    "ordTacticalStance": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "HOLD_FIRE",
+        "DEFENSIVE",
+        "AGGRESSIVE",
+        "DIRECT_CONTROL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "HOLD_FIRE": {
+          "value": 1
+        },
+        "DEFENSIVE": {
+          "value": 2
+        },
+        "AGGRESSIVE": {
+          "value": 3
+        },
+        "DIRECT_CONTROL": {
+          "value": 4
         }
       }
     },
@@ -137770,6 +137993,54 @@
       },
       "additionalProperties": false
     },
+    "SITDependencyLink": {
+      "type": "object",
+      "description": "Directed operational dependency from this site onto another infrastructure site.",
+      "properties": {
+        "PROVIDER_SITE_ID": {
+          "type": "string",
+          "description": "Canonical site identifier ($SIT.ID) of the upstream provider facility.",
+          "x-flatbuffer-type": "string"
+        },
+        "DEPENDENCY_KIND": {
+          "$ref": "#/definitions/sitDependencyKind",
+          "description": "Functional link class.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "POWER_BUS": {
+              "value": 1
+            },
+            "COMMS_UPLINK": {
+              "value": 2
+            },
+            "PROPELLANT_FEED": {
+              "value": 3
+            },
+            "FIRE_CONTROL_TRACK": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "POWER_BUS"
+        },
+        "MIN_POWER_KW": {
+          "type": "number",
+          "description": "Minimum required electrical power from this provider in kW (NaN when not power-bound).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "REQUIRED_FOR_OPS": {
+          "type": "boolean",
+          "description": "True when losing this provider disables or degrades primary operations.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        }
+      },
+      "additionalProperties": false
+    },
     "SITCitation": {
       "type": "object",
       "description": "Where one statement about a site was read: the source, the record, the\nversion of the record and the field the statement came from.",
@@ -138586,6 +138857,26 @@
             "NAVAL_BASE": {
               "value": 41,
               "description": "A military naval base or surface fleet port"
+            },
+            "MASS_DRIVER": {
+              "value": 42,
+              "description": "An electromagnetic mass driver launch track"
+            },
+            "SOLAR_FIELD": {
+              "value": 43,
+              "description": "A modular photovoltaic solar panel array field"
+            },
+            "FISSION_REACTOR": {
+              "value": 44,
+              "description": "A surface fission reactor and thermal radiator power station"
+            },
+            "ISRU_PLANT": {
+              "value": 45,
+              "description": "An in-situ resource utilization propellant production and cryo storage plant"
+            },
+            "RADAR_DOME": {
+              "value": 46,
+              "description": "A phased-array radar tracking or deep-space communications dome"
             }
           }
         },
@@ -138909,6 +139200,26 @@
           "$ref": "#/definitions/SITLaunchPadSpec",
           "description": "Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.",
           "x-flatbuffer-type": "SITLaunchPadSpec"
+        },
+        "POWER_OUTPUT_KW": {
+          "type": "number",
+          "description": "Rated electrical power generation capacity in kW (NaN when not a power source or not stated).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "POWER_DEMAND_KW": {
+          "type": "number",
+          "description": "Nominal electrical power demand required for full operation in kW (NaN when not stated).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DEPENDENCY_LINKS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SITDependencyLink"
+          },
+          "description": "Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.",
+          "x-flatbuffer-type": "[SITDependencyLink]"
         }
       },
       "additionalProperties": false
@@ -160357,6 +160668,122 @@
       ],
       "additionalProperties": false
     },
+    "OPSObjective": {
+      "type": "object",
+      "description": "Structured victory or defeat objective tracked during an $OPS engagement.",
+      "properties": {
+        "OBJECTIVE_ID": {
+          "type": "string",
+          "description": "Stable objective identifier within the scenario.",
+          "x-flatbuffer-type": "string"
+        },
+        "FACTION_ID": {
+          "type": "string",
+          "description": "Faction that owns this objective ($OPS.FACTIONS[].FACTION_ID).",
+          "x-flatbuffer-type": "string"
+        },
+        "KIND": {
+          "$ref": "#/definitions/opsObjectiveKind",
+          "description": "Evaluation rule kind.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "DESTROY_ENTITY": {
+              "value": 1
+            },
+            "DISABLE_ENTITY": {
+              "value": 2
+            },
+            "PROTECT_ENTITY": {
+              "value": 3
+            },
+            "HOLD_REGION": {
+              "value": 4
+            },
+            "DENY_LAUNCH": {
+              "value": 5
+            },
+            "INTERCEPT_BEFORE_EPOCH": {
+              "value": 6
+            },
+            "KEEP_POWER_ONLINE": {
+              "value": 7
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "STATE": {
+          "$ref": "#/definitions/opsObjectiveState",
+          "description": "Current evaluation state.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "PENDING": {
+              "value": 0
+            },
+            "IN_PROGRESS": {
+              "value": 1
+            },
+            "ACHIEVED": {
+              "value": 2
+            },
+            "FAILED": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "PENDING"
+        },
+        "TARGET_ENTITY_ID": {
+          "type": "string",
+          "description": "Canonical target entity or site identifier evaluated by this objective.",
+          "x-flatbuffer-type": "string"
+        },
+        "IS_PRIMARY": {
+          "type": "boolean",
+          "description": "True when required for victory (false for secondary bonus objective).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "PROGRESS_BPS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Current completion progress in basis points [0..10000].",
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        },
+        "THRESHOLD_BPS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Required completion threshold in basis points [0..10000].",
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "10000"
+        },
+        "DEADLINE_EPOCH_TAI_MS": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807,
+          "description": "Optional deadline epoch in milliseconds since Unix epoch (TAI; 0 = no deadline).",
+          "x-flatbuffer-type": "int64",
+          "x-flatbuffer-default": "0"
+        },
+        "LABEL": {
+          "type": "string",
+          "description": "Short human-readable objective title.",
+          "x-flatbuffer-type": "string"
+        },
+        "DETAIL": {
+          "type": "string",
+          "description": "Human-readable status detail.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "OPSMemberRole": {
       "type": "object",
       "description": "Role assignment for one member within a faction.",
@@ -160588,6 +161015,18 @@
           "description": "True when every turn's deterministic adjudication requires a signed $XRC execution receipt.",
           "x-flatbuffer-type": "bool",
           "x-flatbuffer-default": "true"
+        },
+        "ALLOW_NUCLEAR": {
+          "type": "boolean",
+          "description": "Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ALLOW_GROUND_TROOPERS": {
+          "type": "boolean",
+          "description": "Whether EVA ground trooper squads participate in surface engagements.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
         }
       },
       "additionalProperties": false
@@ -160802,6 +161241,64 @@
           },
           "description": "Signature over \"$OPS\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.",
           "x-flatbuffer-type": "[ubyte]"
+        },
+        "ARENA": {
+          "$ref": "#/definitions/opsBattleArena",
+          "description": "Multi-domain battle arena classification for bounded tactical engagements.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "SPACE_VS_SPACE": {
+              "value": 1
+            },
+            "GROUND_VS_GROUND": {
+              "value": 2
+            },
+            "GROUND_VS_SPACE": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "MATCH_OUTCOME": {
+          "$ref": "#/definitions/opsMatchOutcome",
+          "description": "Overall match outcome once victory/defeat criteria resolve.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "IN_PROGRESS": {
+              "value": 0
+            },
+            "BLUE_VICTORY": {
+              "value": 1
+            },
+            "RED_VICTORY": {
+              "value": 2
+            },
+            "DRAW": {
+              "value": 3
+            },
+            "ABORTED": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "IN_PROGRESS"
+        },
+        "WINNER_FACTION_ID": {
+          "type": "string",
+          "description": "Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw).",
+          "x-flatbuffer-type": "string"
+        },
+        "OBJECTIVES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OPSObjective"
+          },
+          "description": "Structured victory/defeat objectives evaluated during this engagement.",
+          "x-flatbuffer-type": "[OPSObjective]"
         }
       },
       "required": [
@@ -160869,6 +161366,68 @@
           "type": "string",
           "description": "Optional human-readable rationale or instructor note.",
           "x-flatbuffer-type": "string"
+        },
+        "STANCE": {
+          "$ref": "#/definitions/ordTacticalStance",
+          "description": "Requested firing/engagement posture for the commanded unit.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "HOLD_FIRE": {
+              "value": 1
+            },
+            "DEFENSIVE": {
+              "value": 2
+            },
+            "AGGRESSIVE": {
+              "value": 3
+            },
+            "DIRECT_CONTROL": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "NUCLEAR_AUTHORIZED": {
+          "type": "boolean",
+          "description": "Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "WAYPOINT_LAT_DEG": {
+          "type": "number",
+          "description": "Target waypoint latitude in degrees north (NaN when not stated).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WAYPOINT_LON_DEG": {
+          "type": "number",
+          "description": "Target waypoint longitude in degrees east (NaN when not stated).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WAYPOINT_ALT_M": {
+          "type": "number",
+          "description": "Target waypoint altitude above body ellipsoid in meters (NaN when not stated).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PATROL_RADIUS_M": {
+          "type": "number",
+          "description": "Patrol orbit or surface loop radius in meters (NaN when not stated).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WEAPON_SLOT": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Selected weapon station index on the acting unit (-1 = automatic / primary).",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
         }
       },
       "additionalProperties": false
@@ -160964,6 +161523,22 @@
             "CANCEL_ORDER": {
               "value": 11,
               "description": "Cancellation or revocation of a previously submitted unexecuted order."
+            },
+            "UNIT_MOVE": {
+              "value": 12,
+              "description": "Tactical unit movement command to a designated surface or orbital waypoint."
+            },
+            "UNIT_HOLD": {
+              "value": 13,
+              "description": "Tactical unit hold-position or station-keeping command."
+            },
+            "UNIT_PATROL": {
+              "value": 14,
+              "description": "Tactical unit area-patrol command around a waypoint."
+            },
+            "UNIT_FIRE_MISSION": {
+              "value": 15,
+              "description": "Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"

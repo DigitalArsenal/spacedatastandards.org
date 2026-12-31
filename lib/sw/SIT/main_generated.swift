@@ -81,9 +81,36 @@ public enum SiteType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   case abmDefenseSite = 40
   ///  A military naval base or surface fleet port
   case navalBase = 41
+  ///  An electromagnetic mass driver launch track
+  case massDriver = 42
+  ///  A modular photovoltaic solar panel array field
+  case solarField = 43
+  ///  A surface fission reactor and thermal radiator power station
+  case fissionReactor = 44
+  ///  An in-situ resource utilization propellant production and cryo storage plant
+  case isruPlant = 45
+  ///  A phased-array radar tracking or deep-space communications dome
+  case radarDome = 46
 
-  public static var max: SiteType { return .navalBase }
+  public static var max: SiteType { return .radarDome }
   public static var min: SiteType { return .launchSite }
+}
+
+
+///  Functional infrastructure dependency class linking a consumer site to a provider site.
+///  Append new values only.
+public enum sitDependencyKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case powerBus = 1
+  case commsUplink = 2
+  case propellantFeed = 3
+  case fireControlTrack = 4
+
+  public static var max: sitDependencyKind { return .fireControlTrack }
+  public static var min: sitDependencyKind { return .unspecified }
 }
 
 
@@ -232,6 +259,66 @@ public enum SiteMobilityType: Int8, FlatbuffersVectorInitializable, Enum, Verifi
   public static var min: SiteMobilityType { return .fixed }
 }
 
+
+///  Directed operational dependency from this site onto another infrastructure site.
+public struct SITDependencyLink: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SIT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SITDependencyLink.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let PROVIDER_SITE_ID: VOffset = 4
+    static let DEPENDENCY_KIND: VOffset = 6
+    static let MIN_POWER_KW: VOffset = 8
+    static let REQUIRED_FOR_OPS: VOffset = 10
+  }
+
+  ///  Canonical site identifier ($SIT.ID) of the upstream provider facility.
+  public var PROVIDER_SITE_ID: String? { let o = _accessor.offset(VT.PROVIDER_SITE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROVIDER_SITE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROVIDER_SITE_ID) }
+  ///  Functional link class.
+  public var DEPENDENCY_KIND: sitDependencyKind { let o = _accessor.offset(VT.DEPENDENCY_KIND); return o == 0 ? .powerBus : sitDependencyKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .powerBus }
+  ///  Minimum required electrical power from this provider in kW (NaN when not power-bound).
+  public var MIN_POWER_KW: Double { let o = _accessor.offset(VT.MIN_POWER_KW); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when losing this provider disables or degrades primary operations.
+  public var REQUIRED_FOR_OPS: Bool { let o = _accessor.offset(VT.REQUIRED_FOR_OPS); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startSITDependencyLink(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  public static func add(PROVIDER_SITE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDER_SITE_ID, at: VT.PROVIDER_SITE_ID) }
+  public static func add(DEPENDENCY_KIND: sitDependencyKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPENDENCY_KIND.rawValue, def: 1, at: VT.DEPENDENCY_KIND) }
+  public static func add(MIN_POWER_KW: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_POWER_KW, def: .nan, at: VT.MIN_POWER_KW) }
+  public static func add(REQUIRED_FOR_OPS: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REQUIRED_FOR_OPS, def: true,
+   at: VT.REQUIRED_FOR_OPS) }
+  public static func endSITDependencyLink(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSITDependencyLink(
+    _ fbb: inout FlatBufferBuilder,
+    PROVIDER_SITE_IDOffset PROVIDER_SITE_ID: Offset = Offset(),
+    DEPENDENCY_KIND: sitDependencyKind = .powerBus,
+    MIN_POWER_KW: Double = .nan,
+    REQUIRED_FOR_OPS: Bool = true
+  ) -> Offset {
+    let __start = SITDependencyLink.startSITDependencyLink(&fbb)
+    SITDependencyLink.add(PROVIDER_SITE_ID: PROVIDER_SITE_ID, &fbb)
+    SITDependencyLink.add(DEPENDENCY_KIND: DEPENDENCY_KIND, &fbb)
+    SITDependencyLink.add(MIN_POWER_KW: MIN_POWER_KW, &fbb)
+    SITDependencyLink.add(REQUIRED_FOR_OPS: REQUIRED_FOR_OPS, &fbb)
+    return SITDependencyLink.endSITDependencyLink(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.PROVIDER_SITE_ID, fieldName: "PROVIDER_SITE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DEPENDENCY_KIND, fieldName: "DEPENDENCY_KIND", required: false, type: sitDependencyKind.self)
+    try _v.visit(field: VT.MIN_POWER_KW, fieldName: "MIN_POWER_KW", required: false, type: Double.self)
+    try _v.visit(field: VT.REQUIRED_FOR_OPS, fieldName: "REQUIRED_FOR_OPS", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
 
 ///  Where one statement about a site was read: the source, the record, the
 ///  version of the record and the field the statement came from.
@@ -1164,6 +1251,9 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let MAX_SUBARRAY_COUNT: VOffset = 96
     static let ASSET_INVENTORY: VOffset = 98
     static let LAUNCH_PAD_SPEC: VOffset = 100
+    static let POWER_OUTPUT_KW: VOffset = 102
+    static let POWER_DEMAND_KW: VOffset = 104
+    static let DEPENDENCY_LINKS: VOffset = 106
   }
 
   ///  Unique identifier for the site, BE_NUMBER
@@ -1308,7 +1398,13 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var ASSET_INVENTORY: FlatbufferVector<SITAssetInventory> { return _accessor.vector(at: VT.ASSET_INVENTORY, byteSize: 4) }
   ///  Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.
   public var LAUNCH_PAD_SPEC: SITLaunchPadSpec? { let o = _accessor.offset(VT.LAUNCH_PAD_SPEC); return o == 0 ? nil : SITLaunchPadSpec(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startSIT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 49) }
+  ///  Rated electrical power generation capacity in kW (NaN when not a power source or not stated).
+  public var POWER_OUTPUT_KW: Double { let o = _accessor.offset(VT.POWER_OUTPUT_KW); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Nominal electrical power demand required for full operation in kW (NaN when not stated).
+  public var POWER_DEMAND_KW: Double { let o = _accessor.offset(VT.POWER_DEMAND_KW); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
+  public var DEPENDENCY_LINKS: FlatbufferVector<SITDependencyLink> { return _accessor.vector(at: VT.DEPENDENCY_LINKS, byteSize: 4) }
+  public static func startSIT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 52) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(ABBREVIATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ABBREVIATION, at: VT.ABBREVIATION) }
@@ -1359,6 +1455,9 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(MAX_SUBARRAY_COUNT: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_SUBARRAY_COUNT, def: 0, at: VT.MAX_SUBARRAY_COUNT) }
   public static func addVectorOf(ASSET_INVENTORY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ASSET_INVENTORY, at: VT.ASSET_INVENTORY) }
   public static func add(LAUNCH_PAD_SPEC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LAUNCH_PAD_SPEC, at: VT.LAUNCH_PAD_SPEC) }
+  public static func add(POWER_OUTPUT_KW: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POWER_OUTPUT_KW, def: .nan, at: VT.POWER_OUTPUT_KW) }
+  public static func add(POWER_DEMAND_KW: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POWER_DEMAND_KW, def: .nan, at: VT.POWER_DEMAND_KW) }
+  public static func addVectorOf(DEPENDENCY_LINKS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DEPENDENCY_LINKS, at: VT.DEPENDENCY_LINKS) }
   public static func endSIT(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSIT(
     _ fbb: inout FlatBufferBuilder,
@@ -1410,7 +1509,10 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ARRAY_ELEMENT_COUNT: UInt32 = 0,
     MAX_SUBARRAY_COUNT: UInt16 = 0,
     ASSET_INVENTORYVectorOffset ASSET_INVENTORY: Offset = Offset(),
-    LAUNCH_PAD_SPECOffset LAUNCH_PAD_SPEC: Offset = Offset()
+    LAUNCH_PAD_SPECOffset LAUNCH_PAD_SPEC: Offset = Offset(),
+    POWER_OUTPUT_KW: Double = .nan,
+    POWER_DEMAND_KW: Double = .nan,
+    DEPENDENCY_LINKSVectorOffset DEPENDENCY_LINKS: Offset = Offset()
   ) -> Offset {
     let __start = SIT.startSIT(&fbb)
     SIT.add(ID: ID, &fbb)
@@ -1462,6 +1564,9 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SIT.add(MAX_SUBARRAY_COUNT: MAX_SUBARRAY_COUNT, &fbb)
     SIT.addVectorOf(ASSET_INVENTORY: ASSET_INVENTORY, &fbb)
     SIT.add(LAUNCH_PAD_SPEC: LAUNCH_PAD_SPEC, &fbb)
+    SIT.add(POWER_OUTPUT_KW: POWER_OUTPUT_KW, &fbb)
+    SIT.add(POWER_DEMAND_KW: POWER_DEMAND_KW, &fbb)
+    SIT.addVectorOf(DEPENDENCY_LINKS: DEPENDENCY_LINKS, &fbb)
     return SIT.endSIT(&fbb, start: __start)
   }
 
@@ -1516,6 +1621,9 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.MAX_SUBARRAY_COUNT, fieldName: "MAX_SUBARRAY_COUNT", required: false, type: UInt16.self)
     try _v.visit(field: VT.ASSET_INVENTORY, fieldName: "ASSET_INVENTORY", required: false, type: ForwardOffset<Vector<ForwardOffset<SITAssetInventory>, SITAssetInventory>>.self)
     try _v.visit(field: VT.LAUNCH_PAD_SPEC, fieldName: "LAUNCH_PAD_SPEC", required: false, type: ForwardOffset<SITLaunchPadSpec>.self)
+    try _v.visit(field: VT.POWER_OUTPUT_KW, fieldName: "POWER_OUTPUT_KW", required: false, type: Double.self)
+    try _v.visit(field: VT.POWER_DEMAND_KW, fieldName: "POWER_DEMAND_KW", required: false, type: Double.self)
+    try _v.visit(field: VT.DEPENDENCY_LINKS, fieldName: "DEPENDENCY_LINKS", required: false, type: ForwardOffset<Vector<ForwardOffset<SITDependencyLink>, SITDependencyLink>>.self)
     _v.finish()
   }
 }

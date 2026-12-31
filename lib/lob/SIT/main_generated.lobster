@@ -74,6 +74,25 @@ enum SiteType:
     SiteType_ABM_DEFENSE_SITE = 40
     /// A military naval base or surface fleet port
     SiteType_NAVAL_BASE = 41
+    /// An electromagnetic mass driver launch track
+    SiteType_MASS_DRIVER = 42
+    /// A modular photovoltaic solar panel array field
+    SiteType_SOLAR_FIELD = 43
+    /// A surface fission reactor and thermal radiator power station
+    SiteType_FISSION_REACTOR = 44
+    /// An in-situ resource utilization propellant production and cryo storage plant
+    SiteType_ISRU_PLANT = 45
+    /// A phased-array radar tracking or deep-space communications dome
+    SiteType_RADAR_DOME = 46
+
+/// Functional infrastructure dependency class linking a consumer site to a provider site.
+/// Append new values only.
+enum sitDependencyKind:
+    sitDependencyKind_UNSPECIFIED = 0
+    sitDependencyKind_POWER_BUS = 1
+    sitDependencyKind_COMMS_UPLINK = 2
+    sitDependencyKind_PROPELLANT_FEED = 3
+    sitDependencyKind_FIRE_CONTROL_TRACK = 4
 
 /// Where a site stands in its life. IAEA PRIS/RRDB terms; compatible with the
 /// EU INSPIRE ConditionOfFacilityValue list. Ordinals are wire values: append only.
@@ -173,6 +192,8 @@ enum SiteMobilityType:
     /// An aircraft
     SiteMobilityType_AIR_LAUNCH = 3
 
+class SITDependencyLink
+
 class SITCitation
 
 class SITStatusEvidence
@@ -196,6 +217,43 @@ class SITAssetInventory
 class SITLaunchPadSpec
 
 class SIT
+
+/// Directed operational dependency from this site onto another infrastructure site.
+class SITDependencyLink : flatbuffers.handle
+    /// Canonical site identifier ($SIT.ID) of the upstream provider facility.
+    def PROVIDER_SITE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Functional link class.
+    def DEPENDENCY_KIND() -> sitDependencyKind:
+        return sitDependencyKind(flatbuffers.field_int8(buf_, pos_, 6, 1))
+    /// Minimum required electrical power from this provider in kW (NaN when not power-bound).
+    def MIN_POWER_KW() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// True when losing this provider disables or degrades primary operations.
+    def REQUIRED_FOR_OPS() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 10, 1))
+
+def GetRootAsSITDependencyLink(buf:string): return SITDependencyLink { buf, flatbuffers.indirect(buf, 0) }
+
+struct SITDependencyLinkBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(4)
+        return this
+    def add_PROVIDER_SITE_ID(PROVIDER_SITE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, PROVIDER_SITE_ID)
+        return this
+    def add_DEPENDENCY_KIND(DEPENDENCY_KIND:sitDependencyKind):
+        b_.PrependInt8Slot(1, DEPENDENCY_KIND, 1)
+        return this
+    def add_MIN_POWER_KW(MIN_POWER_KW:float):
+        b_.PrependFloat64Slot(2, MIN_POWER_KW, nan)
+        return this
+    def add_REQUIRED_FOR_OPS(REQUIRED_FOR_OPS:bool):
+        b_.PrependBoolSlot(3, REQUIRED_FOR_OPS, 1)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Where one statement about a site was read: the source, the record, the
 /// version of the record and the field the statement came from.
@@ -996,13 +1054,24 @@ class SIT : flatbuffers.handle
     def LAUNCH_PAD_SPEC() -> SITLaunchPadSpec?:
         let o = flatbuffers.field_table(buf_, pos_, 100)
         return if o: SITLaunchPadSpec { buf_, o } else: nil
+    /// Rated electrical power generation capacity in kW (NaN when not a power source or not stated).
+    def POWER_OUTPUT_KW() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 102, nan)
+    /// Nominal electrical power demand required for full operation in kW (NaN when not stated).
+    def POWER_DEMAND_KW() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 104, nan)
+    /// Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
+    def DEPENDENCY_LINKS(i:int) -> SITDependencyLink:
+        return SITDependencyLink { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 106) + i * 4) }
+    def DEPENDENCY_LINKS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 106)
 
 def GetRootAsSIT(buf:string): return SIT { buf, flatbuffers.indirect(buf, 0) }
 
 struct SITBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(49)
+        b_.StartObject(52)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -1151,6 +1220,15 @@ struct SITBuilder:
     def add_LAUNCH_PAD_SPEC(LAUNCH_PAD_SPEC:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(48, LAUNCH_PAD_SPEC)
         return this
+    def add_POWER_OUTPUT_KW(POWER_OUTPUT_KW:float):
+        b_.PrependFloat64Slot(49, POWER_OUTPUT_KW, nan)
+        return this
+    def add_POWER_DEMAND_KW(POWER_DEMAND_KW:float):
+        b_.PrependFloat64Slot(50, POWER_DEMAND_KW, nan)
+        return this
+    def add_DEPENDENCY_LINKS(DEPENDENCY_LINKS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(51, DEPENDENCY_LINKS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -1199,6 +1277,13 @@ def SITCreateQUANTITIESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
 def SITStartASSETINVENTORYVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def SITCreateASSETINVENTORYVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def SITStartDEPENDENCYLINKSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SITCreateDEPENDENCYLINKSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

@@ -28,6 +28,22 @@ enum ordKind:
     ordKind_TURN_REVEAL = 10
     /// Cancellation or revocation of a previously submitted unexecuted order.
     ordKind_CANCEL_ORDER = 11
+    /// Tactical unit movement command to a designated surface or orbital waypoint.
+    ordKind_UNIT_MOVE = 12
+    /// Tactical unit hold-position or station-keeping command.
+    ordKind_UNIT_HOLD = 13
+    /// Tactical unit area-patrol command around a waypoint.
+    ordKind_UNIT_PATROL = 14
+    /// Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
+    ordKind_UNIT_FIRE_MISSION = 15
+
+/// Rules-of-engagement firing posture for a commanded tactical unit. Append new values only.
+enum ordTacticalStance:
+    ordTacticalStance_UNSPECIFIED = 0
+    ordTacticalStance_HOLD_FIRE = 1
+    ordTacticalStance_DEFENSIVE = 2
+    ordTacticalStance_AGGRESSIVE = 3
+    ordTacticalStance_DIRECT_CONTROL = 4
 
 /// Mutation scope key for per-field causal LWW CRDT scenario patches (#2801). Append new values only.
 enum ordPatchScope:
@@ -84,13 +100,34 @@ class ORDPayload : flatbuffers.handle
     /// Optional human-readable rationale or instructor note.
     def NOTE() -> string:
         return flatbuffers.field_string(buf_, pos_, 18)
+    /// Requested firing/engagement posture for the commanded unit.
+    def STANCE() -> ordTacticalStance:
+        return ordTacticalStance(flatbuffers.field_int8(buf_, pos_, 20, 0))
+    /// Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE).
+    def NUCLEAR_AUTHORIZED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 22, 0))
+    /// Target waypoint latitude in degrees north (NaN when not stated).
+    def WAYPOINT_LAT_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, nan)
+    /// Target waypoint longitude in degrees east (NaN when not stated).
+    def WAYPOINT_LON_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 26, nan)
+    /// Target waypoint altitude above body ellipsoid in meters (NaN when not stated).
+    def WAYPOINT_ALT_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 28, nan)
+    /// Patrol orbit or surface loop radius in meters (NaN when not stated).
+    def PATROL_RADIUS_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 30, nan)
+    /// Selected weapon station index on the acting unit (-1 = automatic / primary).
+    def WEAPON_SLOT() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 32, -1)
 
 def GetRootAsORDPayload(buf:string): return ORDPayload { buf, flatbuffers.indirect(buf, 0) }
 
 struct ORDPayloadBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(8)
+        b_.StartObject(15)
         return this
     def add_TARGET_ENTITY_ID(TARGET_ENTITY_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, TARGET_ENTITY_ID)
@@ -115,6 +152,27 @@ struct ORDPayloadBuilder:
         return this
     def add_NOTE(NOTE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(7, NOTE)
+        return this
+    def add_STANCE(STANCE:ordTacticalStance):
+        b_.PrependInt8Slot(8, STANCE, 0)
+        return this
+    def add_NUCLEAR_AUTHORIZED(NUCLEAR_AUTHORIZED:bool):
+        b_.PrependBoolSlot(9, NUCLEAR_AUTHORIZED, 0)
+        return this
+    def add_WAYPOINT_LAT_DEG(WAYPOINT_LAT_DEG:float):
+        b_.PrependFloat64Slot(10, WAYPOINT_LAT_DEG, nan)
+        return this
+    def add_WAYPOINT_LON_DEG(WAYPOINT_LON_DEG:float):
+        b_.PrependFloat64Slot(11, WAYPOINT_LON_DEG, nan)
+        return this
+    def add_WAYPOINT_ALT_M(WAYPOINT_ALT_M:float):
+        b_.PrependFloat64Slot(12, WAYPOINT_ALT_M, nan)
+        return this
+    def add_PATROL_RADIUS_M(PATROL_RADIUS_M:float):
+        b_.PrependFloat64Slot(13, PATROL_RADIUS_M, nan)
+        return this
+    def add_WEAPON_SLOT(WEAPON_SLOT:int):
+        b_.PrependInt16Slot(14, WEAPON_SLOT, -1)
         return this
     def end():
         return b_.EndObject()

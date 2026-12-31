@@ -1,5 +1,5 @@
-// Hash: b464f4d1a8f6f80dae7f0a759e18b8e4b3ae348d806ce261d411767be6db3b78
-// Version: 0.0.1
+// Hash: b391685d55d7a9ec1a66e31e08ac9e5498ae10218dbd456161411b1976c0d43b
+// Version: 0.0.2
 // -----------------------------------END_HEADER
 // Signed Operational Order, Live Patch & Exercise Inject (ORD)
 // Authoritative causal command frame for collaborative live scenario edits
@@ -36,7 +36,24 @@ enum ordKind : byte {
   /// Simultaneous-turn reveal matching a prior TURN_COMMIT (supplies REVEAL_NONCE + RNG_SEED_SHARE + payload).
   TURN_REVEAL = 10,
   /// Cancellation or revocation of a previously submitted unexecuted order.
-  CANCEL_ORDER = 11
+  CANCEL_ORDER = 11,
+  /// Tactical unit movement command to a designated surface or orbital waypoint.
+  UNIT_MOVE = 12,
+  /// Tactical unit hold-position or station-keeping command.
+  UNIT_HOLD = 13,
+  /// Tactical unit area-patrol command around a waypoint.
+  UNIT_PATROL = 14,
+  /// Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
+  UNIT_FIRE_MISSION = 15
+}
+
+/// Rules-of-engagement firing posture for a commanded tactical unit. Append new values only.
+enum ordTacticalStance : byte {
+  UNSPECIFIED = 0,
+  HOLD_FIRE = 1,
+  DEFENSIVE = 2,
+  AGGRESSIVE = 3,
+  DIRECT_CONTROL = 4
 }
 
 /// Mutation scope key for per-field causal LWW CRDT scenario patches (#2801). Append new values only.
@@ -77,6 +94,20 @@ table ORDPayload {
   RNG_SEED_SHARE: [ubyte];
   /// Optional human-readable rationale or instructor note.
   NOTE: string;
+  /// Requested firing/engagement posture for the commanded unit.
+  STANCE: ordTacticalStance = UNSPECIFIED;
+  /// Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE).
+  NUCLEAR_AUTHORIZED: bool = false;
+  /// Target waypoint latitude in degrees north (NaN when not stated).
+  WAYPOINT_LAT_DEG: double = nan;
+  /// Target waypoint longitude in degrees east (NaN when not stated).
+  WAYPOINT_LON_DEG: double = nan;
+  /// Target waypoint altitude above body ellipsoid in meters (NaN when not stated).
+  WAYPOINT_ALT_M: double = nan;
+  /// Patrol orbit or surface loop radius in meters (NaN when not stated).
+  PATROL_RADIUS_M: double = nan;
+  /// Selected weapon station index on the acting unit (-1 = automatic / primary).
+  WEAPON_SLOT: int16 = -1;
 }
 
 /// Signed Operational Order, Live Patch & Exercise Inject ($ORD)

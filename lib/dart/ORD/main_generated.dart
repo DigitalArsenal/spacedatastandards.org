@@ -20,7 +20,11 @@ enum ordKind {
   CLOCK_CONTROL(8),
   TURN_COMMIT(9),
   TURN_REVEAL(10),
-  CANCEL_ORDER(11);
+  CANCEL_ORDER(11),
+  UNIT_MOVE(12),
+  UNIT_HOLD(13),
+  UNIT_PATROL(14),
+  UNIT_FIRE_MISSION(15);
 
   final int value;
   const ordKind(this.value);
@@ -39,6 +43,10 @@ enum ordKind {
       case 9: return ordKind.TURN_COMMIT;
       case 10: return ordKind.TURN_REVEAL;
       case 11: return ordKind.CANCEL_ORDER;
+      case 12: return ordKind.UNIT_MOVE;
+      case 13: return ordKind.UNIT_HOLD;
+      case 14: return ordKind.UNIT_PATROL;
+      case 15: return ordKind.UNIT_FIRE_MISSION;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -47,7 +55,7 @@ enum ordKind {
       value == null ? null : ordKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 11;
+  static const int maxValue = 15;
   static const fb.Reader<ordKind> reader = _ordKindReader();
 }
 
@@ -60,6 +68,47 @@ class _ordKindReader extends fb.Reader<ordKind> {
   @override
   ordKind read(fb.BufferContext bc, int offset) =>
       ordKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Rules-of-engagement firing posture for a commanded tactical unit. Append new values only.
+enum ordTacticalStance {
+  UNSPECIFIED(0),
+  HOLD_FIRE(1),
+  DEFENSIVE(2),
+  AGGRESSIVE(3),
+  DIRECT_CONTROL(4);
+
+  final int value;
+  const ordTacticalStance(this.value);
+
+  factory ordTacticalStance.fromValue(int value) {
+    switch (value) {
+      case 0: return ordTacticalStance.UNSPECIFIED;
+      case 1: return ordTacticalStance.HOLD_FIRE;
+      case 2: return ordTacticalStance.DEFENSIVE;
+      case 3: return ordTacticalStance.AGGRESSIVE;
+      case 4: return ordTacticalStance.DIRECT_CONTROL;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static ordTacticalStance? _createOrNull(int? value) =>
+      value == null ? null : ordTacticalStance.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<ordTacticalStance> reader = _ordTacticalStanceReader();
+}
+
+class _ordTacticalStanceReader extends fb.Reader<ordTacticalStance> {
+  const _ordTacticalStanceReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  ordTacticalStance read(fb.BufferContext bc, int offset) =>
+      ordTacticalStance.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  Mutation scope key for per-field causal LWW CRDT scenario patches (#2801). Append new values only.
@@ -145,10 +194,30 @@ class ORDPayload {
   List<int>? get rngSeedShare => RNG_SEED_SHARE;
   ///  Optional human-readable rationale or instructor note.
   String? get NOTE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
+  ///  Requested firing/engagement posture for the commanded unit.
+  ordTacticalStance get STANCE => ordTacticalStance.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 20, 0));
+  ///  Explicit operator authorization required for nuclear fire missions (must also pass $OPS ROE).
+  bool get NUCLEAR_AUTHORIZED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 22, false);
+  bool get nuclearAuthorized => NUCLEAR_AUTHORIZED;
+  ///  Target waypoint latitude in degrees north (NaN when not stated).
+  double get WAYPOINT_LAT_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
+  double get waypointLatDeg => WAYPOINT_LAT_DEG;
+  ///  Target waypoint longitude in degrees east (NaN when not stated).
+  double get WAYPOINT_LON_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, double.nan);
+  double get waypointLonDeg => WAYPOINT_LON_DEG;
+  ///  Target waypoint altitude above body ellipsoid in meters (NaN when not stated).
+  double get WAYPOINT_ALT_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, double.nan);
+  double get waypointAltM => WAYPOINT_ALT_M;
+  ///  Patrol orbit or surface loop radius in meters (NaN when not stated).
+  double get PATROL_RADIUS_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, double.nan);
+  double get patrolRadiusM => PATROL_RADIUS_M;
+  ///  Selected weapon station index on the acting unit (-1 = automatic / primary).
+  int get WEAPON_SLOT => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 32, -1);
+  int get weaponSlot => WEAPON_SLOT;
 
   @override
   String toString() {
-    return 'ORDPayload{targetEntityId: ${targetEntityId}, secondaryTargetId: ${secondaryTargetId}, payloadStandard: ${payloadStandard}, payloadCid: ${payloadCid}, payloadBytes: ${payloadBytes}, revealNonce: ${revealNonce}, rngSeedShare: ${rngSeedShare}, NOTE: ${NOTE}}';
+    return 'ORDPayload{targetEntityId: ${targetEntityId}, secondaryTargetId: ${secondaryTargetId}, payloadStandard: ${payloadStandard}, payloadCid: ${payloadCid}, payloadBytes: ${payloadBytes}, revealNonce: ${revealNonce}, rngSeedShare: ${rngSeedShare}, NOTE: ${NOTE}, STANCE: ${STANCE}, nuclearAuthorized: ${nuclearAuthorized}, waypointLatDeg: ${waypointLatDeg}, waypointLonDeg: ${waypointLonDeg}, waypointAltM: ${waypointAltM}, patrolRadiusM: ${patrolRadiusM}, weaponSlot: ${weaponSlot}}';
   }
 }
 
@@ -166,7 +235,7 @@ class ORDPayloadBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(8);
+    fbBuilder.startTable(15);
   }
 
   int addTargetEntityIdOffset(int? offset) {
@@ -201,6 +270,34 @@ class ORDPayloadBuilder {
     fbBuilder.addOffset(7, offset);
     return fbBuilder.offset;
   }
+  int addStance(ordTacticalStance? STANCE) {
+    fbBuilder.addInt8(8, STANCE?.value);
+    return fbBuilder.offset;
+  }
+  int addNuclearAuthorized(bool? NUCLEAR_AUTHORIZED) {
+    fbBuilder.addBool(9, NUCLEAR_AUTHORIZED);
+    return fbBuilder.offset;
+  }
+  int addWaypointLatDeg(double? WAYPOINT_LAT_DEG) {
+    fbBuilder.addFloat64(10, WAYPOINT_LAT_DEG);
+    return fbBuilder.offset;
+  }
+  int addWaypointLonDeg(double? WAYPOINT_LON_DEG) {
+    fbBuilder.addFloat64(11, WAYPOINT_LON_DEG);
+    return fbBuilder.offset;
+  }
+  int addWaypointAltM(double? WAYPOINT_ALT_M) {
+    fbBuilder.addFloat64(12, WAYPOINT_ALT_M);
+    return fbBuilder.offset;
+  }
+  int addPatrolRadiusM(double? PATROL_RADIUS_M) {
+    fbBuilder.addFloat64(13, PATROL_RADIUS_M);
+    return fbBuilder.offset;
+  }
+  int addWeaponSlot(int? WEAPON_SLOT) {
+    fbBuilder.addInt16(14, WEAPON_SLOT);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -216,6 +313,13 @@ class ORDPayloadObjectBuilder extends fb.ObjectBuilder {
   final List<int>? _REVEAL_NONCE;
   final List<int>? _RNG_SEED_SHARE;
   final String? _NOTE;
+  final ordTacticalStance? _STANCE;
+  final bool? _NUCLEAR_AUTHORIZED;
+  final double? _WAYPOINT_LAT_DEG;
+  final double? _WAYPOINT_LON_DEG;
+  final double? _WAYPOINT_ALT_M;
+  final double? _PATROL_RADIUS_M;
+  final int? _WEAPON_SLOT;
 
   ORDPayloadObjectBuilder({
     String? TARGET_ENTITY_ID,
@@ -233,6 +337,19 @@ class ORDPayloadObjectBuilder extends fb.ObjectBuilder {
     List<int>? RNG_SEED_SHARE,
     List<int>? rngSeedShare,
     String? NOTE,
+    ordTacticalStance? STANCE,
+    bool? NUCLEAR_AUTHORIZED,
+    bool? nuclearAuthorized,
+    double? WAYPOINT_LAT_DEG,
+    double? waypointLatDeg,
+    double? WAYPOINT_LON_DEG,
+    double? waypointLonDeg,
+    double? WAYPOINT_ALT_M,
+    double? waypointAltM,
+    double? PATROL_RADIUS_M,
+    double? patrolRadiusM,
+    int? WEAPON_SLOT,
+    int? weaponSlot,
   })
       : _TARGET_ENTITY_ID = targetEntityId ?? TARGET_ENTITY_ID,
         _SECONDARY_TARGET_ID = secondaryTargetId ?? SECONDARY_TARGET_ID,
@@ -241,7 +358,14 @@ class ORDPayloadObjectBuilder extends fb.ObjectBuilder {
         _PAYLOAD_BYTES = payloadBytes ?? PAYLOAD_BYTES,
         _REVEAL_NONCE = revealNonce ?? REVEAL_NONCE,
         _RNG_SEED_SHARE = rngSeedShare ?? RNG_SEED_SHARE,
-        _NOTE = NOTE;
+        _NOTE = NOTE,
+        _STANCE = STANCE,
+        _NUCLEAR_AUTHORIZED = nuclearAuthorized ?? NUCLEAR_AUTHORIZED,
+        _WAYPOINT_LAT_DEG = waypointLatDeg ?? WAYPOINT_LAT_DEG,
+        _WAYPOINT_LON_DEG = waypointLonDeg ?? WAYPOINT_LON_DEG,
+        _WAYPOINT_ALT_M = waypointAltM ?? WAYPOINT_ALT_M,
+        _PATROL_RADIUS_M = patrolRadiusM ?? PATROL_RADIUS_M,
+        _WEAPON_SLOT = weaponSlot ?? WEAPON_SLOT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -262,7 +386,7 @@ class ORDPayloadObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListUint8(_RNG_SEED_SHARE!);
     final int? NOTEOffset = _NOTE == null ? null
         : fbBuilder.writeString(_NOTE!);
-    fbBuilder.startTable(8);
+    fbBuilder.startTable(15);
     fbBuilder.addOffset(0, TARGET_ENTITY_IDOffset);
     fbBuilder.addOffset(1, SECONDARY_TARGET_IDOffset);
     fbBuilder.addOffset(2, PAYLOAD_STANDARDOffset);
@@ -271,6 +395,13 @@ class ORDPayloadObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(5, REVEAL_NONCEOffset);
     fbBuilder.addOffset(6, RNG_SEED_SHAREOffset);
     fbBuilder.addOffset(7, NOTEOffset);
+    fbBuilder.addInt8(8, _STANCE?.value);
+    fbBuilder.addBool(9, _NUCLEAR_AUTHORIZED);
+    fbBuilder.addFloat64(10, _WAYPOINT_LAT_DEG);
+    fbBuilder.addFloat64(11, _WAYPOINT_LON_DEG);
+    fbBuilder.addFloat64(12, _WAYPOINT_ALT_M);
+    fbBuilder.addFloat64(13, _PATROL_RADIUS_M);
+    fbBuilder.addInt16(14, _WEAPON_SLOT);
     return fbBuilder.endTable();
   }
 

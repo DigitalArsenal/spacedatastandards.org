@@ -218,8 +218,52 @@ func (rcv *OPSRoePolicy) MutateRequireExecutionReceipt(n bool) bool {
 	return rcv.MutateREQUIRE_EXECUTION_RECEIPT(n)
 }
 
+/// Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized.
+func (rcv *OPSRoePolicy) ALLOW_NUCLEAR() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *OPSRoePolicy) AllowNuclear() bool {
+	return rcv.ALLOW_NUCLEAR()
+}
+
+/// Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized.
+func (rcv *OPSRoePolicy) MutateALLOW_NUCLEAR(n bool) bool {
+	return rcv._tab.MutateBoolSlot(20, n)
+}
+
+func (rcv *OPSRoePolicy) MutateAllowNuclear(n bool) bool {
+	return rcv.MutateALLOW_NUCLEAR(n)
+}
+
+/// Whether EVA ground trooper squads participate in surface engagements.
+func (rcv *OPSRoePolicy) ALLOW_GROUND_TROOPERS() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return true
+}
+
+func (rcv *OPSRoePolicy) AllowGroundTroopers() bool {
+	return rcv.ALLOW_GROUND_TROOPERS()
+}
+
+/// Whether EVA ground trooper squads participate in surface engagements.
+func (rcv *OPSRoePolicy) MutateALLOW_GROUND_TROOPERS(n bool) bool {
+	return rcv._tab.MutateBoolSlot(22, n)
+}
+
+func (rcv *OPSRoePolicy) MutateAllowGroundTroopers(n bool) bool {
+	return rcv.MutateALLOW_GROUND_TROOPERS(n)
+}
+
 func OPSRoePolicyStart(builder *flatbuffers.Builder) {
-	builder.StartObject(8)
+	builder.StartObject(10)
 }
 func OPSRoePolicyAddALLOW_KINETIC_DEBRIS(builder *flatbuffers.Builder, ALLOW_KINETIC_DEBRIS bool) {
 	builder.PrependBoolSlot(0, ALLOW_KINETIC_DEBRIS, true)
@@ -268,6 +312,18 @@ func OPSRoePolicyAddREQUIRE_EXECUTION_RECEIPT(builder *flatbuffers.Builder, REQU
 }
 func OPSRoePolicyAddRequireExecutionReceipt(builder *flatbuffers.Builder, REQUIRE_EXECUTION_RECEIPT bool) {
 	OPSRoePolicyAddREQUIRE_EXECUTION_RECEIPT(builder, REQUIRE_EXECUTION_RECEIPT)
+}
+func OPSRoePolicyAddALLOW_NUCLEAR(builder *flatbuffers.Builder, ALLOW_NUCLEAR bool) {
+	builder.PrependBoolSlot(8, ALLOW_NUCLEAR, false)
+}
+func OPSRoePolicyAddAllowNuclear(builder *flatbuffers.Builder, ALLOW_NUCLEAR bool) {
+	OPSRoePolicyAddALLOW_NUCLEAR(builder, ALLOW_NUCLEAR)
+}
+func OPSRoePolicyAddALLOW_GROUND_TROOPERS(builder *flatbuffers.Builder, ALLOW_GROUND_TROOPERS bool) {
+	builder.PrependBoolSlot(9, ALLOW_GROUND_TROOPERS, true)
+}
+func OPSRoePolicyAddAllowGroundTroopers(builder *flatbuffers.Builder, ALLOW_GROUND_TROOPERS bool) {
+	OPSRoePolicyAddALLOW_GROUND_TROOPERS(builder, ALLOW_GROUND_TROOPERS)
 }
 func OPSRoePolicyEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -1,5 +1,5 @@
-// Hash: 4bac01b007cab28e9fa61b3abaff459892c2dc2fbfd1d98c6d471c5613017db4
-// Version: 0.0.1
+// Hash: 0b012fae7dc8579d94e15a9a77c24d8402971339bee1bd7b4c1ac96b31d116da
+// Version: 0.0.2
 // -----------------------------------END_HEADER
 // Operational Session & Wargame Governance (OPS)
 // Canonical session manifest binding a shared 4D scenario ($SCN), one or more
@@ -71,6 +71,69 @@ enum opsFogMode : byte {
   OPTIMISTIC_COVERT_COMMIT = 3
 }
 
+/// Multi-domain battle scenario arena class. Append new values only.
+enum opsBattleArena : byte {
+  UNSPECIFIED = 0,
+  SPACE_VS_SPACE = 1,
+  GROUND_VS_GROUND = 2,
+  GROUND_VS_SPACE = 3
+}
+
+/// Objective evaluation category for a bounded engagement scenario. Append new values only.
+enum opsObjectiveKind : byte {
+  UNSPECIFIED = 0,
+  DESTROY_ENTITY = 1,
+  DISABLE_ENTITY = 2,
+  PROTECT_ENTITY = 3,
+  HOLD_REGION = 4,
+  DENY_LAUNCH = 5,
+  INTERCEPT_BEFORE_EPOCH = 6,
+  KEEP_POWER_ONLINE = 7
+}
+
+/// Live evaluation state of one scenario objective. Append new values only.
+enum opsObjectiveState : byte {
+  PENDING = 0,
+  IN_PROGRESS = 1,
+  ACHIEVED = 2,
+  FAILED = 3
+}
+
+/// Overall engagement outcome for a bounded battle scenario. Append new values only.
+enum opsMatchOutcome : byte {
+  IN_PROGRESS = 0,
+  BLUE_VICTORY = 1,
+  RED_VICTORY = 2,
+  DRAW = 3,
+  ABORTED = 4
+}
+
+/// Structured victory or defeat objective tracked during an $OPS engagement.
+table OPSObjective {
+  /// Stable objective identifier within the scenario.
+  OBJECTIVE_ID: string;
+  /// Faction that owns this objective ($OPS.FACTIONS[].FACTION_ID).
+  FACTION_ID: string;
+  /// Evaluation rule kind.
+  KIND: opsObjectiveKind = UNSPECIFIED;
+  /// Current evaluation state.
+  STATE: opsObjectiveState = PENDING;
+  /// Canonical target entity or site identifier evaluated by this objective.
+  TARGET_ENTITY_ID: string;
+  /// True when required for victory (false for secondary bonus objective).
+  IS_PRIMARY: bool = true;
+  /// Current completion progress in basis points [0..10000].
+  PROGRESS_BPS: uint16 = 0;
+  /// Required completion threshold in basis points [0..10000].
+  THRESHOLD_BPS: uint16 = 10000;
+  /// Optional deadline epoch in milliseconds since Unix epoch (TAI; 0 = no deadline).
+  DEADLINE_EPOCH_TAI_MS: int64 = 0;
+  /// Short human-readable objective title.
+  LABEL: string;
+  /// Human-readable status detail.
+  DETAIL: string;
+}
+
 /// Role assignment for one member within a faction.
 table OPSMemberRole {
   /// Member signing public key hex (matches $SRM / $EPM).
@@ -131,6 +194,10 @@ table OPSRoePolicy {
   TRAFFIC_PADDING_BYTES: uint32 = 0;
   /// True when every turn's deterministic adjudication requires a signed $XRC execution receipt.
   REQUIRE_EXECUTION_RECEIPT: bool = true;
+  /// Whether tactical or strategic nuclear weapons ($BLT / $WPN nuclear warheads) are authorized.
+  ALLOW_NUCLEAR: bool = false;
+  /// Whether EVA ground trooper squads participate in surface engagements.
+  ALLOW_GROUND_TROOPERS: bool = true;
 }
 
 /// Operational Session & Wargame Governance ($OPS)
@@ -187,6 +254,14 @@ table OPS {
   ROE_POLICY: OPSRoePolicy;
   /// Signature over "$OPS\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
   SIGNATURE: [ubyte];
+  /// Multi-domain battle arena classification for bounded tactical engagements.
+  ARENA: opsBattleArena = UNSPECIFIED;
+  /// Overall match outcome once victory/defeat criteria resolve.
+  MATCH_OUTCOME: opsMatchOutcome = IN_PROGRESS;
+  /// Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw).
+  WINNER_FACTION_ID: string;
+  /// Structured victory/defeat objectives evaluated during this engagement.
+  OBJECTIVES: [OPSObjective];
 }
 
 root_type OPS;

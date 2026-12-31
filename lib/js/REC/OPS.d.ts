@@ -1,8 +1,11 @@
 import * as flatbuffers from 'flatbuffers';
 import { OPSEntityControl, OPSEntityControlT } from './OPSEntityControl.js';
 import { OPSFaction, OPSFactionT } from './OPSFaction.js';
+import { OPSObjective, OPSObjectiveT } from './OPSObjective.js';
 import { OPSRoePolicy, OPSRoePolicyT } from './OPSRoePolicy.js';
+import { opsBattleArena } from './opsBattleArena.js';
 import { opsFogMode } from './opsFogMode.js';
+import { opsMatchOutcome } from './opsMatchOutcome.js';
 import { opsMode } from './opsMode.js';
 /**
  * Operational Session & Wargame Governance ($OPS)
@@ -135,6 +138,24 @@ export declare class OPS implements flatbuffers.IUnpackableObject<OPST> {
     SIGNATURE(index: number): number | null;
     signatureLength(): number;
     signatureArray(): Uint8Array | null;
+    /**
+     * Multi-domain battle arena classification for bounded tactical engagements.
+     */
+    ARENA(): opsBattleArena;
+    /**
+     * Overall match outcome once victory/defeat criteria resolve.
+     */
+    MATCH_OUTCOME(): opsMatchOutcome;
+    /**
+     * Winning faction identifier once MATCH_OUTCOME resolves (empty while in progress or draw).
+     */
+    WINNER_FACTION_ID(): string | null;
+    WINNER_FACTION_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Structured victory/defeat objectives evaluated during this engagement.
+     */
+    OBJECTIVES(index: number, obj?: OPSObjective): OPSObjective | null;
+    objectivesLength(): number;
     static startOPS(builder: flatbuffers.Builder): void;
     static addSessionId(builder: flatbuffers.Builder, SESSION_IDOffset: flatbuffers.Offset): void;
     static addPrevSessionCid(builder: flatbuffers.Builder, PREV_SESSION_CIDOffset: flatbuffers.Offset): void;
@@ -170,6 +191,12 @@ export declare class OPS implements flatbuffers.IUnpackableObject<OPST> {
     static addSignature(builder: flatbuffers.Builder, SIGNATUREOffset: flatbuffers.Offset): void;
     static createSignatureVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startSignatureVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addArena(builder: flatbuffers.Builder, ARENA: opsBattleArena): void;
+    static addMatchOutcome(builder: flatbuffers.Builder, MATCH_OUTCOME: opsMatchOutcome): void;
+    static addWinnerFactionId(builder: flatbuffers.Builder, WINNER_FACTION_IDOffset: flatbuffers.Offset): void;
+    static addObjectives(builder: flatbuffers.Builder, OBJECTIVESOffset: flatbuffers.Offset): void;
+    static createObjectivesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startObjectivesVector(builder: flatbuffers.Builder, numElems: number): void;
     static endOPS(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishOPSBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedOPSBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -203,7 +230,11 @@ export declare class OPST implements flatbuffers.IGeneratedObject {
     ENTITY_CONTROLS: (OPSEntityControlT)[];
     ROE_POLICY: OPSRoePolicyT | null;
     SIGNATURE: (number)[];
-    constructor(SESSION_ID?: string | Uint8Array | null, PREV_SESSION_CID?: string | Uint8Array | null, ROOT_ROOM_ID?: string | Uint8Array | null, SCENARIO_CID?: string | Uint8Array | null, MODE?: opsMode, FOG_MODE?: opsFogMode, CLOCK_AUTHORITY_PUBKEY?: string | Uint8Array | null, TURN_DURATION_S?: number, LOOKAHEAD_S?: number, REVISION_SEQ?: bigint, CREATED_AT?: bigint, UPDATED_AT?: bigint, RECORDING_ENABLED?: boolean, CLOSED?: boolean, NOTIONAL?: boolean, SIGNER_PUBKEY?: string | Uint8Array | null, SIGNATURE_ALGORITHM?: string | Uint8Array | null, TITLE?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, REFEREE_PUBKEYS?: (string)[], ADJUDICATION_MODULE_ID?: string | Uint8Array | null, ADJUDICATION_WASM_SHA256?: string | Uint8Array | null, FACTIONS?: (OPSFactionT)[], ENTITY_CONTROLS?: (OPSEntityControlT)[], ROE_POLICY?: OPSRoePolicyT | null, SIGNATURE?: (number)[]);
+    ARENA: opsBattleArena;
+    MATCH_OUTCOME: opsMatchOutcome;
+    WINNER_FACTION_ID: string | Uint8Array | null;
+    OBJECTIVES: (OPSObjectiveT)[];
+    constructor(SESSION_ID?: string | Uint8Array | null, PREV_SESSION_CID?: string | Uint8Array | null, ROOT_ROOM_ID?: string | Uint8Array | null, SCENARIO_CID?: string | Uint8Array | null, MODE?: opsMode, FOG_MODE?: opsFogMode, CLOCK_AUTHORITY_PUBKEY?: string | Uint8Array | null, TURN_DURATION_S?: number, LOOKAHEAD_S?: number, REVISION_SEQ?: bigint, CREATED_AT?: bigint, UPDATED_AT?: bigint, RECORDING_ENABLED?: boolean, CLOSED?: boolean, NOTIONAL?: boolean, SIGNER_PUBKEY?: string | Uint8Array | null, SIGNATURE_ALGORITHM?: string | Uint8Array | null, TITLE?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, REFEREE_PUBKEYS?: (string)[], ADJUDICATION_MODULE_ID?: string | Uint8Array | null, ADJUDICATION_WASM_SHA256?: string | Uint8Array | null, FACTIONS?: (OPSFactionT)[], ENTITY_CONTROLS?: (OPSEntityControlT)[], ROE_POLICY?: OPSRoePolicyT | null, SIGNATURE?: (number)[], ARENA?: opsBattleArena, MATCH_OUTCOME?: opsMatchOutcome, WINNER_FACTION_ID?: string | Uint8Array | null, OBJECTIVES?: (OPSObjectiveT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=OPS.d.ts.map

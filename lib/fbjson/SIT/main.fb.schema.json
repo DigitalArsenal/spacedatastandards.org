@@ -1175,7 +1175,12 @@
         "AIRBASE",
         "MISSILE_GARRISON",
         "ABM_DEFENSE_SITE",
-        "NAVAL_BASE"
+        "NAVAL_BASE",
+        "MASS_DRIVER",
+        "SOLAR_FIELD",
+        "FISSION_REACTOR",
+        "ISRU_PLANT",
+        "RADAR_DOME"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -1329,6 +1334,55 @@
         "NAVAL_BASE": {
           "value": 41,
           "description": "A military naval base or surface fleet port"
+        },
+        "MASS_DRIVER": {
+          "value": 42,
+          "description": "An electromagnetic mass driver launch track"
+        },
+        "SOLAR_FIELD": {
+          "value": 43,
+          "description": "A modular photovoltaic solar panel array field"
+        },
+        "FISSION_REACTOR": {
+          "value": 44,
+          "description": "A surface fission reactor and thermal radiator power station"
+        },
+        "ISRU_PLANT": {
+          "value": 45,
+          "description": "An in-situ resource utilization propellant production and cryo storage plant"
+        },
+        "RADAR_DOME": {
+          "value": 46,
+          "description": "A phased-array radar tracking or deep-space communications dome"
+        }
+      }
+    },
+    "sitDependencyKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "POWER_BUS",
+        "COMMS_UPLINK",
+        "PROPELLANT_FEED",
+        "FIRE_CONTROL_TRACK"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "POWER_BUS": {
+          "value": 1
+        },
+        "COMMS_UPLINK": {
+          "value": 2
+        },
+        "PROPELLANT_FEED": {
+          "value": 3
+        },
+        "FIRE_CONTROL_TRACK": {
+          "value": 4
         }
       }
     },
@@ -3164,6 +3218,54 @@
       },
       "additionalProperties": false
     },
+    "SITDependencyLink": {
+      "type": "object",
+      "description": "Directed operational dependency from this site onto another infrastructure site.",
+      "properties": {
+        "PROVIDER_SITE_ID": {
+          "type": "string",
+          "description": "Canonical site identifier ($SIT.ID) of the upstream provider facility.",
+          "x-flatbuffer-type": "string"
+        },
+        "DEPENDENCY_KIND": {
+          "$ref": "#/definitions/sitDependencyKind",
+          "description": "Functional link class.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "POWER_BUS": {
+              "value": 1
+            },
+            "COMMS_UPLINK": {
+              "value": 2
+            },
+            "PROPELLANT_FEED": {
+              "value": 3
+            },
+            "FIRE_CONTROL_TRACK": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "POWER_BUS"
+        },
+        "MIN_POWER_KW": {
+          "type": "number",
+          "description": "Minimum required electrical power from this provider in kW (NaN when not power-bound).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "REQUIRED_FOR_OPS": {
+          "type": "boolean",
+          "description": "True when losing this provider disables or degrades primary operations.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        }
+      },
+      "additionalProperties": false
+    },
     "SITCitation": {
       "type": "object",
       "description": "Where one statement about a site was read: the source, the record, the\nversion of the record and the field the statement came from.",
@@ -3980,6 +4082,26 @@
             "NAVAL_BASE": {
               "value": 41,
               "description": "A military naval base or surface fleet port"
+            },
+            "MASS_DRIVER": {
+              "value": 42,
+              "description": "An electromagnetic mass driver launch track"
+            },
+            "SOLAR_FIELD": {
+              "value": 43,
+              "description": "A modular photovoltaic solar panel array field"
+            },
+            "FISSION_REACTOR": {
+              "value": 44,
+              "description": "A surface fission reactor and thermal radiator power station"
+            },
+            "ISRU_PLANT": {
+              "value": 45,
+              "description": "An in-situ resource utilization propellant production and cryo storage plant"
+            },
+            "RADAR_DOME": {
+              "value": 46,
+              "description": "A phased-array radar tracking or deep-space communications dome"
             }
           }
         },
@@ -4303,6 +4425,26 @@
           "$ref": "#/definitions/SITLaunchPadSpec",
           "description": "Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.",
           "x-flatbuffer-type": "SITLaunchPadSpec"
+        },
+        "POWER_OUTPUT_KW": {
+          "type": "number",
+          "description": "Rated electrical power generation capacity in kW (NaN when not a power source or not stated).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "POWER_DEMAND_KW": {
+          "type": "number",
+          "description": "Nominal electrical power demand required for full operation in kW (NaN when not stated).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DEPENDENCY_LINKS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SITDependencyLink"
+          },
+          "description": "Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.",
+          "x-flatbuffer-type": "[SITDependencyLink]"
         }
       },
       "additionalProperties": false

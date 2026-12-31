@@ -64,5 +64,25 @@ export enum ordKind {
   /**
    * Cancellation or revocation of a previously submitted unexecuted order.
    */
-  CANCEL_ORDER = 11
+  CANCEL_ORDER = 11,
+
+  /**
+   * Tactical unit movement command to a designated surface or orbital waypoint.
+   */
+  UNIT_MOVE = 12,
+
+  /**
+   * Tactical unit hold-position or station-keeping command.
+   */
+  UNIT_HOLD = 13,
+
+  /**
+   * Tactical unit area-patrol command around a waypoint.
+   */
+  UNIT_PATROL = 14,
+
+  /**
+   * Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
+   */
+  UNIT_FIRE_MISSION = 15
 }

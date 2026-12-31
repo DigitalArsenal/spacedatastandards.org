@@ -52,7 +52,12 @@ enum SiteType {
   AIRBASE(38),
   MISSILE_GARRISON(39),
   ABM_DEFENSE_SITE(40),
-  NAVAL_BASE(41);
+  NAVAL_BASE(41),
+  MASS_DRIVER(42),
+  SOLAR_FIELD(43),
+  FISSION_REACTOR(44),
+  ISRU_PLANT(45),
+  RADAR_DOME(46);
 
   final int value;
   const SiteType(this.value);
@@ -101,6 +106,11 @@ enum SiteType {
       case 39: return SiteType.MISSILE_GARRISON;
       case 40: return SiteType.ABM_DEFENSE_SITE;
       case 41: return SiteType.NAVAL_BASE;
+      case 42: return SiteType.MASS_DRIVER;
+      case 43: return SiteType.SOLAR_FIELD;
+      case 44: return SiteType.FISSION_REACTOR;
+      case 45: return SiteType.ISRU_PLANT;
+      case 46: return SiteType.RADAR_DOME;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -109,7 +119,7 @@ enum SiteType {
       value == null ? null : SiteType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 41;
+  static const int maxValue = 46;
   static const fb.Reader<SiteType> reader = _SiteTypeReader();
 }
 
@@ -122,6 +132,48 @@ class _SiteTypeReader extends fb.Reader<SiteType> {
   @override
   SiteType read(fb.BufferContext bc, int offset) =>
       SiteType.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Functional infrastructure dependency class linking a consumer site to a provider site.
+///  Append new values only.
+enum sitDependencyKind {
+  UNSPECIFIED(0),
+  POWER_BUS(1),
+  COMMS_UPLINK(2),
+  PROPELLANT_FEED(3),
+  FIRE_CONTROL_TRACK(4);
+
+  final int value;
+  const sitDependencyKind(this.value);
+
+  factory sitDependencyKind.fromValue(int value) {
+    switch (value) {
+      case 0: return sitDependencyKind.UNSPECIFIED;
+      case 1: return sitDependencyKind.POWER_BUS;
+      case 2: return sitDependencyKind.COMMS_UPLINK;
+      case 3: return sitDependencyKind.PROPELLANT_FEED;
+      case 4: return sitDependencyKind.FIRE_CONTROL_TRACK;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static sitDependencyKind? _createOrNull(int? value) =>
+      value == null ? null : sitDependencyKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<sitDependencyKind> reader = _sitDependencyKindReader();
+}
+
+class _sitDependencyKindReader extends fb.Reader<sitDependencyKind> {
+  const _sitDependencyKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  sitDependencyKind read(fb.BufferContext bc, int offset) =>
+      sitDependencyKind.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  Where a site stands in its life. IAEA PRIS/RRDB terms; compatible with the
@@ -389,6 +441,119 @@ class _SiteMobilityTypeReader extends fb.Reader<SiteMobilityType> {
       SiteMobilityType.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Directed operational dependency from this site onto another infrastructure site.
+class SITDependencyLink {
+  SITDependencyLink._(this._bc, this._bcOffset);
+  factory SITDependencyLink(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SITDependencyLink> reader = _SITDependencyLinkReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Canonical site identifier ($SIT.ID) of the upstream provider facility.
+  String? get PROVIDER_SITE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get providerSiteId => PROVIDER_SITE_ID;
+  ///  Functional link class.
+  sitDependencyKind get DEPENDENCY_KIND => sitDependencyKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 1));
+  sitDependencyKind get dependencyKind => DEPENDENCY_KIND;
+  ///  Minimum required electrical power from this provider in kW (NaN when not power-bound).
+  double get MIN_POWER_KW => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get minPowerKw => MIN_POWER_KW;
+  ///  True when losing this provider disables or degrades primary operations.
+  bool get REQUIRED_FOR_OPS => const fb.BoolReader().vTableGet(_bc, _bcOffset, 10, true);
+  bool get requiredForOps => REQUIRED_FOR_OPS;
+
+  @override
+  String toString() {
+    return 'SITDependencyLink{providerSiteId: ${providerSiteId}, dependencyKind: ${dependencyKind}, minPowerKw: ${minPowerKw}, requiredForOps: ${requiredForOps}}';
+  }
+}
+
+class _SITDependencyLinkReader extends fb.TableReader<SITDependencyLink> {
+  const _SITDependencyLinkReader();
+
+  @override
+  SITDependencyLink createObject(fb.BufferContext bc, int offset) =>
+    SITDependencyLink._(bc, offset);
+}
+
+class SITDependencyLinkBuilder {
+  SITDependencyLinkBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(4);
+  }
+
+  int addProviderSiteIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addDependencyKind(sitDependencyKind? DEPENDENCY_KIND) {
+    fbBuilder.addInt8(1, DEPENDENCY_KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addMinPowerKw(double? MIN_POWER_KW) {
+    fbBuilder.addFloat64(2, MIN_POWER_KW);
+    return fbBuilder.offset;
+  }
+  int addRequiredForOps(bool? REQUIRED_FOR_OPS) {
+    fbBuilder.addBool(3, REQUIRED_FOR_OPS);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SITDependencyLinkObjectBuilder extends fb.ObjectBuilder {
+  final String? _PROVIDER_SITE_ID;
+  final sitDependencyKind? _DEPENDENCY_KIND;
+  final double? _MIN_POWER_KW;
+  final bool? _REQUIRED_FOR_OPS;
+
+  SITDependencyLinkObjectBuilder({
+    String? PROVIDER_SITE_ID,
+    String? providerSiteId,
+    sitDependencyKind? DEPENDENCY_KIND,
+    sitDependencyKind? dependencyKind,
+    double? MIN_POWER_KW,
+    double? minPowerKw,
+    bool? REQUIRED_FOR_OPS,
+    bool? requiredForOps,
+  })
+      : _PROVIDER_SITE_ID = providerSiteId ?? PROVIDER_SITE_ID,
+        _DEPENDENCY_KIND = dependencyKind ?? DEPENDENCY_KIND,
+        _MIN_POWER_KW = minPowerKw ?? MIN_POWER_KW,
+        _REQUIRED_FOR_OPS = requiredForOps ?? REQUIRED_FOR_OPS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? PROVIDER_SITE_IDOffset = _PROVIDER_SITE_ID == null ? null
+        : fbBuilder.writeString(_PROVIDER_SITE_ID!);
+    fbBuilder.startTable(4);
+    fbBuilder.addOffset(0, PROVIDER_SITE_IDOffset);
+    fbBuilder.addInt8(1, _DEPENDENCY_KIND?.value);
+    fbBuilder.addFloat64(2, _MIN_POWER_KW);
+    fbBuilder.addBool(3, _REQUIRED_FOR_OPS);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Where one statement about a site was read: the source, the record, the
 ///  version of the record and the field the statement came from.
 class SITCitation {
@@ -2137,10 +2302,19 @@ class SIT {
   ///  Orbital launch pad geometry, clamp, tower, deluge, and corridor parameters.
   SITLaunchPadSpec? get LAUNCH_PAD_SPEC => SITLaunchPadSpec.reader.vTableGetNullable(_bc, _bcOffset, 100);
   SITLaunchPadSpec? get launchPadSpec => LAUNCH_PAD_SPEC;
+  ///  Rated electrical power generation capacity in kW (NaN when not a power source or not stated).
+  double get POWER_OUTPUT_KW => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 102, double.nan);
+  double get powerOutputKw => POWER_OUTPUT_KW;
+  ///  Nominal electrical power demand required for full operation in kW (NaN when not stated).
+  double get POWER_DEMAND_KW => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 104, double.nan);
+  double get powerDemandKw => POWER_DEMAND_KW;
+  ///  Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
+  List<SITDependencyLink>? get DEPENDENCY_LINKS => const fb.ListReader<SITDependencyLink>(SITDependencyLink.reader).vTableGetNullable(_bc, _bcOffset, 106);
+  List<SITDependencyLink>? get dependencyLinks => DEPENDENCY_LINKS;
 
   @override
   String toString() {
-    return 'SIT{ID: ${ID}, NAME: ${NAME}, ABBREVIATION: ${ABBREVIATION}, siteType: ${siteType}, CATCODE: ${CATCODE}, NETWORK: ${NETWORK}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, GEOMETRY: ${GEOMETRY}, centerPointGeometry: ${centerPointGeometry}, CLASSIFICATION: ${CLASSIFICATION}, ctrId: ${ctrId}, createdBy: ${createdBy}, DESCRIPTION: ${DESCRIPTION}, modelUrl: ${modelUrl}, SOURCE: ${SOURCE}, TASKABLE: ${TASKABLE}, operationalStatus: ${operationalStatus}, establishmentDate: ${establishmentDate}, contactInfo: ${contactInfo}, environmentalImpact: ${environmentalImpact}, accessibilityInfra: ${accessibilityInfra}, integratedDevices: ${integratedDevices}, lifecycleStatus: ${lifecycleStatus}, lifecycleStatusDate: ${lifecycleStatusDate}, statusVerifiedAt: ${statusVerifiedAt}, statusEvidence: ${statusEvidence}, siteKind: ${siteKind}, descriptionLanguage: ${descriptionLanguage}, descriptionCitation: ${descriptionCitation}, positionCitation: ${positionCitation}, externalReferences: ${externalReferences}, PARTIES: ${PARTIES}, QUANTITIES: ${QUANTITIES}, PROVENANCE: ${PROVENANCE}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, MISSION: ${MISSION}, eventEpoch: ${eventEpoch}, dryDockSpec: ${dryDockSpec}, integrationBayCount: ${integrationBayCount}, rectennaReceiver: ${rectennaReceiver}, mobilityType: ${mobilityType}, offshoreConstraints: ${offshoreConstraints}, arrayElementCount: ${arrayElementCount}, maxSubarrayCount: ${maxSubarrayCount}, assetInventory: ${assetInventory}, launchPadSpec: ${launchPadSpec}}';
+    return 'SIT{ID: ${ID}, NAME: ${NAME}, ABBREVIATION: ${ABBREVIATION}, siteType: ${siteType}, CATCODE: ${CATCODE}, NETWORK: ${NETWORK}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, GEOMETRY: ${GEOMETRY}, centerPointGeometry: ${centerPointGeometry}, CLASSIFICATION: ${CLASSIFICATION}, ctrId: ${ctrId}, createdBy: ${createdBy}, DESCRIPTION: ${DESCRIPTION}, modelUrl: ${modelUrl}, SOURCE: ${SOURCE}, TASKABLE: ${TASKABLE}, operationalStatus: ${operationalStatus}, establishmentDate: ${establishmentDate}, contactInfo: ${contactInfo}, environmentalImpact: ${environmentalImpact}, accessibilityInfra: ${accessibilityInfra}, integratedDevices: ${integratedDevices}, lifecycleStatus: ${lifecycleStatus}, lifecycleStatusDate: ${lifecycleStatusDate}, statusVerifiedAt: ${statusVerifiedAt}, statusEvidence: ${statusEvidence}, siteKind: ${siteKind}, descriptionLanguage: ${descriptionLanguage}, descriptionCitation: ${descriptionCitation}, positionCitation: ${positionCitation}, externalReferences: ${externalReferences}, PARTIES: ${PARTIES}, QUANTITIES: ${QUANTITIES}, PROVENANCE: ${PROVENANCE}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, MISSION: ${MISSION}, eventEpoch: ${eventEpoch}, dryDockSpec: ${dryDockSpec}, integrationBayCount: ${integrationBayCount}, rectennaReceiver: ${rectennaReceiver}, mobilityType: ${mobilityType}, offshoreConstraints: ${offshoreConstraints}, arrayElementCount: ${arrayElementCount}, maxSubarrayCount: ${maxSubarrayCount}, assetInventory: ${assetInventory}, launchPadSpec: ${launchPadSpec}, powerOutputKw: ${powerOutputKw}, powerDemandKw: ${powerDemandKw}, dependencyLinks: ${dependencyLinks}}';
   }
 }
 
@@ -2158,7 +2332,7 @@ class SITBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(49);
+    fbBuilder.startTable(52);
   }
 
   int addIdOffset(int? offset) {
@@ -2357,6 +2531,18 @@ class SITBuilder {
     fbBuilder.addOffset(48, offset);
     return fbBuilder.offset;
   }
+  int addPowerOutputKw(double? POWER_OUTPUT_KW) {
+    fbBuilder.addFloat64(49, POWER_OUTPUT_KW);
+    return fbBuilder.offset;
+  }
+  int addPowerDemandKw(double? POWER_DEMAND_KW) {
+    fbBuilder.addFloat64(50, POWER_DEMAND_KW);
+    return fbBuilder.offset;
+  }
+  int addDependencyLinksOffset(int? offset) {
+    fbBuilder.addOffset(51, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2413,6 +2599,9 @@ class SITObjectBuilder extends fb.ObjectBuilder {
   final int? _MAX_SUBARRAY_COUNT;
   final List<SITAssetInventoryObjectBuilder>? _ASSET_INVENTORY;
   final SITLaunchPadSpecObjectBuilder? _LAUNCH_PAD_SPEC;
+  final double? _POWER_OUTPUT_KW;
+  final double? _POWER_DEMAND_KW;
+  final List<SITDependencyLinkObjectBuilder>? _DEPENDENCY_LINKS;
 
   SITObjectBuilder({
     String? ID,
@@ -2496,6 +2685,12 @@ class SITObjectBuilder extends fb.ObjectBuilder {
     List<SITAssetInventoryObjectBuilder>? assetInventory,
     SITLaunchPadSpecObjectBuilder? LAUNCH_PAD_SPEC,
     SITLaunchPadSpecObjectBuilder? launchPadSpec,
+    double? POWER_OUTPUT_KW,
+    double? powerOutputKw,
+    double? POWER_DEMAND_KW,
+    double? powerDemandKw,
+    List<SITDependencyLinkObjectBuilder>? DEPENDENCY_LINKS,
+    List<SITDependencyLinkObjectBuilder>? dependencyLinks,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -2545,7 +2740,10 @@ class SITObjectBuilder extends fb.ObjectBuilder {
         _ARRAY_ELEMENT_COUNT = arrayElementCount ?? ARRAY_ELEMENT_COUNT,
         _MAX_SUBARRAY_COUNT = maxSubarrayCount ?? MAX_SUBARRAY_COUNT,
         _ASSET_INVENTORY = assetInventory ?? ASSET_INVENTORY,
-        _LAUNCH_PAD_SPEC = launchPadSpec ?? LAUNCH_PAD_SPEC;
+        _LAUNCH_PAD_SPEC = launchPadSpec ?? LAUNCH_PAD_SPEC,
+        _POWER_OUTPUT_KW = powerOutputKw ?? POWER_OUTPUT_KW,
+        _POWER_DEMAND_KW = powerDemandKw ?? POWER_DEMAND_KW,
+        _DEPENDENCY_LINKS = dependencyLinks ?? DEPENDENCY_LINKS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2619,7 +2817,9 @@ class SITObjectBuilder extends fb.ObjectBuilder {
     final int? ASSET_INVENTORYOffset = _ASSET_INVENTORY == null ? null
         : fbBuilder.writeList(_ASSET_INVENTORY!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? LAUNCH_PAD_SPECOffset = _LAUNCH_PAD_SPEC?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(49);
+    final int? DEPENDENCY_LINKSOffset = _DEPENDENCY_LINKS == null ? null
+        : fbBuilder.writeList(_DEPENDENCY_LINKS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(52);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, ABBREVIATIONOffset);
@@ -2669,6 +2869,9 @@ class SITObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint16(46, _MAX_SUBARRAY_COUNT);
     fbBuilder.addOffset(47, ASSET_INVENTORYOffset);
     fbBuilder.addOffset(48, LAUNCH_PAD_SPECOffset);
+    fbBuilder.addFloat64(49, _POWER_OUTPUT_KW);
+    fbBuilder.addFloat64(50, _POWER_DEMAND_KW);
+    fbBuilder.addOffset(51, DEPENDENCY_LINKSOffset);
     return fbBuilder.endTable();
   }
 

@@ -17,6 +17,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../PVN/main_generated.h"
 #include "../RFM/main_generated.h"
 
+struct SITDependencyLink;
+struct SITDependencyLinkBuilder;
+
 struct SITCitation;
 struct SITCitationBuilder;
 
@@ -123,11 +126,21 @@ enum SiteType : int8_t {
   SiteType_ABM_DEFENSE_SITE = 40,
   /// A military naval base or surface fleet port
   SiteType_NAVAL_BASE = 41,
+  /// An electromagnetic mass driver launch track
+  SiteType_MASS_DRIVER = 42,
+  /// A modular photovoltaic solar panel array field
+  SiteType_SOLAR_FIELD = 43,
+  /// A surface fission reactor and thermal radiator power station
+  SiteType_FISSION_REACTOR = 44,
+  /// An in-situ resource utilization propellant production and cryo storage plant
+  SiteType_ISRU_PLANT = 45,
+  /// A phased-array radar tracking or deep-space communications dome
+  SiteType_RADAR_DOME = 46,
   SiteType_MIN = SiteType_LAUNCH_SITE,
-  SiteType_MAX = SiteType_NAVAL_BASE
+  SiteType_MAX = SiteType_RADAR_DOME
 };
 
-inline const SiteType (&EnumValuesSiteType())[42] {
+inline const SiteType (&EnumValuesSiteType())[47] {
   static const SiteType values[] = {
     SiteType_LAUNCH_SITE,
     SiteType_OBSERVATION_STATION,
@@ -170,13 +183,18 @@ inline const SiteType (&EnumValuesSiteType())[42] {
     SiteType_AIRBASE,
     SiteType_MISSILE_GARRISON,
     SiteType_ABM_DEFENSE_SITE,
-    SiteType_NAVAL_BASE
+    SiteType_NAVAL_BASE,
+    SiteType_MASS_DRIVER,
+    SiteType_SOLAR_FIELD,
+    SiteType_FISSION_REACTOR,
+    SiteType_ISRU_PLANT,
+    SiteType_RADAR_DOME
   };
   return values;
 }
 
 inline const char * const *EnumNamesSiteType() {
-  static const char * const names[43] = {
+  static const char * const names[48] = {
     "LAUNCH_SITE",
     "OBSERVATION_STATION",
     "HOBBYIST_OBSERVER",
@@ -219,15 +237,61 @@ inline const char * const *EnumNamesSiteType() {
     "MISSILE_GARRISON",
     "ABM_DEFENSE_SITE",
     "NAVAL_BASE",
+    "MASS_DRIVER",
+    "SOLAR_FIELD",
+    "FISSION_REACTOR",
+    "ISRU_PLANT",
+    "RADAR_DOME",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameSiteType(SiteType e) {
-  if (::flatbuffers::IsOutRange(e, SiteType_LAUNCH_SITE, SiteType_NAVAL_BASE)) return "";
+  if (::flatbuffers::IsOutRange(e, SiteType_LAUNCH_SITE, SiteType_RADAR_DOME)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesSiteType()[index];
+}
+
+/// Functional infrastructure dependency class linking a consumer site to a provider site.
+/// Append new values only.
+enum sitDependencyKind : int8_t {
+  sitDependencyKind_UNSPECIFIED = 0,
+  sitDependencyKind_POWER_BUS = 1,
+  sitDependencyKind_COMMS_UPLINK = 2,
+  sitDependencyKind_PROPELLANT_FEED = 3,
+  sitDependencyKind_FIRE_CONTROL_TRACK = 4,
+  sitDependencyKind_MIN = sitDependencyKind_UNSPECIFIED,
+  sitDependencyKind_MAX = sitDependencyKind_FIRE_CONTROL_TRACK
+};
+
+inline const sitDependencyKind (&EnumValuessitDependencyKind())[5] {
+  static const sitDependencyKind values[] = {
+    sitDependencyKind_UNSPECIFIED,
+    sitDependencyKind_POWER_BUS,
+    sitDependencyKind_COMMS_UPLINK,
+    sitDependencyKind_PROPELLANT_FEED,
+    sitDependencyKind_FIRE_CONTROL_TRACK
+  };
+  return values;
+}
+
+inline const char * const *EnumNamessitDependencyKind() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "POWER_BUS",
+    "COMMS_UPLINK",
+    "PROPELLANT_FEED",
+    "FIRE_CONTROL_TRACK",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamesitDependencyKind(sitDependencyKind e) {
+  if (::flatbuffers::IsOutRange(e, sitDependencyKind_UNSPECIFIED, sitDependencyKind_FIRE_CONTROL_TRACK)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamessitDependencyKind()[index];
 }
 
 /// Where a site stands in its life. IAEA PRIS/RRDB terms; compatible with the
@@ -536,6 +600,99 @@ inline const char *EnumNameSiteMobilityType(SiteMobilityType e) {
   if (::flatbuffers::IsOutRange(e, SiteMobilityType_FIXED, SiteMobilityType_AIR_LAUNCH)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesSiteMobilityType()[index];
+}
+
+/// Directed operational dependency from this site onto another infrastructure site.
+struct SITDependencyLink FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SITDependencyLinkBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_PROVIDER_SITE_ID = 4,
+    VT_DEPENDENCY_KIND = 6,
+    VT_MIN_POWER_KW = 8,
+    VT_REQUIRED_FOR_OPS = 10
+  };
+  /// Canonical site identifier ($SIT.ID) of the upstream provider facility.
+  const ::flatbuffers::String *PROVIDER_SITE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROVIDER_SITE_ID);
+  }
+  /// Functional link class.
+  sitDependencyKind DEPENDENCY_KIND() const {
+    return static_cast<sitDependencyKind>(GetField<int8_t>(VT_DEPENDENCY_KIND, 1));
+  }
+  /// Minimum required electrical power from this provider in kW (NaN when not power-bound).
+  double MIN_POWER_KW() const {
+    return GetField<double>(VT_MIN_POWER_KW, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// True when losing this provider disables or degrades primary operations.
+  bool REQUIRED_FOR_OPS() const {
+    return GetField<uint8_t>(VT_REQUIRED_FOR_OPS, 1) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_PROVIDER_SITE_ID) &&
+           verifier.VerifyString(PROVIDER_SITE_ID()) &&
+           VerifyField<int8_t>(verifier, VT_DEPENDENCY_KIND, 1) &&
+           VerifyField<double>(verifier, VT_MIN_POWER_KW, 8) &&
+           VerifyField<uint8_t>(verifier, VT_REQUIRED_FOR_OPS, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct SITDependencyLinkBuilder {
+  typedef SITDependencyLink Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_PROVIDER_SITE_ID(::flatbuffers::Offset<::flatbuffers::String> PROVIDER_SITE_ID) {
+    fbb_.AddOffset(SITDependencyLink::VT_PROVIDER_SITE_ID, PROVIDER_SITE_ID);
+  }
+  void add_DEPENDENCY_KIND(sitDependencyKind DEPENDENCY_KIND) {
+    fbb_.AddElement<int8_t>(SITDependencyLink::VT_DEPENDENCY_KIND, static_cast<int8_t>(DEPENDENCY_KIND), 1);
+  }
+  void add_MIN_POWER_KW(double MIN_POWER_KW) {
+    fbb_.AddElement<double>(SITDependencyLink::VT_MIN_POWER_KW, MIN_POWER_KW, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_REQUIRED_FOR_OPS(bool REQUIRED_FOR_OPS) {
+    fbb_.AddElement<uint8_t>(SITDependencyLink::VT_REQUIRED_FOR_OPS, static_cast<uint8_t>(REQUIRED_FOR_OPS), 1);
+  }
+  explicit SITDependencyLinkBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SITDependencyLink> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SITDependencyLink>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SITDependencyLink> CreateSITDependencyLink(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> PROVIDER_SITE_ID = 0,
+    sitDependencyKind DEPENDENCY_KIND = sitDependencyKind_POWER_BUS,
+    double MIN_POWER_KW = std::numeric_limits<double>::quiet_NaN(),
+    bool REQUIRED_FOR_OPS = true) {
+  SITDependencyLinkBuilder builder_(_fbb);
+  builder_.add_MIN_POWER_KW(MIN_POWER_KW);
+  builder_.add_PROVIDER_SITE_ID(PROVIDER_SITE_ID);
+  builder_.add_REQUIRED_FOR_OPS(REQUIRED_FOR_OPS);
+  builder_.add_DEPENDENCY_KIND(DEPENDENCY_KIND);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SITDependencyLink> CreateSITDependencyLinkDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *PROVIDER_SITE_ID = nullptr,
+    sitDependencyKind DEPENDENCY_KIND = sitDependencyKind_POWER_BUS,
+    double MIN_POWER_KW = std::numeric_limits<double>::quiet_NaN(),
+    bool REQUIRED_FOR_OPS = true) {
+  auto PROVIDER_SITE_ID__ = PROVIDER_SITE_ID ? _fbb.CreateString(PROVIDER_SITE_ID) : 0;
+  return CreateSITDependencyLink(
+      _fbb,
+      PROVIDER_SITE_ID__,
+      DEPENDENCY_KIND,
+      MIN_POWER_KW,
+      REQUIRED_FOR_OPS);
 }
 
 /// Where one statement about a site was read: the source, the record, the
@@ -1990,7 +2147,10 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ARRAY_ELEMENT_COUNT = 94,
     VT_MAX_SUBARRAY_COUNT = 96,
     VT_ASSET_INVENTORY = 98,
-    VT_LAUNCH_PAD_SPEC = 100
+    VT_LAUNCH_PAD_SPEC = 100,
+    VT_POWER_OUTPUT_KW = 102,
+    VT_POWER_DEMAND_KW = 104,
+    VT_DEPENDENCY_LINKS = 106
   };
   /// Unique identifier for the site, BE_NUMBER
   const ::flatbuffers::String *ID() const {
@@ -2208,6 +2368,18 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const SITLaunchPadSpec *LAUNCH_PAD_SPEC() const {
     return GetPointer<const SITLaunchPadSpec *>(VT_LAUNCH_PAD_SPEC);
   }
+  /// Rated electrical power generation capacity in kW (NaN when not a power source or not stated).
+  double POWER_OUTPUT_KW() const {
+    return GetField<double>(VT_POWER_OUTPUT_KW, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Nominal electrical power demand required for full operation in kW (NaN when not stated).
+  double POWER_DEMAND_KW() const {
+    return GetField<double>(VT_POWER_DEMAND_KW, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<SITDependencyLink>> *DEPENDENCY_LINKS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SITDependencyLink>> *>(VT_DEPENDENCY_LINKS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2305,6 +2477,11 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfTables(ASSET_INVENTORY()) &&
            VerifyOffset(verifier, VT_LAUNCH_PAD_SPEC) &&
            verifier.VerifyTable(LAUNCH_PAD_SPEC()) &&
+           VerifyField<double>(verifier, VT_POWER_OUTPUT_KW, 8) &&
+           VerifyField<double>(verifier, VT_POWER_DEMAND_KW, 8) &&
+           VerifyOffset(verifier, VT_DEPENDENCY_LINKS) &&
+           verifier.VerifyVector(DEPENDENCY_LINKS()) &&
+           verifier.VerifyVectorOfTables(DEPENDENCY_LINKS()) &&
            verifier.EndTable();
   }
 };
@@ -2460,6 +2637,15 @@ struct SITBuilder {
   void add_LAUNCH_PAD_SPEC(::flatbuffers::Offset<SITLaunchPadSpec> LAUNCH_PAD_SPEC) {
     fbb_.AddOffset(SIT::VT_LAUNCH_PAD_SPEC, LAUNCH_PAD_SPEC);
   }
+  void add_POWER_OUTPUT_KW(double POWER_OUTPUT_KW) {
+    fbb_.AddElement<double>(SIT::VT_POWER_OUTPUT_KW, POWER_OUTPUT_KW, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_POWER_DEMAND_KW(double POWER_DEMAND_KW) {
+    fbb_.AddElement<double>(SIT::VT_POWER_DEMAND_KW, POWER_DEMAND_KW, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DEPENDENCY_LINKS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SITDependencyLink>>> DEPENDENCY_LINKS) {
+    fbb_.AddOffset(SIT::VT_DEPENDENCY_LINKS, DEPENDENCY_LINKS);
+  }
   explicit SITBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2521,8 +2707,14 @@ inline ::flatbuffers::Offset<SIT> CreateSIT(
     uint32_t ARRAY_ELEMENT_COUNT = 0,
     uint16_t MAX_SUBARRAY_COUNT = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SITAssetInventory>>> ASSET_INVENTORY = 0,
-    ::flatbuffers::Offset<SITLaunchPadSpec> LAUNCH_PAD_SPEC = 0) {
+    ::flatbuffers::Offset<SITLaunchPadSpec> LAUNCH_PAD_SPEC = 0,
+    double POWER_OUTPUT_KW = std::numeric_limits<double>::quiet_NaN(),
+    double POWER_DEMAND_KW = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SITDependencyLink>>> DEPENDENCY_LINKS = 0) {
   SITBuilder builder_(_fbb);
+  builder_.add_POWER_DEMAND_KW(POWER_DEMAND_KW);
+  builder_.add_POWER_OUTPUT_KW(POWER_OUTPUT_KW);
+  builder_.add_DEPENDENCY_LINKS(DEPENDENCY_LINKS);
   builder_.add_LAUNCH_PAD_SPEC(LAUNCH_PAD_SPEC);
   builder_.add_ASSET_INVENTORY(ASSET_INVENTORY);
   builder_.add_ARRAY_ELEMENT_COUNT(ARRAY_ELEMENT_COUNT);
@@ -2625,7 +2817,10 @@ inline ::flatbuffers::Offset<SIT> CreateSITDirect(
     uint32_t ARRAY_ELEMENT_COUNT = 0,
     uint16_t MAX_SUBARRAY_COUNT = 0,
     const std::vector<::flatbuffers::Offset<SITAssetInventory>> *ASSET_INVENTORY = nullptr,
-    ::flatbuffers::Offset<SITLaunchPadSpec> LAUNCH_PAD_SPEC = 0) {
+    ::flatbuffers::Offset<SITLaunchPadSpec> LAUNCH_PAD_SPEC = 0,
+    double POWER_OUTPUT_KW = std::numeric_limits<double>::quiet_NaN(),
+    double POWER_DEMAND_KW = std::numeric_limits<double>::quiet_NaN(),
+    const std::vector<::flatbuffers::Offset<SITDependencyLink>> *DEPENDENCY_LINKS = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto ABBREVIATION__ = ABBREVIATION ? _fbb.CreateString(ABBREVIATION) : 0;
@@ -2656,6 +2851,7 @@ inline ::flatbuffers::Offset<SIT> CreateSITDirect(
   auto MISSION__ = MISSION ? _fbb.CreateString(MISSION) : 0;
   auto EVENT_EPOCH__ = EVENT_EPOCH ? _fbb.CreateString(EVENT_EPOCH) : 0;
   auto ASSET_INVENTORY__ = ASSET_INVENTORY ? _fbb.CreateVector<::flatbuffers::Offset<SITAssetInventory>>(*ASSET_INVENTORY) : 0;
+  auto DEPENDENCY_LINKS__ = DEPENDENCY_LINKS ? _fbb.CreateVector<::flatbuffers::Offset<SITDependencyLink>>(*DEPENDENCY_LINKS) : 0;
   return CreateSIT(
       _fbb,
       ID__,
@@ -2706,7 +2902,10 @@ inline ::flatbuffers::Offset<SIT> CreateSITDirect(
       ARRAY_ELEMENT_COUNT,
       MAX_SUBARRAY_COUNT,
       ASSET_INVENTORY__,
-      LAUNCH_PAD_SPEC);
+      LAUNCH_PAD_SPEC,
+      POWER_OUTPUT_KW,
+      POWER_DEMAND_KW,
+      DEPENDENCY_LINKS__);
 }
 
 inline const SIT *GetSIT(const void *buf) {

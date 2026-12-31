@@ -605,8 +605,50 @@ class SIT(object):
             return obj
         return None
 
+    # Rated electrical power generation capacity in kW (NaN when not a power source or not stated).
+    # SIT
+    def POWER_OUTPUT_KW(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(102))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Nominal electrical power demand required for full operation in kW (NaN when not stated).
+    # SIT
+    def POWER_DEMAND_KW(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(104))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
+    # SIT
+    def DEPENDENCY_LINKS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from SITDependencyLink import SITDependencyLink
+            obj = SITDependencyLink()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # SIT
+    def DEPENDENCY_LINKSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # SIT
+    def DEPENDENCY_LINKSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        return o == 0
+
 def SITStart(builder):
-    builder.StartObject(49)
+    builder.StartObject(52)
 
 def Start(builder):
     SITStart(builder)
@@ -993,6 +1035,36 @@ def SITAddLAUNCH_PAD_SPEC(builder, LAUNCH_PAD_SPEC):
 def AddLAUNCH_PAD_SPEC(builder, LAUNCH_PAD_SPEC):
     SITAddLAUNCH_PAD_SPEC(builder, LAUNCH_PAD_SPEC)
 
+def SITAddPOWER_OUTPUT_KW(builder, POWER_OUTPUT_KW):
+    builder.PrependFloat64Slot(49, POWER_OUTPUT_KW, float('nan'))
+
+def AddPOWER_OUTPUT_KW(builder, POWER_OUTPUT_KW):
+    SITAddPOWER_OUTPUT_KW(builder, POWER_OUTPUT_KW)
+
+def SITAddPOWER_DEMAND_KW(builder, POWER_DEMAND_KW):
+    builder.PrependFloat64Slot(50, POWER_DEMAND_KW, float('nan'))
+
+def AddPOWER_DEMAND_KW(builder, POWER_DEMAND_KW):
+    SITAddPOWER_DEMAND_KW(builder, POWER_DEMAND_KW)
+
+def SITAddDEPENDENCY_LINKS(builder, DEPENDENCY_LINKS):
+    builder.PrependUOffsetTRelativeSlot(51, flatbuffers.number_types.UOffsetTFlags.py_type(DEPENDENCY_LINKS), 0)
+
+def AddDEPENDENCY_LINKS(builder, DEPENDENCY_LINKS):
+    SITAddDEPENDENCY_LINKS(builder, DEPENDENCY_LINKS)
+
+def SITStartDEPENDENCY_LINKSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartDEPENDENCY_LINKSVector(builder, numElems):
+    return SITStartDEPENDENCY_LINKSVector(builder, numElems)
+
+def SITCreateDEPENDENCY_LINKSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateDEPENDENCY_LINKSVector(builder, data):
+    return SITCreateDEPENDENCY_LINKSVector(builder, data)
+
 def SITEnd(builder):
     return builder.EndObject()
 
@@ -1007,6 +1079,7 @@ import RFM
 import RectennaReceiver
 import SITAssetInventory
 import SITCitation
+import SITDependencyLink
 import SITDryDockSpec
 import SITLaunchPadSpec
 import SITParty
@@ -1072,6 +1145,9 @@ class SITT(object):
         MAX_SUBARRAY_COUNT = 0,
         ASSET_INVENTORY = None,
         LAUNCH_PAD_SPEC = None,
+        POWER_OUTPUT_KW = float('nan'),
+        POWER_DEMAND_KW = float('nan'),
+        DEPENDENCY_LINKS = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -1122,6 +1198,9 @@ class SITT(object):
         self.MAX_SUBARRAY_COUNT = MAX_SUBARRAY_COUNT  # type: int
         self.ASSET_INVENTORY = ASSET_INVENTORY  # type: Optional[List[SITAssetInventory.SITAssetInventoryT]]
         self.LAUNCH_PAD_SPEC = LAUNCH_PAD_SPEC  # type: Optional[SITLaunchPadSpec.SITLaunchPadSpecT]
+        self.POWER_OUTPUT_KW = POWER_OUTPUT_KW  # type: float
+        self.POWER_DEMAND_KW = POWER_DEMAND_KW  # type: float
+        self.DEPENDENCY_LINKS = DEPENDENCY_LINKS  # type: Optional[List[SITDependencyLink.SITDependencyLinkT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1250,6 +1329,16 @@ class SITT(object):
                     self.ASSET_INVENTORY.append(sITAssetInventory_)
         if SIT.LAUNCH_PAD_SPEC() is not None:
             self.LAUNCH_PAD_SPEC = SITLaunchPadSpec.SITLaunchPadSpecT.InitFromObj(SIT.LAUNCH_PAD_SPEC())
+        self.POWER_OUTPUT_KW = SIT.POWER_OUTPUT_KW()
+        self.POWER_DEMAND_KW = SIT.POWER_DEMAND_KW()
+        if not SIT.DEPENDENCY_LINKSIsNone():
+            self.DEPENDENCY_LINKS = []
+            for i in range(SIT.DEPENDENCY_LINKSLength()):
+                if SIT.DEPENDENCY_LINKS(i) is None:
+                    self.DEPENDENCY_LINKS.append(None)
+                else:
+                    sITDependencyLink_ = SITDependencyLink.SITDependencyLinkT.InitFromObj(SIT.DEPENDENCY_LINKS(i))
+                    self.DEPENDENCY_LINKS.append(sITDependencyLink_)
 
     # SITT
     def Pack(self, builder):
@@ -1373,6 +1462,14 @@ class SITT(object):
             ASSET_INVENTORY = builder.EndVector()
         if self.LAUNCH_PAD_SPEC is not None:
             LAUNCH_PAD_SPEC = self.LAUNCH_PAD_SPEC.Pack(builder)
+        if self.DEPENDENCY_LINKS is not None:
+            DEPENDENCY_LINKSlist = []
+            for i in range(len(self.DEPENDENCY_LINKS)):
+                DEPENDENCY_LINKSlist.append(self.DEPENDENCY_LINKS[i].Pack(builder))
+            SITStartDEPENDENCY_LINKSVector(builder, len(self.DEPENDENCY_LINKS))
+            for i in reversed(range(len(self.DEPENDENCY_LINKS))):
+                builder.PrependUOffsetTRelative(DEPENDENCY_LINKSlist[i])
+            DEPENDENCY_LINKS = builder.EndVector()
         SITStart(builder)
         if self.ID is not None:
             SITAddID(builder, ID)
@@ -1462,5 +1559,9 @@ class SITT(object):
             SITAddASSET_INVENTORY(builder, ASSET_INVENTORY)
         if self.LAUNCH_PAD_SPEC is not None:
             SITAddLAUNCH_PAD_SPEC(builder, LAUNCH_PAD_SPEC)
+        SITAddPOWER_OUTPUT_KW(builder, self.POWER_OUTPUT_KW)
+        SITAddPOWER_DEMAND_KW(builder, self.POWER_DEMAND_KW)
+        if self.DEPENDENCY_LINKS is not None:
+            SITAddDEPENDENCY_LINKS(builder, DEPENDENCY_LINKS)
         SIT = SITEnd(builder)
         return SIT
