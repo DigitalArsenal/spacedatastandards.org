@@ -1205,6 +1205,512 @@ impl GDIRingT {
     }
 }
 
+pub enum GDIColorEntryOffset {}
+
+/// One color of a published color table and what the publisher says it stands for.
+/// A bound that is not stated (NaN) is open: only MAX_VALUE means every value below it,
+/// only MIN_VALUE every value above it, neither means the color has no numeric value.
+/// An open bound's INCLUSIVE flag has no meaning; writers never store an infinity.
+/// A single value has MIN_VALUE equal to MAX_VALUE, both included.
+#[derive(Copy, Clone, PartialEq)]
+pub struct GDIColorEntry<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for GDIColorEntry<'a> {
+    type Inner = GDIColorEntry<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> GDIColorEntry<'a> {
+    pub const VT_COLOR_RGBA: ::flatbuffers::VOffsetT = 4;
+    pub const VT_NO_DATA: ::flatbuffers::VOffsetT = 6;
+    pub const VT_MIN_VALUE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_MAX_VALUE: ::flatbuffers::VOffsetT = 10;
+    pub const VT_MIN_INCLUSIVE: ::flatbuffers::VOffsetT = 12;
+    pub const VT_MAX_INCLUSIVE: ::flatbuffers::VOffsetT = 14;
+    pub const VT_CLASS_NAME: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        GDIColorEntry { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args GDIColorEntryArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<GDIColorEntry<'bldr>> {
+        let mut builder = GDIColorEntryBuilder::new(_fbb);
+        builder.add_MAX_VALUE(args.MAX_VALUE);
+        builder.add_MIN_VALUE(args.MIN_VALUE);
+        if let Some(x) = args.CLASS_NAME { builder.add_CLASS_NAME(x); }
+        builder.add_COLOR_RGBA(args.COLOR_RGBA);
+        builder.add_MAX_INCLUSIVE(args.MAX_INCLUSIVE);
+        builder.add_MIN_INCLUSIVE(args.MIN_INCLUSIVE);
+        builder.add_NO_DATA(args.NO_DATA);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> GDIColorEntryT {
+        let COLOR_RGBA = self.COLOR_RGBA();
+        let NO_DATA = self.NO_DATA();
+        let MIN_VALUE = self.MIN_VALUE();
+        let MAX_VALUE = self.MAX_VALUE();
+        let MIN_INCLUSIVE = self.MIN_INCLUSIVE();
+        let MAX_INCLUSIVE = self.MAX_INCLUSIVE();
+        let CLASS_NAME = self.CLASS_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        GDIColorEntryT {
+            COLOR_RGBA,
+            NO_DATA,
+            MIN_VALUE,
+            MAX_VALUE,
+            MIN_INCLUSIVE,
+            MAX_INCLUSIVE,
+            CLASS_NAME,
+        }
+    }
+
+    /// Exact 8-bit sRGB color as drawn, packed 0xRRGGBBAA. AA is 00 for a color the
+    /// publisher draws transparent, otherwise FF.
+    #[inline]
+    pub fn COLOR_RGBA(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(GDIColorEntry::VT_COLOR_RGBA, Some(0)).unwrap()}
+    }
+
+    /// Whether the color stands for missing data.
+    #[inline]
+    pub fn NO_DATA(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(GDIColorEntry::VT_NO_DATA, Some(false)).unwrap()}
+    }
+
+    /// Lower bound of the values drawn in this color, in UNITS of the table.
+    #[inline]
+    pub fn MIN_VALUE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(GDIColorEntry::VT_MIN_VALUE, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Upper bound of the values drawn in this color, in UNITS of the table.
+    #[inline]
+    pub fn MAX_VALUE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(GDIColorEntry::VT_MAX_VALUE, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Whether MIN_VALUE itself is drawn in this color.
+    #[inline]
+    pub fn MIN_INCLUSIVE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(GDIColorEntry::VT_MIN_INCLUSIVE, Some(true)).unwrap()}
+    }
+
+    /// Whether MAX_VALUE itself is drawn in this color.
+    #[inline]
+    pub fn MAX_INCLUSIVE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(GDIColorEntry::VT_MAX_INCLUSIVE, Some(false)).unwrap()}
+    }
+
+    /// The publisher's name for a class or a flag, verbatim (e.g. "Water"). Absent means not stated.
+    #[inline]
+    pub fn CLASS_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDIColorEntry::VT_CLASS_NAME, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for GDIColorEntry<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<u32>("COLOR_RGBA", Self::VT_COLOR_RGBA, false)?
+            .visit_field::<bool>("NO_DATA", Self::VT_NO_DATA, false)?
+            .visit_field::<f64>("MIN_VALUE", Self::VT_MIN_VALUE, false)?
+            .visit_field::<f64>("MAX_VALUE", Self::VT_MAX_VALUE, false)?
+            .visit_field::<bool>("MIN_INCLUSIVE", Self::VT_MIN_INCLUSIVE, false)?
+            .visit_field::<bool>("MAX_INCLUSIVE", Self::VT_MAX_INCLUSIVE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CLASS_NAME", Self::VT_CLASS_NAME, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct GDIColorEntryArgs<'a> {
+    pub COLOR_RGBA: u32,
+    pub NO_DATA: bool,
+    pub MIN_VALUE: f64,
+    pub MAX_VALUE: f64,
+    pub MIN_INCLUSIVE: bool,
+    pub MAX_INCLUSIVE: bool,
+    pub CLASS_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for GDIColorEntryArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        GDIColorEntryArgs {
+            COLOR_RGBA: 0,
+            NO_DATA: false,
+            MIN_VALUE: f64::NAN,
+            MAX_VALUE: f64::NAN,
+            MIN_INCLUSIVE: true,
+            MAX_INCLUSIVE: false,
+            CLASS_NAME: None,
+        }
+    }
+}
+
+pub struct GDIColorEntryBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GDIColorEntryBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_COLOR_RGBA(&mut self, COLOR_RGBA: u32) {
+        self.fbb_.push_slot::<u32>(GDIColorEntry::VT_COLOR_RGBA, COLOR_RGBA, 0);
+    }
+
+    #[inline]
+    pub fn add_NO_DATA(&mut self, NO_DATA: bool) {
+        self.fbb_.push_slot::<bool>(GDIColorEntry::VT_NO_DATA, NO_DATA, false);
+    }
+
+    #[inline]
+    pub fn add_MIN_VALUE(&mut self, MIN_VALUE: f64) {
+        self.fbb_.push_slot::<f64>(GDIColorEntry::VT_MIN_VALUE, MIN_VALUE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_VALUE(&mut self, MAX_VALUE: f64) {
+        self.fbb_.push_slot::<f64>(GDIColorEntry::VT_MAX_VALUE, MAX_VALUE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MIN_INCLUSIVE(&mut self, MIN_INCLUSIVE: bool) {
+        self.fbb_.push_slot::<bool>(GDIColorEntry::VT_MIN_INCLUSIVE, MIN_INCLUSIVE, true);
+    }
+
+    #[inline]
+    pub fn add_MAX_INCLUSIVE(&mut self, MAX_INCLUSIVE: bool) {
+        self.fbb_.push_slot::<bool>(GDIColorEntry::VT_MAX_INCLUSIVE, MAX_INCLUSIVE, false);
+    }
+
+    #[inline]
+    pub fn add_CLASS_NAME(&mut self, CLASS_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDIColorEntry::VT_CLASS_NAME, CLASS_NAME);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GDIColorEntryBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        GDIColorEntryBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<GDIColorEntry<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for GDIColorEntry<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("GDIColorEntry");
+        ds.field("COLOR_RGBA", &self.COLOR_RGBA());
+        ds.field("NO_DATA", &self.NO_DATA());
+        ds.field("MIN_VALUE", &self.MIN_VALUE());
+        ds.field("MAX_VALUE", &self.MAX_VALUE());
+        ds.field("MIN_INCLUSIVE", &self.MIN_INCLUSIVE());
+        ds.field("MAX_INCLUSIVE", &self.MAX_INCLUSIVE());
+        ds.field("CLASS_NAME", &self.CLASS_NAME());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct GDIColorEntryT {
+    pub COLOR_RGBA: u32,
+    pub NO_DATA: bool,
+    pub MIN_VALUE: f64,
+    pub MAX_VALUE: f64,
+    pub MIN_INCLUSIVE: bool,
+    pub MAX_INCLUSIVE: bool,
+    pub CLASS_NAME: Option<alloc::string::String>,
+}
+
+impl Default for GDIColorEntryT {
+    fn default() -> Self {
+        Self {
+            COLOR_RGBA: 0,
+            NO_DATA: false,
+            MIN_VALUE: f64::NAN,
+            MAX_VALUE: f64::NAN,
+            MIN_INCLUSIVE: true,
+            MAX_INCLUSIVE: false,
+            CLASS_NAME: None,
+        }
+    }
+}
+
+impl GDIColorEntryT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<GDIColorEntry<'b>> {
+        let COLOR_RGBA = self.COLOR_RGBA;
+        let NO_DATA = self.NO_DATA;
+        let MIN_VALUE = self.MIN_VALUE;
+        let MAX_VALUE = self.MAX_VALUE;
+        let MIN_INCLUSIVE = self.MIN_INCLUSIVE;
+        let MAX_INCLUSIVE = self.MAX_INCLUSIVE;
+        let CLASS_NAME = self.CLASS_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        GDIColorEntry::create(_fbb, &GDIColorEntryArgs{
+            COLOR_RGBA,
+            NO_DATA,
+            MIN_VALUE,
+            MAX_VALUE,
+            MIN_INCLUSIVE,
+            MAX_INCLUSIVE,
+            CLASS_NAME,
+        })
+    }
+}
+
+pub enum GDIColorMapOffset {}
+
+/// A published color table: which exact color stands for which values. It is not a
+/// ramp: intervals may differ in width, and nothing lies between two entries.
+#[derive(Copy, Clone, PartialEq)]
+pub struct GDIColorMap<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for GDIColorMap<'a> {
+    type Inner = GDIColorMap<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> GDIColorMap<'a> {
+    pub const VT_TITLE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_UNITS: ::flatbuffers::VOffsetT = 6;
+    pub const VT_ENTRIES: ::flatbuffers::VOffsetT = 8;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        GDIColorMap { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args GDIColorMapArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<GDIColorMap<'bldr>> {
+        let mut builder = GDIColorMapBuilder::new(_fbb);
+        if let Some(x) = args.ENTRIES { builder.add_ENTRIES(x); }
+        if let Some(x) = args.UNITS { builder.add_UNITS(x); }
+        if let Some(x) = args.TITLE { builder.add_TITLE(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> GDIColorMapT {
+        let TITLE = self.TITLE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let UNITS = self.UNITS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ENTRIES = self.ENTRIES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        GDIColorMapT {
+            TITLE,
+            UNITS,
+            ENTRIES,
+        }
+    }
+
+    /// The publisher's title, verbatim (e.g. "Sea Surface Temperature").
+    #[inline]
+    pub fn TITLE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDIColorMap::VT_TITLE, None)}
+    }
+
+    /// Units of the values, verbatim. Absent means none stated.
+    #[inline]
+    pub fn UNITS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDIColorMap::VT_UNITS, None)}
+    }
+
+    /// The colors, in the publisher's order. Match a pixel exactly; never interpolate.
+    #[inline]
+    pub fn ENTRIES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GDIColorEntry<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GDIColorEntry>>>>(GDIColorMap::VT_ENTRIES, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for GDIColorMap<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TITLE", Self::VT_TITLE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("UNITS", Self::VT_UNITS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<GDIColorEntry>>>>("ENTRIES", Self::VT_ENTRIES, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct GDIColorMapArgs<'a> {
+    pub TITLE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub UNITS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ENTRIES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GDIColorEntry<'a>>>>>,
+}
+
+impl<'a> Default for GDIColorMapArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        GDIColorMapArgs {
+            TITLE: None,
+            UNITS: None,
+            ENTRIES: None,
+        }
+    }
+}
+
+pub struct GDIColorMapBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GDIColorMapBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_TITLE(&mut self, TITLE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDIColorMap::VT_TITLE, TITLE);
+    }
+
+    #[inline]
+    pub fn add_UNITS(&mut self, UNITS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDIColorMap::VT_UNITS, UNITS);
+    }
+
+    #[inline]
+    pub fn add_ENTRIES(&mut self, ENTRIES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<GDIColorEntry<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDIColorMap::VT_ENTRIES, ENTRIES);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GDIColorMapBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        GDIColorMapBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<GDIColorMap<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for GDIColorMap<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("GDIColorMap");
+        ds.field("TITLE", &self.TITLE());
+        ds.field("UNITS", &self.UNITS());
+        ds.field("ENTRIES", &self.ENTRIES());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct GDIColorMapT {
+    pub TITLE: Option<alloc::string::String>,
+    pub UNITS: Option<alloc::string::String>,
+    pub ENTRIES: Option<alloc::vec::Vec<GDIColorEntryT>>,
+}
+
+impl Default for GDIColorMapT {
+    fn default() -> Self {
+        Self {
+            TITLE: None,
+            UNITS: None,
+            ENTRIES: None,
+        }
+    }
+}
+
+impl GDIColorMapT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<GDIColorMap<'b>> {
+        let TITLE = self.TITLE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let UNITS = self.UNITS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ENTRIES = self.ENTRIES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        GDIColorMap::create(_fbb, &GDIColorMapArgs{
+            TITLE,
+            UNITS,
+            ENTRIES,
+        })
+    }
+}
+
 pub enum GDIOffset {}
 
 /// Ground Imagery
@@ -1267,6 +1773,9 @@ impl<'a> GDI<'a> {
     pub const VT_OFF_NADIR_DEG: ::flatbuffers::VOffsetT = 86;
     pub const VT_SUN_ELEVATION_DEG: ::flatbuffers::VOffsetT = 88;
     pub const VT_SUN_AZIMUTH_DEG: ::flatbuffers::VOffsetT = 90;
+    pub const VT_IMAGE_END_TIME: ::flatbuffers::VOffsetT = 92;
+    pub const VT_COLLECTION_ID: ::flatbuffers::VOffsetT = 94;
+    pub const VT_COLOR_MAPS: ::flatbuffers::VOffsetT = 96;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1284,6 +1793,9 @@ impl<'a> GDI<'a> {
         builder.add_GROUND_SAMPLE_DISTANCE_M(args.GROUND_SAMPLE_DISTANCE_M);
         builder.add_CLOUD_COVER_PCT(args.CLOUD_COVER_PCT);
         builder.add_FILESIZE(args.FILESIZE);
+        if let Some(x) = args.COLOR_MAPS { builder.add_COLOR_MAPS(x); }
+        if let Some(x) = args.COLLECTION_ID { builder.add_COLLECTION_ID(x); }
+        if let Some(x) = args.IMAGE_END_TIME { builder.add_IMAGE_END_TIME(x); }
         builder.add_SUN_AZIMUTH_DEG(args.SUN_AZIMUTH_DEG);
         builder.add_SUN_ELEVATION_DEG(args.SUN_ELEVATION_DEG);
         builder.add_OFF_NADIR_DEG(args.OFF_NADIR_DEG);
@@ -1431,6 +1943,15 @@ impl<'a> GDI<'a> {
         let OFF_NADIR_DEG = self.OFF_NADIR_DEG();
         let SUN_ELEVATION_DEG = self.SUN_ELEVATION_DEG();
         let SUN_AZIMUTH_DEG = self.SUN_AZIMUTH_DEG();
+        let IMAGE_END_TIME = self.IMAGE_END_TIME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let COLLECTION_ID = self.COLLECTION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let COLOR_MAPS = self.COLOR_MAPS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         GDIT {
             ID,
             ID_SENSOR,
@@ -1476,6 +1997,9 @@ impl<'a> GDI<'a> {
             OFF_NADIR_DEG,
             SUN_ELEVATION_DEG,
             SUN_AZIMUTH_DEG,
+            IMAGE_END_TIME,
+            COLLECTION_ID,
+            COLOR_MAPS,
         }
     }
 
@@ -1880,6 +2404,34 @@ impl<'a> GDI<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f32>(GDI::VT_SUN_AZIMUTH_DEG, Some(f32::NAN)).unwrap()}
     }
+
+    /// End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+    #[inline]
+    pub fn IMAGE_END_TIME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDI::VT_IMAGE_END_TIME, None)}
+    }
+
+    /// The source catalog's identifier for the collection this product belongs to, verbatim
+    /// (e.g. a NASA CMR collection concept id). Absent means not stated.
+    #[inline]
+    pub fn COLLECTION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDI::VT_COLLECTION_ID, None)}
+    }
+
+    /// The publisher's color tables for the pixels of this product. Empty means not stated.
+    #[inline]
+    pub fn COLOR_MAPS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GDIColorMap<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GDIColorMap>>>>(GDI::VT_COLOR_MAPS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for GDI<'_> {
@@ -1932,6 +2484,9 @@ impl ::flatbuffers::Verifiable for GDI<'_> {
             .visit_field::<f32>("OFF_NADIR_DEG", Self::VT_OFF_NADIR_DEG, false)?
             .visit_field::<f32>("SUN_ELEVATION_DEG", Self::VT_SUN_ELEVATION_DEG, false)?
             .visit_field::<f32>("SUN_AZIMUTH_DEG", Self::VT_SUN_AZIMUTH_DEG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("IMAGE_END_TIME", Self::VT_IMAGE_END_TIME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("COLLECTION_ID", Self::VT_COLLECTION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<GDIColorMap>>>>("COLOR_MAPS", Self::VT_COLOR_MAPS, false)?
             .finish();
         Ok(())
     }
@@ -1982,6 +2537,9 @@ pub struct GDIArgs<'a> {
     pub OFF_NADIR_DEG: f32,
     pub SUN_ELEVATION_DEG: f32,
     pub SUN_AZIMUTH_DEG: f32,
+    pub IMAGE_END_TIME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub COLLECTION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub COLOR_MAPS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GDIColorMap<'a>>>>>,
 }
 
 impl<'a> Default for GDIArgs<'a> {
@@ -2032,6 +2590,9 @@ impl<'a> Default for GDIArgs<'a> {
             OFF_NADIR_DEG: f32::NAN,
             SUN_ELEVATION_DEG: f32::NAN,
             SUN_AZIMUTH_DEG: f32::NAN,
+            IMAGE_END_TIME: None,
+            COLLECTION_ID: None,
+            COLOR_MAPS: None,
         }
     }
 }
@@ -2263,6 +2824,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GDIBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_IMAGE_END_TIME(&mut self, IMAGE_END_TIME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDI::VT_IMAGE_END_TIME, IMAGE_END_TIME);
+    }
+
+    #[inline]
+    pub fn add_COLLECTION_ID(&mut self, COLLECTION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDI::VT_COLLECTION_ID, COLLECTION_ID);
+    }
+
+    #[inline]
+    pub fn add_COLOR_MAPS(&mut self, COLOR_MAPS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<GDIColorMap<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDI::VT_COLOR_MAPS, COLOR_MAPS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GDIBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         GDIBuilder {
@@ -2325,6 +2901,9 @@ impl ::core::fmt::Debug for GDI<'_> {
         ds.field("OFF_NADIR_DEG", &self.OFF_NADIR_DEG());
         ds.field("SUN_ELEVATION_DEG", &self.SUN_ELEVATION_DEG());
         ds.field("SUN_AZIMUTH_DEG", &self.SUN_AZIMUTH_DEG());
+        ds.field("IMAGE_END_TIME", &self.IMAGE_END_TIME());
+        ds.field("COLLECTION_ID", &self.COLLECTION_ID());
+        ds.field("COLOR_MAPS", &self.COLOR_MAPS());
         ds.finish()
     }
 }
@@ -2376,6 +2955,9 @@ pub struct GDIT {
     pub OFF_NADIR_DEG: f32,
     pub SUN_ELEVATION_DEG: f32,
     pub SUN_AZIMUTH_DEG: f32,
+    pub IMAGE_END_TIME: Option<alloc::string::String>,
+    pub COLLECTION_ID: Option<alloc::string::String>,
+    pub COLOR_MAPS: Option<alloc::vec::Vec<GDIColorMapT>>,
 }
 
 impl Default for GDIT {
@@ -2425,6 +3007,9 @@ impl Default for GDIT {
             OFF_NADIR_DEG: f32::NAN,
             SUN_ELEVATION_DEG: f32::NAN,
             SUN_AZIMUTH_DEG: f32::NAN,
+            IMAGE_END_TIME: None,
+            COLLECTION_ID: None,
+            COLOR_MAPS: None,
         }
     }
 }
@@ -2538,6 +3123,15 @@ impl GDIT {
         let OFF_NADIR_DEG = self.OFF_NADIR_DEG;
         let SUN_ELEVATION_DEG = self.SUN_ELEVATION_DEG;
         let SUN_AZIMUTH_DEG = self.SUN_AZIMUTH_DEG;
+        let IMAGE_END_TIME = self.IMAGE_END_TIME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let COLLECTION_ID = self.COLLECTION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let COLOR_MAPS = self.COLOR_MAPS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         GDI::create(_fbb, &GDIArgs{
             ID,
             ID_SENSOR,
@@ -2583,6 +3177,9 @@ impl GDIT {
             OFF_NADIR_DEG,
             SUN_ELEVATION_DEG,
             SUN_AZIMUTH_DEG,
+            IMAGE_END_TIME,
+            COLLECTION_ID,
+            COLOR_MAPS,
         })
     }
 }

@@ -457,8 +457,51 @@ class GDI(object):
             return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
         return float('nan')
 
+    # End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+    # GDI
+    def IMAGE_END_TIME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # The source catalog's identifier for the collection this product belongs to, verbatim
+    # (e.g. a NASA CMR collection concept id). Absent means not stated.
+    # GDI
+    def COLLECTION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(94))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # The publisher's color tables for the pixels of this product. Empty means not stated.
+    # GDI
+    def COLOR_MAPS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(96))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from GDIColorMap import GDIColorMap
+            obj = GDIColorMap()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # GDI
+    def COLOR_MAPSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(96))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # GDI
+    def COLOR_MAPSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(96))
+        return o == 0
+
 def GDIStart(builder):
-    builder.StartObject(44)
+    builder.StartObject(47)
 
 def Start(builder):
     GDIStart(builder)
@@ -775,6 +818,36 @@ def GDIAddSUN_AZIMUTH_DEG(builder, SUN_AZIMUTH_DEG):
 def AddSUN_AZIMUTH_DEG(builder, SUN_AZIMUTH_DEG):
     GDIAddSUN_AZIMUTH_DEG(builder, SUN_AZIMUTH_DEG)
 
+def GDIAddIMAGE_END_TIME(builder, IMAGE_END_TIME):
+    builder.PrependUOffsetTRelativeSlot(44, flatbuffers.number_types.UOffsetTFlags.py_type(IMAGE_END_TIME), 0)
+
+def AddIMAGE_END_TIME(builder, IMAGE_END_TIME):
+    GDIAddIMAGE_END_TIME(builder, IMAGE_END_TIME)
+
+def GDIAddCOLLECTION_ID(builder, COLLECTION_ID):
+    builder.PrependUOffsetTRelativeSlot(45, flatbuffers.number_types.UOffsetTFlags.py_type(COLLECTION_ID), 0)
+
+def AddCOLLECTION_ID(builder, COLLECTION_ID):
+    GDIAddCOLLECTION_ID(builder, COLLECTION_ID)
+
+def GDIAddCOLOR_MAPS(builder, COLOR_MAPS):
+    builder.PrependUOffsetTRelativeSlot(46, flatbuffers.number_types.UOffsetTFlags.py_type(COLOR_MAPS), 0)
+
+def AddCOLOR_MAPS(builder, COLOR_MAPS):
+    GDIAddCOLOR_MAPS(builder, COLOR_MAPS)
+
+def GDIStartCOLOR_MAPSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartCOLOR_MAPSVector(builder, numElems):
+    return GDIStartCOLOR_MAPSVector(builder, numElems)
+
+def GDICreateCOLOR_MAPSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateCOLOR_MAPSVector(builder, data):
+    return GDICreateCOLOR_MAPSVector(builder, data)
+
 def GDIEnd(builder):
     return builder.EndObject()
 
@@ -782,6 +855,7 @@ def End(builder):
     return GDIEnd(builder)
 
 import GDIBoundingBox
+import GDIColorMap
 import GDIRing
 import GDIStream
 import PVN
@@ -839,6 +913,9 @@ class GDIT(object):
         OFF_NADIR_DEG = float('nan'),
         SUN_ELEVATION_DEG = float('nan'),
         SUN_AZIMUTH_DEG = float('nan'),
+        IMAGE_END_TIME = None,
+        COLLECTION_ID = None,
+        COLOR_MAPS = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.ID_SENSOR = ID_SENSOR  # type: Optional[str]
@@ -884,6 +961,9 @@ class GDIT(object):
         self.OFF_NADIR_DEG = OFF_NADIR_DEG  # type: float
         self.SUN_ELEVATION_DEG = SUN_ELEVATION_DEG  # type: float
         self.SUN_AZIMUTH_DEG = SUN_AZIMUTH_DEG  # type: float
+        self.IMAGE_END_TIME = IMAGE_END_TIME  # type: Optional[str]
+        self.COLLECTION_ID = COLLECTION_ID  # type: Optional[str]
+        self.COLOR_MAPS = COLOR_MAPS  # type: Optional[List[GDIColorMap.GDIColorMapT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -972,6 +1052,16 @@ class GDIT(object):
         self.OFF_NADIR_DEG = GDI.OFF_NADIR_DEG()
         self.SUN_ELEVATION_DEG = GDI.SUN_ELEVATION_DEG()
         self.SUN_AZIMUTH_DEG = GDI.SUN_AZIMUTH_DEG()
+        self.IMAGE_END_TIME = GDI.IMAGE_END_TIME()
+        self.COLLECTION_ID = GDI.COLLECTION_ID()
+        if not GDI.COLOR_MAPSIsNone():
+            self.COLOR_MAPS = []
+            for i in range(GDI.COLOR_MAPSLength()):
+                if GDI.COLOR_MAPS(i) is None:
+                    self.COLOR_MAPS.append(None)
+                else:
+                    gDIColorMap_ = GDIColorMap.GDIColorMapT.InitFromObj(GDI.COLOR_MAPS(i))
+                    self.COLOR_MAPS.append(gDIColorMap_)
 
     # GDIT
     def Pack(self, builder):
@@ -1059,6 +1149,18 @@ class GDIT(object):
             PROVENANCE = self.PROVENANCE.Pack(builder)
         if self.IMAGER_OBJECT_ID is not None:
             IMAGER_OBJECT_ID = builder.CreateString(self.IMAGER_OBJECT_ID)
+        if self.IMAGE_END_TIME is not None:
+            IMAGE_END_TIME = builder.CreateString(self.IMAGE_END_TIME)
+        if self.COLLECTION_ID is not None:
+            COLLECTION_ID = builder.CreateString(self.COLLECTION_ID)
+        if self.COLOR_MAPS is not None:
+            COLOR_MAPSlist = []
+            for i in range(len(self.COLOR_MAPS)):
+                COLOR_MAPSlist.append(self.COLOR_MAPS[i].Pack(builder))
+            GDIStartCOLOR_MAPSVector(builder, len(self.COLOR_MAPS))
+            for i in reversed(range(len(self.COLOR_MAPS))):
+                builder.PrependUOffsetTRelative(COLOR_MAPSlist[i])
+            COLOR_MAPS = builder.EndVector()
         GDIStart(builder)
         if self.ID is not None:
             GDIAddID(builder, ID)
@@ -1134,5 +1236,11 @@ class GDIT(object):
         GDIAddOFF_NADIR_DEG(builder, self.OFF_NADIR_DEG)
         GDIAddSUN_ELEVATION_DEG(builder, self.SUN_ELEVATION_DEG)
         GDIAddSUN_AZIMUTH_DEG(builder, self.SUN_AZIMUTH_DEG)
+        if self.IMAGE_END_TIME is not None:
+            GDIAddIMAGE_END_TIME(builder, IMAGE_END_TIME)
+        if self.COLLECTION_ID is not None:
+            GDIAddCOLLECTION_ID(builder, COLLECTION_ID)
+        if self.COLOR_MAPS is not None:
+            GDIAddCOLOR_MAPS(builder, COLOR_MAPS)
         GDI = GDIEnd(builder)
         return GDI

@@ -1,5 +1,7 @@
 export * from './GDI.js';
 export * from './GDIBoundingBox.js';
+export * from './GDIColorEntry.js';
+export * from './GDIColorMap.js';
 export * from './gdiEpochMethod.js';
 export * from './gdiModality.js';
 export * from './GDIRing.js';

@@ -12019,7 +12019,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -12351,6 +12353,14 @@
                         "SulfateColumnMassDensity": {
                             "value": 81,
                             "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+                        },
+                        "TotalColumnOzone": {
+                            "value": 82,
+                            "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+                        },
+                        "CarbonMonoxideColumnMassDensity": {
+                            "value": 83,
+                            "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
                         }
                     }
                 },
@@ -14148,6 +14158,14 @@
                                 "SulfateColumnMassDensity": {
                                     "value": 81,
                                     "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+                                },
+                                "TotalColumnOzone": {
+                                    "value": 82,
+                                    "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+                                },
+                                "CarbonMonoxideColumnMassDensity": {
+                                    "value": 83,
+                                    "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -15874,6 +15892,14 @@
                                 "SulfateColumnMassDensity": {
                                     "value": 81,
                                     "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+                                },
+                                "TotalColumnOzone": {
+                                    "value": 82,
+                                    "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+                                },
+                                "CarbonMonoxideColumnMassDensity": {
+                                    "value": 83,
+                                    "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -256333,7 +256359,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -256665,6 +256693,14 @@
                         "SulfateColumnMassDensity": {
                             "value": 81,
                             "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+                        },
+                        "TotalColumnOzone": {
+                            "value": 82,
+                            "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+                        },
+                        "CarbonMonoxideColumnMassDensity": {
+                            "value": 83,
+                            "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
                         }
                     }
                 },
@@ -257652,6 +257688,14 @@
                                 "SulfateColumnMassDensity": {
                                     "value": 81,
                                     "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+                                },
+                                "TotalColumnOzone": {
+                                    "value": 82,
+                                    "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+                                },
+                                "CarbonMonoxideColumnMassDensity": {
+                                    "value": 83,
+                                    "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -259551,6 +259595,80 @@
                     },
                     "additionalProperties": false
                 },
+                "GDIColorEntry": {
+                    "type": "object",
+                    "description": "One color of a published color table and what the publisher says it stands for.\nA bound that is not stated (NaN) is open: only MAX_VALUE means every value below it,\nonly MIN_VALUE every value above it, neither means the color has no numeric value.\nAn open bound's INCLUSIVE flag has no meaning; writers never store an infinity.\nA single value has MIN_VALUE equal to MAX_VALUE, both included.",
+                    "properties": {
+                        "COLOR_RGBA": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Exact 8-bit sRGB color as drawn, packed 0xRRGGBBAA. AA is 00 for a color the\npublisher draws transparent, otherwise FF.",
+                            "x-flatbuffer-type": "uint32"
+                        },
+                        "NO_DATA": {
+                            "type": "boolean",
+                            "description": "Whether the color stands for missing data.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "MIN_VALUE": {
+                            "type": "number",
+                            "description": "Lower bound of the values drawn in this color, in UNITS of the table.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MAX_VALUE": {
+                            "type": "number",
+                            "description": "Upper bound of the values drawn in this color, in UNITS of the table.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MIN_INCLUSIVE": {
+                            "type": "boolean",
+                            "description": "Whether MIN_VALUE itself is drawn in this color.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "true"
+                        },
+                        "MAX_INCLUSIVE": {
+                            "type": "boolean",
+                            "description": "Whether MAX_VALUE itself is drawn in this color.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "CLASS_NAME": {
+                            "type": "string",
+                            "description": "The publisher's name for a class or a flag, verbatim (e.g. \"Water\"). Absent means not stated.",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GDIColorMap": {
+                    "type": "object",
+                    "description": "A published color table: which exact color stands for which values. It is not a\nramp: intervals may differ in width, and nothing lies between two entries.",
+                    "properties": {
+                        "TITLE": {
+                            "type": "string",
+                            "description": "The publisher's title, verbatim (e.g. \"Sea Surface Temperature\").",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "description": "Units of the values, verbatim. Absent means none stated.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ENTRIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GDIColorEntry"
+                            },
+                            "description": "The colors, in the publisher's order. Match a pixel exactly; never interpolate.",
+                            "x-flatbuffer-type": "[GDIColorEntry]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "GDI": {
                     "type": "object",
                     "description": "Ground Imagery",
@@ -259893,6 +260011,24 @@
                             "description": "Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.",
                             "x-flatbuffer-type": "float",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "IMAGE_END_TIME": {
+                            "type": "string",
+                            "description": "End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "COLLECTION_ID": {
+                            "type": "string",
+                            "description": "The source catalog's identifier for the collection this product belongs to, verbatim\n(e.g. a NASA CMR collection concept id). Absent means not stated.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "COLOR_MAPS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GDIColorMap"
+                            },
+                            "description": "The publisher's color tables for the pixels of this product. Empty means not stated.",
+                            "x-flatbuffer-type": "[GDIColorMap]"
                         }
                     },
                     "additionalProperties": false
@@ -386380,7 +386516,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -386712,6 +386850,14 @@
                         "SulfateColumnMassDensity": {
                             "value": 81,
                             "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+                        },
+                        "TotalColumnOzone": {
+                            "value": 82,
+                            "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+                        },
+                        "CarbonMonoxideColumnMassDensity": {
+                            "value": 83,
+                            "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
                         }
                     }
                 },
@@ -396097,6 +396243,14 @@
                                 "SulfateColumnMassDensity": {
                                     "value": 81,
                                     "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+                                },
+                                "TotalColumnOzone": {
+                                    "value": 82,
+                                    "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+                                },
+                                "CarbonMonoxideColumnMassDensity": {
+                                    "value": 83,
+                                    "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -577660,7 +577814,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -577992,6 +578148,14 @@
                         "SulfateColumnMassDensity": {
                             "value": 81,
                             "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+                        },
+                        "TotalColumnOzone": {
+                            "value": 82,
+                            "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+                        },
+                        "CarbonMonoxideColumnMassDensity": {
+                            "value": 83,
+                            "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
                         }
                     }
                 },
@@ -632063,6 +632227,14 @@
                                 "SulfateColumnMassDensity": {
                                     "value": 81,
                                     "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+                                },
+                                "TotalColumnOzone": {
+                                    "value": 82,
+                                    "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+                                },
+                                "CarbonMonoxideColumnMassDensity": {
+                                    "value": 83,
+                                    "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -633789,6 +633961,14 @@
                                 "SulfateColumnMassDensity": {
                                     "value": 81,
                                     "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+                                },
+                                "TotalColumnOzone": {
+                                    "value": 82,
+                                    "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+                                },
+                                "CarbonMonoxideColumnMassDensity": {
+                                    "value": 83,
+                                    "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -702392,6 +702572,80 @@
                     },
                     "additionalProperties": false
                 },
+                "GDIColorEntry": {
+                    "type": "object",
+                    "description": "One color of a published color table and what the publisher says it stands for.\nA bound that is not stated (NaN) is open: only MAX_VALUE means every value below it,\nonly MIN_VALUE every value above it, neither means the color has no numeric value.\nAn open bound's INCLUSIVE flag has no meaning; writers never store an infinity.\nA single value has MIN_VALUE equal to MAX_VALUE, both included.",
+                    "properties": {
+                        "COLOR_RGBA": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Exact 8-bit sRGB color as drawn, packed 0xRRGGBBAA. AA is 00 for a color the\npublisher draws transparent, otherwise FF.",
+                            "x-flatbuffer-type": "uint32"
+                        },
+                        "NO_DATA": {
+                            "type": "boolean",
+                            "description": "Whether the color stands for missing data.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "MIN_VALUE": {
+                            "type": "number",
+                            "description": "Lower bound of the values drawn in this color, in UNITS of the table.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MAX_VALUE": {
+                            "type": "number",
+                            "description": "Upper bound of the values drawn in this color, in UNITS of the table.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MIN_INCLUSIVE": {
+                            "type": "boolean",
+                            "description": "Whether MIN_VALUE itself is drawn in this color.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "true"
+                        },
+                        "MAX_INCLUSIVE": {
+                            "type": "boolean",
+                            "description": "Whether MAX_VALUE itself is drawn in this color.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "CLASS_NAME": {
+                            "type": "string",
+                            "description": "The publisher's name for a class or a flag, verbatim (e.g. \"Water\"). Absent means not stated.",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GDIColorMap": {
+                    "type": "object",
+                    "description": "A published color table: which exact color stands for which values. It is not a\nramp: intervals may differ in width, and nothing lies between two entries.",
+                    "properties": {
+                        "TITLE": {
+                            "type": "string",
+                            "description": "The publisher's title, verbatim (e.g. \"Sea Surface Temperature\").",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "description": "Units of the values, verbatim. Absent means none stated.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ENTRIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GDIColorEntry"
+                            },
+                            "description": "The colors, in the publisher's order. Match a pixel exactly; never interpolate.",
+                            "x-flatbuffer-type": "[GDIColorEntry]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "GDI": {
                     "type": "object",
                     "description": "Ground Imagery",
@@ -702734,6 +702988,24 @@
                             "description": "Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.",
                             "x-flatbuffer-type": "float",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "IMAGE_END_TIME": {
+                            "type": "string",
+                            "description": "End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "COLLECTION_ID": {
+                            "type": "string",
+                            "description": "The source catalog's identifier for the collection this product belongs to, verbatim\n(e.g. a NASA CMR collection concept id). Absent means not stated.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "COLOR_MAPS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GDIColorMap"
+                            },
+                            "description": "The publisher's color tables for the pixels of this product. Empty means not stated.",
+                            "x-flatbuffer-type": "[GDIColorMap]"
                         }
                     },
                     "additionalProperties": false
@@ -972690,7 +972962,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -973022,6 +973296,14 @@
                         "SulfateColumnMassDensity": {
                             "value": 81,
                             "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+                        },
+                        "TotalColumnOzone": {
+                            "value": 82,
+                            "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+                        },
+                        "CarbonMonoxideColumnMassDensity": {
+                            "value": 83,
+                            "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
                         }
                     }
                 },
@@ -982805,6 +983087,14 @@
                                 "SulfateColumnMassDensity": {
                                     "value": 81,
                                     "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+                                },
+                                "TotalColumnOzone": {
+                                    "value": 82,
+                                    "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+                                },
+                                "CarbonMonoxideColumnMassDensity": {
+                                    "value": 83,
+                                    "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -988686,7 +988976,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -989018,6 +989310,14 @@
                         "SulfateColumnMassDensity": {
                             "value": 81,
                             "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+                        },
+                        "TotalColumnOzone": {
+                            "value": 82,
+                            "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+                        },
+                        "CarbonMonoxideColumnMassDensity": {
+                            "value": 83,
+                            "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
                         }
                     }
                 },
@@ -989938,6 +990238,14 @@
                                 "SulfateColumnMassDensity": {
                                     "value": 81,
                                     "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+                                },
+                                "TotalColumnOzone": {
+                                    "value": 82,
+                                    "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+                                },
+                                "CarbonMonoxideColumnMassDensity": {
+                                    "value": 83,
+                                    "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -1026698,7 +1027006,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -1027030,6 +1027340,14 @@
                         "SulfateColumnMassDensity": {
                             "value": 81,
                             "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+                        },
+                        "TotalColumnOzone": {
+                            "value": 82,
+                            "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+                        },
+                        "CarbonMonoxideColumnMassDensity": {
+                            "value": 83,
+                            "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
                         }
                     }
                 },
@@ -1027804,6 +1028122,14 @@
                                 "SulfateColumnMassDensity": {
                                     "value": 81,
                                     "description": "Mass of sulfate aerosol in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
+                                },
+                                "TotalColumnOzone": {
+                                    "value": 82,
+                                    "description": "Total ozone in the whole column of air above a unit of area, Dobson units (units \"DU\"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND EntireAtmosphere. Not a surface concentration."
+                                },
+                                "CarbonMonoxideColumnMassDensity": {
+                                    "value": 83,
+                                    "description": "Mass of carbon monoxide in the whole column of air above a unit of area, kg/m^2 (units \"kg m-2\"), at LEVEL_KIND EntireAtmosphere."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"

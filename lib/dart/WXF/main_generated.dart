@@ -210,7 +210,9 @@ enum wxfVariable {
   BlackCarbonColumnMassDensity(78),
   OrganicCarbonColumnMassDensity(79),
   SeaSaltColumnMassDensity(80),
-  SulfateColumnMassDensity(81);
+  SulfateColumnMassDensity(81),
+  TotalColumnOzone(82),
+  CarbonMonoxideColumnMassDensity(83);
 
   final int value;
   const wxfVariable(this.value);
@@ -299,6 +301,8 @@ enum wxfVariable {
       case 79: return wxfVariable.OrganicCarbonColumnMassDensity;
       case 80: return wxfVariable.SeaSaltColumnMassDensity;
       case 81: return wxfVariable.SulfateColumnMassDensity;
+      case 82: return wxfVariable.TotalColumnOzone;
+      case 83: return wxfVariable.CarbonMonoxideColumnMassDensity;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -307,7 +311,7 @@ enum wxfVariable {
       value == null ? null : wxfVariable.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 81;
+  static const int maxValue = 83;
   static const fb.Reader<wxfVariable> reader = _wxfVariableReader();
 }
 

@@ -1,5 +1,5 @@
-// Hash: c8ad524a79a0b0dbe3f2b3972bd7439325269c8ff091c08de376c23a149a673e
-// Version: 0.0.6
+// Hash: 3e7f977fa3786b6f56a81e707142f4f8b4991792dae55210ebd805b1ecc7934d
+// Version: 0.0.7
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 
@@ -117,6 +117,40 @@ enum gdiEpochMethod : byte {
   MANUAL_ESTIMATE
 }
 
+/// One color of a published color table and what the publisher says it stands for.
+/// A bound that is not stated (NaN) is open: only MAX_VALUE means every value below it,
+/// only MIN_VALUE every value above it, neither means the color has no numeric value.
+/// An open bound's INCLUSIVE flag has no meaning; writers never store an infinity.
+/// A single value has MIN_VALUE equal to MAX_VALUE, both included.
+table GDIColorEntry {
+  /// Exact 8-bit sRGB color as drawn, packed 0xRRGGBBAA. AA is 00 for a color the
+  /// publisher draws transparent, otherwise FF.
+  COLOR_RGBA:uint32;
+  /// Whether the color stands for missing data.
+  NO_DATA:bool = false;
+  /// Lower bound of the values drawn in this color, in UNITS of the table.
+  MIN_VALUE:double = nan;
+  /// Upper bound of the values drawn in this color, in UNITS of the table.
+  MAX_VALUE:double = nan;
+  /// Whether MIN_VALUE itself is drawn in this color.
+  MIN_INCLUSIVE:bool = true;
+  /// Whether MAX_VALUE itself is drawn in this color.
+  MAX_INCLUSIVE:bool = false;
+  /// The publisher's name for a class or a flag, verbatim (e.g. "Water"). Absent means not stated.
+  CLASS_NAME:string;
+}
+
+/// A published color table: which exact color stands for which values. It is not a
+/// ramp: intervals may differ in width, and nothing lies between two entries.
+table GDIColorMap {
+  /// The publisher's title, verbatim (e.g. "Sea Surface Temperature").
+  TITLE:string;
+  /// Units of the values, verbatim. Absent means none stated.
+  UNITS:string;
+  /// The colors, in the publisher's order. Match a pixel exactly; never interpolate.
+  ENTRIES:[GDIColorEntry];
+}
+
 /// Ground Imagery
 table GDI {
   /// Unique identifier
@@ -213,6 +247,13 @@ table GDI {
   SUN_ELEVATION_DEG:float = nan;
   /// Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
   SUN_AZIMUTH_DEG:float = nan;
+  /// End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+  IMAGE_END_TIME:string;
+  /// The source catalog's identifier for the collection this product belongs to, verbatim
+  /// (e.g. a NASA CMR collection concept id). Absent means not stated.
+  COLLECTION_ID:string;
+  /// The publisher's color tables for the pixels of this product. Empty means not stated.
+  COLOR_MAPS:[GDIColorMap];
 }
 
 root_type GDI;

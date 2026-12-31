@@ -304,11 +304,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for wxfMemberKind {}
 pub const ENUM_MIN_WXF_VARIABLE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_WXF_VARIABLE: i8 = 81;
+pub const ENUM_MAX_WXF_VARIABLE: i8 = 83;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_WXF_VARIABLE: [wxfVariable; 82] = [
+pub const ENUM_VALUES_WXF_VARIABLE: [wxfVariable; 84] = [
     wxfVariable::Unspecified,
     wxfVariable::Temperature2m,
     wxfVariable::DewpointTemperature2m,
@@ -391,6 +391,8 @@ pub const ENUM_VALUES_WXF_VARIABLE: [wxfVariable; 82] = [
     wxfVariable::OrganicCarbonColumnMassDensity,
     wxfVariable::SeaSaltColumnMassDensity,
     wxfVariable::SulfateColumnMassDensity,
+    wxfVariable::TotalColumnOzone,
+    wxfVariable::CarbonMonoxideColumnMassDensity,
 ];
 
 /// Meteorological variable carried by the field. Append new values only;
@@ -667,9 +669,16 @@ impl wxfVariable {
     /// Mass of sulfate aerosol in the whole column of air above a unit of area,
     /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
     pub const SulfateColumnMassDensity: Self = Self(81);
+    /// Total ozone in the whole column of air above a unit of area, Dobson
+    /// units (units "DU"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND
+    /// EntireAtmosphere. Not a surface concentration.
+    pub const TotalColumnOzone: Self = Self(82);
+    /// Mass of carbon monoxide in the whole column of air above a unit of area,
+    /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+    pub const CarbonMonoxideColumnMassDensity: Self = Self(83);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 81;
+    pub const ENUM_MAX: i8 = 83;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Unspecified,
         Self::Temperature2m,
@@ -753,6 +762,8 @@ impl wxfVariable {
         Self::OrganicCarbonColumnMassDensity,
         Self::SeaSaltColumnMassDensity,
         Self::SulfateColumnMassDensity,
+        Self::TotalColumnOzone,
+        Self::CarbonMonoxideColumnMassDensity,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -840,6 +851,8 @@ impl wxfVariable {
             Self::OrganicCarbonColumnMassDensity => Some("OrganicCarbonColumnMassDensity"),
             Self::SeaSaltColumnMassDensity => Some("SeaSaltColumnMassDensity"),
             Self::SulfateColumnMassDensity => Some("SulfateColumnMassDensity"),
+            Self::TotalColumnOzone => Some("TotalColumnOzone"),
+            Self::CarbonMonoxideColumnMassDensity => Some("CarbonMonoxideColumnMassDensity"),
             _ => None,
         }
     }

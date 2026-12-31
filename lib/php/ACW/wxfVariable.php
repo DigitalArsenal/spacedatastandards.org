@@ -271,6 +271,13 @@ class wxfVariable
     /// Mass of sulfate aerosol in the whole column of air above a unit of area,
     /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
     const SulfateColumnMassDensity = 81;
+    /// Total ozone in the whole column of air above a unit of area, Dobson
+    /// units (units "DU"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND
+    /// EntireAtmosphere. Not a surface concentration.
+    const TotalColumnOzone = 82;
+    /// Mass of carbon monoxide in the whole column of air above a unit of area,
+    /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+    const CarbonMonoxideColumnMassDensity = 83;
 
     private static $names = array(
         wxfVariable::Unspecified=>"Unspecified",
@@ -355,6 +362,8 @@ class wxfVariable
         wxfVariable::OrganicCarbonColumnMassDensity=>"OrganicCarbonColumnMassDensity",
         wxfVariable::SeaSaltColumnMassDensity=>"SeaSaltColumnMassDensity",
         wxfVariable::SulfateColumnMassDensity=>"SulfateColumnMassDensity",
+        wxfVariable::TotalColumnOzone=>"TotalColumnOzone",
+        wxfVariable::CarbonMonoxideColumnMassDensity=>"CarbonMonoxideColumnMassDensity",
     );
 
     public static function Name($e)

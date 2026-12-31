@@ -6035,7 +6035,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ]
                 },
                 "wxfLevelKind": {
@@ -109020,7 +109022,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ]
                 },
                 "wxfLevelKind": {
@@ -110343,6 +110347,65 @@
                     },
                     "additionalProperties": false
                 },
+                "GDIColorEntry": {
+                    "type": "object",
+                    "description": "One color of a published color table and what the publisher says it stands for.\nA bound that is not stated (NaN) is open: only MAX_VALUE means every value below it,\nonly MIN_VALUE every value above it, neither means the color has no numeric value.\nAn open bound's INCLUSIVE flag has no meaning; writers never store an infinity.\nA single value has MIN_VALUE equal to MAX_VALUE, both included.",
+                    "properties": {
+                        "COLOR_RGBA": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Exact 8-bit sRGB color as drawn, packed 0xRRGGBBAA. AA is 00 for a color the\npublisher draws transparent, otherwise FF."
+                        },
+                        "NO_DATA": {
+                            "type": "boolean",
+                            "description": "Whether the color stands for missing data."
+                        },
+                        "MIN_VALUE": {
+                            "type": "number",
+                            "description": "Lower bound of the values drawn in this color, in UNITS of the table."
+                        },
+                        "MAX_VALUE": {
+                            "type": "number",
+                            "description": "Upper bound of the values drawn in this color, in UNITS of the table."
+                        },
+                        "MIN_INCLUSIVE": {
+                            "type": "boolean",
+                            "description": "Whether MIN_VALUE itself is drawn in this color."
+                        },
+                        "MAX_INCLUSIVE": {
+                            "type": "boolean",
+                            "description": "Whether MAX_VALUE itself is drawn in this color."
+                        },
+                        "CLASS_NAME": {
+                            "type": "string",
+                            "description": "The publisher's name for a class or a flag, verbatim (e.g. \"Water\"). Absent means not stated."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GDIColorMap": {
+                    "type": "object",
+                    "description": "A published color table: which exact color stands for which values. It is not a\nramp: intervals may differ in width, and nothing lies between two entries.",
+                    "properties": {
+                        "TITLE": {
+                            "type": "string",
+                            "description": "The publisher's title, verbatim (e.g. \"Sea Surface Temperature\")."
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "description": "Units of the values, verbatim. Absent means none stated."
+                        },
+                        "ENTRIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GDIColorEntry"
+                            },
+                            "description": "The colors, in the publisher's order. Match a pixel exactly; never interpolate."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "GDI": {
                     "type": "object",
                     "description": "Ground Imagery",
@@ -110542,6 +110605,21 @@
                         "SUN_AZIMUTH_DEG": {
                             "type": "number",
                             "description": "Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated."
+                        },
+                        "IMAGE_END_TIME": {
+                            "type": "string",
+                            "description": "End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated."
+                        },
+                        "COLLECTION_ID": {
+                            "type": "string",
+                            "description": "The source catalog's identifier for the collection this product belongs to, verbatim\n(e.g. a NASA CMR collection concept id). Absent means not stated."
+                        },
+                        "COLOR_MAPS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GDIColorMap"
+                            },
+                            "description": "The publisher's color tables for the pixels of this product. Empty means not stated."
                         }
                     },
                     "additionalProperties": false
@@ -164917,7 +164995,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ]
                 },
                 "wxfLevelKind": {
@@ -238387,7 +238467,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ]
                 },
                 "wxfLevelKind": {
@@ -297817,6 +297899,65 @@
                     },
                     "additionalProperties": false
                 },
+                "GDIColorEntry": {
+                    "type": "object",
+                    "description": "One color of a published color table and what the publisher says it stands for.\nA bound that is not stated (NaN) is open: only MAX_VALUE means every value below it,\nonly MIN_VALUE every value above it, neither means the color has no numeric value.\nAn open bound's INCLUSIVE flag has no meaning; writers never store an infinity.\nA single value has MIN_VALUE equal to MAX_VALUE, both included.",
+                    "properties": {
+                        "COLOR_RGBA": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Exact 8-bit sRGB color as drawn, packed 0xRRGGBBAA. AA is 00 for a color the\npublisher draws transparent, otherwise FF."
+                        },
+                        "NO_DATA": {
+                            "type": "boolean",
+                            "description": "Whether the color stands for missing data."
+                        },
+                        "MIN_VALUE": {
+                            "type": "number",
+                            "description": "Lower bound of the values drawn in this color, in UNITS of the table."
+                        },
+                        "MAX_VALUE": {
+                            "type": "number",
+                            "description": "Upper bound of the values drawn in this color, in UNITS of the table."
+                        },
+                        "MIN_INCLUSIVE": {
+                            "type": "boolean",
+                            "description": "Whether MIN_VALUE itself is drawn in this color."
+                        },
+                        "MAX_INCLUSIVE": {
+                            "type": "boolean",
+                            "description": "Whether MAX_VALUE itself is drawn in this color."
+                        },
+                        "CLASS_NAME": {
+                            "type": "string",
+                            "description": "The publisher's name for a class or a flag, verbatim (e.g. \"Water\"). Absent means not stated."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GDIColorMap": {
+                    "type": "object",
+                    "description": "A published color table: which exact color stands for which values. It is not a\nramp: intervals may differ in width, and nothing lies between two entries.",
+                    "properties": {
+                        "TITLE": {
+                            "type": "string",
+                            "description": "The publisher's title, verbatim (e.g. \"Sea Surface Temperature\")."
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "description": "Units of the values, verbatim. Absent means none stated."
+                        },
+                        "ENTRIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GDIColorEntry"
+                            },
+                            "description": "The colors, in the publisher's order. Match a pixel exactly; never interpolate."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "GDI": {
                     "type": "object",
                     "description": "Ground Imagery",
@@ -298016,6 +298157,21 @@
                         "SUN_AZIMUTH_DEG": {
                             "type": "number",
                             "description": "Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated."
+                        },
+                        "IMAGE_END_TIME": {
+                            "type": "string",
+                            "description": "End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated."
+                        },
+                        "COLLECTION_ID": {
+                            "type": "string",
+                            "description": "The source catalog's identifier for the collection this product belongs to, verbatim\n(e.g. a NASA CMR collection concept id). Absent means not stated."
+                        },
+                        "COLOR_MAPS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GDIColorMap"
+                            },
+                            "description": "The publisher's color tables for the pixels of this product. Empty means not stated."
                         }
                     },
                     "additionalProperties": false
@@ -430878,7 +431034,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ]
                 },
                 "wxfLevelKind": {
@@ -438703,7 +438861,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ]
                 },
                 "wxfLevelKind": {
@@ -458040,7 +458200,9 @@
                         "BlackCarbonColumnMassDensity",
                         "OrganicCarbonColumnMassDensity",
                         "SeaSaltColumnMassDensity",
-                        "SulfateColumnMassDensity"
+                        "SulfateColumnMassDensity",
+                        "TotalColumnOzone",
+                        "CarbonMonoxideColumnMassDensity"
                     ]
                 },
                 "wxfLevelKind": {

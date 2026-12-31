@@ -335,6 +335,13 @@ enum wxfVariable:
     /// Mass of sulfate aerosol in the whole column of air above a unit of area,
     /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
     wxfVariable_SulfateColumnMassDensity = 81
+    /// Total ozone in the whole column of air above a unit of area, Dobson
+    /// units (units "DU"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND
+    /// EntireAtmosphere. Not a surface concentration.
+    wxfVariable_TotalColumnOzone = 82
+    /// Mass of carbon monoxide in the whole column of air above a unit of area,
+    /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+    wxfVariable_CarbonMonoxideColumnMassDensity = 83
 
 /// Vertical coordinate of the field. Append new values only; never reorder or
 /// reuse existing values.

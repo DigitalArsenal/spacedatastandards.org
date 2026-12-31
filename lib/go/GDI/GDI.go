@@ -869,8 +869,71 @@ func (rcv *GDI) MutateSunAzimuthDeg(n float32) bool {
 	return rcv.MutateSUN_AZIMUTH_DEG(n)
 }
 
+/// End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+func (rcv *GDI) IMAGE_END_TIME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(92))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GDI) ImageEndTime() []byte {
+	return rcv.IMAGE_END_TIME()
+}
+
+/// End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+/// The source catalog's identifier for the collection this product belongs to, verbatim
+/// (e.g. a NASA CMR collection concept id). Absent means not stated.
+func (rcv *GDI) COLLECTION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(94))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GDI) CollectionId() []byte {
+	return rcv.COLLECTION_ID()
+}
+
+/// The source catalog's identifier for the collection this product belongs to, verbatim
+/// (e.g. a NASA CMR collection concept id). Absent means not stated.
+/// The publisher's color tables for the pixels of this product. Empty means not stated.
+func (rcv *GDI) COLOR_MAPS(obj *GDIColorMap, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(96))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(GDIColorMap)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *GDI) ColorMaps(obj *GDIColorMap, j int) bool {
+	return rcv.COLOR_MAPS(obj, j)
+}
+
+func (rcv *GDI) COLOR_MAPSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(96))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *GDI) ColorMapsLength() int {
+	return rcv.COLOR_MAPSLength()
+}
+
+/// The publisher's color tables for the pixels of this product. Empty means not stated.
 func GDIStart(builder *flatbuffers.Builder) {
-	builder.StartObject(44)
+	builder.StartObject(47)
 }
 func GDIAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1159,6 +1222,30 @@ func GDIAddSUN_AZIMUTH_DEG(builder *flatbuffers.Builder, SUN_AZIMUTH_DEG float32
 }
 func GDIAddSunAzimuthDeg(builder *flatbuffers.Builder, SUN_AZIMUTH_DEG float32) {
 	GDIAddSUN_AZIMUTH_DEG(builder, SUN_AZIMUTH_DEG)
+}
+func GDIAddIMAGE_END_TIME(builder *flatbuffers.Builder, IMAGE_END_TIME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(44, flatbuffers.UOffsetT(IMAGE_END_TIME), 0)
+}
+func GDIAddImageEndTime(builder *flatbuffers.Builder, IMAGE_END_TIME flatbuffers.UOffsetT) {
+	GDIAddIMAGE_END_TIME(builder, IMAGE_END_TIME)
+}
+func GDIAddCOLLECTION_ID(builder *flatbuffers.Builder, COLLECTION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(45, flatbuffers.UOffsetT(COLLECTION_ID), 0)
+}
+func GDIAddCollectionId(builder *flatbuffers.Builder, COLLECTION_ID flatbuffers.UOffsetT) {
+	GDIAddCOLLECTION_ID(builder, COLLECTION_ID)
+}
+func GDIAddCOLOR_MAPS(builder *flatbuffers.Builder, COLOR_MAPS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(46, flatbuffers.UOffsetT(COLOR_MAPS), 0)
+}
+func GDIAddColorMaps(builder *flatbuffers.Builder, COLOR_MAPS flatbuffers.UOffsetT) {
+	GDIAddCOLOR_MAPS(builder, COLOR_MAPS)
+}
+func GDIStartCOLOR_MAPSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func GDIStartColorMapsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return GDIStartCOLOR_MAPSVector(builder, numElems)
 }
 func GDIEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

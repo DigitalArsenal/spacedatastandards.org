@@ -361,8 +361,15 @@ public enum wxfVariable: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
   ///  Mass of sulfate aerosol in the whole column of air above a unit of area,
   ///  kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
   case sulfatecolumnmassdensity = 81
+  ///  Total ozone in the whole column of air above a unit of area, Dobson
+  ///  units (units "DU"; 1 DU = 2.6867e20 molecules m-2), at LEVEL_KIND
+  ///  EntireAtmosphere. Not a surface concentration.
+  case totalcolumnozone = 82
+  ///  Mass of carbon monoxide in the whole column of air above a unit of area,
+  ///  kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+  case carbonmonoxidecolumnmassdensity = 83
 
-  public static var max: wxfVariable { return .sulfatecolumnmassdensity }
+  public static var max: wxfVariable { return .carbonmonoxidecolumnmassdensity }
   public static var min: wxfVariable { return .unspecified }
 }
 

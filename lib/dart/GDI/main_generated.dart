@@ -545,6 +545,260 @@ class GDIRingObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One color of a published color table and what the publisher says it stands for.
+///  A bound that is not stated (NaN) is open: only MAX_VALUE means every value below it,
+///  only MIN_VALUE every value above it, neither means the color has no numeric value.
+///  An open bound's INCLUSIVE flag has no meaning; writers never store an infinity.
+///  A single value has MIN_VALUE equal to MAX_VALUE, both included.
+class GDIColorEntry {
+  GDIColorEntry._(this._bc, this._bcOffset);
+  factory GDIColorEntry(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<GDIColorEntry> reader = _GDIColorEntryReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Exact 8-bit sRGB color as drawn, packed 0xRRGGBBAA. AA is 00 for a color the
+  ///  publisher draws transparent, otherwise FF.
+  int get COLOR_RGBA => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get colorRgba => COLOR_RGBA;
+  ///  Whether the color stands for missing data.
+  bool get NO_DATA => const fb.BoolReader().vTableGet(_bc, _bcOffset, 6, false);
+  bool get noData => NO_DATA;
+  ///  Lower bound of the values drawn in this color, in UNITS of the table.
+  double get MIN_VALUE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get minValue => MIN_VALUE;
+  ///  Upper bound of the values drawn in this color, in UNITS of the table.
+  double get MAX_VALUE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get maxValue => MAX_VALUE;
+  ///  Whether MIN_VALUE itself is drawn in this color.
+  bool get MIN_INCLUSIVE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 12, true);
+  bool get minInclusive => MIN_INCLUSIVE;
+  ///  Whether MAX_VALUE itself is drawn in this color.
+  bool get MAX_INCLUSIVE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 14, false);
+  bool get maxInclusive => MAX_INCLUSIVE;
+  ///  The publisher's name for a class or a flag, verbatim (e.g. "Water"). Absent means not stated.
+  String? get CLASS_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get className => CLASS_NAME;
+
+  @override
+  String toString() {
+    return 'GDIColorEntry{colorRgba: ${colorRgba}, noData: ${noData}, minValue: ${minValue}, maxValue: ${maxValue}, minInclusive: ${minInclusive}, maxInclusive: ${maxInclusive}, className: ${className}}';
+  }
+}
+
+class _GDIColorEntryReader extends fb.TableReader<GDIColorEntry> {
+  const _GDIColorEntryReader();
+
+  @override
+  GDIColorEntry createObject(fb.BufferContext bc, int offset) =>
+    GDIColorEntry._(bc, offset);
+}
+
+class GDIColorEntryBuilder {
+  GDIColorEntryBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addColorRgba(int? COLOR_RGBA) {
+    fbBuilder.addUint32(0, COLOR_RGBA);
+    return fbBuilder.offset;
+  }
+  int addNoData(bool? NO_DATA) {
+    fbBuilder.addBool(1, NO_DATA);
+    return fbBuilder.offset;
+  }
+  int addMinValue(double? MIN_VALUE) {
+    fbBuilder.addFloat64(2, MIN_VALUE);
+    return fbBuilder.offset;
+  }
+  int addMaxValue(double? MAX_VALUE) {
+    fbBuilder.addFloat64(3, MAX_VALUE);
+    return fbBuilder.offset;
+  }
+  int addMinInclusive(bool? MIN_INCLUSIVE) {
+    fbBuilder.addBool(4, MIN_INCLUSIVE);
+    return fbBuilder.offset;
+  }
+  int addMaxInclusive(bool? MAX_INCLUSIVE) {
+    fbBuilder.addBool(5, MAX_INCLUSIVE);
+    return fbBuilder.offset;
+  }
+  int addClassNameOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class GDIColorEntryObjectBuilder extends fb.ObjectBuilder {
+  final int? _COLOR_RGBA;
+  final bool? _NO_DATA;
+  final double? _MIN_VALUE;
+  final double? _MAX_VALUE;
+  final bool? _MIN_INCLUSIVE;
+  final bool? _MAX_INCLUSIVE;
+  final String? _CLASS_NAME;
+
+  GDIColorEntryObjectBuilder({
+    int? COLOR_RGBA,
+    int? colorRgba,
+    bool? NO_DATA,
+    bool? noData,
+    double? MIN_VALUE,
+    double? minValue,
+    double? MAX_VALUE,
+    double? maxValue,
+    bool? MIN_INCLUSIVE,
+    bool? minInclusive,
+    bool? MAX_INCLUSIVE,
+    bool? maxInclusive,
+    String? CLASS_NAME,
+    String? className,
+  })
+      : _COLOR_RGBA = colorRgba ?? COLOR_RGBA,
+        _NO_DATA = noData ?? NO_DATA,
+        _MIN_VALUE = minValue ?? MIN_VALUE,
+        _MAX_VALUE = maxValue ?? MAX_VALUE,
+        _MIN_INCLUSIVE = minInclusive ?? MIN_INCLUSIVE,
+        _MAX_INCLUSIVE = maxInclusive ?? MAX_INCLUSIVE,
+        _CLASS_NAME = className ?? CLASS_NAME;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? CLASS_NAMEOffset = _CLASS_NAME == null ? null
+        : fbBuilder.writeString(_CLASS_NAME!);
+    fbBuilder.startTable(7);
+    fbBuilder.addUint32(0, _COLOR_RGBA);
+    fbBuilder.addBool(1, _NO_DATA);
+    fbBuilder.addFloat64(2, _MIN_VALUE);
+    fbBuilder.addFloat64(3, _MAX_VALUE);
+    fbBuilder.addBool(4, _MIN_INCLUSIVE);
+    fbBuilder.addBool(5, _MAX_INCLUSIVE);
+    fbBuilder.addOffset(6, CLASS_NAMEOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  A published color table: which exact color stands for which values. It is not a
+///  ramp: intervals may differ in width, and nothing lies between two entries.
+class GDIColorMap {
+  GDIColorMap._(this._bc, this._bcOffset);
+  factory GDIColorMap(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<GDIColorMap> reader = _GDIColorMapReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The publisher's title, verbatim (e.g. "Sea Surface Temperature").
+  String? get TITLE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  Units of the values, verbatim. Absent means none stated.
+  String? get UNITS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  ///  The colors, in the publisher's order. Match a pixel exactly; never interpolate.
+  List<GDIColorEntry>? get ENTRIES => const fb.ListReader<GDIColorEntry>(GDIColorEntry.reader).vTableGetNullable(_bc, _bcOffset, 8);
+
+  @override
+  String toString() {
+    return 'GDIColorMap{TITLE: ${TITLE}, UNITS: ${UNITS}, ENTRIES: ${ENTRIES}}';
+  }
+}
+
+class _GDIColorMapReader extends fb.TableReader<GDIColorMap> {
+  const _GDIColorMapReader();
+
+  @override
+  GDIColorMap createObject(fb.BufferContext bc, int offset) =>
+    GDIColorMap._(bc, offset);
+}
+
+class GDIColorMapBuilder {
+  GDIColorMapBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(3);
+  }
+
+  int addTitleOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addUnitsOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addEntriesOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class GDIColorMapObjectBuilder extends fb.ObjectBuilder {
+  final String? _TITLE;
+  final String? _UNITS;
+  final List<GDIColorEntryObjectBuilder>? _ENTRIES;
+
+  GDIColorMapObjectBuilder({
+    String? TITLE,
+    String? UNITS,
+    List<GDIColorEntryObjectBuilder>? ENTRIES,
+  })
+      : _TITLE = TITLE,
+        _UNITS = UNITS,
+        _ENTRIES = ENTRIES;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? TITLEOffset = _TITLE == null ? null
+        : fbBuilder.writeString(_TITLE!);
+    final int? UNITSOffset = _UNITS == null ? null
+        : fbBuilder.writeString(_UNITS!);
+    final int? ENTRIESOffset = _ENTRIES == null ? null
+        : fbBuilder.writeList(_ENTRIES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(3);
+    fbBuilder.addOffset(0, TITLEOffset);
+    fbBuilder.addOffset(1, UNITSOffset);
+    fbBuilder.addOffset(2, ENTRIESOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Ground Imagery
 class GDI {
   GDI._(this._bc, this._bcOffset);
@@ -680,10 +934,20 @@ class GDI {
   ///  Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
   double get SUN_AZIMUTH_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 90, double.nan);
   double get sunAzimuthDeg => SUN_AZIMUTH_DEG;
+  ///  End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+  String? get IMAGE_END_TIME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 92);
+  String? get imageEndTime => IMAGE_END_TIME;
+  ///  The source catalog's identifier for the collection this product belongs to, verbatim
+  ///  (e.g. a NASA CMR collection concept id). Absent means not stated.
+  String? get COLLECTION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 94);
+  String? get collectionId => COLLECTION_ID;
+  ///  The publisher's color tables for the pixels of this product. Empty means not stated.
+  List<GDIColorMap>? get COLOR_MAPS => const fb.ListReader<GDIColorMap>(GDIColorMap.reader).vTableGetNullable(_bc, _bcOffset, 96);
+  List<GDIColorMap>? get colorMaps => COLOR_MAPS;
 
   @override
   String toString() {
-    return 'GDI{ID: ${ID}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, imageTime: ${imageTime}, FILENAME: ${FILENAME}, FORMAT: ${FORMAT}, FILESIZE: ${FILESIZE}, checksumValue: ${checksumValue}, regionGeoJson: ${regionGeoJson}, regionText: ${regionText}, REGION: ${REGION}, regionType: ${regionType}, regionNdims: ${regionNdims}, regionSrid: ${regionSrid}, subjectId: ${subjectId}, NAME: ${NAME}, transactionId: ${transactionId}, TAGS: ${TAGS}, KEYWORDS: ${KEYWORDS}, NOTES: ${NOTES}, STREAMS: ${STREAMS}, previewUrl: ${previewUrl}, BOUNDS: ${BOUNDS}, FOOTPRINT: ${FOOTPRINT}, validFrom: ${validFrom}, validUntil: ${validUntil}, providerId: ${providerId}, providerName: ${providerName}, MODALITY: ${MODALITY}, ATTRIBUTION: ${ATTRIBUTION}, LICENSE: ${LICENSE}, licenseUrl: ${licenseUrl}, cloudCoverPct: ${cloudCoverPct}, groundSampleDistanceM: ${groundSampleDistanceM}, imageTimeUncertaintyS: ${imageTimeUncertaintyS}, epochSource: ${epochSource}, poseFitRmsPx: ${poseFitRmsPx}, ephemerisRef: ${ephemerisRef}, PROVENANCE: ${PROVENANCE}, imagerNoradCatId: ${imagerNoradCatId}, imagerObjectId: ${imagerObjectId}, offNadirDeg: ${offNadirDeg}, sunElevationDeg: ${sunElevationDeg}, sunAzimuthDeg: ${sunAzimuthDeg}}';
+    return 'GDI{ID: ${ID}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, imageTime: ${imageTime}, FILENAME: ${FILENAME}, FORMAT: ${FORMAT}, FILESIZE: ${FILESIZE}, checksumValue: ${checksumValue}, regionGeoJson: ${regionGeoJson}, regionText: ${regionText}, REGION: ${REGION}, regionType: ${regionType}, regionNdims: ${regionNdims}, regionSrid: ${regionSrid}, subjectId: ${subjectId}, NAME: ${NAME}, transactionId: ${transactionId}, TAGS: ${TAGS}, KEYWORDS: ${KEYWORDS}, NOTES: ${NOTES}, STREAMS: ${STREAMS}, previewUrl: ${previewUrl}, BOUNDS: ${BOUNDS}, FOOTPRINT: ${FOOTPRINT}, validFrom: ${validFrom}, validUntil: ${validUntil}, providerId: ${providerId}, providerName: ${providerName}, MODALITY: ${MODALITY}, ATTRIBUTION: ${ATTRIBUTION}, LICENSE: ${LICENSE}, licenseUrl: ${licenseUrl}, cloudCoverPct: ${cloudCoverPct}, groundSampleDistanceM: ${groundSampleDistanceM}, imageTimeUncertaintyS: ${imageTimeUncertaintyS}, epochSource: ${epochSource}, poseFitRmsPx: ${poseFitRmsPx}, ephemerisRef: ${ephemerisRef}, PROVENANCE: ${PROVENANCE}, imagerNoradCatId: ${imagerNoradCatId}, imagerObjectId: ${imagerObjectId}, offNadirDeg: ${offNadirDeg}, sunElevationDeg: ${sunElevationDeg}, sunAzimuthDeg: ${sunAzimuthDeg}, imageEndTime: ${imageEndTime}, collectionId: ${collectionId}, colorMaps: ${colorMaps}}';
   }
 }
 
@@ -701,7 +965,7 @@ class GDIBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(44);
+    fbBuilder.startTable(47);
   }
 
   int addIdOffset(int? offset) {
@@ -880,6 +1144,18 @@ class GDIBuilder {
     fbBuilder.addFloat32(43, SUN_AZIMUTH_DEG);
     return fbBuilder.offset;
   }
+  int addImageEndTimeOffset(int? offset) {
+    fbBuilder.addOffset(44, offset);
+    return fbBuilder.offset;
+  }
+  int addCollectionIdOffset(int? offset) {
+    fbBuilder.addOffset(45, offset);
+    return fbBuilder.offset;
+  }
+  int addColorMapsOffset(int? offset) {
+    fbBuilder.addOffset(46, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -931,6 +1207,9 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
   final double? _OFF_NADIR_DEG;
   final double? _SUN_ELEVATION_DEG;
   final double? _SUN_AZIMUTH_DEG;
+  final String? _IMAGE_END_TIME;
+  final String? _COLLECTION_ID;
+  final List<GDIColorMapObjectBuilder>? _COLOR_MAPS;
 
   GDIObjectBuilder({
     String? ID,
@@ -1005,6 +1284,12 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
     double? sunElevationDeg,
     double? SUN_AZIMUTH_DEG,
     double? sunAzimuthDeg,
+    String? IMAGE_END_TIME,
+    String? imageEndTime,
+    String? COLLECTION_ID,
+    String? collectionId,
+    List<GDIColorMapObjectBuilder>? COLOR_MAPS,
+    List<GDIColorMapObjectBuilder>? colorMaps,
   })
       : _ID = ID,
         _ID_SENSOR = idSensor ?? ID_SENSOR,
@@ -1049,7 +1334,10 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
         _IMAGER_OBJECT_ID = imagerObjectId ?? IMAGER_OBJECT_ID,
         _OFF_NADIR_DEG = offNadirDeg ?? OFF_NADIR_DEG,
         _SUN_ELEVATION_DEG = sunElevationDeg ?? SUN_ELEVATION_DEG,
-        _SUN_AZIMUTH_DEG = sunAzimuthDeg ?? SUN_AZIMUTH_DEG;
+        _SUN_AZIMUTH_DEG = sunAzimuthDeg ?? SUN_AZIMUTH_DEG,
+        _IMAGE_END_TIME = imageEndTime ?? IMAGE_END_TIME,
+        _COLLECTION_ID = collectionId ?? COLLECTION_ID,
+        _COLOR_MAPS = colorMaps ?? COLOR_MAPS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1112,7 +1400,13 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
     final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
     final int? IMAGER_OBJECT_IDOffset = _IMAGER_OBJECT_ID == null ? null
         : fbBuilder.writeString(_IMAGER_OBJECT_ID!);
-    fbBuilder.startTable(44);
+    final int? IMAGE_END_TIMEOffset = _IMAGE_END_TIME == null ? null
+        : fbBuilder.writeString(_IMAGE_END_TIME!);
+    final int? COLLECTION_IDOffset = _COLLECTION_ID == null ? null
+        : fbBuilder.writeString(_COLLECTION_ID!);
+    final int? COLOR_MAPSOffset = _COLOR_MAPS == null ? null
+        : fbBuilder.writeList(_COLOR_MAPS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(47);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, ID_SENSOROffset);
     fbBuilder.addOffset(2, ORIG_SENSOR_IDOffset);
@@ -1157,6 +1451,9 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat32(41, _OFF_NADIR_DEG);
     fbBuilder.addFloat32(42, _SUN_ELEVATION_DEG);
     fbBuilder.addFloat32(43, _SUN_AZIMUTH_DEG);
+    fbBuilder.addOffset(44, IMAGE_END_TIMEOffset);
+    fbBuilder.addOffset(45, COLLECTION_IDOffset);
+    fbBuilder.addOffset(46, COLOR_MAPSOffset);
     return fbBuilder.endTable();
   }
 

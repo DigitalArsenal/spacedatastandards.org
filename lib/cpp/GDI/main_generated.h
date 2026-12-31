@@ -24,6 +24,12 @@ struct GDIBoundingBoxBuilder;
 struct GDIRing;
 struct GDIRingBuilder;
 
+struct GDIColorEntry;
+struct GDIColorEntryBuilder;
+
+struct GDIColorMap;
+struct GDIColorMapBuilder;
+
 struct GDI;
 struct GDIBuilder;
 
@@ -530,6 +536,229 @@ inline ::flatbuffers::Offset<GDIRing> CreateGDIRingDirect(
       LON_LAT_DEG__);
 }
 
+/// One color of a published color table and what the publisher says it stands for.
+/// A bound that is not stated (NaN) is open: only MAX_VALUE means every value below it,
+/// only MIN_VALUE every value above it, neither means the color has no numeric value.
+/// An open bound's INCLUSIVE flag has no meaning; writers never store an infinity.
+/// A single value has MIN_VALUE equal to MAX_VALUE, both included.
+struct GDIColorEntry FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef GDIColorEntryBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_COLOR_RGBA = 4,
+    VT_NO_DATA = 6,
+    VT_MIN_VALUE = 8,
+    VT_MAX_VALUE = 10,
+    VT_MIN_INCLUSIVE = 12,
+    VT_MAX_INCLUSIVE = 14,
+    VT_CLASS_NAME = 16
+  };
+  /// Exact 8-bit sRGB color as drawn, packed 0xRRGGBBAA. AA is 00 for a color the
+  /// publisher draws transparent, otherwise FF.
+  uint32_t COLOR_RGBA() const {
+    return GetField<uint32_t>(VT_COLOR_RGBA, 0);
+  }
+  /// Whether the color stands for missing data.
+  bool NO_DATA() const {
+    return GetField<uint8_t>(VT_NO_DATA, 0) != 0;
+  }
+  /// Lower bound of the values drawn in this color, in UNITS of the table.
+  double MIN_VALUE() const {
+    return GetField<double>(VT_MIN_VALUE, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Upper bound of the values drawn in this color, in UNITS of the table.
+  double MAX_VALUE() const {
+    return GetField<double>(VT_MAX_VALUE, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Whether MIN_VALUE itself is drawn in this color.
+  bool MIN_INCLUSIVE() const {
+    return GetField<uint8_t>(VT_MIN_INCLUSIVE, 1) != 0;
+  }
+  /// Whether MAX_VALUE itself is drawn in this color.
+  bool MAX_INCLUSIVE() const {
+    return GetField<uint8_t>(VT_MAX_INCLUSIVE, 0) != 0;
+  }
+  /// The publisher's name for a class or a flag, verbatim (e.g. "Water"). Absent means not stated.
+  const ::flatbuffers::String *CLASS_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CLASS_NAME);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint32_t>(verifier, VT_COLOR_RGBA, 4) &&
+           VerifyField<uint8_t>(verifier, VT_NO_DATA, 1) &&
+           VerifyField<double>(verifier, VT_MIN_VALUE, 8) &&
+           VerifyField<double>(verifier, VT_MAX_VALUE, 8) &&
+           VerifyField<uint8_t>(verifier, VT_MIN_INCLUSIVE, 1) &&
+           VerifyField<uint8_t>(verifier, VT_MAX_INCLUSIVE, 1) &&
+           VerifyOffset(verifier, VT_CLASS_NAME) &&
+           verifier.VerifyString(CLASS_NAME()) &&
+           verifier.EndTable();
+  }
+};
+
+struct GDIColorEntryBuilder {
+  typedef GDIColorEntry Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_COLOR_RGBA(uint32_t COLOR_RGBA) {
+    fbb_.AddElement<uint32_t>(GDIColorEntry::VT_COLOR_RGBA, COLOR_RGBA, 0);
+  }
+  void add_NO_DATA(bool NO_DATA) {
+    fbb_.AddElement<uint8_t>(GDIColorEntry::VT_NO_DATA, static_cast<uint8_t>(NO_DATA), 0);
+  }
+  void add_MIN_VALUE(double MIN_VALUE) {
+    fbb_.AddElement<double>(GDIColorEntry::VT_MIN_VALUE, MIN_VALUE, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_VALUE(double MAX_VALUE) {
+    fbb_.AddElement<double>(GDIColorEntry::VT_MAX_VALUE, MAX_VALUE, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MIN_INCLUSIVE(bool MIN_INCLUSIVE) {
+    fbb_.AddElement<uint8_t>(GDIColorEntry::VT_MIN_INCLUSIVE, static_cast<uint8_t>(MIN_INCLUSIVE), 1);
+  }
+  void add_MAX_INCLUSIVE(bool MAX_INCLUSIVE) {
+    fbb_.AddElement<uint8_t>(GDIColorEntry::VT_MAX_INCLUSIVE, static_cast<uint8_t>(MAX_INCLUSIVE), 0);
+  }
+  void add_CLASS_NAME(::flatbuffers::Offset<::flatbuffers::String> CLASS_NAME) {
+    fbb_.AddOffset(GDIColorEntry::VT_CLASS_NAME, CLASS_NAME);
+  }
+  explicit GDIColorEntryBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<GDIColorEntry> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<GDIColorEntry>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<GDIColorEntry> CreateGDIColorEntry(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t COLOR_RGBA = 0,
+    bool NO_DATA = false,
+    double MIN_VALUE = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_VALUE = std::numeric_limits<double>::quiet_NaN(),
+    bool MIN_INCLUSIVE = true,
+    bool MAX_INCLUSIVE = false,
+    ::flatbuffers::Offset<::flatbuffers::String> CLASS_NAME = 0) {
+  GDIColorEntryBuilder builder_(_fbb);
+  builder_.add_MAX_VALUE(MAX_VALUE);
+  builder_.add_MIN_VALUE(MIN_VALUE);
+  builder_.add_CLASS_NAME(CLASS_NAME);
+  builder_.add_COLOR_RGBA(COLOR_RGBA);
+  builder_.add_MAX_INCLUSIVE(MAX_INCLUSIVE);
+  builder_.add_MIN_INCLUSIVE(MIN_INCLUSIVE);
+  builder_.add_NO_DATA(NO_DATA);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<GDIColorEntry> CreateGDIColorEntryDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t COLOR_RGBA = 0,
+    bool NO_DATA = false,
+    double MIN_VALUE = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_VALUE = std::numeric_limits<double>::quiet_NaN(),
+    bool MIN_INCLUSIVE = true,
+    bool MAX_INCLUSIVE = false,
+    const char *CLASS_NAME = nullptr) {
+  auto CLASS_NAME__ = CLASS_NAME ? _fbb.CreateString(CLASS_NAME) : 0;
+  return CreateGDIColorEntry(
+      _fbb,
+      COLOR_RGBA,
+      NO_DATA,
+      MIN_VALUE,
+      MAX_VALUE,
+      MIN_INCLUSIVE,
+      MAX_INCLUSIVE,
+      CLASS_NAME__);
+}
+
+/// A published color table: which exact color stands for which values. It is not a
+/// ramp: intervals may differ in width, and nothing lies between two entries.
+struct GDIColorMap FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef GDIColorMapBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_TITLE = 4,
+    VT_UNITS = 6,
+    VT_ENTRIES = 8
+  };
+  /// The publisher's title, verbatim (e.g. "Sea Surface Temperature").
+  const ::flatbuffers::String *TITLE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TITLE);
+  }
+  /// Units of the values, verbatim. Absent means none stated.
+  const ::flatbuffers::String *UNITS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_UNITS);
+  }
+  /// The colors, in the publisher's order. Match a pixel exactly; never interpolate.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<GDIColorEntry>> *ENTRIES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<GDIColorEntry>> *>(VT_ENTRIES);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_TITLE) &&
+           verifier.VerifyString(TITLE()) &&
+           VerifyOffset(verifier, VT_UNITS) &&
+           verifier.VerifyString(UNITS()) &&
+           VerifyOffset(verifier, VT_ENTRIES) &&
+           verifier.VerifyVector(ENTRIES()) &&
+           verifier.VerifyVectorOfTables(ENTRIES()) &&
+           verifier.EndTable();
+  }
+};
+
+struct GDIColorMapBuilder {
+  typedef GDIColorMap Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_TITLE(::flatbuffers::Offset<::flatbuffers::String> TITLE) {
+    fbb_.AddOffset(GDIColorMap::VT_TITLE, TITLE);
+  }
+  void add_UNITS(::flatbuffers::Offset<::flatbuffers::String> UNITS) {
+    fbb_.AddOffset(GDIColorMap::VT_UNITS, UNITS);
+  }
+  void add_ENTRIES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GDIColorEntry>>> ENTRIES) {
+    fbb_.AddOffset(GDIColorMap::VT_ENTRIES, ENTRIES);
+  }
+  explicit GDIColorMapBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<GDIColorMap> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<GDIColorMap>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<GDIColorMap> CreateGDIColorMap(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> TITLE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> UNITS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GDIColorEntry>>> ENTRIES = 0) {
+  GDIColorMapBuilder builder_(_fbb);
+  builder_.add_ENTRIES(ENTRIES);
+  builder_.add_UNITS(UNITS);
+  builder_.add_TITLE(TITLE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<GDIColorMap> CreateGDIColorMapDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *TITLE = nullptr,
+    const char *UNITS = nullptr,
+    const std::vector<::flatbuffers::Offset<GDIColorEntry>> *ENTRIES = nullptr) {
+  auto TITLE__ = TITLE ? _fbb.CreateString(TITLE) : 0;
+  auto UNITS__ = UNITS ? _fbb.CreateString(UNITS) : 0;
+  auto ENTRIES__ = ENTRIES ? _fbb.CreateVector<::flatbuffers::Offset<GDIColorEntry>>(*ENTRIES) : 0;
+  return CreateGDIColorMap(
+      _fbb,
+      TITLE__,
+      UNITS__,
+      ENTRIES__);
+}
+
 /// Ground Imagery
 struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef GDIBuilder Builder;
@@ -577,7 +806,10 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_IMAGER_OBJECT_ID = 84,
     VT_OFF_NADIR_DEG = 86,
     VT_SUN_ELEVATION_DEG = 88,
-    VT_SUN_AZIMUTH_DEG = 90
+    VT_SUN_AZIMUTH_DEG = 90,
+    VT_IMAGE_END_TIME = 92,
+    VT_COLLECTION_ID = 94,
+    VT_COLOR_MAPS = 96
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -761,6 +993,19 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   float SUN_AZIMUTH_DEG() const {
     return GetField<float>(VT_SUN_AZIMUTH_DEG, std::numeric_limits<float>::quiet_NaN());
   }
+  /// End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+  const ::flatbuffers::String *IMAGE_END_TIME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_IMAGE_END_TIME);
+  }
+  /// The source catalog's identifier for the collection this product belongs to, verbatim
+  /// (e.g. a NASA CMR collection concept id). Absent means not stated.
+  const ::flatbuffers::String *COLLECTION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_COLLECTION_ID);
+  }
+  /// The publisher's color tables for the pixels of this product. Empty means not stated.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<GDIColorMap>> *COLOR_MAPS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<GDIColorMap>> *>(VT_COLOR_MAPS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -842,6 +1087,13 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<float>(verifier, VT_OFF_NADIR_DEG, 4) &&
            VerifyField<float>(verifier, VT_SUN_ELEVATION_DEG, 4) &&
            VerifyField<float>(verifier, VT_SUN_AZIMUTH_DEG, 4) &&
+           VerifyOffset(verifier, VT_IMAGE_END_TIME) &&
+           verifier.VerifyString(IMAGE_END_TIME()) &&
+           VerifyOffset(verifier, VT_COLLECTION_ID) &&
+           verifier.VerifyString(COLLECTION_ID()) &&
+           VerifyOffset(verifier, VT_COLOR_MAPS) &&
+           verifier.VerifyVector(COLOR_MAPS()) &&
+           verifier.VerifyVectorOfTables(COLOR_MAPS()) &&
            verifier.EndTable();
   }
 };
@@ -982,6 +1234,15 @@ struct GDIBuilder {
   void add_SUN_AZIMUTH_DEG(float SUN_AZIMUTH_DEG) {
     fbb_.AddElement<float>(GDI::VT_SUN_AZIMUTH_DEG, SUN_AZIMUTH_DEG, std::numeric_limits<float>::quiet_NaN());
   }
+  void add_IMAGE_END_TIME(::flatbuffers::Offset<::flatbuffers::String> IMAGE_END_TIME) {
+    fbb_.AddOffset(GDI::VT_IMAGE_END_TIME, IMAGE_END_TIME);
+  }
+  void add_COLLECTION_ID(::flatbuffers::Offset<::flatbuffers::String> COLLECTION_ID) {
+    fbb_.AddOffset(GDI::VT_COLLECTION_ID, COLLECTION_ID);
+  }
+  void add_COLOR_MAPS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GDIColorMap>>> COLOR_MAPS) {
+    fbb_.AddOffset(GDI::VT_COLOR_MAPS, COLOR_MAPS);
+  }
   explicit GDIBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1038,13 +1299,19 @@ inline ::flatbuffers::Offset<GDI> CreateGDI(
     ::flatbuffers::Offset<::flatbuffers::String> IMAGER_OBJECT_ID = 0,
     float OFF_NADIR_DEG = std::numeric_limits<float>::quiet_NaN(),
     float SUN_ELEVATION_DEG = std::numeric_limits<float>::quiet_NaN(),
-    float SUN_AZIMUTH_DEG = std::numeric_limits<float>::quiet_NaN()) {
+    float SUN_AZIMUTH_DEG = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> IMAGE_END_TIME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> COLLECTION_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GDIColorMap>>> COLOR_MAPS = 0) {
   GDIBuilder builder_(_fbb);
   builder_.add_POSE_FIT_RMS_PX(POSE_FIT_RMS_PX);
   builder_.add_IMAGE_TIME_UNCERTAINTY_S(IMAGE_TIME_UNCERTAINTY_S);
   builder_.add_GROUND_SAMPLE_DISTANCE_M(GROUND_SAMPLE_DISTANCE_M);
   builder_.add_CLOUD_COVER_PCT(CLOUD_COVER_PCT);
   builder_.add_FILESIZE(FILESIZE);
+  builder_.add_COLOR_MAPS(COLOR_MAPS);
+  builder_.add_COLLECTION_ID(COLLECTION_ID);
+  builder_.add_IMAGE_END_TIME(IMAGE_END_TIME);
   builder_.add_SUN_AZIMUTH_DEG(SUN_AZIMUTH_DEG);
   builder_.add_SUN_ELEVATION_DEG(SUN_ELEVATION_DEG);
   builder_.add_OFF_NADIR_DEG(OFF_NADIR_DEG);
@@ -1132,7 +1399,10 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
     const char *IMAGER_OBJECT_ID = nullptr,
     float OFF_NADIR_DEG = std::numeric_limits<float>::quiet_NaN(),
     float SUN_ELEVATION_DEG = std::numeric_limits<float>::quiet_NaN(),
-    float SUN_AZIMUTH_DEG = std::numeric_limits<float>::quiet_NaN()) {
+    float SUN_AZIMUTH_DEG = std::numeric_limits<float>::quiet_NaN(),
+    const char *IMAGE_END_TIME = nullptr,
+    const char *COLLECTION_ID = nullptr,
+    const std::vector<::flatbuffers::Offset<GDIColorMap>> *COLOR_MAPS = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ID_SENSOR__ = ID_SENSOR ? _fbb.CreateString(ID_SENSOR) : 0;
   auto ORIG_SENSOR_ID__ = ORIG_SENSOR_ID ? _fbb.CreateString(ORIG_SENSOR_ID) : 0;
@@ -1161,6 +1431,9 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
   auto LICENSE_URL__ = LICENSE_URL ? _fbb.CreateString(LICENSE_URL) : 0;
   auto EPHEMERIS_REF__ = EPHEMERIS_REF ? _fbb.CreateString(EPHEMERIS_REF) : 0;
   auto IMAGER_OBJECT_ID__ = IMAGER_OBJECT_ID ? _fbb.CreateString(IMAGER_OBJECT_ID) : 0;
+  auto IMAGE_END_TIME__ = IMAGE_END_TIME ? _fbb.CreateString(IMAGE_END_TIME) : 0;
+  auto COLLECTION_ID__ = COLLECTION_ID ? _fbb.CreateString(COLLECTION_ID) : 0;
+  auto COLOR_MAPS__ = COLOR_MAPS ? _fbb.CreateVector<::flatbuffers::Offset<GDIColorMap>>(*COLOR_MAPS) : 0;
   return CreateGDI(
       _fbb,
       ID__,
@@ -1206,7 +1479,10 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
       IMAGER_OBJECT_ID__,
       OFF_NADIR_DEG,
       SUN_ELEVATION_DEG,
-      SUN_AZIMUTH_DEG);
+      SUN_AZIMUTH_DEG,
+      IMAGE_END_TIME__,
+      COLLECTION_ID__,
+      COLOR_MAPS__);
 }
 
 inline const GDI *GetGDI(const void *buf) {
