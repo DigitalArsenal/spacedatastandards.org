@@ -138,13 +138,16 @@ class OPSObjective : flatbuffers.handle
     /// Human-readable status detail.
     def DETAIL() -> string:
         return flatbuffers.field_string(buf_, pos_, 24)
+    /// Optional continuity interruption grace window before objective failure, seconds (NaN = immediate).
+    def GRACE_WINDOW_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 26, nan)
 
 def GetRootAsOPSObjective(buf:string): return OPSObjective { buf, flatbuffers.indirect(buf, 0) }
 
 struct OPSObjectiveBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(11)
+        b_.StartObject(12)
         return this
     def add_OBJECTIVE_ID(OBJECTIVE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, OBJECTIVE_ID)
@@ -178,6 +181,9 @@ struct OPSObjectiveBuilder:
         return this
     def add_DETAIL(DETAIL:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(10, DETAIL)
+        return this
+    def add_GRACE_WINDOW_S(GRACE_WINDOW_S:float):
+        b_.PrependFloat64Slot(11, GRACE_WINDOW_S, nan)
         return this
     def end():
         return b_.EndObject()
@@ -241,13 +247,16 @@ class OPSFaction : flatbuffers.handle
         return OPSMemberRole { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 14) + i * 4) }
     def MEMBERS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 14)
+    /// AI tactical difficulty tier for non-player faction units (0=Recruit, 1=Regular, 2=Veteran, 3=Ace; physics identical).
+    def AI_DIFFICULTY() -> int:
+        return flatbuffers.field_uint8(buf_, pos_, 16, 1)
 
 def GetRootAsOPSFaction(buf:string): return OPSFaction { buf, flatbuffers.indirect(buf, 0) }
 
 struct OPSFactionBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(6)
+        b_.StartObject(7)
         return this
     def add_FACTION_ID(FACTION_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, FACTION_ID)
@@ -266,6 +275,9 @@ struct OPSFactionBuilder:
         return this
     def add_MEMBERS(MEMBERS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(5, MEMBERS)
+        return this
+    def add_AI_DIFFICULTY(AI_DIFFICULTY:int):
+        b_.PrependUint8Slot(6, AI_DIFFICULTY, 1)
         return this
     def end():
         return b_.EndObject()

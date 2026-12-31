@@ -70,8 +70,20 @@ public final class ordKind {
    * Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
    */
   public static final byte UNIT_FIRE_MISSION = 15;
+  /**
+   * Tactical field or depot unit repair command.
+   */
+  public static final byte UNIT_REPAIR = 16;
+  /**
+   * Tactical unit recovery or towing command.
+   */
+  public static final byte UNIT_TOW = 17;
+  /**
+   * Direct kinetic projectile or warhead impact hit event.
+   */
+  public static final byte DIRECT_IMPACT_HIT = 18;
 
-  public static final String[] names = { "UNSPECIFIED", "SCENARIO_PATCH", "MANEUVER_BURN", "SENSOR_TASK", "RF_EW_ACTION", "WEAPON_ENGAGE", "CYBER_ACTION", "EXERCISE_INJECT", "CLOCK_CONTROL", "TURN_COMMIT", "TURN_REVEAL", "CANCEL_ORDER", "UNIT_MOVE", "UNIT_HOLD", "UNIT_PATROL", "UNIT_FIRE_MISSION", };
+  public static final String[] names = { "UNSPECIFIED", "SCENARIO_PATCH", "MANEUVER_BURN", "SENSOR_TASK", "RF_EW_ACTION", "WEAPON_ENGAGE", "CYBER_ACTION", "EXERCISE_INJECT", "CLOCK_CONTROL", "TURN_COMMIT", "TURN_REVEAL", "CANCEL_ORDER", "UNIT_MOVE", "UNIT_HOLD", "UNIT_PATROL", "UNIT_FIRE_MISSION", "UNIT_REPAIR", "UNIT_TOW", "DIRECT_IMPACT_HIT", };
 
   public static String name(int e) { return names[e]; }
 }

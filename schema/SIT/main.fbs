@@ -1,5 +1,5 @@
-// Hash: 5adac10fa5ec4fa0cf83a2de3b252c4946028f217e9c0679f3a7d2f3a651a01d
-// Version: 1.2.8
+// Hash: 5e485db60c03dc05e98bb2e54280517df2020a42db877754e66e9d8938d158ef
+// Version: 1.2.9
 // -----------------------------------END_HEADER
 include "../IDM/main.fbs";
 include "../PVN/main.fbs";
@@ -539,6 +539,8 @@ table SIT {
   POWER_DEMAND_KW: double = nan;
   /// Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
   DEPENDENCY_LINKS: [SITDependencyLink];
+  /// Live depot servicing/repair rate multiplier scaled by power and bay/airlock integrity (NaN when not a service depot).
+  REPAIR_RATE_MULTIPLIER: float = nan;
 }
 
 root_type SIT;

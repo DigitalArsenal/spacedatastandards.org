@@ -927,10 +927,13 @@ class WPN {
   ///  Optional directed-energy (HEL / HPM) emitter and engagement parameters.
   WPNDirectedEnergyParams? get DIRECTED_ENERGY_PARAMS => WPNDirectedEnergyParams.reader.vTableGetNullable(_bc, _bcOffset, 52);
   WPNDirectedEnergyParams? get directedEnergyParams => DIRECTED_ENERGY_PARAMS;
+  ///  Recoil impulse imparted to the mounting platform per shot, N*s (NaN when not stated).
+  double get RECOIL_IMPULSE_NS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 54, double.nan);
+  double get recoilImpulseNs => RECOIL_IMPULSE_NS;
 
   @override
   String toString() {
-    return 'WPN{CALIBER: ${CALIBER}, muzzleVelocity: ${muzzleVelocity}, rateOfFire: ${rateOfFire}, DISPERSION: ${DISPERSION}, ammoCapacity: ${ammoCapacity}, burstLength: ${burstLength}, reloadTime: ${reloadTime}, overheatRounds: ${overheatRounds}, cooldownRate: ${cooldownRate}, elevationMin: ${elevationMin}, elevationMax: ${elevationMax}, traverseMin: ${traverseMin}, traverseMax: ${traverseMax}, slewRate: ${slewRate}, weaponType: ${weaponType}, fuzeType: ${fuzeType}, RESERVED: ${RESERVED}, entityId: ${entityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, NAME: ${NAME}, engagementEnvelope: ${engagementEnvelope}, warheadProfile: ${warheadProfile}, directedEnergyParams: ${directedEnergyParams}}';
+    return 'WPN{CALIBER: ${CALIBER}, muzzleVelocity: ${muzzleVelocity}, rateOfFire: ${rateOfFire}, DISPERSION: ${DISPERSION}, ammoCapacity: ${ammoCapacity}, burstLength: ${burstLength}, reloadTime: ${reloadTime}, overheatRounds: ${overheatRounds}, cooldownRate: ${cooldownRate}, elevationMin: ${elevationMin}, elevationMax: ${elevationMax}, traverseMin: ${traverseMin}, traverseMax: ${traverseMax}, slewRate: ${slewRate}, weaponType: ${weaponType}, fuzeType: ${fuzeType}, RESERVED: ${RESERVED}, entityId: ${entityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, NAME: ${NAME}, engagementEnvelope: ${engagementEnvelope}, warheadProfile: ${warheadProfile}, directedEnergyParams: ${directedEnergyParams}, recoilImpulseNs: ${recoilImpulseNs}}';
   }
 }
 
@@ -948,7 +951,7 @@ class WPNBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(25);
+    fbBuilder.startTable(26);
   }
 
   int addCaliber(double? CALIBER) {
@@ -1051,6 +1054,10 @@ class WPNBuilder {
     fbBuilder.addOffset(24, offset);
     return fbBuilder.offset;
   }
+  int addRecoilImpulseNs(double? RECOIL_IMPULSE_NS) {
+    fbBuilder.addFloat64(25, RECOIL_IMPULSE_NS);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1083,6 +1090,7 @@ class WPNObjectBuilder extends fb.ObjectBuilder {
   final WPNEngagementEnvelopeObjectBuilder? _ENGAGEMENT_ENVELOPE;
   final WPNWarheadProfileObjectBuilder? _WARHEAD_PROFILE;
   final WPNDirectedEnergyParamsObjectBuilder? _DIRECTED_ENERGY_PARAMS;
+  final double? _RECOIL_IMPULSE_NS;
 
   WPNObjectBuilder({
     double? CALIBER,
@@ -1130,6 +1138,8 @@ class WPNObjectBuilder extends fb.ObjectBuilder {
     WPNWarheadProfileObjectBuilder? warheadProfile,
     WPNDirectedEnergyParamsObjectBuilder? DIRECTED_ENERGY_PARAMS,
     WPNDirectedEnergyParamsObjectBuilder? directedEnergyParams,
+    double? RECOIL_IMPULSE_NS,
+    double? recoilImpulseNs,
   })
       : _CALIBER = CALIBER,
         _MUZZLE_VELOCITY = muzzleVelocity ?? MUZZLE_VELOCITY,
@@ -1155,7 +1165,8 @@ class WPNObjectBuilder extends fb.ObjectBuilder {
         _NAME = NAME,
         _ENGAGEMENT_ENVELOPE = engagementEnvelope ?? ENGAGEMENT_ENVELOPE,
         _WARHEAD_PROFILE = warheadProfile ?? WARHEAD_PROFILE,
-        _DIRECTED_ENERGY_PARAMS = directedEnergyParams ?? DIRECTED_ENERGY_PARAMS;
+        _DIRECTED_ENERGY_PARAMS = directedEnergyParams ?? DIRECTED_ENERGY_PARAMS,
+        _RECOIL_IMPULSE_NS = recoilImpulseNs ?? RECOIL_IMPULSE_NS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1175,7 +1186,7 @@ class WPNObjectBuilder extends fb.ObjectBuilder {
     final int? ENGAGEMENT_ENVELOPEOffset = _ENGAGEMENT_ENVELOPE?.getOrCreateOffset(fbBuilder);
     final int? WARHEAD_PROFILEOffset = _WARHEAD_PROFILE?.getOrCreateOffset(fbBuilder);
     final int? DIRECTED_ENERGY_PARAMSOffset = _DIRECTED_ENERGY_PARAMS?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(25);
+    fbBuilder.startTable(26);
     fbBuilder.addFloat32(0, _CALIBER);
     fbBuilder.addFloat32(1, _MUZZLE_VELOCITY);
     fbBuilder.addFloat32(2, _RATE_OF_FIRE);
@@ -1201,6 +1212,7 @@ class WPNObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(22, ENGAGEMENT_ENVELOPEOffset);
     fbBuilder.addOffset(23, WARHEAD_PROFILEOffset);
     fbBuilder.addOffset(24, DIRECTED_ENERGY_PARAMSOffset);
+    fbBuilder.addFloat64(25, _RECOIL_IMPULSE_NS);
     return fbBuilder.endTable();
   }
 

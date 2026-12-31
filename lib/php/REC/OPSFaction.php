@@ -99,28 +99,39 @@ class OPSFaction extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// AI tactical difficulty tier for non-player faction units (0=Recruit, 1=Regular, 2=Veteran, 3=Ace; physics identical).
+    /**
+     * @return byte
+     */
+    public function getAI_DIFFICULTY()
+    {
+        $o = $this->__offset(16);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : 1;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOPSFaction(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(6);
+        $builder->StartObject(7);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OPSFaction
      */
-    public static function createOPSFaction(FlatBufferBuilder $builder, $FACTION_ID, $NAME, $SIDE, $COMPARTMENT_ROOM_ID, $BELIEF_TOPIC, $MEMBERS)
+    public static function createOPSFaction(FlatBufferBuilder $builder, $FACTION_ID, $NAME, $SIDE, $COMPARTMENT_ROOM_ID, $BELIEF_TOPIC, $MEMBERS, $AI_DIFFICULTY)
     {
-        $builder->startObject(6);
+        $builder->startObject(7);
         self::addFACTION_ID($builder, $FACTION_ID);
         self::addNAME($builder, $NAME);
         self::addSIDE($builder, $SIDE);
         self::addCOMPARTMENT_ROOM_ID($builder, $COMPARTMENT_ROOM_ID);
         self::addBELIEF_TOPIC($builder, $BELIEF_TOPIC);
         self::addMEMBERS($builder, $MEMBERS);
+        self::addAI_DIFFICULTY($builder, $AI_DIFFICULTY);
         $o = $builder->endObject();
         $builder->required($o, 4);  // FACTION_ID
         return $o;
@@ -208,6 +219,16 @@ class OPSFaction extends Table
     public static function startMEMBERSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addAI_DIFFICULTY(FlatBufferBuilder $builder, $AI_DIFFICULTY)
+    {
+        $builder->addByteX(6, $AI_DIFFICULTY, 1);
     }
 
     /**

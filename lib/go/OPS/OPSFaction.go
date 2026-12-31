@@ -153,8 +153,30 @@ func (rcv *OPSFaction) MembersLength() int {
 }
 
 /// Members and roles authorized in this faction.
+/// AI tactical difficulty tier for non-player faction units (0=Recruit, 1=Regular, 2=Veteran, 3=Ace; physics identical).
+func (rcv *OPSFaction) AI_DIFFICULTY() byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
+	if o != 0 {
+		return rcv._tab.GetByte(o + rcv._tab.Pos)
+	}
+	return 1
+}
+
+func (rcv *OPSFaction) AiDifficulty() byte {
+	return rcv.AI_DIFFICULTY()
+}
+
+/// AI tactical difficulty tier for non-player faction units (0=Recruit, 1=Regular, 2=Veteran, 3=Ace; physics identical).
+func (rcv *OPSFaction) MutateAI_DIFFICULTY(n byte) bool {
+	return rcv._tab.MutateByteSlot(16, n)
+}
+
+func (rcv *OPSFaction) MutateAiDifficulty(n byte) bool {
+	return rcv.MutateAI_DIFFICULTY(n)
+}
+
 func OPSFactionStart(builder *flatbuffers.Builder) {
-	builder.StartObject(6)
+	builder.StartObject(7)
 }
 func OPSFactionAddFACTION_ID(builder *flatbuffers.Builder, FACTION_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(FACTION_ID), 0)
@@ -197,6 +219,12 @@ func OPSFactionStartMEMBERSVector(builder *flatbuffers.Builder, numElems int) fl
 }
 func OPSFactionStartMembersVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return OPSFactionStartMEMBERSVector(builder, numElems)
+}
+func OPSFactionAddAI_DIFFICULTY(builder *flatbuffers.Builder, AI_DIFFICULTY byte) {
+	builder.PrependByteSlot(6, AI_DIFFICULTY, 1)
+}
+func OPSFactionAddAiDifficulty(builder *flatbuffers.Builder, AI_DIFFICULTY byte) {
+	OPSFactionAddAI_DIFFICULTY(builder, AI_DIFFICULTY)
 }
 func OPSFactionEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

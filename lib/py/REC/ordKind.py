@@ -36,3 +36,9 @@ class ordKind(object):
     UNIT_PATROL = 14
     # Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
     UNIT_FIRE_MISSION = 15
+    # Tactical field or depot unit repair command.
+    UNIT_REPAIR = 16
+    # Tactical unit recovery or towing command.
+    UNIT_TOW = 17
+    # Direct kinetic projectile or warhead impact hit event.
+    DIRECT_IMPACT_HIT = 18

@@ -157,6 +157,38 @@ class PVSInput : Table() {
             null
         }
     }
+    /**
+     * Live mobility authority scale from $DMG [0..1] (1.0 = nominal).
+     */
+    val mobilityScale : Float
+        get() {
+            val o = __offset(28)
+            return if(o != 0) bb.getFloat(o + bb_pos) else 1.0f
+        }
+    /**
+     * Live weapon slew/reload authority scale from $DMG [0..1] (1.0 = nominal).
+     */
+    val firepowerScale : Float
+        get() {
+            val o = __offset(30)
+            return if(o != 0) bb.getFloat(o + bb_pos) else 1.0f
+        }
+    /**
+     * Live sensor/FCS authority scale from $DMG [0..1] (1.0 = nominal).
+     */
+    val sensorScale : Float
+        get() {
+            val o = __offset(32)
+            return if(o != 0) bb.getFloat(o + bb_pos) else 1.0f
+        }
+    /**
+     * Live electrical power/capacitor authority scale from $DMG [0..1] (1.0 = nominal).
+     */
+    val powerScale : Float
+        get() {
+            val o = __offset(34)
+            return if(o != 0) bb.getFloat(o + bb_pos) else 1.0f
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPVSInput(_bb: ByteBuffer): PVSInput = getRootAsPVSInput(_bb, PVSInput())
@@ -164,7 +196,7 @@ class PVSInput : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun startPVSInput(builder: FlatBufferBuilder) = builder.startTable(12)
+        fun startPVSInput(builder: FlatBufferBuilder) = builder.startTable(16)
         fun addSTART(builder: FlatBufferBuilder, start: Int) = builder.addOffset(0, start, 0)
         fun addSIMTIMES(builder: FlatBufferBuilder, simTimeS: Double) = builder.addDouble(1, simTimeS, 0.0)
         fun addSTEPS(builder: FlatBufferBuilder, stepS: Double) = builder.addDouble(2, stepS, Double.NaN)
@@ -185,6 +217,10 @@ class PVSInput : Table() {
         fun addGROUND(builder: FlatBufferBuilder, ground: Int) = builder.addOffset(9, ground, 0)
         fun addWANTCHECKPOINT(builder: FlatBufferBuilder, wantCheckpoint: Boolean) = builder.addBoolean(10, wantCheckpoint, false)
         fun addOCEAN(builder: FlatBufferBuilder, ocean: Int) = builder.addOffset(11, ocean, 0)
+        fun addMOBILITYSCALE(builder: FlatBufferBuilder, mobilityScale: Float) = builder.addFloat(12, mobilityScale, 1.0)
+        fun addFIREPOWERSCALE(builder: FlatBufferBuilder, firepowerScale: Float) = builder.addFloat(13, firepowerScale, 1.0)
+        fun addSENSORSCALE(builder: FlatBufferBuilder, sensorScale: Float) = builder.addFloat(14, sensorScale, 1.0)
+        fun addPOWERSCALE(builder: FlatBufferBuilder, powerScale: Float) = builder.addFloat(15, powerScale, 1.0)
         fun endPVSInput(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

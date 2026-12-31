@@ -59,6 +59,8 @@ enum ModuleType:
     ModuleType_SILO_DOOR = 53
     ModuleType_REVETMENT = 54
     ModuleType_HARDENED_BUNKER = 55
+    ModuleType_AIRLOCK = 56
+    ModuleType_FUEL_UMBILICAL = 57
 
 enum ModuleState:
     ModuleState_OPERATIONAL = 0
@@ -340,13 +342,19 @@ class DMG : flatbuffers.handle
         return DMGBuildingDeformation { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 50) + i * 4) }
     def BUILDING_DEFORMATIONS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 50)
+    /// Remaining onboard field jury-rig repair kits (0..255).
+    def REPAIR_KITS_REMAINING() -> int:
+        return flatbuffers.field_uint8(buf_, pos_, 52, 0)
+    /// Fractional progress [0..1] of an active R1/R2/R3 repair operation (NaN when idle).
+    def REPAIR_PROGRESS_FRAC() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 54, nan)
 
 def GetRootAsDMG(buf:string): return DMG { buf, flatbuffers.indirect(buf, 0) }
 
 struct DMGBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(24)
+        b_.StartObject(26)
         return this
     def add_OVERALL_HEALTH(OVERALL_HEALTH:float):
         b_.PrependFloat32Slot(0, OVERALL_HEALTH, 0.0)
@@ -419,6 +427,12 @@ struct DMGBuilder:
         return this
     def add_BUILDING_DEFORMATIONS(BUILDING_DEFORMATIONS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(23, BUILDING_DEFORMATIONS)
+        return this
+    def add_REPAIR_KITS_REMAINING(REPAIR_KITS_REMAINING:int):
+        b_.PrependUint8Slot(24, REPAIR_KITS_REMAINING, 0)
+        return this
+    def add_REPAIR_PROGRESS_FRAC(REPAIR_PROGRESS_FRAC:float):
+        b_.PrependFloat32Slot(25, REPAIR_PROGRESS_FRAC, nan)
         return this
     def end():
         return b_.EndObject()

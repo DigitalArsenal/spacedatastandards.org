@@ -92,6 +92,22 @@ public struct PVSControls : IFlatbufferObject
   public bool RECOIL_COMPENSATOR_PRIMARY { get { int o = __p.__offset(66); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)true; } }
   /// When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
   public bool RECOIL_COMPENSATOR_SECONDARY { get { int o = __p.__offset(68); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)true; } }
+  /// Active fire-control computer tier ($FCS FCSMode enum ordinal; 0 = OFF/manual).
+  public byte FCS_MODE { get { int o = __p.__offset(70); return o != 0 ? __p.bb.Get(o + __p.bb_pos) : (byte)0; } }
+  /// True when 2-axis horizon gun stabilization is engaged.
+  public bool STABILIZER_ENABLED { get { int o = __p.__offset(72); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)true; } }
+  /// True when unselected secondary RWS/point-defense mount may autonomously engage threats.
+  public bool RWS_POINT_DEFENSE { get { int o = __p.__offset(74); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)true; } }
+  /// Canonical entity ID of the operator-designated fire-control target (empty if none).
+  public string DESIGNATED_TARGET_ID { get { int o = __p.__offset(76); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetDESIGNATED_TARGET_IDBytes() { return __p.__vector_as_span<byte>(76, 1); }
+#else
+  public ArraySegment<byte>? GetDESIGNATED_TARGET_IDBytes() { return __p.__vector_as_arraysegment(76); }
+#endif
+  public byte[] GetDESIGNATED_TARGET_IDArray() { return __p.__vector_as_array<byte>(76); }
+  /// Zero-based index of the operator's currently selected weapon mount (-1 if none).
+  public short ACTIVE_WEAPON_INDEX { get { int o = __p.__offset(78); return o != 0 ? __p.bb.GetShort(o + __p.bb_pos) : (short)0; } }
 
   public static Offset<PVSControls> CreatePVSControls(FlatBufferBuilder builder,
       float PITCH = 0.0f,
@@ -126,8 +142,14 @@ public struct PVSControls : IFlatbufferObject
       uint ACTION_GROUP_MASK = 0,
       float GRID_FIN_GAIN = Single.NaN,
       bool RECOIL_COMPENSATOR_PRIMARY = true,
-      bool RECOIL_COMPENSATOR_SECONDARY = true) {
-    builder.StartTable(33);
+      bool RECOIL_COMPENSATOR_SECONDARY = true,
+      byte FCS_MODE = 0,
+      bool STABILIZER_ENABLED = true,
+      bool RWS_POINT_DEFENSE = true,
+      StringOffset DESIGNATED_TARGET_IDOffset = default(StringOffset),
+      short ACTIVE_WEAPON_INDEX = 0) {
+    builder.StartTable(38);
+    PVSControls.AddDESIGNATED_TARGET_ID(builder, DESIGNATED_TARGET_IDOffset);
     PVSControls.AddGRID_FIN_GAIN(builder, GRID_FIN_GAIN);
     PVSControls.AddACTION_GROUP_MASK(builder, ACTION_GROUP_MASK);
     PVSControls.AddTURRET_PITCH_RAD(builder, TURRET_PITCH_RAD);
@@ -148,6 +170,10 @@ public struct PVSControls : IFlatbufferObject
     PVSControls.AddYAW(builder, YAW);
     PVSControls.AddROLL(builder, ROLL);
     PVSControls.AddPITCH(builder, PITCH);
+    PVSControls.AddACTIVE_WEAPON_INDEX(builder, ACTIVE_WEAPON_INDEX);
+    PVSControls.AddRWS_POINT_DEFENSE(builder, RWS_POINT_DEFENSE);
+    PVSControls.AddSTABILIZER_ENABLED(builder, STABILIZER_ENABLED);
+    PVSControls.AddFCS_MODE(builder, FCS_MODE);
     PVSControls.AddRECOIL_COMPENSATOR_SECONDARY(builder, RECOIL_COMPENSATOR_SECONDARY);
     PVSControls.AddRECOIL_COMPENSATOR_PRIMARY(builder, RECOIL_COMPENSATOR_PRIMARY);
     PVSControls.AddRCS_ENABLED(builder, RCS_ENABLED);
@@ -164,7 +190,7 @@ public struct PVSControls : IFlatbufferObject
     return PVSControls.EndPVSControls(builder);
   }
 
-  public static void StartPVSControls(FlatBufferBuilder builder) { builder.StartTable(33); }
+  public static void StartPVSControls(FlatBufferBuilder builder) { builder.StartTable(38); }
   public static void AddPITCH(FlatBufferBuilder builder, float PITCH) { builder.AddFloat(0, PITCH, 0.0f); }
   public static void AddROLL(FlatBufferBuilder builder, float ROLL) { builder.AddFloat(1, ROLL, 0.0f); }
   public static void AddYAW(FlatBufferBuilder builder, float YAW) { builder.AddFloat(2, YAW, 0.0f); }
@@ -203,6 +229,11 @@ public struct PVSControls : IFlatbufferObject
   public static void AddGRID_FIN_GAIN(FlatBufferBuilder builder, float GRID_FIN_GAIN) { builder.AddFloat(30, GRID_FIN_GAIN, Single.NaN); }
   public static void AddRECOIL_COMPENSATOR_PRIMARY(FlatBufferBuilder builder, bool RECOIL_COMPENSATOR_PRIMARY) { builder.AddBool(31, RECOIL_COMPENSATOR_PRIMARY, true); }
   public static void AddRECOIL_COMPENSATOR_SECONDARY(FlatBufferBuilder builder, bool RECOIL_COMPENSATOR_SECONDARY) { builder.AddBool(32, RECOIL_COMPENSATOR_SECONDARY, true); }
+  public static void AddFCS_MODE(FlatBufferBuilder builder, byte FCS_MODE) { builder.AddByte(33, FCS_MODE, 0); }
+  public static void AddSTABILIZER_ENABLED(FlatBufferBuilder builder, bool STABILIZER_ENABLED) { builder.AddBool(34, STABILIZER_ENABLED, true); }
+  public static void AddRWS_POINT_DEFENSE(FlatBufferBuilder builder, bool RWS_POINT_DEFENSE) { builder.AddBool(35, RWS_POINT_DEFENSE, true); }
+  public static void AddDESIGNATED_TARGET_ID(FlatBufferBuilder builder, StringOffset DESIGNATED_TARGET_IDOffset) { builder.AddOffset(36, DESIGNATED_TARGET_IDOffset.Value, 0); }
+  public static void AddACTIVE_WEAPON_INDEX(FlatBufferBuilder builder, short ACTIVE_WEAPON_INDEX) { builder.AddShort(37, ACTIVE_WEAPON_INDEX, 0); }
   public static Offset<PVSControls> EndPVSControls(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PVSControls>(o);
@@ -247,6 +278,11 @@ public struct PVSControls : IFlatbufferObject
     _o.GRID_FIN_GAIN = this.GRID_FIN_GAIN;
     _o.RECOIL_COMPENSATOR_PRIMARY = this.RECOIL_COMPENSATOR_PRIMARY;
     _o.RECOIL_COMPENSATOR_SECONDARY = this.RECOIL_COMPENSATOR_SECONDARY;
+    _o.FCS_MODE = this.FCS_MODE;
+    _o.STABILIZER_ENABLED = this.STABILIZER_ENABLED;
+    _o.RWS_POINT_DEFENSE = this.RWS_POINT_DEFENSE;
+    _o.DESIGNATED_TARGET_ID = this.DESIGNATED_TARGET_ID;
+    _o.ACTIVE_WEAPON_INDEX = this.ACTIVE_WEAPON_INDEX;
   }
   public static Offset<PVSControls> Pack(FlatBufferBuilder builder, PVSControlsT _o) {
     if (_o == null) return default(Offset<PVSControls>);
@@ -255,6 +291,7 @@ public struct PVSControls : IFlatbufferObject
       var __ENGINE_THROTTLES = _o.ENGINE_THROTTLES.ToArray();
       _ENGINE_THROTTLES = CreateENGINE_THROTTLESVector(builder, __ENGINE_THROTTLES);
     }
+    var _DESIGNATED_TARGET_ID = _o.DESIGNATED_TARGET_ID == null ? default(StringOffset) : builder.CreateString(_o.DESIGNATED_TARGET_ID);
     return CreatePVSControls(
       builder,
       _o.PITCH,
@@ -289,7 +326,12 @@ public struct PVSControls : IFlatbufferObject
       _o.ACTION_GROUP_MASK,
       _o.GRID_FIN_GAIN,
       _o.RECOIL_COMPENSATOR_PRIMARY,
-      _o.RECOIL_COMPENSATOR_SECONDARY);
+      _o.RECOIL_COMPENSATOR_SECONDARY,
+      _o.FCS_MODE,
+      _o.STABILIZER_ENABLED,
+      _o.RWS_POINT_DEFENSE,
+      _DESIGNATED_TARGET_ID,
+      _o.ACTIVE_WEAPON_INDEX);
   }
 }
 
@@ -328,6 +370,11 @@ public class PVSControlsT
   public float GRID_FIN_GAIN { get; set; }
   public bool RECOIL_COMPENSATOR_PRIMARY { get; set; }
   public bool RECOIL_COMPENSATOR_SECONDARY { get; set; }
+  public byte FCS_MODE { get; set; }
+  public bool STABILIZER_ENABLED { get; set; }
+  public bool RWS_POINT_DEFENSE { get; set; }
+  public string DESIGNATED_TARGET_ID { get; set; }
+  public short ACTIVE_WEAPON_INDEX { get; set; }
 
   public PVSControlsT() {
     this.PITCH = 0.0f;
@@ -363,6 +410,11 @@ public class PVSControlsT
     this.GRID_FIN_GAIN = Single.NaN;
     this.RECOIL_COMPENSATOR_PRIMARY = true;
     this.RECOIL_COMPENSATOR_SECONDARY = true;
+    this.FCS_MODE = 0;
+    this.STABILIZER_ENABLED = true;
+    this.RWS_POINT_DEFENSE = true;
+    this.DESIGNATED_TARGET_ID = null;
+    this.ACTIVE_WEAPON_INDEX = 0;
   }
 }
 
@@ -405,6 +457,11 @@ static public class PVSControlsVerify
       && verifier.VerifyField(tablePos, 64 /*GRID_FIN_GAIN*/, 4 /*float*/, 4, false)
       && verifier.VerifyField(tablePos, 66 /*RECOIL_COMPENSATOR_PRIMARY*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 68 /*RECOIL_COMPENSATOR_SECONDARY*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 70 /*FCS_MODE*/, 1 /*byte*/, 1, false)
+      && verifier.VerifyField(tablePos, 72 /*STABILIZER_ENABLED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 74 /*RWS_POINT_DEFENSE*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyString(tablePos, 76 /*DESIGNATED_TARGET_ID*/, false)
+      && verifier.VerifyField(tablePos, 78 /*ACTIVE_WEAPON_INDEX*/, 2 /*short*/, 2, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

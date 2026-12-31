@@ -96,6 +96,10 @@ public struct DMG : IFlatbufferObject
   /// Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
   public DMGBuildingDeformation? BUILDING_DEFORMATIONS(int j) { int o = __p.__offset(50); return o != 0 ? (DMGBuildingDeformation?)(new DMGBuildingDeformation()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int BUILDING_DEFORMATIONSLength { get { int o = __p.__offset(50); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Remaining onboard field jury-rig repair kits (0..255).
+  public byte REPAIR_KITS_REMAINING { get { int o = __p.__offset(52); return o != 0 ? __p.bb.Get(o + __p.bb_pos) : (byte)0; } }
+  /// Fractional progress [0..1] of an active R1/R2/R3 repair operation (NaN when idle).
+  public float REPAIR_PROGRESS_FRAC { get { int o = __p.__offset(54); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
 
   public static Offset<DMG> CreateDMG(FlatBufferBuilder builder,
       float OVERALL_HEALTH = 0.0f,
@@ -121,8 +125,11 @@ public struct DMG : IFlatbufferObject
       StringOffset ADJUDICATION_CIDOffset = default(StringOffset),
       VectorOffset SUBSYSTEMSOffset = default(VectorOffset),
       StringOffset BLAST_EVENT_CIDOffset = default(StringOffset),
-      VectorOffset BUILDING_DEFORMATIONSOffset = default(VectorOffset)) {
-    builder.StartTable(24);
+      VectorOffset BUILDING_DEFORMATIONSOffset = default(VectorOffset),
+      byte REPAIR_KITS_REMAINING = 0,
+      float REPAIR_PROGRESS_FRAC = Single.NaN) {
+    builder.StartTable(26);
+    DMG.AddREPAIR_PROGRESS_FRAC(builder, REPAIR_PROGRESS_FRAC);
     DMG.AddBUILDING_DEFORMATIONS(builder, BUILDING_DEFORMATIONSOffset);
     DMG.AddBLAST_EVENT_CID(builder, BLAST_EVENT_CIDOffset);
     DMG.AddSUBSYSTEMS(builder, SUBSYSTEMSOffset);
@@ -137,6 +144,7 @@ public struct DMG : IFlatbufferObject
     DMG.AddFIREPOWER(builder, FIREPOWER);
     DMG.AddMOBILITY(builder, MOBILITY);
     DMG.AddOVERALL_HEALTH(builder, OVERALL_HEALTH);
+    DMG.AddREPAIR_KITS_REMAINING(builder, REPAIR_KITS_REMAINING);
     DMG.AddCREW_WOUNDED(builder, CREW_WOUNDED);
     DMG.AddCREW_ALIVE(builder, CREW_ALIVE);
     DMG.AddREPAIR_ACTIVE(builder, REPAIR_ACTIVE);
@@ -150,7 +158,7 @@ public struct DMG : IFlatbufferObject
     return DMG.EndDMG(builder);
   }
 
-  public static void StartDMG(FlatBufferBuilder builder) { builder.StartTable(24); }
+  public static void StartDMG(FlatBufferBuilder builder) { builder.StartTable(26); }
   public static void AddOVERALL_HEALTH(FlatBufferBuilder builder, float OVERALL_HEALTH) { builder.AddFloat(0, OVERALL_HEALTH, 0.0f); }
   public static void AddMOBILITY(FlatBufferBuilder builder, float MOBILITY) { builder.AddFloat(1, MOBILITY, 0.0f); }
   public static void AddFIREPOWER(FlatBufferBuilder builder, float FIREPOWER) { builder.AddFloat(2, FIREPOWER, 0.0f); }
@@ -190,6 +198,8 @@ public struct DMG : IFlatbufferObject
   public static VectorOffset CreateBUILDING_DEFORMATIONSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<DMGBuildingDeformation>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateBUILDING_DEFORMATIONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<DMGBuildingDeformation>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartBUILDING_DEFORMATIONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddREPAIR_KITS_REMAINING(FlatBufferBuilder builder, byte REPAIR_KITS_REMAINING) { builder.AddByte(24, REPAIR_KITS_REMAINING, 0); }
+  public static void AddREPAIR_PROGRESS_FRAC(FlatBufferBuilder builder, float REPAIR_PROGRESS_FRAC) { builder.AddFloat(25, REPAIR_PROGRESS_FRAC, Single.NaN); }
   public static Offset<DMG> EndDMG(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<DMG>(o);
@@ -229,6 +239,8 @@ public struct DMG : IFlatbufferObject
     _o.BLAST_EVENT_CID = this.BLAST_EVENT_CID;
     _o.BUILDING_DEFORMATIONS = new List<DMGBuildingDeformationT>();
     for (var _j = 0; _j < this.BUILDING_DEFORMATIONSLength; ++_j) {_o.BUILDING_DEFORMATIONS.Add(this.BUILDING_DEFORMATIONS(_j).HasValue ? this.BUILDING_DEFORMATIONS(_j).Value.UnPack() : null);}
+    _o.REPAIR_KITS_REMAINING = this.REPAIR_KITS_REMAINING;
+    _o.REPAIR_PROGRESS_FRAC = this.REPAIR_PROGRESS_FRAC;
   }
   public static Offset<DMG> Pack(FlatBufferBuilder builder, DMGT _o) {
     if (_o == null) return default(Offset<DMG>);
@@ -280,7 +292,9 @@ public struct DMG : IFlatbufferObject
       _ADJUDICATION_CID,
       _SUBSYSTEMS,
       _BLAST_EVENT_CID,
-      _BUILDING_DEFORMATIONS);
+      _BUILDING_DEFORMATIONS,
+      _o.REPAIR_KITS_REMAINING,
+      _o.REPAIR_PROGRESS_FRAC);
   }
 }
 
@@ -310,6 +324,8 @@ public class DMGT
   public List<DMGSubsystemStateT> SUBSYSTEMS { get; set; }
   public string BLAST_EVENT_CID { get; set; }
   public List<DMGBuildingDeformationT> BUILDING_DEFORMATIONS { get; set; }
+  public byte REPAIR_KITS_REMAINING { get; set; }
+  public float REPAIR_PROGRESS_FRAC { get; set; }
 
   public DMGT() {
     this.OVERALL_HEALTH = 0.0f;
@@ -336,6 +352,8 @@ public class DMGT
     this.SUBSYSTEMS = null;
     this.BLAST_EVENT_CID = null;
     this.BUILDING_DEFORMATIONS = null;
+    this.REPAIR_KITS_REMAINING = 0;
+    this.REPAIR_PROGRESS_FRAC = Single.NaN;
   }
   public static DMGT DeserializeFromBinary(byte[] fbBuffer) {
     return DMG.GetRootAsDMG(new ByteBuffer(fbBuffer)).UnPack();
@@ -377,6 +395,8 @@ static public class DMGVerify
       && verifier.VerifyVectorOfTables(tablePos, 46 /*SUBSYSTEMS*/, DMGSubsystemStateVerify.Verify, false)
       && verifier.VerifyString(tablePos, 48 /*BLAST_EVENT_CID*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 50 /*BUILDING_DEFORMATIONS*/, DMGBuildingDeformationVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 52 /*REPAIR_KITS_REMAINING*/, 1 /*byte*/, 1, false)
+      && verifier.VerifyField(tablePos, 54 /*REPAIR_PROGRESS_FRAC*/, 4 /*float*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

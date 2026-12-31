@@ -317,8 +317,52 @@ func (rcv *PVDWeapon) MutateCompensatorExhaustSpeedMS(n float64) bool {
 	return rcv.MutateCOMPENSATOR_EXHAUST_SPEED_M_S(n)
 }
 
+/// Mass of a single fired projectile or penetrator, kg (NaN when not stated).
+func (rcv *PVDWeapon) PROJECTILE_MASS_KG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PVDWeapon) ProjectileMassKg() float64 {
+	return rcv.PROJECTILE_MASS_KG()
+}
+
+/// Mass of a single fired projectile or penetrator, kg (NaN when not stated).
+func (rcv *PVDWeapon) MutatePROJECTILE_MASS_KG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(30, n)
+}
+
+func (rcv *PVDWeapon) MutateProjectileMassKg(n float64) bool {
+	return rcv.MutatePROJECTILE_MASS_KG(n)
+}
+
+/// Recoil impulse imparted to the vehicle per shot, N*s (NaN when not stated).
+func (rcv *PVDWeapon) RECOIL_IMPULSE_N_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PVDWeapon) RecoilImpulseNS() float64 {
+	return rcv.RECOIL_IMPULSE_N_S()
+}
+
+/// Recoil impulse imparted to the vehicle per shot, N*s (NaN when not stated).
+func (rcv *PVDWeapon) MutateRECOIL_IMPULSE_N_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(32, n)
+}
+
+func (rcv *PVDWeapon) MutateRecoilImpulseNS(n float64) bool {
+	return rcv.MutateRECOIL_IMPULSE_N_S(n)
+}
+
 func PVDWeaponStart(builder *flatbuffers.Builder) {
-	builder.StartObject(13)
+	builder.StartObject(15)
 }
 func PVDWeaponAddNAME(builder *flatbuffers.Builder, NAME flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(NAME), 0)
@@ -397,6 +441,18 @@ func PVDWeaponAddCOMPENSATOR_EXHAUST_SPEED_M_S(builder *flatbuffers.Builder, COM
 }
 func PVDWeaponAddCompensatorExhaustSpeedMS(builder *flatbuffers.Builder, COMPENSATOR_EXHAUST_SPEED_M_S float64) {
 	PVDWeaponAddCOMPENSATOR_EXHAUST_SPEED_M_S(builder, COMPENSATOR_EXHAUST_SPEED_M_S)
+}
+func PVDWeaponAddPROJECTILE_MASS_KG(builder *flatbuffers.Builder, PROJECTILE_MASS_KG float64) {
+	builder.PrependFloat64Slot(13, PROJECTILE_MASS_KG, float64(math.NaN()))
+}
+func PVDWeaponAddProjectileMassKg(builder *flatbuffers.Builder, PROJECTILE_MASS_KG float64) {
+	PVDWeaponAddPROJECTILE_MASS_KG(builder, PROJECTILE_MASS_KG)
+}
+func PVDWeaponAddRECOIL_IMPULSE_N_S(builder *flatbuffers.Builder, RECOIL_IMPULSE_N_S float64) {
+	builder.PrependFloat64Slot(14, RECOIL_IMPULSE_N_S, float64(math.NaN()))
+}
+func PVDWeaponAddRecoilImpulseNS(builder *flatbuffers.Builder, RECOIL_IMPULSE_N_S float64) {
+	PVDWeaponAddRECOIL_IMPULSE_N_S(builder, RECOIL_IMPULSE_N_S)
 }
 func PVDWeaponEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

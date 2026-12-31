@@ -379,6 +379,12 @@
           "type": "string",
           "description": "Human-readable status detail.",
           "x-flatbuffer-type": "string"
+        },
+        "GRACE_WINDOW_S": {
+          "type": "number",
+          "description": "Optional continuity interruption grace window before objective failure, seconds (NaN = immediate).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false
@@ -510,6 +516,14 @@
           },
           "description": "Members and roles authorized in this faction.",
           "x-flatbuffer-type": "[OPSMemberRole]"
+        },
+        "AI_DIFFICULTY": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "AI tactical difficulty tier for non-player faction units (0=Recruit, 1=Regular, 2=Veteran, 3=Ace; physics identical).",
+          "x-flatbuffer-type": "ubyte",
+          "x-flatbuffer-default": "1"
         }
       },
       "required": [

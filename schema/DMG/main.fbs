@@ -1,5 +1,5 @@
-// Hash: 6e56f559241ceff543afd29dc312ed297156dc6f7e5b4fa565db9e0c4e66af45
-// Version: 0.0.5
+// Hash: 81f3730e237f70ec374d42f4443fef5527db83d35fa122fb57a55265291257a1
+// Version: 0.0.6
 // -----------------------------------END_HEADER
 include "../GJN/main.fbs";
 
@@ -60,6 +60,8 @@ enum ModuleType : byte {
   SILO_DOOR = 53,
   REVETMENT = 54,
   HARDENED_BUNKER = 55,
+  AIRLOCK = 56,
+  FUEL_UMBILICAL = 57,
 }
 
 enum ModuleState : byte {
@@ -208,6 +210,10 @@ table DMG {
   BLAST_EVENT_CID:string;
   /// Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
   BUILDING_DEFORMATIONS:[DMGBuildingDeformation];
+  /// Remaining onboard field jury-rig repair kits (0..255).
+  REPAIR_KITS_REMAINING: ubyte = 0;
+  /// Fractional progress [0..1] of an active R1/R2/R3 repair operation (NaN when idle).
+  REPAIR_PROGRESS_FRAC: float = nan;
 }
 
 root_type DMG;

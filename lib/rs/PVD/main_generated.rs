@@ -930,6 +930,8 @@ impl<'a> PVDWeapon<'a> {
     pub const VT_HAS_RECOIL_COMPENSATOR: ::flatbuffers::VOffsetT = 24;
     pub const VT_RECOIL_COMPENSATOR_FRACTION: ::flatbuffers::VOffsetT = 26;
     pub const VT_COMPENSATOR_EXHAUST_SPEED_M_S: ::flatbuffers::VOffsetT = 28;
+    pub const VT_PROJECTILE_MASS_KG: ::flatbuffers::VOffsetT = 30;
+    pub const VT_RECOIL_IMPULSE_N_S: ::flatbuffers::VOffsetT = 32;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -942,6 +944,8 @@ impl<'a> PVDWeapon<'a> {
         args: &'args PVDWeaponArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PVDWeapon<'bldr>> {
         let mut builder = PVDWeaponBuilder::new(_fbb);
+        builder.add_RECOIL_IMPULSE_N_S(args.RECOIL_IMPULSE_N_S);
+        builder.add_PROJECTILE_MASS_KG(args.PROJECTILE_MASS_KG);
         builder.add_COMPENSATOR_EXHAUST_SPEED_M_S(args.COMPENSATOR_EXHAUST_SPEED_M_S);
         builder.add_RECOIL_COMPENSATOR_FRACTION(args.RECOIL_COMPENSATOR_FRACTION);
         builder.add_TRAVERSE_RATE_DEG_S(args.TRAVERSE_RATE_DEG_S);
@@ -975,6 +979,8 @@ impl<'a> PVDWeapon<'a> {
         let HAS_RECOIL_COMPENSATOR = self.HAS_RECOIL_COMPENSATOR();
         let RECOIL_COMPENSATOR_FRACTION = self.RECOIL_COMPENSATOR_FRACTION();
         let COMPENSATOR_EXHAUST_SPEED_M_S = self.COMPENSATOR_EXHAUST_SPEED_M_S();
+        let PROJECTILE_MASS_KG = self.PROJECTILE_MASS_KG();
+        let RECOIL_IMPULSE_N_S = self.RECOIL_IMPULSE_N_S();
         PVDWeaponT {
             NAME,
             KIND,
@@ -989,6 +995,8 @@ impl<'a> PVDWeapon<'a> {
             HAS_RECOIL_COMPENSATOR,
             RECOIL_COMPENSATOR_FRACTION,
             COMPENSATOR_EXHAUST_SPEED_M_S,
+            PROJECTILE_MASS_KG,
+            RECOIL_IMPULSE_N_S,
         }
     }
 
@@ -1106,6 +1114,24 @@ impl<'a> PVDWeapon<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(PVDWeapon::VT_COMPENSATOR_EXHAUST_SPEED_M_S, Some(f64::NAN)).unwrap()}
     }
+
+    /// Mass of a single fired projectile or penetrator, kg (NaN when not stated).
+    #[inline]
+    pub fn PROJECTILE_MASS_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVDWeapon::VT_PROJECTILE_MASS_KG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Recoil impulse imparted to the vehicle per shot, N*s (NaN when not stated).
+    #[inline]
+    pub fn RECOIL_IMPULSE_N_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVDWeapon::VT_RECOIL_IMPULSE_N_S, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PVDWeapon<'_> {
@@ -1127,6 +1153,8 @@ impl ::flatbuffers::Verifiable for PVDWeapon<'_> {
             .visit_field::<bool>("HAS_RECOIL_COMPENSATOR", Self::VT_HAS_RECOIL_COMPENSATOR, false)?
             .visit_field::<f64>("RECOIL_COMPENSATOR_FRACTION", Self::VT_RECOIL_COMPENSATOR_FRACTION, false)?
             .visit_field::<f64>("COMPENSATOR_EXHAUST_SPEED_M_S", Self::VT_COMPENSATOR_EXHAUST_SPEED_M_S, false)?
+            .visit_field::<f64>("PROJECTILE_MASS_KG", Self::VT_PROJECTILE_MASS_KG, false)?
+            .visit_field::<f64>("RECOIL_IMPULSE_N_S", Self::VT_RECOIL_IMPULSE_N_S, false)?
             .finish();
         Ok(())
     }
@@ -1146,6 +1174,8 @@ pub struct PVDWeaponArgs<'a> {
     pub HAS_RECOIL_COMPENSATOR: bool,
     pub RECOIL_COMPENSATOR_FRACTION: f64,
     pub COMPENSATOR_EXHAUST_SPEED_M_S: f64,
+    pub PROJECTILE_MASS_KG: f64,
+    pub RECOIL_IMPULSE_N_S: f64,
 }
 
 impl<'a> Default for PVDWeaponArgs<'a> {
@@ -1165,6 +1195,8 @@ impl<'a> Default for PVDWeaponArgs<'a> {
             HAS_RECOIL_COMPENSATOR: false,
             RECOIL_COMPENSATOR_FRACTION: f64::NAN,
             COMPENSATOR_EXHAUST_SPEED_M_S: f64::NAN,
+            PROJECTILE_MASS_KG: f64::NAN,
+            RECOIL_IMPULSE_N_S: f64::NAN,
         }
     }
 }
@@ -1241,6 +1273,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVDWeaponBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PROJECTILE_MASS_KG(&mut self, PROJECTILE_MASS_KG: f64) {
+        self.fbb_.push_slot::<f64>(PVDWeapon::VT_PROJECTILE_MASS_KG, PROJECTILE_MASS_KG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RECOIL_IMPULSE_N_S(&mut self, RECOIL_IMPULSE_N_S: f64) {
+        self.fbb_.push_slot::<f64>(PVDWeapon::VT_RECOIL_IMPULSE_N_S, RECOIL_IMPULSE_N_S, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVDWeaponBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PVDWeaponBuilder {
@@ -1273,6 +1315,8 @@ impl ::core::fmt::Debug for PVDWeapon<'_> {
         ds.field("HAS_RECOIL_COMPENSATOR", &self.HAS_RECOIL_COMPENSATOR());
         ds.field("RECOIL_COMPENSATOR_FRACTION", &self.RECOIL_COMPENSATOR_FRACTION());
         ds.field("COMPENSATOR_EXHAUST_SPEED_M_S", &self.COMPENSATOR_EXHAUST_SPEED_M_S());
+        ds.field("PROJECTILE_MASS_KG", &self.PROJECTILE_MASS_KG());
+        ds.field("RECOIL_IMPULSE_N_S", &self.RECOIL_IMPULSE_N_S());
         ds.finish()
     }
 }
@@ -1293,6 +1337,8 @@ pub struct PVDWeaponT {
     pub HAS_RECOIL_COMPENSATOR: bool,
     pub RECOIL_COMPENSATOR_FRACTION: f64,
     pub COMPENSATOR_EXHAUST_SPEED_M_S: f64,
+    pub PROJECTILE_MASS_KG: f64,
+    pub RECOIL_IMPULSE_N_S: f64,
 }
 
 impl Default for PVDWeaponT {
@@ -1311,6 +1357,8 @@ impl Default for PVDWeaponT {
             HAS_RECOIL_COMPENSATOR: false,
             RECOIL_COMPENSATOR_FRACTION: f64::NAN,
             COMPENSATOR_EXHAUST_SPEED_M_S: f64::NAN,
+            PROJECTILE_MASS_KG: f64::NAN,
+            RECOIL_IMPULSE_N_S: f64::NAN,
         }
     }
 }
@@ -1336,6 +1384,8 @@ impl PVDWeaponT {
         let HAS_RECOIL_COMPENSATOR = self.HAS_RECOIL_COMPENSATOR;
         let RECOIL_COMPENSATOR_FRACTION = self.RECOIL_COMPENSATOR_FRACTION;
         let COMPENSATOR_EXHAUST_SPEED_M_S = self.COMPENSATOR_EXHAUST_SPEED_M_S;
+        let PROJECTILE_MASS_KG = self.PROJECTILE_MASS_KG;
+        let RECOIL_IMPULSE_N_S = self.RECOIL_IMPULSE_N_S;
         PVDWeapon::create(_fbb, &PVDWeaponArgs{
             NAME,
             KIND,
@@ -1350,6 +1400,8 @@ impl PVDWeaponT {
             HAS_RECOIL_COMPENSATOR,
             RECOIL_COMPENSATOR_FRACTION,
             COMPENSATOR_EXHAUST_SPEED_M_S,
+            PROJECTILE_MASS_KG,
+            RECOIL_IMPULSE_N_S,
         })
     }
 }

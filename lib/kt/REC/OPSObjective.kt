@@ -147,6 +147,14 @@ class OPSObjective : Table() {
         }
     val detailAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(24, 1)
     fun detailInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 24, 1)
+    /**
+     * Optional continuity interruption grace window before objective failure, seconds (NaN = immediate).
+     */
+    val graceWindowS : Double
+        get() {
+            val o = __offset(26)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOPSObjective(_bb: ByteBuffer): OPSObjective = getRootAsOPSObjective(_bb, OPSObjective())
@@ -154,8 +162,9 @@ class OPSObjective : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createOPSObjective(builder: FlatBufferBuilder, objectiveIdOffset: Int, factionIdOffset: Int, kind: Byte, state: Byte, targetEntityIdOffset: Int, isPrimary: Boolean, progressBps: UShort, thresholdBps: UShort, deadlineEpochTaiMs: Long, labelOffset: Int, detailOffset: Int) : Int {
-            builder.startTable(11)
+        fun createOPSObjective(builder: FlatBufferBuilder, objectiveIdOffset: Int, factionIdOffset: Int, kind: Byte, state: Byte, targetEntityIdOffset: Int, isPrimary: Boolean, progressBps: UShort, thresholdBps: UShort, deadlineEpochTaiMs: Long, labelOffset: Int, detailOffset: Int, graceWindowS: Double) : Int {
+            builder.startTable(12)
+            addGRACEWINDOWS(builder, graceWindowS)
             addDEADLINEEPOCHTAIMS(builder, deadlineEpochTaiMs)
             addDETAIL(builder, detailOffset)
             addLABEL(builder, labelOffset)
@@ -169,7 +178,7 @@ class OPSObjective : Table() {
             addKIND(builder, kind)
             return endOPSObjective(builder)
         }
-        fun startOPSObjective(builder: FlatBufferBuilder) = builder.startTable(11)
+        fun startOPSObjective(builder: FlatBufferBuilder) = builder.startTable(12)
         fun addOBJECTIVEID(builder: FlatBufferBuilder, objectiveId: Int) = builder.addOffset(0, objectiveId, 0)
         fun addFACTIONID(builder: FlatBufferBuilder, factionId: Int) = builder.addOffset(1, factionId, 0)
         fun addKIND(builder: FlatBufferBuilder, kind: Byte) = builder.addByte(2, kind, 0)
@@ -181,6 +190,7 @@ class OPSObjective : Table() {
         fun addDEADLINEEPOCHTAIMS(builder: FlatBufferBuilder, deadlineEpochTaiMs: Long) = builder.addLong(8, deadlineEpochTaiMs, 0L)
         fun addLABEL(builder: FlatBufferBuilder, label: Int) = builder.addOffset(9, label, 0)
         fun addDETAIL(builder: FlatBufferBuilder, detail: Int) = builder.addOffset(10, detail, 0)
+        fun addGRACEWINDOWS(builder: FlatBufferBuilder, graceWindowS: Double) = builder.addDouble(11, graceWindowS, Double.NaN)
         fun endOPSObjective(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

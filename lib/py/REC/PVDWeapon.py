@@ -131,8 +131,24 @@ class PVDWeapon(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Mass of a single fired projectile or penetrator, kg (NaN when not stated).
+    # PVDWeapon
+    def PROJECTILE_MASS_KG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Recoil impulse imparted to the vehicle per shot, N*s (NaN when not stated).
+    # PVDWeapon
+    def RECOIL_IMPULSE_N_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def PVDWeaponStart(builder):
-    builder.StartObject(13)
+    builder.StartObject(15)
 
 def Start(builder):
     PVDWeaponStart(builder)
@@ -215,6 +231,18 @@ def PVDWeaponAddCOMPENSATOR_EXHAUST_SPEED_M_S(builder, COMPENSATOR_EXHAUST_SPEED
 def AddCOMPENSATOR_EXHAUST_SPEED_M_S(builder, COMPENSATOR_EXHAUST_SPEED_M_S):
     PVDWeaponAddCOMPENSATOR_EXHAUST_SPEED_M_S(builder, COMPENSATOR_EXHAUST_SPEED_M_S)
 
+def PVDWeaponAddPROJECTILE_MASS_KG(builder, PROJECTILE_MASS_KG):
+    builder.PrependFloat64Slot(13, PROJECTILE_MASS_KG, float('nan'))
+
+def AddPROJECTILE_MASS_KG(builder, PROJECTILE_MASS_KG):
+    PVDWeaponAddPROJECTILE_MASS_KG(builder, PROJECTILE_MASS_KG)
+
+def PVDWeaponAddRECOIL_IMPULSE_N_S(builder, RECOIL_IMPULSE_N_S):
+    builder.PrependFloat64Slot(14, RECOIL_IMPULSE_N_S, float('nan'))
+
+def AddRECOIL_IMPULSE_N_S(builder, RECOIL_IMPULSE_N_S):
+    PVDWeaponAddRECOIL_IMPULSE_N_S(builder, RECOIL_IMPULSE_N_S)
+
 def PVDWeaponEnd(builder):
     return builder.EndObject()
 
@@ -240,6 +268,8 @@ class PVDWeaponT(object):
         HAS_RECOIL_COMPENSATOR = False,
         RECOIL_COMPENSATOR_FRACTION = float('nan'),
         COMPENSATOR_EXHAUST_SPEED_M_S = float('nan'),
+        PROJECTILE_MASS_KG = float('nan'),
+        RECOIL_IMPULSE_N_S = float('nan'),
     ):
         self.NAME = NAME  # type: Optional[str]
         self.KIND = KIND  # type: int
@@ -254,6 +284,8 @@ class PVDWeaponT(object):
         self.HAS_RECOIL_COMPENSATOR = HAS_RECOIL_COMPENSATOR  # type: bool
         self.RECOIL_COMPENSATOR_FRACTION = RECOIL_COMPENSATOR_FRACTION  # type: float
         self.COMPENSATOR_EXHAUST_SPEED_M_S = COMPENSATOR_EXHAUST_SPEED_M_S  # type: float
+        self.PROJECTILE_MASS_KG = PROJECTILE_MASS_KG  # type: float
+        self.RECOIL_IMPULSE_N_S = RECOIL_IMPULSE_N_S  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -289,6 +321,8 @@ class PVDWeaponT(object):
         self.HAS_RECOIL_COMPENSATOR = PVDWeapon.HAS_RECOIL_COMPENSATOR()
         self.RECOIL_COMPENSATOR_FRACTION = PVDWeapon.RECOIL_COMPENSATOR_FRACTION()
         self.COMPENSATOR_EXHAUST_SPEED_M_S = PVDWeapon.COMPENSATOR_EXHAUST_SPEED_M_S()
+        self.PROJECTILE_MASS_KG = PVDWeapon.PROJECTILE_MASS_KG()
+        self.RECOIL_IMPULSE_N_S = PVDWeapon.RECOIL_IMPULSE_N_S()
 
     # PVDWeaponT
     def Pack(self, builder):
@@ -309,5 +343,7 @@ class PVDWeaponT(object):
         PVDWeaponAddHAS_RECOIL_COMPENSATOR(builder, self.HAS_RECOIL_COMPENSATOR)
         PVDWeaponAddRECOIL_COMPENSATOR_FRACTION(builder, self.RECOIL_COMPENSATOR_FRACTION)
         PVDWeaponAddCOMPENSATOR_EXHAUST_SPEED_M_S(builder, self.COMPENSATOR_EXHAUST_SPEED_M_S)
+        PVDWeaponAddPROJECTILE_MASS_KG(builder, self.PROJECTILE_MASS_KG)
+        PVDWeaponAddRECOIL_IMPULSE_N_S(builder, self.RECOIL_IMPULSE_N_S)
         PVDWeapon = PVDWeaponEnd(builder)
         return PVDWeapon

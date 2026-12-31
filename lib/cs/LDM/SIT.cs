@@ -295,6 +295,8 @@ public struct SIT : IFlatbufferObject
   /// Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
   public SITDependencyLink? DEPENDENCY_LINKS(int j) { int o = __p.__offset(106); return o != 0 ? (SITDependencyLink?)(new SITDependencyLink()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int DEPENDENCY_LINKSLength { get { int o = __p.__offset(106); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Live depot servicing/repair rate multiplier scaled by power and bay/airlock integrity (NaN when not a service depot).
+  public float REPAIR_RATE_MULTIPLIER { get { int o = __p.__offset(108); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
 
   public static Offset<SIT> CreateSIT(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -348,10 +350,12 @@ public struct SIT : IFlatbufferObject
       Offset<SITLaunchPadSpec> LAUNCH_PAD_SPECOffset = default(Offset<SITLaunchPadSpec>),
       double POWER_OUTPUT_KW = Double.NaN,
       double POWER_DEMAND_KW = Double.NaN,
-      VectorOffset DEPENDENCY_LINKSOffset = default(VectorOffset)) {
-    builder.StartTable(52);
+      VectorOffset DEPENDENCY_LINKSOffset = default(VectorOffset),
+      float REPAIR_RATE_MULTIPLIER = Single.NaN) {
+    builder.StartTable(53);
     SIT.AddPOWER_DEMAND_KW(builder, POWER_DEMAND_KW);
     SIT.AddPOWER_OUTPUT_KW(builder, POWER_OUTPUT_KW);
+    SIT.AddREPAIR_RATE_MULTIPLIER(builder, REPAIR_RATE_MULTIPLIER);
     SIT.AddDEPENDENCY_LINKS(builder, DEPENDENCY_LINKSOffset);
     SIT.AddLAUNCH_PAD_SPEC(builder, LAUNCH_PAD_SPECOffset);
     SIT.AddASSET_INVENTORY(builder, ASSET_INVENTORYOffset);
@@ -405,7 +409,7 @@ public struct SIT : IFlatbufferObject
     return SIT.EndSIT(builder);
   }
 
-  public static void StartSIT(FlatBufferBuilder builder) { builder.StartTable(52); }
+  public static void StartSIT(FlatBufferBuilder builder) { builder.StartTable(53); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddABBREVIATION(FlatBufferBuilder builder, StringOffset ABBREVIATIONOffset) { builder.AddOffset(2, ABBREVIATIONOffset.Value, 0); }
@@ -498,6 +502,7 @@ public struct SIT : IFlatbufferObject
   public static VectorOffset CreateDEPENDENCY_LINKSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<SITDependencyLink>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateDEPENDENCY_LINKSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SITDependencyLink>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartDEPENDENCY_LINKSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddREPAIR_RATE_MULTIPLIER(FlatBufferBuilder builder, float REPAIR_RATE_MULTIPLIER) { builder.AddFloat(52, REPAIR_RATE_MULTIPLIER, Single.NaN); }
   public static Offset<SIT> EndSIT(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SIT>(o);
@@ -570,6 +575,7 @@ public struct SIT : IFlatbufferObject
     _o.POWER_DEMAND_KW = this.POWER_DEMAND_KW;
     _o.DEPENDENCY_LINKS = new List<SITDependencyLinkT>();
     for (var _j = 0; _j < this.DEPENDENCY_LINKSLength; ++_j) {_o.DEPENDENCY_LINKS.Add(this.DEPENDENCY_LINKS(_j).HasValue ? this.DEPENDENCY_LINKS(_j).Value.UnPack() : null);}
+    _o.REPAIR_RATE_MULTIPLIER = this.REPAIR_RATE_MULTIPLIER;
   }
   public static Offset<SIT> Pack(FlatBufferBuilder builder, SITT _o) {
     if (_o == null) return default(Offset<SIT>);
@@ -705,7 +711,8 @@ public struct SIT : IFlatbufferObject
       _LAUNCH_PAD_SPEC,
       _o.POWER_OUTPUT_KW,
       _o.POWER_DEMAND_KW,
-      _DEPENDENCY_LINKS);
+      _DEPENDENCY_LINKS,
+      _o.REPAIR_RATE_MULTIPLIER);
   }
 }
 
@@ -763,6 +770,7 @@ public class SITT
   public double POWER_OUTPUT_KW { get; set; }
   public double POWER_DEMAND_KW { get; set; }
   public List<SITDependencyLinkT> DEPENDENCY_LINKS { get; set; }
+  public float REPAIR_RATE_MULTIPLIER { get; set; }
 
   public SITT() {
     this.ID = null;
@@ -817,6 +825,7 @@ public class SITT
     this.POWER_OUTPUT_KW = Double.NaN;
     this.POWER_DEMAND_KW = Double.NaN;
     this.DEPENDENCY_LINKS = null;
+    this.REPAIR_RATE_MULTIPLIER = Single.NaN;
   }
   public static SITT DeserializeFromBinary(byte[] fbBuffer) {
     return SIT.GetRootAsSIT(new ByteBuffer(fbBuffer)).UnPack();
@@ -886,6 +895,7 @@ static public class SITVerify
       && verifier.VerifyField(tablePos, 102 /*POWER_OUTPUT_KW*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 104 /*POWER_DEMAND_KW*/, 8 /*double*/, 8, false)
       && verifier.VerifyVectorOfTables(tablePos, 106 /*DEPENDENCY_LINKS*/, SITDependencyLinkVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 108 /*REPAIR_RATE_MULTIPLIER*/, 4 /*float*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

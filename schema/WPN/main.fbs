@@ -1,5 +1,5 @@
-// Hash: c01beb782cfbb8fcc014e3b0934adbb480d01eccf8f8d0a855479bdb2b4234e3
-// Version: 0.0.5
+// Hash: 196b236862e1155cb45e04ab9124ac51fe69196439840f73b52f29aac61e3f6c
+// Version: 0.0.6
 // -----------------------------------END_HEADER
 enum WeaponType : byte {
   MG_SMALL = 0,       // Small caliber MG (<10mm)
@@ -191,6 +191,8 @@ table WPN {
   WARHEAD_PROFILE:WPNWarheadProfile;
   /// Optional directed-energy (HEL / HPM) emitter and engagement parameters.
   DIRECTED_ENERGY_PARAMS:WPNDirectedEnergyParams;
+  /// Recoil impulse imparted to the mounting platform per shot, N*s (NaN when not stated).
+  RECOIL_IMPULSE_NS:double = nan;
 }
 
 root_type WPN;

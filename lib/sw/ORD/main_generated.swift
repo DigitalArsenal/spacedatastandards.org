@@ -45,8 +45,14 @@ public enum ordKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   case unitPatrol = 14
   ///  Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
   case unitFireMission = 15
+  ///  Tactical field or depot unit repair command.
+  case unitRepair = 16
+  ///  Tactical unit recovery or towing command.
+  case unitTow = 17
+  ///  Direct kinetic projectile or warhead impact hit event.
+  case directImpactHit = 18
 
-  public static var max: ordKind { return .unitFireMission }
+  public static var max: ordKind { return .directImpactHit }
   public static var min: ordKind { return .unspecified }
 }
 
@@ -61,8 +67,10 @@ public enum ordTacticalStance: Int8, FlatbuffersVectorInitializable, Enum, Verif
   case defensive = 2
   case aggressive = 3
   case directControl = 4
+  case escort = 5
+  case rtb = 6
 
-  public static var max: ordTacticalStance { return .directControl }
+  public static var max: ordTacticalStance { return .rtb }
   public static var min: ordTacticalStance { return .unspecified }
 }
 
@@ -122,6 +130,8 @@ public struct ORDPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     static let WAYPOINT_ALT_M: VOffset = 28
     static let PATROL_RADIUS_M: VOffset = 30
     static let WEAPON_SLOT: VOffset = 32
+    static let ROE_POSTURE: VOffset = 34
+    static let REPAIR_TIER: VOffset = 36
   }
 
   ///  Target entity or catalog object identifier (empty for session-wide commands).
@@ -162,7 +172,11 @@ public struct ORDPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   public var PATROL_RADIUS_M: Double { let o = _accessor.offset(VT.PATROL_RADIUS_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Selected weapon station index on the acting unit (-1 = automatic / primary).
   public var WEAPON_SLOT: Int16 { let o = _accessor.offset(VT.WEAPON_SLOT); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
-  public static func startORDPayload(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 15) }
+  ///  Orthogonal rules-of-engagement firing posture (HOLD_FIRE vs DEFENSIVE vs AGGRESSIVE) independent of movement stance.
+  public var ROE_POSTURE: ordTacticalStance { let o = _accessor.offset(VT.ROE_POSTURE); return o == 0 ? .unspecified : ordTacticalStance(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Requested physical repair tier (0 = auto/unspecified, 1 = R1 self jury-rig, 2 = R2 field service/sapper, 3 = R3 depot overhaul).
+  public var REPAIR_TIER: UInt8 { let o = _accessor.offset(VT.REPAIR_TIER); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  public static func startORDPayload(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
   public static func add(TARGET_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_ENTITY_ID, at: VT.TARGET_ENTITY_ID) }
   public static func add(SECONDARY_TARGET_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SECONDARY_TARGET_ID, at: VT.SECONDARY_TARGET_ID) }
   public static func add(PAYLOAD_STANDARD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PAYLOAD_STANDARD, at: VT.PAYLOAD_STANDARD) }
@@ -179,6 +193,8 @@ public struct ORDPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   public static func add(WAYPOINT_ALT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WAYPOINT_ALT_M, def: .nan, at: VT.WAYPOINT_ALT_M) }
   public static func add(PATROL_RADIUS_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PATROL_RADIUS_M, def: .nan, at: VT.PATROL_RADIUS_M) }
   public static func add(WEAPON_SLOT: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WEAPON_SLOT, def: -1, at: VT.WEAPON_SLOT) }
+  public static func add(ROE_POSTURE: ordTacticalStance, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROE_POSTURE.rawValue, def: 0, at: VT.ROE_POSTURE) }
+  public static func add(REPAIR_TIER: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REPAIR_TIER, def: 0, at: VT.REPAIR_TIER) }
   public static func endORDPayload(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createORDPayload(
     _ fbb: inout FlatBufferBuilder,
@@ -196,7 +212,9 @@ public struct ORDPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     WAYPOINT_LON_DEG: Double = .nan,
     WAYPOINT_ALT_M: Double = .nan,
     PATROL_RADIUS_M: Double = .nan,
-    WEAPON_SLOT: Int16 = -1
+    WEAPON_SLOT: Int16 = -1,
+    ROE_POSTURE: ordTacticalStance = .unspecified,
+    REPAIR_TIER: UInt8 = 0
   ) -> Offset {
     let __start = ORDPayload.startORDPayload(&fbb)
     ORDPayload.add(TARGET_ENTITY_ID: TARGET_ENTITY_ID, &fbb)
@@ -214,6 +232,8 @@ public struct ORDPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     ORDPayload.add(WAYPOINT_ALT_M: WAYPOINT_ALT_M, &fbb)
     ORDPayload.add(PATROL_RADIUS_M: PATROL_RADIUS_M, &fbb)
     ORDPayload.add(WEAPON_SLOT: WEAPON_SLOT, &fbb)
+    ORDPayload.add(ROE_POSTURE: ROE_POSTURE, &fbb)
+    ORDPayload.add(REPAIR_TIER: REPAIR_TIER, &fbb)
     return ORDPayload.endORDPayload(&fbb, start: __start)
   }
 
@@ -234,6 +254,8 @@ public struct ORDPayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     try _v.visit(field: VT.WAYPOINT_ALT_M, fieldName: "WAYPOINT_ALT_M", required: false, type: Double.self)
     try _v.visit(field: VT.PATROL_RADIUS_M, fieldName: "PATROL_RADIUS_M", required: false, type: Double.self)
     try _v.visit(field: VT.WEAPON_SLOT, fieldName: "WEAPON_SLOT", required: false, type: Int16.self)
+    try _v.visit(field: VT.ROE_POSTURE, fieldName: "ROE_POSTURE", required: false, type: ordTacticalStance.self)
+    try _v.visit(field: VT.REPAIR_TIER, fieldName: "REPAIR_TIER", required: false, type: UInt8.self)
     _v.finish()
   }
 }

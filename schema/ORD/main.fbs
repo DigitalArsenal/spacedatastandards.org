@@ -1,5 +1,5 @@
-// Hash: b391685d55d7a9ec1a66e31e08ac9e5498ae10218dbd456161411b1976c0d43b
-// Version: 0.0.2
+// Hash: 84477fb00b7a02d6f8bb229069f28c5c664cf0a7414f6852db5829f8ce24e6be
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 // Signed Operational Order, Live Patch & Exercise Inject (ORD)
 // Authoritative causal command frame for collaborative live scenario edits
@@ -44,7 +44,13 @@ enum ordKind : byte {
   /// Tactical unit area-patrol command around a waypoint.
   UNIT_PATROL = 14,
   /// Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
-  UNIT_FIRE_MISSION = 15
+  UNIT_FIRE_MISSION = 15,
+  /// Tactical field or depot unit repair command.
+  UNIT_REPAIR = 16,
+  /// Tactical unit recovery or towing command.
+  UNIT_TOW = 17,
+  /// Direct kinetic projectile or warhead impact hit event.
+  DIRECT_IMPACT_HIT = 18
 }
 
 /// Rules-of-engagement firing posture for a commanded tactical unit. Append new values only.
@@ -53,7 +59,9 @@ enum ordTacticalStance : byte {
   HOLD_FIRE = 1,
   DEFENSIVE = 2,
   AGGRESSIVE = 3,
-  DIRECT_CONTROL = 4
+  DIRECT_CONTROL = 4,
+  ESCORT = 5,
+  RTB = 6
 }
 
 /// Mutation scope key for per-field causal LWW CRDT scenario patches (#2801). Append new values only.
@@ -108,6 +116,10 @@ table ORDPayload {
   PATROL_RADIUS_M: double = nan;
   /// Selected weapon station index on the acting unit (-1 = automatic / primary).
   WEAPON_SLOT: int16 = -1;
+  /// Orthogonal rules-of-engagement firing posture (HOLD_FIRE vs DEFENSIVE vs AGGRESSIVE) independent of movement stance.
+  ROE_POSTURE: ordTacticalStance = UNSPECIFIED;
+  /// Requested physical repair tier (0 = auto/unspecified, 1 = R1 self jury-rig, 2 = R2 field service/sapper, 3 = R3 depot overhaul).
+  REPAIR_TIER: ubyte = 0;
 }
 
 /// Signed Operational Order, Live Patch & Exercise Inject ($ORD)

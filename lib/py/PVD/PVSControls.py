@@ -319,8 +319,48 @@ class PVSControls(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return True
 
+    # Active fire-control computer tier ($FCS FCSMode enum ordinal; 0 = OFF/manual).
+    # PVSControls
+    def FCS_MODE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
+    # True when 2-axis horizon gun stabilization is engaged.
+    # PVSControls
+    def STABILIZER_ENABLED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return True
+
+    # True when unselected secondary RWS/point-defense mount may autonomously engage threats.
+    # PVSControls
+    def RWS_POINT_DEFENSE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return True
+
+    # Canonical entity ID of the operator-designated fire-control target (empty if none).
+    # PVSControls
+    def DESIGNATED_TARGET_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Zero-based index of the operator's currently selected weapon mount (-1 if none).
+    # PVSControls
+    def ACTIVE_WEAPON_INDEX(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int16Flags, o + self._tab.Pos)
+        return 0
+
 def PVSControlsStart(builder):
-    builder.StartObject(33)
+    builder.StartObject(38)
 
 def Start(builder):
     PVSControlsStart(builder)
@@ -539,6 +579,36 @@ def PVSControlsAddRECOIL_COMPENSATOR_SECONDARY(builder, RECOIL_COMPENSATOR_SECON
 def AddRECOIL_COMPENSATOR_SECONDARY(builder, RECOIL_COMPENSATOR_SECONDARY):
     PVSControlsAddRECOIL_COMPENSATOR_SECONDARY(builder, RECOIL_COMPENSATOR_SECONDARY)
 
+def PVSControlsAddFCS_MODE(builder, FCS_MODE):
+    builder.PrependUint8Slot(33, FCS_MODE, 0)
+
+def AddFCS_MODE(builder, FCS_MODE):
+    PVSControlsAddFCS_MODE(builder, FCS_MODE)
+
+def PVSControlsAddSTABILIZER_ENABLED(builder, STABILIZER_ENABLED):
+    builder.PrependBoolSlot(34, STABILIZER_ENABLED, 1)
+
+def AddSTABILIZER_ENABLED(builder, STABILIZER_ENABLED):
+    PVSControlsAddSTABILIZER_ENABLED(builder, STABILIZER_ENABLED)
+
+def PVSControlsAddRWS_POINT_DEFENSE(builder, RWS_POINT_DEFENSE):
+    builder.PrependBoolSlot(35, RWS_POINT_DEFENSE, 1)
+
+def AddRWS_POINT_DEFENSE(builder, RWS_POINT_DEFENSE):
+    PVSControlsAddRWS_POINT_DEFENSE(builder, RWS_POINT_DEFENSE)
+
+def PVSControlsAddDESIGNATED_TARGET_ID(builder, DESIGNATED_TARGET_ID):
+    builder.PrependUOffsetTRelativeSlot(36, flatbuffers.number_types.UOffsetTFlags.py_type(DESIGNATED_TARGET_ID), 0)
+
+def AddDESIGNATED_TARGET_ID(builder, DESIGNATED_TARGET_ID):
+    PVSControlsAddDESIGNATED_TARGET_ID(builder, DESIGNATED_TARGET_ID)
+
+def PVSControlsAddACTIVE_WEAPON_INDEX(builder, ACTIVE_WEAPON_INDEX):
+    builder.PrependInt16Slot(37, ACTIVE_WEAPON_INDEX, 0)
+
+def AddACTIVE_WEAPON_INDEX(builder, ACTIVE_WEAPON_INDEX):
+    PVSControlsAddACTIVE_WEAPON_INDEX(builder, ACTIVE_WEAPON_INDEX)
+
 def PVSControlsEnd(builder):
     return builder.EndObject()
 
@@ -589,6 +659,11 @@ class PVSControlsT(object):
         GRID_FIN_GAIN = float('nan'),
         RECOIL_COMPENSATOR_PRIMARY = True,
         RECOIL_COMPENSATOR_SECONDARY = True,
+        FCS_MODE = 0,
+        STABILIZER_ENABLED = True,
+        RWS_POINT_DEFENSE = True,
+        DESIGNATED_TARGET_ID = None,
+        ACTIVE_WEAPON_INDEX = 0,
     ):
         self.PITCH = PITCH  # type: float
         self.ROLL = ROLL  # type: float
@@ -623,6 +698,11 @@ class PVSControlsT(object):
         self.GRID_FIN_GAIN = GRID_FIN_GAIN  # type: float
         self.RECOIL_COMPENSATOR_PRIMARY = RECOIL_COMPENSATOR_PRIMARY  # type: bool
         self.RECOIL_COMPENSATOR_SECONDARY = RECOIL_COMPENSATOR_SECONDARY  # type: bool
+        self.FCS_MODE = FCS_MODE  # type: int
+        self.STABILIZER_ENABLED = STABILIZER_ENABLED  # type: bool
+        self.RWS_POINT_DEFENSE = RWS_POINT_DEFENSE  # type: bool
+        self.DESIGNATED_TARGET_ID = DESIGNATED_TARGET_ID  # type: Optional[str]
+        self.ACTIVE_WEAPON_INDEX = ACTIVE_WEAPON_INDEX  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -685,6 +765,11 @@ class PVSControlsT(object):
         self.GRID_FIN_GAIN = PVSControls.GRID_FIN_GAIN()
         self.RECOIL_COMPENSATOR_PRIMARY = PVSControls.RECOIL_COMPENSATOR_PRIMARY()
         self.RECOIL_COMPENSATOR_SECONDARY = PVSControls.RECOIL_COMPENSATOR_SECONDARY()
+        self.FCS_MODE = PVSControls.FCS_MODE()
+        self.STABILIZER_ENABLED = PVSControls.STABILIZER_ENABLED()
+        self.RWS_POINT_DEFENSE = PVSControls.RWS_POINT_DEFENSE()
+        self.DESIGNATED_TARGET_ID = PVSControls.DESIGNATED_TARGET_ID()
+        self.ACTIVE_WEAPON_INDEX = PVSControls.ACTIVE_WEAPON_INDEX()
 
     # PVSControlsT
     def Pack(self, builder):
@@ -696,6 +781,8 @@ class PVSControlsT(object):
                 for i in reversed(range(len(self.ENGINE_THROTTLES))):
                     builder.PrependFloat32(self.ENGINE_THROTTLES[i])
                 ENGINE_THROTTLES = builder.EndVector()
+        if self.DESIGNATED_TARGET_ID is not None:
+            DESIGNATED_TARGET_ID = builder.CreateString(self.DESIGNATED_TARGET_ID)
         PVSControlsStart(builder)
         PVSControlsAddPITCH(builder, self.PITCH)
         PVSControlsAddROLL(builder, self.ROLL)
@@ -733,5 +820,11 @@ class PVSControlsT(object):
         PVSControlsAddGRID_FIN_GAIN(builder, self.GRID_FIN_GAIN)
         PVSControlsAddRECOIL_COMPENSATOR_PRIMARY(builder, self.RECOIL_COMPENSATOR_PRIMARY)
         PVSControlsAddRECOIL_COMPENSATOR_SECONDARY(builder, self.RECOIL_COMPENSATOR_SECONDARY)
+        PVSControlsAddFCS_MODE(builder, self.FCS_MODE)
+        PVSControlsAddSTABILIZER_ENABLED(builder, self.STABILIZER_ENABLED)
+        PVSControlsAddRWS_POINT_DEFENSE(builder, self.RWS_POINT_DEFENSE)
+        if self.DESIGNATED_TARGET_ID is not None:
+            PVSControlsAddDESIGNATED_TARGET_ID(builder, DESIGNATED_TARGET_ID)
+        PVSControlsAddACTIVE_WEAPON_INDEX(builder, self.ACTIVE_WEAPON_INDEX)
         PVSControls = PVSControlsEnd(builder)
         return PVSControls

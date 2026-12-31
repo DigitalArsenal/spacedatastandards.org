@@ -54,6 +54,8 @@ export declare enum ModuleType {
     RUNWAY_SURFACE = 52,
     SILO_DOOR = 53,
     REVETMENT = 54,
-    HARDENED_BUNKER = 55
+    HARDENED_BUNKER = 55,
+    AIRLOCK = 56,
+    FUEL_UMBILICAL = 57
 }
 //# sourceMappingURL=ModuleType.d.ts.map

@@ -271,22 +271,32 @@ class WPN extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Recoil impulse imparted to the mounting platform per shot, N*s (NaN when not stated).
+    /**
+     * @return double
+     */
+    public function getRECOIL_IMPULSE_NS()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startWPN(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(25);
+        $builder->StartObject(26);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return WPN
      */
-    public static function createWPN(FlatBufferBuilder $builder, $CALIBER, $MUZZLE_VELOCITY, $RATE_OF_FIRE, $DISPERSION, $AMMO_CAPACITY, $BURST_LENGTH, $RELOAD_TIME, $OVERHEAT_ROUNDS, $COOLDOWN_RATE, $ELEVATION_MIN, $ELEVATION_MAX, $TRAVERSE_MIN, $TRAVERSE_MAX, $SLEW_RATE, $WEAPON_TYPE, $FUZE_TYPE, $RESERVED, $ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $NAME, $ENGAGEMENT_ENVELOPE, $WARHEAD_PROFILE, $DIRECTED_ENERGY_PARAMS)
+    public static function createWPN(FlatBufferBuilder $builder, $CALIBER, $MUZZLE_VELOCITY, $RATE_OF_FIRE, $DISPERSION, $AMMO_CAPACITY, $BURST_LENGTH, $RELOAD_TIME, $OVERHEAT_ROUNDS, $COOLDOWN_RATE, $ELEVATION_MIN, $ELEVATION_MAX, $TRAVERSE_MIN, $TRAVERSE_MAX, $SLEW_RATE, $WEAPON_TYPE, $FUZE_TYPE, $RESERVED, $ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $NAME, $ENGAGEMENT_ENVELOPE, $WARHEAD_PROFILE, $DIRECTED_ENERGY_PARAMS, $RECOIL_IMPULSE_NS)
     {
-        $builder->startObject(25);
+        $builder->startObject(26);
         self::addCALIBER($builder, $CALIBER);
         self::addMUZZLE_VELOCITY($builder, $MUZZLE_VELOCITY);
         self::addRATE_OF_FIRE($builder, $RATE_OF_FIRE);
@@ -312,6 +322,7 @@ class WPN extends Table
         self::addENGAGEMENT_ENVELOPE($builder, $ENGAGEMENT_ENVELOPE);
         self::addWARHEAD_PROFILE($builder, $WARHEAD_PROFILE);
         self::addDIRECTED_ENERGY_PARAMS($builder, $DIRECTED_ENERGY_PARAMS);
+        self::addRECOIL_IMPULSE_NS($builder, $RECOIL_IMPULSE_NS);
         $o = $builder->endObject();
         return $o;
     }
@@ -588,6 +599,16 @@ class WPN extends Table
     public static function addDIRECTED_ENERGY_PARAMS(FlatBufferBuilder $builder, $DIRECTED_ENERGY_PARAMS)
     {
         $builder->addOffsetX(24, $DIRECTED_ENERGY_PARAMS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addRECOIL_IMPULSE_NS(FlatBufferBuilder $builder, $RECOIL_IMPULSE_NS)
+    {
+        $builder->addDoubleX(25, $RECOIL_IMPULSE_NS, NAN);
     }
 
     /**

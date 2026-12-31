@@ -63,7 +63,9 @@ enum ModuleType {
   RUNWAY_SURFACE(52),
   SILO_DOOR(53),
   REVETMENT(54),
-  HARDENED_BUNKER(55);
+  HARDENED_BUNKER(55),
+  AIRLOCK(56),
+  FUEL_UMBILICAL(57);
 
   final int value;
   const ModuleType(this.value);
@@ -126,6 +128,8 @@ enum ModuleType {
       case 53: return ModuleType.SILO_DOOR;
       case 54: return ModuleType.REVETMENT;
       case 55: return ModuleType.HARDENED_BUNKER;
+      case 56: return ModuleType.AIRLOCK;
+      case 57: return ModuleType.FUEL_UMBILICAL;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -134,7 +138,7 @@ enum ModuleType {
       value == null ? null : ModuleType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 55;
+  static const int maxValue = 57;
   static const fb.Reader<ModuleType> reader = _ModuleTypeReader();
 }
 
@@ -830,10 +834,16 @@ class DMG {
   ///  Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
   List<DMGBuildingDeformation>? get BUILDING_DEFORMATIONS => const fb.ListReader<DMGBuildingDeformation>(DMGBuildingDeformation.reader).vTableGetNullable(_bc, _bcOffset, 50);
   List<DMGBuildingDeformation>? get buildingDeformations => BUILDING_DEFORMATIONS;
+  ///  Remaining onboard field jury-rig repair kits (0..255).
+  int get REPAIR_KITS_REMAINING => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 52, 0);
+  int get repairKitsRemaining => REPAIR_KITS_REMAINING;
+  ///  Fractional progress [0..1] of an active R1/R2/R3 repair operation (NaN when idle).
+  double get REPAIR_PROGRESS_FRAC => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 54, double.nan);
+  double get repairProgressFrac => REPAIR_PROGRESS_FRAC;
 
   @override
   String toString() {
-    return 'DMG{overallHealth: ${overallHealth}, MOBILITY: ${MOBILITY}, FIREPOWER: ${FIREPOWER}, moduleCount: ${moduleCount}, crewCount: ${crewCount}, fireCount: ${fireCount}, floodCount: ${floodCount}, isDestroyed: ${isDestroyed}, destructionCause: ${destructionCause}, EXTINGUISHERS: ${EXTINGUISHERS}, repairActive: ${repairActive}, reloadMultiplier: ${reloadMultiplier}, accuracyMultiplier: ${accuracyMultiplier}, crewAlive: ${crewAlive}, crewWounded: ${crewWounded}, RESERVED: ${RESERVED}, entityId: ${entityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, adjudicationCid: ${adjudicationCid}, SUBSYSTEMS: ${SUBSYSTEMS}, blastEventCid: ${blastEventCid}, buildingDeformations: ${buildingDeformations}}';
+    return 'DMG{overallHealth: ${overallHealth}, MOBILITY: ${MOBILITY}, FIREPOWER: ${FIREPOWER}, moduleCount: ${moduleCount}, crewCount: ${crewCount}, fireCount: ${fireCount}, floodCount: ${floodCount}, isDestroyed: ${isDestroyed}, destructionCause: ${destructionCause}, EXTINGUISHERS: ${EXTINGUISHERS}, repairActive: ${repairActive}, reloadMultiplier: ${reloadMultiplier}, accuracyMultiplier: ${accuracyMultiplier}, crewAlive: ${crewAlive}, crewWounded: ${crewWounded}, RESERVED: ${RESERVED}, entityId: ${entityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, adjudicationCid: ${adjudicationCid}, SUBSYSTEMS: ${SUBSYSTEMS}, blastEventCid: ${blastEventCid}, buildingDeformations: ${buildingDeformations}, repairKitsRemaining: ${repairKitsRemaining}, repairProgressFrac: ${repairProgressFrac}}';
   }
 }
 
@@ -851,7 +861,7 @@ class DMGBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(24);
+    fbBuilder.startTable(26);
   }
 
   int addOverallHealth(double? OVERALL_HEALTH) {
@@ -950,6 +960,14 @@ class DMGBuilder {
     fbBuilder.addOffset(23, offset);
     return fbBuilder.offset;
   }
+  int addRepairKitsRemaining(int? REPAIR_KITS_REMAINING) {
+    fbBuilder.addUint8(24, REPAIR_KITS_REMAINING);
+    return fbBuilder.offset;
+  }
+  int addRepairProgressFrac(double? REPAIR_PROGRESS_FRAC) {
+    fbBuilder.addFloat32(25, REPAIR_PROGRESS_FRAC);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -981,6 +999,8 @@ class DMGObjectBuilder extends fb.ObjectBuilder {
   final List<DMGSubsystemStateObjectBuilder>? _SUBSYSTEMS;
   final String? _BLAST_EVENT_CID;
   final List<DMGBuildingDeformationObjectBuilder>? _BUILDING_DEFORMATIONS;
+  final int? _REPAIR_KITS_REMAINING;
+  final double? _REPAIR_PROGRESS_FRAC;
 
   DMGObjectBuilder({
     double? OVERALL_HEALTH,
@@ -1025,6 +1045,10 @@ class DMGObjectBuilder extends fb.ObjectBuilder {
     String? blastEventCid,
     List<DMGBuildingDeformationObjectBuilder>? BUILDING_DEFORMATIONS,
     List<DMGBuildingDeformationObjectBuilder>? buildingDeformations,
+    int? REPAIR_KITS_REMAINING,
+    int? repairKitsRemaining,
+    double? REPAIR_PROGRESS_FRAC,
+    double? repairProgressFrac,
   })
       : _OVERALL_HEALTH = overallHealth ?? OVERALL_HEALTH,
         _MOBILITY = MOBILITY,
@@ -1049,7 +1073,9 @@ class DMGObjectBuilder extends fb.ObjectBuilder {
         _ADJUDICATION_CID = adjudicationCid ?? ADJUDICATION_CID,
         _SUBSYSTEMS = SUBSYSTEMS,
         _BLAST_EVENT_CID = blastEventCid ?? BLAST_EVENT_CID,
-        _BUILDING_DEFORMATIONS = buildingDeformations ?? BUILDING_DEFORMATIONS;
+        _BUILDING_DEFORMATIONS = buildingDeformations ?? BUILDING_DEFORMATIONS,
+        _REPAIR_KITS_REMAINING = repairKitsRemaining ?? REPAIR_KITS_REMAINING,
+        _REPAIR_PROGRESS_FRAC = repairProgressFrac ?? REPAIR_PROGRESS_FRAC;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1072,7 +1098,7 @@ class DMGObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_BLAST_EVENT_CID!);
     final int? BUILDING_DEFORMATIONSOffset = _BUILDING_DEFORMATIONS == null ? null
         : fbBuilder.writeList(_BUILDING_DEFORMATIONS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(24);
+    fbBuilder.startTable(26);
     fbBuilder.addFloat32(0, _OVERALL_HEALTH);
     fbBuilder.addFloat32(1, _MOBILITY);
     fbBuilder.addFloat32(2, _FIREPOWER);
@@ -1097,6 +1123,8 @@ class DMGObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(21, SUBSYSTEMSOffset);
     fbBuilder.addOffset(22, BLAST_EVENT_CIDOffset);
     fbBuilder.addOffset(23, BUILDING_DEFORMATIONSOffset);
+    fbBuilder.addUint8(24, _REPAIR_KITS_REMAINING);
+    fbBuilder.addFloat32(25, _REPAIR_PROGRESS_FRAC);
     return fbBuilder.endTable();
   }
 

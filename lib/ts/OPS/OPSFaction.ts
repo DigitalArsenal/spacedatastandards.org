@@ -90,8 +90,16 @@ membersLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * AI tactical difficulty tier for non-player faction units (0=Recruit, 1=Regular, 2=Veteran, 3=Ace; physics identical).
+ */
+AI_DIFFICULTY():number {
+  const offset = this.bb!.__offset(this.bb_pos, 16);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : 1;
+}
+
 static startOPSFaction(builder:flatbuffers.Builder) {
-  builder.startObject(6);
+  builder.startObject(7);
 }
 
 static addFactionId(builder:flatbuffers.Builder, FACTION_IDOffset:flatbuffers.Offset) {
@@ -130,13 +138,17 @@ static startMembersVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addAiDifficulty(builder:flatbuffers.Builder, AI_DIFFICULTY:number) {
+  builder.addFieldInt8(6, AI_DIFFICULTY, 1);
+}
+
 static endOPSFaction(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // FACTION_ID
   return offset;
 }
 
-static createOPSFaction(builder:flatbuffers.Builder, FACTION_IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, SIDE:opsFactionSide, COMPARTMENT_ROOM_IDOffset:flatbuffers.Offset, BELIEF_TOPICOffset:flatbuffers.Offset, MEMBERSOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createOPSFaction(builder:flatbuffers.Builder, FACTION_IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, SIDE:opsFactionSide, COMPARTMENT_ROOM_IDOffset:flatbuffers.Offset, BELIEF_TOPICOffset:flatbuffers.Offset, MEMBERSOffset:flatbuffers.Offset, AI_DIFFICULTY:number):flatbuffers.Offset {
   OPSFaction.startOPSFaction(builder);
   OPSFaction.addFactionId(builder, FACTION_IDOffset);
   OPSFaction.addName(builder, NAMEOffset);
@@ -144,6 +156,7 @@ static createOPSFaction(builder:flatbuffers.Builder, FACTION_IDOffset:flatbuffer
   OPSFaction.addCompartmentRoomId(builder, COMPARTMENT_ROOM_IDOffset);
   OPSFaction.addBeliefTopic(builder, BELIEF_TOPICOffset);
   OPSFaction.addMembers(builder, MEMBERSOffset);
+  OPSFaction.addAiDifficulty(builder, AI_DIFFICULTY);
   return OPSFaction.endOPSFaction(builder);
 }
 
@@ -154,7 +167,8 @@ unpack(): OPSFactionT {
     this.SIDE(),
     this.COMPARTMENT_ROOM_ID(),
     this.BELIEF_TOPIC(),
-    this.bb!.createObjList<OPSMemberRole, OPSMemberRoleT>(this.MEMBERS.bind(this), this.membersLength())
+    this.bb!.createObjList<OPSMemberRole, OPSMemberRoleT>(this.MEMBERS.bind(this), this.membersLength()),
+    this.AI_DIFFICULTY()
   );
 }
 
@@ -166,6 +180,7 @@ unpackTo(_o: OPSFactionT): void {
   _o.COMPARTMENT_ROOM_ID = this.COMPARTMENT_ROOM_ID();
   _o.BELIEF_TOPIC = this.BELIEF_TOPIC();
   _o.MEMBERS = this.bb!.createObjList<OPSMemberRole, OPSMemberRoleT>(this.MEMBERS.bind(this), this.membersLength());
+  _o.AI_DIFFICULTY = this.AI_DIFFICULTY();
 }
 }
 
@@ -176,7 +191,8 @@ constructor(
   public SIDE: opsFactionSide = opsFactionSide.UNSPECIFIED,
   public COMPARTMENT_ROOM_ID: string|Uint8Array|null = null,
   public BELIEF_TOPIC: string|Uint8Array|null = null,
-  public MEMBERS: (OPSMemberRoleT)[] = []
+  public MEMBERS: (OPSMemberRoleT)[] = [],
+  public AI_DIFFICULTY: number = 1
 ){}
 
 
@@ -193,7 +209,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.SIDE,
     COMPARTMENT_ROOM_ID,
     BELIEF_TOPIC,
-    MEMBERS
+    MEMBERS,
+    this.AI_DIFFICULTY
   );
 }
 }

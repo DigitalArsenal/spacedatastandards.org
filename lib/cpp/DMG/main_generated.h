@@ -81,11 +81,13 @@ enum ModuleType : int8_t {
   ModuleType_SILO_DOOR = 53,
   ModuleType_REVETMENT = 54,
   ModuleType_HARDENED_BUNKER = 55,
+  ModuleType_AIRLOCK = 56,
+  ModuleType_FUEL_UMBILICAL = 57,
   ModuleType_MIN = ModuleType_ENGINE,
-  ModuleType_MAX = ModuleType_HARDENED_BUNKER
+  ModuleType_MAX = ModuleType_FUEL_UMBILICAL
 };
 
-inline const ModuleType (&EnumValuesModuleType())[56] {
+inline const ModuleType (&EnumValuesModuleType())[58] {
   static const ModuleType values[] = {
     ModuleType_ENGINE,
     ModuleType_TRANSMISSION,
@@ -142,13 +144,15 @@ inline const ModuleType (&EnumValuesModuleType())[56] {
     ModuleType_RUNWAY_SURFACE,
     ModuleType_SILO_DOOR,
     ModuleType_REVETMENT,
-    ModuleType_HARDENED_BUNKER
+    ModuleType_HARDENED_BUNKER,
+    ModuleType_AIRLOCK,
+    ModuleType_FUEL_UMBILICAL
   };
   return values;
 }
 
 inline const char * const *EnumNamesModuleType() {
-  static const char * const names[57] = {
+  static const char * const names[59] = {
     "ENGINE",
     "TRANSMISSION",
     "FUEL_TANK",
@@ -205,13 +209,15 @@ inline const char * const *EnumNamesModuleType() {
     "SILO_DOOR",
     "REVETMENT",
     "HARDENED_BUNKER",
+    "AIRLOCK",
+    "FUEL_UMBILICAL",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameModuleType(ModuleType e) {
-  if (::flatbuffers::IsOutRange(e, ModuleType_ENGINE, ModuleType_HARDENED_BUNKER)) return "";
+  if (::flatbuffers::IsOutRange(e, ModuleType_ENGINE, ModuleType_FUEL_UMBILICAL)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesModuleType()[index];
 }
@@ -861,7 +867,9 @@ struct DMG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ADJUDICATION_CID = 44,
     VT_SUBSYSTEMS = 46,
     VT_BLAST_EVENT_CID = 48,
-    VT_BUILDING_DEFORMATIONS = 50
+    VT_BUILDING_DEFORMATIONS = 50,
+    VT_REPAIR_KITS_REMAINING = 52,
+    VT_REPAIR_PROGRESS_FRAC = 54
   };
   float OVERALL_HEALTH() const {
     return GetField<float>(VT_OVERALL_HEALTH, 0.0f);
@@ -943,6 +951,14 @@ struct DMG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<DMGBuildingDeformation>> *BUILDING_DEFORMATIONS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<DMGBuildingDeformation>> *>(VT_BUILDING_DEFORMATIONS);
   }
+  /// Remaining onboard field jury-rig repair kits (0..255).
+  uint8_t REPAIR_KITS_REMAINING() const {
+    return GetField<uint8_t>(VT_REPAIR_KITS_REMAINING, 0);
+  }
+  /// Fractional progress [0..1] of an active R1/R2/R3 repair operation (NaN when idle).
+  float REPAIR_PROGRESS_FRAC() const {
+    return GetField<float>(VT_REPAIR_PROGRESS_FRAC, std::numeric_limits<float>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -981,6 +997,8 @@ struct DMG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_BUILDING_DEFORMATIONS) &&
            verifier.VerifyVector(BUILDING_DEFORMATIONS()) &&
            verifier.VerifyVectorOfTables(BUILDING_DEFORMATIONS()) &&
+           VerifyField<uint8_t>(verifier, VT_REPAIR_KITS_REMAINING, 1) &&
+           VerifyField<float>(verifier, VT_REPAIR_PROGRESS_FRAC, 4) &&
            verifier.EndTable();
   }
 };
@@ -1061,6 +1079,12 @@ struct DMGBuilder {
   void add_BUILDING_DEFORMATIONS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DMGBuildingDeformation>>> BUILDING_DEFORMATIONS) {
     fbb_.AddOffset(DMG::VT_BUILDING_DEFORMATIONS, BUILDING_DEFORMATIONS);
   }
+  void add_REPAIR_KITS_REMAINING(uint8_t REPAIR_KITS_REMAINING) {
+    fbb_.AddElement<uint8_t>(DMG::VT_REPAIR_KITS_REMAINING, REPAIR_KITS_REMAINING, 0);
+  }
+  void add_REPAIR_PROGRESS_FRAC(float REPAIR_PROGRESS_FRAC) {
+    fbb_.AddElement<float>(DMG::VT_REPAIR_PROGRESS_FRAC, REPAIR_PROGRESS_FRAC, std::numeric_limits<float>::quiet_NaN());
+  }
   explicit DMGBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1097,8 +1121,11 @@ inline ::flatbuffers::Offset<DMG> CreateDMG(
     ::flatbuffers::Offset<::flatbuffers::String> ADJUDICATION_CID = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DMGSubsystemState>>> SUBSYSTEMS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> BLAST_EVENT_CID = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DMGBuildingDeformation>>> BUILDING_DEFORMATIONS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DMGBuildingDeformation>>> BUILDING_DEFORMATIONS = 0,
+    uint8_t REPAIR_KITS_REMAINING = 0,
+    float REPAIR_PROGRESS_FRAC = std::numeric_limits<float>::quiet_NaN()) {
   DMGBuilder builder_(_fbb);
+  builder_.add_REPAIR_PROGRESS_FRAC(REPAIR_PROGRESS_FRAC);
   builder_.add_BUILDING_DEFORMATIONS(BUILDING_DEFORMATIONS);
   builder_.add_BLAST_EVENT_CID(BLAST_EVENT_CID);
   builder_.add_SUBSYSTEMS(SUBSYSTEMS);
@@ -1113,6 +1140,7 @@ inline ::flatbuffers::Offset<DMG> CreateDMG(
   builder_.add_FIREPOWER(FIREPOWER);
   builder_.add_MOBILITY(MOBILITY);
   builder_.add_OVERALL_HEALTH(OVERALL_HEALTH);
+  builder_.add_REPAIR_KITS_REMAINING(REPAIR_KITS_REMAINING);
   builder_.add_CREW_WOUNDED(CREW_WOUNDED);
   builder_.add_CREW_ALIVE(CREW_ALIVE);
   builder_.add_REPAIR_ACTIVE(REPAIR_ACTIVE);
@@ -1151,7 +1179,9 @@ inline ::flatbuffers::Offset<DMG> CreateDMGDirect(
     const char *ADJUDICATION_CID = nullptr,
     const std::vector<::flatbuffers::Offset<DMGSubsystemState>> *SUBSYSTEMS = nullptr,
     const char *BLAST_EVENT_CID = nullptr,
-    const std::vector<::flatbuffers::Offset<DMGBuildingDeformation>> *BUILDING_DEFORMATIONS = nullptr) {
+    const std::vector<::flatbuffers::Offset<DMGBuildingDeformation>> *BUILDING_DEFORMATIONS = nullptr,
+    uint8_t REPAIR_KITS_REMAINING = 0,
+    float REPAIR_PROGRESS_FRAC = std::numeric_limits<float>::quiet_NaN()) {
   auto RESERVED__ = RESERVED ? _fbb.CreateVector<uint8_t>(*RESERVED) : 0;
   auto ENTITY_ID__ = ENTITY_ID ? _fbb.CreateString(ENTITY_ID) : 0;
   auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
@@ -1186,7 +1216,9 @@ inline ::flatbuffers::Offset<DMG> CreateDMGDirect(
       ADJUDICATION_CID__,
       SUBSYSTEMS__,
       BLAST_EVENT_CID__,
-      BUILDING_DEFORMATIONS__);
+      BUILDING_DEFORMATIONS__,
+      REPAIR_KITS_REMAINING,
+      REPAIR_PROGRESS_FRAC);
 }
 
 inline const DMG *GetDMG(const void *buf) {

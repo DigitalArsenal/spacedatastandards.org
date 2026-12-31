@@ -3528,6 +3528,39 @@
           "description": "When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.",
           "x-flatbuffer-type": "bool",
           "x-flatbuffer-default": "true"
+        },
+        "FCS_MODE": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Active fire-control computer tier ($FCS FCSMode enum ordinal; 0 = OFF/manual).",
+          "x-flatbuffer-type": "ubyte",
+          "x-flatbuffer-default": "0"
+        },
+        "STABILIZER_ENABLED": {
+          "type": "boolean",
+          "description": "True when 2-axis horizon gun stabilization is engaged.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "RWS_POINT_DEFENSE": {
+          "type": "boolean",
+          "description": "True when unselected secondary RWS/point-defense mount may autonomously engage threats.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "DESIGNATED_TARGET_ID": {
+          "type": "string",
+          "description": "Canonical entity ID of the operator-designated fire-control target (empty if none).",
+          "x-flatbuffer-type": "string"
+        },
+        "ACTIVE_WEAPON_INDEX": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Zero-based index of the operator's currently selected weapon mount (-1 if none).",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "0"
         }
       },
       "additionalProperties": false
@@ -3858,6 +3891,30 @@
           "$ref": "#/definitions/PVSOceanState",
           "description": "Deterministic ocean sea-state summary for splashdown buoyancy solvers.",
           "x-flatbuffer-type": "PVSOceanState"
+        },
+        "MOBILITY_SCALE": {
+          "type": "number",
+          "description": "Live mobility authority scale from $DMG [0..1] (1.0 = nominal).",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "1.0"
+        },
+        "FIREPOWER_SCALE": {
+          "type": "number",
+          "description": "Live weapon slew/reload authority scale from $DMG [0..1] (1.0 = nominal).",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "1.0"
+        },
+        "SENSOR_SCALE": {
+          "type": "number",
+          "description": "Live sensor/FCS authority scale from $DMG [0..1] (1.0 = nominal).",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "1.0"
+        },
+        "POWER_SCALE": {
+          "type": "number",
+          "description": "Live electrical power/capacitor authority scale from $DMG [0..1] (1.0 = nominal).",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "1.0"
         }
       },
       "additionalProperties": false

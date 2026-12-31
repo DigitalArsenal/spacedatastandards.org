@@ -1,5 +1,5 @@
-// Hash: d6a11613b6d1c62e81aecb98bda047e2696156d0bb92649570ef3b3e22d85e68
-// Version: 1.381.4
+// Hash: 2f739bdb81d8093c0cd1cba799f357a020e1ef2abb111ff4e9de29ac90e2da3a
+// Version: 1.381.5
 // -----------------------------------END_HEADER
 include "../OPP/main.fbs";
 include "../PVS/main.fbs";
@@ -115,6 +115,10 @@ table PVDWeapon {
   RECOIL_COMPENSATOR_FRACTION: double = nan;
   /// Exhaust speed of a gas-driven recoil compensator jet, m/s.
   COMPENSATOR_EXHAUST_SPEED_M_S: double = nan;
+  /// Mass of a single fired projectile or penetrator, kg (NaN when not stated).
+  PROJECTILE_MASS_KG: double = nan;
+  /// Recoil impulse imparted to the vehicle per shot, N*s (NaN when not stated).
+  RECOIL_IMPULSE_N_S: double = nan;
 }
 
 /// Piloted Vehicle Description

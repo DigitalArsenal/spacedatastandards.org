@@ -157,8 +157,30 @@ public final class PVSControls extends com.google.flatbuffers.Table {
    * When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
    */
   public boolean RECOIL_COMPENSATOR_SECONDARY() { int o = __offset(68); return o != 0 ? 0!=bb.get(o + bb_pos) : true; }
+  /**
+   * Active fire-control computer tier ($FCS FCSMode enum ordinal; 0 = OFF/manual).
+   */
+  public int FCS_MODE() { int o = __offset(70); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  /**
+   * True when 2-axis horizon gun stabilization is engaged.
+   */
+  public boolean STABILIZER_ENABLED() { int o = __offset(72); return o != 0 ? 0!=bb.get(o + bb_pos) : true; }
+  /**
+   * True when unselected secondary RWS/point-defense mount may autonomously engage threats.
+   */
+  public boolean RWS_POINT_DEFENSE() { int o = __offset(74); return o != 0 ? 0!=bb.get(o + bb_pos) : true; }
+  /**
+   * Canonical entity ID of the operator-designated fire-control target (empty if none).
+   */
+  public String DESIGNATED_TARGET_ID() { int o = __offset(76); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer DESIGNATED_TARGET_IDAsByteBuffer() { return __vector_as_bytebuffer(76, 1); }
+  public ByteBuffer DESIGNATED_TARGET_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 76, 1); }
+  /**
+   * Zero-based index of the operator's currently selected weapon mount (-1 if none).
+   */
+  public short ACTIVE_WEAPON_INDEX() { int o = __offset(78); return o != 0 ? bb.getShort(o + bb_pos) : 0; }
 
-  public static void startPVSControls(FlatBufferBuilder builder) { builder.startTable(33); }
+  public static void startPVSControls(FlatBufferBuilder builder) { builder.startTable(38); }
   public static void addPitch(FlatBufferBuilder builder, float PITCH) { builder.addFloat(0, PITCH, 0.0f); }
   public static void addRoll(FlatBufferBuilder builder, float ROLL) { builder.addFloat(1, ROLL, 0.0f); }
   public static void addYaw(FlatBufferBuilder builder, float YAW) { builder.addFloat(2, YAW, 0.0f); }
@@ -194,6 +216,11 @@ public final class PVSControls extends com.google.flatbuffers.Table {
   public static void addGridFinGain(FlatBufferBuilder builder, float GRID_FIN_GAIN) { builder.addFloat(30, GRID_FIN_GAIN, Float.NaN); }
   public static void addRecoilCompensatorPrimary(FlatBufferBuilder builder, boolean RECOIL_COMPENSATOR_PRIMARY) { builder.addBoolean(31, RECOIL_COMPENSATOR_PRIMARY, true); }
   public static void addRecoilCompensatorSecondary(FlatBufferBuilder builder, boolean RECOIL_COMPENSATOR_SECONDARY) { builder.addBoolean(32, RECOIL_COMPENSATOR_SECONDARY, true); }
+  public static void addFcsMode(FlatBufferBuilder builder, int FCS_MODE) { builder.addByte(33, (byte) FCS_MODE, (byte) 0); }
+  public static void addStabilizerEnabled(FlatBufferBuilder builder, boolean STABILIZER_ENABLED) { builder.addBoolean(34, STABILIZER_ENABLED, true); }
+  public static void addRwsPointDefense(FlatBufferBuilder builder, boolean RWS_POINT_DEFENSE) { builder.addBoolean(35, RWS_POINT_DEFENSE, true); }
+  public static void addDesignatedTargetId(FlatBufferBuilder builder, int DESIGNATED_TARGET_IDOffset) { builder.addOffset(36, DESIGNATED_TARGET_IDOffset, 0); }
+  public static void addActiveWeaponIndex(FlatBufferBuilder builder, short ACTIVE_WEAPON_INDEX) { builder.addShort(37, ACTIVE_WEAPON_INDEX, 0); }
   public static int endPVSControls(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

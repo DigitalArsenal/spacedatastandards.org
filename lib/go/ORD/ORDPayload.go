@@ -423,8 +423,52 @@ func (rcv *ORDPayload) MutateWeaponSlot(n int16) bool {
 	return rcv.MutateWEAPON_SLOT(n)
 }
 
+/// Orthogonal rules-of-engagement firing posture (HOLD_FIRE vs DEFENSIVE vs AGGRESSIVE) independent of movement stance.
+func (rcv *ORDPayload) ROE_POSTURE() ordTacticalStance {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return ordTacticalStance(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *ORDPayload) RoePosture() ordTacticalStance {
+	return rcv.ROE_POSTURE()
+}
+
+/// Orthogonal rules-of-engagement firing posture (HOLD_FIRE vs DEFENSIVE vs AGGRESSIVE) independent of movement stance.
+func (rcv *ORDPayload) MutateROE_POSTURE(n ordTacticalStance) bool {
+	return rcv._tab.MutateInt8Slot(34, int8(n))
+}
+
+func (rcv *ORDPayload) MutateRoePosture(n ordTacticalStance) bool {
+	return rcv.MutateROE_POSTURE(n)
+}
+
+/// Requested physical repair tier (0 = auto/unspecified, 1 = R1 self jury-rig, 2 = R2 field service/sapper, 3 = R3 depot overhaul).
+func (rcv *ORDPayload) REPAIR_TIER() byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.GetByte(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *ORDPayload) RepairTier() byte {
+	return rcv.REPAIR_TIER()
+}
+
+/// Requested physical repair tier (0 = auto/unspecified, 1 = R1 self jury-rig, 2 = R2 field service/sapper, 3 = R3 depot overhaul).
+func (rcv *ORDPayload) MutateREPAIR_TIER(n byte) bool {
+	return rcv._tab.MutateByteSlot(36, n)
+}
+
+func (rcv *ORDPayload) MutateRepairTier(n byte) bool {
+	return rcv.MutateREPAIR_TIER(n)
+}
+
 func ORDPayloadStart(builder *flatbuffers.Builder) {
-	builder.StartObject(15)
+	builder.StartObject(17)
 }
 func ORDPayloadAddTARGET_ENTITY_ID(builder *flatbuffers.Builder, TARGET_ENTITY_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(TARGET_ENTITY_ID), 0)
@@ -533,6 +577,18 @@ func ORDPayloadAddWEAPON_SLOT(builder *flatbuffers.Builder, WEAPON_SLOT int16) {
 }
 func ORDPayloadAddWeaponSlot(builder *flatbuffers.Builder, WEAPON_SLOT int16) {
 	ORDPayloadAddWEAPON_SLOT(builder, WEAPON_SLOT)
+}
+func ORDPayloadAddROE_POSTURE(builder *flatbuffers.Builder, ROE_POSTURE ordTacticalStance) {
+	builder.PrependInt8Slot(15, int8(ROE_POSTURE), 0)
+}
+func ORDPayloadAddRoePosture(builder *flatbuffers.Builder, ROE_POSTURE ordTacticalStance) {
+	ORDPayloadAddROE_POSTURE(builder, ROE_POSTURE)
+}
+func ORDPayloadAddREPAIR_TIER(builder *flatbuffers.Builder, REPAIR_TIER byte) {
+	builder.PrependByteSlot(16, REPAIR_TIER, 0)
+}
+func ORDPayloadAddRepairTier(builder *flatbuffers.Builder, REPAIR_TIER byte) {
+	ORDPayloadAddREPAIR_TIER(builder, REPAIR_TIER)
 }
 func ORDPayloadEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -96,7 +96,10 @@
         "UNIT_MOVE",
         "UNIT_HOLD",
         "UNIT_PATROL",
-        "UNIT_FIRE_MISSION"
+        "UNIT_FIRE_MISSION",
+        "UNIT_REPAIR",
+        "UNIT_TOW",
+        "DIRECT_IMPACT_HIT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -164,6 +167,18 @@
         "UNIT_FIRE_MISSION": {
           "value": 15,
           "description": "Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command."
+        },
+        "UNIT_REPAIR": {
+          "value": 16,
+          "description": "Tactical field or depot unit repair command."
+        },
+        "UNIT_TOW": {
+          "value": 17,
+          "description": "Tactical unit recovery or towing command."
+        },
+        "DIRECT_IMPACT_HIT": {
+          "value": 18,
+          "description": "Direct kinetic projectile or warhead impact hit event."
         }
       }
     },
@@ -174,7 +189,9 @@
         "HOLD_FIRE",
         "DEFENSIVE",
         "AGGRESSIVE",
-        "DIRECT_CONTROL"
+        "DIRECT_CONTROL",
+        "ESCORT",
+        "RTB"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -193,6 +210,12 @@
         },
         "DIRECT_CONTROL": {
           "value": 4
+        },
+        "ESCORT": {
+          "value": 5
+        },
+        "RTB": {
+          "value": 6
         }
       }
     },
@@ -488,6 +511,12 @@
             },
             "DIRECT_CONTROL": {
               "value": 4
+            },
+            "ESCORT": {
+              "value": 5
+            },
+            "RTB": {
+              "value": 6
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -529,6 +558,44 @@
           "description": "Selected weapon station index on the acting unit (-1 = automatic / primary).",
           "x-flatbuffer-type": "int16",
           "x-flatbuffer-default": "-1"
+        },
+        "ROE_POSTURE": {
+          "$ref": "#/definitions/ordTacticalStance",
+          "description": "Orthogonal rules-of-engagement firing posture (HOLD_FIRE vs DEFENSIVE vs AGGRESSIVE) independent of movement stance.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "HOLD_FIRE": {
+              "value": 1
+            },
+            "DEFENSIVE": {
+              "value": 2
+            },
+            "AGGRESSIVE": {
+              "value": 3
+            },
+            "DIRECT_CONTROL": {
+              "value": 4
+            },
+            "ESCORT": {
+              "value": 5
+            },
+            "RTB": {
+              "value": 6
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "REPAIR_TIER": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Requested physical repair tier (0 = auto/unspecified, 1 = R1 self jury-rig, 2 = R2 field service/sapper, 3 = R3 depot overhaul).",
+          "x-flatbuffer-type": "ubyte",
+          "x-flatbuffer-default": "0"
         }
       },
       "additionalProperties": false
@@ -640,6 +707,18 @@
             "UNIT_FIRE_MISSION": {
               "value": 15,
               "description": "Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command."
+            },
+            "UNIT_REPAIR": {
+              "value": 16,
+              "description": "Tactical field or depot unit repair command."
+            },
+            "UNIT_TOW": {
+              "value": 17,
+              "description": "Tactical unit recovery or towing command."
+            },
+            "DIRECT_IMPACT_HIT": {
+              "value": 18,
+              "description": "Direct kinetic projectile or warhead impact hit event."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"

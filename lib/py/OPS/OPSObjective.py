@@ -117,8 +117,16 @@ class OPSObjective(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Optional continuity interruption grace window before objective failure, seconds (NaN = immediate).
+    # OPSObjective
+    def GRACE_WINDOW_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def OPSObjectiveStart(builder):
-    builder.StartObject(11)
+    builder.StartObject(12)
 
 def Start(builder):
     OPSObjectiveStart(builder)
@@ -189,6 +197,12 @@ def OPSObjectiveAddDETAIL(builder, DETAIL):
 def AddDETAIL(builder, DETAIL):
     OPSObjectiveAddDETAIL(builder, DETAIL)
 
+def OPSObjectiveAddGRACE_WINDOW_S(builder, GRACE_WINDOW_S):
+    builder.PrependFloat64Slot(11, GRACE_WINDOW_S, float('nan'))
+
+def AddGRACE_WINDOW_S(builder, GRACE_WINDOW_S):
+    OPSObjectiveAddGRACE_WINDOW_S(builder, GRACE_WINDOW_S)
+
 def OPSObjectiveEnd(builder):
     return builder.EndObject()
 
@@ -212,6 +226,7 @@ class OPSObjectiveT(object):
         DEADLINE_EPOCH_TAI_MS = 0,
         LABEL = None,
         DETAIL = None,
+        GRACE_WINDOW_S = float('nan'),
     ):
         self.OBJECTIVE_ID = OBJECTIVE_ID  # type: Optional[str]
         self.FACTION_ID = FACTION_ID  # type: Optional[str]
@@ -224,6 +239,7 @@ class OPSObjectiveT(object):
         self.DEADLINE_EPOCH_TAI_MS = DEADLINE_EPOCH_TAI_MS  # type: int
         self.LABEL = LABEL  # type: Optional[str]
         self.DETAIL = DETAIL  # type: Optional[str]
+        self.GRACE_WINDOW_S = GRACE_WINDOW_S  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -257,6 +273,7 @@ class OPSObjectiveT(object):
         self.DEADLINE_EPOCH_TAI_MS = OPSObjective.DEADLINE_EPOCH_TAI_MS()
         self.LABEL = OPSObjective.LABEL()
         self.DETAIL = OPSObjective.DETAIL()
+        self.GRACE_WINDOW_S = OPSObjective.GRACE_WINDOW_S()
 
     # OPSObjectiveT
     def Pack(self, builder):
@@ -287,5 +304,6 @@ class OPSObjectiveT(object):
             OPSObjectiveAddLABEL(builder, LABEL)
         if self.DETAIL is not None:
             OPSObjectiveAddDETAIL(builder, DETAIL)
+        OPSObjectiveAddGRACE_WINDOW_S(builder, self.GRACE_WINDOW_S)
         OPSObjective = OPSObjectiveEnd(builder)
         return OPSObjective

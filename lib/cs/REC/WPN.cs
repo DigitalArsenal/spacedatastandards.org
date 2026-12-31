@@ -89,6 +89,8 @@ public struct WPN : IFlatbufferObject
   public WPNWarheadProfile? WARHEAD_PROFILE { get { int o = __p.__offset(50); return o != 0 ? (WPNWarheadProfile?)(new WPNWarheadProfile()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   /// Optional directed-energy (HEL / HPM) emitter and engagement parameters.
   public WPNDirectedEnergyParams? DIRECTED_ENERGY_PARAMS { get { int o = __p.__offset(52); return o != 0 ? (WPNDirectedEnergyParams?)(new WPNDirectedEnergyParams()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Recoil impulse imparted to the mounting platform per shot, N*s (NaN when not stated).
+  public double RECOIL_IMPULSE_NS { get { int o = __p.__offset(54); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<WPN> CreateWPN(FlatBufferBuilder builder,
       float CALIBER = 0.0f,
@@ -115,8 +117,10 @@ public struct WPN : IFlatbufferObject
       StringOffset NAMEOffset = default(StringOffset),
       Offset<WPNEngagementEnvelope> ENGAGEMENT_ENVELOPEOffset = default(Offset<WPNEngagementEnvelope>),
       Offset<WPNWarheadProfile> WARHEAD_PROFILEOffset = default(Offset<WPNWarheadProfile>),
-      Offset<WPNDirectedEnergyParams> DIRECTED_ENERGY_PARAMSOffset = default(Offset<WPNDirectedEnergyParams>)) {
-    builder.StartTable(25);
+      Offset<WPNDirectedEnergyParams> DIRECTED_ENERGY_PARAMSOffset = default(Offset<WPNDirectedEnergyParams>),
+      double RECOIL_IMPULSE_NS = Double.NaN) {
+    builder.StartTable(26);
+    WPN.AddRECOIL_IMPULSE_NS(builder, RECOIL_IMPULSE_NS);
     WPN.AddDIRECTED_ENERGY_PARAMS(builder, DIRECTED_ENERGY_PARAMSOffset);
     WPN.AddWARHEAD_PROFILE(builder, WARHEAD_PROFILEOffset);
     WPN.AddENGAGEMENT_ENVELOPE(builder, ENGAGEMENT_ENVELOPEOffset);
@@ -145,7 +149,7 @@ public struct WPN : IFlatbufferObject
     return WPN.EndWPN(builder);
   }
 
-  public static void StartWPN(FlatBufferBuilder builder) { builder.StartTable(25); }
+  public static void StartWPN(FlatBufferBuilder builder) { builder.StartTable(26); }
   public static void AddCALIBER(FlatBufferBuilder builder, float CALIBER) { builder.AddFloat(0, CALIBER, 0.0f); }
   public static void AddMUZZLE_VELOCITY(FlatBufferBuilder builder, float MUZZLE_VELOCITY) { builder.AddFloat(1, MUZZLE_VELOCITY, 0.0f); }
   public static void AddRATE_OF_FIRE(FlatBufferBuilder builder, float RATE_OF_FIRE) { builder.AddFloat(2, RATE_OF_FIRE, 0.0f); }
@@ -176,6 +180,7 @@ public struct WPN : IFlatbufferObject
   public static void AddENGAGEMENT_ENVELOPE(FlatBufferBuilder builder, Offset<WPNEngagementEnvelope> ENGAGEMENT_ENVELOPEOffset) { builder.AddOffset(22, ENGAGEMENT_ENVELOPEOffset.Value, 0); }
   public static void AddWARHEAD_PROFILE(FlatBufferBuilder builder, Offset<WPNWarheadProfile> WARHEAD_PROFILEOffset) { builder.AddOffset(23, WARHEAD_PROFILEOffset.Value, 0); }
   public static void AddDIRECTED_ENERGY_PARAMS(FlatBufferBuilder builder, Offset<WPNDirectedEnergyParams> DIRECTED_ENERGY_PARAMSOffset) { builder.AddOffset(24, DIRECTED_ENERGY_PARAMSOffset.Value, 0); }
+  public static void AddRECOIL_IMPULSE_NS(FlatBufferBuilder builder, double RECOIL_IMPULSE_NS) { builder.AddDouble(25, RECOIL_IMPULSE_NS, Double.NaN); }
   public static Offset<WPN> EndWPN(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<WPN>(o);
@@ -214,6 +219,7 @@ public struct WPN : IFlatbufferObject
     _o.ENGAGEMENT_ENVELOPE = this.ENGAGEMENT_ENVELOPE.HasValue ? this.ENGAGEMENT_ENVELOPE.Value.UnPack() : null;
     _o.WARHEAD_PROFILE = this.WARHEAD_PROFILE.HasValue ? this.WARHEAD_PROFILE.Value.UnPack() : null;
     _o.DIRECTED_ENERGY_PARAMS = this.DIRECTED_ENERGY_PARAMS.HasValue ? this.DIRECTED_ENERGY_PARAMS.Value.UnPack() : null;
+    _o.RECOIL_IMPULSE_NS = this.RECOIL_IMPULSE_NS;
   }
   public static Offset<WPN> Pack(FlatBufferBuilder builder, WPNT _o) {
     if (_o == null) return default(Offset<WPN>);
@@ -256,7 +262,8 @@ public struct WPN : IFlatbufferObject
       _NAME,
       _ENGAGEMENT_ENVELOPE,
       _WARHEAD_PROFILE,
-      _DIRECTED_ENERGY_PARAMS);
+      _DIRECTED_ENERGY_PARAMS,
+      _o.RECOIL_IMPULSE_NS);
   }
 }
 
@@ -287,6 +294,7 @@ public class WPNT
   public WPNEngagementEnvelopeT ENGAGEMENT_ENVELOPE { get; set; }
   public WPNWarheadProfileT WARHEAD_PROFILE { get; set; }
   public WPNDirectedEnergyParamsT DIRECTED_ENERGY_PARAMS { get; set; }
+  public double RECOIL_IMPULSE_NS { get; set; }
 
   public WPNT() {
     this.CALIBER = 0.0f;
@@ -314,6 +322,7 @@ public class WPNT
     this.ENGAGEMENT_ENVELOPE = null;
     this.WARHEAD_PROFILE = null;
     this.DIRECTED_ENERGY_PARAMS = null;
+    this.RECOIL_IMPULSE_NS = Double.NaN;
   }
   public static WPNT DeserializeFromBinary(byte[] fbBuffer) {
     return WPN.GetRootAsWPN(new ByteBuffer(fbBuffer)).UnPack();
@@ -356,6 +365,7 @@ static public class WPNVerify
       && verifier.VerifyTable(tablePos, 48 /*ENGAGEMENT_ENVELOPE*/, WPNEngagementEnvelopeVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 50 /*WARHEAD_PROFILE*/, WPNWarheadProfileVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 52 /*DIRECTED_ENERGY_PARAMS*/, WPNDirectedEnergyParamsVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 54 /*RECOIL_IMPULSE_NS*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

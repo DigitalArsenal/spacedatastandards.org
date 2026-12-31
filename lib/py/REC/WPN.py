@@ -244,8 +244,16 @@ class WPN(object):
             return obj
         return None
 
+    # Recoil impulse imparted to the mounting platform per shot, N*s (NaN when not stated).
+    # WPN
+    def RECOIL_IMPULSE_NS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def WPNStart(builder):
-    builder.StartObject(25)
+    builder.StartObject(26)
 
 def Start(builder):
     WPNStart(builder)
@@ -416,6 +424,12 @@ def WPNAddDIRECTED_ENERGY_PARAMS(builder, DIRECTED_ENERGY_PARAMS):
 def AddDIRECTED_ENERGY_PARAMS(builder, DIRECTED_ENERGY_PARAMS):
     WPNAddDIRECTED_ENERGY_PARAMS(builder, DIRECTED_ENERGY_PARAMS)
 
+def WPNAddRECOIL_IMPULSE_NS(builder, RECOIL_IMPULSE_NS):
+    builder.PrependFloat64Slot(25, RECOIL_IMPULSE_NS, float('nan'))
+
+def AddRECOIL_IMPULSE_NS(builder, RECOIL_IMPULSE_NS):
+    WPNAddRECOIL_IMPULSE_NS(builder, RECOIL_IMPULSE_NS)
+
 def WPNEnd(builder):
     return builder.EndObject()
 
@@ -460,6 +474,7 @@ class WPNT(object):
         ENGAGEMENT_ENVELOPE = None,
         WARHEAD_PROFILE = None,
         DIRECTED_ENERGY_PARAMS = None,
+        RECOIL_IMPULSE_NS = float('nan'),
     ):
         self.CALIBER = CALIBER  # type: float
         self.MUZZLE_VELOCITY = MUZZLE_VELOCITY  # type: float
@@ -486,6 +501,7 @@ class WPNT(object):
         self.ENGAGEMENT_ENVELOPE = ENGAGEMENT_ENVELOPE  # type: Optional[WPNEngagementEnvelope.WPNEngagementEnvelopeT]
         self.WARHEAD_PROFILE = WARHEAD_PROFILE  # type: Optional[WPNWarheadProfile.WPNWarheadProfileT]
         self.DIRECTED_ENERGY_PARAMS = DIRECTED_ENERGY_PARAMS  # type: Optional[WPNDirectedEnergyParams.WPNDirectedEnergyParamsT]
+        self.RECOIL_IMPULSE_NS = RECOIL_IMPULSE_NS  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -542,6 +558,7 @@ class WPNT(object):
             self.WARHEAD_PROFILE = WPNWarheadProfile.WPNWarheadProfileT.InitFromObj(WPN.WARHEAD_PROFILE())
         if WPN.DIRECTED_ENERGY_PARAMS() is not None:
             self.DIRECTED_ENERGY_PARAMS = WPNDirectedEnergyParams.WPNDirectedEnergyParamsT.InitFromObj(WPN.DIRECTED_ENERGY_PARAMS())
+        self.RECOIL_IMPULSE_NS = WPN.RECOIL_IMPULSE_NS()
 
     # WPNT
     def Pack(self, builder):
@@ -604,5 +621,6 @@ class WPNT(object):
             WPNAddWARHEAD_PROFILE(builder, WARHEAD_PROFILE)
         if self.DIRECTED_ENERGY_PARAMS is not None:
             WPNAddDIRECTED_ENERGY_PARAMS(builder, DIRECTED_ENERGY_PARAMS)
+        WPNAddRECOIL_IMPULSE_NS(builder, self.RECOIL_IMPULSE_NS)
         WPN = WPNEnd(builder)
         return WPN

@@ -64,6 +64,22 @@ export declare class PVSInput implements flatbuffers.IUnpackableObject<PVSInputT
      * Deterministic ocean sea-state summary for splashdown buoyancy solvers.
      */
     OCEAN(obj?: PVSOceanState): PVSOceanState | null;
+    /**
+     * Live mobility authority scale from $DMG [0..1] (1.0 = nominal).
+     */
+    MOBILITY_SCALE(): number;
+    /**
+     * Live weapon slew/reload authority scale from $DMG [0..1] (1.0 = nominal).
+     */
+    FIREPOWER_SCALE(): number;
+    /**
+     * Live sensor/FCS authority scale from $DMG [0..1] (1.0 = nominal).
+     */
+    SENSOR_SCALE(): number;
+    /**
+     * Live electrical power/capacitor authority scale from $DMG [0..1] (1.0 = nominal).
+     */
+    POWER_SCALE(): number;
     static startPVSInput(builder: flatbuffers.Builder): void;
     static addStart(builder: flatbuffers.Builder, STARTOffset: flatbuffers.Offset): void;
     static addSimTimeS(builder: flatbuffers.Builder, SIM_TIME_S: number): void;
@@ -79,6 +95,10 @@ export declare class PVSInput implements flatbuffers.IUnpackableObject<PVSInputT
     static addGround(builder: flatbuffers.Builder, GROUNDOffset: flatbuffers.Offset): void;
     static addWantCheckpoint(builder: flatbuffers.Builder, WANT_CHECKPOINT: boolean): void;
     static addOcean(builder: flatbuffers.Builder, OCEANOffset: flatbuffers.Offset): void;
+    static addMobilityScale(builder: flatbuffers.Builder, MOBILITY_SCALE: number): void;
+    static addFirepowerScale(builder: flatbuffers.Builder, FIREPOWER_SCALE: number): void;
+    static addSensorScale(builder: flatbuffers.Builder, SENSOR_SCALE: number): void;
+    static addPowerScale(builder: flatbuffers.Builder, POWER_SCALE: number): void;
     static endPVSInput(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): PVSInputT;
     unpackTo(_o: PVSInputT): void;
@@ -96,7 +116,11 @@ export declare class PVSInputT implements flatbuffers.IGeneratedObject {
     GROUND: PVSGroundT | null;
     WANT_CHECKPOINT: boolean;
     OCEAN: PVSOceanStateT | null;
-    constructor(START?: PVSStartStateT | null, SIM_TIME_S?: number, STEP_S?: number, STEP_COUNT?: number, CONTROLS?: PVSControlsT | null, CENTER_NAIF_ID?: number, BODIES?: (PVSBodyT)[], GRAVITY_FIXED_M_S2?: PVSVectorT | null, AIR?: PVSAirT | null, GROUND?: PVSGroundT | null, WANT_CHECKPOINT?: boolean, OCEAN?: PVSOceanStateT | null);
+    MOBILITY_SCALE: number;
+    FIREPOWER_SCALE: number;
+    SENSOR_SCALE: number;
+    POWER_SCALE: number;
+    constructor(START?: PVSStartStateT | null, SIM_TIME_S?: number, STEP_S?: number, STEP_COUNT?: number, CONTROLS?: PVSControlsT | null, CENTER_NAIF_ID?: number, BODIES?: (PVSBodyT)[], GRAVITY_FIXED_M_S2?: PVSVectorT | null, AIR?: PVSAirT | null, GROUND?: PVSGroundT | null, WANT_CHECKPOINT?: boolean, OCEAN?: PVSOceanStateT | null, MOBILITY_SCALE?: number, FIREPOWER_SCALE?: number, SENSOR_SCALE?: number, POWER_SCALE?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PVSInput.d.ts.map

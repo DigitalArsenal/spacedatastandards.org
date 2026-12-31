@@ -7,11 +7,11 @@ extern crate alloc;
 pub const ENUM_MIN_ORD_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_ORD_KIND: i8 = 15;
+pub const ENUM_MAX_ORD_KIND: i8 = 18;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_ORD_KIND: [ordKind; 16] = [
+pub const ENUM_VALUES_ORD_KIND: [ordKind; 19] = [
     ordKind::UNSPECIFIED,
     ordKind::SCENARIO_PATCH,
     ordKind::MANEUVER_BURN,
@@ -28,6 +28,9 @@ pub const ENUM_VALUES_ORD_KIND: [ordKind; 16] = [
     ordKind::UNIT_HOLD,
     ordKind::UNIT_PATROL,
     ordKind::UNIT_FIRE_MISSION,
+    ordKind::UNIT_REPAIR,
+    ordKind::UNIT_TOW,
+    ordKind::DIRECT_IMPACT_HIT,
 ];
 
 /// Kind of operational command or scenario mutation. Append new values only.
@@ -69,9 +72,15 @@ impl ordKind {
     pub const UNIT_PATROL: Self = Self(14);
     /// Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
     pub const UNIT_FIRE_MISSION: Self = Self(15);
+    /// Tactical field or depot unit repair command.
+    pub const UNIT_REPAIR: Self = Self(16);
+    /// Tactical unit recovery or towing command.
+    pub const UNIT_TOW: Self = Self(17);
+    /// Direct kinetic projectile or warhead impact hit event.
+    pub const DIRECT_IMPACT_HIT: Self = Self(18);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 15;
+    pub const ENUM_MAX: i8 = 18;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::SCENARIO_PATCH,
@@ -89,6 +98,9 @@ impl ordKind {
         Self::UNIT_HOLD,
         Self::UNIT_PATROL,
         Self::UNIT_FIRE_MISSION,
+        Self::UNIT_REPAIR,
+        Self::UNIT_TOW,
+        Self::DIRECT_IMPACT_HIT,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -110,6 +122,9 @@ impl ordKind {
             Self::UNIT_HOLD => Some("UNIT_HOLD"),
             Self::UNIT_PATROL => Some("UNIT_PATROL"),
             Self::UNIT_FIRE_MISSION => Some("UNIT_FIRE_MISSION"),
+            Self::UNIT_REPAIR => Some("UNIT_REPAIR"),
+            Self::UNIT_TOW => Some("UNIT_TOW"),
+            Self::DIRECT_IMPACT_HIT => Some("DIRECT_IMPACT_HIT"),
             _ => None,
         }
     }
@@ -175,16 +190,18 @@ impl ::flatbuffers::SimpleToVerifyInSlice for ordKind {}
 pub const ENUM_MIN_ORD_TACTICAL_STANCE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_ORD_TACTICAL_STANCE: i8 = 4;
+pub const ENUM_MAX_ORD_TACTICAL_STANCE: i8 = 6;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_ORD_TACTICAL_STANCE: [ordTacticalStance; 5] = [
+pub const ENUM_VALUES_ORD_TACTICAL_STANCE: [ordTacticalStance; 7] = [
     ordTacticalStance::UNSPECIFIED,
     ordTacticalStance::HOLD_FIRE,
     ordTacticalStance::DEFENSIVE,
     ordTacticalStance::AGGRESSIVE,
     ordTacticalStance::DIRECT_CONTROL,
+    ordTacticalStance::ESCORT,
+    ordTacticalStance::RTB,
 ];
 
 /// Rules-of-engagement firing posture for a commanded tactical unit. Append new values only.
@@ -199,15 +216,19 @@ impl ordTacticalStance {
     pub const DEFENSIVE: Self = Self(2);
     pub const AGGRESSIVE: Self = Self(3);
     pub const DIRECT_CONTROL: Self = Self(4);
+    pub const ESCORT: Self = Self(5);
+    pub const RTB: Self = Self(6);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_MAX: i8 = 6;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::HOLD_FIRE,
         Self::DEFENSIVE,
         Self::AGGRESSIVE,
         Self::DIRECT_CONTROL,
+        Self::ESCORT,
+        Self::RTB,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -218,6 +239,8 @@ impl ordTacticalStance {
             Self::DEFENSIVE => Some("DEFENSIVE"),
             Self::AGGRESSIVE => Some("AGGRESSIVE"),
             Self::DIRECT_CONTROL => Some("DIRECT_CONTROL"),
+            Self::ESCORT => Some("ESCORT"),
+            Self::RTB => Some("RTB"),
             _ => None,
         }
     }
@@ -440,6 +463,8 @@ impl<'a> ORDPayload<'a> {
     pub const VT_WAYPOINT_ALT_M: ::flatbuffers::VOffsetT = 28;
     pub const VT_PATROL_RADIUS_M: ::flatbuffers::VOffsetT = 30;
     pub const VT_WEAPON_SLOT: ::flatbuffers::VOffsetT = 32;
+    pub const VT_ROE_POSTURE: ::flatbuffers::VOffsetT = 34;
+    pub const VT_REPAIR_TIER: ::flatbuffers::VOffsetT = 36;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -465,6 +490,8 @@ impl<'a> ORDPayload<'a> {
         if let Some(x) = args.SECONDARY_TARGET_ID { builder.add_SECONDARY_TARGET_ID(x); }
         if let Some(x) = args.TARGET_ENTITY_ID { builder.add_TARGET_ENTITY_ID(x); }
         builder.add_WEAPON_SLOT(args.WEAPON_SLOT);
+        builder.add_REPAIR_TIER(args.REPAIR_TIER);
+        builder.add_ROE_POSTURE(args.ROE_POSTURE);
         builder.add_NUCLEAR_AUTHORIZED(args.NUCLEAR_AUTHORIZED);
         builder.add_STANCE(args.STANCE);
         builder.finish()
@@ -502,6 +529,8 @@ impl<'a> ORDPayload<'a> {
         let WAYPOINT_ALT_M = self.WAYPOINT_ALT_M();
         let PATROL_RADIUS_M = self.PATROL_RADIUS_M();
         let WEAPON_SLOT = self.WEAPON_SLOT();
+        let ROE_POSTURE = self.ROE_POSTURE();
+        let REPAIR_TIER = self.REPAIR_TIER();
         ORDPayloadT {
             TARGET_ENTITY_ID,
             SECONDARY_TARGET_ID,
@@ -518,6 +547,8 @@ impl<'a> ORDPayload<'a> {
             WAYPOINT_ALT_M,
             PATROL_RADIUS_M,
             WEAPON_SLOT,
+            ROE_POSTURE,
+            REPAIR_TIER,
         }
     }
 
@@ -655,6 +686,24 @@ impl<'a> ORDPayload<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<i16>(ORDPayload::VT_WEAPON_SLOT, Some(-1)).unwrap()}
     }
+
+    /// Orthogonal rules-of-engagement firing posture (HOLD_FIRE vs DEFENSIVE vs AGGRESSIVE) independent of movement stance.
+    #[inline]
+    pub fn ROE_POSTURE(&self) -> ordTacticalStance {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ordTacticalStance>(ORDPayload::VT_ROE_POSTURE, Some(ordTacticalStance::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Requested physical repair tier (0 = auto/unspecified, 1 = R1 self jury-rig, 2 = R2 field service/sapper, 3 = R3 depot overhaul).
+    #[inline]
+    pub fn REPAIR_TIER(&self) -> u8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u8>(ORDPayload::VT_REPAIR_TIER, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ORDPayload<'_> {
@@ -678,6 +727,8 @@ impl ::flatbuffers::Verifiable for ORDPayload<'_> {
             .visit_field::<f64>("WAYPOINT_ALT_M", Self::VT_WAYPOINT_ALT_M, false)?
             .visit_field::<f64>("PATROL_RADIUS_M", Self::VT_PATROL_RADIUS_M, false)?
             .visit_field::<i16>("WEAPON_SLOT", Self::VT_WEAPON_SLOT, false)?
+            .visit_field::<ordTacticalStance>("ROE_POSTURE", Self::VT_ROE_POSTURE, false)?
+            .visit_field::<u8>("REPAIR_TIER", Self::VT_REPAIR_TIER, false)?
             .finish();
         Ok(())
     }
@@ -699,6 +750,8 @@ pub struct ORDPayloadArgs<'a> {
     pub WAYPOINT_ALT_M: f64,
     pub PATROL_RADIUS_M: f64,
     pub WEAPON_SLOT: i16,
+    pub ROE_POSTURE: ordTacticalStance,
+    pub REPAIR_TIER: u8,
 }
 
 impl<'a> Default for ORDPayloadArgs<'a> {
@@ -720,6 +773,8 @@ impl<'a> Default for ORDPayloadArgs<'a> {
             WAYPOINT_ALT_M: f64::NAN,
             PATROL_RADIUS_M: f64::NAN,
             WEAPON_SLOT: -1,
+            ROE_POSTURE: ordTacticalStance::UNSPECIFIED,
+            REPAIR_TIER: 0,
         }
     }
 }
@@ -806,6 +861,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ORDPayloadBuilder<'a, 'b, A> 
     }
 
     #[inline]
+    pub fn add_ROE_POSTURE(&mut self, ROE_POSTURE: ordTacticalStance) {
+        self.fbb_.push_slot::<ordTacticalStance>(ORDPayload::VT_ROE_POSTURE, ROE_POSTURE, ordTacticalStance::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_REPAIR_TIER(&mut self, REPAIR_TIER: u8) {
+        self.fbb_.push_slot::<u8>(ORDPayload::VT_REPAIR_TIER, REPAIR_TIER, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ORDPayloadBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ORDPayloadBuilder {
@@ -839,6 +904,8 @@ impl ::core::fmt::Debug for ORDPayload<'_> {
         ds.field("WAYPOINT_ALT_M", &self.WAYPOINT_ALT_M());
         ds.field("PATROL_RADIUS_M", &self.PATROL_RADIUS_M());
         ds.field("WEAPON_SLOT", &self.WEAPON_SLOT());
+        ds.field("ROE_POSTURE", &self.ROE_POSTURE());
+        ds.field("REPAIR_TIER", &self.REPAIR_TIER());
         ds.finish()
     }
 }
@@ -861,6 +928,8 @@ pub struct ORDPayloadT {
     pub WAYPOINT_ALT_M: f64,
     pub PATROL_RADIUS_M: f64,
     pub WEAPON_SLOT: i16,
+    pub ROE_POSTURE: ordTacticalStance,
+    pub REPAIR_TIER: u8,
 }
 
 impl Default for ORDPayloadT {
@@ -881,6 +950,8 @@ impl Default for ORDPayloadT {
             WAYPOINT_ALT_M: f64::NAN,
             PATROL_RADIUS_M: f64::NAN,
             WEAPON_SLOT: -1,
+            ROE_POSTURE: ordTacticalStance::UNSPECIFIED,
+            REPAIR_TIER: 0,
         }
     }
 }
@@ -921,6 +992,8 @@ impl ORDPayloadT {
         let WAYPOINT_ALT_M = self.WAYPOINT_ALT_M;
         let PATROL_RADIUS_M = self.PATROL_RADIUS_M;
         let WEAPON_SLOT = self.WEAPON_SLOT;
+        let ROE_POSTURE = self.ROE_POSTURE;
+        let REPAIR_TIER = self.REPAIR_TIER;
         ORDPayload::create(_fbb, &ORDPayloadArgs{
             TARGET_ENTITY_ID,
             SECONDARY_TARGET_ID,
@@ -937,6 +1010,8 @@ impl ORDPayloadT {
             WAYPOINT_ALT_M,
             PATROL_RADIUS_M,
             WEAPON_SLOT,
+            ROE_POSTURE,
+            REPAIR_TIER,
         })
     }
 }

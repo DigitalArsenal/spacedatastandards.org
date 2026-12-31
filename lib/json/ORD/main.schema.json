@@ -15,11 +15,11 @@
     },
     "ordKind" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "SCENARIO_PATCH", "MANEUVER_BURN", "SENSOR_TASK", "RF_EW_ACTION", "WEAPON_ENGAGE", "CYBER_ACTION", "EXERCISE_INJECT", "CLOCK_CONTROL", "TURN_COMMIT", "TURN_REVEAL", "CANCEL_ORDER", "UNIT_MOVE", "UNIT_HOLD", "UNIT_PATROL", "UNIT_FIRE_MISSION"]
+      "enum": ["UNSPECIFIED", "SCENARIO_PATCH", "MANEUVER_BURN", "SENSOR_TASK", "RF_EW_ACTION", "WEAPON_ENGAGE", "CYBER_ACTION", "EXERCISE_INJECT", "CLOCK_CONTROL", "TURN_COMMIT", "TURN_REVEAL", "CANCEL_ORDER", "UNIT_MOVE", "UNIT_HOLD", "UNIT_PATROL", "UNIT_FIRE_MISSION", "UNIT_REPAIR", "UNIT_TOW", "DIRECT_IMPACT_HIT"]
     },
     "ordTacticalStance" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "HOLD_FIRE", "DEFENSIVE", "AGGRESSIVE", "DIRECT_CONTROL"]
+      "enum": ["UNSPECIFIED", "HOLD_FIRE", "DEFENSIVE", "AGGRESSIVE", "DIRECT_CONTROL", "ESCORT", "RTB"]
     },
     "ordPatchScope" : {
       "type" : "string",
@@ -148,6 +148,14 @@
         "WEAPON_SLOT" : {
                 "type" : "integer", "minimum" : -32768, "maximum" : 32767,
                 "description" : "Selected weapon station index on the acting unit (-1 = automatic / primary)."
+              },
+        "ROE_POSTURE" : {
+                "$ref" : "#/definitions/ordTacticalStance",
+                "description" : "Orthogonal rules-of-engagement firing posture (HOLD_FIRE vs DEFENSIVE vs AGGRESSIVE) independent of movement stance."
+              },
+        "REPAIR_TIER" : {
+                "type" : "integer", "minimum" : 0, "maximum" :255,
+                "description" : "Requested physical repair tier (0 = auto/unspecified, 1 = R1 self jury-rig, 2 = R2 field service/sapper, 3 = R3 depot overhaul)."
               }
       },
       "additionalProperties" : false

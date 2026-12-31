@@ -234,6 +234,22 @@ class DMG : Table() {
         get() {
             val o = __offset(50); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Remaining onboard field jury-rig repair kits (0..255).
+     */
+    val repairKitsRemaining : UByte
+        get() {
+            val o = __offset(52)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
+    /**
+     * Fractional progress [0..1] of an active R1/R2/R3 repair operation (NaN when idle).
+     */
+    val repairProgressFrac : Float
+        get() {
+            val o = __offset(54)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsDMG(_bb: ByteBuffer): DMG = getRootAsDMG(_bb, DMG())
@@ -242,8 +258,9 @@ class DMG : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun DMGBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$DMG")
-        fun createDMG(builder: FlatBufferBuilder, overallHealth: Float, mobility: Float, firepower: Float, moduleCount: UByte, crewCount: UByte, fireCount: UByte, floodCount: UByte, isDestroyed: UByte, destructionCause: UByte, extinguishers: UByte, repairActive: UByte, reloadMultiplier: Float, accuracyMultiplier: Float, crewAlive: UByte, crewWounded: UByte, reservedOffset: Int, entityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int, adjudicationCidOffset: Int, subsystemsOffset: Int, blastEventCidOffset: Int, buildingDeformationsOffset: Int) : Int {
-            builder.startTable(24)
+        fun createDMG(builder: FlatBufferBuilder, overallHealth: Float, mobility: Float, firepower: Float, moduleCount: UByte, crewCount: UByte, fireCount: UByte, floodCount: UByte, isDestroyed: UByte, destructionCause: UByte, extinguishers: UByte, repairActive: UByte, reloadMultiplier: Float, accuracyMultiplier: Float, crewAlive: UByte, crewWounded: UByte, reservedOffset: Int, entityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int, adjudicationCidOffset: Int, subsystemsOffset: Int, blastEventCidOffset: Int, buildingDeformationsOffset: Int, repairKitsRemaining: UByte, repairProgressFrac: Float) : Int {
+            builder.startTable(26)
+            addREPAIRPROGRESSFRAC(builder, repairProgressFrac)
             addBUILDINGDEFORMATIONS(builder, buildingDeformationsOffset)
             addBLASTEVENTCID(builder, blastEventCidOffset)
             addSUBSYSTEMS(builder, subsystemsOffset)
@@ -258,6 +275,7 @@ class DMG : Table() {
             addFIREPOWER(builder, firepower)
             addMOBILITY(builder, mobility)
             addOVERALLHEALTH(builder, overallHealth)
+            addREPAIRKITSREMAINING(builder, repairKitsRemaining)
             addCREWWOUNDED(builder, crewWounded)
             addCREWALIVE(builder, crewAlive)
             addREPAIRACTIVE(builder, repairActive)
@@ -270,7 +288,7 @@ class DMG : Table() {
             addMODULECOUNT(builder, moduleCount)
             return endDMG(builder)
         }
-        fun startDMG(builder: FlatBufferBuilder) = builder.startTable(24)
+        fun startDMG(builder: FlatBufferBuilder) = builder.startTable(26)
         fun addOVERALLHEALTH(builder: FlatBufferBuilder, overallHealth: Float) = builder.addFloat(0, overallHealth, 0.0)
         fun addMOBILITY(builder: FlatBufferBuilder, mobility: Float) = builder.addFloat(1, mobility, 0.0)
         fun addFIREPOWER(builder: FlatBufferBuilder, firepower: Float) = builder.addFloat(2, firepower, 0.0)
@@ -320,6 +338,8 @@ class DMG : Table() {
             return builder.endVector()
         }
         fun startBuildingDeformationsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addREPAIRKITSREMAINING(builder: FlatBufferBuilder, repairKitsRemaining: UByte) = builder.addByte(24, repairKitsRemaining.toByte(), 0)
+        fun addREPAIRPROGRESSFRAC(builder: FlatBufferBuilder, repairProgressFrac: Float) = builder.addFloat(25, repairProgressFrac, Double.NaN)
         fun endDMG(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

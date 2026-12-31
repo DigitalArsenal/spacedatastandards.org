@@ -4887,6 +4887,11 @@ impl<'a> PVSControls<'a> {
     pub const VT_GRID_FIN_GAIN: ::flatbuffers::VOffsetT = 64;
     pub const VT_RECOIL_COMPENSATOR_PRIMARY: ::flatbuffers::VOffsetT = 66;
     pub const VT_RECOIL_COMPENSATOR_SECONDARY: ::flatbuffers::VOffsetT = 68;
+    pub const VT_FCS_MODE: ::flatbuffers::VOffsetT = 70;
+    pub const VT_STABILIZER_ENABLED: ::flatbuffers::VOffsetT = 72;
+    pub const VT_RWS_POINT_DEFENSE: ::flatbuffers::VOffsetT = 74;
+    pub const VT_DESIGNATED_TARGET_ID: ::flatbuffers::VOffsetT = 76;
+    pub const VT_ACTIVE_WEAPON_INDEX: ::flatbuffers::VOffsetT = 78;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -4899,6 +4904,7 @@ impl<'a> PVSControls<'a> {
         args: &'args PVSControlsArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PVSControls<'bldr>> {
         let mut builder = PVSControlsBuilder::new(_fbb);
+        if let Some(x) = args.DESIGNATED_TARGET_ID { builder.add_DESIGNATED_TARGET_ID(x); }
         builder.add_GRID_FIN_GAIN(args.GRID_FIN_GAIN);
         builder.add_ACTION_GROUP_MASK(args.ACTION_GROUP_MASK);
         builder.add_TURRET_PITCH_RAD(args.TURRET_PITCH_RAD);
@@ -4919,6 +4925,10 @@ impl<'a> PVSControls<'a> {
         builder.add_YAW(args.YAW);
         builder.add_ROLL(args.ROLL);
         builder.add_PITCH(args.PITCH);
+        builder.add_ACTIVE_WEAPON_INDEX(args.ACTIVE_WEAPON_INDEX);
+        builder.add_RWS_POINT_DEFENSE(args.RWS_POINT_DEFENSE);
+        builder.add_STABILIZER_ENABLED(args.STABILIZER_ENABLED);
+        builder.add_FCS_MODE(args.FCS_MODE);
         builder.add_RECOIL_COMPENSATOR_SECONDARY(args.RECOIL_COMPENSATOR_SECONDARY);
         builder.add_RECOIL_COMPENSATOR_PRIMARY(args.RECOIL_COMPENSATOR_PRIMARY);
         builder.add_RCS_ENABLED(args.RCS_ENABLED);
@@ -4973,6 +4983,13 @@ impl<'a> PVSControls<'a> {
         let GRID_FIN_GAIN = self.GRID_FIN_GAIN();
         let RECOIL_COMPENSATOR_PRIMARY = self.RECOIL_COMPENSATOR_PRIMARY();
         let RECOIL_COMPENSATOR_SECONDARY = self.RECOIL_COMPENSATOR_SECONDARY();
+        let FCS_MODE = self.FCS_MODE();
+        let STABILIZER_ENABLED = self.STABILIZER_ENABLED();
+        let RWS_POINT_DEFENSE = self.RWS_POINT_DEFENSE();
+        let DESIGNATED_TARGET_ID = self.DESIGNATED_TARGET_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ACTIVE_WEAPON_INDEX = self.ACTIVE_WEAPON_INDEX();
         PVSControlsT {
             PITCH,
             ROLL,
@@ -5007,6 +5024,11 @@ impl<'a> PVSControls<'a> {
             GRID_FIN_GAIN,
             RECOIL_COMPENSATOR_PRIMARY,
             RECOIL_COMPENSATOR_SECONDARY,
+            FCS_MODE,
+            STABILIZER_ENABLED,
+            RWS_POINT_DEFENSE,
+            DESIGNATED_TARGET_ID,
+            ACTIVE_WEAPON_INDEX,
         }
     }
 
@@ -5307,6 +5329,51 @@ impl<'a> PVSControls<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(PVSControls::VT_RECOIL_COMPENSATOR_SECONDARY, Some(true)).unwrap()}
     }
+
+    /// Active fire-control computer tier ($FCS FCSMode enum ordinal; 0 = OFF/manual).
+    #[inline]
+    pub fn FCS_MODE(&self) -> u8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u8>(PVSControls::VT_FCS_MODE, Some(0)).unwrap()}
+    }
+
+    /// True when 2-axis horizon gun stabilization is engaged.
+    #[inline]
+    pub fn STABILIZER_ENABLED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVSControls::VT_STABILIZER_ENABLED, Some(true)).unwrap()}
+    }
+
+    /// True when unselected secondary RWS/point-defense mount may autonomously engage threats.
+    #[inline]
+    pub fn RWS_POINT_DEFENSE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PVSControls::VT_RWS_POINT_DEFENSE, Some(true)).unwrap()}
+    }
+
+    /// Canonical entity ID of the operator-designated fire-control target (empty if none).
+    #[inline]
+    pub fn DESIGNATED_TARGET_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PVSControls::VT_DESIGNATED_TARGET_ID, None)}
+    }
+
+    /// Zero-based index of the operator's currently selected weapon mount (-1 if none).
+    #[inline]
+    pub fn ACTIVE_WEAPON_INDEX(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(PVSControls::VT_ACTIVE_WEAPON_INDEX, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PVSControls<'_> {
@@ -5348,6 +5415,11 @@ impl ::flatbuffers::Verifiable for PVSControls<'_> {
             .visit_field::<f32>("GRID_FIN_GAIN", Self::VT_GRID_FIN_GAIN, false)?
             .visit_field::<bool>("RECOIL_COMPENSATOR_PRIMARY", Self::VT_RECOIL_COMPENSATOR_PRIMARY, false)?
             .visit_field::<bool>("RECOIL_COMPENSATOR_SECONDARY", Self::VT_RECOIL_COMPENSATOR_SECONDARY, false)?
+            .visit_field::<u8>("FCS_MODE", Self::VT_FCS_MODE, false)?
+            .visit_field::<bool>("STABILIZER_ENABLED", Self::VT_STABILIZER_ENABLED, false)?
+            .visit_field::<bool>("RWS_POINT_DEFENSE", Self::VT_RWS_POINT_DEFENSE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DESIGNATED_TARGET_ID", Self::VT_DESIGNATED_TARGET_ID, false)?
+            .visit_field::<i16>("ACTIVE_WEAPON_INDEX", Self::VT_ACTIVE_WEAPON_INDEX, false)?
             .finish();
         Ok(())
     }
@@ -5387,6 +5459,11 @@ pub struct PVSControlsArgs<'a> {
     pub GRID_FIN_GAIN: f32,
     pub RECOIL_COMPENSATOR_PRIMARY: bool,
     pub RECOIL_COMPENSATOR_SECONDARY: bool,
+    pub FCS_MODE: u8,
+    pub STABILIZER_ENABLED: bool,
+    pub RWS_POINT_DEFENSE: bool,
+    pub DESIGNATED_TARGET_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ACTIVE_WEAPON_INDEX: i16,
 }
 
 impl<'a> Default for PVSControlsArgs<'a> {
@@ -5426,6 +5503,11 @@ impl<'a> Default for PVSControlsArgs<'a> {
             GRID_FIN_GAIN: f32::NAN,
             RECOIL_COMPENSATOR_PRIMARY: true,
             RECOIL_COMPENSATOR_SECONDARY: true,
+            FCS_MODE: 0,
+            STABILIZER_ENABLED: true,
+            RWS_POINT_DEFENSE: true,
+            DESIGNATED_TARGET_ID: None,
+            ACTIVE_WEAPON_INDEX: 0,
         }
     }
 }
@@ -5602,6 +5684,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSControlsBuilder<'a, 'b, A>
     }
 
     #[inline]
+    pub fn add_FCS_MODE(&mut self, FCS_MODE: u8) {
+        self.fbb_.push_slot::<u8>(PVSControls::VT_FCS_MODE, FCS_MODE, 0);
+    }
+
+    #[inline]
+    pub fn add_STABILIZER_ENABLED(&mut self, STABILIZER_ENABLED: bool) {
+        self.fbb_.push_slot::<bool>(PVSControls::VT_STABILIZER_ENABLED, STABILIZER_ENABLED, true);
+    }
+
+    #[inline]
+    pub fn add_RWS_POINT_DEFENSE(&mut self, RWS_POINT_DEFENSE: bool) {
+        self.fbb_.push_slot::<bool>(PVSControls::VT_RWS_POINT_DEFENSE, RWS_POINT_DEFENSE, true);
+    }
+
+    #[inline]
+    pub fn add_DESIGNATED_TARGET_ID(&mut self, DESIGNATED_TARGET_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVSControls::VT_DESIGNATED_TARGET_ID, DESIGNATED_TARGET_ID);
+    }
+
+    #[inline]
+    pub fn add_ACTIVE_WEAPON_INDEX(&mut self, ACTIVE_WEAPON_INDEX: i16) {
+        self.fbb_.push_slot::<i16>(PVSControls::VT_ACTIVE_WEAPON_INDEX, ACTIVE_WEAPON_INDEX, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSControlsBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PVSControlsBuilder {
@@ -5653,6 +5760,11 @@ impl ::core::fmt::Debug for PVSControls<'_> {
         ds.field("GRID_FIN_GAIN", &self.GRID_FIN_GAIN());
         ds.field("RECOIL_COMPENSATOR_PRIMARY", &self.RECOIL_COMPENSATOR_PRIMARY());
         ds.field("RECOIL_COMPENSATOR_SECONDARY", &self.RECOIL_COMPENSATOR_SECONDARY());
+        ds.field("FCS_MODE", &self.FCS_MODE());
+        ds.field("STABILIZER_ENABLED", &self.STABILIZER_ENABLED());
+        ds.field("RWS_POINT_DEFENSE", &self.RWS_POINT_DEFENSE());
+        ds.field("DESIGNATED_TARGET_ID", &self.DESIGNATED_TARGET_ID());
+        ds.field("ACTIVE_WEAPON_INDEX", &self.ACTIVE_WEAPON_INDEX());
         ds.finish()
     }
 }
@@ -5693,6 +5805,11 @@ pub struct PVSControlsT {
     pub GRID_FIN_GAIN: f32,
     pub RECOIL_COMPENSATOR_PRIMARY: bool,
     pub RECOIL_COMPENSATOR_SECONDARY: bool,
+    pub FCS_MODE: u8,
+    pub STABILIZER_ENABLED: bool,
+    pub RWS_POINT_DEFENSE: bool,
+    pub DESIGNATED_TARGET_ID: Option<alloc::string::String>,
+    pub ACTIVE_WEAPON_INDEX: i16,
 }
 
 impl Default for PVSControlsT {
@@ -5731,6 +5848,11 @@ impl Default for PVSControlsT {
             GRID_FIN_GAIN: f32::NAN,
             RECOIL_COMPENSATOR_PRIMARY: true,
             RECOIL_COMPENSATOR_SECONDARY: true,
+            FCS_MODE: 0,
+            STABILIZER_ENABLED: true,
+            RWS_POINT_DEFENSE: true,
+            DESIGNATED_TARGET_ID: None,
+            ACTIVE_WEAPON_INDEX: 0,
         }
     }
 }
@@ -5776,6 +5898,13 @@ impl PVSControlsT {
         let GRID_FIN_GAIN = self.GRID_FIN_GAIN;
         let RECOIL_COMPENSATOR_PRIMARY = self.RECOIL_COMPENSATOR_PRIMARY;
         let RECOIL_COMPENSATOR_SECONDARY = self.RECOIL_COMPENSATOR_SECONDARY;
+        let FCS_MODE = self.FCS_MODE;
+        let STABILIZER_ENABLED = self.STABILIZER_ENABLED;
+        let RWS_POINT_DEFENSE = self.RWS_POINT_DEFENSE;
+        let DESIGNATED_TARGET_ID = self.DESIGNATED_TARGET_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ACTIVE_WEAPON_INDEX = self.ACTIVE_WEAPON_INDEX;
         PVSControls::create(_fbb, &PVSControlsArgs{
             PITCH,
             ROLL,
@@ -5810,6 +5939,11 @@ impl PVSControlsT {
             GRID_FIN_GAIN,
             RECOIL_COMPENSATOR_PRIMARY,
             RECOIL_COMPENSATOR_SECONDARY,
+            FCS_MODE,
+            STABILIZER_ENABLED,
+            RWS_POINT_DEFENSE,
+            DESIGNATED_TARGET_ID,
+            ACTIVE_WEAPON_INDEX,
         })
     }
 }
@@ -7323,6 +7457,10 @@ impl<'a> PVSInput<'a> {
     pub const VT_GROUND: ::flatbuffers::VOffsetT = 22;
     pub const VT_WANT_CHECKPOINT: ::flatbuffers::VOffsetT = 24;
     pub const VT_OCEAN: ::flatbuffers::VOffsetT = 26;
+    pub const VT_MOBILITY_SCALE: ::flatbuffers::VOffsetT = 28;
+    pub const VT_FIREPOWER_SCALE: ::flatbuffers::VOffsetT = 30;
+    pub const VT_SENSOR_SCALE: ::flatbuffers::VOffsetT = 32;
+    pub const VT_POWER_SCALE: ::flatbuffers::VOffsetT = 34;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -7337,6 +7475,10 @@ impl<'a> PVSInput<'a> {
         let mut builder = PVSInputBuilder::new(_fbb);
         builder.add_STEP_S(args.STEP_S);
         builder.add_SIM_TIME_S(args.SIM_TIME_S);
+        builder.add_POWER_SCALE(args.POWER_SCALE);
+        builder.add_SENSOR_SCALE(args.SENSOR_SCALE);
+        builder.add_FIREPOWER_SCALE(args.FIREPOWER_SCALE);
+        builder.add_MOBILITY_SCALE(args.MOBILITY_SCALE);
         if let Some(x) = args.OCEAN { builder.add_OCEAN(x); }
         if let Some(x) = args.GROUND { builder.add_GROUND(x); }
         if let Some(x) = args.AIR { builder.add_AIR(x); }
@@ -7377,6 +7519,10 @@ impl<'a> PVSInput<'a> {
         let OCEAN = self.OCEAN().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let MOBILITY_SCALE = self.MOBILITY_SCALE();
+        let FIREPOWER_SCALE = self.FIREPOWER_SCALE();
+        let SENSOR_SCALE = self.SENSOR_SCALE();
+        let POWER_SCALE = self.POWER_SCALE();
         PVSInputT {
             START,
             SIM_TIME_S,
@@ -7390,6 +7536,10 @@ impl<'a> PVSInput<'a> {
             GROUND,
             WANT_CHECKPOINT,
             OCEAN,
+            MOBILITY_SCALE,
+            FIREPOWER_SCALE,
+            SENSOR_SCALE,
+            POWER_SCALE,
         }
     }
 
@@ -7506,6 +7656,42 @@ impl<'a> PVSInput<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<PVSOceanState>>(PVSInput::VT_OCEAN, None)}
     }
+
+    /// Live mobility authority scale from $DMG [0..1] (1.0 = nominal).
+    #[inline]
+    pub fn MOBILITY_SCALE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSInput::VT_MOBILITY_SCALE, Some(1.0)).unwrap()}
+    }
+
+    /// Live weapon slew/reload authority scale from $DMG [0..1] (1.0 = nominal).
+    #[inline]
+    pub fn FIREPOWER_SCALE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSInput::VT_FIREPOWER_SCALE, Some(1.0)).unwrap()}
+    }
+
+    /// Live sensor/FCS authority scale from $DMG [0..1] (1.0 = nominal).
+    #[inline]
+    pub fn SENSOR_SCALE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSInput::VT_SENSOR_SCALE, Some(1.0)).unwrap()}
+    }
+
+    /// Live electrical power/capacitor authority scale from $DMG [0..1] (1.0 = nominal).
+    #[inline]
+    pub fn POWER_SCALE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PVSInput::VT_POWER_SCALE, Some(1.0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PVSInput<'_> {
@@ -7526,6 +7712,10 @@ impl ::flatbuffers::Verifiable for PVSInput<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<PVSGround>>("GROUND", Self::VT_GROUND, false)?
             .visit_field::<bool>("WANT_CHECKPOINT", Self::VT_WANT_CHECKPOINT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<PVSOceanState>>("OCEAN", Self::VT_OCEAN, false)?
+            .visit_field::<f32>("MOBILITY_SCALE", Self::VT_MOBILITY_SCALE, false)?
+            .visit_field::<f32>("FIREPOWER_SCALE", Self::VT_FIREPOWER_SCALE, false)?
+            .visit_field::<f32>("SENSOR_SCALE", Self::VT_SENSOR_SCALE, false)?
+            .visit_field::<f32>("POWER_SCALE", Self::VT_POWER_SCALE, false)?
             .finish();
         Ok(())
     }
@@ -7544,6 +7734,10 @@ pub struct PVSInputArgs<'a> {
     pub GROUND: Option<::flatbuffers::WIPOffset<PVSGround<'a>>>,
     pub WANT_CHECKPOINT: bool,
     pub OCEAN: Option<::flatbuffers::WIPOffset<PVSOceanState<'a>>>,
+    pub MOBILITY_SCALE: f32,
+    pub FIREPOWER_SCALE: f32,
+    pub SENSOR_SCALE: f32,
+    pub POWER_SCALE: f32,
 }
 
 impl<'a> Default for PVSInputArgs<'a> {
@@ -7562,6 +7756,10 @@ impl<'a> Default for PVSInputArgs<'a> {
             GROUND: None,
             WANT_CHECKPOINT: false,
             OCEAN: None,
+            MOBILITY_SCALE: 1.0,
+            FIREPOWER_SCALE: 1.0,
+            SENSOR_SCALE: 1.0,
+            POWER_SCALE: 1.0,
         }
     }
 }
@@ -7633,6 +7831,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVSInputBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_MOBILITY_SCALE(&mut self, MOBILITY_SCALE: f32) {
+        self.fbb_.push_slot::<f32>(PVSInput::VT_MOBILITY_SCALE, MOBILITY_SCALE, 1.0);
+    }
+
+    #[inline]
+    pub fn add_FIREPOWER_SCALE(&mut self, FIREPOWER_SCALE: f32) {
+        self.fbb_.push_slot::<f32>(PVSInput::VT_FIREPOWER_SCALE, FIREPOWER_SCALE, 1.0);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_SCALE(&mut self, SENSOR_SCALE: f32) {
+        self.fbb_.push_slot::<f32>(PVSInput::VT_SENSOR_SCALE, SENSOR_SCALE, 1.0);
+    }
+
+    #[inline]
+    pub fn add_POWER_SCALE(&mut self, POWER_SCALE: f32) {
+        self.fbb_.push_slot::<f32>(PVSInput::VT_POWER_SCALE, POWER_SCALE, 1.0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVSInputBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PVSInputBuilder {
@@ -7663,6 +7881,10 @@ impl ::core::fmt::Debug for PVSInput<'_> {
         ds.field("GROUND", &self.GROUND());
         ds.field("WANT_CHECKPOINT", &self.WANT_CHECKPOINT());
         ds.field("OCEAN", &self.OCEAN());
+        ds.field("MOBILITY_SCALE", &self.MOBILITY_SCALE());
+        ds.field("FIREPOWER_SCALE", &self.FIREPOWER_SCALE());
+        ds.field("SENSOR_SCALE", &self.SENSOR_SCALE());
+        ds.field("POWER_SCALE", &self.POWER_SCALE());
         ds.finish()
     }
 }
@@ -7682,6 +7904,10 @@ pub struct PVSInputT {
     pub GROUND: Option<alloc::boxed::Box<PVSGroundT>>,
     pub WANT_CHECKPOINT: bool,
     pub OCEAN: Option<alloc::boxed::Box<PVSOceanStateT>>,
+    pub MOBILITY_SCALE: f32,
+    pub FIREPOWER_SCALE: f32,
+    pub SENSOR_SCALE: f32,
+    pub POWER_SCALE: f32,
 }
 
 impl Default for PVSInputT {
@@ -7699,6 +7925,10 @@ impl Default for PVSInputT {
             GROUND: None,
             WANT_CHECKPOINT: false,
             OCEAN: None,
+            MOBILITY_SCALE: 1.0,
+            FIREPOWER_SCALE: 1.0,
+            SENSOR_SCALE: 1.0,
+            POWER_SCALE: 1.0,
         }
     }
 }
@@ -7733,6 +7963,10 @@ impl PVSInputT {
         let OCEAN = self.OCEAN.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let MOBILITY_SCALE = self.MOBILITY_SCALE;
+        let FIREPOWER_SCALE = self.FIREPOWER_SCALE;
+        let SENSOR_SCALE = self.SENSOR_SCALE;
+        let POWER_SCALE = self.POWER_SCALE;
         PVSInput::create(_fbb, &PVSInputArgs{
             START,
             SIM_TIME_S,
@@ -7746,6 +7980,10 @@ impl PVSInputT {
             GROUND,
             WANT_CHECKPOINT,
             OCEAN,
+            MOBILITY_SCALE,
+            FIREPOWER_SCALE,
+            SENSOR_SCALE,
+            POWER_SCALE,
         })
     }
 }

@@ -4677,6 +4677,7 @@ impl<'a> SIT<'a> {
     pub const VT_POWER_OUTPUT_KW: ::flatbuffers::VOffsetT = 102;
     pub const VT_POWER_DEMAND_KW: ::flatbuffers::VOffsetT = 104;
     pub const VT_DEPENDENCY_LINKS: ::flatbuffers::VOffsetT = 106;
+    pub const VT_REPAIR_RATE_MULTIPLIER: ::flatbuffers::VOffsetT = 108;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -4691,6 +4692,7 @@ impl<'a> SIT<'a> {
         let mut builder = SITBuilder::new(_fbb);
         builder.add_POWER_DEMAND_KW(args.POWER_DEMAND_KW);
         builder.add_POWER_OUTPUT_KW(args.POWER_OUTPUT_KW);
+        builder.add_REPAIR_RATE_MULTIPLIER(args.REPAIR_RATE_MULTIPLIER);
         if let Some(x) = args.DEPENDENCY_LINKS { builder.add_DEPENDENCY_LINKS(x); }
         if let Some(x) = args.LAUNCH_PAD_SPEC { builder.add_LAUNCH_PAD_SPEC(x); }
         if let Some(x) = args.ASSET_INVENTORY { builder.add_ASSET_INVENTORY(x); }
@@ -4877,6 +4879,7 @@ impl<'a> SIT<'a> {
         let DEPENDENCY_LINKS = self.DEPENDENCY_LINKS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let REPAIR_RATE_MULTIPLIER = self.REPAIR_RATE_MULTIPLIER();
         SITT {
             ID,
             NAME,
@@ -4930,6 +4933,7 @@ impl<'a> SIT<'a> {
             POWER_OUTPUT_KW,
             POWER_DEMAND_KW,
             DEPENDENCY_LINKS,
+            REPAIR_RATE_MULTIPLIER,
         }
     }
 
@@ -5420,6 +5424,15 @@ impl<'a> SIT<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SITDependencyLink>>>>(SIT::VT_DEPENDENCY_LINKS, None)}
     }
+
+    /// Live depot servicing/repair rate multiplier scaled by power and bay/airlock integrity (NaN when not a service depot).
+    #[inline]
+    pub fn REPAIR_RATE_MULTIPLIER(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(SIT::VT_REPAIR_RATE_MULTIPLIER, Some(f32::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SIT<'_> {
@@ -5480,6 +5493,7 @@ impl ::flatbuffers::Verifiable for SIT<'_> {
             .visit_field::<f64>("POWER_OUTPUT_KW", Self::VT_POWER_OUTPUT_KW, false)?
             .visit_field::<f64>("POWER_DEMAND_KW", Self::VT_POWER_DEMAND_KW, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SITDependencyLink>>>>("DEPENDENCY_LINKS", Self::VT_DEPENDENCY_LINKS, false)?
+            .visit_field::<f32>("REPAIR_RATE_MULTIPLIER", Self::VT_REPAIR_RATE_MULTIPLIER, false)?
             .finish();
         Ok(())
     }
@@ -5538,6 +5552,7 @@ pub struct SITArgs<'a> {
     pub POWER_OUTPUT_KW: f64,
     pub POWER_DEMAND_KW: f64,
     pub DEPENDENCY_LINKS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SITDependencyLink<'a>>>>>,
+    pub REPAIR_RATE_MULTIPLIER: f32,
 }
 
 impl<'a> Default for SITArgs<'a> {
@@ -5596,6 +5611,7 @@ impl<'a> Default for SITArgs<'a> {
             POWER_OUTPUT_KW: f64::NAN,
             POWER_DEMAND_KW: f64::NAN,
             DEPENDENCY_LINKS: None,
+            REPAIR_RATE_MULTIPLIER: f32::NAN,
         }
     }
 }
@@ -5867,6 +5883,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SITBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_REPAIR_RATE_MULTIPLIER(&mut self, REPAIR_RATE_MULTIPLIER: f32) {
+        self.fbb_.push_slot::<f32>(SIT::VT_REPAIR_RATE_MULTIPLIER, REPAIR_RATE_MULTIPLIER, f32::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SITBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SITBuilder {
@@ -5937,6 +5958,7 @@ impl ::core::fmt::Debug for SIT<'_> {
         ds.field("POWER_OUTPUT_KW", &self.POWER_OUTPUT_KW());
         ds.field("POWER_DEMAND_KW", &self.POWER_DEMAND_KW());
         ds.field("DEPENDENCY_LINKS", &self.DEPENDENCY_LINKS());
+        ds.field("REPAIR_RATE_MULTIPLIER", &self.REPAIR_RATE_MULTIPLIER());
         ds.finish()
     }
 }
@@ -5996,6 +6018,7 @@ pub struct SITT {
     pub POWER_OUTPUT_KW: f64,
     pub POWER_DEMAND_KW: f64,
     pub DEPENDENCY_LINKS: Option<alloc::vec::Vec<SITDependencyLinkT>>,
+    pub REPAIR_RATE_MULTIPLIER: f32,
 }
 
 impl Default for SITT {
@@ -6053,6 +6076,7 @@ impl Default for SITT {
             POWER_OUTPUT_KW: f64::NAN,
             POWER_DEMAND_KW: f64::NAN,
             DEPENDENCY_LINKS: None,
+            REPAIR_RATE_MULTIPLIER: f32::NAN,
         }
     }
 }
@@ -6194,6 +6218,7 @@ impl SITT {
         let DEPENDENCY_LINKS = self.DEPENDENCY_LINKS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let REPAIR_RATE_MULTIPLIER = self.REPAIR_RATE_MULTIPLIER;
         SIT::create(_fbb, &SITArgs{
             ID,
             NAME,
@@ -6247,6 +6272,7 @@ impl SITT {
             POWER_OUTPUT_KW,
             POWER_DEMAND_KW,
             DEPENDENCY_LINKS,
+            REPAIR_RATE_MULTIPLIER,
         })
     }
 }

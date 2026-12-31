@@ -287,6 +287,10 @@ export declare class SIT implements flatbuffers.IUnpackableObject<SITT> {
      */
     DEPENDENCY_LINKS(index: number, obj?: SITDependencyLink): SITDependencyLink | null;
     dependencyLinksLength(): number;
+    /**
+     * Live depot servicing/repair rate multiplier scaled by power and bay/airlock integrity (NaN when not a service depot).
+     */
+    REPAIR_RATE_MULTIPLIER(): number;
     static startSIT(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -360,6 +364,7 @@ export declare class SIT implements flatbuffers.IUnpackableObject<SITT> {
     static addDependencyLinks(builder: flatbuffers.Builder, DEPENDENCY_LINKSOffset: flatbuffers.Offset): void;
     static createDependencyLinksVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startDependencyLinksVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addRepairRateMultiplier(builder: flatbuffers.Builder, REPAIR_RATE_MULTIPLIER: number): void;
     static endSIT(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSITBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSITBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -419,7 +424,8 @@ export declare class SITT implements flatbuffers.IGeneratedObject {
     POWER_OUTPUT_KW: number;
     POWER_DEMAND_KW: number;
     DEPENDENCY_LINKS: (SITDependencyLinkT)[];
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, ABBREVIATION?: string | Uint8Array | null, SITE_TYPE?: SiteType, CATCODE?: string | Uint8Array | null, NETWORK?: string | Uint8Array | null, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, GEOMETRY?: GeometryT | null, CENTER_POINT_GEOMETRY?: (number)[], CLASSIFICATION?: string | Uint8Array | null, CTR_ID?: string | Uint8Array | null, CREATED_BY?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, MODEL_URL?: string | Uint8Array | null, SOURCE?: string | Uint8Array | null, TASKABLE?: boolean, OPERATIONAL_STATUS?: string | Uint8Array | null, ESTABLISHMENT_DATE?: string | Uint8Array | null, CONTACT_INFO?: string | Uint8Array | null, ENVIRONMENTAL_IMPACT?: string | Uint8Array | null, ACCESSIBILITY_INFRA?: string | Uint8Array | null, INTEGRATED_DEVICES?: (IDMT)[], LIFECYCLE_STATUS?: siteLifecycleStatus, LIFECYCLE_STATUS_DATE?: string | Uint8Array | null, STATUS_VERIFIED_AT?: string | Uint8Array | null, STATUS_EVIDENCE?: (SITStatusEvidenceT)[], SITE_KIND?: string | Uint8Array | null, DESCRIPTION_LANGUAGE?: string | Uint8Array | null, DESCRIPTION_CITATION?: SITCitationT | null, POSITION_CITATION?: SITCitationT | null, EXTERNAL_REFERENCES?: (SITReferenceT)[], PARTIES?: (SITPartyT)[], QUANTITIES?: (SITQuantityT)[], PROVENANCE?: PVNT | null, CENTER_NAME?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, MISSION?: string | Uint8Array | null, EVENT_EPOCH?: string | Uint8Array | null, DRY_DOCK_SPEC?: SITDryDockSpecT | null, INTEGRATION_BAY_COUNT?: number, RECTENNA_RECEIVER?: RectennaReceiverT | null, MOBILITY_TYPE?: SiteMobilityType, OFFSHORE_CONSTRAINTS?: OffshoreConstraintsT | null, ARRAY_ELEMENT_COUNT?: number, MAX_SUBARRAY_COUNT?: number, ASSET_INVENTORY?: (SITAssetInventoryT)[], LAUNCH_PAD_SPEC?: SITLaunchPadSpecT | null, POWER_OUTPUT_KW?: number, POWER_DEMAND_KW?: number, DEPENDENCY_LINKS?: (SITDependencyLinkT)[]);
+    REPAIR_RATE_MULTIPLIER: number;
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, ABBREVIATION?: string | Uint8Array | null, SITE_TYPE?: SiteType, CATCODE?: string | Uint8Array | null, NETWORK?: string | Uint8Array | null, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, GEOMETRY?: GeometryT | null, CENTER_POINT_GEOMETRY?: (number)[], CLASSIFICATION?: string | Uint8Array | null, CTR_ID?: string | Uint8Array | null, CREATED_BY?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, MODEL_URL?: string | Uint8Array | null, SOURCE?: string | Uint8Array | null, TASKABLE?: boolean, OPERATIONAL_STATUS?: string | Uint8Array | null, ESTABLISHMENT_DATE?: string | Uint8Array | null, CONTACT_INFO?: string | Uint8Array | null, ENVIRONMENTAL_IMPACT?: string | Uint8Array | null, ACCESSIBILITY_INFRA?: string | Uint8Array | null, INTEGRATED_DEVICES?: (IDMT)[], LIFECYCLE_STATUS?: siteLifecycleStatus, LIFECYCLE_STATUS_DATE?: string | Uint8Array | null, STATUS_VERIFIED_AT?: string | Uint8Array | null, STATUS_EVIDENCE?: (SITStatusEvidenceT)[], SITE_KIND?: string | Uint8Array | null, DESCRIPTION_LANGUAGE?: string | Uint8Array | null, DESCRIPTION_CITATION?: SITCitationT | null, POSITION_CITATION?: SITCitationT | null, EXTERNAL_REFERENCES?: (SITReferenceT)[], PARTIES?: (SITPartyT)[], QUANTITIES?: (SITQuantityT)[], PROVENANCE?: PVNT | null, CENTER_NAME?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, MISSION?: string | Uint8Array | null, EVENT_EPOCH?: string | Uint8Array | null, DRY_DOCK_SPEC?: SITDryDockSpecT | null, INTEGRATION_BAY_COUNT?: number, RECTENNA_RECEIVER?: RectennaReceiverT | null, MOBILITY_TYPE?: SiteMobilityType, OFFSHORE_CONSTRAINTS?: OffshoreConstraintsT | null, ARRAY_ELEMENT_COUNT?: number, MAX_SUBARRAY_COUNT?: number, ASSET_INVENTORY?: (SITAssetInventoryT)[], LAUNCH_PAD_SPEC?: SITLaunchPadSpecT | null, POWER_OUTPUT_KW?: number, POWER_DEMAND_KW?: number, DEPENDENCY_LINKS?: (SITDependencyLinkT)[], REPAIR_RATE_MULTIPLIER?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SIT.d.ts.map

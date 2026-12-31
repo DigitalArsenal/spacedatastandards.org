@@ -647,8 +647,16 @@ class SIT(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
         return o == 0
 
+    # Live depot servicing/repair rate multiplier scaled by power and bay/airlock integrity (NaN when not a service depot).
+    # SIT
+    def REPAIR_RATE_MULTIPLIER(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(108))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
 def SITStart(builder):
-    builder.StartObject(52)
+    builder.StartObject(53)
 
 def Start(builder):
     SITStart(builder)
@@ -1065,6 +1073,12 @@ def SITCreateDEPENDENCY_LINKSVector(builder, data):
 def CreateDEPENDENCY_LINKSVector(builder, data):
     return SITCreateDEPENDENCY_LINKSVector(builder, data)
 
+def SITAddREPAIR_RATE_MULTIPLIER(builder, REPAIR_RATE_MULTIPLIER):
+    builder.PrependFloat32Slot(52, REPAIR_RATE_MULTIPLIER, float('nan'))
+
+def AddREPAIR_RATE_MULTIPLIER(builder, REPAIR_RATE_MULTIPLIER):
+    SITAddREPAIR_RATE_MULTIPLIER(builder, REPAIR_RATE_MULTIPLIER)
+
 def SITEnd(builder):
     return builder.EndObject()
 
@@ -1148,6 +1162,7 @@ class SITT(object):
         POWER_OUTPUT_KW = float('nan'),
         POWER_DEMAND_KW = float('nan'),
         DEPENDENCY_LINKS = None,
+        REPAIR_RATE_MULTIPLIER = float('nan'),
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -1201,6 +1216,7 @@ class SITT(object):
         self.POWER_OUTPUT_KW = POWER_OUTPUT_KW  # type: float
         self.POWER_DEMAND_KW = POWER_DEMAND_KW  # type: float
         self.DEPENDENCY_LINKS = DEPENDENCY_LINKS  # type: Optional[List[SITDependencyLink.SITDependencyLinkT]]
+        self.REPAIR_RATE_MULTIPLIER = REPAIR_RATE_MULTIPLIER  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1339,6 +1355,7 @@ class SITT(object):
                 else:
                     sITDependencyLink_ = SITDependencyLink.SITDependencyLinkT.InitFromObj(SIT.DEPENDENCY_LINKS(i))
                     self.DEPENDENCY_LINKS.append(sITDependencyLink_)
+        self.REPAIR_RATE_MULTIPLIER = SIT.REPAIR_RATE_MULTIPLIER()
 
     # SITT
     def Pack(self, builder):
@@ -1563,5 +1580,6 @@ class SITT(object):
         SITAddPOWER_DEMAND_KW(builder, self.POWER_DEMAND_KW)
         if self.DEPENDENCY_LINKS is not None:
             SITAddDEPENDENCY_LINKS(builder, DEPENDENCY_LINKS)
+        SITAddREPAIR_RATE_MULTIPLIER(builder, self.REPAIR_RATE_MULTIPLIER)
         SIT = SITEnd(builder)
         return SIT

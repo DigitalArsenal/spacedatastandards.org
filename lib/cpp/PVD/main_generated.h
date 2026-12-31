@@ -405,7 +405,9 @@ struct PVDWeapon FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_TRAVERSE_RATE_DEG_S = 22,
     VT_HAS_RECOIL_COMPENSATOR = 24,
     VT_RECOIL_COMPENSATOR_FRACTION = 26,
-    VT_COMPENSATOR_EXHAUST_SPEED_M_S = 28
+    VT_COMPENSATOR_EXHAUST_SPEED_M_S = 28,
+    VT_PROJECTILE_MASS_KG = 30,
+    VT_RECOIL_IMPULSE_N_S = 32
   };
   /// As a menu shows it.
   const ::flatbuffers::String *NAME() const {
@@ -457,6 +459,14 @@ struct PVDWeapon FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double COMPENSATOR_EXHAUST_SPEED_M_S() const {
     return GetField<double>(VT_COMPENSATOR_EXHAUST_SPEED_M_S, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Mass of a single fired projectile or penetrator, kg (NaN when not stated).
+  double PROJECTILE_MASS_KG() const {
+    return GetField<double>(VT_PROJECTILE_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Recoil impulse imparted to the vehicle per shot, N*s (NaN when not stated).
+  double RECOIL_IMPULSE_N_S() const {
+    return GetField<double>(VT_RECOIL_IMPULSE_N_S, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -474,6 +484,8 @@ struct PVDWeapon FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_HAS_RECOIL_COMPENSATOR, 1) &&
            VerifyField<double>(verifier, VT_RECOIL_COMPENSATOR_FRACTION, 8) &&
            VerifyField<double>(verifier, VT_COMPENSATOR_EXHAUST_SPEED_M_S, 8) &&
+           VerifyField<double>(verifier, VT_PROJECTILE_MASS_KG, 8) &&
+           VerifyField<double>(verifier, VT_RECOIL_IMPULSE_N_S, 8) &&
            verifier.EndTable();
   }
 };
@@ -521,6 +533,12 @@ struct PVDWeaponBuilder {
   void add_COMPENSATOR_EXHAUST_SPEED_M_S(double COMPENSATOR_EXHAUST_SPEED_M_S) {
     fbb_.AddElement<double>(PVDWeapon::VT_COMPENSATOR_EXHAUST_SPEED_M_S, COMPENSATOR_EXHAUST_SPEED_M_S, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_PROJECTILE_MASS_KG(double PROJECTILE_MASS_KG) {
+    fbb_.AddElement<double>(PVDWeapon::VT_PROJECTILE_MASS_KG, PROJECTILE_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RECOIL_IMPULSE_N_S(double RECOIL_IMPULSE_N_S) {
+    fbb_.AddElement<double>(PVDWeapon::VT_RECOIL_IMPULSE_N_S, RECOIL_IMPULSE_N_S, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit PVDWeaponBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -547,8 +565,12 @@ inline ::flatbuffers::Offset<PVDWeapon> CreatePVDWeapon(
     double TRAVERSE_RATE_DEG_S = std::numeric_limits<double>::quiet_NaN(),
     bool HAS_RECOIL_COMPENSATOR = false,
     double RECOIL_COMPENSATOR_FRACTION = std::numeric_limits<double>::quiet_NaN(),
-    double COMPENSATOR_EXHAUST_SPEED_M_S = std::numeric_limits<double>::quiet_NaN()) {
+    double COMPENSATOR_EXHAUST_SPEED_M_S = std::numeric_limits<double>::quiet_NaN(),
+    double PROJECTILE_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double RECOIL_IMPULSE_N_S = std::numeric_limits<double>::quiet_NaN()) {
   PVDWeaponBuilder builder_(_fbb);
+  builder_.add_RECOIL_IMPULSE_N_S(RECOIL_IMPULSE_N_S);
+  builder_.add_PROJECTILE_MASS_KG(PROJECTILE_MASS_KG);
   builder_.add_COMPENSATOR_EXHAUST_SPEED_M_S(COMPENSATOR_EXHAUST_SPEED_M_S);
   builder_.add_RECOIL_COMPENSATOR_FRACTION(RECOIL_COMPENSATOR_FRACTION);
   builder_.add_TRAVERSE_RATE_DEG_S(TRAVERSE_RATE_DEG_S);
@@ -579,7 +601,9 @@ inline ::flatbuffers::Offset<PVDWeapon> CreatePVDWeaponDirect(
     double TRAVERSE_RATE_DEG_S = std::numeric_limits<double>::quiet_NaN(),
     bool HAS_RECOIL_COMPENSATOR = false,
     double RECOIL_COMPENSATOR_FRACTION = std::numeric_limits<double>::quiet_NaN(),
-    double COMPENSATOR_EXHAUST_SPEED_M_S = std::numeric_limits<double>::quiet_NaN()) {
+    double COMPENSATOR_EXHAUST_SPEED_M_S = std::numeric_limits<double>::quiet_NaN(),
+    double PROJECTILE_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double RECOIL_IMPULSE_N_S = std::numeric_limits<double>::quiet_NaN()) {
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   return CreatePVDWeapon(
       _fbb,
@@ -595,7 +619,9 @@ inline ::flatbuffers::Offset<PVDWeapon> CreatePVDWeaponDirect(
       TRAVERSE_RATE_DEG_S,
       HAS_RECOIL_COMPENSATOR,
       RECOIL_COMPENSATOR_FRACTION,
-      COMPENSATOR_EXHAUST_SPEED_M_S);
+      COMPENSATOR_EXHAUST_SPEED_M_S,
+      PROJECTILE_MASS_KG,
+      RECOIL_IMPULSE_N_S);
 }
 
 /// Piloted Vehicle Description

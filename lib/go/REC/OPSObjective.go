@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Structured victory or defeat objective tracked during an $OPS engagement.
@@ -244,8 +245,30 @@ func (rcv *OPSObjective) Detail() []byte {
 }
 
 /// Human-readable status detail.
+/// Optional continuity interruption grace window before objective failure, seconds (NaN = immediate).
+func (rcv *OPSObjective) GRACE_WINDOW_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OPSObjective) GraceWindowS() float64 {
+	return rcv.GRACE_WINDOW_S()
+}
+
+/// Optional continuity interruption grace window before objective failure, seconds (NaN = immediate).
+func (rcv *OPSObjective) MutateGRACE_WINDOW_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(26, n)
+}
+
+func (rcv *OPSObjective) MutateGraceWindowS(n float64) bool {
+	return rcv.MutateGRACE_WINDOW_S(n)
+}
+
 func OPSObjectiveStart(builder *flatbuffers.Builder) {
-	builder.StartObject(11)
+	builder.StartObject(12)
 }
 func OPSObjectiveAddOBJECTIVE_ID(builder *flatbuffers.Builder, OBJECTIVE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(OBJECTIVE_ID), 0)
@@ -312,6 +335,12 @@ func OPSObjectiveAddDETAIL(builder *flatbuffers.Builder, DETAIL flatbuffers.UOff
 }
 func OPSObjectiveAddDetail(builder *flatbuffers.Builder, DETAIL flatbuffers.UOffsetT) {
 	OPSObjectiveAddDETAIL(builder, DETAIL)
+}
+func OPSObjectiveAddGRACE_WINDOW_S(builder *flatbuffers.Builder, GRACE_WINDOW_S float64) {
+	builder.PrependFloat64Slot(11, GRACE_WINDOW_S, float64(math.NaN()))
+}
+func OPSObjectiveAddGraceWindowS(builder *flatbuffers.Builder, GRACE_WINDOW_S float64) {
+	OPSObjectiveAddGRACE_WINDOW_S(builder, GRACE_WINDOW_S)
 }
 func OPSObjectiveEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -930,6 +930,7 @@ impl<'a> OPSObjective<'a> {
     pub const VT_DEADLINE_EPOCH_TAI_MS: ::flatbuffers::VOffsetT = 20;
     pub const VT_LABEL: ::flatbuffers::VOffsetT = 22;
     pub const VT_DETAIL: ::flatbuffers::VOffsetT = 24;
+    pub const VT_GRACE_WINDOW_S: ::flatbuffers::VOffsetT = 26;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -942,6 +943,7 @@ impl<'a> OPSObjective<'a> {
         args: &'args OPSObjectiveArgs<'args>
     ) -> ::flatbuffers::WIPOffset<OPSObjective<'bldr>> {
         let mut builder = OPSObjectiveBuilder::new(_fbb);
+        builder.add_GRACE_WINDOW_S(args.GRACE_WINDOW_S);
         builder.add_DEADLINE_EPOCH_TAI_MS(args.DEADLINE_EPOCH_TAI_MS);
         if let Some(x) = args.DETAIL { builder.add_DETAIL(x); }
         if let Some(x) = args.LABEL { builder.add_LABEL(x); }
@@ -978,6 +980,7 @@ impl<'a> OPSObjective<'a> {
         let DETAIL = self.DETAIL().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let GRACE_WINDOW_S = self.GRACE_WINDOW_S();
         OPSObjectiveT {
             OBJECTIVE_ID,
             FACTION_ID,
@@ -990,6 +993,7 @@ impl<'a> OPSObjective<'a> {
             DEADLINE_EPOCH_TAI_MS,
             LABEL,
             DETAIL,
+            GRACE_WINDOW_S,
         }
     }
 
@@ -1091,6 +1095,15 @@ impl<'a> OPSObjective<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OPSObjective::VT_DETAIL, None)}
     }
+
+    /// Optional continuity interruption grace window before objective failure, seconds (NaN = immediate).
+    #[inline]
+    pub fn GRACE_WINDOW_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OPSObjective::VT_GRACE_WINDOW_S, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OPSObjective<'_> {
@@ -1110,6 +1123,7 @@ impl ::flatbuffers::Verifiable for OPSObjective<'_> {
             .visit_field::<i64>("DEADLINE_EPOCH_TAI_MS", Self::VT_DEADLINE_EPOCH_TAI_MS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LABEL", Self::VT_LABEL, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DETAIL", Self::VT_DETAIL, false)?
+            .visit_field::<f64>("GRACE_WINDOW_S", Self::VT_GRACE_WINDOW_S, false)?
             .finish();
         Ok(())
     }
@@ -1127,6 +1141,7 @@ pub struct OPSObjectiveArgs<'a> {
     pub DEADLINE_EPOCH_TAI_MS: i64,
     pub LABEL: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub DETAIL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub GRACE_WINDOW_S: f64,
 }
 
 impl<'a> Default for OPSObjectiveArgs<'a> {
@@ -1144,6 +1159,7 @@ impl<'a> Default for OPSObjectiveArgs<'a> {
             DEADLINE_EPOCH_TAI_MS: 0,
             LABEL: None,
             DETAIL: None,
+            GRACE_WINDOW_S: f64::NAN,
         }
     }
 }
@@ -1210,6 +1226,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OPSObjectiveBuilder<'a, 'b, A
     }
 
     #[inline]
+    pub fn add_GRACE_WINDOW_S(&mut self, GRACE_WINDOW_S: f64) {
+        self.fbb_.push_slot::<f64>(OPSObjective::VT_GRACE_WINDOW_S, GRACE_WINDOW_S, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OPSObjectiveBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OPSObjectiveBuilder {
@@ -1239,6 +1260,7 @@ impl ::core::fmt::Debug for OPSObjective<'_> {
         ds.field("DEADLINE_EPOCH_TAI_MS", &self.DEADLINE_EPOCH_TAI_MS());
         ds.field("LABEL", &self.LABEL());
         ds.field("DETAIL", &self.DETAIL());
+        ds.field("GRACE_WINDOW_S", &self.GRACE_WINDOW_S());
         ds.finish()
     }
 }
@@ -1257,6 +1279,7 @@ pub struct OPSObjectiveT {
     pub DEADLINE_EPOCH_TAI_MS: i64,
     pub LABEL: Option<alloc::string::String>,
     pub DETAIL: Option<alloc::string::String>,
+    pub GRACE_WINDOW_S: f64,
 }
 
 impl Default for OPSObjectiveT {
@@ -1273,6 +1296,7 @@ impl Default for OPSObjectiveT {
             DEADLINE_EPOCH_TAI_MS: 0,
             LABEL: None,
             DETAIL: None,
+            GRACE_WINDOW_S: f64::NAN,
         }
     }
 }
@@ -1303,6 +1327,7 @@ impl OPSObjectiveT {
         let DETAIL = self.DETAIL.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let GRACE_WINDOW_S = self.GRACE_WINDOW_S;
         OPSObjective::create(_fbb, &OPSObjectiveArgs{
             OBJECTIVE_ID,
             FACTION_ID,
@@ -1315,6 +1340,7 @@ impl OPSObjectiveT {
             DEADLINE_EPOCH_TAI_MS,
             LABEL,
             DETAIL,
+            GRACE_WINDOW_S,
         })
     }
 }
@@ -1570,6 +1596,7 @@ impl<'a> OPSFaction<'a> {
     pub const VT_COMPARTMENT_ROOM_ID: ::flatbuffers::VOffsetT = 10;
     pub const VT_BELIEF_TOPIC: ::flatbuffers::VOffsetT = 12;
     pub const VT_MEMBERS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_AI_DIFFICULTY: ::flatbuffers::VOffsetT = 16;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1587,6 +1614,7 @@ impl<'a> OPSFaction<'a> {
         if let Some(x) = args.COMPARTMENT_ROOM_ID { builder.add_COMPARTMENT_ROOM_ID(x); }
         if let Some(x) = args.NAME { builder.add_NAME(x); }
         if let Some(x) = args.FACTION_ID { builder.add_FACTION_ID(x); }
+        builder.add_AI_DIFFICULTY(args.AI_DIFFICULTY);
         builder.add_SIDE(args.SIDE);
         builder.finish()
     }
@@ -1609,6 +1637,7 @@ impl<'a> OPSFaction<'a> {
         let MEMBERS = self.MEMBERS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let AI_DIFFICULTY = self.AI_DIFFICULTY();
         OPSFactionT {
             FACTION_ID,
             NAME,
@@ -1616,6 +1645,7 @@ impl<'a> OPSFaction<'a> {
             COMPARTMENT_ROOM_ID,
             BELIEF_TOPIC,
             MEMBERS,
+            AI_DIFFICULTY,
         }
     }
 
@@ -1672,6 +1702,15 @@ impl<'a> OPSFaction<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<OPSMemberRole>>>>(OPSFaction::VT_MEMBERS, None)}
     }
+
+    /// AI tactical difficulty tier for non-player faction units (0=Recruit, 1=Regular, 2=Veteran, 3=Ace; physics identical).
+    #[inline]
+    pub fn AI_DIFFICULTY(&self) -> u8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u8>(OPSFaction::VT_AI_DIFFICULTY, Some(1)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OPSFaction<'_> {
@@ -1686,6 +1725,7 @@ impl ::flatbuffers::Verifiable for OPSFaction<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("COMPARTMENT_ROOM_ID", Self::VT_COMPARTMENT_ROOM_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BELIEF_TOPIC", Self::VT_BELIEF_TOPIC, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<OPSMemberRole>>>>("MEMBERS", Self::VT_MEMBERS, false)?
+            .visit_field::<u8>("AI_DIFFICULTY", Self::VT_AI_DIFFICULTY, false)?
             .finish();
         Ok(())
     }
@@ -1698,6 +1738,7 @@ pub struct OPSFactionArgs<'a> {
     pub COMPARTMENT_ROOM_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub BELIEF_TOPIC: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub MEMBERS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<OPSMemberRole<'a>>>>>,
+    pub AI_DIFFICULTY: u8,
 }
 
 impl<'a> Default for OPSFactionArgs<'a> {
@@ -1710,6 +1751,7 @@ impl<'a> Default for OPSFactionArgs<'a> {
             COMPARTMENT_ROOM_ID: None,
             BELIEF_TOPIC: None,
             MEMBERS: None,
+            AI_DIFFICULTY: 1,
         }
     }
 }
@@ -1751,6 +1793,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OPSFactionBuilder<'a, 'b, A> 
     }
 
     #[inline]
+    pub fn add_AI_DIFFICULTY(&mut self, AI_DIFFICULTY: u8) {
+        self.fbb_.push_slot::<u8>(OPSFaction::VT_AI_DIFFICULTY, AI_DIFFICULTY, 1);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OPSFactionBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OPSFactionBuilder {
@@ -1776,6 +1823,7 @@ impl ::core::fmt::Debug for OPSFaction<'_> {
         ds.field("COMPARTMENT_ROOM_ID", &self.COMPARTMENT_ROOM_ID());
         ds.field("BELIEF_TOPIC", &self.BELIEF_TOPIC());
         ds.field("MEMBERS", &self.MEMBERS());
+        ds.field("AI_DIFFICULTY", &self.AI_DIFFICULTY());
         ds.finish()
     }
 }
@@ -1789,6 +1837,7 @@ pub struct OPSFactionT {
     pub COMPARTMENT_ROOM_ID: Option<alloc::string::String>,
     pub BELIEF_TOPIC: Option<alloc::string::String>,
     pub MEMBERS: Option<alloc::vec::Vec<OPSMemberRoleT>>,
+    pub AI_DIFFICULTY: u8,
 }
 
 impl Default for OPSFactionT {
@@ -1800,6 +1849,7 @@ impl Default for OPSFactionT {
             COMPARTMENT_ROOM_ID: None,
             BELIEF_TOPIC: None,
             MEMBERS: None,
+            AI_DIFFICULTY: 1,
         }
     }
 }
@@ -1826,6 +1876,7 @@ impl OPSFactionT {
         let MEMBERS = self.MEMBERS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let AI_DIFFICULTY = self.AI_DIFFICULTY;
         OPSFaction::create(_fbb, &OPSFactionArgs{
             FACTION_ID,
             NAME,
@@ -1833,6 +1884,7 @@ impl OPSFactionT {
             COMPARTMENT_ROOM_ID,
             BELIEF_TOPIC,
             MEMBERS,
+            AI_DIFFICULTY,
         })
     }
 }

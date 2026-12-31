@@ -2150,7 +2150,8 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_LAUNCH_PAD_SPEC = 100,
     VT_POWER_OUTPUT_KW = 102,
     VT_POWER_DEMAND_KW = 104,
-    VT_DEPENDENCY_LINKS = 106
+    VT_DEPENDENCY_LINKS = 106,
+    VT_REPAIR_RATE_MULTIPLIER = 108
   };
   /// Unique identifier for the site, BE_NUMBER
   const ::flatbuffers::String *ID() const {
@@ -2380,6 +2381,10 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<SITDependencyLink>> *DEPENDENCY_LINKS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SITDependencyLink>> *>(VT_DEPENDENCY_LINKS);
   }
+  /// Live depot servicing/repair rate multiplier scaled by power and bay/airlock integrity (NaN when not a service depot).
+  float REPAIR_RATE_MULTIPLIER() const {
+    return GetField<float>(VT_REPAIR_RATE_MULTIPLIER, std::numeric_limits<float>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2482,6 +2487,7 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_DEPENDENCY_LINKS) &&
            verifier.VerifyVector(DEPENDENCY_LINKS()) &&
            verifier.VerifyVectorOfTables(DEPENDENCY_LINKS()) &&
+           VerifyField<float>(verifier, VT_REPAIR_RATE_MULTIPLIER, 4) &&
            verifier.EndTable();
   }
 };
@@ -2646,6 +2652,9 @@ struct SITBuilder {
   void add_DEPENDENCY_LINKS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SITDependencyLink>>> DEPENDENCY_LINKS) {
     fbb_.AddOffset(SIT::VT_DEPENDENCY_LINKS, DEPENDENCY_LINKS);
   }
+  void add_REPAIR_RATE_MULTIPLIER(float REPAIR_RATE_MULTIPLIER) {
+    fbb_.AddElement<float>(SIT::VT_REPAIR_RATE_MULTIPLIER, REPAIR_RATE_MULTIPLIER, std::numeric_limits<float>::quiet_NaN());
+  }
   explicit SITBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2710,10 +2719,12 @@ inline ::flatbuffers::Offset<SIT> CreateSIT(
     ::flatbuffers::Offset<SITLaunchPadSpec> LAUNCH_PAD_SPEC = 0,
     double POWER_OUTPUT_KW = std::numeric_limits<double>::quiet_NaN(),
     double POWER_DEMAND_KW = std::numeric_limits<double>::quiet_NaN(),
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SITDependencyLink>>> DEPENDENCY_LINKS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SITDependencyLink>>> DEPENDENCY_LINKS = 0,
+    float REPAIR_RATE_MULTIPLIER = std::numeric_limits<float>::quiet_NaN()) {
   SITBuilder builder_(_fbb);
   builder_.add_POWER_DEMAND_KW(POWER_DEMAND_KW);
   builder_.add_POWER_OUTPUT_KW(POWER_OUTPUT_KW);
+  builder_.add_REPAIR_RATE_MULTIPLIER(REPAIR_RATE_MULTIPLIER);
   builder_.add_DEPENDENCY_LINKS(DEPENDENCY_LINKS);
   builder_.add_LAUNCH_PAD_SPEC(LAUNCH_PAD_SPEC);
   builder_.add_ASSET_INVENTORY(ASSET_INVENTORY);
@@ -2820,7 +2831,8 @@ inline ::flatbuffers::Offset<SIT> CreateSITDirect(
     ::flatbuffers::Offset<SITLaunchPadSpec> LAUNCH_PAD_SPEC = 0,
     double POWER_OUTPUT_KW = std::numeric_limits<double>::quiet_NaN(),
     double POWER_DEMAND_KW = std::numeric_limits<double>::quiet_NaN(),
-    const std::vector<::flatbuffers::Offset<SITDependencyLink>> *DEPENDENCY_LINKS = nullptr) {
+    const std::vector<::flatbuffers::Offset<SITDependencyLink>> *DEPENDENCY_LINKS = nullptr,
+    float REPAIR_RATE_MULTIPLIER = std::numeric_limits<float>::quiet_NaN()) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto ABBREVIATION__ = ABBREVIATION ? _fbb.CreateString(ABBREVIATION) : 0;
@@ -2905,7 +2917,8 @@ inline ::flatbuffers::Offset<SIT> CreateSITDirect(
       LAUNCH_PAD_SPEC,
       POWER_OUTPUT_KW,
       POWER_DEMAND_KW,
-      DEPENDENCY_LINKS__);
+      DEPENDENCY_LINKS__,
+      REPAIR_RATE_MULTIPLIER);
 }
 
 inline const SIT *GetSIT(const void *buf) {

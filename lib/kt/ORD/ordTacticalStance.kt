@@ -11,5 +11,7 @@ class ordTacticalStance private constructor() {
         const val DEFENSIVE: Byte = 2
         const val AGGRESSIVE: Byte = 3
         const val DIRECT_CONTROL: Byte = 4
+        const val ESCORT: Byte = 5
+        const val RTB: Byte = 6
     }
 }

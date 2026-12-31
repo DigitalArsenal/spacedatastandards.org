@@ -59,6 +59,10 @@ export declare class OPSObjective implements flatbuffers.IUnpackableObject<OPSOb
      */
     DETAIL(): string | null;
     DETAIL(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Optional continuity interruption grace window before objective failure, seconds (NaN = immediate).
+     */
+    GRACE_WINDOW_S(): number;
     static startOPSObjective(builder: flatbuffers.Builder): void;
     static addObjectiveId(builder: flatbuffers.Builder, OBJECTIVE_IDOffset: flatbuffers.Offset): void;
     static addFactionId(builder: flatbuffers.Builder, FACTION_IDOffset: flatbuffers.Offset): void;
@@ -71,8 +75,9 @@ export declare class OPSObjective implements flatbuffers.IUnpackableObject<OPSOb
     static addDeadlineEpochTaiMs(builder: flatbuffers.Builder, DEADLINE_EPOCH_TAI_MS: bigint): void;
     static addLabel(builder: flatbuffers.Builder, LABELOffset: flatbuffers.Offset): void;
     static addDetail(builder: flatbuffers.Builder, DETAILOffset: flatbuffers.Offset): void;
+    static addGraceWindowS(builder: flatbuffers.Builder, GRACE_WINDOW_S: number): void;
     static endOPSObjective(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createOPSObjective(builder: flatbuffers.Builder, OBJECTIVE_IDOffset: flatbuffers.Offset, FACTION_IDOffset: flatbuffers.Offset, KIND: opsObjectiveKind, STATE: opsObjectiveState, TARGET_ENTITY_IDOffset: flatbuffers.Offset, IS_PRIMARY: boolean, PROGRESS_BPS: number, THRESHOLD_BPS: number, DEADLINE_EPOCH_TAI_MS: bigint, LABELOffset: flatbuffers.Offset, DETAILOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createOPSObjective(builder: flatbuffers.Builder, OBJECTIVE_IDOffset: flatbuffers.Offset, FACTION_IDOffset: flatbuffers.Offset, KIND: opsObjectiveKind, STATE: opsObjectiveState, TARGET_ENTITY_IDOffset: flatbuffers.Offset, IS_PRIMARY: boolean, PROGRESS_BPS: number, THRESHOLD_BPS: number, DEADLINE_EPOCH_TAI_MS: bigint, LABELOffset: flatbuffers.Offset, DETAILOffset: flatbuffers.Offset, GRACE_WINDOW_S: number): flatbuffers.Offset;
     unpack(): OPSObjectiveT;
     unpackTo(_o: OPSObjectiveT): void;
 }
@@ -88,7 +93,8 @@ export declare class OPSObjectiveT implements flatbuffers.IGeneratedObject {
     DEADLINE_EPOCH_TAI_MS: bigint;
     LABEL: string | Uint8Array | null;
     DETAIL: string | Uint8Array | null;
-    constructor(OBJECTIVE_ID?: string | Uint8Array | null, FACTION_ID?: string | Uint8Array | null, KIND?: opsObjectiveKind, STATE?: opsObjectiveState, TARGET_ENTITY_ID?: string | Uint8Array | null, IS_PRIMARY?: boolean, PROGRESS_BPS?: number, THRESHOLD_BPS?: number, DEADLINE_EPOCH_TAI_MS?: bigint, LABEL?: string | Uint8Array | null, DETAIL?: string | Uint8Array | null);
+    GRACE_WINDOW_S: number;
+    constructor(OBJECTIVE_ID?: string | Uint8Array | null, FACTION_ID?: string | Uint8Array | null, KIND?: opsObjectiveKind, STATE?: opsObjectiveState, TARGET_ENTITY_ID?: string | Uint8Array | null, IS_PRIMARY?: boolean, PROGRESS_BPS?: number, THRESHOLD_BPS?: number, DEADLINE_EPOCH_TAI_MS?: bigint, LABEL?: string | Uint8Array | null, DETAIL?: string | Uint8Array | null, GRACE_WINDOW_S?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=OPSObjective.d.ts.map

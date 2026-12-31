@@ -101,6 +101,14 @@ public final class DMG extends com.google.flatbuffers.Table {
   public int BUILDING_DEFORMATIONSLength() { int o = __offset(50); return o != 0 ? __vector_len(o) : 0; }
   public DMGBuildingDeformation.Vector buildingDeformationsVector() { return buildingDeformationsVector(new DMGBuildingDeformation.Vector()); }
   public DMGBuildingDeformation.Vector buildingDeformationsVector(DMGBuildingDeformation.Vector obj) { int o = __offset(50); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Remaining onboard field jury-rig repair kits (0..255).
+   */
+  public int REPAIR_KITS_REMAINING() { int o = __offset(52); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  /**
+   * Fractional progress [0..1] of an active R1/R2/R3 repair operation (NaN when idle).
+   */
+  public float REPAIR_PROGRESS_FRAC() { int o = __offset(54); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
 
   public static int createDMG(FlatBufferBuilder builder,
       float OVERALL_HEALTH,
@@ -126,8 +134,11 @@ public final class DMG extends com.google.flatbuffers.Table {
       int ADJUDICATION_CIDOffset,
       int SUBSYSTEMSOffset,
       int BLAST_EVENT_CIDOffset,
-      int BUILDING_DEFORMATIONSOffset) {
-    builder.startTable(24);
+      int BUILDING_DEFORMATIONSOffset,
+      int REPAIR_KITS_REMAINING,
+      float REPAIR_PROGRESS_FRAC) {
+    builder.startTable(26);
+    DMG.addRepairProgressFrac(builder, REPAIR_PROGRESS_FRAC);
     DMG.addBuildingDeformations(builder, BUILDING_DEFORMATIONSOffset);
     DMG.addBlastEventCid(builder, BLAST_EVENT_CIDOffset);
     DMG.addSubsystems(builder, SUBSYSTEMSOffset);
@@ -142,6 +153,7 @@ public final class DMG extends com.google.flatbuffers.Table {
     DMG.addFirepower(builder, FIREPOWER);
     DMG.addMobility(builder, MOBILITY);
     DMG.addOverallHealth(builder, OVERALL_HEALTH);
+    DMG.addRepairKitsRemaining(builder, REPAIR_KITS_REMAINING);
     DMG.addCrewWounded(builder, CREW_WOUNDED);
     DMG.addCrewAlive(builder, CREW_ALIVE);
     DMG.addRepairActive(builder, REPAIR_ACTIVE);
@@ -155,7 +167,7 @@ public final class DMG extends com.google.flatbuffers.Table {
     return DMG.endDMG(builder);
   }
 
-  public static void startDMG(FlatBufferBuilder builder) { builder.startTable(24); }
+  public static void startDMG(FlatBufferBuilder builder) { builder.startTable(26); }
   public static void addOverallHealth(FlatBufferBuilder builder, float OVERALL_HEALTH) { builder.addFloat(0, OVERALL_HEALTH, 0.0f); }
   public static void addMobility(FlatBufferBuilder builder, float MOBILITY) { builder.addFloat(1, MOBILITY, 0.0f); }
   public static void addFirepower(FlatBufferBuilder builder, float FIREPOWER) { builder.addFloat(2, FIREPOWER, 0.0f); }
@@ -187,6 +199,8 @@ public final class DMG extends com.google.flatbuffers.Table {
   public static void addBuildingDeformations(FlatBufferBuilder builder, int BUILDING_DEFORMATIONSOffset) { builder.addOffset(23, BUILDING_DEFORMATIONSOffset, 0); }
   public static int createBuildingDeformationsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startBuildingDeformationsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addRepairKitsRemaining(FlatBufferBuilder builder, int REPAIR_KITS_REMAINING) { builder.addByte(24, (byte) REPAIR_KITS_REMAINING, (byte) 0); }
+  public static void addRepairProgressFrac(FlatBufferBuilder builder, float REPAIR_PROGRESS_FRAC) { builder.addFloat(25, REPAIR_PROGRESS_FRAC, Float.NaN); }
   public static int endDMG(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

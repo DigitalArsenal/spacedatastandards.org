@@ -1290,6 +1290,11 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     static let GRID_FIN_GAIN: VOffset = 64
     static let RECOIL_COMPENSATOR_PRIMARY: VOffset = 66
     static let RECOIL_COMPENSATOR_SECONDARY: VOffset = 68
+    static let FCS_MODE: VOffset = 70
+    static let STABILIZER_ENABLED: VOffset = 72
+    static let RWS_POINT_DEFENSE: VOffset = 74
+    static let DESIGNATED_TARGET_ID: VOffset = 76
+    static let ACTIVE_WEAPON_INDEX: VOffset = 78
   }
 
   ///  -1 to 1; positive raises the nose.
@@ -1361,7 +1366,18 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   public var RECOIL_COMPENSATOR_PRIMARY: Bool { let o = _accessor.offset(VT.RECOIL_COMPENSATOR_PRIMARY); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
   ///  When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
   public var RECOIL_COMPENSATOR_SECONDARY: Bool { let o = _accessor.offset(VT.RECOIL_COMPENSATOR_SECONDARY); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startPVSControls(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 33) }
+  ///  Active fire-control computer tier ($FCS FCSMode enum ordinal; 0 = OFF/manual).
+  public var FCS_MODE: UInt8 { let o = _accessor.offset(VT.FCS_MODE); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  ///  True when 2-axis horizon gun stabilization is engaged.
+  public var STABILIZER_ENABLED: Bool { let o = _accessor.offset(VT.STABILIZER_ENABLED); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when unselected secondary RWS/point-defense mount may autonomously engage threats.
+  public var RWS_POINT_DEFENSE: Bool { let o = _accessor.offset(VT.RWS_POINT_DEFENSE); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Canonical entity ID of the operator-designated fire-control target (empty if none).
+  public var DESIGNATED_TARGET_ID: String? { let o = _accessor.offset(VT.DESIGNATED_TARGET_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DESIGNATED_TARGET_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DESIGNATED_TARGET_ID) }
+  ///  Zero-based index of the operator's currently selected weapon mount (-1 if none).
+  public var ACTIVE_WEAPON_INDEX: Int16 { let o = _accessor.offset(VT.ACTIVE_WEAPON_INDEX); return o == 0 ? 0 : _accessor.readBuffer(of: Int16.self, at: o) }
+  public static func startPVSControls(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 38) }
   public static func add(PITCH: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PITCH, def: 0.0, at: VT.PITCH) }
   public static func add(ROLL: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROLL, def: 0.0, at: VT.ROLL) }
   public static func add(YAW: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: YAW, def: 0.0, at: VT.YAW) }
@@ -1407,6 +1423,13 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
    at: VT.RECOIL_COMPENSATOR_PRIMARY) }
   public static func add(RECOIL_COMPENSATOR_SECONDARY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECOIL_COMPENSATOR_SECONDARY, def: true,
    at: VT.RECOIL_COMPENSATOR_SECONDARY) }
+  public static func add(FCS_MODE: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FCS_MODE, def: 0, at: VT.FCS_MODE) }
+  public static func add(STABILIZER_ENABLED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STABILIZER_ENABLED, def: true,
+   at: VT.STABILIZER_ENABLED) }
+  public static func add(RWS_POINT_DEFENSE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RWS_POINT_DEFENSE, def: true,
+   at: VT.RWS_POINT_DEFENSE) }
+  public static func add(DESIGNATED_TARGET_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DESIGNATED_TARGET_ID, at: VT.DESIGNATED_TARGET_ID) }
+  public static func add(ACTIVE_WEAPON_INDEX: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ACTIVE_WEAPON_INDEX, def: 0, at: VT.ACTIVE_WEAPON_INDEX) }
   public static func endPVSControls(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPVSControls(
     _ fbb: inout FlatBufferBuilder,
@@ -1442,7 +1465,12 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     ACTION_GROUP_MASK: UInt32 = 0,
     GRID_FIN_GAIN: Float32 = .nan,
     RECOIL_COMPENSATOR_PRIMARY: Bool = true,
-    RECOIL_COMPENSATOR_SECONDARY: Bool = true
+    RECOIL_COMPENSATOR_SECONDARY: Bool = true,
+    FCS_MODE: UInt8 = 0,
+    STABILIZER_ENABLED: Bool = true,
+    RWS_POINT_DEFENSE: Bool = true,
+    DESIGNATED_TARGET_IDOffset DESIGNATED_TARGET_ID: Offset = Offset(),
+    ACTIVE_WEAPON_INDEX: Int16 = 0
   ) -> Offset {
     let __start = PVSControls.startPVSControls(&fbb)
     PVSControls.add(PITCH: PITCH, &fbb)
@@ -1478,6 +1506,11 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     PVSControls.add(GRID_FIN_GAIN: GRID_FIN_GAIN, &fbb)
     PVSControls.add(RECOIL_COMPENSATOR_PRIMARY: RECOIL_COMPENSATOR_PRIMARY, &fbb)
     PVSControls.add(RECOIL_COMPENSATOR_SECONDARY: RECOIL_COMPENSATOR_SECONDARY, &fbb)
+    PVSControls.add(FCS_MODE: FCS_MODE, &fbb)
+    PVSControls.add(STABILIZER_ENABLED: STABILIZER_ENABLED, &fbb)
+    PVSControls.add(RWS_POINT_DEFENSE: RWS_POINT_DEFENSE, &fbb)
+    PVSControls.add(DESIGNATED_TARGET_ID: DESIGNATED_TARGET_ID, &fbb)
+    PVSControls.add(ACTIVE_WEAPON_INDEX: ACTIVE_WEAPON_INDEX, &fbb)
     return PVSControls.endPVSControls(&fbb, start: __start)
   }
 
@@ -1516,6 +1549,11 @@ public struct PVSControls: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     try _v.visit(field: VT.GRID_FIN_GAIN, fieldName: "GRID_FIN_GAIN", required: false, type: Float32.self)
     try _v.visit(field: VT.RECOIL_COMPENSATOR_PRIMARY, fieldName: "RECOIL_COMPENSATOR_PRIMARY", required: false, type: Bool.self)
     try _v.visit(field: VT.RECOIL_COMPENSATOR_SECONDARY, fieldName: "RECOIL_COMPENSATOR_SECONDARY", required: false, type: Bool.self)
+    try _v.visit(field: VT.FCS_MODE, fieldName: "FCS_MODE", required: false, type: UInt8.self)
+    try _v.visit(field: VT.STABILIZER_ENABLED, fieldName: "STABILIZER_ENABLED", required: false, type: Bool.self)
+    try _v.visit(field: VT.RWS_POINT_DEFENSE, fieldName: "RWS_POINT_DEFENSE", required: false, type: Bool.self)
+    try _v.visit(field: VT.DESIGNATED_TARGET_ID, fieldName: "DESIGNATED_TARGET_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ACTIVE_WEAPON_INDEX, fieldName: "ACTIVE_WEAPON_INDEX", required: false, type: Int16.self)
     _v.finish()
   }
 }
@@ -1947,6 +1985,10 @@ public struct PVSInput: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     static let GROUND: VOffset = 22
     static let WANT_CHECKPOINT: VOffset = 24
     static let OCEAN: VOffset = 26
+    static let MOBILITY_SCALE: VOffset = 28
+    static let FIREPOWER_SCALE: VOffset = 30
+    static let SENSOR_SCALE: VOffset = 32
+    static let POWER_SCALE: VOffset = 34
   }
 
   ///  Present on the first call of a session and to start over. The state is set
@@ -1980,7 +2022,15 @@ public struct PVSInput: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
   public var WANT_CHECKPOINT: Bool { let o = _accessor.offset(VT.WANT_CHECKPOINT); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
   ///  Deterministic ocean sea-state summary for splashdown buoyancy solvers.
   public var OCEAN: PVSOceanState? { let o = _accessor.offset(VT.OCEAN); return o == 0 ? nil : PVSOceanState(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startPVSInput(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
+  ///  Live mobility authority scale from $DMG [0..1] (1.0 = nominal).
+  public var MOBILITY_SCALE: Float32 { let o = _accessor.offset(VT.MOBILITY_SCALE); return o == 0 ? 1.0 : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Live weapon slew/reload authority scale from $DMG [0..1] (1.0 = nominal).
+  public var FIREPOWER_SCALE: Float32 { let o = _accessor.offset(VT.FIREPOWER_SCALE); return o == 0 ? 1.0 : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Live sensor/FCS authority scale from $DMG [0..1] (1.0 = nominal).
+  public var SENSOR_SCALE: Float32 { let o = _accessor.offset(VT.SENSOR_SCALE); return o == 0 ? 1.0 : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Live electrical power/capacitor authority scale from $DMG [0..1] (1.0 = nominal).
+  public var POWER_SCALE: Float32 { let o = _accessor.offset(VT.POWER_SCALE); return o == 0 ? 1.0 : _accessor.readBuffer(of: Float32.self, at: o) }
+  public static func startPVSInput(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 16) }
   public static func add(START: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: START, at: VT.START) }
   public static func add(SIM_TIME_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIM_TIME_S, def: 0.0, at: VT.SIM_TIME_S) }
   public static func add(STEP_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STEP_S, def: .nan, at: VT.STEP_S) }
@@ -1994,6 +2044,10 @@ public struct PVSInput: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
   public static func add(WANT_CHECKPOINT: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WANT_CHECKPOINT, def: false,
    at: VT.WANT_CHECKPOINT) }
   public static func add(OCEAN: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OCEAN, at: VT.OCEAN) }
+  public static func add(MOBILITY_SCALE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOBILITY_SCALE, def: 1.0, at: VT.MOBILITY_SCALE) }
+  public static func add(FIREPOWER_SCALE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIREPOWER_SCALE, def: 1.0, at: VT.FIREPOWER_SCALE) }
+  public static func add(SENSOR_SCALE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SENSOR_SCALE, def: 1.0, at: VT.SENSOR_SCALE) }
+  public static func add(POWER_SCALE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POWER_SCALE, def: 1.0, at: VT.POWER_SCALE) }
   public static func endPVSInput(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPVSInput(
     _ fbb: inout FlatBufferBuilder,
@@ -2008,7 +2062,11 @@ public struct PVSInput: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     AIROffset AIR: Offset = Offset(),
     GROUNDOffset GROUND: Offset = Offset(),
     WANT_CHECKPOINT: Bool = false,
-    OCEANOffset OCEAN: Offset = Offset()
+    OCEANOffset OCEAN: Offset = Offset(),
+    MOBILITY_SCALE: Float32 = 1.0,
+    FIREPOWER_SCALE: Float32 = 1.0,
+    SENSOR_SCALE: Float32 = 1.0,
+    POWER_SCALE: Float32 = 1.0
   ) -> Offset {
     let __start = PVSInput.startPVSInput(&fbb)
     PVSInput.add(START: START, &fbb)
@@ -2023,6 +2081,10 @@ public struct PVSInput: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     PVSInput.add(GROUND: GROUND, &fbb)
     PVSInput.add(WANT_CHECKPOINT: WANT_CHECKPOINT, &fbb)
     PVSInput.add(OCEAN: OCEAN, &fbb)
+    PVSInput.add(MOBILITY_SCALE: MOBILITY_SCALE, &fbb)
+    PVSInput.add(FIREPOWER_SCALE: FIREPOWER_SCALE, &fbb)
+    PVSInput.add(SENSOR_SCALE: SENSOR_SCALE, &fbb)
+    PVSInput.add(POWER_SCALE: POWER_SCALE, &fbb)
     return PVSInput.endPVSInput(&fbb, start: __start)
   }
 
@@ -2040,6 +2102,10 @@ public struct PVSInput: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     try _v.visit(field: VT.GROUND, fieldName: "GROUND", required: false, type: ForwardOffset<PVSGround>.self)
     try _v.visit(field: VT.WANT_CHECKPOINT, fieldName: "WANT_CHECKPOINT", required: false, type: Bool.self)
     try _v.visit(field: VT.OCEAN, fieldName: "OCEAN", required: false, type: ForwardOffset<PVSOceanState>.self)
+    try _v.visit(field: VT.MOBILITY_SCALE, fieldName: "MOBILITY_SCALE", required: false, type: Float32.self)
+    try _v.visit(field: VT.FIREPOWER_SCALE, fieldName: "FIREPOWER_SCALE", required: false, type: Float32.self)
+    try _v.visit(field: VT.SENSOR_SCALE, fieldName: "SENSOR_SCALE", required: false, type: Float32.self)
+    try _v.visit(field: VT.POWER_SCALE, fieldName: "POWER_SCALE", required: false, type: Float32.self)
     _v.finish()
   }
 }

@@ -397,7 +397,8 @@ struct OPSObjective FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_THRESHOLD_BPS = 18,
     VT_DEADLINE_EPOCH_TAI_MS = 20,
     VT_LABEL = 22,
-    VT_DETAIL = 24
+    VT_DETAIL = 24,
+    VT_GRACE_WINDOW_S = 26
   };
   /// Stable objective identifier within the scenario.
   const ::flatbuffers::String *OBJECTIVE_ID() const {
@@ -443,6 +444,10 @@ struct OPSObjective FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *DETAIL() const {
     return GetPointer<const ::flatbuffers::String *>(VT_DETAIL);
   }
+  /// Optional continuity interruption grace window before objective failure, seconds (NaN = immediate).
+  double GRACE_WINDOW_S() const {
+    return GetField<double>(VT_GRACE_WINDOW_S, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -462,6 +467,7 @@ struct OPSObjective FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(LABEL()) &&
            VerifyOffset(verifier, VT_DETAIL) &&
            verifier.VerifyString(DETAIL()) &&
+           VerifyField<double>(verifier, VT_GRACE_WINDOW_S, 8) &&
            verifier.EndTable();
   }
 };
@@ -503,6 +509,9 @@ struct OPSObjectiveBuilder {
   void add_DETAIL(::flatbuffers::Offset<::flatbuffers::String> DETAIL) {
     fbb_.AddOffset(OPSObjective::VT_DETAIL, DETAIL);
   }
+  void add_GRACE_WINDOW_S(double GRACE_WINDOW_S) {
+    fbb_.AddElement<double>(OPSObjective::VT_GRACE_WINDOW_S, GRACE_WINDOW_S, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit OPSObjectiveBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -526,8 +535,10 @@ inline ::flatbuffers::Offset<OPSObjective> CreateOPSObjective(
     uint16_t THRESHOLD_BPS = 10000,
     int64_t DEADLINE_EPOCH_TAI_MS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> LABEL = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> DETAIL = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> DETAIL = 0,
+    double GRACE_WINDOW_S = std::numeric_limits<double>::quiet_NaN()) {
   OPSObjectiveBuilder builder_(_fbb);
+  builder_.add_GRACE_WINDOW_S(GRACE_WINDOW_S);
   builder_.add_DEADLINE_EPOCH_TAI_MS(DEADLINE_EPOCH_TAI_MS);
   builder_.add_DETAIL(DETAIL);
   builder_.add_LABEL(LABEL);
@@ -554,7 +565,8 @@ inline ::flatbuffers::Offset<OPSObjective> CreateOPSObjectiveDirect(
     uint16_t THRESHOLD_BPS = 10000,
     int64_t DEADLINE_EPOCH_TAI_MS = 0,
     const char *LABEL = nullptr,
-    const char *DETAIL = nullptr) {
+    const char *DETAIL = nullptr,
+    double GRACE_WINDOW_S = std::numeric_limits<double>::quiet_NaN()) {
   auto OBJECTIVE_ID__ = OBJECTIVE_ID ? _fbb.CreateString(OBJECTIVE_ID) : 0;
   auto FACTION_ID__ = FACTION_ID ? _fbb.CreateString(FACTION_ID) : 0;
   auto TARGET_ENTITY_ID__ = TARGET_ENTITY_ID ? _fbb.CreateString(TARGET_ENTITY_ID) : 0;
@@ -572,7 +584,8 @@ inline ::flatbuffers::Offset<OPSObjective> CreateOPSObjectiveDirect(
       THRESHOLD_BPS,
       DEADLINE_EPOCH_TAI_MS,
       LABEL__,
-      DETAIL__);
+      DETAIL__,
+      GRACE_WINDOW_S);
 }
 
 /// Role assignment for one member within a faction.
@@ -680,7 +693,8 @@ struct OPSFaction FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SIDE = 8,
     VT_COMPARTMENT_ROOM_ID = 10,
     VT_BELIEF_TOPIC = 12,
-    VT_MEMBERS = 14
+    VT_MEMBERS = 14,
+    VT_AI_DIFFICULTY = 16
   };
   /// Stable faction identifier (e.g. "blue", "red", "white").
   const ::flatbuffers::String *FACTION_ID() const {
@@ -706,6 +720,10 @@ struct OPSFaction FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<OPSMemberRole>> *MEMBERS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<OPSMemberRole>> *>(VT_MEMBERS);
   }
+  /// AI tactical difficulty tier for non-player faction units (0=Recruit, 1=Regular, 2=Veteran, 3=Ace; physics identical).
+  uint8_t AI_DIFFICULTY() const {
+    return GetField<uint8_t>(VT_AI_DIFFICULTY, 1);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -721,6 +739,7 @@ struct OPSFaction FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_MEMBERS) &&
            verifier.VerifyVector(MEMBERS()) &&
            verifier.VerifyVectorOfTables(MEMBERS()) &&
+           VerifyField<uint8_t>(verifier, VT_AI_DIFFICULTY, 1) &&
            verifier.EndTable();
   }
 };
@@ -747,6 +766,9 @@ struct OPSFactionBuilder {
   void add_MEMBERS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<OPSMemberRole>>> MEMBERS) {
     fbb_.AddOffset(OPSFaction::VT_MEMBERS, MEMBERS);
   }
+  void add_AI_DIFFICULTY(uint8_t AI_DIFFICULTY) {
+    fbb_.AddElement<uint8_t>(OPSFaction::VT_AI_DIFFICULTY, AI_DIFFICULTY, 1);
+  }
   explicit OPSFactionBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -766,13 +788,15 @@ inline ::flatbuffers::Offset<OPSFaction> CreateOPSFaction(
     opsFactionSide SIDE = opsFactionSide_UNSPECIFIED,
     ::flatbuffers::Offset<::flatbuffers::String> COMPARTMENT_ROOM_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> BELIEF_TOPIC = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<OPSMemberRole>>> MEMBERS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<OPSMemberRole>>> MEMBERS = 0,
+    uint8_t AI_DIFFICULTY = 1) {
   OPSFactionBuilder builder_(_fbb);
   builder_.add_MEMBERS(MEMBERS);
   builder_.add_BELIEF_TOPIC(BELIEF_TOPIC);
   builder_.add_COMPARTMENT_ROOM_ID(COMPARTMENT_ROOM_ID);
   builder_.add_NAME(NAME);
   builder_.add_FACTION_ID(FACTION_ID);
+  builder_.add_AI_DIFFICULTY(AI_DIFFICULTY);
   builder_.add_SIDE(SIDE);
   return builder_.Finish();
 }
@@ -784,7 +808,8 @@ inline ::flatbuffers::Offset<OPSFaction> CreateOPSFactionDirect(
     opsFactionSide SIDE = opsFactionSide_UNSPECIFIED,
     const char *COMPARTMENT_ROOM_ID = nullptr,
     const char *BELIEF_TOPIC = nullptr,
-    const std::vector<::flatbuffers::Offset<OPSMemberRole>> *MEMBERS = nullptr) {
+    const std::vector<::flatbuffers::Offset<OPSMemberRole>> *MEMBERS = nullptr,
+    uint8_t AI_DIFFICULTY = 1) {
   auto FACTION_ID__ = FACTION_ID ? _fbb.CreateString(FACTION_ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto COMPARTMENT_ROOM_ID__ = COMPARTMENT_ROOM_ID ? _fbb.CreateString(COMPARTMENT_ROOM_ID) : 0;
@@ -797,7 +822,8 @@ inline ::flatbuffers::Offset<OPSFaction> CreateOPSFactionDirect(
       SIDE,
       COMPARTMENT_ROOM_ID__,
       BELIEF_TOPIC__,
-      MEMBERS__);
+      MEMBERS__,
+      AI_DIFFICULTY);
 }
 
 /// Binding of a scenario entity or catalog object to a controlling faction and operator.

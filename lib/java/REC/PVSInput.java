@@ -85,8 +85,24 @@ public final class PVSInput extends com.google.flatbuffers.Table {
    */
   public PVSOceanState OCEAN() { return OCEAN(new PVSOceanState()); }
   public PVSOceanState OCEAN(PVSOceanState obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Live mobility authority scale from $DMG [0..1] (1.0 = nominal).
+   */
+  public float MOBILITY_SCALE() { int o = __offset(28); return o != 0 ? bb.getFloat(o + bb_pos) : 1.0f; }
+  /**
+   * Live weapon slew/reload authority scale from $DMG [0..1] (1.0 = nominal).
+   */
+  public float FIREPOWER_SCALE() { int o = __offset(30); return o != 0 ? bb.getFloat(o + bb_pos) : 1.0f; }
+  /**
+   * Live sensor/FCS authority scale from $DMG [0..1] (1.0 = nominal).
+   */
+  public float SENSOR_SCALE() { int o = __offset(32); return o != 0 ? bb.getFloat(o + bb_pos) : 1.0f; }
+  /**
+   * Live electrical power/capacitor authority scale from $DMG [0..1] (1.0 = nominal).
+   */
+  public float POWER_SCALE() { int o = __offset(34); return o != 0 ? bb.getFloat(o + bb_pos) : 1.0f; }
 
-  public static void startPVSInput(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startPVSInput(FlatBufferBuilder builder) { builder.startTable(16); }
   public static void addStart(FlatBufferBuilder builder, int STARTOffset) { builder.addOffset(0, STARTOffset, 0); }
   public static void addSimTimeS(FlatBufferBuilder builder, double SIM_TIME_S) { builder.addDouble(1, SIM_TIME_S, 0.0); }
   public static void addStepS(FlatBufferBuilder builder, double STEP_S) { builder.addDouble(2, STEP_S, Double.NaN); }
@@ -101,6 +117,10 @@ public final class PVSInput extends com.google.flatbuffers.Table {
   public static void addGround(FlatBufferBuilder builder, int GROUNDOffset) { builder.addOffset(9, GROUNDOffset, 0); }
   public static void addWantCheckpoint(FlatBufferBuilder builder, boolean WANT_CHECKPOINT) { builder.addBoolean(10, WANT_CHECKPOINT, false); }
   public static void addOcean(FlatBufferBuilder builder, int OCEANOffset) { builder.addOffset(11, OCEANOffset, 0); }
+  public static void addMobilityScale(FlatBufferBuilder builder, float MOBILITY_SCALE) { builder.addFloat(12, MOBILITY_SCALE, 1.0f); }
+  public static void addFirepowerScale(FlatBufferBuilder builder, float FIREPOWER_SCALE) { builder.addFloat(13, FIREPOWER_SCALE, 1.0f); }
+  public static void addSensorScale(FlatBufferBuilder builder, float SENSOR_SCALE) { builder.addFloat(14, SENSOR_SCALE, 1.0f); }
+  public static void addPowerScale(FlatBufferBuilder builder, float POWER_SCALE) { builder.addFloat(15, POWER_SCALE, 1.0f); }
   public static int endPVSInput(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -298,6 +298,52 @@ class PVSControls : Table() {
             val o = __offset(68)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else true
         }
+    /**
+     * Active fire-control computer tier ($FCS FCSMode enum ordinal; 0 = OFF/manual).
+     */
+    val fcsMode : UByte
+        get() {
+            val o = __offset(70)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
+    /**
+     * True when 2-axis horizon gun stabilization is engaged.
+     */
+    val stabilizerEnabled : Boolean
+        get() {
+            val o = __offset(72)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else true
+        }
+    /**
+     * True when unselected secondary RWS/point-defense mount may autonomously engage threats.
+     */
+    val rwsPointDefense : Boolean
+        get() {
+            val o = __offset(74)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else true
+        }
+    /**
+     * Canonical entity ID of the operator-designated fire-control target (empty if none).
+     */
+    val designatedTargetId : String?
+        get() {
+            val o = __offset(76)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val designatedTargetIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(76, 1)
+    fun designatedTargetIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 76, 1)
+    /**
+     * Zero-based index of the operator's currently selected weapon mount (-1 if none).
+     */
+    val activeWeaponIndex : Short
+        get() {
+            val o = __offset(78)
+            return if(o != 0) bb.getShort(o + bb_pos) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPVSControls(_bb: ByteBuffer): PVSControls = getRootAsPVSControls(_bb, PVSControls())
@@ -305,7 +351,7 @@ class PVSControls : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun startPVSControls(builder: FlatBufferBuilder) = builder.startTable(33)
+        fun startPVSControls(builder: FlatBufferBuilder) = builder.startTable(38)
         fun addPITCH(builder: FlatBufferBuilder, pitch: Float) = builder.addFloat(0, pitch, 0.0)
         fun addROLL(builder: FlatBufferBuilder, roll: Float) = builder.addFloat(1, roll, 0.0)
         fun addYAW(builder: FlatBufferBuilder, yaw: Float) = builder.addFloat(2, yaw, 0.0)
@@ -347,6 +393,11 @@ class PVSControls : Table() {
         fun addGRIDFINGAIN(builder: FlatBufferBuilder, gridFinGain: Float) = builder.addFloat(30, gridFinGain, Double.NaN)
         fun addRECOILCOMPENSATORPRIMARY(builder: FlatBufferBuilder, recoilCompensatorPrimary: Boolean) = builder.addBoolean(31, recoilCompensatorPrimary, true)
         fun addRECOILCOMPENSATORSECONDARY(builder: FlatBufferBuilder, recoilCompensatorSecondary: Boolean) = builder.addBoolean(32, recoilCompensatorSecondary, true)
+        fun addFCSMODE(builder: FlatBufferBuilder, fcsMode: UByte) = builder.addByte(33, fcsMode.toByte(), 0)
+        fun addSTABILIZERENABLED(builder: FlatBufferBuilder, stabilizerEnabled: Boolean) = builder.addBoolean(34, stabilizerEnabled, true)
+        fun addRWSPOINTDEFENSE(builder: FlatBufferBuilder, rwsPointDefense: Boolean) = builder.addBoolean(35, rwsPointDefense, true)
+        fun addDESIGNATEDTARGETID(builder: FlatBufferBuilder, designatedTargetId: Int) = builder.addOffset(36, designatedTargetId, 0)
+        fun addACTIVEWEAPONINDEX(builder: FlatBufferBuilder, activeWeaponIndex: Short) = builder.addShort(37, activeWeaponIndex, 0)
         fun endPVSControls(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

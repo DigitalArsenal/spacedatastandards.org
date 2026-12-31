@@ -95,6 +95,10 @@ public final class WPN extends com.google.flatbuffers.Table {
    */
   public WPNDirectedEnergyParams DIRECTED_ENERGY_PARAMS() { return DIRECTED_ENERGY_PARAMS(new WPNDirectedEnergyParams()); }
   public WPNDirectedEnergyParams DIRECTED_ENERGY_PARAMS(WPNDirectedEnergyParams obj) { int o = __offset(52); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Recoil impulse imparted to the mounting platform per shot, N*s (NaN when not stated).
+   */
+  public double RECOIL_IMPULSE_NS() { int o = __offset(54); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createWPN(FlatBufferBuilder builder,
       float CALIBER,
@@ -121,8 +125,10 @@ public final class WPN extends com.google.flatbuffers.Table {
       int NAMEOffset,
       int ENGAGEMENT_ENVELOPEOffset,
       int WARHEAD_PROFILEOffset,
-      int DIRECTED_ENERGY_PARAMSOffset) {
-    builder.startTable(25);
+      int DIRECTED_ENERGY_PARAMSOffset,
+      double RECOIL_IMPULSE_NS) {
+    builder.startTable(26);
+    WPN.addRecoilImpulseNs(builder, RECOIL_IMPULSE_NS);
     WPN.addDirectedEnergyParams(builder, DIRECTED_ENERGY_PARAMSOffset);
     WPN.addWarheadProfile(builder, WARHEAD_PROFILEOffset);
     WPN.addEngagementEnvelope(builder, ENGAGEMENT_ENVELOPEOffset);
@@ -151,7 +157,7 @@ public final class WPN extends com.google.flatbuffers.Table {
     return WPN.endWPN(builder);
   }
 
-  public static void startWPN(FlatBufferBuilder builder) { builder.startTable(25); }
+  public static void startWPN(FlatBufferBuilder builder) { builder.startTable(26); }
   public static void addCaliber(FlatBufferBuilder builder, float CALIBER) { builder.addFloat(0, CALIBER, 0.0f); }
   public static void addMuzzleVelocity(FlatBufferBuilder builder, float MUZZLE_VELOCITY) { builder.addFloat(1, MUZZLE_VELOCITY, 0.0f); }
   public static void addRateOfFire(FlatBufferBuilder builder, float RATE_OF_FIRE) { builder.addFloat(2, RATE_OF_FIRE, 0.0f); }
@@ -180,6 +186,7 @@ public final class WPN extends com.google.flatbuffers.Table {
   public static void addEngagementEnvelope(FlatBufferBuilder builder, int ENGAGEMENT_ENVELOPEOffset) { builder.addOffset(22, ENGAGEMENT_ENVELOPEOffset, 0); }
   public static void addWarheadProfile(FlatBufferBuilder builder, int WARHEAD_PROFILEOffset) { builder.addOffset(23, WARHEAD_PROFILEOffset, 0); }
   public static void addDirectedEnergyParams(FlatBufferBuilder builder, int DIRECTED_ENERGY_PARAMSOffset) { builder.addOffset(24, DIRECTED_ENERGY_PARAMSOffset, 0); }
+  public static void addRecoilImpulseNs(FlatBufferBuilder builder, double RECOIL_IMPULSE_NS) { builder.addDouble(25, RECOIL_IMPULSE_NS, Double.NaN); }
   public static int endWPN(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

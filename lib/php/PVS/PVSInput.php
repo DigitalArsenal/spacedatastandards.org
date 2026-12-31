@@ -165,22 +165,62 @@ class PVSInput extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Live mobility authority scale from $DMG [0..1] (1.0 = nominal).
+    /**
+     * @return float
+     */
+    public function getMOBILITY_SCALE()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : 1.0;
+    }
+
+    /// Live weapon slew/reload authority scale from $DMG [0..1] (1.0 = nominal).
+    /**
+     * @return float
+     */
+    public function getFIREPOWER_SCALE()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : 1.0;
+    }
+
+    /// Live sensor/FCS authority scale from $DMG [0..1] (1.0 = nominal).
+    /**
+     * @return float
+     */
+    public function getSENSOR_SCALE()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : 1.0;
+    }
+
+    /// Live electrical power/capacitor authority scale from $DMG [0..1] (1.0 = nominal).
+    /**
+     * @return float
+     */
+    public function getPOWER_SCALE()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : 1.0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPVSInput(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(12);
+        $builder->StartObject(16);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PVSInput
      */
-    public static function createPVSInput(FlatBufferBuilder $builder, $START, $SIM_TIME_S, $STEP_S, $STEP_COUNT, $CONTROLS, $CENTER_NAIF_ID, $BODIES, $GRAVITY_FIXED_M_S2, $AIR, $GROUND, $WANT_CHECKPOINT, $OCEAN)
+    public static function createPVSInput(FlatBufferBuilder $builder, $START, $SIM_TIME_S, $STEP_S, $STEP_COUNT, $CONTROLS, $CENTER_NAIF_ID, $BODIES, $GRAVITY_FIXED_M_S2, $AIR, $GROUND, $WANT_CHECKPOINT, $OCEAN, $MOBILITY_SCALE, $FIREPOWER_SCALE, $SENSOR_SCALE, $POWER_SCALE)
     {
-        $builder->startObject(12);
+        $builder->startObject(16);
         self::addSTART($builder, $START);
         self::addSIM_TIME_S($builder, $SIM_TIME_S);
         self::addSTEP_S($builder, $STEP_S);
@@ -193,6 +233,10 @@ class PVSInput extends Table
         self::addGROUND($builder, $GROUND);
         self::addWANT_CHECKPOINT($builder, $WANT_CHECKPOINT);
         self::addOCEAN($builder, $OCEAN);
+        self::addMOBILITY_SCALE($builder, $MOBILITY_SCALE);
+        self::addFIREPOWER_SCALE($builder, $FIREPOWER_SCALE);
+        self::addSENSOR_SCALE($builder, $SENSOR_SCALE);
+        self::addPOWER_SCALE($builder, $POWER_SCALE);
         $o = $builder->endObject();
         return $o;
     }
@@ -339,6 +383,46 @@ class PVSInput extends Table
     public static function addOCEAN(FlatBufferBuilder $builder, $OCEAN)
     {
         $builder->addOffsetX(11, $OCEAN, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addMOBILITY_SCALE(FlatBufferBuilder $builder, $MOBILITY_SCALE)
+    {
+        $builder->addFloatX(12, $MOBILITY_SCALE, 1.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addFIREPOWER_SCALE(FlatBufferBuilder $builder, $FIREPOWER_SCALE)
+    {
+        $builder->addFloatX(13, $FIREPOWER_SCALE, 1.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addSENSOR_SCALE(FlatBufferBuilder $builder, $SENSOR_SCALE)
+    {
+        $builder->addFloatX(14, $SENSOR_SCALE, 1.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addPOWER_SCALE(FlatBufferBuilder $builder, $POWER_SCALE)
+    {
+        $builder->addFloatX(15, $POWER_SCALE, 1.0);
     }
 
     /**

@@ -69,6 +69,8 @@ public struct OPSObjective : IFlatbufferObject
   public ArraySegment<byte>? GetDETAILBytes() { return __p.__vector_as_arraysegment(24); }
 #endif
   public byte[] GetDETAILArray() { return __p.__vector_as_array<byte>(24); }
+  /// Optional continuity interruption grace window before objective failure, seconds (NaN = immediate).
+  public double GRACE_WINDOW_S { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<OPSObjective> CreateOPSObjective(FlatBufferBuilder builder,
       StringOffset OBJECTIVE_IDOffset = default(StringOffset),
@@ -81,8 +83,10 @@ public struct OPSObjective : IFlatbufferObject
       ushort THRESHOLD_BPS = 10000,
       long DEADLINE_EPOCH_TAI_MS = 0,
       StringOffset LABELOffset = default(StringOffset),
-      StringOffset DETAILOffset = default(StringOffset)) {
-    builder.StartTable(11);
+      StringOffset DETAILOffset = default(StringOffset),
+      double GRACE_WINDOW_S = Double.NaN) {
+    builder.StartTable(12);
+    OPSObjective.AddGRACE_WINDOW_S(builder, GRACE_WINDOW_S);
     OPSObjective.AddDEADLINE_EPOCH_TAI_MS(builder, DEADLINE_EPOCH_TAI_MS);
     OPSObjective.AddDETAIL(builder, DETAILOffset);
     OPSObjective.AddLABEL(builder, LABELOffset);
@@ -97,7 +101,7 @@ public struct OPSObjective : IFlatbufferObject
     return OPSObjective.EndOPSObjective(builder);
   }
 
-  public static void StartOPSObjective(FlatBufferBuilder builder) { builder.StartTable(11); }
+  public static void StartOPSObjective(FlatBufferBuilder builder) { builder.StartTable(12); }
   public static void AddOBJECTIVE_ID(FlatBufferBuilder builder, StringOffset OBJECTIVE_IDOffset) { builder.AddOffset(0, OBJECTIVE_IDOffset.Value, 0); }
   public static void AddFACTION_ID(FlatBufferBuilder builder, StringOffset FACTION_IDOffset) { builder.AddOffset(1, FACTION_IDOffset.Value, 0); }
   public static void AddKIND(FlatBufferBuilder builder, opsObjectiveKind KIND) { builder.AddSbyte(2, (sbyte)KIND, 0); }
@@ -109,6 +113,7 @@ public struct OPSObjective : IFlatbufferObject
   public static void AddDEADLINE_EPOCH_TAI_MS(FlatBufferBuilder builder, long DEADLINE_EPOCH_TAI_MS) { builder.AddLong(8, DEADLINE_EPOCH_TAI_MS, 0); }
   public static void AddLABEL(FlatBufferBuilder builder, StringOffset LABELOffset) { builder.AddOffset(9, LABELOffset.Value, 0); }
   public static void AddDETAIL(FlatBufferBuilder builder, StringOffset DETAILOffset) { builder.AddOffset(10, DETAILOffset.Value, 0); }
+  public static void AddGRACE_WINDOW_S(FlatBufferBuilder builder, double GRACE_WINDOW_S) { builder.AddDouble(11, GRACE_WINDOW_S, Double.NaN); }
   public static Offset<OPSObjective> EndOPSObjective(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<OPSObjective>(o);
@@ -130,6 +135,7 @@ public struct OPSObjective : IFlatbufferObject
     _o.DEADLINE_EPOCH_TAI_MS = this.DEADLINE_EPOCH_TAI_MS;
     _o.LABEL = this.LABEL;
     _o.DETAIL = this.DETAIL;
+    _o.GRACE_WINDOW_S = this.GRACE_WINDOW_S;
   }
   public static Offset<OPSObjective> Pack(FlatBufferBuilder builder, OPSObjectiveT _o) {
     if (_o == null) return default(Offset<OPSObjective>);
@@ -150,7 +156,8 @@ public struct OPSObjective : IFlatbufferObject
       _o.THRESHOLD_BPS,
       _o.DEADLINE_EPOCH_TAI_MS,
       _LABEL,
-      _DETAIL);
+      _DETAIL,
+      _o.GRACE_WINDOW_S);
   }
 }
 
@@ -167,6 +174,7 @@ public class OPSObjectiveT
   public long DEADLINE_EPOCH_TAI_MS { get; set; }
   public string LABEL { get; set; }
   public string DETAIL { get; set; }
+  public double GRACE_WINDOW_S { get; set; }
 
   public OPSObjectiveT() {
     this.OBJECTIVE_ID = null;
@@ -180,6 +188,7 @@ public class OPSObjectiveT
     this.DEADLINE_EPOCH_TAI_MS = 0;
     this.LABEL = null;
     this.DETAIL = null;
+    this.GRACE_WINDOW_S = Double.NaN;
   }
 }
 
@@ -200,6 +209,7 @@ static public class OPSObjectiveVerify
       && verifier.VerifyField(tablePos, 20 /*DEADLINE_EPOCH_TAI_MS*/, 8 /*long*/, 8, false)
       && verifier.VerifyString(tablePos, 22 /*LABEL*/, false)
       && verifier.VerifyString(tablePos, 24 /*DETAIL*/, false)
+      && verifier.VerifyField(tablePos, 26 /*GRACE_WINDOW_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -1254,6 +1254,7 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let POWER_OUTPUT_KW: VOffset = 102
     static let POWER_DEMAND_KW: VOffset = 104
     static let DEPENDENCY_LINKS: VOffset = 106
+    static let REPAIR_RATE_MULTIPLIER: VOffset = 108
   }
 
   ///  Unique identifier for the site, BE_NUMBER
@@ -1404,7 +1405,9 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var POWER_DEMAND_KW: Double { let o = _accessor.offset(VT.POWER_DEMAND_KW); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
   public var DEPENDENCY_LINKS: FlatbufferVector<SITDependencyLink> { return _accessor.vector(at: VT.DEPENDENCY_LINKS, byteSize: 4) }
-  public static func startSIT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 52) }
+  ///  Live depot servicing/repair rate multiplier scaled by power and bay/airlock integrity (NaN when not a service depot).
+  public var REPAIR_RATE_MULTIPLIER: Float32 { let o = _accessor.offset(VT.REPAIR_RATE_MULTIPLIER); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public static func startSIT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 53) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(ABBREVIATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ABBREVIATION, at: VT.ABBREVIATION) }
@@ -1458,6 +1461,7 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(POWER_OUTPUT_KW: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POWER_OUTPUT_KW, def: .nan, at: VT.POWER_OUTPUT_KW) }
   public static func add(POWER_DEMAND_KW: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POWER_DEMAND_KW, def: .nan, at: VT.POWER_DEMAND_KW) }
   public static func addVectorOf(DEPENDENCY_LINKS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DEPENDENCY_LINKS, at: VT.DEPENDENCY_LINKS) }
+  public static func add(REPAIR_RATE_MULTIPLIER: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REPAIR_RATE_MULTIPLIER, def: .nan, at: VT.REPAIR_RATE_MULTIPLIER) }
   public static func endSIT(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSIT(
     _ fbb: inout FlatBufferBuilder,
@@ -1512,7 +1516,8 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     LAUNCH_PAD_SPECOffset LAUNCH_PAD_SPEC: Offset = Offset(),
     POWER_OUTPUT_KW: Double = .nan,
     POWER_DEMAND_KW: Double = .nan,
-    DEPENDENCY_LINKSVectorOffset DEPENDENCY_LINKS: Offset = Offset()
+    DEPENDENCY_LINKSVectorOffset DEPENDENCY_LINKS: Offset = Offset(),
+    REPAIR_RATE_MULTIPLIER: Float32 = .nan
   ) -> Offset {
     let __start = SIT.startSIT(&fbb)
     SIT.add(ID: ID, &fbb)
@@ -1567,6 +1572,7 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SIT.add(POWER_OUTPUT_KW: POWER_OUTPUT_KW, &fbb)
     SIT.add(POWER_DEMAND_KW: POWER_DEMAND_KW, &fbb)
     SIT.addVectorOf(DEPENDENCY_LINKS: DEPENDENCY_LINKS, &fbb)
+    SIT.add(REPAIR_RATE_MULTIPLIER: REPAIR_RATE_MULTIPLIER, &fbb)
     return SIT.endSIT(&fbb, start: __start)
   }
 
@@ -1624,6 +1630,7 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.POWER_OUTPUT_KW, fieldName: "POWER_OUTPUT_KW", required: false, type: Double.self)
     try _v.visit(field: VT.POWER_DEMAND_KW, fieldName: "POWER_DEMAND_KW", required: false, type: Double.self)
     try _v.visit(field: VT.DEPENDENCY_LINKS, fieldName: "DEPENDENCY_LINKS", required: false, type: ForwardOffset<Vector<ForwardOffset<SITDependencyLink>, SITDependencyLink>>.self)
+    try _v.visit(field: VT.REPAIR_RATE_MULTIPLIER, fieldName: "REPAIR_RATE_MULTIPLIER", required: false, type: Float32.self)
     _v.finish()
   }
 }
