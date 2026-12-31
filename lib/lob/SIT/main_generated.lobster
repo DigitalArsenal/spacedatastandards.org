@@ -1065,13 +1065,16 @@ class SIT : flatbuffers.handle
         return SITDependencyLink { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 106) + i * 4) }
     def DEPENDENCY_LINKS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 106)
+    /// Live depot servicing/repair rate multiplier scaled by power and bay/airlock integrity (NaN when not a service depot).
+    def REPAIR_RATE_MULTIPLIER() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 108, nan)
 
 def GetRootAsSIT(buf:string): return SIT { buf, flatbuffers.indirect(buf, 0) }
 
 struct SITBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(52)
+        b_.StartObject(53)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -1228,6 +1231,9 @@ struct SITBuilder:
         return this
     def add_DEPENDENCY_LINKS(DEPENDENCY_LINKS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(51, DEPENDENCY_LINKS)
+        return this
+    def add_REPAIR_RATE_MULTIPLIER(REPAIR_RATE_MULTIPLIER:float):
+        b_.PrependFloat32Slot(52, REPAIR_RATE_MULTIPLIER, nan)
         return this
     def end():
         return b_.EndObject()

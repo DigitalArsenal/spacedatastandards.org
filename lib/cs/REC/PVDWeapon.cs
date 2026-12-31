@@ -47,6 +47,10 @@ public struct PVDWeapon : IFlatbufferObject
   public double RECOIL_COMPENSATOR_FRACTION { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Exhaust speed of a gas-driven recoil compensator jet, m/s.
   public double COMPENSATOR_EXHAUST_SPEED_M_S { get { int o = __p.__offset(28); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Mass of a single fired projectile or penetrator, kg (NaN when not stated).
+  public double PROJECTILE_MASS_KG { get { int o = __p.__offset(30); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Recoil impulse imparted to the vehicle per shot, N*s (NaN when not stated).
+  public double RECOIL_IMPULSE_N_S { get { int o = __p.__offset(32); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<PVDWeapon> CreatePVDWeapon(FlatBufferBuilder builder,
       StringOffset NAMEOffset = default(StringOffset),
@@ -61,8 +65,12 @@ public struct PVDWeapon : IFlatbufferObject
       double TRAVERSE_RATE_DEG_S = Double.NaN,
       bool HAS_RECOIL_COMPENSATOR = false,
       double RECOIL_COMPENSATOR_FRACTION = Double.NaN,
-      double COMPENSATOR_EXHAUST_SPEED_M_S = Double.NaN) {
-    builder.StartTable(13);
+      double COMPENSATOR_EXHAUST_SPEED_M_S = Double.NaN,
+      double PROJECTILE_MASS_KG = Double.NaN,
+      double RECOIL_IMPULSE_N_S = Double.NaN) {
+    builder.StartTable(15);
+    PVDWeapon.AddRECOIL_IMPULSE_N_S(builder, RECOIL_IMPULSE_N_S);
+    PVDWeapon.AddPROJECTILE_MASS_KG(builder, PROJECTILE_MASS_KG);
     PVDWeapon.AddCOMPENSATOR_EXHAUST_SPEED_M_S(builder, COMPENSATOR_EXHAUST_SPEED_M_S);
     PVDWeapon.AddRECOIL_COMPENSATOR_FRACTION(builder, RECOIL_COMPENSATOR_FRACTION);
     PVDWeapon.AddTRAVERSE_RATE_DEG_S(builder, TRAVERSE_RATE_DEG_S);
@@ -79,7 +87,7 @@ public struct PVDWeapon : IFlatbufferObject
     return PVDWeapon.EndPVDWeapon(builder);
   }
 
-  public static void StartPVDWeapon(FlatBufferBuilder builder) { builder.StartTable(13); }
+  public static void StartPVDWeapon(FlatBufferBuilder builder) { builder.StartTable(15); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(0, NAMEOffset.Value, 0); }
   public static void AddKIND(FlatBufferBuilder builder, pvdWeaponKind KIND) { builder.AddByte(1, (byte)KIND, 0); }
   public static void AddCALIBER_MM(FlatBufferBuilder builder, double CALIBER_MM) { builder.AddDouble(2, CALIBER_MM, Double.NaN); }
@@ -93,6 +101,8 @@ public struct PVDWeapon : IFlatbufferObject
   public static void AddHAS_RECOIL_COMPENSATOR(FlatBufferBuilder builder, bool HAS_RECOIL_COMPENSATOR) { builder.AddBool(10, HAS_RECOIL_COMPENSATOR, false); }
   public static void AddRECOIL_COMPENSATOR_FRACTION(FlatBufferBuilder builder, double RECOIL_COMPENSATOR_FRACTION) { builder.AddDouble(11, RECOIL_COMPENSATOR_FRACTION, Double.NaN); }
   public static void AddCOMPENSATOR_EXHAUST_SPEED_M_S(FlatBufferBuilder builder, double COMPENSATOR_EXHAUST_SPEED_M_S) { builder.AddDouble(12, COMPENSATOR_EXHAUST_SPEED_M_S, Double.NaN); }
+  public static void AddPROJECTILE_MASS_KG(FlatBufferBuilder builder, double PROJECTILE_MASS_KG) { builder.AddDouble(13, PROJECTILE_MASS_KG, Double.NaN); }
+  public static void AddRECOIL_IMPULSE_N_S(FlatBufferBuilder builder, double RECOIL_IMPULSE_N_S) { builder.AddDouble(14, RECOIL_IMPULSE_N_S, Double.NaN); }
   public static Offset<PVDWeapon> EndPVDWeapon(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // NAME
@@ -117,6 +127,8 @@ public struct PVDWeapon : IFlatbufferObject
     _o.HAS_RECOIL_COMPENSATOR = this.HAS_RECOIL_COMPENSATOR;
     _o.RECOIL_COMPENSATOR_FRACTION = this.RECOIL_COMPENSATOR_FRACTION;
     _o.COMPENSATOR_EXHAUST_SPEED_M_S = this.COMPENSATOR_EXHAUST_SPEED_M_S;
+    _o.PROJECTILE_MASS_KG = this.PROJECTILE_MASS_KG;
+    _o.RECOIL_IMPULSE_N_S = this.RECOIL_IMPULSE_N_S;
   }
   public static Offset<PVDWeapon> Pack(FlatBufferBuilder builder, PVDWeaponT _o) {
     if (_o == null) return default(Offset<PVDWeapon>);
@@ -135,7 +147,9 @@ public struct PVDWeapon : IFlatbufferObject
       _o.TRAVERSE_RATE_DEG_S,
       _o.HAS_RECOIL_COMPENSATOR,
       _o.RECOIL_COMPENSATOR_FRACTION,
-      _o.COMPENSATOR_EXHAUST_SPEED_M_S);
+      _o.COMPENSATOR_EXHAUST_SPEED_M_S,
+      _o.PROJECTILE_MASS_KG,
+      _o.RECOIL_IMPULSE_N_S);
   }
 }
 
@@ -154,6 +168,8 @@ public class PVDWeaponT
   public bool HAS_RECOIL_COMPENSATOR { get; set; }
   public double RECOIL_COMPENSATOR_FRACTION { get; set; }
   public double COMPENSATOR_EXHAUST_SPEED_M_S { get; set; }
+  public double PROJECTILE_MASS_KG { get; set; }
+  public double RECOIL_IMPULSE_N_S { get; set; }
 
   public PVDWeaponT() {
     this.NAME = null;
@@ -169,6 +185,8 @@ public class PVDWeaponT
     this.HAS_RECOIL_COMPENSATOR = false;
     this.RECOIL_COMPENSATOR_FRACTION = Double.NaN;
     this.COMPENSATOR_EXHAUST_SPEED_M_S = Double.NaN;
+    this.PROJECTILE_MASS_KG = Double.NaN;
+    this.RECOIL_IMPULSE_N_S = Double.NaN;
   }
 }
 
@@ -191,6 +209,8 @@ static public class PVDWeaponVerify
       && verifier.VerifyField(tablePos, 24 /*HAS_RECOIL_COMPENSATOR*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 26 /*RECOIL_COMPENSATOR_FRACTION*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 28 /*COMPENSATOR_EXHAUST_SPEED_M_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 30 /*PROJECTILE_MASS_KG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 32 /*RECOIL_IMPULSE_N_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

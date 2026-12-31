@@ -1887,6 +1887,7 @@ impl<'a> WPN<'a> {
     pub const VT_ENGAGEMENT_ENVELOPE: ::flatbuffers::VOffsetT = 48;
     pub const VT_WARHEAD_PROFILE: ::flatbuffers::VOffsetT = 50;
     pub const VT_DIRECTED_ENERGY_PARAMS: ::flatbuffers::VOffsetT = 52;
+    pub const VT_RECOIL_IMPULSE_NS: ::flatbuffers::VOffsetT = 54;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1899,6 +1900,7 @@ impl<'a> WPN<'a> {
         args: &'args WPNArgs<'args>
     ) -> ::flatbuffers::WIPOffset<WPN<'bldr>> {
         let mut builder = WPNBuilder::new(_fbb);
+        builder.add_RECOIL_IMPULSE_NS(args.RECOIL_IMPULSE_NS);
         if let Some(x) = args.DIRECTED_ENERGY_PARAMS { builder.add_DIRECTED_ENERGY_PARAMS(x); }
         if let Some(x) = args.WARHEAD_PROFILE { builder.add_WARHEAD_PROFILE(x); }
         if let Some(x) = args.ENGAGEMENT_ENVELOPE { builder.add_ENGAGEMENT_ENVELOPE(x); }
@@ -1971,6 +1973,7 @@ impl<'a> WPN<'a> {
         let DIRECTED_ENERGY_PARAMS = self.DIRECTED_ENERGY_PARAMS().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let RECOIL_IMPULSE_NS = self.RECOIL_IMPULSE_NS();
         WPNT {
             CALIBER,
             MUZZLE_VELOCITY,
@@ -1997,6 +2000,7 @@ impl<'a> WPN<'a> {
             ENGAGEMENT_ENVELOPE,
             WARHEAD_PROFILE,
             DIRECTED_ENERGY_PARAMS,
+            RECOIL_IMPULSE_NS,
         }
     }
 
@@ -2207,6 +2211,15 @@ impl<'a> WPN<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<WPNDirectedEnergyParams>>(WPN::VT_DIRECTED_ENERGY_PARAMS, None)}
     }
+
+    /// Recoil impulse imparted to the mounting platform per shot, N*s (NaN when not stated).
+    #[inline]
+    pub fn RECOIL_IMPULSE_NS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPN::VT_RECOIL_IMPULSE_NS, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for WPN<'_> {
@@ -2240,6 +2253,7 @@ impl ::flatbuffers::Verifiable for WPN<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<WPNEngagementEnvelope>>("ENGAGEMENT_ENVELOPE", Self::VT_ENGAGEMENT_ENVELOPE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<WPNWarheadProfile>>("WARHEAD_PROFILE", Self::VT_WARHEAD_PROFILE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<WPNDirectedEnergyParams>>("DIRECTED_ENERGY_PARAMS", Self::VT_DIRECTED_ENERGY_PARAMS, false)?
+            .visit_field::<f64>("RECOIL_IMPULSE_NS", Self::VT_RECOIL_IMPULSE_NS, false)?
             .finish();
         Ok(())
     }
@@ -2271,6 +2285,7 @@ pub struct WPNArgs<'a> {
     pub ENGAGEMENT_ENVELOPE: Option<::flatbuffers::WIPOffset<WPNEngagementEnvelope<'a>>>,
     pub WARHEAD_PROFILE: Option<::flatbuffers::WIPOffset<WPNWarheadProfile<'a>>>,
     pub DIRECTED_ENERGY_PARAMS: Option<::flatbuffers::WIPOffset<WPNDirectedEnergyParams<'a>>>,
+    pub RECOIL_IMPULSE_NS: f64,
 }
 
 impl<'a> Default for WPNArgs<'a> {
@@ -2302,6 +2317,7 @@ impl<'a> Default for WPNArgs<'a> {
             ENGAGEMENT_ENVELOPE: None,
             WARHEAD_PROFILE: None,
             DIRECTED_ENERGY_PARAMS: None,
+            RECOIL_IMPULSE_NS: f64::NAN,
         }
     }
 }
@@ -2438,6 +2454,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> WPNBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_RECOIL_IMPULSE_NS(&mut self, RECOIL_IMPULSE_NS: f64) {
+        self.fbb_.push_slot::<f64>(WPN::VT_RECOIL_IMPULSE_NS, RECOIL_IMPULSE_NS, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> WPNBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         WPNBuilder {
@@ -2481,6 +2502,7 @@ impl ::core::fmt::Debug for WPN<'_> {
         ds.field("ENGAGEMENT_ENVELOPE", &self.ENGAGEMENT_ENVELOPE());
         ds.field("WARHEAD_PROFILE", &self.WARHEAD_PROFILE());
         ds.field("DIRECTED_ENERGY_PARAMS", &self.DIRECTED_ENERGY_PARAMS());
+        ds.field("RECOIL_IMPULSE_NS", &self.RECOIL_IMPULSE_NS());
         ds.finish()
     }
 }
@@ -2513,6 +2535,7 @@ pub struct WPNT {
     pub ENGAGEMENT_ENVELOPE: Option<alloc::boxed::Box<WPNEngagementEnvelopeT>>,
     pub WARHEAD_PROFILE: Option<alloc::boxed::Box<WPNWarheadProfileT>>,
     pub DIRECTED_ENERGY_PARAMS: Option<alloc::boxed::Box<WPNDirectedEnergyParamsT>>,
+    pub RECOIL_IMPULSE_NS: f64,
 }
 
 impl Default for WPNT {
@@ -2543,6 +2566,7 @@ impl Default for WPNT {
             ENGAGEMENT_ENVELOPE: None,
             WARHEAD_PROFILE: None,
             DIRECTED_ENERGY_PARAMS: None,
+            RECOIL_IMPULSE_NS: f64::NAN,
         }
     }
 }
@@ -2595,6 +2619,7 @@ impl WPNT {
         let DIRECTED_ENERGY_PARAMS = self.DIRECTED_ENERGY_PARAMS.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let RECOIL_IMPULSE_NS = self.RECOIL_IMPULSE_NS;
         WPN::create(_fbb, &WPNArgs{
             CALIBER,
             MUZZLE_VELOCITY,
@@ -2621,6 +2646,7 @@ impl WPNT {
             ENGAGEMENT_ENVELOPE,
             WARHEAD_PROFILE,
             DIRECTED_ENERGY_PARAMS,
+            RECOIL_IMPULSE_NS,
         })
     }
 }

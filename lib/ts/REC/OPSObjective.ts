@@ -127,8 +127,16 @@ DETAIL(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Optional continuity interruption grace window before objective failure, seconds (NaN = immediate).
+ */
+GRACE_WINDOW_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startOPSObjective(builder:flatbuffers.Builder) {
-  builder.startObject(11);
+  builder.startObject(12);
 }
 
 static addObjectiveId(builder:flatbuffers.Builder, OBJECTIVE_IDOffset:flatbuffers.Offset) {
@@ -175,12 +183,16 @@ static addDetail(builder:flatbuffers.Builder, DETAILOffset:flatbuffers.Offset) {
   builder.addFieldOffset(10, DETAILOffset, 0);
 }
 
+static addGraceWindowS(builder:flatbuffers.Builder, GRACE_WINDOW_S:number) {
+  builder.addFieldFloat64(11, GRACE_WINDOW_S, NaN);
+}
+
 static endOPSObjective(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createOPSObjective(builder:flatbuffers.Builder, OBJECTIVE_IDOffset:flatbuffers.Offset, FACTION_IDOffset:flatbuffers.Offset, KIND:opsObjectiveKind, STATE:opsObjectiveState, TARGET_ENTITY_IDOffset:flatbuffers.Offset, IS_PRIMARY:boolean, PROGRESS_BPS:number, THRESHOLD_BPS:number, DEADLINE_EPOCH_TAI_MS:bigint, LABELOffset:flatbuffers.Offset, DETAILOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createOPSObjective(builder:flatbuffers.Builder, OBJECTIVE_IDOffset:flatbuffers.Offset, FACTION_IDOffset:flatbuffers.Offset, KIND:opsObjectiveKind, STATE:opsObjectiveState, TARGET_ENTITY_IDOffset:flatbuffers.Offset, IS_PRIMARY:boolean, PROGRESS_BPS:number, THRESHOLD_BPS:number, DEADLINE_EPOCH_TAI_MS:bigint, LABELOffset:flatbuffers.Offset, DETAILOffset:flatbuffers.Offset, GRACE_WINDOW_S:number):flatbuffers.Offset {
   OPSObjective.startOPSObjective(builder);
   OPSObjective.addObjectiveId(builder, OBJECTIVE_IDOffset);
   OPSObjective.addFactionId(builder, FACTION_IDOffset);
@@ -193,6 +205,7 @@ static createOPSObjective(builder:flatbuffers.Builder, OBJECTIVE_IDOffset:flatbu
   OPSObjective.addDeadlineEpochTaiMs(builder, DEADLINE_EPOCH_TAI_MS);
   OPSObjective.addLabel(builder, LABELOffset);
   OPSObjective.addDetail(builder, DETAILOffset);
+  OPSObjective.addGraceWindowS(builder, GRACE_WINDOW_S);
   return OPSObjective.endOPSObjective(builder);
 }
 
@@ -208,7 +221,8 @@ unpack(): OPSObjectiveT {
     this.THRESHOLD_BPS(),
     this.DEADLINE_EPOCH_TAI_MS(),
     this.LABEL(),
-    this.DETAIL()
+    this.DETAIL(),
+    this.GRACE_WINDOW_S()
   );
 }
 
@@ -225,6 +239,7 @@ unpackTo(_o: OPSObjectiveT): void {
   _o.DEADLINE_EPOCH_TAI_MS = this.DEADLINE_EPOCH_TAI_MS();
   _o.LABEL = this.LABEL();
   _o.DETAIL = this.DETAIL();
+  _o.GRACE_WINDOW_S = this.GRACE_WINDOW_S();
 }
 }
 
@@ -240,7 +255,8 @@ constructor(
   public THRESHOLD_BPS: number = 10000,
   public DEADLINE_EPOCH_TAI_MS: bigint = BigInt('0'),
   public LABEL: string|Uint8Array|null = null,
-  public DETAIL: string|Uint8Array|null = null
+  public DETAIL: string|Uint8Array|null = null,
+  public GRACE_WINDOW_S: number = NaN
 ){}
 
 
@@ -262,7 +278,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.THRESHOLD_BPS,
     this.DEADLINE_EPOCH_TAI_MS,
     LABEL,
-    DETAIL
+    DETAIL,
+    this.GRACE_WINDOW_S
   );
 }
 }

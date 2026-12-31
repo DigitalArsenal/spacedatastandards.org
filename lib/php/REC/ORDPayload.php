@@ -230,22 +230,42 @@ class ORDPayload extends Table
         return $o != 0 ? $this->bb->getShort($o + $this->bb_pos) : -1;
     }
 
+    /// Orthogonal rules-of-engagement firing posture (HOLD_FIRE vs DEFENSIVE vs AGGRESSIVE) independent of movement stance.
+    /**
+     * @return sbyte
+     */
+    public function getROE_POSTURE()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \ordTacticalStance::UNSPECIFIED;
+    }
+
+    /// Requested physical repair tier (0 = auto/unspecified, 1 = R1 self jury-rig, 2 = R2 field service/sapper, 3 = R3 depot overhaul).
+    /**
+     * @return byte
+     */
+    public function getREPAIR_TIER()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startORDPayload(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(15);
+        $builder->StartObject(17);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ORDPayload
      */
-    public static function createORDPayload(FlatBufferBuilder $builder, $TARGET_ENTITY_ID, $SECONDARY_TARGET_ID, $PAYLOAD_STANDARD, $PAYLOAD_CID, $PAYLOAD_BYTES, $REVEAL_NONCE, $RNG_SEED_SHARE, $NOTE, $STANCE, $NUCLEAR_AUTHORIZED, $WAYPOINT_LAT_DEG, $WAYPOINT_LON_DEG, $WAYPOINT_ALT_M, $PATROL_RADIUS_M, $WEAPON_SLOT)
+    public static function createORDPayload(FlatBufferBuilder $builder, $TARGET_ENTITY_ID, $SECONDARY_TARGET_ID, $PAYLOAD_STANDARD, $PAYLOAD_CID, $PAYLOAD_BYTES, $REVEAL_NONCE, $RNG_SEED_SHARE, $NOTE, $STANCE, $NUCLEAR_AUTHORIZED, $WAYPOINT_LAT_DEG, $WAYPOINT_LON_DEG, $WAYPOINT_ALT_M, $PATROL_RADIUS_M, $WEAPON_SLOT, $ROE_POSTURE, $REPAIR_TIER)
     {
-        $builder->startObject(15);
+        $builder->startObject(17);
         self::addTARGET_ENTITY_ID($builder, $TARGET_ENTITY_ID);
         self::addSECONDARY_TARGET_ID($builder, $SECONDARY_TARGET_ID);
         self::addPAYLOAD_STANDARD($builder, $PAYLOAD_STANDARD);
@@ -261,6 +281,8 @@ class ORDPayload extends Table
         self::addWAYPOINT_ALT_M($builder, $WAYPOINT_ALT_M);
         self::addPATROL_RADIUS_M($builder, $PATROL_RADIUS_M);
         self::addWEAPON_SLOT($builder, $WEAPON_SLOT);
+        self::addROE_POSTURE($builder, $ROE_POSTURE);
+        self::addREPAIR_TIER($builder, $REPAIR_TIER);
         $o = $builder->endObject();
         return $o;
     }
@@ -485,6 +507,26 @@ class ORDPayload extends Table
     public static function addWEAPON_SLOT(FlatBufferBuilder $builder, $WEAPON_SLOT)
     {
         $builder->addShortX(14, $WEAPON_SLOT, -1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addROE_POSTURE(FlatBufferBuilder $builder, $ROE_POSTURE)
+    {
+        $builder->addSbyteX(15, $ROE_POSTURE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addREPAIR_TIER(FlatBufferBuilder $builder, $REPAIR_TIER)
+    {
+        $builder->addByteX(16, $REPAIR_TIER, 0);
     }
 
     /**

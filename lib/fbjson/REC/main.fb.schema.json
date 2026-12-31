@@ -17826,7 +17826,9 @@
         "RUNWAY_SURFACE",
         "SILO_DOOR",
         "REVETMENT",
-        "HARDENED_BUNKER"
+        "HARDENED_BUNKER",
+        "AIRLOCK",
+        "FUEL_UMBILICAL"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -17998,6 +18000,12 @@
         },
         "HARDENED_BUNKER": {
           "value": 55
+        },
+        "AIRLOCK": {
+          "value": 56
+        },
+        "FUEL_UMBILICAL": {
+          "value": 57
         }
       }
     },
@@ -30698,7 +30706,10 @@
         "UNIT_MOVE",
         "UNIT_HOLD",
         "UNIT_PATROL",
-        "UNIT_FIRE_MISSION"
+        "UNIT_FIRE_MISSION",
+        "UNIT_REPAIR",
+        "UNIT_TOW",
+        "DIRECT_IMPACT_HIT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -30766,6 +30777,18 @@
         "UNIT_FIRE_MISSION": {
           "value": 15,
           "description": "Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command."
+        },
+        "UNIT_REPAIR": {
+          "value": 16,
+          "description": "Tactical field or depot unit repair command."
+        },
+        "UNIT_TOW": {
+          "value": 17,
+          "description": "Tactical unit recovery or towing command."
+        },
+        "DIRECT_IMPACT_HIT": {
+          "value": 18,
+          "description": "Direct kinetic projectile or warhead impact hit event."
         }
       }
     },
@@ -30776,7 +30799,9 @@
         "HOLD_FIRE",
         "DEFENSIVE",
         "AGGRESSIVE",
-        "DIRECT_CONTROL"
+        "DIRECT_CONTROL",
+        "ESCORT",
+        "RTB"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -30795,6 +30820,12 @@
         },
         "DIRECT_CONTROL": {
           "value": 4
+        },
+        "ESCORT": {
+          "value": 5
+        },
+        "RTB": {
+          "value": 6
         }
       }
     },
@@ -110363,6 +110394,12 @@
             },
             "HARDENED_BUNKER": {
               "value": 55
+            },
+            "AIRLOCK": {
+              "value": 56
+            },
+            "FUEL_UMBILICAL": {
+              "value": 57
             }
           },
           "x-flatbuffer-default": "ENGINE"
@@ -110619,6 +110656,20 @@
           },
           "description": "Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.",
           "x-flatbuffer-type": "[DMGBuildingDeformation]"
+        },
+        "REPAIR_KITS_REMAINING": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Remaining onboard field jury-rig repair kits (0..255).",
+          "x-flatbuffer-type": "ubyte",
+          "x-flatbuffer-default": "0"
+        },
+        "REPAIR_PROGRESS_FRAC": {
+          "type": "number",
+          "description": "Fractional progress [0..1] of an active R1/R2/R3 repair operation (NaN when idle).",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false
@@ -139338,6 +139389,12 @@
           },
           "description": "Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.",
           "x-flatbuffer-type": "[SITDependencyLink]"
+        },
+        "REPAIR_RATE_MULTIPLIER": {
+          "type": "number",
+          "description": "Live depot servicing/repair rate multiplier scaled by power and bay/airlock integrity (NaN when not a service depot).",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false
@@ -160898,6 +160955,12 @@
           "type": "string",
           "description": "Human-readable status detail.",
           "x-flatbuffer-type": "string"
+        },
+        "GRACE_WINDOW_S": {
+          "type": "number",
+          "description": "Optional continuity interruption grace window before objective failure, seconds (NaN = immediate).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false
@@ -161029,6 +161092,14 @@
           },
           "description": "Members and roles authorized in this faction.",
           "x-flatbuffer-type": "[OPSMemberRole]"
+        },
+        "AI_DIFFICULTY": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "AI tactical difficulty tier for non-player faction units (0=Recruit, 1=Regular, 2=Veteran, 3=Ace; physics identical).",
+          "x-flatbuffer-type": "ubyte",
+          "x-flatbuffer-default": "1"
         }
       },
       "required": [
@@ -161505,6 +161576,12 @@
             },
             "DIRECT_CONTROL": {
               "value": 4
+            },
+            "ESCORT": {
+              "value": 5
+            },
+            "RTB": {
+              "value": 6
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -161546,6 +161623,44 @@
           "description": "Selected weapon station index on the acting unit (-1 = automatic / primary).",
           "x-flatbuffer-type": "int16",
           "x-flatbuffer-default": "-1"
+        },
+        "ROE_POSTURE": {
+          "$ref": "#/definitions/ordTacticalStance",
+          "description": "Orthogonal rules-of-engagement firing posture (HOLD_FIRE vs DEFENSIVE vs AGGRESSIVE) independent of movement stance.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "HOLD_FIRE": {
+              "value": 1
+            },
+            "DEFENSIVE": {
+              "value": 2
+            },
+            "AGGRESSIVE": {
+              "value": 3
+            },
+            "DIRECT_CONTROL": {
+              "value": 4
+            },
+            "ESCORT": {
+              "value": 5
+            },
+            "RTB": {
+              "value": 6
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "REPAIR_TIER": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Requested physical repair tier (0 = auto/unspecified, 1 = R1 self jury-rig, 2 = R2 field service/sapper, 3 = R3 depot overhaul).",
+          "x-flatbuffer-type": "ubyte",
+          "x-flatbuffer-default": "0"
         }
       },
       "additionalProperties": false
@@ -161657,6 +161772,18 @@
             "UNIT_FIRE_MISSION": {
               "value": 15,
               "description": "Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command."
+            },
+            "UNIT_REPAIR": {
+              "value": 16,
+              "description": "Tactical field or depot unit repair command."
+            },
+            "UNIT_TOW": {
+              "value": 17,
+              "description": "Tactical unit recovery or towing command."
+            },
+            "DIRECT_IMPACT_HIT": {
+              "value": 18,
+              "description": "Direct kinetic projectile or warhead impact hit event."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -169427,6 +169554,39 @@
           "description": "When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.",
           "x-flatbuffer-type": "bool",
           "x-flatbuffer-default": "true"
+        },
+        "FCS_MODE": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Active fire-control computer tier ($FCS FCSMode enum ordinal; 0 = OFF/manual).",
+          "x-flatbuffer-type": "ubyte",
+          "x-flatbuffer-default": "0"
+        },
+        "STABILIZER_ENABLED": {
+          "type": "boolean",
+          "description": "True when 2-axis horizon gun stabilization is engaged.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "RWS_POINT_DEFENSE": {
+          "type": "boolean",
+          "description": "True when unselected secondary RWS/point-defense mount may autonomously engage threats.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "DESIGNATED_TARGET_ID": {
+          "type": "string",
+          "description": "Canonical entity ID of the operator-designated fire-control target (empty if none).",
+          "x-flatbuffer-type": "string"
+        },
+        "ACTIVE_WEAPON_INDEX": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Zero-based index of the operator's currently selected weapon mount (-1 if none).",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "0"
         }
       },
       "additionalProperties": false
@@ -169757,6 +169917,30 @@
           "$ref": "#/definitions/PVSOceanState",
           "description": "Deterministic ocean sea-state summary for splashdown buoyancy solvers.",
           "x-flatbuffer-type": "PVSOceanState"
+        },
+        "MOBILITY_SCALE": {
+          "type": "number",
+          "description": "Live mobility authority scale from $DMG [0..1] (1.0 = nominal).",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "1.0"
+        },
+        "FIREPOWER_SCALE": {
+          "type": "number",
+          "description": "Live weapon slew/reload authority scale from $DMG [0..1] (1.0 = nominal).",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "1.0"
+        },
+        "SENSOR_SCALE": {
+          "type": "number",
+          "description": "Live sensor/FCS authority scale from $DMG [0..1] (1.0 = nominal).",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "1.0"
+        },
+        "POWER_SCALE": {
+          "type": "number",
+          "description": "Live electrical power/capacitor authority scale from $DMG [0..1] (1.0 = nominal).",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "1.0"
         }
       },
       "additionalProperties": false
@@ -171079,6 +171263,18 @@
         "COMPENSATOR_EXHAUST_SPEED_M_S": {
           "type": "number",
           "description": "Exhaust speed of a gas-driven recoil compensator jet, m/s.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PROJECTILE_MASS_KG": {
+          "type": "number",
+          "description": "Mass of a single fired projectile or penetrator, kg (NaN when not stated).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RECOIL_IMPULSE_N_S": {
+          "type": "number",
+          "description": "Recoil impulse imparted to the vehicle per shot, N*s (NaN when not stated).",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
         }
@@ -214257,6 +214453,12 @@
           "$ref": "#/definitions/WPNDirectedEnergyParams",
           "description": "Optional directed-energy (HEL / HPM) emitter and engagement parameters.",
           "x-flatbuffer-type": "WPNDirectedEnergyParams"
+        },
+        "RECOIL_IMPULSE_NS": {
+          "type": "number",
+          "description": "Recoil impulse imparted to the mounting platform per shot, N*s (NaN when not stated).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false

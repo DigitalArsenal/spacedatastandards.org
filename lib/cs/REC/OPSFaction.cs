@@ -54,6 +54,8 @@ public struct OPSFaction : IFlatbufferObject
   /// Members and roles authorized in this faction.
   public OPSMemberRole? MEMBERS(int j) { int o = __p.__offset(14); return o != 0 ? (OPSMemberRole?)(new OPSMemberRole()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int MEMBERSLength { get { int o = __p.__offset(14); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// AI tactical difficulty tier for non-player faction units (0=Recruit, 1=Regular, 2=Veteran, 3=Ace; physics identical).
+  public byte AI_DIFFICULTY { get { int o = __p.__offset(16); return o != 0 ? __p.bb.Get(o + __p.bb_pos) : (byte)1; } }
 
   public static Offset<OPSFaction> CreateOPSFaction(FlatBufferBuilder builder,
       StringOffset FACTION_IDOffset = default(StringOffset),
@@ -61,18 +63,20 @@ public struct OPSFaction : IFlatbufferObject
       opsFactionSide SIDE = opsFactionSide.UNSPECIFIED,
       StringOffset COMPARTMENT_ROOM_IDOffset = default(StringOffset),
       StringOffset BELIEF_TOPICOffset = default(StringOffset),
-      VectorOffset MEMBERSOffset = default(VectorOffset)) {
-    builder.StartTable(6);
+      VectorOffset MEMBERSOffset = default(VectorOffset),
+      byte AI_DIFFICULTY = 1) {
+    builder.StartTable(7);
     OPSFaction.AddMEMBERS(builder, MEMBERSOffset);
     OPSFaction.AddBELIEF_TOPIC(builder, BELIEF_TOPICOffset);
     OPSFaction.AddCOMPARTMENT_ROOM_ID(builder, COMPARTMENT_ROOM_IDOffset);
     OPSFaction.AddNAME(builder, NAMEOffset);
     OPSFaction.AddFACTION_ID(builder, FACTION_IDOffset);
+    OPSFaction.AddAI_DIFFICULTY(builder, AI_DIFFICULTY);
     OPSFaction.AddSIDE(builder, SIDE);
     return OPSFaction.EndOPSFaction(builder);
   }
 
-  public static void StartOPSFaction(FlatBufferBuilder builder) { builder.StartTable(6); }
+  public static void StartOPSFaction(FlatBufferBuilder builder) { builder.StartTable(7); }
   public static void AddFACTION_ID(FlatBufferBuilder builder, StringOffset FACTION_IDOffset) { builder.AddOffset(0, FACTION_IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddSIDE(FlatBufferBuilder builder, opsFactionSide SIDE) { builder.AddSbyte(2, (sbyte)SIDE, 0); }
@@ -84,6 +88,7 @@ public struct OPSFaction : IFlatbufferObject
   public static VectorOffset CreateMEMBERSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<OPSMemberRole>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateMEMBERSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<OPSMemberRole>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartMEMBERSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddAI_DIFFICULTY(FlatBufferBuilder builder, byte AI_DIFFICULTY) { builder.AddByte(6, AI_DIFFICULTY, 1); }
   public static Offset<OPSFaction> EndOPSFaction(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // FACTION_ID
@@ -102,6 +107,7 @@ public struct OPSFaction : IFlatbufferObject
     _o.BELIEF_TOPIC = this.BELIEF_TOPIC;
     _o.MEMBERS = new List<OPSMemberRoleT>();
     for (var _j = 0; _j < this.MEMBERSLength; ++_j) {_o.MEMBERS.Add(this.MEMBERS(_j).HasValue ? this.MEMBERS(_j).Value.UnPack() : null);}
+    _o.AI_DIFFICULTY = this.AI_DIFFICULTY;
   }
   public static Offset<OPSFaction> Pack(FlatBufferBuilder builder, OPSFactionT _o) {
     if (_o == null) return default(Offset<OPSFaction>);
@@ -122,7 +128,8 @@ public struct OPSFaction : IFlatbufferObject
       _o.SIDE,
       _COMPARTMENT_ROOM_ID,
       _BELIEF_TOPIC,
-      _MEMBERS);
+      _MEMBERS,
+      _o.AI_DIFFICULTY);
   }
 }
 
@@ -134,6 +141,7 @@ public class OPSFactionT
   public string COMPARTMENT_ROOM_ID { get; set; }
   public string BELIEF_TOPIC { get; set; }
   public List<OPSMemberRoleT> MEMBERS { get; set; }
+  public byte AI_DIFFICULTY { get; set; }
 
   public OPSFactionT() {
     this.FACTION_ID = null;
@@ -142,6 +150,7 @@ public class OPSFactionT
     this.COMPARTMENT_ROOM_ID = null;
     this.BELIEF_TOPIC = null;
     this.MEMBERS = null;
+    this.AI_DIFFICULTY = 1;
   }
 }
 
@@ -157,6 +166,7 @@ static public class OPSFactionVerify
       && verifier.VerifyString(tablePos, 10 /*COMPARTMENT_ROOM_ID*/, false)
       && verifier.VerifyString(tablePos, 12 /*BELIEF_TOPIC*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 14 /*MEMBERS*/, OPSMemberRoleVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 16 /*AI_DIFFICULTY*/, 1 /*byte*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

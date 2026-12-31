@@ -80,6 +80,10 @@
         "DETAIL" : {
                 "type" : "string",
                 "description" : "Human-readable status detail."
+              },
+        "GRACE_WINDOW_S" : {
+                "type" : "number",
+                "description" : "Optional continuity interruption grace window before objective failure, seconds (NaN = immediate)."
               }
       },
       "additionalProperties" : false
@@ -135,6 +139,10 @@
         "MEMBERS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/OPSMemberRole"},
                 "description" : "Members and roles authorized in this faction."
+              },
+        "AI_DIFFICULTY" : {
+                "type" : "integer", "minimum" : 0, "maximum" :255,
+                "description" : "AI tactical difficulty tier for non-player faction units (0=Recruit, 1=Regular, 2=Veteran, 3=Ace; physics identical)."
               }
       },
       "required" : ["FACTION_ID"],

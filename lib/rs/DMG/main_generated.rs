@@ -7,11 +7,11 @@ extern crate alloc;
 pub const ENUM_MIN_MODULE_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_MODULE_TYPE: i8 = 55;
+pub const ENUM_MAX_MODULE_TYPE: i8 = 57;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_MODULE_TYPE: [ModuleType; 56] = [
+pub const ENUM_VALUES_MODULE_TYPE: [ModuleType; 58] = [
     ModuleType::ENGINE,
     ModuleType::TRANSMISSION,
     ModuleType::FUEL_TANK,
@@ -68,6 +68,8 @@ pub const ENUM_VALUES_MODULE_TYPE: [ModuleType; 56] = [
     ModuleType::SILO_DOOR,
     ModuleType::REVETMENT,
     ModuleType::HARDENED_BUNKER,
+    ModuleType::AIRLOCK,
+    ModuleType::FUEL_UMBILICAL,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -132,9 +134,11 @@ impl ModuleType {
     pub const SILO_DOOR: Self = Self(53);
     pub const REVETMENT: Self = Self(54);
     pub const HARDENED_BUNKER: Self = Self(55);
+    pub const AIRLOCK: Self = Self(56);
+    pub const FUEL_UMBILICAL: Self = Self(57);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 55;
+    pub const ENUM_MAX: i8 = 57;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::ENGINE,
         Self::TRANSMISSION,
@@ -192,6 +196,8 @@ impl ModuleType {
         Self::SILO_DOOR,
         Self::REVETMENT,
         Self::HARDENED_BUNKER,
+        Self::AIRLOCK,
+        Self::FUEL_UMBILICAL,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -253,6 +259,8 @@ impl ModuleType {
             Self::SILO_DOOR => Some("SILO_DOOR"),
             Self::REVETMENT => Some("REVETMENT"),
             Self::HARDENED_BUNKER => Some("HARDENED_BUNKER"),
+            Self::AIRLOCK => Some("AIRLOCK"),
+            Self::FUEL_UMBILICAL => Some("FUEL_UMBILICAL"),
             _ => None,
         }
     }
@@ -1765,6 +1773,8 @@ impl<'a> DMG<'a> {
     pub const VT_SUBSYSTEMS: ::flatbuffers::VOffsetT = 46;
     pub const VT_BLAST_EVENT_CID: ::flatbuffers::VOffsetT = 48;
     pub const VT_BUILDING_DEFORMATIONS: ::flatbuffers::VOffsetT = 50;
+    pub const VT_REPAIR_KITS_REMAINING: ::flatbuffers::VOffsetT = 52;
+    pub const VT_REPAIR_PROGRESS_FRAC: ::flatbuffers::VOffsetT = 54;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1777,6 +1787,7 @@ impl<'a> DMG<'a> {
         args: &'args DMGArgs<'args>
     ) -> ::flatbuffers::WIPOffset<DMG<'bldr>> {
         let mut builder = DMGBuilder::new(_fbb);
+        builder.add_REPAIR_PROGRESS_FRAC(args.REPAIR_PROGRESS_FRAC);
         if let Some(x) = args.BUILDING_DEFORMATIONS { builder.add_BUILDING_DEFORMATIONS(x); }
         if let Some(x) = args.BLAST_EVENT_CID { builder.add_BLAST_EVENT_CID(x); }
         if let Some(x) = args.SUBSYSTEMS { builder.add_SUBSYSTEMS(x); }
@@ -1791,6 +1802,7 @@ impl<'a> DMG<'a> {
         builder.add_FIREPOWER(args.FIREPOWER);
         builder.add_MOBILITY(args.MOBILITY);
         builder.add_OVERALL_HEALTH(args.OVERALL_HEALTH);
+        builder.add_REPAIR_KITS_REMAINING(args.REPAIR_KITS_REMAINING);
         builder.add_CREW_WOUNDED(args.CREW_WOUNDED);
         builder.add_CREW_ALIVE(args.CREW_ALIVE);
         builder.add_REPAIR_ACTIVE(args.REPAIR_ACTIVE);
@@ -1847,6 +1859,8 @@ impl<'a> DMG<'a> {
         let BUILDING_DEFORMATIONS = self.BUILDING_DEFORMATIONS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let REPAIR_KITS_REMAINING = self.REPAIR_KITS_REMAINING();
+        let REPAIR_PROGRESS_FRAC = self.REPAIR_PROGRESS_FRAC();
         DMGT {
             OVERALL_HEALTH,
             MOBILITY,
@@ -1872,6 +1886,8 @@ impl<'a> DMG<'a> {
             SUBSYSTEMS,
             BLAST_EVENT_CID,
             BUILDING_DEFORMATIONS,
+            REPAIR_KITS_REMAINING,
+            REPAIR_PROGRESS_FRAC,
         }
     }
 
@@ -2074,6 +2090,24 @@ impl<'a> DMG<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<DMGBuildingDeformation>>>>(DMG::VT_BUILDING_DEFORMATIONS, None)}
     }
+
+    /// Remaining onboard field jury-rig repair kits (0..255).
+    #[inline]
+    pub fn REPAIR_KITS_REMAINING(&self) -> u8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u8>(DMG::VT_REPAIR_KITS_REMAINING, Some(0)).unwrap()}
+    }
+
+    /// Fractional progress [0..1] of an active R1/R2/R3 repair operation (NaN when idle).
+    #[inline]
+    pub fn REPAIR_PROGRESS_FRAC(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(DMG::VT_REPAIR_PROGRESS_FRAC, Some(f32::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for DMG<'_> {
@@ -2106,6 +2140,8 @@ impl ::flatbuffers::Verifiable for DMG<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<DMGSubsystemState>>>>("SUBSYSTEMS", Self::VT_SUBSYSTEMS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BLAST_EVENT_CID", Self::VT_BLAST_EVENT_CID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<DMGBuildingDeformation>>>>("BUILDING_DEFORMATIONS", Self::VT_BUILDING_DEFORMATIONS, false)?
+            .visit_field::<u8>("REPAIR_KITS_REMAINING", Self::VT_REPAIR_KITS_REMAINING, false)?
+            .visit_field::<f32>("REPAIR_PROGRESS_FRAC", Self::VT_REPAIR_PROGRESS_FRAC, false)?
             .finish();
         Ok(())
     }
@@ -2136,6 +2172,8 @@ pub struct DMGArgs<'a> {
     pub SUBSYSTEMS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<DMGSubsystemState<'a>>>>>,
     pub BLAST_EVENT_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub BUILDING_DEFORMATIONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<DMGBuildingDeformation<'a>>>>>,
+    pub REPAIR_KITS_REMAINING: u8,
+    pub REPAIR_PROGRESS_FRAC: f32,
 }
 
 impl<'a> Default for DMGArgs<'a> {
@@ -2166,6 +2204,8 @@ impl<'a> Default for DMGArgs<'a> {
             SUBSYSTEMS: None,
             BLAST_EVENT_CID: None,
             BUILDING_DEFORMATIONS: None,
+            REPAIR_KITS_REMAINING: 0,
+            REPAIR_PROGRESS_FRAC: f32::NAN,
         }
     }
 }
@@ -2297,6 +2337,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> DMGBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_REPAIR_KITS_REMAINING(&mut self, REPAIR_KITS_REMAINING: u8) {
+        self.fbb_.push_slot::<u8>(DMG::VT_REPAIR_KITS_REMAINING, REPAIR_KITS_REMAINING, 0);
+    }
+
+    #[inline]
+    pub fn add_REPAIR_PROGRESS_FRAC(&mut self, REPAIR_PROGRESS_FRAC: f32) {
+        self.fbb_.push_slot::<f32>(DMG::VT_REPAIR_PROGRESS_FRAC, REPAIR_PROGRESS_FRAC, f32::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> DMGBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         DMGBuilder {
@@ -2339,6 +2389,8 @@ impl ::core::fmt::Debug for DMG<'_> {
         ds.field("SUBSYSTEMS", &self.SUBSYSTEMS());
         ds.field("BLAST_EVENT_CID", &self.BLAST_EVENT_CID());
         ds.field("BUILDING_DEFORMATIONS", &self.BUILDING_DEFORMATIONS());
+        ds.field("REPAIR_KITS_REMAINING", &self.REPAIR_KITS_REMAINING());
+        ds.field("REPAIR_PROGRESS_FRAC", &self.REPAIR_PROGRESS_FRAC());
         ds.finish()
     }
 }
@@ -2370,6 +2422,8 @@ pub struct DMGT {
     pub SUBSYSTEMS: Option<alloc::vec::Vec<DMGSubsystemStateT>>,
     pub BLAST_EVENT_CID: Option<alloc::string::String>,
     pub BUILDING_DEFORMATIONS: Option<alloc::vec::Vec<DMGBuildingDeformationT>>,
+    pub REPAIR_KITS_REMAINING: u8,
+    pub REPAIR_PROGRESS_FRAC: f32,
 }
 
 impl Default for DMGT {
@@ -2399,6 +2453,8 @@ impl Default for DMGT {
             SUBSYSTEMS: None,
             BLAST_EVENT_CID: None,
             BUILDING_DEFORMATIONS: None,
+            REPAIR_KITS_REMAINING: 0,
+            REPAIR_PROGRESS_FRAC: f32::NAN,
         }
     }
 }
@@ -2450,6 +2506,8 @@ impl DMGT {
         let BUILDING_DEFORMATIONS = self.BUILDING_DEFORMATIONS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let REPAIR_KITS_REMAINING = self.REPAIR_KITS_REMAINING;
+        let REPAIR_PROGRESS_FRAC = self.REPAIR_PROGRESS_FRAC;
         DMG::create(_fbb, &DMGArgs{
             OVERALL_HEALTH,
             MOBILITY,
@@ -2475,6 +2533,8 @@ impl DMGT {
             SUBSYSTEMS,
             BLAST_EVENT_CID,
             BUILDING_DEFORMATIONS,
+            REPAIR_KITS_REMAINING,
+            REPAIR_PROGRESS_FRAC,
         })
     }
 }

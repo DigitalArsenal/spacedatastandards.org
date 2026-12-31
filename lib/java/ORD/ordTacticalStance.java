@@ -11,8 +11,10 @@ public final class ordTacticalStance {
   public static final byte DEFENSIVE = 2;
   public static final byte AGGRESSIVE = 3;
   public static final byte DIRECT_CONTROL = 4;
+  public static final byte ESCORT = 5;
+  public static final byte RTB = 6;
 
-  public static final String[] names = { "UNSPECIFIED", "HOLD_FIRE", "DEFENSIVE", "AGGRESSIVE", "DIRECT_CONTROL", };
+  public static final String[] names = { "UNSPECIFIED", "HOLD_FIRE", "DEFENSIVE", "AGGRESSIVE", "DIRECT_CONTROL", "ESCORT", "RTB", };
 
   public static String name(int e) { return names[e]; }
 }

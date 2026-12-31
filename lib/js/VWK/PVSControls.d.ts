@@ -136,6 +136,27 @@ export declare class PVSControls implements flatbuffers.IUnpackableObject<PVSCon
      * When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
      */
     RECOIL_COMPENSATOR_SECONDARY(): boolean;
+    /**
+     * Active fire-control computer tier ($FCS FCSMode enum ordinal; 0 = OFF/manual).
+     */
+    FCS_MODE(): number;
+    /**
+     * True when 2-axis horizon gun stabilization is engaged.
+     */
+    STABILIZER_ENABLED(): boolean;
+    /**
+     * True when unselected secondary RWS/point-defense mount may autonomously engage threats.
+     */
+    RWS_POINT_DEFENSE(): boolean;
+    /**
+     * Canonical entity ID of the operator-designated fire-control target (empty if none).
+     */
+    DESIGNATED_TARGET_ID(): string | null;
+    DESIGNATED_TARGET_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Zero-based index of the operator's currently selected weapon mount (-1 if none).
+     */
+    ACTIVE_WEAPON_INDEX(): number;
     static startPVSControls(builder: flatbuffers.Builder): void;
     static addPitch(builder: flatbuffers.Builder, PITCH: number): void;
     static addRoll(builder: flatbuffers.Builder, ROLL: number): void;
@@ -176,6 +197,11 @@ export declare class PVSControls implements flatbuffers.IUnpackableObject<PVSCon
     static addGridFinGain(builder: flatbuffers.Builder, GRID_FIN_GAIN: number): void;
     static addRecoilCompensatorPrimary(builder: flatbuffers.Builder, RECOIL_COMPENSATOR_PRIMARY: boolean): void;
     static addRecoilCompensatorSecondary(builder: flatbuffers.Builder, RECOIL_COMPENSATOR_SECONDARY: boolean): void;
+    static addFcsMode(builder: flatbuffers.Builder, FCS_MODE: number): void;
+    static addStabilizerEnabled(builder: flatbuffers.Builder, STABILIZER_ENABLED: boolean): void;
+    static addRwsPointDefense(builder: flatbuffers.Builder, RWS_POINT_DEFENSE: boolean): void;
+    static addDesignatedTargetId(builder: flatbuffers.Builder, DESIGNATED_TARGET_IDOffset: flatbuffers.Offset): void;
+    static addActiveWeaponIndex(builder: flatbuffers.Builder, ACTIVE_WEAPON_INDEX: number): void;
     static endPVSControls(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): PVSControlsT;
     unpackTo(_o: PVSControlsT): void;
@@ -214,7 +240,12 @@ export declare class PVSControlsT implements flatbuffers.IGeneratedObject {
     GRID_FIN_GAIN: number;
     RECOIL_COMPENSATOR_PRIMARY: boolean;
     RECOIL_COMPENSATOR_SECONDARY: boolean;
-    constructor(PITCH?: number, ROLL?: number, YAW?: number, PITCH_TRIM?: number, THROTTLE?: number, ENGINE_THROTTLES?: (number)[], BOOST?: boolean, STEERING?: number, DRIVE?: number, BRAKE_LEFT?: number, BRAKE_RIGHT?: number, PARKING_BRAKE?: boolean, FLAPS?: number, GEAR_DOWN?: boolean, SPEED_BRAKE?: number, TRANSLATION?: PVSVectorT | null, ASSIST?: pvsAssist, TARGET_NAIF_ID?: number, TURRET_YAW_RATE?: number, TURRET_PITCH_RATE?: number, TURRET_YAW_RAD?: number, TURRET_PITCH_RAD?: number, FIRE_PRIMARY?: boolean, FIRE_SECONDARY?: boolean, STAGE_TRIGGER?: boolean, ABORT_TRIGGER?: boolean, RELEASE_CLAMPS?: boolean, DEPLOY_CHUTES?: boolean, RCS_ENABLED?: boolean, ACTION_GROUP_MASK?: number, GRID_FIN_GAIN?: number, RECOIL_COMPENSATOR_PRIMARY?: boolean, RECOIL_COMPENSATOR_SECONDARY?: boolean);
+    FCS_MODE: number;
+    STABILIZER_ENABLED: boolean;
+    RWS_POINT_DEFENSE: boolean;
+    DESIGNATED_TARGET_ID: string | Uint8Array | null;
+    ACTIVE_WEAPON_INDEX: number;
+    constructor(PITCH?: number, ROLL?: number, YAW?: number, PITCH_TRIM?: number, THROTTLE?: number, ENGINE_THROTTLES?: (number)[], BOOST?: boolean, STEERING?: number, DRIVE?: number, BRAKE_LEFT?: number, BRAKE_RIGHT?: number, PARKING_BRAKE?: boolean, FLAPS?: number, GEAR_DOWN?: boolean, SPEED_BRAKE?: number, TRANSLATION?: PVSVectorT | null, ASSIST?: pvsAssist, TARGET_NAIF_ID?: number, TURRET_YAW_RATE?: number, TURRET_PITCH_RATE?: number, TURRET_YAW_RAD?: number, TURRET_PITCH_RAD?: number, FIRE_PRIMARY?: boolean, FIRE_SECONDARY?: boolean, STAGE_TRIGGER?: boolean, ABORT_TRIGGER?: boolean, RELEASE_CLAMPS?: boolean, DEPLOY_CHUTES?: boolean, RCS_ENABLED?: boolean, ACTION_GROUP_MASK?: number, GRID_FIN_GAIN?: number, RECOIL_COMPENSATOR_PRIMARY?: boolean, RECOIL_COMPENSATOR_SECONDARY?: boolean, FCS_MODE?: number, STABILIZER_ENABLED?: boolean, RWS_POINT_DEFENSE?: boolean, DESIGNATED_TARGET_ID?: string | Uint8Array | null, ACTIVE_WEAPON_INDEX?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PVSControls.d.ts.map

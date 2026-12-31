@@ -312,8 +312,96 @@ func (rcv *PVSInput) Ocean(obj *PVSOceanState) *PVSOceanState {
 }
 
 /// Deterministic ocean sea-state summary for splashdown buoyancy solvers.
+/// Live mobility authority scale from $DMG [0..1] (1.0 = nominal).
+func (rcv *PVSInput) MOBILITY_SCALE() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return 1.0
+}
+
+func (rcv *PVSInput) MobilityScale() float32 {
+	return rcv.MOBILITY_SCALE()
+}
+
+/// Live mobility authority scale from $DMG [0..1] (1.0 = nominal).
+func (rcv *PVSInput) MutateMOBILITY_SCALE(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(28, n)
+}
+
+func (rcv *PVSInput) MutateMobilityScale(n float32) bool {
+	return rcv.MutateMOBILITY_SCALE(n)
+}
+
+/// Live weapon slew/reload authority scale from $DMG [0..1] (1.0 = nominal).
+func (rcv *PVSInput) FIREPOWER_SCALE() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return 1.0
+}
+
+func (rcv *PVSInput) FirepowerScale() float32 {
+	return rcv.FIREPOWER_SCALE()
+}
+
+/// Live weapon slew/reload authority scale from $DMG [0..1] (1.0 = nominal).
+func (rcv *PVSInput) MutateFIREPOWER_SCALE(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(30, n)
+}
+
+func (rcv *PVSInput) MutateFirepowerScale(n float32) bool {
+	return rcv.MutateFIREPOWER_SCALE(n)
+}
+
+/// Live sensor/FCS authority scale from $DMG [0..1] (1.0 = nominal).
+func (rcv *PVSInput) SENSOR_SCALE() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return 1.0
+}
+
+func (rcv *PVSInput) SensorScale() float32 {
+	return rcv.SENSOR_SCALE()
+}
+
+/// Live sensor/FCS authority scale from $DMG [0..1] (1.0 = nominal).
+func (rcv *PVSInput) MutateSENSOR_SCALE(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(32, n)
+}
+
+func (rcv *PVSInput) MutateSensorScale(n float32) bool {
+	return rcv.MutateSENSOR_SCALE(n)
+}
+
+/// Live electrical power/capacitor authority scale from $DMG [0..1] (1.0 = nominal).
+func (rcv *PVSInput) POWER_SCALE() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return 1.0
+}
+
+func (rcv *PVSInput) PowerScale() float32 {
+	return rcv.POWER_SCALE()
+}
+
+/// Live electrical power/capacitor authority scale from $DMG [0..1] (1.0 = nominal).
+func (rcv *PVSInput) MutatePOWER_SCALE(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(34, n)
+}
+
+func (rcv *PVSInput) MutatePowerScale(n float32) bool {
+	return rcv.MutatePOWER_SCALE(n)
+}
+
 func PVSInputStart(builder *flatbuffers.Builder) {
-	builder.StartObject(12)
+	builder.StartObject(16)
 }
 func PVSInputAddSTART(builder *flatbuffers.Builder, START flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(START), 0)
@@ -392,6 +480,30 @@ func PVSInputAddOCEAN(builder *flatbuffers.Builder, OCEAN flatbuffers.UOffsetT) 
 }
 func PVSInputAddOcean(builder *flatbuffers.Builder, OCEAN flatbuffers.UOffsetT) {
 	PVSInputAddOCEAN(builder, OCEAN)
+}
+func PVSInputAddMOBILITY_SCALE(builder *flatbuffers.Builder, MOBILITY_SCALE float32) {
+	builder.PrependFloat32Slot(12, MOBILITY_SCALE, 1.0)
+}
+func PVSInputAddMobilityScale(builder *flatbuffers.Builder, MOBILITY_SCALE float32) {
+	PVSInputAddMOBILITY_SCALE(builder, MOBILITY_SCALE)
+}
+func PVSInputAddFIREPOWER_SCALE(builder *flatbuffers.Builder, FIREPOWER_SCALE float32) {
+	builder.PrependFloat32Slot(13, FIREPOWER_SCALE, 1.0)
+}
+func PVSInputAddFirepowerScale(builder *flatbuffers.Builder, FIREPOWER_SCALE float32) {
+	PVSInputAddFIREPOWER_SCALE(builder, FIREPOWER_SCALE)
+}
+func PVSInputAddSENSOR_SCALE(builder *flatbuffers.Builder, SENSOR_SCALE float32) {
+	builder.PrependFloat32Slot(14, SENSOR_SCALE, 1.0)
+}
+func PVSInputAddSensorScale(builder *flatbuffers.Builder, SENSOR_SCALE float32) {
+	PVSInputAddSENSOR_SCALE(builder, SENSOR_SCALE)
+}
+func PVSInputAddPOWER_SCALE(builder *flatbuffers.Builder, POWER_SCALE float32) {
+	builder.PrependFloat32Slot(15, POWER_SCALE, 1.0)
+}
+func PVSInputAddPowerScale(builder *flatbuffers.Builder, POWER_SCALE float32) {
+	PVSInputAddPOWER_SCALE(builder, POWER_SCALE)
 }
 func PVSInputEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

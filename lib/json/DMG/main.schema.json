@@ -7,7 +7,7 @@
     },
     "ModuleType" : {
       "type" : "string",
-      "enum": ["ENGINE", "TRANSMISSION", "FUEL_TANK", "AMMO_RACK", "AMMO_FIRST_STAGE", "GUN_BREECH", "GUN_BARREL", "TURRET_RING", "TURRET_DRIVE", "TRACKS", "WHEELS", "SUSPENSION", "DRIVER_PORT", "OPTICS_GUNNER", "OPTICS_COMMANDER", "FCS", "RADIO", "HYDRAULICS", "AUTOLOADER", "ERA_BLOCK", "RADAR", "WING_LEFT", "WING_RIGHT", "TAIL", "AILERON_LEFT", "AILERON_RIGHT", "ELEVATOR", "RUDDER", "LANDING_GEAR", "MAIN_ROTOR", "TAIL_ROTOR", "PROPELLER", "BRIDGE", "MAGAZINE", "SPACECRAFT_BUS", "SOLAR_ARRAY", "BATTERY_EPS", "PROPULSION_THRUSTER", "ADCS_REACTION_WHEEL", "STAR_TRACKER", "PAYLOAD_EO_IR", "PAYLOAD_SAR", "PAYLOAD_RF", "TTC_TRANSPONDER", "THERMAL_LOUVER", "STRUCTURAL_PIER", "STRUCTURAL_SPAN", "STRUCTURAL_GIRDER", "BUILDING_ROOF", "BUILDING_FACADE", "BUILDING_CORE", "BUILDING_FOUNDATION", "RUNWAY_SURFACE", "SILO_DOOR", "REVETMENT", "HARDENED_BUNKER"]
+      "enum": ["ENGINE", "TRANSMISSION", "FUEL_TANK", "AMMO_RACK", "AMMO_FIRST_STAGE", "GUN_BREECH", "GUN_BARREL", "TURRET_RING", "TURRET_DRIVE", "TRACKS", "WHEELS", "SUSPENSION", "DRIVER_PORT", "OPTICS_GUNNER", "OPTICS_COMMANDER", "FCS", "RADIO", "HYDRAULICS", "AUTOLOADER", "ERA_BLOCK", "RADAR", "WING_LEFT", "WING_RIGHT", "TAIL", "AILERON_LEFT", "AILERON_RIGHT", "ELEVATOR", "RUDDER", "LANDING_GEAR", "MAIN_ROTOR", "TAIL_ROTOR", "PROPELLER", "BRIDGE", "MAGAZINE", "SPACECRAFT_BUS", "SOLAR_ARRAY", "BATTERY_EPS", "PROPULSION_THRUSTER", "ADCS_REACTION_WHEEL", "STAR_TRACKER", "PAYLOAD_EO_IR", "PAYLOAD_SAR", "PAYLOAD_RF", "TTC_TRANSPONDER", "THERMAL_LOUVER", "STRUCTURAL_PIER", "STRUCTURAL_SPAN", "STRUCTURAL_GIRDER", "BUILDING_ROOF", "BUILDING_FACADE", "BUILDING_CORE", "BUILDING_FOUNDATION", "RUNWAY_SURFACE", "SILO_DOOR", "REVETMENT", "HARDENED_BUNKER", "AIRLOCK", "FUEL_UMBILICAL"]
     },
     "ModuleState" : {
       "type" : "string",
@@ -419,6 +419,14 @@
         "BUILDING_DEFORMATIONS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/DMGBuildingDeformation"},
                 "description" : "Per-building and per-structure physical deformation states for terrain/RealityEdge rendering."
+              },
+        "REPAIR_KITS_REMAINING" : {
+                "type" : "integer", "minimum" : 0, "maximum" :255,
+                "description" : "Remaining onboard field jury-rig repair kits (0..255)."
+              },
+        "REPAIR_PROGRESS_FRAC" : {
+                "type" : "number",
+                "description" : "Fractional progress [0..1] of an active R1/R2/R3 repair operation (NaN when idle)."
               }
       },
       "additionalProperties" : false

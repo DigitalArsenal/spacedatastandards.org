@@ -295,8 +295,50 @@ RECOIL_COMPENSATOR_SECONDARY():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : true;
 }
 
+/**
+ * Active fire-control computer tier ($FCS FCSMode enum ordinal; 0 = OFF/manual).
+ */
+FCS_MODE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : 0;
+}
+
+/**
+ * True when 2-axis horizon gun stabilization is engaged.
+ */
+STABILIZER_ENABLED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : true;
+}
+
+/**
+ * True when unselected secondary RWS/point-defense mount may autonomously engage threats.
+ */
+RWS_POINT_DEFENSE():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : true;
+}
+
+/**
+ * Canonical entity ID of the operator-designated fire-control target (empty if none).
+ */
+DESIGNATED_TARGET_ID():string|null
+DESIGNATED_TARGET_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+DESIGNATED_TARGET_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Zero-based index of the operator's currently selected weapon mount (-1 if none).
+ */
+ACTIVE_WEAPON_INDEX():number {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.readInt16(this.bb_pos + offset) : 0;
+}
+
 static startPVSControls(builder:flatbuffers.Builder) {
-  builder.startObject(33);
+  builder.startObject(38);
 }
 
 static addPitch(builder:flatbuffers.Builder, PITCH:number) {
@@ -448,6 +490,26 @@ static addRecoilCompensatorSecondary(builder:flatbuffers.Builder, RECOIL_COMPENS
   builder.addFieldInt8(32, +RECOIL_COMPENSATOR_SECONDARY, +true);
 }
 
+static addFcsMode(builder:flatbuffers.Builder, FCS_MODE:number) {
+  builder.addFieldInt8(33, FCS_MODE, 0);
+}
+
+static addStabilizerEnabled(builder:flatbuffers.Builder, STABILIZER_ENABLED:boolean) {
+  builder.addFieldInt8(34, +STABILIZER_ENABLED, +true);
+}
+
+static addRwsPointDefense(builder:flatbuffers.Builder, RWS_POINT_DEFENSE:boolean) {
+  builder.addFieldInt8(35, +RWS_POINT_DEFENSE, +true);
+}
+
+static addDesignatedTargetId(builder:flatbuffers.Builder, DESIGNATED_TARGET_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(36, DESIGNATED_TARGET_IDOffset, 0);
+}
+
+static addActiveWeaponIndex(builder:flatbuffers.Builder, ACTIVE_WEAPON_INDEX:number) {
+  builder.addFieldInt16(37, ACTIVE_WEAPON_INDEX, 0);
+}
+
 static endPVSControls(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -488,7 +550,12 @@ unpack(): PVSControlsT {
     this.ACTION_GROUP_MASK(),
     this.GRID_FIN_GAIN(),
     this.RECOIL_COMPENSATOR_PRIMARY(),
-    this.RECOIL_COMPENSATOR_SECONDARY()
+    this.RECOIL_COMPENSATOR_SECONDARY(),
+    this.FCS_MODE(),
+    this.STABILIZER_ENABLED(),
+    this.RWS_POINT_DEFENSE(),
+    this.DESIGNATED_TARGET_ID(),
+    this.ACTIVE_WEAPON_INDEX()
   );
 }
 
@@ -527,6 +594,11 @@ unpackTo(_o: PVSControlsT): void {
   _o.GRID_FIN_GAIN = this.GRID_FIN_GAIN();
   _o.RECOIL_COMPENSATOR_PRIMARY = this.RECOIL_COMPENSATOR_PRIMARY();
   _o.RECOIL_COMPENSATOR_SECONDARY = this.RECOIL_COMPENSATOR_SECONDARY();
+  _o.FCS_MODE = this.FCS_MODE();
+  _o.STABILIZER_ENABLED = this.STABILIZER_ENABLED();
+  _o.RWS_POINT_DEFENSE = this.RWS_POINT_DEFENSE();
+  _o.DESIGNATED_TARGET_ID = this.DESIGNATED_TARGET_ID();
+  _o.ACTIVE_WEAPON_INDEX = this.ACTIVE_WEAPON_INDEX();
 }
 }
 
@@ -564,12 +636,18 @@ constructor(
   public ACTION_GROUP_MASK: number = 0,
   public GRID_FIN_GAIN: number = NaN,
   public RECOIL_COMPENSATOR_PRIMARY: boolean = true,
-  public RECOIL_COMPENSATOR_SECONDARY: boolean = true
+  public RECOIL_COMPENSATOR_SECONDARY: boolean = true,
+  public FCS_MODE: number = 0,
+  public STABILIZER_ENABLED: boolean = true,
+  public RWS_POINT_DEFENSE: boolean = true,
+  public DESIGNATED_TARGET_ID: string|Uint8Array|null = null,
+  public ACTIVE_WEAPON_INDEX: number = 0
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ENGINE_THROTTLES = PVSControls.createEngineThrottlesVector(builder, this.ENGINE_THROTTLES);
+  const DESIGNATED_TARGET_ID = (this.DESIGNATED_TARGET_ID !== null ? builder.createString(this.DESIGNATED_TARGET_ID!) : 0);
 
   PVSControls.startPVSControls(builder);
   PVSControls.addPitch(builder, this.PITCH);
@@ -605,6 +683,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PVSControls.addGridFinGain(builder, this.GRID_FIN_GAIN);
   PVSControls.addRecoilCompensatorPrimary(builder, this.RECOIL_COMPENSATOR_PRIMARY);
   PVSControls.addRecoilCompensatorSecondary(builder, this.RECOIL_COMPENSATOR_SECONDARY);
+  PVSControls.addFcsMode(builder, this.FCS_MODE);
+  PVSControls.addStabilizerEnabled(builder, this.STABILIZER_ENABLED);
+  PVSControls.addRwsPointDefense(builder, this.RWS_POINT_DEFENSE);
+  PVSControls.addDesignatedTargetId(builder, DESIGNATED_TARGET_ID);
+  PVSControls.addActiveWeaponIndex(builder, this.ACTIVE_WEAPON_INDEX);
 
   return PVSControls.endPVSControls(builder);
 }

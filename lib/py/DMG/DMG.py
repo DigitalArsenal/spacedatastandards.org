@@ -261,8 +261,24 @@ class DMG(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
         return o == 0
 
+    # Remaining onboard field jury-rig repair kits (0..255).
+    # DMG
+    def REPAIR_KITS_REMAINING(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
+    # Fractional progress [0..1] of an active R1/R2/R3 repair operation (NaN when idle).
+    # DMG
+    def REPAIR_PROGRESS_FRAC(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
 def DMGStart(builder):
-    builder.StartObject(24)
+    builder.StartObject(26)
 
 def Start(builder):
     DMGStart(builder)
@@ -451,6 +467,18 @@ def DMGCreateBUILDING_DEFORMATIONSVector(builder, data):
 def CreateBUILDING_DEFORMATIONSVector(builder, data):
     return DMGCreateBUILDING_DEFORMATIONSVector(builder, data)
 
+def DMGAddREPAIR_KITS_REMAINING(builder, REPAIR_KITS_REMAINING):
+    builder.PrependUint8Slot(24, REPAIR_KITS_REMAINING, 0)
+
+def AddREPAIR_KITS_REMAINING(builder, REPAIR_KITS_REMAINING):
+    DMGAddREPAIR_KITS_REMAINING(builder, REPAIR_KITS_REMAINING)
+
+def DMGAddREPAIR_PROGRESS_FRAC(builder, REPAIR_PROGRESS_FRAC):
+    builder.PrependFloat32Slot(25, REPAIR_PROGRESS_FRAC, float('nan'))
+
+def AddREPAIR_PROGRESS_FRAC(builder, REPAIR_PROGRESS_FRAC):
+    DMGAddREPAIR_PROGRESS_FRAC(builder, REPAIR_PROGRESS_FRAC)
+
 def DMGEnd(builder):
     return builder.EndObject()
 
@@ -493,6 +521,8 @@ class DMGT(object):
         SUBSYSTEMS = None,
         BLAST_EVENT_CID = None,
         BUILDING_DEFORMATIONS = None,
+        REPAIR_KITS_REMAINING = 0,
+        REPAIR_PROGRESS_FRAC = float('nan'),
     ):
         self.OVERALL_HEALTH = OVERALL_HEALTH  # type: float
         self.MOBILITY = MOBILITY  # type: float
@@ -518,6 +548,8 @@ class DMGT(object):
         self.SUBSYSTEMS = SUBSYSTEMS  # type: Optional[List[DMGSubsystemState.DMGSubsystemStateT]]
         self.BLAST_EVENT_CID = BLAST_EVENT_CID  # type: Optional[str]
         self.BUILDING_DEFORMATIONS = BUILDING_DEFORMATIONS  # type: Optional[List[DMGBuildingDeformation.DMGBuildingDeformationT]]
+        self.REPAIR_KITS_REMAINING = REPAIR_KITS_REMAINING  # type: int
+        self.REPAIR_PROGRESS_FRAC = REPAIR_PROGRESS_FRAC  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -584,6 +616,8 @@ class DMGT(object):
                 else:
                     dMGBuildingDeformation_ = DMGBuildingDeformation.DMGBuildingDeformationT.InitFromObj(DMG.BUILDING_DEFORMATIONS(i))
                     self.BUILDING_DEFORMATIONS.append(dMGBuildingDeformation_)
+        self.REPAIR_KITS_REMAINING = DMG.REPAIR_KITS_REMAINING()
+        self.REPAIR_PROGRESS_FRAC = DMG.REPAIR_PROGRESS_FRAC()
 
     # DMGT
     def Pack(self, builder):
@@ -657,5 +691,7 @@ class DMGT(object):
             DMGAddBLAST_EVENT_CID(builder, BLAST_EVENT_CID)
         if self.BUILDING_DEFORMATIONS is not None:
             DMGAddBUILDING_DEFORMATIONS(builder, BUILDING_DEFORMATIONS)
+        DMGAddREPAIR_KITS_REMAINING(builder, self.REPAIR_KITS_REMAINING)
+        DMGAddREPAIR_PROGRESS_FRAC(builder, self.REPAIR_PROGRESS_FRAC)
         DMG = DMGEnd(builder)
         return DMG

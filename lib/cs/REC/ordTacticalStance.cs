@@ -10,4 +10,6 @@ public enum ordTacticalStance : sbyte
   DEFENSIVE = 2,
   AGGRESSIVE = 3,
   DIRECT_CONTROL = 4,
+  ESCORT = 5,
+  RTB = 6,
 };

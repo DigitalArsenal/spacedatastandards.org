@@ -264,6 +264,10 @@
         "DIRECTED_ENERGY_PARAMS" : {
                 "$ref" : "#/definitions/WPNDirectedEnergyParams",
                 "description" : "Optional directed-energy (HEL / HPM) emitter and engagement parameters."
+              },
+        "RECOIL_IMPULSE_NS" : {
+                "type" : "number",
+                "description" : "Recoil impulse imparted to the mounting platform per shot, N*s (NaN when not stated)."
               }
       },
       "additionalProperties" : false

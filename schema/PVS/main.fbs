@@ -1,5 +1,5 @@
-// Hash: f6286ef7bd142d73c955a8286a4e3a7959448d8c334057862237d49ee043cc2a
-// Version: 1.381.3
+// Hash: 44bc2b0fb458692c497f6aba98d0ad73367a52bae51e82b5d8e26503adeefc52
+// Version: 1.381.4
 // -----------------------------------END_HEADER
 include "../RFM/main.fbs";
 include "../SHC/main.fbs";
@@ -564,6 +564,16 @@ table PVSControls {
   RECOIL_COMPENSATOR_PRIMARY: bool = true;
   /// When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
   RECOIL_COMPENSATOR_SECONDARY: bool = true;
+  /// Active fire-control computer tier ($FCS FCSMode enum ordinal; 0 = OFF/manual).
+  FCS_MODE: ubyte = 0;
+  /// True when 2-axis horizon gun stabilization is engaged.
+  STABILIZER_ENABLED: bool = true;
+  /// True when unselected secondary RWS/point-defense mount may autonomously engage threats.
+  RWS_POINT_DEFENSE: bool = true;
+  /// Canonical entity ID of the operator-designated fire-control target (empty if none).
+  DESIGNATED_TARGET_ID: string;
+  /// Zero-based index of the operator's currently selected weapon mount (-1 if none).
+  ACTIVE_WEAPON_INDEX: int16 = 0;
 }
 
 /// A body that attracts the vehicle, at the start of the call it is sent on. From
@@ -697,6 +707,14 @@ table PVSInput {
   WANT_CHECKPOINT: bool = false;
   /// Deterministic ocean sea-state summary for splashdown buoyancy solvers.
   OCEAN: PVSOceanState;
+  /// Live mobility authority scale from $DMG [0..1] (1.0 = nominal).
+  MOBILITY_SCALE: float = 1.0;
+  /// Live weapon slew/reload authority scale from $DMG [0..1] (1.0 = nominal).
+  FIREPOWER_SCALE: float = 1.0;
+  /// Live sensor/FCS authority scale from $DMG [0..1] (1.0 = nominal).
+  SENSOR_SCALE: float = 1.0;
+  /// Live electrical power/capacitor authority scale from $DMG [0..1] (1.0 = nominal).
+  POWER_SCALE: float = 1.0;
 }
 
 /// What the pilot's instruments show, computed by the module.

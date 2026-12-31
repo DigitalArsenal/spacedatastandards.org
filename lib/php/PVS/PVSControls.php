@@ -381,22 +381,69 @@ class PVSControls extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : true;
     }
 
+    /// Active fire-control computer tier ($FCS FCSMode enum ordinal; 0 = OFF/manual).
+    /**
+     * @return byte
+     */
+    public function getFCS_MODE()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : 0;
+    }
+
+    /// True when 2-axis horizon gun stabilization is engaged.
+    /**
+     * @return bool
+     */
+    public function getSTABILIZER_ENABLED()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : true;
+    }
+
+    /// True when unselected secondary RWS/point-defense mount may autonomously engage threats.
+    /**
+     * @return bool
+     */
+    public function getRWS_POINT_DEFENSE()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : true;
+    }
+
+    /// Canonical entity ID of the operator-designated fire-control target (empty if none).
+    public function getDESIGNATED_TARGET_ID()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Zero-based index of the operator's currently selected weapon mount (-1 if none).
+    /**
+     * @return short
+     */
+    public function getACTIVE_WEAPON_INDEX()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->bb->getShort($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPVSControls(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(33);
+        $builder->StartObject(38);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PVSControls
      */
-    public static function createPVSControls(FlatBufferBuilder $builder, $PITCH, $ROLL, $YAW, $PITCH_TRIM, $THROTTLE, $ENGINE_THROTTLES, $BOOST, $STEERING, $DRIVE, $BRAKE_LEFT, $BRAKE_RIGHT, $PARKING_BRAKE, $FLAPS, $GEAR_DOWN, $SPEED_BRAKE, $TRANSLATION, $ASSIST, $TARGET_NAIF_ID, $TURRET_YAW_RATE, $TURRET_PITCH_RATE, $TURRET_YAW_RAD, $TURRET_PITCH_RAD, $FIRE_PRIMARY, $FIRE_SECONDARY, $STAGE_TRIGGER, $ABORT_TRIGGER, $RELEASE_CLAMPS, $DEPLOY_CHUTES, $RCS_ENABLED, $ACTION_GROUP_MASK, $GRID_FIN_GAIN, $RECOIL_COMPENSATOR_PRIMARY, $RECOIL_COMPENSATOR_SECONDARY)
+    public static function createPVSControls(FlatBufferBuilder $builder, $PITCH, $ROLL, $YAW, $PITCH_TRIM, $THROTTLE, $ENGINE_THROTTLES, $BOOST, $STEERING, $DRIVE, $BRAKE_LEFT, $BRAKE_RIGHT, $PARKING_BRAKE, $FLAPS, $GEAR_DOWN, $SPEED_BRAKE, $TRANSLATION, $ASSIST, $TARGET_NAIF_ID, $TURRET_YAW_RATE, $TURRET_PITCH_RATE, $TURRET_YAW_RAD, $TURRET_PITCH_RAD, $FIRE_PRIMARY, $FIRE_SECONDARY, $STAGE_TRIGGER, $ABORT_TRIGGER, $RELEASE_CLAMPS, $DEPLOY_CHUTES, $RCS_ENABLED, $ACTION_GROUP_MASK, $GRID_FIN_GAIN, $RECOIL_COMPENSATOR_PRIMARY, $RECOIL_COMPENSATOR_SECONDARY, $FCS_MODE, $STABILIZER_ENABLED, $RWS_POINT_DEFENSE, $DESIGNATED_TARGET_ID, $ACTIVE_WEAPON_INDEX)
     {
-        $builder->startObject(33);
+        $builder->startObject(38);
         self::addPITCH($builder, $PITCH);
         self::addROLL($builder, $ROLL);
         self::addYAW($builder, $YAW);
@@ -430,6 +477,11 @@ class PVSControls extends Table
         self::addGRID_FIN_GAIN($builder, $GRID_FIN_GAIN);
         self::addRECOIL_COMPENSATOR_PRIMARY($builder, $RECOIL_COMPENSATOR_PRIMARY);
         self::addRECOIL_COMPENSATOR_SECONDARY($builder, $RECOIL_COMPENSATOR_SECONDARY);
+        self::addFCS_MODE($builder, $FCS_MODE);
+        self::addSTABILIZER_ENABLED($builder, $STABILIZER_ENABLED);
+        self::addRWS_POINT_DEFENSE($builder, $RWS_POINT_DEFENSE);
+        self::addDESIGNATED_TARGET_ID($builder, $DESIGNATED_TARGET_ID);
+        self::addACTIVE_WEAPON_INDEX($builder, $ACTIVE_WEAPON_INDEX);
         $o = $builder->endObject();
         return $o;
     }
@@ -786,6 +838,56 @@ class PVSControls extends Table
     public static function addRECOIL_COMPENSATOR_SECONDARY(FlatBufferBuilder $builder, $RECOIL_COMPENSATOR_SECONDARY)
     {
         $builder->addBoolX(32, $RECOIL_COMPENSATOR_SECONDARY, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addFCS_MODE(FlatBufferBuilder $builder, $FCS_MODE)
+    {
+        $builder->addByteX(33, $FCS_MODE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addSTABILIZER_ENABLED(FlatBufferBuilder $builder, $STABILIZER_ENABLED)
+    {
+        $builder->addBoolX(34, $STABILIZER_ENABLED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addRWS_POINT_DEFENSE(FlatBufferBuilder $builder, $RWS_POINT_DEFENSE)
+    {
+        $builder->addBoolX(35, $RWS_POINT_DEFENSE, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addDESIGNATED_TARGET_ID(FlatBufferBuilder $builder, $DESIGNATED_TARGET_ID)
+    {
+        $builder->addOffsetX(36, $DESIGNATED_TARGET_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param short
+     * @return void
+     */
+    public static function addACTIVE_WEAPON_INDEX(FlatBufferBuilder $builder, $ACTIVE_WEAPON_INDEX)
+    {
+        $builder->addShortX(37, $ACTIVE_WEAPON_INDEX, 0);
     }
 
     /**

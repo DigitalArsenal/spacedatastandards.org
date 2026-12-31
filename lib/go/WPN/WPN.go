@@ -4,6 +4,7 @@ package WPN
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Weapons and Munitions
@@ -551,8 +552,30 @@ func (rcv *WPN) DirectedEnergyParams(obj *WPNDirectedEnergyParams) *WPNDirectedE
 }
 
 /// Optional directed-energy (HEL / HPM) emitter and engagement parameters.
+/// Recoil impulse imparted to the mounting platform per shot, N*s (NaN when not stated).
+func (rcv *WPN) RECOIL_IMPULSE_NS() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *WPN) RecoilImpulseNs() float64 {
+	return rcv.RECOIL_IMPULSE_NS()
+}
+
+/// Recoil impulse imparted to the mounting platform per shot, N*s (NaN when not stated).
+func (rcv *WPN) MutateRECOIL_IMPULSE_NS(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(54, n)
+}
+
+func (rcv *WPN) MutateRecoilImpulseNs(n float64) bool {
+	return rcv.MutateRECOIL_IMPULSE_NS(n)
+}
+
 func WPNStart(builder *flatbuffers.Builder) {
-	builder.StartObject(25)
+	builder.StartObject(26)
 }
 func WPNAddCALIBER(builder *flatbuffers.Builder, CALIBER float32) {
 	builder.PrependFloat32Slot(0, CALIBER, 0.0)
@@ -709,6 +732,12 @@ func WPNAddDIRECTED_ENERGY_PARAMS(builder *flatbuffers.Builder, DIRECTED_ENERGY_
 }
 func WPNAddDirectedEnergyParams(builder *flatbuffers.Builder, DIRECTED_ENERGY_PARAMS flatbuffers.UOffsetT) {
 	WPNAddDIRECTED_ENERGY_PARAMS(builder, DIRECTED_ENERGY_PARAMS)
+}
+func WPNAddRECOIL_IMPULSE_NS(builder *flatbuffers.Builder, RECOIL_IMPULSE_NS float64) {
+	builder.PrependFloat64Slot(25, RECOIL_IMPULSE_NS, float64(math.NaN()))
+}
+func WPNAddRecoilImpulseNs(builder *flatbuffers.Builder, RECOIL_IMPULSE_NS float64) {
+	WPNAddRECOIL_IMPULSE_NS(builder, RECOIL_IMPULSE_NS)
 }
 func WPNEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

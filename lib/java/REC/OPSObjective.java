@@ -81,6 +81,10 @@ public final class OPSObjective extends com.google.flatbuffers.Table {
   public String DETAIL() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer DETAILAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
   public ByteBuffer DETAILInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  /**
+   * Optional continuity interruption grace window before objective failure, seconds (NaN = immediate).
+   */
+  public double GRACE_WINDOW_S() { int o = __offset(26); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createOPSObjective(FlatBufferBuilder builder,
       int OBJECTIVE_IDOffset,
@@ -93,8 +97,10 @@ public final class OPSObjective extends com.google.flatbuffers.Table {
       int THRESHOLD_BPS,
       long DEADLINE_EPOCH_TAI_MS,
       int LABELOffset,
-      int DETAILOffset) {
-    builder.startTable(11);
+      int DETAILOffset,
+      double GRACE_WINDOW_S) {
+    builder.startTable(12);
+    OPSObjective.addGraceWindowS(builder, GRACE_WINDOW_S);
     OPSObjective.addDeadlineEpochTaiMs(builder, DEADLINE_EPOCH_TAI_MS);
     OPSObjective.addDetail(builder, DETAILOffset);
     OPSObjective.addLabel(builder, LABELOffset);
@@ -109,7 +115,7 @@ public final class OPSObjective extends com.google.flatbuffers.Table {
     return OPSObjective.endOPSObjective(builder);
   }
 
-  public static void startOPSObjective(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startOPSObjective(FlatBufferBuilder builder) { builder.startTable(12); }
   public static void addObjectiveId(FlatBufferBuilder builder, int OBJECTIVE_IDOffset) { builder.addOffset(0, OBJECTIVE_IDOffset, 0); }
   public static void addFactionId(FlatBufferBuilder builder, int FACTION_IDOffset) { builder.addOffset(1, FACTION_IDOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, byte KIND) { builder.addByte(2, KIND, 0); }
@@ -121,6 +127,7 @@ public final class OPSObjective extends com.google.flatbuffers.Table {
   public static void addDeadlineEpochTaiMs(FlatBufferBuilder builder, long DEADLINE_EPOCH_TAI_MS) { builder.addLong(8, DEADLINE_EPOCH_TAI_MS, 0L); }
   public static void addLabel(FlatBufferBuilder builder, int LABELOffset) { builder.addOffset(9, LABELOffset, 0); }
   public static void addDetail(FlatBufferBuilder builder, int DETAILOffset) { builder.addOffset(10, DETAILOffset, 0); }
+  public static void addGraceWindowS(FlatBufferBuilder builder, double GRACE_WINDOW_S) { builder.addDouble(11, GRACE_WINDOW_S, Double.NaN); }
   public static int endOPSObjective(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

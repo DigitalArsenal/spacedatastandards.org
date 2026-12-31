@@ -206,6 +206,22 @@ class ORDPayload : Table() {
             val o = __offset(32)
             return if(o != 0) bb.getShort(o + bb_pos) else -1
         }
+    /**
+     * Orthogonal rules-of-engagement firing posture (HOLD_FIRE vs DEFENSIVE vs AGGRESSIVE) independent of movement stance.
+     */
+    val roePosture : Byte
+        get() {
+            val o = __offset(34)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Requested physical repair tier (0 = auto/unspecified, 1 = R1 self jury-rig, 2 = R2 field service/sapper, 3 = R3 depot overhaul).
+     */
+    val repairTier : UByte
+        get() {
+            val o = __offset(36)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsORDPayload(_bb: ByteBuffer): ORDPayload = getRootAsORDPayload(_bb, ORDPayload())
@@ -213,8 +229,8 @@ class ORDPayload : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createORDPayload(builder: FlatBufferBuilder, targetEntityIdOffset: Int, secondaryTargetIdOffset: Int, payloadStandardOffset: Int, payloadCidOffset: Int, payloadBytesOffset: Int, revealNonceOffset: Int, rngSeedShareOffset: Int, noteOffset: Int, stance: Byte, nuclearAuthorized: Boolean, waypointLatDeg: Double, waypointLonDeg: Double, waypointAltM: Double, patrolRadiusM: Double, weaponSlot: Short) : Int {
-            builder.startTable(15)
+        fun createORDPayload(builder: FlatBufferBuilder, targetEntityIdOffset: Int, secondaryTargetIdOffset: Int, payloadStandardOffset: Int, payloadCidOffset: Int, payloadBytesOffset: Int, revealNonceOffset: Int, rngSeedShareOffset: Int, noteOffset: Int, stance: Byte, nuclearAuthorized: Boolean, waypointLatDeg: Double, waypointLonDeg: Double, waypointAltM: Double, patrolRadiusM: Double, weaponSlot: Short, roePosture: Byte, repairTier: UByte) : Int {
+            builder.startTable(17)
             addPATROLRADIUSM(builder, patrolRadiusM)
             addWAYPOINTALTM(builder, waypointAltM)
             addWAYPOINTLONDEG(builder, waypointLonDeg)
@@ -228,11 +244,13 @@ class ORDPayload : Table() {
             addSECONDARYTARGETID(builder, secondaryTargetIdOffset)
             addTARGETENTITYID(builder, targetEntityIdOffset)
             addWEAPONSLOT(builder, weaponSlot)
+            addREPAIRTIER(builder, repairTier)
+            addROEPOSTURE(builder, roePosture)
             addNUCLEARAUTHORIZED(builder, nuclearAuthorized)
             addSTANCE(builder, stance)
             return endORDPayload(builder)
         }
-        fun startORDPayload(builder: FlatBufferBuilder) = builder.startTable(15)
+        fun startORDPayload(builder: FlatBufferBuilder) = builder.startTable(17)
         fun addTARGETENTITYID(builder: FlatBufferBuilder, targetEntityId: Int) = builder.addOffset(0, targetEntityId, 0)
         fun addSECONDARYTARGETID(builder: FlatBufferBuilder, secondaryTargetId: Int) = builder.addOffset(1, secondaryTargetId, 0)
         fun addPAYLOADSTANDARD(builder: FlatBufferBuilder, payloadStandard: Int) = builder.addOffset(2, payloadStandard, 0)
@@ -275,6 +293,8 @@ class ORDPayload : Table() {
         fun addWAYPOINTALTM(builder: FlatBufferBuilder, waypointAltM: Double) = builder.addDouble(12, waypointAltM, Double.NaN)
         fun addPATROLRADIUSM(builder: FlatBufferBuilder, patrolRadiusM: Double) = builder.addDouble(13, patrolRadiusM, Double.NaN)
         fun addWEAPONSLOT(builder: FlatBufferBuilder, weaponSlot: Short) = builder.addShort(14, weaponSlot, -1)
+        fun addROEPOSTURE(builder: FlatBufferBuilder, roePosture: Byte) = builder.addByte(15, roePosture, 0)
+        fun addREPAIRTIER(builder: FlatBufferBuilder, repairTier: UByte) = builder.addByte(16, repairTier.toByte(), 0)
         fun endORDPayload(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

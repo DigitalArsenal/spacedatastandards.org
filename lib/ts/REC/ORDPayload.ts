@@ -188,8 +188,24 @@ WEAPON_SLOT():number {
   return offset ? this.bb!.readInt16(this.bb_pos + offset) : -1;
 }
 
+/**
+ * Orthogonal rules-of-engagement firing posture (HOLD_FIRE vs DEFENSIVE vs AGGRESSIVE) independent of movement stance.
+ */
+ROE_POSTURE():ordTacticalStance {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : ordTacticalStance.UNSPECIFIED;
+}
+
+/**
+ * Requested physical repair tier (0 = auto/unspecified, 1 = R1 self jury-rig, 2 = R2 field service/sapper, 3 = R3 depot overhaul).
+ */
+REPAIR_TIER():number {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : 0;
+}
+
 static startORDPayload(builder:flatbuffers.Builder) {
-  builder.startObject(15);
+  builder.startObject(17);
 }
 
 static addTargetEntityId(builder:flatbuffers.Builder, TARGET_ENTITY_IDOffset:flatbuffers.Offset) {
@@ -288,12 +304,20 @@ static addWeaponSlot(builder:flatbuffers.Builder, WEAPON_SLOT:number) {
   builder.addFieldInt16(14, WEAPON_SLOT, -1);
 }
 
+static addRoePosture(builder:flatbuffers.Builder, ROE_POSTURE:ordTacticalStance) {
+  builder.addFieldInt8(15, ROE_POSTURE, ordTacticalStance.UNSPECIFIED);
+}
+
+static addRepairTier(builder:flatbuffers.Builder, REPAIR_TIER:number) {
+  builder.addFieldInt8(16, REPAIR_TIER, 0);
+}
+
 static endORDPayload(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createORDPayload(builder:flatbuffers.Builder, TARGET_ENTITY_IDOffset:flatbuffers.Offset, SECONDARY_TARGET_IDOffset:flatbuffers.Offset, PAYLOAD_STANDARDOffset:flatbuffers.Offset, PAYLOAD_CIDOffset:flatbuffers.Offset, PAYLOAD_BYTESOffset:flatbuffers.Offset, REVEAL_NONCEOffset:flatbuffers.Offset, RNG_SEED_SHAREOffset:flatbuffers.Offset, NOTEOffset:flatbuffers.Offset, STANCE:ordTacticalStance, NUCLEAR_AUTHORIZED:boolean, WAYPOINT_LAT_DEG:number, WAYPOINT_LON_DEG:number, WAYPOINT_ALT_M:number, PATROL_RADIUS_M:number, WEAPON_SLOT:number):flatbuffers.Offset {
+static createORDPayload(builder:flatbuffers.Builder, TARGET_ENTITY_IDOffset:flatbuffers.Offset, SECONDARY_TARGET_IDOffset:flatbuffers.Offset, PAYLOAD_STANDARDOffset:flatbuffers.Offset, PAYLOAD_CIDOffset:flatbuffers.Offset, PAYLOAD_BYTESOffset:flatbuffers.Offset, REVEAL_NONCEOffset:flatbuffers.Offset, RNG_SEED_SHAREOffset:flatbuffers.Offset, NOTEOffset:flatbuffers.Offset, STANCE:ordTacticalStance, NUCLEAR_AUTHORIZED:boolean, WAYPOINT_LAT_DEG:number, WAYPOINT_LON_DEG:number, WAYPOINT_ALT_M:number, PATROL_RADIUS_M:number, WEAPON_SLOT:number, ROE_POSTURE:ordTacticalStance, REPAIR_TIER:number):flatbuffers.Offset {
   ORDPayload.startORDPayload(builder);
   ORDPayload.addTargetEntityId(builder, TARGET_ENTITY_IDOffset);
   ORDPayload.addSecondaryTargetId(builder, SECONDARY_TARGET_IDOffset);
@@ -310,6 +334,8 @@ static createORDPayload(builder:flatbuffers.Builder, TARGET_ENTITY_IDOffset:flat
   ORDPayload.addWaypointAltM(builder, WAYPOINT_ALT_M);
   ORDPayload.addPatrolRadiusM(builder, PATROL_RADIUS_M);
   ORDPayload.addWeaponSlot(builder, WEAPON_SLOT);
+  ORDPayload.addRoePosture(builder, ROE_POSTURE);
+  ORDPayload.addRepairTier(builder, REPAIR_TIER);
   return ORDPayload.endORDPayload(builder);
 }
 
@@ -329,7 +355,9 @@ unpack(): ORDPayloadT {
     this.WAYPOINT_LON_DEG(),
     this.WAYPOINT_ALT_M(),
     this.PATROL_RADIUS_M(),
-    this.WEAPON_SLOT()
+    this.WEAPON_SLOT(),
+    this.ROE_POSTURE(),
+    this.REPAIR_TIER()
   );
 }
 
@@ -350,6 +378,8 @@ unpackTo(_o: ORDPayloadT): void {
   _o.WAYPOINT_ALT_M = this.WAYPOINT_ALT_M();
   _o.PATROL_RADIUS_M = this.PATROL_RADIUS_M();
   _o.WEAPON_SLOT = this.WEAPON_SLOT();
+  _o.ROE_POSTURE = this.ROE_POSTURE();
+  _o.REPAIR_TIER = this.REPAIR_TIER();
 }
 }
 
@@ -369,7 +399,9 @@ constructor(
   public WAYPOINT_LON_DEG: number = NaN,
   public WAYPOINT_ALT_M: number = NaN,
   public PATROL_RADIUS_M: number = NaN,
-  public WEAPON_SLOT: number = -1
+  public WEAPON_SLOT: number = -1,
+  public ROE_POSTURE: ordTacticalStance = ordTacticalStance.UNSPECIFIED,
+  public REPAIR_TIER: number = 0
 ){}
 
 
@@ -398,7 +430,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.WAYPOINT_LON_DEG,
     this.WAYPOINT_ALT_M,
     this.PATROL_RADIUS_M,
-    this.WEAPON_SLOT
+    this.WEAPON_SLOT,
+    this.ROE_POSTURE,
+    this.REPAIR_TIER
   );
 }
 }

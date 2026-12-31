@@ -24,7 +24,10 @@ enum ordKind {
   UNIT_MOVE(12),
   UNIT_HOLD(13),
   UNIT_PATROL(14),
-  UNIT_FIRE_MISSION(15);
+  UNIT_FIRE_MISSION(15),
+  UNIT_REPAIR(16),
+  UNIT_TOW(17),
+  DIRECT_IMPACT_HIT(18);
 
   final int value;
   const ordKind(this.value);
@@ -47,6 +50,9 @@ enum ordKind {
       case 13: return ordKind.UNIT_HOLD;
       case 14: return ordKind.UNIT_PATROL;
       case 15: return ordKind.UNIT_FIRE_MISSION;
+      case 16: return ordKind.UNIT_REPAIR;
+      case 17: return ordKind.UNIT_TOW;
+      case 18: return ordKind.DIRECT_IMPACT_HIT;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -55,7 +61,7 @@ enum ordKind {
       value == null ? null : ordKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 15;
+  static const int maxValue = 18;
   static const fb.Reader<ordKind> reader = _ordKindReader();
 }
 
@@ -76,7 +82,9 @@ enum ordTacticalStance {
   HOLD_FIRE(1),
   DEFENSIVE(2),
   AGGRESSIVE(3),
-  DIRECT_CONTROL(4);
+  DIRECT_CONTROL(4),
+  ESCORT(5),
+  RTB(6);
 
   final int value;
   const ordTacticalStance(this.value);
@@ -88,6 +96,8 @@ enum ordTacticalStance {
       case 2: return ordTacticalStance.DEFENSIVE;
       case 3: return ordTacticalStance.AGGRESSIVE;
       case 4: return ordTacticalStance.DIRECT_CONTROL;
+      case 5: return ordTacticalStance.ESCORT;
+      case 6: return ordTacticalStance.RTB;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -96,7 +106,7 @@ enum ordTacticalStance {
       value == null ? null : ordTacticalStance.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 4;
+  static const int maxValue = 6;
   static const fb.Reader<ordTacticalStance> reader = _ordTacticalStanceReader();
 }
 
@@ -214,10 +224,16 @@ class ORDPayload {
   ///  Selected weapon station index on the acting unit (-1 = automatic / primary).
   int get WEAPON_SLOT => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 32, -1);
   int get weaponSlot => WEAPON_SLOT;
+  ///  Orthogonal rules-of-engagement firing posture (HOLD_FIRE vs DEFENSIVE vs AGGRESSIVE) independent of movement stance.
+  ordTacticalStance get ROE_POSTURE => ordTacticalStance.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 34, 0));
+  ordTacticalStance get roePosture => ROE_POSTURE;
+  ///  Requested physical repair tier (0 = auto/unspecified, 1 = R1 self jury-rig, 2 = R2 field service/sapper, 3 = R3 depot overhaul).
+  int get REPAIR_TIER => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 36, 0);
+  int get repairTier => REPAIR_TIER;
 
   @override
   String toString() {
-    return 'ORDPayload{targetEntityId: ${targetEntityId}, secondaryTargetId: ${secondaryTargetId}, payloadStandard: ${payloadStandard}, payloadCid: ${payloadCid}, payloadBytes: ${payloadBytes}, revealNonce: ${revealNonce}, rngSeedShare: ${rngSeedShare}, NOTE: ${NOTE}, STANCE: ${STANCE}, nuclearAuthorized: ${nuclearAuthorized}, waypointLatDeg: ${waypointLatDeg}, waypointLonDeg: ${waypointLonDeg}, waypointAltM: ${waypointAltM}, patrolRadiusM: ${patrolRadiusM}, weaponSlot: ${weaponSlot}}';
+    return 'ORDPayload{targetEntityId: ${targetEntityId}, secondaryTargetId: ${secondaryTargetId}, payloadStandard: ${payloadStandard}, payloadCid: ${payloadCid}, payloadBytes: ${payloadBytes}, revealNonce: ${revealNonce}, rngSeedShare: ${rngSeedShare}, NOTE: ${NOTE}, STANCE: ${STANCE}, nuclearAuthorized: ${nuclearAuthorized}, waypointLatDeg: ${waypointLatDeg}, waypointLonDeg: ${waypointLonDeg}, waypointAltM: ${waypointAltM}, patrolRadiusM: ${patrolRadiusM}, weaponSlot: ${weaponSlot}, roePosture: ${roePosture}, repairTier: ${repairTier}}';
   }
 }
 
@@ -235,7 +251,7 @@ class ORDPayloadBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(15);
+    fbBuilder.startTable(17);
   }
 
   int addTargetEntityIdOffset(int? offset) {
@@ -298,6 +314,14 @@ class ORDPayloadBuilder {
     fbBuilder.addInt16(14, WEAPON_SLOT);
     return fbBuilder.offset;
   }
+  int addRoePosture(ordTacticalStance? ROE_POSTURE) {
+    fbBuilder.addInt8(15, ROE_POSTURE?.value);
+    return fbBuilder.offset;
+  }
+  int addRepairTier(int? REPAIR_TIER) {
+    fbBuilder.addUint8(16, REPAIR_TIER);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -320,6 +344,8 @@ class ORDPayloadObjectBuilder extends fb.ObjectBuilder {
   final double? _WAYPOINT_ALT_M;
   final double? _PATROL_RADIUS_M;
   final int? _WEAPON_SLOT;
+  final ordTacticalStance? _ROE_POSTURE;
+  final int? _REPAIR_TIER;
 
   ORDPayloadObjectBuilder({
     String? TARGET_ENTITY_ID,
@@ -350,6 +376,10 @@ class ORDPayloadObjectBuilder extends fb.ObjectBuilder {
     double? patrolRadiusM,
     int? WEAPON_SLOT,
     int? weaponSlot,
+    ordTacticalStance? ROE_POSTURE,
+    ordTacticalStance? roePosture,
+    int? REPAIR_TIER,
+    int? repairTier,
   })
       : _TARGET_ENTITY_ID = targetEntityId ?? TARGET_ENTITY_ID,
         _SECONDARY_TARGET_ID = secondaryTargetId ?? SECONDARY_TARGET_ID,
@@ -365,7 +395,9 @@ class ORDPayloadObjectBuilder extends fb.ObjectBuilder {
         _WAYPOINT_LON_DEG = waypointLonDeg ?? WAYPOINT_LON_DEG,
         _WAYPOINT_ALT_M = waypointAltM ?? WAYPOINT_ALT_M,
         _PATROL_RADIUS_M = patrolRadiusM ?? PATROL_RADIUS_M,
-        _WEAPON_SLOT = weaponSlot ?? WEAPON_SLOT;
+        _WEAPON_SLOT = weaponSlot ?? WEAPON_SLOT,
+        _ROE_POSTURE = roePosture ?? ROE_POSTURE,
+        _REPAIR_TIER = repairTier ?? REPAIR_TIER;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -386,7 +418,7 @@ class ORDPayloadObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListUint8(_RNG_SEED_SHARE!);
     final int? NOTEOffset = _NOTE == null ? null
         : fbBuilder.writeString(_NOTE!);
-    fbBuilder.startTable(15);
+    fbBuilder.startTable(17);
     fbBuilder.addOffset(0, TARGET_ENTITY_IDOffset);
     fbBuilder.addOffset(1, SECONDARY_TARGET_IDOffset);
     fbBuilder.addOffset(2, PAYLOAD_STANDARDOffset);
@@ -402,6 +434,8 @@ class ORDPayloadObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(12, _WAYPOINT_ALT_M);
     fbBuilder.addFloat64(13, _PATROL_RADIUS_M);
     fbBuilder.addInt16(14, _WEAPON_SLOT);
+    fbBuilder.addInt8(15, _ROE_POSTURE?.value);
+    fbBuilder.addUint8(16, _REPAIR_TIER);
     return fbBuilder.endTable();
   }
 

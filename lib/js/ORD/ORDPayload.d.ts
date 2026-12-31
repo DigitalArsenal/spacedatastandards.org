@@ -80,6 +80,14 @@ export declare class ORDPayload implements flatbuffers.IUnpackableObject<ORDPayl
      * Selected weapon station index on the acting unit (-1 = automatic / primary).
      */
     WEAPON_SLOT(): number;
+    /**
+     * Orthogonal rules-of-engagement firing posture (HOLD_FIRE vs DEFENSIVE vs AGGRESSIVE) independent of movement stance.
+     */
+    ROE_POSTURE(): ordTacticalStance;
+    /**
+     * Requested physical repair tier (0 = auto/unspecified, 1 = R1 self jury-rig, 2 = R2 field service/sapper, 3 = R3 depot overhaul).
+     */
+    REPAIR_TIER(): number;
     static startORDPayload(builder: flatbuffers.Builder): void;
     static addTargetEntityId(builder: flatbuffers.Builder, TARGET_ENTITY_IDOffset: flatbuffers.Offset): void;
     static addSecondaryTargetId(builder: flatbuffers.Builder, SECONDARY_TARGET_IDOffset: flatbuffers.Offset): void;
@@ -102,8 +110,10 @@ export declare class ORDPayload implements flatbuffers.IUnpackableObject<ORDPayl
     static addWaypointAltM(builder: flatbuffers.Builder, WAYPOINT_ALT_M: number): void;
     static addPatrolRadiusM(builder: flatbuffers.Builder, PATROL_RADIUS_M: number): void;
     static addWeaponSlot(builder: flatbuffers.Builder, WEAPON_SLOT: number): void;
+    static addRoePosture(builder: flatbuffers.Builder, ROE_POSTURE: ordTacticalStance): void;
+    static addRepairTier(builder: flatbuffers.Builder, REPAIR_TIER: number): void;
     static endORDPayload(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createORDPayload(builder: flatbuffers.Builder, TARGET_ENTITY_IDOffset: flatbuffers.Offset, SECONDARY_TARGET_IDOffset: flatbuffers.Offset, PAYLOAD_STANDARDOffset: flatbuffers.Offset, PAYLOAD_CIDOffset: flatbuffers.Offset, PAYLOAD_BYTESOffset: flatbuffers.Offset, REVEAL_NONCEOffset: flatbuffers.Offset, RNG_SEED_SHAREOffset: flatbuffers.Offset, NOTEOffset: flatbuffers.Offset, STANCE: ordTacticalStance, NUCLEAR_AUTHORIZED: boolean, WAYPOINT_LAT_DEG: number, WAYPOINT_LON_DEG: number, WAYPOINT_ALT_M: number, PATROL_RADIUS_M: number, WEAPON_SLOT: number): flatbuffers.Offset;
+    static createORDPayload(builder: flatbuffers.Builder, TARGET_ENTITY_IDOffset: flatbuffers.Offset, SECONDARY_TARGET_IDOffset: flatbuffers.Offset, PAYLOAD_STANDARDOffset: flatbuffers.Offset, PAYLOAD_CIDOffset: flatbuffers.Offset, PAYLOAD_BYTESOffset: flatbuffers.Offset, REVEAL_NONCEOffset: flatbuffers.Offset, RNG_SEED_SHAREOffset: flatbuffers.Offset, NOTEOffset: flatbuffers.Offset, STANCE: ordTacticalStance, NUCLEAR_AUTHORIZED: boolean, WAYPOINT_LAT_DEG: number, WAYPOINT_LON_DEG: number, WAYPOINT_ALT_M: number, PATROL_RADIUS_M: number, WEAPON_SLOT: number, ROE_POSTURE: ordTacticalStance, REPAIR_TIER: number): flatbuffers.Offset;
     unpack(): ORDPayloadT;
     unpackTo(_o: ORDPayloadT): void;
 }
@@ -123,7 +133,9 @@ export declare class ORDPayloadT implements flatbuffers.IGeneratedObject {
     WAYPOINT_ALT_M: number;
     PATROL_RADIUS_M: number;
     WEAPON_SLOT: number;
-    constructor(TARGET_ENTITY_ID?: string | Uint8Array | null, SECONDARY_TARGET_ID?: string | Uint8Array | null, PAYLOAD_STANDARD?: string | Uint8Array | null, PAYLOAD_CID?: string | Uint8Array | null, PAYLOAD_BYTES?: (number)[], REVEAL_NONCE?: (number)[], RNG_SEED_SHARE?: (number)[], NOTE?: string | Uint8Array | null, STANCE?: ordTacticalStance, NUCLEAR_AUTHORIZED?: boolean, WAYPOINT_LAT_DEG?: number, WAYPOINT_LON_DEG?: number, WAYPOINT_ALT_M?: number, PATROL_RADIUS_M?: number, WEAPON_SLOT?: number);
+    ROE_POSTURE: ordTacticalStance;
+    REPAIR_TIER: number;
+    constructor(TARGET_ENTITY_ID?: string | Uint8Array | null, SECONDARY_TARGET_ID?: string | Uint8Array | null, PAYLOAD_STANDARD?: string | Uint8Array | null, PAYLOAD_CID?: string | Uint8Array | null, PAYLOAD_BYTES?: (number)[], REVEAL_NONCE?: (number)[], RNG_SEED_SHARE?: (number)[], NOTE?: string | Uint8Array | null, STANCE?: ordTacticalStance, NUCLEAR_AUTHORIZED?: boolean, WAYPOINT_LAT_DEG?: number, WAYPOINT_LON_DEG?: number, WAYPOINT_ALT_M?: number, PATROL_RADIUS_M?: number, WEAPON_SLOT?: number, ROE_POSTURE?: ordTacticalStance, REPAIR_TIER?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=ORDPayload.d.ts.map

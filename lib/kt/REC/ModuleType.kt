@@ -59,5 +59,7 @@ class ModuleType private constructor() {
         const val SILO_DOOR: Byte = 53
         const val REVETMENT: Byte = 54
         const val HARDENED_BUNKER: Byte = 55
+        const val AIRLOCK: Byte = 56
+        const val FUEL_UMBILICAL: Byte = 57
     }
 }

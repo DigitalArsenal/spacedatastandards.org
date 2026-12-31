@@ -449,10 +449,16 @@ class PVDWeapon {
   ///  Exhaust speed of a gas-driven recoil compensator jet, m/s.
   double get COMPENSATOR_EXHAUST_SPEED_M_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, double.nan);
   double get compensatorExhaustSpeedMS => COMPENSATOR_EXHAUST_SPEED_M_S;
+  ///  Mass of a single fired projectile or penetrator, kg (NaN when not stated).
+  double get PROJECTILE_MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, double.nan);
+  double get projectileMassKg => PROJECTILE_MASS_KG;
+  ///  Recoil impulse imparted to the vehicle per shot, N*s (NaN when not stated).
+  double get RECOIL_IMPULSE_N_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 32, double.nan);
+  double get recoilImpulseNS => RECOIL_IMPULSE_N_S;
 
   @override
   String toString() {
-    return 'PVDWeapon{NAME: ${NAME}, KIND: ${KIND}, caliberMm: ${caliberMm}, muzzleSpeedMS: ${muzzleSpeedMS}, rateOfFireRpm: ${rateOfFireRpm}, reloadS: ${reloadS}, ammoCapacity: ${ammoCapacity}, elevationMinDeg: ${elevationMinDeg}, elevationMaxDeg: ${elevationMaxDeg}, traverseRateDegS: ${traverseRateDegS}, hasRecoilCompensator: ${hasRecoilCompensator}, recoilCompensatorFraction: ${recoilCompensatorFraction}, compensatorExhaustSpeedMS: ${compensatorExhaustSpeedMS}}';
+    return 'PVDWeapon{NAME: ${NAME}, KIND: ${KIND}, caliberMm: ${caliberMm}, muzzleSpeedMS: ${muzzleSpeedMS}, rateOfFireRpm: ${rateOfFireRpm}, reloadS: ${reloadS}, ammoCapacity: ${ammoCapacity}, elevationMinDeg: ${elevationMinDeg}, elevationMaxDeg: ${elevationMaxDeg}, traverseRateDegS: ${traverseRateDegS}, hasRecoilCompensator: ${hasRecoilCompensator}, recoilCompensatorFraction: ${recoilCompensatorFraction}, compensatorExhaustSpeedMS: ${compensatorExhaustSpeedMS}, projectileMassKg: ${projectileMassKg}, recoilImpulseNS: ${recoilImpulseNS}}';
   }
 }
 
@@ -470,7 +476,7 @@ class PVDWeaponBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(13);
+    fbBuilder.startTable(15);
   }
 
   int addNameOffset(int? offset) {
@@ -525,6 +531,14 @@ class PVDWeaponBuilder {
     fbBuilder.addFloat64(12, COMPENSATOR_EXHAUST_SPEED_M_S);
     return fbBuilder.offset;
   }
+  int addProjectileMassKg(double? PROJECTILE_MASS_KG) {
+    fbBuilder.addFloat64(13, PROJECTILE_MASS_KG);
+    return fbBuilder.offset;
+  }
+  int addRecoilImpulseNS(double? RECOIL_IMPULSE_N_S) {
+    fbBuilder.addFloat64(14, RECOIL_IMPULSE_N_S);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -545,6 +559,8 @@ class PVDWeaponObjectBuilder extends fb.ObjectBuilder {
   final bool? _HAS_RECOIL_COMPENSATOR;
   final double? _RECOIL_COMPENSATOR_FRACTION;
   final double? _COMPENSATOR_EXHAUST_SPEED_M_S;
+  final double? _PROJECTILE_MASS_KG;
+  final double? _RECOIL_IMPULSE_N_S;
 
   PVDWeaponObjectBuilder({
     String? NAME,
@@ -571,6 +587,10 @@ class PVDWeaponObjectBuilder extends fb.ObjectBuilder {
     double? recoilCompensatorFraction,
     double? COMPENSATOR_EXHAUST_SPEED_M_S,
     double? compensatorExhaustSpeedMS,
+    double? PROJECTILE_MASS_KG,
+    double? projectileMassKg,
+    double? RECOIL_IMPULSE_N_S,
+    double? recoilImpulseNS,
   })
       : _NAME = NAME,
         _KIND = KIND,
@@ -584,14 +604,16 @@ class PVDWeaponObjectBuilder extends fb.ObjectBuilder {
         _TRAVERSE_RATE_DEG_S = traverseRateDegS ?? TRAVERSE_RATE_DEG_S,
         _HAS_RECOIL_COMPENSATOR = hasRecoilCompensator ?? HAS_RECOIL_COMPENSATOR,
         _RECOIL_COMPENSATOR_FRACTION = recoilCompensatorFraction ?? RECOIL_COMPENSATOR_FRACTION,
-        _COMPENSATOR_EXHAUST_SPEED_M_S = compensatorExhaustSpeedMS ?? COMPENSATOR_EXHAUST_SPEED_M_S;
+        _COMPENSATOR_EXHAUST_SPEED_M_S = compensatorExhaustSpeedMS ?? COMPENSATOR_EXHAUST_SPEED_M_S,
+        _PROJECTILE_MASS_KG = projectileMassKg ?? PROJECTILE_MASS_KG,
+        _RECOIL_IMPULSE_N_S = recoilImpulseNS ?? RECOIL_IMPULSE_N_S;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? NAMEOffset = _NAME == null ? null
         : fbBuilder.writeString(_NAME!);
-    fbBuilder.startTable(13);
+    fbBuilder.startTable(15);
     fbBuilder.addOffset(0, NAMEOffset);
     fbBuilder.addUint8(1, _KIND?.value);
     fbBuilder.addFloat64(2, _CALIBER_MM);
@@ -605,6 +627,8 @@ class PVDWeaponObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addBool(10, _HAS_RECOIL_COMPENSATOR);
     fbBuilder.addFloat64(11, _RECOIL_COMPENSATOR_FRACTION);
     fbBuilder.addFloat64(12, _COMPENSATOR_EXHAUST_SPEED_M_S);
+    fbBuilder.addFloat64(13, _PROJECTILE_MASS_KG);
+    fbBuilder.addFloat64(14, _RECOIL_IMPULSE_N_S);
     return fbBuilder.endTable();
   }
 

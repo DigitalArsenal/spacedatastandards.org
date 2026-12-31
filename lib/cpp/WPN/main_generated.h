@@ -878,7 +878,8 @@ struct WPN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_NAME = 46,
     VT_ENGAGEMENT_ENVELOPE = 48,
     VT_WARHEAD_PROFILE = 50,
-    VT_DIRECTED_ENERGY_PARAMS = 52
+    VT_DIRECTED_ENERGY_PARAMS = 52,
+    VT_RECOIL_IMPULSE_NS = 54
   };
   float CALIBER() const {
     return GetField<float>(VT_CALIBER, 0.0f);
@@ -963,6 +964,10 @@ struct WPN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const WPNDirectedEnergyParams *DIRECTED_ENERGY_PARAMS() const {
     return GetPointer<const WPNDirectedEnergyParams *>(VT_DIRECTED_ENERGY_PARAMS);
   }
+  /// Recoil impulse imparted to the mounting platform per shot, N*s (NaN when not stated).
+  double RECOIL_IMPULSE_NS() const {
+    return GetField<double>(VT_RECOIL_IMPULSE_NS, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1000,6 +1005,7 @@ struct WPN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(WARHEAD_PROFILE()) &&
            VerifyOffset(verifier, VT_DIRECTED_ENERGY_PARAMS) &&
            verifier.VerifyTable(DIRECTED_ENERGY_PARAMS()) &&
+           VerifyField<double>(verifier, VT_RECOIL_IMPULSE_NS, 8) &&
            verifier.EndTable();
   }
 };
@@ -1083,6 +1089,9 @@ struct WPNBuilder {
   void add_DIRECTED_ENERGY_PARAMS(::flatbuffers::Offset<WPNDirectedEnergyParams> DIRECTED_ENERGY_PARAMS) {
     fbb_.AddOffset(WPN::VT_DIRECTED_ENERGY_PARAMS, DIRECTED_ENERGY_PARAMS);
   }
+  void add_RECOIL_IMPULSE_NS(double RECOIL_IMPULSE_NS) {
+    fbb_.AddElement<double>(WPN::VT_RECOIL_IMPULSE_NS, RECOIL_IMPULSE_NS, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit WPNBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1120,8 +1129,10 @@ inline ::flatbuffers::Offset<WPN> CreateWPN(
     ::flatbuffers::Offset<::flatbuffers::String> NAME = 0,
     ::flatbuffers::Offset<WPNEngagementEnvelope> ENGAGEMENT_ENVELOPE = 0,
     ::flatbuffers::Offset<WPNWarheadProfile> WARHEAD_PROFILE = 0,
-    ::flatbuffers::Offset<WPNDirectedEnergyParams> DIRECTED_ENERGY_PARAMS = 0) {
+    ::flatbuffers::Offset<WPNDirectedEnergyParams> DIRECTED_ENERGY_PARAMS = 0,
+    double RECOIL_IMPULSE_NS = std::numeric_limits<double>::quiet_NaN()) {
   WPNBuilder builder_(_fbb);
+  builder_.add_RECOIL_IMPULSE_NS(RECOIL_IMPULSE_NS);
   builder_.add_DIRECTED_ENERGY_PARAMS(DIRECTED_ENERGY_PARAMS);
   builder_.add_WARHEAD_PROFILE(WARHEAD_PROFILE);
   builder_.add_ENGAGEMENT_ENVELOPE(ENGAGEMENT_ENVELOPE);
@@ -1176,7 +1187,8 @@ inline ::flatbuffers::Offset<WPN> CreateWPNDirect(
     const char *NAME = nullptr,
     ::flatbuffers::Offset<WPNEngagementEnvelope> ENGAGEMENT_ENVELOPE = 0,
     ::flatbuffers::Offset<WPNWarheadProfile> WARHEAD_PROFILE = 0,
-    ::flatbuffers::Offset<WPNDirectedEnergyParams> DIRECTED_ENERGY_PARAMS = 0) {
+    ::flatbuffers::Offset<WPNDirectedEnergyParams> DIRECTED_ENERGY_PARAMS = 0,
+    double RECOIL_IMPULSE_NS = std::numeric_limits<double>::quiet_NaN()) {
   auto RESERVED__ = RESERVED ? _fbb.CreateVector<uint8_t>(*RESERVED) : 0;
   auto ENTITY_ID__ = ENTITY_ID ? _fbb.CreateString(ENTITY_ID) : 0;
   auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
@@ -1209,7 +1221,8 @@ inline ::flatbuffers::Offset<WPN> CreateWPNDirect(
       NAME__,
       ENGAGEMENT_ENVELOPE,
       WARHEAD_PROFILE,
-      DIRECTED_ENERGY_PARAMS);
+      DIRECTED_ENERGY_PARAMS,
+      RECOIL_IMPULSE_NS);
 }
 
 inline const WPN *GetWPN(const void *buf) {

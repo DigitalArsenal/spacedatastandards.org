@@ -135,8 +135,40 @@ OCEAN(obj?:PVSOceanState):PVSOceanState|null {
   return offset ? (obj || new PVSOceanState()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Live mobility authority scale from $DMG [0..1] (1.0 = nominal).
+ */
+MOBILITY_SCALE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : 1.0;
+}
+
+/**
+ * Live weapon slew/reload authority scale from $DMG [0..1] (1.0 = nominal).
+ */
+FIREPOWER_SCALE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : 1.0;
+}
+
+/**
+ * Live sensor/FCS authority scale from $DMG [0..1] (1.0 = nominal).
+ */
+SENSOR_SCALE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : 1.0;
+}
+
+/**
+ * Live electrical power/capacitor authority scale from $DMG [0..1] (1.0 = nominal).
+ */
+POWER_SCALE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : 1.0;
+}
+
 static startPVSInput(builder:flatbuffers.Builder) {
-  builder.startObject(12);
+  builder.startObject(16);
 }
 
 static addStart(builder:flatbuffers.Builder, STARTOffset:flatbuffers.Offset) {
@@ -199,6 +231,22 @@ static addOcean(builder:flatbuffers.Builder, OCEANOffset:flatbuffers.Offset) {
   builder.addFieldOffset(11, OCEANOffset, 0);
 }
 
+static addMobilityScale(builder:flatbuffers.Builder, MOBILITY_SCALE:number) {
+  builder.addFieldFloat32(12, MOBILITY_SCALE, 1.0);
+}
+
+static addFirepowerScale(builder:flatbuffers.Builder, FIREPOWER_SCALE:number) {
+  builder.addFieldFloat32(13, FIREPOWER_SCALE, 1.0);
+}
+
+static addSensorScale(builder:flatbuffers.Builder, SENSOR_SCALE:number) {
+  builder.addFieldFloat32(14, SENSOR_SCALE, 1.0);
+}
+
+static addPowerScale(builder:flatbuffers.Builder, POWER_SCALE:number) {
+  builder.addFieldFloat32(15, POWER_SCALE, 1.0);
+}
+
 static endPVSInput(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -218,7 +266,11 @@ unpack(): PVSInputT {
     (this.AIR() !== null ? this.AIR()!.unpack() : null),
     (this.GROUND() !== null ? this.GROUND()!.unpack() : null),
     this.WANT_CHECKPOINT(),
-    (this.OCEAN() !== null ? this.OCEAN()!.unpack() : null)
+    (this.OCEAN() !== null ? this.OCEAN()!.unpack() : null),
+    this.MOBILITY_SCALE(),
+    this.FIREPOWER_SCALE(),
+    this.SENSOR_SCALE(),
+    this.POWER_SCALE()
   );
 }
 
@@ -236,6 +288,10 @@ unpackTo(_o: PVSInputT): void {
   _o.GROUND = (this.GROUND() !== null ? this.GROUND()!.unpack() : null);
   _o.WANT_CHECKPOINT = this.WANT_CHECKPOINT();
   _o.OCEAN = (this.OCEAN() !== null ? this.OCEAN()!.unpack() : null);
+  _o.MOBILITY_SCALE = this.MOBILITY_SCALE();
+  _o.FIREPOWER_SCALE = this.FIREPOWER_SCALE();
+  _o.SENSOR_SCALE = this.SENSOR_SCALE();
+  _o.POWER_SCALE = this.POWER_SCALE();
 }
 }
 
@@ -252,7 +308,11 @@ constructor(
   public AIR: PVSAirT|null = null,
   public GROUND: PVSGroundT|null = null,
   public WANT_CHECKPOINT: boolean = false,
-  public OCEAN: PVSOceanStateT|null = null
+  public OCEAN: PVSOceanStateT|null = null,
+  public MOBILITY_SCALE: number = 1.0,
+  public FIREPOWER_SCALE: number = 1.0,
+  public SENSOR_SCALE: number = 1.0,
+  public POWER_SCALE: number = 1.0
 ){}
 
 
@@ -277,6 +337,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PVSInput.addGround(builder, GROUND);
   PVSInput.addWantCheckpoint(builder, this.WANT_CHECKPOINT);
   PVSInput.addOcean(builder, OCEAN);
+  PVSInput.addMobilityScale(builder, this.MOBILITY_SCALE);
+  PVSInput.addFirepowerScale(builder, this.FIREPOWER_SCALE);
+  PVSInput.addSensorScale(builder, this.SENSOR_SCALE);
+  PVSInput.addPowerScale(builder, this.POWER_SCALE);
 
   return PVSInput.endPVSInput(builder);
 }

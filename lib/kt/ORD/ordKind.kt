@@ -70,5 +70,17 @@ class ordKind private constructor() {
          * Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
          */
         const val UNIT_FIRE_MISSION: Byte = 15
+        /**
+         * Tactical field or depot unit repair command.
+         */
+        const val UNIT_REPAIR: Byte = 16
+        /**
+         * Tactical unit recovery or towing command.
+         */
+        const val UNIT_TOW: Byte = 17
+        /**
+         * Direct kinetic projectile or warhead impact hit event.
+         */
+        const val DIRECT_IMPACT_HIT: Byte = 18
     }
 }

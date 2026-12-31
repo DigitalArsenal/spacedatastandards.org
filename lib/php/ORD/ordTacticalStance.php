@@ -9,6 +9,8 @@ class ordTacticalStance
     const DEFENSIVE = 2;
     const AGGRESSIVE = 3;
     const DIRECT_CONTROL = 4;
+    const ESCORT = 5;
+    const RTB = 6;
 
     private static $names = array(
         ordTacticalStance::UNSPECIFIED=>"UNSPECIFIED",
@@ -16,6 +18,8 @@ class ordTacticalStance
         ordTacticalStance::DEFENSIVE=>"DEFENSIVE",
         ordTacticalStance::AGGRESSIVE=>"AGGRESSIVE",
         ordTacticalStance::DIRECT_CONTROL=>"DIRECT_CONTROL",
+        ordTacticalStance::ESCORT=>"ESCORT",
+        ordTacticalStance::RTB=>"RTB",
     );
 
     public static function Name($e)

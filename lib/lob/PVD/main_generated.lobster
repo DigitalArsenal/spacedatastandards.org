@@ -187,13 +187,19 @@ class PVDWeapon : flatbuffers.handle
     /// Exhaust speed of a gas-driven recoil compensator jet, m/s.
     def COMPENSATOR_EXHAUST_SPEED_M_S() -> float:
         return flatbuffers.field_float64(buf_, pos_, 28, nan)
+    /// Mass of a single fired projectile or penetrator, kg (NaN when not stated).
+    def PROJECTILE_MASS_KG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 30, nan)
+    /// Recoil impulse imparted to the vehicle per shot, N*s (NaN when not stated).
+    def RECOIL_IMPULSE_N_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 32, nan)
 
 def GetRootAsPVDWeapon(buf:string): return PVDWeapon { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVDWeaponBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(13)
+        b_.StartObject(15)
         return this
     def add_NAME(NAME:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, NAME)
@@ -233,6 +239,12 @@ struct PVDWeaponBuilder:
         return this
     def add_COMPENSATOR_EXHAUST_SPEED_M_S(COMPENSATOR_EXHAUST_SPEED_M_S:float):
         b_.PrependFloat64Slot(12, COMPENSATOR_EXHAUST_SPEED_M_S, nan)
+        return this
+    def add_PROJECTILE_MASS_KG(PROJECTILE_MASS_KG:float):
+        b_.PrependFloat64Slot(13, PROJECTILE_MASS_KG, nan)
+        return this
+    def add_RECOIL_IMPULSE_N_S(RECOIL_IMPULSE_N_S:float):
+        b_.PrependFloat64Slot(14, RECOIL_IMPULSE_N_S, nan)
         return this
     def end():
         return b_.EndObject()

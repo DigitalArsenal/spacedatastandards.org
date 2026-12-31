@@ -68,8 +68,10 @@ public enum ModuleType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   case siloDoor = 53
   case revetment = 54
   case hardenedBunker = 55
+  case airlock = 56
+  case fuelUmbilical = 57
 
-  public static var max: ModuleType { return .hardenedBunker }
+  public static var max: ModuleType { return .fuelUmbilical }
   public static var min: ModuleType { return .engine }
 }
 
@@ -418,6 +420,8 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SUBSYSTEMS: VOffset = 46
     static let BLAST_EVENT_CID: VOffset = 48
     static let BUILDING_DEFORMATIONS: VOffset = 50
+    static let REPAIR_KITS_REMAINING: VOffset = 52
+    static let REPAIR_PROGRESS_FRAC: VOffset = 54
   }
 
   public var OVERALL_HEALTH: Float32 { let o = _accessor.offset(VT.OVERALL_HEALTH); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
@@ -459,7 +463,11 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var BLAST_EVENT_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BLAST_EVENT_CID) }
   ///  Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
   public var BUILDING_DEFORMATIONS: FlatbufferVector<DMGBuildingDeformation> { return _accessor.vector(at: VT.BUILDING_DEFORMATIONS, byteSize: 4) }
-  public static func startDMG(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
+  ///  Remaining onboard field jury-rig repair kits (0..255).
+  public var REPAIR_KITS_REMAINING: UInt8 { let o = _accessor.offset(VT.REPAIR_KITS_REMAINING); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  ///  Fractional progress [0..1] of an active R1/R2/R3 repair operation (NaN when idle).
+  public var REPAIR_PROGRESS_FRAC: Float32 { let o = _accessor.offset(VT.REPAIR_PROGRESS_FRAC); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public static func startDMG(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 26) }
   public static func add(OVERALL_HEALTH: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OVERALL_HEALTH, def: 0.0, at: VT.OVERALL_HEALTH) }
   public static func add(MOBILITY: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOBILITY, def: 0.0, at: VT.MOBILITY) }
   public static func add(FIREPOWER: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIREPOWER, def: 0.0, at: VT.FIREPOWER) }
@@ -484,6 +492,8 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(SUBSYSTEMS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUBSYSTEMS, at: VT.SUBSYSTEMS) }
   public static func add(BLAST_EVENT_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BLAST_EVENT_CID, at: VT.BLAST_EVENT_CID) }
   public static func addVectorOf(BUILDING_DEFORMATIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BUILDING_DEFORMATIONS, at: VT.BUILDING_DEFORMATIONS) }
+  public static func add(REPAIR_KITS_REMAINING: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REPAIR_KITS_REMAINING, def: 0, at: VT.REPAIR_KITS_REMAINING) }
+  public static func add(REPAIR_PROGRESS_FRAC: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REPAIR_PROGRESS_FRAC, def: .nan, at: VT.REPAIR_PROGRESS_FRAC) }
   public static func endDMG(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createDMG(
     _ fbb: inout FlatBufferBuilder,
@@ -510,7 +520,9 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ADJUDICATION_CIDOffset ADJUDICATION_CID: Offset = Offset(),
     SUBSYSTEMSVectorOffset SUBSYSTEMS: Offset = Offset(),
     BLAST_EVENT_CIDOffset BLAST_EVENT_CID: Offset = Offset(),
-    BUILDING_DEFORMATIONSVectorOffset BUILDING_DEFORMATIONS: Offset = Offset()
+    BUILDING_DEFORMATIONSVectorOffset BUILDING_DEFORMATIONS: Offset = Offset(),
+    REPAIR_KITS_REMAINING: UInt8 = 0,
+    REPAIR_PROGRESS_FRAC: Float32 = .nan
   ) -> Offset {
     let __start = DMG.startDMG(&fbb)
     DMG.add(OVERALL_HEALTH: OVERALL_HEALTH, &fbb)
@@ -537,6 +549,8 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DMG.addVectorOf(SUBSYSTEMS: SUBSYSTEMS, &fbb)
     DMG.add(BLAST_EVENT_CID: BLAST_EVENT_CID, &fbb)
     DMG.addVectorOf(BUILDING_DEFORMATIONS: BUILDING_DEFORMATIONS, &fbb)
+    DMG.add(REPAIR_KITS_REMAINING: REPAIR_KITS_REMAINING, &fbb)
+    DMG.add(REPAIR_PROGRESS_FRAC: REPAIR_PROGRESS_FRAC, &fbb)
     return DMG.endDMG(&fbb, start: __start)
   }
 
@@ -566,6 +580,8 @@ public struct DMG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SUBSYSTEMS, fieldName: "SUBSYSTEMS", required: false, type: ForwardOffset<Vector<ForwardOffset<DMGSubsystemState>, DMGSubsystemState>>.self)
     try _v.visit(field: VT.BLAST_EVENT_CID, fieldName: "BLAST_EVENT_CID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.BUILDING_DEFORMATIONS, fieldName: "BUILDING_DEFORMATIONS", required: false, type: ForwardOffset<Vector<ForwardOffset<DMGBuildingDeformation>, DMGBuildingDeformation>>.self)
+    try _v.visit(field: VT.REPAIR_KITS_REMAINING, fieldName: "REPAIR_KITS_REMAINING", required: false, type: UInt8.self)
+    try _v.visit(field: VT.REPAIR_PROGRESS_FRAC, fieldName: "REPAIR_PROGRESS_FRAC", required: false, type: Float32.self)
     _v.finish()
   }
 }

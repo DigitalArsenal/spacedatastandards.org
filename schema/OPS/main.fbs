@@ -1,5 +1,5 @@
-// Hash: 0b012fae7dc8579d94e15a9a77c24d8402971339bee1bd7b4c1ac96b31d116da
-// Version: 0.0.2
+// Hash: e4759657cd7e11015609cf0b5e1bcaedca33903984c15ebe990b9f41d8a36951
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 // Operational Session & Wargame Governance (OPS)
 // Canonical session manifest binding a shared 4D scenario ($SCN), one or more
@@ -132,6 +132,8 @@ table OPSObjective {
   LABEL: string;
   /// Human-readable status detail.
   DETAIL: string;
+  /// Optional continuity interruption grace window before objective failure, seconds (NaN = immediate).
+  GRACE_WINDOW_S: double = nan;
 }
 
 /// Role assignment for one member within a faction.
@@ -160,6 +162,8 @@ table OPSFaction {
   BELIEF_TOPIC: string;
   /// Members and roles authorized in this faction.
   MEMBERS: [OPSMemberRole];
+  /// AI tactical difficulty tier for non-player faction units (0=Recruit, 1=Regular, 2=Veteran, 3=Ace; physics identical).
+  AI_DIFFICULTY: ubyte = 1;
 }
 
 /// Binding of a scenario entity or catalog object to a controlling faction and operator.

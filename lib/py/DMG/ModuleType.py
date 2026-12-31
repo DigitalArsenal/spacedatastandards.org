@@ -59,3 +59,5 @@ class ModuleType(object):
     SILO_DOOR = 53
     REVETMENT = 54
     HARDENED_BUNKER = 55
+    AIRLOCK = 56
+    FUEL_UMBILICAL = 57

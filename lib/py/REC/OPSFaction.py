@@ -95,8 +95,16 @@ class OPSFaction(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
         return o == 0
 
+    # AI tactical difficulty tier for non-player faction units (0=Recruit, 1=Regular, 2=Veteran, 3=Ace; physics identical).
+    # OPSFaction
+    def AI_DIFFICULTY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 1
+
 def OPSFactionStart(builder):
-    builder.StartObject(6)
+    builder.StartObject(7)
 
 def Start(builder):
     OPSFactionStart(builder)
@@ -149,6 +157,12 @@ def OPSFactionCreateMEMBERSVector(builder, data):
 def CreateMEMBERSVector(builder, data):
     return OPSFactionCreateMEMBERSVector(builder, data)
 
+def OPSFactionAddAI_DIFFICULTY(builder, AI_DIFFICULTY):
+    builder.PrependUint8Slot(6, AI_DIFFICULTY, 1)
+
+def AddAI_DIFFICULTY(builder, AI_DIFFICULTY):
+    OPSFactionAddAI_DIFFICULTY(builder, AI_DIFFICULTY)
+
 def OPSFactionEnd(builder):
     return builder.EndObject()
 
@@ -172,6 +186,7 @@ class OPSFactionT(object):
         COMPARTMENT_ROOM_ID = None,
         BELIEF_TOPIC = None,
         MEMBERS = None,
+        AI_DIFFICULTY = 1,
     ):
         self.FACTION_ID = FACTION_ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -179,6 +194,7 @@ class OPSFactionT(object):
         self.COMPARTMENT_ROOM_ID = COMPARTMENT_ROOM_ID  # type: Optional[str]
         self.BELIEF_TOPIC = BELIEF_TOPIC  # type: Optional[str]
         self.MEMBERS = MEMBERS  # type: Optional[List[OPSMemberRole.OPSMemberRoleT]]
+        self.AI_DIFFICULTY = AI_DIFFICULTY  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -214,6 +230,7 @@ class OPSFactionT(object):
                 else:
                     oPSMemberRole_ = OPSMemberRole.OPSMemberRoleT.InitFromObj(OPSFaction.MEMBERS(i))
                     self.MEMBERS.append(oPSMemberRole_)
+        self.AI_DIFFICULTY = OPSFaction.AI_DIFFICULTY()
 
     # OPSFactionT
     def Pack(self, builder):
@@ -245,5 +262,6 @@ class OPSFactionT(object):
             OPSFactionAddBELIEF_TOPIC(builder, BELIEF_TOPIC)
         if self.MEMBERS is not None:
             OPSFactionAddMEMBERS(builder, MEMBERS)
+        OPSFactionAddAI_DIFFICULTY(builder, self.AI_DIFFICULTY)
         OPSFaction = OPSFactionEnd(builder)
         return OPSFaction

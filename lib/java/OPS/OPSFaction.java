@@ -63,6 +63,10 @@ public final class OPSFaction extends com.google.flatbuffers.Table {
   public int MEMBERSLength() { int o = __offset(14); return o != 0 ? __vector_len(o) : 0; }
   public OPSMemberRole.Vector membersVector() { return membersVector(new OPSMemberRole.Vector()); }
   public OPSMemberRole.Vector membersVector(OPSMemberRole.Vector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * AI tactical difficulty tier for non-player faction units (0=Recruit, 1=Regular, 2=Veteran, 3=Ace; physics identical).
+   */
+  public int AI_DIFFICULTY() { int o = __offset(16); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 1; }
 
   public static int createOPSFaction(FlatBufferBuilder builder,
       int FACTION_IDOffset,
@@ -70,18 +74,20 @@ public final class OPSFaction extends com.google.flatbuffers.Table {
       byte SIDE,
       int COMPARTMENT_ROOM_IDOffset,
       int BELIEF_TOPICOffset,
-      int MEMBERSOffset) {
-    builder.startTable(6);
+      int MEMBERSOffset,
+      int AI_DIFFICULTY) {
+    builder.startTable(7);
     OPSFaction.addMembers(builder, MEMBERSOffset);
     OPSFaction.addBeliefTopic(builder, BELIEF_TOPICOffset);
     OPSFaction.addCompartmentRoomId(builder, COMPARTMENT_ROOM_IDOffset);
     OPSFaction.addName(builder, NAMEOffset);
     OPSFaction.addFactionId(builder, FACTION_IDOffset);
+    OPSFaction.addAiDifficulty(builder, AI_DIFFICULTY);
     OPSFaction.addSide(builder, SIDE);
     return OPSFaction.endOPSFaction(builder);
   }
 
-  public static void startOPSFaction(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startOPSFaction(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addFactionId(FlatBufferBuilder builder, int FACTION_IDOffset) { builder.addOffset(0, FACTION_IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addSide(FlatBufferBuilder builder, byte SIDE) { builder.addByte(2, SIDE, 0); }
@@ -90,6 +96,7 @@ public final class OPSFaction extends com.google.flatbuffers.Table {
   public static void addMembers(FlatBufferBuilder builder, int MEMBERSOffset) { builder.addOffset(5, MEMBERSOffset, 0); }
   public static int createMembersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startMembersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addAiDifficulty(FlatBufferBuilder builder, int AI_DIFFICULTY) { builder.addByte(6, (byte) AI_DIFFICULTY, (byte) 1); }
   public static int endOPSFaction(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // FACTION_ID

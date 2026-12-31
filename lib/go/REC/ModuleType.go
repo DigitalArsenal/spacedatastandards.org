@@ -63,6 +63,8 @@ const (
 	ModuleTypeSILO_DOOR           ModuleType = 53
 	ModuleTypeREVETMENT           ModuleType = 54
 	ModuleTypeHARDENED_BUNKER     ModuleType = 55
+	ModuleTypeAIRLOCK             ModuleType = 56
+	ModuleTypeFUEL_UMBILICAL      ModuleType = 57
 )
 
 var EnumNamesModuleType = map[ModuleType]string{
@@ -122,6 +124,8 @@ var EnumNamesModuleType = map[ModuleType]string{
 	ModuleTypeSILO_DOOR:           "SILO_DOOR",
 	ModuleTypeREVETMENT:           "REVETMENT",
 	ModuleTypeHARDENED_BUNKER:     "HARDENED_BUNKER",
+	ModuleTypeAIRLOCK:             "AIRLOCK",
+	ModuleTypeFUEL_UMBILICAL:      "FUEL_UMBILICAL",
 }
 
 var EnumValuesModuleType = map[string]ModuleType{
@@ -181,6 +185,8 @@ var EnumValuesModuleType = map[string]ModuleType{
 	"SILO_DOOR":           ModuleTypeSILO_DOOR,
 	"REVETMENT":           ModuleTypeREVETMENT,
 	"HARDENED_BUNKER":     ModuleTypeHARDENED_BUNKER,
+	"AIRLOCK":             ModuleTypeAIRLOCK,
+	"FUEL_UMBILICAL":      ModuleTypeFUEL_UMBILICAL,
 }
 
 func (v ModuleType) String() string {

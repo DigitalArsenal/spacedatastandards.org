@@ -136,22 +136,32 @@ class OPSObjective extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Optional continuity interruption grace window before objective failure, seconds (NaN = immediate).
+    /**
+     * @return double
+     */
+    public function getGRACE_WINDOW_S()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOPSObjective(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(11);
+        $builder->StartObject(12);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OPSObjective
      */
-    public static function createOPSObjective(FlatBufferBuilder $builder, $OBJECTIVE_ID, $FACTION_ID, $KIND, $STATE, $TARGET_ENTITY_ID, $IS_PRIMARY, $PROGRESS_BPS, $THRESHOLD_BPS, $DEADLINE_EPOCH_TAI_MS, $LABEL, $DETAIL)
+    public static function createOPSObjective(FlatBufferBuilder $builder, $OBJECTIVE_ID, $FACTION_ID, $KIND, $STATE, $TARGET_ENTITY_ID, $IS_PRIMARY, $PROGRESS_BPS, $THRESHOLD_BPS, $DEADLINE_EPOCH_TAI_MS, $LABEL, $DETAIL, $GRACE_WINDOW_S)
     {
-        $builder->startObject(11);
+        $builder->startObject(12);
         self::addOBJECTIVE_ID($builder, $OBJECTIVE_ID);
         self::addFACTION_ID($builder, $FACTION_ID);
         self::addKIND($builder, $KIND);
@@ -163,6 +173,7 @@ class OPSObjective extends Table
         self::addDEADLINE_EPOCH_TAI_MS($builder, $DEADLINE_EPOCH_TAI_MS);
         self::addLABEL($builder, $LABEL);
         self::addDETAIL($builder, $DETAIL);
+        self::addGRACE_WINDOW_S($builder, $GRACE_WINDOW_S);
         $o = $builder->endObject();
         return $o;
     }
@@ -275,6 +286,16 @@ class OPSObjective extends Table
     public static function addDETAIL(FlatBufferBuilder $builder, $DETAIL)
     {
         $builder->addOffsetX(10, $DETAIL, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addGRACE_WINDOW_S(FlatBufferBuilder $builder, $GRACE_WINDOW_S)
+    {
+        $builder->addDoubleX(11, $GRACE_WINDOW_S, NAN);
     }
 
     /**

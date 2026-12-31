@@ -285,22 +285,42 @@ class DMG extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Remaining onboard field jury-rig repair kits (0..255).
+    /**
+     * @return byte
+     */
+    public function getREPAIR_KITS_REMAINING()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : 0;
+    }
+
+    /// Fractional progress [0..1] of an active R1/R2/R3 repair operation (NaN when idle).
+    /**
+     * @return float
+     */
+    public function getREPAIR_PROGRESS_FRAC()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startDMG(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(24);
+        $builder->StartObject(26);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return DMG
      */
-    public static function createDMG(FlatBufferBuilder $builder, $OVERALL_HEALTH, $MOBILITY, $FIREPOWER, $MODULE_COUNT, $CREW_COUNT, $FIRE_COUNT, $FLOOD_COUNT, $IS_DESTROYED, $DESTRUCTION_CAUSE, $EXTINGUISHERS, $REPAIR_ACTIVE, $RELOAD_MULTIPLIER, $ACCURACY_MULTIPLIER, $CREW_ALIVE, $CREW_WOUNDED, $RESERVED, $ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $ADJUDICATION_CID, $SUBSYSTEMS, $BLAST_EVENT_CID, $BUILDING_DEFORMATIONS)
+    public static function createDMG(FlatBufferBuilder $builder, $OVERALL_HEALTH, $MOBILITY, $FIREPOWER, $MODULE_COUNT, $CREW_COUNT, $FIRE_COUNT, $FLOOD_COUNT, $IS_DESTROYED, $DESTRUCTION_CAUSE, $EXTINGUISHERS, $REPAIR_ACTIVE, $RELOAD_MULTIPLIER, $ACCURACY_MULTIPLIER, $CREW_ALIVE, $CREW_WOUNDED, $RESERVED, $ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $ADJUDICATION_CID, $SUBSYSTEMS, $BLAST_EVENT_CID, $BUILDING_DEFORMATIONS, $REPAIR_KITS_REMAINING, $REPAIR_PROGRESS_FRAC)
     {
-        $builder->startObject(24);
+        $builder->startObject(26);
         self::addOVERALL_HEALTH($builder, $OVERALL_HEALTH);
         self::addMOBILITY($builder, $MOBILITY);
         self::addFIREPOWER($builder, $FIREPOWER);
@@ -325,6 +345,8 @@ class DMG extends Table
         self::addSUBSYSTEMS($builder, $SUBSYSTEMS);
         self::addBLAST_EVENT_CID($builder, $BLAST_EVENT_CID);
         self::addBUILDING_DEFORMATIONS($builder, $BUILDING_DEFORMATIONS);
+        self::addREPAIR_KITS_REMAINING($builder, $REPAIR_KITS_REMAINING);
+        self::addREPAIR_PROGRESS_FRAC($builder, $REPAIR_PROGRESS_FRAC);
         $o = $builder->endObject();
         return $o;
     }
@@ -639,6 +661,26 @@ class DMG extends Table
     public static function startBUILDING_DEFORMATIONSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addREPAIR_KITS_REMAINING(FlatBufferBuilder $builder, $REPAIR_KITS_REMAINING)
+    {
+        $builder->addByteX(24, $REPAIR_KITS_REMAINING, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addREPAIR_PROGRESS_FRAC(FlatBufferBuilder $builder, $REPAIR_PROGRESS_FRAC)
+    {
+        $builder->addFloatX(25, $REPAIR_PROGRESS_FRAC, NAN);
     }
 
     /**

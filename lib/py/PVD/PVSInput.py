@@ -173,8 +173,40 @@ class PVSInput(object):
             return obj
         return None
 
+    # Live mobility authority scale from $DMG [0..1] (1.0 = nominal).
+    # PVSInput
+    def MOBILITY_SCALE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return 1.0
+
+    # Live weapon slew/reload authority scale from $DMG [0..1] (1.0 = nominal).
+    # PVSInput
+    def FIREPOWER_SCALE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return 1.0
+
+    # Live sensor/FCS authority scale from $DMG [0..1] (1.0 = nominal).
+    # PVSInput
+    def SENSOR_SCALE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return 1.0
+
+    # Live electrical power/capacitor authority scale from $DMG [0..1] (1.0 = nominal).
+    # PVSInput
+    def POWER_SCALE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return 1.0
+
 def PVSInputStart(builder):
-    builder.StartObject(12)
+    builder.StartObject(16)
 
 def Start(builder):
     PVSInputStart(builder)
@@ -263,6 +295,30 @@ def PVSInputAddOCEAN(builder, OCEAN):
 def AddOCEAN(builder, OCEAN):
     PVSInputAddOCEAN(builder, OCEAN)
 
+def PVSInputAddMOBILITY_SCALE(builder, MOBILITY_SCALE):
+    builder.PrependFloat32Slot(12, MOBILITY_SCALE, 1.0)
+
+def AddMOBILITY_SCALE(builder, MOBILITY_SCALE):
+    PVSInputAddMOBILITY_SCALE(builder, MOBILITY_SCALE)
+
+def PVSInputAddFIREPOWER_SCALE(builder, FIREPOWER_SCALE):
+    builder.PrependFloat32Slot(13, FIREPOWER_SCALE, 1.0)
+
+def AddFIREPOWER_SCALE(builder, FIREPOWER_SCALE):
+    PVSInputAddFIREPOWER_SCALE(builder, FIREPOWER_SCALE)
+
+def PVSInputAddSENSOR_SCALE(builder, SENSOR_SCALE):
+    builder.PrependFloat32Slot(14, SENSOR_SCALE, 1.0)
+
+def AddSENSOR_SCALE(builder, SENSOR_SCALE):
+    PVSInputAddSENSOR_SCALE(builder, SENSOR_SCALE)
+
+def PVSInputAddPOWER_SCALE(builder, POWER_SCALE):
+    builder.PrependFloat32Slot(15, POWER_SCALE, 1.0)
+
+def AddPOWER_SCALE(builder, POWER_SCALE):
+    PVSInputAddPOWER_SCALE(builder, POWER_SCALE)
+
 def PVSInputEnd(builder):
     return builder.EndObject()
 
@@ -298,6 +354,10 @@ class PVSInputT(object):
         GROUND = None,
         WANT_CHECKPOINT = False,
         OCEAN = None,
+        MOBILITY_SCALE = 1.0,
+        FIREPOWER_SCALE = 1.0,
+        SENSOR_SCALE = 1.0,
+        POWER_SCALE = 1.0,
     ):
         self.START = START  # type: Optional[PVSStartState.PVSStartStateT]
         self.SIM_TIME_S = SIM_TIME_S  # type: float
@@ -311,6 +371,10 @@ class PVSInputT(object):
         self.GROUND = GROUND  # type: Optional[PVSGround.PVSGroundT]
         self.WANT_CHECKPOINT = WANT_CHECKPOINT  # type: bool
         self.OCEAN = OCEAN  # type: Optional[PVSOceanState.PVSOceanStateT]
+        self.MOBILITY_SCALE = MOBILITY_SCALE  # type: float
+        self.FIREPOWER_SCALE = FIREPOWER_SCALE  # type: float
+        self.SENSOR_SCALE = SENSOR_SCALE  # type: float
+        self.POWER_SCALE = POWER_SCALE  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -358,6 +422,10 @@ class PVSInputT(object):
         self.WANT_CHECKPOINT = PVSInput.WANT_CHECKPOINT()
         if PVSInput.OCEAN() is not None:
             self.OCEAN = PVSOceanState.PVSOceanStateT.InitFromObj(PVSInput.OCEAN())
+        self.MOBILITY_SCALE = PVSInput.MOBILITY_SCALE()
+        self.FIREPOWER_SCALE = PVSInput.FIREPOWER_SCALE()
+        self.SENSOR_SCALE = PVSInput.SENSOR_SCALE()
+        self.POWER_SCALE = PVSInput.POWER_SCALE()
 
     # PVSInputT
     def Pack(self, builder):
@@ -400,5 +468,9 @@ class PVSInputT(object):
         PVSInputAddWANT_CHECKPOINT(builder, self.WANT_CHECKPOINT)
         if self.OCEAN is not None:
             PVSInputAddOCEAN(builder, OCEAN)
+        PVSInputAddMOBILITY_SCALE(builder, self.MOBILITY_SCALE)
+        PVSInputAddFIREPOWER_SCALE(builder, self.FIREPOWER_SCALE)
+        PVSInputAddSENSOR_SCALE(builder, self.SENSOR_SCALE)
+        PVSInputAddPOWER_SCALE(builder, self.POWER_SCALE)
         PVSInput = PVSInputEnd(builder)
         return PVSInput

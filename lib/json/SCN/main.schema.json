@@ -3129,6 +3129,10 @@
         "DEPENDENCY_LINKS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/SITDependencyLink"},
                 "description" : "Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers."
+              },
+        "REPAIR_RATE_MULTIPLIER" : {
+                "type" : "number",
+                "description" : "Live depot servicing/repair rate multiplier scaled by power and bay/airlock integrity (NaN when not a service depot)."
               }
       },
       "additionalProperties" : false

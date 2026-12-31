@@ -4,6 +4,7 @@ package DMG
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Damage Models
@@ -554,8 +555,52 @@ func (rcv *DMG) BuildingDeformationsLength() int {
 }
 
 /// Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.
+/// Remaining onboard field jury-rig repair kits (0..255).
+func (rcv *DMG) REPAIR_KITS_REMAINING() byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.GetByte(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *DMG) RepairKitsRemaining() byte {
+	return rcv.REPAIR_KITS_REMAINING()
+}
+
+/// Remaining onboard field jury-rig repair kits (0..255).
+func (rcv *DMG) MutateREPAIR_KITS_REMAINING(n byte) bool {
+	return rcv._tab.MutateByteSlot(52, n)
+}
+
+func (rcv *DMG) MutateRepairKitsRemaining(n byte) bool {
+	return rcv.MutateREPAIR_KITS_REMAINING(n)
+}
+
+/// Fractional progress [0..1] of an active R1/R2/R3 repair operation (NaN when idle).
+func (rcv *DMG) REPAIR_PROGRESS_FRAC() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *DMG) RepairProgressFrac() float32 {
+	return rcv.REPAIR_PROGRESS_FRAC()
+}
+
+/// Fractional progress [0..1] of an active R1/R2/R3 repair operation (NaN when idle).
+func (rcv *DMG) MutateREPAIR_PROGRESS_FRAC(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(54, n)
+}
+
+func (rcv *DMG) MutateRepairProgressFrac(n float32) bool {
+	return rcv.MutateREPAIR_PROGRESS_FRAC(n)
+}
+
 func DMGStart(builder *flatbuffers.Builder) {
-	builder.StartObject(24)
+	builder.StartObject(26)
 }
 func DMGAddOVERALL_HEALTH(builder *flatbuffers.Builder, OVERALL_HEALTH float32) {
 	builder.PrependFloat32Slot(0, OVERALL_HEALTH, 0.0)
@@ -718,6 +763,18 @@ func DMGStartBUILDING_DEFORMATIONSVector(builder *flatbuffers.Builder, numElems 
 }
 func DMGStartBuildingDeformationsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return DMGStartBUILDING_DEFORMATIONSVector(builder, numElems)
+}
+func DMGAddREPAIR_KITS_REMAINING(builder *flatbuffers.Builder, REPAIR_KITS_REMAINING byte) {
+	builder.PrependByteSlot(24, REPAIR_KITS_REMAINING, 0)
+}
+func DMGAddRepairKitsRemaining(builder *flatbuffers.Builder, REPAIR_KITS_REMAINING byte) {
+	DMGAddREPAIR_KITS_REMAINING(builder, REPAIR_KITS_REMAINING)
+}
+func DMGAddREPAIR_PROGRESS_FRAC(builder *flatbuffers.Builder, REPAIR_PROGRESS_FRAC float32) {
+	builder.PrependFloat32Slot(25, REPAIR_PROGRESS_FRAC, float32(math.NaN()))
+}
+func DMGAddRepairProgressFrac(builder *flatbuffers.Builder, REPAIR_PROGRESS_FRAC float32) {
+	DMGAddREPAIR_PROGRESS_FRAC(builder, REPAIR_PROGRESS_FRAC)
 }
 func DMGEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

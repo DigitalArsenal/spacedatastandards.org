@@ -56,6 +56,14 @@ export declare class PVDWeapon implements flatbuffers.IUnpackableObject<PVDWeapo
      * Exhaust speed of a gas-driven recoil compensator jet, m/s.
      */
     COMPENSATOR_EXHAUST_SPEED_M_S(): number;
+    /**
+     * Mass of a single fired projectile or penetrator, kg (NaN when not stated).
+     */
+    PROJECTILE_MASS_KG(): number;
+    /**
+     * Recoil impulse imparted to the vehicle per shot, N*s (NaN when not stated).
+     */
+    RECOIL_IMPULSE_N_S(): number;
     static startPVDWeapon(builder: flatbuffers.Builder): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
     static addKind(builder: flatbuffers.Builder, KIND: pvdWeaponKind): void;
@@ -70,8 +78,10 @@ export declare class PVDWeapon implements flatbuffers.IUnpackableObject<PVDWeapo
     static addHasRecoilCompensator(builder: flatbuffers.Builder, HAS_RECOIL_COMPENSATOR: boolean): void;
     static addRecoilCompensatorFraction(builder: flatbuffers.Builder, RECOIL_COMPENSATOR_FRACTION: number): void;
     static addCompensatorExhaustSpeedMS(builder: flatbuffers.Builder, COMPENSATOR_EXHAUST_SPEED_M_S: number): void;
+    static addProjectileMassKg(builder: flatbuffers.Builder, PROJECTILE_MASS_KG: number): void;
+    static addRecoilImpulseNS(builder: flatbuffers.Builder, RECOIL_IMPULSE_N_S: number): void;
     static endPVDWeapon(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createPVDWeapon(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset, KIND: pvdWeaponKind, CALIBER_MM: number, MUZZLE_SPEED_M_S: number, RATE_OF_FIRE_RPM: number, RELOAD_S: number, AMMO_CAPACITY: number, ELEVATION_MIN_DEG: number, ELEVATION_MAX_DEG: number, TRAVERSE_RATE_DEG_S: number, HAS_RECOIL_COMPENSATOR: boolean, RECOIL_COMPENSATOR_FRACTION: number, COMPENSATOR_EXHAUST_SPEED_M_S: number): flatbuffers.Offset;
+    static createPVDWeapon(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset, KIND: pvdWeaponKind, CALIBER_MM: number, MUZZLE_SPEED_M_S: number, RATE_OF_FIRE_RPM: number, RELOAD_S: number, AMMO_CAPACITY: number, ELEVATION_MIN_DEG: number, ELEVATION_MAX_DEG: number, TRAVERSE_RATE_DEG_S: number, HAS_RECOIL_COMPENSATOR: boolean, RECOIL_COMPENSATOR_FRACTION: number, COMPENSATOR_EXHAUST_SPEED_M_S: number, PROJECTILE_MASS_KG: number, RECOIL_IMPULSE_N_S: number): flatbuffers.Offset;
     unpack(): PVDWeaponT;
     unpackTo(_o: PVDWeaponT): void;
 }
@@ -89,7 +99,9 @@ export declare class PVDWeaponT implements flatbuffers.IGeneratedObject {
     HAS_RECOIL_COMPENSATOR: boolean;
     RECOIL_COMPENSATOR_FRACTION: number;
     COMPENSATOR_EXHAUST_SPEED_M_S: number;
-    constructor(NAME?: string | Uint8Array | null, KIND?: pvdWeaponKind, CALIBER_MM?: number, MUZZLE_SPEED_M_S?: number, RATE_OF_FIRE_RPM?: number, RELOAD_S?: number, AMMO_CAPACITY?: number, ELEVATION_MIN_DEG?: number, ELEVATION_MAX_DEG?: number, TRAVERSE_RATE_DEG_S?: number, HAS_RECOIL_COMPENSATOR?: boolean, RECOIL_COMPENSATOR_FRACTION?: number, COMPENSATOR_EXHAUST_SPEED_M_S?: number);
+    PROJECTILE_MASS_KG: number;
+    RECOIL_IMPULSE_N_S: number;
+    constructor(NAME?: string | Uint8Array | null, KIND?: pvdWeaponKind, CALIBER_MM?: number, MUZZLE_SPEED_M_S?: number, RATE_OF_FIRE_RPM?: number, RELOAD_S?: number, AMMO_CAPACITY?: number, ELEVATION_MIN_DEG?: number, ELEVATION_MAX_DEG?: number, TRAVERSE_RATE_DEG_S?: number, HAS_RECOIL_COMPENSATOR?: boolean, RECOIL_COMPENSATOR_FRACTION?: number, COMPENSATOR_EXHAUST_SPEED_M_S?: number, PROJECTILE_MASS_KG?: number, RECOIL_IMPULSE_N_S?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PVDWeapon.d.ts.map

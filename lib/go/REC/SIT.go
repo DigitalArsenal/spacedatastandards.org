@@ -1123,8 +1123,30 @@ func (rcv *SIT) DependencyLinksLength() int {
 }
 
 /// Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
+/// Live depot servicing/repair rate multiplier scaled by power and bay/airlock integrity (NaN when not a service depot).
+func (rcv *SIT) REPAIR_RATE_MULTIPLIER() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(108))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *SIT) RepairRateMultiplier() float32 {
+	return rcv.REPAIR_RATE_MULTIPLIER()
+}
+
+/// Live depot servicing/repair rate multiplier scaled by power and bay/airlock integrity (NaN when not a service depot).
+func (rcv *SIT) MutateREPAIR_RATE_MULTIPLIER(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(108, n)
+}
+
+func (rcv *SIT) MutateRepairRateMultiplier(n float32) bool {
+	return rcv.MutateREPAIR_RATE_MULTIPLIER(n)
+}
+
 func SITStart(builder *flatbuffers.Builder) {
-	builder.StartObject(52)
+	builder.StartObject(53)
 }
 func SITAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1485,6 +1507,12 @@ func SITStartDEPENDENCY_LINKSVector(builder *flatbuffers.Builder, numElems int) 
 }
 func SITStartDependencyLinksVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return SITStartDEPENDENCY_LINKSVector(builder, numElems)
+}
+func SITAddREPAIR_RATE_MULTIPLIER(builder *flatbuffers.Builder, REPAIR_RATE_MULTIPLIER float32) {
+	builder.PrependFloat32Slot(52, REPAIR_RATE_MULTIPLIER, float32(math.NaN()))
+}
+func SITAddRepairRateMultiplier(builder *flatbuffers.Builder, REPAIR_RATE_MULTIPLIER float32) {
+	SITAddREPAIR_RATE_MULTIPLIER(builder, REPAIR_RATE_MULTIPLIER)
 }
 func SITEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

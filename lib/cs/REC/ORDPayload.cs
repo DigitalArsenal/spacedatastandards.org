@@ -98,6 +98,10 @@ public struct ORDPayload : IFlatbufferObject
   public double PATROL_RADIUS_M { get { int o = __p.__offset(30); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Selected weapon station index on the acting unit (-1 = automatic / primary).
   public short WEAPON_SLOT { get { int o = __p.__offset(32); return o != 0 ? __p.bb.GetShort(o + __p.bb_pos) : (short)-1; } }
+  /// Orthogonal rules-of-engagement firing posture (HOLD_FIRE vs DEFENSIVE vs AGGRESSIVE) independent of movement stance.
+  public ordTacticalStance ROE_POSTURE { get { int o = __p.__offset(34); return o != 0 ? (ordTacticalStance)__p.bb.GetSbyte(o + __p.bb_pos) : ordTacticalStance.UNSPECIFIED; } }
+  /// Requested physical repair tier (0 = auto/unspecified, 1 = R1 self jury-rig, 2 = R2 field service/sapper, 3 = R3 depot overhaul).
+  public byte REPAIR_TIER { get { int o = __p.__offset(36); return o != 0 ? __p.bb.Get(o + __p.bb_pos) : (byte)0; } }
 
   public static Offset<ORDPayload> CreateORDPayload(FlatBufferBuilder builder,
       StringOffset TARGET_ENTITY_IDOffset = default(StringOffset),
@@ -114,8 +118,10 @@ public struct ORDPayload : IFlatbufferObject
       double WAYPOINT_LON_DEG = Double.NaN,
       double WAYPOINT_ALT_M = Double.NaN,
       double PATROL_RADIUS_M = Double.NaN,
-      short WEAPON_SLOT = -1) {
-    builder.StartTable(15);
+      short WEAPON_SLOT = -1,
+      ordTacticalStance ROE_POSTURE = ordTacticalStance.UNSPECIFIED,
+      byte REPAIR_TIER = 0) {
+    builder.StartTable(17);
     ORDPayload.AddPATROL_RADIUS_M(builder, PATROL_RADIUS_M);
     ORDPayload.AddWAYPOINT_ALT_M(builder, WAYPOINT_ALT_M);
     ORDPayload.AddWAYPOINT_LON_DEG(builder, WAYPOINT_LON_DEG);
@@ -129,12 +135,14 @@ public struct ORDPayload : IFlatbufferObject
     ORDPayload.AddSECONDARY_TARGET_ID(builder, SECONDARY_TARGET_IDOffset);
     ORDPayload.AddTARGET_ENTITY_ID(builder, TARGET_ENTITY_IDOffset);
     ORDPayload.AddWEAPON_SLOT(builder, WEAPON_SLOT);
+    ORDPayload.AddREPAIR_TIER(builder, REPAIR_TIER);
+    ORDPayload.AddROE_POSTURE(builder, ROE_POSTURE);
     ORDPayload.AddNUCLEAR_AUTHORIZED(builder, NUCLEAR_AUTHORIZED);
     ORDPayload.AddSTANCE(builder, STANCE);
     return ORDPayload.EndORDPayload(builder);
   }
 
-  public static void StartORDPayload(FlatBufferBuilder builder) { builder.StartTable(15); }
+  public static void StartORDPayload(FlatBufferBuilder builder) { builder.StartTable(17); }
   public static void AddTARGET_ENTITY_ID(FlatBufferBuilder builder, StringOffset TARGET_ENTITY_IDOffset) { builder.AddOffset(0, TARGET_ENTITY_IDOffset.Value, 0); }
   public static void AddSECONDARY_TARGET_ID(FlatBufferBuilder builder, StringOffset SECONDARY_TARGET_IDOffset) { builder.AddOffset(1, SECONDARY_TARGET_IDOffset.Value, 0); }
   public static void AddPAYLOAD_STANDARD(FlatBufferBuilder builder, StringOffset PAYLOAD_STANDARDOffset) { builder.AddOffset(2, PAYLOAD_STANDARDOffset.Value, 0); }
@@ -165,6 +173,8 @@ public struct ORDPayload : IFlatbufferObject
   public static void AddWAYPOINT_ALT_M(FlatBufferBuilder builder, double WAYPOINT_ALT_M) { builder.AddDouble(12, WAYPOINT_ALT_M, Double.NaN); }
   public static void AddPATROL_RADIUS_M(FlatBufferBuilder builder, double PATROL_RADIUS_M) { builder.AddDouble(13, PATROL_RADIUS_M, Double.NaN); }
   public static void AddWEAPON_SLOT(FlatBufferBuilder builder, short WEAPON_SLOT) { builder.AddShort(14, WEAPON_SLOT, -1); }
+  public static void AddROE_POSTURE(FlatBufferBuilder builder, ordTacticalStance ROE_POSTURE) { builder.AddSbyte(15, (sbyte)ROE_POSTURE, 0); }
+  public static void AddREPAIR_TIER(FlatBufferBuilder builder, byte REPAIR_TIER) { builder.AddByte(16, REPAIR_TIER, 0); }
   public static Offset<ORDPayload> EndORDPayload(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ORDPayload>(o);
@@ -193,6 +203,8 @@ public struct ORDPayload : IFlatbufferObject
     _o.WAYPOINT_ALT_M = this.WAYPOINT_ALT_M;
     _o.PATROL_RADIUS_M = this.PATROL_RADIUS_M;
     _o.WEAPON_SLOT = this.WEAPON_SLOT;
+    _o.ROE_POSTURE = this.ROE_POSTURE;
+    _o.REPAIR_TIER = this.REPAIR_TIER;
   }
   public static Offset<ORDPayload> Pack(FlatBufferBuilder builder, ORDPayloadT _o) {
     if (_o == null) return default(Offset<ORDPayload>);
@@ -232,7 +244,9 @@ public struct ORDPayload : IFlatbufferObject
       _o.WAYPOINT_LON_DEG,
       _o.WAYPOINT_ALT_M,
       _o.PATROL_RADIUS_M,
-      _o.WEAPON_SLOT);
+      _o.WEAPON_SLOT,
+      _o.ROE_POSTURE,
+      _o.REPAIR_TIER);
   }
 }
 
@@ -253,6 +267,8 @@ public class ORDPayloadT
   public double WAYPOINT_ALT_M { get; set; }
   public double PATROL_RADIUS_M { get; set; }
   public short WEAPON_SLOT { get; set; }
+  public ordTacticalStance ROE_POSTURE { get; set; }
+  public byte REPAIR_TIER { get; set; }
 
   public ORDPayloadT() {
     this.TARGET_ENTITY_ID = null;
@@ -270,6 +286,8 @@ public class ORDPayloadT
     this.WAYPOINT_ALT_M = Double.NaN;
     this.PATROL_RADIUS_M = Double.NaN;
     this.WEAPON_SLOT = -1;
+    this.ROE_POSTURE = ordTacticalStance.UNSPECIFIED;
+    this.REPAIR_TIER = 0;
   }
 }
 
@@ -294,6 +312,8 @@ static public class ORDPayloadVerify
       && verifier.VerifyField(tablePos, 28 /*WAYPOINT_ALT_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 30 /*PATROL_RADIUS_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 32 /*WEAPON_SLOT*/, 2 /*short*/, 2, false)
+      && verifier.VerifyField(tablePos, 34 /*ROE_POSTURE*/, 1 /*ordTacticalStance*/, 1, false)
+      && verifier.VerifyField(tablePos, 36 /*REPAIR_TIER*/, 1 /*byte*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -128,8 +128,24 @@ COMPENSATOR_EXHAUST_SPEED_M_S():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * Mass of a single fired projectile or penetrator, kg (NaN when not stated).
+ */
+PROJECTILE_MASS_KG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Recoil impulse imparted to the vehicle per shot, N*s (NaN when not stated).
+ */
+RECOIL_IMPULSE_N_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startPVDWeapon(builder:flatbuffers.Builder) {
-  builder.startObject(13);
+  builder.startObject(15);
 }
 
 static addName(builder:flatbuffers.Builder, NAMEOffset:flatbuffers.Offset) {
@@ -184,13 +200,21 @@ static addCompensatorExhaustSpeedMS(builder:flatbuffers.Builder, COMPENSATOR_EXH
   builder.addFieldFloat64(12, COMPENSATOR_EXHAUST_SPEED_M_S, NaN);
 }
 
+static addProjectileMassKg(builder:flatbuffers.Builder, PROJECTILE_MASS_KG:number) {
+  builder.addFieldFloat64(13, PROJECTILE_MASS_KG, NaN);
+}
+
+static addRecoilImpulseNS(builder:flatbuffers.Builder, RECOIL_IMPULSE_N_S:number) {
+  builder.addFieldFloat64(14, RECOIL_IMPULSE_N_S, NaN);
+}
+
 static endPVDWeapon(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // NAME
   return offset;
 }
 
-static createPVDWeapon(builder:flatbuffers.Builder, NAMEOffset:flatbuffers.Offset, KIND:pvdWeaponKind, CALIBER_MM:number, MUZZLE_SPEED_M_S:number, RATE_OF_FIRE_RPM:number, RELOAD_S:number, AMMO_CAPACITY:number, ELEVATION_MIN_DEG:number, ELEVATION_MAX_DEG:number, TRAVERSE_RATE_DEG_S:number, HAS_RECOIL_COMPENSATOR:boolean, RECOIL_COMPENSATOR_FRACTION:number, COMPENSATOR_EXHAUST_SPEED_M_S:number):flatbuffers.Offset {
+static createPVDWeapon(builder:flatbuffers.Builder, NAMEOffset:flatbuffers.Offset, KIND:pvdWeaponKind, CALIBER_MM:number, MUZZLE_SPEED_M_S:number, RATE_OF_FIRE_RPM:number, RELOAD_S:number, AMMO_CAPACITY:number, ELEVATION_MIN_DEG:number, ELEVATION_MAX_DEG:number, TRAVERSE_RATE_DEG_S:number, HAS_RECOIL_COMPENSATOR:boolean, RECOIL_COMPENSATOR_FRACTION:number, COMPENSATOR_EXHAUST_SPEED_M_S:number, PROJECTILE_MASS_KG:number, RECOIL_IMPULSE_N_S:number):flatbuffers.Offset {
   PVDWeapon.startPVDWeapon(builder);
   PVDWeapon.addName(builder, NAMEOffset);
   PVDWeapon.addKind(builder, KIND);
@@ -205,6 +229,8 @@ static createPVDWeapon(builder:flatbuffers.Builder, NAMEOffset:flatbuffers.Offse
   PVDWeapon.addHasRecoilCompensator(builder, HAS_RECOIL_COMPENSATOR);
   PVDWeapon.addRecoilCompensatorFraction(builder, RECOIL_COMPENSATOR_FRACTION);
   PVDWeapon.addCompensatorExhaustSpeedMS(builder, COMPENSATOR_EXHAUST_SPEED_M_S);
+  PVDWeapon.addProjectileMassKg(builder, PROJECTILE_MASS_KG);
+  PVDWeapon.addRecoilImpulseNS(builder, RECOIL_IMPULSE_N_S);
   return PVDWeapon.endPVDWeapon(builder);
 }
 
@@ -222,7 +248,9 @@ unpack(): PVDWeaponT {
     this.TRAVERSE_RATE_DEG_S(),
     this.HAS_RECOIL_COMPENSATOR(),
     this.RECOIL_COMPENSATOR_FRACTION(),
-    this.COMPENSATOR_EXHAUST_SPEED_M_S()
+    this.COMPENSATOR_EXHAUST_SPEED_M_S(),
+    this.PROJECTILE_MASS_KG(),
+    this.RECOIL_IMPULSE_N_S()
   );
 }
 
@@ -241,6 +269,8 @@ unpackTo(_o: PVDWeaponT): void {
   _o.HAS_RECOIL_COMPENSATOR = this.HAS_RECOIL_COMPENSATOR();
   _o.RECOIL_COMPENSATOR_FRACTION = this.RECOIL_COMPENSATOR_FRACTION();
   _o.COMPENSATOR_EXHAUST_SPEED_M_S = this.COMPENSATOR_EXHAUST_SPEED_M_S();
+  _o.PROJECTILE_MASS_KG = this.PROJECTILE_MASS_KG();
+  _o.RECOIL_IMPULSE_N_S = this.RECOIL_IMPULSE_N_S();
 }
 }
 
@@ -258,7 +288,9 @@ constructor(
   public TRAVERSE_RATE_DEG_S: number = NaN,
   public HAS_RECOIL_COMPENSATOR: boolean = false,
   public RECOIL_COMPENSATOR_FRACTION: number = NaN,
-  public COMPENSATOR_EXHAUST_SPEED_M_S: number = NaN
+  public COMPENSATOR_EXHAUST_SPEED_M_S: number = NaN,
+  public PROJECTILE_MASS_KG: number = NaN,
+  public RECOIL_IMPULSE_N_S: number = NaN
 ){}
 
 
@@ -278,7 +310,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.TRAVERSE_RATE_DEG_S,
     this.HAS_RECOIL_COMPENSATOR,
     this.RECOIL_COMPENSATOR_FRACTION,
-    this.COMPENSATOR_EXHAUST_SPEED_M_S
+    this.COMPENSATOR_EXHAUST_SPEED_M_S,
+    this.PROJECTILE_MASS_KG,
+    this.RECOIL_IMPULSE_N_S
   );
 }
 }

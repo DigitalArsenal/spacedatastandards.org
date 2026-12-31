@@ -109,6 +109,14 @@ class OPSFaction : Table() {
         get() {
             val o = __offset(14); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * AI tactical difficulty tier for non-player faction units (0=Recruit, 1=Regular, 2=Veteran, 3=Ace; physics identical).
+     */
+    val aiDifficulty : UByte
+        get() {
+            val o = __offset(16)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 1u
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOPSFaction(_bb: ByteBuffer): OPSFaction = getRootAsOPSFaction(_bb, OPSFaction())
@@ -116,17 +124,18 @@ class OPSFaction : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createOPSFaction(builder: FlatBufferBuilder, factionIdOffset: Int, nameOffset: Int, side: Byte, compartmentRoomIdOffset: Int, beliefTopicOffset: Int, membersOffset: Int) : Int {
-            builder.startTable(6)
+        fun createOPSFaction(builder: FlatBufferBuilder, factionIdOffset: Int, nameOffset: Int, side: Byte, compartmentRoomIdOffset: Int, beliefTopicOffset: Int, membersOffset: Int, aiDifficulty: UByte) : Int {
+            builder.startTable(7)
             addMEMBERS(builder, membersOffset)
             addBELIEFTOPIC(builder, beliefTopicOffset)
             addCOMPARTMENTROOMID(builder, compartmentRoomIdOffset)
             addNAME(builder, nameOffset)
             addFACTIONID(builder, factionIdOffset)
+            addAIDIFFICULTY(builder, aiDifficulty)
             addSIDE(builder, side)
             return endOPSFaction(builder)
         }
-        fun startOPSFaction(builder: FlatBufferBuilder) = builder.startTable(6)
+        fun startOPSFaction(builder: FlatBufferBuilder) = builder.startTable(7)
         fun addFACTIONID(builder: FlatBufferBuilder, factionId: Int) = builder.addOffset(0, factionId, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addSIDE(builder: FlatBufferBuilder, side: Byte) = builder.addByte(2, side, 0)
@@ -141,6 +150,7 @@ class OPSFaction : Table() {
             return builder.endVector()
         }
         fun startMembersVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addAIDIFFICULTY(builder: FlatBufferBuilder, aiDifficulty: UByte) = builder.addByte(6, aiDifficulty.toByte(), 1)
         fun endOPSFaction(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

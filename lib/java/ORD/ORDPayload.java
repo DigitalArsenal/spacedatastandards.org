@@ -112,6 +112,14 @@ public final class ORDPayload extends com.google.flatbuffers.Table {
    * Selected weapon station index on the acting unit (-1 = automatic / primary).
    */
   public short WEAPON_SLOT() { int o = __offset(32); return o != 0 ? bb.getShort(o + bb_pos) : -1; }
+  /**
+   * Orthogonal rules-of-engagement firing posture (HOLD_FIRE vs DEFENSIVE vs AGGRESSIVE) independent of movement stance.
+   */
+  public byte ROE_POSTURE() { int o = __offset(34); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Requested physical repair tier (0 = auto/unspecified, 1 = R1 self jury-rig, 2 = R2 field service/sapper, 3 = R3 depot overhaul).
+   */
+  public int REPAIR_TIER() { int o = __offset(36); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
 
   public static int createORDPayload(FlatBufferBuilder builder,
       int TARGET_ENTITY_IDOffset,
@@ -128,8 +136,10 @@ public final class ORDPayload extends com.google.flatbuffers.Table {
       double WAYPOINT_LON_DEG,
       double WAYPOINT_ALT_M,
       double PATROL_RADIUS_M,
-      short WEAPON_SLOT) {
-    builder.startTable(15);
+      short WEAPON_SLOT,
+      byte ROE_POSTURE,
+      int REPAIR_TIER) {
+    builder.startTable(17);
     ORDPayload.addPatrolRadiusM(builder, PATROL_RADIUS_M);
     ORDPayload.addWaypointAltM(builder, WAYPOINT_ALT_M);
     ORDPayload.addWaypointLonDeg(builder, WAYPOINT_LON_DEG);
@@ -143,12 +153,14 @@ public final class ORDPayload extends com.google.flatbuffers.Table {
     ORDPayload.addSecondaryTargetId(builder, SECONDARY_TARGET_IDOffset);
     ORDPayload.addTargetEntityId(builder, TARGET_ENTITY_IDOffset);
     ORDPayload.addWeaponSlot(builder, WEAPON_SLOT);
+    ORDPayload.addRepairTier(builder, REPAIR_TIER);
+    ORDPayload.addRoePosture(builder, ROE_POSTURE);
     ORDPayload.addNuclearAuthorized(builder, NUCLEAR_AUTHORIZED);
     ORDPayload.addStance(builder, STANCE);
     return ORDPayload.endORDPayload(builder);
   }
 
-  public static void startORDPayload(FlatBufferBuilder builder) { builder.startTable(15); }
+  public static void startORDPayload(FlatBufferBuilder builder) { builder.startTable(17); }
   public static void addTargetEntityId(FlatBufferBuilder builder, int TARGET_ENTITY_IDOffset) { builder.addOffset(0, TARGET_ENTITY_IDOffset, 0); }
   public static void addSecondaryTargetId(FlatBufferBuilder builder, int SECONDARY_TARGET_IDOffset) { builder.addOffset(1, SECONDARY_TARGET_IDOffset, 0); }
   public static void addPayloadStandard(FlatBufferBuilder builder, int PAYLOAD_STANDARDOffset) { builder.addOffset(2, PAYLOAD_STANDARDOffset, 0); }
@@ -173,6 +185,8 @@ public final class ORDPayload extends com.google.flatbuffers.Table {
   public static void addWaypointAltM(FlatBufferBuilder builder, double WAYPOINT_ALT_M) { builder.addDouble(12, WAYPOINT_ALT_M, Double.NaN); }
   public static void addPatrolRadiusM(FlatBufferBuilder builder, double PATROL_RADIUS_M) { builder.addDouble(13, PATROL_RADIUS_M, Double.NaN); }
   public static void addWeaponSlot(FlatBufferBuilder builder, short WEAPON_SLOT) { builder.addShort(14, WEAPON_SLOT, -1); }
+  public static void addRoePosture(FlatBufferBuilder builder, byte ROE_POSTURE) { builder.addByte(15, ROE_POSTURE, 0); }
+  public static void addRepairTier(FlatBufferBuilder builder, int REPAIR_TIER) { builder.addByte(16, (byte) REPAIR_TIER, (byte) 0); }
   public static int endORDPayload(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

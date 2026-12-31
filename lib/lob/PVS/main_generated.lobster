@@ -992,13 +992,28 @@ class PVSControls : flatbuffers.handle
     /// When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
     def RECOIL_COMPENSATOR_SECONDARY() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 68, 1))
+    /// Active fire-control computer tier ($FCS FCSMode enum ordinal; 0 = OFF/manual).
+    def FCS_MODE() -> int:
+        return flatbuffers.field_uint8(buf_, pos_, 70, 0)
+    /// True when 2-axis horizon gun stabilization is engaged.
+    def STABILIZER_ENABLED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 72, 1))
+    /// True when unselected secondary RWS/point-defense mount may autonomously engage threats.
+    def RWS_POINT_DEFENSE() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 74, 1))
+    /// Canonical entity ID of the operator-designated fire-control target (empty if none).
+    def DESIGNATED_TARGET_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 76)
+    /// Zero-based index of the operator's currently selected weapon mount (-1 if none).
+    def ACTIVE_WEAPON_INDEX() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 78, 0)
 
 def GetRootAsPVSControls(buf:string): return PVSControls { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVSControlsBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(33)
+        b_.StartObject(38)
         return this
     def add_PITCH(PITCH:float):
         b_.PrependFloat32Slot(0, PITCH, 0.0)
@@ -1098,6 +1113,21 @@ struct PVSControlsBuilder:
         return this
     def add_RECOIL_COMPENSATOR_SECONDARY(RECOIL_COMPENSATOR_SECONDARY:bool):
         b_.PrependBoolSlot(32, RECOIL_COMPENSATOR_SECONDARY, 1)
+        return this
+    def add_FCS_MODE(FCS_MODE:int):
+        b_.PrependUint8Slot(33, FCS_MODE, 0)
+        return this
+    def add_STABILIZER_ENABLED(STABILIZER_ENABLED:bool):
+        b_.PrependBoolSlot(34, STABILIZER_ENABLED, 1)
+        return this
+    def add_RWS_POINT_DEFENSE(RWS_POINT_DEFENSE:bool):
+        b_.PrependBoolSlot(35, RWS_POINT_DEFENSE, 1)
+        return this
+    def add_DESIGNATED_TARGET_ID(DESIGNATED_TARGET_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(36, DESIGNATED_TARGET_ID)
+        return this
+    def add_ACTIVE_WEAPON_INDEX(ACTIVE_WEAPON_INDEX:int):
+        b_.PrependInt16Slot(37, ACTIVE_WEAPON_INDEX, 0)
         return this
     def end():
         return b_.EndObject()
@@ -1467,13 +1497,25 @@ class PVSInput : flatbuffers.handle
     def OCEAN() -> PVSOceanState?:
         let o = flatbuffers.field_table(buf_, pos_, 26)
         return if o: PVSOceanState { buf_, o } else: nil
+    /// Live mobility authority scale from $DMG [0..1] (1.0 = nominal).
+    def MOBILITY_SCALE() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 28, 1.0)
+    /// Live weapon slew/reload authority scale from $DMG [0..1] (1.0 = nominal).
+    def FIREPOWER_SCALE() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 30, 1.0)
+    /// Live sensor/FCS authority scale from $DMG [0..1] (1.0 = nominal).
+    def SENSOR_SCALE() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 32, 1.0)
+    /// Live electrical power/capacitor authority scale from $DMG [0..1] (1.0 = nominal).
+    def POWER_SCALE() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 34, 1.0)
 
 def GetRootAsPVSInput(buf:string): return PVSInput { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVSInputBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(12)
+        b_.StartObject(16)
         return this
     def add_START(START:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, START)
@@ -1510,6 +1552,18 @@ struct PVSInputBuilder:
         return this
     def add_OCEAN(OCEAN:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(11, OCEAN)
+        return this
+    def add_MOBILITY_SCALE(MOBILITY_SCALE:float):
+        b_.PrependFloat32Slot(12, MOBILITY_SCALE, 1.0)
+        return this
+    def add_FIREPOWER_SCALE(FIREPOWER_SCALE:float):
+        b_.PrependFloat32Slot(13, FIREPOWER_SCALE, 1.0)
+        return this
+    def add_SENSOR_SCALE(SENSOR_SCALE:float):
+        b_.PrependFloat32Slot(14, SENSOR_SCALE, 1.0)
+        return this
+    def add_POWER_SCALE(POWER_SCALE:float):
+        b_.PrependFloat32Slot(15, POWER_SCALE, 1.0)
         return this
     def end():
         return b_.EndObject()

@@ -96,7 +96,9 @@
         "RUNWAY_SURFACE",
         "SILO_DOOR",
         "REVETMENT",
-        "HARDENED_BUNKER"
+        "HARDENED_BUNKER",
+        "AIRLOCK",
+        "FUEL_UMBILICAL"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -268,6 +270,12 @@
         },
         "HARDENED_BUNKER": {
           "value": 55
+        },
+        "AIRLOCK": {
+          "value": 56
+        },
+        "FUEL_UMBILICAL": {
+          "value": 57
         }
       }
     },
@@ -1094,6 +1102,12 @@
             },
             "HARDENED_BUNKER": {
               "value": 55
+            },
+            "AIRLOCK": {
+              "value": 56
+            },
+            "FUEL_UMBILICAL": {
+              "value": 57
             }
           },
           "x-flatbuffer-default": "ENGINE"
@@ -1350,6 +1364,20 @@
           },
           "description": "Per-building and per-structure physical deformation states for terrain/RealityEdge rendering.",
           "x-flatbuffer-type": "[DMGBuildingDeformation]"
+        },
+        "REPAIR_KITS_REMAINING": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Remaining onboard field jury-rig repair kits (0..255).",
+          "x-flatbuffer-type": "ubyte",
+          "x-flatbuffer-default": "0"
+        },
+        "REPAIR_PROGRESS_FRAC": {
+          "type": "number",
+          "description": "Fractional progress [0..1] of an active R1/R2/R3 repair operation (NaN when idle).",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false

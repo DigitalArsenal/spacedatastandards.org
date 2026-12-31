@@ -2311,10 +2311,13 @@ class SIT {
   ///  Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.
   List<SITDependencyLink>? get DEPENDENCY_LINKS => const fb.ListReader<SITDependencyLink>(SITDependencyLink.reader).vTableGetNullable(_bc, _bcOffset, 106);
   List<SITDependencyLink>? get dependencyLinks => DEPENDENCY_LINKS;
+  ///  Live depot servicing/repair rate multiplier scaled by power and bay/airlock integrity (NaN when not a service depot).
+  double get REPAIR_RATE_MULTIPLIER => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 108, double.nan);
+  double get repairRateMultiplier => REPAIR_RATE_MULTIPLIER;
 
   @override
   String toString() {
-    return 'SIT{ID: ${ID}, NAME: ${NAME}, ABBREVIATION: ${ABBREVIATION}, siteType: ${siteType}, CATCODE: ${CATCODE}, NETWORK: ${NETWORK}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, GEOMETRY: ${GEOMETRY}, centerPointGeometry: ${centerPointGeometry}, CLASSIFICATION: ${CLASSIFICATION}, ctrId: ${ctrId}, createdBy: ${createdBy}, DESCRIPTION: ${DESCRIPTION}, modelUrl: ${modelUrl}, SOURCE: ${SOURCE}, TASKABLE: ${TASKABLE}, operationalStatus: ${operationalStatus}, establishmentDate: ${establishmentDate}, contactInfo: ${contactInfo}, environmentalImpact: ${environmentalImpact}, accessibilityInfra: ${accessibilityInfra}, integratedDevices: ${integratedDevices}, lifecycleStatus: ${lifecycleStatus}, lifecycleStatusDate: ${lifecycleStatusDate}, statusVerifiedAt: ${statusVerifiedAt}, statusEvidence: ${statusEvidence}, siteKind: ${siteKind}, descriptionLanguage: ${descriptionLanguage}, descriptionCitation: ${descriptionCitation}, positionCitation: ${positionCitation}, externalReferences: ${externalReferences}, PARTIES: ${PARTIES}, QUANTITIES: ${QUANTITIES}, PROVENANCE: ${PROVENANCE}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, MISSION: ${MISSION}, eventEpoch: ${eventEpoch}, dryDockSpec: ${dryDockSpec}, integrationBayCount: ${integrationBayCount}, rectennaReceiver: ${rectennaReceiver}, mobilityType: ${mobilityType}, offshoreConstraints: ${offshoreConstraints}, arrayElementCount: ${arrayElementCount}, maxSubarrayCount: ${maxSubarrayCount}, assetInventory: ${assetInventory}, launchPadSpec: ${launchPadSpec}, powerOutputKw: ${powerOutputKw}, powerDemandKw: ${powerDemandKw}, dependencyLinks: ${dependencyLinks}}';
+    return 'SIT{ID: ${ID}, NAME: ${NAME}, ABBREVIATION: ${ABBREVIATION}, siteType: ${siteType}, CATCODE: ${CATCODE}, NETWORK: ${NETWORK}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, GEOMETRY: ${GEOMETRY}, centerPointGeometry: ${centerPointGeometry}, CLASSIFICATION: ${CLASSIFICATION}, ctrId: ${ctrId}, createdBy: ${createdBy}, DESCRIPTION: ${DESCRIPTION}, modelUrl: ${modelUrl}, SOURCE: ${SOURCE}, TASKABLE: ${TASKABLE}, operationalStatus: ${operationalStatus}, establishmentDate: ${establishmentDate}, contactInfo: ${contactInfo}, environmentalImpact: ${environmentalImpact}, accessibilityInfra: ${accessibilityInfra}, integratedDevices: ${integratedDevices}, lifecycleStatus: ${lifecycleStatus}, lifecycleStatusDate: ${lifecycleStatusDate}, statusVerifiedAt: ${statusVerifiedAt}, statusEvidence: ${statusEvidence}, siteKind: ${siteKind}, descriptionLanguage: ${descriptionLanguage}, descriptionCitation: ${descriptionCitation}, positionCitation: ${positionCitation}, externalReferences: ${externalReferences}, PARTIES: ${PARTIES}, QUANTITIES: ${QUANTITIES}, PROVENANCE: ${PROVENANCE}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, MISSION: ${MISSION}, eventEpoch: ${eventEpoch}, dryDockSpec: ${dryDockSpec}, integrationBayCount: ${integrationBayCount}, rectennaReceiver: ${rectennaReceiver}, mobilityType: ${mobilityType}, offshoreConstraints: ${offshoreConstraints}, arrayElementCount: ${arrayElementCount}, maxSubarrayCount: ${maxSubarrayCount}, assetInventory: ${assetInventory}, launchPadSpec: ${launchPadSpec}, powerOutputKw: ${powerOutputKw}, powerDemandKw: ${powerDemandKw}, dependencyLinks: ${dependencyLinks}, repairRateMultiplier: ${repairRateMultiplier}}';
   }
 }
 
@@ -2332,7 +2335,7 @@ class SITBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(52);
+    fbBuilder.startTable(53);
   }
 
   int addIdOffset(int? offset) {
@@ -2543,6 +2546,10 @@ class SITBuilder {
     fbBuilder.addOffset(51, offset);
     return fbBuilder.offset;
   }
+  int addRepairRateMultiplier(double? REPAIR_RATE_MULTIPLIER) {
+    fbBuilder.addFloat32(52, REPAIR_RATE_MULTIPLIER);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2602,6 +2609,7 @@ class SITObjectBuilder extends fb.ObjectBuilder {
   final double? _POWER_OUTPUT_KW;
   final double? _POWER_DEMAND_KW;
   final List<SITDependencyLinkObjectBuilder>? _DEPENDENCY_LINKS;
+  final double? _REPAIR_RATE_MULTIPLIER;
 
   SITObjectBuilder({
     String? ID,
@@ -2691,6 +2699,8 @@ class SITObjectBuilder extends fb.ObjectBuilder {
     double? powerDemandKw,
     List<SITDependencyLinkObjectBuilder>? DEPENDENCY_LINKS,
     List<SITDependencyLinkObjectBuilder>? dependencyLinks,
+    double? REPAIR_RATE_MULTIPLIER,
+    double? repairRateMultiplier,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -2743,7 +2753,8 @@ class SITObjectBuilder extends fb.ObjectBuilder {
         _LAUNCH_PAD_SPEC = launchPadSpec ?? LAUNCH_PAD_SPEC,
         _POWER_OUTPUT_KW = powerOutputKw ?? POWER_OUTPUT_KW,
         _POWER_DEMAND_KW = powerDemandKw ?? POWER_DEMAND_KW,
-        _DEPENDENCY_LINKS = dependencyLinks ?? DEPENDENCY_LINKS;
+        _DEPENDENCY_LINKS = dependencyLinks ?? DEPENDENCY_LINKS,
+        _REPAIR_RATE_MULTIPLIER = repairRateMultiplier ?? REPAIR_RATE_MULTIPLIER;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2819,7 +2830,7 @@ class SITObjectBuilder extends fb.ObjectBuilder {
     final int? LAUNCH_PAD_SPECOffset = _LAUNCH_PAD_SPEC?.getOrCreateOffset(fbBuilder);
     final int? DEPENDENCY_LINKSOffset = _DEPENDENCY_LINKS == null ? null
         : fbBuilder.writeList(_DEPENDENCY_LINKS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(52);
+    fbBuilder.startTable(53);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, ABBREVIATIONOffset);
@@ -2872,6 +2883,7 @@ class SITObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(49, _POWER_OUTPUT_KW);
     fbBuilder.addFloat64(50, _POWER_DEMAND_KW);
     fbBuilder.addOffset(51, DEPENDENCY_LINKSOffset);
+    fbBuilder.addFloat32(52, _REPAIR_RATE_MULTIPLIER);
     return fbBuilder.endTable();
   }
 

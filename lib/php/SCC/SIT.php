@@ -574,22 +574,32 @@ class SIT extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Live depot servicing/repair rate multiplier scaled by power and bay/airlock integrity (NaN when not a service depot).
+    /**
+     * @return float
+     */
+    public function getREPAIR_RATE_MULTIPLIER()
+    {
+        $o = $this->__offset(108);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSIT(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(52);
+        $builder->StartObject(53);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SIT
      */
-    public static function createSIT(FlatBufferBuilder $builder, $ID, $NAME, $ABBREVIATION, $SITE_TYPE, $CATCODE, $NETWORK, $LATITUDE, $LONGITUDE, $ALTITUDE, $GEOMETRY, $CENTER_POINT_GEOMETRY, $CLASSIFICATION, $CTR_ID, $CREATED_BY, $DESCRIPTION, $MODEL_URL, $SOURCE, $TASKABLE, $OPERATIONAL_STATUS, $ESTABLISHMENT_DATE, $CONTACT_INFO, $ENVIRONMENTAL_IMPACT, $ACCESSIBILITY_INFRA, $INTEGRATED_DEVICES, $LIFECYCLE_STATUS, $LIFECYCLE_STATUS_DATE, $STATUS_VERIFIED_AT, $STATUS_EVIDENCE, $SITE_KIND, $DESCRIPTION_LANGUAGE, $DESCRIPTION_CITATION, $POSITION_CITATION, $EXTERNAL_REFERENCES, $PARTIES, $QUANTITIES, $PROVENANCE, $CENTER_NAME, $REFERENCE_FRAME, $MISSION, $EVENT_EPOCH, $DRY_DOCK_SPEC, $INTEGRATION_BAY_COUNT, $RECTENNA_RECEIVER, $MOBILITY_TYPE, $OFFSHORE_CONSTRAINTS, $ARRAY_ELEMENT_COUNT, $MAX_SUBARRAY_COUNT, $ASSET_INVENTORY, $LAUNCH_PAD_SPEC, $POWER_OUTPUT_KW, $POWER_DEMAND_KW, $DEPENDENCY_LINKS)
+    public static function createSIT(FlatBufferBuilder $builder, $ID, $NAME, $ABBREVIATION, $SITE_TYPE, $CATCODE, $NETWORK, $LATITUDE, $LONGITUDE, $ALTITUDE, $GEOMETRY, $CENTER_POINT_GEOMETRY, $CLASSIFICATION, $CTR_ID, $CREATED_BY, $DESCRIPTION, $MODEL_URL, $SOURCE, $TASKABLE, $OPERATIONAL_STATUS, $ESTABLISHMENT_DATE, $CONTACT_INFO, $ENVIRONMENTAL_IMPACT, $ACCESSIBILITY_INFRA, $INTEGRATED_DEVICES, $LIFECYCLE_STATUS, $LIFECYCLE_STATUS_DATE, $STATUS_VERIFIED_AT, $STATUS_EVIDENCE, $SITE_KIND, $DESCRIPTION_LANGUAGE, $DESCRIPTION_CITATION, $POSITION_CITATION, $EXTERNAL_REFERENCES, $PARTIES, $QUANTITIES, $PROVENANCE, $CENTER_NAME, $REFERENCE_FRAME, $MISSION, $EVENT_EPOCH, $DRY_DOCK_SPEC, $INTEGRATION_BAY_COUNT, $RECTENNA_RECEIVER, $MOBILITY_TYPE, $OFFSHORE_CONSTRAINTS, $ARRAY_ELEMENT_COUNT, $MAX_SUBARRAY_COUNT, $ASSET_INVENTORY, $LAUNCH_PAD_SPEC, $POWER_OUTPUT_KW, $POWER_DEMAND_KW, $DEPENDENCY_LINKS, $REPAIR_RATE_MULTIPLIER)
     {
-        $builder->startObject(52);
+        $builder->startObject(53);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addABBREVIATION($builder, $ABBREVIATION);
@@ -642,6 +652,7 @@ class SIT extends Table
         self::addPOWER_OUTPUT_KW($builder, $POWER_OUTPUT_KW);
         self::addPOWER_DEMAND_KW($builder, $POWER_DEMAND_KW);
         self::addDEPENDENCY_LINKS($builder, $DEPENDENCY_LINKS);
+        self::addREPAIR_RATE_MULTIPLIER($builder, $REPAIR_RATE_MULTIPLIER);
         $o = $builder->endObject();
         return $o;
     }
@@ -1356,6 +1367,16 @@ class SIT extends Table
     public static function startDEPENDENCY_LINKSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addREPAIR_RATE_MULTIPLIER(FlatBufferBuilder $builder, $REPAIR_RATE_MULTIPLIER)
+    {
+        $builder->addFloatX(52, $REPAIR_RATE_MULTIPLIER, NAN);
     }
 
     /**

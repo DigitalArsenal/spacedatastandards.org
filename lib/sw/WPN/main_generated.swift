@@ -486,6 +486,7 @@ public struct WPN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let ENGAGEMENT_ENVELOPE: VOffset = 48
     static let WARHEAD_PROFILE: VOffset = 50
     static let DIRECTED_ENERGY_PARAMS: VOffset = 52
+    static let RECOIL_IMPULSE_NS: VOffset = 54
   }
 
   public var CALIBER: Float32 { let o = _accessor.offset(VT.CALIBER); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
@@ -527,7 +528,9 @@ public struct WPN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var WARHEAD_PROFILE: WPNWarheadProfile? { let o = _accessor.offset(VT.WARHEAD_PROFILE); return o == 0 ? nil : WPNWarheadProfile(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   ///  Optional directed-energy (HEL / HPM) emitter and engagement parameters.
   public var DIRECTED_ENERGY_PARAMS: WPNDirectedEnergyParams? { let o = _accessor.offset(VT.DIRECTED_ENERGY_PARAMS); return o == 0 ? nil : WPNDirectedEnergyParams(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startWPN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 25) }
+  ///  Recoil impulse imparted to the mounting platform per shot, N*s (NaN when not stated).
+  public var RECOIL_IMPULSE_NS: Double { let o = _accessor.offset(VT.RECOIL_IMPULSE_NS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startWPN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 26) }
   public static func add(CALIBER: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CALIBER, def: 0.0, at: VT.CALIBER) }
   public static func add(MUZZLE_VELOCITY: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MUZZLE_VELOCITY, def: 0.0, at: VT.MUZZLE_VELOCITY) }
   public static func add(RATE_OF_FIRE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RATE_OF_FIRE, def: 0.0, at: VT.RATE_OF_FIRE) }
@@ -553,6 +556,7 @@ public struct WPN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(ENGAGEMENT_ENVELOPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENGAGEMENT_ENVELOPE, at: VT.ENGAGEMENT_ENVELOPE) }
   public static func add(WARHEAD_PROFILE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WARHEAD_PROFILE, at: VT.WARHEAD_PROFILE) }
   public static func add(DIRECTED_ENERGY_PARAMS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DIRECTED_ENERGY_PARAMS, at: VT.DIRECTED_ENERGY_PARAMS) }
+  public static func add(RECOIL_IMPULSE_NS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECOIL_IMPULSE_NS, def: .nan, at: VT.RECOIL_IMPULSE_NS) }
   public static func endWPN(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createWPN(
     _ fbb: inout FlatBufferBuilder,
@@ -580,7 +584,8 @@ public struct WPN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     NAMEOffset NAME: Offset = Offset(),
     ENGAGEMENT_ENVELOPEOffset ENGAGEMENT_ENVELOPE: Offset = Offset(),
     WARHEAD_PROFILEOffset WARHEAD_PROFILE: Offset = Offset(),
-    DIRECTED_ENERGY_PARAMSOffset DIRECTED_ENERGY_PARAMS: Offset = Offset()
+    DIRECTED_ENERGY_PARAMSOffset DIRECTED_ENERGY_PARAMS: Offset = Offset(),
+    RECOIL_IMPULSE_NS: Double = .nan
   ) -> Offset {
     let __start = WPN.startWPN(&fbb)
     WPN.add(CALIBER: CALIBER, &fbb)
@@ -608,6 +613,7 @@ public struct WPN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     WPN.add(ENGAGEMENT_ENVELOPE: ENGAGEMENT_ENVELOPE, &fbb)
     WPN.add(WARHEAD_PROFILE: WARHEAD_PROFILE, &fbb)
     WPN.add(DIRECTED_ENERGY_PARAMS: DIRECTED_ENERGY_PARAMS, &fbb)
+    WPN.add(RECOIL_IMPULSE_NS: RECOIL_IMPULSE_NS, &fbb)
     return WPN.endWPN(&fbb, start: __start)
   }
 
@@ -638,6 +644,7 @@ public struct WPN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.ENGAGEMENT_ENVELOPE, fieldName: "ENGAGEMENT_ENVELOPE", required: false, type: ForwardOffset<WPNEngagementEnvelope>.self)
     try _v.visit(field: VT.WARHEAD_PROFILE, fieldName: "WARHEAD_PROFILE", required: false, type: ForwardOffset<WPNWarheadProfile>.self)
     try _v.visit(field: VT.DIRECTED_ENERGY_PARAMS, fieldName: "DIRECTED_ENERGY_PARAMS", required: false, type: ForwardOffset<WPNDirectedEnergyParams>.self)
+    try _v.visit(field: VT.RECOIL_IMPULSE_NS, fieldName: "RECOIL_IMPULSE_NS", required: false, type: Double.self)
     _v.finish()
   }
 }

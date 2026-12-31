@@ -209,8 +209,24 @@ buildingDeformationsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Remaining onboard field jury-rig repair kits (0..255).
+ */
+REPAIR_KITS_REMAINING():number {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Fractional progress [0..1] of an active R1/R2/R3 repair operation (NaN when idle).
+ */
+REPAIR_PROGRESS_FRAC():number {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
 static startDMG(builder:flatbuffers.Builder) {
-  builder.startObject(24);
+  builder.startObject(26);
 }
 
 static addOverallHealth(builder:flatbuffers.Builder, OVERALL_HEALTH:number) {
@@ -345,6 +361,14 @@ static startBuildingDeformationsVector(builder:flatbuffers.Builder, numElems:num
   builder.startVector(4, numElems, 4);
 }
 
+static addRepairKitsRemaining(builder:flatbuffers.Builder, REPAIR_KITS_REMAINING:number) {
+  builder.addFieldInt8(24, REPAIR_KITS_REMAINING, 0);
+}
+
+static addRepairProgressFrac(builder:flatbuffers.Builder, REPAIR_PROGRESS_FRAC:number) {
+  builder.addFieldFloat32(25, REPAIR_PROGRESS_FRAC, NaN);
+}
+
 static endDMG(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -358,7 +382,7 @@ static finishSizePrefixedDMGBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$DMG', true);
 }
 
-static createDMG(builder:flatbuffers.Builder, OVERALL_HEALTH:number, MOBILITY:number, FIREPOWER:number, MODULE_COUNT:number, CREW_COUNT:number, FIRE_COUNT:number, FLOOD_COUNT:number, IS_DESTROYED:number, DESTRUCTION_CAUSE:number, EXTINGUISHERS:number, REPAIR_ACTIVE:number, RELOAD_MULTIPLIER:number, ACCURACY_MULTIPLIER:number, CREW_ALIVE:number, CREW_WOUNDED:number, RESERVEDOffset:flatbuffers.Offset, ENTITY_IDOffset:flatbuffers.Offset, EPOCHOffset:flatbuffers.Offset, REFERENCE_FRAMEOffset:flatbuffers.Offset, FACTION_IDOffset:flatbuffers.Offset, ADJUDICATION_CIDOffset:flatbuffers.Offset, SUBSYSTEMSOffset:flatbuffers.Offset, BLAST_EVENT_CIDOffset:flatbuffers.Offset, BUILDING_DEFORMATIONSOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createDMG(builder:flatbuffers.Builder, OVERALL_HEALTH:number, MOBILITY:number, FIREPOWER:number, MODULE_COUNT:number, CREW_COUNT:number, FIRE_COUNT:number, FLOOD_COUNT:number, IS_DESTROYED:number, DESTRUCTION_CAUSE:number, EXTINGUISHERS:number, REPAIR_ACTIVE:number, RELOAD_MULTIPLIER:number, ACCURACY_MULTIPLIER:number, CREW_ALIVE:number, CREW_WOUNDED:number, RESERVEDOffset:flatbuffers.Offset, ENTITY_IDOffset:flatbuffers.Offset, EPOCHOffset:flatbuffers.Offset, REFERENCE_FRAMEOffset:flatbuffers.Offset, FACTION_IDOffset:flatbuffers.Offset, ADJUDICATION_CIDOffset:flatbuffers.Offset, SUBSYSTEMSOffset:flatbuffers.Offset, BLAST_EVENT_CIDOffset:flatbuffers.Offset, BUILDING_DEFORMATIONSOffset:flatbuffers.Offset, REPAIR_KITS_REMAINING:number, REPAIR_PROGRESS_FRAC:number):flatbuffers.Offset {
   DMG.startDMG(builder);
   DMG.addOverallHealth(builder, OVERALL_HEALTH);
   DMG.addMobility(builder, MOBILITY);
@@ -384,6 +408,8 @@ static createDMG(builder:flatbuffers.Builder, OVERALL_HEALTH:number, MOBILITY:nu
   DMG.addSubsystems(builder, SUBSYSTEMSOffset);
   DMG.addBlastEventCid(builder, BLAST_EVENT_CIDOffset);
   DMG.addBuildingDeformations(builder, BUILDING_DEFORMATIONSOffset);
+  DMG.addRepairKitsRemaining(builder, REPAIR_KITS_REMAINING);
+  DMG.addRepairProgressFrac(builder, REPAIR_PROGRESS_FRAC);
   return DMG.endDMG(builder);
 }
 
@@ -412,7 +438,9 @@ unpack(): DMGT {
     this.ADJUDICATION_CID(),
     this.bb!.createObjList<DMGSubsystemState, DMGSubsystemStateT>(this.SUBSYSTEMS.bind(this), this.subsystemsLength()),
     this.BLAST_EVENT_CID(),
-    this.bb!.createObjList<DMGBuildingDeformation, DMGBuildingDeformationT>(this.BUILDING_DEFORMATIONS.bind(this), this.buildingDeformationsLength())
+    this.bb!.createObjList<DMGBuildingDeformation, DMGBuildingDeformationT>(this.BUILDING_DEFORMATIONS.bind(this), this.buildingDeformationsLength()),
+    this.REPAIR_KITS_REMAINING(),
+    this.REPAIR_PROGRESS_FRAC()
   );
 }
 
@@ -442,6 +470,8 @@ unpackTo(_o: DMGT): void {
   _o.SUBSYSTEMS = this.bb!.createObjList<DMGSubsystemState, DMGSubsystemStateT>(this.SUBSYSTEMS.bind(this), this.subsystemsLength());
   _o.BLAST_EVENT_CID = this.BLAST_EVENT_CID();
   _o.BUILDING_DEFORMATIONS = this.bb!.createObjList<DMGBuildingDeformation, DMGBuildingDeformationT>(this.BUILDING_DEFORMATIONS.bind(this), this.buildingDeformationsLength());
+  _o.REPAIR_KITS_REMAINING = this.REPAIR_KITS_REMAINING();
+  _o.REPAIR_PROGRESS_FRAC = this.REPAIR_PROGRESS_FRAC();
 }
 }
 
@@ -470,7 +500,9 @@ constructor(
   public ADJUDICATION_CID: string|Uint8Array|null = null,
   public SUBSYSTEMS: (DMGSubsystemStateT)[] = [],
   public BLAST_EVENT_CID: string|Uint8Array|null = null,
-  public BUILDING_DEFORMATIONS: (DMGBuildingDeformationT)[] = []
+  public BUILDING_DEFORMATIONS: (DMGBuildingDeformationT)[] = [],
+  public REPAIR_KITS_REMAINING: number = 0,
+  public REPAIR_PROGRESS_FRAC: number = NaN
 ){}
 
 
@@ -509,7 +541,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     ADJUDICATION_CID,
     SUBSYSTEMS,
     BLAST_EVENT_CID,
-    BUILDING_DEFORMATIONS
+    BUILDING_DEFORMATIONS,
+    this.REPAIR_KITS_REMAINING,
+    this.REPAIR_PROGRESS_FRAC
   );
 }
 }

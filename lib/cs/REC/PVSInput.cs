@@ -48,6 +48,14 @@ public struct PVSInput : IFlatbufferObject
   public bool WANT_CHECKPOINT { get { int o = __p.__offset(24); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
   /// Deterministic ocean sea-state summary for splashdown buoyancy solvers.
   public PVSOceanState? OCEAN { get { int o = __p.__offset(26); return o != 0 ? (PVSOceanState?)(new PVSOceanState()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Live mobility authority scale from $DMG [0..1] (1.0 = nominal).
+  public float MOBILITY_SCALE { get { int o = __p.__offset(28); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)1.0f; } }
+  /// Live weapon slew/reload authority scale from $DMG [0..1] (1.0 = nominal).
+  public float FIREPOWER_SCALE { get { int o = __p.__offset(30); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)1.0f; } }
+  /// Live sensor/FCS authority scale from $DMG [0..1] (1.0 = nominal).
+  public float SENSOR_SCALE { get { int o = __p.__offset(32); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)1.0f; } }
+  /// Live electrical power/capacitor authority scale from $DMG [0..1] (1.0 = nominal).
+  public float POWER_SCALE { get { int o = __p.__offset(34); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)1.0f; } }
 
   public static Offset<PVSInput> CreatePVSInput(FlatBufferBuilder builder,
       Offset<PVSStartState> STARTOffset = default(Offset<PVSStartState>),
@@ -61,10 +69,18 @@ public struct PVSInput : IFlatbufferObject
       Offset<PVSAir> AIROffset = default(Offset<PVSAir>),
       Offset<PVSGround> GROUNDOffset = default(Offset<PVSGround>),
       bool WANT_CHECKPOINT = false,
-      Offset<PVSOceanState> OCEANOffset = default(Offset<PVSOceanState>)) {
-    builder.StartTable(12);
+      Offset<PVSOceanState> OCEANOffset = default(Offset<PVSOceanState>),
+      float MOBILITY_SCALE = 1.0f,
+      float FIREPOWER_SCALE = 1.0f,
+      float SENSOR_SCALE = 1.0f,
+      float POWER_SCALE = 1.0f) {
+    builder.StartTable(16);
     PVSInput.AddSTEP_S(builder, STEP_S);
     PVSInput.AddSIM_TIME_S(builder, SIM_TIME_S);
+    PVSInput.AddPOWER_SCALE(builder, POWER_SCALE);
+    PVSInput.AddSENSOR_SCALE(builder, SENSOR_SCALE);
+    PVSInput.AddFIREPOWER_SCALE(builder, FIREPOWER_SCALE);
+    PVSInput.AddMOBILITY_SCALE(builder, MOBILITY_SCALE);
     PVSInput.AddOCEAN(builder, OCEANOffset);
     PVSInput.AddGROUND(builder, GROUNDOffset);
     PVSInput.AddAIR(builder, AIROffset);
@@ -78,7 +94,7 @@ public struct PVSInput : IFlatbufferObject
     return PVSInput.EndPVSInput(builder);
   }
 
-  public static void StartPVSInput(FlatBufferBuilder builder) { builder.StartTable(12); }
+  public static void StartPVSInput(FlatBufferBuilder builder) { builder.StartTable(16); }
   public static void AddSTART(FlatBufferBuilder builder, Offset<PVSStartState> STARTOffset) { builder.AddOffset(0, STARTOffset.Value, 0); }
   public static void AddSIM_TIME_S(FlatBufferBuilder builder, double SIM_TIME_S) { builder.AddDouble(1, SIM_TIME_S, 0.0); }
   public static void AddSTEP_S(FlatBufferBuilder builder, double STEP_S) { builder.AddDouble(2, STEP_S, Double.NaN); }
@@ -96,6 +112,10 @@ public struct PVSInput : IFlatbufferObject
   public static void AddGROUND(FlatBufferBuilder builder, Offset<PVSGround> GROUNDOffset) { builder.AddOffset(9, GROUNDOffset.Value, 0); }
   public static void AddWANT_CHECKPOINT(FlatBufferBuilder builder, bool WANT_CHECKPOINT) { builder.AddBool(10, WANT_CHECKPOINT, false); }
   public static void AddOCEAN(FlatBufferBuilder builder, Offset<PVSOceanState> OCEANOffset) { builder.AddOffset(11, OCEANOffset.Value, 0); }
+  public static void AddMOBILITY_SCALE(FlatBufferBuilder builder, float MOBILITY_SCALE) { builder.AddFloat(12, MOBILITY_SCALE, 1.0f); }
+  public static void AddFIREPOWER_SCALE(FlatBufferBuilder builder, float FIREPOWER_SCALE) { builder.AddFloat(13, FIREPOWER_SCALE, 1.0f); }
+  public static void AddSENSOR_SCALE(FlatBufferBuilder builder, float SENSOR_SCALE) { builder.AddFloat(14, SENSOR_SCALE, 1.0f); }
+  public static void AddPOWER_SCALE(FlatBufferBuilder builder, float POWER_SCALE) { builder.AddFloat(15, POWER_SCALE, 1.0f); }
   public static Offset<PVSInput> EndPVSInput(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PVSInput>(o);
@@ -119,6 +139,10 @@ public struct PVSInput : IFlatbufferObject
     _o.GROUND = this.GROUND.HasValue ? this.GROUND.Value.UnPack() : null;
     _o.WANT_CHECKPOINT = this.WANT_CHECKPOINT;
     _o.OCEAN = this.OCEAN.HasValue ? this.OCEAN.Value.UnPack() : null;
+    _o.MOBILITY_SCALE = this.MOBILITY_SCALE;
+    _o.FIREPOWER_SCALE = this.FIREPOWER_SCALE;
+    _o.SENSOR_SCALE = this.SENSOR_SCALE;
+    _o.POWER_SCALE = this.POWER_SCALE;
   }
   public static Offset<PVSInput> Pack(FlatBufferBuilder builder, PVSInputT _o) {
     if (_o == null) return default(Offset<PVSInput>);
@@ -146,7 +170,11 @@ public struct PVSInput : IFlatbufferObject
       _AIR,
       _GROUND,
       _o.WANT_CHECKPOINT,
-      _OCEAN);
+      _OCEAN,
+      _o.MOBILITY_SCALE,
+      _o.FIREPOWER_SCALE,
+      _o.SENSOR_SCALE,
+      _o.POWER_SCALE);
   }
 }
 
@@ -164,6 +192,10 @@ public class PVSInputT
   public PVSGroundT GROUND { get; set; }
   public bool WANT_CHECKPOINT { get; set; }
   public PVSOceanStateT OCEAN { get; set; }
+  public float MOBILITY_SCALE { get; set; }
+  public float FIREPOWER_SCALE { get; set; }
+  public float SENSOR_SCALE { get; set; }
+  public float POWER_SCALE { get; set; }
 
   public PVSInputT() {
     this.START = null;
@@ -178,6 +210,10 @@ public class PVSInputT
     this.GROUND = null;
     this.WANT_CHECKPOINT = false;
     this.OCEAN = null;
+    this.MOBILITY_SCALE = 1.0f;
+    this.FIREPOWER_SCALE = 1.0f;
+    this.SENSOR_SCALE = 1.0f;
+    this.POWER_SCALE = 1.0f;
   }
 }
 
@@ -199,6 +235,10 @@ static public class PVSInputVerify
       && verifier.VerifyTable(tablePos, 22 /*GROUND*/, PVSGroundVerify.Verify, false)
       && verifier.VerifyField(tablePos, 24 /*WANT_CHECKPOINT*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTable(tablePos, 26 /*OCEAN*/, PVSOceanStateVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 28 /*MOBILITY_SCALE*/, 4 /*float*/, 4, false)
+      && verifier.VerifyField(tablePos, 30 /*FIREPOWER_SCALE*/, 4 /*float*/, 4, false)
+      && verifier.VerifyField(tablePos, 32 /*SENSOR_SCALE*/, 4 /*float*/, 4, false)
+      && verifier.VerifyField(tablePos, 34 /*POWER_SCALE*/, 4 /*float*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

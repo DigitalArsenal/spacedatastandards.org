@@ -382,10 +382,13 @@ class OPSObjective {
   String? get LABEL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
   ///  Human-readable status detail.
   String? get DETAIL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+  ///  Optional continuity interruption grace window before objective failure, seconds (NaN = immediate).
+  double get GRACE_WINDOW_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, double.nan);
+  double get graceWindowS => GRACE_WINDOW_S;
 
   @override
   String toString() {
-    return 'OPSObjective{objectiveId: ${objectiveId}, factionId: ${factionId}, KIND: ${KIND}, STATE: ${STATE}, targetEntityId: ${targetEntityId}, isPrimary: ${isPrimary}, progressBps: ${progressBps}, thresholdBps: ${thresholdBps}, deadlineEpochTaiMs: ${deadlineEpochTaiMs}, LABEL: ${LABEL}, DETAIL: ${DETAIL}}';
+    return 'OPSObjective{objectiveId: ${objectiveId}, factionId: ${factionId}, KIND: ${KIND}, STATE: ${STATE}, targetEntityId: ${targetEntityId}, isPrimary: ${isPrimary}, progressBps: ${progressBps}, thresholdBps: ${thresholdBps}, deadlineEpochTaiMs: ${deadlineEpochTaiMs}, LABEL: ${LABEL}, DETAIL: ${DETAIL}, graceWindowS: ${graceWindowS}}';
   }
 }
 
@@ -403,7 +406,7 @@ class OPSObjectiveBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(11);
+    fbBuilder.startTable(12);
   }
 
   int addObjectiveIdOffset(int? offset) {
@@ -450,6 +453,10 @@ class OPSObjectiveBuilder {
     fbBuilder.addOffset(10, offset);
     return fbBuilder.offset;
   }
+  int addGraceWindowS(double? GRACE_WINDOW_S) {
+    fbBuilder.addFloat64(11, GRACE_WINDOW_S);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -468,6 +475,7 @@ class OPSObjectiveObjectBuilder extends fb.ObjectBuilder {
   final int? _DEADLINE_EPOCH_TAI_MS;
   final String? _LABEL;
   final String? _DETAIL;
+  final double? _GRACE_WINDOW_S;
 
   OPSObjectiveObjectBuilder({
     String? OBJECTIVE_ID,
@@ -488,6 +496,8 @@ class OPSObjectiveObjectBuilder extends fb.ObjectBuilder {
     int? deadlineEpochTaiMs,
     String? LABEL,
     String? DETAIL,
+    double? GRACE_WINDOW_S,
+    double? graceWindowS,
   })
       : _OBJECTIVE_ID = objectiveId ?? OBJECTIVE_ID,
         _FACTION_ID = factionId ?? FACTION_ID,
@@ -499,7 +509,8 @@ class OPSObjectiveObjectBuilder extends fb.ObjectBuilder {
         _THRESHOLD_BPS = thresholdBps ?? THRESHOLD_BPS,
         _DEADLINE_EPOCH_TAI_MS = deadlineEpochTaiMs ?? DEADLINE_EPOCH_TAI_MS,
         _LABEL = LABEL,
-        _DETAIL = DETAIL;
+        _DETAIL = DETAIL,
+        _GRACE_WINDOW_S = graceWindowS ?? GRACE_WINDOW_S;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -514,7 +525,7 @@ class OPSObjectiveObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_LABEL!);
     final int? DETAILOffset = _DETAIL == null ? null
         : fbBuilder.writeString(_DETAIL!);
-    fbBuilder.startTable(11);
+    fbBuilder.startTable(12);
     fbBuilder.addOffset(0, OBJECTIVE_IDOffset);
     fbBuilder.addOffset(1, FACTION_IDOffset);
     fbBuilder.addInt8(2, _KIND?.value);
@@ -526,6 +537,7 @@ class OPSObjectiveObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addInt64(8, _DEADLINE_EPOCH_TAI_MS);
     fbBuilder.addOffset(9, LABELOffset);
     fbBuilder.addOffset(10, DETAILOffset);
+    fbBuilder.addFloat64(11, _GRACE_WINDOW_S);
     return fbBuilder.endTable();
   }
 
@@ -678,10 +690,13 @@ class OPSFaction {
   String? get beliefTopic => BELIEF_TOPIC;
   ///  Members and roles authorized in this faction.
   List<OPSMemberRole>? get MEMBERS => const fb.ListReader<OPSMemberRole>(OPSMemberRole.reader).vTableGetNullable(_bc, _bcOffset, 14);
+  ///  AI tactical difficulty tier for non-player faction units (0=Recruit, 1=Regular, 2=Veteran, 3=Ace; physics identical).
+  int get AI_DIFFICULTY => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 16, 1);
+  int get aiDifficulty => AI_DIFFICULTY;
 
   @override
   String toString() {
-    return 'OPSFaction{factionId: ${factionId}, NAME: ${NAME}, SIDE: ${SIDE}, compartmentRoomId: ${compartmentRoomId}, beliefTopic: ${beliefTopic}, MEMBERS: ${MEMBERS}}';
+    return 'OPSFaction{factionId: ${factionId}, NAME: ${NAME}, SIDE: ${SIDE}, compartmentRoomId: ${compartmentRoomId}, beliefTopic: ${beliefTopic}, MEMBERS: ${MEMBERS}, aiDifficulty: ${aiDifficulty}}';
   }
 }
 
@@ -699,7 +714,7 @@ class OPSFactionBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(6);
+    fbBuilder.startTable(7);
   }
 
   int addFactionIdOffset(int? offset) {
@@ -726,6 +741,10 @@ class OPSFactionBuilder {
     fbBuilder.addOffset(5, offset);
     return fbBuilder.offset;
   }
+  int addAiDifficulty(int? AI_DIFFICULTY) {
+    fbBuilder.addUint8(6, AI_DIFFICULTY);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -739,6 +758,7 @@ class OPSFactionObjectBuilder extends fb.ObjectBuilder {
   final String? _COMPARTMENT_ROOM_ID;
   final String? _BELIEF_TOPIC;
   final List<OPSMemberRoleObjectBuilder>? _MEMBERS;
+  final int? _AI_DIFFICULTY;
 
   OPSFactionObjectBuilder({
     String? FACTION_ID,
@@ -750,13 +770,16 @@ class OPSFactionObjectBuilder extends fb.ObjectBuilder {
     String? BELIEF_TOPIC,
     String? beliefTopic,
     List<OPSMemberRoleObjectBuilder>? MEMBERS,
+    int? AI_DIFFICULTY,
+    int? aiDifficulty,
   })
       : _FACTION_ID = factionId ?? FACTION_ID,
         _NAME = NAME,
         _SIDE = SIDE,
         _COMPARTMENT_ROOM_ID = compartmentRoomId ?? COMPARTMENT_ROOM_ID,
         _BELIEF_TOPIC = beliefTopic ?? BELIEF_TOPIC,
-        _MEMBERS = MEMBERS;
+        _MEMBERS = MEMBERS,
+        _AI_DIFFICULTY = aiDifficulty ?? AI_DIFFICULTY;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -771,13 +794,14 @@ class OPSFactionObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_BELIEF_TOPIC!);
     final int? MEMBERSOffset = _MEMBERS == null ? null
         : fbBuilder.writeList(_MEMBERS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(6);
+    fbBuilder.startTable(7);
     fbBuilder.addOffset(0, FACTION_IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addInt8(2, _SIDE?.value);
     fbBuilder.addOffset(3, COMPARTMENT_ROOM_IDOffset);
     fbBuilder.addOffset(4, BELIEF_TOPICOffset);
     fbBuilder.addOffset(5, MEMBERSOffset);
+    fbBuilder.addUint8(6, _AI_DIFFICULTY);
     return fbBuilder.endTable();
   }
 

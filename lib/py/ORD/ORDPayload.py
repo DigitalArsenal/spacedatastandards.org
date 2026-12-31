@@ -209,8 +209,24 @@ class ORDPayload(object):
             return self._tab.Get(flatbuffers.number_types.Int16Flags, o + self._tab.Pos)
         return -1
 
+    # Orthogonal rules-of-engagement firing posture (HOLD_FIRE vs DEFENSIVE vs AGGRESSIVE) independent of movement stance.
+    # ORDPayload
+    def ROE_POSTURE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Requested physical repair tier (0 = auto/unspecified, 1 = R1 self jury-rig, 2 = R2 field service/sapper, 3 = R3 depot overhaul).
+    # ORDPayload
+    def REPAIR_TIER(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
 def ORDPayloadStart(builder):
-    builder.StartObject(15)
+    builder.StartObject(17)
 
 def Start(builder):
     ORDPayloadStart(builder)
@@ -353,6 +369,18 @@ def ORDPayloadAddWEAPON_SLOT(builder, WEAPON_SLOT):
 def AddWEAPON_SLOT(builder, WEAPON_SLOT):
     ORDPayloadAddWEAPON_SLOT(builder, WEAPON_SLOT)
 
+def ORDPayloadAddROE_POSTURE(builder, ROE_POSTURE):
+    builder.PrependInt8Slot(15, ROE_POSTURE, 0)
+
+def AddROE_POSTURE(builder, ROE_POSTURE):
+    ORDPayloadAddROE_POSTURE(builder, ROE_POSTURE)
+
+def ORDPayloadAddREPAIR_TIER(builder, REPAIR_TIER):
+    builder.PrependUint8Slot(16, REPAIR_TIER, 0)
+
+def AddREPAIR_TIER(builder, REPAIR_TIER):
+    ORDPayloadAddREPAIR_TIER(builder, REPAIR_TIER)
+
 def ORDPayloadEnd(builder):
     return builder.EndObject()
 
@@ -384,6 +412,8 @@ class ORDPayloadT(object):
         WAYPOINT_ALT_M = float('nan'),
         PATROL_RADIUS_M = float('nan'),
         WEAPON_SLOT = -1,
+        ROE_POSTURE = 0,
+        REPAIR_TIER = 0,
     ):
         self.TARGET_ENTITY_ID = TARGET_ENTITY_ID  # type: Optional[str]
         self.SECONDARY_TARGET_ID = SECONDARY_TARGET_ID  # type: Optional[str]
@@ -400,6 +430,8 @@ class ORDPayloadT(object):
         self.WAYPOINT_ALT_M = WAYPOINT_ALT_M  # type: float
         self.PATROL_RADIUS_M = PATROL_RADIUS_M  # type: float
         self.WEAPON_SLOT = WEAPON_SLOT  # type: int
+        self.ROE_POSTURE = ROE_POSTURE  # type: int
+        self.REPAIR_TIER = REPAIR_TIER  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -455,6 +487,8 @@ class ORDPayloadT(object):
         self.WAYPOINT_ALT_M = ORDPayload.WAYPOINT_ALT_M()
         self.PATROL_RADIUS_M = ORDPayload.PATROL_RADIUS_M()
         self.WEAPON_SLOT = ORDPayload.WEAPON_SLOT()
+        self.ROE_POSTURE = ORDPayload.ROE_POSTURE()
+        self.REPAIR_TIER = ORDPayload.REPAIR_TIER()
 
     # ORDPayloadT
     def Pack(self, builder):
@@ -516,5 +550,7 @@ class ORDPayloadT(object):
         ORDPayloadAddWAYPOINT_ALT_M(builder, self.WAYPOINT_ALT_M)
         ORDPayloadAddPATROL_RADIUS_M(builder, self.PATROL_RADIUS_M)
         ORDPayloadAddWEAPON_SLOT(builder, self.WEAPON_SLOT)
+        ORDPayloadAddROE_POSTURE(builder, self.ROE_POSTURE)
+        ORDPayloadAddREPAIR_TIER(builder, self.REPAIR_TIER)
         ORDPayload = ORDPayloadEnd(builder)
         return ORDPayload

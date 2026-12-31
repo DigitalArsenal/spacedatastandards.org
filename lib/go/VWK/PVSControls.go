@@ -787,8 +787,110 @@ func (rcv *PVSControls) MutateRecoilCompensatorSecondary(n bool) bool {
 	return rcv.MutateRECOIL_COMPENSATOR_SECONDARY(n)
 }
 
+/// Active fire-control computer tier ($FCS FCSMode enum ordinal; 0 = OFF/manual).
+func (rcv *PVSControls) FCS_MODE() byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return rcv._tab.GetByte(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *PVSControls) FcsMode() byte {
+	return rcv.FCS_MODE()
+}
+
+/// Active fire-control computer tier ($FCS FCSMode enum ordinal; 0 = OFF/manual).
+func (rcv *PVSControls) MutateFCS_MODE(n byte) bool {
+	return rcv._tab.MutateByteSlot(70, n)
+}
+
+func (rcv *PVSControls) MutateFcsMode(n byte) bool {
+	return rcv.MutateFCS_MODE(n)
+}
+
+/// True when 2-axis horizon gun stabilization is engaged.
+func (rcv *PVSControls) STABILIZER_ENABLED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return true
+}
+
+func (rcv *PVSControls) StabilizerEnabled() bool {
+	return rcv.STABILIZER_ENABLED()
+}
+
+/// True when 2-axis horizon gun stabilization is engaged.
+func (rcv *PVSControls) MutateSTABILIZER_ENABLED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(72, n)
+}
+
+func (rcv *PVSControls) MutateStabilizerEnabled(n bool) bool {
+	return rcv.MutateSTABILIZER_ENABLED(n)
+}
+
+/// True when unselected secondary RWS/point-defense mount may autonomously engage threats.
+func (rcv *PVSControls) RWS_POINT_DEFENSE() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return true
+}
+
+func (rcv *PVSControls) RwsPointDefense() bool {
+	return rcv.RWS_POINT_DEFENSE()
+}
+
+/// True when unselected secondary RWS/point-defense mount may autonomously engage threats.
+func (rcv *PVSControls) MutateRWS_POINT_DEFENSE(n bool) bool {
+	return rcv._tab.MutateBoolSlot(74, n)
+}
+
+func (rcv *PVSControls) MutateRwsPointDefense(n bool) bool {
+	return rcv.MutateRWS_POINT_DEFENSE(n)
+}
+
+/// Canonical entity ID of the operator-designated fire-control target (empty if none).
+func (rcv *PVSControls) DESIGNATED_TARGET_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PVSControls) DesignatedTargetId() []byte {
+	return rcv.DESIGNATED_TARGET_ID()
+}
+
+/// Canonical entity ID of the operator-designated fire-control target (empty if none).
+/// Zero-based index of the operator's currently selected weapon mount (-1 if none).
+func (rcv *PVSControls) ACTIVE_WEAPON_INDEX() int16 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return rcv._tab.GetInt16(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *PVSControls) ActiveWeaponIndex() int16 {
+	return rcv.ACTIVE_WEAPON_INDEX()
+}
+
+/// Zero-based index of the operator's currently selected weapon mount (-1 if none).
+func (rcv *PVSControls) MutateACTIVE_WEAPON_INDEX(n int16) bool {
+	return rcv._tab.MutateInt16Slot(78, n)
+}
+
+func (rcv *PVSControls) MutateActiveWeaponIndex(n int16) bool {
+	return rcv.MutateACTIVE_WEAPON_INDEX(n)
+}
+
 func PVSControlsStart(builder *flatbuffers.Builder) {
-	builder.StartObject(33)
+	builder.StartObject(38)
 }
 func PVSControlsAddPITCH(builder *flatbuffers.Builder, PITCH float32) {
 	builder.PrependFloat32Slot(0, PITCH, 0.0)
@@ -993,6 +1095,36 @@ func PVSControlsAddRECOIL_COMPENSATOR_SECONDARY(builder *flatbuffers.Builder, RE
 }
 func PVSControlsAddRecoilCompensatorSecondary(builder *flatbuffers.Builder, RECOIL_COMPENSATOR_SECONDARY bool) {
 	PVSControlsAddRECOIL_COMPENSATOR_SECONDARY(builder, RECOIL_COMPENSATOR_SECONDARY)
+}
+func PVSControlsAddFCS_MODE(builder *flatbuffers.Builder, FCS_MODE byte) {
+	builder.PrependByteSlot(33, FCS_MODE, 0)
+}
+func PVSControlsAddFcsMode(builder *flatbuffers.Builder, FCS_MODE byte) {
+	PVSControlsAddFCS_MODE(builder, FCS_MODE)
+}
+func PVSControlsAddSTABILIZER_ENABLED(builder *flatbuffers.Builder, STABILIZER_ENABLED bool) {
+	builder.PrependBoolSlot(34, STABILIZER_ENABLED, true)
+}
+func PVSControlsAddStabilizerEnabled(builder *flatbuffers.Builder, STABILIZER_ENABLED bool) {
+	PVSControlsAddSTABILIZER_ENABLED(builder, STABILIZER_ENABLED)
+}
+func PVSControlsAddRWS_POINT_DEFENSE(builder *flatbuffers.Builder, RWS_POINT_DEFENSE bool) {
+	builder.PrependBoolSlot(35, RWS_POINT_DEFENSE, true)
+}
+func PVSControlsAddRwsPointDefense(builder *flatbuffers.Builder, RWS_POINT_DEFENSE bool) {
+	PVSControlsAddRWS_POINT_DEFENSE(builder, RWS_POINT_DEFENSE)
+}
+func PVSControlsAddDESIGNATED_TARGET_ID(builder *flatbuffers.Builder, DESIGNATED_TARGET_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(36, flatbuffers.UOffsetT(DESIGNATED_TARGET_ID), 0)
+}
+func PVSControlsAddDesignatedTargetId(builder *flatbuffers.Builder, DESIGNATED_TARGET_ID flatbuffers.UOffsetT) {
+	PVSControlsAddDESIGNATED_TARGET_ID(builder, DESIGNATED_TARGET_ID)
+}
+func PVSControlsAddACTIVE_WEAPON_INDEX(builder *flatbuffers.Builder, ACTIVE_WEAPON_INDEX int16) {
+	builder.PrependInt16Slot(37, ACTIVE_WEAPON_INDEX, 0)
+}
+func PVSControlsAddActiveWeaponIndex(builder *flatbuffers.Builder, ACTIVE_WEAPON_INDEX int16) {
+	PVSControlsAddACTIVE_WEAPON_INDEX(builder, ACTIVE_WEAPON_INDEX)
 }
 func PVSControlsEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

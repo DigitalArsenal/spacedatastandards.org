@@ -10,5 +10,7 @@ export enum ordTacticalStance {
   HOLD_FIRE = 1,
   DEFENSIVE = 2,
   AGGRESSIVE = 3,
-  DIRECT_CONTROL = 4
+  DIRECT_CONTROL = 4,
+  ESCORT = 5,
+  RTB = 6
 }

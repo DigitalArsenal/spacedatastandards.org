@@ -203,8 +203,16 @@ DIRECTED_ENERGY_PARAMS(obj?:WPNDirectedEnergyParams):WPNDirectedEnergyParams|nul
   return offset ? (obj || new WPNDirectedEnergyParams()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Recoil impulse imparted to the mounting platform per shot, N*s (NaN when not stated).
+ */
+RECOIL_IMPULSE_NS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startWPN(builder:flatbuffers.Builder) {
-  builder.startObject(25);
+  builder.startObject(26);
 }
 
 static addCaliber(builder:flatbuffers.Builder, CALIBER:number) {
@@ -319,6 +327,10 @@ static addDirectedEnergyParams(builder:flatbuffers.Builder, DIRECTED_ENERGY_PARA
   builder.addFieldOffset(24, DIRECTED_ENERGY_PARAMSOffset, 0);
 }
 
+static addRecoilImpulseNs(builder:flatbuffers.Builder, RECOIL_IMPULSE_NS:number) {
+  builder.addFieldFloat64(25, RECOIL_IMPULSE_NS, NaN);
+}
+
 static endWPN(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -359,7 +371,8 @@ unpack(): WPNT {
     this.NAME(),
     (this.ENGAGEMENT_ENVELOPE() !== null ? this.ENGAGEMENT_ENVELOPE()!.unpack() : null),
     (this.WARHEAD_PROFILE() !== null ? this.WARHEAD_PROFILE()!.unpack() : null),
-    (this.DIRECTED_ENERGY_PARAMS() !== null ? this.DIRECTED_ENERGY_PARAMS()!.unpack() : null)
+    (this.DIRECTED_ENERGY_PARAMS() !== null ? this.DIRECTED_ENERGY_PARAMS()!.unpack() : null),
+    this.RECOIL_IMPULSE_NS()
   );
 }
 
@@ -390,6 +403,7 @@ unpackTo(_o: WPNT): void {
   _o.ENGAGEMENT_ENVELOPE = (this.ENGAGEMENT_ENVELOPE() !== null ? this.ENGAGEMENT_ENVELOPE()!.unpack() : null);
   _o.WARHEAD_PROFILE = (this.WARHEAD_PROFILE() !== null ? this.WARHEAD_PROFILE()!.unpack() : null);
   _o.DIRECTED_ENERGY_PARAMS = (this.DIRECTED_ENERGY_PARAMS() !== null ? this.DIRECTED_ENERGY_PARAMS()!.unpack() : null);
+  _o.RECOIL_IMPULSE_NS = this.RECOIL_IMPULSE_NS();
 }
 }
 
@@ -419,7 +433,8 @@ constructor(
   public NAME: string|Uint8Array|null = null,
   public ENGAGEMENT_ENVELOPE: WPNEngagementEnvelopeT|null = null,
   public WARHEAD_PROFILE: WPNWarheadProfileT|null = null,
-  public DIRECTED_ENERGY_PARAMS: WPNDirectedEnergyParamsT|null = null
+  public DIRECTED_ENERGY_PARAMS: WPNDirectedEnergyParamsT|null = null,
+  public RECOIL_IMPULSE_NS: number = NaN
 ){}
 
 
@@ -460,6 +475,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   WPN.addEngagementEnvelope(builder, ENGAGEMENT_ENVELOPE);
   WPN.addWarheadProfile(builder, WARHEAD_PROFILE);
   WPN.addDirectedEnergyParams(builder, DIRECTED_ENERGY_PARAMS);
+  WPN.addRecoilImpulseNs(builder, this.RECOIL_IMPULSE_NS);
 
   return WPN.endWPN(builder);
 }

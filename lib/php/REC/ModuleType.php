@@ -59,6 +59,8 @@ class ModuleType
     const SILO_DOOR = 53;
     const REVETMENT = 54;
     const HARDENED_BUNKER = 55;
+    const AIRLOCK = 56;
+    const FUEL_UMBILICAL = 57;
 
     private static $names = array(
         ModuleType::ENGINE=>"ENGINE",
@@ -117,6 +119,8 @@ class ModuleType
         ModuleType::SILO_DOOR=>"SILO_DOOR",
         ModuleType::REVETMENT=>"REVETMENT",
         ModuleType::HARDENED_BUNKER=>"HARDENED_BUNKER",
+        ModuleType::AIRLOCK=>"AIRLOCK",
+        ModuleType::FUEL_UMBILICAL=>"FUEL_UMBILICAL",
     );
 
     public static function Name($e)

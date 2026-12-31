@@ -40,6 +40,12 @@ const (
 	ordKindUNIT_PATROL       ordKind = 14
 	/// Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
 	ordKindUNIT_FIRE_MISSION ordKind = 15
+	/// Tactical field or depot unit repair command.
+	ordKindUNIT_REPAIR       ordKind = 16
+	/// Tactical unit recovery or towing command.
+	ordKindUNIT_TOW          ordKind = 17
+	/// Direct kinetic projectile or warhead impact hit event.
+	ordKindDIRECT_IMPACT_HIT ordKind = 18
 )
 
 var EnumNamesordKind = map[ordKind]string{
@@ -59,6 +65,9 @@ var EnumNamesordKind = map[ordKind]string{
 	ordKindUNIT_HOLD:         "UNIT_HOLD",
 	ordKindUNIT_PATROL:       "UNIT_PATROL",
 	ordKindUNIT_FIRE_MISSION: "UNIT_FIRE_MISSION",
+	ordKindUNIT_REPAIR:       "UNIT_REPAIR",
+	ordKindUNIT_TOW:          "UNIT_TOW",
+	ordKindDIRECT_IMPACT_HIT: "DIRECT_IMPACT_HIT",
 }
 
 var EnumValuesordKind = map[string]ordKind{
@@ -78,6 +87,9 @@ var EnumValuesordKind = map[string]ordKind{
 	"UNIT_HOLD":         ordKindUNIT_HOLD,
 	"UNIT_PATROL":       ordKindUNIT_PATROL,
 	"UNIT_FIRE_MISSION": ordKindUNIT_FIRE_MISSION,
+	"UNIT_REPAIR":       ordKindUNIT_REPAIR,
+	"UNIT_TOW":          ordKindUNIT_TOW,
+	"DIRECT_IMPACT_HIT": ordKindDIRECT_IMPACT_HIT,
 }
 
 func (v ordKind) String() string {

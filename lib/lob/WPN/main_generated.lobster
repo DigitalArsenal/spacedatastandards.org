@@ -392,13 +392,16 @@ class WPN : flatbuffers.handle
     def DIRECTED_ENERGY_PARAMS() -> WPNDirectedEnergyParams?:
         let o = flatbuffers.field_table(buf_, pos_, 52)
         return if o: WPNDirectedEnergyParams { buf_, o } else: nil
+    /// Recoil impulse imparted to the mounting platform per shot, N*s (NaN when not stated).
+    def RECOIL_IMPULSE_NS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 54, nan)
 
 def GetRootAsWPN(buf:string): return WPN { buf, flatbuffers.indirect(buf, 0) }
 
 struct WPNBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(25)
+        b_.StartObject(26)
         return this
     def add_CALIBER(CALIBER:float):
         b_.PrependFloat32Slot(0, CALIBER, 0.0)
@@ -474,6 +477,9 @@ struct WPNBuilder:
         return this
     def add_DIRECTED_ENERGY_PARAMS(DIRECTED_ENERGY_PARAMS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(24, DIRECTED_ENERGY_PARAMS)
+        return this
+    def add_RECOIL_IMPULSE_NS(RECOIL_IMPULSE_NS:float):
+        b_.PrependFloat64Slot(25, RECOIL_IMPULSE_NS, nan)
         return this
     def end():
         return b_.EndObject()

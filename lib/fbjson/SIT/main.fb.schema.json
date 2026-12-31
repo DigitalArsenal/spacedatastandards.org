@@ -4445,6 +4445,12 @@
           },
           "description": "Functional infrastructure dependencies linking this facility to upstream power, comms, propellant, or radar providers.",
           "x-flatbuffer-type": "[SITDependencyLink]"
+        },
+        "REPAIR_RATE_MULTIPLIER": {
+          "type": "number",
+          "description": "Live depot servicing/repair rate multiplier scaled by power and bay/airlock integrity (NaN when not a service depot).",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false

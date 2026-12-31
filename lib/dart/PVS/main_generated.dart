@@ -2238,10 +2238,25 @@ class PVSControls {
   ///  When true (default), the secondary weapon's recoil compensator fires counter-thrust with each shot.
   bool get RECOIL_COMPENSATOR_SECONDARY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 68, true);
   bool get recoilCompensatorSecondary => RECOIL_COMPENSATOR_SECONDARY;
+  ///  Active fire-control computer tier ($FCS FCSMode enum ordinal; 0 = OFF/manual).
+  int get FCS_MODE => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 70, 0);
+  int get fcsMode => FCS_MODE;
+  ///  True when 2-axis horizon gun stabilization is engaged.
+  bool get STABILIZER_ENABLED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 72, true);
+  bool get stabilizerEnabled => STABILIZER_ENABLED;
+  ///  True when unselected secondary RWS/point-defense mount may autonomously engage threats.
+  bool get RWS_POINT_DEFENSE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 74, true);
+  bool get rwsPointDefense => RWS_POINT_DEFENSE;
+  ///  Canonical entity ID of the operator-designated fire-control target (empty if none).
+  String? get DESIGNATED_TARGET_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 76);
+  String? get designatedTargetId => DESIGNATED_TARGET_ID;
+  ///  Zero-based index of the operator's currently selected weapon mount (-1 if none).
+  int get ACTIVE_WEAPON_INDEX => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 78, 0);
+  int get activeWeaponIndex => ACTIVE_WEAPON_INDEX;
 
   @override
   String toString() {
-    return 'PVSControls{PITCH: ${PITCH}, ROLL: ${ROLL}, YAW: ${YAW}, pitchTrim: ${pitchTrim}, THROTTLE: ${THROTTLE}, engineThrottles: ${engineThrottles}, BOOST: ${BOOST}, STEERING: ${STEERING}, DRIVE: ${DRIVE}, brakeLeft: ${brakeLeft}, brakeRight: ${brakeRight}, parkingBrake: ${parkingBrake}, FLAPS: ${FLAPS}, gearDown: ${gearDown}, speedBrake: ${speedBrake}, TRANSLATION: ${TRANSLATION}, ASSIST: ${ASSIST}, targetNaifId: ${targetNaifId}, turretYawRate: ${turretYawRate}, turretPitchRate: ${turretPitchRate}, turretYawRad: ${turretYawRad}, turretPitchRad: ${turretPitchRad}, firePrimary: ${firePrimary}, fireSecondary: ${fireSecondary}, stageTrigger: ${stageTrigger}, abortTrigger: ${abortTrigger}, releaseClamps: ${releaseClamps}, deployChutes: ${deployChutes}, rcsEnabled: ${rcsEnabled}, actionGroupMask: ${actionGroupMask}, gridFinGain: ${gridFinGain}, recoilCompensatorPrimary: ${recoilCompensatorPrimary}, recoilCompensatorSecondary: ${recoilCompensatorSecondary}}';
+    return 'PVSControls{PITCH: ${PITCH}, ROLL: ${ROLL}, YAW: ${YAW}, pitchTrim: ${pitchTrim}, THROTTLE: ${THROTTLE}, engineThrottles: ${engineThrottles}, BOOST: ${BOOST}, STEERING: ${STEERING}, DRIVE: ${DRIVE}, brakeLeft: ${brakeLeft}, brakeRight: ${brakeRight}, parkingBrake: ${parkingBrake}, FLAPS: ${FLAPS}, gearDown: ${gearDown}, speedBrake: ${speedBrake}, TRANSLATION: ${TRANSLATION}, ASSIST: ${ASSIST}, targetNaifId: ${targetNaifId}, turretYawRate: ${turretYawRate}, turretPitchRate: ${turretPitchRate}, turretYawRad: ${turretYawRad}, turretPitchRad: ${turretPitchRad}, firePrimary: ${firePrimary}, fireSecondary: ${fireSecondary}, stageTrigger: ${stageTrigger}, abortTrigger: ${abortTrigger}, releaseClamps: ${releaseClamps}, deployChutes: ${deployChutes}, rcsEnabled: ${rcsEnabled}, actionGroupMask: ${actionGroupMask}, gridFinGain: ${gridFinGain}, recoilCompensatorPrimary: ${recoilCompensatorPrimary}, recoilCompensatorSecondary: ${recoilCompensatorSecondary}, fcsMode: ${fcsMode}, stabilizerEnabled: ${stabilizerEnabled}, rwsPointDefense: ${rwsPointDefense}, designatedTargetId: ${designatedTargetId}, activeWeaponIndex: ${activeWeaponIndex}}';
   }
 }
 
@@ -2259,7 +2274,7 @@ class PVSControlsBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(33);
+    fbBuilder.startTable(38);
   }
 
   int addPitch(double? PITCH) {
@@ -2394,6 +2409,26 @@ class PVSControlsBuilder {
     fbBuilder.addBool(32, RECOIL_COMPENSATOR_SECONDARY);
     return fbBuilder.offset;
   }
+  int addFcsMode(int? FCS_MODE) {
+    fbBuilder.addUint8(33, FCS_MODE);
+    return fbBuilder.offset;
+  }
+  int addStabilizerEnabled(bool? STABILIZER_ENABLED) {
+    fbBuilder.addBool(34, STABILIZER_ENABLED);
+    return fbBuilder.offset;
+  }
+  int addRwsPointDefense(bool? RWS_POINT_DEFENSE) {
+    fbBuilder.addBool(35, RWS_POINT_DEFENSE);
+    return fbBuilder.offset;
+  }
+  int addDesignatedTargetIdOffset(int? offset) {
+    fbBuilder.addOffset(36, offset);
+    return fbBuilder.offset;
+  }
+  int addActiveWeaponIndex(int? ACTIVE_WEAPON_INDEX) {
+    fbBuilder.addInt16(37, ACTIVE_WEAPON_INDEX);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2434,6 +2469,11 @@ class PVSControlsObjectBuilder extends fb.ObjectBuilder {
   final double? _GRID_FIN_GAIN;
   final bool? _RECOIL_COMPENSATOR_PRIMARY;
   final bool? _RECOIL_COMPENSATOR_SECONDARY;
+  final int? _FCS_MODE;
+  final bool? _STABILIZER_ENABLED;
+  final bool? _RWS_POINT_DEFENSE;
+  final String? _DESIGNATED_TARGET_ID;
+  final int? _ACTIVE_WEAPON_INDEX;
 
   PVSControlsObjectBuilder({
     double? PITCH,
@@ -2492,6 +2532,16 @@ class PVSControlsObjectBuilder extends fb.ObjectBuilder {
     bool? recoilCompensatorPrimary,
     bool? RECOIL_COMPENSATOR_SECONDARY,
     bool? recoilCompensatorSecondary,
+    int? FCS_MODE,
+    int? fcsMode,
+    bool? STABILIZER_ENABLED,
+    bool? stabilizerEnabled,
+    bool? RWS_POINT_DEFENSE,
+    bool? rwsPointDefense,
+    String? DESIGNATED_TARGET_ID,
+    String? designatedTargetId,
+    int? ACTIVE_WEAPON_INDEX,
+    int? activeWeaponIndex,
   })
       : _PITCH = PITCH,
         _ROLL = ROLL,
@@ -2525,14 +2575,21 @@ class PVSControlsObjectBuilder extends fb.ObjectBuilder {
         _ACTION_GROUP_MASK = actionGroupMask ?? ACTION_GROUP_MASK,
         _GRID_FIN_GAIN = gridFinGain ?? GRID_FIN_GAIN,
         _RECOIL_COMPENSATOR_PRIMARY = recoilCompensatorPrimary ?? RECOIL_COMPENSATOR_PRIMARY,
-        _RECOIL_COMPENSATOR_SECONDARY = recoilCompensatorSecondary ?? RECOIL_COMPENSATOR_SECONDARY;
+        _RECOIL_COMPENSATOR_SECONDARY = recoilCompensatorSecondary ?? RECOIL_COMPENSATOR_SECONDARY,
+        _FCS_MODE = fcsMode ?? FCS_MODE,
+        _STABILIZER_ENABLED = stabilizerEnabled ?? STABILIZER_ENABLED,
+        _RWS_POINT_DEFENSE = rwsPointDefense ?? RWS_POINT_DEFENSE,
+        _DESIGNATED_TARGET_ID = designatedTargetId ?? DESIGNATED_TARGET_ID,
+        _ACTIVE_WEAPON_INDEX = activeWeaponIndex ?? ACTIVE_WEAPON_INDEX;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? ENGINE_THROTTLESOffset = _ENGINE_THROTTLES == null ? null
         : fbBuilder.writeListFloat32(_ENGINE_THROTTLES!);
-    fbBuilder.startTable(33);
+    final int? DESIGNATED_TARGET_IDOffset = _DESIGNATED_TARGET_ID == null ? null
+        : fbBuilder.writeString(_DESIGNATED_TARGET_ID!);
+    fbBuilder.startTable(38);
     fbBuilder.addFloat32(0, _PITCH);
     fbBuilder.addFloat32(1, _ROLL);
     fbBuilder.addFloat32(2, _YAW);
@@ -2568,6 +2625,11 @@ class PVSControlsObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat32(30, _GRID_FIN_GAIN);
     fbBuilder.addBool(31, _RECOIL_COMPENSATOR_PRIMARY);
     fbBuilder.addBool(32, _RECOIL_COMPENSATOR_SECONDARY);
+    fbBuilder.addUint8(33, _FCS_MODE);
+    fbBuilder.addBool(34, _STABILIZER_ENABLED);
+    fbBuilder.addBool(35, _RWS_POINT_DEFENSE);
+    fbBuilder.addOffset(36, DESIGNATED_TARGET_IDOffset);
+    fbBuilder.addInt16(37, _ACTIVE_WEAPON_INDEX);
     return fbBuilder.endTable();
   }
 
@@ -3353,10 +3415,22 @@ class PVSInput {
   bool get wantCheckpoint => WANT_CHECKPOINT;
   ///  Deterministic ocean sea-state summary for splashdown buoyancy solvers.
   PVSOceanState? get OCEAN => PVSOceanState.reader.vTableGetNullable(_bc, _bcOffset, 26);
+  ///  Live mobility authority scale from $DMG [0..1] (1.0 = nominal).
+  double get MOBILITY_SCALE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 28, 1.0);
+  double get mobilityScale => MOBILITY_SCALE;
+  ///  Live weapon slew/reload authority scale from $DMG [0..1] (1.0 = nominal).
+  double get FIREPOWER_SCALE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 30, 1.0);
+  double get firepowerScale => FIREPOWER_SCALE;
+  ///  Live sensor/FCS authority scale from $DMG [0..1] (1.0 = nominal).
+  double get SENSOR_SCALE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 32, 1.0);
+  double get sensorScale => SENSOR_SCALE;
+  ///  Live electrical power/capacitor authority scale from $DMG [0..1] (1.0 = nominal).
+  double get POWER_SCALE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 34, 1.0);
+  double get powerScale => POWER_SCALE;
 
   @override
   String toString() {
-    return 'PVSInput{START: ${START}, simTimeS: ${simTimeS}, stepS: ${stepS}, stepCount: ${stepCount}, CONTROLS: ${CONTROLS}, centerNaifId: ${centerNaifId}, BODIES: ${BODIES}, gravityFixedMS2: ${gravityFixedMS2}, AIR: ${AIR}, GROUND: ${GROUND}, wantCheckpoint: ${wantCheckpoint}, OCEAN: ${OCEAN}}';
+    return 'PVSInput{START: ${START}, simTimeS: ${simTimeS}, stepS: ${stepS}, stepCount: ${stepCount}, CONTROLS: ${CONTROLS}, centerNaifId: ${centerNaifId}, BODIES: ${BODIES}, gravityFixedMS2: ${gravityFixedMS2}, AIR: ${AIR}, GROUND: ${GROUND}, wantCheckpoint: ${wantCheckpoint}, OCEAN: ${OCEAN}, mobilityScale: ${mobilityScale}, firepowerScale: ${firepowerScale}, sensorScale: ${sensorScale}, powerScale: ${powerScale}}';
   }
 }
 
@@ -3374,7 +3448,7 @@ class PVSInputBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(12);
+    fbBuilder.startTable(16);
   }
 
   int addStartOffset(int? offset) {
@@ -3425,6 +3499,22 @@ class PVSInputBuilder {
     fbBuilder.addOffset(11, offset);
     return fbBuilder.offset;
   }
+  int addMobilityScale(double? MOBILITY_SCALE) {
+    fbBuilder.addFloat32(12, MOBILITY_SCALE);
+    return fbBuilder.offset;
+  }
+  int addFirepowerScale(double? FIREPOWER_SCALE) {
+    fbBuilder.addFloat32(13, FIREPOWER_SCALE);
+    return fbBuilder.offset;
+  }
+  int addSensorScale(double? SENSOR_SCALE) {
+    fbBuilder.addFloat32(14, SENSOR_SCALE);
+    return fbBuilder.offset;
+  }
+  int addPowerScale(double? POWER_SCALE) {
+    fbBuilder.addFloat32(15, POWER_SCALE);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -3444,6 +3534,10 @@ class PVSInputObjectBuilder extends fb.ObjectBuilder {
   final PVSGroundObjectBuilder? _GROUND;
   final bool? _WANT_CHECKPOINT;
   final PVSOceanStateObjectBuilder? _OCEAN;
+  final double? _MOBILITY_SCALE;
+  final double? _FIREPOWER_SCALE;
+  final double? _SENSOR_SCALE;
+  final double? _POWER_SCALE;
 
   PVSInputObjectBuilder({
     PVSStartStateObjectBuilder? START,
@@ -3464,6 +3558,14 @@ class PVSInputObjectBuilder extends fb.ObjectBuilder {
     bool? WANT_CHECKPOINT,
     bool? wantCheckpoint,
     PVSOceanStateObjectBuilder? OCEAN,
+    double? MOBILITY_SCALE,
+    double? mobilityScale,
+    double? FIREPOWER_SCALE,
+    double? firepowerScale,
+    double? SENSOR_SCALE,
+    double? sensorScale,
+    double? POWER_SCALE,
+    double? powerScale,
   })
       : _START = START,
         _SIM_TIME_S = simTimeS ?? SIM_TIME_S,
@@ -3476,7 +3578,11 @@ class PVSInputObjectBuilder extends fb.ObjectBuilder {
         _AIR = AIR,
         _GROUND = GROUND,
         _WANT_CHECKPOINT = wantCheckpoint ?? WANT_CHECKPOINT,
-        _OCEAN = OCEAN;
+        _OCEAN = OCEAN,
+        _MOBILITY_SCALE = mobilityScale ?? MOBILITY_SCALE,
+        _FIREPOWER_SCALE = firepowerScale ?? FIREPOWER_SCALE,
+        _SENSOR_SCALE = sensorScale ?? SENSOR_SCALE,
+        _POWER_SCALE = powerScale ?? POWER_SCALE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3488,7 +3594,7 @@ class PVSInputObjectBuilder extends fb.ObjectBuilder {
     final int? AIROffset = _AIR?.getOrCreateOffset(fbBuilder);
     final int? GROUNDOffset = _GROUND?.getOrCreateOffset(fbBuilder);
     final int? OCEANOffset = _OCEAN?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(12);
+    fbBuilder.startTable(16);
     fbBuilder.addOffset(0, STARTOffset);
     fbBuilder.addFloat64(1, _SIM_TIME_S);
     fbBuilder.addFloat64(2, _STEP_S);
@@ -3503,6 +3609,10 @@ class PVSInputObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(9, GROUNDOffset);
     fbBuilder.addBool(10, _WANT_CHECKPOINT);
     fbBuilder.addOffset(11, OCEANOffset);
+    fbBuilder.addFloat32(12, _MOBILITY_SCALE);
+    fbBuilder.addFloat32(13, _FIREPOWER_SCALE);
+    fbBuilder.addFloat32(14, _SENSOR_SCALE);
+    fbBuilder.addFloat32(15, _POWER_SCALE);
     return fbBuilder.endTable();
   }
 

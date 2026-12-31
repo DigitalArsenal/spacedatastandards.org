@@ -36,6 +36,12 @@ enum ordKind:
     ordKind_UNIT_PATROL = 14
     /// Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
     ordKind_UNIT_FIRE_MISSION = 15
+    /// Tactical field or depot unit repair command.
+    ordKind_UNIT_REPAIR = 16
+    /// Tactical unit recovery or towing command.
+    ordKind_UNIT_TOW = 17
+    /// Direct kinetic projectile or warhead impact hit event.
+    ordKind_DIRECT_IMPACT_HIT = 18
 
 /// Rules-of-engagement firing posture for a commanded tactical unit. Append new values only.
 enum ordTacticalStance:
@@ -44,6 +50,8 @@ enum ordTacticalStance:
     ordTacticalStance_DEFENSIVE = 2
     ordTacticalStance_AGGRESSIVE = 3
     ordTacticalStance_DIRECT_CONTROL = 4
+    ordTacticalStance_ESCORT = 5
+    ordTacticalStance_RTB = 6
 
 /// Mutation scope key for per-field causal LWW CRDT scenario patches (#2801). Append new values only.
 enum ordPatchScope:
@@ -121,13 +129,19 @@ class ORDPayload : flatbuffers.handle
     /// Selected weapon station index on the acting unit (-1 = automatic / primary).
     def WEAPON_SLOT() -> int:
         return flatbuffers.field_int16(buf_, pos_, 32, -1)
+    /// Orthogonal rules-of-engagement firing posture (HOLD_FIRE vs DEFENSIVE vs AGGRESSIVE) independent of movement stance.
+    def ROE_POSTURE() -> ordTacticalStance:
+        return ordTacticalStance(flatbuffers.field_int8(buf_, pos_, 34, 0))
+    /// Requested physical repair tier (0 = auto/unspecified, 1 = R1 self jury-rig, 2 = R2 field service/sapper, 3 = R3 depot overhaul).
+    def REPAIR_TIER() -> int:
+        return flatbuffers.field_uint8(buf_, pos_, 36, 0)
 
 def GetRootAsORDPayload(buf:string): return ORDPayload { buf, flatbuffers.indirect(buf, 0) }
 
 struct ORDPayloadBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(15)
+        b_.StartObject(17)
         return this
     def add_TARGET_ENTITY_ID(TARGET_ENTITY_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, TARGET_ENTITY_ID)
@@ -173,6 +187,12 @@ struct ORDPayloadBuilder:
         return this
     def add_WEAPON_SLOT(WEAPON_SLOT:int):
         b_.PrependInt16Slot(14, WEAPON_SLOT, -1)
+        return this
+    def add_ROE_POSTURE(ROE_POSTURE:ordTacticalStance):
+        b_.PrependInt8Slot(15, ROE_POSTURE, 0)
+        return this
+    def add_REPAIR_TIER(REPAIR_TIER:int):
+        b_.PrependUint8Slot(16, REPAIR_TIER, 0)
         return this
     def end():
         return b_.EndObject()

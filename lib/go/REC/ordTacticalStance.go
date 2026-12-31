@@ -13,6 +13,8 @@ const (
 	ordTacticalStanceDEFENSIVE      ordTacticalStance = 2
 	ordTacticalStanceAGGRESSIVE     ordTacticalStance = 3
 	ordTacticalStanceDIRECT_CONTROL ordTacticalStance = 4
+	ordTacticalStanceESCORT         ordTacticalStance = 5
+	ordTacticalStanceRTB            ordTacticalStance = 6
 )
 
 var EnumNamesordTacticalStance = map[ordTacticalStance]string{
@@ -21,6 +23,8 @@ var EnumNamesordTacticalStance = map[ordTacticalStance]string{
 	ordTacticalStanceDEFENSIVE:      "DEFENSIVE",
 	ordTacticalStanceAGGRESSIVE:     "AGGRESSIVE",
 	ordTacticalStanceDIRECT_CONTROL: "DIRECT_CONTROL",
+	ordTacticalStanceESCORT:         "ESCORT",
+	ordTacticalStanceRTB:            "RTB",
 }
 
 var EnumValuesordTacticalStance = map[string]ordTacticalStance{
@@ -29,6 +33,8 @@ var EnumValuesordTacticalStance = map[string]ordTacticalStance{
 	"DEFENSIVE":      ordTacticalStanceDEFENSIVE,
 	"AGGRESSIVE":     ordTacticalStanceAGGRESSIVE,
 	"DIRECT_CONTROL": ordTacticalStanceDIRECT_CONTROL,
+	"ESCORT":         ordTacticalStanceESCORT,
+	"RTB":            ordTacticalStanceRTB,
 }
 
 func (v ordTacticalStance) String() string {

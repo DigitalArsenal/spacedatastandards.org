@@ -36,6 +36,12 @@ class ordKind
     const UNIT_PATROL = 14;
     /// Tactical direct-fire, artillery, missile, or authorized nuclear fire mission command.
     const UNIT_FIRE_MISSION = 15;
+    /// Tactical field or depot unit repair command.
+    const UNIT_REPAIR = 16;
+    /// Tactical unit recovery or towing command.
+    const UNIT_TOW = 17;
+    /// Direct kinetic projectile or warhead impact hit event.
+    const DIRECT_IMPACT_HIT = 18;
 
     private static $names = array(
         ordKind::UNSPECIFIED=>"UNSPECIFIED",
@@ -54,6 +60,9 @@ class ordKind
         ordKind::UNIT_HOLD=>"UNIT_HOLD",
         ordKind::UNIT_PATROL=>"UNIT_PATROL",
         ordKind::UNIT_FIRE_MISSION=>"UNIT_FIRE_MISSION",
+        ordKind::UNIT_REPAIR=>"UNIT_REPAIR",
+        ordKind::UNIT_TOW=>"UNIT_TOW",
+        ordKind::DIRECT_IMPACT_HIT=>"DIRECT_IMPACT_HIT",
     );
 
     public static function Name($e)

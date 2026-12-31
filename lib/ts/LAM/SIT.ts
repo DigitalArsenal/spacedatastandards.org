@@ -576,8 +576,16 @@ dependencyLinksLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Live depot servicing/repair rate multiplier scaled by power and bay/airlock integrity (NaN when not a service depot).
+ */
+REPAIR_RATE_MULTIPLIER():number {
+  const offset = this.bb!.__offset(this.bb_pos, 108);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
 static startSIT(builder:flatbuffers.Builder) {
-  builder.startObject(52);
+  builder.startObject(53);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -889,6 +897,10 @@ static startDependencyLinksVector(builder:flatbuffers.Builder, numElems:number) 
   builder.startVector(4, numElems, 4);
 }
 
+static addRepairRateMultiplier(builder:flatbuffers.Builder, REPAIR_RATE_MULTIPLIER:number) {
+  builder.addFieldFloat32(52, REPAIR_RATE_MULTIPLIER, NaN);
+}
+
 static endSIT(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -956,7 +968,8 @@ unpack(): SITT {
     (this.LAUNCH_PAD_SPEC() !== null ? this.LAUNCH_PAD_SPEC()!.unpack() : null),
     this.POWER_OUTPUT_KW(),
     this.POWER_DEMAND_KW(),
-    this.bb!.createObjList<SITDependencyLink, SITDependencyLinkT>(this.DEPENDENCY_LINKS.bind(this), this.dependencyLinksLength())
+    this.bb!.createObjList<SITDependencyLink, SITDependencyLinkT>(this.DEPENDENCY_LINKS.bind(this), this.dependencyLinksLength()),
+    this.REPAIR_RATE_MULTIPLIER()
   );
 }
 
@@ -1014,6 +1027,7 @@ unpackTo(_o: SITT): void {
   _o.POWER_OUTPUT_KW = this.POWER_OUTPUT_KW();
   _o.POWER_DEMAND_KW = this.POWER_DEMAND_KW();
   _o.DEPENDENCY_LINKS = this.bb!.createObjList<SITDependencyLink, SITDependencyLinkT>(this.DEPENDENCY_LINKS.bind(this), this.dependencyLinksLength());
+  _o.REPAIR_RATE_MULTIPLIER = this.REPAIR_RATE_MULTIPLIER();
 }
 }
 
@@ -1070,7 +1084,8 @@ constructor(
   public LAUNCH_PAD_SPEC: SITLaunchPadSpecT|null = null,
   public POWER_OUTPUT_KW: number = NaN,
   public POWER_DEMAND_KW: number = NaN,
-  public DEPENDENCY_LINKS: (SITDependencyLinkT)[] = []
+  public DEPENDENCY_LINKS: (SITDependencyLinkT)[] = [],
+  public REPAIR_RATE_MULTIPLIER: number = NaN
 ){}
 
 
@@ -1169,6 +1184,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SIT.addPowerOutputKw(builder, this.POWER_OUTPUT_KW);
   SIT.addPowerDemandKw(builder, this.POWER_DEMAND_KW);
   SIT.addDependencyLinks(builder, DEPENDENCY_LINKS);
+  SIT.addRepairRateMultiplier(builder, this.REPAIR_RATE_MULTIPLIER);
 
   return SIT.endSIT(builder);
 }

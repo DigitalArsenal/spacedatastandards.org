@@ -2114,7 +2114,12 @@ struct PVSControls FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ACTION_GROUP_MASK = 62,
     VT_GRID_FIN_GAIN = 64,
     VT_RECOIL_COMPENSATOR_PRIMARY = 66,
-    VT_RECOIL_COMPENSATOR_SECONDARY = 68
+    VT_RECOIL_COMPENSATOR_SECONDARY = 68,
+    VT_FCS_MODE = 70,
+    VT_STABILIZER_ENABLED = 72,
+    VT_RWS_POINT_DEFENSE = 74,
+    VT_DESIGNATED_TARGET_ID = 76,
+    VT_ACTIVE_WEAPON_INDEX = 78
   };
   /// -1 to 1; positive raises the nose.
   float PITCH() const {
@@ -2249,6 +2254,26 @@ struct PVSControls FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   bool RECOIL_COMPENSATOR_SECONDARY() const {
     return GetField<uint8_t>(VT_RECOIL_COMPENSATOR_SECONDARY, 1) != 0;
   }
+  /// Active fire-control computer tier ($FCS FCSMode enum ordinal; 0 = OFF/manual).
+  uint8_t FCS_MODE() const {
+    return GetField<uint8_t>(VT_FCS_MODE, 0);
+  }
+  /// True when 2-axis horizon gun stabilization is engaged.
+  bool STABILIZER_ENABLED() const {
+    return GetField<uint8_t>(VT_STABILIZER_ENABLED, 1) != 0;
+  }
+  /// True when unselected secondary RWS/point-defense mount may autonomously engage threats.
+  bool RWS_POINT_DEFENSE() const {
+    return GetField<uint8_t>(VT_RWS_POINT_DEFENSE, 1) != 0;
+  }
+  /// Canonical entity ID of the operator-designated fire-control target (empty if none).
+  const ::flatbuffers::String *DESIGNATED_TARGET_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DESIGNATED_TARGET_ID);
+  }
+  /// Zero-based index of the operator's currently selected weapon mount (-1 if none).
+  int16_t ACTIVE_WEAPON_INDEX() const {
+    return GetField<int16_t>(VT_ACTIVE_WEAPON_INDEX, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2286,6 +2311,12 @@ struct PVSControls FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<float>(verifier, VT_GRID_FIN_GAIN, 4) &&
            VerifyField<uint8_t>(verifier, VT_RECOIL_COMPENSATOR_PRIMARY, 1) &&
            VerifyField<uint8_t>(verifier, VT_RECOIL_COMPENSATOR_SECONDARY, 1) &&
+           VerifyField<uint8_t>(verifier, VT_FCS_MODE, 1) &&
+           VerifyField<uint8_t>(verifier, VT_STABILIZER_ENABLED, 1) &&
+           VerifyField<uint8_t>(verifier, VT_RWS_POINT_DEFENSE, 1) &&
+           VerifyOffset(verifier, VT_DESIGNATED_TARGET_ID) &&
+           verifier.VerifyString(DESIGNATED_TARGET_ID()) &&
+           VerifyField<int16_t>(verifier, VT_ACTIVE_WEAPON_INDEX, 2) &&
            verifier.EndTable();
   }
 };
@@ -2393,6 +2424,21 @@ struct PVSControlsBuilder {
   void add_RECOIL_COMPENSATOR_SECONDARY(bool RECOIL_COMPENSATOR_SECONDARY) {
     fbb_.AddElement<uint8_t>(PVSControls::VT_RECOIL_COMPENSATOR_SECONDARY, static_cast<uint8_t>(RECOIL_COMPENSATOR_SECONDARY), 1);
   }
+  void add_FCS_MODE(uint8_t FCS_MODE) {
+    fbb_.AddElement<uint8_t>(PVSControls::VT_FCS_MODE, FCS_MODE, 0);
+  }
+  void add_STABILIZER_ENABLED(bool STABILIZER_ENABLED) {
+    fbb_.AddElement<uint8_t>(PVSControls::VT_STABILIZER_ENABLED, static_cast<uint8_t>(STABILIZER_ENABLED), 1);
+  }
+  void add_RWS_POINT_DEFENSE(bool RWS_POINT_DEFENSE) {
+    fbb_.AddElement<uint8_t>(PVSControls::VT_RWS_POINT_DEFENSE, static_cast<uint8_t>(RWS_POINT_DEFENSE), 1);
+  }
+  void add_DESIGNATED_TARGET_ID(::flatbuffers::Offset<::flatbuffers::String> DESIGNATED_TARGET_ID) {
+    fbb_.AddOffset(PVSControls::VT_DESIGNATED_TARGET_ID, DESIGNATED_TARGET_ID);
+  }
+  void add_ACTIVE_WEAPON_INDEX(int16_t ACTIVE_WEAPON_INDEX) {
+    fbb_.AddElement<int16_t>(PVSControls::VT_ACTIVE_WEAPON_INDEX, ACTIVE_WEAPON_INDEX, 0);
+  }
   explicit PVSControlsBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2438,8 +2484,14 @@ inline ::flatbuffers::Offset<PVSControls> CreatePVSControls(
     uint32_t ACTION_GROUP_MASK = 0,
     float GRID_FIN_GAIN = std::numeric_limits<float>::quiet_NaN(),
     bool RECOIL_COMPENSATOR_PRIMARY = true,
-    bool RECOIL_COMPENSATOR_SECONDARY = true) {
+    bool RECOIL_COMPENSATOR_SECONDARY = true,
+    uint8_t FCS_MODE = 0,
+    bool STABILIZER_ENABLED = true,
+    bool RWS_POINT_DEFENSE = true,
+    ::flatbuffers::Offset<::flatbuffers::String> DESIGNATED_TARGET_ID = 0,
+    int16_t ACTIVE_WEAPON_INDEX = 0) {
   PVSControlsBuilder builder_(_fbb);
+  builder_.add_DESIGNATED_TARGET_ID(DESIGNATED_TARGET_ID);
   builder_.add_GRID_FIN_GAIN(GRID_FIN_GAIN);
   builder_.add_ACTION_GROUP_MASK(ACTION_GROUP_MASK);
   builder_.add_TURRET_PITCH_RAD(TURRET_PITCH_RAD);
@@ -2460,6 +2512,10 @@ inline ::flatbuffers::Offset<PVSControls> CreatePVSControls(
   builder_.add_YAW(YAW);
   builder_.add_ROLL(ROLL);
   builder_.add_PITCH(PITCH);
+  builder_.add_ACTIVE_WEAPON_INDEX(ACTIVE_WEAPON_INDEX);
+  builder_.add_RWS_POINT_DEFENSE(RWS_POINT_DEFENSE);
+  builder_.add_STABILIZER_ENABLED(STABILIZER_ENABLED);
+  builder_.add_FCS_MODE(FCS_MODE);
   builder_.add_RECOIL_COMPENSATOR_SECONDARY(RECOIL_COMPENSATOR_SECONDARY);
   builder_.add_RECOIL_COMPENSATOR_PRIMARY(RECOIL_COMPENSATOR_PRIMARY);
   builder_.add_RCS_ENABLED(RCS_ENABLED);
@@ -2510,8 +2566,14 @@ inline ::flatbuffers::Offset<PVSControls> CreatePVSControlsDirect(
     uint32_t ACTION_GROUP_MASK = 0,
     float GRID_FIN_GAIN = std::numeric_limits<float>::quiet_NaN(),
     bool RECOIL_COMPENSATOR_PRIMARY = true,
-    bool RECOIL_COMPENSATOR_SECONDARY = true) {
+    bool RECOIL_COMPENSATOR_SECONDARY = true,
+    uint8_t FCS_MODE = 0,
+    bool STABILIZER_ENABLED = true,
+    bool RWS_POINT_DEFENSE = true,
+    const char *DESIGNATED_TARGET_ID = nullptr,
+    int16_t ACTIVE_WEAPON_INDEX = 0) {
   auto ENGINE_THROTTLES__ = ENGINE_THROTTLES ? _fbb.CreateVector<float>(*ENGINE_THROTTLES) : 0;
+  auto DESIGNATED_TARGET_ID__ = DESIGNATED_TARGET_ID ? _fbb.CreateString(DESIGNATED_TARGET_ID) : 0;
   return CreatePVSControls(
       _fbb,
       PITCH,
@@ -2546,7 +2608,12 @@ inline ::flatbuffers::Offset<PVSControls> CreatePVSControlsDirect(
       ACTION_GROUP_MASK,
       GRID_FIN_GAIN,
       RECOIL_COMPENSATOR_PRIMARY,
-      RECOIL_COMPENSATOR_SECONDARY);
+      RECOIL_COMPENSATOR_SECONDARY,
+      FCS_MODE,
+      STABILIZER_ENABLED,
+      RWS_POINT_DEFENSE,
+      DESIGNATED_TARGET_ID__,
+      ACTIVE_WEAPON_INDEX);
 }
 
 /// A body that attracts the vehicle, at the start of the call it is sent on. From
@@ -3153,7 +3220,11 @@ struct PVSInput FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_AIR = 20,
     VT_GROUND = 22,
     VT_WANT_CHECKPOINT = 24,
-    VT_OCEAN = 26
+    VT_OCEAN = 26,
+    VT_MOBILITY_SCALE = 28,
+    VT_FIREPOWER_SCALE = 30,
+    VT_SENSOR_SCALE = 32,
+    VT_POWER_SCALE = 34
   };
   /// Present on the first call of a session and to start over. The state is set
   /// first and then stepped; with STEP_COUNT 0 it is only set.
@@ -3209,6 +3280,22 @@ struct PVSInput FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const PVSOceanState *OCEAN() const {
     return GetPointer<const PVSOceanState *>(VT_OCEAN);
   }
+  /// Live mobility authority scale from $DMG [0..1] (1.0 = nominal).
+  float MOBILITY_SCALE() const {
+    return GetField<float>(VT_MOBILITY_SCALE, 1.0f);
+  }
+  /// Live weapon slew/reload authority scale from $DMG [0..1] (1.0 = nominal).
+  float FIREPOWER_SCALE() const {
+    return GetField<float>(VT_FIREPOWER_SCALE, 1.0f);
+  }
+  /// Live sensor/FCS authority scale from $DMG [0..1] (1.0 = nominal).
+  float SENSOR_SCALE() const {
+    return GetField<float>(VT_SENSOR_SCALE, 1.0f);
+  }
+  /// Live electrical power/capacitor authority scale from $DMG [0..1] (1.0 = nominal).
+  float POWER_SCALE() const {
+    return GetField<float>(VT_POWER_SCALE, 1.0f);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -3231,6 +3318,10 @@ struct PVSInput FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_WANT_CHECKPOINT, 1) &&
            VerifyOffset(verifier, VT_OCEAN) &&
            verifier.VerifyTable(OCEAN()) &&
+           VerifyField<float>(verifier, VT_MOBILITY_SCALE, 4) &&
+           VerifyField<float>(verifier, VT_FIREPOWER_SCALE, 4) &&
+           VerifyField<float>(verifier, VT_SENSOR_SCALE, 4) &&
+           VerifyField<float>(verifier, VT_POWER_SCALE, 4) &&
            verifier.EndTable();
   }
 };
@@ -3275,6 +3366,18 @@ struct PVSInputBuilder {
   void add_OCEAN(::flatbuffers::Offset<PVSOceanState> OCEAN) {
     fbb_.AddOffset(PVSInput::VT_OCEAN, OCEAN);
   }
+  void add_MOBILITY_SCALE(float MOBILITY_SCALE) {
+    fbb_.AddElement<float>(PVSInput::VT_MOBILITY_SCALE, MOBILITY_SCALE, 1.0f);
+  }
+  void add_FIREPOWER_SCALE(float FIREPOWER_SCALE) {
+    fbb_.AddElement<float>(PVSInput::VT_FIREPOWER_SCALE, FIREPOWER_SCALE, 1.0f);
+  }
+  void add_SENSOR_SCALE(float SENSOR_SCALE) {
+    fbb_.AddElement<float>(PVSInput::VT_SENSOR_SCALE, SENSOR_SCALE, 1.0f);
+  }
+  void add_POWER_SCALE(float POWER_SCALE) {
+    fbb_.AddElement<float>(PVSInput::VT_POWER_SCALE, POWER_SCALE, 1.0f);
+  }
   explicit PVSInputBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -3299,10 +3402,18 @@ inline ::flatbuffers::Offset<PVSInput> CreatePVSInput(
     ::flatbuffers::Offset<PVSAir> AIR = 0,
     ::flatbuffers::Offset<PVSGround> GROUND = 0,
     bool WANT_CHECKPOINT = false,
-    ::flatbuffers::Offset<PVSOceanState> OCEAN = 0) {
+    ::flatbuffers::Offset<PVSOceanState> OCEAN = 0,
+    float MOBILITY_SCALE = 1.0f,
+    float FIREPOWER_SCALE = 1.0f,
+    float SENSOR_SCALE = 1.0f,
+    float POWER_SCALE = 1.0f) {
   PVSInputBuilder builder_(_fbb);
   builder_.add_STEP_S(STEP_S);
   builder_.add_SIM_TIME_S(SIM_TIME_S);
+  builder_.add_POWER_SCALE(POWER_SCALE);
+  builder_.add_SENSOR_SCALE(SENSOR_SCALE);
+  builder_.add_FIREPOWER_SCALE(FIREPOWER_SCALE);
+  builder_.add_MOBILITY_SCALE(MOBILITY_SCALE);
   builder_.add_OCEAN(OCEAN);
   builder_.add_GROUND(GROUND);
   builder_.add_AIR(AIR);
@@ -3329,7 +3440,11 @@ inline ::flatbuffers::Offset<PVSInput> CreatePVSInputDirect(
     ::flatbuffers::Offset<PVSAir> AIR = 0,
     ::flatbuffers::Offset<PVSGround> GROUND = 0,
     bool WANT_CHECKPOINT = false,
-    ::flatbuffers::Offset<PVSOceanState> OCEAN = 0) {
+    ::flatbuffers::Offset<PVSOceanState> OCEAN = 0,
+    float MOBILITY_SCALE = 1.0f,
+    float FIREPOWER_SCALE = 1.0f,
+    float SENSOR_SCALE = 1.0f,
+    float POWER_SCALE = 1.0f) {
   auto BODIES__ = BODIES ? _fbb.CreateVector<::flatbuffers::Offset<PVSBody>>(*BODIES) : 0;
   return CreatePVSInput(
       _fbb,
@@ -3344,7 +3459,11 @@ inline ::flatbuffers::Offset<PVSInput> CreatePVSInputDirect(
       AIR,
       GROUND,
       WANT_CHECKPOINT,
-      OCEAN);
+      OCEAN,
+      MOBILITY_SCALE,
+      FIREPOWER_SCALE,
+      SENSOR_SCALE,
+      POWER_SCALE);
 }
 
 /// What the pilot's instruments show, computed by the module.

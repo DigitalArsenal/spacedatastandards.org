@@ -186,6 +186,7 @@ public struct OPSObjective: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     static let DEADLINE_EPOCH_TAI_MS: VOffset = 20
     static let LABEL: VOffset = 22
     static let DETAIL: VOffset = 24
+    static let GRACE_WINDOW_S: VOffset = 26
   }
 
   ///  Stable objective identifier within the scenario.
@@ -215,7 +216,9 @@ public struct OPSObjective: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   ///  Human-readable status detail.
   public var DETAIL: String? { let o = _accessor.offset(VT.DETAIL); return o == 0 ? nil : _accessor.string(at: o) }
   public var DETAILSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DETAIL) }
-  public static func startOPSObjective(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  ///  Optional continuity interruption grace window before objective failure, seconds (NaN = immediate).
+  public var GRACE_WINDOW_S: Double { let o = _accessor.offset(VT.GRACE_WINDOW_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startOPSObjective(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
   public static func add(OBJECTIVE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECTIVE_ID, at: VT.OBJECTIVE_ID) }
   public static func add(FACTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FACTION_ID, at: VT.FACTION_ID) }
   public static func add(KIND: opsObjectiveKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
@@ -228,6 +231,7 @@ public struct OPSObjective: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   public static func add(DEADLINE_EPOCH_TAI_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEADLINE_EPOCH_TAI_MS, def: 0, at: VT.DEADLINE_EPOCH_TAI_MS) }
   public static func add(LABEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LABEL, at: VT.LABEL) }
   public static func add(DETAIL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DETAIL, at: VT.DETAIL) }
+  public static func add(GRACE_WINDOW_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GRACE_WINDOW_S, def: .nan, at: VT.GRACE_WINDOW_S) }
   public static func endOPSObjective(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOPSObjective(
     _ fbb: inout FlatBufferBuilder,
@@ -241,7 +245,8 @@ public struct OPSObjective: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     THRESHOLD_BPS: UInt16 = 10000,
     DEADLINE_EPOCH_TAI_MS: Int64 = 0,
     LABELOffset LABEL: Offset = Offset(),
-    DETAILOffset DETAIL: Offset = Offset()
+    DETAILOffset DETAIL: Offset = Offset(),
+    GRACE_WINDOW_S: Double = .nan
   ) -> Offset {
     let __start = OPSObjective.startOPSObjective(&fbb)
     OPSObjective.add(OBJECTIVE_ID: OBJECTIVE_ID, &fbb)
@@ -255,6 +260,7 @@ public struct OPSObjective: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     OPSObjective.add(DEADLINE_EPOCH_TAI_MS: DEADLINE_EPOCH_TAI_MS, &fbb)
     OPSObjective.add(LABEL: LABEL, &fbb)
     OPSObjective.add(DETAIL: DETAIL, &fbb)
+    OPSObjective.add(GRACE_WINDOW_S: GRACE_WINDOW_S, &fbb)
     return OPSObjective.endOPSObjective(&fbb, start: __start)
   }
 
@@ -271,6 +277,7 @@ public struct OPSObjective: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     try _v.visit(field: VT.DEADLINE_EPOCH_TAI_MS, fieldName: "DEADLINE_EPOCH_TAI_MS", required: false, type: Int64.self)
     try _v.visit(field: VT.LABEL, fieldName: "LABEL", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.DETAIL, fieldName: "DETAIL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.GRACE_WINDOW_S, fieldName: "GRACE_WINDOW_S", required: false, type: Double.self)
     _v.finish()
   }
 }
@@ -354,6 +361,7 @@ public struct OPSFaction: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     static let COMPARTMENT_ROOM_ID: VOffset = 10
     static let BELIEF_TOPIC: VOffset = 12
     static let MEMBERS: VOffset = 14
+    static let AI_DIFFICULTY: VOffset = 16
   }
 
   ///  Stable faction identifier (e.g. "blue", "red", "white").
@@ -372,13 +380,16 @@ public struct OPSFaction: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   public var BELIEF_TOPICSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BELIEF_TOPIC) }
   ///  Members and roles authorized in this faction.
   public var MEMBERS: FlatbufferVector<OPSMemberRole> { return _accessor.vector(at: VT.MEMBERS, byteSize: 4) }
-  public static func startOPSFaction(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  ///  AI tactical difficulty tier for non-player faction units (0=Recruit, 1=Regular, 2=Veteran, 3=Ace; physics identical).
+  public var AI_DIFFICULTY: UInt8 { let o = _accessor.offset(VT.AI_DIFFICULTY); return o == 0 ? 1 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  public static func startOPSFaction(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
   public static func add(FACTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FACTION_ID, at: VT.FACTION_ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(SIDE: opsFactionSide, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIDE.rawValue, def: 0, at: VT.SIDE) }
   public static func add(COMPARTMENT_ROOM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMPARTMENT_ROOM_ID, at: VT.COMPARTMENT_ROOM_ID) }
   public static func add(BELIEF_TOPIC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BELIEF_TOPIC, at: VT.BELIEF_TOPIC) }
   public static func addVectorOf(MEMBERS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MEMBERS, at: VT.MEMBERS) }
+  public static func add(AI_DIFFICULTY: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AI_DIFFICULTY, def: 1, at: VT.AI_DIFFICULTY) }
   public static func endOPSFaction(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createOPSFaction(
     _ fbb: inout FlatBufferBuilder,
@@ -387,7 +398,8 @@ public struct OPSFaction: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     SIDE: opsFactionSide = .unspecified,
     COMPARTMENT_ROOM_IDOffset COMPARTMENT_ROOM_ID: Offset = Offset(),
     BELIEF_TOPICOffset BELIEF_TOPIC: Offset = Offset(),
-    MEMBERSVectorOffset MEMBERS: Offset = Offset()
+    MEMBERSVectorOffset MEMBERS: Offset = Offset(),
+    AI_DIFFICULTY: UInt8 = 1
   ) -> Offset {
     let __start = OPSFaction.startOPSFaction(&fbb)
     OPSFaction.add(FACTION_ID: FACTION_ID, &fbb)
@@ -396,6 +408,7 @@ public struct OPSFaction: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     OPSFaction.add(COMPARTMENT_ROOM_ID: COMPARTMENT_ROOM_ID, &fbb)
     OPSFaction.add(BELIEF_TOPIC: BELIEF_TOPIC, &fbb)
     OPSFaction.addVectorOf(MEMBERS: MEMBERS, &fbb)
+    OPSFaction.add(AI_DIFFICULTY: AI_DIFFICULTY, &fbb)
     return OPSFaction.endOPSFaction(&fbb, start: __start)
   }
 
@@ -407,6 +420,7 @@ public struct OPSFaction: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     try _v.visit(field: VT.COMPARTMENT_ROOM_ID, fieldName: "COMPARTMENT_ROOM_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.BELIEF_TOPIC, fieldName: "BELIEF_TOPIC", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.MEMBERS, fieldName: "MEMBERS", required: false, type: ForwardOffset<Vector<ForwardOffset<OPSMemberRole>, OPSMemberRole>>.self)
+    try _v.visit(field: VT.AI_DIFFICULTY, fieldName: "AI_DIFFICULTY", required: false, type: UInt8.self)
     _v.finish()
   }
 }
