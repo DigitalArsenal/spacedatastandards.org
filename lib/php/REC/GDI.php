@@ -451,7 +451,7 @@ class GDI extends Table
         return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
     }
 
-    /// End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+    /// End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
     public function getIMAGE_END_TIME()
     {
         $o = $this->__offset(92);
@@ -466,22 +466,42 @@ class GDI extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// The publisher's color tables for the pixels of this product. Empty means not stated.
+    /**
+     * @returnVectorOffset
+     */
+    public function getCOLOR_MAPS($j)
+    {
+        $o = $this->__offset(96);
+        $obj = new GDIColorMap();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getCOLOR_MAPSLength()
+    {
+        $o = $this->__offset(96);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startGDI(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(46);
+        $builder->StartObject(47);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return GDI
      */
-    public static function createGDI(FlatBufferBuilder $builder, $ID, $ID_SENSOR, $ORIG_SENSOR_ID, $IMAGE_TIME, $FILENAME, $FORMAT, $FILESIZE, $CHECKSUM_VALUE, $REGION_GEO_JSON, $REGION_TEXT, $REGION, $REGION_TYPE, $REGION_NDIMS, $REGION_SRID, $SUBJECT_ID, $NAME, $TRANSACTION_ID, $TAGS, $KEYWORDS, $NOTES, $STREAMS, $PREVIEW_URL, $BOUNDS, $FOOTPRINT, $VALID_FROM, $VALID_UNTIL, $PROVIDER_ID, $PROVIDER_NAME, $MODALITY, $ATTRIBUTION, $LICENSE, $LICENSE_URL, $CLOUD_COVER_PCT, $GROUND_SAMPLE_DISTANCE_M, $IMAGE_TIME_UNCERTAINTY_S, $EPOCH_SOURCE, $POSE_FIT_RMS_PX, $EPHEMERIS_REF, $PROVENANCE, $IMAGER_NORAD_CAT_ID, $IMAGER_OBJECT_ID, $OFF_NADIR_DEG, $SUN_ELEVATION_DEG, $SUN_AZIMUTH_DEG, $IMAGE_END_TIME, $COLLECTION_ID)
+    public static function createGDI(FlatBufferBuilder $builder, $ID, $ID_SENSOR, $ORIG_SENSOR_ID, $IMAGE_TIME, $FILENAME, $FORMAT, $FILESIZE, $CHECKSUM_VALUE, $REGION_GEO_JSON, $REGION_TEXT, $REGION, $REGION_TYPE, $REGION_NDIMS, $REGION_SRID, $SUBJECT_ID, $NAME, $TRANSACTION_ID, $TAGS, $KEYWORDS, $NOTES, $STREAMS, $PREVIEW_URL, $BOUNDS, $FOOTPRINT, $VALID_FROM, $VALID_UNTIL, $PROVIDER_ID, $PROVIDER_NAME, $MODALITY, $ATTRIBUTION, $LICENSE, $LICENSE_URL, $CLOUD_COVER_PCT, $GROUND_SAMPLE_DISTANCE_M, $IMAGE_TIME_UNCERTAINTY_S, $EPOCH_SOURCE, $POSE_FIT_RMS_PX, $EPHEMERIS_REF, $PROVENANCE, $IMAGER_NORAD_CAT_ID, $IMAGER_OBJECT_ID, $OFF_NADIR_DEG, $SUN_ELEVATION_DEG, $SUN_AZIMUTH_DEG, $IMAGE_END_TIME, $COLLECTION_ID, $COLOR_MAPS)
     {
-        $builder->startObject(46);
+        $builder->startObject(47);
         self::addID($builder, $ID);
         self::addID_SENSOR($builder, $ID_SENSOR);
         self::addORIG_SENSOR_ID($builder, $ORIG_SENSOR_ID);
@@ -528,6 +548,7 @@ class GDI extends Table
         self::addSUN_AZIMUTH_DEG($builder, $SUN_AZIMUTH_DEG);
         self::addIMAGE_END_TIME($builder, $IMAGE_END_TIME);
         self::addCOLLECTION_ID($builder, $COLLECTION_ID);
+        self::addCOLOR_MAPS($builder, $COLOR_MAPS);
         $o = $builder->endObject();
         return $o;
     }
@@ -1086,6 +1107,40 @@ class GDI extends Table
     public static function addCOLLECTION_ID(FlatBufferBuilder $builder, $COLLECTION_ID)
     {
         $builder->addOffsetX(45, $COLLECTION_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCOLOR_MAPS(FlatBufferBuilder $builder, $COLOR_MAPS)
+    {
+        $builder->addOffsetX(46, $COLOR_MAPS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createCOLOR_MAPSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startCOLOR_MAPSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

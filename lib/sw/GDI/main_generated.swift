@@ -299,6 +299,148 @@ public struct GDIRing: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   }
 }
 
+///  One color of a published color table and what the publisher says it stands for.
+///  A bound that is not stated (NaN) is open: only MAX_VALUE means every value below it,
+///  only MIN_VALUE every value above it, neither means the color has no numeric value.
+///  An open bound's INCLUSIVE flag has no meaning; writers never store an infinity.
+///  A single value has MIN_VALUE equal to MAX_VALUE, both included.
+public struct GDIColorEntry: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$GDI" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: GDIColorEntry.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let COLOR_RGBA: VOffset = 4
+    static let NO_DATA: VOffset = 6
+    static let MIN_VALUE: VOffset = 8
+    static let MAX_VALUE: VOffset = 10
+    static let MIN_INCLUSIVE: VOffset = 12
+    static let MAX_INCLUSIVE: VOffset = 14
+    static let CLASS_NAME: VOffset = 16
+  }
+
+  ///  Exact 8-bit sRGB color as drawn, packed 0xRRGGBBAA. AA is 00 for a color the
+  ///  publisher draws transparent, otherwise FF.
+  public var COLOR_RGBA: UInt32 { let o = _accessor.offset(VT.COLOR_RGBA); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Whether the color stands for missing data.
+  public var NO_DATA: Bool { let o = _accessor.offset(VT.NO_DATA); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Lower bound of the values drawn in this color, in UNITS of the table.
+  public var MIN_VALUE: Double { let o = _accessor.offset(VT.MIN_VALUE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Upper bound of the values drawn in this color, in UNITS of the table.
+  public var MAX_VALUE: Double { let o = _accessor.offset(VT.MAX_VALUE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Whether MIN_VALUE itself is drawn in this color.
+  public var MIN_INCLUSIVE: Bool { let o = _accessor.offset(VT.MIN_INCLUSIVE); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Whether MAX_VALUE itself is drawn in this color.
+  public var MAX_INCLUSIVE: Bool { let o = _accessor.offset(VT.MAX_INCLUSIVE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  The publisher's name for a class or a flag, verbatim (e.g. "Water"). Absent means not stated.
+  public var CLASS_NAME: String? { let o = _accessor.offset(VT.CLASS_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CLASS_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CLASS_NAME) }
+  public static func startGDIColorEntry(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(COLOR_RGBA: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COLOR_RGBA, def: 0, at: VT.COLOR_RGBA) }
+  public static func add(NO_DATA: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NO_DATA, def: false,
+   at: VT.NO_DATA) }
+  public static func add(MIN_VALUE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_VALUE, def: .nan, at: VT.MIN_VALUE) }
+  public static func add(MAX_VALUE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_VALUE, def: .nan, at: VT.MAX_VALUE) }
+  public static func add(MIN_INCLUSIVE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_INCLUSIVE, def: true,
+   at: VT.MIN_INCLUSIVE) }
+  public static func add(MAX_INCLUSIVE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_INCLUSIVE, def: false,
+   at: VT.MAX_INCLUSIVE) }
+  public static func add(CLASS_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CLASS_NAME, at: VT.CLASS_NAME) }
+  public static func endGDIColorEntry(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createGDIColorEntry(
+    _ fbb: inout FlatBufferBuilder,
+    COLOR_RGBA: UInt32 = 0,
+    NO_DATA: Bool = false,
+    MIN_VALUE: Double = .nan,
+    MAX_VALUE: Double = .nan,
+    MIN_INCLUSIVE: Bool = true,
+    MAX_INCLUSIVE: Bool = false,
+    CLASS_NAMEOffset CLASS_NAME: Offset = Offset()
+  ) -> Offset {
+    let __start = GDIColorEntry.startGDIColorEntry(&fbb)
+    GDIColorEntry.add(COLOR_RGBA: COLOR_RGBA, &fbb)
+    GDIColorEntry.add(NO_DATA: NO_DATA, &fbb)
+    GDIColorEntry.add(MIN_VALUE: MIN_VALUE, &fbb)
+    GDIColorEntry.add(MAX_VALUE: MAX_VALUE, &fbb)
+    GDIColorEntry.add(MIN_INCLUSIVE: MIN_INCLUSIVE, &fbb)
+    GDIColorEntry.add(MAX_INCLUSIVE: MAX_INCLUSIVE, &fbb)
+    GDIColorEntry.add(CLASS_NAME: CLASS_NAME, &fbb)
+    return GDIColorEntry.endGDIColorEntry(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.COLOR_RGBA, fieldName: "COLOR_RGBA", required: false, type: UInt32.self)
+    try _v.visit(field: VT.NO_DATA, fieldName: "NO_DATA", required: false, type: Bool.self)
+    try _v.visit(field: VT.MIN_VALUE, fieldName: "MIN_VALUE", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_VALUE, fieldName: "MAX_VALUE", required: false, type: Double.self)
+    try _v.visit(field: VT.MIN_INCLUSIVE, fieldName: "MIN_INCLUSIVE", required: false, type: Bool.self)
+    try _v.visit(field: VT.MAX_INCLUSIVE, fieldName: "MAX_INCLUSIVE", required: false, type: Bool.self)
+    try _v.visit(field: VT.CLASS_NAME, fieldName: "CLASS_NAME", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  A published color table: which exact color stands for which values. It is not a
+///  ramp: intervals may differ in width, and nothing lies between two entries.
+public struct GDIColorMap: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$GDI" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: GDIColorMap.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let TITLE: VOffset = 4
+    static let UNITS: VOffset = 6
+    static let ENTRIES: VOffset = 8
+  }
+
+  ///  The publisher's title, verbatim (e.g. "Sea Surface Temperature").
+  public var TITLE: String? { let o = _accessor.offset(VT.TITLE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TITLESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TITLE) }
+  ///  Units of the values, verbatim. Absent means none stated.
+  public var UNITS: String? { let o = _accessor.offset(VT.UNITS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var UNITSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.UNITS) }
+  ///  The colors, in the publisher's order. Match a pixel exactly; never interpolate.
+  public var ENTRIES: FlatbufferVector<GDIColorEntry> { return _accessor.vector(at: VT.ENTRIES, byteSize: 4) }
+  public static func startGDIColorMap(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 3) }
+  public static func add(TITLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TITLE, at: VT.TITLE) }
+  public static func add(UNITS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UNITS, at: VT.UNITS) }
+  public static func addVectorOf(ENTRIES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENTRIES, at: VT.ENTRIES) }
+  public static func endGDIColorMap(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createGDIColorMap(
+    _ fbb: inout FlatBufferBuilder,
+    TITLEOffset TITLE: Offset = Offset(),
+    UNITSOffset UNITS: Offset = Offset(),
+    ENTRIESVectorOffset ENTRIES: Offset = Offset()
+  ) -> Offset {
+    let __start = GDIColorMap.startGDIColorMap(&fbb)
+    GDIColorMap.add(TITLE: TITLE, &fbb)
+    GDIColorMap.add(UNITS: UNITS, &fbb)
+    GDIColorMap.addVectorOf(ENTRIES: ENTRIES, &fbb)
+    return GDIColorMap.endGDIColorMap(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.TITLE, fieldName: "TITLE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.UNITS, fieldName: "UNITS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ENTRIES, fieldName: "ENTRIES", required: false, type: ForwardOffset<Vector<ForwardOffset<GDIColorEntry>, GDIColorEntry>>.self)
+    _v.finish()
+  }
+}
+
 ///  Ground Imagery
 public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -358,6 +500,7 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SUN_AZIMUTH_DEG: VOffset = 90
     static let IMAGE_END_TIME: VOffset = 92
     static let COLLECTION_ID: VOffset = 94
+    static let COLOR_MAPS: VOffset = 96
   }
 
   ///  Unique identifier
@@ -478,14 +621,16 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var SUN_ELEVATION_DEG: Float32 { let o = _accessor.offset(VT.SUN_ELEVATION_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
   ///  Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
   public var SUN_AZIMUTH_DEG: Float32 { let o = _accessor.offset(VT.SUN_AZIMUTH_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
-  ///  End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+  ///  End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
   public var IMAGE_END_TIME: String? { let o = _accessor.offset(VT.IMAGE_END_TIME); return o == 0 ? nil : _accessor.string(at: o) }
   public var IMAGE_END_TIMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.IMAGE_END_TIME) }
   ///  The source catalog's identifier for the collection this product belongs to, verbatim
   ///  (e.g. a NASA CMR collection concept id). Absent means not stated.
   public var COLLECTION_ID: String? { let o = _accessor.offset(VT.COLLECTION_ID); return o == 0 ? nil : _accessor.string(at: o) }
   public var COLLECTION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.COLLECTION_ID) }
-  public static func startGDI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 46) }
+  ///  The publisher's color tables for the pixels of this product. Empty means not stated.
+  public var COLOR_MAPS: FlatbufferVector<GDIColorMap> { return _accessor.vector(at: VT.COLOR_MAPS, byteSize: 4) }
+  public static func startGDI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 47) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(ID_SENSOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_SENSOR, at: VT.ID_SENSOR) }
   public static func add(ORIG_SENSOR_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIG_SENSOR_ID, at: VT.ORIG_SENSOR_ID) }
@@ -532,6 +677,7 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(SUN_AZIMUTH_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SUN_AZIMUTH_DEG, def: .nan, at: VT.SUN_AZIMUTH_DEG) }
   public static func add(IMAGE_END_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: IMAGE_END_TIME, at: VT.IMAGE_END_TIME) }
   public static func add(COLLECTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COLLECTION_ID, at: VT.COLLECTION_ID) }
+  public static func addVectorOf(COLOR_MAPS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COLOR_MAPS, at: VT.COLOR_MAPS) }
   public static func endGDI(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createGDI(
     _ fbb: inout FlatBufferBuilder,
@@ -580,7 +726,8 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SUN_ELEVATION_DEG: Float32 = .nan,
     SUN_AZIMUTH_DEG: Float32 = .nan,
     IMAGE_END_TIMEOffset IMAGE_END_TIME: Offset = Offset(),
-    COLLECTION_IDOffset COLLECTION_ID: Offset = Offset()
+    COLLECTION_IDOffset COLLECTION_ID: Offset = Offset(),
+    COLOR_MAPSVectorOffset COLOR_MAPS: Offset = Offset()
   ) -> Offset {
     let __start = GDI.startGDI(&fbb)
     GDI.add(ID: ID, &fbb)
@@ -629,6 +776,7 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     GDI.add(SUN_AZIMUTH_DEG: SUN_AZIMUTH_DEG, &fbb)
     GDI.add(IMAGE_END_TIME: IMAGE_END_TIME, &fbb)
     GDI.add(COLLECTION_ID: COLLECTION_ID, &fbb)
+    GDI.addVectorOf(COLOR_MAPS: COLOR_MAPS, &fbb)
     return GDI.endGDI(&fbb, start: __start)
   }
 
@@ -680,6 +828,7 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SUN_AZIMUTH_DEG, fieldName: "SUN_AZIMUTH_DEG", required: false, type: Float32.self)
     try _v.visit(field: VT.IMAGE_END_TIME, fieldName: "IMAGE_END_TIME", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.COLLECTION_ID, fieldName: "COLLECTION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.COLOR_MAPS, fieldName: "COLOR_MAPS", required: false, type: ForwardOffset<Vector<ForwardOffset<GDIColorMap>, GDIColorMap>>.self)
     _v.finish()
   }
 }

@@ -5,6 +5,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { GDIBoundingBox, GDIBoundingBoxT } from './GDIBoundingBox.js';
+import { GDIColorMap, GDIColorMapT } from './GDIColorMap.js';
 import { GDIRing, GDIRingT } from './GDIRing.js';
 import { GDIStream, GDIStreamT } from './GDIStream.js';
 import { PVN, PVNT } from './PVN.js';
@@ -469,7 +470,7 @@ SUN_AZIMUTH_DEG():number {
 }
 
 /**
- * End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+ * End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
  */
 IMAGE_END_TIME():string|null
 IMAGE_END_TIME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
@@ -489,8 +490,21 @@ COLLECTION_ID(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * The publisher's color tables for the pixels of this product. Empty means not stated.
+ */
+COLOR_MAPS(index: number, obj?:GDIColorMap):GDIColorMap|null {
+  const offset = this.bb!.__offset(this.bb_pos, 96);
+  return offset ? (obj || new GDIColorMap()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+colorMapsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 96);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startGDI(builder:flatbuffers.Builder) {
-  builder.startObject(46);
+  builder.startObject(47);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -725,6 +739,22 @@ static addCollectionId(builder:flatbuffers.Builder, COLLECTION_IDOffset:flatbuff
   builder.addFieldOffset(45, COLLECTION_IDOffset, 0);
 }
 
+static addColorMaps(builder:flatbuffers.Builder, COLOR_MAPSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(46, COLOR_MAPSOffset, 0);
+}
+
+static createColorMapsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startColorMapsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endGDI(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -786,7 +816,8 @@ unpack(): GDIT {
     this.SUN_ELEVATION_DEG(),
     this.SUN_AZIMUTH_DEG(),
     this.IMAGE_END_TIME(),
-    this.COLLECTION_ID()
+    this.COLLECTION_ID(),
+    this.bb!.createObjList<GDIColorMap, GDIColorMapT>(this.COLOR_MAPS.bind(this), this.colorMapsLength())
   );
 }
 
@@ -838,6 +869,7 @@ unpackTo(_o: GDIT): void {
   _o.SUN_AZIMUTH_DEG = this.SUN_AZIMUTH_DEG();
   _o.IMAGE_END_TIME = this.IMAGE_END_TIME();
   _o.COLLECTION_ID = this.COLLECTION_ID();
+  _o.COLOR_MAPS = this.bb!.createObjList<GDIColorMap, GDIColorMapT>(this.COLOR_MAPS.bind(this), this.colorMapsLength());
 }
 }
 
@@ -888,7 +920,8 @@ constructor(
   public SUN_ELEVATION_DEG: number = NaN,
   public SUN_AZIMUTH_DEG: number = NaN,
   public IMAGE_END_TIME: string|Uint8Array|null = null,
-  public COLLECTION_ID: string|Uint8Array|null = null
+  public COLLECTION_ID: string|Uint8Array|null = null,
+  public COLOR_MAPS: (GDIColorMapT)[] = []
 ){}
 
 
@@ -925,6 +958,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const IMAGER_OBJECT_ID = (this.IMAGER_OBJECT_ID !== null ? builder.createString(this.IMAGER_OBJECT_ID!) : 0);
   const IMAGE_END_TIME = (this.IMAGE_END_TIME !== null ? builder.createString(this.IMAGE_END_TIME!) : 0);
   const COLLECTION_ID = (this.COLLECTION_ID !== null ? builder.createString(this.COLLECTION_ID!) : 0);
+  const COLOR_MAPS = GDI.createColorMapsVector(builder, builder.createObjectOffsetList(this.COLOR_MAPS));
 
   GDI.startGDI(builder);
   GDI.addId(builder, ID);
@@ -973,6 +1007,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   GDI.addSunAzimuthDeg(builder, this.SUN_AZIMUTH_DEG);
   GDI.addImageEndTime(builder, IMAGE_END_TIME);
   GDI.addCollectionId(builder, COLLECTION_ID);
+  GDI.addColorMaps(builder, COLOR_MAPS);
 
   return GDI.endGDI(builder);
 }

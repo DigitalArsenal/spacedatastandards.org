@@ -74,6 +74,10 @@ class GDIBoundingBox
 
 class GDIRing
 
+class GDIColorEntry
+
+class GDIColorMap
+
 class GDI
 
 /// One address that serves the imagery, and how to request it.
@@ -206,6 +210,107 @@ def GDIRingStartLONLATDEGVector(b_:flatbuffers.builder, n_:int):
 def GDIRingCreateLONLATDEGVector(b_:flatbuffers.builder, v_:[float]):
     b_.StartVector(8, v_.length, 8)
     reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+/// One color of a published color table and what the publisher says it stands for.
+/// A bound that is not stated (NaN) is open: only MAX_VALUE means every value below it,
+/// only MIN_VALUE every value above it, neither means the color has no numeric value.
+/// An open bound's INCLUSIVE flag has no meaning; writers never store an infinity.
+/// A single value has MIN_VALUE equal to MAX_VALUE, both included.
+class GDIColorEntry : flatbuffers.handle
+    /// Exact 8-bit sRGB color as drawn, packed 0xRRGGBBAA. AA is 00 for a color the
+    /// publisher draws transparent, otherwise FF.
+    def COLOR_RGBA() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 4, 0)
+    /// Whether the color stands for missing data.
+    def NO_DATA() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// Lower bound of the values drawn in this color, in UNITS of the table.
+    def MIN_VALUE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Upper bound of the values drawn in this color, in UNITS of the table.
+    def MAX_VALUE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Whether MIN_VALUE itself is drawn in this color.
+    def MIN_INCLUSIVE() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 12, 1))
+    /// Whether MAX_VALUE itself is drawn in this color.
+    def MAX_INCLUSIVE() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 14, 0))
+    /// The publisher's name for a class or a flag, verbatim (e.g. "Water"). Absent means not stated.
+    def CLASS_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+
+def GetRootAsGDIColorEntry(buf:string): return GDIColorEntry { buf, flatbuffers.indirect(buf, 0) }
+
+struct GDIColorEntryBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_COLOR_RGBA(COLOR_RGBA:int):
+        b_.PrependUint32Slot(0, COLOR_RGBA, 0)
+        return this
+    def add_NO_DATA(NO_DATA:bool):
+        b_.PrependBoolSlot(1, NO_DATA, 0)
+        return this
+    def add_MIN_VALUE(MIN_VALUE:float):
+        b_.PrependFloat64Slot(2, MIN_VALUE, nan)
+        return this
+    def add_MAX_VALUE(MAX_VALUE:float):
+        b_.PrependFloat64Slot(3, MAX_VALUE, nan)
+        return this
+    def add_MIN_INCLUSIVE(MIN_INCLUSIVE:bool):
+        b_.PrependBoolSlot(4, MIN_INCLUSIVE, 1)
+        return this
+    def add_MAX_INCLUSIVE(MAX_INCLUSIVE:bool):
+        b_.PrependBoolSlot(5, MAX_INCLUSIVE, 0)
+        return this
+    def add_CLASS_NAME(CLASS_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, CLASS_NAME)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// A published color table: which exact color stands for which values. It is not a
+/// ramp: intervals may differ in width, and nothing lies between two entries.
+class GDIColorMap : flatbuffers.handle
+    /// The publisher's title, verbatim (e.g. "Sea Surface Temperature").
+    def TITLE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Units of the values, verbatim. Absent means none stated.
+    def UNITS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// The colors, in the publisher's order. Match a pixel exactly; never interpolate.
+    def ENTRIES(i:int) -> GDIColorEntry:
+        return GDIColorEntry { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 8) + i * 4) }
+    def ENTRIES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 8)
+
+def GetRootAsGDIColorMap(buf:string): return GDIColorMap { buf, flatbuffers.indirect(buf, 0) }
+
+struct GDIColorMapBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(3)
+        return this
+    def add_TITLE(TITLE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, TITLE)
+        return this
+    def add_UNITS(UNITS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, UNITS)
+        return this
+    def add_ENTRIES(ENTRIES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, ENTRIES)
+        return this
+    def end():
+        return b_.EndObject()
+
+def GDIColorMapStartENTRIESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def GDIColorMapCreateENTRIESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
 /// Ground Imagery
@@ -358,20 +463,25 @@ class GDI : flatbuffers.handle
     /// Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
     def SUN_AZIMUTH_DEG() -> float:
         return flatbuffers.field_float32(buf_, pos_, 90, nan)
-    /// End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+    /// End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
     def IMAGE_END_TIME() -> string:
         return flatbuffers.field_string(buf_, pos_, 92)
     /// The source catalog's identifier for the collection this product belongs to, verbatim
     /// (e.g. a NASA CMR collection concept id). Absent means not stated.
     def COLLECTION_ID() -> string:
         return flatbuffers.field_string(buf_, pos_, 94)
+    /// The publisher's color tables for the pixels of this product. Empty means not stated.
+    def COLOR_MAPS(i:int) -> GDIColorMap:
+        return GDIColorMap { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 96) + i * 4) }
+    def COLOR_MAPS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 96)
 
 def GetRootAsGDI(buf:string): return GDI { buf, flatbuffers.indirect(buf, 0) }
 
 struct GDIBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(46)
+        b_.StartObject(47)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -511,6 +621,9 @@ struct GDIBuilder:
     def add_COLLECTION_ID(COLLECTION_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(45, COLLECTION_ID)
         return this
+    def add_COLOR_MAPS(COLOR_MAPS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(46, COLOR_MAPS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -538,6 +651,13 @@ def GDICreateSTREAMSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
 def GDIStartFOOTPRINTVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def GDICreateFOOTPRINTVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def GDIStartCOLORMAPSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def GDICreateCOLORMAPSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

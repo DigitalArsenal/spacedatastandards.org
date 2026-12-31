@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.401.0+1798739306842",
+  version: "1.401.0+1798744310427",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -15838,7 +15838,7 @@ file_identifier "$FSG";`,
       ]
     },
     GDI: {
-      IDL: `// Hash: d174ba5f9d96f418be2bb203f30a71769ec3381d5e7b8a66c68f82e0c7e4c35a
+      IDL: `// Hash: 3e7f977fa3786b6f56a81e707142f4f8b4991792dae55210ebd805b1ecc7934d
 // Version: 0.0.7
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
@@ -15957,6 +15957,40 @@ enum gdiEpochMethod : byte {
   MANUAL_ESTIMATE
 }
 
+/// One color of a published color table and what the publisher says it stands for.
+/// A bound that is not stated (NaN) is open: only MAX_VALUE means every value below it,
+/// only MIN_VALUE every value above it, neither means the color has no numeric value.
+/// An open bound's INCLUSIVE flag has no meaning; writers never store an infinity.
+/// A single value has MIN_VALUE equal to MAX_VALUE, both included.
+table GDIColorEntry {
+  /// Exact 8-bit sRGB color as drawn, packed 0xRRGGBBAA. AA is 00 for a color the
+  /// publisher draws transparent, otherwise FF.
+  COLOR_RGBA:uint32;
+  /// Whether the color stands for missing data.
+  NO_DATA:bool = false;
+  /// Lower bound of the values drawn in this color, in UNITS of the table.
+  MIN_VALUE:double = nan;
+  /// Upper bound of the values drawn in this color, in UNITS of the table.
+  MAX_VALUE:double = nan;
+  /// Whether MIN_VALUE itself is drawn in this color.
+  MIN_INCLUSIVE:bool = true;
+  /// Whether MAX_VALUE itself is drawn in this color.
+  MAX_INCLUSIVE:bool = false;
+  /// The publisher's name for a class or a flag, verbatim (e.g. "Water"). Absent means not stated.
+  CLASS_NAME:string;
+}
+
+/// A published color table: which exact color stands for which values. It is not a
+/// ramp: intervals may differ in width, and nothing lies between two entries.
+table GDIColorMap {
+  /// The publisher's title, verbatim (e.g. "Sea Surface Temperature").
+  TITLE:string;
+  /// Units of the values, verbatim. Absent means none stated.
+  UNITS:string;
+  /// The colors, in the publisher's order. Match a pixel exactly; never interpolate.
+  ENTRIES:[GDIColorEntry];
+}
+
 /// Ground Imagery
 table GDI {
   /// Unique identifier
@@ -16053,11 +16087,13 @@ table GDI {
   SUN_ELEVATION_DEG:float = nan;
   /// Solar azimuth angle clockwise from true north at capture time, degrees. NaN when not stated.
   SUN_AZIMUTH_DEG:float = nan;
-  /// End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
+  /// End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.
   IMAGE_END_TIME:string;
   /// The source catalog's identifier for the collection this product belongs to, verbatim
   /// (e.g. a NASA CMR collection concept id). Absent means not stated.
   COLLECTION_ID:string;
+  /// The publisher's color tables for the pixels of this product. Empty means not stated.
+  COLOR_MAPS:[GDIColorMap];
 }
 
 root_type GDI;
@@ -163806,6 +163842,65 @@ Decoding applies the inverses from the last back.`
           },
           additionalProperties: false
         },
+        GDIColorEntry: {
+          type: "object",
+          description: "One color of a published color table and what the publisher says it stands for.\nA bound that is not stated (NaN) is open: only MAX_VALUE means every value below it,\nonly MIN_VALUE every value above it, neither means the color has no numeric value.\nAn open bound's INCLUSIVE flag has no meaning; writers never store an infinity.\nA single value has MIN_VALUE equal to MAX_VALUE, both included.",
+          properties: {
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Exact 8-bit sRGB color as drawn, packed 0xRRGGBBAA. AA is 00 for a color the\npublisher draws transparent, otherwise FF."
+            },
+            NO_DATA: {
+              type: "boolean",
+              description: "Whether the color stands for missing data."
+            },
+            MIN_VALUE: {
+              type: "number",
+              description: "Lower bound of the values drawn in this color, in UNITS of the table."
+            },
+            MAX_VALUE: {
+              type: "number",
+              description: "Upper bound of the values drawn in this color, in UNITS of the table."
+            },
+            MIN_INCLUSIVE: {
+              type: "boolean",
+              description: "Whether MIN_VALUE itself is drawn in this color."
+            },
+            MAX_INCLUSIVE: {
+              type: "boolean",
+              description: "Whether MAX_VALUE itself is drawn in this color."
+            },
+            CLASS_NAME: {
+              type: "string",
+              description: `The publisher's name for a class or a flag, verbatim (e.g. "Water"). Absent means not stated.`
+            }
+          },
+          additionalProperties: false
+        },
+        GDIColorMap: {
+          type: "object",
+          description: "A published color table: which exact color stands for which values. It is not a\nramp: intervals may differ in width, and nothing lies between two entries.",
+          properties: {
+            TITLE: {
+              type: "string",
+              description: `The publisher's title, verbatim (e.g. "Sea Surface Temperature").`
+            },
+            UNITS: {
+              type: "string",
+              description: "Units of the values, verbatim. Absent means none stated."
+            },
+            ENTRIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GDIColorEntry"
+              },
+              description: "The colors, in the publisher's order. Match a pixel exactly; never interpolate."
+            }
+          },
+          additionalProperties: false
+        },
         GDI: {
           type: "object",
           description: "Ground Imagery",
@@ -164008,11 +164103,18 @@ Decoding applies the inverses from the last back.`
             },
             IMAGE_END_TIME: {
               type: "string",
-              description: "End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated."
+              description: "End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated."
             },
             COLLECTION_ID: {
               type: "string",
               description: "The source catalog's identifier for the collection this product belongs to, verbatim\n(e.g. a NASA CMR collection concept id). Absent means not stated."
+            },
+            COLOR_MAPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GDIColorMap"
+              },
+              description: "The publisher's color tables for the pixels of this product. Empty means not stated."
             }
           },
           additionalProperties: false
@@ -351689,6 +351791,65 @@ WRAPPED_KEY as two big-endian bytes (00 01).`
           },
           additionalProperties: false
         },
+        GDIColorEntry: {
+          type: "object",
+          description: "One color of a published color table and what the publisher says it stands for.\nA bound that is not stated (NaN) is open: only MAX_VALUE means every value below it,\nonly MIN_VALUE every value above it, neither means the color has no numeric value.\nAn open bound's INCLUSIVE flag has no meaning; writers never store an infinity.\nA single value has MIN_VALUE equal to MAX_VALUE, both included.",
+          properties: {
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Exact 8-bit sRGB color as drawn, packed 0xRRGGBBAA. AA is 00 for a color the\npublisher draws transparent, otherwise FF."
+            },
+            NO_DATA: {
+              type: "boolean",
+              description: "Whether the color stands for missing data."
+            },
+            MIN_VALUE: {
+              type: "number",
+              description: "Lower bound of the values drawn in this color, in UNITS of the table."
+            },
+            MAX_VALUE: {
+              type: "number",
+              description: "Upper bound of the values drawn in this color, in UNITS of the table."
+            },
+            MIN_INCLUSIVE: {
+              type: "boolean",
+              description: "Whether MIN_VALUE itself is drawn in this color."
+            },
+            MAX_INCLUSIVE: {
+              type: "boolean",
+              description: "Whether MAX_VALUE itself is drawn in this color."
+            },
+            CLASS_NAME: {
+              type: "string",
+              description: `The publisher's name for a class or a flag, verbatim (e.g. "Water"). Absent means not stated.`
+            }
+          },
+          additionalProperties: false
+        },
+        GDIColorMap: {
+          type: "object",
+          description: "A published color table: which exact color stands for which values. It is not a\nramp: intervals may differ in width, and nothing lies between two entries.",
+          properties: {
+            TITLE: {
+              type: "string",
+              description: `The publisher's title, verbatim (e.g. "Sea Surface Temperature").`
+            },
+            UNITS: {
+              type: "string",
+              description: "Units of the values, verbatim. Absent means none stated."
+            },
+            ENTRIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GDIColorEntry"
+              },
+              description: "The colors, in the publisher's order. Match a pixel exactly; never interpolate."
+            }
+          },
+          additionalProperties: false
+        },
         GDI: {
           type: "object",
           description: "Ground Imagery",
@@ -351891,11 +352052,18 @@ WRAPPED_KEY as two big-endian bytes (00 01).`
             },
             IMAGE_END_TIME: {
               type: "string",
-              description: "End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated."
+              description: "End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated."
             },
             COLLECTION_ID: {
               type: "string",
               description: "The source catalog's identifier for the collection this product belongs to, verbatim\n(e.g. a NASA CMR collection concept id). Absent means not stated."
+            },
+            COLOR_MAPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GDIColorMap"
+              },
+              description: "The publisher's color tables for the pixels of this product. Empty means not stated."
             }
           },
           additionalProperties: false
@@ -785311,6 +785479,80 @@ Decoding applies the inverses from the last back.`,
           },
           additionalProperties: false
         },
+        GDIColorEntry: {
+          type: "object",
+          description: "One color of a published color table and what the publisher says it stands for.\nA bound that is not stated (NaN) is open: only MAX_VALUE means every value below it,\nonly MIN_VALUE every value above it, neither means the color has no numeric value.\nAn open bound's INCLUSIVE flag has no meaning; writers never store an infinity.\nA single value has MIN_VALUE equal to MAX_VALUE, both included.",
+          properties: {
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Exact 8-bit sRGB color as drawn, packed 0xRRGGBBAA. AA is 00 for a color the\npublisher draws transparent, otherwise FF.",
+              "x-flatbuffer-type": "uint32"
+            },
+            NO_DATA: {
+              type: "boolean",
+              description: "Whether the color stands for missing data.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            MIN_VALUE: {
+              type: "number",
+              description: "Lower bound of the values drawn in this color, in UNITS of the table.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MAX_VALUE: {
+              type: "number",
+              description: "Upper bound of the values drawn in this color, in UNITS of the table.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_INCLUSIVE: {
+              type: "boolean",
+              description: "Whether MIN_VALUE itself is drawn in this color.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            MAX_INCLUSIVE: {
+              type: "boolean",
+              description: "Whether MAX_VALUE itself is drawn in this color.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            CLASS_NAME: {
+              type: "string",
+              description: `The publisher's name for a class or a flag, verbatim (e.g. "Water"). Absent means not stated.`,
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        GDIColorMap: {
+          type: "object",
+          description: "A published color table: which exact color stands for which values. It is not a\nramp: intervals may differ in width, and nothing lies between two entries.",
+          properties: {
+            TITLE: {
+              type: "string",
+              description: `The publisher's title, verbatim (e.g. "Sea Surface Temperature").`,
+              "x-flatbuffer-type": "string"
+            },
+            UNITS: {
+              type: "string",
+              description: "Units of the values, verbatim. Absent means none stated.",
+              "x-flatbuffer-type": "string"
+            },
+            ENTRIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GDIColorEntry"
+              },
+              description: "The colors, in the publisher's order. Match a pixel exactly; never interpolate.",
+              "x-flatbuffer-type": "[GDIColorEntry]"
+            }
+          },
+          additionalProperties: false
+        },
         GDI: {
           type: "object",
           description: "Ground Imagery",
@@ -785656,13 +785898,21 @@ Decoding applies the inverses from the last back.`,
             },
             IMAGE_END_TIME: {
               type: "string",
-              description: "End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.",
+              description: "End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.",
               "x-flatbuffer-type": "string"
             },
             COLLECTION_ID: {
               type: "string",
               description: "The source catalog's identifier for the collection this product belongs to, verbatim\n(e.g. a NASA CMR collection concept id). Absent means not stated.",
               "x-flatbuffer-type": "string"
+            },
+            COLOR_MAPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GDIColorMap"
+              },
+              description: "The publisher's color tables for the pixels of this product. Empty means not stated.",
+              "x-flatbuffer-type": "[GDIColorMap]"
             }
           },
           additionalProperties: false
@@ -1228603,6 +1228853,80 @@ WRAPPED_KEY as two big-endian bytes (00 01).`,
           },
           additionalProperties: false
         },
+        GDIColorEntry: {
+          type: "object",
+          description: "One color of a published color table and what the publisher says it stands for.\nA bound that is not stated (NaN) is open: only MAX_VALUE means every value below it,\nonly MIN_VALUE every value above it, neither means the color has no numeric value.\nAn open bound's INCLUSIVE flag has no meaning; writers never store an infinity.\nA single value has MIN_VALUE equal to MAX_VALUE, both included.",
+          properties: {
+            COLOR_RGBA: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Exact 8-bit sRGB color as drawn, packed 0xRRGGBBAA. AA is 00 for a color the\npublisher draws transparent, otherwise FF.",
+              "x-flatbuffer-type": "uint32"
+            },
+            NO_DATA: {
+              type: "boolean",
+              description: "Whether the color stands for missing data.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            MIN_VALUE: {
+              type: "number",
+              description: "Lower bound of the values drawn in this color, in UNITS of the table.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MAX_VALUE: {
+              type: "number",
+              description: "Upper bound of the values drawn in this color, in UNITS of the table.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_INCLUSIVE: {
+              type: "boolean",
+              description: "Whether MIN_VALUE itself is drawn in this color.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            MAX_INCLUSIVE: {
+              type: "boolean",
+              description: "Whether MAX_VALUE itself is drawn in this color.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            CLASS_NAME: {
+              type: "string",
+              description: `The publisher's name for a class or a flag, verbatim (e.g. "Water"). Absent means not stated.`,
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        GDIColorMap: {
+          type: "object",
+          description: "A published color table: which exact color stands for which values. It is not a\nramp: intervals may differ in width, and nothing lies between two entries.",
+          properties: {
+            TITLE: {
+              type: "string",
+              description: `The publisher's title, verbatim (e.g. "Sea Surface Temperature").`,
+              "x-flatbuffer-type": "string"
+            },
+            UNITS: {
+              type: "string",
+              description: "Units of the values, verbatim. Absent means none stated.",
+              "x-flatbuffer-type": "string"
+            },
+            ENTRIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GDIColorEntry"
+              },
+              description: "The colors, in the publisher's order. Match a pixel exactly; never interpolate.",
+              "x-flatbuffer-type": "[GDIColorEntry]"
+            }
+          },
+          additionalProperties: false
+        },
         GDI: {
           type: "object",
           description: "Ground Imagery",
@@ -1228948,13 +1229272,21 @@ WRAPPED_KEY as two big-endian bytes (00 01).`,
             },
             IMAGE_END_TIME: {
               type: "string",
-              description: "End of collection, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.",
+              description: "End of image acquisition, ISO 8601 UTC; IMAGE_TIME is then the start. Absent means not stated.",
               "x-flatbuffer-type": "string"
             },
             COLLECTION_ID: {
               type: "string",
               description: "The source catalog's identifier for the collection this product belongs to, verbatim\n(e.g. a NASA CMR collection concept id). Absent means not stated.",
               "x-flatbuffer-type": "string"
+            },
+            COLOR_MAPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/GDIColorMap"
+              },
+              description: "The publisher's color tables for the pixels of this product. Empty means not stated.",
+              "x-flatbuffer-type": "[GDIColorMap]"
             }
           },
           additionalProperties: false
