@@ -625,6 +625,41 @@ class MNV : Table() {
         }
     val navSensorSourceAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(108, 1)
     fun navSensorSourceInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 108, 1)
+    /**
+     * 1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.
+     */
+    val eventStartTimeSigma : Double
+        get() {
+            val o = __offset(110)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * 1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.
+     * Distinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.
+     */
+    val deltaVelSigmaU : Double
+        get() {
+            val o = __offset(112)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val deltaVelSigmaV : Double
+        get() {
+            val o = __offset(114)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val deltaVelSigmaW : Double
+        get() {
+            val o = __offset(116)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.
+     */
+    val occurrenceProbability : Double
+        get() {
+            val o = __offset(118)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMNV(_bb: ByteBuffer): MNV = getRootAsMNV(_bb, MNV())
@@ -633,8 +668,13 @@ class MNV : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun MNVBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$MNV")
-        fun createMNV(builder: FlatBufferBuilder, idOffset: Int, satNo: UInt, origObjectIdOffset: Int, onOrbitOffset: Int, status: Byte, characterization: Byte, characterizationUnc: Double, reportTimeOffset: Int, eventStartTimeOffset: Int, eventEndTimeOffset: Int, totalBurnTime: Double, odFitEndTimeOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, eventIdOffset: Int, uct: Boolean, maneuverUnc: Double, deltaVel: Double, deltaVelU: Double, deltaVelV: Double, deltaVelW: Double, deltaPos: Double, deltaPosU: Double, deltaPosV: Double, deltaPosW: Double, deltaMass: Double, preEventOffset: Int, postEventOffset: Int, postMass: Double, postArea: Double, covOffset: Int, numObs: UInt, stateModelOffset: Int, stateModelVersion: Double, numAccelPoints: UShort, mnvrAccelTimesOffset: Int, mnvrAccelsOffset: Int, mnvrAccelUncsOffset: Int, descriptionOffset: Int, descriptorOffset: Int, algorithmOffset: Int, tagsOffset: Int, sourcedDataOffset: Int, sourcedDataTypesOffset: Int, transactionIdOffset: Int, provenanceOffset: Int, executionSigmaMagnitudeFixed: Double, executionSigmaMagnitudeProportional: Double, executionSigmaPointingFixed: Double, executionSigmaPointingProportional: Double, autonomouslyComputed: Boolean, autonomyLevel: UByte, navSensorSourceOffset: Int) : Int {
-            builder.startTable(53)
+        fun createMNV(builder: FlatBufferBuilder, idOffset: Int, satNo: UInt, origObjectIdOffset: Int, onOrbitOffset: Int, status: Byte, characterization: Byte, characterizationUnc: Double, reportTimeOffset: Int, eventStartTimeOffset: Int, eventEndTimeOffset: Int, totalBurnTime: Double, odFitEndTimeOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, eventIdOffset: Int, uct: Boolean, maneuverUnc: Double, deltaVel: Double, deltaVelU: Double, deltaVelV: Double, deltaVelW: Double, deltaPos: Double, deltaPosU: Double, deltaPosV: Double, deltaPosW: Double, deltaMass: Double, preEventOffset: Int, postEventOffset: Int, postMass: Double, postArea: Double, covOffset: Int, numObs: UInt, stateModelOffset: Int, stateModelVersion: Double, numAccelPoints: UShort, mnvrAccelTimesOffset: Int, mnvrAccelsOffset: Int, mnvrAccelUncsOffset: Int, descriptionOffset: Int, descriptorOffset: Int, algorithmOffset: Int, tagsOffset: Int, sourcedDataOffset: Int, sourcedDataTypesOffset: Int, transactionIdOffset: Int, provenanceOffset: Int, executionSigmaMagnitudeFixed: Double, executionSigmaMagnitudeProportional: Double, executionSigmaPointingFixed: Double, executionSigmaPointingProportional: Double, autonomouslyComputed: Boolean, autonomyLevel: UByte, navSensorSourceOffset: Int, eventStartTimeSigma: Double, deltaVelSigmaU: Double, deltaVelSigmaV: Double, deltaVelSigmaW: Double, occurrenceProbability: Double) : Int {
+            builder.startTable(58)
+            addOCCURRENCEPROBABILITY(builder, occurrenceProbability)
+            addDELTAVELSIGMAW(builder, deltaVelSigmaW)
+            addDELTAVELSIGMAV(builder, deltaVelSigmaV)
+            addDELTAVELSIGMAU(builder, deltaVelSigmaU)
+            addEVENTSTARTTIMESIGMA(builder, eventStartTimeSigma)
             addEXECUTIONSIGMAPOINTINGPROPORTIONAL(builder, executionSigmaPointingProportional)
             addEXECUTIONSIGMAPOINTINGFIXED(builder, executionSigmaPointingFixed)
             addEXECUTIONSIGMAMAGNITUDEPROPORTIONAL(builder, executionSigmaMagnitudeProportional)
@@ -690,7 +730,7 @@ class MNV : Table() {
             addSTATUS(builder, status)
             return endMNV(builder)
         }
-        fun startMNV(builder: FlatBufferBuilder) = builder.startTable(53)
+        fun startMNV(builder: FlatBufferBuilder) = builder.startTable(58)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addSATNO(builder: FlatBufferBuilder, satNo: UInt) = builder.addInt(1, satNo.toInt(), 0)
         fun addORIGOBJECTID(builder: FlatBufferBuilder, origObjectId: Int) = builder.addOffset(2, origObjectId, 0)
@@ -792,6 +832,11 @@ class MNV : Table() {
         fun addAUTONOMOUSLYCOMPUTED(builder: FlatBufferBuilder, autonomouslyComputed: Boolean) = builder.addBoolean(50, autonomouslyComputed, false)
         fun addAUTONOMYLEVEL(builder: FlatBufferBuilder, autonomyLevel: UByte) = builder.addByte(51, autonomyLevel.toByte(), 0)
         fun addNAVSENSORSOURCE(builder: FlatBufferBuilder, navSensorSource: Int) = builder.addOffset(52, navSensorSource, 0)
+        fun addEVENTSTARTTIMESIGMA(builder: FlatBufferBuilder, eventStartTimeSigma: Double) = builder.addDouble(53, eventStartTimeSigma, Double.NaN)
+        fun addDELTAVELSIGMAU(builder: FlatBufferBuilder, deltaVelSigmaU: Double) = builder.addDouble(54, deltaVelSigmaU, Double.NaN)
+        fun addDELTAVELSIGMAV(builder: FlatBufferBuilder, deltaVelSigmaV: Double) = builder.addDouble(55, deltaVelSigmaV, Double.NaN)
+        fun addDELTAVELSIGMAW(builder: FlatBufferBuilder, deltaVelSigmaW: Double) = builder.addDouble(56, deltaVelSigmaW, Double.NaN)
+        fun addOCCURRENCEPROBABILITY(builder: FlatBufferBuilder, occurrenceProbability: Double) = builder.addDouble(57, occurrenceProbability, Double.NaN)
         fun endMNV(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -584,22 +584,71 @@ class MNV extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// 1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getEVENT_START_TIME_SIGMA()
+    {
+        $o = $this->__offset(110);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// 1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.
+    /// Distinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getDELTA_VEL_SIGMA_U()
+    {
+        $o = $this->__offset(112);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getDELTA_VEL_SIGMA_V()
+    {
+        $o = $this->__offset(114);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getDELTA_VEL_SIGMA_W()
+    {
+        $o = $this->__offset(116);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getOCCURRENCE_PROBABILITY()
+    {
+        $o = $this->__offset(118);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startMNV(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(53);
+        $builder->StartObject(58);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return MNV
      */
-    public static function createMNV(FlatBufferBuilder $builder, $ID, $SAT_NO, $ORIG_OBJECT_ID, $ON_ORBIT, $STATUS, $CHARACTERIZATION, $CHARACTERIZATION_UNC, $REPORT_TIME, $EVENT_START_TIME, $EVENT_END_TIME, $TOTAL_BURN_TIME, $OD_FIT_END_TIME, $ID_SENSOR, $ORIG_SENSOR_ID, $EVENT_ID, $UCT, $MANEUVER_UNC, $DELTA_VEL, $DELTA_VEL_U, $DELTA_VEL_V, $DELTA_VEL_W, $DELTA_POS, $DELTA_POS_U, $DELTA_POS_V, $DELTA_POS_W, $DELTA_MASS, $PRE_EVENT, $POST_EVENT, $POST_MASS, $POST_AREA, $COV, $NUM_OBS, $STATE_MODEL, $STATE_MODEL_VERSION, $NUM_ACCEL_POINTS, $MNVR_ACCEL_TIMES, $MNVR_ACCELS, $MNVR_ACCEL_UNCS, $DESCRIPTION, $DESCRIPTOR, $ALGORITHM, $TAGS, $SOURCED_DATA, $SOURCED_DATA_TYPES, $TRANSACTION_ID, $PROVENANCE, $EXECUTION_SIGMA_MAGNITUDE_FIXED, $EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, $EXECUTION_SIGMA_POINTING_FIXED, $EXECUTION_SIGMA_POINTING_PROPORTIONAL, $AUTONOMOUSLY_COMPUTED, $AUTONOMY_LEVEL, $NAV_SENSOR_SOURCE)
+    public static function createMNV(FlatBufferBuilder $builder, $ID, $SAT_NO, $ORIG_OBJECT_ID, $ON_ORBIT, $STATUS, $CHARACTERIZATION, $CHARACTERIZATION_UNC, $REPORT_TIME, $EVENT_START_TIME, $EVENT_END_TIME, $TOTAL_BURN_TIME, $OD_FIT_END_TIME, $ID_SENSOR, $ORIG_SENSOR_ID, $EVENT_ID, $UCT, $MANEUVER_UNC, $DELTA_VEL, $DELTA_VEL_U, $DELTA_VEL_V, $DELTA_VEL_W, $DELTA_POS, $DELTA_POS_U, $DELTA_POS_V, $DELTA_POS_W, $DELTA_MASS, $PRE_EVENT, $POST_EVENT, $POST_MASS, $POST_AREA, $COV, $NUM_OBS, $STATE_MODEL, $STATE_MODEL_VERSION, $NUM_ACCEL_POINTS, $MNVR_ACCEL_TIMES, $MNVR_ACCELS, $MNVR_ACCEL_UNCS, $DESCRIPTION, $DESCRIPTOR, $ALGORITHM, $TAGS, $SOURCED_DATA, $SOURCED_DATA_TYPES, $TRANSACTION_ID, $PROVENANCE, $EXECUTION_SIGMA_MAGNITUDE_FIXED, $EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL, $EXECUTION_SIGMA_POINTING_FIXED, $EXECUTION_SIGMA_POINTING_PROPORTIONAL, $AUTONOMOUSLY_COMPUTED, $AUTONOMY_LEVEL, $NAV_SENSOR_SOURCE, $EVENT_START_TIME_SIGMA, $DELTA_VEL_SIGMA_U, $DELTA_VEL_SIGMA_V, $DELTA_VEL_SIGMA_W, $OCCURRENCE_PROBABILITY)
     {
-        $builder->startObject(53);
+        $builder->startObject(58);
         self::addID($builder, $ID);
         self::addSAT_NO($builder, $SAT_NO);
         self::addORIG_OBJECT_ID($builder, $ORIG_OBJECT_ID);
@@ -653,6 +702,11 @@ class MNV extends Table
         self::addAUTONOMOUSLY_COMPUTED($builder, $AUTONOMOUSLY_COMPUTED);
         self::addAUTONOMY_LEVEL($builder, $AUTONOMY_LEVEL);
         self::addNAV_SENSOR_SOURCE($builder, $NAV_SENSOR_SOURCE);
+        self::addEVENT_START_TIME_SIGMA($builder, $EVENT_START_TIME_SIGMA);
+        self::addDELTA_VEL_SIGMA_U($builder, $DELTA_VEL_SIGMA_U);
+        self::addDELTA_VEL_SIGMA_V($builder, $DELTA_VEL_SIGMA_V);
+        self::addDELTA_VEL_SIGMA_W($builder, $DELTA_VEL_SIGMA_W);
+        self::addOCCURRENCE_PROBABILITY($builder, $OCCURRENCE_PROBABILITY);
         $o = $builder->endObject();
         return $o;
     }
@@ -1329,6 +1383,56 @@ class MNV extends Table
     public static function addNAV_SENSOR_SOURCE(FlatBufferBuilder $builder, $NAV_SENSOR_SOURCE)
     {
         $builder->addOffsetX(52, $NAV_SENSOR_SOURCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addEVENT_START_TIME_SIGMA(FlatBufferBuilder $builder, $EVENT_START_TIME_SIGMA)
+    {
+        $builder->addDoubleX(53, $EVENT_START_TIME_SIGMA, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDELTA_VEL_SIGMA_U(FlatBufferBuilder $builder, $DELTA_VEL_SIGMA_U)
+    {
+        $builder->addDoubleX(54, $DELTA_VEL_SIGMA_U, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDELTA_VEL_SIGMA_V(FlatBufferBuilder $builder, $DELTA_VEL_SIGMA_V)
+    {
+        $builder->addDoubleX(55, $DELTA_VEL_SIGMA_V, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDELTA_VEL_SIGMA_W(FlatBufferBuilder $builder, $DELTA_VEL_SIGMA_W)
+    {
+        $builder->addDoubleX(56, $DELTA_VEL_SIGMA_W, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addOCCURRENCE_PROBABILITY(FlatBufferBuilder $builder, $OCCURRENCE_PROBABILITY)
+    {
+        $builder->addDoubleX(57, $OCCURRENCE_PROBABILITY, NAN);
     }
 
     /**

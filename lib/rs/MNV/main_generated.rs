@@ -1089,6 +1089,11 @@ impl<'a> MNV<'a> {
     pub const VT_AUTONOMOUSLY_COMPUTED: ::flatbuffers::VOffsetT = 104;
     pub const VT_AUTONOMY_LEVEL: ::flatbuffers::VOffsetT = 106;
     pub const VT_NAV_SENSOR_SOURCE: ::flatbuffers::VOffsetT = 108;
+    pub const VT_EVENT_START_TIME_SIGMA: ::flatbuffers::VOffsetT = 110;
+    pub const VT_DELTA_VEL_SIGMA_U: ::flatbuffers::VOffsetT = 112;
+    pub const VT_DELTA_VEL_SIGMA_V: ::flatbuffers::VOffsetT = 114;
+    pub const VT_DELTA_VEL_SIGMA_W: ::flatbuffers::VOffsetT = 116;
+    pub const VT_OCCURRENCE_PROBABILITY: ::flatbuffers::VOffsetT = 118;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1101,6 +1106,11 @@ impl<'a> MNV<'a> {
         args: &'args MNVArgs<'args>
     ) -> ::flatbuffers::WIPOffset<MNV<'bldr>> {
         let mut builder = MNVBuilder::new(_fbb);
+        builder.add_OCCURRENCE_PROBABILITY(args.OCCURRENCE_PROBABILITY);
+        builder.add_DELTA_VEL_SIGMA_W(args.DELTA_VEL_SIGMA_W);
+        builder.add_DELTA_VEL_SIGMA_V(args.DELTA_VEL_SIGMA_V);
+        builder.add_DELTA_VEL_SIGMA_U(args.DELTA_VEL_SIGMA_U);
+        builder.add_EVENT_START_TIME_SIGMA(args.EVENT_START_TIME_SIGMA);
         builder.add_EXECUTION_SIGMA_POINTING_PROPORTIONAL(args.EXECUTION_SIGMA_POINTING_PROPORTIONAL);
         builder.add_EXECUTION_SIGMA_POINTING_FIXED(args.EXECUTION_SIGMA_POINTING_FIXED);
         builder.add_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(args.EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL);
@@ -1263,6 +1273,11 @@ impl<'a> MNV<'a> {
         let NAV_SENSOR_SOURCE = self.NAV_SENSOR_SOURCE().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let EVENT_START_TIME_SIGMA = self.EVENT_START_TIME_SIGMA();
+        let DELTA_VEL_SIGMA_U = self.DELTA_VEL_SIGMA_U();
+        let DELTA_VEL_SIGMA_V = self.DELTA_VEL_SIGMA_V();
+        let DELTA_VEL_SIGMA_W = self.DELTA_VEL_SIGMA_W();
+        let OCCURRENCE_PROBABILITY = self.OCCURRENCE_PROBABILITY();
         MNVT {
             ID,
             SAT_NO,
@@ -1317,6 +1332,11 @@ impl<'a> MNV<'a> {
             AUTONOMOUSLY_COMPUTED,
             AUTONOMY_LEVEL,
             NAV_SENSOR_SOURCE,
+            EVENT_START_TIME_SIGMA,
+            DELTA_VEL_SIGMA_U,
+            DELTA_VEL_SIGMA_V,
+            DELTA_VEL_SIGMA_W,
+            OCCURRENCE_PROBABILITY,
         }
     }
 
@@ -1800,6 +1820,50 @@ impl<'a> MNV<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MNV::VT_NAV_SENSOR_SOURCE, None)}
     }
+
+    /// 1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.
+    #[inline]
+    pub fn EVENT_START_TIME_SIGMA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MNV::VT_EVENT_START_TIME_SIGMA, Some(f64::NAN)).unwrap()}
+    }
+
+    /// 1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.
+    /// Distinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.
+    #[inline]
+    pub fn DELTA_VEL_SIGMA_U(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MNV::VT_DELTA_VEL_SIGMA_U, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn DELTA_VEL_SIGMA_V(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MNV::VT_DELTA_VEL_SIGMA_V, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn DELTA_VEL_SIGMA_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MNV::VT_DELTA_VEL_SIGMA_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.
+    #[inline]
+    pub fn OCCURRENCE_PROBABILITY(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MNV::VT_OCCURRENCE_PROBABILITY, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MNV<'_> {
@@ -1861,6 +1925,11 @@ impl ::flatbuffers::Verifiable for MNV<'_> {
             .visit_field::<bool>("AUTONOMOUSLY_COMPUTED", Self::VT_AUTONOMOUSLY_COMPUTED, false)?
             .visit_field::<u8>("AUTONOMY_LEVEL", Self::VT_AUTONOMY_LEVEL, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NAV_SENSOR_SOURCE", Self::VT_NAV_SENSOR_SOURCE, false)?
+            .visit_field::<f64>("EVENT_START_TIME_SIGMA", Self::VT_EVENT_START_TIME_SIGMA, false)?
+            .visit_field::<f64>("DELTA_VEL_SIGMA_U", Self::VT_DELTA_VEL_SIGMA_U, false)?
+            .visit_field::<f64>("DELTA_VEL_SIGMA_V", Self::VT_DELTA_VEL_SIGMA_V, false)?
+            .visit_field::<f64>("DELTA_VEL_SIGMA_W", Self::VT_DELTA_VEL_SIGMA_W, false)?
+            .visit_field::<f64>("OCCURRENCE_PROBABILITY", Self::VT_OCCURRENCE_PROBABILITY, false)?
             .finish();
         Ok(())
     }
@@ -1920,6 +1989,11 @@ pub struct MNVArgs<'a> {
     pub AUTONOMOUSLY_COMPUTED: bool,
     pub AUTONOMY_LEVEL: u8,
     pub NAV_SENSOR_SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EVENT_START_TIME_SIGMA: f64,
+    pub DELTA_VEL_SIGMA_U: f64,
+    pub DELTA_VEL_SIGMA_V: f64,
+    pub DELTA_VEL_SIGMA_W: f64,
+    pub OCCURRENCE_PROBABILITY: f64,
 }
 
 impl<'a> Default for MNVArgs<'a> {
@@ -1979,6 +2053,11 @@ impl<'a> Default for MNVArgs<'a> {
             AUTONOMOUSLY_COMPUTED: false,
             AUTONOMY_LEVEL: 0,
             NAV_SENSOR_SOURCE: None,
+            EVENT_START_TIME_SIGMA: f64::NAN,
+            DELTA_VEL_SIGMA_U: f64::NAN,
+            DELTA_VEL_SIGMA_V: f64::NAN,
+            DELTA_VEL_SIGMA_W: f64::NAN,
+            OCCURRENCE_PROBABILITY: f64::NAN,
         }
     }
 }
@@ -2255,6 +2334,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MNVBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_EVENT_START_TIME_SIGMA(&mut self, EVENT_START_TIME_SIGMA: f64) {
+        self.fbb_.push_slot::<f64>(MNV::VT_EVENT_START_TIME_SIGMA, EVENT_START_TIME_SIGMA, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DELTA_VEL_SIGMA_U(&mut self, DELTA_VEL_SIGMA_U: f64) {
+        self.fbb_.push_slot::<f64>(MNV::VT_DELTA_VEL_SIGMA_U, DELTA_VEL_SIGMA_U, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DELTA_VEL_SIGMA_V(&mut self, DELTA_VEL_SIGMA_V: f64) {
+        self.fbb_.push_slot::<f64>(MNV::VT_DELTA_VEL_SIGMA_V, DELTA_VEL_SIGMA_V, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DELTA_VEL_SIGMA_W(&mut self, DELTA_VEL_SIGMA_W: f64) {
+        self.fbb_.push_slot::<f64>(MNV::VT_DELTA_VEL_SIGMA_W, DELTA_VEL_SIGMA_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OCCURRENCE_PROBABILITY(&mut self, OCCURRENCE_PROBABILITY: f64) {
+        self.fbb_.push_slot::<f64>(MNV::VT_OCCURRENCE_PROBABILITY, OCCURRENCE_PROBABILITY, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MNVBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MNVBuilder {
@@ -2326,6 +2430,11 @@ impl ::core::fmt::Debug for MNV<'_> {
         ds.field("AUTONOMOUSLY_COMPUTED", &self.AUTONOMOUSLY_COMPUTED());
         ds.field("AUTONOMY_LEVEL", &self.AUTONOMY_LEVEL());
         ds.field("NAV_SENSOR_SOURCE", &self.NAV_SENSOR_SOURCE());
+        ds.field("EVENT_START_TIME_SIGMA", &self.EVENT_START_TIME_SIGMA());
+        ds.field("DELTA_VEL_SIGMA_U", &self.DELTA_VEL_SIGMA_U());
+        ds.field("DELTA_VEL_SIGMA_V", &self.DELTA_VEL_SIGMA_V());
+        ds.field("DELTA_VEL_SIGMA_W", &self.DELTA_VEL_SIGMA_W());
+        ds.field("OCCURRENCE_PROBABILITY", &self.OCCURRENCE_PROBABILITY());
         ds.finish()
     }
 }
@@ -2386,6 +2495,11 @@ pub struct MNVT {
     pub AUTONOMOUSLY_COMPUTED: bool,
     pub AUTONOMY_LEVEL: u8,
     pub NAV_SENSOR_SOURCE: Option<alloc::string::String>,
+    pub EVENT_START_TIME_SIGMA: f64,
+    pub DELTA_VEL_SIGMA_U: f64,
+    pub DELTA_VEL_SIGMA_V: f64,
+    pub DELTA_VEL_SIGMA_W: f64,
+    pub OCCURRENCE_PROBABILITY: f64,
 }
 
 impl Default for MNVT {
@@ -2444,6 +2558,11 @@ impl Default for MNVT {
             AUTONOMOUSLY_COMPUTED: false,
             AUTONOMY_LEVEL: 0,
             NAV_SENSOR_SOURCE: None,
+            EVENT_START_TIME_SIGMA: f64::NAN,
+            DELTA_VEL_SIGMA_U: f64::NAN,
+            DELTA_VEL_SIGMA_V: f64::NAN,
+            DELTA_VEL_SIGMA_W: f64::NAN,
+            OCCURRENCE_PROBABILITY: f64::NAN,
         }
     }
 }
@@ -2558,6 +2677,11 @@ impl MNVT {
         let NAV_SENSOR_SOURCE = self.NAV_SENSOR_SOURCE.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let EVENT_START_TIME_SIGMA = self.EVENT_START_TIME_SIGMA;
+        let DELTA_VEL_SIGMA_U = self.DELTA_VEL_SIGMA_U;
+        let DELTA_VEL_SIGMA_V = self.DELTA_VEL_SIGMA_V;
+        let DELTA_VEL_SIGMA_W = self.DELTA_VEL_SIGMA_W;
+        let OCCURRENCE_PROBABILITY = self.OCCURRENCE_PROBABILITY;
         MNV::create(_fbb, &MNVArgs{
             ID,
             SAT_NO,
@@ -2612,6 +2736,11 @@ impl MNVT {
             AUTONOMOUSLY_COMPUTED,
             AUTONOMY_LEVEL,
             NAV_SENSOR_SOURCE,
+            EVENT_START_TIME_SIGMA,
+            DELTA_VEL_SIGMA_U,
+            DELTA_VEL_SIGMA_V,
+            DELTA_VEL_SIGMA_W,
+            OCCURRENCE_PROBABILITY,
         })
     }
 }

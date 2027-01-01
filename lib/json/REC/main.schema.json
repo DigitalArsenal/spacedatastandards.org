@@ -2621,6 +2621,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "CONFIRMED_MANEUVER", "SUSPECTED_CATALOG_CROSSTAG", "QUARANTINED_UNPHYSICAL"]
     },
+    "mdeManeuverRegime" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "PASSIVE", "PERIODIC_CADENCE", "DEADBAND_BOX", "CONTINUOUS_LOW_THRUST", "STOCHASTIC_ACTIVE"]
+    },
     "mdpTransferDirection" : {
       "type" : "string",
       "enum": ["EITHER", "PROGRADE", "RETROGRADE"]
@@ -54060,6 +54064,24 @@
         "NAV_SENSOR_SOURCE" : {
                 "type" : "string",
                 "description" : "Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. \"OPTICAL_CENTROID\", \"OPTICAL_LANDMARK_TRN\". Empty when not stated."
+              },
+        "EVENT_START_TIME_SIGMA" : {
+                "type" : "number",
+                "description" : "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated."
+              },
+        "DELTA_VEL_SIGMA_U" : {
+                "type" : "number",
+                "description" : "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated."
+              },
+        "DELTA_VEL_SIGMA_V" : {
+                "type" : "number"
+              },
+        "DELTA_VEL_SIGMA_W" : {
+                "type" : "number"
+              },
+        "OCCURRENCE_PROBABILITY" : {
+                "type" : "number",
+                "description" : "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated."
               }
       },
       "additionalProperties" : false
@@ -55025,6 +55047,185 @@
       },
       "additionalProperties" : false
     },
+    "MDEBehaviorOptions" : {
+      "type" : "object",
+      "description" : "Settings of fitting behaviour models and predicting burns from them.",
+      "properties" : {
+        "FIT_EPOCH_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
+                "description" : "Nothing later than this is used in a fit, Unix ms; 0 = all input."
+              },
+        "PREDICT_FROM_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
+                "description" : "Window of the predicted $MNV records, Unix ms; both 0 = fit only."
+              },
+        "PREDICT_TO_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807
+              }
+      },
+      "additionalProperties" : false
+    },
+    "MDEBehaviorModel" : {
+      "type" : "object",
+      "description" : "The compressed maneuver and station-keeping model of one object. A field\nthat does not apply to REGIME is left at its default (NaN or 0).",
+      "properties" : {
+        "NORAD_CAT_ID" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "OBJECT_ID" : {
+                "type" : "string",
+                "description" : "International designator, when NORAD_CAT_ID does not identify the object."
+              },
+        "FIT_EPOCH_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
+                "description" : "Causal cutoff of the fit, Unix ms."
+              },
+        "HISTORY_START_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
+                "description" : "History the fit used, Unix ms; HISTORY_STOP_MS <= FIT_EPOCH_MS."
+              },
+        "HISTORY_STOP_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807
+              },
+        "HISTORY_SETS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Distinct element sets in the history."
+              },
+        "DETECTED_BURNS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Burns detected in the history."
+              },
+        "REGIME" : {
+                "$ref" : "#/definitions/mdeManeuverRegime"
+              },
+        "CONFIDENCE" : {
+                "type" : "number",
+                "description" : "Confidence of REGIME, 0 to 1; NaN = not stated."
+              },
+        "SMA_LOW_KM" : {
+                "type" : "number",
+                "description" : "Semi-major axis control box, km."
+              },
+        "SMA_HIGH_KM" : {
+                "type" : "number"
+              },
+        "SMA_RATE_KM_PER_DAY" : {
+                "type" : "number",
+                "description" : "Nominal semi-major axis decay rate between burns, km/day, negative for decay."
+              },
+        "LON_MIN_DEG" : {
+                "type" : "number",
+                "description" : "Longitude box, degrees east in [-180, 180). LON_MIN_DEG above LON_MAX_DEG\nis a box across the antimeridian."
+              },
+        "LON_MAX_DEG" : {
+                "type" : "number"
+              },
+        "LON_RATE_DEG_PER_DAY" : {
+                "type" : "number",
+                "description" : "Nominal longitude drift rate inside a GEO box, deg/day (east positive). NaN when not stated."
+              },
+        "INCLINATION_MAX_DEG" : {
+                "type" : "number",
+                "description" : "Upper limit of inclination, degrees."
+              },
+        "ECCENTRICITY_MAX" : {
+                "type" : "number",
+                "description" : "Upper limit of eccentricity."
+              },
+        "PERIOD_DAYS" : {
+                "type" : "number",
+                "description" : "Period between burns and its 1-sigma, days."
+              },
+        "PERIOD_SIGMA_DAYS" : {
+                "type" : "number"
+              },
+        "PHASE_EPOCH_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
+                "description" : "Epoch the period is counted from, Unix ms; 0 = not stated."
+              },
+        "LAST_BURN_EPOCH_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
+                "description" : "Latest detected burn, Unix ms; 0 = none."
+              },
+        "HAZARD_SHAPE" : {
+                "type" : "number",
+                "description" : "Weibull renewal law of the time t in days since the last burn:\nP(no burn by t) = exp(-(HAZARD_RATE_PER_DAY * t) ^ HAZARD_SHAPE).\nHAZARD_RATE_PER_DAY is the inverse of the Weibull scale; with\nHAZARD_SHAPE 1 it is the constant hazard."
+              },
+        "HAZARD_RATE_PER_DAY" : {
+                "type" : "number"
+              },
+        "MEAN_DV_U_M_S" : {
+                "type" : "number",
+                "description" : "Mean and 1-sigma of burn delta-v, m/s, along the $MNV U, V and W axes."
+              },
+        "MEAN_DV_V_M_S" : {
+                "type" : "number"
+              },
+        "MEAN_DV_W_M_S" : {
+                "type" : "number"
+              },
+        "SIGMA_DV_U_M_S" : {
+                "type" : "number"
+              },
+        "SIGMA_DV_V_M_S" : {
+                "type" : "number"
+              },
+        "SIGMA_DV_W_M_S" : {
+                "type" : "number"
+              },
+        "MEAN_DURATION_S" : {
+                "type" : "number",
+                "description" : "Mean burn duration, s."
+              },
+        "TYPICAL_CHARACTERIZATION" : {
+                "$ref" : "#/definitions/maneuverCharacterization"
+              },
+        "MEAN_IN_TRACK_ACCEL_M_S2" : {
+                "type" : "number",
+                "description" : "Continuous low thrust: mean and 1-sigma in-track acceleration, m/s**2."
+              },
+        "SIGMA_IN_TRACK_ACCEL_M_S2" : {
+                "type" : "number"
+              },
+        "IN_TRACK_SPECTRAL_DENSITY_M2_S3" : {
+                "type" : "number",
+                "description" : "White in-track acceleration process noise spectral density, m**2/s**3."
+              },
+        "OWN_ERROR_SCALE_R" : {
+                "type" : "number",
+                "description" : "Per-satellite empirical error-size scale factors along R, I, C (dimensionless; 1.0 = nominal). NaN when not stated."
+              },
+        "OWN_ERROR_SCALE_I" : {
+                "type" : "number"
+              },
+        "OWN_ERROR_SCALE_C" : {
+                "type" : "number"
+              },
+        "TAIL_REALISM" : {
+                "$ref" : "#/definitions/CVR",
+                "description" : "Maneuver tail of the object's covariance: MIXTURE_COMPONENTS and its\ncalibration evidence. Absent: none stated."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "MDEBehaviorReport" : {
+      "type" : "object",
+      "description" : "Behaviour models of a set of objects.",
+      "properties" : {
+        "MODEL_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the fit (estimator and configuration)."
+              },
+        "PROVENANCE" : {
+                "$ref" : "#/definitions/PVN",
+                "description" : "Source data and its terms."
+              },
+        "MODELS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MDEBehaviorModel"}
+              }
+      },
+      "additionalProperties" : false
+    },
     "MDE" : {
       "type" : "object",
       "description" : "Maneuver Detection Evidence - exactly one arm is set.",
@@ -55046,6 +55247,12 @@
               },
         "SCORE_REPORT" : {
                 "$ref" : "#/definitions/MDEScoreReport"
+              },
+        "BEHAVIOR_OPTIONS" : {
+                "$ref" : "#/definitions/MDEBehaviorOptions"
+              },
+        "BEHAVIOR_REPORT" : {
+                "$ref" : "#/definitions/MDEBehaviorReport"
               }
       },
       "additionalProperties" : false

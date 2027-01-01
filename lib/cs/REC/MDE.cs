@@ -25,6 +25,8 @@ public struct MDE : IFlatbufferObject
   public MDECompareReport? COMPARE_REPORT { get { int o = __p.__offset(10); return o != 0 ? (MDECompareReport?)(new MDECompareReport()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   public MDEScoreOptions? SCORE_OPTIONS { get { int o = __p.__offset(12); return o != 0 ? (MDEScoreOptions?)(new MDEScoreOptions()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   public MDEScoreReport? SCORE_REPORT { get { int o = __p.__offset(14); return o != 0 ? (MDEScoreReport?)(new MDEScoreReport()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  public MDEBehaviorOptions? BEHAVIOR_OPTIONS { get { int o = __p.__offset(16); return o != 0 ? (MDEBehaviorOptions?)(new MDEBehaviorOptions()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  public MDEBehaviorReport? BEHAVIOR_REPORT { get { int o = __p.__offset(18); return o != 0 ? (MDEBehaviorReport?)(new MDEBehaviorReport()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<MDE> CreateMDE(FlatBufferBuilder builder,
       Offset<MDEDetectOptions> DETECT_OPTIONSOffset = default(Offset<MDEDetectOptions>),
@@ -32,8 +34,12 @@ public struct MDE : IFlatbufferObject
       Offset<MDECompareOptions> COMPARE_OPTIONSOffset = default(Offset<MDECompareOptions>),
       Offset<MDECompareReport> COMPARE_REPORTOffset = default(Offset<MDECompareReport>),
       Offset<MDEScoreOptions> SCORE_OPTIONSOffset = default(Offset<MDEScoreOptions>),
-      Offset<MDEScoreReport> SCORE_REPORTOffset = default(Offset<MDEScoreReport>)) {
-    builder.StartTable(6);
+      Offset<MDEScoreReport> SCORE_REPORTOffset = default(Offset<MDEScoreReport>),
+      Offset<MDEBehaviorOptions> BEHAVIOR_OPTIONSOffset = default(Offset<MDEBehaviorOptions>),
+      Offset<MDEBehaviorReport> BEHAVIOR_REPORTOffset = default(Offset<MDEBehaviorReport>)) {
+    builder.StartTable(8);
+    MDE.AddBEHAVIOR_REPORT(builder, BEHAVIOR_REPORTOffset);
+    MDE.AddBEHAVIOR_OPTIONS(builder, BEHAVIOR_OPTIONSOffset);
     MDE.AddSCORE_REPORT(builder, SCORE_REPORTOffset);
     MDE.AddSCORE_OPTIONS(builder, SCORE_OPTIONSOffset);
     MDE.AddCOMPARE_REPORT(builder, COMPARE_REPORTOffset);
@@ -43,13 +49,15 @@ public struct MDE : IFlatbufferObject
     return MDE.EndMDE(builder);
   }
 
-  public static void StartMDE(FlatBufferBuilder builder) { builder.StartTable(6); }
+  public static void StartMDE(FlatBufferBuilder builder) { builder.StartTable(8); }
   public static void AddDETECT_OPTIONS(FlatBufferBuilder builder, Offset<MDEDetectOptions> DETECT_OPTIONSOffset) { builder.AddOffset(0, DETECT_OPTIONSOffset.Value, 0); }
   public static void AddDETECT_REPORT(FlatBufferBuilder builder, Offset<MDEDetectReport> DETECT_REPORTOffset) { builder.AddOffset(1, DETECT_REPORTOffset.Value, 0); }
   public static void AddCOMPARE_OPTIONS(FlatBufferBuilder builder, Offset<MDECompareOptions> COMPARE_OPTIONSOffset) { builder.AddOffset(2, COMPARE_OPTIONSOffset.Value, 0); }
   public static void AddCOMPARE_REPORT(FlatBufferBuilder builder, Offset<MDECompareReport> COMPARE_REPORTOffset) { builder.AddOffset(3, COMPARE_REPORTOffset.Value, 0); }
   public static void AddSCORE_OPTIONS(FlatBufferBuilder builder, Offset<MDEScoreOptions> SCORE_OPTIONSOffset) { builder.AddOffset(4, SCORE_OPTIONSOffset.Value, 0); }
   public static void AddSCORE_REPORT(FlatBufferBuilder builder, Offset<MDEScoreReport> SCORE_REPORTOffset) { builder.AddOffset(5, SCORE_REPORTOffset.Value, 0); }
+  public static void AddBEHAVIOR_OPTIONS(FlatBufferBuilder builder, Offset<MDEBehaviorOptions> BEHAVIOR_OPTIONSOffset) { builder.AddOffset(6, BEHAVIOR_OPTIONSOffset.Value, 0); }
+  public static void AddBEHAVIOR_REPORT(FlatBufferBuilder builder, Offset<MDEBehaviorReport> BEHAVIOR_REPORTOffset) { builder.AddOffset(7, BEHAVIOR_REPORTOffset.Value, 0); }
   public static Offset<MDE> EndMDE(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<MDE>(o);
@@ -68,6 +76,8 @@ public struct MDE : IFlatbufferObject
     _o.COMPARE_REPORT = this.COMPARE_REPORT.HasValue ? this.COMPARE_REPORT.Value.UnPack() : null;
     _o.SCORE_OPTIONS = this.SCORE_OPTIONS.HasValue ? this.SCORE_OPTIONS.Value.UnPack() : null;
     _o.SCORE_REPORT = this.SCORE_REPORT.HasValue ? this.SCORE_REPORT.Value.UnPack() : null;
+    _o.BEHAVIOR_OPTIONS = this.BEHAVIOR_OPTIONS.HasValue ? this.BEHAVIOR_OPTIONS.Value.UnPack() : null;
+    _o.BEHAVIOR_REPORT = this.BEHAVIOR_REPORT.HasValue ? this.BEHAVIOR_REPORT.Value.UnPack() : null;
   }
   public static Offset<MDE> Pack(FlatBufferBuilder builder, MDET _o) {
     if (_o == null) return default(Offset<MDE>);
@@ -77,6 +87,8 @@ public struct MDE : IFlatbufferObject
     var _COMPARE_REPORT = _o.COMPARE_REPORT == null ? default(Offset<MDECompareReport>) : MDECompareReport.Pack(builder, _o.COMPARE_REPORT);
     var _SCORE_OPTIONS = _o.SCORE_OPTIONS == null ? default(Offset<MDEScoreOptions>) : MDEScoreOptions.Pack(builder, _o.SCORE_OPTIONS);
     var _SCORE_REPORT = _o.SCORE_REPORT == null ? default(Offset<MDEScoreReport>) : MDEScoreReport.Pack(builder, _o.SCORE_REPORT);
+    var _BEHAVIOR_OPTIONS = _o.BEHAVIOR_OPTIONS == null ? default(Offset<MDEBehaviorOptions>) : MDEBehaviorOptions.Pack(builder, _o.BEHAVIOR_OPTIONS);
+    var _BEHAVIOR_REPORT = _o.BEHAVIOR_REPORT == null ? default(Offset<MDEBehaviorReport>) : MDEBehaviorReport.Pack(builder, _o.BEHAVIOR_REPORT);
     return CreateMDE(
       builder,
       _DETECT_OPTIONS,
@@ -84,7 +96,9 @@ public struct MDE : IFlatbufferObject
       _COMPARE_OPTIONS,
       _COMPARE_REPORT,
       _SCORE_OPTIONS,
-      _SCORE_REPORT);
+      _SCORE_REPORT,
+      _BEHAVIOR_OPTIONS,
+      _BEHAVIOR_REPORT);
   }
 }
 
@@ -96,6 +110,8 @@ public class MDET
   public MDECompareReportT COMPARE_REPORT { get; set; }
   public MDEScoreOptionsT SCORE_OPTIONS { get; set; }
   public MDEScoreReportT SCORE_REPORT { get; set; }
+  public MDEBehaviorOptionsT BEHAVIOR_OPTIONS { get; set; }
+  public MDEBehaviorReportT BEHAVIOR_REPORT { get; set; }
 
   public MDET() {
     this.DETECT_OPTIONS = null;
@@ -104,6 +120,8 @@ public class MDET
     this.COMPARE_REPORT = null;
     this.SCORE_OPTIONS = null;
     this.SCORE_REPORT = null;
+    this.BEHAVIOR_OPTIONS = null;
+    this.BEHAVIOR_REPORT = null;
   }
   public static MDET DeserializeFromBinary(byte[] fbBuffer) {
     return MDE.GetRootAsMDE(new ByteBuffer(fbBuffer)).UnPack();
@@ -127,6 +145,8 @@ static public class MDEVerify
       && verifier.VerifyTable(tablePos, 10 /*COMPARE_REPORT*/, MDECompareReportVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 12 /*SCORE_OPTIONS*/, MDEScoreOptionsVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 14 /*SCORE_REPORT*/, MDEScoreReportVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 16 /*BEHAVIOR_OPTIONS*/, MDEBehaviorOptionsVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 18 /*BEHAVIOR_REPORT*/, MDEBehaviorReportVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

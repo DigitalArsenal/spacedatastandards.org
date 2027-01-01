@@ -264,6 +264,21 @@ export declare class MNV implements flatbuffers.IUnpackableObject<MNVT> {
      */
     NAV_SENSOR_SOURCE(): string | null;
     NAV_SENSOR_SOURCE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * 1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.
+     */
+    EVENT_START_TIME_SIGMA(): number;
+    /**
+     * 1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.
+     * Distinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.
+     */
+    DELTA_VEL_SIGMA_U(): number;
+    DELTA_VEL_SIGMA_V(): number;
+    DELTA_VEL_SIGMA_W(): number;
+    /**
+     * Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.
+     */
+    OCCURRENCE_PROBABILITY(): number;
     static startMNV(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addSatNo(builder: flatbuffers.Builder, SAT_NO: number): void;
@@ -342,6 +357,11 @@ export declare class MNV implements flatbuffers.IUnpackableObject<MNVT> {
     static addAutonomouslyComputed(builder: flatbuffers.Builder, AUTONOMOUSLY_COMPUTED: boolean): void;
     static addAutonomyLevel(builder: flatbuffers.Builder, AUTONOMY_LEVEL: number): void;
     static addNavSensorSource(builder: flatbuffers.Builder, NAV_SENSOR_SOURCEOffset: flatbuffers.Offset): void;
+    static addEventStartTimeSigma(builder: flatbuffers.Builder, EVENT_START_TIME_SIGMA: number): void;
+    static addDeltaVelSigmaU(builder: flatbuffers.Builder, DELTA_VEL_SIGMA_U: number): void;
+    static addDeltaVelSigmaV(builder: flatbuffers.Builder, DELTA_VEL_SIGMA_V: number): void;
+    static addDeltaVelSigmaW(builder: flatbuffers.Builder, DELTA_VEL_SIGMA_W: number): void;
+    static addOccurrenceProbability(builder: flatbuffers.Builder, OCCURRENCE_PROBABILITY: number): void;
     static endMNV(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishMNVBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedMNVBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -402,7 +422,12 @@ export declare class MNVT implements flatbuffers.IGeneratedObject {
     AUTONOMOUSLY_COMPUTED: boolean;
     AUTONOMY_LEVEL: number;
     NAV_SENSOR_SOURCE: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, SAT_NO?: number, ORIG_OBJECT_ID?: string | Uint8Array | null, ON_ORBIT?: string | Uint8Array | null, STATUS?: maneuverStatus, CHARACTERIZATION?: maneuverCharacterization, CHARACTERIZATION_UNC?: number, REPORT_TIME?: string | Uint8Array | null, EVENT_START_TIME?: string | Uint8Array | null, EVENT_END_TIME?: string | Uint8Array | null, TOTAL_BURN_TIME?: number, OD_FIT_END_TIME?: string | Uint8Array | null, ID_SENSOR?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, EVENT_ID?: string | Uint8Array | null, UCT?: boolean, MANEUVER_UNC?: number, DELTA_VEL?: number, DELTA_VEL_U?: number, DELTA_VEL_V?: number, DELTA_VEL_W?: number, DELTA_POS?: number, DELTA_POS_U?: number, DELTA_POS_V?: number, DELTA_POS_W?: number, DELTA_MASS?: number, PRE_EVENT?: mnvOrbitalStateT | null, POST_EVENT?: mnvOrbitalStateT | null, POST_MASS?: number, POST_AREA?: number, COV?: (number)[], NUM_OBS?: number, STATE_MODEL?: string | Uint8Array | null, STATE_MODEL_VERSION?: number, NUM_ACCEL_POINTS?: number, MNVR_ACCEL_TIMES?: (string)[], MNVR_ACCELS?: (number)[], MNVR_ACCEL_UNCS?: (number)[], DESCRIPTION?: string | Uint8Array | null, DESCRIPTOR?: string | Uint8Array | null, ALGORITHM?: string | Uint8Array | null, TAGS?: (string)[], SOURCED_DATA?: (string)[], SOURCED_DATA_TYPES?: string | Uint8Array | null, TRANSACTION_ID?: string | Uint8Array | null, PROVENANCE?: PVNT | null, EXECUTION_SIGMA_MAGNITUDE_FIXED?: number, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL?: number, EXECUTION_SIGMA_POINTING_FIXED?: number, EXECUTION_SIGMA_POINTING_PROPORTIONAL?: number, AUTONOMOUSLY_COMPUTED?: boolean, AUTONOMY_LEVEL?: number, NAV_SENSOR_SOURCE?: string | Uint8Array | null);
+    EVENT_START_TIME_SIGMA: number;
+    DELTA_VEL_SIGMA_U: number;
+    DELTA_VEL_SIGMA_V: number;
+    DELTA_VEL_SIGMA_W: number;
+    OCCURRENCE_PROBABILITY: number;
+    constructor(ID?: string | Uint8Array | null, SAT_NO?: number, ORIG_OBJECT_ID?: string | Uint8Array | null, ON_ORBIT?: string | Uint8Array | null, STATUS?: maneuverStatus, CHARACTERIZATION?: maneuverCharacterization, CHARACTERIZATION_UNC?: number, REPORT_TIME?: string | Uint8Array | null, EVENT_START_TIME?: string | Uint8Array | null, EVENT_END_TIME?: string | Uint8Array | null, TOTAL_BURN_TIME?: number, OD_FIT_END_TIME?: string | Uint8Array | null, ID_SENSOR?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, EVENT_ID?: string | Uint8Array | null, UCT?: boolean, MANEUVER_UNC?: number, DELTA_VEL?: number, DELTA_VEL_U?: number, DELTA_VEL_V?: number, DELTA_VEL_W?: number, DELTA_POS?: number, DELTA_POS_U?: number, DELTA_POS_V?: number, DELTA_POS_W?: number, DELTA_MASS?: number, PRE_EVENT?: mnvOrbitalStateT | null, POST_EVENT?: mnvOrbitalStateT | null, POST_MASS?: number, POST_AREA?: number, COV?: (number)[], NUM_OBS?: number, STATE_MODEL?: string | Uint8Array | null, STATE_MODEL_VERSION?: number, NUM_ACCEL_POINTS?: number, MNVR_ACCEL_TIMES?: (string)[], MNVR_ACCELS?: (number)[], MNVR_ACCEL_UNCS?: (number)[], DESCRIPTION?: string | Uint8Array | null, DESCRIPTOR?: string | Uint8Array | null, ALGORITHM?: string | Uint8Array | null, TAGS?: (string)[], SOURCED_DATA?: (string)[], SOURCED_DATA_TYPES?: string | Uint8Array | null, TRANSACTION_ID?: string | Uint8Array | null, PROVENANCE?: PVNT | null, EXECUTION_SIGMA_MAGNITUDE_FIXED?: number, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL?: number, EXECUTION_SIGMA_POINTING_FIXED?: number, EXECUTION_SIGMA_POINTING_PROPORTIONAL?: number, AUTONOMOUSLY_COMPUTED?: boolean, AUTONOMY_LEVEL?: number, NAV_SENSOR_SOURCE?: string | Uint8Array | null, EVENT_START_TIME_SIGMA?: number, DELTA_VEL_SIGMA_U?: number, DELTA_VEL_SIGMA_V?: number, DELTA_VEL_SIGMA_W?: number, OCCURRENCE_PROBABILITY?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=MNV.d.ts.map

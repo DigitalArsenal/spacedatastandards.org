@@ -83,28 +83,44 @@ class MDE extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    public function getBEHAVIOR_OPTIONS()
+    {
+        $obj = new MDEBehaviorOptions();
+        $o = $this->__offset(16);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    public function getBEHAVIOR_REPORT()
+    {
+        $obj = new MDEBehaviorReport();
+        $o = $this->__offset(18);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startMDE(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(6);
+        $builder->StartObject(8);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return MDE
      */
-    public static function createMDE(FlatBufferBuilder $builder, $DETECT_OPTIONS, $DETECT_REPORT, $COMPARE_OPTIONS, $COMPARE_REPORT, $SCORE_OPTIONS, $SCORE_REPORT)
+    public static function createMDE(FlatBufferBuilder $builder, $DETECT_OPTIONS, $DETECT_REPORT, $COMPARE_OPTIONS, $COMPARE_REPORT, $SCORE_OPTIONS, $SCORE_REPORT, $BEHAVIOR_OPTIONS, $BEHAVIOR_REPORT)
     {
-        $builder->startObject(6);
+        $builder->startObject(8);
         self::addDETECT_OPTIONS($builder, $DETECT_OPTIONS);
         self::addDETECT_REPORT($builder, $DETECT_REPORT);
         self::addCOMPARE_OPTIONS($builder, $COMPARE_OPTIONS);
         self::addCOMPARE_REPORT($builder, $COMPARE_REPORT);
         self::addSCORE_OPTIONS($builder, $SCORE_OPTIONS);
         self::addSCORE_REPORT($builder, $SCORE_REPORT);
+        self::addBEHAVIOR_OPTIONS($builder, $BEHAVIOR_OPTIONS);
+        self::addBEHAVIOR_REPORT($builder, $BEHAVIOR_REPORT);
         $o = $builder->endObject();
         return $o;
     }
@@ -167,6 +183,26 @@ class MDE extends Table
     public static function addSCORE_REPORT(FlatBufferBuilder $builder, $SCORE_REPORT)
     {
         $builder->addOffsetX(5, $SCORE_REPORT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addBEHAVIOR_OPTIONS(FlatBufferBuilder $builder, $BEHAVIOR_OPTIONS)
+    {
+        $builder->addOffsetX(6, $BEHAVIOR_OPTIONS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addBEHAVIOR_REPORT(FlatBufferBuilder $builder, $BEHAVIOR_REPORT)
+    {
+        $builder->addOffsetX(7, $BEHAVIOR_REPORT, 0);
     }
 
     /**

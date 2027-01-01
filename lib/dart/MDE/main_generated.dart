@@ -5,6 +5,7 @@ import 'dart:typed_data' show Uint8List;
 import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
+import '../CVR/main_generated.dart';
 import '../MNV/main_generated.dart';
 import '../PVN/main_generated.dart';
 
@@ -245,6 +246,50 @@ class _mdeEventDispositionReader extends fb.Reader<mdeEventDisposition> {
   @override
   mdeEventDisposition read(fb.BufferContext bc, int offset) =>
       mdeEventDisposition.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  Maneuver behaviour of an object, learned from its element sets and its
+///  $MNV history. Append new values only; never reorder or reuse values.
+enum mdeManeuverRegime {
+  UNSPECIFIED(0),
+  PASSIVE(1),
+  PERIODIC_CADENCE(2),
+  DEADBAND_BOX(3),
+  CONTINUOUS_LOW_THRUST(4),
+  STOCHASTIC_ACTIVE(5);
+
+  final int value;
+  const mdeManeuverRegime(this.value);
+
+  factory mdeManeuverRegime.fromValue(int value) {
+    switch (value) {
+      case 0: return mdeManeuverRegime.UNSPECIFIED;
+      case 1: return mdeManeuverRegime.PASSIVE;
+      case 2: return mdeManeuverRegime.PERIODIC_CADENCE;
+      case 3: return mdeManeuverRegime.DEADBAND_BOX;
+      case 4: return mdeManeuverRegime.CONTINUOUS_LOW_THRUST;
+      case 5: return mdeManeuverRegime.STOCHASTIC_ACTIVE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static mdeManeuverRegime? _createOrNull(int? value) =>
+      value == null ? null : mdeManeuverRegime.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<mdeManeuverRegime> reader = _mdeManeuverRegimeReader();
+}
+
+class _mdeManeuverRegimeReader extends fb.Reader<mdeManeuverRegime> {
+  const _mdeManeuverRegimeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  mdeManeuverRegime read(fb.BufferContext bc, int offset) =>
+      mdeManeuverRegime.fromValue(const fb.Uint8Reader().read(bc, offset));
 }
 
 ///  Detection settings. Every field has its default.
@@ -4204,6 +4249,711 @@ class MDEScoreReportObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Settings of fitting behaviour models and predicting burns from them.
+class MDEBehaviorOptions {
+  MDEBehaviorOptions._(this._bc, this._bcOffset);
+  factory MDEBehaviorOptions(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<MDEBehaviorOptions> reader = _MDEBehaviorOptionsReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Nothing later than this is used in a fit, Unix ms; 0 = all input.
+  int get FIT_EPOCH_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get fitEpochMs => FIT_EPOCH_MS;
+  ///  Window of the predicted $MNV records, Unix ms; both 0 = fit only.
+  int get PREDICT_FROM_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  int get predictFromMs => PREDICT_FROM_MS;
+  int get PREDICT_TO_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 8, 0);
+  int get predictToMs => PREDICT_TO_MS;
+
+  @override
+  String toString() {
+    return 'MDEBehaviorOptions{fitEpochMs: ${fitEpochMs}, predictFromMs: ${predictFromMs}, predictToMs: ${predictToMs}}';
+  }
+}
+
+class _MDEBehaviorOptionsReader extends fb.TableReader<MDEBehaviorOptions> {
+  const _MDEBehaviorOptionsReader();
+
+  @override
+  MDEBehaviorOptions createObject(fb.BufferContext bc, int offset) =>
+    MDEBehaviorOptions._(bc, offset);
+}
+
+class MDEBehaviorOptionsBuilder {
+  MDEBehaviorOptionsBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(3);
+  }
+
+  int addFitEpochMs(int? FIT_EPOCH_MS) {
+    fbBuilder.addInt64(0, FIT_EPOCH_MS);
+    return fbBuilder.offset;
+  }
+  int addPredictFromMs(int? PREDICT_FROM_MS) {
+    fbBuilder.addInt64(1, PREDICT_FROM_MS);
+    return fbBuilder.offset;
+  }
+  int addPredictToMs(int? PREDICT_TO_MS) {
+    fbBuilder.addInt64(2, PREDICT_TO_MS);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class MDEBehaviorOptionsObjectBuilder extends fb.ObjectBuilder {
+  final int? _FIT_EPOCH_MS;
+  final int? _PREDICT_FROM_MS;
+  final int? _PREDICT_TO_MS;
+
+  MDEBehaviorOptionsObjectBuilder({
+    int? FIT_EPOCH_MS,
+    int? fitEpochMs,
+    int? PREDICT_FROM_MS,
+    int? predictFromMs,
+    int? PREDICT_TO_MS,
+    int? predictToMs,
+  })
+      : _FIT_EPOCH_MS = fitEpochMs ?? FIT_EPOCH_MS,
+        _PREDICT_FROM_MS = predictFromMs ?? PREDICT_FROM_MS,
+        _PREDICT_TO_MS = predictToMs ?? PREDICT_TO_MS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(3);
+    fbBuilder.addInt64(0, _FIT_EPOCH_MS);
+    fbBuilder.addInt64(1, _PREDICT_FROM_MS);
+    fbBuilder.addInt64(2, _PREDICT_TO_MS);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  The compressed maneuver and station-keeping model of one object. A field
+///  that does not apply to REGIME is left at its default (NaN or 0).
+class MDEBehaviorModel {
+  MDEBehaviorModel._(this._bc, this._bcOffset);
+  factory MDEBehaviorModel(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<MDEBehaviorModel> reader = _MDEBehaviorModelReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  int get NORAD_CAT_ID => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get noradCatId => NORAD_CAT_ID;
+  ///  International designator, when NORAD_CAT_ID does not identify the object.
+  String? get OBJECT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get objectId => OBJECT_ID;
+  ///  Causal cutoff of the fit, Unix ms.
+  int get FIT_EPOCH_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 8, 0);
+  int get fitEpochMs => FIT_EPOCH_MS;
+  ///  History the fit used, Unix ms; HISTORY_STOP_MS <= FIT_EPOCH_MS.
+  int get HISTORY_START_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 10, 0);
+  int get historyStartMs => HISTORY_START_MS;
+  int get HISTORY_STOP_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 12, 0);
+  int get historyStopMs => HISTORY_STOP_MS;
+  ///  Distinct element sets in the history.
+  int get HISTORY_SETS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 14, 0);
+  int get historySets => HISTORY_SETS;
+  ///  Burns detected in the history.
+  int get DETECTED_BURNS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 16, 0);
+  int get detectedBurns => DETECTED_BURNS;
+  mdeManeuverRegime get REGIME => mdeManeuverRegime.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 18, 0));
+  ///  Confidence of REGIME, 0 to 1; NaN = not stated.
+  double get CONFIDENCE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  ///  Semi-major axis control box, km.
+  double get SMA_LOW_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get smaLowKm => SMA_LOW_KM;
+  double get SMA_HIGH_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
+  double get smaHighKm => SMA_HIGH_KM;
+  ///  Nominal semi-major axis decay rate between burns, km/day, negative for decay.
+  double get SMA_RATE_KM_PER_DAY => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 26, double.nan);
+  double get smaRateKmPerDay => SMA_RATE_KM_PER_DAY;
+  ///  Longitude box, degrees east in [-180, 180). LON_MIN_DEG above LON_MAX_DEG
+  ///  is a box across the antimeridian.
+  double get LON_MIN_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 28, double.nan);
+  double get lonMinDeg => LON_MIN_DEG;
+  double get LON_MAX_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 30, double.nan);
+  double get lonMaxDeg => LON_MAX_DEG;
+  ///  Nominal longitude drift rate inside a GEO box, deg/day (east positive). NaN when not stated.
+  double get LON_RATE_DEG_PER_DAY => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 32, double.nan);
+  double get lonRateDegPerDay => LON_RATE_DEG_PER_DAY;
+  ///  Upper limit of inclination, degrees.
+  double get INCLINATION_MAX_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 34, double.nan);
+  double get inclinationMaxDeg => INCLINATION_MAX_DEG;
+  ///  Upper limit of eccentricity.
+  double get ECCENTRICITY_MAX => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 36, double.nan);
+  double get eccentricityMax => ECCENTRICITY_MAX;
+  ///  Period between burns and its 1-sigma, days.
+  double get PERIOD_DAYS => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 38, double.nan);
+  double get periodDays => PERIOD_DAYS;
+  double get PERIOD_SIGMA_DAYS => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 40, double.nan);
+  double get periodSigmaDays => PERIOD_SIGMA_DAYS;
+  ///  Epoch the period is counted from, Unix ms; 0 = not stated.
+  int get PHASE_EPOCH_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 42, 0);
+  int get phaseEpochMs => PHASE_EPOCH_MS;
+  ///  Latest detected burn, Unix ms; 0 = none.
+  int get LAST_BURN_EPOCH_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 44, 0);
+  int get lastBurnEpochMs => LAST_BURN_EPOCH_MS;
+  ///  Weibull renewal law of the time t in days since the last burn:
+  ///  P(no burn by t) = exp(-(HAZARD_RATE_PER_DAY * t) ^ HAZARD_SHAPE).
+  ///  HAZARD_RATE_PER_DAY is the inverse of the Weibull scale; with
+  ///  HAZARD_SHAPE 1 it is the constant hazard.
+  double get HAZARD_SHAPE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 46, double.nan);
+  double get hazardShape => HAZARD_SHAPE;
+  double get HAZARD_RATE_PER_DAY => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 48, double.nan);
+  double get hazardRatePerDay => HAZARD_RATE_PER_DAY;
+  ///  Mean and 1-sigma of burn delta-v, m/s, along the $MNV U, V and W axes.
+  double get MEAN_DV_U_M_S => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 50, double.nan);
+  double get meanDvUMS => MEAN_DV_U_M_S;
+  double get MEAN_DV_V_M_S => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 52, double.nan);
+  double get meanDvVMS => MEAN_DV_V_M_S;
+  double get MEAN_DV_W_M_S => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 54, double.nan);
+  double get meanDvWMS => MEAN_DV_W_M_S;
+  double get SIGMA_DV_U_M_S => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 56, double.nan);
+  double get sigmaDvUMS => SIGMA_DV_U_M_S;
+  double get SIGMA_DV_V_M_S => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 58, double.nan);
+  double get sigmaDvVMS => SIGMA_DV_V_M_S;
+  double get SIGMA_DV_W_M_S => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 60, double.nan);
+  double get sigmaDvWMS => SIGMA_DV_W_M_S;
+  ///  Mean burn duration, s.
+  double get MEAN_DURATION_S => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 62, double.nan);
+  double get meanDurationS => MEAN_DURATION_S;
+  maneuverCharacterization get TYPICAL_CHARACTERIZATION => maneuverCharacterization.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 64, 9));
+  maneuverCharacterization get typicalCharacterization => TYPICAL_CHARACTERIZATION;
+  ///  Continuous low thrust: mean and 1-sigma in-track acceleration, m/s**2.
+  double get MEAN_IN_TRACK_ACCEL_M_S2 => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 66, double.nan);
+  double get meanInTrackAccelMS2 => MEAN_IN_TRACK_ACCEL_M_S2;
+  double get SIGMA_IN_TRACK_ACCEL_M_S2 => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 68, double.nan);
+  double get sigmaInTrackAccelMS2 => SIGMA_IN_TRACK_ACCEL_M_S2;
+  ///  White in-track acceleration process noise spectral density, m**2/s**3.
+  double get IN_TRACK_SPECTRAL_DENSITY_M2_S3 => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 70, double.nan);
+  double get inTrackSpectralDensityM2S3 => IN_TRACK_SPECTRAL_DENSITY_M2_S3;
+  ///  Per-satellite empirical error-size scale factors along R, I, C (dimensionless; 1.0 = nominal). NaN when not stated.
+  double get OWN_ERROR_SCALE_R => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 72, double.nan);
+  double get ownErrorScaleR => OWN_ERROR_SCALE_R;
+  double get OWN_ERROR_SCALE_I => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 74, double.nan);
+  double get ownErrorScaleI => OWN_ERROR_SCALE_I;
+  double get OWN_ERROR_SCALE_C => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 76, double.nan);
+  double get ownErrorScaleC => OWN_ERROR_SCALE_C;
+  ///  Maneuver tail of the object's covariance: MIXTURE_COMPONENTS and its
+  ///  calibration evidence. Absent: none stated.
+  CVR? get TAIL_REALISM => CVR.reader.vTableGetNullable(_bc, _bcOffset, 78);
+  CVR? get tailRealism => TAIL_REALISM;
+
+  @override
+  String toString() {
+    return 'MDEBehaviorModel{noradCatId: ${noradCatId}, objectId: ${objectId}, fitEpochMs: ${fitEpochMs}, historyStartMs: ${historyStartMs}, historyStopMs: ${historyStopMs}, historySets: ${historySets}, detectedBurns: ${detectedBurns}, REGIME: ${REGIME}, CONFIDENCE: ${CONFIDENCE}, smaLowKm: ${smaLowKm}, smaHighKm: ${smaHighKm}, smaRateKmPerDay: ${smaRateKmPerDay}, lonMinDeg: ${lonMinDeg}, lonMaxDeg: ${lonMaxDeg}, lonRateDegPerDay: ${lonRateDegPerDay}, inclinationMaxDeg: ${inclinationMaxDeg}, eccentricityMax: ${eccentricityMax}, periodDays: ${periodDays}, periodSigmaDays: ${periodSigmaDays}, phaseEpochMs: ${phaseEpochMs}, lastBurnEpochMs: ${lastBurnEpochMs}, hazardShape: ${hazardShape}, hazardRatePerDay: ${hazardRatePerDay}, meanDvUMS: ${meanDvUMS}, meanDvVMS: ${meanDvVMS}, meanDvWMS: ${meanDvWMS}, sigmaDvUMS: ${sigmaDvUMS}, sigmaDvVMS: ${sigmaDvVMS}, sigmaDvWMS: ${sigmaDvWMS}, meanDurationS: ${meanDurationS}, typicalCharacterization: ${typicalCharacterization}, meanInTrackAccelMS2: ${meanInTrackAccelMS2}, sigmaInTrackAccelMS2: ${sigmaInTrackAccelMS2}, inTrackSpectralDensityM2S3: ${inTrackSpectralDensityM2S3}, ownErrorScaleR: ${ownErrorScaleR}, ownErrorScaleI: ${ownErrorScaleI}, ownErrorScaleC: ${ownErrorScaleC}, tailRealism: ${tailRealism}}';
+  }
+}
+
+class _MDEBehaviorModelReader extends fb.TableReader<MDEBehaviorModel> {
+  const _MDEBehaviorModelReader();
+
+  @override
+  MDEBehaviorModel createObject(fb.BufferContext bc, int offset) =>
+    MDEBehaviorModel._(bc, offset);
+}
+
+class MDEBehaviorModelBuilder {
+  MDEBehaviorModelBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(38);
+  }
+
+  int addNoradCatId(int? NORAD_CAT_ID) {
+    fbBuilder.addUint32(0, NORAD_CAT_ID);
+    return fbBuilder.offset;
+  }
+  int addObjectIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addFitEpochMs(int? FIT_EPOCH_MS) {
+    fbBuilder.addInt64(2, FIT_EPOCH_MS);
+    return fbBuilder.offset;
+  }
+  int addHistoryStartMs(int? HISTORY_START_MS) {
+    fbBuilder.addInt64(3, HISTORY_START_MS);
+    return fbBuilder.offset;
+  }
+  int addHistoryStopMs(int? HISTORY_STOP_MS) {
+    fbBuilder.addInt64(4, HISTORY_STOP_MS);
+    return fbBuilder.offset;
+  }
+  int addHistorySets(int? HISTORY_SETS) {
+    fbBuilder.addUint32(5, HISTORY_SETS);
+    return fbBuilder.offset;
+  }
+  int addDetectedBurns(int? DETECTED_BURNS) {
+    fbBuilder.addUint32(6, DETECTED_BURNS);
+    return fbBuilder.offset;
+  }
+  int addRegime(mdeManeuverRegime? REGIME) {
+    fbBuilder.addUint8(7, REGIME?.value);
+    return fbBuilder.offset;
+  }
+  int addConfidence(double? CONFIDENCE) {
+    fbBuilder.addFloat32(8, CONFIDENCE);
+    return fbBuilder.offset;
+  }
+  int addSmaLowKm(double? SMA_LOW_KM) {
+    fbBuilder.addFloat64(9, SMA_LOW_KM);
+    return fbBuilder.offset;
+  }
+  int addSmaHighKm(double? SMA_HIGH_KM) {
+    fbBuilder.addFloat64(10, SMA_HIGH_KM);
+    return fbBuilder.offset;
+  }
+  int addSmaRateKmPerDay(double? SMA_RATE_KM_PER_DAY) {
+    fbBuilder.addFloat32(11, SMA_RATE_KM_PER_DAY);
+    return fbBuilder.offset;
+  }
+  int addLonMinDeg(double? LON_MIN_DEG) {
+    fbBuilder.addFloat32(12, LON_MIN_DEG);
+    return fbBuilder.offset;
+  }
+  int addLonMaxDeg(double? LON_MAX_DEG) {
+    fbBuilder.addFloat32(13, LON_MAX_DEG);
+    return fbBuilder.offset;
+  }
+  int addLonRateDegPerDay(double? LON_RATE_DEG_PER_DAY) {
+    fbBuilder.addFloat32(14, LON_RATE_DEG_PER_DAY);
+    return fbBuilder.offset;
+  }
+  int addInclinationMaxDeg(double? INCLINATION_MAX_DEG) {
+    fbBuilder.addFloat32(15, INCLINATION_MAX_DEG);
+    return fbBuilder.offset;
+  }
+  int addEccentricityMax(double? ECCENTRICITY_MAX) {
+    fbBuilder.addFloat32(16, ECCENTRICITY_MAX);
+    return fbBuilder.offset;
+  }
+  int addPeriodDays(double? PERIOD_DAYS) {
+    fbBuilder.addFloat32(17, PERIOD_DAYS);
+    return fbBuilder.offset;
+  }
+  int addPeriodSigmaDays(double? PERIOD_SIGMA_DAYS) {
+    fbBuilder.addFloat32(18, PERIOD_SIGMA_DAYS);
+    return fbBuilder.offset;
+  }
+  int addPhaseEpochMs(int? PHASE_EPOCH_MS) {
+    fbBuilder.addInt64(19, PHASE_EPOCH_MS);
+    return fbBuilder.offset;
+  }
+  int addLastBurnEpochMs(int? LAST_BURN_EPOCH_MS) {
+    fbBuilder.addInt64(20, LAST_BURN_EPOCH_MS);
+    return fbBuilder.offset;
+  }
+  int addHazardShape(double? HAZARD_SHAPE) {
+    fbBuilder.addFloat32(21, HAZARD_SHAPE);
+    return fbBuilder.offset;
+  }
+  int addHazardRatePerDay(double? HAZARD_RATE_PER_DAY) {
+    fbBuilder.addFloat32(22, HAZARD_RATE_PER_DAY);
+    return fbBuilder.offset;
+  }
+  int addMeanDvUMS(double? MEAN_DV_U_M_S) {
+    fbBuilder.addFloat32(23, MEAN_DV_U_M_S);
+    return fbBuilder.offset;
+  }
+  int addMeanDvVMS(double? MEAN_DV_V_M_S) {
+    fbBuilder.addFloat32(24, MEAN_DV_V_M_S);
+    return fbBuilder.offset;
+  }
+  int addMeanDvWMS(double? MEAN_DV_W_M_S) {
+    fbBuilder.addFloat32(25, MEAN_DV_W_M_S);
+    return fbBuilder.offset;
+  }
+  int addSigmaDvUMS(double? SIGMA_DV_U_M_S) {
+    fbBuilder.addFloat32(26, SIGMA_DV_U_M_S);
+    return fbBuilder.offset;
+  }
+  int addSigmaDvVMS(double? SIGMA_DV_V_M_S) {
+    fbBuilder.addFloat32(27, SIGMA_DV_V_M_S);
+    return fbBuilder.offset;
+  }
+  int addSigmaDvWMS(double? SIGMA_DV_W_M_S) {
+    fbBuilder.addFloat32(28, SIGMA_DV_W_M_S);
+    return fbBuilder.offset;
+  }
+  int addMeanDurationS(double? MEAN_DURATION_S) {
+    fbBuilder.addFloat32(29, MEAN_DURATION_S);
+    return fbBuilder.offset;
+  }
+  int addTypicalCharacterization(maneuverCharacterization? TYPICAL_CHARACTERIZATION) {
+    fbBuilder.addInt8(30, TYPICAL_CHARACTERIZATION?.value);
+    return fbBuilder.offset;
+  }
+  int addMeanInTrackAccelMS2(double? MEAN_IN_TRACK_ACCEL_M_S2) {
+    fbBuilder.addFloat32(31, MEAN_IN_TRACK_ACCEL_M_S2);
+    return fbBuilder.offset;
+  }
+  int addSigmaInTrackAccelMS2(double? SIGMA_IN_TRACK_ACCEL_M_S2) {
+    fbBuilder.addFloat32(32, SIGMA_IN_TRACK_ACCEL_M_S2);
+    return fbBuilder.offset;
+  }
+  int addInTrackSpectralDensityM2S3(double? IN_TRACK_SPECTRAL_DENSITY_M2_S3) {
+    fbBuilder.addFloat32(33, IN_TRACK_SPECTRAL_DENSITY_M2_S3);
+    return fbBuilder.offset;
+  }
+  int addOwnErrorScaleR(double? OWN_ERROR_SCALE_R) {
+    fbBuilder.addFloat32(34, OWN_ERROR_SCALE_R);
+    return fbBuilder.offset;
+  }
+  int addOwnErrorScaleI(double? OWN_ERROR_SCALE_I) {
+    fbBuilder.addFloat32(35, OWN_ERROR_SCALE_I);
+    return fbBuilder.offset;
+  }
+  int addOwnErrorScaleC(double? OWN_ERROR_SCALE_C) {
+    fbBuilder.addFloat32(36, OWN_ERROR_SCALE_C);
+    return fbBuilder.offset;
+  }
+  int addTailRealismOffset(int? offset) {
+    fbBuilder.addOffset(37, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class MDEBehaviorModelObjectBuilder extends fb.ObjectBuilder {
+  final int? _NORAD_CAT_ID;
+  final String? _OBJECT_ID;
+  final int? _FIT_EPOCH_MS;
+  final int? _HISTORY_START_MS;
+  final int? _HISTORY_STOP_MS;
+  final int? _HISTORY_SETS;
+  final int? _DETECTED_BURNS;
+  final mdeManeuverRegime? _REGIME;
+  final double? _CONFIDENCE;
+  final double? _SMA_LOW_KM;
+  final double? _SMA_HIGH_KM;
+  final double? _SMA_RATE_KM_PER_DAY;
+  final double? _LON_MIN_DEG;
+  final double? _LON_MAX_DEG;
+  final double? _LON_RATE_DEG_PER_DAY;
+  final double? _INCLINATION_MAX_DEG;
+  final double? _ECCENTRICITY_MAX;
+  final double? _PERIOD_DAYS;
+  final double? _PERIOD_SIGMA_DAYS;
+  final int? _PHASE_EPOCH_MS;
+  final int? _LAST_BURN_EPOCH_MS;
+  final double? _HAZARD_SHAPE;
+  final double? _HAZARD_RATE_PER_DAY;
+  final double? _MEAN_DV_U_M_S;
+  final double? _MEAN_DV_V_M_S;
+  final double? _MEAN_DV_W_M_S;
+  final double? _SIGMA_DV_U_M_S;
+  final double? _SIGMA_DV_V_M_S;
+  final double? _SIGMA_DV_W_M_S;
+  final double? _MEAN_DURATION_S;
+  final maneuverCharacterization? _TYPICAL_CHARACTERIZATION;
+  final double? _MEAN_IN_TRACK_ACCEL_M_S2;
+  final double? _SIGMA_IN_TRACK_ACCEL_M_S2;
+  final double? _IN_TRACK_SPECTRAL_DENSITY_M2_S3;
+  final double? _OWN_ERROR_SCALE_R;
+  final double? _OWN_ERROR_SCALE_I;
+  final double? _OWN_ERROR_SCALE_C;
+  final CVRObjectBuilder? _TAIL_REALISM;
+
+  MDEBehaviorModelObjectBuilder({
+    int? NORAD_CAT_ID,
+    int? noradCatId,
+    String? OBJECT_ID,
+    String? objectId,
+    int? FIT_EPOCH_MS,
+    int? fitEpochMs,
+    int? HISTORY_START_MS,
+    int? historyStartMs,
+    int? HISTORY_STOP_MS,
+    int? historyStopMs,
+    int? HISTORY_SETS,
+    int? historySets,
+    int? DETECTED_BURNS,
+    int? detectedBurns,
+    mdeManeuverRegime? REGIME,
+    double? CONFIDENCE,
+    double? SMA_LOW_KM,
+    double? smaLowKm,
+    double? SMA_HIGH_KM,
+    double? smaHighKm,
+    double? SMA_RATE_KM_PER_DAY,
+    double? smaRateKmPerDay,
+    double? LON_MIN_DEG,
+    double? lonMinDeg,
+    double? LON_MAX_DEG,
+    double? lonMaxDeg,
+    double? LON_RATE_DEG_PER_DAY,
+    double? lonRateDegPerDay,
+    double? INCLINATION_MAX_DEG,
+    double? inclinationMaxDeg,
+    double? ECCENTRICITY_MAX,
+    double? eccentricityMax,
+    double? PERIOD_DAYS,
+    double? periodDays,
+    double? PERIOD_SIGMA_DAYS,
+    double? periodSigmaDays,
+    int? PHASE_EPOCH_MS,
+    int? phaseEpochMs,
+    int? LAST_BURN_EPOCH_MS,
+    int? lastBurnEpochMs,
+    double? HAZARD_SHAPE,
+    double? hazardShape,
+    double? HAZARD_RATE_PER_DAY,
+    double? hazardRatePerDay,
+    double? MEAN_DV_U_M_S,
+    double? meanDvUMS,
+    double? MEAN_DV_V_M_S,
+    double? meanDvVMS,
+    double? MEAN_DV_W_M_S,
+    double? meanDvWMS,
+    double? SIGMA_DV_U_M_S,
+    double? sigmaDvUMS,
+    double? SIGMA_DV_V_M_S,
+    double? sigmaDvVMS,
+    double? SIGMA_DV_W_M_S,
+    double? sigmaDvWMS,
+    double? MEAN_DURATION_S,
+    double? meanDurationS,
+    maneuverCharacterization? TYPICAL_CHARACTERIZATION,
+    maneuverCharacterization? typicalCharacterization,
+    double? MEAN_IN_TRACK_ACCEL_M_S2,
+    double? meanInTrackAccelMS2,
+    double? SIGMA_IN_TRACK_ACCEL_M_S2,
+    double? sigmaInTrackAccelMS2,
+    double? IN_TRACK_SPECTRAL_DENSITY_M2_S3,
+    double? inTrackSpectralDensityM2S3,
+    double? OWN_ERROR_SCALE_R,
+    double? ownErrorScaleR,
+    double? OWN_ERROR_SCALE_I,
+    double? ownErrorScaleI,
+    double? OWN_ERROR_SCALE_C,
+    double? ownErrorScaleC,
+    CVRObjectBuilder? TAIL_REALISM,
+    CVRObjectBuilder? tailRealism,
+  })
+      : _NORAD_CAT_ID = noradCatId ?? NORAD_CAT_ID,
+        _OBJECT_ID = objectId ?? OBJECT_ID,
+        _FIT_EPOCH_MS = fitEpochMs ?? FIT_EPOCH_MS,
+        _HISTORY_START_MS = historyStartMs ?? HISTORY_START_MS,
+        _HISTORY_STOP_MS = historyStopMs ?? HISTORY_STOP_MS,
+        _HISTORY_SETS = historySets ?? HISTORY_SETS,
+        _DETECTED_BURNS = detectedBurns ?? DETECTED_BURNS,
+        _REGIME = REGIME,
+        _CONFIDENCE = CONFIDENCE,
+        _SMA_LOW_KM = smaLowKm ?? SMA_LOW_KM,
+        _SMA_HIGH_KM = smaHighKm ?? SMA_HIGH_KM,
+        _SMA_RATE_KM_PER_DAY = smaRateKmPerDay ?? SMA_RATE_KM_PER_DAY,
+        _LON_MIN_DEG = lonMinDeg ?? LON_MIN_DEG,
+        _LON_MAX_DEG = lonMaxDeg ?? LON_MAX_DEG,
+        _LON_RATE_DEG_PER_DAY = lonRateDegPerDay ?? LON_RATE_DEG_PER_DAY,
+        _INCLINATION_MAX_DEG = inclinationMaxDeg ?? INCLINATION_MAX_DEG,
+        _ECCENTRICITY_MAX = eccentricityMax ?? ECCENTRICITY_MAX,
+        _PERIOD_DAYS = periodDays ?? PERIOD_DAYS,
+        _PERIOD_SIGMA_DAYS = periodSigmaDays ?? PERIOD_SIGMA_DAYS,
+        _PHASE_EPOCH_MS = phaseEpochMs ?? PHASE_EPOCH_MS,
+        _LAST_BURN_EPOCH_MS = lastBurnEpochMs ?? LAST_BURN_EPOCH_MS,
+        _HAZARD_SHAPE = hazardShape ?? HAZARD_SHAPE,
+        _HAZARD_RATE_PER_DAY = hazardRatePerDay ?? HAZARD_RATE_PER_DAY,
+        _MEAN_DV_U_M_S = meanDvUMS ?? MEAN_DV_U_M_S,
+        _MEAN_DV_V_M_S = meanDvVMS ?? MEAN_DV_V_M_S,
+        _MEAN_DV_W_M_S = meanDvWMS ?? MEAN_DV_W_M_S,
+        _SIGMA_DV_U_M_S = sigmaDvUMS ?? SIGMA_DV_U_M_S,
+        _SIGMA_DV_V_M_S = sigmaDvVMS ?? SIGMA_DV_V_M_S,
+        _SIGMA_DV_W_M_S = sigmaDvWMS ?? SIGMA_DV_W_M_S,
+        _MEAN_DURATION_S = meanDurationS ?? MEAN_DURATION_S,
+        _TYPICAL_CHARACTERIZATION = typicalCharacterization ?? TYPICAL_CHARACTERIZATION,
+        _MEAN_IN_TRACK_ACCEL_M_S2 = meanInTrackAccelMS2 ?? MEAN_IN_TRACK_ACCEL_M_S2,
+        _SIGMA_IN_TRACK_ACCEL_M_S2 = sigmaInTrackAccelMS2 ?? SIGMA_IN_TRACK_ACCEL_M_S2,
+        _IN_TRACK_SPECTRAL_DENSITY_M2_S3 = inTrackSpectralDensityM2S3 ?? IN_TRACK_SPECTRAL_DENSITY_M2_S3,
+        _OWN_ERROR_SCALE_R = ownErrorScaleR ?? OWN_ERROR_SCALE_R,
+        _OWN_ERROR_SCALE_I = ownErrorScaleI ?? OWN_ERROR_SCALE_I,
+        _OWN_ERROR_SCALE_C = ownErrorScaleC ?? OWN_ERROR_SCALE_C,
+        _TAIL_REALISM = tailRealism ?? TAIL_REALISM;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? OBJECT_IDOffset = _OBJECT_ID == null ? null
+        : fbBuilder.writeString(_OBJECT_ID!);
+    final int? TAIL_REALISMOffset = _TAIL_REALISM?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(38);
+    fbBuilder.addUint32(0, _NORAD_CAT_ID);
+    fbBuilder.addOffset(1, OBJECT_IDOffset);
+    fbBuilder.addInt64(2, _FIT_EPOCH_MS);
+    fbBuilder.addInt64(3, _HISTORY_START_MS);
+    fbBuilder.addInt64(4, _HISTORY_STOP_MS);
+    fbBuilder.addUint32(5, _HISTORY_SETS);
+    fbBuilder.addUint32(6, _DETECTED_BURNS);
+    fbBuilder.addUint8(7, _REGIME?.value);
+    fbBuilder.addFloat32(8, _CONFIDENCE);
+    fbBuilder.addFloat64(9, _SMA_LOW_KM);
+    fbBuilder.addFloat64(10, _SMA_HIGH_KM);
+    fbBuilder.addFloat32(11, _SMA_RATE_KM_PER_DAY);
+    fbBuilder.addFloat32(12, _LON_MIN_DEG);
+    fbBuilder.addFloat32(13, _LON_MAX_DEG);
+    fbBuilder.addFloat32(14, _LON_RATE_DEG_PER_DAY);
+    fbBuilder.addFloat32(15, _INCLINATION_MAX_DEG);
+    fbBuilder.addFloat32(16, _ECCENTRICITY_MAX);
+    fbBuilder.addFloat32(17, _PERIOD_DAYS);
+    fbBuilder.addFloat32(18, _PERIOD_SIGMA_DAYS);
+    fbBuilder.addInt64(19, _PHASE_EPOCH_MS);
+    fbBuilder.addInt64(20, _LAST_BURN_EPOCH_MS);
+    fbBuilder.addFloat32(21, _HAZARD_SHAPE);
+    fbBuilder.addFloat32(22, _HAZARD_RATE_PER_DAY);
+    fbBuilder.addFloat32(23, _MEAN_DV_U_M_S);
+    fbBuilder.addFloat32(24, _MEAN_DV_V_M_S);
+    fbBuilder.addFloat32(25, _MEAN_DV_W_M_S);
+    fbBuilder.addFloat32(26, _SIGMA_DV_U_M_S);
+    fbBuilder.addFloat32(27, _SIGMA_DV_V_M_S);
+    fbBuilder.addFloat32(28, _SIGMA_DV_W_M_S);
+    fbBuilder.addFloat32(29, _MEAN_DURATION_S);
+    fbBuilder.addInt8(30, _TYPICAL_CHARACTERIZATION?.value);
+    fbBuilder.addFloat32(31, _MEAN_IN_TRACK_ACCEL_M_S2);
+    fbBuilder.addFloat32(32, _SIGMA_IN_TRACK_ACCEL_M_S2);
+    fbBuilder.addFloat32(33, _IN_TRACK_SPECTRAL_DENSITY_M2_S3);
+    fbBuilder.addFloat32(34, _OWN_ERROR_SCALE_R);
+    fbBuilder.addFloat32(35, _OWN_ERROR_SCALE_I);
+    fbBuilder.addFloat32(36, _OWN_ERROR_SCALE_C);
+    fbBuilder.addOffset(37, TAIL_REALISMOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Behaviour models of a set of objects.
+class MDEBehaviorReport {
+  MDEBehaviorReport._(this._bc, this._bcOffset);
+  factory MDEBehaviorReport(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<MDEBehaviorReport> reader = _MDEBehaviorReportReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Identifier of the fit (estimator and configuration).
+  String? get MODEL_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get modelId => MODEL_ID;
+  ///  Source data and its terms.
+  PVN? get PROVENANCE => PVN.reader.vTableGetNullable(_bc, _bcOffset, 6);
+  List<MDEBehaviorModel>? get MODELS => const fb.ListReader<MDEBehaviorModel>(MDEBehaviorModel.reader).vTableGetNullable(_bc, _bcOffset, 8);
+
+  @override
+  String toString() {
+    return 'MDEBehaviorReport{modelId: ${modelId}, PROVENANCE: ${PROVENANCE}, MODELS: ${MODELS}}';
+  }
+}
+
+class _MDEBehaviorReportReader extends fb.TableReader<MDEBehaviorReport> {
+  const _MDEBehaviorReportReader();
+
+  @override
+  MDEBehaviorReport createObject(fb.BufferContext bc, int offset) =>
+    MDEBehaviorReport._(bc, offset);
+}
+
+class MDEBehaviorReportBuilder {
+  MDEBehaviorReportBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(3);
+  }
+
+  int addModelIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addProvenanceOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addModelsOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class MDEBehaviorReportObjectBuilder extends fb.ObjectBuilder {
+  final String? _MODEL_ID;
+  final PVNObjectBuilder? _PROVENANCE;
+  final List<MDEBehaviorModelObjectBuilder>? _MODELS;
+
+  MDEBehaviorReportObjectBuilder({
+    String? MODEL_ID,
+    String? modelId,
+    PVNObjectBuilder? PROVENANCE,
+    List<MDEBehaviorModelObjectBuilder>? MODELS,
+  })
+      : _MODEL_ID = modelId ?? MODEL_ID,
+        _PROVENANCE = PROVENANCE,
+        _MODELS = MODELS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? MODEL_IDOffset = _MODEL_ID == null ? null
+        : fbBuilder.writeString(_MODEL_ID!);
+    final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
+    final int? MODELSOffset = _MODELS == null ? null
+        : fbBuilder.writeList(_MODELS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(3);
+    fbBuilder.addOffset(0, MODEL_IDOffset);
+    fbBuilder.addOffset(1, PROVENANCEOffset);
+    fbBuilder.addOffset(2, MODELSOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Maneuver Detection Evidence - exactly one arm is set.
 class MDE {
   MDE._(this._bc, this._bcOffset);
@@ -4229,10 +4979,14 @@ class MDE {
   MDEScoreOptions? get scoreOptions => SCORE_OPTIONS;
   MDEScoreReport? get SCORE_REPORT => MDEScoreReport.reader.vTableGetNullable(_bc, _bcOffset, 14);
   MDEScoreReport? get scoreReport => SCORE_REPORT;
+  MDEBehaviorOptions? get BEHAVIOR_OPTIONS => MDEBehaviorOptions.reader.vTableGetNullable(_bc, _bcOffset, 16);
+  MDEBehaviorOptions? get behaviorOptions => BEHAVIOR_OPTIONS;
+  MDEBehaviorReport? get BEHAVIOR_REPORT => MDEBehaviorReport.reader.vTableGetNullable(_bc, _bcOffset, 18);
+  MDEBehaviorReport? get behaviorReport => BEHAVIOR_REPORT;
 
   @override
   String toString() {
-    return 'MDE{detectOptions: ${detectOptions}, detectReport: ${detectReport}, compareOptions: ${compareOptions}, compareReport: ${compareReport}, scoreOptions: ${scoreOptions}, scoreReport: ${scoreReport}}';
+    return 'MDE{detectOptions: ${detectOptions}, detectReport: ${detectReport}, compareOptions: ${compareOptions}, compareReport: ${compareReport}, scoreOptions: ${scoreOptions}, scoreReport: ${scoreReport}, behaviorOptions: ${behaviorOptions}, behaviorReport: ${behaviorReport}}';
   }
 }
 
@@ -4250,7 +5004,7 @@ class MDEBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(6);
+    fbBuilder.startTable(8);
   }
 
   int addDetectOptionsOffset(int? offset) {
@@ -4277,6 +5031,14 @@ class MDEBuilder {
     fbBuilder.addOffset(5, offset);
     return fbBuilder.offset;
   }
+  int addBehaviorOptionsOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addBehaviorReportOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -4290,6 +5052,8 @@ class MDEObjectBuilder extends fb.ObjectBuilder {
   final MDECompareReportObjectBuilder? _COMPARE_REPORT;
   final MDEScoreOptionsObjectBuilder? _SCORE_OPTIONS;
   final MDEScoreReportObjectBuilder? _SCORE_REPORT;
+  final MDEBehaviorOptionsObjectBuilder? _BEHAVIOR_OPTIONS;
+  final MDEBehaviorReportObjectBuilder? _BEHAVIOR_REPORT;
 
   MDEObjectBuilder({
     MDEDetectOptionsObjectBuilder? DETECT_OPTIONS,
@@ -4304,13 +5068,19 @@ class MDEObjectBuilder extends fb.ObjectBuilder {
     MDEScoreOptionsObjectBuilder? scoreOptions,
     MDEScoreReportObjectBuilder? SCORE_REPORT,
     MDEScoreReportObjectBuilder? scoreReport,
+    MDEBehaviorOptionsObjectBuilder? BEHAVIOR_OPTIONS,
+    MDEBehaviorOptionsObjectBuilder? behaviorOptions,
+    MDEBehaviorReportObjectBuilder? BEHAVIOR_REPORT,
+    MDEBehaviorReportObjectBuilder? behaviorReport,
   })
       : _DETECT_OPTIONS = detectOptions ?? DETECT_OPTIONS,
         _DETECT_REPORT = detectReport ?? DETECT_REPORT,
         _COMPARE_OPTIONS = compareOptions ?? COMPARE_OPTIONS,
         _COMPARE_REPORT = compareReport ?? COMPARE_REPORT,
         _SCORE_OPTIONS = scoreOptions ?? SCORE_OPTIONS,
-        _SCORE_REPORT = scoreReport ?? SCORE_REPORT;
+        _SCORE_REPORT = scoreReport ?? SCORE_REPORT,
+        _BEHAVIOR_OPTIONS = behaviorOptions ?? BEHAVIOR_OPTIONS,
+        _BEHAVIOR_REPORT = behaviorReport ?? BEHAVIOR_REPORT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -4321,13 +5091,17 @@ class MDEObjectBuilder extends fb.ObjectBuilder {
     final int? COMPARE_REPORTOffset = _COMPARE_REPORT?.getOrCreateOffset(fbBuilder);
     final int? SCORE_OPTIONSOffset = _SCORE_OPTIONS?.getOrCreateOffset(fbBuilder);
     final int? SCORE_REPORTOffset = _SCORE_REPORT?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(6);
+    final int? BEHAVIOR_OPTIONSOffset = _BEHAVIOR_OPTIONS?.getOrCreateOffset(fbBuilder);
+    final int? BEHAVIOR_REPORTOffset = _BEHAVIOR_REPORT?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(8);
     fbBuilder.addOffset(0, DETECT_OPTIONSOffset);
     fbBuilder.addOffset(1, DETECT_REPORTOffset);
     fbBuilder.addOffset(2, COMPARE_OPTIONSOffset);
     fbBuilder.addOffset(3, COMPARE_REPORTOffset);
     fbBuilder.addOffset(4, SCORE_OPTIONSOffset);
     fbBuilder.addOffset(5, SCORE_REPORTOffset);
+    fbBuilder.addOffset(6, BEHAVIOR_OPTIONSOffset);
+    fbBuilder.addOffset(7, BEHAVIOR_REPORTOffset);
     return fbBuilder.endTable();
   }
 

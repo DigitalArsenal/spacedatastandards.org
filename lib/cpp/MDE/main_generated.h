@@ -13,6 +13,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+#include "../CVR/main_generated.h"
 #include "../MNV/main_generated.h"
 
 struct MDEDetectOptions;
@@ -80,6 +81,15 @@ struct MDEUnmatchedEventBuilder;
 
 struct MDEScoreReport;
 struct MDEScoreReportBuilder;
+
+struct MDEBehaviorOptions;
+struct MDEBehaviorOptionsBuilder;
+
+struct MDEBehaviorModel;
+struct MDEBehaviorModelBuilder;
+
+struct MDEBehaviorReport;
+struct MDEBehaviorReportBuilder;
 
 struct MDE;
 struct MDEBuilder;
@@ -333,6 +343,55 @@ inline const char *EnumNamemdeEventDisposition(mdeEventDisposition e) {
   if (::flatbuffers::IsOutRange(e, mdeEventDisposition_UNSPECIFIED, mdeEventDisposition_QUARANTINED_UNPHYSICAL)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesmdeEventDisposition()[index];
+}
+
+/// Maneuver behaviour of an object, learned from its element sets and its
+/// $MNV history. Append new values only; never reorder or reuse values.
+enum mdeManeuverRegime : uint8_t {
+  mdeManeuverRegime_UNSPECIFIED = 0,
+  /// No propulsive activity found: no predicted burns, no maneuver hazard.
+  mdeManeuverRegime_PASSIVE = 1,
+  /// Burns recur on a period.
+  mdeManeuverRegime_PERIODIC_CADENCE = 2,
+  /// Burns keep an element inside a control box.
+  mdeManeuverRegime_DEADBAND_BOX = 3,
+  /// Continuous or quasi-continuous low thrust.
+  mdeManeuverRegime_CONTINUOUS_LOW_THRUST = 4,
+  /// Active, with no period or box that predicts the next burn.
+  mdeManeuverRegime_STOCHASTIC_ACTIVE = 5,
+  mdeManeuverRegime_MIN = mdeManeuverRegime_UNSPECIFIED,
+  mdeManeuverRegime_MAX = mdeManeuverRegime_STOCHASTIC_ACTIVE
+};
+
+inline const mdeManeuverRegime (&EnumValuesmdeManeuverRegime())[6] {
+  static const mdeManeuverRegime values[] = {
+    mdeManeuverRegime_UNSPECIFIED,
+    mdeManeuverRegime_PASSIVE,
+    mdeManeuverRegime_PERIODIC_CADENCE,
+    mdeManeuverRegime_DEADBAND_BOX,
+    mdeManeuverRegime_CONTINUOUS_LOW_THRUST,
+    mdeManeuverRegime_STOCHASTIC_ACTIVE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesmdeManeuverRegime() {
+  static const char * const names[7] = {
+    "UNSPECIFIED",
+    "PASSIVE",
+    "PERIODIC_CADENCE",
+    "DEADBAND_BOX",
+    "CONTINUOUS_LOW_THRUST",
+    "STOCHASTIC_ACTIVE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamemdeManeuverRegime(mdeManeuverRegime e) {
+  if (::flatbuffers::IsOutRange(e, mdeManeuverRegime_UNSPECIFIED, mdeManeuverRegime_STOCHASTIC_ACTIVE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesmdeManeuverRegime()[index];
 }
 
 /// Detection settings. Every field has its default.
@@ -4040,6 +4099,680 @@ inline ::flatbuffers::Offset<MDEScoreReport> CreateMDEScoreReportDirect(
       UNMATCHED__);
 }
 
+/// Settings of fitting behaviour models and predicting burns from them.
+struct MDEBehaviorOptions FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef MDEBehaviorOptionsBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_FIT_EPOCH_MS = 4,
+    VT_PREDICT_FROM_MS = 6,
+    VT_PREDICT_TO_MS = 8
+  };
+  /// Nothing later than this is used in a fit, Unix ms; 0 = all input.
+  int64_t FIT_EPOCH_MS() const {
+    return GetField<int64_t>(VT_FIT_EPOCH_MS, 0);
+  }
+  /// Window of the predicted $MNV records, Unix ms; both 0 = fit only.
+  int64_t PREDICT_FROM_MS() const {
+    return GetField<int64_t>(VT_PREDICT_FROM_MS, 0);
+  }
+  int64_t PREDICT_TO_MS() const {
+    return GetField<int64_t>(VT_PREDICT_TO_MS, 0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int64_t>(verifier, VT_FIT_EPOCH_MS, 8) &&
+           VerifyField<int64_t>(verifier, VT_PREDICT_FROM_MS, 8) &&
+           VerifyField<int64_t>(verifier, VT_PREDICT_TO_MS, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct MDEBehaviorOptionsBuilder {
+  typedef MDEBehaviorOptions Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_FIT_EPOCH_MS(int64_t FIT_EPOCH_MS) {
+    fbb_.AddElement<int64_t>(MDEBehaviorOptions::VT_FIT_EPOCH_MS, FIT_EPOCH_MS, 0);
+  }
+  void add_PREDICT_FROM_MS(int64_t PREDICT_FROM_MS) {
+    fbb_.AddElement<int64_t>(MDEBehaviorOptions::VT_PREDICT_FROM_MS, PREDICT_FROM_MS, 0);
+  }
+  void add_PREDICT_TO_MS(int64_t PREDICT_TO_MS) {
+    fbb_.AddElement<int64_t>(MDEBehaviorOptions::VT_PREDICT_TO_MS, PREDICT_TO_MS, 0);
+  }
+  explicit MDEBehaviorOptionsBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<MDEBehaviorOptions> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<MDEBehaviorOptions>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<MDEBehaviorOptions> CreateMDEBehaviorOptions(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    int64_t FIT_EPOCH_MS = 0,
+    int64_t PREDICT_FROM_MS = 0,
+    int64_t PREDICT_TO_MS = 0) {
+  MDEBehaviorOptionsBuilder builder_(_fbb);
+  builder_.add_PREDICT_TO_MS(PREDICT_TO_MS);
+  builder_.add_PREDICT_FROM_MS(PREDICT_FROM_MS);
+  builder_.add_FIT_EPOCH_MS(FIT_EPOCH_MS);
+  return builder_.Finish();
+}
+
+/// The compressed maneuver and station-keeping model of one object. A field
+/// that does not apply to REGIME is left at its default (NaN or 0).
+struct MDEBehaviorModel FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef MDEBehaviorModelBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_NORAD_CAT_ID = 4,
+    VT_OBJECT_ID = 6,
+    VT_FIT_EPOCH_MS = 8,
+    VT_HISTORY_START_MS = 10,
+    VT_HISTORY_STOP_MS = 12,
+    VT_HISTORY_SETS = 14,
+    VT_DETECTED_BURNS = 16,
+    VT_REGIME = 18,
+    VT_CONFIDENCE = 20,
+    VT_SMA_LOW_KM = 22,
+    VT_SMA_HIGH_KM = 24,
+    VT_SMA_RATE_KM_PER_DAY = 26,
+    VT_LON_MIN_DEG = 28,
+    VT_LON_MAX_DEG = 30,
+    VT_LON_RATE_DEG_PER_DAY = 32,
+    VT_INCLINATION_MAX_DEG = 34,
+    VT_ECCENTRICITY_MAX = 36,
+    VT_PERIOD_DAYS = 38,
+    VT_PERIOD_SIGMA_DAYS = 40,
+    VT_PHASE_EPOCH_MS = 42,
+    VT_LAST_BURN_EPOCH_MS = 44,
+    VT_HAZARD_SHAPE = 46,
+    VT_HAZARD_RATE_PER_DAY = 48,
+    VT_MEAN_DV_U_M_S = 50,
+    VT_MEAN_DV_V_M_S = 52,
+    VT_MEAN_DV_W_M_S = 54,
+    VT_SIGMA_DV_U_M_S = 56,
+    VT_SIGMA_DV_V_M_S = 58,
+    VT_SIGMA_DV_W_M_S = 60,
+    VT_MEAN_DURATION_S = 62,
+    VT_TYPICAL_CHARACTERIZATION = 64,
+    VT_MEAN_IN_TRACK_ACCEL_M_S2 = 66,
+    VT_SIGMA_IN_TRACK_ACCEL_M_S2 = 68,
+    VT_IN_TRACK_SPECTRAL_DENSITY_M2_S3 = 70,
+    VT_OWN_ERROR_SCALE_R = 72,
+    VT_OWN_ERROR_SCALE_I = 74,
+    VT_OWN_ERROR_SCALE_C = 76,
+    VT_TAIL_REALISM = 78
+  };
+  uint32_t NORAD_CAT_ID() const {
+    return GetField<uint32_t>(VT_NORAD_CAT_ID, 0);
+  }
+  /// International designator, when NORAD_CAT_ID does not identify the object.
+  const ::flatbuffers::String *OBJECT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OBJECT_ID);
+  }
+  /// Causal cutoff of the fit, Unix ms.
+  int64_t FIT_EPOCH_MS() const {
+    return GetField<int64_t>(VT_FIT_EPOCH_MS, 0);
+  }
+  /// History the fit used, Unix ms; HISTORY_STOP_MS <= FIT_EPOCH_MS.
+  int64_t HISTORY_START_MS() const {
+    return GetField<int64_t>(VT_HISTORY_START_MS, 0);
+  }
+  int64_t HISTORY_STOP_MS() const {
+    return GetField<int64_t>(VT_HISTORY_STOP_MS, 0);
+  }
+  /// Distinct element sets in the history.
+  uint32_t HISTORY_SETS() const {
+    return GetField<uint32_t>(VT_HISTORY_SETS, 0);
+  }
+  /// Burns detected in the history.
+  uint32_t DETECTED_BURNS() const {
+    return GetField<uint32_t>(VT_DETECTED_BURNS, 0);
+  }
+  mdeManeuverRegime REGIME() const {
+    return static_cast<mdeManeuverRegime>(GetField<uint8_t>(VT_REGIME, 0));
+  }
+  /// Confidence of REGIME, 0 to 1; NaN = not stated.
+  float CONFIDENCE() const {
+    return GetField<float>(VT_CONFIDENCE, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Semi-major axis control box, km.
+  double SMA_LOW_KM() const {
+    return GetField<double>(VT_SMA_LOW_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  double SMA_HIGH_KM() const {
+    return GetField<double>(VT_SMA_HIGH_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Nominal semi-major axis decay rate between burns, km/day, negative for decay.
+  float SMA_RATE_KM_PER_DAY() const {
+    return GetField<float>(VT_SMA_RATE_KM_PER_DAY, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Longitude box, degrees east in [-180, 180). LON_MIN_DEG above LON_MAX_DEG
+  /// is a box across the antimeridian.
+  float LON_MIN_DEG() const {
+    return GetField<float>(VT_LON_MIN_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  float LON_MAX_DEG() const {
+    return GetField<float>(VT_LON_MAX_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Nominal longitude drift rate inside a GEO box, deg/day (east positive). NaN when not stated.
+  float LON_RATE_DEG_PER_DAY() const {
+    return GetField<float>(VT_LON_RATE_DEG_PER_DAY, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Upper limit of inclination, degrees.
+  float INCLINATION_MAX_DEG() const {
+    return GetField<float>(VT_INCLINATION_MAX_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Upper limit of eccentricity.
+  float ECCENTRICITY_MAX() const {
+    return GetField<float>(VT_ECCENTRICITY_MAX, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Period between burns and its 1-sigma, days.
+  float PERIOD_DAYS() const {
+    return GetField<float>(VT_PERIOD_DAYS, std::numeric_limits<float>::quiet_NaN());
+  }
+  float PERIOD_SIGMA_DAYS() const {
+    return GetField<float>(VT_PERIOD_SIGMA_DAYS, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Epoch the period is counted from, Unix ms; 0 = not stated.
+  int64_t PHASE_EPOCH_MS() const {
+    return GetField<int64_t>(VT_PHASE_EPOCH_MS, 0);
+  }
+  /// Latest detected burn, Unix ms; 0 = none.
+  int64_t LAST_BURN_EPOCH_MS() const {
+    return GetField<int64_t>(VT_LAST_BURN_EPOCH_MS, 0);
+  }
+  /// Weibull renewal law of the time t in days since the last burn:
+  /// P(no burn by t) = exp(-(HAZARD_RATE_PER_DAY * t) ^ HAZARD_SHAPE).
+  /// HAZARD_RATE_PER_DAY is the inverse of the Weibull scale; with
+  /// HAZARD_SHAPE 1 it is the constant hazard.
+  float HAZARD_SHAPE() const {
+    return GetField<float>(VT_HAZARD_SHAPE, std::numeric_limits<float>::quiet_NaN());
+  }
+  float HAZARD_RATE_PER_DAY() const {
+    return GetField<float>(VT_HAZARD_RATE_PER_DAY, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Mean and 1-sigma of burn delta-v, m/s, along the $MNV U, V and W axes.
+  float MEAN_DV_U_M_S() const {
+    return GetField<float>(VT_MEAN_DV_U_M_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  float MEAN_DV_V_M_S() const {
+    return GetField<float>(VT_MEAN_DV_V_M_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  float MEAN_DV_W_M_S() const {
+    return GetField<float>(VT_MEAN_DV_W_M_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  float SIGMA_DV_U_M_S() const {
+    return GetField<float>(VT_SIGMA_DV_U_M_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  float SIGMA_DV_V_M_S() const {
+    return GetField<float>(VT_SIGMA_DV_V_M_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  float SIGMA_DV_W_M_S() const {
+    return GetField<float>(VT_SIGMA_DV_W_M_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Mean burn duration, s.
+  float MEAN_DURATION_S() const {
+    return GetField<float>(VT_MEAN_DURATION_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  maneuverCharacterization TYPICAL_CHARACTERIZATION() const {
+    return static_cast<maneuverCharacterization>(GetField<int8_t>(VT_TYPICAL_CHARACTERIZATION, 9));
+  }
+  /// Continuous low thrust: mean and 1-sigma in-track acceleration, m/s**2.
+  float MEAN_IN_TRACK_ACCEL_M_S2() const {
+    return GetField<float>(VT_MEAN_IN_TRACK_ACCEL_M_S2, std::numeric_limits<float>::quiet_NaN());
+  }
+  float SIGMA_IN_TRACK_ACCEL_M_S2() const {
+    return GetField<float>(VT_SIGMA_IN_TRACK_ACCEL_M_S2, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// White in-track acceleration process noise spectral density, m**2/s**3.
+  float IN_TRACK_SPECTRAL_DENSITY_M2_S3() const {
+    return GetField<float>(VT_IN_TRACK_SPECTRAL_DENSITY_M2_S3, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Per-satellite empirical error-size scale factors along R, I, C (dimensionless; 1.0 = nominal). NaN when not stated.
+  float OWN_ERROR_SCALE_R() const {
+    return GetField<float>(VT_OWN_ERROR_SCALE_R, std::numeric_limits<float>::quiet_NaN());
+  }
+  float OWN_ERROR_SCALE_I() const {
+    return GetField<float>(VT_OWN_ERROR_SCALE_I, std::numeric_limits<float>::quiet_NaN());
+  }
+  float OWN_ERROR_SCALE_C() const {
+    return GetField<float>(VT_OWN_ERROR_SCALE_C, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Maneuver tail of the object's covariance: MIXTURE_COMPONENTS and its
+  /// calibration evidence. Absent: none stated.
+  const CVR *TAIL_REALISM() const {
+    return GetPointer<const CVR *>(VT_TAIL_REALISM);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint32_t>(verifier, VT_NORAD_CAT_ID, 4) &&
+           VerifyOffset(verifier, VT_OBJECT_ID) &&
+           verifier.VerifyString(OBJECT_ID()) &&
+           VerifyField<int64_t>(verifier, VT_FIT_EPOCH_MS, 8) &&
+           VerifyField<int64_t>(verifier, VT_HISTORY_START_MS, 8) &&
+           VerifyField<int64_t>(verifier, VT_HISTORY_STOP_MS, 8) &&
+           VerifyField<uint32_t>(verifier, VT_HISTORY_SETS, 4) &&
+           VerifyField<uint32_t>(verifier, VT_DETECTED_BURNS, 4) &&
+           VerifyField<uint8_t>(verifier, VT_REGIME, 1) &&
+           VerifyField<float>(verifier, VT_CONFIDENCE, 4) &&
+           VerifyField<double>(verifier, VT_SMA_LOW_KM, 8) &&
+           VerifyField<double>(verifier, VT_SMA_HIGH_KM, 8) &&
+           VerifyField<float>(verifier, VT_SMA_RATE_KM_PER_DAY, 4) &&
+           VerifyField<float>(verifier, VT_LON_MIN_DEG, 4) &&
+           VerifyField<float>(verifier, VT_LON_MAX_DEG, 4) &&
+           VerifyField<float>(verifier, VT_LON_RATE_DEG_PER_DAY, 4) &&
+           VerifyField<float>(verifier, VT_INCLINATION_MAX_DEG, 4) &&
+           VerifyField<float>(verifier, VT_ECCENTRICITY_MAX, 4) &&
+           VerifyField<float>(verifier, VT_PERIOD_DAYS, 4) &&
+           VerifyField<float>(verifier, VT_PERIOD_SIGMA_DAYS, 4) &&
+           VerifyField<int64_t>(verifier, VT_PHASE_EPOCH_MS, 8) &&
+           VerifyField<int64_t>(verifier, VT_LAST_BURN_EPOCH_MS, 8) &&
+           VerifyField<float>(verifier, VT_HAZARD_SHAPE, 4) &&
+           VerifyField<float>(verifier, VT_HAZARD_RATE_PER_DAY, 4) &&
+           VerifyField<float>(verifier, VT_MEAN_DV_U_M_S, 4) &&
+           VerifyField<float>(verifier, VT_MEAN_DV_V_M_S, 4) &&
+           VerifyField<float>(verifier, VT_MEAN_DV_W_M_S, 4) &&
+           VerifyField<float>(verifier, VT_SIGMA_DV_U_M_S, 4) &&
+           VerifyField<float>(verifier, VT_SIGMA_DV_V_M_S, 4) &&
+           VerifyField<float>(verifier, VT_SIGMA_DV_W_M_S, 4) &&
+           VerifyField<float>(verifier, VT_MEAN_DURATION_S, 4) &&
+           VerifyField<int8_t>(verifier, VT_TYPICAL_CHARACTERIZATION, 1) &&
+           VerifyField<float>(verifier, VT_MEAN_IN_TRACK_ACCEL_M_S2, 4) &&
+           VerifyField<float>(verifier, VT_SIGMA_IN_TRACK_ACCEL_M_S2, 4) &&
+           VerifyField<float>(verifier, VT_IN_TRACK_SPECTRAL_DENSITY_M2_S3, 4) &&
+           VerifyField<float>(verifier, VT_OWN_ERROR_SCALE_R, 4) &&
+           VerifyField<float>(verifier, VT_OWN_ERROR_SCALE_I, 4) &&
+           VerifyField<float>(verifier, VT_OWN_ERROR_SCALE_C, 4) &&
+           VerifyOffset(verifier, VT_TAIL_REALISM) &&
+           verifier.VerifyTable(TAIL_REALISM()) &&
+           verifier.EndTable();
+  }
+};
+
+struct MDEBehaviorModelBuilder {
+  typedef MDEBehaviorModel Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_NORAD_CAT_ID(uint32_t NORAD_CAT_ID) {
+    fbb_.AddElement<uint32_t>(MDEBehaviorModel::VT_NORAD_CAT_ID, NORAD_CAT_ID, 0);
+  }
+  void add_OBJECT_ID(::flatbuffers::Offset<::flatbuffers::String> OBJECT_ID) {
+    fbb_.AddOffset(MDEBehaviorModel::VT_OBJECT_ID, OBJECT_ID);
+  }
+  void add_FIT_EPOCH_MS(int64_t FIT_EPOCH_MS) {
+    fbb_.AddElement<int64_t>(MDEBehaviorModel::VT_FIT_EPOCH_MS, FIT_EPOCH_MS, 0);
+  }
+  void add_HISTORY_START_MS(int64_t HISTORY_START_MS) {
+    fbb_.AddElement<int64_t>(MDEBehaviorModel::VT_HISTORY_START_MS, HISTORY_START_MS, 0);
+  }
+  void add_HISTORY_STOP_MS(int64_t HISTORY_STOP_MS) {
+    fbb_.AddElement<int64_t>(MDEBehaviorModel::VT_HISTORY_STOP_MS, HISTORY_STOP_MS, 0);
+  }
+  void add_HISTORY_SETS(uint32_t HISTORY_SETS) {
+    fbb_.AddElement<uint32_t>(MDEBehaviorModel::VT_HISTORY_SETS, HISTORY_SETS, 0);
+  }
+  void add_DETECTED_BURNS(uint32_t DETECTED_BURNS) {
+    fbb_.AddElement<uint32_t>(MDEBehaviorModel::VT_DETECTED_BURNS, DETECTED_BURNS, 0);
+  }
+  void add_REGIME(mdeManeuverRegime REGIME) {
+    fbb_.AddElement<uint8_t>(MDEBehaviorModel::VT_REGIME, static_cast<uint8_t>(REGIME), 0);
+  }
+  void add_CONFIDENCE(float CONFIDENCE) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_CONFIDENCE, CONFIDENCE, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_SMA_LOW_KM(double SMA_LOW_KM) {
+    fbb_.AddElement<double>(MDEBehaviorModel::VT_SMA_LOW_KM, SMA_LOW_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SMA_HIGH_KM(double SMA_HIGH_KM) {
+    fbb_.AddElement<double>(MDEBehaviorModel::VT_SMA_HIGH_KM, SMA_HIGH_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SMA_RATE_KM_PER_DAY(float SMA_RATE_KM_PER_DAY) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_SMA_RATE_KM_PER_DAY, SMA_RATE_KM_PER_DAY, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_LON_MIN_DEG(float LON_MIN_DEG) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_LON_MIN_DEG, LON_MIN_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_LON_MAX_DEG(float LON_MAX_DEG) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_LON_MAX_DEG, LON_MAX_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_LON_RATE_DEG_PER_DAY(float LON_RATE_DEG_PER_DAY) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_LON_RATE_DEG_PER_DAY, LON_RATE_DEG_PER_DAY, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_INCLINATION_MAX_DEG(float INCLINATION_MAX_DEG) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_INCLINATION_MAX_DEG, INCLINATION_MAX_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_ECCENTRICITY_MAX(float ECCENTRICITY_MAX) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_ECCENTRICITY_MAX, ECCENTRICITY_MAX, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_PERIOD_DAYS(float PERIOD_DAYS) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_PERIOD_DAYS, PERIOD_DAYS, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_PERIOD_SIGMA_DAYS(float PERIOD_SIGMA_DAYS) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_PERIOD_SIGMA_DAYS, PERIOD_SIGMA_DAYS, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_PHASE_EPOCH_MS(int64_t PHASE_EPOCH_MS) {
+    fbb_.AddElement<int64_t>(MDEBehaviorModel::VT_PHASE_EPOCH_MS, PHASE_EPOCH_MS, 0);
+  }
+  void add_LAST_BURN_EPOCH_MS(int64_t LAST_BURN_EPOCH_MS) {
+    fbb_.AddElement<int64_t>(MDEBehaviorModel::VT_LAST_BURN_EPOCH_MS, LAST_BURN_EPOCH_MS, 0);
+  }
+  void add_HAZARD_SHAPE(float HAZARD_SHAPE) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_HAZARD_SHAPE, HAZARD_SHAPE, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_HAZARD_RATE_PER_DAY(float HAZARD_RATE_PER_DAY) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_HAZARD_RATE_PER_DAY, HAZARD_RATE_PER_DAY, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_MEAN_DV_U_M_S(float MEAN_DV_U_M_S) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_MEAN_DV_U_M_S, MEAN_DV_U_M_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_MEAN_DV_V_M_S(float MEAN_DV_V_M_S) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_MEAN_DV_V_M_S, MEAN_DV_V_M_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_MEAN_DV_W_M_S(float MEAN_DV_W_M_S) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_MEAN_DV_W_M_S, MEAN_DV_W_M_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_SIGMA_DV_U_M_S(float SIGMA_DV_U_M_S) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_SIGMA_DV_U_M_S, SIGMA_DV_U_M_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_SIGMA_DV_V_M_S(float SIGMA_DV_V_M_S) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_SIGMA_DV_V_M_S, SIGMA_DV_V_M_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_SIGMA_DV_W_M_S(float SIGMA_DV_W_M_S) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_SIGMA_DV_W_M_S, SIGMA_DV_W_M_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_MEAN_DURATION_S(float MEAN_DURATION_S) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_MEAN_DURATION_S, MEAN_DURATION_S, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_TYPICAL_CHARACTERIZATION(maneuverCharacterization TYPICAL_CHARACTERIZATION) {
+    fbb_.AddElement<int8_t>(MDEBehaviorModel::VT_TYPICAL_CHARACTERIZATION, static_cast<int8_t>(TYPICAL_CHARACTERIZATION), 9);
+  }
+  void add_MEAN_IN_TRACK_ACCEL_M_S2(float MEAN_IN_TRACK_ACCEL_M_S2) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_MEAN_IN_TRACK_ACCEL_M_S2, MEAN_IN_TRACK_ACCEL_M_S2, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_SIGMA_IN_TRACK_ACCEL_M_S2(float SIGMA_IN_TRACK_ACCEL_M_S2) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_SIGMA_IN_TRACK_ACCEL_M_S2, SIGMA_IN_TRACK_ACCEL_M_S2, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_IN_TRACK_SPECTRAL_DENSITY_M2_S3(float IN_TRACK_SPECTRAL_DENSITY_M2_S3) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_IN_TRACK_SPECTRAL_DENSITY_M2_S3, IN_TRACK_SPECTRAL_DENSITY_M2_S3, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_OWN_ERROR_SCALE_R(float OWN_ERROR_SCALE_R) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_OWN_ERROR_SCALE_R, OWN_ERROR_SCALE_R, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_OWN_ERROR_SCALE_I(float OWN_ERROR_SCALE_I) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_OWN_ERROR_SCALE_I, OWN_ERROR_SCALE_I, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_OWN_ERROR_SCALE_C(float OWN_ERROR_SCALE_C) {
+    fbb_.AddElement<float>(MDEBehaviorModel::VT_OWN_ERROR_SCALE_C, OWN_ERROR_SCALE_C, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_TAIL_REALISM(::flatbuffers::Offset<CVR> TAIL_REALISM) {
+    fbb_.AddOffset(MDEBehaviorModel::VT_TAIL_REALISM, TAIL_REALISM);
+  }
+  explicit MDEBehaviorModelBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<MDEBehaviorModel> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<MDEBehaviorModel>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<MDEBehaviorModel> CreateMDEBehaviorModel(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t NORAD_CAT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> OBJECT_ID = 0,
+    int64_t FIT_EPOCH_MS = 0,
+    int64_t HISTORY_START_MS = 0,
+    int64_t HISTORY_STOP_MS = 0,
+    uint32_t HISTORY_SETS = 0,
+    uint32_t DETECTED_BURNS = 0,
+    mdeManeuverRegime REGIME = mdeManeuverRegime_UNSPECIFIED,
+    float CONFIDENCE = std::numeric_limits<float>::quiet_NaN(),
+    double SMA_LOW_KM = std::numeric_limits<double>::quiet_NaN(),
+    double SMA_HIGH_KM = std::numeric_limits<double>::quiet_NaN(),
+    float SMA_RATE_KM_PER_DAY = std::numeric_limits<float>::quiet_NaN(),
+    float LON_MIN_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float LON_MAX_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float LON_RATE_DEG_PER_DAY = std::numeric_limits<float>::quiet_NaN(),
+    float INCLINATION_MAX_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float ECCENTRICITY_MAX = std::numeric_limits<float>::quiet_NaN(),
+    float PERIOD_DAYS = std::numeric_limits<float>::quiet_NaN(),
+    float PERIOD_SIGMA_DAYS = std::numeric_limits<float>::quiet_NaN(),
+    int64_t PHASE_EPOCH_MS = 0,
+    int64_t LAST_BURN_EPOCH_MS = 0,
+    float HAZARD_SHAPE = std::numeric_limits<float>::quiet_NaN(),
+    float HAZARD_RATE_PER_DAY = std::numeric_limits<float>::quiet_NaN(),
+    float MEAN_DV_U_M_S = std::numeric_limits<float>::quiet_NaN(),
+    float MEAN_DV_V_M_S = std::numeric_limits<float>::quiet_NaN(),
+    float MEAN_DV_W_M_S = std::numeric_limits<float>::quiet_NaN(),
+    float SIGMA_DV_U_M_S = std::numeric_limits<float>::quiet_NaN(),
+    float SIGMA_DV_V_M_S = std::numeric_limits<float>::quiet_NaN(),
+    float SIGMA_DV_W_M_S = std::numeric_limits<float>::quiet_NaN(),
+    float MEAN_DURATION_S = std::numeric_limits<float>::quiet_NaN(),
+    maneuverCharacterization TYPICAL_CHARACTERIZATION = maneuverCharacterization_UNKNOWN,
+    float MEAN_IN_TRACK_ACCEL_M_S2 = std::numeric_limits<float>::quiet_NaN(),
+    float SIGMA_IN_TRACK_ACCEL_M_S2 = std::numeric_limits<float>::quiet_NaN(),
+    float IN_TRACK_SPECTRAL_DENSITY_M2_S3 = std::numeric_limits<float>::quiet_NaN(),
+    float OWN_ERROR_SCALE_R = std::numeric_limits<float>::quiet_NaN(),
+    float OWN_ERROR_SCALE_I = std::numeric_limits<float>::quiet_NaN(),
+    float OWN_ERROR_SCALE_C = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<CVR> TAIL_REALISM = 0) {
+  MDEBehaviorModelBuilder builder_(_fbb);
+  builder_.add_LAST_BURN_EPOCH_MS(LAST_BURN_EPOCH_MS);
+  builder_.add_PHASE_EPOCH_MS(PHASE_EPOCH_MS);
+  builder_.add_SMA_HIGH_KM(SMA_HIGH_KM);
+  builder_.add_SMA_LOW_KM(SMA_LOW_KM);
+  builder_.add_HISTORY_STOP_MS(HISTORY_STOP_MS);
+  builder_.add_HISTORY_START_MS(HISTORY_START_MS);
+  builder_.add_FIT_EPOCH_MS(FIT_EPOCH_MS);
+  builder_.add_TAIL_REALISM(TAIL_REALISM);
+  builder_.add_OWN_ERROR_SCALE_C(OWN_ERROR_SCALE_C);
+  builder_.add_OWN_ERROR_SCALE_I(OWN_ERROR_SCALE_I);
+  builder_.add_OWN_ERROR_SCALE_R(OWN_ERROR_SCALE_R);
+  builder_.add_IN_TRACK_SPECTRAL_DENSITY_M2_S3(IN_TRACK_SPECTRAL_DENSITY_M2_S3);
+  builder_.add_SIGMA_IN_TRACK_ACCEL_M_S2(SIGMA_IN_TRACK_ACCEL_M_S2);
+  builder_.add_MEAN_IN_TRACK_ACCEL_M_S2(MEAN_IN_TRACK_ACCEL_M_S2);
+  builder_.add_MEAN_DURATION_S(MEAN_DURATION_S);
+  builder_.add_SIGMA_DV_W_M_S(SIGMA_DV_W_M_S);
+  builder_.add_SIGMA_DV_V_M_S(SIGMA_DV_V_M_S);
+  builder_.add_SIGMA_DV_U_M_S(SIGMA_DV_U_M_S);
+  builder_.add_MEAN_DV_W_M_S(MEAN_DV_W_M_S);
+  builder_.add_MEAN_DV_V_M_S(MEAN_DV_V_M_S);
+  builder_.add_MEAN_DV_U_M_S(MEAN_DV_U_M_S);
+  builder_.add_HAZARD_RATE_PER_DAY(HAZARD_RATE_PER_DAY);
+  builder_.add_HAZARD_SHAPE(HAZARD_SHAPE);
+  builder_.add_PERIOD_SIGMA_DAYS(PERIOD_SIGMA_DAYS);
+  builder_.add_PERIOD_DAYS(PERIOD_DAYS);
+  builder_.add_ECCENTRICITY_MAX(ECCENTRICITY_MAX);
+  builder_.add_INCLINATION_MAX_DEG(INCLINATION_MAX_DEG);
+  builder_.add_LON_RATE_DEG_PER_DAY(LON_RATE_DEG_PER_DAY);
+  builder_.add_LON_MAX_DEG(LON_MAX_DEG);
+  builder_.add_LON_MIN_DEG(LON_MIN_DEG);
+  builder_.add_SMA_RATE_KM_PER_DAY(SMA_RATE_KM_PER_DAY);
+  builder_.add_CONFIDENCE(CONFIDENCE);
+  builder_.add_DETECTED_BURNS(DETECTED_BURNS);
+  builder_.add_HISTORY_SETS(HISTORY_SETS);
+  builder_.add_OBJECT_ID(OBJECT_ID);
+  builder_.add_NORAD_CAT_ID(NORAD_CAT_ID);
+  builder_.add_TYPICAL_CHARACTERIZATION(TYPICAL_CHARACTERIZATION);
+  builder_.add_REGIME(REGIME);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<MDEBehaviorModel> CreateMDEBehaviorModelDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t NORAD_CAT_ID = 0,
+    const char *OBJECT_ID = nullptr,
+    int64_t FIT_EPOCH_MS = 0,
+    int64_t HISTORY_START_MS = 0,
+    int64_t HISTORY_STOP_MS = 0,
+    uint32_t HISTORY_SETS = 0,
+    uint32_t DETECTED_BURNS = 0,
+    mdeManeuverRegime REGIME = mdeManeuverRegime_UNSPECIFIED,
+    float CONFIDENCE = std::numeric_limits<float>::quiet_NaN(),
+    double SMA_LOW_KM = std::numeric_limits<double>::quiet_NaN(),
+    double SMA_HIGH_KM = std::numeric_limits<double>::quiet_NaN(),
+    float SMA_RATE_KM_PER_DAY = std::numeric_limits<float>::quiet_NaN(),
+    float LON_MIN_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float LON_MAX_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float LON_RATE_DEG_PER_DAY = std::numeric_limits<float>::quiet_NaN(),
+    float INCLINATION_MAX_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float ECCENTRICITY_MAX = std::numeric_limits<float>::quiet_NaN(),
+    float PERIOD_DAYS = std::numeric_limits<float>::quiet_NaN(),
+    float PERIOD_SIGMA_DAYS = std::numeric_limits<float>::quiet_NaN(),
+    int64_t PHASE_EPOCH_MS = 0,
+    int64_t LAST_BURN_EPOCH_MS = 0,
+    float HAZARD_SHAPE = std::numeric_limits<float>::quiet_NaN(),
+    float HAZARD_RATE_PER_DAY = std::numeric_limits<float>::quiet_NaN(),
+    float MEAN_DV_U_M_S = std::numeric_limits<float>::quiet_NaN(),
+    float MEAN_DV_V_M_S = std::numeric_limits<float>::quiet_NaN(),
+    float MEAN_DV_W_M_S = std::numeric_limits<float>::quiet_NaN(),
+    float SIGMA_DV_U_M_S = std::numeric_limits<float>::quiet_NaN(),
+    float SIGMA_DV_V_M_S = std::numeric_limits<float>::quiet_NaN(),
+    float SIGMA_DV_W_M_S = std::numeric_limits<float>::quiet_NaN(),
+    float MEAN_DURATION_S = std::numeric_limits<float>::quiet_NaN(),
+    maneuverCharacterization TYPICAL_CHARACTERIZATION = maneuverCharacterization_UNKNOWN,
+    float MEAN_IN_TRACK_ACCEL_M_S2 = std::numeric_limits<float>::quiet_NaN(),
+    float SIGMA_IN_TRACK_ACCEL_M_S2 = std::numeric_limits<float>::quiet_NaN(),
+    float IN_TRACK_SPECTRAL_DENSITY_M2_S3 = std::numeric_limits<float>::quiet_NaN(),
+    float OWN_ERROR_SCALE_R = std::numeric_limits<float>::quiet_NaN(),
+    float OWN_ERROR_SCALE_I = std::numeric_limits<float>::quiet_NaN(),
+    float OWN_ERROR_SCALE_C = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<CVR> TAIL_REALISM = 0) {
+  auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
+  return CreateMDEBehaviorModel(
+      _fbb,
+      NORAD_CAT_ID,
+      OBJECT_ID__,
+      FIT_EPOCH_MS,
+      HISTORY_START_MS,
+      HISTORY_STOP_MS,
+      HISTORY_SETS,
+      DETECTED_BURNS,
+      REGIME,
+      CONFIDENCE,
+      SMA_LOW_KM,
+      SMA_HIGH_KM,
+      SMA_RATE_KM_PER_DAY,
+      LON_MIN_DEG,
+      LON_MAX_DEG,
+      LON_RATE_DEG_PER_DAY,
+      INCLINATION_MAX_DEG,
+      ECCENTRICITY_MAX,
+      PERIOD_DAYS,
+      PERIOD_SIGMA_DAYS,
+      PHASE_EPOCH_MS,
+      LAST_BURN_EPOCH_MS,
+      HAZARD_SHAPE,
+      HAZARD_RATE_PER_DAY,
+      MEAN_DV_U_M_S,
+      MEAN_DV_V_M_S,
+      MEAN_DV_W_M_S,
+      SIGMA_DV_U_M_S,
+      SIGMA_DV_V_M_S,
+      SIGMA_DV_W_M_S,
+      MEAN_DURATION_S,
+      TYPICAL_CHARACTERIZATION,
+      MEAN_IN_TRACK_ACCEL_M_S2,
+      SIGMA_IN_TRACK_ACCEL_M_S2,
+      IN_TRACK_SPECTRAL_DENSITY_M2_S3,
+      OWN_ERROR_SCALE_R,
+      OWN_ERROR_SCALE_I,
+      OWN_ERROR_SCALE_C,
+      TAIL_REALISM);
+}
+
+/// Behaviour models of a set of objects.
+struct MDEBehaviorReport FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef MDEBehaviorReportBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_MODEL_ID = 4,
+    VT_PROVENANCE = 6,
+    VT_MODELS = 8
+  };
+  /// Identifier of the fit (estimator and configuration).
+  const ::flatbuffers::String *MODEL_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MODEL_ID);
+  }
+  /// Source data and its terms.
+  const PVN *PROVENANCE() const {
+    return GetPointer<const PVN *>(VT_PROVENANCE);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<MDEBehaviorModel>> *MODELS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<MDEBehaviorModel>> *>(VT_MODELS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_MODEL_ID) &&
+           verifier.VerifyString(MODEL_ID()) &&
+           VerifyOffset(verifier, VT_PROVENANCE) &&
+           verifier.VerifyTable(PROVENANCE()) &&
+           VerifyOffset(verifier, VT_MODELS) &&
+           verifier.VerifyVector(MODELS()) &&
+           verifier.VerifyVectorOfTables(MODELS()) &&
+           verifier.EndTable();
+  }
+};
+
+struct MDEBehaviorReportBuilder {
+  typedef MDEBehaviorReport Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_MODEL_ID(::flatbuffers::Offset<::flatbuffers::String> MODEL_ID) {
+    fbb_.AddOffset(MDEBehaviorReport::VT_MODEL_ID, MODEL_ID);
+  }
+  void add_PROVENANCE(::flatbuffers::Offset<PVN> PROVENANCE) {
+    fbb_.AddOffset(MDEBehaviorReport::VT_PROVENANCE, PROVENANCE);
+  }
+  void add_MODELS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MDEBehaviorModel>>> MODELS) {
+    fbb_.AddOffset(MDEBehaviorReport::VT_MODELS, MODELS);
+  }
+  explicit MDEBehaviorReportBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<MDEBehaviorReport> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<MDEBehaviorReport>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<MDEBehaviorReport> CreateMDEBehaviorReport(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> MODEL_ID = 0,
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MDEBehaviorModel>>> MODELS = 0) {
+  MDEBehaviorReportBuilder builder_(_fbb);
+  builder_.add_MODELS(MODELS);
+  builder_.add_PROVENANCE(PROVENANCE);
+  builder_.add_MODEL_ID(MODEL_ID);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<MDEBehaviorReport> CreateMDEBehaviorReportDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *MODEL_ID = nullptr,
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    const std::vector<::flatbuffers::Offset<MDEBehaviorModel>> *MODELS = nullptr) {
+  auto MODEL_ID__ = MODEL_ID ? _fbb.CreateString(MODEL_ID) : 0;
+  auto MODELS__ = MODELS ? _fbb.CreateVector<::flatbuffers::Offset<MDEBehaviorModel>>(*MODELS) : 0;
+  return CreateMDEBehaviorReport(
+      _fbb,
+      MODEL_ID__,
+      PROVENANCE,
+      MODELS__);
+}
+
 /// Maneuver Detection Evidence - exactly one arm is set.
 struct MDE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef MDEBuilder Builder;
@@ -4049,7 +4782,9 @@ struct MDE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_COMPARE_OPTIONS = 8,
     VT_COMPARE_REPORT = 10,
     VT_SCORE_OPTIONS = 12,
-    VT_SCORE_REPORT = 14
+    VT_SCORE_REPORT = 14,
+    VT_BEHAVIOR_OPTIONS = 16,
+    VT_BEHAVIOR_REPORT = 18
   };
   const MDEDetectOptions *DETECT_OPTIONS() const {
     return GetPointer<const MDEDetectOptions *>(VT_DETECT_OPTIONS);
@@ -4069,6 +4804,12 @@ struct MDE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const MDEScoreReport *SCORE_REPORT() const {
     return GetPointer<const MDEScoreReport *>(VT_SCORE_REPORT);
   }
+  const MDEBehaviorOptions *BEHAVIOR_OPTIONS() const {
+    return GetPointer<const MDEBehaviorOptions *>(VT_BEHAVIOR_OPTIONS);
+  }
+  const MDEBehaviorReport *BEHAVIOR_REPORT() const {
+    return GetPointer<const MDEBehaviorReport *>(VT_BEHAVIOR_REPORT);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -4084,6 +4825,10 @@ struct MDE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(SCORE_OPTIONS()) &&
            VerifyOffset(verifier, VT_SCORE_REPORT) &&
            verifier.VerifyTable(SCORE_REPORT()) &&
+           VerifyOffset(verifier, VT_BEHAVIOR_OPTIONS) &&
+           verifier.VerifyTable(BEHAVIOR_OPTIONS()) &&
+           VerifyOffset(verifier, VT_BEHAVIOR_REPORT) &&
+           verifier.VerifyTable(BEHAVIOR_REPORT()) &&
            verifier.EndTable();
   }
 };
@@ -4110,6 +4855,12 @@ struct MDEBuilder {
   void add_SCORE_REPORT(::flatbuffers::Offset<MDEScoreReport> SCORE_REPORT) {
     fbb_.AddOffset(MDE::VT_SCORE_REPORT, SCORE_REPORT);
   }
+  void add_BEHAVIOR_OPTIONS(::flatbuffers::Offset<MDEBehaviorOptions> BEHAVIOR_OPTIONS) {
+    fbb_.AddOffset(MDE::VT_BEHAVIOR_OPTIONS, BEHAVIOR_OPTIONS);
+  }
+  void add_BEHAVIOR_REPORT(::flatbuffers::Offset<MDEBehaviorReport> BEHAVIOR_REPORT) {
+    fbb_.AddOffset(MDE::VT_BEHAVIOR_REPORT, BEHAVIOR_REPORT);
+  }
   explicit MDEBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -4128,8 +4879,12 @@ inline ::flatbuffers::Offset<MDE> CreateMDE(
     ::flatbuffers::Offset<MDECompareOptions> COMPARE_OPTIONS = 0,
     ::flatbuffers::Offset<MDECompareReport> COMPARE_REPORT = 0,
     ::flatbuffers::Offset<MDEScoreOptions> SCORE_OPTIONS = 0,
-    ::flatbuffers::Offset<MDEScoreReport> SCORE_REPORT = 0) {
+    ::flatbuffers::Offset<MDEScoreReport> SCORE_REPORT = 0,
+    ::flatbuffers::Offset<MDEBehaviorOptions> BEHAVIOR_OPTIONS = 0,
+    ::flatbuffers::Offset<MDEBehaviorReport> BEHAVIOR_REPORT = 0) {
   MDEBuilder builder_(_fbb);
+  builder_.add_BEHAVIOR_REPORT(BEHAVIOR_REPORT);
+  builder_.add_BEHAVIOR_OPTIONS(BEHAVIOR_OPTIONS);
   builder_.add_SCORE_REPORT(SCORE_REPORT);
   builder_.add_SCORE_OPTIONS(SCORE_OPTIONS);
   builder_.add_COMPARE_REPORT(COMPARE_REPORT);

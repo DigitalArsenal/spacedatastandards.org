@@ -554,8 +554,43 @@ NAV_SENSOR_SOURCE(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * 1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.
+ */
+EVENT_START_TIME_SIGMA():number {
+  const offset = this.bb!.__offset(this.bb_pos, 110);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * 1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.
+ * Distinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.
+ */
+DELTA_VEL_SIGMA_U():number {
+  const offset = this.bb!.__offset(this.bb_pos, 112);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+DELTA_VEL_SIGMA_V():number {
+  const offset = this.bb!.__offset(this.bb_pos, 114);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+DELTA_VEL_SIGMA_W():number {
+  const offset = this.bb!.__offset(this.bb_pos, 116);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.
+ */
+OCCURRENCE_PROBABILITY():number {
+  const offset = this.bb!.__offset(this.bb_pos, 118);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startMNV(builder:flatbuffers.Builder) {
-  builder.startObject(53);
+  builder.startObject(58);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -857,6 +892,26 @@ static addNavSensorSource(builder:flatbuffers.Builder, NAV_SENSOR_SOURCEOffset:f
   builder.addFieldOffset(52, NAV_SENSOR_SOURCEOffset, 0);
 }
 
+static addEventStartTimeSigma(builder:flatbuffers.Builder, EVENT_START_TIME_SIGMA:number) {
+  builder.addFieldFloat64(53, EVENT_START_TIME_SIGMA, NaN);
+}
+
+static addDeltaVelSigmaU(builder:flatbuffers.Builder, DELTA_VEL_SIGMA_U:number) {
+  builder.addFieldFloat64(54, DELTA_VEL_SIGMA_U, NaN);
+}
+
+static addDeltaVelSigmaV(builder:flatbuffers.Builder, DELTA_VEL_SIGMA_V:number) {
+  builder.addFieldFloat64(55, DELTA_VEL_SIGMA_V, NaN);
+}
+
+static addDeltaVelSigmaW(builder:flatbuffers.Builder, DELTA_VEL_SIGMA_W:number) {
+  builder.addFieldFloat64(56, DELTA_VEL_SIGMA_W, NaN);
+}
+
+static addOccurrenceProbability(builder:flatbuffers.Builder, OCCURRENCE_PROBABILITY:number) {
+  builder.addFieldFloat64(57, OCCURRENCE_PROBABILITY, NaN);
+}
+
 static endMNV(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -925,7 +980,12 @@ unpack(): MNVT {
     this.EXECUTION_SIGMA_POINTING_PROPORTIONAL(),
     this.AUTONOMOUSLY_COMPUTED(),
     this.AUTONOMY_LEVEL(),
-    this.NAV_SENSOR_SOURCE()
+    this.NAV_SENSOR_SOURCE(),
+    this.EVENT_START_TIME_SIGMA(),
+    this.DELTA_VEL_SIGMA_U(),
+    this.DELTA_VEL_SIGMA_V(),
+    this.DELTA_VEL_SIGMA_W(),
+    this.OCCURRENCE_PROBABILITY()
   );
 }
 
@@ -984,6 +1044,11 @@ unpackTo(_o: MNVT): void {
   _o.AUTONOMOUSLY_COMPUTED = this.AUTONOMOUSLY_COMPUTED();
   _o.AUTONOMY_LEVEL = this.AUTONOMY_LEVEL();
   _o.NAV_SENSOR_SOURCE = this.NAV_SENSOR_SOURCE();
+  _o.EVENT_START_TIME_SIGMA = this.EVENT_START_TIME_SIGMA();
+  _o.DELTA_VEL_SIGMA_U = this.DELTA_VEL_SIGMA_U();
+  _o.DELTA_VEL_SIGMA_V = this.DELTA_VEL_SIGMA_V();
+  _o.DELTA_VEL_SIGMA_W = this.DELTA_VEL_SIGMA_W();
+  _o.OCCURRENCE_PROBABILITY = this.OCCURRENCE_PROBABILITY();
 }
 }
 
@@ -1041,7 +1106,12 @@ constructor(
   public EXECUTION_SIGMA_POINTING_PROPORTIONAL: number = NaN,
   public AUTONOMOUSLY_COMPUTED: boolean = false,
   public AUTONOMY_LEVEL: number = 0,
-  public NAV_SENSOR_SOURCE: string|Uint8Array|null = null
+  public NAV_SENSOR_SOURCE: string|Uint8Array|null = null,
+  public EVENT_START_TIME_SIGMA: number = NaN,
+  public DELTA_VEL_SIGMA_U: number = NaN,
+  public DELTA_VEL_SIGMA_V: number = NaN,
+  public DELTA_VEL_SIGMA_W: number = NaN,
+  public OCCURRENCE_PROBABILITY: number = NaN
 ){}
 
 
@@ -1127,6 +1197,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   MNV.addAutonomouslyComputed(builder, this.AUTONOMOUSLY_COMPUTED);
   MNV.addAutonomyLevel(builder, this.AUTONOMY_LEVEL);
   MNV.addNavSensorSource(builder, NAV_SENSOR_SOURCE);
+  MNV.addEventStartTimeSigma(builder, this.EVENT_START_TIME_SIGMA);
+  MNV.addDeltaVelSigmaU(builder, this.DELTA_VEL_SIGMA_U);
+  MNV.addDeltaVelSigmaV(builder, this.DELTA_VEL_SIGMA_V);
+  MNV.addDeltaVelSigmaW(builder, this.DELTA_VEL_SIGMA_W);
+  MNV.addOccurrenceProbability(builder, this.OCCURRENCE_PROBABILITY);
 
   return MNV.endMNV(builder);
 }

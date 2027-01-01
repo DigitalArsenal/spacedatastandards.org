@@ -376,13 +376,27 @@ class MNV : flatbuffers.handle
     /// Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
     def NAV_SENSOR_SOURCE() -> string:
         return flatbuffers.field_string(buf_, pos_, 108)
+    /// 1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.
+    def EVENT_START_TIME_SIGMA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 110, nan)
+    /// 1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.
+    /// Distinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.
+    def DELTA_VEL_SIGMA_U() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 112, nan)
+    def DELTA_VEL_SIGMA_V() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 114, nan)
+    def DELTA_VEL_SIGMA_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 116, nan)
+    /// Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.
+    def OCCURRENCE_PROBABILITY() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 118, nan)
 
 def GetRootAsMNV(buf:string): return MNV { buf, flatbuffers.indirect(buf, 0) }
 
 struct MNVBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(53)
+        b_.StartObject(58)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -542,6 +556,21 @@ struct MNVBuilder:
         return this
     def add_NAV_SENSOR_SOURCE(NAV_SENSOR_SOURCE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(52, NAV_SENSOR_SOURCE)
+        return this
+    def add_EVENT_START_TIME_SIGMA(EVENT_START_TIME_SIGMA:float):
+        b_.PrependFloat64Slot(53, EVENT_START_TIME_SIGMA, nan)
+        return this
+    def add_DELTA_VEL_SIGMA_U(DELTA_VEL_SIGMA_U:float):
+        b_.PrependFloat64Slot(54, DELTA_VEL_SIGMA_U, nan)
+        return this
+    def add_DELTA_VEL_SIGMA_V(DELTA_VEL_SIGMA_V:float):
+        b_.PrependFloat64Slot(55, DELTA_VEL_SIGMA_V, nan)
+        return this
+    def add_DELTA_VEL_SIGMA_W(DELTA_VEL_SIGMA_W:float):
+        b_.PrependFloat64Slot(56, DELTA_VEL_SIGMA_W, nan)
+        return this
+    def add_OCCURRENCE_PROBABILITY(OCCURRENCE_PROBABILITY:float):
+        b_.PrependFloat64Slot(57, OCCURRENCE_PROBABILITY, nan)
         return this
     def end():
         return b_.EndObject()

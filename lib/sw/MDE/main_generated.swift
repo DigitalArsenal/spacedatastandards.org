@@ -129,6 +129,29 @@ public enum mdeEventDisposition: UInt8, FlatbuffersVectorInitializable, Enum, Ve
 }
 
 
+///  Maneuver behaviour of an object, learned from its element sets and its
+///  $MNV history. Append new values only; never reorder or reuse values.
+public enum mdeManeuverRegime: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  case unspecified = 0
+  ///  No propulsive activity found: no predicted burns, no maneuver hazard.
+  case passive = 1
+  ///  Burns recur on a period.
+  case periodicCadence = 2
+  ///  Burns keep an element inside a control box.
+  case deadbandBox = 3
+  ///  Continuous or quasi-continuous low thrust.
+  case continuousLowThrust = 4
+  ///  Active, with no period or box that predicts the next burn.
+  case stochasticActive = 5
+
+  public static var max: mdeManeuverRegime { return .stochasticActive }
+  public static var min: mdeManeuverRegime { return .unspecified }
+}
+
+
 ///  Detection settings. Every field has its default.
 public struct MDEDetectOptions: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -2312,6 +2335,394 @@ public struct MDEScoreReport: FlatBufferVerifiableTable, FlatbuffersVectorInitia
   }
 }
 
+///  Settings of fitting behaviour models and predicting burns from them.
+public struct MDEBehaviorOptions: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$MDE" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: MDEBehaviorOptions.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let FIT_EPOCH_MS: VOffset = 4
+    static let PREDICT_FROM_MS: VOffset = 6
+    static let PREDICT_TO_MS: VOffset = 8
+  }
+
+  ///  Nothing later than this is used in a fit, Unix ms; 0 = all input.
+  public var FIT_EPOCH_MS: Int64 { let o = _accessor.offset(VT.FIT_EPOCH_MS); return o == 0 ? 0 : _accessor.readBuffer(of: Int64.self, at: o) }
+  ///  Window of the predicted $MNV records, Unix ms; both 0 = fit only.
+  public var PREDICT_FROM_MS: Int64 { let o = _accessor.offset(VT.PREDICT_FROM_MS); return o == 0 ? 0 : _accessor.readBuffer(of: Int64.self, at: o) }
+  public var PREDICT_TO_MS: Int64 { let o = _accessor.offset(VT.PREDICT_TO_MS); return o == 0 ? 0 : _accessor.readBuffer(of: Int64.self, at: o) }
+  public static func startMDEBehaviorOptions(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 3) }
+  public static func add(FIT_EPOCH_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIT_EPOCH_MS, def: 0, at: VT.FIT_EPOCH_MS) }
+  public static func add(PREDICT_FROM_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PREDICT_FROM_MS, def: 0, at: VT.PREDICT_FROM_MS) }
+  public static func add(PREDICT_TO_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PREDICT_TO_MS, def: 0, at: VT.PREDICT_TO_MS) }
+  public static func endMDEBehaviorOptions(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createMDEBehaviorOptions(
+    _ fbb: inout FlatBufferBuilder,
+    FIT_EPOCH_MS: Int64 = 0,
+    PREDICT_FROM_MS: Int64 = 0,
+    PREDICT_TO_MS: Int64 = 0
+  ) -> Offset {
+    let __start = MDEBehaviorOptions.startMDEBehaviorOptions(&fbb)
+    MDEBehaviorOptions.add(FIT_EPOCH_MS: FIT_EPOCH_MS, &fbb)
+    MDEBehaviorOptions.add(PREDICT_FROM_MS: PREDICT_FROM_MS, &fbb)
+    MDEBehaviorOptions.add(PREDICT_TO_MS: PREDICT_TO_MS, &fbb)
+    return MDEBehaviorOptions.endMDEBehaviorOptions(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.FIT_EPOCH_MS, fieldName: "FIT_EPOCH_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.PREDICT_FROM_MS, fieldName: "PREDICT_FROM_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.PREDICT_TO_MS, fieldName: "PREDICT_TO_MS", required: false, type: Int64.self)
+    _v.finish()
+  }
+}
+
+///  The compressed maneuver and station-keeping model of one object. A field
+///  that does not apply to REGIME is left at its default (NaN or 0).
+public struct MDEBehaviorModel: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$MDE" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: MDEBehaviorModel.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let NORAD_CAT_ID: VOffset = 4
+    static let OBJECT_ID: VOffset = 6
+    static let FIT_EPOCH_MS: VOffset = 8
+    static let HISTORY_START_MS: VOffset = 10
+    static let HISTORY_STOP_MS: VOffset = 12
+    static let HISTORY_SETS: VOffset = 14
+    static let DETECTED_BURNS: VOffset = 16
+    static let REGIME: VOffset = 18
+    static let CONFIDENCE: VOffset = 20
+    static let SMA_LOW_KM: VOffset = 22
+    static let SMA_HIGH_KM: VOffset = 24
+    static let SMA_RATE_KM_PER_DAY: VOffset = 26
+    static let LON_MIN_DEG: VOffset = 28
+    static let LON_MAX_DEG: VOffset = 30
+    static let LON_RATE_DEG_PER_DAY: VOffset = 32
+    static let INCLINATION_MAX_DEG: VOffset = 34
+    static let ECCENTRICITY_MAX: VOffset = 36
+    static let PERIOD_DAYS: VOffset = 38
+    static let PERIOD_SIGMA_DAYS: VOffset = 40
+    static let PHASE_EPOCH_MS: VOffset = 42
+    static let LAST_BURN_EPOCH_MS: VOffset = 44
+    static let HAZARD_SHAPE: VOffset = 46
+    static let HAZARD_RATE_PER_DAY: VOffset = 48
+    static let MEAN_DV_U_M_S: VOffset = 50
+    static let MEAN_DV_V_M_S: VOffset = 52
+    static let MEAN_DV_W_M_S: VOffset = 54
+    static let SIGMA_DV_U_M_S: VOffset = 56
+    static let SIGMA_DV_V_M_S: VOffset = 58
+    static let SIGMA_DV_W_M_S: VOffset = 60
+    static let MEAN_DURATION_S: VOffset = 62
+    static let TYPICAL_CHARACTERIZATION: VOffset = 64
+    static let MEAN_IN_TRACK_ACCEL_M_S2: VOffset = 66
+    static let SIGMA_IN_TRACK_ACCEL_M_S2: VOffset = 68
+    static let IN_TRACK_SPECTRAL_DENSITY_M2_S3: VOffset = 70
+    static let OWN_ERROR_SCALE_R: VOffset = 72
+    static let OWN_ERROR_SCALE_I: VOffset = 74
+    static let OWN_ERROR_SCALE_C: VOffset = 76
+    static let TAIL_REALISM: VOffset = 78
+  }
+
+  public var NORAD_CAT_ID: UInt32 { let o = _accessor.offset(VT.NORAD_CAT_ID); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  International designator, when NORAD_CAT_ID does not identify the object.
+  public var OBJECT_ID: String? { let o = _accessor.offset(VT.OBJECT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OBJECT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OBJECT_ID) }
+  ///  Causal cutoff of the fit, Unix ms.
+  public var FIT_EPOCH_MS: Int64 { let o = _accessor.offset(VT.FIT_EPOCH_MS); return o == 0 ? 0 : _accessor.readBuffer(of: Int64.self, at: o) }
+  ///  History the fit used, Unix ms; HISTORY_STOP_MS <= FIT_EPOCH_MS.
+  public var HISTORY_START_MS: Int64 { let o = _accessor.offset(VT.HISTORY_START_MS); return o == 0 ? 0 : _accessor.readBuffer(of: Int64.self, at: o) }
+  public var HISTORY_STOP_MS: Int64 { let o = _accessor.offset(VT.HISTORY_STOP_MS); return o == 0 ? 0 : _accessor.readBuffer(of: Int64.self, at: o) }
+  ///  Distinct element sets in the history.
+  public var HISTORY_SETS: UInt32 { let o = _accessor.offset(VT.HISTORY_SETS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Burns detected in the history.
+  public var DETECTED_BURNS: UInt32 { let o = _accessor.offset(VT.DETECTED_BURNS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public var REGIME: mdeManeuverRegime { let o = _accessor.offset(VT.REGIME); return o == 0 ? .unspecified : mdeManeuverRegime(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  ///  Confidence of REGIME, 0 to 1; NaN = not stated.
+  public var CONFIDENCE: Float32 { let o = _accessor.offset(VT.CONFIDENCE); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Semi-major axis control box, km.
+  public var SMA_LOW_KM: Double { let o = _accessor.offset(VT.SMA_LOW_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var SMA_HIGH_KM: Double { let o = _accessor.offset(VT.SMA_HIGH_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Nominal semi-major axis decay rate between burns, km/day, negative for decay.
+  public var SMA_RATE_KM_PER_DAY: Float32 { let o = _accessor.offset(VT.SMA_RATE_KM_PER_DAY); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Longitude box, degrees east in [-180, 180). LON_MIN_DEG above LON_MAX_DEG
+  ///  is a box across the antimeridian.
+  public var LON_MIN_DEG: Float32 { let o = _accessor.offset(VT.LON_MIN_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var LON_MAX_DEG: Float32 { let o = _accessor.offset(VT.LON_MAX_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Nominal longitude drift rate inside a GEO box, deg/day (east positive). NaN when not stated.
+  public var LON_RATE_DEG_PER_DAY: Float32 { let o = _accessor.offset(VT.LON_RATE_DEG_PER_DAY); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Upper limit of inclination, degrees.
+  public var INCLINATION_MAX_DEG: Float32 { let o = _accessor.offset(VT.INCLINATION_MAX_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Upper limit of eccentricity.
+  public var ECCENTRICITY_MAX: Float32 { let o = _accessor.offset(VT.ECCENTRICITY_MAX); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Period between burns and its 1-sigma, days.
+  public var PERIOD_DAYS: Float32 { let o = _accessor.offset(VT.PERIOD_DAYS); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var PERIOD_SIGMA_DAYS: Float32 { let o = _accessor.offset(VT.PERIOD_SIGMA_DAYS); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Epoch the period is counted from, Unix ms; 0 = not stated.
+  public var PHASE_EPOCH_MS: Int64 { let o = _accessor.offset(VT.PHASE_EPOCH_MS); return o == 0 ? 0 : _accessor.readBuffer(of: Int64.self, at: o) }
+  ///  Latest detected burn, Unix ms; 0 = none.
+  public var LAST_BURN_EPOCH_MS: Int64 { let o = _accessor.offset(VT.LAST_BURN_EPOCH_MS); return o == 0 ? 0 : _accessor.readBuffer(of: Int64.self, at: o) }
+  ///  Weibull renewal law of the time t in days since the last burn:
+  ///  P(no burn by t) = exp(-(HAZARD_RATE_PER_DAY * t) ^ HAZARD_SHAPE).
+  ///  HAZARD_RATE_PER_DAY is the inverse of the Weibull scale; with
+  ///  HAZARD_SHAPE 1 it is the constant hazard.
+  public var HAZARD_SHAPE: Float32 { let o = _accessor.offset(VT.HAZARD_SHAPE); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var HAZARD_RATE_PER_DAY: Float32 { let o = _accessor.offset(VT.HAZARD_RATE_PER_DAY); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Mean and 1-sigma of burn delta-v, m/s, along the $MNV U, V and W axes.
+  public var MEAN_DV_U_M_S: Float32 { let o = _accessor.offset(VT.MEAN_DV_U_M_S); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var MEAN_DV_V_M_S: Float32 { let o = _accessor.offset(VT.MEAN_DV_V_M_S); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var MEAN_DV_W_M_S: Float32 { let o = _accessor.offset(VT.MEAN_DV_W_M_S); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var SIGMA_DV_U_M_S: Float32 { let o = _accessor.offset(VT.SIGMA_DV_U_M_S); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var SIGMA_DV_V_M_S: Float32 { let o = _accessor.offset(VT.SIGMA_DV_V_M_S); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var SIGMA_DV_W_M_S: Float32 { let o = _accessor.offset(VT.SIGMA_DV_W_M_S); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Mean burn duration, s.
+  public var MEAN_DURATION_S: Float32 { let o = _accessor.offset(VT.MEAN_DURATION_S); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var TYPICAL_CHARACTERIZATION: maneuverCharacterization { let o = _accessor.offset(VT.TYPICAL_CHARACTERIZATION); return o == 0 ? .unknown : maneuverCharacterization(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  Continuous low thrust: mean and 1-sigma in-track acceleration, m/s**2.
+  public var MEAN_IN_TRACK_ACCEL_M_S2: Float32 { let o = _accessor.offset(VT.MEAN_IN_TRACK_ACCEL_M_S2); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var SIGMA_IN_TRACK_ACCEL_M_S2: Float32 { let o = _accessor.offset(VT.SIGMA_IN_TRACK_ACCEL_M_S2); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  White in-track acceleration process noise spectral density, m**2/s**3.
+  public var IN_TRACK_SPECTRAL_DENSITY_M2_S3: Float32 { let o = _accessor.offset(VT.IN_TRACK_SPECTRAL_DENSITY_M2_S3); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Per-satellite empirical error-size scale factors along R, I, C (dimensionless; 1.0 = nominal). NaN when not stated.
+  public var OWN_ERROR_SCALE_R: Float32 { let o = _accessor.offset(VT.OWN_ERROR_SCALE_R); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var OWN_ERROR_SCALE_I: Float32 { let o = _accessor.offset(VT.OWN_ERROR_SCALE_I); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var OWN_ERROR_SCALE_C: Float32 { let o = _accessor.offset(VT.OWN_ERROR_SCALE_C); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Maneuver tail of the object's covariance: MIXTURE_COMPONENTS and its
+  ///  calibration evidence. Absent: none stated.
+  public var TAIL_REALISM: CVR? { let o = _accessor.offset(VT.TAIL_REALISM); return o == 0 ? nil : CVR(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startMDEBehaviorModel(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 38) }
+  public static func add(NORAD_CAT_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORAD_CAT_ID, def: 0, at: VT.NORAD_CAT_ID) }
+  public static func add(OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_ID, at: VT.OBJECT_ID) }
+  public static func add(FIT_EPOCH_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIT_EPOCH_MS, def: 0, at: VT.FIT_EPOCH_MS) }
+  public static func add(HISTORY_START_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HISTORY_START_MS, def: 0, at: VT.HISTORY_START_MS) }
+  public static func add(HISTORY_STOP_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HISTORY_STOP_MS, def: 0, at: VT.HISTORY_STOP_MS) }
+  public static func add(HISTORY_SETS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HISTORY_SETS, def: 0, at: VT.HISTORY_SETS) }
+  public static func add(DETECTED_BURNS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DETECTED_BURNS, def: 0, at: VT.DETECTED_BURNS) }
+  public static func add(REGIME: mdeManeuverRegime, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REGIME.rawValue, def: 0, at: VT.REGIME) }
+  public static func add(CONFIDENCE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CONFIDENCE, def: .nan, at: VT.CONFIDENCE) }
+  public static func add(SMA_LOW_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SMA_LOW_KM, def: .nan, at: VT.SMA_LOW_KM) }
+  public static func add(SMA_HIGH_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SMA_HIGH_KM, def: .nan, at: VT.SMA_HIGH_KM) }
+  public static func add(SMA_RATE_KM_PER_DAY: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SMA_RATE_KM_PER_DAY, def: .nan, at: VT.SMA_RATE_KM_PER_DAY) }
+  public static func add(LON_MIN_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LON_MIN_DEG, def: .nan, at: VT.LON_MIN_DEG) }
+  public static func add(LON_MAX_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LON_MAX_DEG, def: .nan, at: VT.LON_MAX_DEG) }
+  public static func add(LON_RATE_DEG_PER_DAY: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LON_RATE_DEG_PER_DAY, def: .nan, at: VT.LON_RATE_DEG_PER_DAY) }
+  public static func add(INCLINATION_MAX_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INCLINATION_MAX_DEG, def: .nan, at: VT.INCLINATION_MAX_DEG) }
+  public static func add(ECCENTRICITY_MAX: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ECCENTRICITY_MAX, def: .nan, at: VT.ECCENTRICITY_MAX) }
+  public static func add(PERIOD_DAYS: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PERIOD_DAYS, def: .nan, at: VT.PERIOD_DAYS) }
+  public static func add(PERIOD_SIGMA_DAYS: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PERIOD_SIGMA_DAYS, def: .nan, at: VT.PERIOD_SIGMA_DAYS) }
+  public static func add(PHASE_EPOCH_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PHASE_EPOCH_MS, def: 0, at: VT.PHASE_EPOCH_MS) }
+  public static func add(LAST_BURN_EPOCH_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LAST_BURN_EPOCH_MS, def: 0, at: VT.LAST_BURN_EPOCH_MS) }
+  public static func add(HAZARD_SHAPE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAZARD_SHAPE, def: .nan, at: VT.HAZARD_SHAPE) }
+  public static func add(HAZARD_RATE_PER_DAY: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAZARD_RATE_PER_DAY, def: .nan, at: VT.HAZARD_RATE_PER_DAY) }
+  public static func add(MEAN_DV_U_M_S: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MEAN_DV_U_M_S, def: .nan, at: VT.MEAN_DV_U_M_S) }
+  public static func add(MEAN_DV_V_M_S: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MEAN_DV_V_M_S, def: .nan, at: VT.MEAN_DV_V_M_S) }
+  public static func add(MEAN_DV_W_M_S: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MEAN_DV_W_M_S, def: .nan, at: VT.MEAN_DV_W_M_S) }
+  public static func add(SIGMA_DV_U_M_S: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIGMA_DV_U_M_S, def: .nan, at: VT.SIGMA_DV_U_M_S) }
+  public static func add(SIGMA_DV_V_M_S: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIGMA_DV_V_M_S, def: .nan, at: VT.SIGMA_DV_V_M_S) }
+  public static func add(SIGMA_DV_W_M_S: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIGMA_DV_W_M_S, def: .nan, at: VT.SIGMA_DV_W_M_S) }
+  public static func add(MEAN_DURATION_S: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MEAN_DURATION_S, def: .nan, at: VT.MEAN_DURATION_S) }
+  public static func add(TYPICAL_CHARACTERIZATION: maneuverCharacterization, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TYPICAL_CHARACTERIZATION.rawValue, def: 9, at: VT.TYPICAL_CHARACTERIZATION) }
+  public static func add(MEAN_IN_TRACK_ACCEL_M_S2: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MEAN_IN_TRACK_ACCEL_M_S2, def: .nan, at: VT.MEAN_IN_TRACK_ACCEL_M_S2) }
+  public static func add(SIGMA_IN_TRACK_ACCEL_M_S2: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIGMA_IN_TRACK_ACCEL_M_S2, def: .nan, at: VT.SIGMA_IN_TRACK_ACCEL_M_S2) }
+  public static func add(IN_TRACK_SPECTRAL_DENSITY_M2_S3: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IN_TRACK_SPECTRAL_DENSITY_M2_S3, def: .nan, at: VT.IN_TRACK_SPECTRAL_DENSITY_M2_S3) }
+  public static func add(OWN_ERROR_SCALE_R: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OWN_ERROR_SCALE_R, def: .nan, at: VT.OWN_ERROR_SCALE_R) }
+  public static func add(OWN_ERROR_SCALE_I: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OWN_ERROR_SCALE_I, def: .nan, at: VT.OWN_ERROR_SCALE_I) }
+  public static func add(OWN_ERROR_SCALE_C: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OWN_ERROR_SCALE_C, def: .nan, at: VT.OWN_ERROR_SCALE_C) }
+  public static func add(TAIL_REALISM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TAIL_REALISM, at: VT.TAIL_REALISM) }
+  public static func endMDEBehaviorModel(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createMDEBehaviorModel(
+    _ fbb: inout FlatBufferBuilder,
+    NORAD_CAT_ID: UInt32 = 0,
+    OBJECT_IDOffset OBJECT_ID: Offset = Offset(),
+    FIT_EPOCH_MS: Int64 = 0,
+    HISTORY_START_MS: Int64 = 0,
+    HISTORY_STOP_MS: Int64 = 0,
+    HISTORY_SETS: UInt32 = 0,
+    DETECTED_BURNS: UInt32 = 0,
+    REGIME: mdeManeuverRegime = .unspecified,
+    CONFIDENCE: Float32 = .nan,
+    SMA_LOW_KM: Double = .nan,
+    SMA_HIGH_KM: Double = .nan,
+    SMA_RATE_KM_PER_DAY: Float32 = .nan,
+    LON_MIN_DEG: Float32 = .nan,
+    LON_MAX_DEG: Float32 = .nan,
+    LON_RATE_DEG_PER_DAY: Float32 = .nan,
+    INCLINATION_MAX_DEG: Float32 = .nan,
+    ECCENTRICITY_MAX: Float32 = .nan,
+    PERIOD_DAYS: Float32 = .nan,
+    PERIOD_SIGMA_DAYS: Float32 = .nan,
+    PHASE_EPOCH_MS: Int64 = 0,
+    LAST_BURN_EPOCH_MS: Int64 = 0,
+    HAZARD_SHAPE: Float32 = .nan,
+    HAZARD_RATE_PER_DAY: Float32 = .nan,
+    MEAN_DV_U_M_S: Float32 = .nan,
+    MEAN_DV_V_M_S: Float32 = .nan,
+    MEAN_DV_W_M_S: Float32 = .nan,
+    SIGMA_DV_U_M_S: Float32 = .nan,
+    SIGMA_DV_V_M_S: Float32 = .nan,
+    SIGMA_DV_W_M_S: Float32 = .nan,
+    MEAN_DURATION_S: Float32 = .nan,
+    TYPICAL_CHARACTERIZATION: maneuverCharacterization = .unknown,
+    MEAN_IN_TRACK_ACCEL_M_S2: Float32 = .nan,
+    SIGMA_IN_TRACK_ACCEL_M_S2: Float32 = .nan,
+    IN_TRACK_SPECTRAL_DENSITY_M2_S3: Float32 = .nan,
+    OWN_ERROR_SCALE_R: Float32 = .nan,
+    OWN_ERROR_SCALE_I: Float32 = .nan,
+    OWN_ERROR_SCALE_C: Float32 = .nan,
+    TAIL_REALISMOffset TAIL_REALISM: Offset = Offset()
+  ) -> Offset {
+    let __start = MDEBehaviorModel.startMDEBehaviorModel(&fbb)
+    MDEBehaviorModel.add(NORAD_CAT_ID: NORAD_CAT_ID, &fbb)
+    MDEBehaviorModel.add(OBJECT_ID: OBJECT_ID, &fbb)
+    MDEBehaviorModel.add(FIT_EPOCH_MS: FIT_EPOCH_MS, &fbb)
+    MDEBehaviorModel.add(HISTORY_START_MS: HISTORY_START_MS, &fbb)
+    MDEBehaviorModel.add(HISTORY_STOP_MS: HISTORY_STOP_MS, &fbb)
+    MDEBehaviorModel.add(HISTORY_SETS: HISTORY_SETS, &fbb)
+    MDEBehaviorModel.add(DETECTED_BURNS: DETECTED_BURNS, &fbb)
+    MDEBehaviorModel.add(REGIME: REGIME, &fbb)
+    MDEBehaviorModel.add(CONFIDENCE: CONFIDENCE, &fbb)
+    MDEBehaviorModel.add(SMA_LOW_KM: SMA_LOW_KM, &fbb)
+    MDEBehaviorModel.add(SMA_HIGH_KM: SMA_HIGH_KM, &fbb)
+    MDEBehaviorModel.add(SMA_RATE_KM_PER_DAY: SMA_RATE_KM_PER_DAY, &fbb)
+    MDEBehaviorModel.add(LON_MIN_DEG: LON_MIN_DEG, &fbb)
+    MDEBehaviorModel.add(LON_MAX_DEG: LON_MAX_DEG, &fbb)
+    MDEBehaviorModel.add(LON_RATE_DEG_PER_DAY: LON_RATE_DEG_PER_DAY, &fbb)
+    MDEBehaviorModel.add(INCLINATION_MAX_DEG: INCLINATION_MAX_DEG, &fbb)
+    MDEBehaviorModel.add(ECCENTRICITY_MAX: ECCENTRICITY_MAX, &fbb)
+    MDEBehaviorModel.add(PERIOD_DAYS: PERIOD_DAYS, &fbb)
+    MDEBehaviorModel.add(PERIOD_SIGMA_DAYS: PERIOD_SIGMA_DAYS, &fbb)
+    MDEBehaviorModel.add(PHASE_EPOCH_MS: PHASE_EPOCH_MS, &fbb)
+    MDEBehaviorModel.add(LAST_BURN_EPOCH_MS: LAST_BURN_EPOCH_MS, &fbb)
+    MDEBehaviorModel.add(HAZARD_SHAPE: HAZARD_SHAPE, &fbb)
+    MDEBehaviorModel.add(HAZARD_RATE_PER_DAY: HAZARD_RATE_PER_DAY, &fbb)
+    MDEBehaviorModel.add(MEAN_DV_U_M_S: MEAN_DV_U_M_S, &fbb)
+    MDEBehaviorModel.add(MEAN_DV_V_M_S: MEAN_DV_V_M_S, &fbb)
+    MDEBehaviorModel.add(MEAN_DV_W_M_S: MEAN_DV_W_M_S, &fbb)
+    MDEBehaviorModel.add(SIGMA_DV_U_M_S: SIGMA_DV_U_M_S, &fbb)
+    MDEBehaviorModel.add(SIGMA_DV_V_M_S: SIGMA_DV_V_M_S, &fbb)
+    MDEBehaviorModel.add(SIGMA_DV_W_M_S: SIGMA_DV_W_M_S, &fbb)
+    MDEBehaviorModel.add(MEAN_DURATION_S: MEAN_DURATION_S, &fbb)
+    MDEBehaviorModel.add(TYPICAL_CHARACTERIZATION: TYPICAL_CHARACTERIZATION, &fbb)
+    MDEBehaviorModel.add(MEAN_IN_TRACK_ACCEL_M_S2: MEAN_IN_TRACK_ACCEL_M_S2, &fbb)
+    MDEBehaviorModel.add(SIGMA_IN_TRACK_ACCEL_M_S2: SIGMA_IN_TRACK_ACCEL_M_S2, &fbb)
+    MDEBehaviorModel.add(IN_TRACK_SPECTRAL_DENSITY_M2_S3: IN_TRACK_SPECTRAL_DENSITY_M2_S3, &fbb)
+    MDEBehaviorModel.add(OWN_ERROR_SCALE_R: OWN_ERROR_SCALE_R, &fbb)
+    MDEBehaviorModel.add(OWN_ERROR_SCALE_I: OWN_ERROR_SCALE_I, &fbb)
+    MDEBehaviorModel.add(OWN_ERROR_SCALE_C: OWN_ERROR_SCALE_C, &fbb)
+    MDEBehaviorModel.add(TAIL_REALISM: TAIL_REALISM, &fbb)
+    return MDEBehaviorModel.endMDEBehaviorModel(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.NORAD_CAT_ID, fieldName: "NORAD_CAT_ID", required: false, type: UInt32.self)
+    try _v.visit(field: VT.OBJECT_ID, fieldName: "OBJECT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FIT_EPOCH_MS, fieldName: "FIT_EPOCH_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.HISTORY_START_MS, fieldName: "HISTORY_START_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.HISTORY_STOP_MS, fieldName: "HISTORY_STOP_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.HISTORY_SETS, fieldName: "HISTORY_SETS", required: false, type: UInt32.self)
+    try _v.visit(field: VT.DETECTED_BURNS, fieldName: "DETECTED_BURNS", required: false, type: UInt32.self)
+    try _v.visit(field: VT.REGIME, fieldName: "REGIME", required: false, type: mdeManeuverRegime.self)
+    try _v.visit(field: VT.CONFIDENCE, fieldName: "CONFIDENCE", required: false, type: Float32.self)
+    try _v.visit(field: VT.SMA_LOW_KM, fieldName: "SMA_LOW_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.SMA_HIGH_KM, fieldName: "SMA_HIGH_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.SMA_RATE_KM_PER_DAY, fieldName: "SMA_RATE_KM_PER_DAY", required: false, type: Float32.self)
+    try _v.visit(field: VT.LON_MIN_DEG, fieldName: "LON_MIN_DEG", required: false, type: Float32.self)
+    try _v.visit(field: VT.LON_MAX_DEG, fieldName: "LON_MAX_DEG", required: false, type: Float32.self)
+    try _v.visit(field: VT.LON_RATE_DEG_PER_DAY, fieldName: "LON_RATE_DEG_PER_DAY", required: false, type: Float32.self)
+    try _v.visit(field: VT.INCLINATION_MAX_DEG, fieldName: "INCLINATION_MAX_DEG", required: false, type: Float32.self)
+    try _v.visit(field: VT.ECCENTRICITY_MAX, fieldName: "ECCENTRICITY_MAX", required: false, type: Float32.self)
+    try _v.visit(field: VT.PERIOD_DAYS, fieldName: "PERIOD_DAYS", required: false, type: Float32.self)
+    try _v.visit(field: VT.PERIOD_SIGMA_DAYS, fieldName: "PERIOD_SIGMA_DAYS", required: false, type: Float32.self)
+    try _v.visit(field: VT.PHASE_EPOCH_MS, fieldName: "PHASE_EPOCH_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.LAST_BURN_EPOCH_MS, fieldName: "LAST_BURN_EPOCH_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.HAZARD_SHAPE, fieldName: "HAZARD_SHAPE", required: false, type: Float32.self)
+    try _v.visit(field: VT.HAZARD_RATE_PER_DAY, fieldName: "HAZARD_RATE_PER_DAY", required: false, type: Float32.self)
+    try _v.visit(field: VT.MEAN_DV_U_M_S, fieldName: "MEAN_DV_U_M_S", required: false, type: Float32.self)
+    try _v.visit(field: VT.MEAN_DV_V_M_S, fieldName: "MEAN_DV_V_M_S", required: false, type: Float32.self)
+    try _v.visit(field: VT.MEAN_DV_W_M_S, fieldName: "MEAN_DV_W_M_S", required: false, type: Float32.self)
+    try _v.visit(field: VT.SIGMA_DV_U_M_S, fieldName: "SIGMA_DV_U_M_S", required: false, type: Float32.self)
+    try _v.visit(field: VT.SIGMA_DV_V_M_S, fieldName: "SIGMA_DV_V_M_S", required: false, type: Float32.self)
+    try _v.visit(field: VT.SIGMA_DV_W_M_S, fieldName: "SIGMA_DV_W_M_S", required: false, type: Float32.self)
+    try _v.visit(field: VT.MEAN_DURATION_S, fieldName: "MEAN_DURATION_S", required: false, type: Float32.self)
+    try _v.visit(field: VT.TYPICAL_CHARACTERIZATION, fieldName: "TYPICAL_CHARACTERIZATION", required: false, type: maneuverCharacterization.self)
+    try _v.visit(field: VT.MEAN_IN_TRACK_ACCEL_M_S2, fieldName: "MEAN_IN_TRACK_ACCEL_M_S2", required: false, type: Float32.self)
+    try _v.visit(field: VT.SIGMA_IN_TRACK_ACCEL_M_S2, fieldName: "SIGMA_IN_TRACK_ACCEL_M_S2", required: false, type: Float32.self)
+    try _v.visit(field: VT.IN_TRACK_SPECTRAL_DENSITY_M2_S3, fieldName: "IN_TRACK_SPECTRAL_DENSITY_M2_S3", required: false, type: Float32.self)
+    try _v.visit(field: VT.OWN_ERROR_SCALE_R, fieldName: "OWN_ERROR_SCALE_R", required: false, type: Float32.self)
+    try _v.visit(field: VT.OWN_ERROR_SCALE_I, fieldName: "OWN_ERROR_SCALE_I", required: false, type: Float32.self)
+    try _v.visit(field: VT.OWN_ERROR_SCALE_C, fieldName: "OWN_ERROR_SCALE_C", required: false, type: Float32.self)
+    try _v.visit(field: VT.TAIL_REALISM, fieldName: "TAIL_REALISM", required: false, type: ForwardOffset<CVR>.self)
+    _v.finish()
+  }
+}
+
+///  Behaviour models of a set of objects.
+public struct MDEBehaviorReport: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$MDE" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: MDEBehaviorReport.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let MODEL_ID: VOffset = 4
+    static let PROVENANCE: VOffset = 6
+    static let MODELS: VOffset = 8
+  }
+
+  ///  Identifier of the fit (estimator and configuration).
+  public var MODEL_ID: String? { let o = _accessor.offset(VT.MODEL_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MODEL_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MODEL_ID) }
+  ///  Source data and its terms.
+  public var PROVENANCE: PVN? { let o = _accessor.offset(VT.PROVENANCE); return o == 0 ? nil : PVN(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var MODELS: FlatbufferVector<MDEBehaviorModel> { return _accessor.vector(at: VT.MODELS, byteSize: 4) }
+  public static func startMDEBehaviorReport(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 3) }
+  public static func add(MODEL_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODEL_ID, at: VT.MODEL_ID) }
+  public static func add(PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE, at: VT.PROVENANCE) }
+  public static func addVectorOf(MODELS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODELS, at: VT.MODELS) }
+  public static func endMDEBehaviorReport(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createMDEBehaviorReport(
+    _ fbb: inout FlatBufferBuilder,
+    MODEL_IDOffset MODEL_ID: Offset = Offset(),
+    PROVENANCEOffset PROVENANCE: Offset = Offset(),
+    MODELSVectorOffset MODELS: Offset = Offset()
+  ) -> Offset {
+    let __start = MDEBehaviorReport.startMDEBehaviorReport(&fbb)
+    MDEBehaviorReport.add(MODEL_ID: MODEL_ID, &fbb)
+    MDEBehaviorReport.add(PROVENANCE: PROVENANCE, &fbb)
+    MDEBehaviorReport.addVectorOf(MODELS: MODELS, &fbb)
+    return MDEBehaviorReport.endMDEBehaviorReport(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.MODEL_ID, fieldName: "MODEL_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: false, type: ForwardOffset<PVN>.self)
+    try _v.visit(field: VT.MODELS, fieldName: "MODELS", required: false, type: ForwardOffset<Vector<ForwardOffset<MDEBehaviorModel>, MDEBehaviorModel>>.self)
+    _v.finish()
+  }
+}
+
 ///  Maneuver Detection Evidence - exactly one arm is set.
 public struct MDE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -2331,6 +2742,8 @@ public struct MDE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let COMPARE_REPORT: VOffset = 10
     static let SCORE_OPTIONS: VOffset = 12
     static let SCORE_REPORT: VOffset = 14
+    static let BEHAVIOR_OPTIONS: VOffset = 16
+    static let BEHAVIOR_REPORT: VOffset = 18
   }
 
   public var DETECT_OPTIONS: MDEDetectOptions? { let o = _accessor.offset(VT.DETECT_OPTIONS); return o == 0 ? nil : MDEDetectOptions(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
@@ -2339,13 +2752,17 @@ public struct MDE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var COMPARE_REPORT: MDECompareReport? { let o = _accessor.offset(VT.COMPARE_REPORT); return o == 0 ? nil : MDECompareReport(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var SCORE_OPTIONS: MDEScoreOptions? { let o = _accessor.offset(VT.SCORE_OPTIONS); return o == 0 ? nil : MDEScoreOptions(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var SCORE_REPORT: MDEScoreReport? { let o = _accessor.offset(VT.SCORE_REPORT); return o == 0 ? nil : MDEScoreReport(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startMDE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public var BEHAVIOR_OPTIONS: MDEBehaviorOptions? { let o = _accessor.offset(VT.BEHAVIOR_OPTIONS); return o == 0 ? nil : MDEBehaviorOptions(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var BEHAVIOR_REPORT: MDEBehaviorReport? { let o = _accessor.offset(VT.BEHAVIOR_REPORT); return o == 0 ? nil : MDEBehaviorReport(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startMDE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
   public static func add(DETECT_OPTIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DETECT_OPTIONS, at: VT.DETECT_OPTIONS) }
   public static func add(DETECT_REPORT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DETECT_REPORT, at: VT.DETECT_REPORT) }
   public static func add(COMPARE_OPTIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMPARE_OPTIONS, at: VT.COMPARE_OPTIONS) }
   public static func add(COMPARE_REPORT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMPARE_REPORT, at: VT.COMPARE_REPORT) }
   public static func add(SCORE_OPTIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCORE_OPTIONS, at: VT.SCORE_OPTIONS) }
   public static func add(SCORE_REPORT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCORE_REPORT, at: VT.SCORE_REPORT) }
+  public static func add(BEHAVIOR_OPTIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BEHAVIOR_OPTIONS, at: VT.BEHAVIOR_OPTIONS) }
+  public static func add(BEHAVIOR_REPORT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BEHAVIOR_REPORT, at: VT.BEHAVIOR_REPORT) }
   public static func endMDE(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createMDE(
     _ fbb: inout FlatBufferBuilder,
@@ -2354,7 +2771,9 @@ public struct MDE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     COMPARE_OPTIONSOffset COMPARE_OPTIONS: Offset = Offset(),
     COMPARE_REPORTOffset COMPARE_REPORT: Offset = Offset(),
     SCORE_OPTIONSOffset SCORE_OPTIONS: Offset = Offset(),
-    SCORE_REPORTOffset SCORE_REPORT: Offset = Offset()
+    SCORE_REPORTOffset SCORE_REPORT: Offset = Offset(),
+    BEHAVIOR_OPTIONSOffset BEHAVIOR_OPTIONS: Offset = Offset(),
+    BEHAVIOR_REPORTOffset BEHAVIOR_REPORT: Offset = Offset()
   ) -> Offset {
     let __start = MDE.startMDE(&fbb)
     MDE.add(DETECT_OPTIONS: DETECT_OPTIONS, &fbb)
@@ -2363,6 +2782,8 @@ public struct MDE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MDE.add(COMPARE_REPORT: COMPARE_REPORT, &fbb)
     MDE.add(SCORE_OPTIONS: SCORE_OPTIONS, &fbb)
     MDE.add(SCORE_REPORT: SCORE_REPORT, &fbb)
+    MDE.add(BEHAVIOR_OPTIONS: BEHAVIOR_OPTIONS, &fbb)
+    MDE.add(BEHAVIOR_REPORT: BEHAVIOR_REPORT, &fbb)
     return MDE.endMDE(&fbb, start: __start)
   }
 
@@ -2374,6 +2795,8 @@ public struct MDE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.COMPARE_REPORT, fieldName: "COMPARE_REPORT", required: false, type: ForwardOffset<MDECompareReport>.self)
     try _v.visit(field: VT.SCORE_OPTIONS, fieldName: "SCORE_OPTIONS", required: false, type: ForwardOffset<MDEScoreOptions>.self)
     try _v.visit(field: VT.SCORE_REPORT, fieldName: "SCORE_REPORT", required: false, type: ForwardOffset<MDEScoreReport>.self)
+    try _v.visit(field: VT.BEHAVIOR_OPTIONS, fieldName: "BEHAVIOR_OPTIONS", required: false, type: ForwardOffset<MDEBehaviorOptions>.self)
+    try _v.visit(field: VT.BEHAVIOR_REPORT, fieldName: "BEHAVIOR_REPORT", required: false, type: ForwardOffset<MDEBehaviorReport>.self)
     _v.finish()
   }
 }

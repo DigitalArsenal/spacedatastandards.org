@@ -574,8 +574,47 @@ class MNV(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # 1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.
+    # MNV
+    def EVENT_START_TIME_SIGMA(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(110))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # 1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.
+    # Distinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.
+    # MNV
+    def DELTA_VEL_SIGMA_U(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(112))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # MNV
+    def DELTA_VEL_SIGMA_V(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(114))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # MNV
+    def DELTA_VEL_SIGMA_W(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(116))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.
+    # MNV
+    def OCCURRENCE_PROBABILITY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(118))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def MNVStart(builder):
-    builder.StartObject(53)
+    builder.StartObject(58)
 
 def Start(builder):
     MNVStart(builder)
@@ -982,6 +1021,36 @@ def MNVAddNAV_SENSOR_SOURCE(builder, NAV_SENSOR_SOURCE):
 def AddNAV_SENSOR_SOURCE(builder, NAV_SENSOR_SOURCE):
     MNVAddNAV_SENSOR_SOURCE(builder, NAV_SENSOR_SOURCE)
 
+def MNVAddEVENT_START_TIME_SIGMA(builder, EVENT_START_TIME_SIGMA):
+    builder.PrependFloat64Slot(53, EVENT_START_TIME_SIGMA, float('nan'))
+
+def AddEVENT_START_TIME_SIGMA(builder, EVENT_START_TIME_SIGMA):
+    MNVAddEVENT_START_TIME_SIGMA(builder, EVENT_START_TIME_SIGMA)
+
+def MNVAddDELTA_VEL_SIGMA_U(builder, DELTA_VEL_SIGMA_U):
+    builder.PrependFloat64Slot(54, DELTA_VEL_SIGMA_U, float('nan'))
+
+def AddDELTA_VEL_SIGMA_U(builder, DELTA_VEL_SIGMA_U):
+    MNVAddDELTA_VEL_SIGMA_U(builder, DELTA_VEL_SIGMA_U)
+
+def MNVAddDELTA_VEL_SIGMA_V(builder, DELTA_VEL_SIGMA_V):
+    builder.PrependFloat64Slot(55, DELTA_VEL_SIGMA_V, float('nan'))
+
+def AddDELTA_VEL_SIGMA_V(builder, DELTA_VEL_SIGMA_V):
+    MNVAddDELTA_VEL_SIGMA_V(builder, DELTA_VEL_SIGMA_V)
+
+def MNVAddDELTA_VEL_SIGMA_W(builder, DELTA_VEL_SIGMA_W):
+    builder.PrependFloat64Slot(56, DELTA_VEL_SIGMA_W, float('nan'))
+
+def AddDELTA_VEL_SIGMA_W(builder, DELTA_VEL_SIGMA_W):
+    MNVAddDELTA_VEL_SIGMA_W(builder, DELTA_VEL_SIGMA_W)
+
+def MNVAddOCCURRENCE_PROBABILITY(builder, OCCURRENCE_PROBABILITY):
+    builder.PrependFloat64Slot(57, OCCURRENCE_PROBABILITY, float('nan'))
+
+def AddOCCURRENCE_PROBABILITY(builder, OCCURRENCE_PROBABILITY):
+    MNVAddOCCURRENCE_PROBABILITY(builder, OCCURRENCE_PROBABILITY)
+
 def MNVEnd(builder):
     return builder.EndObject()
 
@@ -1053,6 +1122,11 @@ class MNVT(object):
         AUTONOMOUSLY_COMPUTED = False,
         AUTONOMY_LEVEL = 0,
         NAV_SENSOR_SOURCE = None,
+        EVENT_START_TIME_SIGMA = float('nan'),
+        DELTA_VEL_SIGMA_U = float('nan'),
+        DELTA_VEL_SIGMA_V = float('nan'),
+        DELTA_VEL_SIGMA_W = float('nan'),
+        OCCURRENCE_PROBABILITY = float('nan'),
     ):
         self.ID = ID  # type: Optional[str]
         self.SAT_NO = SAT_NO  # type: int
@@ -1107,6 +1181,11 @@ class MNVT(object):
         self.AUTONOMOUSLY_COMPUTED = AUTONOMOUSLY_COMPUTED  # type: bool
         self.AUTONOMY_LEVEL = AUTONOMY_LEVEL  # type: int
         self.NAV_SENSOR_SOURCE = NAV_SENSOR_SOURCE  # type: Optional[str]
+        self.EVENT_START_TIME_SIGMA = EVENT_START_TIME_SIGMA  # type: float
+        self.DELTA_VEL_SIGMA_U = DELTA_VEL_SIGMA_U  # type: float
+        self.DELTA_VEL_SIGMA_V = DELTA_VEL_SIGMA_V  # type: float
+        self.DELTA_VEL_SIGMA_W = DELTA_VEL_SIGMA_W  # type: float
+        self.OCCURRENCE_PROBABILITY = OCCURRENCE_PROBABILITY  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1212,6 +1291,11 @@ class MNVT(object):
         self.AUTONOMOUSLY_COMPUTED = MNV.AUTONOMOUSLY_COMPUTED()
         self.AUTONOMY_LEVEL = MNV.AUTONOMY_LEVEL()
         self.NAV_SENSOR_SOURCE = MNV.NAV_SENSOR_SOURCE()
+        self.EVENT_START_TIME_SIGMA = MNV.EVENT_START_TIME_SIGMA()
+        self.DELTA_VEL_SIGMA_U = MNV.DELTA_VEL_SIGMA_U()
+        self.DELTA_VEL_SIGMA_V = MNV.DELTA_VEL_SIGMA_V()
+        self.DELTA_VEL_SIGMA_W = MNV.DELTA_VEL_SIGMA_W()
+        self.OCCURRENCE_PROBABILITY = MNV.OCCURRENCE_PROBABILITY()
 
     # MNVT
     def Pack(self, builder):
@@ -1383,5 +1467,10 @@ class MNVT(object):
         MNVAddAUTONOMY_LEVEL(builder, self.AUTONOMY_LEVEL)
         if self.NAV_SENSOR_SOURCE is not None:
             MNVAddNAV_SENSOR_SOURCE(builder, NAV_SENSOR_SOURCE)
+        MNVAddEVENT_START_TIME_SIGMA(builder, self.EVENT_START_TIME_SIGMA)
+        MNVAddDELTA_VEL_SIGMA_U(builder, self.DELTA_VEL_SIGMA_U)
+        MNVAddDELTA_VEL_SIGMA_V(builder, self.DELTA_VEL_SIGMA_V)
+        MNVAddDELTA_VEL_SIGMA_W(builder, self.DELTA_VEL_SIGMA_W)
+        MNVAddOCCURRENCE_PROBABILITY(builder, self.OCCURRENCE_PROBABILITY)
         MNV = MNVEnd(builder)
         return MNV

@@ -1159,8 +1159,116 @@ func (rcv *MNV) NavSensorSource() []byte {
 }
 
 /// Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
+/// 1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.
+func (rcv *MNV) EVENT_START_TIME_SIGMA() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(110))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MNV) EventStartTimeSigma() float64 {
+	return rcv.EVENT_START_TIME_SIGMA()
+}
+
+/// 1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.
+func (rcv *MNV) MutateEVENT_START_TIME_SIGMA(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(110, n)
+}
+
+func (rcv *MNV) MutateEventStartTimeSigma(n float64) bool {
+	return rcv.MutateEVENT_START_TIME_SIGMA(n)
+}
+
+/// 1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.
+/// Distinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.
+func (rcv *MNV) DELTA_VEL_SIGMA_U() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(112))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MNV) DeltaVelSigmaU() float64 {
+	return rcv.DELTA_VEL_SIGMA_U()
+}
+
+/// 1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.
+/// Distinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.
+func (rcv *MNV) MutateDELTA_VEL_SIGMA_U(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(112, n)
+}
+
+func (rcv *MNV) MutateDeltaVelSigmaU(n float64) bool {
+	return rcv.MutateDELTA_VEL_SIGMA_U(n)
+}
+
+func (rcv *MNV) DELTA_VEL_SIGMA_V() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(114))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MNV) DeltaVelSigmaV() float64 {
+	return rcv.DELTA_VEL_SIGMA_V()
+}
+
+func (rcv *MNV) MutateDELTA_VEL_SIGMA_V(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(114, n)
+}
+
+func (rcv *MNV) MutateDeltaVelSigmaV(n float64) bool {
+	return rcv.MutateDELTA_VEL_SIGMA_V(n)
+}
+
+func (rcv *MNV) DELTA_VEL_SIGMA_W() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(116))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MNV) DeltaVelSigmaW() float64 {
+	return rcv.DELTA_VEL_SIGMA_W()
+}
+
+func (rcv *MNV) MutateDELTA_VEL_SIGMA_W(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(116, n)
+}
+
+func (rcv *MNV) MutateDeltaVelSigmaW(n float64) bool {
+	return rcv.MutateDELTA_VEL_SIGMA_W(n)
+}
+
+/// Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.
+func (rcv *MNV) OCCURRENCE_PROBABILITY() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(118))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MNV) OccurrenceProbability() float64 {
+	return rcv.OCCURRENCE_PROBABILITY()
+}
+
+/// Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.
+func (rcv *MNV) MutateOCCURRENCE_PROBABILITY(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(118, n)
+}
+
+func (rcv *MNV) MutateOccurrenceProbability(n float64) bool {
+	return rcv.MutateOCCURRENCE_PROBABILITY(n)
+}
+
 func MNVStart(builder *flatbuffers.Builder) {
-	builder.StartObject(53)
+	builder.StartObject(58)
 }
 func MNVAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1515,6 +1623,36 @@ func MNVAddNAV_SENSOR_SOURCE(builder *flatbuffers.Builder, NAV_SENSOR_SOURCE fla
 }
 func MNVAddNavSensorSource(builder *flatbuffers.Builder, NAV_SENSOR_SOURCE flatbuffers.UOffsetT) {
 	MNVAddNAV_SENSOR_SOURCE(builder, NAV_SENSOR_SOURCE)
+}
+func MNVAddEVENT_START_TIME_SIGMA(builder *flatbuffers.Builder, EVENT_START_TIME_SIGMA float64) {
+	builder.PrependFloat64Slot(53, EVENT_START_TIME_SIGMA, float64(math.NaN()))
+}
+func MNVAddEventStartTimeSigma(builder *flatbuffers.Builder, EVENT_START_TIME_SIGMA float64) {
+	MNVAddEVENT_START_TIME_SIGMA(builder, EVENT_START_TIME_SIGMA)
+}
+func MNVAddDELTA_VEL_SIGMA_U(builder *flatbuffers.Builder, DELTA_VEL_SIGMA_U float64) {
+	builder.PrependFloat64Slot(54, DELTA_VEL_SIGMA_U, float64(math.NaN()))
+}
+func MNVAddDeltaVelSigmaU(builder *flatbuffers.Builder, DELTA_VEL_SIGMA_U float64) {
+	MNVAddDELTA_VEL_SIGMA_U(builder, DELTA_VEL_SIGMA_U)
+}
+func MNVAddDELTA_VEL_SIGMA_V(builder *flatbuffers.Builder, DELTA_VEL_SIGMA_V float64) {
+	builder.PrependFloat64Slot(55, DELTA_VEL_SIGMA_V, float64(math.NaN()))
+}
+func MNVAddDeltaVelSigmaV(builder *flatbuffers.Builder, DELTA_VEL_SIGMA_V float64) {
+	MNVAddDELTA_VEL_SIGMA_V(builder, DELTA_VEL_SIGMA_V)
+}
+func MNVAddDELTA_VEL_SIGMA_W(builder *flatbuffers.Builder, DELTA_VEL_SIGMA_W float64) {
+	builder.PrependFloat64Slot(56, DELTA_VEL_SIGMA_W, float64(math.NaN()))
+}
+func MNVAddDeltaVelSigmaW(builder *flatbuffers.Builder, DELTA_VEL_SIGMA_W float64) {
+	MNVAddDELTA_VEL_SIGMA_W(builder, DELTA_VEL_SIGMA_W)
+}
+func MNVAddOCCURRENCE_PROBABILITY(builder *flatbuffers.Builder, OCCURRENCE_PROBABILITY float64) {
+	builder.PrependFloat64Slot(57, OCCURRENCE_PROBABILITY, float64(math.NaN()))
+}
+func MNVAddOccurrenceProbability(builder *flatbuffers.Builder, OCCURRENCE_PROBABILITY float64) {
+	MNVAddOCCURRENCE_PROBABILITY(builder, OCCURRENCE_PROBABILITY)
 }
 func MNVEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

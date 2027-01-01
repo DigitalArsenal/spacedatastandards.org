@@ -553,7 +553,12 @@ struct MNV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_EXECUTION_SIGMA_POINTING_PROPORTIONAL = 102,
     VT_AUTONOMOUSLY_COMPUTED = 104,
     VT_AUTONOMY_LEVEL = 106,
-    VT_NAV_SENSOR_SOURCE = 108
+    VT_NAV_SENSOR_SOURCE = 108,
+    VT_EVENT_START_TIME_SIGMA = 110,
+    VT_DELTA_VEL_SIGMA_U = 112,
+    VT_DELTA_VEL_SIGMA_V = 114,
+    VT_DELTA_VEL_SIGMA_W = 116,
+    VT_OCCURRENCE_PROBABILITY = 118
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -771,6 +776,25 @@ struct MNV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *NAV_SENSOR_SOURCE() const {
     return GetPointer<const ::flatbuffers::String *>(VT_NAV_SENSOR_SOURCE);
   }
+  /// 1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.
+  double EVENT_START_TIME_SIGMA() const {
+    return GetField<double>(VT_EVENT_START_TIME_SIGMA, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// 1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.
+  /// Distinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.
+  double DELTA_VEL_SIGMA_U() const {
+    return GetField<double>(VT_DELTA_VEL_SIGMA_U, std::numeric_limits<double>::quiet_NaN());
+  }
+  double DELTA_VEL_SIGMA_V() const {
+    return GetField<double>(VT_DELTA_VEL_SIGMA_V, std::numeric_limits<double>::quiet_NaN());
+  }
+  double DELTA_VEL_SIGMA_W() const {
+    return GetField<double>(VT_DELTA_VEL_SIGMA_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.
+  double OCCURRENCE_PROBABILITY() const {
+    return GetField<double>(VT_OCCURRENCE_PROBABILITY, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -856,6 +880,11 @@ struct MNV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_AUTONOMY_LEVEL, 1) &&
            VerifyOffset(verifier, VT_NAV_SENSOR_SOURCE) &&
            verifier.VerifyString(NAV_SENSOR_SOURCE()) &&
+           VerifyField<double>(verifier, VT_EVENT_START_TIME_SIGMA, 8) &&
+           VerifyField<double>(verifier, VT_DELTA_VEL_SIGMA_U, 8) &&
+           VerifyField<double>(verifier, VT_DELTA_VEL_SIGMA_V, 8) &&
+           VerifyField<double>(verifier, VT_DELTA_VEL_SIGMA_W, 8) &&
+           VerifyField<double>(verifier, VT_OCCURRENCE_PROBABILITY, 8) &&
            verifier.EndTable();
   }
 };
@@ -1023,6 +1052,21 @@ struct MNVBuilder {
   void add_NAV_SENSOR_SOURCE(::flatbuffers::Offset<::flatbuffers::String> NAV_SENSOR_SOURCE) {
     fbb_.AddOffset(MNV::VT_NAV_SENSOR_SOURCE, NAV_SENSOR_SOURCE);
   }
+  void add_EVENT_START_TIME_SIGMA(double EVENT_START_TIME_SIGMA) {
+    fbb_.AddElement<double>(MNV::VT_EVENT_START_TIME_SIGMA, EVENT_START_TIME_SIGMA, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DELTA_VEL_SIGMA_U(double DELTA_VEL_SIGMA_U) {
+    fbb_.AddElement<double>(MNV::VT_DELTA_VEL_SIGMA_U, DELTA_VEL_SIGMA_U, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DELTA_VEL_SIGMA_V(double DELTA_VEL_SIGMA_V) {
+    fbb_.AddElement<double>(MNV::VT_DELTA_VEL_SIGMA_V, DELTA_VEL_SIGMA_V, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DELTA_VEL_SIGMA_W(double DELTA_VEL_SIGMA_W) {
+    fbb_.AddElement<double>(MNV::VT_DELTA_VEL_SIGMA_W, DELTA_VEL_SIGMA_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OCCURRENCE_PROBABILITY(double OCCURRENCE_PROBABILITY) {
+    fbb_.AddElement<double>(MNV::VT_OCCURRENCE_PROBABILITY, OCCURRENCE_PROBABILITY, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit MNVBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1088,8 +1132,18 @@ inline ::flatbuffers::Offset<MNV> CreateMNV(
     double EXECUTION_SIGMA_POINTING_PROPORTIONAL = std::numeric_limits<double>::quiet_NaN(),
     bool AUTONOMOUSLY_COMPUTED = false,
     uint8_t AUTONOMY_LEVEL = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> NAV_SENSOR_SOURCE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> NAV_SENSOR_SOURCE = 0,
+    double EVENT_START_TIME_SIGMA = std::numeric_limits<double>::quiet_NaN(),
+    double DELTA_VEL_SIGMA_U = std::numeric_limits<double>::quiet_NaN(),
+    double DELTA_VEL_SIGMA_V = std::numeric_limits<double>::quiet_NaN(),
+    double DELTA_VEL_SIGMA_W = std::numeric_limits<double>::quiet_NaN(),
+    double OCCURRENCE_PROBABILITY = std::numeric_limits<double>::quiet_NaN()) {
   MNVBuilder builder_(_fbb);
+  builder_.add_OCCURRENCE_PROBABILITY(OCCURRENCE_PROBABILITY);
+  builder_.add_DELTA_VEL_SIGMA_W(DELTA_VEL_SIGMA_W);
+  builder_.add_DELTA_VEL_SIGMA_V(DELTA_VEL_SIGMA_V);
+  builder_.add_DELTA_VEL_SIGMA_U(DELTA_VEL_SIGMA_U);
+  builder_.add_EVENT_START_TIME_SIGMA(EVENT_START_TIME_SIGMA);
   builder_.add_EXECUTION_SIGMA_POINTING_PROPORTIONAL(EXECUTION_SIGMA_POINTING_PROPORTIONAL);
   builder_.add_EXECUTION_SIGMA_POINTING_FIXED(EXECUTION_SIGMA_POINTING_FIXED);
   builder_.add_EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL);
@@ -1200,7 +1254,12 @@ inline ::flatbuffers::Offset<MNV> CreateMNVDirect(
     double EXECUTION_SIGMA_POINTING_PROPORTIONAL = std::numeric_limits<double>::quiet_NaN(),
     bool AUTONOMOUSLY_COMPUTED = false,
     uint8_t AUTONOMY_LEVEL = 0,
-    const char *NAV_SENSOR_SOURCE = nullptr) {
+    const char *NAV_SENSOR_SOURCE = nullptr,
+    double EVENT_START_TIME_SIGMA = std::numeric_limits<double>::quiet_NaN(),
+    double DELTA_VEL_SIGMA_U = std::numeric_limits<double>::quiet_NaN(),
+    double DELTA_VEL_SIGMA_V = std::numeric_limits<double>::quiet_NaN(),
+    double DELTA_VEL_SIGMA_W = std::numeric_limits<double>::quiet_NaN(),
+    double OCCURRENCE_PROBABILITY = std::numeric_limits<double>::quiet_NaN()) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ORIG_OBJECT_ID__ = ORIG_OBJECT_ID ? _fbb.CreateString(ORIG_OBJECT_ID) : 0;
   auto ON_ORBIT__ = ON_ORBIT ? _fbb.CreateString(ON_ORBIT) : 0;
@@ -1278,7 +1337,12 @@ inline ::flatbuffers::Offset<MNV> CreateMNVDirect(
       EXECUTION_SIGMA_POINTING_PROPORTIONAL,
       AUTONOMOUSLY_COMPUTED,
       AUTONOMY_LEVEL,
-      NAV_SENSOR_SOURCE__);
+      NAV_SENSOR_SOURCE__,
+      EVENT_START_TIME_SIGMA,
+      DELTA_VEL_SIGMA_U,
+      DELTA_VEL_SIGMA_V,
+      DELTA_VEL_SIGMA_W,
+      OCCURRENCE_PROBABILITY);
 }
 
 inline const MNV *GetMNV(const void *buf) {

@@ -95,8 +95,30 @@ class MDE(object):
             return obj
         return None
 
+    # MDE
+    def BEHAVIOR_OPTIONS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from MDEBehaviorOptions import MDEBehaviorOptions
+            obj = MDEBehaviorOptions()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # MDE
+    def BEHAVIOR_REPORT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from MDEBehaviorReport import MDEBehaviorReport
+            obj = MDEBehaviorReport()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def MDEStart(builder):
-    builder.StartObject(6)
+    builder.StartObject(8)
 
 def Start(builder):
     MDEStart(builder)
@@ -137,12 +159,26 @@ def MDEAddSCORE_REPORT(builder, SCORE_REPORT):
 def AddSCORE_REPORT(builder, SCORE_REPORT):
     MDEAddSCORE_REPORT(builder, SCORE_REPORT)
 
+def MDEAddBEHAVIOR_OPTIONS(builder, BEHAVIOR_OPTIONS):
+    builder.PrependUOffsetTRelativeSlot(6, flatbuffers.number_types.UOffsetTFlags.py_type(BEHAVIOR_OPTIONS), 0)
+
+def AddBEHAVIOR_OPTIONS(builder, BEHAVIOR_OPTIONS):
+    MDEAddBEHAVIOR_OPTIONS(builder, BEHAVIOR_OPTIONS)
+
+def MDEAddBEHAVIOR_REPORT(builder, BEHAVIOR_REPORT):
+    builder.PrependUOffsetTRelativeSlot(7, flatbuffers.number_types.UOffsetTFlags.py_type(BEHAVIOR_REPORT), 0)
+
+def AddBEHAVIOR_REPORT(builder, BEHAVIOR_REPORT):
+    MDEAddBEHAVIOR_REPORT(builder, BEHAVIOR_REPORT)
+
 def MDEEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return MDEEnd(builder)
 
+import MDEBehaviorOptions
+import MDEBehaviorReport
 import MDECompareOptions
 import MDECompareReport
 import MDEDetectOptions
@@ -165,6 +201,8 @@ class MDET(object):
         COMPARE_REPORT = None,
         SCORE_OPTIONS = None,
         SCORE_REPORT = None,
+        BEHAVIOR_OPTIONS = None,
+        BEHAVIOR_REPORT = None,
     ):
         self.DETECT_OPTIONS = DETECT_OPTIONS  # type: Optional[MDEDetectOptions.MDEDetectOptionsT]
         self.DETECT_REPORT = DETECT_REPORT  # type: Optional[MDEDetectReport.MDEDetectReportT]
@@ -172,6 +210,8 @@ class MDET(object):
         self.COMPARE_REPORT = COMPARE_REPORT  # type: Optional[MDECompareReport.MDECompareReportT]
         self.SCORE_OPTIONS = SCORE_OPTIONS  # type: Optional[MDEScoreOptions.MDEScoreOptionsT]
         self.SCORE_REPORT = SCORE_REPORT  # type: Optional[MDEScoreReport.MDEScoreReportT]
+        self.BEHAVIOR_OPTIONS = BEHAVIOR_OPTIONS  # type: Optional[MDEBehaviorOptions.MDEBehaviorOptionsT]
+        self.BEHAVIOR_REPORT = BEHAVIOR_REPORT  # type: Optional[MDEBehaviorReport.MDEBehaviorReportT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -206,6 +246,10 @@ class MDET(object):
             self.SCORE_OPTIONS = MDEScoreOptions.MDEScoreOptionsT.InitFromObj(MDE.SCORE_OPTIONS())
         if MDE.SCORE_REPORT() is not None:
             self.SCORE_REPORT = MDEScoreReport.MDEScoreReportT.InitFromObj(MDE.SCORE_REPORT())
+        if MDE.BEHAVIOR_OPTIONS() is not None:
+            self.BEHAVIOR_OPTIONS = MDEBehaviorOptions.MDEBehaviorOptionsT.InitFromObj(MDE.BEHAVIOR_OPTIONS())
+        if MDE.BEHAVIOR_REPORT() is not None:
+            self.BEHAVIOR_REPORT = MDEBehaviorReport.MDEBehaviorReportT.InitFromObj(MDE.BEHAVIOR_REPORT())
 
     # MDET
     def Pack(self, builder):
@@ -221,6 +265,10 @@ class MDET(object):
             SCORE_OPTIONS = self.SCORE_OPTIONS.Pack(builder)
         if self.SCORE_REPORT is not None:
             SCORE_REPORT = self.SCORE_REPORT.Pack(builder)
+        if self.BEHAVIOR_OPTIONS is not None:
+            BEHAVIOR_OPTIONS = self.BEHAVIOR_OPTIONS.Pack(builder)
+        if self.BEHAVIOR_REPORT is not None:
+            BEHAVIOR_REPORT = self.BEHAVIOR_REPORT.Pack(builder)
         MDEStart(builder)
         if self.DETECT_OPTIONS is not None:
             MDEAddDETECT_OPTIONS(builder, DETECT_OPTIONS)
@@ -234,5 +282,9 @@ class MDET(object):
             MDEAddSCORE_OPTIONS(builder, SCORE_OPTIONS)
         if self.SCORE_REPORT is not None:
             MDEAddSCORE_REPORT(builder, SCORE_REPORT)
+        if self.BEHAVIOR_OPTIONS is not None:
+            MDEAddBEHAVIOR_OPTIONS(builder, BEHAVIOR_OPTIONS)
+        if self.BEHAVIOR_REPORT is not None:
+            MDEAddBEHAVIOR_REPORT(builder, BEHAVIOR_REPORT)
         MDE = MDEEnd(builder)
         return MDE
