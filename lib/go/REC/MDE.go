@@ -156,8 +156,42 @@ func (rcv *MDE) ScoreReport(obj *MDEScoreReport) *MDEScoreReport {
 	return rcv.SCORE_REPORT(obj)
 }
 
+func (rcv *MDE) BEHAVIOR_OPTIONS(obj *MDEBehaviorOptions) *MDEBehaviorOptions {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(MDEBehaviorOptions)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *MDE) BehaviorOptions(obj *MDEBehaviorOptions) *MDEBehaviorOptions {
+	return rcv.BEHAVIOR_OPTIONS(obj)
+}
+
+func (rcv *MDE) BEHAVIOR_REPORT(obj *MDEBehaviorReport) *MDEBehaviorReport {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(MDEBehaviorReport)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *MDE) BehaviorReport(obj *MDEBehaviorReport) *MDEBehaviorReport {
+	return rcv.BEHAVIOR_REPORT(obj)
+}
+
 func MDEStart(builder *flatbuffers.Builder) {
-	builder.StartObject(6)
+	builder.StartObject(8)
 }
 func MDEAddDETECT_OPTIONS(builder *flatbuffers.Builder, DETECT_OPTIONS flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(DETECT_OPTIONS), 0)
@@ -194,6 +228,18 @@ func MDEAddSCORE_REPORT(builder *flatbuffers.Builder, SCORE_REPORT flatbuffers.U
 }
 func MDEAddScoreReport(builder *flatbuffers.Builder, SCORE_REPORT flatbuffers.UOffsetT) {
 	MDEAddSCORE_REPORT(builder, SCORE_REPORT)
+}
+func MDEAddBEHAVIOR_OPTIONS(builder *flatbuffers.Builder, BEHAVIOR_OPTIONS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(6, flatbuffers.UOffsetT(BEHAVIOR_OPTIONS), 0)
+}
+func MDEAddBehaviorOptions(builder *flatbuffers.Builder, BEHAVIOR_OPTIONS flatbuffers.UOffsetT) {
+	MDEAddBEHAVIOR_OPTIONS(builder, BEHAVIOR_OPTIONS)
+}
+func MDEAddBEHAVIOR_REPORT(builder *flatbuffers.Builder, BEHAVIOR_REPORT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(7, flatbuffers.UOffsetT(BEHAVIOR_REPORT), 0)
+}
+func MDEAddBehaviorReport(builder *flatbuffers.Builder, BEHAVIOR_REPORT flatbuffers.UOffsetT) {
+	MDEAddBEHAVIOR_REPORT(builder, BEHAVIOR_REPORT)
 }
 func MDEEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

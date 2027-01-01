@@ -261,6 +261,15 @@ public struct MNV : IFlatbufferObject
   public ArraySegment<byte>? GetNAV_SENSOR_SOURCEBytes() { return __p.__vector_as_arraysegment(108); }
 #endif
   public byte[] GetNAV_SENSOR_SOURCEArray() { return __p.__vector_as_array<byte>(108); }
+  /// 1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.
+  public double EVENT_START_TIME_SIGMA { get { int o = __p.__offset(110); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// 1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.
+  /// Distinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.
+  public double DELTA_VEL_SIGMA_U { get { int o = __p.__offset(112); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double DELTA_VEL_SIGMA_V { get { int o = __p.__offset(114); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double DELTA_VEL_SIGMA_W { get { int o = __p.__offset(116); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.
+  public double OCCURRENCE_PROBABILITY { get { int o = __p.__offset(118); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<MNV> CreateMNV(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -315,8 +324,18 @@ public struct MNV : IFlatbufferObject
       double EXECUTION_SIGMA_POINTING_PROPORTIONAL = Double.NaN,
       bool AUTONOMOUSLY_COMPUTED = false,
       byte AUTONOMY_LEVEL = 0,
-      StringOffset NAV_SENSOR_SOURCEOffset = default(StringOffset)) {
-    builder.StartTable(53);
+      StringOffset NAV_SENSOR_SOURCEOffset = default(StringOffset),
+      double EVENT_START_TIME_SIGMA = Double.NaN,
+      double DELTA_VEL_SIGMA_U = Double.NaN,
+      double DELTA_VEL_SIGMA_V = Double.NaN,
+      double DELTA_VEL_SIGMA_W = Double.NaN,
+      double OCCURRENCE_PROBABILITY = Double.NaN) {
+    builder.StartTable(58);
+    MNV.AddOCCURRENCE_PROBABILITY(builder, OCCURRENCE_PROBABILITY);
+    MNV.AddDELTA_VEL_SIGMA_W(builder, DELTA_VEL_SIGMA_W);
+    MNV.AddDELTA_VEL_SIGMA_V(builder, DELTA_VEL_SIGMA_V);
+    MNV.AddDELTA_VEL_SIGMA_U(builder, DELTA_VEL_SIGMA_U);
+    MNV.AddEVENT_START_TIME_SIGMA(builder, EVENT_START_TIME_SIGMA);
     MNV.AddEXECUTION_SIGMA_POINTING_PROPORTIONAL(builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL);
     MNV.AddEXECUTION_SIGMA_POINTING_FIXED(builder, EXECUTION_SIGMA_POINTING_FIXED);
     MNV.AddEXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL(builder, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL);
@@ -373,7 +392,7 @@ public struct MNV : IFlatbufferObject
     return MNV.EndMNV(builder);
   }
 
-  public static void StartMNV(FlatBufferBuilder builder) { builder.StartTable(53); }
+  public static void StartMNV(FlatBufferBuilder builder) { builder.StartTable(58); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddSAT_NO(FlatBufferBuilder builder, uint SAT_NO) { builder.AddUint(1, SAT_NO, 0); }
   public static void AddORIG_OBJECT_ID(FlatBufferBuilder builder, StringOffset ORIG_OBJECT_IDOffset) { builder.AddOffset(2, ORIG_OBJECT_IDOffset.Value, 0); }
@@ -457,6 +476,11 @@ public struct MNV : IFlatbufferObject
   public static void AddAUTONOMOUSLY_COMPUTED(FlatBufferBuilder builder, bool AUTONOMOUSLY_COMPUTED) { builder.AddBool(50, AUTONOMOUSLY_COMPUTED, false); }
   public static void AddAUTONOMY_LEVEL(FlatBufferBuilder builder, byte AUTONOMY_LEVEL) { builder.AddByte(51, AUTONOMY_LEVEL, 0); }
   public static void AddNAV_SENSOR_SOURCE(FlatBufferBuilder builder, StringOffset NAV_SENSOR_SOURCEOffset) { builder.AddOffset(52, NAV_SENSOR_SOURCEOffset.Value, 0); }
+  public static void AddEVENT_START_TIME_SIGMA(FlatBufferBuilder builder, double EVENT_START_TIME_SIGMA) { builder.AddDouble(53, EVENT_START_TIME_SIGMA, Double.NaN); }
+  public static void AddDELTA_VEL_SIGMA_U(FlatBufferBuilder builder, double DELTA_VEL_SIGMA_U) { builder.AddDouble(54, DELTA_VEL_SIGMA_U, Double.NaN); }
+  public static void AddDELTA_VEL_SIGMA_V(FlatBufferBuilder builder, double DELTA_VEL_SIGMA_V) { builder.AddDouble(55, DELTA_VEL_SIGMA_V, Double.NaN); }
+  public static void AddDELTA_VEL_SIGMA_W(FlatBufferBuilder builder, double DELTA_VEL_SIGMA_W) { builder.AddDouble(56, DELTA_VEL_SIGMA_W, Double.NaN); }
+  public static void AddOCCURRENCE_PROBABILITY(FlatBufferBuilder builder, double OCCURRENCE_PROBABILITY) { builder.AddDouble(57, OCCURRENCE_PROBABILITY, Double.NaN); }
   public static Offset<MNV> EndMNV(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<MNV>(o);
@@ -528,6 +552,11 @@ public struct MNV : IFlatbufferObject
     _o.AUTONOMOUSLY_COMPUTED = this.AUTONOMOUSLY_COMPUTED;
     _o.AUTONOMY_LEVEL = this.AUTONOMY_LEVEL;
     _o.NAV_SENSOR_SOURCE = this.NAV_SENSOR_SOURCE;
+    _o.EVENT_START_TIME_SIGMA = this.EVENT_START_TIME_SIGMA;
+    _o.DELTA_VEL_SIGMA_U = this.DELTA_VEL_SIGMA_U;
+    _o.DELTA_VEL_SIGMA_V = this.DELTA_VEL_SIGMA_V;
+    _o.DELTA_VEL_SIGMA_W = this.DELTA_VEL_SIGMA_W;
+    _o.OCCURRENCE_PROBABILITY = this.OCCURRENCE_PROBABILITY;
   }
   public static Offset<MNV> Pack(FlatBufferBuilder builder, MNVT _o) {
     if (_o == null) return default(Offset<MNV>);
@@ -638,7 +667,12 @@ public struct MNV : IFlatbufferObject
       _o.EXECUTION_SIGMA_POINTING_PROPORTIONAL,
       _o.AUTONOMOUSLY_COMPUTED,
       _o.AUTONOMY_LEVEL,
-      _NAV_SENSOR_SOURCE);
+      _NAV_SENSOR_SOURCE,
+      _o.EVENT_START_TIME_SIGMA,
+      _o.DELTA_VEL_SIGMA_U,
+      _o.DELTA_VEL_SIGMA_V,
+      _o.DELTA_VEL_SIGMA_W,
+      _o.OCCURRENCE_PROBABILITY);
   }
 }
 
@@ -697,6 +731,11 @@ public class MNVT
   public bool AUTONOMOUSLY_COMPUTED { get; set; }
   public byte AUTONOMY_LEVEL { get; set; }
   public string NAV_SENSOR_SOURCE { get; set; }
+  public double EVENT_START_TIME_SIGMA { get; set; }
+  public double DELTA_VEL_SIGMA_U { get; set; }
+  public double DELTA_VEL_SIGMA_V { get; set; }
+  public double DELTA_VEL_SIGMA_W { get; set; }
+  public double OCCURRENCE_PROBABILITY { get; set; }
 
   public MNVT() {
     this.ID = null;
@@ -752,6 +791,11 @@ public class MNVT
     this.AUTONOMOUSLY_COMPUTED = false;
     this.AUTONOMY_LEVEL = 0;
     this.NAV_SENSOR_SOURCE = null;
+    this.EVENT_START_TIME_SIGMA = Double.NaN;
+    this.DELTA_VEL_SIGMA_U = Double.NaN;
+    this.DELTA_VEL_SIGMA_V = Double.NaN;
+    this.DELTA_VEL_SIGMA_W = Double.NaN;
+    this.OCCURRENCE_PROBABILITY = Double.NaN;
   }
   public static MNVT DeserializeFromBinary(byte[] fbBuffer) {
     return MNV.GetRootAsMNV(new ByteBuffer(fbBuffer)).UnPack();
@@ -822,6 +866,11 @@ static public class MNVVerify
       && verifier.VerifyField(tablePos, 104 /*AUTONOMOUSLY_COMPUTED*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 106 /*AUTONOMY_LEVEL*/, 1 /*byte*/, 1, false)
       && verifier.VerifyString(tablePos, 108 /*NAV_SENSOR_SOURCE*/, false)
+      && verifier.VerifyField(tablePos, 110 /*EVENT_START_TIME_SIGMA*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 112 /*DELTA_VEL_SIGMA_U*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 114 /*DELTA_VEL_SIGMA_V*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 116 /*DELTA_VEL_SIGMA_W*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 118 /*OCCURRENCE_PROBABILITY*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

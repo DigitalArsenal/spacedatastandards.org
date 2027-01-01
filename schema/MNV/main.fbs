@@ -1,5 +1,5 @@
-// Hash: 534b50f45308459ddc3550f9a9f690bdb340c2986da2fd01b550a2105bd4ce17
-// Version: 0.0.7
+// Hash: 71c6e43115c7458aee5e808c6ec9bb2beaf772b1350bddcc079b5affa9885f15
+// Version: 0.0.8
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 
@@ -202,6 +202,15 @@ table MNV {
   AUTONOMY_LEVEL:uint8 = 0;
   /// Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
   NAV_SENSOR_SOURCE:string;
+  /// 1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.
+  EVENT_START_TIME_SIGMA:double = nan;
+  /// 1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.
+  /// Distinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.
+  DELTA_VEL_SIGMA_U:double = nan;
+  DELTA_VEL_SIGMA_V:double = nan;
+  DELTA_VEL_SIGMA_W:double = nan;
+  /// Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.
+  OCCURRENCE_PROBABILITY:double = nan;
 }
 
 root_type MNV;

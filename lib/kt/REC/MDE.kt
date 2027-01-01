@@ -83,6 +83,24 @@ class MDE : Table() {
             null
         }
     }
+    val behaviorOptions : MDEBehaviorOptions? get() = behaviorOptions(MDEBehaviorOptions())
+    fun behaviorOptions(obj: MDEBehaviorOptions) : MDEBehaviorOptions? {
+        val o = __offset(16)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    val behaviorReport : MDEBehaviorReport? get() = behaviorReport(MDEBehaviorReport())
+    fun behaviorReport(obj: MDEBehaviorReport) : MDEBehaviorReport? {
+        val o = __offset(18)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMDE(_bb: ByteBuffer): MDE = getRootAsMDE(_bb, MDE())
@@ -91,8 +109,10 @@ class MDE : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun MDEBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$MDE")
-        fun createMDE(builder: FlatBufferBuilder, detectOptionsOffset: Int, detectReportOffset: Int, compareOptionsOffset: Int, compareReportOffset: Int, scoreOptionsOffset: Int, scoreReportOffset: Int) : Int {
-            builder.startTable(6)
+        fun createMDE(builder: FlatBufferBuilder, detectOptionsOffset: Int, detectReportOffset: Int, compareOptionsOffset: Int, compareReportOffset: Int, scoreOptionsOffset: Int, scoreReportOffset: Int, behaviorOptionsOffset: Int, behaviorReportOffset: Int) : Int {
+            builder.startTable(8)
+            addBEHAVIORREPORT(builder, behaviorReportOffset)
+            addBEHAVIOROPTIONS(builder, behaviorOptionsOffset)
             addSCOREREPORT(builder, scoreReportOffset)
             addSCOREOPTIONS(builder, scoreOptionsOffset)
             addCOMPAREREPORT(builder, compareReportOffset)
@@ -101,13 +121,15 @@ class MDE : Table() {
             addDETECTOPTIONS(builder, detectOptionsOffset)
             return endMDE(builder)
         }
-        fun startMDE(builder: FlatBufferBuilder) = builder.startTable(6)
+        fun startMDE(builder: FlatBufferBuilder) = builder.startTable(8)
         fun addDETECTOPTIONS(builder: FlatBufferBuilder, detectOptions: Int) = builder.addOffset(0, detectOptions, 0)
         fun addDETECTREPORT(builder: FlatBufferBuilder, detectReport: Int) = builder.addOffset(1, detectReport, 0)
         fun addCOMPAREOPTIONS(builder: FlatBufferBuilder, compareOptions: Int) = builder.addOffset(2, compareOptions, 0)
         fun addCOMPAREREPORT(builder: FlatBufferBuilder, compareReport: Int) = builder.addOffset(3, compareReport, 0)
         fun addSCOREOPTIONS(builder: FlatBufferBuilder, scoreOptions: Int) = builder.addOffset(4, scoreOptions, 0)
         fun addSCOREREPORT(builder: FlatBufferBuilder, scoreReport: Int) = builder.addOffset(5, scoreReport, 0)
+        fun addBEHAVIOROPTIONS(builder: FlatBufferBuilder, behaviorOptions: Int) = builder.addOffset(6, behaviorOptions, 0)
+        fun addBEHAVIORREPORT(builder: FlatBufferBuilder, behaviorReport: Int) = builder.addOffset(7, behaviorReport, 0)
         fun endMDE(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

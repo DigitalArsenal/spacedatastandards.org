@@ -622,10 +622,24 @@ class MNV {
   ///  Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
   String? get NAV_SENSOR_SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 108);
   String? get navSensorSource => NAV_SENSOR_SOURCE;
+  ///  1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.
+  double get EVENT_START_TIME_SIGMA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 110, double.nan);
+  double get eventStartTimeSigma => EVENT_START_TIME_SIGMA;
+  ///  1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.
+  ///  Distinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.
+  double get DELTA_VEL_SIGMA_U => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 112, double.nan);
+  double get deltaVelSigmaU => DELTA_VEL_SIGMA_U;
+  double get DELTA_VEL_SIGMA_V => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 114, double.nan);
+  double get deltaVelSigmaV => DELTA_VEL_SIGMA_V;
+  double get DELTA_VEL_SIGMA_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 116, double.nan);
+  double get deltaVelSigmaW => DELTA_VEL_SIGMA_W;
+  ///  Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.
+  double get OCCURRENCE_PROBABILITY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 118, double.nan);
+  double get occurrenceProbability => OCCURRENCE_PROBABILITY;
 
   @override
   String toString() {
-    return 'MNV{ID: ${ID}, satNo: ${satNo}, origObjectId: ${origObjectId}, onOrbit: ${onOrbit}, STATUS: ${STATUS}, CHARACTERIZATION: ${CHARACTERIZATION}, characterizationUnc: ${characterizationUnc}, reportTime: ${reportTime}, eventStartTime: ${eventStartTime}, eventEndTime: ${eventEndTime}, totalBurnTime: ${totalBurnTime}, odFitEndTime: ${odFitEndTime}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, eventId: ${eventId}, UCT: ${UCT}, maneuverUnc: ${maneuverUnc}, deltaVel: ${deltaVel}, deltaVelU: ${deltaVelU}, deltaVelV: ${deltaVelV}, deltaVelW: ${deltaVelW}, deltaPos: ${deltaPos}, deltaPosU: ${deltaPosU}, deltaPosV: ${deltaPosV}, deltaPosW: ${deltaPosW}, deltaMass: ${deltaMass}, preEvent: ${preEvent}, postEvent: ${postEvent}, postMass: ${postMass}, postArea: ${postArea}, COV: ${COV}, numObs: ${numObs}, stateModel: ${stateModel}, stateModelVersion: ${stateModelVersion}, numAccelPoints: ${numAccelPoints}, mnvrAccelTimes: ${mnvrAccelTimes}, mnvrAccels: ${mnvrAccels}, mnvrAccelUncs: ${mnvrAccelUncs}, DESCRIPTION: ${DESCRIPTION}, DESCRIPTOR: ${DESCRIPTOR}, ALGORITHM: ${ALGORITHM}, TAGS: ${TAGS}, sourcedData: ${sourcedData}, sourcedDataTypes: ${sourcedDataTypes}, transactionId: ${transactionId}, PROVENANCE: ${PROVENANCE}, executionSigmaMagnitudeFixed: ${executionSigmaMagnitudeFixed}, executionSigmaMagnitudeProportional: ${executionSigmaMagnitudeProportional}, executionSigmaPointingFixed: ${executionSigmaPointingFixed}, executionSigmaPointingProportional: ${executionSigmaPointingProportional}, autonomouslyComputed: ${autonomouslyComputed}, autonomyLevel: ${autonomyLevel}, navSensorSource: ${navSensorSource}}';
+    return 'MNV{ID: ${ID}, satNo: ${satNo}, origObjectId: ${origObjectId}, onOrbit: ${onOrbit}, STATUS: ${STATUS}, CHARACTERIZATION: ${CHARACTERIZATION}, characterizationUnc: ${characterizationUnc}, reportTime: ${reportTime}, eventStartTime: ${eventStartTime}, eventEndTime: ${eventEndTime}, totalBurnTime: ${totalBurnTime}, odFitEndTime: ${odFitEndTime}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, eventId: ${eventId}, UCT: ${UCT}, maneuverUnc: ${maneuverUnc}, deltaVel: ${deltaVel}, deltaVelU: ${deltaVelU}, deltaVelV: ${deltaVelV}, deltaVelW: ${deltaVelW}, deltaPos: ${deltaPos}, deltaPosU: ${deltaPosU}, deltaPosV: ${deltaPosV}, deltaPosW: ${deltaPosW}, deltaMass: ${deltaMass}, preEvent: ${preEvent}, postEvent: ${postEvent}, postMass: ${postMass}, postArea: ${postArea}, COV: ${COV}, numObs: ${numObs}, stateModel: ${stateModel}, stateModelVersion: ${stateModelVersion}, numAccelPoints: ${numAccelPoints}, mnvrAccelTimes: ${mnvrAccelTimes}, mnvrAccels: ${mnvrAccels}, mnvrAccelUncs: ${mnvrAccelUncs}, DESCRIPTION: ${DESCRIPTION}, DESCRIPTOR: ${DESCRIPTOR}, ALGORITHM: ${ALGORITHM}, TAGS: ${TAGS}, sourcedData: ${sourcedData}, sourcedDataTypes: ${sourcedDataTypes}, transactionId: ${transactionId}, PROVENANCE: ${PROVENANCE}, executionSigmaMagnitudeFixed: ${executionSigmaMagnitudeFixed}, executionSigmaMagnitudeProportional: ${executionSigmaMagnitudeProportional}, executionSigmaPointingFixed: ${executionSigmaPointingFixed}, executionSigmaPointingProportional: ${executionSigmaPointingProportional}, autonomouslyComputed: ${autonomouslyComputed}, autonomyLevel: ${autonomyLevel}, navSensorSource: ${navSensorSource}, eventStartTimeSigma: ${eventStartTimeSigma}, deltaVelSigmaU: ${deltaVelSigmaU}, deltaVelSigmaV: ${deltaVelSigmaV}, deltaVelSigmaW: ${deltaVelSigmaW}, occurrenceProbability: ${occurrenceProbability}}';
   }
 }
 
@@ -643,7 +657,7 @@ class MNVBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(53);
+    fbBuilder.startTable(58);
   }
 
   int addIdOffset(int? offset) {
@@ -858,6 +872,26 @@ class MNVBuilder {
     fbBuilder.addOffset(52, offset);
     return fbBuilder.offset;
   }
+  int addEventStartTimeSigma(double? EVENT_START_TIME_SIGMA) {
+    fbBuilder.addFloat64(53, EVENT_START_TIME_SIGMA);
+    return fbBuilder.offset;
+  }
+  int addDeltaVelSigmaU(double? DELTA_VEL_SIGMA_U) {
+    fbBuilder.addFloat64(54, DELTA_VEL_SIGMA_U);
+    return fbBuilder.offset;
+  }
+  int addDeltaVelSigmaV(double? DELTA_VEL_SIGMA_V) {
+    fbBuilder.addFloat64(55, DELTA_VEL_SIGMA_V);
+    return fbBuilder.offset;
+  }
+  int addDeltaVelSigmaW(double? DELTA_VEL_SIGMA_W) {
+    fbBuilder.addFloat64(56, DELTA_VEL_SIGMA_W);
+    return fbBuilder.offset;
+  }
+  int addOccurrenceProbability(double? OCCURRENCE_PROBABILITY) {
+    fbBuilder.addFloat64(57, OCCURRENCE_PROBABILITY);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -918,6 +952,11 @@ class MNVObjectBuilder extends fb.ObjectBuilder {
   final bool? _AUTONOMOUSLY_COMPUTED;
   final int? _AUTONOMY_LEVEL;
   final String? _NAV_SENSOR_SOURCE;
+  final double? _EVENT_START_TIME_SIGMA;
+  final double? _DELTA_VEL_SIGMA_U;
+  final double? _DELTA_VEL_SIGMA_V;
+  final double? _DELTA_VEL_SIGMA_W;
+  final double? _OCCURRENCE_PROBABILITY;
 
   MNVObjectBuilder({
     String? ID,
@@ -1016,6 +1055,16 @@ class MNVObjectBuilder extends fb.ObjectBuilder {
     int? autonomyLevel,
     String? NAV_SENSOR_SOURCE,
     String? navSensorSource,
+    double? EVENT_START_TIME_SIGMA,
+    double? eventStartTimeSigma,
+    double? DELTA_VEL_SIGMA_U,
+    double? deltaVelSigmaU,
+    double? DELTA_VEL_SIGMA_V,
+    double? deltaVelSigmaV,
+    double? DELTA_VEL_SIGMA_W,
+    double? deltaVelSigmaW,
+    double? OCCURRENCE_PROBABILITY,
+    double? occurrenceProbability,
   })
       : _ID = ID,
         _SAT_NO = satNo ?? SAT_NO,
@@ -1069,7 +1118,12 @@ class MNVObjectBuilder extends fb.ObjectBuilder {
         _EXECUTION_SIGMA_POINTING_PROPORTIONAL = executionSigmaPointingProportional ?? EXECUTION_SIGMA_POINTING_PROPORTIONAL,
         _AUTONOMOUSLY_COMPUTED = autonomouslyComputed ?? AUTONOMOUSLY_COMPUTED,
         _AUTONOMY_LEVEL = autonomyLevel ?? AUTONOMY_LEVEL,
-        _NAV_SENSOR_SOURCE = navSensorSource ?? NAV_SENSOR_SOURCE;
+        _NAV_SENSOR_SOURCE = navSensorSource ?? NAV_SENSOR_SOURCE,
+        _EVENT_START_TIME_SIGMA = eventStartTimeSigma ?? EVENT_START_TIME_SIGMA,
+        _DELTA_VEL_SIGMA_U = deltaVelSigmaU ?? DELTA_VEL_SIGMA_U,
+        _DELTA_VEL_SIGMA_V = deltaVelSigmaV ?? DELTA_VEL_SIGMA_V,
+        _DELTA_VEL_SIGMA_W = deltaVelSigmaW ?? DELTA_VEL_SIGMA_W,
+        _OCCURRENCE_PROBABILITY = occurrenceProbability ?? OCCURRENCE_PROBABILITY;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1123,7 +1177,7 @@ class MNVObjectBuilder extends fb.ObjectBuilder {
     final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
     final int? NAV_SENSOR_SOURCEOffset = _NAV_SENSOR_SOURCE == null ? null
         : fbBuilder.writeString(_NAV_SENSOR_SOURCE!);
-    fbBuilder.startTable(53);
+    fbBuilder.startTable(58);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addUint32(1, _SAT_NO);
     fbBuilder.addOffset(2, ORIG_OBJECT_IDOffset);
@@ -1177,6 +1231,11 @@ class MNVObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addBool(50, _AUTONOMOUSLY_COMPUTED);
     fbBuilder.addUint8(51, _AUTONOMY_LEVEL);
     fbBuilder.addOffset(52, NAV_SENSOR_SOURCEOffset);
+    fbBuilder.addFloat64(53, _EVENT_START_TIME_SIGMA);
+    fbBuilder.addFloat64(54, _DELTA_VEL_SIGMA_U);
+    fbBuilder.addFloat64(55, _DELTA_VEL_SIGMA_V);
+    fbBuilder.addFloat64(56, _DELTA_VEL_SIGMA_W);
+    fbBuilder.addFloat64(57, _OCCURRENCE_PROBABILITY);
     return fbBuilder.endTable();
   }
 

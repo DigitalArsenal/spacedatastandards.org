@@ -1,5 +1,5 @@
-// Hash: 71a011ae3fc73c809ca4796699bd3f776f7b74e4ff6bdcd0cb6c42f5a1a310ac
-// Version: 1.248.1
+// Hash: 38169e7fa3ba5fe4de87350d656d8a0980f99973520f9fc7ee69bdeb6b1059a4
+// Version: 1.248.2
 // -----------------------------------END_HEADER
 /// Maneuver Detection Evidence (MDE)
 /// Description
@@ -9,7 +9,10 @@
 /// each detector raised and the events it emitted, the comparison of planned
 /// maneuvers with successive ephemeris versions, and the scoring of detected
 /// maneuvers against known ones (recall, false alarms, timing and size
-/// errors).
+/// errors). It also carries maneuver behaviour models: the compressed maneuver
+/// and station-keeping model of each object, fitted to its history
+/// (BEHAVIOR_OPTIONS, BEHAVIOR_REPORT). The burns predicted from a model are
+/// $MNV records.
 ///
 /// The maneuvers themselves are $MNV records: an MDE event is the evidence
 /// for one, and links to it by MNV_ID. Detectors are general: a step test at
@@ -20,8 +23,10 @@
 /// leaves the others at their defaults (NaN = not computed).
 ///
 /// One MDE carries one arm: detection options or report, ephemeris
-/// comparison options or report, or scoring options or report. Times are Unix
-/// milliseconds (int64, *_MS); speeds m/s; distances km.
+/// comparison options or report, scoring options or report, or behaviour
+/// options or report. Times are Unix milliseconds (int64, *_MS); speeds m/s;
+/// distances km.
+include "../CVR/main.fbs";
 include "../MNV/main.fbs";
 
 /// A detection test. Append new values only; never reorder or reuse existing
@@ -568,6 +573,110 @@ table MDEScoreReport {
   UNMATCHED: [MDEUnmatchedEvent];
 }
 
+/// Maneuver behaviour of an object, learned from its element sets and its
+/// $MNV history. Append new values only; never reorder or reuse values.
+enum mdeManeuverRegime : ubyte {
+  UNSPECIFIED = 0,
+  /// No propulsive activity found: no predicted burns, no maneuver hazard.
+  PASSIVE = 1,
+  /// Burns recur on a period.
+  PERIODIC_CADENCE = 2,
+  /// Burns keep an element inside a control box.
+  DEADBAND_BOX = 3,
+  /// Continuous or quasi-continuous low thrust.
+  CONTINUOUS_LOW_THRUST = 4,
+  /// Active, with no period or box that predicts the next burn.
+  STOCHASTIC_ACTIVE = 5
+}
+
+/// Settings of fitting behaviour models and predicting burns from them.
+table MDEBehaviorOptions {
+  /// Nothing later than this is used in a fit, Unix ms; 0 = all input.
+  FIT_EPOCH_MS: int64;
+  /// Window of the predicted $MNV records, Unix ms; both 0 = fit only.
+  PREDICT_FROM_MS: int64;
+  PREDICT_TO_MS: int64;
+}
+
+/// The compressed maneuver and station-keeping model of one object. A field
+/// that does not apply to REGIME is left at its default (NaN or 0).
+table MDEBehaviorModel {
+  NORAD_CAT_ID: uint32;
+  /// International designator, when NORAD_CAT_ID does not identify the object.
+  OBJECT_ID: string;
+  /// Causal cutoff of the fit, Unix ms.
+  FIT_EPOCH_MS: int64;
+  /// History the fit used, Unix ms; HISTORY_STOP_MS <= FIT_EPOCH_MS.
+  HISTORY_START_MS: int64;
+  HISTORY_STOP_MS: int64;
+  /// Distinct element sets in the history.
+  HISTORY_SETS: uint32;
+  /// Burns detected in the history.
+  DETECTED_BURNS: uint32;
+  REGIME: mdeManeuverRegime = UNSPECIFIED;
+  /// Confidence of REGIME, 0 to 1; NaN = not stated.
+  CONFIDENCE: float = nan;
+  /// Semi-major axis control box, km.
+  SMA_LOW_KM: double = nan;
+  SMA_HIGH_KM: double = nan;
+  /// Nominal semi-major axis decay rate between burns, km/day, negative for decay.
+  SMA_RATE_KM_PER_DAY: float = nan;
+  /// Longitude box, degrees east in [-180, 180). LON_MIN_DEG above LON_MAX_DEG
+  /// is a box across the antimeridian.
+  LON_MIN_DEG: float = nan;
+  LON_MAX_DEG: float = nan;
+  /// Nominal longitude drift rate inside a GEO box, deg/day (east positive). NaN when not stated.
+  LON_RATE_DEG_PER_DAY: float = nan;
+  /// Upper limit of inclination, degrees.
+  INCLINATION_MAX_DEG: float = nan;
+  /// Upper limit of eccentricity.
+  ECCENTRICITY_MAX: float = nan;
+  /// Period between burns and its 1-sigma, days.
+  PERIOD_DAYS: float = nan;
+  PERIOD_SIGMA_DAYS: float = nan;
+  /// Epoch the period is counted from, Unix ms; 0 = not stated.
+  PHASE_EPOCH_MS: int64;
+  /// Latest detected burn, Unix ms; 0 = none.
+  LAST_BURN_EPOCH_MS: int64;
+  /// Weibull renewal law of the time t in days since the last burn:
+  /// P(no burn by t) = exp(-(HAZARD_RATE_PER_DAY * t) ^ HAZARD_SHAPE).
+  /// HAZARD_RATE_PER_DAY is the inverse of the Weibull scale; with
+  /// HAZARD_SHAPE 1 it is the constant hazard.
+  HAZARD_SHAPE: float = nan;
+  HAZARD_RATE_PER_DAY: float = nan;
+  /// Mean and 1-sigma of burn delta-v, m/s, along the $MNV U, V and W axes.
+  MEAN_DV_U_M_S: float = nan;
+  MEAN_DV_V_M_S: float = nan;
+  MEAN_DV_W_M_S: float = nan;
+  SIGMA_DV_U_M_S: float = nan;
+  SIGMA_DV_V_M_S: float = nan;
+  SIGMA_DV_W_M_S: float = nan;
+  /// Mean burn duration, s.
+  MEAN_DURATION_S: float = nan;
+  TYPICAL_CHARACTERIZATION: maneuverCharacterization = UNKNOWN;
+  /// Continuous low thrust: mean and 1-sigma in-track acceleration, m/s**2.
+  MEAN_IN_TRACK_ACCEL_M_S2: float = nan;
+  SIGMA_IN_TRACK_ACCEL_M_S2: float = nan;
+  /// White in-track acceleration process noise spectral density, m**2/s**3.
+  IN_TRACK_SPECTRAL_DENSITY_M2_S3: float = nan;
+  /// Per-satellite empirical error-size scale factors along R, I, C (dimensionless; 1.0 = nominal). NaN when not stated.
+  OWN_ERROR_SCALE_R: float = nan;
+  OWN_ERROR_SCALE_I: float = nan;
+  OWN_ERROR_SCALE_C: float = nan;
+  /// Maneuver tail of the object's covariance: MIXTURE_COMPONENTS and its
+  /// calibration evidence. Absent: none stated.
+  TAIL_REALISM: CVR;
+}
+
+/// Behaviour models of a set of objects.
+table MDEBehaviorReport {
+  /// Identifier of the fit (estimator and configuration).
+  MODEL_ID: string;
+  /// Source data and its terms.
+  PROVENANCE: PVN;
+  MODELS: [MDEBehaviorModel];
+}
+
 /// Maneuver Detection Evidence - exactly one arm is set.
 table MDE {
   DETECT_OPTIONS: MDEDetectOptions;
@@ -576,6 +685,8 @@ table MDE {
   COMPARE_REPORT: MDECompareReport;
   SCORE_OPTIONS: MDEScoreOptions;
   SCORE_REPORT: MDEScoreReport;
+  BEHAVIOR_OPTIONS: MDEBehaviorOptions;
+  BEHAVIOR_REPORT: MDEBehaviorReport;
 }
 
 root_type MDE;

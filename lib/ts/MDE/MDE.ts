@@ -4,6 +4,8 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { MDEBehaviorOptions, MDEBehaviorOptionsT } from './MDEBehaviorOptions.js';
+import { MDEBehaviorReport, MDEBehaviorReportT } from './MDEBehaviorReport.js';
 import { MDECompareOptions, MDECompareOptionsT } from './MDECompareOptions.js';
 import { MDECompareReport, MDECompareReportT } from './MDECompareReport.js';
 import { MDEDetectOptions, MDEDetectOptionsT } from './MDEDetectOptions.js';
@@ -67,8 +69,18 @@ SCORE_REPORT(obj?:MDEScoreReport):MDEScoreReport|null {
   return offset ? (obj || new MDEScoreReport()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+BEHAVIOR_OPTIONS(obj?:MDEBehaviorOptions):MDEBehaviorOptions|null {
+  const offset = this.bb!.__offset(this.bb_pos, 16);
+  return offset ? (obj || new MDEBehaviorOptions()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+BEHAVIOR_REPORT(obj?:MDEBehaviorReport):MDEBehaviorReport|null {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? (obj || new MDEBehaviorReport()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startMDE(builder:flatbuffers.Builder) {
-  builder.startObject(6);
+  builder.startObject(8);
 }
 
 static addDetectOptions(builder:flatbuffers.Builder, DETECT_OPTIONSOffset:flatbuffers.Offset) {
@@ -95,6 +107,14 @@ static addScoreReport(builder:flatbuffers.Builder, SCORE_REPORTOffset:flatbuffer
   builder.addFieldOffset(5, SCORE_REPORTOffset, 0);
 }
 
+static addBehaviorOptions(builder:flatbuffers.Builder, BEHAVIOR_OPTIONSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(6, BEHAVIOR_OPTIONSOffset, 0);
+}
+
+static addBehaviorReport(builder:flatbuffers.Builder, BEHAVIOR_REPORTOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(7, BEHAVIOR_REPORTOffset, 0);
+}
+
 static endMDE(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -116,7 +136,9 @@ unpack(): MDET {
     (this.COMPARE_OPTIONS() !== null ? this.COMPARE_OPTIONS()!.unpack() : null),
     (this.COMPARE_REPORT() !== null ? this.COMPARE_REPORT()!.unpack() : null),
     (this.SCORE_OPTIONS() !== null ? this.SCORE_OPTIONS()!.unpack() : null),
-    (this.SCORE_REPORT() !== null ? this.SCORE_REPORT()!.unpack() : null)
+    (this.SCORE_REPORT() !== null ? this.SCORE_REPORT()!.unpack() : null),
+    (this.BEHAVIOR_OPTIONS() !== null ? this.BEHAVIOR_OPTIONS()!.unpack() : null),
+    (this.BEHAVIOR_REPORT() !== null ? this.BEHAVIOR_REPORT()!.unpack() : null)
   );
 }
 
@@ -128,6 +150,8 @@ unpackTo(_o: MDET): void {
   _o.COMPARE_REPORT = (this.COMPARE_REPORT() !== null ? this.COMPARE_REPORT()!.unpack() : null);
   _o.SCORE_OPTIONS = (this.SCORE_OPTIONS() !== null ? this.SCORE_OPTIONS()!.unpack() : null);
   _o.SCORE_REPORT = (this.SCORE_REPORT() !== null ? this.SCORE_REPORT()!.unpack() : null);
+  _o.BEHAVIOR_OPTIONS = (this.BEHAVIOR_OPTIONS() !== null ? this.BEHAVIOR_OPTIONS()!.unpack() : null);
+  _o.BEHAVIOR_REPORT = (this.BEHAVIOR_REPORT() !== null ? this.BEHAVIOR_REPORT()!.unpack() : null);
 }
 }
 
@@ -138,7 +162,9 @@ constructor(
   public COMPARE_OPTIONS: MDECompareOptionsT|null = null,
   public COMPARE_REPORT: MDECompareReportT|null = null,
   public SCORE_OPTIONS: MDEScoreOptionsT|null = null,
-  public SCORE_REPORT: MDEScoreReportT|null = null
+  public SCORE_REPORT: MDEScoreReportT|null = null,
+  public BEHAVIOR_OPTIONS: MDEBehaviorOptionsT|null = null,
+  public BEHAVIOR_REPORT: MDEBehaviorReportT|null = null
 ){}
 
 
@@ -149,6 +175,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const COMPARE_REPORT = (this.COMPARE_REPORT !== null ? this.COMPARE_REPORT!.pack(builder) : 0);
   const SCORE_OPTIONS = (this.SCORE_OPTIONS !== null ? this.SCORE_OPTIONS!.pack(builder) : 0);
   const SCORE_REPORT = (this.SCORE_REPORT !== null ? this.SCORE_REPORT!.pack(builder) : 0);
+  const BEHAVIOR_OPTIONS = (this.BEHAVIOR_OPTIONS !== null ? this.BEHAVIOR_OPTIONS!.pack(builder) : 0);
+  const BEHAVIOR_REPORT = (this.BEHAVIOR_REPORT !== null ? this.BEHAVIOR_REPORT!.pack(builder) : 0);
 
   MDE.startMDE(builder);
   MDE.addDetectOptions(builder, DETECT_OPTIONS);
@@ -157,6 +185,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   MDE.addCompareReport(builder, COMPARE_REPORT);
   MDE.addScoreOptions(builder, SCORE_OPTIONS);
   MDE.addScoreReport(builder, SCORE_REPORT);
+  MDE.addBehaviorOptions(builder, BEHAVIOR_OPTIONS);
+  MDE.addBehaviorReport(builder, BEHAVIOR_REPORT);
 
   return MDE.endMDE(builder);
 }

@@ -40,6 +40,10 @@ public final class MDE extends com.google.flatbuffers.Table {
   public MDEScoreOptions SCORE_OPTIONS(MDEScoreOptions obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public MDEScoreReport SCORE_REPORT() { return SCORE_REPORT(new MDEScoreReport()); }
   public MDEScoreReport SCORE_REPORT(MDEScoreReport obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public MDEBehaviorOptions BEHAVIOR_OPTIONS() { return BEHAVIOR_OPTIONS(new MDEBehaviorOptions()); }
+  public MDEBehaviorOptions BEHAVIOR_OPTIONS(MDEBehaviorOptions obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public MDEBehaviorReport BEHAVIOR_REPORT() { return BEHAVIOR_REPORT(new MDEBehaviorReport()); }
+  public MDEBehaviorReport BEHAVIOR_REPORT(MDEBehaviorReport obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createMDE(FlatBufferBuilder builder,
       int DETECT_OPTIONSOffset,
@@ -47,8 +51,12 @@ public final class MDE extends com.google.flatbuffers.Table {
       int COMPARE_OPTIONSOffset,
       int COMPARE_REPORTOffset,
       int SCORE_OPTIONSOffset,
-      int SCORE_REPORTOffset) {
-    builder.startTable(6);
+      int SCORE_REPORTOffset,
+      int BEHAVIOR_OPTIONSOffset,
+      int BEHAVIOR_REPORTOffset) {
+    builder.startTable(8);
+    MDE.addBehaviorReport(builder, BEHAVIOR_REPORTOffset);
+    MDE.addBehaviorOptions(builder, BEHAVIOR_OPTIONSOffset);
     MDE.addScoreReport(builder, SCORE_REPORTOffset);
     MDE.addScoreOptions(builder, SCORE_OPTIONSOffset);
     MDE.addCompareReport(builder, COMPARE_REPORTOffset);
@@ -58,13 +66,15 @@ public final class MDE extends com.google.flatbuffers.Table {
     return MDE.endMDE(builder);
   }
 
-  public static void startMDE(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startMDE(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addDetectOptions(FlatBufferBuilder builder, int DETECT_OPTIONSOffset) { builder.addOffset(0, DETECT_OPTIONSOffset, 0); }
   public static void addDetectReport(FlatBufferBuilder builder, int DETECT_REPORTOffset) { builder.addOffset(1, DETECT_REPORTOffset, 0); }
   public static void addCompareOptions(FlatBufferBuilder builder, int COMPARE_OPTIONSOffset) { builder.addOffset(2, COMPARE_OPTIONSOffset, 0); }
   public static void addCompareReport(FlatBufferBuilder builder, int COMPARE_REPORTOffset) { builder.addOffset(3, COMPARE_REPORTOffset, 0); }
   public static void addScoreOptions(FlatBufferBuilder builder, int SCORE_OPTIONSOffset) { builder.addOffset(4, SCORE_OPTIONSOffset, 0); }
   public static void addScoreReport(FlatBufferBuilder builder, int SCORE_REPORTOffset) { builder.addOffset(5, SCORE_REPORTOffset, 0); }
+  public static void addBehaviorOptions(FlatBufferBuilder builder, int BEHAVIOR_OPTIONSOffset) { builder.addOffset(6, BEHAVIOR_OPTIONSOffset, 0); }
+  public static void addBehaviorReport(FlatBufferBuilder builder, int BEHAVIOR_REPORTOffset) { builder.addOffset(7, BEHAVIOR_REPORTOffset, 0); }
   public static int endMDE(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

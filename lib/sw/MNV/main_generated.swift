@@ -325,6 +325,11 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let AUTONOMOUSLY_COMPUTED: VOffset = 104
     static let AUTONOMY_LEVEL: VOffset = 106
     static let NAV_SENSOR_SOURCE: VOffset = 108
+    static let EVENT_START_TIME_SIGMA: VOffset = 110
+    static let DELTA_VEL_SIGMA_U: VOffset = 112
+    static let DELTA_VEL_SIGMA_V: VOffset = 114
+    static let DELTA_VEL_SIGMA_W: VOffset = 116
+    static let OCCURRENCE_PROBABILITY: VOffset = 118
   }
 
   ///  Unique identifier
@@ -457,7 +462,16 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
   public var NAV_SENSOR_SOURCE: String? { let o = _accessor.offset(VT.NAV_SENSOR_SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
   public var NAV_SENSOR_SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NAV_SENSOR_SOURCE) }
-  public static func startMNV(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 53) }
+  ///  1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.
+  public var EVENT_START_TIME_SIGMA: Double { let o = _accessor.offset(VT.EVENT_START_TIME_SIGMA); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.
+  ///  Distinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.
+  public var DELTA_VEL_SIGMA_U: Double { let o = _accessor.offset(VT.DELTA_VEL_SIGMA_U); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var DELTA_VEL_SIGMA_V: Double { let o = _accessor.offset(VT.DELTA_VEL_SIGMA_V); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var DELTA_VEL_SIGMA_W: Double { let o = _accessor.offset(VT.DELTA_VEL_SIGMA_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.
+  public var OCCURRENCE_PROBABILITY: Double { let o = _accessor.offset(VT.OCCURRENCE_PROBABILITY); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startMNV(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 58) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(SAT_NO: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAT_NO, def: 0, at: VT.SAT_NO) }
   public static func add(ORIG_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIG_OBJECT_ID, at: VT.ORIG_OBJECT_ID) }
@@ -513,6 +527,11 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
    at: VT.AUTONOMOUSLY_COMPUTED) }
   public static func add(AUTONOMY_LEVEL: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AUTONOMY_LEVEL, def: 0, at: VT.AUTONOMY_LEVEL) }
   public static func add(NAV_SENSOR_SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAV_SENSOR_SOURCE, at: VT.NAV_SENSOR_SOURCE) }
+  public static func add(EVENT_START_TIME_SIGMA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EVENT_START_TIME_SIGMA, def: .nan, at: VT.EVENT_START_TIME_SIGMA) }
+  public static func add(DELTA_VEL_SIGMA_U: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DELTA_VEL_SIGMA_U, def: .nan, at: VT.DELTA_VEL_SIGMA_U) }
+  public static func add(DELTA_VEL_SIGMA_V: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DELTA_VEL_SIGMA_V, def: .nan, at: VT.DELTA_VEL_SIGMA_V) }
+  public static func add(DELTA_VEL_SIGMA_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DELTA_VEL_SIGMA_W, def: .nan, at: VT.DELTA_VEL_SIGMA_W) }
+  public static func add(OCCURRENCE_PROBABILITY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OCCURRENCE_PROBABILITY, def: .nan, at: VT.OCCURRENCE_PROBABILITY) }
   public static func endMNV(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createMNV(
     _ fbb: inout FlatBufferBuilder,
@@ -568,7 +587,12 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     EXECUTION_SIGMA_POINTING_PROPORTIONAL: Double = .nan,
     AUTONOMOUSLY_COMPUTED: Bool = false,
     AUTONOMY_LEVEL: UInt8 = 0,
-    NAV_SENSOR_SOURCEOffset NAV_SENSOR_SOURCE: Offset = Offset()
+    NAV_SENSOR_SOURCEOffset NAV_SENSOR_SOURCE: Offset = Offset(),
+    EVENT_START_TIME_SIGMA: Double = .nan,
+    DELTA_VEL_SIGMA_U: Double = .nan,
+    DELTA_VEL_SIGMA_V: Double = .nan,
+    DELTA_VEL_SIGMA_W: Double = .nan,
+    OCCURRENCE_PROBABILITY: Double = .nan
   ) -> Offset {
     let __start = MNV.startMNV(&fbb)
     MNV.add(ID: ID, &fbb)
@@ -624,6 +648,11 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MNV.add(AUTONOMOUSLY_COMPUTED: AUTONOMOUSLY_COMPUTED, &fbb)
     MNV.add(AUTONOMY_LEVEL: AUTONOMY_LEVEL, &fbb)
     MNV.add(NAV_SENSOR_SOURCE: NAV_SENSOR_SOURCE, &fbb)
+    MNV.add(EVENT_START_TIME_SIGMA: EVENT_START_TIME_SIGMA, &fbb)
+    MNV.add(DELTA_VEL_SIGMA_U: DELTA_VEL_SIGMA_U, &fbb)
+    MNV.add(DELTA_VEL_SIGMA_V: DELTA_VEL_SIGMA_V, &fbb)
+    MNV.add(DELTA_VEL_SIGMA_W: DELTA_VEL_SIGMA_W, &fbb)
+    MNV.add(OCCURRENCE_PROBABILITY: OCCURRENCE_PROBABILITY, &fbb)
     return MNV.endMNV(&fbb, start: __start)
   }
 
@@ -682,6 +711,11 @@ public struct MNV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.AUTONOMOUSLY_COMPUTED, fieldName: "AUTONOMOUSLY_COMPUTED", required: false, type: Bool.self)
     try _v.visit(field: VT.AUTONOMY_LEVEL, fieldName: "AUTONOMY_LEVEL", required: false, type: UInt8.self)
     try _v.visit(field: VT.NAV_SENSOR_SOURCE, fieldName: "NAV_SENSOR_SOURCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EVENT_START_TIME_SIGMA, fieldName: "EVENT_START_TIME_SIGMA", required: false, type: Double.self)
+    try _v.visit(field: VT.DELTA_VEL_SIGMA_U, fieldName: "DELTA_VEL_SIGMA_U", required: false, type: Double.self)
+    try _v.visit(field: VT.DELTA_VEL_SIGMA_V, fieldName: "DELTA_VEL_SIGMA_V", required: false, type: Double.self)
+    try _v.visit(field: VT.DELTA_VEL_SIGMA_W, fieldName: "DELTA_VEL_SIGMA_W", required: false, type: Double.self)
+    try _v.visit(field: VT.OCCURRENCE_PROBABILITY, fieldName: "OCCURRENCE_PROBABILITY", required: false, type: Double.self)
     _v.finish()
   }
 }

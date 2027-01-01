@@ -2,6 +2,7 @@
 // @generated
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -655,6 +656,124 @@ impl<'a> ::flatbuffers::Verifiable for mdeEventDisposition {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for mdeEventDisposition {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_MDE_MANEUVER_REGIME: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_MDE_MANEUVER_REGIME: u8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_MDE_MANEUVER_REGIME: [mdeManeuverRegime; 6] = [
+    mdeManeuverRegime::UNSPECIFIED,
+    mdeManeuverRegime::PASSIVE,
+    mdeManeuverRegime::PERIODIC_CADENCE,
+    mdeManeuverRegime::DEADBAND_BOX,
+    mdeManeuverRegime::CONTINUOUS_LOW_THRUST,
+    mdeManeuverRegime::STOCHASTIC_ACTIVE,
+];
+
+/// Maneuver behaviour of an object, learned from its element sets and its
+/// $MNV history. Append new values only; never reorder or reuse values.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct mdeManeuverRegime(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl mdeManeuverRegime {
+    pub const UNSPECIFIED: Self = Self(0);
+    /// No propulsive activity found: no predicted burns, no maneuver hazard.
+    pub const PASSIVE: Self = Self(1);
+    /// Burns recur on a period.
+    pub const PERIODIC_CADENCE: Self = Self(2);
+    /// Burns keep an element inside a control box.
+    pub const DEADBAND_BOX: Self = Self(3);
+    /// Continuous or quasi-continuous low thrust.
+    pub const CONTINUOUS_LOW_THRUST: Self = Self(4);
+    /// Active, with no period or box that predicts the next burn.
+    pub const STOCHASTIC_ACTIVE: Self = Self(5);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::PASSIVE,
+        Self::PERIODIC_CADENCE,
+        Self::DEADBAND_BOX,
+        Self::CONTINUOUS_LOW_THRUST,
+        Self::STOCHASTIC_ACTIVE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::PASSIVE => Some("PASSIVE"),
+            Self::PERIODIC_CADENCE => Some("PERIODIC_CADENCE"),
+            Self::DEADBAND_BOX => Some("DEADBAND_BOX"),
+            Self::CONTINUOUS_LOW_THRUST => Some("CONTINUOUS_LOW_THRUST"),
+            Self::STOCHASTIC_ACTIVE => Some("STOCHASTIC_ACTIVE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for mdeManeuverRegime {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mdeManeuverRegime {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for mdeManeuverRegime {
+    type Output = mdeManeuverRegime;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for mdeManeuverRegime {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for mdeManeuverRegime {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for mdeManeuverRegime {}
 
 pub enum MDEDetectOptionsOffset {}
 
@@ -9033,6 +9152,1494 @@ impl MDEScoreReportT {
     }
 }
 
+pub enum MDEBehaviorOptionsOffset {}
+
+/// Settings of fitting behaviour models and predicting burns from them.
+#[derive(Copy, Clone, PartialEq)]
+pub struct MDEBehaviorOptions<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for MDEBehaviorOptions<'a> {
+    type Inner = MDEBehaviorOptions<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> MDEBehaviorOptions<'a> {
+    pub const VT_FIT_EPOCH_MS: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PREDICT_FROM_MS: ::flatbuffers::VOffsetT = 6;
+    pub const VT_PREDICT_TO_MS: ::flatbuffers::VOffsetT = 8;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        MDEBehaviorOptions { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args MDEBehaviorOptionsArgs
+    ) -> ::flatbuffers::WIPOffset<MDEBehaviorOptions<'bldr>> {
+        let mut builder = MDEBehaviorOptionsBuilder::new(_fbb);
+        builder.add_PREDICT_TO_MS(args.PREDICT_TO_MS);
+        builder.add_PREDICT_FROM_MS(args.PREDICT_FROM_MS);
+        builder.add_FIT_EPOCH_MS(args.FIT_EPOCH_MS);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> MDEBehaviorOptionsT {
+        let FIT_EPOCH_MS = self.FIT_EPOCH_MS();
+        let PREDICT_FROM_MS = self.PREDICT_FROM_MS();
+        let PREDICT_TO_MS = self.PREDICT_TO_MS();
+        MDEBehaviorOptionsT {
+            FIT_EPOCH_MS,
+            PREDICT_FROM_MS,
+            PREDICT_TO_MS,
+        }
+    }
+
+    /// Nothing later than this is used in a fit, Unix ms; 0 = all input.
+    #[inline]
+    pub fn FIT_EPOCH_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(MDEBehaviorOptions::VT_FIT_EPOCH_MS, Some(0)).unwrap()}
+    }
+
+    /// Window of the predicted $MNV records, Unix ms; both 0 = fit only.
+    #[inline]
+    pub fn PREDICT_FROM_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(MDEBehaviorOptions::VT_PREDICT_FROM_MS, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn PREDICT_TO_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(MDEBehaviorOptions::VT_PREDICT_TO_MS, Some(0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for MDEBehaviorOptions<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<i64>("FIT_EPOCH_MS", Self::VT_FIT_EPOCH_MS, false)?
+            .visit_field::<i64>("PREDICT_FROM_MS", Self::VT_PREDICT_FROM_MS, false)?
+            .visit_field::<i64>("PREDICT_TO_MS", Self::VT_PREDICT_TO_MS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct MDEBehaviorOptionsArgs {
+    pub FIT_EPOCH_MS: i64,
+    pub PREDICT_FROM_MS: i64,
+    pub PREDICT_TO_MS: i64,
+}
+
+impl<'a> Default for MDEBehaviorOptionsArgs {
+    #[inline]
+    fn default() -> Self {
+        MDEBehaviorOptionsArgs {
+            FIT_EPOCH_MS: 0,
+            PREDICT_FROM_MS: 0,
+            PREDICT_TO_MS: 0,
+        }
+    }
+}
+
+pub struct MDEBehaviorOptionsBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MDEBehaviorOptionsBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_FIT_EPOCH_MS(&mut self, FIT_EPOCH_MS: i64) {
+        self.fbb_.push_slot::<i64>(MDEBehaviorOptions::VT_FIT_EPOCH_MS, FIT_EPOCH_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_PREDICT_FROM_MS(&mut self, PREDICT_FROM_MS: i64) {
+        self.fbb_.push_slot::<i64>(MDEBehaviorOptions::VT_PREDICT_FROM_MS, PREDICT_FROM_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_PREDICT_TO_MS(&mut self, PREDICT_TO_MS: i64) {
+        self.fbb_.push_slot::<i64>(MDEBehaviorOptions::VT_PREDICT_TO_MS, PREDICT_TO_MS, 0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MDEBehaviorOptionsBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        MDEBehaviorOptionsBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<MDEBehaviorOptions<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for MDEBehaviorOptions<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("MDEBehaviorOptions");
+        ds.field("FIT_EPOCH_MS", &self.FIT_EPOCH_MS());
+        ds.field("PREDICT_FROM_MS", &self.PREDICT_FROM_MS());
+        ds.field("PREDICT_TO_MS", &self.PREDICT_TO_MS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct MDEBehaviorOptionsT {
+    pub FIT_EPOCH_MS: i64,
+    pub PREDICT_FROM_MS: i64,
+    pub PREDICT_TO_MS: i64,
+}
+
+impl Default for MDEBehaviorOptionsT {
+    fn default() -> Self {
+        Self {
+            FIT_EPOCH_MS: 0,
+            PREDICT_FROM_MS: 0,
+            PREDICT_TO_MS: 0,
+        }
+    }
+}
+
+impl MDEBehaviorOptionsT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<MDEBehaviorOptions<'b>> {
+        let FIT_EPOCH_MS = self.FIT_EPOCH_MS;
+        let PREDICT_FROM_MS = self.PREDICT_FROM_MS;
+        let PREDICT_TO_MS = self.PREDICT_TO_MS;
+        MDEBehaviorOptions::create(_fbb, &MDEBehaviorOptionsArgs{
+            FIT_EPOCH_MS,
+            PREDICT_FROM_MS,
+            PREDICT_TO_MS,
+        })
+    }
+}
+
+pub enum MDEBehaviorModelOffset {}
+
+/// The compressed maneuver and station-keeping model of one object. A field
+/// that does not apply to REGIME is left at its default (NaN or 0).
+#[derive(Copy, Clone, PartialEq)]
+pub struct MDEBehaviorModel<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for MDEBehaviorModel<'a> {
+    type Inner = MDEBehaviorModel<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> MDEBehaviorModel<'a> {
+    pub const VT_NORAD_CAT_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_OBJECT_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_FIT_EPOCH_MS: ::flatbuffers::VOffsetT = 8;
+    pub const VT_HISTORY_START_MS: ::flatbuffers::VOffsetT = 10;
+    pub const VT_HISTORY_STOP_MS: ::flatbuffers::VOffsetT = 12;
+    pub const VT_HISTORY_SETS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_DETECTED_BURNS: ::flatbuffers::VOffsetT = 16;
+    pub const VT_REGIME: ::flatbuffers::VOffsetT = 18;
+    pub const VT_CONFIDENCE: ::flatbuffers::VOffsetT = 20;
+    pub const VT_SMA_LOW_KM: ::flatbuffers::VOffsetT = 22;
+    pub const VT_SMA_HIGH_KM: ::flatbuffers::VOffsetT = 24;
+    pub const VT_SMA_RATE_KM_PER_DAY: ::flatbuffers::VOffsetT = 26;
+    pub const VT_LON_MIN_DEG: ::flatbuffers::VOffsetT = 28;
+    pub const VT_LON_MAX_DEG: ::flatbuffers::VOffsetT = 30;
+    pub const VT_LON_RATE_DEG_PER_DAY: ::flatbuffers::VOffsetT = 32;
+    pub const VT_INCLINATION_MAX_DEG: ::flatbuffers::VOffsetT = 34;
+    pub const VT_ECCENTRICITY_MAX: ::flatbuffers::VOffsetT = 36;
+    pub const VT_PERIOD_DAYS: ::flatbuffers::VOffsetT = 38;
+    pub const VT_PERIOD_SIGMA_DAYS: ::flatbuffers::VOffsetT = 40;
+    pub const VT_PHASE_EPOCH_MS: ::flatbuffers::VOffsetT = 42;
+    pub const VT_LAST_BURN_EPOCH_MS: ::flatbuffers::VOffsetT = 44;
+    pub const VT_HAZARD_SHAPE: ::flatbuffers::VOffsetT = 46;
+    pub const VT_HAZARD_RATE_PER_DAY: ::flatbuffers::VOffsetT = 48;
+    pub const VT_MEAN_DV_U_M_S: ::flatbuffers::VOffsetT = 50;
+    pub const VT_MEAN_DV_V_M_S: ::flatbuffers::VOffsetT = 52;
+    pub const VT_MEAN_DV_W_M_S: ::flatbuffers::VOffsetT = 54;
+    pub const VT_SIGMA_DV_U_M_S: ::flatbuffers::VOffsetT = 56;
+    pub const VT_SIGMA_DV_V_M_S: ::flatbuffers::VOffsetT = 58;
+    pub const VT_SIGMA_DV_W_M_S: ::flatbuffers::VOffsetT = 60;
+    pub const VT_MEAN_DURATION_S: ::flatbuffers::VOffsetT = 62;
+    pub const VT_TYPICAL_CHARACTERIZATION: ::flatbuffers::VOffsetT = 64;
+    pub const VT_MEAN_IN_TRACK_ACCEL_M_S2: ::flatbuffers::VOffsetT = 66;
+    pub const VT_SIGMA_IN_TRACK_ACCEL_M_S2: ::flatbuffers::VOffsetT = 68;
+    pub const VT_IN_TRACK_SPECTRAL_DENSITY_M2_S3: ::flatbuffers::VOffsetT = 70;
+    pub const VT_OWN_ERROR_SCALE_R: ::flatbuffers::VOffsetT = 72;
+    pub const VT_OWN_ERROR_SCALE_I: ::flatbuffers::VOffsetT = 74;
+    pub const VT_OWN_ERROR_SCALE_C: ::flatbuffers::VOffsetT = 76;
+    pub const VT_TAIL_REALISM: ::flatbuffers::VOffsetT = 78;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        MDEBehaviorModel { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args MDEBehaviorModelArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<MDEBehaviorModel<'bldr>> {
+        let mut builder = MDEBehaviorModelBuilder::new(_fbb);
+        builder.add_LAST_BURN_EPOCH_MS(args.LAST_BURN_EPOCH_MS);
+        builder.add_PHASE_EPOCH_MS(args.PHASE_EPOCH_MS);
+        builder.add_SMA_HIGH_KM(args.SMA_HIGH_KM);
+        builder.add_SMA_LOW_KM(args.SMA_LOW_KM);
+        builder.add_HISTORY_STOP_MS(args.HISTORY_STOP_MS);
+        builder.add_HISTORY_START_MS(args.HISTORY_START_MS);
+        builder.add_FIT_EPOCH_MS(args.FIT_EPOCH_MS);
+        if let Some(x) = args.TAIL_REALISM { builder.add_TAIL_REALISM(x); }
+        builder.add_OWN_ERROR_SCALE_C(args.OWN_ERROR_SCALE_C);
+        builder.add_OWN_ERROR_SCALE_I(args.OWN_ERROR_SCALE_I);
+        builder.add_OWN_ERROR_SCALE_R(args.OWN_ERROR_SCALE_R);
+        builder.add_IN_TRACK_SPECTRAL_DENSITY_M2_S3(args.IN_TRACK_SPECTRAL_DENSITY_M2_S3);
+        builder.add_SIGMA_IN_TRACK_ACCEL_M_S2(args.SIGMA_IN_TRACK_ACCEL_M_S2);
+        builder.add_MEAN_IN_TRACK_ACCEL_M_S2(args.MEAN_IN_TRACK_ACCEL_M_S2);
+        builder.add_MEAN_DURATION_S(args.MEAN_DURATION_S);
+        builder.add_SIGMA_DV_W_M_S(args.SIGMA_DV_W_M_S);
+        builder.add_SIGMA_DV_V_M_S(args.SIGMA_DV_V_M_S);
+        builder.add_SIGMA_DV_U_M_S(args.SIGMA_DV_U_M_S);
+        builder.add_MEAN_DV_W_M_S(args.MEAN_DV_W_M_S);
+        builder.add_MEAN_DV_V_M_S(args.MEAN_DV_V_M_S);
+        builder.add_MEAN_DV_U_M_S(args.MEAN_DV_U_M_S);
+        builder.add_HAZARD_RATE_PER_DAY(args.HAZARD_RATE_PER_DAY);
+        builder.add_HAZARD_SHAPE(args.HAZARD_SHAPE);
+        builder.add_PERIOD_SIGMA_DAYS(args.PERIOD_SIGMA_DAYS);
+        builder.add_PERIOD_DAYS(args.PERIOD_DAYS);
+        builder.add_ECCENTRICITY_MAX(args.ECCENTRICITY_MAX);
+        builder.add_INCLINATION_MAX_DEG(args.INCLINATION_MAX_DEG);
+        builder.add_LON_RATE_DEG_PER_DAY(args.LON_RATE_DEG_PER_DAY);
+        builder.add_LON_MAX_DEG(args.LON_MAX_DEG);
+        builder.add_LON_MIN_DEG(args.LON_MIN_DEG);
+        builder.add_SMA_RATE_KM_PER_DAY(args.SMA_RATE_KM_PER_DAY);
+        builder.add_CONFIDENCE(args.CONFIDENCE);
+        builder.add_DETECTED_BURNS(args.DETECTED_BURNS);
+        builder.add_HISTORY_SETS(args.HISTORY_SETS);
+        if let Some(x) = args.OBJECT_ID { builder.add_OBJECT_ID(x); }
+        builder.add_NORAD_CAT_ID(args.NORAD_CAT_ID);
+        builder.add_TYPICAL_CHARACTERIZATION(args.TYPICAL_CHARACTERIZATION);
+        builder.add_REGIME(args.REGIME);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> MDEBehaviorModelT {
+        let NORAD_CAT_ID = self.NORAD_CAT_ID();
+        let OBJECT_ID = self.OBJECT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FIT_EPOCH_MS = self.FIT_EPOCH_MS();
+        let HISTORY_START_MS = self.HISTORY_START_MS();
+        let HISTORY_STOP_MS = self.HISTORY_STOP_MS();
+        let HISTORY_SETS = self.HISTORY_SETS();
+        let DETECTED_BURNS = self.DETECTED_BURNS();
+        let REGIME = self.REGIME();
+        let CONFIDENCE = self.CONFIDENCE();
+        let SMA_LOW_KM = self.SMA_LOW_KM();
+        let SMA_HIGH_KM = self.SMA_HIGH_KM();
+        let SMA_RATE_KM_PER_DAY = self.SMA_RATE_KM_PER_DAY();
+        let LON_MIN_DEG = self.LON_MIN_DEG();
+        let LON_MAX_DEG = self.LON_MAX_DEG();
+        let LON_RATE_DEG_PER_DAY = self.LON_RATE_DEG_PER_DAY();
+        let INCLINATION_MAX_DEG = self.INCLINATION_MAX_DEG();
+        let ECCENTRICITY_MAX = self.ECCENTRICITY_MAX();
+        let PERIOD_DAYS = self.PERIOD_DAYS();
+        let PERIOD_SIGMA_DAYS = self.PERIOD_SIGMA_DAYS();
+        let PHASE_EPOCH_MS = self.PHASE_EPOCH_MS();
+        let LAST_BURN_EPOCH_MS = self.LAST_BURN_EPOCH_MS();
+        let HAZARD_SHAPE = self.HAZARD_SHAPE();
+        let HAZARD_RATE_PER_DAY = self.HAZARD_RATE_PER_DAY();
+        let MEAN_DV_U_M_S = self.MEAN_DV_U_M_S();
+        let MEAN_DV_V_M_S = self.MEAN_DV_V_M_S();
+        let MEAN_DV_W_M_S = self.MEAN_DV_W_M_S();
+        let SIGMA_DV_U_M_S = self.SIGMA_DV_U_M_S();
+        let SIGMA_DV_V_M_S = self.SIGMA_DV_V_M_S();
+        let SIGMA_DV_W_M_S = self.SIGMA_DV_W_M_S();
+        let MEAN_DURATION_S = self.MEAN_DURATION_S();
+        let TYPICAL_CHARACTERIZATION = self.TYPICAL_CHARACTERIZATION();
+        let MEAN_IN_TRACK_ACCEL_M_S2 = self.MEAN_IN_TRACK_ACCEL_M_S2();
+        let SIGMA_IN_TRACK_ACCEL_M_S2 = self.SIGMA_IN_TRACK_ACCEL_M_S2();
+        let IN_TRACK_SPECTRAL_DENSITY_M2_S3 = self.IN_TRACK_SPECTRAL_DENSITY_M2_S3();
+        let OWN_ERROR_SCALE_R = self.OWN_ERROR_SCALE_R();
+        let OWN_ERROR_SCALE_I = self.OWN_ERROR_SCALE_I();
+        let OWN_ERROR_SCALE_C = self.OWN_ERROR_SCALE_C();
+        let TAIL_REALISM = self.TAIL_REALISM().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        MDEBehaviorModelT {
+            NORAD_CAT_ID,
+            OBJECT_ID,
+            FIT_EPOCH_MS,
+            HISTORY_START_MS,
+            HISTORY_STOP_MS,
+            HISTORY_SETS,
+            DETECTED_BURNS,
+            REGIME,
+            CONFIDENCE,
+            SMA_LOW_KM,
+            SMA_HIGH_KM,
+            SMA_RATE_KM_PER_DAY,
+            LON_MIN_DEG,
+            LON_MAX_DEG,
+            LON_RATE_DEG_PER_DAY,
+            INCLINATION_MAX_DEG,
+            ECCENTRICITY_MAX,
+            PERIOD_DAYS,
+            PERIOD_SIGMA_DAYS,
+            PHASE_EPOCH_MS,
+            LAST_BURN_EPOCH_MS,
+            HAZARD_SHAPE,
+            HAZARD_RATE_PER_DAY,
+            MEAN_DV_U_M_S,
+            MEAN_DV_V_M_S,
+            MEAN_DV_W_M_S,
+            SIGMA_DV_U_M_S,
+            SIGMA_DV_V_M_S,
+            SIGMA_DV_W_M_S,
+            MEAN_DURATION_S,
+            TYPICAL_CHARACTERIZATION,
+            MEAN_IN_TRACK_ACCEL_M_S2,
+            SIGMA_IN_TRACK_ACCEL_M_S2,
+            IN_TRACK_SPECTRAL_DENSITY_M2_S3,
+            OWN_ERROR_SCALE_R,
+            OWN_ERROR_SCALE_I,
+            OWN_ERROR_SCALE_C,
+            TAIL_REALISM,
+        }
+    }
+
+    #[inline]
+    pub fn NORAD_CAT_ID(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(MDEBehaviorModel::VT_NORAD_CAT_ID, Some(0)).unwrap()}
+    }
+
+    /// International designator, when NORAD_CAT_ID does not identify the object.
+    #[inline]
+    pub fn OBJECT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MDEBehaviorModel::VT_OBJECT_ID, None)}
+    }
+
+    /// Causal cutoff of the fit, Unix ms.
+    #[inline]
+    pub fn FIT_EPOCH_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(MDEBehaviorModel::VT_FIT_EPOCH_MS, Some(0)).unwrap()}
+    }
+
+    /// History the fit used, Unix ms; HISTORY_STOP_MS <= FIT_EPOCH_MS.
+    #[inline]
+    pub fn HISTORY_START_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(MDEBehaviorModel::VT_HISTORY_START_MS, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn HISTORY_STOP_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(MDEBehaviorModel::VT_HISTORY_STOP_MS, Some(0)).unwrap()}
+    }
+
+    /// Distinct element sets in the history.
+    #[inline]
+    pub fn HISTORY_SETS(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(MDEBehaviorModel::VT_HISTORY_SETS, Some(0)).unwrap()}
+    }
+
+    /// Burns detected in the history.
+    #[inline]
+    pub fn DETECTED_BURNS(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(MDEBehaviorModel::VT_DETECTED_BURNS, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn REGIME(&self) -> mdeManeuverRegime {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<mdeManeuverRegime>(MDEBehaviorModel::VT_REGIME, Some(mdeManeuverRegime::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Confidence of REGIME, 0 to 1; NaN = not stated.
+    #[inline]
+    pub fn CONFIDENCE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_CONFIDENCE, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Semi-major axis control box, km.
+    #[inline]
+    pub fn SMA_LOW_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MDEBehaviorModel::VT_SMA_LOW_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SMA_HIGH_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MDEBehaviorModel::VT_SMA_HIGH_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Nominal semi-major axis decay rate between burns, km/day, negative for decay.
+    #[inline]
+    pub fn SMA_RATE_KM_PER_DAY(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_SMA_RATE_KM_PER_DAY, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Longitude box, degrees east in [-180, 180). LON_MIN_DEG above LON_MAX_DEG
+    /// is a box across the antimeridian.
+    #[inline]
+    pub fn LON_MIN_DEG(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_LON_MIN_DEG, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn LON_MAX_DEG(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_LON_MAX_DEG, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Nominal longitude drift rate inside a GEO box, deg/day (east positive). NaN when not stated.
+    #[inline]
+    pub fn LON_RATE_DEG_PER_DAY(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_LON_RATE_DEG_PER_DAY, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Upper limit of inclination, degrees.
+    #[inline]
+    pub fn INCLINATION_MAX_DEG(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_INCLINATION_MAX_DEG, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Upper limit of eccentricity.
+    #[inline]
+    pub fn ECCENTRICITY_MAX(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_ECCENTRICITY_MAX, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Period between burns and its 1-sigma, days.
+    #[inline]
+    pub fn PERIOD_DAYS(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_PERIOD_DAYS, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn PERIOD_SIGMA_DAYS(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_PERIOD_SIGMA_DAYS, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Epoch the period is counted from, Unix ms; 0 = not stated.
+    #[inline]
+    pub fn PHASE_EPOCH_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(MDEBehaviorModel::VT_PHASE_EPOCH_MS, Some(0)).unwrap()}
+    }
+
+    /// Latest detected burn, Unix ms; 0 = none.
+    #[inline]
+    pub fn LAST_BURN_EPOCH_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(MDEBehaviorModel::VT_LAST_BURN_EPOCH_MS, Some(0)).unwrap()}
+    }
+
+    /// Weibull renewal law of the time t in days since the last burn:
+    /// P(no burn by t) = exp(-(HAZARD_RATE_PER_DAY * t) ^ HAZARD_SHAPE).
+    /// HAZARD_RATE_PER_DAY is the inverse of the Weibull scale; with
+    /// HAZARD_SHAPE 1 it is the constant hazard.
+    #[inline]
+    pub fn HAZARD_SHAPE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_HAZARD_SHAPE, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn HAZARD_RATE_PER_DAY(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_HAZARD_RATE_PER_DAY, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Mean and 1-sigma of burn delta-v, m/s, along the $MNV U, V and W axes.
+    #[inline]
+    pub fn MEAN_DV_U_M_S(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_MEAN_DV_U_M_S, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn MEAN_DV_V_M_S(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_MEAN_DV_V_M_S, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn MEAN_DV_W_M_S(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_MEAN_DV_W_M_S, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SIGMA_DV_U_M_S(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_SIGMA_DV_U_M_S, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SIGMA_DV_V_M_S(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_SIGMA_DV_V_M_S, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SIGMA_DV_W_M_S(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_SIGMA_DV_W_M_S, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Mean burn duration, s.
+    #[inline]
+    pub fn MEAN_DURATION_S(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_MEAN_DURATION_S, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn TYPICAL_CHARACTERIZATION(&self) -> maneuverCharacterization {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<maneuverCharacterization>(MDEBehaviorModel::VT_TYPICAL_CHARACTERIZATION, Some(maneuverCharacterization::UNKNOWN)).unwrap()}
+    }
+
+    /// Continuous low thrust: mean and 1-sigma in-track acceleration, m/s**2.
+    #[inline]
+    pub fn MEAN_IN_TRACK_ACCEL_M_S2(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_MEAN_IN_TRACK_ACCEL_M_S2, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SIGMA_IN_TRACK_ACCEL_M_S2(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_SIGMA_IN_TRACK_ACCEL_M_S2, Some(f32::NAN)).unwrap()}
+    }
+
+    /// White in-track acceleration process noise spectral density, m**2/s**3.
+    #[inline]
+    pub fn IN_TRACK_SPECTRAL_DENSITY_M2_S3(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_IN_TRACK_SPECTRAL_DENSITY_M2_S3, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Per-satellite empirical error-size scale factors along R, I, C (dimensionless; 1.0 = nominal). NaN when not stated.
+    #[inline]
+    pub fn OWN_ERROR_SCALE_R(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_OWN_ERROR_SCALE_R, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn OWN_ERROR_SCALE_I(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_OWN_ERROR_SCALE_I, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn OWN_ERROR_SCALE_C(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MDEBehaviorModel::VT_OWN_ERROR_SCALE_C, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Maneuver tail of the object's covariance: MIXTURE_COMPONENTS and its
+    /// calibration evidence. Absent: none stated.
+    #[inline]
+    pub fn TAIL_REALISM(&self) -> Option<CVR<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<CVR>>(MDEBehaviorModel::VT_TAIL_REALISM, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for MDEBehaviorModel<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<u32>("NORAD_CAT_ID", Self::VT_NORAD_CAT_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OBJECT_ID", Self::VT_OBJECT_ID, false)?
+            .visit_field::<i64>("FIT_EPOCH_MS", Self::VT_FIT_EPOCH_MS, false)?
+            .visit_field::<i64>("HISTORY_START_MS", Self::VT_HISTORY_START_MS, false)?
+            .visit_field::<i64>("HISTORY_STOP_MS", Self::VT_HISTORY_STOP_MS, false)?
+            .visit_field::<u32>("HISTORY_SETS", Self::VT_HISTORY_SETS, false)?
+            .visit_field::<u32>("DETECTED_BURNS", Self::VT_DETECTED_BURNS, false)?
+            .visit_field::<mdeManeuverRegime>("REGIME", Self::VT_REGIME, false)?
+            .visit_field::<f32>("CONFIDENCE", Self::VT_CONFIDENCE, false)?
+            .visit_field::<f64>("SMA_LOW_KM", Self::VT_SMA_LOW_KM, false)?
+            .visit_field::<f64>("SMA_HIGH_KM", Self::VT_SMA_HIGH_KM, false)?
+            .visit_field::<f32>("SMA_RATE_KM_PER_DAY", Self::VT_SMA_RATE_KM_PER_DAY, false)?
+            .visit_field::<f32>("LON_MIN_DEG", Self::VT_LON_MIN_DEG, false)?
+            .visit_field::<f32>("LON_MAX_DEG", Self::VT_LON_MAX_DEG, false)?
+            .visit_field::<f32>("LON_RATE_DEG_PER_DAY", Self::VT_LON_RATE_DEG_PER_DAY, false)?
+            .visit_field::<f32>("INCLINATION_MAX_DEG", Self::VT_INCLINATION_MAX_DEG, false)?
+            .visit_field::<f32>("ECCENTRICITY_MAX", Self::VT_ECCENTRICITY_MAX, false)?
+            .visit_field::<f32>("PERIOD_DAYS", Self::VT_PERIOD_DAYS, false)?
+            .visit_field::<f32>("PERIOD_SIGMA_DAYS", Self::VT_PERIOD_SIGMA_DAYS, false)?
+            .visit_field::<i64>("PHASE_EPOCH_MS", Self::VT_PHASE_EPOCH_MS, false)?
+            .visit_field::<i64>("LAST_BURN_EPOCH_MS", Self::VT_LAST_BURN_EPOCH_MS, false)?
+            .visit_field::<f32>("HAZARD_SHAPE", Self::VT_HAZARD_SHAPE, false)?
+            .visit_field::<f32>("HAZARD_RATE_PER_DAY", Self::VT_HAZARD_RATE_PER_DAY, false)?
+            .visit_field::<f32>("MEAN_DV_U_M_S", Self::VT_MEAN_DV_U_M_S, false)?
+            .visit_field::<f32>("MEAN_DV_V_M_S", Self::VT_MEAN_DV_V_M_S, false)?
+            .visit_field::<f32>("MEAN_DV_W_M_S", Self::VT_MEAN_DV_W_M_S, false)?
+            .visit_field::<f32>("SIGMA_DV_U_M_S", Self::VT_SIGMA_DV_U_M_S, false)?
+            .visit_field::<f32>("SIGMA_DV_V_M_S", Self::VT_SIGMA_DV_V_M_S, false)?
+            .visit_field::<f32>("SIGMA_DV_W_M_S", Self::VT_SIGMA_DV_W_M_S, false)?
+            .visit_field::<f32>("MEAN_DURATION_S", Self::VT_MEAN_DURATION_S, false)?
+            .visit_field::<maneuverCharacterization>("TYPICAL_CHARACTERIZATION", Self::VT_TYPICAL_CHARACTERIZATION, false)?
+            .visit_field::<f32>("MEAN_IN_TRACK_ACCEL_M_S2", Self::VT_MEAN_IN_TRACK_ACCEL_M_S2, false)?
+            .visit_field::<f32>("SIGMA_IN_TRACK_ACCEL_M_S2", Self::VT_SIGMA_IN_TRACK_ACCEL_M_S2, false)?
+            .visit_field::<f32>("IN_TRACK_SPECTRAL_DENSITY_M2_S3", Self::VT_IN_TRACK_SPECTRAL_DENSITY_M2_S3, false)?
+            .visit_field::<f32>("OWN_ERROR_SCALE_R", Self::VT_OWN_ERROR_SCALE_R, false)?
+            .visit_field::<f32>("OWN_ERROR_SCALE_I", Self::VT_OWN_ERROR_SCALE_I, false)?
+            .visit_field::<f32>("OWN_ERROR_SCALE_C", Self::VT_OWN_ERROR_SCALE_C, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<CVR>>("TAIL_REALISM", Self::VT_TAIL_REALISM, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct MDEBehaviorModelArgs<'a> {
+    pub NORAD_CAT_ID: u32,
+    pub OBJECT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FIT_EPOCH_MS: i64,
+    pub HISTORY_START_MS: i64,
+    pub HISTORY_STOP_MS: i64,
+    pub HISTORY_SETS: u32,
+    pub DETECTED_BURNS: u32,
+    pub REGIME: mdeManeuverRegime,
+    pub CONFIDENCE: f32,
+    pub SMA_LOW_KM: f64,
+    pub SMA_HIGH_KM: f64,
+    pub SMA_RATE_KM_PER_DAY: f32,
+    pub LON_MIN_DEG: f32,
+    pub LON_MAX_DEG: f32,
+    pub LON_RATE_DEG_PER_DAY: f32,
+    pub INCLINATION_MAX_DEG: f32,
+    pub ECCENTRICITY_MAX: f32,
+    pub PERIOD_DAYS: f32,
+    pub PERIOD_SIGMA_DAYS: f32,
+    pub PHASE_EPOCH_MS: i64,
+    pub LAST_BURN_EPOCH_MS: i64,
+    pub HAZARD_SHAPE: f32,
+    pub HAZARD_RATE_PER_DAY: f32,
+    pub MEAN_DV_U_M_S: f32,
+    pub MEAN_DV_V_M_S: f32,
+    pub MEAN_DV_W_M_S: f32,
+    pub SIGMA_DV_U_M_S: f32,
+    pub SIGMA_DV_V_M_S: f32,
+    pub SIGMA_DV_W_M_S: f32,
+    pub MEAN_DURATION_S: f32,
+    pub TYPICAL_CHARACTERIZATION: maneuverCharacterization,
+    pub MEAN_IN_TRACK_ACCEL_M_S2: f32,
+    pub SIGMA_IN_TRACK_ACCEL_M_S2: f32,
+    pub IN_TRACK_SPECTRAL_DENSITY_M2_S3: f32,
+    pub OWN_ERROR_SCALE_R: f32,
+    pub OWN_ERROR_SCALE_I: f32,
+    pub OWN_ERROR_SCALE_C: f32,
+    pub TAIL_REALISM: Option<::flatbuffers::WIPOffset<CVR<'a>>>,
+}
+
+impl<'a> Default for MDEBehaviorModelArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        MDEBehaviorModelArgs {
+            NORAD_CAT_ID: 0,
+            OBJECT_ID: None,
+            FIT_EPOCH_MS: 0,
+            HISTORY_START_MS: 0,
+            HISTORY_STOP_MS: 0,
+            HISTORY_SETS: 0,
+            DETECTED_BURNS: 0,
+            REGIME: mdeManeuverRegime::UNSPECIFIED,
+            CONFIDENCE: f32::NAN,
+            SMA_LOW_KM: f64::NAN,
+            SMA_HIGH_KM: f64::NAN,
+            SMA_RATE_KM_PER_DAY: f32::NAN,
+            LON_MIN_DEG: f32::NAN,
+            LON_MAX_DEG: f32::NAN,
+            LON_RATE_DEG_PER_DAY: f32::NAN,
+            INCLINATION_MAX_DEG: f32::NAN,
+            ECCENTRICITY_MAX: f32::NAN,
+            PERIOD_DAYS: f32::NAN,
+            PERIOD_SIGMA_DAYS: f32::NAN,
+            PHASE_EPOCH_MS: 0,
+            LAST_BURN_EPOCH_MS: 0,
+            HAZARD_SHAPE: f32::NAN,
+            HAZARD_RATE_PER_DAY: f32::NAN,
+            MEAN_DV_U_M_S: f32::NAN,
+            MEAN_DV_V_M_S: f32::NAN,
+            MEAN_DV_W_M_S: f32::NAN,
+            SIGMA_DV_U_M_S: f32::NAN,
+            SIGMA_DV_V_M_S: f32::NAN,
+            SIGMA_DV_W_M_S: f32::NAN,
+            MEAN_DURATION_S: f32::NAN,
+            TYPICAL_CHARACTERIZATION: maneuverCharacterization::UNKNOWN,
+            MEAN_IN_TRACK_ACCEL_M_S2: f32::NAN,
+            SIGMA_IN_TRACK_ACCEL_M_S2: f32::NAN,
+            IN_TRACK_SPECTRAL_DENSITY_M2_S3: f32::NAN,
+            OWN_ERROR_SCALE_R: f32::NAN,
+            OWN_ERROR_SCALE_I: f32::NAN,
+            OWN_ERROR_SCALE_C: f32::NAN,
+            TAIL_REALISM: None,
+        }
+    }
+}
+
+pub struct MDEBehaviorModelBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MDEBehaviorModelBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_NORAD_CAT_ID(&mut self, NORAD_CAT_ID: u32) {
+        self.fbb_.push_slot::<u32>(MDEBehaviorModel::VT_NORAD_CAT_ID, NORAD_CAT_ID, 0);
+    }
+
+    #[inline]
+    pub fn add_OBJECT_ID(&mut self, OBJECT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MDEBehaviorModel::VT_OBJECT_ID, OBJECT_ID);
+    }
+
+    #[inline]
+    pub fn add_FIT_EPOCH_MS(&mut self, FIT_EPOCH_MS: i64) {
+        self.fbb_.push_slot::<i64>(MDEBehaviorModel::VT_FIT_EPOCH_MS, FIT_EPOCH_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_HISTORY_START_MS(&mut self, HISTORY_START_MS: i64) {
+        self.fbb_.push_slot::<i64>(MDEBehaviorModel::VT_HISTORY_START_MS, HISTORY_START_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_HISTORY_STOP_MS(&mut self, HISTORY_STOP_MS: i64) {
+        self.fbb_.push_slot::<i64>(MDEBehaviorModel::VT_HISTORY_STOP_MS, HISTORY_STOP_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_HISTORY_SETS(&mut self, HISTORY_SETS: u32) {
+        self.fbb_.push_slot::<u32>(MDEBehaviorModel::VT_HISTORY_SETS, HISTORY_SETS, 0);
+    }
+
+    #[inline]
+    pub fn add_DETECTED_BURNS(&mut self, DETECTED_BURNS: u32) {
+        self.fbb_.push_slot::<u32>(MDEBehaviorModel::VT_DETECTED_BURNS, DETECTED_BURNS, 0);
+    }
+
+    #[inline]
+    pub fn add_REGIME(&mut self, REGIME: mdeManeuverRegime) {
+        self.fbb_.push_slot::<mdeManeuverRegime>(MDEBehaviorModel::VT_REGIME, REGIME, mdeManeuverRegime::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_CONFIDENCE(&mut self, CONFIDENCE: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_CONFIDENCE, CONFIDENCE, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_SMA_LOW_KM(&mut self, SMA_LOW_KM: f64) {
+        self.fbb_.push_slot::<f64>(MDEBehaviorModel::VT_SMA_LOW_KM, SMA_LOW_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SMA_HIGH_KM(&mut self, SMA_HIGH_KM: f64) {
+        self.fbb_.push_slot::<f64>(MDEBehaviorModel::VT_SMA_HIGH_KM, SMA_HIGH_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SMA_RATE_KM_PER_DAY(&mut self, SMA_RATE_KM_PER_DAY: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_SMA_RATE_KM_PER_DAY, SMA_RATE_KM_PER_DAY, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_LON_MIN_DEG(&mut self, LON_MIN_DEG: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_LON_MIN_DEG, LON_MIN_DEG, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_LON_MAX_DEG(&mut self, LON_MAX_DEG: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_LON_MAX_DEG, LON_MAX_DEG, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_LON_RATE_DEG_PER_DAY(&mut self, LON_RATE_DEG_PER_DAY: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_LON_RATE_DEG_PER_DAY, LON_RATE_DEG_PER_DAY, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_INCLINATION_MAX_DEG(&mut self, INCLINATION_MAX_DEG: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_INCLINATION_MAX_DEG, INCLINATION_MAX_DEG, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_ECCENTRICITY_MAX(&mut self, ECCENTRICITY_MAX: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_ECCENTRICITY_MAX, ECCENTRICITY_MAX, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_PERIOD_DAYS(&mut self, PERIOD_DAYS: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_PERIOD_DAYS, PERIOD_DAYS, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_PERIOD_SIGMA_DAYS(&mut self, PERIOD_SIGMA_DAYS: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_PERIOD_SIGMA_DAYS, PERIOD_SIGMA_DAYS, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_PHASE_EPOCH_MS(&mut self, PHASE_EPOCH_MS: i64) {
+        self.fbb_.push_slot::<i64>(MDEBehaviorModel::VT_PHASE_EPOCH_MS, PHASE_EPOCH_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_LAST_BURN_EPOCH_MS(&mut self, LAST_BURN_EPOCH_MS: i64) {
+        self.fbb_.push_slot::<i64>(MDEBehaviorModel::VT_LAST_BURN_EPOCH_MS, LAST_BURN_EPOCH_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_HAZARD_SHAPE(&mut self, HAZARD_SHAPE: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_HAZARD_SHAPE, HAZARD_SHAPE, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_HAZARD_RATE_PER_DAY(&mut self, HAZARD_RATE_PER_DAY: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_HAZARD_RATE_PER_DAY, HAZARD_RATE_PER_DAY, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_MEAN_DV_U_M_S(&mut self, MEAN_DV_U_M_S: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_MEAN_DV_U_M_S, MEAN_DV_U_M_S, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_MEAN_DV_V_M_S(&mut self, MEAN_DV_V_M_S: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_MEAN_DV_V_M_S, MEAN_DV_V_M_S, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_MEAN_DV_W_M_S(&mut self, MEAN_DV_W_M_S: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_MEAN_DV_W_M_S, MEAN_DV_W_M_S, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_SIGMA_DV_U_M_S(&mut self, SIGMA_DV_U_M_S: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_SIGMA_DV_U_M_S, SIGMA_DV_U_M_S, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_SIGMA_DV_V_M_S(&mut self, SIGMA_DV_V_M_S: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_SIGMA_DV_V_M_S, SIGMA_DV_V_M_S, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_SIGMA_DV_W_M_S(&mut self, SIGMA_DV_W_M_S: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_SIGMA_DV_W_M_S, SIGMA_DV_W_M_S, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_MEAN_DURATION_S(&mut self, MEAN_DURATION_S: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_MEAN_DURATION_S, MEAN_DURATION_S, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_TYPICAL_CHARACTERIZATION(&mut self, TYPICAL_CHARACTERIZATION: maneuverCharacterization) {
+        self.fbb_.push_slot::<maneuverCharacterization>(MDEBehaviorModel::VT_TYPICAL_CHARACTERIZATION, TYPICAL_CHARACTERIZATION, maneuverCharacterization::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_MEAN_IN_TRACK_ACCEL_M_S2(&mut self, MEAN_IN_TRACK_ACCEL_M_S2: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_MEAN_IN_TRACK_ACCEL_M_S2, MEAN_IN_TRACK_ACCEL_M_S2, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_SIGMA_IN_TRACK_ACCEL_M_S2(&mut self, SIGMA_IN_TRACK_ACCEL_M_S2: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_SIGMA_IN_TRACK_ACCEL_M_S2, SIGMA_IN_TRACK_ACCEL_M_S2, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_IN_TRACK_SPECTRAL_DENSITY_M2_S3(&mut self, IN_TRACK_SPECTRAL_DENSITY_M2_S3: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_IN_TRACK_SPECTRAL_DENSITY_M2_S3, IN_TRACK_SPECTRAL_DENSITY_M2_S3, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_OWN_ERROR_SCALE_R(&mut self, OWN_ERROR_SCALE_R: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_OWN_ERROR_SCALE_R, OWN_ERROR_SCALE_R, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_OWN_ERROR_SCALE_I(&mut self, OWN_ERROR_SCALE_I: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_OWN_ERROR_SCALE_I, OWN_ERROR_SCALE_I, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_OWN_ERROR_SCALE_C(&mut self, OWN_ERROR_SCALE_C: f32) {
+        self.fbb_.push_slot::<f32>(MDEBehaviorModel::VT_OWN_ERROR_SCALE_C, OWN_ERROR_SCALE_C, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_TAIL_REALISM(&mut self, TAIL_REALISM: ::flatbuffers::WIPOffset<CVR<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<CVR>>(MDEBehaviorModel::VT_TAIL_REALISM, TAIL_REALISM);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MDEBehaviorModelBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        MDEBehaviorModelBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<MDEBehaviorModel<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for MDEBehaviorModel<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("MDEBehaviorModel");
+        ds.field("NORAD_CAT_ID", &self.NORAD_CAT_ID());
+        ds.field("OBJECT_ID", &self.OBJECT_ID());
+        ds.field("FIT_EPOCH_MS", &self.FIT_EPOCH_MS());
+        ds.field("HISTORY_START_MS", &self.HISTORY_START_MS());
+        ds.field("HISTORY_STOP_MS", &self.HISTORY_STOP_MS());
+        ds.field("HISTORY_SETS", &self.HISTORY_SETS());
+        ds.field("DETECTED_BURNS", &self.DETECTED_BURNS());
+        ds.field("REGIME", &self.REGIME());
+        ds.field("CONFIDENCE", &self.CONFIDENCE());
+        ds.field("SMA_LOW_KM", &self.SMA_LOW_KM());
+        ds.field("SMA_HIGH_KM", &self.SMA_HIGH_KM());
+        ds.field("SMA_RATE_KM_PER_DAY", &self.SMA_RATE_KM_PER_DAY());
+        ds.field("LON_MIN_DEG", &self.LON_MIN_DEG());
+        ds.field("LON_MAX_DEG", &self.LON_MAX_DEG());
+        ds.field("LON_RATE_DEG_PER_DAY", &self.LON_RATE_DEG_PER_DAY());
+        ds.field("INCLINATION_MAX_DEG", &self.INCLINATION_MAX_DEG());
+        ds.field("ECCENTRICITY_MAX", &self.ECCENTRICITY_MAX());
+        ds.field("PERIOD_DAYS", &self.PERIOD_DAYS());
+        ds.field("PERIOD_SIGMA_DAYS", &self.PERIOD_SIGMA_DAYS());
+        ds.field("PHASE_EPOCH_MS", &self.PHASE_EPOCH_MS());
+        ds.field("LAST_BURN_EPOCH_MS", &self.LAST_BURN_EPOCH_MS());
+        ds.field("HAZARD_SHAPE", &self.HAZARD_SHAPE());
+        ds.field("HAZARD_RATE_PER_DAY", &self.HAZARD_RATE_PER_DAY());
+        ds.field("MEAN_DV_U_M_S", &self.MEAN_DV_U_M_S());
+        ds.field("MEAN_DV_V_M_S", &self.MEAN_DV_V_M_S());
+        ds.field("MEAN_DV_W_M_S", &self.MEAN_DV_W_M_S());
+        ds.field("SIGMA_DV_U_M_S", &self.SIGMA_DV_U_M_S());
+        ds.field("SIGMA_DV_V_M_S", &self.SIGMA_DV_V_M_S());
+        ds.field("SIGMA_DV_W_M_S", &self.SIGMA_DV_W_M_S());
+        ds.field("MEAN_DURATION_S", &self.MEAN_DURATION_S());
+        ds.field("TYPICAL_CHARACTERIZATION", &self.TYPICAL_CHARACTERIZATION());
+        ds.field("MEAN_IN_TRACK_ACCEL_M_S2", &self.MEAN_IN_TRACK_ACCEL_M_S2());
+        ds.field("SIGMA_IN_TRACK_ACCEL_M_S2", &self.SIGMA_IN_TRACK_ACCEL_M_S2());
+        ds.field("IN_TRACK_SPECTRAL_DENSITY_M2_S3", &self.IN_TRACK_SPECTRAL_DENSITY_M2_S3());
+        ds.field("OWN_ERROR_SCALE_R", &self.OWN_ERROR_SCALE_R());
+        ds.field("OWN_ERROR_SCALE_I", &self.OWN_ERROR_SCALE_I());
+        ds.field("OWN_ERROR_SCALE_C", &self.OWN_ERROR_SCALE_C());
+        ds.field("TAIL_REALISM", &self.TAIL_REALISM());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct MDEBehaviorModelT {
+    pub NORAD_CAT_ID: u32,
+    pub OBJECT_ID: Option<alloc::string::String>,
+    pub FIT_EPOCH_MS: i64,
+    pub HISTORY_START_MS: i64,
+    pub HISTORY_STOP_MS: i64,
+    pub HISTORY_SETS: u32,
+    pub DETECTED_BURNS: u32,
+    pub REGIME: mdeManeuverRegime,
+    pub CONFIDENCE: f32,
+    pub SMA_LOW_KM: f64,
+    pub SMA_HIGH_KM: f64,
+    pub SMA_RATE_KM_PER_DAY: f32,
+    pub LON_MIN_DEG: f32,
+    pub LON_MAX_DEG: f32,
+    pub LON_RATE_DEG_PER_DAY: f32,
+    pub INCLINATION_MAX_DEG: f32,
+    pub ECCENTRICITY_MAX: f32,
+    pub PERIOD_DAYS: f32,
+    pub PERIOD_SIGMA_DAYS: f32,
+    pub PHASE_EPOCH_MS: i64,
+    pub LAST_BURN_EPOCH_MS: i64,
+    pub HAZARD_SHAPE: f32,
+    pub HAZARD_RATE_PER_DAY: f32,
+    pub MEAN_DV_U_M_S: f32,
+    pub MEAN_DV_V_M_S: f32,
+    pub MEAN_DV_W_M_S: f32,
+    pub SIGMA_DV_U_M_S: f32,
+    pub SIGMA_DV_V_M_S: f32,
+    pub SIGMA_DV_W_M_S: f32,
+    pub MEAN_DURATION_S: f32,
+    pub TYPICAL_CHARACTERIZATION: maneuverCharacterization,
+    pub MEAN_IN_TRACK_ACCEL_M_S2: f32,
+    pub SIGMA_IN_TRACK_ACCEL_M_S2: f32,
+    pub IN_TRACK_SPECTRAL_DENSITY_M2_S3: f32,
+    pub OWN_ERROR_SCALE_R: f32,
+    pub OWN_ERROR_SCALE_I: f32,
+    pub OWN_ERROR_SCALE_C: f32,
+    pub TAIL_REALISM: Option<alloc::boxed::Box<CVRT>>,
+}
+
+impl Default for MDEBehaviorModelT {
+    fn default() -> Self {
+        Self {
+            NORAD_CAT_ID: 0,
+            OBJECT_ID: None,
+            FIT_EPOCH_MS: 0,
+            HISTORY_START_MS: 0,
+            HISTORY_STOP_MS: 0,
+            HISTORY_SETS: 0,
+            DETECTED_BURNS: 0,
+            REGIME: mdeManeuverRegime::UNSPECIFIED,
+            CONFIDENCE: f32::NAN,
+            SMA_LOW_KM: f64::NAN,
+            SMA_HIGH_KM: f64::NAN,
+            SMA_RATE_KM_PER_DAY: f32::NAN,
+            LON_MIN_DEG: f32::NAN,
+            LON_MAX_DEG: f32::NAN,
+            LON_RATE_DEG_PER_DAY: f32::NAN,
+            INCLINATION_MAX_DEG: f32::NAN,
+            ECCENTRICITY_MAX: f32::NAN,
+            PERIOD_DAYS: f32::NAN,
+            PERIOD_SIGMA_DAYS: f32::NAN,
+            PHASE_EPOCH_MS: 0,
+            LAST_BURN_EPOCH_MS: 0,
+            HAZARD_SHAPE: f32::NAN,
+            HAZARD_RATE_PER_DAY: f32::NAN,
+            MEAN_DV_U_M_S: f32::NAN,
+            MEAN_DV_V_M_S: f32::NAN,
+            MEAN_DV_W_M_S: f32::NAN,
+            SIGMA_DV_U_M_S: f32::NAN,
+            SIGMA_DV_V_M_S: f32::NAN,
+            SIGMA_DV_W_M_S: f32::NAN,
+            MEAN_DURATION_S: f32::NAN,
+            TYPICAL_CHARACTERIZATION: maneuverCharacterization::UNKNOWN,
+            MEAN_IN_TRACK_ACCEL_M_S2: f32::NAN,
+            SIGMA_IN_TRACK_ACCEL_M_S2: f32::NAN,
+            IN_TRACK_SPECTRAL_DENSITY_M2_S3: f32::NAN,
+            OWN_ERROR_SCALE_R: f32::NAN,
+            OWN_ERROR_SCALE_I: f32::NAN,
+            OWN_ERROR_SCALE_C: f32::NAN,
+            TAIL_REALISM: None,
+        }
+    }
+}
+
+impl MDEBehaviorModelT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<MDEBehaviorModel<'b>> {
+        let NORAD_CAT_ID = self.NORAD_CAT_ID;
+        let OBJECT_ID = self.OBJECT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FIT_EPOCH_MS = self.FIT_EPOCH_MS;
+        let HISTORY_START_MS = self.HISTORY_START_MS;
+        let HISTORY_STOP_MS = self.HISTORY_STOP_MS;
+        let HISTORY_SETS = self.HISTORY_SETS;
+        let DETECTED_BURNS = self.DETECTED_BURNS;
+        let REGIME = self.REGIME;
+        let CONFIDENCE = self.CONFIDENCE;
+        let SMA_LOW_KM = self.SMA_LOW_KM;
+        let SMA_HIGH_KM = self.SMA_HIGH_KM;
+        let SMA_RATE_KM_PER_DAY = self.SMA_RATE_KM_PER_DAY;
+        let LON_MIN_DEG = self.LON_MIN_DEG;
+        let LON_MAX_DEG = self.LON_MAX_DEG;
+        let LON_RATE_DEG_PER_DAY = self.LON_RATE_DEG_PER_DAY;
+        let INCLINATION_MAX_DEG = self.INCLINATION_MAX_DEG;
+        let ECCENTRICITY_MAX = self.ECCENTRICITY_MAX;
+        let PERIOD_DAYS = self.PERIOD_DAYS;
+        let PERIOD_SIGMA_DAYS = self.PERIOD_SIGMA_DAYS;
+        let PHASE_EPOCH_MS = self.PHASE_EPOCH_MS;
+        let LAST_BURN_EPOCH_MS = self.LAST_BURN_EPOCH_MS;
+        let HAZARD_SHAPE = self.HAZARD_SHAPE;
+        let HAZARD_RATE_PER_DAY = self.HAZARD_RATE_PER_DAY;
+        let MEAN_DV_U_M_S = self.MEAN_DV_U_M_S;
+        let MEAN_DV_V_M_S = self.MEAN_DV_V_M_S;
+        let MEAN_DV_W_M_S = self.MEAN_DV_W_M_S;
+        let SIGMA_DV_U_M_S = self.SIGMA_DV_U_M_S;
+        let SIGMA_DV_V_M_S = self.SIGMA_DV_V_M_S;
+        let SIGMA_DV_W_M_S = self.SIGMA_DV_W_M_S;
+        let MEAN_DURATION_S = self.MEAN_DURATION_S;
+        let TYPICAL_CHARACTERIZATION = self.TYPICAL_CHARACTERIZATION;
+        let MEAN_IN_TRACK_ACCEL_M_S2 = self.MEAN_IN_TRACK_ACCEL_M_S2;
+        let SIGMA_IN_TRACK_ACCEL_M_S2 = self.SIGMA_IN_TRACK_ACCEL_M_S2;
+        let IN_TRACK_SPECTRAL_DENSITY_M2_S3 = self.IN_TRACK_SPECTRAL_DENSITY_M2_S3;
+        let OWN_ERROR_SCALE_R = self.OWN_ERROR_SCALE_R;
+        let OWN_ERROR_SCALE_I = self.OWN_ERROR_SCALE_I;
+        let OWN_ERROR_SCALE_C = self.OWN_ERROR_SCALE_C;
+        let TAIL_REALISM = self.TAIL_REALISM.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        MDEBehaviorModel::create(_fbb, &MDEBehaviorModelArgs{
+            NORAD_CAT_ID,
+            OBJECT_ID,
+            FIT_EPOCH_MS,
+            HISTORY_START_MS,
+            HISTORY_STOP_MS,
+            HISTORY_SETS,
+            DETECTED_BURNS,
+            REGIME,
+            CONFIDENCE,
+            SMA_LOW_KM,
+            SMA_HIGH_KM,
+            SMA_RATE_KM_PER_DAY,
+            LON_MIN_DEG,
+            LON_MAX_DEG,
+            LON_RATE_DEG_PER_DAY,
+            INCLINATION_MAX_DEG,
+            ECCENTRICITY_MAX,
+            PERIOD_DAYS,
+            PERIOD_SIGMA_DAYS,
+            PHASE_EPOCH_MS,
+            LAST_BURN_EPOCH_MS,
+            HAZARD_SHAPE,
+            HAZARD_RATE_PER_DAY,
+            MEAN_DV_U_M_S,
+            MEAN_DV_V_M_S,
+            MEAN_DV_W_M_S,
+            SIGMA_DV_U_M_S,
+            SIGMA_DV_V_M_S,
+            SIGMA_DV_W_M_S,
+            MEAN_DURATION_S,
+            TYPICAL_CHARACTERIZATION,
+            MEAN_IN_TRACK_ACCEL_M_S2,
+            SIGMA_IN_TRACK_ACCEL_M_S2,
+            IN_TRACK_SPECTRAL_DENSITY_M2_S3,
+            OWN_ERROR_SCALE_R,
+            OWN_ERROR_SCALE_I,
+            OWN_ERROR_SCALE_C,
+            TAIL_REALISM,
+        })
+    }
+}
+
+pub enum MDEBehaviorReportOffset {}
+
+/// Behaviour models of a set of objects.
+#[derive(Copy, Clone, PartialEq)]
+pub struct MDEBehaviorReport<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for MDEBehaviorReport<'a> {
+    type Inner = MDEBehaviorReport<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> MDEBehaviorReport<'a> {
+    pub const VT_MODEL_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PROVENANCE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_MODELS: ::flatbuffers::VOffsetT = 8;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        MDEBehaviorReport { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args MDEBehaviorReportArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<MDEBehaviorReport<'bldr>> {
+        let mut builder = MDEBehaviorReportBuilder::new(_fbb);
+        if let Some(x) = args.MODELS { builder.add_MODELS(x); }
+        if let Some(x) = args.PROVENANCE { builder.add_PROVENANCE(x); }
+        if let Some(x) = args.MODEL_ID { builder.add_MODEL_ID(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> MDEBehaviorReportT {
+        let MODEL_ID = self.MODEL_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PROVENANCE = self.PROVENANCE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let MODELS = self.MODELS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        MDEBehaviorReportT {
+            MODEL_ID,
+            PROVENANCE,
+            MODELS,
+        }
+    }
+
+    /// Identifier of the fit (estimator and configuration).
+    #[inline]
+    pub fn MODEL_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MDEBehaviorReport::VT_MODEL_ID, None)}
+    }
+
+    /// Source data and its terms.
+    #[inline]
+    pub fn PROVENANCE(&self) -> Option<PVN<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<PVN>>(MDEBehaviorReport::VT_PROVENANCE, None)}
+    }
+
+    #[inline]
+    pub fn MODELS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MDEBehaviorModel<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MDEBehaviorModel>>>>(MDEBehaviorReport::VT_MODELS, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for MDEBehaviorReport<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MODEL_ID", Self::VT_MODEL_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<PVN>>("PROVENANCE", Self::VT_PROVENANCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<MDEBehaviorModel>>>>("MODELS", Self::VT_MODELS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct MDEBehaviorReportArgs<'a> {
+    pub MODEL_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PROVENANCE: Option<::flatbuffers::WIPOffset<PVN<'a>>>,
+    pub MODELS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MDEBehaviorModel<'a>>>>>,
+}
+
+impl<'a> Default for MDEBehaviorReportArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        MDEBehaviorReportArgs {
+            MODEL_ID: None,
+            PROVENANCE: None,
+            MODELS: None,
+        }
+    }
+}
+
+pub struct MDEBehaviorReportBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MDEBehaviorReportBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_MODEL_ID(&mut self, MODEL_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MDEBehaviorReport::VT_MODEL_ID, MODEL_ID);
+    }
+
+    #[inline]
+    pub fn add_PROVENANCE(&mut self, PROVENANCE: ::flatbuffers::WIPOffset<PVN<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<PVN>>(MDEBehaviorReport::VT_PROVENANCE, PROVENANCE);
+    }
+
+    #[inline]
+    pub fn add_MODELS(&mut self, MODELS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<MDEBehaviorModel<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MDEBehaviorReport::VT_MODELS, MODELS);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MDEBehaviorReportBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        MDEBehaviorReportBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<MDEBehaviorReport<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for MDEBehaviorReport<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("MDEBehaviorReport");
+        ds.field("MODEL_ID", &self.MODEL_ID());
+        ds.field("PROVENANCE", &self.PROVENANCE());
+        ds.field("MODELS", &self.MODELS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct MDEBehaviorReportT {
+    pub MODEL_ID: Option<alloc::string::String>,
+    pub PROVENANCE: Option<alloc::boxed::Box<PVNT>>,
+    pub MODELS: Option<alloc::vec::Vec<MDEBehaviorModelT>>,
+}
+
+impl Default for MDEBehaviorReportT {
+    fn default() -> Self {
+        Self {
+            MODEL_ID: None,
+            PROVENANCE: None,
+            MODELS: None,
+        }
+    }
+}
+
+impl MDEBehaviorReportT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<MDEBehaviorReport<'b>> {
+        let MODEL_ID = self.MODEL_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PROVENANCE = self.PROVENANCE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let MODELS = self.MODELS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        MDEBehaviorReport::create(_fbb, &MDEBehaviorReportArgs{
+            MODEL_ID,
+            PROVENANCE,
+            MODELS,
+        })
+    }
+}
+
 pub enum MDEOffset {}
 
 /// Maneuver Detection Evidence - exactly one arm is set.
@@ -9057,6 +10664,8 @@ impl<'a> MDE<'a> {
     pub const VT_COMPARE_REPORT: ::flatbuffers::VOffsetT = 10;
     pub const VT_SCORE_OPTIONS: ::flatbuffers::VOffsetT = 12;
     pub const VT_SCORE_REPORT: ::flatbuffers::VOffsetT = 14;
+    pub const VT_BEHAVIOR_OPTIONS: ::flatbuffers::VOffsetT = 16;
+    pub const VT_BEHAVIOR_REPORT: ::flatbuffers::VOffsetT = 18;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -9069,6 +10678,8 @@ impl<'a> MDE<'a> {
         args: &'args MDEArgs<'args>
     ) -> ::flatbuffers::WIPOffset<MDE<'bldr>> {
         let mut builder = MDEBuilder::new(_fbb);
+        if let Some(x) = args.BEHAVIOR_REPORT { builder.add_BEHAVIOR_REPORT(x); }
+        if let Some(x) = args.BEHAVIOR_OPTIONS { builder.add_BEHAVIOR_OPTIONS(x); }
         if let Some(x) = args.SCORE_REPORT { builder.add_SCORE_REPORT(x); }
         if let Some(x) = args.SCORE_OPTIONS { builder.add_SCORE_OPTIONS(x); }
         if let Some(x) = args.COMPARE_REPORT { builder.add_COMPARE_REPORT(x); }
@@ -9097,6 +10708,12 @@ impl<'a> MDE<'a> {
         let SCORE_REPORT = self.SCORE_REPORT().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let BEHAVIOR_OPTIONS = self.BEHAVIOR_OPTIONS().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let BEHAVIOR_REPORT = self.BEHAVIOR_REPORT().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         MDET {
             DETECT_OPTIONS,
             DETECT_REPORT,
@@ -9104,6 +10721,8 @@ impl<'a> MDE<'a> {
             COMPARE_REPORT,
             SCORE_OPTIONS,
             SCORE_REPORT,
+            BEHAVIOR_OPTIONS,
+            BEHAVIOR_REPORT,
         }
     }
 
@@ -9154,6 +10773,22 @@ impl<'a> MDE<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<MDEScoreReport>>(MDE::VT_SCORE_REPORT, None)}
     }
+
+    #[inline]
+    pub fn BEHAVIOR_OPTIONS(&self) -> Option<MDEBehaviorOptions<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<MDEBehaviorOptions>>(MDE::VT_BEHAVIOR_OPTIONS, None)}
+    }
+
+    #[inline]
+    pub fn BEHAVIOR_REPORT(&self) -> Option<MDEBehaviorReport<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<MDEBehaviorReport>>(MDE::VT_BEHAVIOR_REPORT, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MDE<'_> {
@@ -9168,6 +10803,8 @@ impl ::flatbuffers::Verifiable for MDE<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<MDECompareReport>>("COMPARE_REPORT", Self::VT_COMPARE_REPORT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<MDEScoreOptions>>("SCORE_OPTIONS", Self::VT_SCORE_OPTIONS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<MDEScoreReport>>("SCORE_REPORT", Self::VT_SCORE_REPORT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<MDEBehaviorOptions>>("BEHAVIOR_OPTIONS", Self::VT_BEHAVIOR_OPTIONS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<MDEBehaviorReport>>("BEHAVIOR_REPORT", Self::VT_BEHAVIOR_REPORT, false)?
             .finish();
         Ok(())
     }
@@ -9180,6 +10817,8 @@ pub struct MDEArgs<'a> {
     pub COMPARE_REPORT: Option<::flatbuffers::WIPOffset<MDECompareReport<'a>>>,
     pub SCORE_OPTIONS: Option<::flatbuffers::WIPOffset<MDEScoreOptions<'a>>>,
     pub SCORE_REPORT: Option<::flatbuffers::WIPOffset<MDEScoreReport<'a>>>,
+    pub BEHAVIOR_OPTIONS: Option<::flatbuffers::WIPOffset<MDEBehaviorOptions<'a>>>,
+    pub BEHAVIOR_REPORT: Option<::flatbuffers::WIPOffset<MDEBehaviorReport<'a>>>,
 }
 
 impl<'a> Default for MDEArgs<'a> {
@@ -9192,6 +10831,8 @@ impl<'a> Default for MDEArgs<'a> {
             COMPARE_REPORT: None,
             SCORE_OPTIONS: None,
             SCORE_REPORT: None,
+            BEHAVIOR_OPTIONS: None,
+            BEHAVIOR_REPORT: None,
         }
     }
 }
@@ -9233,6 +10874,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MDEBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_BEHAVIOR_OPTIONS(&mut self, BEHAVIOR_OPTIONS: ::flatbuffers::WIPOffset<MDEBehaviorOptions<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<MDEBehaviorOptions>>(MDE::VT_BEHAVIOR_OPTIONS, BEHAVIOR_OPTIONS);
+    }
+
+    #[inline]
+    pub fn add_BEHAVIOR_REPORT(&mut self, BEHAVIOR_REPORT: ::flatbuffers::WIPOffset<MDEBehaviorReport<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<MDEBehaviorReport>>(MDE::VT_BEHAVIOR_REPORT, BEHAVIOR_REPORT);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MDEBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MDEBuilder {
@@ -9257,6 +10908,8 @@ impl ::core::fmt::Debug for MDE<'_> {
         ds.field("COMPARE_REPORT", &self.COMPARE_REPORT());
         ds.field("SCORE_OPTIONS", &self.SCORE_OPTIONS());
         ds.field("SCORE_REPORT", &self.SCORE_REPORT());
+        ds.field("BEHAVIOR_OPTIONS", &self.BEHAVIOR_OPTIONS());
+        ds.field("BEHAVIOR_REPORT", &self.BEHAVIOR_REPORT());
         ds.finish()
     }
 }
@@ -9270,6 +10923,8 @@ pub struct MDET {
     pub COMPARE_REPORT: Option<alloc::boxed::Box<MDECompareReportT>>,
     pub SCORE_OPTIONS: Option<alloc::boxed::Box<MDEScoreOptionsT>>,
     pub SCORE_REPORT: Option<alloc::boxed::Box<MDEScoreReportT>>,
+    pub BEHAVIOR_OPTIONS: Option<alloc::boxed::Box<MDEBehaviorOptionsT>>,
+    pub BEHAVIOR_REPORT: Option<alloc::boxed::Box<MDEBehaviorReportT>>,
 }
 
 impl Default for MDET {
@@ -9281,6 +10936,8 @@ impl Default for MDET {
             COMPARE_REPORT: None,
             SCORE_OPTIONS: None,
             SCORE_REPORT: None,
+            BEHAVIOR_OPTIONS: None,
+            BEHAVIOR_REPORT: None,
         }
     }
 }
@@ -9308,6 +10965,12 @@ impl MDET {
         let SCORE_REPORT = self.SCORE_REPORT.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let BEHAVIOR_OPTIONS = self.BEHAVIOR_OPTIONS.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let BEHAVIOR_REPORT = self.BEHAVIOR_REPORT.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         MDE::create(_fbb, &MDEArgs{
             DETECT_OPTIONS,
             DETECT_REPORT,
@@ -9315,6 +10978,8 @@ impl MDET {
             COMPARE_REPORT,
             SCORE_OPTIONS,
             SCORE_REPORT,
+            BEHAVIOR_OPTIONS,
+            BEHAVIOR_REPORT,
         })
     }
 }

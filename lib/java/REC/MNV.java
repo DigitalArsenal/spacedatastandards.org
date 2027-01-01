@@ -311,6 +311,21 @@ public final class MNV extends com.google.flatbuffers.Table {
   public String NAV_SENSOR_SOURCE() { int o = __offset(108); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer NAV_SENSOR_SOURCEAsByteBuffer() { return __vector_as_bytebuffer(108, 1); }
   public ByteBuffer NAV_SENSOR_SOURCEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 108, 1); }
+  /**
+   * 1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.
+   */
+  public double EVENT_START_TIME_SIGMA() { int o = __offset(110); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * 1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.
+   * Distinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.
+   */
+  public double DELTA_VEL_SIGMA_U() { int o = __offset(112); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double DELTA_VEL_SIGMA_V() { int o = __offset(114); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double DELTA_VEL_SIGMA_W() { int o = __offset(116); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.
+   */
+  public double OCCURRENCE_PROBABILITY() { int o = __offset(118); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createMNV(FlatBufferBuilder builder,
       int IDOffset,
@@ -365,8 +380,18 @@ public final class MNV extends com.google.flatbuffers.Table {
       double EXECUTION_SIGMA_POINTING_PROPORTIONAL,
       boolean AUTONOMOUSLY_COMPUTED,
       int AUTONOMY_LEVEL,
-      int NAV_SENSOR_SOURCEOffset) {
-    builder.startTable(53);
+      int NAV_SENSOR_SOURCEOffset,
+      double EVENT_START_TIME_SIGMA,
+      double DELTA_VEL_SIGMA_U,
+      double DELTA_VEL_SIGMA_V,
+      double DELTA_VEL_SIGMA_W,
+      double OCCURRENCE_PROBABILITY) {
+    builder.startTable(58);
+    MNV.addOccurrenceProbability(builder, OCCURRENCE_PROBABILITY);
+    MNV.addDeltaVelSigmaW(builder, DELTA_VEL_SIGMA_W);
+    MNV.addDeltaVelSigmaV(builder, DELTA_VEL_SIGMA_V);
+    MNV.addDeltaVelSigmaU(builder, DELTA_VEL_SIGMA_U);
+    MNV.addEventStartTimeSigma(builder, EVENT_START_TIME_SIGMA);
     MNV.addExecutionSigmaPointingProportional(builder, EXECUTION_SIGMA_POINTING_PROPORTIONAL);
     MNV.addExecutionSigmaPointingFixed(builder, EXECUTION_SIGMA_POINTING_FIXED);
     MNV.addExecutionSigmaMagnitudeProportional(builder, EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL);
@@ -423,7 +448,7 @@ public final class MNV extends com.google.flatbuffers.Table {
     return MNV.endMNV(builder);
   }
 
-  public static void startMNV(FlatBufferBuilder builder) { builder.startTable(53); }
+  public static void startMNV(FlatBufferBuilder builder) { builder.startTable(58); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addSatNo(FlatBufferBuilder builder, long SAT_NO) { builder.addInt(1, (int) SAT_NO, (int) 0L); }
   public static void addOrigObjectId(FlatBufferBuilder builder, int ORIG_OBJECT_IDOffset) { builder.addOffset(2, ORIG_OBJECT_IDOffset, 0); }
@@ -489,6 +514,11 @@ public final class MNV extends com.google.flatbuffers.Table {
   public static void addAutonomouslyComputed(FlatBufferBuilder builder, boolean AUTONOMOUSLY_COMPUTED) { builder.addBoolean(50, AUTONOMOUSLY_COMPUTED, false); }
   public static void addAutonomyLevel(FlatBufferBuilder builder, int AUTONOMY_LEVEL) { builder.addByte(51, (byte) AUTONOMY_LEVEL, (byte) 0); }
   public static void addNavSensorSource(FlatBufferBuilder builder, int NAV_SENSOR_SOURCEOffset) { builder.addOffset(52, NAV_SENSOR_SOURCEOffset, 0); }
+  public static void addEventStartTimeSigma(FlatBufferBuilder builder, double EVENT_START_TIME_SIGMA) { builder.addDouble(53, EVENT_START_TIME_SIGMA, Double.NaN); }
+  public static void addDeltaVelSigmaU(FlatBufferBuilder builder, double DELTA_VEL_SIGMA_U) { builder.addDouble(54, DELTA_VEL_SIGMA_U, Double.NaN); }
+  public static void addDeltaVelSigmaV(FlatBufferBuilder builder, double DELTA_VEL_SIGMA_V) { builder.addDouble(55, DELTA_VEL_SIGMA_V, Double.NaN); }
+  public static void addDeltaVelSigmaW(FlatBufferBuilder builder, double DELTA_VEL_SIGMA_W) { builder.addDouble(56, DELTA_VEL_SIGMA_W, Double.NaN); }
+  public static void addOccurrenceProbability(FlatBufferBuilder builder, double OCCURRENCE_PROBABILITY) { builder.addDouble(57, OCCURRENCE_PROBABILITY, Double.NaN); }
   public static int endMNV(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

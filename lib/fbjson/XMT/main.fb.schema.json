@@ -7871,6 +7871,34 @@
           "type": "string",
           "description": "Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. \"OPTICAL_CENTROID\", \"OPTICAL_LANDMARK_TRN\". Empty when not stated.",
           "x-flatbuffer-type": "string"
+        },
+        "EVENT_START_TIME_SIGMA": {
+          "type": "number",
+          "description": "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DELTA_VEL_SIGMA_U": {
+          "type": "number",
+          "description": "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DELTA_VEL_SIGMA_V": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DELTA_VEL_SIGMA_W": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OCCURRENCE_PROBABILITY": {
+          "type": "number",
+          "description": "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false

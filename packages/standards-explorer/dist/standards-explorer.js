@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.402.0+1798760813183",
+  version: "1.403.0+1798815067575",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -20431,8 +20431,8 @@ file_identifier "$LNE";`,
       ]
     },
     MDE: {
-      IDL: `// Hash: 71a011ae3fc73c809ca4796699bd3f776f7b74e4ff6bdcd0cb6c42f5a1a310ac
-// Version: 1.248.1
+      IDL: `// Hash: 38169e7fa3ba5fe4de87350d656d8a0980f99973520f9fc7ee69bdeb6b1059a4
+// Version: 1.248.2
 // -----------------------------------END_HEADER
 /// Maneuver Detection Evidence (MDE)
 /// Description
@@ -20442,7 +20442,10 @@ file_identifier "$LNE";`,
 /// each detector raised and the events it emitted, the comparison of planned
 /// maneuvers with successive ephemeris versions, and the scoring of detected
 /// maneuvers against known ones (recall, false alarms, timing and size
-/// errors).
+/// errors). It also carries maneuver behaviour models: the compressed maneuver
+/// and station-keeping model of each object, fitted to its history
+/// (BEHAVIOR_OPTIONS, BEHAVIOR_REPORT). The burns predicted from a model are
+/// $MNV records.
 ///
 /// The maneuvers themselves are $MNV records: an MDE event is the evidence
 /// for one, and links to it by MNV_ID. Detectors are general: a step test at
@@ -20453,8 +20456,10 @@ file_identifier "$LNE";`,
 /// leaves the others at their defaults (NaN = not computed).
 ///
 /// One MDE carries one arm: detection options or report, ephemeris
-/// comparison options or report, or scoring options or report. Times are Unix
-/// milliseconds (int64, *_MS); speeds m/s; distances km.
+/// comparison options or report, scoring options or report, or behaviour
+/// options or report. Times are Unix milliseconds (int64, *_MS); speeds m/s;
+/// distances km.
+include "../CVR/main.fbs";
 include "../MNV/main.fbs";
 
 /// A detection test. Append new values only; never reorder or reuse existing
@@ -21001,6 +21006,110 @@ table MDEScoreReport {
   UNMATCHED: [MDEUnmatchedEvent];
 }
 
+/// Maneuver behaviour of an object, learned from its element sets and its
+/// $MNV history. Append new values only; never reorder or reuse values.
+enum mdeManeuverRegime : ubyte {
+  UNSPECIFIED = 0,
+  /// No propulsive activity found: no predicted burns, no maneuver hazard.
+  PASSIVE = 1,
+  /// Burns recur on a period.
+  PERIODIC_CADENCE = 2,
+  /// Burns keep an element inside a control box.
+  DEADBAND_BOX = 3,
+  /// Continuous or quasi-continuous low thrust.
+  CONTINUOUS_LOW_THRUST = 4,
+  /// Active, with no period or box that predicts the next burn.
+  STOCHASTIC_ACTIVE = 5
+}
+
+/// Settings of fitting behaviour models and predicting burns from them.
+table MDEBehaviorOptions {
+  /// Nothing later than this is used in a fit, Unix ms; 0 = all input.
+  FIT_EPOCH_MS: int64;
+  /// Window of the predicted $MNV records, Unix ms; both 0 = fit only.
+  PREDICT_FROM_MS: int64;
+  PREDICT_TO_MS: int64;
+}
+
+/// The compressed maneuver and station-keeping model of one object. A field
+/// that does not apply to REGIME is left at its default (NaN or 0).
+table MDEBehaviorModel {
+  NORAD_CAT_ID: uint32;
+  /// International designator, when NORAD_CAT_ID does not identify the object.
+  OBJECT_ID: string;
+  /// Causal cutoff of the fit, Unix ms.
+  FIT_EPOCH_MS: int64;
+  /// History the fit used, Unix ms; HISTORY_STOP_MS <= FIT_EPOCH_MS.
+  HISTORY_START_MS: int64;
+  HISTORY_STOP_MS: int64;
+  /// Distinct element sets in the history.
+  HISTORY_SETS: uint32;
+  /// Burns detected in the history.
+  DETECTED_BURNS: uint32;
+  REGIME: mdeManeuverRegime = UNSPECIFIED;
+  /// Confidence of REGIME, 0 to 1; NaN = not stated.
+  CONFIDENCE: float = nan;
+  /// Semi-major axis control box, km.
+  SMA_LOW_KM: double = nan;
+  SMA_HIGH_KM: double = nan;
+  /// Nominal semi-major axis decay rate between burns, km/day, negative for decay.
+  SMA_RATE_KM_PER_DAY: float = nan;
+  /// Longitude box, degrees east in [-180, 180). LON_MIN_DEG above LON_MAX_DEG
+  /// is a box across the antimeridian.
+  LON_MIN_DEG: float = nan;
+  LON_MAX_DEG: float = nan;
+  /// Nominal longitude drift rate inside a GEO box, deg/day (east positive). NaN when not stated.
+  LON_RATE_DEG_PER_DAY: float = nan;
+  /// Upper limit of inclination, degrees.
+  INCLINATION_MAX_DEG: float = nan;
+  /// Upper limit of eccentricity.
+  ECCENTRICITY_MAX: float = nan;
+  /// Period between burns and its 1-sigma, days.
+  PERIOD_DAYS: float = nan;
+  PERIOD_SIGMA_DAYS: float = nan;
+  /// Epoch the period is counted from, Unix ms; 0 = not stated.
+  PHASE_EPOCH_MS: int64;
+  /// Latest detected burn, Unix ms; 0 = none.
+  LAST_BURN_EPOCH_MS: int64;
+  /// Weibull renewal law of the time t in days since the last burn:
+  /// P(no burn by t) = exp(-(HAZARD_RATE_PER_DAY * t) ^ HAZARD_SHAPE).
+  /// HAZARD_RATE_PER_DAY is the inverse of the Weibull scale; with
+  /// HAZARD_SHAPE 1 it is the constant hazard.
+  HAZARD_SHAPE: float = nan;
+  HAZARD_RATE_PER_DAY: float = nan;
+  /// Mean and 1-sigma of burn delta-v, m/s, along the $MNV U, V and W axes.
+  MEAN_DV_U_M_S: float = nan;
+  MEAN_DV_V_M_S: float = nan;
+  MEAN_DV_W_M_S: float = nan;
+  SIGMA_DV_U_M_S: float = nan;
+  SIGMA_DV_V_M_S: float = nan;
+  SIGMA_DV_W_M_S: float = nan;
+  /// Mean burn duration, s.
+  MEAN_DURATION_S: float = nan;
+  TYPICAL_CHARACTERIZATION: maneuverCharacterization = UNKNOWN;
+  /// Continuous low thrust: mean and 1-sigma in-track acceleration, m/s**2.
+  MEAN_IN_TRACK_ACCEL_M_S2: float = nan;
+  SIGMA_IN_TRACK_ACCEL_M_S2: float = nan;
+  /// White in-track acceleration process noise spectral density, m**2/s**3.
+  IN_TRACK_SPECTRAL_DENSITY_M2_S3: float = nan;
+  /// Per-satellite empirical error-size scale factors along R, I, C (dimensionless; 1.0 = nominal). NaN when not stated.
+  OWN_ERROR_SCALE_R: float = nan;
+  OWN_ERROR_SCALE_I: float = nan;
+  OWN_ERROR_SCALE_C: float = nan;
+  /// Maneuver tail of the object's covariance: MIXTURE_COMPONENTS and its
+  /// calibration evidence. Absent: none stated.
+  TAIL_REALISM: CVR;
+}
+
+/// Behaviour models of a set of objects.
+table MDEBehaviorReport {
+  /// Identifier of the fit (estimator and configuration).
+  MODEL_ID: string;
+  /// Source data and its terms.
+  PROVENANCE: PVN;
+  MODELS: [MDEBehaviorModel];
+}
+
 /// Maneuver Detection Evidence - exactly one arm is set.
 table MDE {
   DETECT_OPTIONS: MDEDetectOptions;
@@ -21009,6 +21118,8 @@ table MDE {
   COMPARE_REPORT: MDECompareReport;
   SCORE_OPTIONS: MDEScoreOptions;
   SCORE_REPORT: MDEScoreReport;
+  BEHAVIOR_OPTIONS: MDEBehaviorOptions;
+  BEHAVIOR_REPORT: MDEBehaviorReport;
 }
 
 root_type MDE;
@@ -21875,8 +21986,8 @@ file_identifier "$MLS";`,
       ]
     },
     MNV: {
-      IDL: `// Hash: 534b50f45308459ddc3550f9a9f690bdb340c2986da2fd01b550a2105bd4ce17
-// Version: 0.0.7
+      IDL: `// Hash: 71c6e43115c7458aee5e808c6ec9bb2beaf772b1350bddcc079b5affa9885f15
+// Version: 0.0.8
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 
@@ -22079,6 +22190,15 @@ table MNV {
   AUTONOMY_LEVEL:uint8 = 0;
   /// Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.
   NAV_SENSOR_SOURCE:string;
+  /// 1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.
+  EVENT_START_TIME_SIGMA:double = nan;
+  /// 1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.
+  /// Distinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.
+  DELTA_VEL_SIGMA_U:double = nan;
+  DELTA_VEL_SIGMA_V:double = nan;
+  DELTA_VEL_SIGMA_W:double = nan;
+  /// Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.
+  OCCURRENCE_PROBABILITY:double = nan;
 }
 
 root_type MNV;
@@ -210073,6 +210193,25 @@ matching short name never shows that two records describe one object.`
     MDE: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
+        covarianceCalibration: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Uncalibrated",
+            "Calibrated"
+          ]
+        },
+        covarianceRule: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Operator",
+            "ScaledFit",
+            "SourceModel",
+            "PooledModel",
+            "EmpiricalHistoryShrunk"
+          ]
+        },
         pvnSourceKind: {
           type: "string",
           enum: [
@@ -210177,6 +210316,152 @@ matching short name never shows that two records describe one object.`
             "SUSPECTED_CATALOG_CROSSTAG",
             "QUARANTINED_UNPHYSICAL"
           ]
+        },
+        mdeManeuverRegime: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "PASSIVE",
+            "PERIODIC_CADENCE",
+            "DEADBAND_BOX",
+            "CONTINUOUS_LOW_THRUST",
+            "STOCHASTIC_ACTIVE"
+          ]
+        },
+        CVRMixtureComponent: {
+          type: "object",
+          description: "One Gaussian of a mixture that states heavier tails than the covariance\nalone (CVR MIXTURE_COMPONENTS).",
+          properties: {
+            WEIGHT: {
+              type: "number",
+              description: "The component's share of the probability, dimensionless: above 0, at most\n1. The weights of one mixture sum to 1."
+            },
+            SCALE: {
+              type: "number",
+              description: "Factor on the covariance for this component, dimensionless, above 0. It\nmultiplies variances, as SCALE_FACTOR does, not sigmas."
+            }
+          },
+          additionalProperties: false
+        },
+        CVR: {
+          type: "object",
+          description: "Covariance Realism",
+          properties: {
+            RULE: {
+              $ref: "#/definitions/covarianceRule",
+              description: "The rule that produced the covariance. In a CCSDS covariance block,\nOperator keeps the operator's COV_BASIS, ScaledFit is DETERMINED, and\nSourceModel, PooledModel and EmpiricalHistoryShrunk are EMPIRICAL with\nMODEL_ID as COV_BASIS_ID."
+            },
+            MODEL_ID: {
+              type: "string",
+              description: "Identifier of the error model (SourceModel, PooledModel) or of the\nmeasured realism factor (ScaledFit) the covariance came from. Empty for\nOperator. For EmpiricalHistoryShrunk, identifies the population prior;\nEVIDENCE identifies the history estimator and its configuration."
+            },
+            REGIME: {
+              type: "string",
+              description: "Orbit regime of the cell, as the model names it."
+            },
+            AGE_DAYS: {
+              type: "number",
+              description: "Age of the element set at the covariance's epoch, in days. NaN when the\ncovariance is not an element set's."
+            },
+            HORIZON_DAYS: {
+              type: "number",
+              description: "Prediction horizon of the cell, in days: the element-set age its\nstatistics were measured at. NaN when no cell applies."
+            },
+            MEASURED_LINEAGE: {
+              type: "string",
+              description: "Lineage of the reference data the cell was measured on (a PVN LINEAGE).\nThe test speaks for a covariance whose source has this lineage; for any\nother lineage the numbers are the cell's, and CALIBRATION is Uncalibrated."
+            },
+            TEST_WINDOW: {
+              type: "string",
+              description: "Window of the held-out reference states the test used: an ISO 8601 UTC\ninterval, start/end."
+            },
+            MEAN_D2_OVER_3: {
+              type: "number",
+              description: "Mean of d2/3 over the held-out samples. NaN when not measured."
+            },
+            COVERAGE_95: {
+              type: "number",
+              description: "Share of the held-out samples inside the 95 % region, 0 to 1. NaN when\nnot measured."
+            },
+            SAMPLES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of held-out samples the test used."
+            },
+            OBJECTS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of distinct objects the samples came from."
+            },
+            SCALE_FACTOR: {
+              type: "number",
+              description: "Factor the covariance was multiplied by to make it realistic. NaN when\nnone was applied."
+            },
+            CALIBRATION: {
+              $ref: "#/definitions/covarianceCalibration",
+              description: "The verdict. Calibrated when MEAN_D2_OVER_3 lies in [0.8, 1.25] and\nCOVERAGE_95 in [0.93, 0.97], from at least 30 samples of at least 3\nobjects of MEASURED_LINEAGE; Uncalibrated otherwise, including a cell\nnever measured."
+            },
+            EVIDENCE: {
+              type: "string",
+              description: "Identifier of the report or record that holds the test."
+            },
+            HISTORY_SAMPLES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of retained older/newer element-set residual pairs from this\nobject in the age bin containing AGE_DAYS, after rejection/clipping.\nZero means no retained pairs; never the held-out test count SAMPLES."
+            },
+            HISTORY_SETS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of distinct older element sets contributing HISTORY_SAMPLES.\nZero means none; never the distinct calibration-object count OBJECTS."
+            },
+            HISTORY_WINDOW: {
+              type: "string",
+              description: "ISO 8601 UTC start/end interval spanning the element-set epochs used\nin the object's history fit. Empty when no history was used. This is\ntraining support, not TEST_WINDOW or the element-set age AGE_DAYS."
+            },
+            SHRINKAGE_WEIGHT: {
+              type: "number",
+              description: "Dimensionless population-prior fraction alpha in the covariance blend\nP = (1-alpha) H + alpha P_prior, where H is the history error second\nmoment and P_prior includes the population model's realism scaling.\nRange [0,1]: 0 is all history, 1 is all prior; NaN when not applicable\nor unknown. For interpolation across bins, report the correspondingly\ninterpolated alpha. EVIDENCE must identify the estimator/configuration,\nretained-count bin, participating bins and their weights so the blend\ncan be reconstructed; the scalar alone does not describe that mixture.\nThis is not SCALE_FACTOR, which multiplies a covariance. History-only\nevidence leaves CALIBRATION Uncalibrated and test statistics unmeasured."
+            },
+            TRUTH_EPOCHS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Distinct truth epochs among the SAMPLES: predictions that share one truth\nstate count once here. 0 when not stated."
+            },
+            COVERAGE_1_SIGMA_AXIS1: {
+              type: "number",
+              description: "Share of the held-out samples whose error lies inside the 1-sigma band of\nthe first, second and third axis of the covariance's frame (radial,\nin-track and cross-track for an RTN or curvilinear covariance), 0 to 1;\nnominal 0.6827 for Gaussian errors. NaN when not measured."
+            },
+            COVERAGE_1_SIGMA_AXIS2: {
+              type: "number"
+            },
+            COVERAGE_1_SIGMA_AXIS3: {
+              type: "number"
+            },
+            COVERAGE_3_SIGMA_AXIS1: {
+              type: "number",
+              description: "As COVERAGE_1_SIGMA_AXISn for the 3-sigma band; nominal 0.9973."
+            },
+            COVERAGE_3_SIGMA_AXIS2: {
+              type: "number"
+            },
+            COVERAGE_3_SIGMA_AXIS3: {
+              type: "number"
+            },
+            MIXTURE_COMPONENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CVRMixtureComponent"
+              },
+              description: "The error distribution as a mixture of Gaussians about the same mean, for\nerrors with heavier tails than one Gaussian: with P the covariance as the\nrecord carries it, SCALE_FACTOR already in it, and at the time it is used,\nthe density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of\nobjects 1 and 2 with independent errors is then\nPc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with\nw_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component\nof WEIGHT 1 and SCALE 1. The mixture's own covariance is\n(sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test\nfigures above are those of P. Empty: one Gaussian, N(0, P). A reader\nrefuses a mixture whose weights do not sum to 1 within 1e-9, or with a\nWEIGHT or SCALE that is not finite and above 0."
+            }
+          },
+          additionalProperties: false
         },
         PVNSourceReceipt: {
           type: "object",
@@ -210623,6 +210908,24 @@ matching short name never shows that two records describe one object.`
             NAV_SENSOR_SOURCE: {
               type: "string",
               description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.'
+            },
+            EVENT_START_TIME_SIGMA: {
+              type: "number",
+              description: "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated."
+            },
+            DELTA_VEL_SIGMA_U: {
+              type: "number",
+              description: "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated."
+            },
+            DELTA_VEL_SIGMA_V: {
+              type: "number"
+            },
+            DELTA_VEL_SIGMA_W: {
+              type: "number"
+            },
+            OCCURRENCE_PROBABILITY: {
+              type: "number",
+              description: "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -211767,6 +212070,210 @@ matching short name never shows that two records describe one object.`
           },
           additionalProperties: false
         },
+        MDEBehaviorOptions: {
+          type: "object",
+          description: "Settings of fitting behaviour models and predicting burns from them.",
+          properties: {
+            FIT_EPOCH_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Nothing later than this is used in a fit, Unix ms; 0 = all input."
+            },
+            PREDICT_FROM_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Window of the predicted $MNV records, Unix ms; both 0 = fit only."
+            },
+            PREDICT_TO_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3
+            }
+          },
+          additionalProperties: false
+        },
+        MDEBehaviorModel: {
+          type: "object",
+          description: "The compressed maneuver and station-keeping model of one object. A field\nthat does not apply to REGIME is left at its default (NaN or 0).",
+          properties: {
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            OBJECT_ID: {
+              type: "string",
+              description: "International designator, when NORAD_CAT_ID does not identify the object."
+            },
+            FIT_EPOCH_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Causal cutoff of the fit, Unix ms."
+            },
+            HISTORY_START_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "History the fit used, Unix ms; HISTORY_STOP_MS <= FIT_EPOCH_MS."
+            },
+            HISTORY_STOP_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3
+            },
+            HISTORY_SETS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Distinct element sets in the history."
+            },
+            DETECTED_BURNS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Burns detected in the history."
+            },
+            REGIME: {
+              $ref: "#/definitions/mdeManeuverRegime"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence of REGIME, 0 to 1; NaN = not stated."
+            },
+            SMA_LOW_KM: {
+              type: "number",
+              description: "Semi-major axis control box, km."
+            },
+            SMA_HIGH_KM: {
+              type: "number"
+            },
+            SMA_RATE_KM_PER_DAY: {
+              type: "number",
+              description: "Nominal semi-major axis decay rate between burns, km/day, negative for decay."
+            },
+            LON_MIN_DEG: {
+              type: "number",
+              description: "Longitude box, degrees east in [-180, 180). LON_MIN_DEG above LON_MAX_DEG\nis a box across the antimeridian."
+            },
+            LON_MAX_DEG: {
+              type: "number"
+            },
+            LON_RATE_DEG_PER_DAY: {
+              type: "number",
+              description: "Nominal longitude drift rate inside a GEO box, deg/day (east positive). NaN when not stated."
+            },
+            INCLINATION_MAX_DEG: {
+              type: "number",
+              description: "Upper limit of inclination, degrees."
+            },
+            ECCENTRICITY_MAX: {
+              type: "number",
+              description: "Upper limit of eccentricity."
+            },
+            PERIOD_DAYS: {
+              type: "number",
+              description: "Period between burns and its 1-sigma, days."
+            },
+            PERIOD_SIGMA_DAYS: {
+              type: "number"
+            },
+            PHASE_EPOCH_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Epoch the period is counted from, Unix ms; 0 = not stated."
+            },
+            LAST_BURN_EPOCH_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Latest detected burn, Unix ms; 0 = none."
+            },
+            HAZARD_SHAPE: {
+              type: "number",
+              description: "Weibull renewal law of the time t in days since the last burn:\nP(no burn by t) = exp(-(HAZARD_RATE_PER_DAY * t) ^ HAZARD_SHAPE).\nHAZARD_RATE_PER_DAY is the inverse of the Weibull scale; with\nHAZARD_SHAPE 1 it is the constant hazard."
+            },
+            HAZARD_RATE_PER_DAY: {
+              type: "number"
+            },
+            MEAN_DV_U_M_S: {
+              type: "number",
+              description: "Mean and 1-sigma of burn delta-v, m/s, along the $MNV U, V and W axes."
+            },
+            MEAN_DV_V_M_S: {
+              type: "number"
+            },
+            MEAN_DV_W_M_S: {
+              type: "number"
+            },
+            SIGMA_DV_U_M_S: {
+              type: "number"
+            },
+            SIGMA_DV_V_M_S: {
+              type: "number"
+            },
+            SIGMA_DV_W_M_S: {
+              type: "number"
+            },
+            MEAN_DURATION_S: {
+              type: "number",
+              description: "Mean burn duration, s."
+            },
+            TYPICAL_CHARACTERIZATION: {
+              $ref: "#/definitions/maneuverCharacterization"
+            },
+            MEAN_IN_TRACK_ACCEL_M_S2: {
+              type: "number",
+              description: "Continuous low thrust: mean and 1-sigma in-track acceleration, m/s**2."
+            },
+            SIGMA_IN_TRACK_ACCEL_M_S2: {
+              type: "number"
+            },
+            IN_TRACK_SPECTRAL_DENSITY_M2_S3: {
+              type: "number",
+              description: "White in-track acceleration process noise spectral density, m**2/s**3."
+            },
+            OWN_ERROR_SCALE_R: {
+              type: "number",
+              description: "Per-satellite empirical error-size scale factors along R, I, C (dimensionless; 1.0 = nominal). NaN when not stated."
+            },
+            OWN_ERROR_SCALE_I: {
+              type: "number"
+            },
+            OWN_ERROR_SCALE_C: {
+              type: "number"
+            },
+            TAIL_REALISM: {
+              $ref: "#/definitions/CVR",
+              description: "Maneuver tail of the object's covariance: MIXTURE_COMPONENTS and its\ncalibration evidence. Absent: none stated."
+            }
+          },
+          additionalProperties: false
+        },
+        MDEBehaviorReport: {
+          type: "object",
+          description: "Behaviour models of a set of objects.",
+          properties: {
+            MODEL_ID: {
+              type: "string",
+              description: "Identifier of the fit (estimator and configuration)."
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Source data and its terms."
+            },
+            MODELS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MDEBehaviorModel"
+              }
+            }
+          },
+          additionalProperties: false
+        },
         MDE: {
           type: "object",
           description: "Maneuver Detection Evidence - exactly one arm is set.",
@@ -211788,6 +212295,12 @@ matching short name never shows that two records describe one object.`
             },
             SCORE_REPORT: {
               $ref: "#/definitions/MDEScoreReport"
+            },
+            BEHAVIOR_OPTIONS: {
+              $ref: "#/definitions/MDEBehaviorOptions"
+            },
+            BEHAVIOR_REPORT: {
+              $ref: "#/definitions/MDEBehaviorReport"
             }
           },
           additionalProperties: false
@@ -216752,6 +217265,24 @@ matching short name never shows that two records describe one object.`
             NAV_SENSOR_SOURCE: {
               type: "string",
               description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.'
+            },
+            EVENT_START_TIME_SIGMA: {
+              type: "number",
+              description: "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated."
+            },
+            DELTA_VEL_SIGMA_U: {
+              type: "number",
+              description: "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated."
+            },
+            DELTA_VEL_SIGMA_V: {
+              type: "number"
+            },
+            DELTA_VEL_SIGMA_W: {
+              type: "number"
+            },
+            OCCURRENCE_PROBABILITY: {
+              type: "number",
+              description: "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -221293,6 +221824,24 @@ matching short name never shows that two records describe one object.`
             NAV_SENSOR_SOURCE: {
               type: "string",
               description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.'
+            },
+            EVENT_START_TIME_SIGMA: {
+              type: "number",
+              description: "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated."
+            },
+            DELTA_VEL_SIGMA_U: {
+              type: "number",
+              description: "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated."
+            },
+            DELTA_VEL_SIGMA_V: {
+              type: "number"
+            },
+            DELTA_VEL_SIGMA_W: {
+              type: "number"
+            },
+            OCCURRENCE_PROBABILITY: {
+              type: "number",
+              description: "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -299563,6 +300112,17 @@ turned into a number.`
             "QUARANTINED_UNPHYSICAL"
           ]
         },
+        mdeManeuverRegime: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "PASSIVE",
+            "PERIODIC_CADENCE",
+            "DEADBAND_BOX",
+            "CONTINUOUS_LOW_THRUST",
+            "STOCHASTIC_ACTIVE"
+          ]
+        },
         mdpTransferDirection: {
           type: "string",
           enum: [
@@ -363601,6 +364161,24 @@ free text.`
             NAV_SENSOR_SOURCE: {
               type: "string",
               description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.'
+            },
+            EVENT_START_TIME_SIGMA: {
+              type: "number",
+              description: "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated."
+            },
+            DELTA_VEL_SIGMA_U: {
+              type: "number",
+              description: "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated."
+            },
+            DELTA_VEL_SIGMA_V: {
+              type: "number"
+            },
+            DELTA_VEL_SIGMA_W: {
+              type: "number"
+            },
+            OCCURRENCE_PROBABILITY: {
+              type: "number",
+              description: "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -364745,6 +365323,210 @@ free text.`
           },
           additionalProperties: false
         },
+        MDEBehaviorOptions: {
+          type: "object",
+          description: "Settings of fitting behaviour models and predicting burns from them.",
+          properties: {
+            FIT_EPOCH_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Nothing later than this is used in a fit, Unix ms; 0 = all input."
+            },
+            PREDICT_FROM_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Window of the predicted $MNV records, Unix ms; both 0 = fit only."
+            },
+            PREDICT_TO_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3
+            }
+          },
+          additionalProperties: false
+        },
+        MDEBehaviorModel: {
+          type: "object",
+          description: "The compressed maneuver and station-keeping model of one object. A field\nthat does not apply to REGIME is left at its default (NaN or 0).",
+          properties: {
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            OBJECT_ID: {
+              type: "string",
+              description: "International designator, when NORAD_CAT_ID does not identify the object."
+            },
+            FIT_EPOCH_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Causal cutoff of the fit, Unix ms."
+            },
+            HISTORY_START_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "History the fit used, Unix ms; HISTORY_STOP_MS <= FIT_EPOCH_MS."
+            },
+            HISTORY_STOP_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3
+            },
+            HISTORY_SETS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Distinct element sets in the history."
+            },
+            DETECTED_BURNS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Burns detected in the history."
+            },
+            REGIME: {
+              $ref: "#/definitions/mdeManeuverRegime"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence of REGIME, 0 to 1; NaN = not stated."
+            },
+            SMA_LOW_KM: {
+              type: "number",
+              description: "Semi-major axis control box, km."
+            },
+            SMA_HIGH_KM: {
+              type: "number"
+            },
+            SMA_RATE_KM_PER_DAY: {
+              type: "number",
+              description: "Nominal semi-major axis decay rate between burns, km/day, negative for decay."
+            },
+            LON_MIN_DEG: {
+              type: "number",
+              description: "Longitude box, degrees east in [-180, 180). LON_MIN_DEG above LON_MAX_DEG\nis a box across the antimeridian."
+            },
+            LON_MAX_DEG: {
+              type: "number"
+            },
+            LON_RATE_DEG_PER_DAY: {
+              type: "number",
+              description: "Nominal longitude drift rate inside a GEO box, deg/day (east positive). NaN when not stated."
+            },
+            INCLINATION_MAX_DEG: {
+              type: "number",
+              description: "Upper limit of inclination, degrees."
+            },
+            ECCENTRICITY_MAX: {
+              type: "number",
+              description: "Upper limit of eccentricity."
+            },
+            PERIOD_DAYS: {
+              type: "number",
+              description: "Period between burns and its 1-sigma, days."
+            },
+            PERIOD_SIGMA_DAYS: {
+              type: "number"
+            },
+            PHASE_EPOCH_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Epoch the period is counted from, Unix ms; 0 = not stated."
+            },
+            LAST_BURN_EPOCH_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Latest detected burn, Unix ms; 0 = none."
+            },
+            HAZARD_SHAPE: {
+              type: "number",
+              description: "Weibull renewal law of the time t in days since the last burn:\nP(no burn by t) = exp(-(HAZARD_RATE_PER_DAY * t) ^ HAZARD_SHAPE).\nHAZARD_RATE_PER_DAY is the inverse of the Weibull scale; with\nHAZARD_SHAPE 1 it is the constant hazard."
+            },
+            HAZARD_RATE_PER_DAY: {
+              type: "number"
+            },
+            MEAN_DV_U_M_S: {
+              type: "number",
+              description: "Mean and 1-sigma of burn delta-v, m/s, along the $MNV U, V and W axes."
+            },
+            MEAN_DV_V_M_S: {
+              type: "number"
+            },
+            MEAN_DV_W_M_S: {
+              type: "number"
+            },
+            SIGMA_DV_U_M_S: {
+              type: "number"
+            },
+            SIGMA_DV_V_M_S: {
+              type: "number"
+            },
+            SIGMA_DV_W_M_S: {
+              type: "number"
+            },
+            MEAN_DURATION_S: {
+              type: "number",
+              description: "Mean burn duration, s."
+            },
+            TYPICAL_CHARACTERIZATION: {
+              $ref: "#/definitions/maneuverCharacterization"
+            },
+            MEAN_IN_TRACK_ACCEL_M_S2: {
+              type: "number",
+              description: "Continuous low thrust: mean and 1-sigma in-track acceleration, m/s**2."
+            },
+            SIGMA_IN_TRACK_ACCEL_M_S2: {
+              type: "number"
+            },
+            IN_TRACK_SPECTRAL_DENSITY_M2_S3: {
+              type: "number",
+              description: "White in-track acceleration process noise spectral density, m**2/s**3."
+            },
+            OWN_ERROR_SCALE_R: {
+              type: "number",
+              description: "Per-satellite empirical error-size scale factors along R, I, C (dimensionless; 1.0 = nominal). NaN when not stated."
+            },
+            OWN_ERROR_SCALE_I: {
+              type: "number"
+            },
+            OWN_ERROR_SCALE_C: {
+              type: "number"
+            },
+            TAIL_REALISM: {
+              $ref: "#/definitions/CVR",
+              description: "Maneuver tail of the object's covariance: MIXTURE_COMPONENTS and its\ncalibration evidence. Absent: none stated."
+            }
+          },
+          additionalProperties: false
+        },
+        MDEBehaviorReport: {
+          type: "object",
+          description: "Behaviour models of a set of objects.",
+          properties: {
+            MODEL_ID: {
+              type: "string",
+              description: "Identifier of the fit (estimator and configuration)."
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Source data and its terms."
+            },
+            MODELS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MDEBehaviorModel"
+              }
+            }
+          },
+          additionalProperties: false
+        },
         MDE: {
           type: "object",
           description: "Maneuver Detection Evidence - exactly one arm is set.",
@@ -364766,6 +365548,12 @@ free text.`
             },
             SCORE_REPORT: {
               $ref: "#/definitions/MDEScoreReport"
+            },
+            BEHAVIOR_OPTIONS: {
+              $ref: "#/definitions/MDEBehaviorOptions"
+            },
+            BEHAVIOR_REPORT: {
+              $ref: "#/definitions/MDEBehaviorReport"
             }
           },
           additionalProperties: false
@@ -445525,6 +446313,24 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`
             NAV_SENSOR_SOURCE: {
               type: "string",
               description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.'
+            },
+            EVENT_START_TIME_SIGMA: {
+              type: "number",
+              description: "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated."
+            },
+            DELTA_VEL_SIGMA_U: {
+              type: "number",
+              description: "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated."
+            },
+            DELTA_VEL_SIGMA_V: {
+              type: "number"
+            },
+            DELTA_VEL_SIGMA_W: {
+              type: "number"
+            },
+            OCCURRENCE_PROBABILITY: {
+              type: "number",
+              description: "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -451877,6 +452683,24 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
             NAV_SENSOR_SOURCE: {
               type: "string",
               description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.'
+            },
+            EVENT_START_TIME_SIGMA: {
+              type: "number",
+              description: "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated."
+            },
+            DELTA_VEL_SIGMA_U: {
+              type: "number",
+              description: "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated."
+            },
+            DELTA_VEL_SIGMA_V: {
+              type: "number"
+            },
+            DELTA_VEL_SIGMA_W: {
+              type: "number"
+            },
+            OCCURRENCE_PROBABILITY: {
+              type: "number",
+              description: "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -488158,6 +488982,24 @@ matching short name never shows that two records describe one object.`
             NAV_SENSOR_SOURCE: {
               type: "string",
               description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.'
+            },
+            EVENT_START_TIME_SIGMA: {
+              type: "number",
+              description: "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated."
+            },
+            DELTA_VEL_SIGMA_U: {
+              type: "number",
+              description: "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated."
+            },
+            DELTA_VEL_SIGMA_V: {
+              type: "number"
+            },
+            DELTA_VEL_SIGMA_W: {
+              type: "number"
+            },
+            OCCURRENCE_PROBABILITY: {
+              type: "number",
+              description: "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -515801,6 +516643,24 @@ Decoding applies the inverses from the last back.`
             NAV_SENSOR_SOURCE: {
               type: "string",
               description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.'
+            },
+            EVENT_START_TIME_SIGMA: {
+              type: "number",
+              description: "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated."
+            },
+            DELTA_VEL_SIGMA_U: {
+              type: "number",
+              description: "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated."
+            },
+            DELTA_VEL_SIGMA_V: {
+              type: "number"
+            },
+            DELTA_VEL_SIGMA_W: {
+              type: "number"
+            },
+            OCCURRENCE_PROBABILITY: {
+              type: "number",
+              description: "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated."
             }
           },
           additionalProperties: false
@@ -894894,6 +895754,69 @@ matching short name never shows that two records describe one object.`,
     MDE: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
+        covarianceCalibration: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Uncalibrated",
+            "Calibrated"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0,
+              description: "Calibration not stated"
+            },
+            Uncalibrated: {
+              value: 1,
+              description: "Not measured against independent reference states, or measured and failed"
+            },
+            Calibrated: {
+              value: 2,
+              description: "Measured against independent reference states and passed"
+            }
+          }
+        },
+        covarianceRule: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Operator",
+            "ScaledFit",
+            "SourceModel",
+            "PooledModel",
+            "EmpiricalHistoryShrunk"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0,
+              description: "Not stated"
+            },
+            Operator: {
+              value: 1,
+              description: "The operator's covariance, as supplied"
+            },
+            ScaledFit: {
+              value: 2,
+              description: "The formal covariance of an orbit fit, multiplied by the realism factor measured for the source and the fit's class (SCALE_FACTOR)"
+            },
+            SourceModel: {
+              value: 3,
+              description: "The source's own empirical model of its element sets' errors, by orbit regime and element-set age"
+            },
+            PooledModel: {
+              value: 4,
+              description: "The empirical model pooled over all sources, for a source without its own model in the regime"
+            },
+            EmpiricalHistoryShrunk: {
+              value: 5,
+              description: "Empirical errors from this object's own element-set history, shrunk toward a population prior identified by MODEL_ID and REGIME. Later element sets are comparison states, not independent truth; history alone never establishes calibration. HISTORY_* and SHRINKAGE_WEIGHT carry fitting evidence; SAMPLES/OBJECTS/SCALE_FACTOR retain their meanings."
+            }
+          }
+        },
         pvnSourceKind: {
           type: "string",
           enum: [
@@ -895237,6 +896160,263 @@ matching short name never shows that two records describe one object.`,
               description: "No propulsion explains the change, and nothing points to an exchange. No $MNV is emitted for it."
             }
           }
+        },
+        mdeManeuverRegime: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "PASSIVE",
+            "PERIODIC_CADENCE",
+            "DEADBAND_BOX",
+            "CONTINUOUS_LOW_THRUST",
+            "STOCHASTIC_ACTIVE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            PASSIVE: {
+              value: 1,
+              description: "No propulsive activity found: no predicted burns, no maneuver hazard."
+            },
+            PERIODIC_CADENCE: {
+              value: 2,
+              description: "Burns recur on a period."
+            },
+            DEADBAND_BOX: {
+              value: 3,
+              description: "Burns keep an element inside a control box."
+            },
+            CONTINUOUS_LOW_THRUST: {
+              value: 4,
+              description: "Continuous or quasi-continuous low thrust."
+            },
+            STOCHASTIC_ACTIVE: {
+              value: 5,
+              description: "Active, with no period or box that predicts the next burn."
+            }
+          }
+        },
+        CVRMixtureComponent: {
+          type: "object",
+          description: "One Gaussian of a mixture that states heavier tails than the covariance\nalone (CVR MIXTURE_COMPONENTS).",
+          properties: {
+            WEIGHT: {
+              type: "number",
+              description: "The component's share of the probability, dimensionless: above 0, at most\n1. The weights of one mixture sum to 1.",
+              "x-flatbuffer-type": "double"
+            },
+            SCALE: {
+              type: "number",
+              description: "Factor on the covariance for this component, dimensionless, above 0. It\nmultiplies variances, as SCALE_FACTOR does, not sigmas.",
+              "x-flatbuffer-type": "double"
+            }
+          },
+          additionalProperties: false
+        },
+        CVR: {
+          type: "object",
+          description: "Covariance Realism",
+          properties: {
+            RULE: {
+              $ref: "#/definitions/covarianceRule",
+              description: "The rule that produced the covariance. In a CCSDS covariance block,\nOperator keeps the operator's COV_BASIS, ScaledFit is DETERMINED, and\nSourceModel, PooledModel and EmpiricalHistoryShrunk are EMPIRICAL with\nMODEL_ID as COV_BASIS_ID.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                Operator: {
+                  value: 1,
+                  description: "The operator's covariance, as supplied"
+                },
+                ScaledFit: {
+                  value: 2,
+                  description: "The formal covariance of an orbit fit, multiplied by the realism factor measured for the source and the fit's class (SCALE_FACTOR)"
+                },
+                SourceModel: {
+                  value: 3,
+                  description: "The source's own empirical model of its element sets' errors, by orbit regime and element-set age"
+                },
+                PooledModel: {
+                  value: 4,
+                  description: "The empirical model pooled over all sources, for a source without its own model in the regime"
+                },
+                EmpiricalHistoryShrunk: {
+                  value: 5,
+                  description: "Empirical errors from this object's own element-set history, shrunk toward a population prior identified by MODEL_ID and REGIME. Later element sets are comparison states, not independent truth; history alone never establishes calibration. HISTORY_* and SHRINKAGE_WEIGHT carry fitting evidence; SAMPLES/OBJECTS/SCALE_FACTOR retain their meanings."
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            MODEL_ID: {
+              type: "string",
+              description: "Identifier of the error model (SourceModel, PooledModel) or of the\nmeasured realism factor (ScaledFit) the covariance came from. Empty for\nOperator. For EmpiricalHistoryShrunk, identifies the population prior;\nEVIDENCE identifies the history estimator and its configuration.",
+              "x-flatbuffer-type": "string"
+            },
+            REGIME: {
+              type: "string",
+              description: "Orbit regime of the cell, as the model names it.",
+              "x-flatbuffer-type": "string"
+            },
+            AGE_DAYS: {
+              type: "number",
+              description: "Age of the element set at the covariance's epoch, in days. NaN when the\ncovariance is not an element set's.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            HORIZON_DAYS: {
+              type: "number",
+              description: "Prediction horizon of the cell, in days: the element-set age its\nstatistics were measured at. NaN when no cell applies.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MEASURED_LINEAGE: {
+              type: "string",
+              description: "Lineage of the reference data the cell was measured on (a PVN LINEAGE).\nThe test speaks for a covariance whose source has this lineage; for any\nother lineage the numbers are the cell's, and CALIBRATION is Uncalibrated.",
+              "x-flatbuffer-type": "string"
+            },
+            TEST_WINDOW: {
+              type: "string",
+              description: "Window of the held-out reference states the test used: an ISO 8601 UTC\ninterval, start/end.",
+              "x-flatbuffer-type": "string"
+            },
+            MEAN_D2_OVER_3: {
+              type: "number",
+              description: "Mean of d2/3 over the held-out samples. NaN when not measured.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            COVERAGE_95: {
+              type: "number",
+              description: "Share of the held-out samples inside the 95 % region, 0 to 1. NaN when\nnot measured.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SAMPLES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of held-out samples the test used.",
+              "x-flatbuffer-type": "uint"
+            },
+            OBJECTS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of distinct objects the samples came from.",
+              "x-flatbuffer-type": "uint"
+            },
+            SCALE_FACTOR: {
+              type: "number",
+              description: "Factor the covariance was multiplied by to make it realistic. NaN when\nnone was applied.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CALIBRATION: {
+              $ref: "#/definitions/covarianceCalibration",
+              description: "The verdict. Calibrated when MEAN_D2_OVER_3 lies in [0.8, 1.25] and\nCOVERAGE_95 in [0.93, 0.97], from at least 30 samples of at least 3\nobjects of MEASURED_LINEAGE; Uncalibrated otherwise, including a cell\nnever measured.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "Calibration not stated"
+                },
+                Uncalibrated: {
+                  value: 1,
+                  description: "Not measured against independent reference states, or measured and failed"
+                },
+                Calibrated: {
+                  value: 2,
+                  description: "Measured against independent reference states and passed"
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            EVIDENCE: {
+              type: "string",
+              description: "Identifier of the report or record that holds the test.",
+              "x-flatbuffer-type": "string"
+            },
+            HISTORY_SAMPLES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of retained older/newer element-set residual pairs from this\nobject in the age bin containing AGE_DAYS, after rejection/clipping.\nZero means no retained pairs; never the held-out test count SAMPLES.",
+              "x-flatbuffer-type": "uint"
+            },
+            HISTORY_SETS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of distinct older element sets contributing HISTORY_SAMPLES.\nZero means none; never the distinct calibration-object count OBJECTS.",
+              "x-flatbuffer-type": "uint"
+            },
+            HISTORY_WINDOW: {
+              type: "string",
+              description: "ISO 8601 UTC start/end interval spanning the element-set epochs used\nin the object's history fit. Empty when no history was used. This is\ntraining support, not TEST_WINDOW or the element-set age AGE_DAYS.",
+              "x-flatbuffer-type": "string"
+            },
+            SHRINKAGE_WEIGHT: {
+              type: "number",
+              description: "Dimensionless population-prior fraction alpha in the covariance blend\nP = (1-alpha) H + alpha P_prior, where H is the history error second\nmoment and P_prior includes the population model's realism scaling.\nRange [0,1]: 0 is all history, 1 is all prior; NaN when not applicable\nor unknown. For interpolation across bins, report the correspondingly\ninterpolated alpha. EVIDENCE must identify the estimator/configuration,\nretained-count bin, participating bins and their weights so the blend\ncan be reconstructed; the scalar alone does not describe that mixture.\nThis is not SCALE_FACTOR, which multiplies a covariance. History-only\nevidence leaves CALIBRATION Uncalibrated and test statistics unmeasured.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRUTH_EPOCHS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Distinct truth epochs among the SAMPLES: predictions that share one truth\nstate count once here. 0 when not stated.",
+              "x-flatbuffer-type": "uint"
+            },
+            COVERAGE_1_SIGMA_AXIS1: {
+              type: "number",
+              description: "Share of the held-out samples whose error lies inside the 1-sigma band of\nthe first, second and third axis of the covariance's frame (radial,\nin-track and cross-track for an RTN or curvilinear covariance), 0 to 1;\nnominal 0.6827 for Gaussian errors. NaN when not measured.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            COVERAGE_1_SIGMA_AXIS2: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            COVERAGE_1_SIGMA_AXIS3: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            COVERAGE_3_SIGMA_AXIS1: {
+              type: "number",
+              description: "As COVERAGE_1_SIGMA_AXISn for the 3-sigma band; nominal 0.9973.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            COVERAGE_3_SIGMA_AXIS2: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            COVERAGE_3_SIGMA_AXIS3: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIXTURE_COMPONENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CVRMixtureComponent"
+              },
+              description: "The error distribution as a mixture of Gaussians about the same mean, for\nerrors with heavier tails than one Gaussian: with P the covariance as the\nrecord carries it, SCALE_FACTOR already in it, and at the time it is used,\nthe density is sum_k WEIGHT_k N(0, SCALE_k P). A collision probability of\nobjects 1 and 2 with independent errors is then\nPc = sum_i sum_j w_ij Pc(SCALE_1i P_1 + SCALE_2j P_2), with\nw_ij = WEIGHT_1i WEIGHT_2j; an object without a mixture is one component\nof WEIGHT 1 and SCALE 1. The mixture's own covariance is\n(sum_k WEIGHT_k SCALE_k) P, and it is P only when that sum is 1. The test\nfigures above are those of P. Empty: one Gaussian, N(0, P). A reader\nrefuses a mixture whose weights do not sum to 1 within 1e-9, or with a\nWEIGHT or SCALE that is not finite and above 0.",
+              "x-flatbuffer-type": "[CVRMixtureComponent]"
+            }
+          },
+          additionalProperties: false
         },
         PVNSourceReceipt: {
           type: "object",
@@ -895911,6 +897091,34 @@ matching short name never shows that two records describe one object.`,
               type: "string",
               description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.',
               "x-flatbuffer-type": "string"
+            },
+            EVENT_START_TIME_SIGMA: {
+              type: "number",
+              description: "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_U: {
+              type: "number",
+              description: "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_V: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_W: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            OCCURRENCE_PROBABILITY: {
+              type: "number",
+              description: "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -897594,6 +898802,353 @@ matching short name never shows that two records describe one object.`,
           },
           additionalProperties: false
         },
+        MDEBehaviorOptions: {
+          type: "object",
+          description: "Settings of fitting behaviour models and predicting burns from them.",
+          properties: {
+            FIT_EPOCH_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Nothing later than this is used in a fit, Unix ms; 0 = all input.",
+              "x-flatbuffer-type": "int64"
+            },
+            PREDICT_FROM_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Window of the predicted $MNV records, Unix ms; both 0 = fit only.",
+              "x-flatbuffer-type": "int64"
+            },
+            PREDICT_TO_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              "x-flatbuffer-type": "int64"
+            }
+          },
+          additionalProperties: false
+        },
+        MDEBehaviorModel: {
+          type: "object",
+          description: "The compressed maneuver and station-keeping model of one object. A field\nthat does not apply to REGIME is left at its default (NaN or 0).",
+          properties: {
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint32"
+            },
+            OBJECT_ID: {
+              type: "string",
+              description: "International designator, when NORAD_CAT_ID does not identify the object.",
+              "x-flatbuffer-type": "string"
+            },
+            FIT_EPOCH_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Causal cutoff of the fit, Unix ms.",
+              "x-flatbuffer-type": "int64"
+            },
+            HISTORY_START_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "History the fit used, Unix ms; HISTORY_STOP_MS <= FIT_EPOCH_MS.",
+              "x-flatbuffer-type": "int64"
+            },
+            HISTORY_STOP_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              "x-flatbuffer-type": "int64"
+            },
+            HISTORY_SETS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Distinct element sets in the history.",
+              "x-flatbuffer-type": "uint32"
+            },
+            DETECTED_BURNS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Burns detected in the history.",
+              "x-flatbuffer-type": "uint32"
+            },
+            REGIME: {
+              $ref: "#/definitions/mdeManeuverRegime",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                PASSIVE: {
+                  value: 1,
+                  description: "No propulsive activity found: no predicted burns, no maneuver hazard."
+                },
+                PERIODIC_CADENCE: {
+                  value: 2,
+                  description: "Burns recur on a period."
+                },
+                DEADBAND_BOX: {
+                  value: 3,
+                  description: "Burns keep an element inside a control box."
+                },
+                CONTINUOUS_LOW_THRUST: {
+                  value: 4,
+                  description: "Continuous or quasi-continuous low thrust."
+                },
+                STOCHASTIC_ACTIVE: {
+                  value: 5,
+                  description: "Active, with no period or box that predicts the next burn."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence of REGIME, 0 to 1; NaN = not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SMA_LOW_KM: {
+              type: "number",
+              description: "Semi-major axis control box, km.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SMA_HIGH_KM: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SMA_RATE_KM_PER_DAY: {
+              type: "number",
+              description: "Nominal semi-major axis decay rate between burns, km/day, negative for decay.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            LON_MIN_DEG: {
+              type: "number",
+              description: "Longitude box, degrees east in [-180, 180). LON_MIN_DEG above LON_MAX_DEG\nis a box across the antimeridian.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            LON_MAX_DEG: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            LON_RATE_DEG_PER_DAY: {
+              type: "number",
+              description: "Nominal longitude drift rate inside a GEO box, deg/day (east positive). NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            INCLINATION_MAX_DEG: {
+              type: "number",
+              description: "Upper limit of inclination, degrees.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            ECCENTRICITY_MAX: {
+              type: "number",
+              description: "Upper limit of eccentricity.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            PERIOD_DAYS: {
+              type: "number",
+              description: "Period between burns and its 1-sigma, days.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            PERIOD_SIGMA_DAYS: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            PHASE_EPOCH_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Epoch the period is counted from, Unix ms; 0 = not stated.",
+              "x-flatbuffer-type": "int64"
+            },
+            LAST_BURN_EPOCH_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Latest detected burn, Unix ms; 0 = none.",
+              "x-flatbuffer-type": "int64"
+            },
+            HAZARD_SHAPE: {
+              type: "number",
+              description: "Weibull renewal law of the time t in days since the last burn:\nP(no burn by t) = exp(-(HAZARD_RATE_PER_DAY * t) ^ HAZARD_SHAPE).\nHAZARD_RATE_PER_DAY is the inverse of the Weibull scale; with\nHAZARD_SHAPE 1 it is the constant hazard.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            HAZARD_RATE_PER_DAY: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            MEAN_DV_U_M_S: {
+              type: "number",
+              description: "Mean and 1-sigma of burn delta-v, m/s, along the $MNV U, V and W axes.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            MEAN_DV_V_M_S: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            MEAN_DV_W_M_S: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_DV_U_M_S: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_DV_V_M_S: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_DV_W_M_S: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            MEAN_DURATION_S: {
+              type: "number",
+              description: "Mean burn duration, s.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TYPICAL_CHARACTERIZATION: {
+              $ref: "#/definitions/maneuverCharacterization",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                IN_PLANE: {
+                  value: 0
+                },
+                OUT_OF_PLANE: {
+                  value: 1
+                },
+                COMBINED: {
+                  value: 2
+                },
+                STATION_KEEPING: {
+                  value: 3
+                },
+                ORBIT_RAISING: {
+                  value: 4
+                },
+                ORBIT_LOWERING: {
+                  value: 5
+                },
+                PHASING: {
+                  value: 6
+                },
+                DEORBIT: {
+                  value: 7
+                },
+                COLLISION_AVOIDANCE: {
+                  value: 8
+                },
+                UNKNOWN: {
+                  value: 9
+                },
+                HEO_SLOT_ACQUISITION: {
+                  value: 10,
+                  description: "Post-launch drift toward an operational HEO apogee-longitude slot."
+                },
+                OFF_SLOT_INSERTION: {
+                  value: 11,
+                  description: "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                },
+                OFF_STATION_DRIFT: {
+                  value: 12,
+                  description: "Previously on-station satellite drifting off its operational slot."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            MEAN_IN_TRACK_ACCEL_M_S2: {
+              type: "number",
+              description: "Continuous low thrust: mean and 1-sigma in-track acceleration, m/s**2.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_IN_TRACK_ACCEL_M_S2: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            IN_TRACK_SPECTRAL_DENSITY_M2_S3: {
+              type: "number",
+              description: "White in-track acceleration process noise spectral density, m**2/s**3.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            OWN_ERROR_SCALE_R: {
+              type: "number",
+              description: "Per-satellite empirical error-size scale factors along R, I, C (dimensionless; 1.0 = nominal). NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            OWN_ERROR_SCALE_I: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            OWN_ERROR_SCALE_C: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TAIL_REALISM: {
+              $ref: "#/definitions/CVR",
+              description: "Maneuver tail of the object's covariance: MIXTURE_COMPONENTS and its\ncalibration evidence. Absent: none stated.",
+              "x-flatbuffer-type": "CVR"
+            }
+          },
+          additionalProperties: false
+        },
+        MDEBehaviorReport: {
+          type: "object",
+          description: "Behaviour models of a set of objects.",
+          properties: {
+            MODEL_ID: {
+              type: "string",
+              description: "Identifier of the fit (estimator and configuration).",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Source data and its terms.",
+              "x-flatbuffer-type": "PVN"
+            },
+            MODELS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MDEBehaviorModel"
+              },
+              "x-flatbuffer-type": "[MDEBehaviorModel]"
+            }
+          },
+          additionalProperties: false
+        },
         MDE: {
           type: "object",
           description: "Maneuver Detection Evidence - exactly one arm is set.",
@@ -897621,6 +899176,14 @@ matching short name never shows that two records describe one object.`,
             SCORE_REPORT: {
               $ref: "#/definitions/MDEScoreReport",
               "x-flatbuffer-type": "MDEScoreReport"
+            },
+            BEHAVIOR_OPTIONS: {
+              $ref: "#/definitions/MDEBehaviorOptions",
+              "x-flatbuffer-type": "MDEBehaviorOptions"
+            },
+            BEHAVIOR_REPORT: {
+              $ref: "#/definitions/MDEBehaviorReport",
+              "x-flatbuffer-type": "MDEBehaviorReport"
             }
           },
           additionalProperties: false
@@ -907712,6 +909275,34 @@ matching short name never shows that two records describe one object.`,
               type: "string",
               description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.',
               "x-flatbuffer-type": "string"
+            },
+            EVENT_START_TIME_SIGMA: {
+              type: "number",
+              description: "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_U: {
+              type: "number",
+              description: "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_V: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_W: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            OCCURRENCE_PROBABILITY: {
+              type: "number",
+              description: "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -919988,6 +921579,34 @@ matching short name never shows that two records describe one object.`,
               type: "string",
               description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.',
               "x-flatbuffer-type": "string"
+            },
+            EVENT_START_TIME_SIGMA: {
+              type: "number",
+              description: "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_U: {
+              type: "number",
+              description: "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_V: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_W: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            OCCURRENCE_PROBABILITY: {
+              type: "number",
+              description: "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1128833,6 +1130452,44 @@ turned into a number.`,
             }
           }
         },
+        mdeManeuverRegime: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "PASSIVE",
+            "PERIODIC_CADENCE",
+            "DEADBAND_BOX",
+            "CONTINUOUS_LOW_THRUST",
+            "STOCHASTIC_ACTIVE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            PASSIVE: {
+              value: 1,
+              description: "No propulsive activity found: no predicted burns, no maneuver hazard."
+            },
+            PERIODIC_CADENCE: {
+              value: 2,
+              description: "Burns recur on a period."
+            },
+            DEADBAND_BOX: {
+              value: 3,
+              description: "Burns keep an element inside a control box."
+            },
+            CONTINUOUS_LOW_THRUST: {
+              value: 4,
+              description: "Continuous or quasi-continuous low thrust."
+            },
+            STOCHASTIC_ACTIVE: {
+              value: 5,
+              description: "Active, with no period or box that predicts the next burn."
+            }
+          }
+        },
         mdpTransferDirection: {
           type: "string",
           enum: [
@@ -1247813,6 +1249470,34 @@ free text.`,
               type: "string",
               description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.',
               "x-flatbuffer-type": "string"
+            },
+            EVENT_START_TIME_SIGMA: {
+              type: "number",
+              description: "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_U: {
+              type: "number",
+              description: "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_V: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_W: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            OCCURRENCE_PROBABILITY: {
+              type: "number",
+              description: "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1249496,6 +1251181,353 @@ free text.`,
           },
           additionalProperties: false
         },
+        MDEBehaviorOptions: {
+          type: "object",
+          description: "Settings of fitting behaviour models and predicting burns from them.",
+          properties: {
+            FIT_EPOCH_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Nothing later than this is used in a fit, Unix ms; 0 = all input.",
+              "x-flatbuffer-type": "int64"
+            },
+            PREDICT_FROM_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Window of the predicted $MNV records, Unix ms; both 0 = fit only.",
+              "x-flatbuffer-type": "int64"
+            },
+            PREDICT_TO_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              "x-flatbuffer-type": "int64"
+            }
+          },
+          additionalProperties: false
+        },
+        MDEBehaviorModel: {
+          type: "object",
+          description: "The compressed maneuver and station-keeping model of one object. A field\nthat does not apply to REGIME is left at its default (NaN or 0).",
+          properties: {
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint32"
+            },
+            OBJECT_ID: {
+              type: "string",
+              description: "International designator, when NORAD_CAT_ID does not identify the object.",
+              "x-flatbuffer-type": "string"
+            },
+            FIT_EPOCH_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Causal cutoff of the fit, Unix ms.",
+              "x-flatbuffer-type": "int64"
+            },
+            HISTORY_START_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "History the fit used, Unix ms; HISTORY_STOP_MS <= FIT_EPOCH_MS.",
+              "x-flatbuffer-type": "int64"
+            },
+            HISTORY_STOP_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              "x-flatbuffer-type": "int64"
+            },
+            HISTORY_SETS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Distinct element sets in the history.",
+              "x-flatbuffer-type": "uint32"
+            },
+            DETECTED_BURNS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Burns detected in the history.",
+              "x-flatbuffer-type": "uint32"
+            },
+            REGIME: {
+              $ref: "#/definitions/mdeManeuverRegime",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                PASSIVE: {
+                  value: 1,
+                  description: "No propulsive activity found: no predicted burns, no maneuver hazard."
+                },
+                PERIODIC_CADENCE: {
+                  value: 2,
+                  description: "Burns recur on a period."
+                },
+                DEADBAND_BOX: {
+                  value: 3,
+                  description: "Burns keep an element inside a control box."
+                },
+                CONTINUOUS_LOW_THRUST: {
+                  value: 4,
+                  description: "Continuous or quasi-continuous low thrust."
+                },
+                STOCHASTIC_ACTIVE: {
+                  value: 5,
+                  description: "Active, with no period or box that predicts the next burn."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence of REGIME, 0 to 1; NaN = not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SMA_LOW_KM: {
+              type: "number",
+              description: "Semi-major axis control box, km.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SMA_HIGH_KM: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SMA_RATE_KM_PER_DAY: {
+              type: "number",
+              description: "Nominal semi-major axis decay rate between burns, km/day, negative for decay.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            LON_MIN_DEG: {
+              type: "number",
+              description: "Longitude box, degrees east in [-180, 180). LON_MIN_DEG above LON_MAX_DEG\nis a box across the antimeridian.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            LON_MAX_DEG: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            LON_RATE_DEG_PER_DAY: {
+              type: "number",
+              description: "Nominal longitude drift rate inside a GEO box, deg/day (east positive). NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            INCLINATION_MAX_DEG: {
+              type: "number",
+              description: "Upper limit of inclination, degrees.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            ECCENTRICITY_MAX: {
+              type: "number",
+              description: "Upper limit of eccentricity.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            PERIOD_DAYS: {
+              type: "number",
+              description: "Period between burns and its 1-sigma, days.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            PERIOD_SIGMA_DAYS: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            PHASE_EPOCH_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Epoch the period is counted from, Unix ms; 0 = not stated.",
+              "x-flatbuffer-type": "int64"
+            },
+            LAST_BURN_EPOCH_MS: {
+              type: "integer",
+              minimum: -9223372036854776e3,
+              maximum: 9223372036854776e3,
+              description: "Latest detected burn, Unix ms; 0 = none.",
+              "x-flatbuffer-type": "int64"
+            },
+            HAZARD_SHAPE: {
+              type: "number",
+              description: "Weibull renewal law of the time t in days since the last burn:\nP(no burn by t) = exp(-(HAZARD_RATE_PER_DAY * t) ^ HAZARD_SHAPE).\nHAZARD_RATE_PER_DAY is the inverse of the Weibull scale; with\nHAZARD_SHAPE 1 it is the constant hazard.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            HAZARD_RATE_PER_DAY: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            MEAN_DV_U_M_S: {
+              type: "number",
+              description: "Mean and 1-sigma of burn delta-v, m/s, along the $MNV U, V and W axes.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            MEAN_DV_V_M_S: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            MEAN_DV_W_M_S: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_DV_U_M_S: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_DV_V_M_S: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_DV_W_M_S: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            MEAN_DURATION_S: {
+              type: "number",
+              description: "Mean burn duration, s.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TYPICAL_CHARACTERIZATION: {
+              $ref: "#/definitions/maneuverCharacterization",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                IN_PLANE: {
+                  value: 0
+                },
+                OUT_OF_PLANE: {
+                  value: 1
+                },
+                COMBINED: {
+                  value: 2
+                },
+                STATION_KEEPING: {
+                  value: 3
+                },
+                ORBIT_RAISING: {
+                  value: 4
+                },
+                ORBIT_LOWERING: {
+                  value: 5
+                },
+                PHASING: {
+                  value: 6
+                },
+                DEORBIT: {
+                  value: 7
+                },
+                COLLISION_AVOIDANCE: {
+                  value: 8
+                },
+                UNKNOWN: {
+                  value: 9
+                },
+                HEO_SLOT_ACQUISITION: {
+                  value: 10,
+                  description: "Post-launch drift toward an operational HEO apogee-longitude slot."
+                },
+                OFF_SLOT_INSERTION: {
+                  value: 11,
+                  description: "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                },
+                OFF_STATION_DRIFT: {
+                  value: 12,
+                  description: "Previously on-station satellite drifting off its operational slot."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            MEAN_IN_TRACK_ACCEL_M_S2: {
+              type: "number",
+              description: "Continuous low thrust: mean and 1-sigma in-track acceleration, m/s**2.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_IN_TRACK_ACCEL_M_S2: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            IN_TRACK_SPECTRAL_DENSITY_M2_S3: {
+              type: "number",
+              description: "White in-track acceleration process noise spectral density, m**2/s**3.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            OWN_ERROR_SCALE_R: {
+              type: "number",
+              description: "Per-satellite empirical error-size scale factors along R, I, C (dimensionless; 1.0 = nominal). NaN when not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            OWN_ERROR_SCALE_I: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            OWN_ERROR_SCALE_C: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TAIL_REALISM: {
+              $ref: "#/definitions/CVR",
+              description: "Maneuver tail of the object's covariance: MIXTURE_COMPONENTS and its\ncalibration evidence. Absent: none stated.",
+              "x-flatbuffer-type": "CVR"
+            }
+          },
+          additionalProperties: false
+        },
+        MDEBehaviorReport: {
+          type: "object",
+          description: "Behaviour models of a set of objects.",
+          properties: {
+            MODEL_ID: {
+              type: "string",
+              description: "Identifier of the fit (estimator and configuration).",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Source data and its terms.",
+              "x-flatbuffer-type": "PVN"
+            },
+            MODELS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MDEBehaviorModel"
+              },
+              "x-flatbuffer-type": "[MDEBehaviorModel]"
+            }
+          },
+          additionalProperties: false
+        },
         MDE: {
           type: "object",
           description: "Maneuver Detection Evidence - exactly one arm is set.",
@@ -1249523,6 +1251555,14 @@ free text.`,
             SCORE_REPORT: {
               $ref: "#/definitions/MDEScoreReport",
               "x-flatbuffer-type": "MDEScoreReport"
+            },
+            BEHAVIOR_OPTIONS: {
+              $ref: "#/definitions/MDEBehaviorOptions",
+              "x-flatbuffer-type": "MDEBehaviorOptions"
+            },
+            BEHAVIOR_REPORT: {
+              $ref: "#/definitions/MDEBehaviorReport",
+              "x-flatbuffer-type": "MDEBehaviorReport"
             }
           },
           additionalProperties: false
@@ -1410529,6 +1412569,34 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`,
               type: "string",
               description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.',
               "x-flatbuffer-type": "string"
+            },
+            EVENT_START_TIME_SIGMA: {
+              type: "number",
+              description: "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_U: {
+              type: "number",
+              description: "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_V: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_W: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            OCCURRENCE_PROBABILITY: {
+              type: "number",
+              description: "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1423636,6 +1425704,34 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
               type: "string",
               description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.',
               "x-flatbuffer-type": "string"
+            },
+            EVENT_START_TIME_SIGMA: {
+              type: "number",
+              description: "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_U: {
+              type: "number",
+              description: "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_V: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_W: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            OCCURRENCE_PROBABILITY: {
+              type: "number",
+              description: "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1507774,6 +1509870,34 @@ matching short name never shows that two records describe one object.`,
               type: "string",
               description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.',
               "x-flatbuffer-type": "string"
+            },
+            EVENT_START_TIME_SIGMA: {
+              type: "number",
+              description: "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_U: {
+              type: "number",
+              description: "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_V: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_W: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            OCCURRENCE_PROBABILITY: {
+              type: "number",
+              description: "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1563862,6 +1565986,34 @@ Decoding applies the inverses from the last back.`,
               type: "string",
               description: 'Navigation sensor the maneuver was computed from, as a member name of $GNC gncNavSensorType, e.g. "OPTICAL_CENTROID", "OPTICAL_LANDMARK_TRN". Empty when not stated.',
               "x-flatbuffer-type": "string"
+            },
+            EVENT_START_TIME_SIGMA: {
+              type: "number",
+              description: "1-sigma uncertainty of EVENT_START_TIME, s. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_U: {
+              type: "number",
+              description: "1-sigma uncertainty of DELTA_VEL_U/V/W (km/s), as estimated or predicted.\nDistinct from the EXECUTION_SIGMA terms of a commanded burn. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_V: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DELTA_VEL_SIGMA_W: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            OCCURRENCE_PROBABILITY: {
+              type: "number",
+              description: "Probability in [0, 1] that a PREDICTED maneuver occurs in its window. NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
