@@ -1,0 +1,1247 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "dttTilingScheme": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "GEOGRAPHIC_WGS84",
+        "GEOGRAPHIC_SINGLE_ROOT",
+        "WEB_MERCATOR",
+        "CUSTOM",
+        "GEOGRAPHIC_TWO_ROOT_BODY",
+        "POLAR_STEREOGRAPHIC_BODY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "The scheme this tile is addressed in is not stated. Ordinal 0 so an unset field can never be read as a real scheme."
+        },
+        "GEOGRAPHIC_WGS84": {
+          "value": 1,
+          "description": "Equirectangular geographic scheme on WGS 84, two root tiles at level 0 covering [-180,0] and [0,180] degrees of longitude."
+        },
+        "GEOGRAPHIC_SINGLE_ROOT": {
+          "value": 2,
+          "description": "Single-root equirectangular geographic scheme, one root tile at level 0."
+        },
+        "WEB_MERCATOR": {
+          "value": 3,
+          "description": "Spherical Mercator scheme, one square root tile at level 0."
+        },
+        "CUSTOM": {
+          "value": 4,
+          "description": "A scheme this enum does not model; the publisher states it out of band and the tile is not addressable by a consumer that does not know it."
+        },
+        "GEOGRAPHIC_TWO_ROOT_BODY": {
+          "value": 5,
+          "description": "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+        },
+        "POLAR_STEREOGRAPHIC_BODY": {
+          "value": 6,
+          "description": "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
+        }
+      }
+    },
+    "dttPayloadFormat": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "QUANTIZED_MESH",
+        "HEIGHTMAP_UINT16",
+        "HEIGHTMAP_FLOAT32",
+        "RASTER_GEOTIFF",
+        "RASTER_RGB_ENCODED",
+        "CUSTOM",
+        "HEIGHTMAP_UINT16_TILE_RANGE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "The payload encoding is not stated. The tile is undecodable."
+        },
+        "QUANTIZED_MESH": {
+          "value": 1,
+          "description": "Quantized triangle mesh with 16-bit normalized vertex coordinates and an indexed triangle list, plus optional extension chunks."
+        },
+        "HEIGHTMAP_UINT16": {
+          "value": 2,
+          "description": "Regular grid of 16-bit unsigned height posts with a stated child-tile availability byte."
+        },
+        "HEIGHTMAP_FLOAT32": {
+          "value": 3,
+          "description": "Regular grid of 32-bit float height posts, row-major from the north-west post."
+        },
+        "RASTER_GEOTIFF": {
+          "value": 4,
+          "description": "Tagged image raster carrying elevation samples with its own georeference."
+        },
+        "RASTER_RGB_ENCODED": {
+          "value": 5,
+          "description": "Lossless RGB image raster whose channels encode elevation."
+        },
+        "CUSTOM": {
+          "value": 6,
+          "description": "A format this enum does not model; the publisher states it out of band."
+        },
+        "HEIGHTMAP_UINT16_TILE_RANGE": {
+          "value": 7,
+          "description": "Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian posts, row-major from the north-west post (row 0 on the tile's north edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie on the tile's edges). A post v is the height MIN_HEIGHT_M + v (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the tile's own height range sets the step. Added in 1.191.2."
+        }
+      }
+    },
+    "dttVerticalDatum": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "ELLIPSOIDAL_WGS84",
+        "GEOID",
+        "MEAN_SEA_LEVEL",
+        "REGIONAL_DATUM",
+        "CUSTOM",
+        "REFERENCE_SPHERE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "The datum is not stated. Heights are not comparable across tiles."
+        },
+        "ELLIPSOIDAL_WGS84": {
+          "value": 1,
+          "description": "Heights above the WGS 84 reference ellipsoid."
+        },
+        "GEOID": {
+          "value": 2,
+          "description": "Heights above a gravimetric geoid model; the model edition is carried verbatim in VERTICAL_DATUM_NAME."
+        },
+        "MEAN_SEA_LEVEL": {
+          "value": 3,
+          "description": "Heights above a tidal mean-sea-level surface; the realization is carried verbatim in VERTICAL_DATUM_NAME."
+        },
+        "REGIONAL_DATUM": {
+          "value": 4,
+          "description": "Heights above a national or regional vertical reference frame, named verbatim in VERTICAL_DATUM_NAME."
+        },
+        "CUSTOM": {
+          "value": 5,
+          "description": "A datum this enum does not model, named verbatim in VERTICAL_DATUM_NAME."
+        },
+        "REFERENCE_SPHERE": {
+          "value": 6,
+          "description": "Heights above the reference sphere of CENTER_NAME's body, whose radius is REFERENCE_RADII_M (one value). The datum of a planetary DEM published against a stated sphere rather than an ellipsoid or geoid. Added in 1.191.0."
+        }
+      }
+    },
+    "dttSourceClass": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "SPACEBORNE_RADAR_INTERFEROMETRIC",
+        "SPACEBORNE_OPTICAL_STEREO",
+        "SPACEBORNE_ALTIMETRIC",
+        "AIRBORNE_LIDAR",
+        "AIRBORNE_RADAR",
+        "PHOTOGRAMMETRIC",
+        "GROUND_SURVEY",
+        "BATHYMETRIC_SOUNDING",
+        "CARTOGRAPHIC_CONTOUR",
+        "FUSED_MULTI_SOURCE",
+        "SYNTHETIC"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "The production technique is not stated."
+        },
+        "SPACEBORNE_RADAR_INTERFEROMETRIC": {
+          "value": 1,
+          "description": "Spaceborne radar interferometry."
+        },
+        "SPACEBORNE_OPTICAL_STEREO": {
+          "value": 2,
+          "description": "Spaceborne optical stereo photogrammetry."
+        },
+        "SPACEBORNE_ALTIMETRIC": {
+          "value": 3,
+          "description": "Spaceborne laser or radar altimetry."
+        },
+        "AIRBORNE_LIDAR": {
+          "value": 4,
+          "description": "Airborne laser scanning."
+        },
+        "AIRBORNE_RADAR": {
+          "value": 5,
+          "description": "Airborne radar, including interferometric and synthetic-aperture radar."
+        },
+        "PHOTOGRAMMETRIC": {
+          "value": 6,
+          "description": "Airborne or terrestrial optical photogrammetry."
+        },
+        "GROUND_SURVEY": {
+          "value": 7,
+          "description": "Ground survey, including levelling and kinematic positioning."
+        },
+        "BATHYMETRIC_SOUNDING": {
+          "value": 8,
+          "description": "Acoustic or altimetric depth sounding of water-covered surface."
+        },
+        "CARTOGRAPHIC_CONTOUR": {
+          "value": 9,
+          "description": "Digitized from a published contour or hypsographic map."
+        },
+        "FUSED_MULTI_SOURCE": {
+          "value": 10,
+          "description": "Merged from two or more classes above; the contributing datasets are carried in DTTProvenance."
+        },
+        "SYNTHETIC": {
+          "value": 11,
+          "description": "Synthesized rather than measured: interpolated fill, procedural relief, or a model output. Never to be presented as a measurement."
+        }
+      }
+    },
+    "dttWaterMask": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "UNIFORM_LAND",
+        "UNIFORM_WATER",
+        "RASTER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "NONE": {
+          "value": 0,
+          "description": "The tile states nothing about water cover."
+        },
+        "UNIFORM_LAND": {
+          "value": 1,
+          "description": "The whole tile extent is land."
+        },
+        "UNIFORM_WATER": {
+          "value": 2,
+          "description": "The whole tile extent is water."
+        },
+        "RASTER": {
+          "value": 3,
+          "description": "A per-sample mask accompanies the tile, referenced by WATER_MASK."
+        }
+      }
+    },
+    "DTTPayloadRef": {
+      "type": "object",
+      "description": "Where a block of bytes lives and how it is verified. The payload lane is\nCID-first: a tile record addresses its bytes so an epoch can be verified\nrather than trusted, and carries them inline only when the block is small\nenough that a second fetch costs more than it saves. Exactly one of CID or\nBYTES is the authority for a given ref; when both are present the bytes\nMUST hash to the CID.",
+      "properties": {
+        "CID": {
+          "type": "string",
+          "description": "Content identifier of the block in the dataset lane.",
+          "x-flatbuffer-type": "string"
+        },
+        "BYTES": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "The block inline. Reserved for small blocks; a tile pyramid is\ndistributed by CID, never by embedding megabytes per record.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "SIZE_BYTES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Length of the block in bytes, whether inline or referenced, so a\nconsumer can budget a fetch before making it.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "DIGEST": {
+          "type": "string",
+          "description": "Multihash of the block, lowercase hexadecimal, when the publisher states\none independently of the CID.",
+          "x-flatbuffer-type": "string"
+        },
+        "CONTENT_ENCODING": {
+          "type": "string",
+          "description": "Content encoding applied to the block before hashing, verbatim, when the\nbytes are stored compressed or re-encoded. The token is an HTTP\ncontent-coding (for example gzip) or a publisher-named lossless\nre-encoding of the PAYLOAD_FORMAT bytes (for example\nqm-edge-matched-planes-v1, a quantized mesh whose topology is rebuilt\nfrom a descriptor). Decoding the stored bytes yields the PAYLOAD_FORMAT\nbytes exactly; a consumer that does not know the token refuses the block.\nSIZE_BYTES and DIGEST describe the stored bytes. A file of size-prefixed\nrecords may itself be stored compressed as a whole (for example gzip,\nnamed with a .gz suffix); that wrapping belongs to the file, not to the\nblock, and is not stated here.",
+          "x-flatbuffer-type": "string"
+        },
+        "MEDIA_TYPE": {
+          "type": "string",
+          "description": "Media type of the block as the publisher serves it.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DTTProvenance": {
+      "type": "object",
+      "description": "Dataset lineage and redistribution terms for one terrain tile.\n\nRequired on every record: a redistributed elevation tile whose dataset,\nepoch, and licence are unstated is not publishable. Dataset identity is\nDATA: DATASET_ID, DATASET_NAME, and ATTRIBUTION carry verbatim what the\nsource states about itself. The standard names no dataset, mission, agency,\nor vendor.",
+      "properties": {
+        "DATASET_ID": {
+          "type": "string",
+          "description": "Publisher-stable, lowercase identifier for the elevation dataset this\ntile was derived from, unique within the publisher's own dataset\nregistry. Never a display name and never a URL.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "DATASET_NAME": {
+          "type": "string",
+          "description": "The dataset's own name, verbatim as its publisher states it.",
+          "x-flatbuffer-type": "string"
+        },
+        "DATASET_URL": {
+          "type": "string",
+          "description": "Replayable URL of the dataset as published.",
+          "x-flatbuffer-type": "string"
+        },
+        "DATASET_EPOCH": {
+          "type": "string",
+          "description": "RFC 3339 UTC fixed-millisecond epoch of the dataset edition this tile was\nderived from. The edition boundary, not the fetch: two tiles carrying the\nsame DATASET_ID and DATASET_EPOCH were cut from the same bytes.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "DATASET_CID": {
+          "type": "string",
+          "description": "Content identifier of the exact dataset artifact, when the publisher\ndistributes one.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "Replayable URL identifying the source material within the dataset.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_QUERY": {
+          "type": "string",
+          "description": "The exact tile, granule, or file selection used, so the same source\nbytes can be recovered by repeating the fetch.",
+          "x-flatbuffer-type": "string"
+        },
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "RFC 3339 UTC fixed-millisecond retrieval timestamp.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "LICENSE": {
+          "type": "string",
+          "description": "Redistribution terms verbatim. Required: unknown terms are never public\ndomain and never an implied grant.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "LICENSE_URL": {
+          "type": "string",
+          "description": "URL of the full licence text as that dataset publishes it.",
+          "x-flatbuffer-type": "string"
+        },
+        "ATTRIBUTION": {
+          "type": "string",
+          "description": "Attribution text the licence requires a redistributor to display,\ncarried verbatim so a surface can render it without composing its own\ncredit line.",
+          "x-flatbuffer-type": "string"
+        },
+        "NON_COMMERCIAL_ONLY": {
+          "type": "boolean",
+          "description": "The licence forbids commercial use.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "SHARE_ALIKE": {
+          "type": "boolean",
+          "description": "The licence obliges derived works to carry the same terms.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "NATIVE_ID": {
+          "type": "string",
+          "description": "The source's own identifier for the granule this tile was cut from,\nverbatim. The join key back to the source dataset.",
+          "x-flatbuffer-type": "string"
+        },
+        "GENERATED_AT": {
+          "type": "string",
+          "description": "RFC 3339 UTC timestamp at which this tile's bytes were produced by the\npublisher, as distinct from the dataset edition they were cut from.",
+          "x-flatbuffer-type": "string"
+        },
+        "PROCESSOR": {
+          "type": "string",
+          "description": "Identifier of the processing pipeline and its version that produced the\ntile bytes, so two tiles from one edition but different pipelines are\ndistinguishable.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "DATASET_ID",
+        "DATASET_EPOCH",
+        "RETRIEVED_AT",
+        "LICENSE"
+      ],
+      "additionalProperties": false
+    },
+    "DTT": {
+      "type": "object",
+      "description": "Digital Terrain Tile\n\nOne addressable tile of a terrain elevation pyramid: its address in a\nstated tiling scheme, its geographic extent, its payload encoding and where\nthose bytes live, the vertical datum its heights are measured from, what it\nstates about water cover, and the dataset edition and licence it was\nredistributed under.\n\n$DTT is the SERVED ARTIFACT of a terrain lane and is deliberately not\n$TRN, which configures how a consumer uses terrain (sources, interpolation,\ncache size, exaggeration) and holds no elevation; nor $TRS, which is a\nradio-propagation solve over terrain heights. A terrain service publishes\n$DTT records, is configured by $TRN, and its heights may be consumed by\n$TRS.\n\nAngles are decimal degrees on WGS 84 and heights are metres. A tile of\nanother body names it in CENTER_NAME; its angles are then planetocentric\ndegrees on that body's reference body (REFERENCE_RADII_M), not WGS 84. Tile bytes are\nreferenced by content identifier by default; see DTTPayloadRef.",
+      "properties": {
+        "TILESET_ID": {
+          "type": "string",
+          "description": "Publisher-stable identifier for the tile pyramid (the tileset) this tile\nbelongs to. Tiles of one pyramid share a scheme, format, and datum.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "TILESET_NAME": {
+          "type": "string",
+          "description": "The tileset's own name, verbatim, for display.",
+          "x-flatbuffer-type": "string"
+        },
+        "TILING_SCHEME": {
+          "$ref": "#/definitions/dttTilingScheme",
+          "description": "Scheme the address below is expressed in.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "The scheme this tile is addressed in is not stated. Ordinal 0 so an unset field can never be read as a real scheme."
+            },
+            "GEOGRAPHIC_WGS84": {
+              "value": 1,
+              "description": "Equirectangular geographic scheme on WGS 84, two root tiles at level 0 covering [-180,0] and [0,180] degrees of longitude."
+            },
+            "GEOGRAPHIC_SINGLE_ROOT": {
+              "value": 2,
+              "description": "Single-root equirectangular geographic scheme, one root tile at level 0."
+            },
+            "WEB_MERCATOR": {
+              "value": 3,
+              "description": "Spherical Mercator scheme, one square root tile at level 0."
+            },
+            "CUSTOM": {
+              "value": 4,
+              "description": "A scheme this enum does not model; the publisher states it out of band and the tile is not addressable by a consumer that does not know it."
+            },
+            "GEOGRAPHIC_TWO_ROOT_BODY": {
+              "value": 5,
+              "description": "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+            },
+            "POLAR_STEREOGRAPHIC_BODY": {
+              "value": 6,
+              "description": "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "LEVEL": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Zoom level of the tile, 0 at the pyramid root.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "X": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Column index within LEVEL, increasing eastward from the scheme origin.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "Y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Row index within LEVEL, increasing in the scheme's own row direction;\nROW_ORIGIN_NORTH states which.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "ROW_ORIGIN_NORTH": {
+          "type": "boolean",
+          "description": "Row index 0 lies at the north edge of the scheme. When false, row 0 lies\nat the south edge.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "WEST_DEG": {
+          "type": "number",
+          "description": "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian.",
+          "x-flatbuffer-type": "double"
+        },
+        "SOUTH_DEG": {
+          "type": "number",
+          "description": "Southern extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (planetocentric for any body other than EARTH).",
+          "x-flatbuffer-type": "double"
+        },
+        "EAST_DEG": {
+          "type": "number",
+          "description": "Eastern extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (planetocentric for any body other than EARTH), east positive.",
+          "x-flatbuffer-type": "double"
+        },
+        "NORTH_DEG": {
+          "type": "number",
+          "description": "Northern extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (planetocentric for any body other than EARTH).",
+          "x-flatbuffer-type": "double"
+        },
+        "MIN_HEIGHT_M": {
+          "type": "number",
+          "description": "Lowest height present in the tile, metres above VERTICAL_DATUM. Stated\nso a consumer can build a bounding volume without decoding the payload.",
+          "x-flatbuffer-type": "double"
+        },
+        "MAX_HEIGHT_M": {
+          "type": "number",
+          "description": "Highest height present in the tile, metres above VERTICAL_DATUM.",
+          "x-flatbuffer-type": "double"
+        },
+        "PAYLOAD_FORMAT": {
+          "$ref": "#/definitions/dttPayloadFormat",
+          "description": "Encoding of the payload bytes.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "The payload encoding is not stated. The tile is undecodable."
+            },
+            "QUANTIZED_MESH": {
+              "value": 1,
+              "description": "Quantized triangle mesh with 16-bit normalized vertex coordinates and an indexed triangle list, plus optional extension chunks."
+            },
+            "HEIGHTMAP_UINT16": {
+              "value": 2,
+              "description": "Regular grid of 16-bit unsigned height posts with a stated child-tile availability byte."
+            },
+            "HEIGHTMAP_FLOAT32": {
+              "value": 3,
+              "description": "Regular grid of 32-bit float height posts, row-major from the north-west post."
+            },
+            "RASTER_GEOTIFF": {
+              "value": 4,
+              "description": "Tagged image raster carrying elevation samples with its own georeference."
+            },
+            "RASTER_RGB_ENCODED": {
+              "value": 5,
+              "description": "Lossless RGB image raster whose channels encode elevation."
+            },
+            "CUSTOM": {
+              "value": 6,
+              "description": "A format this enum does not model; the publisher states it out of band."
+            },
+            "HEIGHTMAP_UINT16_TILE_RANGE": {
+              "value": 7,
+              "description": "Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian posts, row-major from the north-west post (row 0 on the tile's north edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie on the tile's edges). A post v is the height MIN_HEIGHT_M + v (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the tile's own height range sets the step. Added in 1.191.2."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "PAYLOAD_FORMAT_VERSION": {
+          "type": "string",
+          "description": "Version of PAYLOAD_FORMAT the bytes conform to, verbatim, when the\nformat is versioned.",
+          "x-flatbuffer-type": "string"
+        },
+        "PAYLOAD": {
+          "$ref": "#/definitions/DTTPayloadRef",
+          "description": "The tile's elevation bytes.",
+          "x-flatbuffer-type": "DTTPayloadRef",
+          "x-flatbuffer-required": true
+        },
+        "GRID_WIDTH": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of height posts across the tile for gridded formats. Unset for\nmesh formats, whose vertex count varies.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "GRID_HEIGHT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of height posts down the tile for gridded formats.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "POST_SPACING_M": {
+          "type": "number",
+          "description": "Nominal ground distance between adjacent height posts at the tile\ncentre, metres. The tile's effective resolution as served, which is not\nnecessarily the source dataset's native post spacing.",
+          "x-flatbuffer-type": "double"
+        },
+        "SOURCE_POST_SPACING_M": {
+          "type": "number",
+          "description": "Native post spacing of the source elevations, metres, when the tile was\nresampled from a coarser or finer grid.",
+          "x-flatbuffer-type": "double"
+        },
+        "VERTICAL_DATUM": {
+          "$ref": "#/definitions/dttVerticalDatum",
+          "description": "Surface the heights are measured from.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "The datum is not stated. Heights are not comparable across tiles."
+            },
+            "ELLIPSOIDAL_WGS84": {
+              "value": 1,
+              "description": "Heights above the WGS 84 reference ellipsoid."
+            },
+            "GEOID": {
+              "value": 2,
+              "description": "Heights above a gravimetric geoid model; the model edition is carried verbatim in VERTICAL_DATUM_NAME."
+            },
+            "MEAN_SEA_LEVEL": {
+              "value": 3,
+              "description": "Heights above a tidal mean-sea-level surface; the realization is carried verbatim in VERTICAL_DATUM_NAME."
+            },
+            "REGIONAL_DATUM": {
+              "value": 4,
+              "description": "Heights above a national or regional vertical reference frame, named verbatim in VERTICAL_DATUM_NAME."
+            },
+            "CUSTOM": {
+              "value": 5,
+              "description": "A datum this enum does not model, named verbatim in VERTICAL_DATUM_NAME."
+            },
+            "REFERENCE_SPHERE": {
+              "value": 6,
+              "description": "Heights above the reference sphere of CENTER_NAME's body, whose radius is REFERENCE_RADII_M (one value). The datum of a planetary DEM published against a stated sphere rather than an ellipsoid or geoid. Added in 1.191.0."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "VERTICAL_DATUM_NAME": {
+          "type": "string",
+          "description": "The datum, geoid model, or vertical reference frame named verbatim as\nits authority states it.",
+          "x-flatbuffer-type": "string"
+        },
+        "HORIZONTAL_DATUM_NAME": {
+          "type": "string",
+          "description": "Horizontal reference frame the extent is expressed in, verbatim, when it\nis not WGS 84.",
+          "x-flatbuffer-type": "string"
+        },
+        "VERTICAL_ACCURACY_M": {
+          "type": "number",
+          "description": "Vertical accuracy the publisher states for this tile, metres, at the\nconfidence level stated in ACCURACY_CONFIDENCE.",
+          "x-flatbuffer-type": "double"
+        },
+        "ACCURACY_CONFIDENCE": {
+          "type": "number",
+          "description": "Confidence level the accuracy figures are stated at, as a fraction\nbetween 0 and 1.",
+          "x-flatbuffer-type": "double"
+        },
+        "HORIZONTAL_ACCURACY_M": {
+          "type": "number",
+          "description": "Horizontal accuracy the publisher states for this tile, metres.",
+          "x-flatbuffer-type": "double"
+        },
+        "DATA_COVERAGE_FRACTION": {
+          "type": "number",
+          "description": "Fraction of the tile extent covered by real measurements rather than\ninterpolated or filled values, between 0 and 1.",
+          "x-flatbuffer-type": "double"
+        },
+        "NO_DATA_VALUE": {
+          "type": "number",
+          "description": "Height value used to mark absent samples in gridded payloads.",
+          "x-flatbuffer-type": "double"
+        },
+        "WATER_MASK_KIND": {
+          "$ref": "#/definitions/dttWaterMask",
+          "description": "What the tile states about water cover.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NONE": {
+              "value": 0,
+              "description": "The tile states nothing about water cover."
+            },
+            "UNIFORM_LAND": {
+              "value": 1,
+              "description": "The whole tile extent is land."
+            },
+            "UNIFORM_WATER": {
+              "value": 2,
+              "description": "The whole tile extent is water."
+            },
+            "RASTER": {
+              "value": 3,
+              "description": "A per-sample mask accompanies the tile, referenced by WATER_MASK."
+            }
+          },
+          "x-flatbuffer-default": "NONE"
+        },
+        "WATER_MASK": {
+          "$ref": "#/definitions/DTTPayloadRef",
+          "description": "The per-sample water mask bytes when WATER_MASK_KIND is RASTER: one\nunsigned byte per sample, 255 fully water, 0 fully land.",
+          "x-flatbuffer-type": "DTTPayloadRef"
+        },
+        "WATER_MASK_WIDTH": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of mask samples across and down the tile when WATER_MASK_KIND is\nRASTER. Independent of GRID_WIDTH/GRID_HEIGHT: a mask is commonly\ncarried at a different resolution than the heights.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "WATER_MASK_HEIGHT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint32"
+        },
+        "WATER_MASK_PROVENANCE": {
+          "$ref": "#/definitions/DTTProvenance",
+          "description": "Dataset the water mask was derived from, when it is not the elevation\ndataset. A separate lineage because a mask carries its own licence.",
+          "x-flatbuffer-type": "DTTProvenance"
+        },
+        "VERTEX_NORMALS": {
+          "$ref": "#/definitions/DTTPayloadRef",
+          "description": "Per-sample surface normals accompanying the tile, when the publisher\nserves them, so a consumer need not derive lighting from heights.",
+          "x-flatbuffer-type": "DTTPayloadRef"
+        },
+        "LAND_COVER": {
+          "$ref": "#/definitions/DTTPayloadRef",
+          "description": "Per-sample land-cover classification accompanying the tile, when the\npublisher serves one.",
+          "x-flatbuffer-type": "DTTPayloadRef"
+        },
+        "CHILD_AVAILABILITY": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Availability of the four child tiles at LEVEL+1, as the low four bits:\nbit 0 south-west, bit 1 south-east, bit 2 north-west, bit 3 north-east.\nA set bit states the child exists in this tileset.",
+          "x-flatbuffer-type": "uint8"
+        },
+        "MAX_LEVEL": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "The deepest level this tileset serves anywhere. A consumer stops\nrequesting below it rather than discovering absence by failed fetches.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "SOURCE_CLASS": {
+          "$ref": "#/definitions/dttSourceClass",
+          "description": "Production technique class of the source elevations.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "The production technique is not stated."
+            },
+            "SPACEBORNE_RADAR_INTERFEROMETRIC": {
+              "value": 1,
+              "description": "Spaceborne radar interferometry."
+            },
+            "SPACEBORNE_OPTICAL_STEREO": {
+              "value": 2,
+              "description": "Spaceborne optical stereo photogrammetry."
+            },
+            "SPACEBORNE_ALTIMETRIC": {
+              "value": 3,
+              "description": "Spaceborne laser or radar altimetry."
+            },
+            "AIRBORNE_LIDAR": {
+              "value": 4,
+              "description": "Airborne laser scanning."
+            },
+            "AIRBORNE_RADAR": {
+              "value": 5,
+              "description": "Airborne radar, including interferometric and synthetic-aperture radar."
+            },
+            "PHOTOGRAMMETRIC": {
+              "value": 6,
+              "description": "Airborne or terrestrial optical photogrammetry."
+            },
+            "GROUND_SURVEY": {
+              "value": 7,
+              "description": "Ground survey, including levelling and kinematic positioning."
+            },
+            "BATHYMETRIC_SOUNDING": {
+              "value": 8,
+              "description": "Acoustic or altimetric depth sounding of water-covered surface."
+            },
+            "CARTOGRAPHIC_CONTOUR": {
+              "value": 9,
+              "description": "Digitized from a published contour or hypsographic map."
+            },
+            "FUSED_MULTI_SOURCE": {
+              "value": 10,
+              "description": "Merged from two or more classes above; the contributing datasets are carried in DTTProvenance."
+            },
+            "SYNTHETIC": {
+              "value": 11,
+              "description": "Synthesized rather than measured: interpolated fill, procedural relief, or a model output. Never to be presented as a measurement."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "PROVENANCE": {
+          "$ref": "#/definitions/DTTProvenance",
+          "description": "Dataset lineage and redistribution terms. Required.",
+          "x-flatbuffer-type": "DTTProvenance",
+          "x-flatbuffer-required": true
+        },
+        "EPOCH": {
+          "type": "string",
+          "description": "RFC 3339 UTC fixed-millisecond epoch the elevations represent, when the\ndataset states an observation epoch distinct from its edition. Terrain\nchanges; a tile compared across time is compared at this epoch.",
+          "x-flatbuffer-type": "string"
+        },
+        "ETAG": {
+          "type": "string",
+          "description": "Entity tag for the served bytes, verbatim, so a cache can revalidate.",
+          "x-flatbuffer-type": "string"
+        },
+        "EXPIRES": {
+          "type": "string",
+          "description": "RFC 3339 UTC timestamp after which this tile should be revalidated.",
+          "x-flatbuffer-type": "string"
+        },
+        "REMARKS": {
+          "type": "string",
+          "description": "Free-form publisher notes about this tile. Never a substitute for a\nstated field.",
+          "x-flatbuffer-type": "string"
+        },
+        "CENTER_NAME": {
+          "type": "string",
+          "description": "The body the tile describes, spelled as the CCSDS ODM/OMM CENTER_NAME\nkeyword (SANA celestial body registry: EARTH, MOON, MARS). Absent means\nEARTH, so every tile published before 1.191.0 reads unchanged.",
+          "x-flatbuffer-type": "string"
+        },
+        "REFERENCE_RADII_M": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Radii of CENTER_NAME's reference body, metres. One value is a sphere;\ntwo are equatorial then polar (a spheroid); three are the semi-axes a\n(towards 0 degrees longitude), b (towards 90 degrees east) and c (polar).\nEmpty for EARTH, whose shape is WGS 84. Required for a REFERENCE_SPHERE\ndatum, which reads the first value.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "HORIZON_ELEVATIONS": {
+          "$ref": "#/definitions/DTTPayloadRef",
+          "description": "Horizon elevation angles the publisher precomputed for the tile's posts,\nfor lighting and visibility without a height search. One unsigned byte\nper post and sector: posts in the order of PAYLOAD's grid (row-major from\nthe north-west post), sector the fastest index. Sector k is centred on\nazimuth k*360/HORIZON_SECTORS degrees, clockwise from north. A byte v is\nthe elevation angle of the terrain horizon above the local horizontal at\nthe post, v*90/255 degrees; a horizon at or below the horizontal is 0.",
+          "x-flatbuffer-type": "DTTPayloadRef"
+        },
+        "HORIZON_SECTORS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent).",
+          "x-flatbuffer-type": "uint8"
+        },
+        "PROJECTION_ORIGIN_LATITUDE_DEG": {
+          "type": "number",
+          "description": "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2.",
+          "x-flatbuffer-type": "double"
+        },
+        "PROJECTION_CENTRAL_MERIDIAN_DEG": {
+          "type": "number",
+          "description": "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.",
+          "x-flatbuffer-type": "double"
+        },
+        "GRID_ORIGIN_X_M": {
+          "type": "number",
+          "description": "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.",
+          "x-flatbuffer-type": "double"
+        },
+        "GRID_ORIGIN_Y_M": {
+          "type": "number",
+          "description": "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.",
+          "x-flatbuffer-type": "double"
+        },
+        "GRID_ROOT_SIZE_M": {
+          "type": "number",
+          "description": "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.",
+          "x-flatbuffer-type": "double"
+        }
+      },
+      "required": [
+        "TILESET_ID",
+        "PAYLOAD",
+        "PROVENANCE"
+      ],
+      "additionalProperties": false
+    },
+    "ZNSBin": {
+      "type": "object",
+      "description": "One histogram bin: one interval or class of the layer.",
+      "properties": {
+        "MIN_VALUE": {
+          "type": "number",
+          "description": "Lower bound, in UNITS. NaN on an open lower end, and on a class.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_VALUE": {
+          "type": "number",
+          "description": "Upper bound, in UNITS. NaN on an open upper end, and on a class.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MIN_INCLUSIVE": {
+          "type": "boolean",
+          "description": "Whether MIN_VALUE itself falls in this bin.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "MAX_INCLUSIVE": {
+          "type": "boolean",
+          "description": "Whether MAX_VALUE itself falls in this bin.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "CLASS_NAME": {
+          "type": "string",
+          "description": "Publisher's class name, verbatim. A bin with a name and both bounds NaN is a class.",
+          "x-flatbuffer-type": "string"
+        },
+        "COLOR_RGBA": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Source color, 0xRRGGBBAA. Meaningful only when COLOR_TABLE_ID is stated.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "AREA_M2": {
+          "type": "number",
+          "description": "Ground area in this bin, square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PIXEL_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Pixels of this bin that lie at least partly inside the boundary.",
+          "x-flatbuffer-type": "uint64"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ZNSPercentile": {
+      "type": "object",
+      "description": "One area-weighted percentile over AREA_VALUE_M2.",
+      "properties": {
+        "PERCENT": {
+          "type": "number",
+          "description": "Percentile, 0 to 100.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LOWER": {
+          "type": "number",
+          "description": "Lower bound, in UNITS. NaN when that end is open.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "UPPER": {
+          "type": "number",
+          "description": "Upper bound, in UNITS. NaN when that end is open.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ZNS": {
+      "type": "object",
+      "description": "Zonal Statistics. The five areas AREA_VALUE_M2, AREA_CLASS_M2,\nAREA_NO_DATA_M2, AREA_UNMATCHED_M2 and AREA_NOT_READ_M2 add up to\nAREA_BOUNDARY_M2.",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Stable identifier of this result: layer, data time (when stated), boundary and level.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PROVIDER_ID": {
+          "type": "string",
+          "description": "Stable identifier of the data provider.",
+          "x-flatbuffer-type": "string"
+        },
+        "LAYER_ID": {
+          "type": "string",
+          "description": "Source layer identifier, verbatim.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "LAYER_TITLE": {
+          "type": "string",
+          "description": "Source layer title, verbatim.",
+          "x-flatbuffer-type": "string"
+        },
+        "DATA_TIME": {
+          "type": "string",
+          "description": "Date or time of the data, RFC 3339 UTC. Absent when the publisher gives the layer no date.",
+          "x-flatbuffer-type": "string"
+        },
+        "UNITS": {
+          "type": "string",
+          "description": "Units of the values, verbatim. Absent means none stated.",
+          "x-flatbuffer-type": "string"
+        },
+        "COLOR_TABLE_ID": {
+          "type": "string",
+          "description": "$GDI ID of the record whose COLOR_MAPS decoded the pixels. Absent for true numeric grids.",
+          "x-flatbuffer-type": "string"
+        },
+        "BOUNDARY_ID": {
+          "type": "string",
+          "description": "Identifier of the boundary ($GJN feature ID). A changed outline takes a new ID.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "BOUNDARY_NAME": {
+          "type": "string",
+          "description": "Boundary display name.",
+          "x-flatbuffer-type": "string"
+        },
+        "TILING_SCHEME": {
+          "$ref": "#/definitions/dttTilingScheme",
+          "description": "Tiling scheme of the tiles read.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "The scheme this tile is addressed in is not stated. Ordinal 0 so an unset field can never be read as a real scheme."
+            },
+            "GEOGRAPHIC_WGS84": {
+              "value": 1,
+              "description": "Equirectangular geographic scheme on WGS 84, two root tiles at level 0 covering [-180,0] and [0,180] degrees of longitude."
+            },
+            "GEOGRAPHIC_SINGLE_ROOT": {
+              "value": 2,
+              "description": "Single-root equirectangular geographic scheme, one root tile at level 0."
+            },
+            "WEB_MERCATOR": {
+              "value": 3,
+              "description": "Spherical Mercator scheme, one square root tile at level 0."
+            },
+            "CUSTOM": {
+              "value": 4,
+              "description": "A scheme this enum does not model; the publisher states it out of band and the tile is not addressable by a consumer that does not know it."
+            },
+            "GEOGRAPHIC_TWO_ROOT_BODY": {
+              "value": 5,
+              "description": "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+            },
+            "POLAR_STEREOGRAPHIC_BODY": {
+              "value": 6,
+              "description": "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
+            }
+          }
+        },
+        "LEVEL": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Tile pyramid level.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "PIXEL_SIZE_M": {
+          "type": "number",
+          "description": "Square root of the mean whole-pixel ground area of the pixels lying at\nleast partly inside the boundary, meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TILES_READ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Tiles intersecting the boundary that were read.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "TILES_MISSING": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Tiles intersecting the boundary that were not supplied.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "AREA_BOUNDARY_M2": {
+          "type": "number",
+          "description": "Area of the whole boundary, square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AREA_VALUE_M2": {
+          "type": "number",
+          "description": "Area holding a value (an interval or a number), square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AREA_CLASS_M2": {
+          "type": "number",
+          "description": "Area holding a class or flag with no numeric bounds, square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AREA_NO_DATA_M2": {
+          "type": "number",
+          "description": "Area marked no data or drawn transparent, square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AREA_UNMATCHED_M2": {
+          "type": "number",
+          "description": "Area whose color is not in the color table, square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AREA_NOT_READ_M2": {
+          "type": "number",
+          "description": "Area with no tile supplied, or outside the tiling scheme, square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NO_DATA_MAY_HOLD_VALUES": {
+          "type": "boolean",
+          "description": "True when the color table draws some values transparent, as it does missing\ndata. AREA_NO_DATA_M2 may then hold such values, and the mean, percentiles,\nextremes, bins and filter areas describe only the values drawn.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "AREA_OPEN_BELOW_M2": {
+          "type": "number",
+          "description": "Part of AREA_VALUE_M2 in intervals with no lower bound.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AREA_OPEN_ABOVE_M2": {
+          "type": "number",
+          "description": "Part of AREA_VALUE_M2 in intervals with no upper bound.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MEAN_LOWER": {
+          "type": "number",
+          "description": "Lower bound of the area-weighted mean. NaN when any part of AREA_VALUE_M2\nis in an open-ended interval, or AREA_VALUE_M2 is 0.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MEAN_UPPER": {
+          "type": "number",
+          "description": "Upper bound of the area-weighted mean. NaN under the same conditions.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MEDIAN_LOWER": {
+          "type": "number",
+          "description": "Lower bound of the median, by the rule of PERCENTILES. NaN when open or no value.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MEDIAN_UPPER": {
+          "type": "number",
+          "description": "Upper bound of the median, by the rule of PERCENTILES. NaN when open or no value.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LOWEST_MIN_VALUE": {
+          "type": "number",
+          "description": "Lower bound of the lowest interval found. NaN when open or no value.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LOWEST_MAX_VALUE": {
+          "type": "number",
+          "description": "Upper bound of the lowest interval found. NaN when no value.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HIGHEST_MIN_VALUE": {
+          "type": "number",
+          "description": "Lower bound of the highest interval found. NaN when no value.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HIGHEST_MAX_VALUE": {
+          "type": "number",
+          "description": "Upper bound of the highest interval found. NaN when open or no value.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PERCENTILES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ZNSPercentile"
+          },
+          "description": "Ascending by PERCENT. A percentile is the smallest value present at or\nbelow which at least PERCENT of AREA_VALUE_M2 lies. LOWER is taken over the\nbins' lower bounds and UPPER over their upper bounds; NaN when that bound is open.",
+          "x-flatbuffer-type": "[ZNSPercentile]"
+        },
+        "BINS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ZNSBin"
+          },
+          "description": "Histogram in the publisher's order, or ascending for true numeric grids.",
+          "x-flatbuffer-type": "[ZNSBin]"
+        },
+        "HAS_FILTER": {
+          "type": "boolean",
+          "description": "Whether a filter was applied.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "FILTER_MIN_VALUE": {
+          "type": "number",
+          "description": "Filter lower bound, in UNITS. NaN means unbounded below, except that with\nboth bounds NaN and FILTER_CLASSES not empty, no value matches, only classes.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FILTER_MAX_VALUE": {
+          "type": "number",
+          "description": "Filter upper bound, in UNITS. NaN means unbounded above.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FILTER_MIN_INCLUSIVE": {
+          "type": "boolean",
+          "description": "Whether FILTER_MIN_VALUE itself matches.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "FILTER_MAX_INCLUSIVE": {
+          "type": "boolean",
+          "description": "Whether FILTER_MAX_VALUE itself matches.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "FILTER_CLASSES": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Publisher's class names that match the filter, verbatim, compared with\nCLASS_NAME of the bins whose bounds are both NaN. Empty means no class matches.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "AREA_FILTER_MATCH_M2": {
+          "type": "number",
+          "description": "Area whose whole interval lies inside the filter, or whose class is in\nFILTER_CLASSES, square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AREA_FILTER_PARTIAL_M2": {
+          "type": "number",
+          "description": "Area whose interval lies only partly inside the filter, square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MODULE_ID": {
+          "type": "string",
+          "description": "Identifier of the module that computed the result.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "MODULE_VERSION": {
+          "type": "string",
+          "description": "Version of that module.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "COMPUTED_AT": {
+          "type": "string",
+          "description": "Time of computation, RFC 3339 UTC.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "ID",
+        "LAYER_ID",
+        "BOUNDARY_ID",
+        "MODULE_ID",
+        "MODULE_VERSION"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/ZNS",
+  "x-flatbuffer-root-type": "ZNS",
+  "x-flatbuffer-file-identifier": "$ZNS"
+}

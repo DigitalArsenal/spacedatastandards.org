@@ -944,10 +944,14 @@ class GDI {
   ///  The publisher's color tables for the pixels of this product. Empty means not stated.
   List<GDIColorMap>? get COLOR_MAPS => const fb.ListReader<GDIColorMap>(GDIColorMap.reader).vTableGetNullable(_bc, _bcOffset, 96);
   List<GDIColorMap>? get colorMaps => COLOR_MAPS;
+  ///  When the producer made this data file, ISO 8601 UTC, as the source states it.
+  ///  Not the time of acquisition, publication or catalog revision. Absent means not stated.
+  String? get PRODUCTION_TIME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 98);
+  String? get productionTime => PRODUCTION_TIME;
 
   @override
   String toString() {
-    return 'GDI{ID: ${ID}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, imageTime: ${imageTime}, FILENAME: ${FILENAME}, FORMAT: ${FORMAT}, FILESIZE: ${FILESIZE}, checksumValue: ${checksumValue}, regionGeoJson: ${regionGeoJson}, regionText: ${regionText}, REGION: ${REGION}, regionType: ${regionType}, regionNdims: ${regionNdims}, regionSrid: ${regionSrid}, subjectId: ${subjectId}, NAME: ${NAME}, transactionId: ${transactionId}, TAGS: ${TAGS}, KEYWORDS: ${KEYWORDS}, NOTES: ${NOTES}, STREAMS: ${STREAMS}, previewUrl: ${previewUrl}, BOUNDS: ${BOUNDS}, FOOTPRINT: ${FOOTPRINT}, validFrom: ${validFrom}, validUntil: ${validUntil}, providerId: ${providerId}, providerName: ${providerName}, MODALITY: ${MODALITY}, ATTRIBUTION: ${ATTRIBUTION}, LICENSE: ${LICENSE}, licenseUrl: ${licenseUrl}, cloudCoverPct: ${cloudCoverPct}, groundSampleDistanceM: ${groundSampleDistanceM}, imageTimeUncertaintyS: ${imageTimeUncertaintyS}, epochSource: ${epochSource}, poseFitRmsPx: ${poseFitRmsPx}, ephemerisRef: ${ephemerisRef}, PROVENANCE: ${PROVENANCE}, imagerNoradCatId: ${imagerNoradCatId}, imagerObjectId: ${imagerObjectId}, offNadirDeg: ${offNadirDeg}, sunElevationDeg: ${sunElevationDeg}, sunAzimuthDeg: ${sunAzimuthDeg}, imageEndTime: ${imageEndTime}, collectionId: ${collectionId}, colorMaps: ${colorMaps}}';
+    return 'GDI{ID: ${ID}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, imageTime: ${imageTime}, FILENAME: ${FILENAME}, FORMAT: ${FORMAT}, FILESIZE: ${FILESIZE}, checksumValue: ${checksumValue}, regionGeoJson: ${regionGeoJson}, regionText: ${regionText}, REGION: ${REGION}, regionType: ${regionType}, regionNdims: ${regionNdims}, regionSrid: ${regionSrid}, subjectId: ${subjectId}, NAME: ${NAME}, transactionId: ${transactionId}, TAGS: ${TAGS}, KEYWORDS: ${KEYWORDS}, NOTES: ${NOTES}, STREAMS: ${STREAMS}, previewUrl: ${previewUrl}, BOUNDS: ${BOUNDS}, FOOTPRINT: ${FOOTPRINT}, validFrom: ${validFrom}, validUntil: ${validUntil}, providerId: ${providerId}, providerName: ${providerName}, MODALITY: ${MODALITY}, ATTRIBUTION: ${ATTRIBUTION}, LICENSE: ${LICENSE}, licenseUrl: ${licenseUrl}, cloudCoverPct: ${cloudCoverPct}, groundSampleDistanceM: ${groundSampleDistanceM}, imageTimeUncertaintyS: ${imageTimeUncertaintyS}, epochSource: ${epochSource}, poseFitRmsPx: ${poseFitRmsPx}, ephemerisRef: ${ephemerisRef}, PROVENANCE: ${PROVENANCE}, imagerNoradCatId: ${imagerNoradCatId}, imagerObjectId: ${imagerObjectId}, offNadirDeg: ${offNadirDeg}, sunElevationDeg: ${sunElevationDeg}, sunAzimuthDeg: ${sunAzimuthDeg}, imageEndTime: ${imageEndTime}, collectionId: ${collectionId}, colorMaps: ${colorMaps}, productionTime: ${productionTime}}';
   }
 }
 
@@ -965,7 +969,7 @@ class GDIBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(47);
+    fbBuilder.startTable(48);
   }
 
   int addIdOffset(int? offset) {
@@ -1156,6 +1160,10 @@ class GDIBuilder {
     fbBuilder.addOffset(46, offset);
     return fbBuilder.offset;
   }
+  int addProductionTimeOffset(int? offset) {
+    fbBuilder.addOffset(47, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1210,6 +1218,7 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
   final String? _IMAGE_END_TIME;
   final String? _COLLECTION_ID;
   final List<GDIColorMapObjectBuilder>? _COLOR_MAPS;
+  final String? _PRODUCTION_TIME;
 
   GDIObjectBuilder({
     String? ID,
@@ -1290,6 +1299,8 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
     String? collectionId,
     List<GDIColorMapObjectBuilder>? COLOR_MAPS,
     List<GDIColorMapObjectBuilder>? colorMaps,
+    String? PRODUCTION_TIME,
+    String? productionTime,
   })
       : _ID = ID,
         _ID_SENSOR = idSensor ?? ID_SENSOR,
@@ -1337,7 +1348,8 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
         _SUN_AZIMUTH_DEG = sunAzimuthDeg ?? SUN_AZIMUTH_DEG,
         _IMAGE_END_TIME = imageEndTime ?? IMAGE_END_TIME,
         _COLLECTION_ID = collectionId ?? COLLECTION_ID,
-        _COLOR_MAPS = colorMaps ?? COLOR_MAPS;
+        _COLOR_MAPS = colorMaps ?? COLOR_MAPS,
+        _PRODUCTION_TIME = productionTime ?? PRODUCTION_TIME;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1406,7 +1418,9 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_COLLECTION_ID!);
     final int? COLOR_MAPSOffset = _COLOR_MAPS == null ? null
         : fbBuilder.writeList(_COLOR_MAPS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(47);
+    final int? PRODUCTION_TIMEOffset = _PRODUCTION_TIME == null ? null
+        : fbBuilder.writeString(_PRODUCTION_TIME!);
+    fbBuilder.startTable(48);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, ID_SENSOROffset);
     fbBuilder.addOffset(2, ORIG_SENSOR_IDOffset);
@@ -1454,6 +1468,7 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(44, IMAGE_END_TIMEOffset);
     fbBuilder.addOffset(45, COLLECTION_IDOffset);
     fbBuilder.addOffset(46, COLOR_MAPSOffset);
+    fbBuilder.addOffset(47, PRODUCTION_TIMEOffset);
     return fbBuilder.endTable();
   }
 

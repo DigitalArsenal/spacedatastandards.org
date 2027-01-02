@@ -124,5 +124,6 @@ class RecordTypeExtended private constructor() {
         const val VAS: UShort = 363u
         const val WLD: UShort = 364u
         const val PNT: UShort = 365u
+        const val ZNS: UShort = 366u
     }
 }

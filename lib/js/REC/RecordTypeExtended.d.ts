@@ -119,6 +119,7 @@ export declare enum RecordTypeExtended {
     BLT = 362,
     VAS = 363,
     WLD = 364,
-    PNT = 365
+    PNT = 365,
+    ZNS = 366
 }
 //# sourceMappingURL=RecordTypeExtended.d.ts.map

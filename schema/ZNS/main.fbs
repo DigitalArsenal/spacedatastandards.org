@@ -1,0 +1,149 @@
+// Hash: 5f8010537f3cb0d9c7672b1d5ff52a09dcfc443ef5acf5a14db831e377e72816
+// Version: 1.403.0
+// -----------------------------------END_HEADER
+include "../DTT/main.fbs";
+// Zonal Statistics (ZNS)
+//
+// Area-weighted statistics of one measured layer inside one boundary, for one
+// data time and one tile level. A pixel counts with the part of it that lies
+// inside the boundary (even-odd rule within a feature, edges straight in
+// longitude and latitude), weighted by the ground area of that part on WGS 84.
+//
+// A value is known only to its interval, so a mean or a percentile is a pair of
+// bounds. For a grid of true values the two bounds are equal.
+
+/// One histogram bin: one interval or class of the layer.
+table ZNSBin {
+  /// Lower bound, in UNITS. NaN on an open lower end, and on a class.
+  MIN_VALUE: double = nan;
+  /// Upper bound, in UNITS. NaN on an open upper end, and on a class.
+  MAX_VALUE: double = nan;
+  /// Whether MIN_VALUE itself falls in this bin.
+  MIN_INCLUSIVE: bool = true;
+  /// Whether MAX_VALUE itself falls in this bin.
+  MAX_INCLUSIVE: bool = false;
+  /// Publisher's class name, verbatim. A bin with a name and both bounds NaN is a class.
+  CLASS_NAME: string;
+  /// Source color, 0xRRGGBBAA. Meaningful only when COLOR_TABLE_ID is stated.
+  COLOR_RGBA: uint32;
+  /// Ground area in this bin, square meters.
+  AREA_M2: double = nan;
+  /// Pixels of this bin that lie at least partly inside the boundary.
+  PIXEL_COUNT: uint64;
+}
+
+/// One area-weighted percentile over AREA_VALUE_M2.
+table ZNSPercentile {
+  /// Percentile, 0 to 100.
+  PERCENT: double = nan;
+  /// Lower bound, in UNITS. NaN when that end is open.
+  LOWER: double = nan;
+  /// Upper bound, in UNITS. NaN when that end is open.
+  UPPER: double = nan;
+}
+
+/// Zonal Statistics. The five areas AREA_VALUE_M2, AREA_CLASS_M2,
+/// AREA_NO_DATA_M2, AREA_UNMATCHED_M2 and AREA_NOT_READ_M2 add up to
+/// AREA_BOUNDARY_M2.
+table ZNS {
+  /// Stable identifier of this result: layer, data time (when stated), boundary and level.
+  ID: string (required);
+  /// Stable identifier of the data provider.
+  PROVIDER_ID: string;
+  /// Source layer identifier, verbatim.
+  LAYER_ID: string (required);
+  /// Source layer title, verbatim.
+  LAYER_TITLE: string;
+  /// Date or time of the data, RFC 3339 UTC. Absent when the publisher gives the layer no date.
+  DATA_TIME: string;
+  /// Units of the values, verbatim. Absent means none stated.
+  UNITS: string;
+  /// $GDI ID of the record whose COLOR_MAPS decoded the pixels. Absent for true numeric grids.
+  COLOR_TABLE_ID: string;
+  /// Identifier of the boundary ($GJN feature ID). A changed outline takes a new ID.
+  BOUNDARY_ID: string (required);
+  /// Boundary display name.
+  BOUNDARY_NAME: string;
+  /// Tiling scheme of the tiles read.
+  TILING_SCHEME: dttTilingScheme;
+  /// Tile pyramid level.
+  LEVEL: uint32;
+  /// Square root of the mean whole-pixel ground area of the pixels lying at
+  /// least partly inside the boundary, meters.
+  PIXEL_SIZE_M: double = nan;
+  /// Tiles intersecting the boundary that were read.
+  TILES_READ: uint32;
+  /// Tiles intersecting the boundary that were not supplied.
+  TILES_MISSING: uint32;
+  /// Area of the whole boundary, square meters.
+  AREA_BOUNDARY_M2: double = nan;
+  /// Area holding a value (an interval or a number), square meters.
+  AREA_VALUE_M2: double = nan;
+  /// Area holding a class or flag with no numeric bounds, square meters.
+  AREA_CLASS_M2: double = nan;
+  /// Area marked no data or drawn transparent, square meters.
+  AREA_NO_DATA_M2: double = nan;
+  /// Area whose color is not in the color table, square meters.
+  AREA_UNMATCHED_M2: double = nan;
+  /// Area with no tile supplied, or outside the tiling scheme, square meters.
+  AREA_NOT_READ_M2: double = nan;
+  /// True when the color table draws some values transparent, as it does missing
+  /// data. AREA_NO_DATA_M2 may then hold such values, and the mean, percentiles,
+  /// extremes, bins and filter areas describe only the values drawn.
+  NO_DATA_MAY_HOLD_VALUES: bool = false;
+  /// Part of AREA_VALUE_M2 in intervals with no lower bound.
+  AREA_OPEN_BELOW_M2: double = nan;
+  /// Part of AREA_VALUE_M2 in intervals with no upper bound.
+  AREA_OPEN_ABOVE_M2: double = nan;
+  /// Lower bound of the area-weighted mean. NaN when any part of AREA_VALUE_M2
+  /// is in an open-ended interval, or AREA_VALUE_M2 is 0.
+  MEAN_LOWER: double = nan;
+  /// Upper bound of the area-weighted mean. NaN under the same conditions.
+  MEAN_UPPER: double = nan;
+  /// Lower bound of the median, by the rule of PERCENTILES. NaN when open or no value.
+  MEDIAN_LOWER: double = nan;
+  /// Upper bound of the median, by the rule of PERCENTILES. NaN when open or no value.
+  MEDIAN_UPPER: double = nan;
+  /// Lower bound of the lowest interval found. NaN when open or no value.
+  LOWEST_MIN_VALUE: double = nan;
+  /// Upper bound of the lowest interval found. NaN when no value.
+  LOWEST_MAX_VALUE: double = nan;
+  /// Lower bound of the highest interval found. NaN when no value.
+  HIGHEST_MIN_VALUE: double = nan;
+  /// Upper bound of the highest interval found. NaN when open or no value.
+  HIGHEST_MAX_VALUE: double = nan;
+  /// Ascending by PERCENT. A percentile is the smallest value present at or
+  /// below which at least PERCENT of AREA_VALUE_M2 lies. LOWER is taken over the
+  /// bins' lower bounds and UPPER over their upper bounds; NaN when that bound is open.
+  PERCENTILES: [ZNSPercentile];
+  /// Histogram in the publisher's order, or ascending for true numeric grids.
+  BINS: [ZNSBin];
+  /// Whether a filter was applied.
+  HAS_FILTER: bool = false;
+  /// Filter lower bound, in UNITS. NaN means unbounded below, except that with
+  /// both bounds NaN and FILTER_CLASSES not empty, no value matches, only classes.
+  FILTER_MIN_VALUE: double = nan;
+  /// Filter upper bound, in UNITS. NaN means unbounded above.
+  FILTER_MAX_VALUE: double = nan;
+  /// Whether FILTER_MIN_VALUE itself matches.
+  FILTER_MIN_INCLUSIVE: bool = true;
+  /// Whether FILTER_MAX_VALUE itself matches.
+  FILTER_MAX_INCLUSIVE: bool = false;
+  /// Publisher's class names that match the filter, verbatim, compared with
+  /// CLASS_NAME of the bins whose bounds are both NaN. Empty means no class matches.
+  FILTER_CLASSES: [string];
+  /// Area whose whole interval lies inside the filter, or whose class is in
+  /// FILTER_CLASSES, square meters.
+  AREA_FILTER_MATCH_M2: double = nan;
+  /// Area whose interval lies only partly inside the filter, square meters.
+  AREA_FILTER_PARTIAL_M2: double = nan;
+  /// Identifier of the module that computed the result.
+  MODULE_ID: string (required);
+  /// Version of that module.
+  MODULE_VERSION: string (required);
+  /// Time of computation, RFC 3339 UTC.
+  COMPUTED_AT: string;
+}
+
+root_type ZNS;
+file_identifier "$ZNS";

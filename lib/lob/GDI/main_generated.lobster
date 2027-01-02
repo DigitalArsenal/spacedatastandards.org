@@ -475,13 +475,17 @@ class GDI : flatbuffers.handle
         return GDIColorMap { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 96) + i * 4) }
     def COLOR_MAPS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 96)
+    /// When the producer made this data file, ISO 8601 UTC, as the source states it.
+    /// Not the time of acquisition, publication or catalog revision. Absent means not stated.
+    def PRODUCTION_TIME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 98)
 
 def GetRootAsGDI(buf:string): return GDI { buf, flatbuffers.indirect(buf, 0) }
 
 struct GDIBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(47)
+        b_.StartObject(48)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -623,6 +627,9 @@ struct GDIBuilder:
         return this
     def add_COLOR_MAPS(COLOR_MAPS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(46, COLOR_MAPS)
+        return this
+    def add_PRODUCTION_TIME(PRODUCTION_TIME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(47, PRODUCTION_TIME)
         return this
     def end():
         return b_.EndObject()

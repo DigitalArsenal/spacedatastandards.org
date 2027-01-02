@@ -809,7 +809,8 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SUN_AZIMUTH_DEG = 90,
     VT_IMAGE_END_TIME = 92,
     VT_COLLECTION_ID = 94,
-    VT_COLOR_MAPS = 96
+    VT_COLOR_MAPS = 96,
+    VT_PRODUCTION_TIME = 98
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -1006,6 +1007,11 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<GDIColorMap>> *COLOR_MAPS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<GDIColorMap>> *>(VT_COLOR_MAPS);
   }
+  /// When the producer made this data file, ISO 8601 UTC, as the source states it.
+  /// Not the time of acquisition, publication or catalog revision. Absent means not stated.
+  const ::flatbuffers::String *PRODUCTION_TIME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PRODUCTION_TIME);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1094,6 +1100,8 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_COLOR_MAPS) &&
            verifier.VerifyVector(COLOR_MAPS()) &&
            verifier.VerifyVectorOfTables(COLOR_MAPS()) &&
+           VerifyOffset(verifier, VT_PRODUCTION_TIME) &&
+           verifier.VerifyString(PRODUCTION_TIME()) &&
            verifier.EndTable();
   }
 };
@@ -1243,6 +1251,9 @@ struct GDIBuilder {
   void add_COLOR_MAPS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GDIColorMap>>> COLOR_MAPS) {
     fbb_.AddOffset(GDI::VT_COLOR_MAPS, COLOR_MAPS);
   }
+  void add_PRODUCTION_TIME(::flatbuffers::Offset<::flatbuffers::String> PRODUCTION_TIME) {
+    fbb_.AddOffset(GDI::VT_PRODUCTION_TIME, PRODUCTION_TIME);
+  }
   explicit GDIBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1302,13 +1313,15 @@ inline ::flatbuffers::Offset<GDI> CreateGDI(
     float SUN_AZIMUTH_DEG = std::numeric_limits<float>::quiet_NaN(),
     ::flatbuffers::Offset<::flatbuffers::String> IMAGE_END_TIME = 0,
     ::flatbuffers::Offset<::flatbuffers::String> COLLECTION_ID = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GDIColorMap>>> COLOR_MAPS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GDIColorMap>>> COLOR_MAPS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PRODUCTION_TIME = 0) {
   GDIBuilder builder_(_fbb);
   builder_.add_POSE_FIT_RMS_PX(POSE_FIT_RMS_PX);
   builder_.add_IMAGE_TIME_UNCERTAINTY_S(IMAGE_TIME_UNCERTAINTY_S);
   builder_.add_GROUND_SAMPLE_DISTANCE_M(GROUND_SAMPLE_DISTANCE_M);
   builder_.add_CLOUD_COVER_PCT(CLOUD_COVER_PCT);
   builder_.add_FILESIZE(FILESIZE);
+  builder_.add_PRODUCTION_TIME(PRODUCTION_TIME);
   builder_.add_COLOR_MAPS(COLOR_MAPS);
   builder_.add_COLLECTION_ID(COLLECTION_ID);
   builder_.add_IMAGE_END_TIME(IMAGE_END_TIME);
@@ -1402,7 +1415,8 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
     float SUN_AZIMUTH_DEG = std::numeric_limits<float>::quiet_NaN(),
     const char *IMAGE_END_TIME = nullptr,
     const char *COLLECTION_ID = nullptr,
-    const std::vector<::flatbuffers::Offset<GDIColorMap>> *COLOR_MAPS = nullptr) {
+    const std::vector<::flatbuffers::Offset<GDIColorMap>> *COLOR_MAPS = nullptr,
+    const char *PRODUCTION_TIME = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ID_SENSOR__ = ID_SENSOR ? _fbb.CreateString(ID_SENSOR) : 0;
   auto ORIG_SENSOR_ID__ = ORIG_SENSOR_ID ? _fbb.CreateString(ORIG_SENSOR_ID) : 0;
@@ -1434,6 +1448,7 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
   auto IMAGE_END_TIME__ = IMAGE_END_TIME ? _fbb.CreateString(IMAGE_END_TIME) : 0;
   auto COLLECTION_ID__ = COLLECTION_ID ? _fbb.CreateString(COLLECTION_ID) : 0;
   auto COLOR_MAPS__ = COLOR_MAPS ? _fbb.CreateVector<::flatbuffers::Offset<GDIColorMap>>(*COLOR_MAPS) : 0;
+  auto PRODUCTION_TIME__ = PRODUCTION_TIME ? _fbb.CreateString(PRODUCTION_TIME) : 0;
   return CreateGDI(
       _fbb,
       ID__,
@@ -1482,7 +1497,8 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
       SUN_AZIMUTH_DEG,
       IMAGE_END_TIME__,
       COLLECTION_ID__,
-      COLOR_MAPS__);
+      COLOR_MAPS__,
+      PRODUCTION_TIME__);
 }
 
 inline const GDI *GetGDI(const void *buf) {

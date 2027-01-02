@@ -486,22 +486,30 @@ class GDI extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// When the producer made this data file, ISO 8601 UTC, as the source states it.
+    /// Not the time of acquisition, publication or catalog revision. Absent means not stated.
+    public function getPRODUCTION_TIME()
+    {
+        $o = $this->__offset(98);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startGDI(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(47);
+        $builder->StartObject(48);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return GDI
      */
-    public static function createGDI(FlatBufferBuilder $builder, $ID, $ID_SENSOR, $ORIG_SENSOR_ID, $IMAGE_TIME, $FILENAME, $FORMAT, $FILESIZE, $CHECKSUM_VALUE, $REGION_GEO_JSON, $REGION_TEXT, $REGION, $REGION_TYPE, $REGION_NDIMS, $REGION_SRID, $SUBJECT_ID, $NAME, $TRANSACTION_ID, $TAGS, $KEYWORDS, $NOTES, $STREAMS, $PREVIEW_URL, $BOUNDS, $FOOTPRINT, $VALID_FROM, $VALID_UNTIL, $PROVIDER_ID, $PROVIDER_NAME, $MODALITY, $ATTRIBUTION, $LICENSE, $LICENSE_URL, $CLOUD_COVER_PCT, $GROUND_SAMPLE_DISTANCE_M, $IMAGE_TIME_UNCERTAINTY_S, $EPOCH_SOURCE, $POSE_FIT_RMS_PX, $EPHEMERIS_REF, $PROVENANCE, $IMAGER_NORAD_CAT_ID, $IMAGER_OBJECT_ID, $OFF_NADIR_DEG, $SUN_ELEVATION_DEG, $SUN_AZIMUTH_DEG, $IMAGE_END_TIME, $COLLECTION_ID, $COLOR_MAPS)
+    public static function createGDI(FlatBufferBuilder $builder, $ID, $ID_SENSOR, $ORIG_SENSOR_ID, $IMAGE_TIME, $FILENAME, $FORMAT, $FILESIZE, $CHECKSUM_VALUE, $REGION_GEO_JSON, $REGION_TEXT, $REGION, $REGION_TYPE, $REGION_NDIMS, $REGION_SRID, $SUBJECT_ID, $NAME, $TRANSACTION_ID, $TAGS, $KEYWORDS, $NOTES, $STREAMS, $PREVIEW_URL, $BOUNDS, $FOOTPRINT, $VALID_FROM, $VALID_UNTIL, $PROVIDER_ID, $PROVIDER_NAME, $MODALITY, $ATTRIBUTION, $LICENSE, $LICENSE_URL, $CLOUD_COVER_PCT, $GROUND_SAMPLE_DISTANCE_M, $IMAGE_TIME_UNCERTAINTY_S, $EPOCH_SOURCE, $POSE_FIT_RMS_PX, $EPHEMERIS_REF, $PROVENANCE, $IMAGER_NORAD_CAT_ID, $IMAGER_OBJECT_ID, $OFF_NADIR_DEG, $SUN_ELEVATION_DEG, $SUN_AZIMUTH_DEG, $IMAGE_END_TIME, $COLLECTION_ID, $COLOR_MAPS, $PRODUCTION_TIME)
     {
-        $builder->startObject(47);
+        $builder->startObject(48);
         self::addID($builder, $ID);
         self::addID_SENSOR($builder, $ID_SENSOR);
         self::addORIG_SENSOR_ID($builder, $ORIG_SENSOR_ID);
@@ -549,6 +557,7 @@ class GDI extends Table
         self::addIMAGE_END_TIME($builder, $IMAGE_END_TIME);
         self::addCOLLECTION_ID($builder, $COLLECTION_ID);
         self::addCOLOR_MAPS($builder, $COLOR_MAPS);
+        self::addPRODUCTION_TIME($builder, $PRODUCTION_TIME);
         $o = $builder->endObject();
         return $o;
     }
@@ -1141,6 +1150,16 @@ class GDI extends Table
     public static function startCOLOR_MAPSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPRODUCTION_TIME(FlatBufferBuilder $builder, $PRODUCTION_TIME)
+    {
+        $builder->addOffsetX(47, $PRODUCTION_TIME, 0);
     }
 
     /**

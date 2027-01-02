@@ -364,6 +364,7 @@ import WXF.main_generated
 import XMT.main_generated
 import XRC.main_generated
 import XTC.main_generated
+import ZNS.main_generated
 
 // Field-encryption format 3: encrypts or decrypts every (encrypted) field
 // instance of a buffer exactly as the C++ walker
@@ -1136,6 +1137,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_VAS = 363
     RecordTypeExtended_WLD = 364
     RecordTypeExtended_PNT = 365
+    RecordTypeExtended_ZNS = 366
 
 class Record
 

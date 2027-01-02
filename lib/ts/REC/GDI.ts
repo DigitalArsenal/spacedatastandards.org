@@ -503,8 +503,19 @@ colorMapsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * When the producer made this data file, ISO 8601 UTC, as the source states it.
+ * Not the time of acquisition, publication or catalog revision. Absent means not stated.
+ */
+PRODUCTION_TIME():string|null
+PRODUCTION_TIME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PRODUCTION_TIME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 98);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startGDI(builder:flatbuffers.Builder) {
-  builder.startObject(47);
+  builder.startObject(48);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -755,6 +766,10 @@ static startColorMapsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addProductionTime(builder:flatbuffers.Builder, PRODUCTION_TIMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(47, PRODUCTION_TIMEOffset, 0);
+}
+
 static endGDI(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -817,7 +832,8 @@ unpack(): GDIT {
     this.SUN_AZIMUTH_DEG(),
     this.IMAGE_END_TIME(),
     this.COLLECTION_ID(),
-    this.bb!.createObjList<GDIColorMap, GDIColorMapT>(this.COLOR_MAPS.bind(this), this.colorMapsLength())
+    this.bb!.createObjList<GDIColorMap, GDIColorMapT>(this.COLOR_MAPS.bind(this), this.colorMapsLength()),
+    this.PRODUCTION_TIME()
   );
 }
 
@@ -870,6 +886,7 @@ unpackTo(_o: GDIT): void {
   _o.IMAGE_END_TIME = this.IMAGE_END_TIME();
   _o.COLLECTION_ID = this.COLLECTION_ID();
   _o.COLOR_MAPS = this.bb!.createObjList<GDIColorMap, GDIColorMapT>(this.COLOR_MAPS.bind(this), this.colorMapsLength());
+  _o.PRODUCTION_TIME = this.PRODUCTION_TIME();
 }
 }
 
@@ -921,7 +938,8 @@ constructor(
   public SUN_AZIMUTH_DEG: number = NaN,
   public IMAGE_END_TIME: string|Uint8Array|null = null,
   public COLLECTION_ID: string|Uint8Array|null = null,
-  public COLOR_MAPS: (GDIColorMapT)[] = []
+  public COLOR_MAPS: (GDIColorMapT)[] = [],
+  public PRODUCTION_TIME: string|Uint8Array|null = null
 ){}
 
 
@@ -959,6 +977,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const IMAGE_END_TIME = (this.IMAGE_END_TIME !== null ? builder.createString(this.IMAGE_END_TIME!) : 0);
   const COLLECTION_ID = (this.COLLECTION_ID !== null ? builder.createString(this.COLLECTION_ID!) : 0);
   const COLOR_MAPS = GDI.createColorMapsVector(builder, builder.createObjectOffsetList(this.COLOR_MAPS));
+  const PRODUCTION_TIME = (this.PRODUCTION_TIME !== null ? builder.createString(this.PRODUCTION_TIME!) : 0);
 
   GDI.startGDI(builder);
   GDI.addId(builder, ID);
@@ -1008,6 +1027,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   GDI.addImageEndTime(builder, IMAGE_END_TIME);
   GDI.addCollectionId(builder, COLLECTION_ID);
   GDI.addColorMaps(builder, COLOR_MAPS);
+  GDI.addProductionTime(builder, PRODUCTION_TIME);
 
   return GDI.endGDI(builder);
 }

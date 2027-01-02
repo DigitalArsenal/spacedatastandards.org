@@ -4579,7 +4579,7 @@
     },
     "RecordTypeExtended" : {
       "type" : "string",
-      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA", "CMP", "STD", "WXA", "MLS", "XRC", "DSR", "SSG", "WSH", "CAR", "SPC", "SUE", "MSR", "PLN", "MLC", "CTE", "SPE", "SSR", "TLN", "CSA", "ADJ", "DVA", "OPS", "ORD", "WRS", "OGR", "OXC", "PFT", "PVD", "PVS", "FET", "LCV", "VWK", "FIR", "SVC", "BLT", "VAS", "WLD", "PNT"]
+      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA", "CMP", "STD", "WXA", "MLS", "XRC", "DSR", "SSG", "WSH", "CAR", "SPC", "SUE", "MSR", "PLN", "MLC", "CTE", "SPE", "SSR", "TLN", "CSA", "ADJ", "DVA", "OPS", "ORD", "WRS", "OGR", "OXC", "PFT", "PVD", "PVS", "FET", "LCV", "VWK", "FIR", "SVC", "BLT", "VAS", "WLD", "PNT", "ZNS"]
     },
     "ABA" : {
       "type" : "object",
@@ -44131,6 +44131,10 @@
         "COLOR_MAPS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/GDIColorMap"},
                 "description" : "The publisher's color tables for the pixels of this product. Empty means not stated."
+              },
+        "PRODUCTION_TIME" : {
+                "type" : "string",
+                "description" : "When the producer made this data file, ISO 8601 UTC, as the source states it.\nNot the time of acquisition, publication or catalog revision. Absent means not stated."
               }
       },
       "additionalProperties" : false
@@ -94376,6 +94380,248 @@
                 "description" : "Child space systems (hierarchical structure)"
               }
       },
+      "additionalProperties" : false
+    },
+    "ZNSBin" : {
+      "type" : "object",
+      "description" : "One histogram bin: one interval or class of the layer.",
+      "properties" : {
+        "MIN_VALUE" : {
+                "type" : "number",
+                "description" : "Lower bound, in UNITS. NaN on an open lower end, and on a class."
+              },
+        "MAX_VALUE" : {
+                "type" : "number",
+                "description" : "Upper bound, in UNITS. NaN on an open upper end, and on a class."
+              },
+        "MIN_INCLUSIVE" : {
+                "type" : "boolean",
+                "description" : "Whether MIN_VALUE itself falls in this bin."
+              },
+        "MAX_INCLUSIVE" : {
+                "type" : "boolean",
+                "description" : "Whether MAX_VALUE itself falls in this bin."
+              },
+        "CLASS_NAME" : {
+                "type" : "string",
+                "description" : "Publisher's class name, verbatim. A bin with a name and both bounds NaN is a class."
+              },
+        "COLOR_RGBA" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Source color, 0xRRGGBBAA. Meaningful only when COLOR_TABLE_ID is stated."
+              },
+        "AREA_M2" : {
+                "type" : "number",
+                "description" : "Ground area in this bin, square meters."
+              },
+        "PIXEL_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Pixels of this bin that lie at least partly inside the boundary."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ZNSPercentile" : {
+      "type" : "object",
+      "description" : "One area-weighted percentile over AREA_VALUE_M2.",
+      "properties" : {
+        "PERCENT" : {
+                "type" : "number",
+                "description" : "Percentile, 0 to 100."
+              },
+        "LOWER" : {
+                "type" : "number",
+                "description" : "Lower bound, in UNITS. NaN when that end is open."
+              },
+        "UPPER" : {
+                "type" : "number",
+                "description" : "Upper bound, in UNITS. NaN when that end is open."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ZNS" : {
+      "type" : "object",
+      "description" : "Zonal Statistics. The five areas AREA_VALUE_M2, AREA_CLASS_M2,\nAREA_NO_DATA_M2, AREA_UNMATCHED_M2 and AREA_NOT_READ_M2 add up to\nAREA_BOUNDARY_M2.",
+      "properties" : {
+        "ID" : {
+                "type" : "string",
+                "description" : "Stable identifier of this result: layer, data time (when stated), boundary and level."
+              },
+        "PROVIDER_ID" : {
+                "type" : "string",
+                "description" : "Stable identifier of the data provider."
+              },
+        "LAYER_ID" : {
+                "type" : "string",
+                "description" : "Source layer identifier, verbatim."
+              },
+        "LAYER_TITLE" : {
+                "type" : "string",
+                "description" : "Source layer title, verbatim."
+              },
+        "DATA_TIME" : {
+                "type" : "string",
+                "description" : "Date or time of the data, RFC 3339 UTC. Absent when the publisher gives the layer no date."
+              },
+        "UNITS" : {
+                "type" : "string",
+                "description" : "Units of the values, verbatim. Absent means none stated."
+              },
+        "COLOR_TABLE_ID" : {
+                "type" : "string",
+                "description" : "$GDI ID of the record whose COLOR_MAPS decoded the pixels. Absent for true numeric grids."
+              },
+        "BOUNDARY_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the boundary ($GJN feature ID). A changed outline takes a new ID."
+              },
+        "BOUNDARY_NAME" : {
+                "type" : "string",
+                "description" : "Boundary display name."
+              },
+        "TILING_SCHEME" : {
+                "$ref" : "#/definitions/dttTilingScheme",
+                "description" : "Tiling scheme of the tiles read."
+              },
+        "LEVEL" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Tile pyramid level."
+              },
+        "PIXEL_SIZE_M" : {
+                "type" : "number",
+                "description" : "Square root of the mean whole-pixel ground area of the pixels lying at\nleast partly inside the boundary, meters."
+              },
+        "TILES_READ" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Tiles intersecting the boundary that were read."
+              },
+        "TILES_MISSING" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Tiles intersecting the boundary that were not supplied."
+              },
+        "AREA_BOUNDARY_M2" : {
+                "type" : "number",
+                "description" : "Area of the whole boundary, square meters."
+              },
+        "AREA_VALUE_M2" : {
+                "type" : "number",
+                "description" : "Area holding a value (an interval or a number), square meters."
+              },
+        "AREA_CLASS_M2" : {
+                "type" : "number",
+                "description" : "Area holding a class or flag with no numeric bounds, square meters."
+              },
+        "AREA_NO_DATA_M2" : {
+                "type" : "number",
+                "description" : "Area marked no data or drawn transparent, square meters."
+              },
+        "AREA_UNMATCHED_M2" : {
+                "type" : "number",
+                "description" : "Area whose color is not in the color table, square meters."
+              },
+        "AREA_NOT_READ_M2" : {
+                "type" : "number",
+                "description" : "Area with no tile supplied, or outside the tiling scheme, square meters."
+              },
+        "NO_DATA_MAY_HOLD_VALUES" : {
+                "type" : "boolean",
+                "description" : "True when the color table draws some values transparent, as it does missing\ndata. AREA_NO_DATA_M2 may then hold such values, and the mean, percentiles,\nextremes, bins and filter areas describe only the values drawn."
+              },
+        "AREA_OPEN_BELOW_M2" : {
+                "type" : "number",
+                "description" : "Part of AREA_VALUE_M2 in intervals with no lower bound."
+              },
+        "AREA_OPEN_ABOVE_M2" : {
+                "type" : "number",
+                "description" : "Part of AREA_VALUE_M2 in intervals with no upper bound."
+              },
+        "MEAN_LOWER" : {
+                "type" : "number",
+                "description" : "Lower bound of the area-weighted mean. NaN when any part of AREA_VALUE_M2\nis in an open-ended interval, or AREA_VALUE_M2 is 0."
+              },
+        "MEAN_UPPER" : {
+                "type" : "number",
+                "description" : "Upper bound of the area-weighted mean. NaN under the same conditions."
+              },
+        "MEDIAN_LOWER" : {
+                "type" : "number",
+                "description" : "Lower bound of the median, by the rule of PERCENTILES. NaN when open or no value."
+              },
+        "MEDIAN_UPPER" : {
+                "type" : "number",
+                "description" : "Upper bound of the median, by the rule of PERCENTILES. NaN when open or no value."
+              },
+        "LOWEST_MIN_VALUE" : {
+                "type" : "number",
+                "description" : "Lower bound of the lowest interval found. NaN when open or no value."
+              },
+        "LOWEST_MAX_VALUE" : {
+                "type" : "number",
+                "description" : "Upper bound of the lowest interval found. NaN when no value."
+              },
+        "HIGHEST_MIN_VALUE" : {
+                "type" : "number",
+                "description" : "Lower bound of the highest interval found. NaN when no value."
+              },
+        "HIGHEST_MAX_VALUE" : {
+                "type" : "number",
+                "description" : "Upper bound of the highest interval found. NaN when open or no value."
+              },
+        "PERCENTILES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ZNSPercentile"},
+                "description" : "Ascending by PERCENT. A percentile is the smallest value present at or\nbelow which at least PERCENT of AREA_VALUE_M2 lies. LOWER is taken over the\nbins' lower bounds and UPPER over their upper bounds; NaN when that bound is open."
+              },
+        "BINS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ZNSBin"},
+                "description" : "Histogram in the publisher's order, or ascending for true numeric grids."
+              },
+        "HAS_FILTER" : {
+                "type" : "boolean",
+                "description" : "Whether a filter was applied."
+              },
+        "FILTER_MIN_VALUE" : {
+                "type" : "number",
+                "description" : "Filter lower bound, in UNITS. NaN means unbounded below, except that with\nboth bounds NaN and FILTER_CLASSES not empty, no value matches, only classes."
+              },
+        "FILTER_MAX_VALUE" : {
+                "type" : "number",
+                "description" : "Filter upper bound, in UNITS. NaN means unbounded above."
+              },
+        "FILTER_MIN_INCLUSIVE" : {
+                "type" : "boolean",
+                "description" : "Whether FILTER_MIN_VALUE itself matches."
+              },
+        "FILTER_MAX_INCLUSIVE" : {
+                "type" : "boolean",
+                "description" : "Whether FILTER_MAX_VALUE itself matches."
+              },
+        "FILTER_CLASSES" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Publisher's class names that match the filter, verbatim, compared with\nCLASS_NAME of the bins whose bounds are both NaN. Empty means no class matches."
+              },
+        "AREA_FILTER_MATCH_M2" : {
+                "type" : "number",
+                "description" : "Area whose whole interval lies inside the filter, or whose class is in\nFILTER_CLASSES, square meters."
+              },
+        "AREA_FILTER_PARTIAL_M2" : {
+                "type" : "number",
+                "description" : "Area whose interval lies only partly inside the filter, square meters."
+              },
+        "MODULE_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the module that computed the result."
+              },
+        "MODULE_VERSION" : {
+                "type" : "string",
+                "description" : "Version of that module."
+              },
+        "COMPUTED_AT" : {
+                "type" : "string",
+                "description" : "Time of computation, RFC 3339 UTC."
+              }
+      },
+      "required" : ["ID", "LAYER_ID", "BOUNDARY_ID", "MODULE_ID", "MODULE_VERSION"],
       "additionalProperties" : false
     },
     "Record" : {

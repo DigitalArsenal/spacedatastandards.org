@@ -1,5 +1,5 @@
-// Hash: 3e7f977fa3786b6f56a81e707142f4f8b4991792dae55210ebd805b1ecc7934d
-// Version: 0.0.7
+// Hash: 9a945795cc11dbb211a4a257a996bd64b0d84d5c9dea47b3b20ac59800bb0e76
+// Version: 0.0.8
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 
@@ -254,6 +254,9 @@ table GDI {
   COLLECTION_ID:string;
   /// The publisher's color tables for the pixels of this product. Empty means not stated.
   COLOR_MAPS:[GDIColorMap];
+  /// When the producer made this data file, ISO 8601 UTC, as the source states it.
+  /// Not the time of acquisition, publication or catalog revision. Absent means not stated.
+  PRODUCTION_TIME:string;
 }
 
 root_type GDI;

@@ -46442,7 +46442,8 @@
         "BLT",
         "VAS",
         "WLD",
-        "PNT"
+        "PNT",
+        "ZNS"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ushort",
@@ -46776,6 +46777,9 @@
         },
         "PNT": {
           "value": 365
+        },
+        "ZNS": {
+          "value": 366
         }
       }
     },
@@ -128064,6 +128068,11 @@
           },
           "description": "The publisher's color tables for the pixels of this product. Empty means not stated.",
           "x-flatbuffer-type": "[GDIColorMap]"
+        },
+        "PRODUCTION_TIME": {
+          "type": "string",
+          "description": "When the producer made this data file, ISO 8601 UTC, as the source states it.\nNot the time of acquisition, publication or catalog revision. Absent means not stated.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -221467,6 +221476,397 @@
       },
       "additionalProperties": false
     },
+    "ZNSBin": {
+      "type": "object",
+      "description": "One histogram bin: one interval or class of the layer.",
+      "properties": {
+        "MIN_VALUE": {
+          "type": "number",
+          "description": "Lower bound, in UNITS. NaN on an open lower end, and on a class.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_VALUE": {
+          "type": "number",
+          "description": "Upper bound, in UNITS. NaN on an open upper end, and on a class.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MIN_INCLUSIVE": {
+          "type": "boolean",
+          "description": "Whether MIN_VALUE itself falls in this bin.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "MAX_INCLUSIVE": {
+          "type": "boolean",
+          "description": "Whether MAX_VALUE itself falls in this bin.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "CLASS_NAME": {
+          "type": "string",
+          "description": "Publisher's class name, verbatim. A bin with a name and both bounds NaN is a class.",
+          "x-flatbuffer-type": "string"
+        },
+        "COLOR_RGBA": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Source color, 0xRRGGBBAA. Meaningful only when COLOR_TABLE_ID is stated.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "AREA_M2": {
+          "type": "number",
+          "description": "Ground area in this bin, square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PIXEL_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Pixels of this bin that lie at least partly inside the boundary.",
+          "x-flatbuffer-type": "uint64"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ZNSPercentile": {
+      "type": "object",
+      "description": "One area-weighted percentile over AREA_VALUE_M2.",
+      "properties": {
+        "PERCENT": {
+          "type": "number",
+          "description": "Percentile, 0 to 100.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LOWER": {
+          "type": "number",
+          "description": "Lower bound, in UNITS. NaN when that end is open.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "UPPER": {
+          "type": "number",
+          "description": "Upper bound, in UNITS. NaN when that end is open.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ZNS": {
+      "type": "object",
+      "description": "Zonal Statistics. The five areas AREA_VALUE_M2, AREA_CLASS_M2,\nAREA_NO_DATA_M2, AREA_UNMATCHED_M2 and AREA_NOT_READ_M2 add up to\nAREA_BOUNDARY_M2.",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Stable identifier of this result: layer, data time (when stated), boundary and level.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PROVIDER_ID": {
+          "type": "string",
+          "description": "Stable identifier of the data provider.",
+          "x-flatbuffer-type": "string"
+        },
+        "LAYER_ID": {
+          "type": "string",
+          "description": "Source layer identifier, verbatim.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "LAYER_TITLE": {
+          "type": "string",
+          "description": "Source layer title, verbatim.",
+          "x-flatbuffer-type": "string"
+        },
+        "DATA_TIME": {
+          "type": "string",
+          "description": "Date or time of the data, RFC 3339 UTC. Absent when the publisher gives the layer no date.",
+          "x-flatbuffer-type": "string"
+        },
+        "UNITS": {
+          "type": "string",
+          "description": "Units of the values, verbatim. Absent means none stated.",
+          "x-flatbuffer-type": "string"
+        },
+        "COLOR_TABLE_ID": {
+          "type": "string",
+          "description": "$GDI ID of the record whose COLOR_MAPS decoded the pixels. Absent for true numeric grids.",
+          "x-flatbuffer-type": "string"
+        },
+        "BOUNDARY_ID": {
+          "type": "string",
+          "description": "Identifier of the boundary ($GJN feature ID). A changed outline takes a new ID.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "BOUNDARY_NAME": {
+          "type": "string",
+          "description": "Boundary display name.",
+          "x-flatbuffer-type": "string"
+        },
+        "TILING_SCHEME": {
+          "$ref": "#/definitions/dttTilingScheme",
+          "description": "Tiling scheme of the tiles read.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "The scheme this tile is addressed in is not stated. Ordinal 0 so an unset field can never be read as a real scheme."
+            },
+            "GEOGRAPHIC_WGS84": {
+              "value": 1,
+              "description": "Equirectangular geographic scheme on WGS 84, two root tiles at level 0 covering [-180,0] and [0,180] degrees of longitude."
+            },
+            "GEOGRAPHIC_SINGLE_ROOT": {
+              "value": 2,
+              "description": "Single-root equirectangular geographic scheme, one root tile at level 0."
+            },
+            "WEB_MERCATOR": {
+              "value": 3,
+              "description": "Spherical Mercator scheme, one square root tile at level 0."
+            },
+            "CUSTOM": {
+              "value": 4,
+              "description": "A scheme this enum does not model; the publisher states it out of band and the tile is not addressable by a consumer that does not know it."
+            },
+            "GEOGRAPHIC_TWO_ROOT_BODY": {
+              "value": 5,
+              "description": "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+            },
+            "POLAR_STEREOGRAPHIC_BODY": {
+              "value": 6,
+              "description": "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
+            }
+          }
+        },
+        "LEVEL": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Tile pyramid level.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "PIXEL_SIZE_M": {
+          "type": "number",
+          "description": "Square root of the mean whole-pixel ground area of the pixels lying at\nleast partly inside the boundary, meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TILES_READ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Tiles intersecting the boundary that were read.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "TILES_MISSING": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Tiles intersecting the boundary that were not supplied.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "AREA_BOUNDARY_M2": {
+          "type": "number",
+          "description": "Area of the whole boundary, square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AREA_VALUE_M2": {
+          "type": "number",
+          "description": "Area holding a value (an interval or a number), square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AREA_CLASS_M2": {
+          "type": "number",
+          "description": "Area holding a class or flag with no numeric bounds, square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AREA_NO_DATA_M2": {
+          "type": "number",
+          "description": "Area marked no data or drawn transparent, square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AREA_UNMATCHED_M2": {
+          "type": "number",
+          "description": "Area whose color is not in the color table, square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AREA_NOT_READ_M2": {
+          "type": "number",
+          "description": "Area with no tile supplied, or outside the tiling scheme, square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NO_DATA_MAY_HOLD_VALUES": {
+          "type": "boolean",
+          "description": "True when the color table draws some values transparent, as it does missing\ndata. AREA_NO_DATA_M2 may then hold such values, and the mean, percentiles,\nextremes, bins and filter areas describe only the values drawn.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "AREA_OPEN_BELOW_M2": {
+          "type": "number",
+          "description": "Part of AREA_VALUE_M2 in intervals with no lower bound.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AREA_OPEN_ABOVE_M2": {
+          "type": "number",
+          "description": "Part of AREA_VALUE_M2 in intervals with no upper bound.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MEAN_LOWER": {
+          "type": "number",
+          "description": "Lower bound of the area-weighted mean. NaN when any part of AREA_VALUE_M2\nis in an open-ended interval, or AREA_VALUE_M2 is 0.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MEAN_UPPER": {
+          "type": "number",
+          "description": "Upper bound of the area-weighted mean. NaN under the same conditions.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MEDIAN_LOWER": {
+          "type": "number",
+          "description": "Lower bound of the median, by the rule of PERCENTILES. NaN when open or no value.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MEDIAN_UPPER": {
+          "type": "number",
+          "description": "Upper bound of the median, by the rule of PERCENTILES. NaN when open or no value.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LOWEST_MIN_VALUE": {
+          "type": "number",
+          "description": "Lower bound of the lowest interval found. NaN when open or no value.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LOWEST_MAX_VALUE": {
+          "type": "number",
+          "description": "Upper bound of the lowest interval found. NaN when no value.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HIGHEST_MIN_VALUE": {
+          "type": "number",
+          "description": "Lower bound of the highest interval found. NaN when no value.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HIGHEST_MAX_VALUE": {
+          "type": "number",
+          "description": "Upper bound of the highest interval found. NaN when open or no value.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PERCENTILES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ZNSPercentile"
+          },
+          "description": "Ascending by PERCENT. A percentile is the smallest value present at or\nbelow which at least PERCENT of AREA_VALUE_M2 lies. LOWER is taken over the\nbins' lower bounds and UPPER over their upper bounds; NaN when that bound is open.",
+          "x-flatbuffer-type": "[ZNSPercentile]"
+        },
+        "BINS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ZNSBin"
+          },
+          "description": "Histogram in the publisher's order, or ascending for true numeric grids.",
+          "x-flatbuffer-type": "[ZNSBin]"
+        },
+        "HAS_FILTER": {
+          "type": "boolean",
+          "description": "Whether a filter was applied.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "FILTER_MIN_VALUE": {
+          "type": "number",
+          "description": "Filter lower bound, in UNITS. NaN means unbounded below, except that with\nboth bounds NaN and FILTER_CLASSES not empty, no value matches, only classes.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FILTER_MAX_VALUE": {
+          "type": "number",
+          "description": "Filter upper bound, in UNITS. NaN means unbounded above.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FILTER_MIN_INCLUSIVE": {
+          "type": "boolean",
+          "description": "Whether FILTER_MIN_VALUE itself matches.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "FILTER_MAX_INCLUSIVE": {
+          "type": "boolean",
+          "description": "Whether FILTER_MAX_VALUE itself matches.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "FILTER_CLASSES": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Publisher's class names that match the filter, verbatim, compared with\nCLASS_NAME of the bins whose bounds are both NaN. Empty means no class matches.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "AREA_FILTER_MATCH_M2": {
+          "type": "number",
+          "description": "Area whose whole interval lies inside the filter, or whose class is in\nFILTER_CLASSES, square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AREA_FILTER_PARTIAL_M2": {
+          "type": "number",
+          "description": "Area whose interval lies only partly inside the filter, square meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MODULE_ID": {
+          "type": "string",
+          "description": "Identifier of the module that computed the result.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "MODULE_VERSION": {
+          "type": "string",
+          "description": "Version of that module.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "COMPUTED_AT": {
+          "type": "string",
+          "description": "Time of computation, RFC 3339 UTC.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "ID",
+        "LAYER_ID",
+        "BOUNDARY_ID",
+        "MODULE_ID",
+        "MODULE_VERSION"
+      ],
+      "additionalProperties": false
+    },
     "Record": {
       "type": "object",
       "description": "Individual record wrapper for any standard type.\nA record is carried in one of two forms, never both:\n- BY ITS OWN BYTES, for any standard, narrow or wide: EXTENDED_VALUE holds\nthe record's root FlatBuffer exactly as written (file identifier at\nbytes 4-7, no size prefix, never re-encoded), standard holds its code,\nEXTENDED_TYPE is its RecordTypeExtended ordinal when the standard is wide\nand NONE when it is a union RecordType member, and value is NONE. A wide\nstandard has only this form. A record that any record cites by CID\n(XRCArtifact) is carried only in this form.\n- IN THE UNION, for a union RecordType member that nothing cites by CID:\nvalue holds it as a table of this buffer; EXTENDED_VALUE is absent.\nA reader checks a record with a non-empty EXTENDED_VALUE as follows, and\nrefuses it if any check fails: value is NONE; bytes 4-7 are \"$\" + standard;\nEXTENDED_TYPE is RecordTypeExtended[standard] for a wide standard and NONE\nfor any other. Its CID is CIDv1, raw codec (0x55), sha2-256, over the\nEXTENDED_VALUE bytes as stored. It matches an XRCArtifact whose CID and\nSTANDARD are equal. A reader never hashes or re-encodes a union value to\nmatch a CID. A cited CID with no matching record is unchecked.",
@@ -222585,6 +222985,9 @@
             },
             "PNT": {
               "value": 365
+            },
+            "ZNS": {
+              "value": 366
             }
           },
           "x-flatbuffer-default": "NONE"

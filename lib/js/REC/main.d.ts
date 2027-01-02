@@ -2946,5 +2946,8 @@ export * from './XRCStep.js';
 export * from './xrcStepKind.js';
 export * from './XTC.js';
 export * from './XTCHeader.js';
+export * from './ZNS.js';
+export * from './ZNSBin.js';
+export * from './ZNSPercentile.js';
 export * from './zonalHarmonic.js';
 //# sourceMappingURL=main.d.ts.map

@@ -1776,6 +1776,7 @@ impl<'a> GDI<'a> {
     pub const VT_IMAGE_END_TIME: ::flatbuffers::VOffsetT = 92;
     pub const VT_COLLECTION_ID: ::flatbuffers::VOffsetT = 94;
     pub const VT_COLOR_MAPS: ::flatbuffers::VOffsetT = 96;
+    pub const VT_PRODUCTION_TIME: ::flatbuffers::VOffsetT = 98;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1793,6 +1794,7 @@ impl<'a> GDI<'a> {
         builder.add_GROUND_SAMPLE_DISTANCE_M(args.GROUND_SAMPLE_DISTANCE_M);
         builder.add_CLOUD_COVER_PCT(args.CLOUD_COVER_PCT);
         builder.add_FILESIZE(args.FILESIZE);
+        if let Some(x) = args.PRODUCTION_TIME { builder.add_PRODUCTION_TIME(x); }
         if let Some(x) = args.COLOR_MAPS { builder.add_COLOR_MAPS(x); }
         if let Some(x) = args.COLLECTION_ID { builder.add_COLLECTION_ID(x); }
         if let Some(x) = args.IMAGE_END_TIME { builder.add_IMAGE_END_TIME(x); }
@@ -1952,6 +1954,9 @@ impl<'a> GDI<'a> {
         let COLOR_MAPS = self.COLOR_MAPS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let PRODUCTION_TIME = self.PRODUCTION_TIME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         GDIT {
             ID,
             ID_SENSOR,
@@ -2000,6 +2005,7 @@ impl<'a> GDI<'a> {
             IMAGE_END_TIME,
             COLLECTION_ID,
             COLOR_MAPS,
+            PRODUCTION_TIME,
         }
     }
 
@@ -2432,6 +2438,16 @@ impl<'a> GDI<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GDIColorMap>>>>(GDI::VT_COLOR_MAPS, None)}
     }
+
+    /// When the producer made this data file, ISO 8601 UTC, as the source states it.
+    /// Not the time of acquisition, publication or catalog revision. Absent means not stated.
+    #[inline]
+    pub fn PRODUCTION_TIME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDI::VT_PRODUCTION_TIME, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for GDI<'_> {
@@ -2487,6 +2503,7 @@ impl ::flatbuffers::Verifiable for GDI<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("IMAGE_END_TIME", Self::VT_IMAGE_END_TIME, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("COLLECTION_ID", Self::VT_COLLECTION_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<GDIColorMap>>>>("COLOR_MAPS", Self::VT_COLOR_MAPS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PRODUCTION_TIME", Self::VT_PRODUCTION_TIME, false)?
             .finish();
         Ok(())
     }
@@ -2540,6 +2557,7 @@ pub struct GDIArgs<'a> {
     pub IMAGE_END_TIME: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub COLLECTION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub COLOR_MAPS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GDIColorMap<'a>>>>>,
+    pub PRODUCTION_TIME: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for GDIArgs<'a> {
@@ -2593,6 +2611,7 @@ impl<'a> Default for GDIArgs<'a> {
             IMAGE_END_TIME: None,
             COLLECTION_ID: None,
             COLOR_MAPS: None,
+            PRODUCTION_TIME: None,
         }
     }
 }
@@ -2839,6 +2858,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GDIBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PRODUCTION_TIME(&mut self, PRODUCTION_TIME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDI::VT_PRODUCTION_TIME, PRODUCTION_TIME);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GDIBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         GDIBuilder {
@@ -2904,6 +2928,7 @@ impl ::core::fmt::Debug for GDI<'_> {
         ds.field("IMAGE_END_TIME", &self.IMAGE_END_TIME());
         ds.field("COLLECTION_ID", &self.COLLECTION_ID());
         ds.field("COLOR_MAPS", &self.COLOR_MAPS());
+        ds.field("PRODUCTION_TIME", &self.PRODUCTION_TIME());
         ds.finish()
     }
 }
@@ -2958,6 +2983,7 @@ pub struct GDIT {
     pub IMAGE_END_TIME: Option<alloc::string::String>,
     pub COLLECTION_ID: Option<alloc::string::String>,
     pub COLOR_MAPS: Option<alloc::vec::Vec<GDIColorMapT>>,
+    pub PRODUCTION_TIME: Option<alloc::string::String>,
 }
 
 impl Default for GDIT {
@@ -3010,6 +3036,7 @@ impl Default for GDIT {
             IMAGE_END_TIME: None,
             COLLECTION_ID: None,
             COLOR_MAPS: None,
+            PRODUCTION_TIME: None,
         }
     }
 }
@@ -3132,6 +3159,9 @@ impl GDIT {
         let COLOR_MAPS = self.COLOR_MAPS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let PRODUCTION_TIME = self.PRODUCTION_TIME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         GDI::create(_fbb, &GDIArgs{
             ID,
             ID_SENSOR,
@@ -3180,6 +3210,7 @@ impl GDIT {
             IMAGE_END_TIME,
             COLLECTION_ID,
             COLOR_MAPS,
+            PRODUCTION_TIME,
         })
     }
 }
