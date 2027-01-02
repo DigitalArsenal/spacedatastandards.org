@@ -1,5 +1,5 @@
-// Hash: 0455d387eea4eac055d7e92114b1d6f07d832e7a408022725e3d2805ef79fa20
-// Version: 1.44.127
+// Hash: da0860e8ed635a992891cbcdfcff4558d0636d53612a80a0d8a4770c2eeaf1f5
+// Version: 1.44.128
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -365,6 +365,7 @@ include "../WXF/main.fbs";
 include "../XMT/main.fbs";
 include "../XRC/main.fbs";
 include "../XTC/main.fbs";
+include "../ZNS/main.fbs";
 
 /// ORDINAL FREEZE -- APPEND ONLY, FOREVER.
 /// A member's position IS its wire value: flatc writes it into the
@@ -566,7 +567,8 @@ enum RecordTypeExtended : ushort {
   BLT = 362,
   VAS = 363,
   WLD = 364,
-  PNT = 365
+  PNT = 365,
+  ZNS = 366
 }  // Wide record types
 
 /// Individual record wrapper for any standard type.

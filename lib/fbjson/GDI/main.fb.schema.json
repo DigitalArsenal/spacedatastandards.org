@@ -1013,6 +1013,11 @@
           },
           "description": "The publisher's color tables for the pixels of this product. Empty means not stated.",
           "x-flatbuffer-type": "[GDIColorMap]"
+        },
+        "PRODUCTION_TIME": {
+          "type": "string",
+          "description": "When the producer made this data file, ISO 8601 UTC, as the source states it.\nNot the time of acquisition, publication or catalog revision. Absent means not stated.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false

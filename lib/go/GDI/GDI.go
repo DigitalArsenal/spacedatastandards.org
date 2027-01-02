@@ -932,8 +932,24 @@ func (rcv *GDI) ColorMapsLength() int {
 }
 
 /// The publisher's color tables for the pixels of this product. Empty means not stated.
+/// When the producer made this data file, ISO 8601 UTC, as the source states it.
+/// Not the time of acquisition, publication or catalog revision. Absent means not stated.
+func (rcv *GDI) PRODUCTION_TIME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(98))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GDI) ProductionTime() []byte {
+	return rcv.PRODUCTION_TIME()
+}
+
+/// When the producer made this data file, ISO 8601 UTC, as the source states it.
+/// Not the time of acquisition, publication or catalog revision. Absent means not stated.
 func GDIStart(builder *flatbuffers.Builder) {
-	builder.StartObject(47)
+	builder.StartObject(48)
 }
 func GDIAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1246,6 +1262,12 @@ func GDIStartCOLOR_MAPSVector(builder *flatbuffers.Builder, numElems int) flatbu
 }
 func GDIStartColorMapsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return GDIStartCOLOR_MAPSVector(builder, numElems)
+}
+func GDIAddPRODUCTION_TIME(builder *flatbuffers.Builder, PRODUCTION_TIME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(47, flatbuffers.UOffsetT(PRODUCTION_TIME), 0)
+}
+func GDIAddProductionTime(builder *flatbuffers.Builder, PRODUCTION_TIME flatbuffers.UOffsetT) {
+	GDIAddPRODUCTION_TIME(builder, PRODUCTION_TIME)
 }
 func GDIEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

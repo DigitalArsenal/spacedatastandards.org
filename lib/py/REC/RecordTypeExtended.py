@@ -122,3 +122,4 @@ class RecordTypeExtended(object):
     VAS = 363
     WLD = 364
     PNT = 365
+    ZNS = 366

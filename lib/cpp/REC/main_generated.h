@@ -377,6 +377,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../XMT/main_generated.h"
 #include "../XRC/main_generated.h"
 #include "../XTC/main_generated.h"
+#include "../ZNS/main_generated.h"
 
 struct Record;
 struct RecordBuilder;
@@ -2339,11 +2340,12 @@ enum RecordTypeExtended : uint16_t {
   RecordTypeExtended_VAS = 363,
   RecordTypeExtended_WLD = 364,
   RecordTypeExtended_PNT = 365,
+  RecordTypeExtended_ZNS = 366,
   RecordTypeExtended_MIN = RecordTypeExtended_NONE,
-  RecordTypeExtended_MAX = RecordTypeExtended_PNT
+  RecordTypeExtended_MAX = RecordTypeExtended_ZNS
 };
 
-inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[110] {
+inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[111] {
   static const RecordTypeExtended values[] = {
     RecordTypeExtended_NONE,
     RecordTypeExtended_ABA,
@@ -2454,13 +2456,14 @@ inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[110] {
     RecordTypeExtended_BLT,
     RecordTypeExtended_VAS,
     RecordTypeExtended_WLD,
-    RecordTypeExtended_PNT
+    RecordTypeExtended_PNT,
+    RecordTypeExtended_ZNS
   };
   return values;
 }
 
 inline const char * const *EnumNamesRecordTypeExtended() {
-  static const char * const names[367] = {
+  static const char * const names[368] = {
     "NONE",
     "",
     "",
@@ -2827,13 +2830,14 @@ inline const char * const *EnumNamesRecordTypeExtended() {
     "VAS",
     "WLD",
     "PNT",
+    "ZNS",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameRecordTypeExtended(RecordTypeExtended e) {
-  if (::flatbuffers::IsOutRange(e, RecordTypeExtended_NONE, RecordTypeExtended_PNT)) return "";
+  if (::flatbuffers::IsOutRange(e, RecordTypeExtended_NONE, RecordTypeExtended_ZNS)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesRecordTypeExtended()[index];
 }

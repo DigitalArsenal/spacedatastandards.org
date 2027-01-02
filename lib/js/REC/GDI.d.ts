@@ -245,6 +245,12 @@ export declare class GDI implements flatbuffers.IUnpackableObject<GDIT> {
      */
     COLOR_MAPS(index: number, obj?: GDIColorMap): GDIColorMap | null;
     colorMapsLength(): number;
+    /**
+     * When the producer made this data file, ISO 8601 UTC, as the source states it.
+     * Not the time of acquisition, publication or catalog revision. Absent means not stated.
+     */
+    PRODUCTION_TIME(): string | null;
+    PRODUCTION_TIME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startGDI(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addIdSensor(builder: flatbuffers.Builder, ID_SENSOROffset: flatbuffers.Offset): void;
@@ -303,6 +309,7 @@ export declare class GDI implements flatbuffers.IUnpackableObject<GDIT> {
     static addColorMaps(builder: flatbuffers.Builder, COLOR_MAPSOffset: flatbuffers.Offset): void;
     static createColorMapsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startColorMapsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addProductionTime(builder: flatbuffers.Builder, PRODUCTION_TIMEOffset: flatbuffers.Offset): void;
     static endGDI(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishGDIBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedGDIBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -357,7 +364,8 @@ export declare class GDIT implements flatbuffers.IGeneratedObject {
     IMAGE_END_TIME: string | Uint8Array | null;
     COLLECTION_ID: string | Uint8Array | null;
     COLOR_MAPS: (GDIColorMapT)[];
-    constructor(ID?: string | Uint8Array | null, ID_SENSOR?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, IMAGE_TIME?: string | Uint8Array | null, FILENAME?: string | Uint8Array | null, FORMAT?: imageFormat, FILESIZE?: bigint, CHECKSUM_VALUE?: string | Uint8Array | null, REGION_GEO_JSON?: string | Uint8Array | null, REGION_TEXT?: string | Uint8Array | null, REGION?: string | Uint8Array | null, REGION_TYPE?: string | Uint8Array | null, REGION_NDIMS?: number, REGION_SRID?: number, SUBJECT_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TRANSACTION_ID?: string | Uint8Array | null, TAGS?: (string)[], KEYWORDS?: (string)[], NOTES?: string | Uint8Array | null, STREAMS?: (GDIStreamT)[], PREVIEW_URL?: string | Uint8Array | null, BOUNDS?: GDIBoundingBoxT | null, FOOTPRINT?: (GDIRingT)[], VALID_FROM?: string | Uint8Array | null, VALID_UNTIL?: string | Uint8Array | null, PROVIDER_ID?: string | Uint8Array | null, PROVIDER_NAME?: string | Uint8Array | null, MODALITY?: gdiModality, ATTRIBUTION?: string | Uint8Array | null, LICENSE?: string | Uint8Array | null, LICENSE_URL?: string | Uint8Array | null, CLOUD_COVER_PCT?: number, GROUND_SAMPLE_DISTANCE_M?: number, IMAGE_TIME_UNCERTAINTY_S?: number, EPOCH_SOURCE?: gdiEpochMethod, POSE_FIT_RMS_PX?: number, EPHEMERIS_REF?: string | Uint8Array | null, PROVENANCE?: PVNT | null, IMAGER_NORAD_CAT_ID?: number, IMAGER_OBJECT_ID?: string | Uint8Array | null, OFF_NADIR_DEG?: number, SUN_ELEVATION_DEG?: number, SUN_AZIMUTH_DEG?: number, IMAGE_END_TIME?: string | Uint8Array | null, COLLECTION_ID?: string | Uint8Array | null, COLOR_MAPS?: (GDIColorMapT)[]);
+    PRODUCTION_TIME: string | Uint8Array | null;
+    constructor(ID?: string | Uint8Array | null, ID_SENSOR?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, IMAGE_TIME?: string | Uint8Array | null, FILENAME?: string | Uint8Array | null, FORMAT?: imageFormat, FILESIZE?: bigint, CHECKSUM_VALUE?: string | Uint8Array | null, REGION_GEO_JSON?: string | Uint8Array | null, REGION_TEXT?: string | Uint8Array | null, REGION?: string | Uint8Array | null, REGION_TYPE?: string | Uint8Array | null, REGION_NDIMS?: number, REGION_SRID?: number, SUBJECT_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TRANSACTION_ID?: string | Uint8Array | null, TAGS?: (string)[], KEYWORDS?: (string)[], NOTES?: string | Uint8Array | null, STREAMS?: (GDIStreamT)[], PREVIEW_URL?: string | Uint8Array | null, BOUNDS?: GDIBoundingBoxT | null, FOOTPRINT?: (GDIRingT)[], VALID_FROM?: string | Uint8Array | null, VALID_UNTIL?: string | Uint8Array | null, PROVIDER_ID?: string | Uint8Array | null, PROVIDER_NAME?: string | Uint8Array | null, MODALITY?: gdiModality, ATTRIBUTION?: string | Uint8Array | null, LICENSE?: string | Uint8Array | null, LICENSE_URL?: string | Uint8Array | null, CLOUD_COVER_PCT?: number, GROUND_SAMPLE_DISTANCE_M?: number, IMAGE_TIME_UNCERTAINTY_S?: number, EPOCH_SOURCE?: gdiEpochMethod, POSE_FIT_RMS_PX?: number, EPHEMERIS_REF?: string | Uint8Array | null, PROVENANCE?: PVNT | null, IMAGER_NORAD_CAT_ID?: number, IMAGER_OBJECT_ID?: string | Uint8Array | null, OFF_NADIR_DEG?: number, SUN_ELEVATION_DEG?: number, SUN_AZIMUTH_DEG?: number, IMAGE_END_TIME?: string | Uint8Array | null, COLLECTION_ID?: string | Uint8Array | null, COLOR_MAPS?: (GDIColorMapT)[], PRODUCTION_TIME?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=GDI.d.ts.map

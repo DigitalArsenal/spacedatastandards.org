@@ -295,6 +295,13 @@ public final class GDI extends com.google.flatbuffers.Table {
   public int COLOR_MAPSLength() { int o = __offset(96); return o != 0 ? __vector_len(o) : 0; }
   public GDIColorMap.Vector colorMapsVector() { return colorMapsVector(new GDIColorMap.Vector()); }
   public GDIColorMap.Vector colorMapsVector(GDIColorMap.Vector obj) { int o = __offset(96); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * When the producer made this data file, ISO 8601 UTC, as the source states it.
+   * Not the time of acquisition, publication or catalog revision. Absent means not stated.
+   */
+  public String PRODUCTION_TIME() { int o = __offset(98); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PRODUCTION_TIMEAsByteBuffer() { return __vector_as_bytebuffer(98, 1); }
+  public ByteBuffer PRODUCTION_TIMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 98, 1); }
 
   public static int createGDI(FlatBufferBuilder builder,
       int IDOffset,
@@ -343,13 +350,15 @@ public final class GDI extends com.google.flatbuffers.Table {
       float SUN_AZIMUTH_DEG,
       int IMAGE_END_TIMEOffset,
       int COLLECTION_IDOffset,
-      int COLOR_MAPSOffset) {
-    builder.startTable(47);
+      int COLOR_MAPSOffset,
+      int PRODUCTION_TIMEOffset) {
+    builder.startTable(48);
     GDI.addPoseFitRmsPx(builder, POSE_FIT_RMS_PX);
     GDI.addImageTimeUncertaintyS(builder, IMAGE_TIME_UNCERTAINTY_S);
     GDI.addGroundSampleDistanceM(builder, GROUND_SAMPLE_DISTANCE_M);
     GDI.addCloudCoverPct(builder, CLOUD_COVER_PCT);
     GDI.addFilesize(builder, FILESIZE);
+    GDI.addProductionTime(builder, PRODUCTION_TIMEOffset);
     GDI.addColorMaps(builder, COLOR_MAPSOffset);
     GDI.addCollectionId(builder, COLLECTION_IDOffset);
     GDI.addImageEndTime(builder, IMAGE_END_TIMEOffset);
@@ -395,7 +404,7 @@ public final class GDI extends com.google.flatbuffers.Table {
     return GDI.endGDI(builder);
   }
 
-  public static void startGDI(FlatBufferBuilder builder) { builder.startTable(47); }
+  public static void startGDI(FlatBufferBuilder builder) { builder.startTable(48); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addIdSensor(FlatBufferBuilder builder, int ID_SENSOROffset) { builder.addOffset(1, ID_SENSOROffset, 0); }
   public static void addOrigSensorId(FlatBufferBuilder builder, int ORIG_SENSOR_IDOffset) { builder.addOffset(2, ORIG_SENSOR_IDOffset, 0); }
@@ -453,6 +462,7 @@ public final class GDI extends com.google.flatbuffers.Table {
   public static void addColorMaps(FlatBufferBuilder builder, int COLOR_MAPSOffset) { builder.addOffset(46, COLOR_MAPSOffset, 0); }
   public static int createColorMapsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startColorMapsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addProductionTime(FlatBufferBuilder builder, int PRODUCTION_TIMEOffset) { builder.addOffset(47, PRODUCTION_TIMEOffset, 0); }
   public static int endGDI(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

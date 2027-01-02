@@ -110632,6 +110632,10 @@
                                 "$ref": "#/definitions/GDIColorMap"
                             },
                             "description": "The publisher's color tables for the pixels of this product. Empty means not stated."
+                        },
+                        "PRODUCTION_TIME": {
+                            "type": "string",
+                            "description": "When the producer made this data file, ISO 8601 UTC, as the source states it.\nNot the time of acquisition, publication or catalog revision. Absent means not stated."
                         }
                     },
                     "additionalProperties": false
@@ -252322,7 +252326,8 @@
                         "BLT",
                         "VAS",
                         "WLD",
-                        "PNT"
+                        "PNT",
+                        "ZNS"
                     ]
                 },
                 "ABA": {
@@ -298762,6 +298767,10 @@
                                 "$ref": "#/definitions/GDIColorMap"
                             },
                             "description": "The publisher's color tables for the pixels of this product. Empty means not stated."
+                        },
+                        "PRODUCTION_TIME": {
+                            "type": "string",
+                            "description": "When the producer made this data file, ISO 8601 UTC, as the source states it.\nNot the time of acquisition, publication or catalog revision. Absent means not stated."
                         }
                     },
                     "additionalProperties": false
@@ -356477,6 +356486,273 @@
                             "description": "Child space systems (hierarchical structure)"
                         }
                     },
+                    "additionalProperties": false
+                },
+                "ZNSBin": {
+                    "type": "object",
+                    "description": "One histogram bin: one interval or class of the layer.",
+                    "properties": {
+                        "MIN_VALUE": {
+                            "type": "number",
+                            "description": "Lower bound, in UNITS. NaN on an open lower end, and on a class."
+                        },
+                        "MAX_VALUE": {
+                            "type": "number",
+                            "description": "Upper bound, in UNITS. NaN on an open upper end, and on a class."
+                        },
+                        "MIN_INCLUSIVE": {
+                            "type": "boolean",
+                            "description": "Whether MIN_VALUE itself falls in this bin."
+                        },
+                        "MAX_INCLUSIVE": {
+                            "type": "boolean",
+                            "description": "Whether MAX_VALUE itself falls in this bin."
+                        },
+                        "CLASS_NAME": {
+                            "type": "string",
+                            "description": "Publisher's class name, verbatim. A bin with a name and both bounds NaN is a class."
+                        },
+                        "COLOR_RGBA": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Source color, 0xRRGGBBAA. Meaningful only when COLOR_TABLE_ID is stated."
+                        },
+                        "AREA_M2": {
+                            "type": "number",
+                            "description": "Ground area in this bin, square meters."
+                        },
+                        "PIXEL_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Pixels of this bin that lie at least partly inside the boundary."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ZNSPercentile": {
+                    "type": "object",
+                    "description": "One area-weighted percentile over AREA_VALUE_M2.",
+                    "properties": {
+                        "PERCENT": {
+                            "type": "number",
+                            "description": "Percentile, 0 to 100."
+                        },
+                        "LOWER": {
+                            "type": "number",
+                            "description": "Lower bound, in UNITS. NaN when that end is open."
+                        },
+                        "UPPER": {
+                            "type": "number",
+                            "description": "Upper bound, in UNITS. NaN when that end is open."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ZNS": {
+                    "type": "object",
+                    "description": "Zonal Statistics. The five areas AREA_VALUE_M2, AREA_CLASS_M2,\nAREA_NO_DATA_M2, AREA_UNMATCHED_M2 and AREA_NOT_READ_M2 add up to\nAREA_BOUNDARY_M2.",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Stable identifier of this result: layer, data time (when stated), boundary and level."
+                        },
+                        "PROVIDER_ID": {
+                            "type": "string",
+                            "description": "Stable identifier of the data provider."
+                        },
+                        "LAYER_ID": {
+                            "type": "string",
+                            "description": "Source layer identifier, verbatim."
+                        },
+                        "LAYER_TITLE": {
+                            "type": "string",
+                            "description": "Source layer title, verbatim."
+                        },
+                        "DATA_TIME": {
+                            "type": "string",
+                            "description": "Date or time of the data, RFC 3339 UTC. Absent when the publisher gives the layer no date."
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "description": "Units of the values, verbatim. Absent means none stated."
+                        },
+                        "COLOR_TABLE_ID": {
+                            "type": "string",
+                            "description": "$GDI ID of the record whose COLOR_MAPS decoded the pixels. Absent for true numeric grids."
+                        },
+                        "BOUNDARY_ID": {
+                            "type": "string",
+                            "description": "Identifier of the boundary ($GJN feature ID). A changed outline takes a new ID."
+                        },
+                        "BOUNDARY_NAME": {
+                            "type": "string",
+                            "description": "Boundary display name."
+                        },
+                        "TILING_SCHEME": {
+                            "$ref": "#/definitions/dttTilingScheme",
+                            "description": "Tiling scheme of the tiles read."
+                        },
+                        "LEVEL": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Tile pyramid level."
+                        },
+                        "PIXEL_SIZE_M": {
+                            "type": "number",
+                            "description": "Square root of the mean whole-pixel ground area of the pixels lying at\nleast partly inside the boundary, meters."
+                        },
+                        "TILES_READ": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Tiles intersecting the boundary that were read."
+                        },
+                        "TILES_MISSING": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Tiles intersecting the boundary that were not supplied."
+                        },
+                        "AREA_BOUNDARY_M2": {
+                            "type": "number",
+                            "description": "Area of the whole boundary, square meters."
+                        },
+                        "AREA_VALUE_M2": {
+                            "type": "number",
+                            "description": "Area holding a value (an interval or a number), square meters."
+                        },
+                        "AREA_CLASS_M2": {
+                            "type": "number",
+                            "description": "Area holding a class or flag with no numeric bounds, square meters."
+                        },
+                        "AREA_NO_DATA_M2": {
+                            "type": "number",
+                            "description": "Area marked no data or drawn transparent, square meters."
+                        },
+                        "AREA_UNMATCHED_M2": {
+                            "type": "number",
+                            "description": "Area whose color is not in the color table, square meters."
+                        },
+                        "AREA_NOT_READ_M2": {
+                            "type": "number",
+                            "description": "Area with no tile supplied, or outside the tiling scheme, square meters."
+                        },
+                        "NO_DATA_MAY_HOLD_VALUES": {
+                            "type": "boolean",
+                            "description": "True when the color table draws some values transparent, as it does missing\ndata. AREA_NO_DATA_M2 may then hold such values, and the mean, percentiles,\nextremes, bins and filter areas describe only the values drawn."
+                        },
+                        "AREA_OPEN_BELOW_M2": {
+                            "type": "number",
+                            "description": "Part of AREA_VALUE_M2 in intervals with no lower bound."
+                        },
+                        "AREA_OPEN_ABOVE_M2": {
+                            "type": "number",
+                            "description": "Part of AREA_VALUE_M2 in intervals with no upper bound."
+                        },
+                        "MEAN_LOWER": {
+                            "type": "number",
+                            "description": "Lower bound of the area-weighted mean. NaN when any part of AREA_VALUE_M2\nis in an open-ended interval, or AREA_VALUE_M2 is 0."
+                        },
+                        "MEAN_UPPER": {
+                            "type": "number",
+                            "description": "Upper bound of the area-weighted mean. NaN under the same conditions."
+                        },
+                        "MEDIAN_LOWER": {
+                            "type": "number",
+                            "description": "Lower bound of the median, by the rule of PERCENTILES. NaN when open or no value."
+                        },
+                        "MEDIAN_UPPER": {
+                            "type": "number",
+                            "description": "Upper bound of the median, by the rule of PERCENTILES. NaN when open or no value."
+                        },
+                        "LOWEST_MIN_VALUE": {
+                            "type": "number",
+                            "description": "Lower bound of the lowest interval found. NaN when open or no value."
+                        },
+                        "LOWEST_MAX_VALUE": {
+                            "type": "number",
+                            "description": "Upper bound of the lowest interval found. NaN when no value."
+                        },
+                        "HIGHEST_MIN_VALUE": {
+                            "type": "number",
+                            "description": "Lower bound of the highest interval found. NaN when no value."
+                        },
+                        "HIGHEST_MAX_VALUE": {
+                            "type": "number",
+                            "description": "Upper bound of the highest interval found. NaN when open or no value."
+                        },
+                        "PERCENTILES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ZNSPercentile"
+                            },
+                            "description": "Ascending by PERCENT. A percentile is the smallest value present at or\nbelow which at least PERCENT of AREA_VALUE_M2 lies. LOWER is taken over the\nbins' lower bounds and UPPER over their upper bounds; NaN when that bound is open."
+                        },
+                        "BINS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ZNSBin"
+                            },
+                            "description": "Histogram in the publisher's order, or ascending for true numeric grids."
+                        },
+                        "HAS_FILTER": {
+                            "type": "boolean",
+                            "description": "Whether a filter was applied."
+                        },
+                        "FILTER_MIN_VALUE": {
+                            "type": "number",
+                            "description": "Filter lower bound, in UNITS. NaN means unbounded below, except that with\nboth bounds NaN and FILTER_CLASSES not empty, no value matches, only classes."
+                        },
+                        "FILTER_MAX_VALUE": {
+                            "type": "number",
+                            "description": "Filter upper bound, in UNITS. NaN means unbounded above."
+                        },
+                        "FILTER_MIN_INCLUSIVE": {
+                            "type": "boolean",
+                            "description": "Whether FILTER_MIN_VALUE itself matches."
+                        },
+                        "FILTER_MAX_INCLUSIVE": {
+                            "type": "boolean",
+                            "description": "Whether FILTER_MAX_VALUE itself matches."
+                        },
+                        "FILTER_CLASSES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Publisher's class names that match the filter, verbatim, compared with\nCLASS_NAME of the bins whose bounds are both NaN. Empty means no class matches."
+                        },
+                        "AREA_FILTER_MATCH_M2": {
+                            "type": "number",
+                            "description": "Area whose whole interval lies inside the filter, or whose class is in\nFILTER_CLASSES, square meters."
+                        },
+                        "AREA_FILTER_PARTIAL_M2": {
+                            "type": "number",
+                            "description": "Area whose interval lies only partly inside the filter, square meters."
+                        },
+                        "MODULE_ID": {
+                            "type": "string",
+                            "description": "Identifier of the module that computed the result."
+                        },
+                        "MODULE_VERSION": {
+                            "type": "string",
+                            "description": "Version of that module."
+                        },
+                        "COMPUTED_AT": {
+                            "type": "string",
+                            "description": "Time of computation, RFC 3339 UTC."
+                        }
+                    },
+                    "required": [
+                        "ID",
+                        "LAYER_ID",
+                        "BOUNDARY_ID",
+                        "MODULE_ID",
+                        "MODULE_VERSION"
+                    ],
                     "additionalProperties": false
                 },
                 "Record": {
@@ -472419,6 +472695,699 @@
                 }
             },
             "$ref": "#/definitions/XTC"
+        },
+        "ZNS": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "dttTilingScheme": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GEOGRAPHIC_WGS84",
+                        "GEOGRAPHIC_SINGLE_ROOT",
+                        "WEB_MERCATOR",
+                        "CUSTOM",
+                        "GEOGRAPHIC_TWO_ROOT_BODY",
+                        "POLAR_STEREOGRAPHIC_BODY"
+                    ]
+                },
+                "dttPayloadFormat": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "QUANTIZED_MESH",
+                        "HEIGHTMAP_UINT16",
+                        "HEIGHTMAP_FLOAT32",
+                        "RASTER_GEOTIFF",
+                        "RASTER_RGB_ENCODED",
+                        "CUSTOM",
+                        "HEIGHTMAP_UINT16_TILE_RANGE"
+                    ]
+                },
+                "dttVerticalDatum": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ELLIPSOIDAL_WGS84",
+                        "GEOID",
+                        "MEAN_SEA_LEVEL",
+                        "REGIONAL_DATUM",
+                        "CUSTOM",
+                        "REFERENCE_SPHERE"
+                    ]
+                },
+                "dttSourceClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "SPACEBORNE_RADAR_INTERFEROMETRIC",
+                        "SPACEBORNE_OPTICAL_STEREO",
+                        "SPACEBORNE_ALTIMETRIC",
+                        "AIRBORNE_LIDAR",
+                        "AIRBORNE_RADAR",
+                        "PHOTOGRAMMETRIC",
+                        "GROUND_SURVEY",
+                        "BATHYMETRIC_SOUNDING",
+                        "CARTOGRAPHIC_CONTOUR",
+                        "FUSED_MULTI_SOURCE",
+                        "SYNTHETIC"
+                    ]
+                },
+                "dttWaterMask": {
+                    "type": "string",
+                    "enum": [
+                        "NONE",
+                        "UNIFORM_LAND",
+                        "UNIFORM_WATER",
+                        "RASTER"
+                    ]
+                },
+                "DTTPayloadRef": {
+                    "type": "object",
+                    "description": "Where a block of bytes lives and how it is verified. The payload lane is\nCID-first: a tile record addresses its bytes so an epoch can be verified\nrather than trusted, and carries them inline only when the block is small\nenough that a second fetch costs more than it saves. Exactly one of CID or\nBYTES is the authority for a given ref; when both are present the bytes\nMUST hash to the CID.",
+                    "properties": {
+                        "CID": {
+                            "type": "string",
+                            "description": "Content identifier of the block in the dataset lane."
+                        },
+                        "BYTES": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "The block inline. Reserved for small blocks; a tile pyramid is\ndistributed by CID, never by embedding megabytes per record."
+                        },
+                        "SIZE_BYTES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Length of the block in bytes, whether inline or referenced, so a\nconsumer can budget a fetch before making it."
+                        },
+                        "DIGEST": {
+                            "type": "string",
+                            "description": "Multihash of the block, lowercase hexadecimal, when the publisher states\none independently of the CID."
+                        },
+                        "CONTENT_ENCODING": {
+                            "type": "string",
+                            "description": "Content encoding applied to the block before hashing, verbatim, when the\nbytes are stored compressed or re-encoded. The token is an HTTP\ncontent-coding (for example gzip) or a publisher-named lossless\nre-encoding of the PAYLOAD_FORMAT bytes (for example\nqm-edge-matched-planes-v1, a quantized mesh whose topology is rebuilt\nfrom a descriptor). Decoding the stored bytes yields the PAYLOAD_FORMAT\nbytes exactly; a consumer that does not know the token refuses the block.\nSIZE_BYTES and DIGEST describe the stored bytes. A file of size-prefixed\nrecords may itself be stored compressed as a whole (for example gzip,\nnamed with a .gz suffix); that wrapping belongs to the file, not to the\nblock, and is not stated here."
+                        },
+                        "MEDIA_TYPE": {
+                            "type": "string",
+                            "description": "Media type of the block as the publisher serves it."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "DTTProvenance": {
+                    "type": "object",
+                    "description": "Dataset lineage and redistribution terms for one terrain tile.\n\nRequired on every record: a redistributed elevation tile whose dataset,\nepoch, and licence are unstated is not publishable. Dataset identity is\nDATA: DATASET_ID, DATASET_NAME, and ATTRIBUTION carry verbatim what the\nsource states about itself. The standard names no dataset, mission, agency,\nor vendor.",
+                    "properties": {
+                        "DATASET_ID": {
+                            "type": "string",
+                            "description": "Publisher-stable, lowercase identifier for the elevation dataset this\ntile was derived from, unique within the publisher's own dataset\nregistry. Never a display name and never a URL."
+                        },
+                        "DATASET_NAME": {
+                            "type": "string",
+                            "description": "The dataset's own name, verbatim as its publisher states it."
+                        },
+                        "DATASET_URL": {
+                            "type": "string",
+                            "description": "Replayable URL of the dataset as published."
+                        },
+                        "DATASET_EPOCH": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC fixed-millisecond epoch of the dataset edition this tile was\nderived from. The edition boundary, not the fetch: two tiles carrying the\nsame DATASET_ID and DATASET_EPOCH were cut from the same bytes."
+                        },
+                        "DATASET_CID": {
+                            "type": "string",
+                            "description": "Content identifier of the exact dataset artifact, when the publisher\ndistributes one."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Replayable URL identifying the source material within the dataset."
+                        },
+                        "SOURCE_QUERY": {
+                            "type": "string",
+                            "description": "The exact tile, granule, or file selection used, so the same source\nbytes can be recovered by repeating the fetch."
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC fixed-millisecond retrieval timestamp."
+                        },
+                        "LICENSE": {
+                            "type": "string",
+                            "description": "Redistribution terms verbatim. Required: unknown terms are never public\ndomain and never an implied grant."
+                        },
+                        "LICENSE_URL": {
+                            "type": "string",
+                            "description": "URL of the full licence text as that dataset publishes it."
+                        },
+                        "ATTRIBUTION": {
+                            "type": "string",
+                            "description": "Attribution text the licence requires a redistributor to display,\ncarried verbatim so a surface can render it without composing its own\ncredit line."
+                        },
+                        "NON_COMMERCIAL_ONLY": {
+                            "type": "boolean",
+                            "description": "The licence forbids commercial use."
+                        },
+                        "SHARE_ALIKE": {
+                            "type": "boolean",
+                            "description": "The licence obliges derived works to carry the same terms."
+                        },
+                        "NATIVE_ID": {
+                            "type": "string",
+                            "description": "The source's own identifier for the granule this tile was cut from,\nverbatim. The join key back to the source dataset."
+                        },
+                        "GENERATED_AT": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC timestamp at which this tile's bytes were produced by the\npublisher, as distinct from the dataset edition they were cut from."
+                        },
+                        "PROCESSOR": {
+                            "type": "string",
+                            "description": "Identifier of the processing pipeline and its version that produced the\ntile bytes, so two tiles from one edition but different pipelines are\ndistinguishable."
+                        }
+                    },
+                    "required": [
+                        "DATASET_ID",
+                        "DATASET_EPOCH",
+                        "RETRIEVED_AT",
+                        "LICENSE"
+                    ],
+                    "additionalProperties": false
+                },
+                "DTT": {
+                    "type": "object",
+                    "description": "Digital Terrain Tile\n\nOne addressable tile of a terrain elevation pyramid: its address in a\nstated tiling scheme, its geographic extent, its payload encoding and where\nthose bytes live, the vertical datum its heights are measured from, what it\nstates about water cover, and the dataset edition and licence it was\nredistributed under.\n\n$DTT is the SERVED ARTIFACT of a terrain lane and is deliberately not\n$TRN, which configures how a consumer uses terrain (sources, interpolation,\ncache size, exaggeration) and holds no elevation; nor $TRS, which is a\nradio-propagation solve over terrain heights. A terrain service publishes\n$DTT records, is configured by $TRN, and its heights may be consumed by\n$TRS.\n\nAngles are decimal degrees on WGS 84 and heights are metres. A tile of\nanother body names it in CENTER_NAME; its angles are then planetocentric\ndegrees on that body's reference body (REFERENCE_RADII_M), not WGS 84. Tile bytes are\nreferenced by content identifier by default; see DTTPayloadRef.",
+                    "properties": {
+                        "TILESET_ID": {
+                            "type": "string",
+                            "description": "Publisher-stable identifier for the tile pyramid (the tileset) this tile\nbelongs to. Tiles of one pyramid share a scheme, format, and datum."
+                        },
+                        "TILESET_NAME": {
+                            "type": "string",
+                            "description": "The tileset's own name, verbatim, for display."
+                        },
+                        "TILING_SCHEME": {
+                            "$ref": "#/definitions/dttTilingScheme",
+                            "description": "Scheme the address below is expressed in."
+                        },
+                        "LEVEL": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Zoom level of the tile, 0 at the pyramid root."
+                        },
+                        "X": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Column index within LEVEL, increasing eastward from the scheme origin."
+                        },
+                        "Y": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Row index within LEVEL, increasing in the scheme's own row direction;\nROW_ORIGIN_NORTH states which."
+                        },
+                        "ROW_ORIGIN_NORTH": {
+                            "type": "boolean",
+                            "description": "Row index 0 lies at the north edge of the scheme. When false, row 0 lies\nat the south edge."
+                        },
+                        "WEST_DEG": {
+                            "type": "number",
+                            "description": "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian."
+                        },
+                        "SOUTH_DEG": {
+                            "type": "number",
+                            "description": "Southern extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (planetocentric for any body other than EARTH)."
+                        },
+                        "EAST_DEG": {
+                            "type": "number",
+                            "description": "Eastern extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (planetocentric for any body other than EARTH), east positive."
+                        },
+                        "NORTH_DEG": {
+                            "type": "number",
+                            "description": "Northern extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (planetocentric for any body other than EARTH)."
+                        },
+                        "MIN_HEIGHT_M": {
+                            "type": "number",
+                            "description": "Lowest height present in the tile, metres above VERTICAL_DATUM. Stated\nso a consumer can build a bounding volume without decoding the payload."
+                        },
+                        "MAX_HEIGHT_M": {
+                            "type": "number",
+                            "description": "Highest height present in the tile, metres above VERTICAL_DATUM."
+                        },
+                        "PAYLOAD_FORMAT": {
+                            "$ref": "#/definitions/dttPayloadFormat",
+                            "description": "Encoding of the payload bytes."
+                        },
+                        "PAYLOAD_FORMAT_VERSION": {
+                            "type": "string",
+                            "description": "Version of PAYLOAD_FORMAT the bytes conform to, verbatim, when the\nformat is versioned."
+                        },
+                        "PAYLOAD": {
+                            "$ref": "#/definitions/DTTPayloadRef",
+                            "description": "The tile's elevation bytes."
+                        },
+                        "GRID_WIDTH": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Number of height posts across the tile for gridded formats. Unset for\nmesh formats, whose vertex count varies."
+                        },
+                        "GRID_HEIGHT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Number of height posts down the tile for gridded formats."
+                        },
+                        "POST_SPACING_M": {
+                            "type": "number",
+                            "description": "Nominal ground distance between adjacent height posts at the tile\ncentre, metres. The tile's effective resolution as served, which is not\nnecessarily the source dataset's native post spacing."
+                        },
+                        "SOURCE_POST_SPACING_M": {
+                            "type": "number",
+                            "description": "Native post spacing of the source elevations, metres, when the tile was\nresampled from a coarser or finer grid."
+                        },
+                        "VERTICAL_DATUM": {
+                            "$ref": "#/definitions/dttVerticalDatum",
+                            "description": "Surface the heights are measured from."
+                        },
+                        "VERTICAL_DATUM_NAME": {
+                            "type": "string",
+                            "description": "The datum, geoid model, or vertical reference frame named verbatim as\nits authority states it."
+                        },
+                        "HORIZONTAL_DATUM_NAME": {
+                            "type": "string",
+                            "description": "Horizontal reference frame the extent is expressed in, verbatim, when it\nis not WGS 84."
+                        },
+                        "VERTICAL_ACCURACY_M": {
+                            "type": "number",
+                            "description": "Vertical accuracy the publisher states for this tile, metres, at the\nconfidence level stated in ACCURACY_CONFIDENCE."
+                        },
+                        "ACCURACY_CONFIDENCE": {
+                            "type": "number",
+                            "description": "Confidence level the accuracy figures are stated at, as a fraction\nbetween 0 and 1."
+                        },
+                        "HORIZONTAL_ACCURACY_M": {
+                            "type": "number",
+                            "description": "Horizontal accuracy the publisher states for this tile, metres."
+                        },
+                        "DATA_COVERAGE_FRACTION": {
+                            "type": "number",
+                            "description": "Fraction of the tile extent covered by real measurements rather than\ninterpolated or filled values, between 0 and 1."
+                        },
+                        "NO_DATA_VALUE": {
+                            "type": "number",
+                            "description": "Height value used to mark absent samples in gridded payloads."
+                        },
+                        "WATER_MASK_KIND": {
+                            "$ref": "#/definitions/dttWaterMask",
+                            "description": "What the tile states about water cover."
+                        },
+                        "WATER_MASK": {
+                            "$ref": "#/definitions/DTTPayloadRef",
+                            "description": "The per-sample water mask bytes when WATER_MASK_KIND is RASTER: one\nunsigned byte per sample, 255 fully water, 0 fully land."
+                        },
+                        "WATER_MASK_WIDTH": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Number of mask samples across and down the tile when WATER_MASK_KIND is\nRASTER. Independent of GRID_WIDTH/GRID_HEIGHT: a mask is commonly\ncarried at a different resolution than the heights."
+                        },
+                        "WATER_MASK_HEIGHT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295
+                        },
+                        "WATER_MASK_PROVENANCE": {
+                            "$ref": "#/definitions/DTTProvenance",
+                            "description": "Dataset the water mask was derived from, when it is not the elevation\ndataset. A separate lineage because a mask carries its own licence."
+                        },
+                        "VERTEX_NORMALS": {
+                            "$ref": "#/definitions/DTTPayloadRef",
+                            "description": "Per-sample surface normals accompanying the tile, when the publisher\nserves them, so a consumer need not derive lighting from heights."
+                        },
+                        "LAND_COVER": {
+                            "$ref": "#/definitions/DTTPayloadRef",
+                            "description": "Per-sample land-cover classification accompanying the tile, when the\npublisher serves one."
+                        },
+                        "CHILD_AVAILABILITY": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Availability of the four child tiles at LEVEL+1, as the low four bits:\nbit 0 south-west, bit 1 south-east, bit 2 north-west, bit 3 north-east.\nA set bit states the child exists in this tileset."
+                        },
+                        "MAX_LEVEL": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "The deepest level this tileset serves anywhere. A consumer stops\nrequesting below it rather than discovering absence by failed fetches."
+                        },
+                        "SOURCE_CLASS": {
+                            "$ref": "#/definitions/dttSourceClass",
+                            "description": "Production technique class of the source elevations."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/DTTProvenance",
+                            "description": "Dataset lineage and redistribution terms. Required."
+                        },
+                        "EPOCH": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC fixed-millisecond epoch the elevations represent, when the\ndataset states an observation epoch distinct from its edition. Terrain\nchanges; a tile compared across time is compared at this epoch."
+                        },
+                        "ETAG": {
+                            "type": "string",
+                            "description": "Entity tag for the served bytes, verbatim, so a cache can revalidate."
+                        },
+                        "EXPIRES": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC timestamp after which this tile should be revalidated."
+                        },
+                        "REMARKS": {
+                            "type": "string",
+                            "description": "Free-form publisher notes about this tile. Never a substitute for a\nstated field."
+                        },
+                        "CENTER_NAME": {
+                            "type": "string",
+                            "description": "The body the tile describes, spelled as the CCSDS ODM/OMM CENTER_NAME\nkeyword (SANA celestial body registry: EARTH, MOON, MARS). Absent means\nEARTH, so every tile published before 1.191.0 reads unchanged."
+                        },
+                        "REFERENCE_RADII_M": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Radii of CENTER_NAME's reference body, metres. One value is a sphere;\ntwo are equatorial then polar (a spheroid); three are the semi-axes a\n(towards 0 degrees longitude), b (towards 90 degrees east) and c (polar).\nEmpty for EARTH, whose shape is WGS 84. Required for a REFERENCE_SPHERE\ndatum, which reads the first value."
+                        },
+                        "HORIZON_ELEVATIONS": {
+                            "$ref": "#/definitions/DTTPayloadRef",
+                            "description": "Horizon elevation angles the publisher precomputed for the tile's posts,\nfor lighting and visibility without a height search. One unsigned byte\nper post and sector: posts in the order of PAYLOAD's grid (row-major from\nthe north-west post), sector the fastest index. Sector k is centred on\nazimuth k*360/HORIZON_SECTORS degrees, clockwise from north. A byte v is\nthe elevation angle of the terrain horizon above the local horizontal at\nthe post, v*90/255 degrees; a horizon at or below the horizontal is 0."
+                        },
+                        "HORIZON_SECTORS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent)."
+                        },
+                        "PROJECTION_ORIGIN_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2."
+                        },
+                        "PROJECTION_CENTRAL_MERIDIAN_DEG": {
+                            "type": "number",
+                            "description": "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2."
+                        },
+                        "GRID_ORIGIN_X_M": {
+                            "type": "number",
+                            "description": "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2."
+                        },
+                        "GRID_ORIGIN_Y_M": {
+                            "type": "number",
+                            "description": "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2."
+                        },
+                        "GRID_ROOT_SIZE_M": {
+                            "type": "number",
+                            "description": "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2."
+                        }
+                    },
+                    "required": [
+                        "TILESET_ID",
+                        "PAYLOAD",
+                        "PROVENANCE"
+                    ],
+                    "additionalProperties": false
+                },
+                "ZNSBin": {
+                    "type": "object",
+                    "description": "One histogram bin: one interval or class of the layer.",
+                    "properties": {
+                        "MIN_VALUE": {
+                            "type": "number",
+                            "description": "Lower bound, in UNITS. NaN on an open lower end, and on a class."
+                        },
+                        "MAX_VALUE": {
+                            "type": "number",
+                            "description": "Upper bound, in UNITS. NaN on an open upper end, and on a class."
+                        },
+                        "MIN_INCLUSIVE": {
+                            "type": "boolean",
+                            "description": "Whether MIN_VALUE itself falls in this bin."
+                        },
+                        "MAX_INCLUSIVE": {
+                            "type": "boolean",
+                            "description": "Whether MAX_VALUE itself falls in this bin."
+                        },
+                        "CLASS_NAME": {
+                            "type": "string",
+                            "description": "Publisher's class name, verbatim. A bin with a name and both bounds NaN is a class."
+                        },
+                        "COLOR_RGBA": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Source color, 0xRRGGBBAA. Meaningful only when COLOR_TABLE_ID is stated."
+                        },
+                        "AREA_M2": {
+                            "type": "number",
+                            "description": "Ground area in this bin, square meters."
+                        },
+                        "PIXEL_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Pixels of this bin that lie at least partly inside the boundary."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ZNSPercentile": {
+                    "type": "object",
+                    "description": "One area-weighted percentile over AREA_VALUE_M2.",
+                    "properties": {
+                        "PERCENT": {
+                            "type": "number",
+                            "description": "Percentile, 0 to 100."
+                        },
+                        "LOWER": {
+                            "type": "number",
+                            "description": "Lower bound, in UNITS. NaN when that end is open."
+                        },
+                        "UPPER": {
+                            "type": "number",
+                            "description": "Upper bound, in UNITS. NaN when that end is open."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ZNS": {
+                    "type": "object",
+                    "description": "Zonal Statistics. The five areas AREA_VALUE_M2, AREA_CLASS_M2,\nAREA_NO_DATA_M2, AREA_UNMATCHED_M2 and AREA_NOT_READ_M2 add up to\nAREA_BOUNDARY_M2.",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Stable identifier of this result: layer, data time (when stated), boundary and level."
+                        },
+                        "PROVIDER_ID": {
+                            "type": "string",
+                            "description": "Stable identifier of the data provider."
+                        },
+                        "LAYER_ID": {
+                            "type": "string",
+                            "description": "Source layer identifier, verbatim."
+                        },
+                        "LAYER_TITLE": {
+                            "type": "string",
+                            "description": "Source layer title, verbatim."
+                        },
+                        "DATA_TIME": {
+                            "type": "string",
+                            "description": "Date or time of the data, RFC 3339 UTC. Absent when the publisher gives the layer no date."
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "description": "Units of the values, verbatim. Absent means none stated."
+                        },
+                        "COLOR_TABLE_ID": {
+                            "type": "string",
+                            "description": "$GDI ID of the record whose COLOR_MAPS decoded the pixels. Absent for true numeric grids."
+                        },
+                        "BOUNDARY_ID": {
+                            "type": "string",
+                            "description": "Identifier of the boundary ($GJN feature ID). A changed outline takes a new ID."
+                        },
+                        "BOUNDARY_NAME": {
+                            "type": "string",
+                            "description": "Boundary display name."
+                        },
+                        "TILING_SCHEME": {
+                            "$ref": "#/definitions/dttTilingScheme",
+                            "description": "Tiling scheme of the tiles read."
+                        },
+                        "LEVEL": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Tile pyramid level."
+                        },
+                        "PIXEL_SIZE_M": {
+                            "type": "number",
+                            "description": "Square root of the mean whole-pixel ground area of the pixels lying at\nleast partly inside the boundary, meters."
+                        },
+                        "TILES_READ": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Tiles intersecting the boundary that were read."
+                        },
+                        "TILES_MISSING": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Tiles intersecting the boundary that were not supplied."
+                        },
+                        "AREA_BOUNDARY_M2": {
+                            "type": "number",
+                            "description": "Area of the whole boundary, square meters."
+                        },
+                        "AREA_VALUE_M2": {
+                            "type": "number",
+                            "description": "Area holding a value (an interval or a number), square meters."
+                        },
+                        "AREA_CLASS_M2": {
+                            "type": "number",
+                            "description": "Area holding a class or flag with no numeric bounds, square meters."
+                        },
+                        "AREA_NO_DATA_M2": {
+                            "type": "number",
+                            "description": "Area marked no data or drawn transparent, square meters."
+                        },
+                        "AREA_UNMATCHED_M2": {
+                            "type": "number",
+                            "description": "Area whose color is not in the color table, square meters."
+                        },
+                        "AREA_NOT_READ_M2": {
+                            "type": "number",
+                            "description": "Area with no tile supplied, or outside the tiling scheme, square meters."
+                        },
+                        "NO_DATA_MAY_HOLD_VALUES": {
+                            "type": "boolean",
+                            "description": "True when the color table draws some values transparent, as it does missing\ndata. AREA_NO_DATA_M2 may then hold such values, and the mean, percentiles,\nextremes, bins and filter areas describe only the values drawn."
+                        },
+                        "AREA_OPEN_BELOW_M2": {
+                            "type": "number",
+                            "description": "Part of AREA_VALUE_M2 in intervals with no lower bound."
+                        },
+                        "AREA_OPEN_ABOVE_M2": {
+                            "type": "number",
+                            "description": "Part of AREA_VALUE_M2 in intervals with no upper bound."
+                        },
+                        "MEAN_LOWER": {
+                            "type": "number",
+                            "description": "Lower bound of the area-weighted mean. NaN when any part of AREA_VALUE_M2\nis in an open-ended interval, or AREA_VALUE_M2 is 0."
+                        },
+                        "MEAN_UPPER": {
+                            "type": "number",
+                            "description": "Upper bound of the area-weighted mean. NaN under the same conditions."
+                        },
+                        "MEDIAN_LOWER": {
+                            "type": "number",
+                            "description": "Lower bound of the median, by the rule of PERCENTILES. NaN when open or no value."
+                        },
+                        "MEDIAN_UPPER": {
+                            "type": "number",
+                            "description": "Upper bound of the median, by the rule of PERCENTILES. NaN when open or no value."
+                        },
+                        "LOWEST_MIN_VALUE": {
+                            "type": "number",
+                            "description": "Lower bound of the lowest interval found. NaN when open or no value."
+                        },
+                        "LOWEST_MAX_VALUE": {
+                            "type": "number",
+                            "description": "Upper bound of the lowest interval found. NaN when no value."
+                        },
+                        "HIGHEST_MIN_VALUE": {
+                            "type": "number",
+                            "description": "Lower bound of the highest interval found. NaN when no value."
+                        },
+                        "HIGHEST_MAX_VALUE": {
+                            "type": "number",
+                            "description": "Upper bound of the highest interval found. NaN when open or no value."
+                        },
+                        "PERCENTILES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ZNSPercentile"
+                            },
+                            "description": "Ascending by PERCENT. A percentile is the smallest value present at or\nbelow which at least PERCENT of AREA_VALUE_M2 lies. LOWER is taken over the\nbins' lower bounds and UPPER over their upper bounds; NaN when that bound is open."
+                        },
+                        "BINS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ZNSBin"
+                            },
+                            "description": "Histogram in the publisher's order, or ascending for true numeric grids."
+                        },
+                        "HAS_FILTER": {
+                            "type": "boolean",
+                            "description": "Whether a filter was applied."
+                        },
+                        "FILTER_MIN_VALUE": {
+                            "type": "number",
+                            "description": "Filter lower bound, in UNITS. NaN means unbounded below, except that with\nboth bounds NaN and FILTER_CLASSES not empty, no value matches, only classes."
+                        },
+                        "FILTER_MAX_VALUE": {
+                            "type": "number",
+                            "description": "Filter upper bound, in UNITS. NaN means unbounded above."
+                        },
+                        "FILTER_MIN_INCLUSIVE": {
+                            "type": "boolean",
+                            "description": "Whether FILTER_MIN_VALUE itself matches."
+                        },
+                        "FILTER_MAX_INCLUSIVE": {
+                            "type": "boolean",
+                            "description": "Whether FILTER_MAX_VALUE itself matches."
+                        },
+                        "FILTER_CLASSES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Publisher's class names that match the filter, verbatim, compared with\nCLASS_NAME of the bins whose bounds are both NaN. Empty means no class matches."
+                        },
+                        "AREA_FILTER_MATCH_M2": {
+                            "type": "number",
+                            "description": "Area whose whole interval lies inside the filter, or whose class is in\nFILTER_CLASSES, square meters."
+                        },
+                        "AREA_FILTER_PARTIAL_M2": {
+                            "type": "number",
+                            "description": "Area whose interval lies only partly inside the filter, square meters."
+                        },
+                        "MODULE_ID": {
+                            "type": "string",
+                            "description": "Identifier of the module that computed the result."
+                        },
+                        "MODULE_VERSION": {
+                            "type": "string",
+                            "description": "Version of that module."
+                        },
+                        "COMPUTED_AT": {
+                            "type": "string",
+                            "description": "Time of computation, RFC 3339 UTC."
+                        }
+                    },
+                    "required": [
+                        "ID",
+                        "LAYER_ID",
+                        "BOUNDARY_ID",
+                        "MODULE_ID",
+                        "MODULE_VERSION"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/ZNS"
         }
     }
 }

@@ -501,6 +501,7 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let IMAGE_END_TIME: VOffset = 92
     static let COLLECTION_ID: VOffset = 94
     static let COLOR_MAPS: VOffset = 96
+    static let PRODUCTION_TIME: VOffset = 98
   }
 
   ///  Unique identifier
@@ -630,7 +631,11 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var COLLECTION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.COLLECTION_ID) }
   ///  The publisher's color tables for the pixels of this product. Empty means not stated.
   public var COLOR_MAPS: FlatbufferVector<GDIColorMap> { return _accessor.vector(at: VT.COLOR_MAPS, byteSize: 4) }
-  public static func startGDI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 47) }
+  ///  When the producer made this data file, ISO 8601 UTC, as the source states it.
+  ///  Not the time of acquisition, publication or catalog revision. Absent means not stated.
+  public var PRODUCTION_TIME: String? { let o = _accessor.offset(VT.PRODUCTION_TIME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PRODUCTION_TIMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PRODUCTION_TIME) }
+  public static func startGDI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 48) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(ID_SENSOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_SENSOR, at: VT.ID_SENSOR) }
   public static func add(ORIG_SENSOR_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIG_SENSOR_ID, at: VT.ORIG_SENSOR_ID) }
@@ -678,6 +683,7 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(IMAGE_END_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: IMAGE_END_TIME, at: VT.IMAGE_END_TIME) }
   public static func add(COLLECTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COLLECTION_ID, at: VT.COLLECTION_ID) }
   public static func addVectorOf(COLOR_MAPS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COLOR_MAPS, at: VT.COLOR_MAPS) }
+  public static func add(PRODUCTION_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PRODUCTION_TIME, at: VT.PRODUCTION_TIME) }
   public static func endGDI(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createGDI(
     _ fbb: inout FlatBufferBuilder,
@@ -727,7 +733,8 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SUN_AZIMUTH_DEG: Float32 = .nan,
     IMAGE_END_TIMEOffset IMAGE_END_TIME: Offset = Offset(),
     COLLECTION_IDOffset COLLECTION_ID: Offset = Offset(),
-    COLOR_MAPSVectorOffset COLOR_MAPS: Offset = Offset()
+    COLOR_MAPSVectorOffset COLOR_MAPS: Offset = Offset(),
+    PRODUCTION_TIMEOffset PRODUCTION_TIME: Offset = Offset()
   ) -> Offset {
     let __start = GDI.startGDI(&fbb)
     GDI.add(ID: ID, &fbb)
@@ -777,6 +784,7 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     GDI.add(IMAGE_END_TIME: IMAGE_END_TIME, &fbb)
     GDI.add(COLLECTION_ID: COLLECTION_ID, &fbb)
     GDI.addVectorOf(COLOR_MAPS: COLOR_MAPS, &fbb)
+    GDI.add(PRODUCTION_TIME: PRODUCTION_TIME, &fbb)
     return GDI.endGDI(&fbb, start: __start)
   }
 
@@ -829,6 +837,7 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.IMAGE_END_TIME, fieldName: "IMAGE_END_TIME", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.COLLECTION_ID, fieldName: "COLLECTION_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.COLOR_MAPS, fieldName: "COLOR_MAPS", required: false, type: ForwardOffset<Vector<ForwardOffset<GDIColorMap>, GDIColorMap>>.self)
+    try _v.visit(field: VT.PRODUCTION_TIME, fieldName: "PRODUCTION_TIME", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

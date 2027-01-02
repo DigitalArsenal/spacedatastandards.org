@@ -308,7 +308,8 @@ export async function checkWave(wave, { release, prior, cases, required = {}, un
     for (const code of codes) for (const leg of ['js', 'cpp.fb', 'go.fb']) for (const name of ['bare', 'hollow']) {
       const model = models[code];
       walk(model, code, decode(code, fs.readFileSync(file(code, name, leg))), (table, f, v) => {
-        if (!isNewField(code, table, f.name) || (name === 'hollow' && kindOf(model, f.elem) === 'table')) return;
+        // A required field is always stated.
+        if (f.required || !isNewField(code, table, f.name) || (name === 'hollow' && kindOf(model, f.elem) === 'table')) return;
         assert.ok(isDefault(model, f, v), `$${code} ${table}.${f.name}: ${v} through ${leg} when not stated`);
         defaults += 1;
       });

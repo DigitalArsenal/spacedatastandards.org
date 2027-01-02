@@ -369,6 +369,7 @@ import '../WXF/main_generated.dart';
 import '../XMT/main_generated.dart';
 import '../XRC/main_generated.dart';
 import '../XTC/main_generated.dart';
+import '../ZNS/main_generated.dart';
 
 ///  ORDINAL FREEZE -- APPEND ONLY, FOREVER.
 ///  A member's position IS its wire value: flatc writes it into the
@@ -1045,7 +1046,8 @@ enum RecordTypeExtended {
   BLT(362),
   VAS(363),
   WLD(364),
-  PNT(365);
+  PNT(365),
+  ZNS(366);
 
   final int value;
   const RecordTypeExtended(this.value);
@@ -1162,6 +1164,7 @@ enum RecordTypeExtended {
       case 363: return RecordTypeExtended.VAS;
       case 364: return RecordTypeExtended.WLD;
       case 365: return RecordTypeExtended.PNT;
+      case 366: return RecordTypeExtended.ZNS;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -1170,7 +1173,7 @@ enum RecordTypeExtended {
       value == null ? null : RecordTypeExtended.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 365;
+  static const int maxValue = 366;
   static const fb.Reader<RecordTypeExtended> reader = _RecordTypeExtendedReader();
 }
 

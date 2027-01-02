@@ -364,4 +364,5 @@ export * as WXF from './WXF/main.js';
 export * as XMT from './XMT/main.js';
 export * as XRC from './XRC/main.js';
 export * as XTC from './XTC/main.js';
+export * as ZNS from './ZNS/main.js';
 //# sourceMappingURL=index.d.ts.map

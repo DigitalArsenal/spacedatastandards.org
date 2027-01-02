@@ -281,6 +281,15 @@ public struct GDI : IFlatbufferObject
   /// The publisher's color tables for the pixels of this product. Empty means not stated.
   public GDIColorMap? COLOR_MAPS(int j) { int o = __p.__offset(96); return o != 0 ? (GDIColorMap?)(new GDIColorMap()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int COLOR_MAPSLength { get { int o = __p.__offset(96); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// When the producer made this data file, ISO 8601 UTC, as the source states it.
+  /// Not the time of acquisition, publication or catalog revision. Absent means not stated.
+  public string PRODUCTION_TIME { get { int o = __p.__offset(98); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPRODUCTION_TIMEBytes() { return __p.__vector_as_span<byte>(98, 1); }
+#else
+  public ArraySegment<byte>? GetPRODUCTION_TIMEBytes() { return __p.__vector_as_arraysegment(98); }
+#endif
+  public byte[] GetPRODUCTION_TIMEArray() { return __p.__vector_as_array<byte>(98); }
 
   public static Offset<GDI> CreateGDI(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -329,13 +338,15 @@ public struct GDI : IFlatbufferObject
       float SUN_AZIMUTH_DEG = Single.NaN,
       StringOffset IMAGE_END_TIMEOffset = default(StringOffset),
       StringOffset COLLECTION_IDOffset = default(StringOffset),
-      VectorOffset COLOR_MAPSOffset = default(VectorOffset)) {
-    builder.StartTable(47);
+      VectorOffset COLOR_MAPSOffset = default(VectorOffset),
+      StringOffset PRODUCTION_TIMEOffset = default(StringOffset)) {
+    builder.StartTable(48);
     GDI.AddPOSE_FIT_RMS_PX(builder, POSE_FIT_RMS_PX);
     GDI.AddIMAGE_TIME_UNCERTAINTY_S(builder, IMAGE_TIME_UNCERTAINTY_S);
     GDI.AddGROUND_SAMPLE_DISTANCE_M(builder, GROUND_SAMPLE_DISTANCE_M);
     GDI.AddCLOUD_COVER_PCT(builder, CLOUD_COVER_PCT);
     GDI.AddFILESIZE(builder, FILESIZE);
+    GDI.AddPRODUCTION_TIME(builder, PRODUCTION_TIMEOffset);
     GDI.AddCOLOR_MAPS(builder, COLOR_MAPSOffset);
     GDI.AddCOLLECTION_ID(builder, COLLECTION_IDOffset);
     GDI.AddIMAGE_END_TIME(builder, IMAGE_END_TIMEOffset);
@@ -381,7 +392,7 @@ public struct GDI : IFlatbufferObject
     return GDI.EndGDI(builder);
   }
 
-  public static void StartGDI(FlatBufferBuilder builder) { builder.StartTable(47); }
+  public static void StartGDI(FlatBufferBuilder builder) { builder.StartTable(48); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddID_SENSOR(FlatBufferBuilder builder, StringOffset ID_SENSOROffset) { builder.AddOffset(1, ID_SENSOROffset.Value, 0); }
   public static void AddORIG_SENSOR_ID(FlatBufferBuilder builder, StringOffset ORIG_SENSOR_IDOffset) { builder.AddOffset(2, ORIG_SENSOR_IDOffset.Value, 0); }
@@ -454,6 +465,7 @@ public struct GDI : IFlatbufferObject
   public static VectorOffset CreateCOLOR_MAPSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<GDIColorMap>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateCOLOR_MAPSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<GDIColorMap>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartCOLOR_MAPSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddPRODUCTION_TIME(FlatBufferBuilder builder, StringOffset PRODUCTION_TIMEOffset) { builder.AddOffset(47, PRODUCTION_TIMEOffset.Value, 0); }
   public static Offset<GDI> EndGDI(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<GDI>(o);
@@ -518,6 +530,7 @@ public struct GDI : IFlatbufferObject
     _o.COLLECTION_ID = this.COLLECTION_ID;
     _o.COLOR_MAPS = new List<GDIColorMapT>();
     for (var _j = 0; _j < this.COLOR_MAPSLength; ++_j) {_o.COLOR_MAPS.Add(this.COLOR_MAPS(_j).HasValue ? this.COLOR_MAPS(_j).Value.UnPack() : null);}
+    _o.PRODUCTION_TIME = this.PRODUCTION_TIME;
   }
   public static Offset<GDI> Pack(FlatBufferBuilder builder, GDIT _o) {
     if (_o == null) return default(Offset<GDI>);
@@ -579,6 +592,7 @@ public struct GDI : IFlatbufferObject
       for (var _j = 0; _j < __COLOR_MAPS.Length; ++_j) { __COLOR_MAPS[_j] = GDIColorMap.Pack(builder, _o.COLOR_MAPS[_j]); }
       _COLOR_MAPS = CreateCOLOR_MAPSVector(builder, __COLOR_MAPS);
     }
+    var _PRODUCTION_TIME = _o.PRODUCTION_TIME == null ? default(StringOffset) : builder.CreateString(_o.PRODUCTION_TIME);
     return CreateGDI(
       builder,
       _ID,
@@ -627,7 +641,8 @@ public struct GDI : IFlatbufferObject
       _o.SUN_AZIMUTH_DEG,
       _IMAGE_END_TIME,
       _COLLECTION_ID,
-      _COLOR_MAPS);
+      _COLOR_MAPS,
+      _PRODUCTION_TIME);
   }
 }
 
@@ -680,6 +695,7 @@ public class GDIT
   public string IMAGE_END_TIME { get; set; }
   public string COLLECTION_ID { get; set; }
   public List<GDIColorMapT> COLOR_MAPS { get; set; }
+  public string PRODUCTION_TIME { get; set; }
 
   public GDIT() {
     this.ID = null;
@@ -729,6 +745,7 @@ public class GDIT
     this.IMAGE_END_TIME = null;
     this.COLLECTION_ID = null;
     this.COLOR_MAPS = null;
+    this.PRODUCTION_TIME = null;
   }
   public static GDIT DeserializeFromBinary(byte[] fbBuffer) {
     return GDI.GetRootAsGDI(new ByteBuffer(fbBuffer)).UnPack();
@@ -793,6 +810,7 @@ static public class GDIVerify
       && verifier.VerifyString(tablePos, 92 /*IMAGE_END_TIME*/, false)
       && verifier.VerifyString(tablePos, 94 /*COLLECTION_ID*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 96 /*COLOR_MAPS*/, GDIColorMapVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 98 /*PRODUCTION_TIME*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

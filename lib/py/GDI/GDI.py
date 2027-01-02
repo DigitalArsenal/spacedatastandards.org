@@ -500,8 +500,17 @@ class GDI(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(96))
         return o == 0
 
+    # When the producer made this data file, ISO 8601 UTC, as the source states it.
+    # Not the time of acquisition, publication or catalog revision. Absent means not stated.
+    # GDI
+    def PRODUCTION_TIME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(98))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def GDIStart(builder):
-    builder.StartObject(47)
+    builder.StartObject(48)
 
 def Start(builder):
     GDIStart(builder)
@@ -848,6 +857,12 @@ def GDICreateCOLOR_MAPSVector(builder, data):
 def CreateCOLOR_MAPSVector(builder, data):
     return GDICreateCOLOR_MAPSVector(builder, data)
 
+def GDIAddPRODUCTION_TIME(builder, PRODUCTION_TIME):
+    builder.PrependUOffsetTRelativeSlot(47, flatbuffers.number_types.UOffsetTFlags.py_type(PRODUCTION_TIME), 0)
+
+def AddPRODUCTION_TIME(builder, PRODUCTION_TIME):
+    GDIAddPRODUCTION_TIME(builder, PRODUCTION_TIME)
+
 def GDIEnd(builder):
     return builder.EndObject()
 
@@ -916,6 +931,7 @@ class GDIT(object):
         IMAGE_END_TIME = None,
         COLLECTION_ID = None,
         COLOR_MAPS = None,
+        PRODUCTION_TIME = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.ID_SENSOR = ID_SENSOR  # type: Optional[str]
@@ -964,6 +980,7 @@ class GDIT(object):
         self.IMAGE_END_TIME = IMAGE_END_TIME  # type: Optional[str]
         self.COLLECTION_ID = COLLECTION_ID  # type: Optional[str]
         self.COLOR_MAPS = COLOR_MAPS  # type: Optional[List[GDIColorMap.GDIColorMapT]]
+        self.PRODUCTION_TIME = PRODUCTION_TIME  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1062,6 +1079,7 @@ class GDIT(object):
                 else:
                     gDIColorMap_ = GDIColorMap.GDIColorMapT.InitFromObj(GDI.COLOR_MAPS(i))
                     self.COLOR_MAPS.append(gDIColorMap_)
+        self.PRODUCTION_TIME = GDI.PRODUCTION_TIME()
 
     # GDIT
     def Pack(self, builder):
@@ -1161,6 +1179,8 @@ class GDIT(object):
             for i in reversed(range(len(self.COLOR_MAPS))):
                 builder.PrependUOffsetTRelative(COLOR_MAPSlist[i])
             COLOR_MAPS = builder.EndVector()
+        if self.PRODUCTION_TIME is not None:
+            PRODUCTION_TIME = builder.CreateString(self.PRODUCTION_TIME)
         GDIStart(builder)
         if self.ID is not None:
             GDIAddID(builder, ID)
@@ -1242,5 +1262,7 @@ class GDIT(object):
             GDIAddCOLLECTION_ID(builder, COLLECTION_ID)
         if self.COLOR_MAPS is not None:
             GDIAddCOLOR_MAPS(builder, COLOR_MAPS)
+        if self.PRODUCTION_TIME is not None:
+            GDIAddPRODUCTION_TIME(builder, PRODUCTION_TIME)
         GDI = GDIEnd(builder)
         return GDI
